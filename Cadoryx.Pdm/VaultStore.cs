@@ -33,13 +33,13 @@ public sealed partial class VaultStore
     private VaultStore(string root,IDocumentIdentityReader identities,VaultOptions? options)
     {
         ArgumentNullException.ThrowIfNull(identities);
-        if(string.IsNullOrWhiteSpace(root)||root.Length>4096||!Path.IsPathFullyQualified(root))throw new CadValidationException("An absolute vault folder is required.");
+        if(string.IsNullOrWhiteSpace(root)||root.Length>4096||!Path.IsPathFullyQualified(root))throw CadMessage.Failure("IO.AbsoluteVaultFolderRequired","An absolute vault folder is required.");
         Root=Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));this.identities=identities;
         limits=options?.Limits??new();limits.Validate();clock=options?.Clock??TimeProvider.System;
         lockWait=options?.LockWait??TimeSpan.FromSeconds(10);
         recordWait=options?.RecordWait??(IsNetwork(Root)?TimeSpan.FromSeconds(6):TimeSpan.Zero);
         if(lockWait<TimeSpan.Zero||lockWait>TimeSpan.FromMinutes(10)||recordWait<TimeSpan.Zero||recordWait>TimeSpan.FromMinutes(1))
-            throw new CadValidationException("The vault waiting time is out of range.");
+            throw CadMessage.Failure("IO.VaultWaitingTimeOutRange","The vault waiting time is out of range.");
     }
     private static bool IsNetwork(string root)
     {
@@ -55,10 +55,10 @@ public sealed partial class VaultStore
         // What an interrupted creation leaves behind: no manifest, no record, no content.
         bool Leftover(string path)=>Path.GetFileName(path) is LockFile or HeadFile or JournalFolder or ContentFolder or StagingFolder&&
             (!Directory.Exists(path)||Path.GetFileName(path)==StagingFolder||!Directory.EnumerateFileSystemEntries(path).Any());
-        if(Directory.EnumerateFileSystemEntries(store.Root).Any(p=>!Leftover(p)))throw new CadValidationException("A vault is created in an empty folder.");
+        if(Directory.EnumerateFileSystemEntries(store.Root).Any(p=>!Leftover(p)))throw CadMessage.Failure("IO.VaultCreatedEmptyFolder","A vault is created in an empty folder.");
         using(store.Acquire(token))
         {
-            if(File.Exists(store.At(ManifestFile)))throw new CadValidationException("The folder already holds a vault.");
+            if(File.Exists(store.At(ManifestFile)))throw CadMessage.Failure("IO.FolderAlreadyHoldsVault","The folder already holds a vault.");
             foreach(var folder in new[]{JournalFolder,ContentFolder,StagingFolder})Directory.CreateDirectory(store.At(folder));
             var manifest=new VaultManifest(VaultManifest.FormatName,VaultManifest.CurrentSchema,Guid.NewGuid(),store.Now(),author,[VaultManifest.Capability]);
             var (bytes,hash)=VaultRecords.Encode(manifest);
@@ -72,7 +72,7 @@ public sealed partial class VaultStore
     public static Task<VaultStore> OpenAsync(string root,IDocumentIdentityReader identities,VaultOptions? options=null,CancellationToken token=default)=>Task.Run(()=>
     {
         var store=new VaultStore(root,identities,options);
-        if(!File.Exists(store.At(ManifestFile)))throw new FileNotFoundException("The folder holds no Cadoryx vault.",store.At(ManifestFile));
+        if(!File.Exists(store.At(ManifestFile)))throw new CadMessage("IO.FolderHoldsNoCadoryxVault","The folder holds no Cadoryx vault.").As(t=>new FileNotFoundException(t,store.At(ManifestFile)));
         store.Load(token);return store;
     },token);
 
@@ -83,7 +83,7 @@ public sealed partial class VaultStore
     public Task<VaultChangeReceipt> AddAsync(string path,string author,string? comment=null,string? name=null,CancellationToken token=default)=>Task.Run(async()=>
     {
         author=VaultText.Author(author);var text=VaultText.Comment(comment);path=Outside(path);name=VaultText.ItemName(name??Path.GetFileName(path));
-        if(!Path.GetExtension(name).Equals(Path.GetExtension(path),StringComparison.OrdinalIgnoreCase))throw new CadValidationException("The item name needs the extension of the file.");
+        if(!Path.GetExtension(name).Equals(Path.GetExtension(path),StringComparison.OrdinalIgnoreCase))throw CadMessage.Failure("IO.ItemNameNeedsExtensionFile","The item name needs the extension of the file.");
         Load(token).RequireSound();
         return await StoreAsync(path,name,(s,content)=>(new ItemAdded(Guid.NewGuid(),name,content with{Number=1,Comment=text}){Author=author}),token).ConfigureAwait(false);
     },token);
@@ -110,7 +110,7 @@ public sealed partial class VaultStore
     {
         author=VaultText.Author(author);var text=VaultText.Comment(comment);path=Outside(path);
         var vault=Load(token);vault.RequireSound();var item=vault.Item(itemId);Check(item);
-        if(!Path.GetExtension(item.Name).Equals(Path.GetExtension(path),StringComparison.OrdinalIgnoreCase))throw new CadValidationException("The file needs the extension of the item.");
+        if(!Path.GetExtension(item.Name).Equals(Path.GetExtension(path),StringComparison.OrdinalIgnoreCase))throw CadMessage.Failure("IO.FileNeedsExtensionItem","The file needs the extension of the item.");
         void Check(VaultItem i){VaultSnapshot.RequireLock(i,author);VaultSnapshot.RequireBase(i,baseVersion??i.Lock!.BaseVersion);}
         return await StoreAsync(path,item.Name,(s,content)=>
         {
@@ -165,12 +165,12 @@ public sealed partial class VaultStore
             using(var target=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
             using(var sha=IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
             {
-                if(source.Length>limits.MaxFileBytes)throw new CadValidationException($"The file is larger than {limits.MaxFileBytes} bytes.");
+                if(source.Length>limits.MaxFileBytes)throw CadMessage.Failure("IO.FileLargerBytes",$"The file is larger than {limits.MaxFileBytes} bytes.",limits.MaxFileBytes);
                 var buffer=new byte[1<<16];int count;
                 while((count=source.Read(buffer))>0)
                 {
                     token.ThrowIfCancellationRequested();
-                    if((length+=count)>limits.MaxFileBytes)throw new CadValidationException($"The file is larger than {limits.MaxFileBytes} bytes.");
+                    if((length+=count)>limits.MaxFileBytes)throw CadMessage.Failure("IO.FileLargerBytes",$"The file is larger than {limits.MaxFileBytes} bytes.",limits.MaxFileBytes);
                     sha.AppendData(buffer,0,count);target.Write(buffer,0,count);
                 }
                 target.Flush(true);hash=Convert.ToHexStringLower(sha.GetHashAndReset());
@@ -179,7 +179,7 @@ public sealed partial class VaultStore
             if(VaultText.IsDocument(name))
                 try{document=VaultDocument.From(await identities.ReadIdentityAsync(temp,token).ConfigureAwait(false));}
                 catch(Exception e) when(e is InvalidDataException or NotSupportedException or System.Text.Json.JsonException)
-                {throw new CadValidationException($"{Path.GetFileName(path)} is not a readable .cadoryx document: {e.Message}");}
+                {throw CadMessage.Failure("IO.NotReadableCadoryxDocument",$"{Path.GetFileName(path)} is not a readable .cadoryx document: {e.Message}",Path.GetFileName(path),VaultRefusals.Reason(e));}
             Fault?.Invoke("content-staged");
             Guid itemId=default;
             var vault=Commit(s=>
@@ -231,7 +231,7 @@ public sealed partial class VaultStore
         token.ThrowIfCancellationRequested();
         var change=Complete(vault,build(vault));
         var next=vault.Apply(change,"");var (bytes,hash)=VaultRecords.Encode(change);next=next.WithHead(hash);
-        if(bytes.Length>limits.MaxRecordBytes)throw new CadValidationException("The record exceeds its size limit.");
+        if(bytes.Length>limits.MaxRecordBytes)throw CadMessage.Failure("IO.RecordExceedsSizeLimit","The record exceeds its size limit.");
         Publish(bytes,RecordPath(change.Sequence),false);
         lock(gate)cached=next;
         Fault?.Invoke("record-published");
@@ -317,9 +317,9 @@ public sealed partial class VaultStore
         try{(manifest,hash)=VaultRecords.Decode<VaultManifest>(ReadBounded(At(ManifestFile),65536));}
         catch(InvalidDataException e){throw new VaultDamagedException([new("VAULT.MANIFEST",VaultIssueSeverity.Error,"The manifest is damaged: "+e.Message,ManifestFile)]);}
         catch(FileNotFoundException){throw new VaultDamagedException([new("VAULT.MANIFEST",VaultIssueSeverity.Error,"The manifest is missing.",ManifestFile)]);}
-        if(manifest.Format!=VaultManifest.FormatName)throw new NotSupportedException("The folder does not hold a Cadoryx vault.");
+        if(manifest.Format!=VaultManifest.FormatName)throw new CadMessage("IO.FolderNotHoldCadoryxVault","The folder does not hold a Cadoryx vault.").Unsupported();
         if(manifest.SchemaVersion!=VaultManifest.CurrentSchema||manifest.RequiredCapabilities.IsDefault||manifest.RequiredCapabilities.Except([VaultManifest.Capability]).Any())
-            throw new NotSupportedException($"The vault has schema {manifest.SchemaVersion} or capabilities this version does not know.");
+            throw new CadMessage("IO.VaultSchemaCapabilitiesVersionNot",$"The vault has schema {manifest.SchemaVersion} or capabilities this version does not know.",manifest.SchemaVersion).Unsupported();
         if(manifest.Id==Guid.Empty||!manifest.RequiredCapabilities.Contains(VaultManifest.Capability))
             throw new VaultDamagedException([new("VAULT.MANIFEST",VaultIssueSeverity.Error,"The manifest has no identity or does not declare its capability.",ManifestFile)]);
         foreach(var folder in new[]{JournalFolder,ContentFolder,StagingFolder})
@@ -330,7 +330,7 @@ public sealed partial class VaultStore
     private VaultHead ReadHead()
     {
         var head=VaultRecords.Decode<VaultHead>(ReadBounded(At(HeadFile),4096)).Value;
-        return head.Count>=0&&head.Count<=limits.MaxRecords&&VaultText.IsHash(head.Hash)?head:throw new InvalidDataException("Invalid head.");
+        return head.Count>=0&&head.Count<=limits.MaxRecords&&VaultText.IsHash(head.Hash)?head:throw new CadMessage("IO.InvalidHead","Invalid head.").Corrupt();
     }
     private void WriteHead(VaultSnapshot vault)=>Publish(VaultRecords.Encode(new VaultHead(vault.Manifest.Id,vault.RecordCount,vault.HeadHash)).Bytes,At(HeadFile),true);
 
@@ -353,10 +353,10 @@ public sealed partial class VaultStore
             try
             {
                 using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
-                if(stream.Length>limit)throw new InvalidDataException("The record exceeds its size limit.");
+                if(stream.Length>limit)throw new CadMessage("IO.RecordExceedsSizeLimit","The record exceeds its size limit.").Corrupt();
                 var bytes=new byte[stream.Length];stream.ReadExactly(bytes);return bytes;
             }
-            catch(EndOfStreamException e){throw new InvalidDataException("Truncated record.",e);}
+            catch(EndOfStreamException e){throw new CadMessage("IO.TruncatedRecord","Truncated record.").Corrupt(e);}
             catch(IOException e) when(attempt<40&&IsSharing(e)){Thread.Sleep(25);}
             catch(UnauthorizedAccessException) when(attempt<40&&!Directory.Exists(path)){Thread.Sleep(25);}
     }
@@ -369,13 +369,13 @@ public sealed partial class VaultStore
     private PreparedCopy Prepare(VaultItem item,int number,string path,bool overwrite,CancellationToken token)
     {
         path=Outside(path);var version=item.Version(number);
-        if(Directory.Exists(path))throw new CadValidationException("The output path is a folder.");
+        if(Directory.Exists(path))throw CadMessage.Failure("IO.OutputPathFolder","The output path is a folder.");
         bool exists=File.Exists(path);
         if(exists)
         {
             if(new FileInfo(path).Length==version.Length&&HashOf(path,token)==version.Sha256)
                 return new(new(path,item.Id,number,version.Sha256,version.Length,true),null,false);
-            if(!overwrite)throw new IOException("A different file exists at the output path; replacement was not requested.");
+            if(!overwrite)throw new CadMessage("IO.DifferentFileExistsOutputPath","A different file exists at the output path; replacement was not requested.").As(t=>new IOException(t));
         }
         var directory=Path.GetDirectoryName(path)!;Directory.CreateDirectory(directory);
         var temp=Path.Combine(directory,".cadoryx-vault-"+Guid.NewGuid().ToString("N")+".tmp");
@@ -415,9 +415,9 @@ public sealed partial class VaultStore
     /// <summary>Working files live outside the vault folder.</summary>
     private string Outside(string? path)
     {
-        if(string.IsNullOrWhiteSpace(path)||path.Length>4096||!Path.IsPathFullyQualified(path))throw new CadValidationException("An absolute file path is required.");
+        if(string.IsNullOrWhiteSpace(path)||path.Length>4096||!Path.IsPathFullyQualified(path))throw CadMessage.Failure("IO.AbsoluteFilePathRequired","An absolute file path is required.");
         path=Path.GetFullPath(path);
-        if((path+Path.DirectorySeparatorChar).StartsWith(Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new CadValidationException("Working files cannot be inside the vault folder.");
+        if((path+Path.DirectorySeparatorChar).StartsWith(Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw CadMessage.Failure("IO.WorkingFilesCannotInsideVault","Working files cannot be inside the vault folder.");
         return path;
     }
     private string At(string name)=>Path.Combine(Root,name);

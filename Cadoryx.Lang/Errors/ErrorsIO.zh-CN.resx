@@ -12,14 +12,23 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AbsoluteFilePathRequired" xml:space="preserve">
+    <value>需要绝对文件路径。</value>
+  </data>
   <data name="IO.AbsoluteOutputPathRequired" xml:space="preserve">
     <value>需要绝对输出路径。</value>
   </data>
   <data name="IO.AbsoluteTemplatePathRequired" xml:space="preserve">
     <value>需要绝对模板路径。</value>
   </data>
+  <data name="IO.AbsoluteVaultFolderRequired" xml:space="preserve">
+    <value>需要绝对版本库文件夹路径。</value>
+  </data>
   <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
     <value>旧版架构中存在高级拉伸。</value>
+  </data>
+  <data name="IO.AlreadyCheckedOutYouSince" xml:space="preserve">
+    <value>{0} 自 {1:u} 起已由您检出。</value>
   </data>
   <data name="IO.AnalyticDatumsCannotDeclaredLegacy" xml:space="preserve">
     <value>旧版文档节不能声明解析基准。</value>
@@ -66,6 +75,9 @@
   <data name="IO.AttachmentHistoryFieldsLegacyDrawings" xml:space="preserve">
     <value>旧版图纸中不允许出现附着历史字段（包括显式空值）。</value>
   </data>
+  <data name="IO.AuthorName1128Characters" xml:space="preserve">
+    <value>需要 1–128 个字符且不含控制字符的作者名。</value>
+  </data>
   <data name="IO.AutomaticContactAuthorsCannotAppear" xml:space="preserve">
     <value>自动接触设计不能出现在旧版文档架构中。</value>
   </data>
@@ -90,14 +102,26 @@
   <data name="IO.BoundLocalFeatureMissingBinding" xml:space="preserve">
     <value>已绑定的局部特征缺少其绑定。</value>
   </data>
+  <data name="IO.CadoryxItemNeedsIdentityDocument" xml:space="preserve">
+    <value>.cadoryx 条目需要其文档的标识；其他文件则没有标识。</value>
+  </data>
   <data name="IO.CapabilityDeclaredButNothingFile" xml:space="preserve">
     <value>已声明能力 {0}，但文件中没有任何内容使用它。</value>
+  </data>
+  <data name="IO.CheckedOutBySince" xml:space="preserve">
+    <value>{0} 自 {2:u} 起由 {1} 检出。</value>
+  </data>
+  <data name="IO.CheckedOutNot" xml:space="preserve">
+    <value>{0} 由 {1} 检出，而不是 {2}。</value>
   </data>
   <data name="IO.CircularHolesLegacyFeaturesSchema" xml:space="preserve">
     <value>旧版特征架构中存在圆孔。</value>
   </data>
   <data name="IO.CircularSketchProfileLegacyFeatures" xml:space="preserve">
     <value>旧版特征架构中存在圆形草图轮廓。</value>
+  </data>
+  <data name="IO.CommentMost4000CharactersNo" xml:space="preserve">
+    <value>说明最多 4000 个字符，且不能包含控制字符。</value>
   </data>
   <data name="IO.CompleteOccurrenceTablesRequireCapability" xml:space="preserve">
     <value>完整实例表需要其能力声明、必需节以及受支持的几何/文档上下文。</value>
@@ -191,6 +215,9 @@
   </data>
   <data name="IO.DeliveryFileSizeMismatch" xml:space="preserve">
     <value>交付文件大小不匹配。</value>
+  </data>
+  <data name="IO.DifferentFileExistsOutputPath" xml:space="preserve">
+    <value>输出路径中已存在不同的文件；未请求替换。</value>
   </data>
   <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
     <value>图纸制造数据与其声明不匹配。</value>
@@ -290,6 +317,9 @@
   </data>
   <data name="IO.EmptyMechanismPartition" xml:space="preserve">
     <value>机构分区为空。</value>
+  </data>
+  <data name="IO.EmptyRecord" xml:space="preserve">
+    <value>记录为空。</value>
   </data>
   <data name="IO.EmptySweepOptions" xml:space="preserve">
     <value>扫掠选项为空。</value>
@@ -450,6 +480,12 @@
   <data name="IO.FileGenerationReportedError" xml:space="preserve">
     <value>文件生成报告了错误：{0}</value>
   </data>
+  <data name="IO.FileLargerBytes" xml:space="preserve">
+    <value>文件大于 {0} 字节。</value>
+  </data>
+  <data name="IO.FileNeedsExtensionItem" xml:space="preserve">
+    <value>文件的扩展名必须与条目相同。</value>
+  </data>
   <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
     <value>文件使用了 {0}，但未声明。</value>
   </data>
@@ -467,6 +503,15 @@
   </data>
   <data name="IO.FixedContactParametersCannotContain" xml:space="preserve">
     <value>固定接触参数不能包含隐藏的滑动用户定义数据。</value>
+  </data>
+  <data name="IO.FolderAlreadyHoldsVault" xml:space="preserve">
+    <value>该文件夹中已有版本库。</value>
+  </data>
+  <data name="IO.FolderHoldsNoCadoryxVault" xml:space="preserve">
+    <value>该文件夹中没有 Cadoryx 版本库。</value>
+  </data>
+  <data name="IO.FolderNotHoldCadoryxVault" xml:space="preserve">
+    <value>该文件夹不包含 Cadoryx 版本库。</value>
   </data>
   <data name="IO.FromUntilReferencesCannotOccurLegacy" xml:space="preserve">
     <value>旧版特征架构中不能出现 FromUntil 引用。</value>
@@ -498,6 +543,9 @@
   <data name="IO.HistoryV3CannotContainMulticopy" xml:space="preserve">
     <value>历史 v3 不能包含多副本来源信息。</value>
   </data>
+  <data name="IO.HoldsDocumentFileDocumentAdd" xml:space="preserve">
+    <value>{0} 保存的是文档 {1}；该文件是文档 {2}。请将其添加为另一个条目。</value>
+  </data>
   <data name="IO.HoleRecipeLegacyFeaturesSchema" xml:space="preserve">
     <value>旧版特征架构中存在孔配方。</value>
   </data>
@@ -524,6 +572,9 @@
   </data>
   <data name="IO.InvalidCircularExtrusionOperation" xml:space="preserve">
     <value>圆形拉伸操作无效。</value>
+  </data>
+  <data name="IO.InvalidComment" xml:space="preserve">
+    <value>说明无效。</value>
   </data>
   <data name="IO.InvalidContactContinuity" xml:space="preserve">
     <value>接触连续性无效。</value>
@@ -554,6 +605,9 @@
   </data>
   <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
     <value>有向扫掠路径数量无效。</value>
+  </data>
+  <data name="IO.InvalidDocumentIdentity" xml:space="preserve">
+    <value>文档标识无效。</value>
   </data>
   <data name="IO.InvalidDrawingTemplate" xml:space="preserve">
     <value>图纸模板无效。</value>
@@ -597,6 +651,9 @@
   <data name="IO.InvalidExpressionRelationship" xml:space="preserve">
     <value>表达式关系无效。</value>
   </data>
+  <data name="IO.InvalidExternalSource" xml:space="preserve">
+    <value>外部来源无效。</value>
+  </data>
   <data name="IO.InvalidExtrusionReplayPayloadKind" xml:space="preserve">
     <value>拉伸重放数据/类型无效。</value>
   </data>
@@ -617,6 +674,9 @@
   </data>
   <data name="IO.InvalidGuidedModelingObservationsGenerated" xml:space="preserve">
     <value>引导建模观测结果或生成结果上下文无效。</value>
+  </data>
+  <data name="IO.InvalidHead" xml:space="preserve">
+    <value>头文件无效。</value>
   </data>
   <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
     <value>历史倒角定位器无效。</value>
@@ -693,6 +753,9 @@
   <data name="IO.InvalidPathFeatureSketchSelection" xml:space="preserve">
     <value>路径特征草图选择无效。</value>
   </data>
+  <data name="IO.InvalidReason" xml:space="preserve">
+    <value>原因无效。</value>
+  </data>
   <data name="IO.InvalidRecipeParameterCount" xml:space="preserve">
     <value>配方参数数量无效。</value>
   </data>
@@ -761,6 +824,18 @@
   </data>
   <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
     <value>旧版特征架构中存在岛。</value>
+  </data>
+  <data name="IO.ItemIdentityInvalidAlreadyExists" xml:space="preserve">
+    <value>条目标识无效或已存在。</value>
+  </data>
+  <data name="IO.ItemNameNeedsExtensionFile" xml:space="preserve">
+    <value>条目名称的扩展名必须与文件相同。</value>
+  </data>
+  <data name="IO.ItemNameNotPortableFile" xml:space="preserve">
+    <value>条目名称不是 1–200 个字符的可移植文件名。</value>
+  </data>
+  <data name="IO.ItemReachedVersionLimit" xml:space="preserve">
+    <value>该条目已达到版本上限。</value>
   </data>
   <data name="IO.KernelNoNativeExchangeObservation" xml:space="preserve">
     <value>内核没有原生交换观测服务。</value>
@@ -947,6 +1022,9 @@
   </data>
   <data name="IO.MalformedProfilePoint" xml:space="preserve">
     <value>轮廓点格式错误。</value>
+  </data>
+  <data name="IO.MalformedRecord" xml:space="preserve">
+    <value>记录格式错误。</value>
   </data>
   <data name="IO.MalformedRegionCornerPartition" xml:space="preserve">
     <value>区域角点分区格式错误。</value>
@@ -1224,8 +1302,20 @@
   <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
     <value>没有可用的有效恢复快照。{0}</value>
   </data>
+  <data name="IO.NoVersion" xml:space="preserve">
+    <value>{0} 没有版本 {1}。</value>
+  </data>
   <data name="IO.NoncanonicalObservedDefinitionGroups" xml:space="preserve">
     <value>观测到的定义组不是规范形式。</value>
+  </data>
+  <data name="IO.NotChangeSinceVersion" xml:space="preserve">
+    <value>{0} 自版本 {1} 以来未发生更改。</value>
+  </data>
+  <data name="IO.NotCheckedOut" xml:space="preserve">
+    <value>{0} 未被检出。</value>
+  </data>
+  <data name="IO.NotReadableCadoryxDocument" xml:space="preserve">
+    <value>{0} 不是可读取的 .cadoryx 文档：{1}</value>
   </data>
   <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
     <value>曲线表达式数据为空。</value>
@@ -1290,6 +1380,9 @@
   <data name="IO.OccurrenceTableMissingAssetCatalog" xml:space="preserve">
     <value>资源目录中缺少实例表。</value>
   </data>
+  <data name="IO.OneContentHashTwoLengths" xml:space="preserve">
+    <value>同一内容哈希对应两个长度。</value>
+  </data>
   <data name="IO.OpeningSavingContinuedManufacturingAttachments" xml:space="preserve">
     <value>打开或保存延续的制造附着需要原始内核历史验证。</value>
   </data>
@@ -1329,6 +1422,9 @@
   <data name="IO.OutputExistsReplacementNotRequested" xml:space="preserve">
     <value>输出已存在；未请求替换。</value>
   </data>
+  <data name="IO.OutputPathFolder" xml:space="preserve">
+    <value>输出路径是一个文件夹。</value>
+  </data>
   <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
     <value>参数绑定表超出上限。</value>
   </data>
@@ -1355,6 +1451,27 @@
   </data>
   <data name="IO.PolygonHolesLegacyFeaturesSchema" xml:space="preserve">
     <value>旧版特征架构中存在多边形孔。</value>
+  </data>
+  <data name="IO.ReasonRequired" xml:space="preserve">
+    <value>需要提供原因。</value>
+  </data>
+  <data name="IO.RecordBelongsAnotherVault" xml:space="preserve">
+    <value>该记录属于另一个版本库。</value>
+  </data>
+  <data name="IO.RecordExceedsSizeLimit" xml:space="preserve">
+    <value>记录超出其大小上限。</value>
+  </data>
+  <data name="IO.RecordNoItem" xml:space="preserve">
+    <value>该记录没有条目。</value>
+  </data>
+  <data name="IO.RecordNoValidAuthorUTC" xml:space="preserve">
+    <value>该记录没有有效的作者或 UTC 时间。</value>
+  </data>
+  <data name="IO.RecordNotContinueJournal" xml:space="preserve">
+    <value>该记录未接续日志。</value>
+  </data>
+  <data name="IO.RecordSha256Mismatch" xml:space="preserve">
+    <value>记录的 SHA-256 不匹配。</value>
   </data>
   <data name="IO.RecordedRegionConnectionAuthorsCannot" xml:space="preserve">
     <value>已记录的区域连接设计不能出现在旧版文档架构中。</value>
@@ -1427,6 +1544,15 @@
   </data>
   <data name="IO.RegionTotalSourceBudgetExceeded" xml:space="preserve">
     <value>区域源总数超出上限。</value>
+  </data>
+  <data name="IO.RelationNotDeclared" xml:space="preserve">
+    <value>该关系未声明。</value>
+  </data>
+  <data name="IO.RelationQueryExceedsLimit" xml:space="preserve">
+    <value>关系查询超出其上限。</value>
+  </data>
+  <data name="IO.RelationsNestedDeeper" xml:space="preserve">
+    <value>关系的嵌套深度超过 {0}。</value>
   </data>
   <data name="IO.RepetitionRecipeLegacyFeaturesSchema" xml:space="preserve">
     <value>旧版特征架构中存在镜像/阵列配方。</value>
@@ -1590,6 +1716,9 @@
   <data name="IO.TruncatedEntry" xml:space="preserve">
     <value>条目被截断。</value>
   </data>
+  <data name="IO.TruncatedRecord" xml:space="preserve">
+    <value>记录被截断。</value>
+  </data>
   <data name="IO.TypedDatumFieldsLegacyDrawings" xml:space="preserve">
     <value>旧版图纸中不允许出现类型化基准字段（包括显式空值）。</value>
   </data>
@@ -1698,6 +1827,9 @@
   <data name="IO.UnknownMetricThreadPilotCatalog" xml:space="preserve">
     <value>未知的公制螺纹底孔目录。</value>
   </data>
+  <data name="IO.UnknownRecord" xml:space="preserve">
+    <value>未知的记录。</value>
+  </data>
   <data name="IO.UnknownRegionConnectionSectionEncoding" xml:space="preserve">
     <value>未知的区域连接节编码或版本。</value>
   </data>
@@ -1707,6 +1839,9 @@
   <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
     <value>未知的区域节版本。</value>
   </data>
+  <data name="IO.UnknownRelationKind" xml:space="preserve">
+    <value>未知的关系类型。</value>
+  </data>
   <data name="IO.UnknownReportOutput" xml:space="preserve">
     <value>未知的报告输出。</value>
   </data>
@@ -1715,6 +1850,9 @@
   </data>
   <data name="IO.UnknownSketchPointOrigin" xml:space="preserve">
     <value>未知的草图点来源。</value>
+  </data>
+  <data name="IO.UnreadableRecord" xml:space="preserve">
+    <value>记录无法读取：{0}</value>
   </data>
   <data name="IO.UnreferencedAssetWithoutExtensionSection" xml:space="preserve">
     <value>存在未被引用且没有扩展节的资源。</value>
@@ -1821,10 +1959,67 @@
   <data name="IO.UnsupportedStaticStudyPartition" xml:space="preserve">
     <value>不支持的静力分析分区。</value>
   </data>
+  <data name="IO.VaultAlreadyItemNamed" xml:space="preserve">
+    <value>版本库中已有名为 {0} 的条目。</value>
+  </data>
+  <data name="IO.VaultCreatedEmptyFolder" xml:space="preserve">
+    <value>版本库须在空文件夹中创建。</value>
+  </data>
+  <data name="IO.VaultDamaged" xml:space="preserve">
+    <value>版本库已损坏：{0}</value>
+  </data>
+  <data name="IO.VaultDamagedMore" xml:space="preserve">
+    <value>版本库已损坏：{0}（另有 {1} 处）</value>
+  </data>
+  <data name="IO.VaultInUseGaveUp" xml:space="preserve">
+    <value>版本库正被另一个进程使用；等待 {0:0.#} 秒后已放弃。</value>
+  </data>
+  <data name="IO.VaultLimitsPositive" xml:space="preserve">
+    <value>版本库上限必须为正数。</value>
+  </data>
+  <data name="IO.VaultNoItem" xml:space="preserve">
+    <value>版本库中没有条目 {0}。</value>
+  </data>
+  <data name="IO.VaultReachedItemLimit" xml:space="preserve">
+    <value>版本库已达到条目上限。</value>
+  </data>
+  <data name="IO.VaultReachedRecordLimit" xml:space="preserve">
+    <value>版本库已达到记录上限。</value>
+  </data>
+  <data name="IO.VaultSchemaCapabilitiesVersionNot" xml:space="preserve">
+    <value>版本库使用了此版本无法识别的架构 {0} 或能力声明。</value>
+  </data>
+  <data name="IO.VaultWaitingTimeOutRange" xml:space="preserve">
+    <value>版本库等待时间超出范围。</value>
+  </data>
+  <data name="IO.VersionCannotGoReleasedVersion" xml:space="preserve">
+    <value>{0} 版本 {1} 不能从 {2} 变为 {3}；已发布的版本只能由新版本取代。</value>
+  </data>
+  <data name="IO.VersionNewerAlreadyReleased" xml:space="preserve">
+    <value>{0} 版本 {1} 较新且已发布。</value>
+  </data>
+  <data name="IO.VersionNoValidContent" xml:space="preserve">
+    <value>该版本没有有效内容。</value>
+  </data>
+  <data name="IO.VersionNot" xml:space="preserve">
+    <value>{0} 版本 {1} 的状态为 {2}，而不是 {3}。</value>
+  </data>
+  <data name="IO.VersionNotLatestOne" xml:space="preserve">
+    <value>{0}：版本 {1} 不是最新版本，最新版本为 {2}。</value>
+  </data>
+  <data name="IO.VersionNumbersFollowEachOther" xml:space="preserve">
+    <value>版本号必须连续。</value>
+  </data>
+  <data name="IO.VersionRelationsFixed" xml:space="preserve">
+    <value>{0} 版本 {1} 的状态为 {2}；其关系已固定。</value>
+  </data>
   <data name="IO.WholeRegionDistanceParameterTargets" xml:space="preserve">
     <value>整区域距离参数目标不能出现在旧版文档架构中。</value>
   </data>
   <data name="IO.WholeRegionParameterTargetsCannot" xml:space="preserve">
     <value>整区域参数目标不能伪装成 schema2 参数。</value>
+  </data>
+  <data name="IO.WorkingFilesCannotInsideVault" xml:space="preserve">
+    <value>工作文件不能位于版本库文件夹内。</value>
   </data>
 </root>

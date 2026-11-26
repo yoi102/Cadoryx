@@ -12,14 +12,23 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AbsoluteFilePathRequired" xml:space="preserve">
+    <value>An absolute file path is required.</value>
+  </data>
   <data name="IO.AbsoluteOutputPathRequired" xml:space="preserve">
     <value>An absolute output path is required.</value>
   </data>
   <data name="IO.AbsoluteTemplatePathRequired" xml:space="preserve">
     <value>An absolute template path is required.</value>
   </data>
+  <data name="IO.AbsoluteVaultFolderRequired" xml:space="preserve">
+    <value>An absolute vault folder is required.</value>
+  </data>
   <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
     <value>Advanced extrusion in legacy schema.</value>
+  </data>
+  <data name="IO.AlreadyCheckedOutYouSince" xml:space="preserve">
+    <value>{0} is already checked out by you since {1:u}.</value>
   </data>
   <data name="IO.AnalyticDatumsCannotDeclaredLegacy" xml:space="preserve">
     <value>Analytic datums cannot be declared by a legacy document section.</value>
@@ -66,6 +75,9 @@
   <data name="IO.AttachmentHistoryFieldsLegacyDrawings" xml:space="preserve">
     <value>Attachment history fields in legacy drawings, including explicit nil, are not allowed.</value>
   </data>
+  <data name="IO.AuthorName1128Characters" xml:space="preserve">
+    <value>An author name of 1–128 characters without control characters is required.</value>
+  </data>
   <data name="IO.AutomaticContactAuthorsCannotAppear" xml:space="preserve">
     <value>Automatic contact authors cannot appear under a legacy document schema.</value>
   </data>
@@ -90,14 +102,26 @@
   <data name="IO.BoundLocalFeatureMissingBinding" xml:space="preserve">
     <value>Bound local feature is missing its binding.</value>
   </data>
+  <data name="IO.CadoryxItemNeedsIdentityDocument" xml:space="preserve">
+    <value>A .cadoryx item needs the identity of its document; another file has none.</value>
+  </data>
   <data name="IO.CapabilityDeclaredButNothingFile" xml:space="preserve">
     <value>The capability {0} is declared but nothing in the file uses it.</value>
+  </data>
+  <data name="IO.CheckedOutBySince" xml:space="preserve">
+    <value>{0} is checked out by {1} since {2:u}.</value>
+  </data>
+  <data name="IO.CheckedOutNot" xml:space="preserve">
+    <value>{0} is checked out by {1}, not by {2}.</value>
   </data>
   <data name="IO.CircularHolesLegacyFeaturesSchema" xml:space="preserve">
     <value>Circular holes in legacy features schema.</value>
   </data>
   <data name="IO.CircularSketchProfileLegacyFeatures" xml:space="preserve">
     <value>Circular sketch profile in legacy features schema.</value>
+  </data>
+  <data name="IO.CommentMost4000CharactersNo" xml:space="preserve">
+    <value>A comment has at most 4000 characters and no control characters.</value>
   </data>
   <data name="IO.CompleteOccurrenceTablesRequireCapability" xml:space="preserve">
     <value>Complete occurrence tables require their capability, required section and supported geometry/document context.</value>
@@ -191,6 +215,9 @@
   </data>
   <data name="IO.DeliveryFileSizeMismatch" xml:space="preserve">
     <value>Delivery file size mismatch.</value>
+  </data>
+  <data name="IO.DifferentFileExistsOutputPath" xml:space="preserve">
+    <value>A different file exists at the output path; replacement was not requested.</value>
   </data>
   <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
     <value>Drawing manufacturing data does not match its declaration.</value>
@@ -290,6 +317,9 @@
   </data>
   <data name="IO.EmptyMechanismPartition" xml:space="preserve">
     <value>Empty mechanism partition.</value>
+  </data>
+  <data name="IO.EmptyRecord" xml:space="preserve">
+    <value>Empty record.</value>
   </data>
   <data name="IO.EmptySweepOptions" xml:space="preserve">
     <value>Empty sweep options.</value>
@@ -450,6 +480,12 @@
   <data name="IO.FileGenerationReportedError" xml:space="preserve">
     <value>File generation reported an error: {0}</value>
   </data>
+  <data name="IO.FileLargerBytes" xml:space="preserve">
+    <value>The file is larger than {0} bytes.</value>
+  </data>
+  <data name="IO.FileNeedsExtensionItem" xml:space="preserve">
+    <value>The file needs the extension of the item.</value>
+  </data>
   <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
     <value>The file uses {0} without declaring it.</value>
   </data>
@@ -467,6 +503,15 @@
   </data>
   <data name="IO.FixedContactParametersCannotContain" xml:space="preserve">
     <value>Fixed contact parameters cannot contain hidden sliding authors.</value>
+  </data>
+  <data name="IO.FolderAlreadyHoldsVault" xml:space="preserve">
+    <value>The folder already holds a vault.</value>
+  </data>
+  <data name="IO.FolderHoldsNoCadoryxVault" xml:space="preserve">
+    <value>The folder holds no Cadoryx vault.</value>
+  </data>
+  <data name="IO.FolderNotHoldCadoryxVault" xml:space="preserve">
+    <value>The folder does not hold a Cadoryx vault.</value>
   </data>
   <data name="IO.FromUntilReferencesCannotOccurLegacy" xml:space="preserve">
     <value>FromUntil references cannot occur in a legacy feature schema.</value>
@@ -498,6 +543,9 @@
   <data name="IO.HistoryV3CannotContainMulticopy" xml:space="preserve">
     <value>History v3 cannot contain multicopy provenance.</value>
   </data>
+  <data name="IO.HoldsDocumentFileDocumentAdd" xml:space="preserve">
+    <value>{0} holds document {1}; the file is document {2}. Add it as another item.</value>
+  </data>
   <data name="IO.HoleRecipeLegacyFeaturesSchema" xml:space="preserve">
     <value>Hole recipe in legacy features schema.</value>
   </data>
@@ -524,6 +572,9 @@
   </data>
   <data name="IO.InvalidCircularExtrusionOperation" xml:space="preserve">
     <value>Invalid circular extrusion operation.</value>
+  </data>
+  <data name="IO.InvalidComment" xml:space="preserve">
+    <value>Invalid comment.</value>
   </data>
   <data name="IO.InvalidContactContinuity" xml:space="preserve">
     <value>Invalid contact continuity.</value>
@@ -554,6 +605,9 @@
   </data>
   <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
     <value>Invalid directed sweep path count.</value>
+  </data>
+  <data name="IO.InvalidDocumentIdentity" xml:space="preserve">
+    <value>Invalid document identity.</value>
   </data>
   <data name="IO.InvalidDrawingTemplate" xml:space="preserve">
     <value>Invalid drawing template.</value>
@@ -597,6 +651,9 @@
   <data name="IO.InvalidExpressionRelationship" xml:space="preserve">
     <value>Invalid expression relationship.</value>
   </data>
+  <data name="IO.InvalidExternalSource" xml:space="preserve">
+    <value>Invalid external source.</value>
+  </data>
   <data name="IO.InvalidExtrusionReplayPayloadKind" xml:space="preserve">
     <value>Invalid extrusion replay payload/kind.</value>
   </data>
@@ -617,6 +674,9 @@
   </data>
   <data name="IO.InvalidGuidedModelingObservationsGenerated" xml:space="preserve">
     <value>Invalid guided modeling observations or generated-result context.</value>
+  </data>
+  <data name="IO.InvalidHead" xml:space="preserve">
+    <value>Invalid head.</value>
   </data>
   <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
     <value>Invalid history chamfer locator.</value>
@@ -693,6 +753,9 @@
   <data name="IO.InvalidPathFeatureSketchSelection" xml:space="preserve">
     <value>Invalid path feature sketch selection.</value>
   </data>
+  <data name="IO.InvalidReason" xml:space="preserve">
+    <value>Invalid reason.</value>
+  </data>
   <data name="IO.InvalidRecipeParameterCount" xml:space="preserve">
     <value>Invalid recipe parameter count.</value>
   </data>
@@ -761,6 +824,18 @@
   </data>
   <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
     <value>Islands in legacy features schema.</value>
+  </data>
+  <data name="IO.ItemIdentityInvalidAlreadyExists" xml:space="preserve">
+    <value>The item identity is invalid or already exists.</value>
+  </data>
+  <data name="IO.ItemNameNeedsExtensionFile" xml:space="preserve">
+    <value>The item name needs the extension of the file.</value>
+  </data>
+  <data name="IO.ItemNameNotPortableFile" xml:space="preserve">
+    <value>The item name is not a portable file name of 1–200 characters.</value>
+  </data>
+  <data name="IO.ItemReachedVersionLimit" xml:space="preserve">
+    <value>The item has reached its version limit.</value>
   </data>
   <data name="IO.KernelNoNativeExchangeObservation" xml:space="preserve">
     <value>The kernel has no native exchange observation service.</value>
@@ -947,6 +1022,9 @@
   </data>
   <data name="IO.MalformedProfilePoint" xml:space="preserve">
     <value>Malformed profile point.</value>
+  </data>
+  <data name="IO.MalformedRecord" xml:space="preserve">
+    <value>Malformed record.</value>
   </data>
   <data name="IO.MalformedRegionCornerPartition" xml:space="preserve">
     <value>Malformed region corner partition.</value>
@@ -1224,8 +1302,20 @@
   <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
     <value>No valid recovery snapshot is available. {0}</value>
   </data>
+  <data name="IO.NoVersion" xml:space="preserve">
+    <value>{0} has no version {1}.</value>
+  </data>
   <data name="IO.NoncanonicalObservedDefinitionGroups" xml:space="preserve">
     <value>Noncanonical observed definition groups.</value>
+  </data>
+  <data name="IO.NotChangeSinceVersion" xml:space="preserve">
+    <value>{0} did not change since version {1}.</value>
+  </data>
+  <data name="IO.NotCheckedOut" xml:space="preserve">
+    <value>{0} is not checked out.</value>
+  </data>
+  <data name="IO.NotReadableCadoryxDocument" xml:space="preserve">
+    <value>{0} is not a readable .cadoryx document: {1}</value>
   </data>
   <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
     <value>Null curve expression payload.</value>
@@ -1290,6 +1380,9 @@
   <data name="IO.OccurrenceTableMissingAssetCatalog" xml:space="preserve">
     <value>Occurrence table missing from asset catalog.</value>
   </data>
+  <data name="IO.OneContentHashTwoLengths" xml:space="preserve">
+    <value>One content hash has two lengths.</value>
+  </data>
   <data name="IO.OpeningSavingContinuedManufacturingAttachments" xml:space="preserve">
     <value>Opening or saving continued manufacturing attachments requires original native history verification.</value>
   </data>
@@ -1329,6 +1422,9 @@
   <data name="IO.OutputExistsReplacementNotRequested" xml:space="preserve">
     <value>Output exists; replacement was not requested.</value>
   </data>
+  <data name="IO.OutputPathFolder" xml:space="preserve">
+    <value>The output path is a folder.</value>
+  </data>
   <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
     <value>Parameter binding table exceeds limits.</value>
   </data>
@@ -1355,6 +1451,27 @@
   </data>
   <data name="IO.PolygonHolesLegacyFeaturesSchema" xml:space="preserve">
     <value>Polygon holes in legacy features schema.</value>
+  </data>
+  <data name="IO.ReasonRequired" xml:space="preserve">
+    <value>A reason is required.</value>
+  </data>
+  <data name="IO.RecordBelongsAnotherVault" xml:space="preserve">
+    <value>The record belongs to another vault.</value>
+  </data>
+  <data name="IO.RecordExceedsSizeLimit" xml:space="preserve">
+    <value>The record exceeds its size limit.</value>
+  </data>
+  <data name="IO.RecordNoItem" xml:space="preserve">
+    <value>The record has no item.</value>
+  </data>
+  <data name="IO.RecordNoValidAuthorUTC" xml:space="preserve">
+    <value>The record has no valid author or UTC time.</value>
+  </data>
+  <data name="IO.RecordNotContinueJournal" xml:space="preserve">
+    <value>The record does not continue the journal.</value>
+  </data>
+  <data name="IO.RecordSha256Mismatch" xml:space="preserve">
+    <value>Record SHA-256 mismatch.</value>
   </data>
   <data name="IO.RecordedRegionConnectionAuthorsCannot" xml:space="preserve">
     <value>Recorded region connection authors cannot appear under a legacy document schema.</value>
@@ -1427,6 +1544,15 @@
   </data>
   <data name="IO.RegionTotalSourceBudgetExceeded" xml:space="preserve">
     <value>Region total source budget exceeded.</value>
+  </data>
+  <data name="IO.RelationNotDeclared" xml:space="preserve">
+    <value>The relation is not declared.</value>
+  </data>
+  <data name="IO.RelationQueryExceedsLimit" xml:space="preserve">
+    <value>The relation query exceeds its limit.</value>
+  </data>
+  <data name="IO.RelationsNestedDeeper" xml:space="preserve">
+    <value>The relations are nested deeper than {0}.</value>
   </data>
   <data name="IO.RepetitionRecipeLegacyFeaturesSchema" xml:space="preserve">
     <value>Repetition recipe in legacy features schema.</value>
@@ -1590,6 +1716,9 @@
   <data name="IO.TruncatedEntry" xml:space="preserve">
     <value>Truncated entry.</value>
   </data>
+  <data name="IO.TruncatedRecord" xml:space="preserve">
+    <value>Truncated record.</value>
+  </data>
   <data name="IO.TypedDatumFieldsLegacyDrawings" xml:space="preserve">
     <value>Typed datum fields in legacy drawings, including explicit nil, are not allowed.</value>
   </data>
@@ -1698,6 +1827,9 @@
   <data name="IO.UnknownMetricThreadPilotCatalog" xml:space="preserve">
     <value>Unknown metric thread pilot catalog.</value>
   </data>
+  <data name="IO.UnknownRecord" xml:space="preserve">
+    <value>Unknown record.</value>
+  </data>
   <data name="IO.UnknownRegionConnectionSectionEncoding" xml:space="preserve">
     <value>Unknown region connection section encoding or version.</value>
   </data>
@@ -1707,6 +1839,9 @@
   <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
     <value>Unknown region section version.</value>
   </data>
+  <data name="IO.UnknownRelationKind" xml:space="preserve">
+    <value>Unknown relation kind.</value>
+  </data>
   <data name="IO.UnknownReportOutput" xml:space="preserve">
     <value>Unknown report output.</value>
   </data>
@@ -1715,6 +1850,9 @@
   </data>
   <data name="IO.UnknownSketchPointOrigin" xml:space="preserve">
     <value>Unknown sketch point origin.</value>
+  </data>
+  <data name="IO.UnreadableRecord" xml:space="preserve">
+    <value>Unreadable record: {0}</value>
   </data>
   <data name="IO.UnreferencedAssetWithoutExtensionSection" xml:space="preserve">
     <value>Unreferenced asset without an extension section.</value>
@@ -1821,10 +1959,67 @@
   <data name="IO.UnsupportedStaticStudyPartition" xml:space="preserve">
     <value>Unsupported static study partition.</value>
   </data>
+  <data name="IO.VaultAlreadyItemNamed" xml:space="preserve">
+    <value>The vault already has an item named {0}.</value>
+  </data>
+  <data name="IO.VaultCreatedEmptyFolder" xml:space="preserve">
+    <value>A vault is created in an empty folder.</value>
+  </data>
+  <data name="IO.VaultDamaged" xml:space="preserve">
+    <value>The vault is damaged: {0}</value>
+  </data>
+  <data name="IO.VaultDamagedMore" xml:space="preserve">
+    <value>The vault is damaged: {0} (and {1} more)</value>
+  </data>
+  <data name="IO.VaultInUseGaveUp" xml:space="preserve">
+    <value>The vault is in use by another process; gave up after {0:0.#} s.</value>
+  </data>
+  <data name="IO.VaultLimitsPositive" xml:space="preserve">
+    <value>Vault limits must be positive.</value>
+  </data>
+  <data name="IO.VaultNoItem" xml:space="preserve">
+    <value>The vault has no item {0}.</value>
+  </data>
+  <data name="IO.VaultReachedItemLimit" xml:space="preserve">
+    <value>The vault has reached its item limit.</value>
+  </data>
+  <data name="IO.VaultReachedRecordLimit" xml:space="preserve">
+    <value>The vault has reached its record limit.</value>
+  </data>
+  <data name="IO.VaultSchemaCapabilitiesVersionNot" xml:space="preserve">
+    <value>The vault has schema {0} or capabilities this version does not know.</value>
+  </data>
+  <data name="IO.VaultWaitingTimeOutRange" xml:space="preserve">
+    <value>The vault waiting time is out of range.</value>
+  </data>
+  <data name="IO.VersionCannotGoReleasedVersion" xml:space="preserve">
+    <value>{0} version {1} cannot go from {2} to {3}; a released version is superseded by a new version.</value>
+  </data>
+  <data name="IO.VersionNewerAlreadyReleased" xml:space="preserve">
+    <value>{0} version {1} is newer and already released.</value>
+  </data>
+  <data name="IO.VersionNoValidContent" xml:space="preserve">
+    <value>The version has no valid content.</value>
+  </data>
+  <data name="IO.VersionNot" xml:space="preserve">
+    <value>{0} version {1} is {2}, not {3}.</value>
+  </data>
+  <data name="IO.VersionNotLatestOne" xml:space="preserve">
+    <value>{0}: version {1} is not the latest one, which is {2}.</value>
+  </data>
+  <data name="IO.VersionNumbersFollowEachOther" xml:space="preserve">
+    <value>Version numbers must follow each other.</value>
+  </data>
+  <data name="IO.VersionRelationsFixed" xml:space="preserve">
+    <value>{0} version {1} is {2}; its relations are fixed.</value>
+  </data>
   <data name="IO.WholeRegionDistanceParameterTargets" xml:space="preserve">
     <value>Whole-region distance parameter targets cannot appear under a legacy document schema.</value>
   </data>
   <data name="IO.WholeRegionParameterTargetsCannot" xml:space="preserve">
     <value>Whole-region parameter targets cannot masquerade as schema2 parameters.</value>
+  </data>
+  <data name="IO.WorkingFilesCannotInsideVault" xml:space="preserve">
+    <value>Working files cannot be inside the vault folder.</value>
   </data>
 </root>
