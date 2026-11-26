@@ -20,10 +20,13 @@ public sealed class ViewerTransformGizmo : IDisposable
     private TransformGizmoPart? hovered;
     private bool disposed;
 
-    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center)
+    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center) : this(viewer, center, GizmoFrame.Identity) { }
+
+    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center, GizmoFrame frame)
     {
         this.viewer = viewer;
         Center = center;
+        Frame = frame;
         try
         {
             for (int axis = 0; axis < 3; axis++)
@@ -38,6 +41,8 @@ public sealed class ViewerTransformGizmo : IDisposable
     }
 
     public ViewerXyz Center { get; private set; }
+    /// <summary>The gizmo's axes in world coordinates; the arrows and rings are drawn and hit along these.</summary>
+    public GizmoFrame Frame { get; private set; }
     public TransformGizmoPart? Hovered => hovered;
 
     /// <summary>Moves the anchor; the parts keep their screen size.</summary>
@@ -47,6 +52,14 @@ public sealed class ViewerTransformGizmo : IDisposable
         Ensure();
         Center = center;
         foreach (var (_, shape, _) in parts) ApplyPersistence(shape);
+    }
+
+    /// <summary>Turns the gizmo to new axes; the parts keep their screen size and anchor.</summary>
+    public void SetFrame(GizmoFrame frame)
+    {
+        Ensure();
+        Frame = frame;
+        foreach (var (_, shape, _) in parts) ApplyOrientation(shape);
     }
 
     /// <summary>The part under the screen point, if any.</summary>
@@ -60,6 +73,7 @@ public sealed class ViewerTransformGizmo : IDisposable
         if (!double.IsFinite(worldPerPixel) || worldPerPixel <= 0) return null;
         (double X, double Y) Project(Vector3d local)
         {
+            local = Frame.ToWorld(local);
             var screen = viewer.WorldToScreen(new(Center.X + local.X * worldPerPixel, Center.Y + local.Y * worldPerPixel, Center.Z + local.Z * worldPerPixel));
             return (screen.X, screen.Y);
         }
@@ -96,6 +110,7 @@ public sealed class ViewerTransformGizmo : IDisposable
             // Display mode 1 = shaded; selection mode -1 keeps the gizmo out of AIS detection entirely.
             viewer.Context.Display(item.AsAIS_InteractiveObject(), 1, -1, false);
             parts.Add((part, shape, color));
+            ApplyOrientation(shape);
         }
         catch { shape?.Dispose(); throw; }
         finally { geometry.Dispose(); }
@@ -106,6 +121,17 @@ public sealed class ViewerTransformGizmo : IDisposable
         using var anchor = new gp_Pnt(Center.X, Center.Y, Center.Z);
         using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_ZoomPers, anchor);
         shape.SetTransformPersistence(persistence);
+    }
+
+    // The parts are built on the world axes around the origin; a rotation-only local transformation turns them to the
+    // frame before the zoom persistence places them at the anchor.
+    private void ApplyOrientation(Handle_AIS_Shape shape)
+    {
+        using var trsf = new gp_Trsf();
+        trsf.SetValues(Frame.X.X, Frame.Y.X, Frame.Z.X, 0, Frame.X.Y, Frame.Y.Y, Frame.Z.Y, 0, Frame.X.Z, Frame.Y.Z, Frame.Z.Z, 0);
+        using var location = new TopLoc_Location(trsf);
+        using var item = shape.Share();
+        viewer.Context.SetLocation(item.AsAIS_InteractiveObject(), location);
     }
 
     private static gp_Pnt Point(Vector3d v) => new(v.X, v.Y, v.Z);

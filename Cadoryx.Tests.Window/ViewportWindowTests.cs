@@ -85,6 +85,61 @@ public sealed partial class EditorWindowTests
         Assert.Null(error);Assert.Null(host.Viewport);
     });
 
+    /// <summary>
+    /// The move/rotate gizmo turns with the part while its ring is dragged, and a gizmo made for a turned part starts on
+    /// the part&apos;s own axes (before 2026-11-26 it always stayed on the world axes).
+    /// </summary>
+    [ViewportFact]
+    public Task TheMoveGizmoTurnsWithARotationAndStartsOnATurnedPartsAxes()=>desktop.Run(async ()=>
+    {
+        Assert.True(SoftwareOpenGl.Load());
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Gizmo"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        var host=new OcctViewportHost(session.Assets);Exception? error=null;host.Error+=(_,e)=>error??=e;
+        var window=new Window{Width=640,Height=480,Content=host,ShowActivated=false};window.Show();
+        try
+        {
+            await Ready(window,host);var viewport=host.Viewport!;
+            var scene=CadScene.FromDocument(session.Snapshot);viewport.SetScene(scene);viewport.FitAll();await HiddenDesktop.Settle(50);
+            var item=Assert.Single(scene.Items);
+            viewport.SetOccurrenceHandles(item.Path,item.BodyId);viewport.Redraw();
+            static Vector3d V(Cadoryx.Rendering.Occt.ViewerXyz v)=>new(v.X,v.Y,v.Z);
+            var start=viewport.OccurrenceGizmoState!.Position;
+            Assert.True((V(start.XDirection)-new Vector3d(1,0,0)).Length<1e-12&&(V(start.Direction)-new Vector3d(0,0,1)).Length<1e-12);
+
+            // Find the knob of the ring that turns about Z, press it and drag it a quarter of the way round the center.
+            var center=viewport.WorldToScreen(V(start.Origin));
+            var ring=new Cadoryx.Rendering.Occt.TransformGizmoPart(Cadoryx.Rendering.Occt.ViewerManipulatorMode.Rotation,2);
+            (int X,int Y)? knob=null;
+            for(int dy=-100;dy<=100&&knob is null;dy+=2)for(int dx=-100;dx<=100;dx+=2)
+                if(viewport.HitTransformGizmo(center.X+dx,center.Y+dy)==ring){knob=(center.X+dx,center.Y+dy);break;}
+            Assert.NotNull(knob);
+            viewport.PointerPressed(0,knob.Value.X,knob.Value.Y,0);
+            int ax=knob.Value.X-center.X,ay=knob.Value.Y-center.Y;
+            var to=(X:center.X-ay,Y:center.Y+ax);
+            viewport.PointerMoved(to.X,to.Y,1,0);
+            var turning=viewport.OccurrenceGizmoState!.Position;
+            Assert.True((V(turning.XDirection)-new Vector3d(1,0,0)).Length>0.5,"The gizmo did not turn while its ring was dragged.");
+            Assert.True(Math.Abs(V(turning.Direction).Dot(new Vector3d(0,0,1))-1)<1e-9,"Turning about Z must keep the Z axis.");
+            double[]? finished=null;viewport.OccurrenceGizmoFinished+=(_,r)=>finished=r.WorldMatrix;
+            viewport.PointerReleased(0,to.X,to.Y,0);
+            Assert.NotNull(finished);
+            var (turn,_)=Cadoryx.Rendering.Occt.OccurrenceGizmoMath.Decompose(finished!);
+            Assert.True((V(turning.XDirection)-turn.Rotation.Rotate(new(1,0,0))).Length<1e-9);
+
+            // Committed as the app does, a gizmo made for the turned part starts on the turned axes.
+            var occurrence=Assert.Single(session.Snapshot.EnumerateOccurrences());
+            await session.ExecuteAsync(DocumentEdits.MoveOccurrence(occurrence.Path,turn*occurrence.WorldTransform));
+            scene=CadScene.FromDocument(session.Snapshot);viewport.SetScene(scene);
+            item=Assert.Single(scene.Items);
+            viewport.SetOccurrenceHandles(item.Path,item.BodyId);viewport.Redraw();
+            var rebuilt=viewport.OccurrenceGizmoState!.Position;
+            Assert.True((V(rebuilt.XDirection)-V(turning.XDirection)).Length<1e-9,"The new gizmo did not take the part orientation.");
+        }
+        finally{host.Dispose();window.Close();}
+        Assert.Null(error);
+    });
+
     [ViewportFact]
     public Task AFaceIsPickedInTheShellWindowAndTheShellIsConfirmed()
     {

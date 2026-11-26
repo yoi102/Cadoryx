@@ -92,4 +92,34 @@ public sealed class TransformGizmoMathTests
             new(new(10,-4,20),new(0,0,-1)),new(new(12,-1,20),new(0,0,-1)));
         Assert.Equal([1,0,0,2,0,1,0,3,0,0,1,0],free.Select(v=>Math.Round(v,9)).ToArray());
     }
+
+    [Fact]
+    public void ATurnedGizmoMovesAndRotatesAlongItsOwnAxesAndTurnsWithTheRotation()
+    {
+        // The occurrence was turned 90 degrees about Z: the gizmo X axis now points along world Y.
+        var frame=GizmoFrame.From(Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.PI/2));
+        Assert.True((frame.X-new Vector3d(0,1,0)).Length<1e-12&&(frame.Y-new Vector3d(-1,0,0)).Length<1e-12);
+        var center=new Vector3d(10,-4,3);var down=new Vector3d(0,0,-1);
+        // Dragging the X arrow by 5 along world Y moves the part 5 along world Y; motion along world X is ignored.
+        var move=TransformGizmoMath.DragMatrix(new(ViewerManipulatorMode.Translation,0),center,down,
+            new(new(10,-4,20),down),new(new(17,1,20),down),frame);
+        Assert.Equal([1,0,0,0,0,1,0,5,0,0,1,0],move.Select(v=>Math.Round(v,9)).ToArray());
+        // The identity frame keeps the old behaviour exactly.
+        Assert.Equal(TransformGizmoMath.DragMatrix(new(ViewerManipulatorMode.Translation,0),center,down,new(new(10,-4,20),down),new(new(17,1,20),down)),
+            TransformGizmoMath.DragMatrix(new(ViewerManipulatorMode.Translation,0),center,down,new(new(10,-4,20),down),new(new(17,1,20),down),GizmoFrame.Identity));
+
+        // Rotating about the gizmo X axis (world Y) by a quarter turn, then turning the frame with that rotation.
+        var turned=GizmoFrame.From(Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2));
+        var rotation=TransformGizmoMath.RotationMatrix(center,turned.X,Math.PI/2);
+        var after=turned.Rotated(rotation);
+        Assert.True((after.X-turned.X).Length<1e-12);
+        Assert.True((after.Y-turned.Z).Length<1e-12);
+        Assert.True((after.Z+turned.Y).Length<1e-12);
+        Assert.Equal(1,after.X.Length,12);Assert.Equal(1,after.Y.Length,12);Assert.Equal(0,after.X.Dot(after.Y),12);
+        Assert.True((after.X.Cross(after.Y)-after.Z).Length<1e-12);
+        // Many small turns stay orthonormal.
+        var drift=GizmoFrame.Identity;var step=TransformGizmoMath.RotationMatrix(Vector3d.Zero,new Vector3d(1,2,3).Normalized(),0.001);
+        for(int i=0;i<20000;i++)drift=drift.Rotated(step);
+        Assert.Equal(1,drift.Z.Length,9);Assert.Equal(0,drift.X.Dot(drift.Z),9);
+    }
 }

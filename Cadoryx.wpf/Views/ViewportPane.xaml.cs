@@ -843,7 +843,22 @@ public partial class ViewportPane
             vm.Session.Snapshot.Bodies.TryGetValue(bodyId,out var body)&&
             body.Producer is {} producer&&vm.Session.Snapshot.Features.TryGetValue(producer,out var feature)&&
             PrimitiveRecipes.IsPrimitive(feature.Recipe);
-        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly);
+        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly,GizmoOrientation(vm,path,focusBody,bodyOnly));
+    }
+
+    // A primitive moved on its own keeps its turn in the recipe placement, not in the occurrence, so the gizmo
+    // axes are the occurrence rotation followed by that placement; otherwise the scene item's rotation is used.
+    private static Quaterniond? GizmoOrientation(CadDocumentViewModel vm,OccurrencePath? path,BodyId? focusBody,bool bodyOnly)
+    {
+        if(path is null||!bodyOnly||focusBody is not {} bodyId)return null;
+        var snapshot=vm.Session.Snapshot;
+        if(!snapshot.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} producer||
+           !snapshot.Features.TryGetValue(producer,out var feature)||!PrimitiveRecipes.IsPrimitive(feature.Recipe))return null;
+        var item=vm.Scene.Items.FirstOrDefault(i=>i.Path.Equals(path)&&i.BodyId==bodyId);
+        if(item is null)return null;
+        var occurrence=snapshot.EnumerateOccurrences().FirstOrDefault(o=>o.Path.Equals(path));
+        if(occurrence is null)return null;
+        return occurrence.WorldTransform.Rotation*PrimitiveRecipes.Placement(feature.Recipe).Rotation;
     }
     private async void OnOccurrenceGizmoFinished(object? sender,
         (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)

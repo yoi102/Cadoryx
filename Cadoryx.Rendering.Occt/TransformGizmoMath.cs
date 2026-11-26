@@ -13,6 +13,31 @@ public readonly record struct TransformGizmoPart(ViewerManipulatorMode Mode,int 
 public readonly record struct GizmoRay(Vector3d Origin,Vector3d Direction);
 
 /// <summary>
+/// The gizmo's orientation: its X, Y and Z axes in world coordinates (orthonormal, right-handed). The gizmo follows the
+/// orientation of the occurrence it moves, so its arrows and rings stay on the part's own axes after a rotation.
+/// </summary>
+public readonly record struct GizmoFrame(Vector3d X,Vector3d Y,Vector3d Z)
+{
+    public static GizmoFrame Identity=>new(new(1,0,0),new(0,1,0),new(0,0,1));
+    public static GizmoFrame From(Quaterniond rotation)=>
+        new(rotation.Rotate(new(1,0,0)),rotation.Rotate(new(0,1,0)),rotation.Rotate(new(0,0,1)));
+    public Vector3d Axis(int axis)=>axis switch{0=>X,1=>Y,2=>Z,_=>throw new ArgumentOutOfRangeException(nameof(axis))};
+    /// <summary>Maps a gizmo-local vector to world coordinates.</summary>
+    public Vector3d ToWorld(Vector3d local)=>X*local.X+Y*local.Y+Z*local.Z;
+    /// <summary>The frame turned by the rotation part of a row-major 3x4 world matrix.</summary>
+    public GizmoFrame Rotated(double[] matrix)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        if(matrix.Length!=12)throw new ArgumentException("Expected a 3x4 matrix.",nameof(matrix));
+        Vector3d Turn(Vector3d v)=>new(matrix[0]*v.X+matrix[1]*v.Y+matrix[2]*v.Z,
+            matrix[4]*v.X+matrix[5]*v.Y+matrix[6]*v.Z,matrix[8]*v.X+matrix[9]*v.Y+matrix[10]*v.Z);
+        // Re-orthonormalize so repeated drags cannot accumulate drift.
+        var x=Turn(X).Normalized();var y=Turn(Y);y=(y-x*x.Dot(y)).Normalized();
+        return new(x,y,x.Cross(y));
+    }
+}
+
+/// <summary>
 /// Layout, screen-space hit testing and drag math of the combined move/rotate gizmo. The gizmo is drawn with
 /// zoom persistence, so its layout is in screen pixels around the anchor: axis arrows move along an axis, the
 /// quarter arcs and their round knobs rotate about the axis perpendicular to the arc, the small square on an axis
@@ -145,12 +170,16 @@ public static class TransformGizmoMath
     }
 
     /// <summary>The world matrix for dragging <paramref name="part"/>; <paramref name="viewDirection"/> is used by the free handle.</summary>
-    public static double[] DragMatrix(TransformGizmoPart part,Vector3d center,Vector3d viewDirection,GizmoRay start,GizmoRay current)=>part switch
+    public static double[] DragMatrix(TransformGizmoPart part,Vector3d center,Vector3d viewDirection,GizmoRay start,GizmoRay current)=>
+        DragMatrix(part,center,viewDirection,start,current,GizmoFrame.Identity);
+
+    /// <summary>As above, with the gizmo's axes taken from <paramref name="frame"/>.</summary>
+    public static double[] DragMatrix(TransformGizmoPart part,Vector3d center,Vector3d viewDirection,GizmoRay start,GizmoRay current,GizmoFrame frame)=>part switch
     {
-        {Mode:ViewerManipulatorMode.Translation} p=>TranslationMatrix(AxisTranslation(center,Axis(p.Axis),start,current)),
+        {Mode:ViewerManipulatorMode.Translation} p=>TranslationMatrix(AxisTranslation(center,frame.Axis(p.Axis),start,current)),
         {Mode:ViewerManipulatorMode.TranslationPlane,IsFree:true}=>TranslationMatrix(PlaneTranslation(center,viewDirection,start,current)),
-        {Mode:ViewerManipulatorMode.TranslationPlane} p=>TranslationMatrix(PlaneTranslation(center,Axis(p.Axis),start,current)),
-        {Mode:ViewerManipulatorMode.Rotation} p=>RotationMatrix(center,Axis(p.Axis),RotationAngle(center,Axis(p.Axis),start,current)),
+        {Mode:ViewerManipulatorMode.TranslationPlane} p=>TranslationMatrix(PlaneTranslation(center,frame.Axis(p.Axis),start,current)),
+        {Mode:ViewerManipulatorMode.Rotation} p=>RotationMatrix(center,frame.Axis(p.Axis),RotationAngle(center,frame.Axis(p.Axis),start,current)),
         _=>throw new ArgumentOutOfRangeException(nameof(part))
     };
 }

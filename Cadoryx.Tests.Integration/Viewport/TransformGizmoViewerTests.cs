@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Cadoryx.Db;
 using Cadoryx.NativeOcct;
 using Cadoryx.Rendering.Occt;
 using Xunit;
@@ -53,6 +54,73 @@ public sealed class TransformGizmoViewerTests
             Assert.Equal(ViewerRenderingHealth.Healthy, viewer.GetRenderingHealth());
         }
         finally { DestroyWindow(hwnd); }
+    }
+
+    [Fact]
+    public void ATurnedGizmoIsDrawnAndHitAlongItsOwnAxes()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateWindowExW(0, "STATIC", "Cadoryx gizmo frame test", 0x80000000, 0, 0, 480, 360, 0, 0, 0, 0);
+        Assert.NotEqual(0, hwnd);
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            viewer.SetBackgroundGradient(new(0.1, 0.1, 0.1), new(0.1, 0.1, 0.1));
+            viewer.SetProjection(ViewerProjection.Axonometric);
+            using (var maker = new global::OCCT.BRepPrimAPI_MakeBox(40, 30, 20))
+            using (var box = maker.Shape())
+                viewer.DisplayInMode(box, ViewerDisplayMode.Wireframe);
+            viewer.FitAll();
+            var anchor = new ViewerXyz(20, 15, 10);
+            var turned = GizmoFrame.From(Quaterniond.FromAxisAngle(Vector3d.UnitZ, Math.PI / 2));
+
+            // Walk outward along the screen direction of world +Y and keep the last point still on a translation arrow.
+            (int X, int Y, TransformGizmoPart? Part, (byte R, byte G, byte B) Color) Probe(ViewerTransformGizmo gizmo, string name)
+            {
+                viewer.Redraw();
+                var c = viewer.WorldToScreen(anchor);
+                var far = viewer.WorldToScreen(new(anchor.X, anchor.Y + 1000, anchor.Z));
+                double dx = far.X - c.X, dy = far.Y - c.Y, length = Math.Sqrt(dx * dx + dy * dy);
+                (int X, int Y) last = (c.X, c.Y);
+                for (int step = 12; step < 140; step++)
+                {
+                    int x = (int)Math.Round(c.X + dx / length * step), y = (int)Math.Round(c.Y + dy / length * step);
+                    if (gizmo.Hit(x, y) is { Mode: ViewerManipulatorMode.Translation }) last = (x, y);
+                }
+                // The cone runs from 72 to 92 of the 92-pixel arrow and is widest at its base; 83 % of the way out lies
+                // inside it with a few pixels to spare (the tip itself is too thin to sample).
+                int px = (int)Math.Round(c.X + (last.X - c.X) * 0.83), py = (int)Math.Round(c.Y + (last.Y - c.Y) * 0.83);
+                string file = Path.Combine(Path.GetTempPath(), "cadoryx-gizmo-frame-" + name + "-" + Guid.NewGuid().ToString("N") + ".bmp");
+                try { viewer.SaveScreenshot(file); return (px, py, gizmo.Hit(px, py), Pixel(file, px, py)); }
+                finally { File.Delete(file); }
+            }
+
+            (int X, int Y, TransformGizmoPart? Part, (byte R, byte G, byte B) Color) straight, rotated;
+            using (var gizmo = new ViewerTransformGizmo(viewer, anchor)) straight = Probe(gizmo, "straight");
+            using (var gizmo = new ViewerTransformGizmo(viewer, anchor, turned))
+            {
+                Assert.Equal(turned, gizmo.Frame);
+                rotated = Probe(gizmo, "turned");
+            }
+            Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.Translation, 1), straight.Part);
+            Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.Translation, 0), rotated.Part);
+            // The Y arrow is green, the X arrow red: the turned gizmo draws its red X arrow where world +Y points.
+            Assert.True(straight.Color.G > straight.Color.R + 30, $"straight {straight.Color}");
+            Assert.True(rotated.Color.R > rotated.Color.G + 30, $"turned {rotated.Color}");
+            Assert.Equal(ViewerRenderingHealth.Healthy, viewer.GetRenderingHealth());
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
+    // Reads one pixel of an uncompressed 24- or 32-bit BMP (screen coordinates, origin top-left).
+    private static (byte R, byte G, byte B) Pixel(string bmp, int x, int y)
+    {
+        var data = File.ReadAllBytes(bmp);
+        int offset = BitConverter.ToInt32(data, 10), width = BitConverter.ToInt32(data, 18), height = BitConverter.ToInt32(data, 22);
+        int bytes = BitConverter.ToInt16(data, 28) / 8, stride = (width * bytes + 3) & ~3;
+        int row = height > 0 ? height - 1 - y : y;
+        int at = offset + row * stride + x * bytes;
+        return (data[at + 2], data[at + 1], data[at]);
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
