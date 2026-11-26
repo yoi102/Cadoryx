@@ -88,7 +88,7 @@ public partial class GuidedEditorViewModel
             }
             Status=SupportFaces.Count==0?Text("GuidedSupportNoFaces","The body has no face with an exact B-spline form."):"";
         }
-        catch(Exception e)when(e is CadValidationException or NotSupportedException or InvalidOperationException){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e)when(e is CadValidationException or NotSupportedException or InvalidOperationException){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
 
     /// <summary>The kind of a copied face in words; the kernel names it after its surface class (Plane, BSplineSurface, …).</summary>

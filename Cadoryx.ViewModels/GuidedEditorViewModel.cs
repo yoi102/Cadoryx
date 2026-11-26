@@ -235,7 +235,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
     private void OnDetached(object? sender,EventArgs e){IsStale=true;Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}
     public event EventHandler? CloseRequested;
     private void Edit(Action edit)
-    {if(!CanEdit)return;try{edit();Status="";Edited();}catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}}
+    {if(!CanEdit)return;try{edit();Status="";Edited();}catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}}
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddEdge()=>Edit(()=>
     {
         if(pathSource is not {} id||SelectedAvailableEdge is not {} edge)throw new CadValidationException(Strings.GuidedChoosePath);
@@ -319,14 +319,14 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
             prepared=candidate;Status=Strings.ParameterPreviewReady;
         }
         catch(OperationCanceledException){if(!IsStale)Status="";}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

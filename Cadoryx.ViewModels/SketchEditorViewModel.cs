@@ -199,7 +199,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     private static string ErrorMessage(Exception ex)=>ex.Data["SketchCorner.Message"] is string key?
         string.Format(Strings.ResourceManager.GetString(key,Strings.Culture)??ex.Message,ex.Data["SketchCorner.Argument"]):
         ex.Data["SketchCurve.Message"] is string curveKey?Strings.ResourceManager.GetString(curveKey,Strings.Culture)??ex.Message:
-        ex.Data["SketchContact.Message"] is string contactKey?Strings.ResourceManager.GetString(contactKey,Strings.Culture)??ex.Message:ex.Message;
+        ex.Data["SketchContact.Message"] is string contactKey?Strings.ResourceManager.GetString(contactKey,Strings.Culture)??ex.Message:CadMessageText.Of(ex);
     public void MovePoint(SketchEntityId point,Point2d position)=>Mutate(d=>d.MovePoint(point,position));
     [RelayCommand] private void ApplyFillet()
     {
@@ -359,13 +359,13 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         try
         {
             bool dwg=Path.GetExtension(path).Equals(".dwg",StringComparison.OrdinalIgnoreCase);
-            if(!dwg&&new FileInfo(path).Length>256L*1024*1024)throw new CadValidationException("The DXF file is too large.");
+            if(!dwg&&new FileInfo(path).Length>256L*1024*1024)throw CadMessage.Failure("Ui.DxfFileTooLarge","The DXF file is too large.");
             var content=dwg?Cadoryx.Dwg.SketchDwgImport.Read(path):SketchDxfImport.Read(File.ReadAllText(path));int added=0;
             Mutate(d=>added=SketchDxfImport.Apply(d,content));
             if(added>0)Status=string.Format(Strings.ResourceManager.GetString("SketchDxfImported",Strings.Culture)??"Imported {0} entities ({1}).",added,content.Unit)+
                 (content.Skipped.IsEmpty?"":" "+string.Format(Strings.ResourceManager.GetString("SketchDxfSkipped",Strings.Culture)??"Left out: {0}.",content.SkippedText));
         }
-        catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=error.Message;}
+        catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=CadMessageText.Of(error);}
     }
     [RelayCommand] private void DeleteEntities()=>Mutate(d=>d.RemoveEntities(SelectedEntities.ToArray()));
     [RelayCommand] private void ToggleConstruction()
@@ -413,7 +413,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             "Radius"=>new RadiusConstraint(id,a,DimensionValue),"Diameter"=>new RadiusConstraint(id,a,DimensionValue/2),"EqualRadius"=>new EqualRadiusConstraint(id,a,b),
             "Tangent"=>Sketch.Lines.Any(l=>l.Id==a)&&Sketch.Circles.Any(c=>c.Id==b)?new TangentConstraint(id,a,b):
                 Sketch.Lines.Any(l=>l.Id==b)&&Sketch.Circles.Any(c=>c.Id==a)?new TangentConstraint(id,b,a):
-                throw new CadValidationException("Tangency requires one line and one circle."),
+                throw CadMessage.Failure("Ui.TangencyNeedsLineAndCircle","Tangency requires one line and one circle."),
             "EndpointTangent"=>new EndpointTangentConstraint(id,a,b,SketchEndpointTangency.CommonEndpoint(Sketch,a,b)),
             "EndpointCurvature"=>SelectedEntities.Count==2?new EndpointCurvatureConstraint(id,a,b,SketchEndpointCurvature.CommonEndpoint(Sketch,a,b)):throw new CadValidationException(CurvatureText("EndpointCurvatureHint")),
             "CircularContact"=>SelectedEntities.Count==2?new CircularContactConstraint(id,a,b,ContactBranch):throw new CadValidationException(Strings.ContactInvalidTargets),
@@ -569,7 +569,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.EditSketch));
             document.SelectedSketchId=Sketch.Id;document.SelectedTargetPart=Sketch.PartId;document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);
         }
-        catch(Exception ex){Invalidate();IsStale=true;Status=ex.Message;}
+        catch(Exception ex){Invalidate();IsStale=true;Status=CadMessageText.Of(ex);}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

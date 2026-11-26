@@ -12,4 +12,196 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Ui.ActiveDocumentClosing" xml:space="preserve">
+    <value>アクティブなドキュメントは閉じられているか、切り離されています。</value>
+  </data>
+  <data name="Ui.ActiveDocumentNotEditable" xml:space="preserve">
+    <value>アクティブなドキュメントは編集できません。</value>
+  </data>
+  <data name="Ui.AnalyticDatumResolverUnavailable" xml:space="preserve">
+    <value>解析的基準リゾルバーは使用できません。</value>
+  </data>
+  <data name="Ui.AssemblyDatumKernelMissing" xml:space="preserve">
+    <value>現在の幾何カーネルでは、アセンブリの解析的な基準を求められません。</value>
+  </data>
+  <data name="Ui.AttachmentChangedWhileLoading" xml:space="preserve">
+    <value>読み込み中に添付ファイルが変更されました。</value>
+  </data>
+  <data name="Ui.AttachmentSizeRange" xml:space="preserve">
+    <value>添付ファイルのサイズは 1 バイトから {0} MB の間にしてください。</value>
+  </data>
+  <data name="Ui.BodySelectionChangedDuringManipulation" xml:space="preserve">
+    <value>操作中にボディの選択が変更されました。</value>
+  </data>
+  <data name="Ui.ChooseSupportedModelingTool" xml:space="preserve">
+    <value>サポートされているモデリング ツールを選択してください。</value>
+  </data>
+  <data name="Ui.CloseEdgePickerFirst" xml:space="preserve">
+    <value>先に既存のエッジ ピッカーを閉じてください。</value>
+  </data>
+  <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
+    <value>基準の要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.DeleteContentBeforeTypeChange" xml:space="preserve">
+    <value>種類を変更する前に古い内容を削除してください。</value>
+  </data>
+  <data name="Ui.DialogAlreadyOpen" xml:space="preserve">
+    <value>すでにダイアログが開いています。</value>
+  </data>
+  <data name="Ui.DocumentChangedDuringManipulation" xml:space="preserve">
+    <value>操作中にドキュメントが変更されました。インスタンスを選び直してください。</value>
+  </data>
+  <data name="Ui.DocumentChangedWhilePickingDatum" xml:space="preserve">
+    <value>選択中にドキュメントが変更されました。基準を選び直してください。</value>
+  </data>
+  <data name="Ui.DrawingAttachmentResolverUnavailable" xml:space="preserve">
+    <value>正確な図面関連付けリゾルバーは使用できません。</value>
+  </data>
+  <data name="Ui.DxfFileTooLarge" xml:space="preserve">
+    <value>DXF ファイルが大きすぎます。</value>
+  </data>
+  <data name="Ui.EnterXyzMillimeters" xml:space="preserve">
+    <value>X、Y、Z を mm で入力してください。</value>
+  </data>
+  <data name="Ui.ExchangeReaderExited" xml:space="preserve">
+    <value>交換ファイルの読み取りプロセスが終了しました ({0})。</value>
+  </data>
+  <data name="Ui.ExchangeReaderStartFailed" xml:space="preserve">
+    <value>交換ファイルの読み取りプロセスを開始できませんでした。</value>
+  </data>
+  <data name="Ui.FiniteContactRequestTooLarge" xml:space="preserve">
+    <value>有限接触の要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.HoleResolverUnavailable" xml:space="preserve">
+    <value>現在の製造穴リゾルバーは使用できません。</value>
+  </data>
+  <data name="Ui.InteractiveConstructionCannotStart" xml:space="preserve">
+    <value>現在のドキュメントの状態では、対話的な作成を開始できません。</value>
+  </data>
+  <data name="Ui.InvalidHandleDimension" xml:space="preserve">
+    <value>ハンドルの寸法が無効です。</value>
+  </data>
+  <data name="Ui.KernelCannotClassifyRegions" xml:space="preserve">
+    <value>現在のカーネルでは、これらの正確な領域を分類できません。</value>
+  </data>
+  <data name="Ui.KernelCannotResolveModelFaces" xml:space="preserve">
+    <value>このカーネルでは正確なモデル面を解決できません。</value>
+  </data>
+  <data name="Ui.KernelNoAnalyticDatumResolver" xml:space="preserve">
+    <value>カーネルに解析的基準リゾルバーがありません。</value>
+  </data>
+  <data name="Ui.KernelNoFaceEditResolver" xml:space="preserve">
+    <value>カーネルにネイティブの面編集リゾルバーがありません。</value>
+  </data>
+  <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
+    <value>カーネルは履歴の診断をサポートしていません。</value>
+  </data>
+  <data name="Ui.ModelRequestTooLarge" xml:space="preserve">
+    <value>モデルの要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.NestedProfileTooManyRegions" xml:space="preserve">
+    <value>入れ子のプロファイルに領域が多すぎます。</value>
+  </data>
+  <data name="Ui.NoVaultOpen" xml:space="preserve">
+    <value>開いている保管庫がありません。</value>
+  </data>
+  <data name="Ui.PastedImageTooLarge" xml:space="preserve">
+    <value>貼り付けた画像が 8 MB を超えています。</value>
+  </data>
+  <data name="Ui.PickedFaceChanged" xml:space="preserve">
+    <value>選択した面が変更されました。もう一度選択してください。</value>
+  </data>
+  <data name="Ui.PlanarSizeResolverUnavailable" xml:space="preserve">
+    <value>元の 2 面平面サイズ リゾルバーは使用できません。</value>
+  </data>
+  <data name="Ui.RefreshStaleDrawingReferences" xml:space="preserve">
+    <value>出力する前に、古くなった図面の参照を更新するか選び直してください。</value>
+  </data>
+  <data name="Ui.RegionSourceRequestTooLarge" xml:space="preserve">
+    <value>領域ソースの要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.RegionTouchesOuterBoundary" xml:space="preserve">
+    <value>スケッチ領域が選択した外側の境界に接しているか交差しています。</value>
+  </data>
+  <data name="Ui.RegionsTouchSelectBoundaries" xml:space="preserve">
+    <value>スケッチ領域が接しているか交差しています。境界を明示的に選択してください。</value>
+  </data>
+  <data name="Ui.ScalingNeedsBoxOrCylinder" xml:space="preserve">
+    <value>拡大縮小には、一意の直方体または円柱のフィーチャーが 1 つ必要です。</value>
+  </data>
+  <data name="Ui.SelectCurrentLocalFeature" xml:space="preserve">
+    <value>編集する現在のローカル フィーチャー出力を選択してください。</value>
+  </data>
+  <data name="Ui.SelectDimension" xml:space="preserve">
+    <value>寸法を選択してください。</value>
+  </data>
+  <data name="Ui.SelectDisplayUnit" xml:space="preserve">
+    <value>表示単位を選択してください。</value>
+  </data>
+  <data name="Ui.SelectOriginStyle" xml:space="preserve">
+    <value>原点のスタイルを選択してください。</value>
+  </data>
+  <data name="Ui.SelectReferenceInstance" xml:space="preserve">
+    <value>参照インスタンスを選択してください。</value>
+  </data>
+  <data name="Ui.SelectSameTypeAnnotation" xml:space="preserve">
+    <value>編集する同じ種類の注記を選択してください。</value>
+  </data>
+  <data name="Ui.SelectSheetContentToReplace" xml:space="preserve">
+    <value>置き換えるシートの内容を選択してください。</value>
+  </data>
+  <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
+    <value>ビューと正確な関連付け先を選択してください。</value>
+  </data>
+  <data name="Ui.SelectViewAndFirstDatum" xml:space="preserve">
+    <value>ビューと 1 つ目の基準を選択してください。</value>
+  </data>
+  <data name="Ui.SelectWorkPlane" xml:space="preserve">
+    <value>作業平面を選択してください。</value>
+  </data>
+  <data name="Ui.SketchContactRequestTooLarge" xml:space="preserve">
+    <value>スケッチ接触の要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.SketchCurvatureRequestTooLarge" xml:space="preserve">
+    <value>スケッチ曲率の要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.SketchFaceNeedsFeature" xml:space="preserve">
+    <value>スケッチを配置できるのは、モデル化されたフィーチャーの面だけです。</value>
+  </data>
+  <data name="Ui.SketchOffsetRequestTooLarge" xml:space="preserve">
+    <value>スケッチ オフセットの要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.SketchRelationRequestTooLarge" xml:space="preserve">
+    <value>スケッチ関係の要求が入力の上限を超えています。</value>
+  </data>
+  <data name="Ui.TangencyNeedsLineAndCircle" xml:space="preserve">
+    <value>正接には直線 1 本と円 1 つが必要です。</value>
+  </data>
+  <data name="Ui.TangentArcStartOnLine" xml:space="preserve">
+    <value>接線円弧は直線の端点から始めます。</value>
+  </data>
+  <data name="Ui.TextHeightPositive" xml:space="preserve">
+    <value>文字の高さは正の値にしてください。</value>
+  </data>
+  <data name="Ui.TextOutlinesUnavailable" xml:space="preserve">
+    <value>ここでは文字のアウトラインを使用できません。</value>
+  </data>
+  <data name="Ui.TextTooLongForSketch" xml:space="preserve">
+    <value>文字が長すぎて 1 つのスケッチに収まりません。分割してください。</value>
+  </data>
+  <data name="Ui.TypeTextFirst" xml:space="preserve">
+    <value>先に文字を入力してください。</value>
+  </data>
+  <data name="Ui.UnexpectedPlacementScaling" xml:space="preserve">
+    <value>配置の変換に予期しない拡大縮小があります。</value>
+  </data>
+  <data name="Ui.UnknownViewportDisplayMode" xml:space="preserve">
+    <value>不明なビューポート表示モードです。</value>
+  </data>
+  <data name="Ui.UnsupportedAttachmentType" xml:space="preserve">
+    <value>この種類の添付ファイルには対応していません。</value>
+  </data>
+  <data name="Ui.ViewportCameraUnavailable" xml:space="preserve">
+    <value>ビューポートのカメラを使用できません。</value>
+  </data>
 </root>

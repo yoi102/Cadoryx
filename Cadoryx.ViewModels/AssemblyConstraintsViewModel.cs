@@ -187,12 +187,12 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     private Vector3d SecondaryAxis=>new(SecondaryAxisX,SecondaryAxisY,SecondaryAxisZ);
     [RelayCommand] private void PickReferenceDatum()
     {
-        pickingReference=true;Status="Pick one analytic face or circular edge in the viewport.";
+        pickingReference=true;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
         DatumPickRequested?.Invoke(this,DatumPickKind);
     }
     [RelayCommand] private void PickMovingDatum()
     {
-        pickingReference=false;Status="Pick one analytic face or circular edge in the viewport.";
+        pickingReference=false;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
         DatumPickRequested?.Invoke(this,DatumPickKind);
     }
     public async Task ReceiveDatumPickAsync(OccurrencePath path,BodyId body,int index,string fingerprint)
@@ -200,19 +200,19 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         try
         {
             if(document.GeometryKernel is not IAssemblyDatumResolver resolver)
-                throw new CadValidationException("The active geometry kernel cannot resolve analytic assembly datums.");
+                throw CadMessage.Failure("Ui.AssemblyDatumKernelMissing","The active geometry kernel cannot resolve analytic assembly datums.");
             var snapshot=document.Session.Snapshot;
             var datum=await resolver.ResolveAssemblyDatumAsync(snapshot,path,body,index,fingerprint,
                 document.Session.Assets);
             if(document.Session.Snapshot.StateId!=snapshot.StateId)
-                throw new CadValidationException("The document changed while picking; reselect the datum.");
+                throw CadMessage.Failure("Ui.DocumentChangedWhilePickingDatum","The document changed while picking; reselect the datum.");
             if(pickingReference)
             {referenceDatum=datum;ReferenceDatumLabel=$"{datum.Geometry} · {path} · #{index}";}
             else
             {movingDatum=datum;MovingDatumLabel=$"{datum.Geometry} · {path} · #{index}";}
-            Status="Datum selected. Pick the other side, then create the relation.";
+            Status=Label("AssemblyDatumPickedPickOther","Datum selected. Pick the other side, then create the relation.");
         }
-        catch(Exception error){Status=error.Message;document.Report(error);}
+        catch(Exception error){Status=CadMessageText.Of(error);document.Report(error);}
     }
     public void ReportDatumPickFailure(string message)=>Status=message;
     [RelayCommand] private async Task AddDatumRelationAsync()
@@ -294,7 +294,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             preparedSolve=plan;solvePreviewState=snapshot.StateId;solvePreviewGeneration=generation;HasSolvePreview=true;
         }
         catch(OperationCanceledException){Status=Strings.AssemblySolvePreviewCanceled;}
-        catch(Exception error){Status=error.Message;document.Report(error);}
+        catch(Exception error){Status=CadMessageText.Of(error);document.Report(error);}
         finally{if(ReferenceEquals(solvePreviewCancellation,cancel))solvePreviewCancellation=null;IsBusy=false;}
     }
     [RelayCommand] private async Task ConfirmSolveAsync()
@@ -320,7 +320,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             ?AssemblyConstraintCommands.Retarget(row.Id,path)
             :SelectedReference is {} reference
                 ?AssemblyConstraintCommands.Retarget(row.Id,reference.Path,path)
-                :throw new CadValidationException("Select a reference instance."));
+                :throw CadMessage.Failure("Ui.SelectReferenceInstance","Select a reference instance."));
     }
     [RelayCommand] private async Task ToggleAsync()
     {
@@ -335,7 +335,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     private async Task ExecuteAsync(ICadDocumentCommand command)
     {
         try{IsBusy=true;await document.Session.ExecuteAsync(command);Status="";}
-        catch(Exception ex){Status=ex.Message;document.Report(ex);}
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     public void Dispose()

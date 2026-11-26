@@ -26,13 +26,13 @@ public partial class DocumentReviewViewModel
         try
         {
             CaptureCamerasRequested?.Invoke(this,EventArgs.Empty);
-            if(document.Camera is not {} c)throw new CadValidationException("Viewport camera is unavailable.");
+            if(document.Camera is not {} c)throw CadMessage.Failure("Ui.ViewportCameraUnavailable","Viewport camera is unavailable.");
             var b=new ReviewBookmark(Guid.NewGuid(),BookmarkName,Persist(c),SecondaryCamera is {} second?Persist(second):null,
                 SplitView,Section.Enabled,(int)Section.Axis,Section.OffsetMm,Section.Reverse,Section.SlabThicknessMm,visibility.CaptureHidden(),visibility.CaptureIsolated());
             await ReviewEditAsync(new EditDocumentCommand(R("SaveBookmark"),s=>s with{ReviewBookmarks=s.ReviewBookmarks.Add(b.Id,b)}));
             SelectedBookmark=BookmarkRows.FirstOrDefault(x=>x.Id==b.Id);
         }
-        catch(Exception ex){ReviewStatus=ex.Message;document.Report(ex);}
+        catch(Exception ex){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}
     }
     [RelayCommand] private void RestoreBookmark()
     {

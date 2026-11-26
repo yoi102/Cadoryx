@@ -194,13 +194,13 @@ public partial class DatumEditorViewModel
     {
         if(!CanEdit)return;
         try{var a=AxisRecipe(SelectedAxis?.Axis.Id??Guid.NewGuid());if(SelectedAxis is {} old){if(old.Axis.PartId!=a.PartId)throw new CadValidationException(Strings.WrongReferenceContext);a=Authored(a,old.Axis);Axes.Remove(old);}Axes.Add(new(a));RefreshConstructionSources();SelectedAxis=Axes.Single(r=>r.Axis.Id==a.Id);Status=Strings.DatumHint;Invalidate();}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
     [RelayCommand] private void ApplyPoint()
     {
         if(!CanEdit)return;
         try{var p=PointRecipe(SelectedPoint?.Point.Id??Guid.NewGuid());if(SelectedPoint is {} old){if(old.Point.PartId!=p.PartId)throw new CadValidationException(Strings.WrongReferenceContext);p=Authored(p,old.Point);Points.Remove(old);}Points.Add(new(p));RefreshConstructionSources();SelectedPoint=Points.Single(r=>r.Point.Id==p.Id);Status=Strings.DatumHint;Invalidate();}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
     [RelayCommand] private void DeleteAxis(){if(!CanEdit||SelectedAxis is not {} a)return;Axes.Remove(a);NewAxis();RefreshSources();}
     [RelayCommand] private void DeletePoint(){if(!CanEdit||SelectedPoint is not {} p)return;Points.Remove(p);NewPoint();RefreshSources();}
@@ -213,7 +213,7 @@ public partial class DatumEditorViewModel
     private void SetPrimary(DatumPlaneSource source)
     {var choice=Sources.FirstOrDefault(c=>c.Source==source);if(choice is null){choice=new(source,Strings.DatumIndependent+" · "+(source.Exact is {} e?Evidence(e):source.Kind.ToString()));Sources.Add(choice);}Primary=choice;}
     [RelayCommand] private void UsePickedPlane()
-    {if(!CanEdit||pickedPlane is null)return;try{SetPrimary(DatumPlaneSource.Face(pickedPlane,PlaneSourceFrame.Value));Invalidate();}catch(Exception e){Status=e.Message;}}
+    {if(!CanEdit||pickedPlane is null)return;try{SetPrimary(DatumPlaneSource.Face(pickedPlane,PlaneSourceFrame.Value));Invalidate();}catch(Exception e){Status=CadMessageText.Of(e);}}
     [RelayCommand] private void UseIndependentPlane(){if(CanEdit)SetPrimary(DatumPlaneSource.Independent(PlaneSourceFrame.Value));}
     [RelayCommand] private void UseAxisNormal()
     {if(!CanEdit||NormalAxis?.Id is not {} id)return;SetPrimary(DatumPlaneSource.Normal(id,NormalPoint?.Id));}
@@ -224,7 +224,7 @@ public partial class DatumEditorViewModel
         try
         {
             if(selection.FeatureId!=NativeSource!.Feature||selection.DocumentId!=Snapshot.Id||selection.Kind!=(PickEdges?HistoryShapeKind.Edge:HistoryShapeKind.Face))throw new CadValidationException(Strings.WrongReferenceContext);
-            if(kernel is not IDatumGeometryResolver resolver)throw new NotSupportedException("Kernel has no analytic datum resolver.");
+            if(kernel is not IDatumGeometryResolver resolver)throw new CadMessage("Ui.KernelNoAnalyticDatumResolver","Kernel has no analytic datum resolver.").On(new NotSupportedException("Kernel has no analytic datum resolver."));
             var result=await resolver.ResolveDatumGeometryAsync(Snapshot,selection,Assets,cancel.Token);
             if(disposed||IsStale||cancel.IsCancellationRequested||document.Session.Generation!=generation)return;
             loading=true;
@@ -238,7 +238,7 @@ public partial class DatumEditorViewModel
             NotifyConstruction();Status=Strings.DatumNativeHint;SceneChanged?.Invoke(this,EventArgs.Empty);
         }
         catch(OperationCanceledException){if(!IsStale)Status=Strings.DatumNativeHint;}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
 }

@@ -83,7 +83,7 @@ public sealed partial class SketchRegionSourceSelectionViewModel:ObservableObjec
         }
         catch(OperationCanceledException){if(!disposed)Status=Strings.CanceledStatus;}
         catch(Exception error) when(error is CadValidationException or NotSupportedException or InvalidOperationException)
-        {if(disposed)return;Status=error.Data["RegionReselect.ParameterGuard"] is true?Strings.RegionReselectParameterGuard:Strings.RegionReselectIncompatible;Details=error.Message;}
+        {if(disposed)return;Status=error.Data["RegionReselect.ParameterGuard"] is true?Strings.RegionReselectParameterGuard:Strings.RegionReselectIncompatible;Details=CadMessageText.Of(error);}
         finally{IsWorking=false;if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanApply))] private void Apply()

@@ -87,7 +87,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     {
         if(!CanEdit)return false;IsBusy=true;
         try{await document.Session.ExecuteAsync(command);Status=Strings.ResourceEditApplied;return true;}
-        catch(Exception ex){Status=ex.Message;document.Report(ex);return false;}
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);return false;}
         finally{IsBusy=false;}
     }
     [RelayCommand] private async Task AddPartAsync()
@@ -116,7 +116,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
                 (ICadDocumentCommand)new SetMaterialTextureCommand(value,texture.Width,texture.Height,texture.CopyPixels(),add:true):ResourceCommands.AddMaterial(value);
             if(await RunAsync(command))SelectedMaterial=Materials.First(m=>m.Id==value.Id);
         }
-        catch(Exception ex){Status=ex.Message;document.Report(ex);}
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }
     [RelayCommand] private async Task ApplyMaterialAsync()
     {
@@ -128,7 +128,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
                 (ICadDocumentCommand)new SetMaterialTextureCommand(value,texture.Width,texture.Height,texture.CopyPixels()):ResourceCommands.UpdateMaterial(value);
             await RunAsync(command);
         }
-        catch(Exception ex){Status=ex.Message;document.Report(ex);}
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }
     [RelayCommand] private async Task ImportMaterialTextureAsync()
     {
@@ -144,7 +144,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
             MaterialAppearance.Import(texture);
         }
         catch(OperationCanceledException) when(disposed||document.IsClosingRequested||document.Session.IsClosing){}
-        catch(Exception ex){Status=ex.Message;document.Report(ex);}
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     [RelayCommand] private void ClearMaterialTexture(){if(CanEdit)MaterialAppearance.ClearTexture();}

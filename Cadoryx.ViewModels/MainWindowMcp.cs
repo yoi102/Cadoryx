@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using Cadoryx.Agent.Mcp;
+using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Toolboxes;
 
@@ -62,17 +63,17 @@ public partial class MainWindowViewModel
         if(general.EnableMcpServer&&mcpPipe is null)
         {
             var host=new McpPipeHost(CreateMcpServer);
-            try{host.Start();mcpPipe=host;log.Add($"MCP (stdio) service started: pipe {host.PipeName}.",CadMessageLevel.Information,"Mcp");}
+            try{host.Start();mcpPipe=host;log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpPipeStartedFormat,host.PipeName),CadMessageLevel.Information,"Mcp");}
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
             {
                 _=host.DisposeAsync().AsTask();
-                log.Add("MCP (stdio) service not started: another Cadoryx window already serves it. "+ex.Message,CadMessageLevel.Warning,"Mcp");
+                log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpPipeBusyFormat,CadMessageText.Of(ex)),CadMessageLevel.Warning,"Mcp");
             }
         }
         else if(!general.EnableMcpServer&&mcpPipe is {} pipe)
         {
             mcpPipe=null;_=pipe.DisposeAsync().AsTask();
-            log.Add("MCP (stdio) service stopped.",CadMessageLevel.Information,"Mcp");
+            log.Add(Strings.McpPipeStopped,CadMessageLevel.Information,"Mcp");
         }
 
         (int,string)? wantedHttp=general.EnableMcpServer&&general.EnableMcpHttp?(general.McpHttpPort,general.McpHttpToken):null;
@@ -81,18 +82,18 @@ public partial class MainWindowViewModel
             if(mcpHttp is {} old)
             {
                 mcpHttp=null;_=old.DisposeAsync().AsTask();
-                log.Add("MCP (HTTP) service stopped.",CadMessageLevel.Information,"Mcp");
+                log.Add(Strings.McpHttpStopped,CadMessageLevel.Information,"Mcp");
             }
             mcpHttpConfig=wantedHttp;
             if(wantedHttp is (var port,var token))
             {
                 PersistGeneratedMcpToken();
                 var host=new McpHttpHost(CreateMcpServer(),port,token);
-                try{host.Start();mcpHttp=host;log.Add($"MCP (HTTP) service started: {host.Url}.",CadMessageLevel.Information,"Mcp");}
+                try{host.Start();mcpHttp=host;log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpHttpStartedFormat,host.Url),CadMessageLevel.Information,"Mcp");}
                 catch(SocketException ex)
                 {
                     _=host.DisposeAsync().AsTask();
-                    log.Add($"MCP (HTTP) service not started: port {port} is in use. Choose another port in Application settings > General. "+ex.Message,
+                    log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpHttpPortBusyFormat,port,CadMessageText.Of(ex)),
                         CadMessageLevel.Warning,"Mcp");
                 }
             }
@@ -109,6 +110,6 @@ public partial class MainWindowViewModel
                 _applicationSettingsStore.Save(_applicationSettings);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
-        {log.Add("MCP access token could not be saved: "+ex.Message,CadMessageLevel.Warning,"Mcp");}
+        {log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpTokenNotSavedFormat,CadMessageText.Of(ex)),CadMessageLevel.Warning,"Mcp");}
     }
 }

@@ -5299,4 +5299,22 @@
   <data name="SheetMetalPickNotOutline" xml:space="preserve"><value>所选边不是轮廓的一条边。</value></data>
   <data name="GuidedSupportPickHint" xml:space="preserve"><value>或在所选实体的视图中单击该面。</value></data>
   <data name="GuidedSupportPickNotCopyable" xml:space="preserve"><value>所选面没有精确的 B 样条形式，无法复制。</value></data>
+  <data name="AssemblyPickAnalyticDatum" xml:space="preserve"><value>请在视口中拾取一个解析面或圆形边。</value></data>
+  <data name="AssemblyDatumPickedPickOther" xml:space="preserve"><value>已选择基准。请拾取另一侧，然后创建关系。</value></data>
+  <data name="ExternalPartNoSource" xml:space="preserve"><value>未找到非空的源零件。</value></data>
+  <data name="ExternalPartSourceReady" xml:space="preserve"><value>源零件已就绪。</value></data>
+  <data name="ExternalPartSelectSource" xml:space="preserve"><value>请选择一个源零件。</value></data>
+  <data name="ExternalPartRefreshOrderFormat" xml:space="preserve"><value>先源后用的刷新顺序：{0}</value></data>
+  <data name="ExternalPartChainBroken" xml:space="preserve"><value>依赖链中有缺失、冲突或循环的源；已冻结的零件仍可使用。</value></data>
+  <data name="McpPipeStartedFormat" xml:space="preserve"><value>MCP（stdio）服务已启动：管道 {0}。</value></data>
+  <data name="McpPipeBusyFormat" xml:space="preserve"><value>MCP（stdio）服务未启动：另一个 Cadoryx 窗口已在提供该服务。{0}</value></data>
+  <data name="McpPipeStopped" xml:space="preserve"><value>MCP（stdio）服务已停止。</value></data>
+  <data name="McpHttpStopped" xml:space="preserve"><value>MCP（HTTP）服务已停止。</value></data>
+  <data name="McpHttpStartedFormat" xml:space="preserve"><value>MCP（HTTP）服务已启动：{0}。</value></data>
+  <data name="McpHttpPortBusyFormat" xml:space="preserve"><value>MCP（HTTP）服务未启动：端口 {0} 已被占用。请在“应用程序设置 &gt; 常规”中选择其他端口。{1}</value></data>
+  <data name="McpTokenNotSavedFormat" xml:space="preserve"><value>无法保存 MCP 访问令牌：{0}</value></data>
+  <data name="AiAttachmentLimitBusy" xml:space="preserve"><value>最多只能添加五个附件，且请求运行期间不能添加文件。</value></data>
+  <data name="AiAttachmentLimit" xml:space="preserve"><value>最多只能添加五个附件。</value></data>
+  <data name="AiClipboardErrorFormat" xml:space="preserve"><value>剪贴板：{0}</value></data>
+  <data name="TerminalExecuted" xml:space="preserve"><value>已执行</value></data>
 </root>

@@ -37,7 +37,7 @@ public partial class LocalFeatureWindow:MetroWindow
         else if(value.Exact is {} exact)Editor.PickExact(exact);
         else Editor.RejectPick(Strings.AmbiguousSelection);
     }
-    private void OnError(object? sender,Exception e)=>Editor.RejectPick(e.Message);
+    private void OnError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private void Refresh()
     {

@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using Cadoryx.AI.Contracts;
 using Cadoryx.ViewModels.Toolboxes;
 using Microsoft.Win32;
+using Cadoryx.Db;
 
 namespace Cadoryx.wpf.Views.Toolboxes;
 
@@ -69,24 +70,24 @@ public partial class AiAssistantToolboxView : UserControl
                 var extension = Path.GetExtension(file).ToLowerInvariant();
                 var isImage = extension is ".png" or ".jpg" or ".jpeg";
                 if (!isImage && extension is not (".txt" or ".md" or ".csv" or ".json"))
-                    throw new InvalidDataException("Unsupported attachment type.");
+                    throw new CadMessage("Ui.UnsupportedAttachmentType","Unsupported attachment type.").On(new InvalidDataException("Unsupported attachment type."));
                 var maxBytes = isImage ? 8_000_000 : 1_000_000;
                 var info = new FileInfo(file);
                 if (info.Length == 0 || info.Length > maxBytes)
-                    throw new InvalidDataException($"Attachment must be between 1 byte and {maxBytes / 1_000_000} MB.");
+                    throw new CadMessage("Ui.AttachmentSizeRange",$"Attachment must be between 1 byte and {maxBytes / 1_000_000} MB.",maxBytes / 1_000_000).On(new InvalidDataException($"Attachment must be between 1 byte and {maxBytes / 1_000_000} MB."));
                 byte[] bytes = await File.ReadAllBytesAsync(file);
-                if (bytes.Length > maxBytes) throw new InvalidDataException("Attachment changed while loading.");
+                if (bytes.Length > maxBytes) throw new CadMessage("Ui.AttachmentChangedWhileLoading","Attachment changed while loading.").On(new InvalidDataException("Attachment changed while loading."));
                 var name = Path.GetFileName(file);
                 AiChatContentPart part = isImage
                     ? AiChatContentPart.Image($"data:{(extension == ".png" ? "image/png" : "image/jpeg")};base64,{Convert.ToBase64String(bytes)}")
                     : AiChatContentPart.FileText(name, "text/plain", new System.Text.UTF8Encoding(false, true).GetString(bytes));
                 if (!model.AddAttachment(new CadChatAttachment(name, part)))
                 {
-                    model.ReportAttachmentError("Only five attachments are allowed, and files cannot be added while a request is running.");
+                    model.ReportAttachmentError(Cadoryx.Lang.Strings.Strings.AiAttachmentLimitBusy);
                     break;
                 }
             }
-            catch (Exception exception) { model.ReportAttachmentError($"{Path.GetFileName(file)}: {exception.Message}"); }
+            catch (Exception exception) { model.ReportAttachmentError($"{Path.GetFileName(file)}: {Cadoryx.ViewModels.CadMessageText.Of(exception)}"); }
         }
     }
 
@@ -115,17 +116,17 @@ public partial class AiAssistantToolboxView : UserControl
                     using var output = new MemoryStream();
                     encoder.Save(output);
                     if (output.Length > 8_000_000)
-                        throw new InvalidDataException("Pasted image exceeds 8 MB.");
+                        throw new CadMessage("Ui.PastedImageTooLarge","Pasted image exceeds 8 MB.").On(new InvalidDataException("Pasted image exceeds 8 MB."));
                     var part = AiChatContentPart.Image($"data:image/png;base64,{Convert.ToBase64String(output.ToArray())}");
                     if (!pasteModel.AddAttachment(new CadChatAttachment("clipboard.png", part)))
-                        pasteModel.ReportAttachmentError("Only five attachments are allowed.");
+                        pasteModel.ReportAttachmentError(Cadoryx.Lang.Strings.Strings.AiAttachmentLimit);
                     return;
                 }
             }
             catch (Exception exception)
             {
                 e.Handled = true;
-                pasteModel.ReportAttachmentError($"Clipboard: {exception.Message}");
+                pasteModel.ReportAttachmentError(string.Format(System.Globalization.CultureInfo.CurrentCulture,Cadoryx.Lang.Strings.Strings.AiClipboardErrorFormat,Cadoryx.ViewModels.CadMessageText.Of(exception)));
                 return;
             }
         }

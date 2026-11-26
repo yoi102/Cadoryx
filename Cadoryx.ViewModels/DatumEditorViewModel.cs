@@ -144,7 +144,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
             if(SelectedPlane is {} old){if(old.Plane.PartId!=p.PartId)throw new CadValidationException(Strings.DatumOwnershipFixed);p=p with{Frame=old.Plane.Frame,SourceRevisions=old.Plane.SourceRevisions,Revision=old.Plane.Revision};}
             Invalidate();if(SelectedPlane is {} row)Planes.Remove(row);var next=new DatumPlaneRow(p);Planes.Add(next);RefreshSources();SelectedPlane=next;Status=Strings.DatumHint;
         }
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
     [RelayCommand] private void DeletePlane(){if(!CanEdit||SelectedPlane is not {} p)return;Invalidate();Planes.Remove(p);SelectedPlane=null;PlaneName="";RefreshSources();Status=Strings.DatumHint;}
     [RelayCommand] private void BindSketch()
@@ -152,7 +152,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
         if(!CanEdit)return;
         try{if(Sketch is null||SelectedPlane is null||HasPendingInput)throw new CadValidationException(Strings.DatumSelect);Invalidate();
             associations=associations with{SketchBindings=associations.SketchBindings.SetItem(Sketch.Id,new(Sketch.Id,SelectedPlane.Plane.Id,SelectedPlane.Plane.Revision))};Notify();}
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
     [RelayCommand] private void DetachSketch(){if(!CanEdit||Sketch is null)return;Invalidate();associations=associations with{SketchBindings=associations.SketchBindings.Remove(Sketch.Id)};Notify();}
     [RelayCommand] private void BindWorkPlane()
@@ -161,7 +161,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
         try{if(Occurrence is null||SelectedPlane is null||HasPendingInput)throw new CadValidationException(Strings.DatumSelect);Invalidate();
             var o=baseline.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(Occurrence.Path));
             associations=associations with{WorkPlane=new(SelectedPlane.Plane.Id,o.Path,SelectedPlane.Plane.Revision,o.WorldTransform)};Notify();}
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
     [RelayCommand] private void DetachWorkPlane(){if(!CanEdit)return;Invalidate();associations=associations with{WorkPlane=null};Notify();}
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
@@ -185,14 +185,14 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
             Notify();Status=Strings.DatumPreviewReady;
         }
         catch(OperationCanceledException){if(!IsStale)Status=Strings.DatumHint;}
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.DatumPlanes));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

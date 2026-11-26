@@ -81,7 +81,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
 
     public HistoryQueryViewModel(CadDocumentSession session,IGeometryKernel kernel)
     {
-        this.session=session;resolver=kernel as ITopologyHistoryResolver??throw new NotSupportedException("Kernel does not support history diagnostics.");
+        this.session=session;resolver=kernel as ITopologyHistoryResolver??throw new CadMessage("Ui.KernelNoHistoryDiagnostics","Kernel does not support history diagnostics.").On(new NotSupportedException("Kernel does not support history diagnostics."));
         RefreshLists();SelectedQuery=Queries.FirstOrDefault();session.Changed+=OnChanged;Status=Labels.Ready;
     }
     private static string Describe(TopologyReference r)=>r.Id.Value.ToString("N")[..8]+" · "+r.Kind+" · "+r.Boundary+
@@ -144,13 +144,13 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         {Status=Labels.Incomplete;return;}
         var query=new HistoryQuery(SelectedQuery?.Id??HistoryQueryId.New(),QueryName,draftSource,draftTarget.Value);
         try{await session.ExecuteAsync(new UpsertHistoryQueryCommand(query),lifetime.Token);SelectedQuery=Queries.FirstOrDefault(q=>q.Id==query.Id);Status=Labels.Ready;}
-        catch(Exception ex) when(ex is not OperationCanceledException){Status=ex.Message;}
+        catch(Exception ex) when(ex is not OperationCanceledException){Status=CadMessageText.Of(ex);}
     }
     [RelayCommand] private async Task DeleteAsync()
     {
         if(!CanEdit||SelectedQuery is not {} query)return;
         try{await session.ExecuteAsync(new RemoveHistoryQueryCommand(query.Id),lifetime.Token);Status=Labels.Ready;}
-        catch(Exception ex) when(ex is not OperationCanceledException){Status=ex.Message;}
+        catch(Exception ex) when(ex is not OperationCanceledException){Status=CadMessageText.Of(ex);}
     }
     [RelayCommand] private async Task AnalyzeAsync()
     {
@@ -179,7 +179,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         }
         catch(OperationCanceledException){}
         catch(ObjectDisposedException){Status=Labels.Changed;}
-        catch(Exception ex){if(run==epoch&&!disposed)Status=ex.Message;}
+        catch(Exception ex){if(run==epoch&&!disposed)Status=CadMessageText.Of(ex);}
         finally{if(ReferenceEquals(analysis,current))analysis=null;if(run==epoch)IsWorking=false;}
     }
     private bool TryConfirmed(out HistoryQuery query,out HistoryTarget target)
@@ -194,7 +194,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
     {
         if(!TryConfirmed(out var query,out var target))return;
         try{await session.ExecuteAsync(new HistoryFilletCommand(query.Source,query.TargetFeatureId,Radius,target),lifetime.Token);Status=Labels.Ready;}
-        catch(Exception ex) when(ex is not OperationCanceledException){Status=ex.Message;}
+        catch(Exception ex) when(ex is not OperationCanceledException){Status=CadMessageText.Of(ex);}
     }
     [RelayCommand] private async Task RebindFilletAsync()
     {
@@ -203,7 +203,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         if(!doc.Features.TryGetValue(choice.Id,out var feature)||!feature.IsStale||
             feature.TopologyBinding?.TargetFeatureId!=query.TargetFeatureId){Status=Labels.ConfirmFirst;return;}
         try{await session.ExecuteAsync(new RebindHistoryFilletCommand(choice.Id,query.Source,target),lifetime.Token);Status=Labels.Ready;}
-        catch(Exception ex) when(ex is not OperationCanceledException){Status=ex.Message;}
+        catch(Exception ex) when(ex is not OperationCanceledException){Status=CadMessageText.Of(ex);}
     }
     public async ValueTask DisposeAsync()
     {

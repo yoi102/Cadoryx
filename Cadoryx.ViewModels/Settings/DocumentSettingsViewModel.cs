@@ -90,15 +90,15 @@ public partial class DocumentSettingsViewModel : ObservableObject
             var current=document.Session.Snapshot.Settings;
             var settings=current with
             {
-                DisplayUnit=SelectedUnit?.Unit??throw new CadValidationException("Select a display unit."),
+                DisplayUnit=SelectedUnit?.Unit??throw CadMessage.Failure("Ui.SelectDisplayUnit","Select a display unit."),
                 DecimalPlaces=DecimalPlaces,
                 BackgroundTopArgb=BackgroundTopArgb,
                 BackgroundBottomArgb=BackgroundBottomArgb,
                 Grid=new(GridVisible,GridSpacingMm,GridSnap),
-                WorkPlane=new(SelectedWorkPlane?.Kind??throw new CadValidationException("Select a work plane."),WorkPlaneOffsetMm)
+                WorkPlane=new(SelectedWorkPlane?.Kind??throw CadMessage.Failure("Ui.SelectWorkPlane","Select a work plane."),WorkPlaneOffsetMm)
                 {CustomOrigin=new(WorkPlaneOriginX,WorkPlaneOriginY,WorkPlaneOriginZ),
                  CustomRotation=Quaterniond.FromEulerDegrees(WorkPlaneAngleX,WorkPlaneAngleY,WorkPlaneAngleZ)},
-                Origin=new(OriginVisible,SelectedOriginStyle?.Style??throw new CadValidationException("Select an origin style."),OriginSizeMm)
+                Origin=new(OriginVisible,SelectedOriginStyle?.Style??throw CadMessage.Failure("Ui.SelectOriginStyle","Select an origin style."),OriginSizeMm)
             };
             settings.Validate();
             await document.Session.ExecuteAsync(DocumentEdits.SetSettings(settings));
@@ -107,7 +107,7 @@ public partial class DocumentSettingsViewModel : ObservableObject
         }
         catch(Exception ex)
         {
-            ValidationError=ex.Message;
+            ValidationError=CadMessageText.Of(ex);
             return false;
         }
         finally {IsApplying=false;}

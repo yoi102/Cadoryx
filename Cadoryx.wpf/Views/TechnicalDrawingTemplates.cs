@@ -78,7 +78,7 @@ public partial class TechnicalDrawingWindow
         var dialog=new OpenFileDialog{Filter="Cadoryx template|*.cadtemplate",CheckFileExists=true};
         if(dialog.ShowDialog(this)!=true)return;
         try{await ExecuteAsync(DrawingTemplateCommands.Import(DrawingTemplateFile.Read(dialog.FileName)));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private void ExportTemplate(object sender,RoutedEventArgs e)
     {
@@ -86,7 +86,7 @@ public partial class TechnicalDrawingWindow
         var dialog=new SaveFileDialog{Filter="Cadoryx template|*.cadtemplate",DefaultExt=".cadtemplate",FileName="Drawing.cadtemplate"};
         if(dialog.ShowDialog(this)!=true)return;
         try{DrawingTemplateFile.Write(entry,dialog.FileName);Status.Text=string.Empty;}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private void SheetContentKindChanged(object sender,SelectionChangedEventArgs e)
     {if(document is not null&&!renderingTemplate)UpdateTemplateActions();}
@@ -113,15 +113,15 @@ public partial class TechnicalDrawingWindow
         try
         {
             var selected=SheetContentList.SelectedItem as ContentChoice;
-            var id=replace?selected?.Id??throw new CadValidationException("Select sheet content to replace."):Guid.NewGuid();
+            var id=replace?selected?.Id??throw CadMessage.Failure("Ui.SelectSheetContentToReplace","Select sheet content to replace."):Guid.NewGuid();
             bool note=(SheetContentKind.SelectedItem as ContentKindChoice)?.Note==true;
-            if(replace&&selected!.Note!=note)throw new CadValidationException("Delete old content before changing its type.");
+            if(replace&&selected!.Note!=note)throw CadMessage.Failure("Ui.DeleteContentBeforeTypeChange","Delete old content before changing its type.");
             var point=new Point2d(Number(SheetContentX),Number(SheetContentY));double width=Number(SheetContentWidth);
             await ExecuteAsync(note?DrawingTemplateCommands.PutNote(sheet.Id,new(id,SheetContentText.Text.Replace("\r\n","\n"),point,width),replace):
                 DrawingTemplateCommands.PutField(sheet.Id,new(id,SheetContentCaption.Text,SheetContentText.Text,point,width,Number(SheetContentHeight)),replace));
             SheetContentList.SelectedItem=SheetContentList.Items.OfType<ContentChoice>().FirstOrDefault(c=>c.Id==id);
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void AddSheetContent(object sender,RoutedEventArgs e)=>await PutSheetContent(false);
     private async void ApplySheetContent(object sender,RoutedEventArgs e)=>await PutSheetContent(true);
@@ -136,6 +136,6 @@ public partial class TechnicalDrawingWindow
             await ExecuteAsync(DrawingTemplateCommands.SetZones(sheet.Id,FrameZonesEnabled.IsChecked==true?
                 new(Count(FrameZoneColumns),Count(FrameZoneRows),FrameZonesReverseColumns.IsChecked==true,FrameZonesReverseRows.IsChecked==true):null));
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
 }

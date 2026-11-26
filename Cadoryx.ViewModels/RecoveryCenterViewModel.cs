@@ -31,7 +31,7 @@ public partial class RecoveryCenterViewModel(IRecoveryStore store, Func<Recovery
     {
         IsBusy = true;
         try { await ReloadAsync(); }
-        catch (Exception ex) { Status = ex.Message; }
+        catch (Exception ex) { Status=CadMessageText.Of(ex); }
         finally { IsBusy = false; }
     }
     private async Task ReloadAsync()
@@ -52,7 +52,7 @@ public partial class RecoveryCenterViewModel(IRecoveryStore store, Func<Recovery
             if (await restore(entry.Key)) { await ReloadAsync(); Status = Strings.RecoveryOpened; }
             else Status = Strings.RecoveryRestoreFailed;
         }
-        catch (Exception ex) { Status = ex.Message; }
+        catch (Exception ex) { Status=CadMessageText.Of(ex); }
         finally { IsBusy = false; }
     }
     [RelayCommand(CanExecute = nameof(CanChoose))]
@@ -61,7 +61,7 @@ public partial class RecoveryCenterViewModel(IRecoveryStore store, Func<Recovery
         if (SelectedEntry is not {} entry || !await confirmDiscard(entry)) return;
         IsBusy = true;
         try { await store.DiscardAsync(entry.Key); await ReloadAsync(); }
-        catch (Exception ex) { Status = ex.Message; }
+        catch (Exception ex) { Status=CadMessageText.Of(ex); }
         finally { IsBusy = false; }
     }
 }

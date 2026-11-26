@@ -43,7 +43,7 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
                 return IsGear?string.Format(System.Globalization.CultureInfo.CurrentCulture,L("StandardGearInfo","Pitch diameter {0:0.###} mm, tip {1:0.###} mm, pitch {2:0.###} mm"),
                     Module*Teeth,Module*Teeth+2*Module,Math.PI*Module):Spec.DisplayName;
             }
-            catch(Exception e){return e.Message;}
+            catch(Exception e){return CadMessageText.Of(e);}
         }
     }
     [RelayCommand] private async Task InsertAsync()
@@ -54,7 +54,7 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
             await document.Session.ExecuteAsync(new InsertStandardPartCommand(Spec,RigidTransform3d.Translate(PositionX,PositionY,PositionZ)));
             document.FitView();Status=string.Format(L("StandardInserted","Inserted {0}."),Spec.DisplayName);
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     [RelayCommand] private void Close()=>CloseRequested?.Invoke(this,EventArgs.Empty);

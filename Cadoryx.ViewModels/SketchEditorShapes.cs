@@ -54,7 +54,7 @@ public partial class SketchEditorViewModel
                 case "TangentArc":
                 {
                     var from=snapped[0]??throw new CadValidationException(Strings.ResourceManager.GetString("TangentArcHint",Strings.Culture)??"Start a tangent arc on the end of a line.");
-                    var line=d.Value.Lines.FirstOrDefault(l=>l.Start==from||l.End==from)??throw new CadValidationException("Start a tangent arc on the end of a line.");
+                    var line=d.Value.Lines.FirstOrDefault(l=>l.Start==from||l.End==from)??throw CadMessage.Failure("Ui.TangentArcStartOnLine","Start a tangent arc on the end of a line.");
                     d.AddTangentArc(line.Id,from,clicks[1],Construction);break;
                 }
                 case "LinearPattern":d.Pattern(selection,PatternCount,new Point2d(clicks[1].X-clicks[0].X,clicks[1].Y-clicks[0].Y),null,0);break;
@@ -76,11 +76,11 @@ public partial class SketchEditorViewModel
 
     private void AddText(SketchDraft draft,Point2d at)
     {
-        if(TextOutlines is null)throw new CadValidationException("Text outlines are not available here.");
-        if(string.IsNullOrWhiteSpace(SketchText))throw new CadValidationException("Type the text first.");
-        if(!double.IsFinite(TextHeight)||TextHeight<=0)throw new CadValidationException("The text height must be positive.");
+        if(TextOutlines is null)throw CadMessage.Failure("Ui.TextOutlinesUnavailable","Text outlines are not available here.");
+        if(string.IsNullOrWhiteSpace(SketchText))throw CadMessage.Failure("Ui.TypeTextFirst","Type the text first.");
+        if(!double.IsFinite(TextHeight)||TextHeight<=0)throw CadMessage.Failure("Ui.TextHeightPositive","The text height must be positive.");
         var outlines=TextOutlines(SketchText,TextHeight);
-        if(outlines.Sum(o=>o.Count)>MaximumTextSegments)throw new CadValidationException("The text is too long for one sketch; split it.");
+        if(outlines.Sum(o=>o.Count)>MaximumTextSegments)throw CadMessage.Failure("Ui.TextTooLongForSketch","The text is too long for one sketch; split it.");
         draft.Change(s=>
         {
             var points=s.Points;var lines=s.Lines;

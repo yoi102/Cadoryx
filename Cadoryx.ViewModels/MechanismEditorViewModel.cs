@@ -285,7 +285,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
     {
         if(!CanEdit)return;IsWorking=true;
         try{var book=Book();await document.Session.ExecuteAsync(new SetMechanismsCommand(book,L("Mechanism","Mechanism")));saved=book;Status=L("MechanismSaved","Mechanism saved.");}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
 
@@ -309,7 +309,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
             Frame=result.First?.Frame??0;ShowFrame();
         }
         catch(OperationCanceledException){}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     private static string Name(DocumentSnapshot snapshot,OccurrencePath path)=>snapshot.EnumerateOccurrences().FirstOrDefault(o=>o.Path.Equals(path))?.Name??"?";
@@ -322,7 +322,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
             var snapshot=document.Session.Snapshot;var book=Book();
             document.SetSketchPreview(book.Posed(snapshot with{Mechanisms=book},study.Frames[Frame].Values).WithNewState());
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
     [RelayCommand] private async Task ApplyFrameAsync()
     {
@@ -333,7 +333,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
             await document.Session.ExecuteAsync(new ApplyMechanismPoseCommand(new Dictionary<Guid,double>{[driver.Id]=study.Frames[Frame].DriverValue},L("MechanismApplyPose","Apply mechanism pose")));
             Reload();ClearStudy();Status=L("MechanismPoseApplied","The pose became the new home position.");
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     [RelayCommand] private void Close(){cancellation?.Cancel();CloseRequested?.Invoke(this,EventArgs.Empty);}

@@ -59,7 +59,7 @@ public partial class CadDocumentViewModel
             independentRevolveAxis=axis with{Datum=null,DatumRevision=null};refreshingRevolveAxes=true;SelectedRevolveAxis=null;refreshingRevolveAxes=false;
             RefreshRevolveAxes();InvalidatePreview();
         }
-        catch(Exception error){ToolStatus=error.Message;}
+        catch(Exception error){ToolStatus=CadMessageText.Of(error);}
     }
     private void LoadRevolveAxis(RevolveAxisReference? axis)
     {refreshingRevolveAxes=true;SelectedRevolveAxis=null;refreshingRevolveAxes=false;independentRevolveAxis=axis?.Datum is null?axis:null;RefreshRevolveAxes(axis?.Datum);}

@@ -731,9 +731,9 @@ public partial class MainWindowViewModel : ObservableObject
         if(RefuseWhileEditing())return false;
         ActiveDocument=doc;return true;
     }
-    public void Report(Exception ex){StatusText=ex.Message;log.Add(ex.Message,CadMessageLevel.Error,"Workspace");}
+    public void Report(Exception ex){var text=CadMessageText.Of(ex);StatusText=text;log.Add(text,CadMessageLevel.Error,"Workspace");}
     public void ReportRecoveryFailure(Exception ex)
-    {log.Add(string.Format(Strings.RecoveryWriteFailed,ex.Message),CadMessageLevel.Warning,"Recovery");}
+    {log.Add(string.Format(Strings.RecoveryWriteFailed,CadMessageText.Of(ex)),CadMessageLevel.Warning,"Recovery");}
     [RelayCommand(CanExecute=nameof(CanStartOperation))]
     private async Task OpenRecoveryAsync(){if(!RefuseWhileEditing())await recoveryDialog.ShowAsync();}
     [RelayCommand(CanExecute=nameof(CanUseDocument))]

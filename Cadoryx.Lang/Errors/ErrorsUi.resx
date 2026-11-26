@@ -12,4 +12,196 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Ui.ActiveDocumentClosing" xml:space="preserve">
+    <value>The active document is closing or detached.</value>
+  </data>
+  <data name="Ui.ActiveDocumentNotEditable" xml:space="preserve">
+    <value>The active document cannot be edited.</value>
+  </data>
+  <data name="Ui.AnalyticDatumResolverUnavailable" xml:space="preserve">
+    <value>Analytic datum resolver unavailable.</value>
+  </data>
+  <data name="Ui.AssemblyDatumKernelMissing" xml:space="preserve">
+    <value>The active geometry kernel cannot resolve analytic assembly datums.</value>
+  </data>
+  <data name="Ui.AttachmentChangedWhileLoading" xml:space="preserve">
+    <value>Attachment changed while loading.</value>
+  </data>
+  <data name="Ui.AttachmentSizeRange" xml:space="preserve">
+    <value>Attachment must be between 1 byte and {0} MB.</value>
+  </data>
+  <data name="Ui.BodySelectionChangedDuringManipulation" xml:space="preserve">
+    <value>Body selection changed during manipulation.</value>
+  </data>
+  <data name="Ui.ChooseSupportedModelingTool" xml:space="preserve">
+    <value>Choose a supported modeling tool.</value>
+  </data>
+  <data name="Ui.CloseEdgePickerFirst" xml:space="preserve">
+    <value>Close the existing edge picker first.</value>
+  </data>
+  <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
+    <value>Datum request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.DeleteContentBeforeTypeChange" xml:space="preserve">
+    <value>Delete old content before changing its type.</value>
+  </data>
+  <data name="Ui.DialogAlreadyOpen" xml:space="preserve">
+    <value>A dialog is already open.</value>
+  </data>
+  <data name="Ui.DocumentChangedDuringManipulation" xml:space="preserve">
+    <value>Document changed during manipulation; select the instance again.</value>
+  </data>
+  <data name="Ui.DocumentChangedWhilePickingDatum" xml:space="preserve">
+    <value>The document changed while picking; reselect the datum.</value>
+  </data>
+  <data name="Ui.DrawingAttachmentResolverUnavailable" xml:space="preserve">
+    <value>Exact drawing attachment resolver unavailable.</value>
+  </data>
+  <data name="Ui.DxfFileTooLarge" xml:space="preserve">
+    <value>The DXF file is too large.</value>
+  </data>
+  <data name="Ui.EnterXyzMillimeters" xml:space="preserve">
+    <value>Enter X, Y, Z in millimeters.</value>
+  </data>
+  <data name="Ui.ExchangeReaderExited" xml:space="preserve">
+    <value>Exchange reader exited ({0}).</value>
+  </data>
+  <data name="Ui.ExchangeReaderStartFailed" xml:space="preserve">
+    <value>Could not start exchange reader.</value>
+  </data>
+  <data name="Ui.FiniteContactRequestTooLarge" xml:space="preserve">
+    <value>Finite contact request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.HoleResolverUnavailable" xml:space="preserve">
+    <value>Current manufacturing hole resolver unavailable.</value>
+  </data>
+  <data name="Ui.InteractiveConstructionCannotStart" xml:space="preserve">
+    <value>The interactive construction could not start in the current document state.</value>
+  </data>
+  <data name="Ui.InvalidHandleDimension" xml:space="preserve">
+    <value>Invalid handle dimension.</value>
+  </data>
+  <data name="Ui.KernelCannotClassifyRegions" xml:space="preserve">
+    <value>The current kernel cannot classify these exact regions.</value>
+  </data>
+  <data name="Ui.KernelCannotResolveModelFaces" xml:space="preserve">
+    <value>This kernel cannot resolve exact model faces.</value>
+  </data>
+  <data name="Ui.KernelNoAnalyticDatumResolver" xml:space="preserve">
+    <value>Kernel has no analytic datum resolver.</value>
+  </data>
+  <data name="Ui.KernelNoFaceEditResolver" xml:space="preserve">
+    <value>Kernel has no native face-edit resolver.</value>
+  </data>
+  <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
+    <value>Kernel does not support history diagnostics.</value>
+  </data>
+  <data name="Ui.ModelRequestTooLarge" xml:space="preserve">
+    <value>Model request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.NestedProfileTooManyRegions" xml:space="preserve">
+    <value>A nested profile has too many regions.</value>
+  </data>
+  <data name="Ui.NoVaultOpen" xml:space="preserve">
+    <value>No vault is open.</value>
+  </data>
+  <data name="Ui.PastedImageTooLarge" xml:space="preserve">
+    <value>Pasted image exceeds 8 MB.</value>
+  </data>
+  <data name="Ui.PickedFaceChanged" xml:space="preserve">
+    <value>The picked face changed; pick it again.</value>
+  </data>
+  <data name="Ui.PlanarSizeResolverUnavailable" xml:space="preserve">
+    <value>Original two-face planar size resolver unavailable.</value>
+  </data>
+  <data name="Ui.RefreshStaleDrawingReferences" xml:space="preserve">
+    <value>Refresh or reselect stale drawing references before delivery.</value>
+  </data>
+  <data name="Ui.RegionSourceRequestTooLarge" xml:space="preserve">
+    <value>Region source request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.RegionTouchesOuterBoundary" xml:space="preserve">
+    <value>A sketch region touches or crosses the selected outer boundary.</value>
+  </data>
+  <data name="Ui.RegionsTouchSelectBoundaries" xml:space="preserve">
+    <value>Sketch regions touch or cross; select boundaries explicitly.</value>
+  </data>
+  <data name="Ui.ScalingNeedsBoxOrCylinder" xml:space="preserve">
+    <value>Scaling requires one unique Box or Cylinder feature.</value>
+  </data>
+  <data name="Ui.SelectCurrentLocalFeature" xml:space="preserve">
+    <value>Select a current local feature output to edit.</value>
+  </data>
+  <data name="Ui.SelectDimension" xml:space="preserve">
+    <value>Select a dimension.</value>
+  </data>
+  <data name="Ui.SelectDisplayUnit" xml:space="preserve">
+    <value>Select a display unit.</value>
+  </data>
+  <data name="Ui.SelectOriginStyle" xml:space="preserve">
+    <value>Select an origin style.</value>
+  </data>
+  <data name="Ui.SelectReferenceInstance" xml:space="preserve">
+    <value>Select a reference instance.</value>
+  </data>
+  <data name="Ui.SelectSameTypeAnnotation" xml:space="preserve">
+    <value>Select an annotation of the same type to edit.</value>
+  </data>
+  <data name="Ui.SelectSheetContentToReplace" xml:space="preserve">
+    <value>Select sheet content to replace.</value>
+  </data>
+  <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
+    <value>Select a view and exact attachment.</value>
+  </data>
+  <data name="Ui.SelectViewAndFirstDatum" xml:space="preserve">
+    <value>Select a view and first datum.</value>
+  </data>
+  <data name="Ui.SelectWorkPlane" xml:space="preserve">
+    <value>Select a work plane.</value>
+  </data>
+  <data name="Ui.SketchContactRequestTooLarge" xml:space="preserve">
+    <value>Sketch contact request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.SketchCurvatureRequestTooLarge" xml:space="preserve">
+    <value>Sketch curvature request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.SketchFaceNeedsFeature" xml:space="preserve">
+    <value>Only a face of a modelled feature can carry a sketch.</value>
+  </data>
+  <data name="Ui.SketchOffsetRequestTooLarge" xml:space="preserve">
+    <value>Sketch offset request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.SketchRelationRequestTooLarge" xml:space="preserve">
+    <value>Sketch relation request exceeds its input budget.</value>
+  </data>
+  <data name="Ui.TangencyNeedsLineAndCircle" xml:space="preserve">
+    <value>Tangency requires one line and one circle.</value>
+  </data>
+  <data name="Ui.TangentArcStartOnLine" xml:space="preserve">
+    <value>Start a tangent arc on the end of a line.</value>
+  </data>
+  <data name="Ui.TextHeightPositive" xml:space="preserve">
+    <value>The text height must be positive.</value>
+  </data>
+  <data name="Ui.TextOutlinesUnavailable" xml:space="preserve">
+    <value>Text outlines are not available here.</value>
+  </data>
+  <data name="Ui.TextTooLongForSketch" xml:space="preserve">
+    <value>The text is too long for one sketch; split it.</value>
+  </data>
+  <data name="Ui.TypeTextFirst" xml:space="preserve">
+    <value>Type the text first.</value>
+  </data>
+  <data name="Ui.UnexpectedPlacementScaling" xml:space="preserve">
+    <value>Unexpected scaling in placement transform.</value>
+  </data>
+  <data name="Ui.UnknownViewportDisplayMode" xml:space="preserve">
+    <value>Unknown viewport display mode.</value>
+  </data>
+  <data name="Ui.UnsupportedAttachmentType" xml:space="preserve">
+    <value>Unsupported attachment type.</value>
+  </data>
+  <data name="Ui.ViewportCameraUnavailable" xml:space="preserve">
+    <value>Viewport camera is unavailable.</value>
+  </data>
 </root>

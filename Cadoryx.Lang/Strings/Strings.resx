@@ -5321,4 +5321,22 @@
   <data name="SheetMetalPickNotOutline" xml:space="preserve"><value>The picked edge is not a side of the outline.</value></data>
   <data name="GuidedSupportPickHint" xml:space="preserve"><value>Or click the face in the view of the chosen body.</value></data>
   <data name="GuidedSupportPickNotCopyable" xml:space="preserve"><value>The picked face has no exact B-spline form and cannot be copied.</value></data>
+  <data name="AssemblyPickAnalyticDatum" xml:space="preserve"><value>Pick one analytic face or circular edge in the viewport.</value></data>
+  <data name="AssemblyDatumPickedPickOther" xml:space="preserve"><value>Datum selected. Pick the other side, then create the relation.</value></data>
+  <data name="ExternalPartNoSource" xml:space="preserve"><value>No nonempty source part was found.</value></data>
+  <data name="ExternalPartSourceReady" xml:space="preserve"><value>Source part ready.</value></data>
+  <data name="ExternalPartSelectSource" xml:space="preserve"><value>Select one source part.</value></data>
+  <data name="ExternalPartRefreshOrderFormat" xml:space="preserve"><value>Source-first refresh order: {0}</value></data>
+  <data name="ExternalPartChainBroken" xml:space="preserve"><value>Dependency chain has missing, conflicting or cyclic sources; frozen parts remain usable.</value></data>
+  <data name="McpPipeStartedFormat" xml:space="preserve"><value>MCP (stdio) service started: pipe {0}.</value></data>
+  <data name="McpPipeBusyFormat" xml:space="preserve"><value>MCP (stdio) service not started: another Cadoryx window already serves it. {0}</value></data>
+  <data name="McpPipeStopped" xml:space="preserve"><value>MCP (stdio) service stopped.</value></data>
+  <data name="McpHttpStopped" xml:space="preserve"><value>MCP (HTTP) service stopped.</value></data>
+  <data name="McpHttpStartedFormat" xml:space="preserve"><value>MCP (HTTP) service started: {0}.</value></data>
+  <data name="McpHttpPortBusyFormat" xml:space="preserve"><value>MCP (HTTP) service not started: port {0} is in use. Choose another port in Application settings &gt; General. {1}</value></data>
+  <data name="McpTokenNotSavedFormat" xml:space="preserve"><value>MCP access token could not be saved: {0}</value></data>
+  <data name="AiAttachmentLimitBusy" xml:space="preserve"><value>Only five attachments are allowed, and files cannot be added while a request is running.</value></data>
+  <data name="AiAttachmentLimit" xml:space="preserve"><value>Only five attachments are allowed.</value></data>
+  <data name="AiClipboardErrorFormat" xml:space="preserve"><value>Clipboard: {0}</value></data>
+  <data name="TerminalExecuted" xml:space="preserve"><value>Executed</value></data>
 </root>

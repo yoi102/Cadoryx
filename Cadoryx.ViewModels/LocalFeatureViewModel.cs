@@ -130,7 +130,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
             if(!Snapshot.Features.TryGetValue(id,out var feature)||feature.Recipe is not (LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe)||
                 feature.IsStale&&feature.Recipe is LocalFeatureRecipe||
                 feature.Inputs.Length!=1||!Snapshot.Features.TryGetValue(feature.Inputs[0],out var source)||source.IsStale)
-            {baseline.Dispose();throw new CadValidationException("Select a current local feature output to edit.");}
+            {baseline.Dispose();throw CadMessage.Failure("Ui.SelectCurrentLocalFeature","Select a current local feature output to edit.");}
             if(feature.Recipe is LocalFeatureRecipe local)
             {
                 operation=local.Operation;size=local.Size;useTwoDistances=local.SecondDistance is not null;secondDistance=local.SecondDistance??local.Size;
@@ -224,7 +224,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
         Invalidate();
     }
     /// <summary>A failure keeps its detail but is shown in a sentence of the interface language.</summary>
-    internal static string ErrorText(Exception ex)=>string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.LocalFeatureErrorFormat,ex.Message);
+    internal static string ErrorText(Exception ex)=>string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.LocalFeatureErrorFormat,CadMessageText.Of(ex));
     public void RejectPick(string message)
     {
         Selection=null;exactEdge=null;supportFace=null;

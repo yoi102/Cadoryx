@@ -185,7 +185,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         if(!IsPushPull||!CanEdit)return;Invalidate();IsWorking=true;var cancel=new CancellationTokenSource();cancellation=cancel;var source=SelectedSource;
         try
         {
-            ValidatePick(face);if(kernel is not IFaceEditResolver resolver)throw new NotSupportedException("Kernel has no native face-edit resolver.");
+            ValidatePick(face);if(kernel is not IFaceEditResolver resolver)throw new CadMessage("Ui.KernelNoFaceEditResolver","Kernel has no native face-edit resolver.").On(new NotSupportedException("Kernel has no native face-edit resolver."));
             var normal=await resolver.InspectPlanarFaceAsync(Snapshot,face,Assets,cancel.Token);
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation||SelectedSource!=source)return;
             loading=true;
@@ -194,7 +194,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             Notify();ShowSource();Status=Hint;
         }
         catch(OperationCanceledException){if(!disposed&&!IsStale)Status=Hint;}
-        catch(Exception e){if(!disposed&&!IsStale&&!cancel.IsCancellationRequested)Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){if(!disposed&&!IsStale&&!cancel.IsCancellationRequested)Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     public void PickExact(ExactTopologySelection face)
@@ -212,7 +212,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             else{var added=new DraftProgramViewModel(new(Guid.NewGuid(),face,5*Math.PI/180,RigidTransform3d.Identity,new(0,0,1)));AddProgram(added);SelectedProgram=added;}
             Edited();Status=Hint;
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveFace()
     {
@@ -260,14 +260,14 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             prepared=candidate;SceneChanged?.Invoke(this,EventArgs.Empty);Status=Strings.ParameterPreviewReady;
         }
         catch(OperationCanceledException){if(!IsStale)Status=Hint;}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();Notify();CloseRequested?.Invoke(this,EventArgs.Empty);}

@@ -24,7 +24,7 @@ public partial class FaceFeatureEditorWindow:MetroWindow
     {Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
     {if(Editor.HasCandidate||Editor.IsOffset)return;if(pick.Exact is {} face)await Editor.PickExactAsync(face);else Editor.RejectPick(Strings.AmbiguousSelection);}
-    private void OnError(object? sender,Exception e)=>Editor.RejectPick(e.Message);
+    private void OnError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private void Refresh()
     {

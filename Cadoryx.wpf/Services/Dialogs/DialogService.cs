@@ -9,6 +9,7 @@ using MaterialDesignThemes.Wpf;
 using CommunityToolkit.Mvvm.Input;
 using System.Windows.Threading;
 using Strings = Cadoryx.Lang.Strings.Strings;
+using Cadoryx.Db;
 
 namespace Cadoryx.wpf.Services.Dialogs;
 
@@ -222,7 +223,7 @@ public sealed class DialogService : IDialogService, IApplicationSettingsDialogSe
         public ProgressScope(string identifier, bool showCancelButton, Action? cancel, string? message)
         {
             if (showCancelButton && cancel is null) throw new ArgumentException("A visible cancel button requires a cancellation callback.", nameof(cancel));
-            if (DialogHost.GetDialogSession(identifier) is not null) throw new InvalidOperationException("A dialog is already open.");
+            if (DialogHost.GetDialogSession(identifier) is not null) throw new CadMessage("Ui.DialogAlreadyOpen","A dialog is already open.").On(new InvalidOperationException("A dialog is already open."));
             dialog = new ProgressDialog { ShowCancelButton = showCancelButton, Message = message ?? Strings.ProgressWorking };
             bool requested = false;
             RelayCommand? command = null;

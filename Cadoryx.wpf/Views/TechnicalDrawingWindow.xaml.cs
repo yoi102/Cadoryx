@@ -324,7 +324,7 @@ public partial class TechnicalDrawingWindow
         }
         catch(OperationCanceledException) when(cancel.IsCancellationRequested)
         {if(!closed)Status.Text=Cadoryx.Lang.Strings.Strings.CanceledStatus;}
-        catch(Exception error){if(!closed)Status.Text=error.Message;}
+        catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
         finally
         {
             calculation=null;
@@ -358,7 +358,7 @@ public partial class TechnicalDrawingWindow
             Number(PaperWidth),Number(PaperHeight),((UnitChoiceItem)UnitChoice.SelectedItem).Unit,SheetTitle.Text,SheetAuthor.Text,
             (DrawingStandard)StandardChoice.SelectedItem,ReadTemplate(),
             useLegacyTemplate:(PaperPresetChoice.SelectedItem as PaperChoiceItem)?.Paper is null));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private void PaperFormatChanged(object sender,SelectionChangedEventArgs e)=>SetPresetPaperSize();
     private void PaperOrientationChanged(object sender,RoutedEventArgs e)=>SetPresetPaperSize();
@@ -399,7 +399,7 @@ public partial class TechnicalDrawingWindow
                 hatching:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?ReadHatching():null,
                 breakBoundary:kind==DrawingViewKind.BrokenOut?TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text):null));
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     // Overall sizes and hole diameters of the selected view, added as ordinary dimensions.
     private async void AutoDimension(object sender,RoutedEventArgs e)
@@ -411,7 +411,7 @@ public partial class TechnicalDrawingWindow
             if(problem is not null){Status.Text=problem;return;}
             await ExecuteAsync(DrawingAutoDimensions.AutoDimension(sheet.Id,view.Id,origin,references));
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void EditView(object sender,RoutedEventArgs e)
     {
@@ -426,7 +426,7 @@ public partial class TechnicalDrawingWindow
                     new(Number(DetailX),Number(DetailY)),Number(DetailRadius)));
             }
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private void LoadHatchStyle()
     {
@@ -453,7 +453,7 @@ public partial class TechnicalDrawingWindow
     {
         try{if(Sheet is {} sheet&&View is {} view)
             await ExecuteAsync(TechnicalDrawingCommands.SetSectionHatching(sheet.Id,view.Id,ReadHatching()));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void RemoveHatchRule(object sender,RoutedEventArgs e)
     {
@@ -488,17 +488,17 @@ public partial class TechnicalDrawingWindow
     private void OnDatumFailed(object? sender,string message){Status.Text=message;Activate();}
     private async Task StoreDimension(bool replace)
     {
-        if(Sheet is not {} sheet||View is not {} view||first is null)throw new CadValidationException("Select a view and first datum.");
+        if(Sheet is not {} sheet||View is not {} view||first is null)throw CadMessage.Failure("Ui.SelectViewAndFirstDatum","Select a view and first datum.");
         var kind=((MeasureChoiceItem)MeasureChoice.SelectedItem).Kind;
-        var dimension=new TechnicalDrawingDimension(replace?Dimension?.Id??throw new CadValidationException("Select a dimension."):Guid.NewGuid(),
+        var dimension=new TechnicalDrawingDimension(replace?Dimension?.Id??throw CadMessage.Failure("Ui.SelectDimension","Select a dimension."):Guid.NewGuid(),
             view.Id,kind,first,second,new(Number(DimensionX),Number(DimensionY)),0,ColorValue());
         await ExecuteAsync(replace?TechnicalDrawingCommands.ReselectDimension(sheet.Id,dimension):
             TechnicalDrawingCommands.AddDimension(sheet.Id,dimension));
     }
     private async void AddDimension(object sender,RoutedEventArgs e)
-    {InspectorTabs.SelectedIndex=2;try{await StoreDimension(false);}catch(Exception error){Status.Text=error.Message;}}
+    {InspectorTabs.SelectedIndex=2;try{await StoreDimension(false);}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void ReselectDimension(object sender,RoutedEventArgs e)
-    {try{await StoreDimension(true);}catch(Exception error){Status.Text=error.Message;}}
+    {try{await StoreDimension(true);}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void DeleteDimension(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&Dimension is {} dimension)await ExecuteAsync(TechnicalDrawingCommands.DeleteDimension(sheet.Id,dimension.Id));}
     private async void ApplyDimension(object sender,RoutedEventArgs e)
@@ -506,14 +506,14 @@ public partial class TechnicalDrawingWindow
         try{if(Sheet is {} sheet&&Dimension is {} dimension)
             await ExecuteAsync(TechnicalDrawingCommands.MoveDimension(sheet.Id,dimension.Id,
                 new(Number(DimensionX),Number(DimensionY)),ColorValue()));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void ApplyTolerance(object sender,RoutedEventArgs e)
     {
         try{if(Sheet is {} sheet&&Dimension is {} dimension)
             await ExecuteAsync(TechnicalDrawingCommands.SetDimensionTolerance(sheet.Id,dimension.Id,
                 Number(ToleranceUpper),Number(ToleranceLower)));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private static void EnsureCurrent(DocumentSnapshot snapshot)
     {
@@ -523,7 +523,7 @@ public partial class TechnicalDrawingWindow
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||
                s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
-            throw new CadValidationException("Refresh or reselect stale drawing references before delivery.");
+            throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }
     private void ExportPdf(object sender,RoutedEventArgs e)
     {
@@ -538,7 +538,7 @@ public partial class TechnicalDrawingWindow
             else if(Path.GetExtension(picker.FileName).Equals(".dwg",StringComparison.OrdinalIgnoreCase))Cadoryx.Dwg.TechnicalDrawingDwg.Write(snapshot,picker.FileName);
             else TechnicalDrawingPdf.Write(snapshot,picker.FileName);Status.Text=Path.GetFileName(picker.FileName);
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private void Print(object sender,RoutedEventArgs e)
     {
@@ -563,7 +563,7 @@ public partial class TechnicalDrawingWindow
             dialog.PrintQueue.CurrentJobSettings.Description=snapshot.Name;
             System.Printing.PrintQueue.CreateXpsDocumentWriter(dialog.PrintQueue).Write(DrawingPrintDocument.Create(pages,dialog.PrintTicket,print),dialog.PrintTicket);
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private void ZoomChanged(object sender,RoutedPropertyChangedEventArgs<double> e)
     {

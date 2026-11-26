@@ -23,7 +23,7 @@ public partial class SketchNativeProjectionWindow:MetroWindow
     {Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
     {if(pick.Exact is {} edge)await Editor.PickExactAsync(edge);else Editor.RejectPick(Strings.AmbiguousSelection);}
-    private void OnError(object? sender,Exception error)=>Editor.RejectPick(error.Message);
+    private void OnError(object? sender,Exception error)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(error));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private void Refresh()
     {

@@ -287,7 +287,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
                     int n=0;foreach(var chain in CamService.Chains(sketch))geometries.Add(new(null,chain,L(Strings.CamChainFormat,sketch.Name,++n,chain.Curves.Length)));
                 }
             }
-            catch(Exception e) when(e is not OperationCanceledException){if(run==reading)Status=L(Strings.ParameterError,e.Message);}
+            catch(Exception e) when(e is not OperationCanceledException){if(run==reading)Status=L(Strings.ParameterError,CadMessageText.Of(e));}
         if(run!=reading||disposed)return;
         // The references are put back as the listed choices, which can differ in what they remember; an unchanged editor stays unchanged.
         bool unchanged=!HasUnsavedChanges;

@@ -12,4 +12,196 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Ui.ActiveDocumentClosing" xml:space="preserve">
+    <value>活动文档正在关闭或已分离。</value>
+  </data>
+  <data name="Ui.ActiveDocumentNotEditable" xml:space="preserve">
+    <value>无法编辑活动文档。</value>
+  </data>
+  <data name="Ui.AnalyticDatumResolverUnavailable" xml:space="preserve">
+    <value>解析基准解析器不可用。</value>
+  </data>
+  <data name="Ui.AssemblyDatumKernelMissing" xml:space="preserve">
+    <value>当前几何内核无法求取装配的解析基准。</value>
+  </data>
+  <data name="Ui.AttachmentChangedWhileLoading" xml:space="preserve">
+    <value>附件在加载期间发生了变化。</value>
+  </data>
+  <data name="Ui.AttachmentSizeRange" xml:space="preserve">
+    <value>附件大小必须在 1 字节到 {0} MB 之间。</value>
+  </data>
+  <data name="Ui.BodySelectionChangedDuringManipulation" xml:space="preserve">
+    <value>拖动操作期间实体选择已更改。</value>
+  </data>
+  <data name="Ui.ChooseSupportedModelingTool" xml:space="preserve">
+    <value>请选择受支持的建模工具。</value>
+  </data>
+  <data name="Ui.CloseEdgePickerFirst" xml:space="preserve">
+    <value>请先关闭现有的边拾取器。</value>
+  </data>
+  <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
+    <value>基准请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.DeleteContentBeforeTypeChange" xml:space="preserve">
+    <value>更改类型前请先删除旧内容。</value>
+  </data>
+  <data name="Ui.DialogAlreadyOpen" xml:space="preserve">
+    <value>已有一个对话框处于打开状态。</value>
+  </data>
+  <data name="Ui.DocumentChangedDuringManipulation" xml:space="preserve">
+    <value>拖动操作期间文档已更改，请重新选择实例。</value>
+  </data>
+  <data name="Ui.DocumentChangedWhilePickingDatum" xml:space="preserve">
+    <value>拾取期间文档已更改，请重新选择基准。</value>
+  </data>
+  <data name="Ui.DrawingAttachmentResolverUnavailable" xml:space="preserve">
+    <value>精确工程图关联解析器不可用。</value>
+  </data>
+  <data name="Ui.DxfFileTooLarge" xml:space="preserve">
+    <value>DXF 文件过大。</value>
+  </data>
+  <data name="Ui.EnterXyzMillimeters" xml:space="preserve">
+    <value>请输入 X、Y、Z（mm）。</value>
+  </data>
+  <data name="Ui.ExchangeReaderExited" xml:space="preserve">
+    <value>交换文件读取进程已退出（{0}）。</value>
+  </data>
+  <data name="Ui.ExchangeReaderStartFailed" xml:space="preserve">
+    <value>无法启动交换文件读取进程。</value>
+  </data>
+  <data name="Ui.FiniteContactRequestTooLarge" xml:space="preserve">
+    <value>有限接触请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.HoleResolverUnavailable" xml:space="preserve">
+    <value>当前的制造孔解析器不可用。</value>
+  </data>
+  <data name="Ui.InteractiveConstructionCannotStart" xml:space="preserve">
+    <value>在当前文档状态下无法开始交互式构造。</value>
+  </data>
+  <data name="Ui.InvalidHandleDimension" xml:space="preserve">
+    <value>手柄尺寸无效。</value>
+  </data>
+  <data name="Ui.KernelCannotClassifyRegions" xml:space="preserve">
+    <value>当前内核无法对这些精确区域进行分类。</value>
+  </data>
+  <data name="Ui.KernelCannotResolveModelFaces" xml:space="preserve">
+    <value>此内核无法解析精确的模型面。</value>
+  </data>
+  <data name="Ui.KernelNoAnalyticDatumResolver" xml:space="preserve">
+    <value>内核没有解析基准解析器。</value>
+  </data>
+  <data name="Ui.KernelNoFaceEditResolver" xml:space="preserve">
+    <value>内核没有原生面编辑解析器。</value>
+  </data>
+  <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
+    <value>内核不支持历史诊断。</value>
+  </data>
+  <data name="Ui.ModelRequestTooLarge" xml:space="preserve">
+    <value>模型请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.NestedProfileTooManyRegions" xml:space="preserve">
+    <value>嵌套轮廓的区域过多。</value>
+  </data>
+  <data name="Ui.NoVaultOpen" xml:space="preserve">
+    <value>没有打开的版本库。</value>
+  </data>
+  <data name="Ui.PastedImageTooLarge" xml:space="preserve">
+    <value>粘贴的图像超过 8 MB。</value>
+  </data>
+  <data name="Ui.PickedFaceChanged" xml:space="preserve">
+    <value>所选的面已更改，请重新拾取。</value>
+  </data>
+  <data name="Ui.PlanarSizeResolverUnavailable" xml:space="preserve">
+    <value>原始的双面平面尺寸解析器不可用。</value>
+  </data>
+  <data name="Ui.RefreshStaleDrawingReferences" xml:space="preserve">
+    <value>交付前请刷新或重新选择过时的工程图引用。</value>
+  </data>
+  <data name="Ui.RegionSourceRequestTooLarge" xml:space="preserve">
+    <value>区域源请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.RegionTouchesOuterBoundary" xml:space="preserve">
+    <value>有草图区域与所选外边界接触或相交。</value>
+  </data>
+  <data name="Ui.RegionsTouchSelectBoundaries" xml:space="preserve">
+    <value>草图区域相互接触或相交，请明确选择边界。</value>
+  </data>
+  <data name="Ui.ScalingNeedsBoxOrCylinder" xml:space="preserve">
+    <value>缩放需要唯一的一个长方体或圆柱体特征。</value>
+  </data>
+  <data name="Ui.SelectCurrentLocalFeature" xml:space="preserve">
+    <value>请选择要编辑的当前局部特征输出。</value>
+  </data>
+  <data name="Ui.SelectDimension" xml:space="preserve">
+    <value>请选择一个尺寸。</value>
+  </data>
+  <data name="Ui.SelectDisplayUnit" xml:space="preserve">
+    <value>请选择显示单位。</value>
+  </data>
+  <data name="Ui.SelectOriginStyle" xml:space="preserve">
+    <value>请选择原点样式。</value>
+  </data>
+  <data name="Ui.SelectReferenceInstance" xml:space="preserve">
+    <value>请选择参考实例。</value>
+  </data>
+  <data name="Ui.SelectSameTypeAnnotation" xml:space="preserve">
+    <value>请选择要编辑的同类型标注。</value>
+  </data>
+  <data name="Ui.SelectSheetContentToReplace" xml:space="preserve">
+    <value>请选择要替换的图纸内容。</value>
+  </data>
+  <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
+    <value>请选择视图和精确的关联对象。</value>
+  </data>
+  <data name="Ui.SelectViewAndFirstDatum" xml:space="preserve">
+    <value>请选择视图和第一个基准。</value>
+  </data>
+  <data name="Ui.SelectWorkPlane" xml:space="preserve">
+    <value>请选择工作平面。</value>
+  </data>
+  <data name="Ui.SketchContactRequestTooLarge" xml:space="preserve">
+    <value>草图接触请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.SketchCurvatureRequestTooLarge" xml:space="preserve">
+    <value>草图曲率请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.SketchFaceNeedsFeature" xml:space="preserve">
+    <value>只有建模特征的面才能放置草图。</value>
+  </data>
+  <data name="Ui.SketchOffsetRequestTooLarge" xml:space="preserve">
+    <value>草图偏移请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.SketchRelationRequestTooLarge" xml:space="preserve">
+    <value>草图关系请求超出了输入上限。</value>
+  </data>
+  <data name="Ui.TangencyNeedsLineAndCircle" xml:space="preserve">
+    <value>相切需要一条直线和一个圆。</value>
+  </data>
+  <data name="Ui.TangentArcStartOnLine" xml:space="preserve">
+    <value>切线弧要从一条直线的端点开始。</value>
+  </data>
+  <data name="Ui.TextHeightPositive" xml:space="preserve">
+    <value>文字高度必须为正数。</value>
+  </data>
+  <data name="Ui.TextOutlinesUnavailable" xml:space="preserve">
+    <value>此处无法使用文字轮廓。</value>
+  </data>
+  <data name="Ui.TextTooLongForSketch" xml:space="preserve">
+    <value>文字过长，一个草图放不下，请拆分。</value>
+  </data>
+  <data name="Ui.TypeTextFirst" xml:space="preserve">
+    <value>请先输入文字。</value>
+  </data>
+  <data name="Ui.UnexpectedPlacementScaling" xml:space="preserve">
+    <value>放置变换中出现了意外的缩放。</value>
+  </data>
+  <data name="Ui.UnknownViewportDisplayMode" xml:space="preserve">
+    <value>未知的视口显示模式。</value>
+  </data>
+  <data name="Ui.UnsupportedAttachmentType" xml:space="preserve">
+    <value>不支持此附件类型。</value>
+  </data>
+  <data name="Ui.ViewportCameraUnavailable" xml:space="preserve">
+    <value>视口相机不可用。</value>
+  </data>
 </root>

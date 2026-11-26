@@ -118,14 +118,14 @@ public partial class TechnicalDrawingWindow
             await ExecuteAsync(DrawingHoleTableCommands.Put(sheet.Id,table));
             HoleTableList.SelectedItem=Sheet?.HoleTables.Single(t=>t.Id==table.Id);
         }
-        catch(Exception error){if(IsLoaded)Status.Text=error.Message;}
+        catch(Exception error){if(IsLoaded)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void ApplyHoleTable(object sender,RoutedEventArgs e)
     {
         try{if(Sheet is {} sheet&&HoleTable is {} table)
             await ExecuteAsync(DrawingHoleTableCommands.Put(sheet.Id,table with{Name=HoleTableName.Text,CoordinateBinding=ReadHoleCoordinateBinding(),LocalFrame=ReadHoleFrame(),
                 PositionMm=new(Number(HoleTableX),Number(HoleTableY))},true));}
-        catch(Exception error){if(IsLoaded)Status.Text=error.Message;}
+        catch(Exception error){if(IsLoaded)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async Task StoreHoleRow(bool replace)
     {
@@ -143,9 +143,9 @@ public partial class TechnicalDrawingWindow
         HoleNumber.Text=(number+1).ToString(CultureInfo.CurrentCulture);
     }
     private async void AddHoleRow(object sender,RoutedEventArgs e)
-    {try{await StoreHoleRow(false);}catch(OperationCanceledException){}catch(Exception error){if(IsLoaded)Status.Text=error.Message;}}
+    {try{await StoreHoleRow(false);}catch(OperationCanceledException){}catch(Exception error){if(IsLoaded)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void ReselectHoleRow(object sender,RoutedEventArgs e)
-    {try{await StoreHoleRow(true);}catch(OperationCanceledException){}catch(Exception error){if(IsLoaded)Status.Text=error.Message;}}
+    {try{await StoreHoleRow(true);}catch(OperationCanceledException){}catch(Exception error){if(IsLoaded)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void DeleteHoleRow(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&HoleTable is {} table&&HoleRow is {} row)await ExecuteAsync(DrawingHoleTableCommands.DeleteRow(sheet.Id,table.Id,row.Id));}
     private async void DeleteHoleTable(object sender,RoutedEventArgs e)

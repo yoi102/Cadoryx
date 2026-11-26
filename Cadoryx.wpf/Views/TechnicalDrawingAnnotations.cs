@@ -132,9 +132,9 @@ public partial class TechnicalDrawingWindow
         {
         await ExecutePreparedAsync(async token=>
         {
-        if(Sheet is not {} sheet||View is not {} view||annotationSource is null)throw new CadValidationException("Select a view and exact attachment.");
+        if(Sheet is not {} sheet||View is not {} view||annotationSource is null)throw CadMessage.Failure("Ui.SelectViewAndAttachment","Select a view and exact attachment.");
         var row=AnnotationList.SelectedItem as AnnotationRow;int kind=((AnnotationChoice)AnnotationType.SelectedItem).Kind;
-        if(replace&&(row is null||row.Kind!=kind))throw new CadValidationException("Select an annotation of the same type to edit.");
+        if(replace&&(row is null||row.Kind!=kind))throw CadMessage.Failure("Ui.SelectSameTypeAnnotation","Select an annotation of the same type to edit.");
         Guid id=replace?row!.Id:Guid.NewGuid();var position=new Point2d(Number(AnnotationX),Number(AnnotationY));ICadDocumentCommand command;
         long generation=annotationGeneration;var firstFace=annotationSource;var opposite=annotationOpposite;
         bool planar=kind==0?((ManufacturingDatumChoice)ManufacturingDatumType.SelectedItem).Kind==DrawingDatumFeatureType.PlanarSizeMedianPlane:
@@ -167,17 +167,17 @@ public partial class TechnicalDrawingWindow
         finally{annotationPreparing=false;if(!closed){AddAnnotationButton.IsEnabled=true;ApplyAnnotationButton.IsEnabled=true;}}
     }
     private async void AddAnnotation(object sender,RoutedEventArgs e)
-    {try{await StoreAnnotation(false);}catch(Exception error){if(!closed)Status.Text=error.Message;}}
+    {try{await StoreAnnotation(false);}catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void ApplyAnnotation(object sender,RoutedEventArgs e)
-    {try{await StoreAnnotation(true);}catch(Exception error){if(!closed)Status.Text=error.Message;}}
+    {try{await StoreAnnotation(true);}catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void MoveAnnotation(object sender,RoutedEventArgs e)
-    {try{if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow row)await ExecuteAsync(DrawingAnnotationCommands.Move(sheet.Id,row.Id,new(Number(AnnotationX),Number(AnnotationY))));}catch(Exception error){Status.Text=error.Message;}}
+    {try{if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow row)await ExecuteAsync(DrawingAnnotationCommands.Move(sheet.Id,row.Id,new(Number(AnnotationX),Number(AnnotationY))));}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void RenameAnnotationDatum(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow {Kind:0} row)await ExecuteAsync(DrawingAnnotationCommands.RenameDatum(sheet.Id,row.Id,AnnotationName.Text));}
     private async void DeleteAnnotation(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow row)await ExecuteAsync(DrawingAnnotationCommands.Delete(sheet.Id,row.Id));}
     private async void PlacePartsTable(object sender,RoutedEventArgs e)
-    {try{if(Sheet is {} sheet)await ExecuteAsync(DrawingAnnotationCommands.SetPartsTable(sheet.Id,new(Number(PartsTableX),Number(PartsTableY))));}catch(Exception error){Status.Text=error.Message;}}
+    {try{if(Sheet is {} sheet)await ExecuteAsync(DrawingAnnotationCommands.SetPartsTable(sheet.Id,new(Number(PartsTableX),Number(PartsTableY))));}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void RemovePartsTable(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet)await ExecuteAsync(DrawingAnnotationCommands.SetPartsTable(sheet.Id,null));}
 }

@@ -221,14 +221,14 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message.Contains("STYLES.CONFLICT",StringComparison.Ordinal)?Strings.RepetitionStyleConflict:
-            ex.Message.StartsWith("STYLES.",StringComparison.Ordinal)?Strings.RepetitionStyleUnsupported:ex.Message);}
+            ex.Message.StartsWith("STYLES.",StringComparison.Ordinal)?Strings.RepetitionStyleUnsupported:CadMessageText.Of(ex));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.Repetition));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

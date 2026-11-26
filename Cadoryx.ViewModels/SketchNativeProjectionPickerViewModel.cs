@@ -91,7 +91,7 @@ public sealed partial class SketchNativeProjectionPickerViewModel:ObservableObje
         }
         catch(OperationCanceledException){if(!disposed)Status=Strings.NativeEdgeProjectionHint;}
         catch(CadValidationException){if(!disposed)Status=Strings.NativeProjectionRejected;}
-        catch(Exception e){if(!disposed)Status=e.Message;}
+        catch(Exception e){if(!disposed)Status=CadMessageText.Of(e);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanUse))] private async Task UseAsync()
@@ -106,7 +106,7 @@ public sealed partial class SketchNativeProjectionPickerViewModel:ObservableObje
         }
         catch(OperationCanceledException){}
         catch(CadValidationException){if(!disposed)Status=Strings.NativeProjectionRejected;}
-        catch(Exception e){if(!disposed)Status=e.Message;}
+        catch(Exception e){if(!disposed)Status=CadMessageText.Of(e);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand] private void Cancel()=>CloseRequested?.Invoke(this,EventArgs.Empty);
@@ -127,7 +127,7 @@ public partial class SketchEditorViewModel
     public SketchNativeProjectionPickerViewModel CreateNativeProjectionPicker()
     {
         if(!NativeProjectionCurrent(generation))throw new CadValidationException(Strings.Stale);
-        if(nativePicker is {IsDisposed:false})throw new InvalidOperationException("Close the existing edge picker first.");
+        if(nativePicker is {IsDisposed:false})throw new CadMessage("Ui.CloseEdgePickerFirst","Close the existing edge picker first.").On(new InvalidOperationException("Close the existing edge picker first."));
         ApplyMetadata();return nativePicker=new(this,document.Session,kernel);
     }
     internal void AcceptNativeProjection(ExactSketchEdgeProjection evidence,bool linked,bool replace)

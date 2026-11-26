@@ -147,7 +147,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             var transform=new RigidTransform3d(new(X,Y,Z),rotation);
             await document.Session.ExecuteAsync(DocumentEdits.MoveOccurrence(selectedPath,transform));
         }
-        catch(Exception ex){Context=ex.Message;document.Report(ex);}
+        catch(Exception ex){Context=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     [RelayCommand] private async Task InsertAsync()
@@ -190,7 +190,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             IsBusy=true;await document.Session.ExecuteAsync(command);
             if(command.ResultPath is {} result)document.Selection.SelectOccurrence(result);
         }
-        catch(Exception ex){Context=ex.Message;document.Report(ex);}
+        catch(Exception ex){Context=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     [RelayCommand] private async Task MakePartIndependentAsync()
@@ -203,7 +203,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             if(command.ResultPath is {} result)document.Selection.SelectOccurrence(result);
             if(command.ResultPartId is {} part)document.SelectedTargetPart=part;
         }
-        catch(Exception ex){Context=ex.Message;document.Report(ex);}
+        catch(Exception ex){Context=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     [RelayCommand] private async Task RenameOccurrenceAsync()
@@ -240,10 +240,10 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             foreach(var part in source.Snapshot.Definitions.Values.OfType<PartDefinition>().Where(p=>!p.Bodies.IsEmpty)
                 .OrderBy(p=>p.Name))ExternalSourceParts.Add(new(part.Id,part.Name));
             SelectedExternalPart=ExternalSourceParts.Count==1?ExternalSourceParts[0]:null;
-            ExternalStatus=ExternalSourceParts.Count==0?"No nonempty source part was found.":
-                ExternalSourceParts.Count==1?"Source part ready.":"Select one source part.";
+            ExternalStatus=ExternalSourceParts.Count==0?Strings.ExternalPartNoSource:
+                ExternalSourceParts.Count==1?Strings.ExternalPartSourceReady:Strings.ExternalPartSelectSource;
         }
-        catch(Exception ex){ExternalStatus=ex.Message;document.Report(ex);}
+        catch(Exception ex){ExternalStatus=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     [RelayCommand] private async Task LinkExternalAsync()
@@ -262,7 +262,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             var id=OccurrencePlacement.Resolve(document.Session.Snapshot,path).Slot.DefinitionId;
             ExternalStatus=ExternalPartCommands.Check(document.Session.Snapshot,id,document.Session.FilePath).ToString();
         }
-        catch(Exception ex){ExternalStatus=ex.Message;document.Report(ex);}
+        catch(Exception ex){ExternalStatus=CadMessageText.Of(ex);document.Report(ex);}
     }
     [RelayCommand] private async Task RefreshExternalAsync()
     {
@@ -282,10 +282,10 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             foreach(var entry in preview.Entries)
                 DependencyRows.Add($"{entry.Consumer} → {entry.Source} · {entry.State}: {entry.Explanation}");
             ExternalStatus=preview.CanRefresh?
-                $"Source-first refresh order: {string.Join(" → ",preview.RefreshOrder)}":
-                "Dependency chain has missing, conflicting or cyclic sources; frozen parts remain usable.";
+                string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.ExternalPartRefreshOrderFormat,string.Join(" → ",preview.RefreshOrder)):
+                Strings.ExternalPartChainBroken;
         }
-        catch(Exception ex){ExternalStatus=ex.Message;document.Report(ex);}
+        catch(Exception ex){ExternalStatus=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     [RelayCommand] private async Task RelocateExternalAsync()
@@ -309,7 +309,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             IsBusy=true;await document.Session.ExecuteAsync(command);
             document.Selection.SelectOccurrence(select);
         }
-        catch(Exception ex){Context=ex.Message;document.Report(ex);}
+        catch(Exception ex){Context=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
     public void Dispose()

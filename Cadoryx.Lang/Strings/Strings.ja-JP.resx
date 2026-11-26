@@ -5299,4 +5299,22 @@
   <data name="SheetMetalPickNotOutline" xml:space="preserve"><value>選んだエッジは外形の辺ではありません。</value></data>
   <data name="GuidedSupportPickHint" xml:space="preserve"><value>または、選んだボディのビューで面をクリックします。</value></data>
   <data name="GuidedSupportPickNotCopyable" xml:space="preserve"><value>選んだ面には正確な B スプライン形式がなく、コピーできません。</value></data>
+  <data name="AssemblyPickAnalyticDatum" xml:space="preserve"><value>ビューポートで解析的な面または円形のエッジを 1 つ選択してください。</value></data>
+  <data name="AssemblyDatumPickedPickOther" xml:space="preserve"><value>基準を選択しました。もう一方を選択してから関係を作成してください。</value></data>
+  <data name="ExternalPartNoSource" xml:space="preserve"><value>空でないソース パーツが見つかりませんでした。</value></data>
+  <data name="ExternalPartSourceReady" xml:space="preserve"><value>ソース パーツの準備ができました。</value></data>
+  <data name="ExternalPartSelectSource" xml:space="preserve"><value>ソース パーツを 1 つ選択してください。</value></data>
+  <data name="ExternalPartRefreshOrderFormat" xml:space="preserve"><value>ソース優先の更新順序: {0}</value></data>
+  <data name="ExternalPartChainBroken" xml:space="preserve"><value>依存関係のチェーンに欠落、競合、または循環しているソースがあります。固定されたパーツは引き続き使用できます。</value></data>
+  <data name="McpPipeStartedFormat" xml:space="preserve"><value>MCP (stdio) サービスを開始しました: パイプ {0}。</value></data>
+  <data name="McpPipeBusyFormat" xml:space="preserve"><value>MCP (stdio) サービスを開始しませんでした: 別の Cadoryx ウィンドウがすでに提供しています。{0}</value></data>
+  <data name="McpPipeStopped" xml:space="preserve"><value>MCP (stdio) サービスを停止しました。</value></data>
+  <data name="McpHttpStopped" xml:space="preserve"><value>MCP (HTTP) サービスを停止しました。</value></data>
+  <data name="McpHttpStartedFormat" xml:space="preserve"><value>MCP (HTTP) サービスを開始しました: {0}。</value></data>
+  <data name="McpHttpPortBusyFormat" xml:space="preserve"><value>MCP (HTTP) サービスを開始しませんでした: ポート {0} は使用中です。「アプリケーション設定 &gt; 一般」で別のポートを選択してください。{1}</value></data>
+  <data name="McpTokenNotSavedFormat" xml:space="preserve"><value>MCP アクセス トークンを保存できませんでした: {0}</value></data>
+  <data name="AiAttachmentLimitBusy" xml:space="preserve"><value>添付できるのは 5 件までで、要求の実行中はファイルを追加できません。</value></data>
+  <data name="AiAttachmentLimit" xml:space="preserve"><value>添付できるのは 5 件までです。</value></data>
+  <data name="AiClipboardErrorFormat" xml:space="preserve"><value>クリップボード: {0}</value></data>
+  <data name="TerminalExecuted" xml:space="preserve"><value>実行</value></data>
 </root>

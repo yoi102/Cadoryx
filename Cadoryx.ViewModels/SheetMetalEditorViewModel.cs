@@ -108,7 +108,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
                 L("SheetMetalBendRow","Bend {0} · edge {1} · {2:0.##}° · R {3:0.###} · K {4:0.###} · BA {5:0.###} · BD {6} · flat {7:0.###}"),
                 b.Flange,b.Edge,b.AngleDegrees,b.InnerRadius,b.KFactor,b.Allowance,double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###",CultureInfo.CurrentCulture):"—",b.FlatWidth)+(b.IsConical?string.Format(CultureInfo.CurrentCulture,L("SheetMetalConicalBend"," · conical to R {0:0.###}, BA {1:0.###}"),b.EndRadius,b.EndAllowance):"")));
         }
-        catch(Exception e){BendTable=e.Message;}
+        catch(Exception e){BendTable=CadMessageText.Of(e);}
     }
     public static string FormatCutouts(SheetMetalRecipe recipe)=>string.Join(" | ",
         recipe.Cutouts.Select(c=>string.Join("; ",c.Select(p=>string.Create(CultureInfo.InvariantCulture,$"{p.X:0.######},{p.Y:0.######}")))).Concat(
@@ -201,14 +201,14 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
             prepared=candidate;
         }
         catch(OperationCanceledException){}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;Notify();}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,ObjectName.Trim()));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();Notify();CloseRequested?.Invoke(this,EventArgs.Empty);}

@@ -105,7 +105,7 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
             Result=result;RefreshLanguage();
         }
         catch(OperationCanceledException){if(request==sequence)MeasurementStatus=R("ExactCancelled");}
-        catch(Exception ex){if(request==sequence){MeasurementStatus=ex.Message;document.Report(ex);}}
+        catch(Exception ex){if(request==sequence){MeasurementStatus=CadMessageText.Of(ex);document.Report(ex);}}
         finally {pending=null;IsMeasuring=false;}
     }
     public void RefreshLanguage()

@@ -885,7 +885,7 @@ public partial class ViewportPane
             var snapshot=vm.Session.Snapshot;
             if(snapshot.StateId!=occurrenceHandleState||vm.IsReadOnly||vm.IsWorking||vm.IsClosingRequested||
                 !OccurrenceDrag.CanMove(snapshot,result.Path))
-                throw new CadValidationException("Document changed during manipulation; select the instance again.");
+                throw CadMessage.Failure("Ui.DocumentChangedDuringManipulation","Document changed during manipulation; select the instance again.");
             var (delta,scale)=OccurrenceGizmoMath.Decompose(result.WorldMatrix);
             if(result.Mode==ViewerManipulatorMode.Scaling)
             {
@@ -894,18 +894,18 @@ public partial class ViewportPane
                     vm.Scene.Items.Count(i=>i.BodyId==bodyId)!=1||
                     !snapshot.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} producer||
                     !snapshot.Features.TryGetValue(producer,out var feature))
-                    throw new CadValidationException("Scaling requires one unique Box or Cylinder feature.");
+                    throw CadMessage.Failure("Ui.ScalingNeedsBoxOrCylinder","Scaling requires one unique Box or Cylinder feature.");
                 if(Math.Abs(scale-1)<1e-5){viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();return;}
                 GeometryRecipe next=OccurrenceGizmoMath.ScalePrimitive(feature.Recipe,scale);
                 await vm.Session.ExecuteAsync(new RecomputeCommand(producer,next));
             }
             else if(result.Mode is ViewerManipulatorMode.Translation or ViewerManipulatorMode.TranslationPlane or ViewerManipulatorMode.Rotation)
             {
-                if(Math.Abs(scale-1)>1e-3)throw new CadValidationException("Unexpected scaling in placement transform.");
+                if(Math.Abs(scale-1)>1e-3)throw CadMessage.Failure("Ui.UnexpectedPlacementScaling","Unexpected scaling in placement transform.");
                 if(occurrenceHandleBody is {} selectedBody)
                 {
                     var selected=vm.Selection.Items.SingleOrDefault(item=>item.Path.Equals(result.Path)&&item.BodyId==selectedBody);
-                    if(selected is null||result.FocusBody!=selectedBody)throw new CadValidationException("Body selection changed during manipulation.");
+                    if(selected is null||result.FocusBody!=selectedBody)throw CadMessage.Failure("Ui.BodySelectionChangedDuringManipulation","Body selection changed during manipulation.");
                     await vm.Session.ExecuteAsync(new MovePrimitiveBodyCommand(result.Path,selectedBody,selected.GeometryRevision,delta,
                         vm.SnapToGrid&&result.Mode!=ViewerManipulatorMode.Rotation?vm.GridSpacingMm:null));
                     return;

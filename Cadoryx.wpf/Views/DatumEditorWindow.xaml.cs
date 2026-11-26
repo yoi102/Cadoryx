@@ -19,7 +19,7 @@ public partial class DatumEditorWindow:MetroWindow
     private void OnReady(object? sender,EventArgs e){Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
     {if(Editor.CanPickNative&&pick.Exact is {} selection){await Editor.PickExactAsync(selection);Refresh();}}
-    private void OnError(object? sender,Exception e)=>Editor.Status=e.Message;
+    private void OnError(object? sender,Exception e)=>Editor.Status=Cadoryx.ViewModels.CadMessageText.Of(e);
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private void Refresh()
     {

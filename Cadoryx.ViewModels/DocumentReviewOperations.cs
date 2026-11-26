@@ -51,7 +51,7 @@ public partial class DocumentReviewViewModel
             if(!disposed){ShowAll();ReviewStatus=R("SectionCreated");}
         }
         catch(OperationCanceledException){if(!disposed)ReviewStatus=R("ExactCancelled");}
-        catch(Exception ex){if(!disposed){ReviewStatus=ex.Message;document.Report(ex);}}
+        catch(Exception ex){if(!disposed){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}}
         finally{analysisCancellation=null;IsReviewBusy=false;}
     }
     [RelayCommand] public async Task CheckInterferenceAsync()
@@ -69,7 +69,7 @@ public partial class DocumentReviewViewModel
             interference=result;RefreshAnalysisLanguage();
         }
         catch(OperationCanceledException){if(request==analysisSequence)ReviewStatus=R("ExactCancelled");}
-        catch(Exception ex){if(request==analysisSequence){ReviewStatus=ex.Message;document.Report(ex);}}
+        catch(Exception ex){if(request==analysisSequence){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}}
         finally{analysisCancellation=null;IsReviewBusy=false;}
     }
     [RelayCommand] private void LocateInterference()

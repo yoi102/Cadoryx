@@ -310,7 +310,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
             Faces.Clear();foreach(var f in list){var row=new StaticStudyFaceViewModel(f);row.PropertyChanged+=OnFaceChanged;Faces.Add(row);}
             facesBody=chosen.Body;facesRevision=body.Geometry.Revision;MakePlot();
         }
-        catch(Exception e) when(e is not OperationCanceledException){if(!disposed){ClearFaces();Status=string.Format(Strings.ParameterError,e.Message);}}
+        catch(Exception e) when(e is not OperationCanceledException){if(!disposed){ClearFaces();Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}}
     }
     private void ClearFaces(){foreach(var f in Faces)f.PropertyChanged-=OnFaceChanged;Faces.Clear();facesBody=null;MakePlot();}
     private void OnFaceChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)=>PlotChanged?.Invoke(this,EventArgs.Empty);
@@ -356,7 +356,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         if(!Snapshot.StaticStudies.ContainsKey(id)){NewStudy();return;}
         IsWorking=true;
         try{await document.Session.ExecuteAsync(new SetStaticStudyCommand(id,null));Reload(null);Status=L("StaticStudyDeleted","Study deleted.");}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     private sealed class Reporter(StaticStudyViewModel owner,SynchronizationContext? context):IProgress<double>
@@ -382,7 +382,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
             await run(study,snapshot,new Reporter(this,SynchronizationContext.Current),cancel.Token);
         }
         catch(OperationCanceledException){if(!disposed)Status=L("StaticStudyCancelled","Cancelled.");}
-        catch(Exception e){if(!disposed)Status=e is CadValidationException?CadMessageText.Of(e):string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){if(!disposed)Status=e is CadValidationException?CadMessageText.Of(e):string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;Progress=0;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;CancelRunCommand.NotifyCanExecuteChanged();}
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private Task RunAsync()=>Work(async(study,snapshot,report,token)=>
@@ -411,7 +411,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         if(Result is not {} result||chooseFile?.Invoke(result.Name) is not {Length:>0} path)return;
         IsWorking=true;
         try{await StaticStudyExport.WriteAsync(result,path);Status=string.Format(CultureInfo.CurrentCulture,L("StaticStudyExported","Written to {0}."),path);}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     [RelayCommand] private void Close(){cancellation?.Cancel();CloseRequested?.Invoke(this,EventArgs.Empty);}

@@ -24,7 +24,7 @@ public partial class DeliveryWindow
             if(picker.ShowDialog(this)!=true)return;
             Request=new(picker.FileName,options);DialogResult=true;
         }
-        catch(Exception ex){ErrorText.Text=ex.Message;}
+        catch(Exception ex){ErrorText.Text=Cadoryx.ViewModels.CadMessageText.Of(ex);}
     }
 }
 public sealed class DeliveryHost:IDeliveryHost

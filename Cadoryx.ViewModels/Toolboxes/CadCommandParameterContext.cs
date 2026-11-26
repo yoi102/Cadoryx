@@ -1,5 +1,6 @@
 using Cadoryx.CommandLine;
 using System.Text.Json;
+using Cadoryx.Db;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -25,14 +26,14 @@ internal sealed partial class CadCommandContext
     public async Task<CadCommandResult> EditDatumAsync(string requestJson,CancellationToken cancellationToken=default)
     {
         ValidateInvocation();
-        if(requestJson.Length>16384)throw new ArgumentException("Datum request exceeds its input budget.");
+        if(requestJson.Length>16384)throw new CadMessage("Ui.DatumRequestTooLarge","Datum request exceeds its input budget.").On(new ArgumentException("Datum request exceeds its input budget."));
         using var parsed=JsonDocument.Parse(requestJson);
         return new(true,await CadDatumAuthoring.ApplyAsync(document,expectation,parsed.RootElement,false,cancellationToken));
     }
     public CadCommandResult InspectModelContract(string type,int offset=0,int limit=1){ValidateInvocation();return new(true,CadModelContract.Read(type,offset,limit));}
     public async Task<CadCommandResult> EditModelAsync(string requestJson,CancellationToken cancellationToken=default)
     {
-        ValidateInvocation();if(requestJson.Length>32768)throw new ArgumentException("Model request exceeds its input budget.");
+        ValidateInvocation();if(requestJson.Length>32768)throw new CadMessage("Ui.ModelRequestTooLarge","Model request exceeds its input budget.").On(new ArgumentException("Model request exceeds its input budget."));
         using var parsed=JsonDocument.Parse(requestJson);
         return new(true,await CadModelAuthoring.ApplyAsync(document,expectation,parsed.RootElement,false,cancellationToken));
     }

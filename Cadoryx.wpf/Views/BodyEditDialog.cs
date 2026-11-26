@@ -150,7 +150,7 @@ internal static class BodyEditDialog
                 window.DialogResult=true;
             }
             catch(FormatException ex){error.Text=string.Format(T("InvalidNumberFormat","\"{0}\" is not a number."),ex.Message);}
-            catch(InvalidOperationException ex){error.Text=ex.Message;}
+            catch(InvalidOperationException ex){error.Text=Cadoryx.ViewModels.CadMessageText.Of(ex);}
         };
         window.Loaded+=(_,_)=>{if(inputs.Values.FirstOrDefault() is {} first){first.Focus();first.SelectAll();}};
         return window.ShowDialog()==true?result:null;

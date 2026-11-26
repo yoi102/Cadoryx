@@ -51,16 +51,16 @@ public partial class CadDocumentViewModel
     public async Task<Guid> CreateFaceDatumAsync(OccurrencePath path,BodyId body,int index,string fingerprint,CancellationToken token=default)
     {
         if(kernel is not IAssemblyDatumResolver faces||kernel is not IDatumGeometryResolver datums)
-            throw new CadValidationException("This kernel cannot resolve exact model faces.");
+            throw CadMessage.Failure("Ui.KernelCannotResolveModelFaces","This kernel cannot resolve exact model faces.");
         using var capture=Session.Capture();var current=capture.Snapshot;
         var reference=await faces.ResolveAssemblyDatumAsync(current,path,body,index,fingerprint,Session.Assets,token);
         if(reference.Geometry!=AssemblyDatumGeometry.PlaneFace)throw new CadValidationException(
             Strings.ResourceManager.GetString("SketchOnFacePlanarOnly",Strings.Culture)??"Pick a planar face to sketch on.");
-        if(reference.FeatureId is not {} feature)throw new CadValidationException("Only a face of a modelled feature can carry a sketch.");
+        if(reference.FeatureId is not {} feature)throw CadMessage.Failure("Ui.SketchFaceNeedsFeature","Only a face of a modelled feature can carry a sketch.");
         var page=await datums.InspectDatumSourcesAsync(current,feature,reference.Revision,Session.Assets,index,1,token);
         var slot=page.Items.SingleOrDefault(s=>s.Index==index);
         if(slot is not {Selection:{} selection,Geometry:{Kind:ExactDatumKind.Plane} geometry}||selection.Fingerprint!=fingerprint)
-            throw new CadValidationException(slot?.Diagnostic??"The picked face changed; pick it again.");
+            throw slot?.Diagnostic is {} diagnostic?new CadValidationException(diagnostic):CadMessage.Failure("Ui.PickedFaceChanged","The picked face changed; pick it again.");
         if(Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
         var normal=geometry.Direction.Normalized();
         var u=Math.Abs(normal.Dot(new Vector3d(1,0,0)))<0.9?new Vector3d(1,0,0):new Vector3d(0,1,0);

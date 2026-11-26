@@ -136,7 +136,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
             if(old is not null)Parameters.Remove(old);var row=new ParameterRow(p);Parameters.Add(row);SelectedParameter=row;
             var oldBindings=Bindings.Select(b=>b.Binding).ToArray();Bindings.Clear();foreach(var b in oldBindings)Bindings.Add(Row(b));Status=Strings.ParameterDraftHint;
         }
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
     [RelayCommand] private void DeleteParameter()
     {
@@ -155,7 +155,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
             if(Bindings.Any(b=>b.Binding.Target==target.Target))throw new CadValidationException(Strings.ParameterAlreadyDriven);
             Invalidate();Bindings.Add(Row(new(Guid.NewGuid(),p.Id,target.Target)));Status=Strings.ParameterDraftHint;
         }
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
     [RelayCommand] private void DetachBinding(){if(CanEdit&&SelectedBinding is {} row){Invalidate();Bindings.Remove(row);Status=Strings.ParameterDraftHint;}}
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
@@ -173,14 +173,14 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
             Status=Strings.ParameterPreviewReady;
         }
         catch(OperationCanceledException){if(!IsStale)Status=Strings.ParameterDraftHint;}
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.DocumentParameters));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

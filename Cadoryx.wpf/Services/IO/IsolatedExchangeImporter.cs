@@ -7,6 +7,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Db;
 
 namespace Cadoryx.wpf.Services.IO;
 
@@ -39,7 +40,7 @@ public sealed class IsolatedExchangeImporter(IDocumentStorage storage) : IExchan
             start.Environment["TEMP"]=directory;start.Environment["TMP"]=directory;
             process.StartInfo=start;
             cancellationToken.ThrowIfCancellationRequested();
-            if(!process.Start())throw new IOException("Could not start exchange reader.");
+            if(!process.Start())throw new CadMessage("Ui.ExchangeReaderStartFailed","Could not start exchange reader.").On(new IOException("Could not start exchange reader."));
             started=true;
             double launchMs=elapsed.Elapsed.TotalMilliseconds;
             job.Assign(process);assigned=true;
@@ -54,7 +55,7 @@ public sealed class IsolatedExchangeImporter(IDocumentStorage storage) : IExchan
             if(process.ExitCode!=0)
             {
                 var error=Path.Combine(directory,"error.txt");
-                throw new IOException(File.Exists(error)?await File.ReadAllTextAsync(error,cancellationToken):$"Exchange reader exited ({process.ExitCode}).");
+                throw File.Exists(error)?new IOException(await File.ReadAllTextAsync(error,cancellationToken)):new CadMessage("Ui.ExchangeReaderExited",$"Exchange reader exited ({process.ExitCode}).",process.ExitCode).On(new IOException($"Exchange reader exited ({process.ExitCode})."));
             }
             var diagnostics=JsonSerializer.Deserialize<ImmutableArray<CadDiagnostic>>(
                 await File.ReadAllTextAsync(Path.Combine(directory,"diagnostics.json"),cancellationToken));

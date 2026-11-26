@@ -147,7 +147,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
             if(m.EnvelopeCenterDistanceMm is {} distance)
                 Measurements.Add(new(R("EnvelopeCenterDistance"),Number(distance/factor)+" "+unit));
         }
-        catch(CadValidationException ex){Measurements.Add(new(Strings.ResourceManager.GetString("SelectionMeasurements",Strings.Culture)!,ex.Message));}
+        catch(CadValidationException ex){Measurements.Add(new(Strings.ResourceManager.GetString("SelectionMeasurements",Strings.Culture)!,CadMessageText.Of(ex)));}
     }
     [RelayCommand] private async Task ApplyAsync()
     {

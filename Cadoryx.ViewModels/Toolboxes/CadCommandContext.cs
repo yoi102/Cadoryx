@@ -14,14 +14,14 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
     private readonly FeatureCursor? capturedCursor = document.Session.FeatureCursor;
     public void ValidateInvocation()
     {
-        if (document.IsDetached || document.IsClosingRequested) throw new InvalidOperationException("The active document is closing or detached.");
+        if (document.IsDetached || document.IsClosingRequested) throw new CadMessage("Ui.ActiveDocumentClosing","The active document is closing or detached.").On(new InvalidOperationException("The active document is closing or detached."));
         if (document.IsLockedByEditor) throw new InvalidOperationException(Cadoryx.Lang.Strings.Strings.EditorOpenBlocked);
         expectation.Validate(document.Session.Snapshot);
     }
     private void EnsureEditable()
     {
         ValidateInvocation();
-        if (document.IsReadOnly) throw new InvalidOperationException("The active document cannot be edited.");
+        if (document.IsReadOnly) throw new CadMessage("Ui.ActiveDocumentNotEditable","The active document cannot be edited.").On(new InvalidOperationException("The active document cannot be edited."));
     }
     public string DocumentName => document.Session.Snapshot.Name;
     public int BodyCount => document.Session.Snapshot.Bodies.Count;
@@ -79,7 +79,7 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
     public void SetDisplayMode(string mode)
     {
         if(!Enum.TryParse<CadDisplayMode>(mode,true,out var display)||!Enum.IsDefined(display))
-            throw new ArgumentException("Unknown viewport display mode.",nameof(mode));
+            throw new CadMessage("Ui.UnknownViewportDisplayMode","Unknown viewport display mode.").On(new ArgumentException("Unknown viewport display mode.",nameof(mode)));
         document.SetDisplay(display);
     }
     public CadCommandResult IsolateSelection()
@@ -153,14 +153,14 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
     public void StartInteractiveTool(string kind)
     {
         if (document.IsDetached || document.IsReadOnly || document.IsClosingRequested)
-            throw new InvalidOperationException("The active document cannot be edited.");
+            throw new CadMessage("Ui.ActiveDocumentNotEditable","The active document cannot be edited.").On(new InvalidOperationException("The active document cannot be edited."));
         document.StartTool(kind.ToUpperInvariant() switch
         {
             "BOX" => "Box", "SPHERE" => "Sphere", "CONE" => "Cone", "TORUS" => "Torus", "WEDGE" => "Wedge",
             _ => "Cylinder"
         });
         if (!document.IsViewportConstructing)
-            throw new InvalidOperationException("The interactive construction could not start in the current document state.");
+            throw new CadMessage("Ui.InteractiveConstructionCannotStart","The interactive construction could not start in the current document state.").On(new InvalidOperationException("The interactive construction could not start in the current document state."));
     }
     public bool CancelInteractiveTool()
     {

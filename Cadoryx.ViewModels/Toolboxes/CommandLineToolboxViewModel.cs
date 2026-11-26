@@ -66,8 +66,11 @@ public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
 
     private void OnCommandCommitted(object? sender, CadDocumentCommandActivity activity)
     {
-        if (!executingInput) Add("Action", $"{activity.Verb}: {activity.Name} · {activity.DocumentName}");
+        if (!executingInput) Add("Action", $"{Verb(activity.Verb)}: {activity.Name} · {activity.DocumentName}");
     }
+
+    /// <summary>The session names its commits in English (Executed, Undo, Redo); the panel shows them in the window language.</summary>
+    private static string Verb(string verb) => verb switch { "Executed" => Strings.TerminalExecuted, "Undo" => Strings.Undo, "Redo" => Strings.Redo, _ => verb };
 
     private void OnMessageAdded(object? sender, CadMessageEntry entry)
     {
@@ -142,7 +145,7 @@ public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
             // A refusal shows in the window language; result.Message stays English for agents and logs.
             else if (!string.IsNullOrWhiteSpace(result.Message)) Add(result.Success ? "Output" : "Error", result.Refusal is { } refusal ? CadMessageText.Of(refusal) : result.Message);
         }
-        catch (Exception error) { Add("Error", error.Message); }
+        catch (Exception error) { Add("Error", CadMessageText.Of(error)); }
         finally { executingInput = false; IsRunning = false; }
     }
 

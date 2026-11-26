@@ -120,7 +120,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
     {
         IsWorking=true;
         try{var edited=Edited();await document.Session.ExecuteAsync(new SetConfigurationsCommand(BuildBook()));saved=edited;Status=L("ConfigurationSaved","Configuration table saved.");}
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     [RelayCommand(CanExecute=nameof(CanUseRow))] private async Task ActivateAsync()
@@ -135,7 +135,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
             foreach(var r in Rows)r.IsActive=r.Id==row.Id;
             Status=string.Format(CultureInfo.CurrentCulture,L("ConfigurationActivated","{0} is active."),row.Name);
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     /// <summary>Writes one document per configuration (named after it) into <paramref name="folder"/>, plus the family table and
@@ -174,7 +174,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
             var files=await ExportFamilyAsync(folder);
             Status=string.Format(CultureInfo.CurrentCulture,L("ConfigurationExported","{0} family documents written to {1}."),files.Count,folder);
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     [RelayCommand] private void Close()=>CloseRequested?.Invoke(this,EventArgs.Empty);

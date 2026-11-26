@@ -313,7 +313,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             Status=Strings.ExtrusionFaceHint;
         }
         catch(OperationCanceledException){ }
-        catch(Exception ex){if(!cancel.IsCancellationRequested&&!disposed&&!IsStale)Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){if(!cancel.IsCancellationRequested&&!disposed&&!IsStale)Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
@@ -331,14 +331,14 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
                 Strings.ExtrusionFromUnverifiedPreview:Strings.ParameterPreviewReady;
         }
         catch(OperationCanceledException){if(!IsStale)Status="";}
-        catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
         try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.ExtrusionAdvanced));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
-        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,ex.Message);}
+        catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{committing=false;IsWorking=false;}
     }
     [RelayCommand] private void Cancel(){Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}

@@ -23,7 +23,7 @@ public partial class ContourLocalEditorWindow:MetroWindow
     private void OnReady(object? sender,EventArgs e){Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
     {if(Editor.HasCandidate)return;if(pick.Exact is {} selected)await Editor.PickExactAsync(selected);else Editor.RejectPick(Strings.AmbiguousSelection);}
-    private void OnError(object? sender,Exception e)=>Editor.RejectPick(e.Message);
+    private void OnError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private void Refresh()
     {

@@ -54,17 +54,17 @@ public partial class TechnicalDrawingWindow
             var rows=DrawingRevision.Parse(RevisionRows.Text);
             await ExecuteAsync(DrawingAnnotationCommands.SetRevisions(sheet.Id,rows,rows.IsEmpty?null:new Point2d(Number(RevisionTableX),Number(RevisionTableY))));
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void ApplyGaps(object sender,RoutedEventArgs e)
     {
         try{if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(TechnicalDrawingCommands.SetViewGaps(sheet.Id,view.Id,DrawingViewGap.Parse(ViewGaps.Text)));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void ApplyFit(object sender,RoutedEventArgs e)
     {
         try{if(Sheet is {} sheet&&Dimension is {} dimension)await ExecuteAsync(TechnicalDrawingCommands.SetDimensionFit(sheet.Id,dimension.Id,DimensionFit.Text));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void ContinueSet(object sender,RoutedEventArgs e)
     {
@@ -75,12 +75,12 @@ public partial class TechnicalDrawingWindow
             await ExecuteAsync(TechnicalDrawingCommands.AddDimension(sheet.Id,TechnicalDrawingCommands.NextInSet(sheet,member,second,
                 DrawingLinearDimensions.IsAlongX(member.Kind)?Number(DimensionX):Number(DimensionY))));
         }
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private async void AutoCentreLines(object sender,RoutedEventArgs e)
     {
         try{if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(DrawingAutoCentreLines.AddAll(sheet.Id,view.Id));}
-        catch(Exception error){Status.Text=error.Message;}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     private DrawingPrintOptions PrintOptions(PrintDialog dialog)
     {

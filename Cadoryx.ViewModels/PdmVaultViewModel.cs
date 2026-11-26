@@ -153,7 +153,7 @@ public partial class PdmVaultViewModel:ObservableObject
         catch(Exception e){Status=CadMessageText.Of(e);}
         finally{IsWorking=false;}
     }
-    private VaultStore Store=>store??throw new InvalidOperationException("No vault is open.");
+    private VaultStore Store=>store??throw new CadMessage("Ui.NoVaultOpen","No vault is open.").On(new InvalidOperationException("No vault is open."));
     private async Task ReloadAsync(Guid? select=null,int? version=null)
     {
         snapshot=await Store.ReadAsync();Show(select??SelectedItem?.Id,version??(select is null?SelectedVersion?.Number:null));

@@ -49,7 +49,7 @@ public partial class DocumentReviewViewModel
     private static Vector3d ParsePoint(string text)
     {
         var parts=text.Split([',',';',' '],StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
-        if(parts.Length!=3)throw new CadValidationException("Enter X, Y, Z in millimeters.");
+        if(parts.Length!=3)throw CadMessage.Failure("Ui.EnterXyzMillimeters","Enter X, Y, Z in millimeters.");
         var values=parts.Select(x=>double.Parse(x,NumberStyles.Float,CultureInfo.InvariantCulture)).ToArray();
         var p=new Vector3d(values[0],values[1],values[2]);p.Validate();return p;
     }
@@ -59,7 +59,7 @@ public partial class DocumentReviewViewModel
         using var cancel=new CancellationTokenSource();analysisCancellation=cancel;IsReviewBusy=true;
         try{await document.Session.ExecuteAsync(command,cancel.Token);}
         catch(OperationCanceledException){ReviewStatus=R("ExactCancelled");}
-        catch(Exception ex){ReviewStatus=ex.Message;document.Report(ex);}
+        catch(Exception ex){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}
         finally{analysisCancellation=null;IsReviewBusy=false;}
     }
     [RelayCommand] private async Task RefreshAssociatedSectionAsync()
@@ -92,7 +92,7 @@ public partial class DocumentReviewViewModel
                 SelectedDimension?.Argb??0xFFFFC247,SelectedDimension?.IsVisible??true);
             await ReviewEditAsync(new EditDimensionCommand(dimension));SelectedDimension=DimensionRows.FirstOrDefault(x=>x.Id==dimension.Id);
         }
-        catch(Exception ex){ReviewStatus=ex.Message;document.Report(ex);}
+        catch(Exception ex){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}
     }
     [RelayCommand] private async Task DeleteDimensionAsync(){if(SelectedDimension is {} d)await ReviewEditAsync(new EditDimensionCommand(d,true));}
     [RelayCommand] private async Task ToggleDimensionAsync(){if(SelectedDimension is {} d)await ReviewEditAsync(new EditDimensionCommand(d with{IsVisible=!d.IsVisible}));}

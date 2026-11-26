@@ -161,7 +161,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         if(IsDetached)throw new ObjectDisposedException(nameof(CadDocumentViewModel));
         using var capture=Session.Capture();var current=capture.Snapshot;
-        var resolver=kernel as IDrawingHoleResolver??throw new CadValidationException("Current manufacturing hole resolver unavailable.");
+        var resolver=kernel as IDrawingHoleResolver??throw CadMessage.Failure("Ui.HoleResolverUnavailable","Current manufacturing hole resolver unavailable.");
         var result=await resolver.ResolveDrawingHoleAsync(current,shaft,Session.Assets,token);
         token.ThrowIfCancellationRequested();
         if(IsDetached||Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
@@ -172,7 +172,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         if(IsDetached)throw new ObjectDisposedException(nameof(CadDocumentViewModel));
         using var capture=Session.Capture();var current=capture.Snapshot;
-        var resolver=kernel as IDrawingPlanarSizeResolver??throw new CadValidationException("Original two-face planar size resolver unavailable.");
+        var resolver=kernel as IDrawingPlanarSizeResolver??throw CadMessage.Failure("Ui.PlanarSizeResolverUnavailable","Original two-face planar size resolver unavailable.");
         var result=await resolver.ResolveDrawingPlanarSizeAsync(current,firstFace,secondFace,internalWidth,Session.Assets,token);
         token.ThrowIfCancellationRequested();
         if(IsDetached||Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
@@ -206,7 +206,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             using var capture=Session.Capture();var current=capture.Snapshot;
             if(topology)
             {
-                var resolver=kernel as IDrawingTopologyResolver??throw new CadValidationException("Exact drawing attachment resolver unavailable.");
+                var resolver=kernel as IDrawingTopologyResolver??throw CadMessage.Failure("Ui.DrawingAttachmentResolverUnavailable","Exact drawing attachment resolver unavailable.");
                 var reference=await resolver.ResolveDrawingTopologyAsync(current,path,body,index,fingerprint,Session.Assets,token);
                 if(IsDetached||generation!=drawingPickGeneration||token.IsCancellationRequested)return;
                 if(Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
@@ -214,7 +214,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             }
             else
             {
-                var resolver=kernel as IAssemblyDatumResolver??throw new CadValidationException("Analytic datum resolver unavailable.");
+                var resolver=kernel as IAssemblyDatumResolver??throw CadMessage.Failure("Ui.AnalyticDatumResolverUnavailable","Analytic datum resolver unavailable.");
                 var datum=await resolver.ResolveAssemblyDatumAsync(current,path,body,index,fingerprint,Session.Assets,token);
                 if(IsDetached||generation!=drawingPickGeneration||token.IsCancellationRequested)return;
                 if(Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
@@ -222,7 +222,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             }
         }
         catch(OperationCanceledException) when(token.IsCancellationRequested){}
-        catch(Exception error){if(!IsDetached&&generation==drawingPickGeneration)DrawingDatumPickFailed?.Invoke(this,error.Message);}
+        catch(Exception error){if(!IsDetached&&generation==drawingPickGeneration)DrawingDatumPickFailed?.Invoke(this,CadMessageText.Of(error));}
         finally{if(generation==drawingPickGeneration){drawingPickCancellation?.Dispose();drawingPickCancellation=null;}}
     }
     public void RejectDrawingDatumPick(string message)
@@ -543,7 +543,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             "Wedge"=>new WedgeRecipe(SizeX,SizeY,SizeZ,SizeW,placement),
             "Extrude"=>new ExtrudeRecipe(profile,SizeZ,placement),
             "Revolve"=>new RevolveRecipe(profile,RevolveAngleValue,placement){Axis=CurrentRevolveAxis()},
-            _=>throw new CadValidationException("Choose a supported modeling tool.")
+            _=>throw CadMessage.Failure("Ui.ChooseSupportedModelingTool","Choose a supported modeling tool.")
         };
         if(UseLinkedSketch&&ToolKind is "Extrude" or "Revolve")
         {
@@ -572,7 +572,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void SetSolidHandleValue(SolidDimension dimension,double value)
     {
         if(SolidHandleRecipe() is null)throw new CadValidationException(Strings.UnsupportedFeatureEdit);
-        if(!double.IsFinite(value)||value<=0||value>1_000_000)throw new CadValidationException("Invalid handle dimension.");
+        if(!double.IsFinite(value)||value<=0||value>1_000_000)throw CadMessage.Failure("Ui.InvalidHandleDimension","Invalid handle dimension.");
         switch(dimension)
         {
             case SolidDimension.BoxX when ToolKind=="Box":SizeX=value;break;
@@ -779,7 +779,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             bool Exact(ImmutableArray<SketchBoundaryCurve> curves)=>curves.Any(c=>c.Ellipse is not null||c.Freeform is not null||c.SplineKnots is not null);
             ExactRegionRelation Relation(ImmutableArray<SketchBoundaryCurve> first,ImmutableArray<SketchBoundaryCurve> second)
             {
-                if(kernel is not IExactSketchRegionRelations geometry)throw new CadValidationException("The current kernel cannot classify these exact regions.");
+                if(kernel is not IExactSketchRegionRelations geometry)throw CadMessage.Failure("Ui.KernelCannotClassifyRegions","The current kernel cannot classify these exact regions.");
                 if(!nativeRelations.TryGetValue((first,second),out var relation))nativeRelations[(first,second)]=relation=geometry.CompareRegions(first,second);
                 return relation;
             }
@@ -796,9 +796,9 @@ public partial class CadDocumentViewModel : ObservableDocument
                 if(ids.Any(outerIds.Contains))return;
                 var curves=Curves(shape);
                 if(Touches(outerCurves,curves))
-                    throw new CadValidationException("A sketch region touches or crosses the selected outer boundary.");
+                    throw CadMessage.Failure("Ui.RegionTouchesOuterBoundary","A sketch region touches or crosses the selected outer boundary.");
                 if(Contains(outerCurves,curves))candidates.Add((region,curves));
-                if(candidates.Count>64)throw new CadValidationException("A nested profile has too many regions.");
+                if(candidates.Count>64)throw CadMessage.Failure("Ui.NestedProfileTooManyRegions","A nested profile has too many regions.");
             }
             foreach(var circle in sketch.Circles.Where(c=>!c.IsConstruction).OrderBy(c=>c.Id.Value))
                 Add(new(CircleId:circle.Id),SketchProfileBuilder.Circle(sketch,circle.Id),[circle.Id]);
@@ -817,7 +817,7 @@ public partial class CadDocumentViewModel : ObservableDocument
                 for(int j=0;j<candidates.Count;j++)if(i!=j)
                 {
                     if(Touches(candidates[i].Curves,candidates[j].Curves))
-                        throw new CadValidationException("Sketch regions touch or cross; select boundaries explicitly.");
+                        throw CadMessage.Failure("Ui.RegionsTouchSelectBoundaries","Sketch regions touch or cross; select boundaries explicitly.");
                     if(Contains(candidates[j].Curves,candidates[i].Curves))containers.Add(j);
                 }
                 parents[i]=containers.Count==0?-1:containers.Single(j=>containers.All(k=>k==j||
@@ -838,7 +838,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             AutoNestStatus=string.Format(Strings.ResourceManager.GetString("NestedRegionsCount",Strings.Culture)??"{0} nested sketch regions",candidates.Count);
             InvalidatePreview();
         }
-        catch(Exception ex){autoNestedSource=null;AutoNestStatus=ex.Message;InvalidatePreview();}
+        catch(Exception ex){autoNestedSource=null;AutoNestStatus=CadMessageText.Of(ex);InvalidatePreview();}
     }
     internal static bool SameProfileSource(SketchProfileReference a,SketchProfileReference b)=>
         a.SketchId==b.SketchId&&a.CircleId==b.CircleId&&a.ArcId==b.ArcId&&a.BezierId==b.BezierId&&a.SplineId==b.SplineId&&a.Lines.SequenceEqual(b.Lines)&&
@@ -994,7 +994,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void Report(Exception error)
     {
         string message=error.Data[FeatureTimelineFailure.ResourceKey] is string key&&Strings.ResourceManager.GetString(key,Strings.Culture) is {} format?
-            string.Format(format,error.Data[FeatureTimelineFailure.ArgumentsKey] as object[]??[]):error.Message;
+            string.Format(format,error.Data[FeatureTimelineFailure.ArgumentsKey] as object[]??[]):CadMessageText.Of(error);
         ToolStatus=message;log.Add(message,CadMessageLevel.Error,"Document");
     }
     private void OnObserverFailed(object? sender,Exception error)=>Report(error);

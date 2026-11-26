@@ -5492,5 +5492,23 @@ namespace Cadoryx.Lang.Strings {
         public static string SheetMetalPickNotOutline => ResourceManager.GetString("SheetMetalPickNotOutline", resourceCulture)!;
         public static string GuidedSupportPickHint => ResourceManager.GetString("GuidedSupportPickHint", resourceCulture)!;
         public static string GuidedSupportPickNotCopyable => ResourceManager.GetString("GuidedSupportPickNotCopyable", resourceCulture)!;
+        public static string AssemblyPickAnalyticDatum => ResourceManager.GetString("AssemblyPickAnalyticDatum", resourceCulture)!;
+        public static string AssemblyDatumPickedPickOther => ResourceManager.GetString("AssemblyDatumPickedPickOther", resourceCulture)!;
+        public static string ExternalPartNoSource => ResourceManager.GetString("ExternalPartNoSource", resourceCulture)!;
+        public static string ExternalPartSourceReady => ResourceManager.GetString("ExternalPartSourceReady", resourceCulture)!;
+        public static string ExternalPartSelectSource => ResourceManager.GetString("ExternalPartSelectSource", resourceCulture)!;
+        public static string ExternalPartRefreshOrderFormat => ResourceManager.GetString("ExternalPartRefreshOrderFormat", resourceCulture)!;
+        public static string ExternalPartChainBroken => ResourceManager.GetString("ExternalPartChainBroken", resourceCulture)!;
+        public static string McpPipeStartedFormat => ResourceManager.GetString("McpPipeStartedFormat", resourceCulture)!;
+        public static string McpPipeBusyFormat => ResourceManager.GetString("McpPipeBusyFormat", resourceCulture)!;
+        public static string McpPipeStopped => ResourceManager.GetString("McpPipeStopped", resourceCulture)!;
+        public static string McpHttpStopped => ResourceManager.GetString("McpHttpStopped", resourceCulture)!;
+        public static string McpHttpStartedFormat => ResourceManager.GetString("McpHttpStartedFormat", resourceCulture)!;
+        public static string McpHttpPortBusyFormat => ResourceManager.GetString("McpHttpPortBusyFormat", resourceCulture)!;
+        public static string McpTokenNotSavedFormat => ResourceManager.GetString("McpTokenNotSavedFormat", resourceCulture)!;
+        public static string AiAttachmentLimitBusy => ResourceManager.GetString("AiAttachmentLimitBusy", resourceCulture)!;
+        public static string AiAttachmentLimit => ResourceManager.GetString("AiAttachmentLimit", resourceCulture)!;
+        public static string AiClipboardErrorFormat => ResourceManager.GetString("AiClipboardErrorFormat", resourceCulture)!;
+        public static string TerminalExecuted => ResourceManager.GetString("TerminalExecuted", resourceCulture)!;
     }
 }

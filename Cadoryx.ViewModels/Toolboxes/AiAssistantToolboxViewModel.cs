@@ -169,7 +169,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             var configured = ProviderName; Status(() => string.Format(T("AiStatusConfiguredFormat"), configured));
             return true;
         }
-        catch (Exception e) { Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", e.Message)); return false; }
+        catch (Exception e) { Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e))); return false; }
     }
     private void ApplySettings(AiAssistantSettings settings)
     {
@@ -202,8 +202,8 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         {
             if (!cancellation.IsCancellationRequested)
             {
-                Status(e.Message);
-                Messages.Add(new CadChatEntry("Error", e.Message));
+                Status(CadMessageText.Of(e));
+                Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e)));
             }
         }
         finally
@@ -250,7 +250,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         catch (Exception e)
         {
             Status(() => T("AiStatusError"));
-            Messages.Add(new CadChatEntry("Error", e.Message));
+            Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e)));
             return;
         }
         var prompt = string.IsNullOrWhiteSpace(UserInput) ? "Please analyze the attached files." : UserInput.Trim();
@@ -296,7 +296,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         {
             if (requestVersion == conversationVersion)
             {
-                Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", e.Message)); conversation = new AgentConversation();
+                Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e))); conversation = new AgentConversation();
             }
         }
         finally { running?.Dispose(); running = null; IsBusy = false; }

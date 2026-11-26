@@ -413,7 +413,7 @@ public sealed class SketchCanvas:FrameworkElement
                 if(splinePoints.Count==Math.Clamp(editor.SplineControlCount,4,CubicSplineDefinition.MaximumControls))
                 {
                     try{editor.Mutate(d=>d.AddSpline(splinePoints,editor.Construction,splineStartId,snap.Id));}
-                    catch(CadValidationException ex){editor.Status=ex.Message;}
+                    catch(CadValidationException ex){editor.Status=Cadoryx.ViewModels.CadMessageText.Of(ex);}
                     splinePoints.Clear();splineStartId=null;
                 }
             }
@@ -430,7 +430,7 @@ public sealed class SketchCanvas:FrameworkElement
                         if(editor.Tool=="BezierSegment")editor.Mutate(d=>d.AddBezier(start,middle,snap.Position,pendingId,arcMiddleId,snap.Id,editor.Construction));
                         else editor.Mutate(d=>d.AddArc(start,middle,snap.Position,pendingId,arcMiddleId,snap.Id,editor.Construction));
                     }
-                    catch(CadValidationException ex){editor.Status=ex.Message;}
+                    catch(CadValidationException ex){editor.Status=Cadoryx.ViewModels.CadMessageText.Of(ex);}
                     pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;
                 }
             }
@@ -488,7 +488,7 @@ public sealed class SketchCanvas:FrameworkElement
             if(position is {} value&&editor is {CanEdit:true})
             {
                 try{editor.MovePoint(point,value);await editor.PreviewCommand.ExecuteAsync(null);}
-                catch(CadValidationException ex){editor.Status=ex.Message;}
+                catch(CadValidationException ex){editor.Status=Cadoryx.ViewModels.CadMessageText.Of(ex);}
             }
         }
     }

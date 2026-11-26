@@ -63,7 +63,7 @@ public partial class ApplicationSettingsViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ValidationError = ex.Message;
+            ValidationError=CadMessageText.Of(ex);
             return false;
         }
     }

@@ -41,7 +41,7 @@ public partial class DocumentReviewViewModel
             }
             else MeasurementStatus=PointMeasurementHint()+$" ({MeasurementPicks.Count}/{needed})";
         }
-        catch(Exception error){MeasurementStatus=error.Message;}
+        catch(Exception error){MeasurementStatus=CadMessageText.Of(error);}
         MeasurementOverlayChanged?.Invoke(this,EventArgs.Empty);
     }
     private void RefreshPointMeasurementResult()
