@@ -5263,4 +5263,27 @@
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
     <value>The history is rolled back: set the sizes in the panel and use Calculate preview to insert here, or return to the end to draw in the viewport.</value>
   </data>
+  <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
+  <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>Analysis &amp; Manufacturing</value></data>
+  <data name="RibbonClipboard" xml:space="preserve"><value>Clipboard</value></data>
+  <data name="RibbonDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="RibbonHolesPatterns" xml:space="preserve"><value>Holes &amp; patterns</value></data>
+  <data name="RibbonDressUp" xml:space="preserve"><value>Dress-up features</value></data>
+  <data name="RibbonDirectEditing" xml:space="preserve"><value>Direct editing</value></data>
+  <data name="RibbonDatums" xml:space="preserve"><value>Datums</value></data>
+  <data name="RibbonAssembly" xml:space="preserve"><value>Assembly</value></data>
+  <data name="RibbonDraw" xml:space="preserve"><value>Draw</value></data>
+  <data name="RibbonSimulation" xml:space="preserve"><value>Simulation</value></data>
+  <data name="RibbonManufacturing" xml:space="preserve"><value>Manufacturing</value></data>
+  <data name="RibbonPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="RibbonPasteBodies" xml:space="preserve"><value>Paste copied bodies</value></data>
+  <data name="RibbonCopyBodies" xml:space="preserve"><value>Copy selected bodies</value></data>
+  <data name="RibbonSelectAll" xml:space="preserve"><value>Select all bodies</value></data>
+  <data name="RibbonParameters" xml:space="preserve"><value>Parameters</value></data>
+  <data name="RibbonConfigurations" xml:space="preserve"><value>Configurations</value></data>
+  <data name="RibbonHole" xml:space="preserve"><value>Hole</value></data>
+  <data name="RibbonPattern" xml:space="preserve"><value>Pattern</value></data>
+  <data name="RibbonFilletChamfer" xml:space="preserve"><value>Fillet / chamfer</value></data>
+  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>Fillet or chamfer edges</value></data>
+  <data name="RibbonCamLabel" xml:space="preserve"><value>2.5-axis CAM</value></data>
 </root>

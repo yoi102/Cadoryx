@@ -5446,5 +5446,28 @@ namespace Cadoryx.Lang.Strings {
         public static string ScaleCenterAxisFormat => ResourceManager.GetString("ScaleCenterAxisFormat", resourceCulture)!;
         public static string ViewportDrawingReadOnly => ResourceManager.GetString("ViewportDrawingReadOnly", resourceCulture)!;
         public static string ViewportDrawingRolledBack => ResourceManager.GetString("ViewportDrawingRolledBack", resourceCulture)!;
+        // Ribbon regrouping 2026-11-27: tab, group and button labels.
+        public static string RibbonAnalysisManufacturing => ResourceManager.GetString("RibbonAnalysisManufacturing", resourceCulture)!;
+        public static string RibbonClipboard => ResourceManager.GetString("RibbonClipboard", resourceCulture)!;
+        public static string RibbonDocument => ResourceManager.GetString("RibbonDocument", resourceCulture)!;
+        public static string RibbonHolesPatterns => ResourceManager.GetString("RibbonHolesPatterns", resourceCulture)!;
+        public static string RibbonDressUp => ResourceManager.GetString("RibbonDressUp", resourceCulture)!;
+        public static string RibbonDirectEditing => ResourceManager.GetString("RibbonDirectEditing", resourceCulture)!;
+        public static string RibbonDatums => ResourceManager.GetString("RibbonDatums", resourceCulture)!;
+        public static string RibbonAssembly => ResourceManager.GetString("RibbonAssembly", resourceCulture)!;
+        public static string RibbonDraw => ResourceManager.GetString("RibbonDraw", resourceCulture)!;
+        public static string RibbonSimulation => ResourceManager.GetString("RibbonSimulation", resourceCulture)!;
+        public static string RibbonManufacturing => ResourceManager.GetString("RibbonManufacturing", resourceCulture)!;
+        public static string RibbonPaste => ResourceManager.GetString("RibbonPaste", resourceCulture)!;
+        public static string RibbonPasteBodies => ResourceManager.GetString("RibbonPasteBodies", resourceCulture)!;
+        public static string RibbonCopyBodies => ResourceManager.GetString("RibbonCopyBodies", resourceCulture)!;
+        public static string RibbonSelectAll => ResourceManager.GetString("RibbonSelectAll", resourceCulture)!;
+        public static string RibbonParameters => ResourceManager.GetString("RibbonParameters", resourceCulture)!;
+        public static string RibbonConfigurations => ResourceManager.GetString("RibbonConfigurations", resourceCulture)!;
+        public static string RibbonHole => ResourceManager.GetString("RibbonHole", resourceCulture)!;
+        public static string RibbonPattern => ResourceManager.GetString("RibbonPattern", resourceCulture)!;
+        public static string RibbonFilletChamfer => ResourceManager.GetString("RibbonFilletChamfer", resourceCulture)!;
+        public static string RibbonFilletChamferTip => ResourceManager.GetString("RibbonFilletChamferTip", resourceCulture)!;
+        public static string RibbonCamLabel => ResourceManager.GetString("RibbonCamLabel", resourceCulture)!;
     }
 }
