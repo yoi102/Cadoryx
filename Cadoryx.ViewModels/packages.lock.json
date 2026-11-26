@@ -115,7 +115,10 @@
         }
       },
       "cadoryx.commandline": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Cadoryx.Db": "[1.0.0, )"
+        }
       },
       "cadoryx.commands": {
         "type": "Project",

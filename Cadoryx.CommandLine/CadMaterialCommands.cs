@@ -1,3 +1,5 @@
+using Cadoryx.Db;
+
 namespace Cadoryx.CommandLine;
 
 public sealed partial class CadCommandLineService
@@ -9,7 +11,7 @@ public sealed partial class CadCommandLineService
             async (args, context, token) =>
             {
                 if (args.Length != 1 || !args[0].StartsWith('{') || args[0].Length > 16384)
-                    throw new ArgumentException("Usage: MATERIAL {action-specific JSON}");
+                    throw UsageError("MATERIAL {action-specific JSON}");
                 return await context!.EditMaterialAsync(args[0], token);
             });
     }

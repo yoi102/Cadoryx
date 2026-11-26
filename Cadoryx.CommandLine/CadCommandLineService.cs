@@ -1,44 +1,49 @@
 using System.Text;
+using Cadoryx.Db;
 
 namespace Cadoryx.CommandLine;
 
 public sealed record CadCommandDescriptor(string Name, string Aliases, string Syntax, string Description);
-public sealed record CadCommandResult(bool Success, string Message, bool ClearOutput = false, bool IsCancelled = false);
+public sealed record CadCommandResult(bool Success, string Message, bool ClearOutput = false, bool IsCancelled = false)
+{
+    /// <summary>A refusal as a message the window shows in its own language; <see cref="Message"/> keeps the English text that agents and logs read.</summary>
+    public CadMessage? Refusal { get; init; }
+}
 public sealed record CadGridState(bool Visible, double SpacingMm, bool Snap);
 
 public interface ICadCommandContext
 {
     Task<CadCommandResult> ReselectSketchRegionSourcesAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Whole-region source reselection is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.WholeRegionReselectionUnavailable","Whole-region source reselection is unavailable in this context.")));
     Task<CadCommandResult> OffsetSketchAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Sketch offset is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.SketchOffsetUnavailable","Sketch offset is unavailable in this context.")));
     Task<CadCommandResult> EditMaterialAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Material authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.MaterialAuthoringUnavailable","Material authoring is unavailable in this context.")));
     void ValidateInvocation() { }
     CadCommandResult InspectAuthoring(string area, int offset, int limit, Guid? partId = null) =>
-        new(false, "Authoring inspection is unavailable in this context.");
+        CadCommandLineService.Refused(new CadMessage("Commands.AuthoringInspectionUnavailable", "Authoring inspection is unavailable in this context."));
     Task<CadCommandResult> EditParameterAsync(CadParameterEditRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new CadCommandResult(false, "Parameter editing is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.ParameterEditingUnavailable", "Parameter editing is unavailable in this context.")));
     Task<CadCommandResult> EditTimelineAsync(CadTimelineEditRequest request, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new CadCommandResult(false, "History editing is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.HistoryEditingUnavailable", "History editing is unavailable in this context.")));
     Task<CadCommandResult> EditDatumAsync(string requestJson, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new CadCommandResult(false, "Datum authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.DatumAuthoringUnavailable", "Datum authoring is unavailable in this context.")));
     Task<CadCommandResult> EditModelAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Model authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.ModelAuthoringUnavailable","Model authoring is unavailable in this context.")));
     Task<CadCommandResult> EditSketchContactAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Sketch contact authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.SketchContactAuthoringUnavailable","Sketch contact authoring is unavailable in this context.")));
     Task<CadCommandResult> EditSketchRelationAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Sketch relation authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.SketchRelationAuthoringUnavailable","Sketch relation authoring is unavailable in this context.")));
     Task<CadCommandResult> EditSketchCurvatureAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Sketch curvature authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.SketchCurvatureAuthoringUnavailable","Sketch curvature authoring is unavailable in this context.")));
     Task<CadCommandResult> EditSketchFiniteContactAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Finite contact authoring is unavailable in this context."));
-    CadCommandResult InspectModelContract(string type,int offset=0,int limit=1)=>new(false,"Model contracts are unavailable in this context.");
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.FiniteContactAuthoringUnavailable","Finite contact authoring is unavailable in this context.")));
+    CadCommandResult InspectModelContract(string type,int offset=0,int limit=1)=>CadCommandLineService.Refused(new CadMessage("Commands.ModelContractsUnavailable","Model contracts are unavailable in this context."));
     Task<CadCommandResult> WriteFileAsync(string requestJson, CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"File output is unavailable in this context."));
-    CadCommandResult InspectFileContract()=>new(false,"File contracts are unavailable in this context.");
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.FileOutputUnavailable","File output is unavailable in this context.")));
+    CadCommandResult InspectFileContract()=>CadCommandLineService.Refused(new CadMessage("Commands.FileContractsUnavailable","File contracts are unavailable in this context."));
     Task<CadCommandResult> EditDrawingAsync(string requestJson,CancellationToken cancellationToken=default)=>
-        Task.FromResult(new CadCommandResult(false,"Drawing authoring is unavailable in this context."));
+        Task.FromResult(CadCommandLineService.Refused(new CadMessage("Commands.DrawingAuthoringUnavailable","Drawing authoring is unavailable in this context.")));
     string DocumentName { get; }
     int BodyCount { get; }
     int SelectionCount { get; }
@@ -74,13 +79,13 @@ public interface ICadCommandContext
     Task CreateBoxAsync(string name, double width, double depth, double height, double x, double y, double z, CancellationToken cancellationToken = default);
     Task CreateCylinderAsync(string name, double radius, double height, double x, double y, double z, CancellationToken cancellationToken = default);
     Task CreateSphereAsync(string name, double radius, double x, double y, double z, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This command context cannot create spheres.");
+        throw new CadMessage("Commands.ContextCannotCreateSpheres", "This command context cannot create spheres.").On(new NotSupportedException("This command context cannot create spheres."));
     Task CreateConeAsync(string name, double bottomRadius, double topRadius, double height, double x, double y, double z, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This command context cannot create cones.");
+        throw new CadMessage("Commands.ContextCannotCreateCones", "This command context cannot create cones.").On(new NotSupportedException("This command context cannot create cones."));
     Task CreateTorusAsync(string name, double majorRadius, double minorRadius, double x, double y, double z, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This command context cannot create tori.");
+        throw new CadMessage("Commands.ContextCannotCreateTori", "This command context cannot create tori.").On(new NotSupportedException("This command context cannot create tori."));
     Task CreateWedgeAsync(string name, double width, double depth, double height, double topWidth, double x, double y, double z, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("This command context cannot create wedges.");
+        throw new CadMessage("Commands.ContextCannotCreateWedges", "This command context cannot create wedges.").On(new NotSupportedException("This command context cannot create wedges."));
 }
 
 public interface ICadCommandLineService
@@ -102,27 +107,27 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
         RegisterAuthoringCommands();
         Register("HELP", "?", "HELP [command]", "List commands or show syntax.", (args, _) =>
         {
-            if (args.Length > 1) return Done(false, "Usage: HELP [command]");
+            if (args.Length > 1) return Refuse(UsageOf("HELP [command]"));
             if (args.Length == 1) return Task.FromResult(lookup.TryGetValue(args[0], out var index)
                 ? new CadCommandResult(true, Describe(commands[index].Descriptor))
-                : new CadCommandResult(false, $"Unknown command: {args[0]}"));
+                : Refused(new CadMessage("Commands.UnknownCommand", $"Unknown command: {args[0]}", args[0])));
             return Done(true, string.Join(Environment.NewLine, Commands.Select(Describe)));
         });
         Register("CLEAR", "CLS", "CLEAR", "Clear terminal output.", (args, _) =>
-            Task.FromResult(args.Length == 0 ? new CadCommandResult(true, "", true) : new CadCommandResult(false, "Usage: CLEAR")));
+            Task.FromResult(args.Length == 0 ? new CadCommandResult(true, "", true) : Refused(UsageOf("CLEAR"))));
         Register("STATUS", "ST", "STATUS", "Show the active document and selection.", (args, context) =>
-            args.Length != 0 ? Done(false, "Usage: STATUS") : Done(true,
+            args.Length != 0 ? Refuse(UsageOf("STATUS")) : Done(true,
                 $"{context!.DocumentName} | bodies: {context.BodyCount} | selected: {context.SelectionCount}"));
         Register("STATS", "", "STATS", "Show document definitions, instances, features and asset size.", (args, context) =>
-            args.Length == 0 ? Done(true, context!.ScaleSummary) : Done(false, "Usage: STATS"));
+            args.Length == 0 ? Done(true, context!.ScaleSummary) : Refuse(UsageOf("STATS")));
         Register("LIST", "LS", "LIST", "List the first 50 bodies in the active document.", (args, context) =>
-            args.Length != 0 ? Done(false, "Usage: LIST") : Done(true,
+            args.Length != 0 ? Refuse(UsageOf("LIST")) : Done(true,
                 string.Join(Environment.NewLine, context!.ListBodies(50)) is { Length: > 0 } listing ? listing : "No bodies."));
         Register("FIND", "", "FIND name", "Find up to 30 matching body instances.", (args, context) =>
-            args.Length != 1 || args[0].Length > 200 ? Done(false, "Usage: FIND name") : Done(true,
+            args.Length != 1 || args[0].Length > 200 ? Refuse(UsageOf("FIND name")) : Done(true,
                 string.Join(Environment.NewLine, context!.FindBodies(args[0], 30)) is { Length: > 0 } found ? found : "No matching bodies."));
         Register("SELECTION", "SEL", "SELECTION", "List selected body instances.", (args, context) =>
-            args.Length != 0 ? Done(false, "Usage: SELECTION") : Done(true,
+            args.Length != 0 ? Refuse(UsageOf("SELECTION")) : Done(true,
                 string.Join(Environment.NewLine, context!.ListSelection(50)) is { Length: > 0 } selected ? selected : "Nothing selected."));
         RegisterList("PARTS", "", "List up to 50 part definitions.", context => context.ListParts(50));
         RegisterList("FEATURES", "", "List up to 50 modeling features.", context => context.ListFeatures(50));
@@ -133,50 +138,50 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
         RegisterList("OCCURRENCES", "INSTANCES", "List up to 50 assembly instances.", context => context.ListOccurrences(50));
         Register("SELECT", "", "SELECT exact-name", "Select a uniquely named body instance; ambiguous names are rejected.", (args, context) =>
         {
-            if (args.Length != 1 || args[0].Length > 200) return Done(false, "Usage: SELECT exact-name");
+            if (args.Length != 1 || args[0].Length > 200) return Refuse(UsageOf("SELECT exact-name"));
             return Task.FromResult(context!.SelectBody(args[0]));
         });
         Register("UNDO", "U", "UNDO", "Undo the last document edit.", async (args, context, token) =>
         {
-            if (args.Length != 0) return new(false, "Usage: UNDO");
-            if (!context!.CanUndo) return new(false, "Nothing to undo.");
+            if (args.Length != 0) return Refused(UsageOf("UNDO"));
+            if (!context!.CanUndo) return Refused(new CadMessage("Commands.NothingToUndo", "Nothing to undo."));
             await context.UndoAsync(token); return new(true, "Undo completed.");
         });
         Register("REDO", "", "REDO", "Redo the last undone edit.", async (args, context, token) =>
         {
-            if (args.Length != 0) return new(false, "Usage: REDO");
-            if (!context!.CanRedo) return new(false, "Nothing to redo.");
+            if (args.Length != 0) return Refused(UsageOf("REDO"));
+            if (!context!.CanRedo) return Refused(new CadMessage("Commands.NothingToRedo", "Nothing to redo."));
             await context.RedoAsync(token); return new(true, "Redo completed.");
         });
         Register("FIT", "ZE", "FIT", "Fit visible geometry to the viewport.", (args, context) =>
         {
-            if (args.Length != 0) return Done(false, "Usage: FIT");
+            if (args.Length != 0) return Refuse(UsageOf("FIT"));
             context!.Fit(); return Done(true, "View fitted.");
         });
         Register("VIEW", "V", "VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO", "Animate to a standard view.", (args, context) =>
         {
             if (args.Length != 1 || !Views.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Done(false, "Usage: VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO");
+                return Refuse(UsageOf("VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO"));
             context!.SetView(args[0]); return Done(true, $"View: {args[0].ToUpperInvariant()}");
         });
         Register("DESELECT", "DS", "DESELECT", "Clear the current selection.", (args, context) =>
         {
-            if (args.Length != 0) return Done(false, "Usage: DESELECT");
+            if (args.Length != 0) return Refuse(UsageOf("DESELECT"));
             context!.ClearSelection(); return Done(true, "Selection cleared.");
         });
         Register("FOCUS", "", "FOCUS", "Focus the selected visible body or instance.", (args, context) =>
-            args.Length == 0 ? Task.FromResult(context!.FocusSelection()) : Done(false, "Usage: FOCUS"));
+            args.Length == 0 ? Task.FromResult(context!.FocusSelection()) : Refuse(UsageOf("FOCUS")));
         Register("ISOLATE", "", "ISOLATE", "Show only the selected bodies or instance.", (args, context) =>
-            args.Length == 0 ? Task.FromResult(context!.IsolateSelection()) : Done(false, "Usage: ISOLATE"));
+            args.Length == 0 ? Task.FromResult(context!.IsolateSelection()) : Refuse(UsageOf("ISOLATE")));
         Register("HIDE", "", "HIDE", "Temporarily hide the selected bodies or instance.", (args, context) =>
-            args.Length == 0 ? Task.FromResult(context!.HideSelection()) : Done(false, "Usage: HIDE"));
+            args.Length == 0 ? Task.FromResult(context!.HideSelection()) : Refuse(UsageOf("HIDE")));
         Register("SHOWALL", "UNHIDE", "SHOWALL", "Restore temporarily hidden geometry.", (args, context) =>
-            args.Length == 0 ? Task.FromResult(context!.ShowAll()) : Done(false, "Usage: SHOWALL"));
+            args.Length == 0 ? Task.FromResult(context!.ShowAll()) : Refuse(UsageOf("SHOWALL")));
         Register("DISPLAY", "", "DISPLAY [SHADED|WIREFRAME|XRAY]", "Show or change viewport display mode.", (args, context) =>
         {
             if (args.Length == 0) return Done(true, $"Display: {context!.DisplayMode}");
             if (args.Length != 1 || !new[] { "SHADED", "WIREFRAME", "XRAY" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Done(false, "Usage: DISPLAY [SHADED|WIREFRAME|XRAY]");
+                return Refuse(UsageOf("DISPLAY [SHADED|WIREFRAME|XRAY]"));
             context!.SetDisplayMode(args[0]);
             return Done(true, $"Display: {context.DisplayMode}");
         });
@@ -193,56 +198,56 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
                     System.Globalization.CultureInfo.InvariantCulture, out var spacing) &&
                 double.IsFinite(spacing) && spacing is >= 0.1 and <= 1000)
                 await context!.SetGridAsync(spacingMm: spacing, cancellationToken: token);
-            else return new(false, "Usage: GRID [ON|OFF|SPACING mm|SNAP ON|OFF] (spacing 0.1–1000 mm)");
+            else return Refused(new CadMessage("Commands.UsageGrid", "Usage: GRID [ON|OFF|SPACING mm|SNAP ON|OFF] (spacing 0.1–1000 mm)", "GRID [ON|OFF|SPACING mm|SNAP ON|OFF]"));
             return new(true, GridMessage(context!.Grid));
         });
         Register("TOOL", "", "TOOL BOX|CYLINDER|SPHERE|CONE|TORUS|WEDGE", "Start a mouse-driven solid construction in the viewport.", (args, context) =>
         {
             if (args.Length != 1 || !new[] { "BOX", "CYLINDER", "SPHERE", "CONE", "TORUS", "WEDGE" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Done(false, "Usage: TOOL BOX|CYLINDER|SPHERE|CONE|TORUS|WEDGE");
+                return Refuse(UsageOf("TOOL BOX|CYLINDER|SPHERE|CONE|TORUS|WEDGE"));
             context!.StartInteractiveTool(args[0]);
             return Done(true, $"{args[0].ToUpperInvariant()} tool active. Set the shape with the mouse in the viewport.");
         });
         Register("CANCEL", "ESC", "CANCEL", "Cancel the active mouse-driven construction.", (args, context) =>
         {
-            if (args.Length != 0) return Done(false, "Usage: CANCEL");
+            if (args.Length != 0) return Refuse(UsageOf("CANCEL"));
             return context!.CancelInteractiveTool()
                 ? Done(true, "Construction cancelled.")
-                : Done(false, "No interactive construction is active.");
+                : Refuse(new CadMessage("Commands.NoInteractiveConstruction", "No interactive construction is active."));
         });
         Register("BOX", "B", "BOX name width depth height [x y z]", "Create a box in the selected part, dimensions in mm.", async (args, context, token) =>
         {
-            if (!TryPrimitive(args, 3, out var name, out var values)) return new(false, "Usage: BOX name width depth height [x y z]");
+            if (!TryPrimitive(args, 3, out var name, out var values)) return Refused(UsageOf("BOX name width depth height [x y z]"));
             await context!.CreateBoxAsync(name, values[0], values[1], values[2], values[3], values[4], values[5], token);
             return new(true, $"Box created: {name}");
         });
         Register("CYLINDER", "CYL", "CYLINDER name radius height [x y z]", "Create a cylinder in the selected part, dimensions in mm.", async (args, context, token) =>
         {
-            if (!TryPrimitive(args, 2, out var name, out var values)) return new(false, "Usage: CYLINDER name radius height [x y z]");
+            if (!TryPrimitive(args, 2, out var name, out var values)) return Refused(UsageOf("CYLINDER name radius height [x y z]"));
             await context!.CreateCylinderAsync(name, values[0], values[1], values[3], values[4], values[5], token);
             return new(true, $"Cylinder created: {name}");
         });
         Register("SPHERE", "SPH", "SPHERE name radius [x y z]", "Create a sphere centred at x y z in the selected part, dimensions in mm.", async (args, context, token) =>
         {
-            if (!TryPrimitive(args, 1, out var name, out var values)) return new(false, "Usage: SPHERE name radius [x y z]");
+            if (!TryPrimitive(args, 1, out var name, out var values)) return Refused(UsageOf("SPHERE name radius [x y z]"));
             await context!.CreateSphereAsync(name, values[0], values[3], values[4], values[5], token);
             return new(true, $"Sphere created: {name}");
         });
         Register("CONE", "", "CONE name bottomRadius topRadius height [x y z]", "Create a cone or frustum along +Z in the selected part; one radius may be 0.", async (args, context, token) =>
         {
-            if (!TryPrimitive(args, 3, out var name, out var values, zeroAllowed: 0b011)) return new(false, "Usage: CONE name bottomRadius topRadius height [x y z]");
+            if (!TryPrimitive(args, 3, out var name, out var values, zeroAllowed: 0b011)) return Refused(UsageOf("CONE name bottomRadius topRadius height [x y z]"));
             await context!.CreateConeAsync(name, values[0], values[1], values[2], values[3], values[4], values[5], token);
             return new(true, $"Cone created: {name}");
         });
         Register("TORUS", "TOR", "TORUS name majorRadius tubeRadius [x y z]", "Create a torus around +Z in the selected part, dimensions in mm.", async (args, context, token) =>
         {
-            if (!TryPrimitive(args, 2, out var name, out var values)) return new(false, "Usage: TORUS name majorRadius tubeRadius [x y z]");
+            if (!TryPrimitive(args, 2, out var name, out var values)) return Refused(UsageOf("TORUS name majorRadius tubeRadius [x y z]"));
             await context!.CreateTorusAsync(name, values[0], values[1], values[3], values[4], values[5], token);
             return new(true, $"Torus created: {name}");
         });
         Register("WEDGE", "", "WEDGE name width depth height topWidth [x y z]", "Create a wedge whose top face (at depth) has the given width; 0 gives a sharp edge.", async (args, context, token) =>
         {
-            if (!TryPrimitive(args, 4, out var name, out var values, zeroAllowed: 0b1000)) return new(false, "Usage: WEDGE name width depth height topWidth [x y z]");
+            if (!TryPrimitive(args, 4, out var name, out var values, zeroAllowed: 0b1000)) return Refused(UsageOf("WEDGE name width depth height topWidth [x y z]"));
             await context!.CreateWedgeAsync(name, values[0], values[1], values[2], values[3], values[4], values[5], values[6], token);
             return new(true, $"Wedge created: {name}");
         });
@@ -267,17 +272,17 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
     public async Task<CadCommandResult> ExecuteAsync(string input, ICadCommandContext? context,
         ICadWorkspaceCommandContext? workspace, CancellationToken cancellationToken = default)
     {
-        if (cancellationToken.IsCancellationRequested) return new(false, "Command cancelled.", IsCancelled: true);
-        if (input is null || input.Length > 4096) return new(false, "Command is empty or too long.");
+        if (cancellationToken.IsCancellationRequested) return Cancelled();
+        if (input is null || input.Length > 4096) return Refused(new CadMessage("Commands.CommandEmptyOrTooLong", "Command is empty or too long."));
         string[] tokens;
         try { tokens = Tokenize(input); }
-        catch (FormatException e) { return new(false, e.Message); }
-        if (tokens.Length == 0) return new(false, "Enter a command. Type HELP for a list.");
-        if (!lookup.TryGetValue(tokens[0], out var index)) return new(false, $"Unknown command: {tokens[0]}. Type HELP.");
+        catch (FormatException e) { return Refused(e); }
+        if (tokens.Length == 0) return Refused(new CadMessage("Commands.EnterCommand", "Enter a command. Type HELP for a list."));
+        if (!lookup.TryGetValue(tokens[0], out var index)) return Refused(new CadMessage("Commands.UnknownCommandTypeHelp", $"Unknown command: {tokens[0]}. Type HELP.", tokens[0]));
         var command = commands[index];
         if (command.Descriptor.Name == "WORKSPACE")
         {
-            if (workspace is null) return new(false, "Workspace authoring is unavailable in this context.");
+            if (workspace is null) return Refused(new CadMessage("Commands.WorkspaceAuthoringUnavailable", "Workspace authoring is unavailable in this context."));
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -285,16 +290,16 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
                 var request = args.Length == 1 ? args[0] : "";
                 if (request.Equals("LIST", StringComparison.OrdinalIgnoreCase)) request = "{\"action\":\"list\"}";
                 else if (request.Equals("CONTRACT", StringComparison.OrdinalIgnoreCase)) request = "{\"action\":\"contract\"}";
-                if (!request.StartsWith('{')) return new(false, "Usage: WORKSPACE LIST | CONTRACT | {action-specific JSON}");
+                if (!request.StartsWith('{')) return Refused(UsageOf("WORKSPACE LIST | CONTRACT | {action-specific JSON}"));
                 return await workspace.ExecuteWorkspaceAsync(request, cancellationToken);
             }
-            catch (OperationCanceledException) { return new(false, "Command cancelled.", IsCancelled: true); }
-            catch (Exception e) { return new(false, e.Message); }
+            catch (OperationCanceledException) { return Cancelled(); }
+            catch (Exception e) { return Refused(e); }
         }
-        if (context is null && command.Descriptor.Name is not ("HELP" or "CLEAR")) return new(false, "No active document.");
+        if (context is null && command.Descriptor.Name is not ("HELP" or "CLEAR")) return Refused(new CadMessage("Commands.NoActiveDocument", "No active document."));
         try { cancellationToken.ThrowIfCancellationRequested(); context?.ValidateInvocation(); return await command.Run(tokens[1..], context, cancellationToken); }
-        catch (OperationCanceledException) { return new(false, "Command cancelled.", IsCancelled: true); }
-        catch (Exception e) { return new(false, e.Message); }
+        catch (OperationCanceledException) { return Cancelled(); }
+        catch (Exception e) { return Refused(e); }
     }
 
     public static string[] Tokenize(string input)
@@ -313,7 +318,7 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
             }
             else current.Append(ch);
         }
-        if (quoted) throw new FormatException("Missing closing quote.");
+        if (quoted) throw new CadMessage("Commands.MissingClosingQuote", "Missing closing quote.").On(new FormatException("Missing closing quote."));
         if (current.Length > 0) result.Add(current.ToString());
         return result.ToArray();
     }
@@ -360,9 +365,16 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
     private void RegisterList(string name, string aliases, string description,
         Func<ICadCommandContext, IReadOnlyList<string>> read) =>
         Register(name, aliases, name, description, (args, context) =>
-            args.Length != 0 ? Done(false, $"Usage: {name}") : Done(true,
+            args.Length != 0 ? Refuse(UsageOf(name)) : Done(true,
                 string.Join(Environment.NewLine, read(context!)) is { Length: > 0 } lines ? lines : $"No {name.ToLowerInvariant()}."));
 
     private static string Describe(CadCommandDescriptor command) => $"{command.Syntax} — {command.Description}";
     private static Task<CadCommandResult> Done(bool success, string message) => Task.FromResult(new CadCommandResult(success, message));
+    internal static CadCommandResult Refused(CadMessage message) => new(false, message.Text) { Refusal = message };
+    private static Task<CadCommandResult> Refuse(CadMessage message) => Task.FromResult(Refused(message));
+    /// <summary>A refused command with the English text of the exception and its message, when it carries one.</summary>
+    private static CadCommandResult Refused(Exception error) => new(false, error.Message) { Refusal = error.Data[CadMessage.DataKey] as CadMessage };
+    private static CadCommandResult Cancelled() => new(false, "Command cancelled.", IsCancelled: true) { Refusal = new CadMessage("Commands.CommandCancelled", "Command cancelled.") };
+    private static CadMessage UsageOf(string syntax) => new("Commands.Usage", "Usage: " + syntax, syntax);
+    private static ArgumentException UsageError(string syntax) => UsageOf(syntax).On(new ArgumentException("Usage: " + syntax));
 }

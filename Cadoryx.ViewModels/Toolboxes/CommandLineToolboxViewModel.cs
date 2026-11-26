@@ -139,7 +139,8 @@ public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
                     ? null : new CadCommandContext(selectedDocument),
                 workspace is null ? null : new CadWorkspaceCommandContext(workspace), cancellationToken);
             if (result.ClearOutput) Entries.Clear();
-            else if (!string.IsNullOrWhiteSpace(result.Message)) Add(result.Success ? "Output" : "Error", result.Message);
+            // A refusal shows in the window language; result.Message stays English for agents and logs.
+            else if (!string.IsNullOrWhiteSpace(result.Message)) Add(result.Success ? "Output" : "Error", result.Refusal is { } refusal ? CadMessageText.Of(refusal) : result.Message);
         }
         catch (Exception error) { Add("Error", error.Message); }
         finally { executingInput = false; IsRunning = false; }
