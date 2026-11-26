@@ -6,12 +6,14 @@ namespace Cadoryx.NativeOcct.Features;
 
 /// <summary>What a native algorithm made of its inputs, and where it says each input member went.</summary>
 public sealed class MappedShape(TopoDS_Shape shape, Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> images,
-    Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>>? generated = null) : IDisposable
+    Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>>? generated = null, Func<TopoDS_Shape, bool>? deleted = null) : IDisposable
 {
     private readonly List<IDisposable> owned = [];
     public TopoDS_Shape Shape => shape;
     internal Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> Images => images;
     internal Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>>? Generated => generated;
+    /// <summary>The members the algorithm says it removed; without it a member that is gone is unmapped, never deleted.</summary>
+    internal Func<TopoDS_Shape, bool>? Deleted => deleted;
     /// <summary>Keeps the algorithm alive until the history has been read.</summary>
     public MappedShape Owns(params IDisposable[] items)
     {
@@ -54,7 +56,7 @@ public static class MappedHistoryModeling
                         if (!image.IsNull() && !image.IsSame(source) && final.Contains(image)) using (list.Append(image)) { }
                 return list;
             }
-            NativeFeatureHistory.Capture(graph, result, s => List(s, built.Generated), s => List(s, built.Images), _ => false);
+            NativeFeatureHistory.Capture(graph, result, s => List(s, built.Generated), s => List(s, built.Images), s => built.Deleted?.Invoke(s) ?? false);
             result.NormalizeFinalHistory();
             result.Message = "Replacements reported by the native algorithm, checked against the final output.";
         }

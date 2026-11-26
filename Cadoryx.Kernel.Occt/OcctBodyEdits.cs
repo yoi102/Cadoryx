@@ -86,7 +86,7 @@ public sealed partial class OcctGeometryKernel
     /// <summary>The drafted sides of one solid with the native draft history; null when it differs from the accepted draft or cannot be proved.</summary>
     private static GeometryResult? EvaluateSideDraft(SideDraftRecipe recipe,IAssetStore assets,CancellationToken token)
     {
-        if(!recipe.Steps.IsEmpty)return null;
+        if(!recipe.Steps.IsEmpty)return EvaluateSteppedDraft(recipe,assets,token);
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         if(shape.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)return null;
         using var accepted=Create(recipe,assets,token);using var map=TopologySnapshot.Create(shape);
@@ -101,6 +101,16 @@ public sealed partial class OcctGeometryKernel
         }
         catch(InvalidOperationException){return null;}
         return SameOffsetResult(built,accepted,token)?FinishTraced(recipe.Source,map,built,assets,token):null;
+    }
+    /// <summary>A stepped draft of one solid with the records of its pieces and joins; null when that solid is not there or the records cannot be read.</summary>
+    private static GeometryResult? EvaluateSteppedDraft(SideDraftRecipe recipe,IAssetStore assets,CancellationToken token)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var map=TopologySnapshot.Create(shape);
+        if(map.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)return null;
+        LocalFeatureResult built;
+        try{built=MappedHistoryModeling.Build([map],inputs=>OcctWallEdits.SteppedDraftMapped(inputs[0],recipe,token));}
+        catch(Exception error) when(error is InvalidOperationException or ArgumentException&&error is not CadValidationException){return null;}
+        return FinishTraced(recipe.Source,map,built,assets,token);
     }
     /// <summary>A thickened sheet whose faces are followed to where the native offset and the healing after it leave them; null when that cannot be proved.</summary>
     private static GeometryResult? EvaluateThicken(ThickenRecipe recipe,IAssetStore assets,CancellationToken token)
@@ -158,16 +168,21 @@ internal static class OcctWallEdits
     }
     public static Shape SideDraft(Shape source,RigidTransform3d neutral,double angle)
     {
-        using(source)
+        using(source){var drafted=SideDraftTraced(source,neutral,angle,out var step);step.Dispose();return drafted;}
+    }
+    /// <summary>The draft with its native record (BRepOffsetAPI_DraftAngle reports a drafted face as generated).</summary>
+    private static Shape SideDraftTraced(Shape source,RigidTransform3d neutral,double angle,out HistoryStep step)
+    {
+        var (origin,normal)=Plane(neutral);var faces=Faces(source);
+        try
         {
-            var (origin,normal)=Plane(neutral);var faces=Faces(source);
+            var sides=faces.Where(f=>!IsCap(f,normal)).ToArray();
+            if(sides.Length==0)throw new CadValidationException("The body has no side faces to draft.");
+            using var at=new global::OCCT.gp_Pnt(origin.X,origin.Y,origin.Z);using var n=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
+            using var plane=new global::OCCT.gp_Pln(at,n);
+            var draft=new global::OCCT.BRepOffsetAPI_DraftAngle(source);
             try
             {
-                var sides=faces.Where(f=>!IsCap(f,normal)).ToArray();
-                if(sides.Length==0)throw new CadValidationException("The body has no side faces to draft.");
-                using var at=new global::OCCT.gp_Pnt(origin.X,origin.Y,origin.Z);using var n=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
-                using var plane=new global::OCCT.gp_Pln(at,n);
-                using var draft=new global::OCCT.BRepOffsetAPI_DraftAngle(source);
                 foreach(var face in sides)
                 {
                     draft.Add(face,n,angle,plane,true);
@@ -175,16 +190,39 @@ internal static class OcctWallEdits
                 }
                 draft.Build();
                 if(!draft.IsDone())throw new CadValidationException("The draft could not be built; try a smaller angle.");
-                return draft.Shape();
+                var drafted=draft.Shape();step=HistoryStep.Of(draft,source).Owns(draft);return drafted;
             }
-            finally{foreach(var f in faces)f.Dispose();}
+            catch{draft.Dispose();throw;}
         }
+        finally{foreach(var f in faces)f.Dispose();}
+    }
+    /// <summary>The kept side of the plane, as <see cref="OcctBodyEdits.Split"/> keeps it, with the Boolean's record.</summary>
+    private static Shape SplitTraced(Shape source,RigidTransform3d plane,bool keepPositive,out HistoryStep step)
+    {
+        using var space=OcctBodyEdits.HalfSpace(plane,keepPositive);
+        var common=new global::OCCT.BRepAlgoAPI_Common(source,space);
+        try
+        {
+            using(var progress=new global::OCCT.Message_ProgressRange())common.Build(progress);
+            if(!common.IsDone())throw new CadValidationException("The body could not be split by this plane.");
+            var result=common.Shape();
+            if(result.IsNull()){result.Dispose();throw new CadValidationException("The body could not be split by this plane.");}
+            step=HistoryStep.Of(common,source,space).Owns(common);return result;
+        }
+        catch{common.Dispose();throw;}
     }
 
     /// <summary>The body cut at the step heights, every piece drafted about its own plane, and joined again.</summary>
     public static Shape SteppedDraft(Shape source,SideDraftRecipe recipe,CancellationToken token)
     {
-        using(source)
+        using(source)using(var mapped=SteppedDraftMapped(source,recipe,token))return new Shape(mapped.Shape);
+    }
+    /// <summary>
+    /// The stepped draft with the records of every piece (copy, the cuts at its step heights, its draft) and of the fuses that join them. A side
+    /// face runs through every piece, so it has an image in each: it is not followed by itself.
+    /// </summary>
+    internal static MappedShape SteppedDraftMapped(Shape source,SideDraftRecipe recipe,CancellationToken token)
+    {
         {
             var (_,normal)=Plane(recipe.NeutralPlane);
             using(var whole=TopologySnapshot.Create(source))if(whole.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A stepped draft needs one solid.");
@@ -192,16 +230,18 @@ internal static class OcctWallEdits
             RigidTransform3d At(double height)=>recipe.NeutralPlane with{Translation=recipe.NeutralPlane.Translation+normal*height};
             var starts=new[]{double.NegativeInfinity}.Concat(recipe.Steps.Select(s=>s.Height)).ToArray();var angles=new[]{recipe.AngleRadians}.Concat(recipe.Steps.Select(s=>s.AngleRadians)).ToArray();
             Shape? result=null;double leaned=0,expected=0;
+            var branches=new List<HistoryStep>();var joins=new List<HistoryStep>();
             try
             {
                 for(int i=0;i<starts.Length;i++)
                 {
                     token.ThrowIfCancellationRequested();double height=i==0?0:starts[i];
-                    using var copier=new global::OCCT.BRepBuilderAPI_Copy(source);var piece=copier.Shape();
-                    if(i>0)piece=OcctBodyEdits.Split(piece,At(starts[i]),true);if(i+1<starts.Length)piece=OcctBodyEdits.Split(piece,At(starts[i+1]),false);
+                    var copier=new global::OCCT.BRepBuilderAPI_Copy(source);var piece=copier.Shape();var branch=HistoryStep.Of(copier,source).Owns(copier);
                     Shape? drafted=null;
                     try
                     {
+                        void Cut(double at,bool above){var cut=SplitTraced(piece,At(at),above,out var step);piece.Dispose();piece=cut;branch=branch.Then(step);}
+                        if(i>0)Cut(starts[i],true);if(i+1<starts.Length)Cut(starts[i+1],false);
                         using var solids=new global::OCCT.TopExp_Explorer(piece,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHAPE);
                         if(!solids.More())throw new CadValidationException("A draft step lies outside the body.");
                         using var solid=solids.Current();solids.Next();if(solids.More())throw new CadValidationException("A draft step cuts the body into separate pieces.");
@@ -212,21 +252,28 @@ internal static class OcctWallEdits
                             // The undrafted wall is where this lean would have started: that plane keeps its section.
                             neutral=At(height-leaned/Math.Tan(angle));
                         }
-                        drafted=Math.Abs(angle)<1e-9?new Shape(solid):SideDraft(new Shape(solid),neutral,angle);
+                        if(Math.Abs(angle)<1e-9)drafted=new Shape(solid);
+                        else
+                        {
+                            using var upright=new Shape(solid);drafted=SideDraftTraced(upright,neutral,angle,out var step);branch=branch.Then(step);
+                        }
                         if(!NativeBrep.IsValid(drafted))throw new CadValidationException("A draft step gives an invalid piece; try smaller angles.");
                         expected+=Volume(drafted);
                         if(i+1<starts.Length)leaned+=(starts[i+1]-height)*Math.Tan(angle);
                         if(result is null)result=new Shape(drafted);
-                        else{var fused=result.Fuse(drafted);result.Dispose();result=fused;}
+                        else{var fused=NativeHistoryOperations.Boolean(TopologyBooleanOperation.Fuse,result,drafted,out var join);joins.Add(join);result.Dispose();result=fused;}
                     }
-                    finally{drafted?.Dispose();piece.Dispose();}
+                    finally{branches.Add(branch);drafted?.Dispose();piece.Dispose();}
                 }
                 using var check=TopologySnapshot.Create(result!);
                 if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1||Math.Abs(Volume(result!)-expected)>Math.Max(1e-6,expected*1e-8))
                     throw new CadValidationException("The draft steps do not join into one solid; try smaller angles.");
-                var done=result!;result=null;return done;
+                var history=HistoryStep.Union(branches);branches.Clear();
+                foreach(var join in joins)history=history.Then(join);
+                joins.Clear();
+                var done=history.Map(result!);result=null;return done;
             }
-            finally{result?.Dispose();}
+            finally{result?.Dispose();foreach(var step in branches.Concat(joins))step.Dispose();}
         }
     }
     private static double Volume(Shape shape)=>Math.Abs(Cadoryx.NativeOcct.Measurement.NativeVolumeProperties.InspectVolumeProperties(shape).Mass);

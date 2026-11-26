@@ -2,6 +2,7 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Surfaces;
 using Cadoryx.NativeOcct.Topology;
@@ -17,6 +18,12 @@ public sealed partial class OcctGeometryKernel
     /// must cover the face completely, otherwise the swept material is not separated and the edit is refused.
     /// </summary>
     private static Shape ReplaceFace(Shape solid,Shape replacement,int faceIndex,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {using var mapped=ReplaceFaceMapped(solid,replacement,faceIndex,diagnostics,token);return new Shape(mapped.Shape);}
+    /// <summary>
+    /// The same edit with the records of the fuse, of the split, of the pieces kept, of the fuse of those pieces and of the unification. The swept
+    /// material is the edit's own tool and has no record as a source; the replacement sheet's faces follow the split.
+    /// </summary>
+    private static MappedShape ReplaceFaceMapped(Shape solid,Shape replacement,int faceIndex,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Replace face needs one solid as the first body.");
         if(Count(replacement,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0||Count(replacement,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)
@@ -62,12 +69,12 @@ public sealed partial class OcctGeometryKernel
         token.ThrowIfCancellationRequested();
         using var sweepVector=new global::OCCT.gp_Vec(normal.X*reach,normal.Y*reach,normal.Z*reach);
         using var sweep=face.Extrude(sweepVector);
-        using var grown=solid.Fuse(sweep);
+        using var grown=NativeHistoryOperations.Boolean(TopologyBooleanOperation.Fuse,solid,sweep,out var fuse);HistoryStep? history=fuse;
         var tools=replacement.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try
         {
-            using var split=FreeformAuthoring.SplitTopology([grown],tools);
-            var pieces=split.Shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
+            using var split=NativeHistoryOperations.Split([grown],tools,out var splitting);history=history.Then(splitting);
+            var pieces=split.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
             try
             {
                 if(pieces.Length<2)throw new CadValidationException("The replacement surface does not cut across the face; extend it so it covers the whole face.");
@@ -89,24 +96,22 @@ public sealed partial class OcctGeometryKernel
                     if(side<0)kept.Add(piece);else removed++;
                 }
                 if(kept.Count==0||removed==0)throw new CadValidationException("Replacing the face would remove the whole solid or nothing; check the replacement surface.");
+                using(var builder=new global::OCCT.BRep_Builder())using(var compound=new global::OCCT.TopoDS_Compound())
+                {builder.MakeCompound(compound);foreach(var piece in kept)builder.Add(compound,piece);history=history.Then(HistoryStep.Keeping(compound));}
                 var result=kept[0].Clone();
                 try
                 {
-                    foreach(var piece in kept.Skip(1)){var fused=result.Fuse(piece);result.Dispose();result=fused;}
-                    using(var unify=global::OCCT.Handle_ShapeUpgrade_UnifySameDomain.Create(result,true,true))
-                    {
-                        unify.Build();var unified=unify.Shape();
-                        if(!unified.IsNull()){result.Dispose();result=unified;}else unified.Dispose();
-                    }
+                    foreach(var piece in kept.Skip(1)){var fused=NativeHistoryOperations.Boolean(TopologyBooleanOperation.Fuse,result,piece,out var fusing);history=history.Then(fusing);result.Dispose();result=fused;}
+                    var unified=NativeHistoryOperations.Unify(result,true,true,out var unifying);history=history.Then(unifying);result.Dispose();result=unified;
                     if(Count(result,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Replacing the face would split the solid into several pieces.");
                     double before=solid.InspectVolumeProperties().Mass,after=result.InspectVolumeProperties().Mass;
                     diagnostics.Add(new("SURFACE.REPLACE",FormattableString.Invariant($"Replaced face {chosen} by the sheet surface; volume {before:0.###} → {after:0.###} mm³.")));
-                    return result;
+                    var traced=history.Map(result);history=null;return traced;
                 }
                 catch{result.Dispose();throw;}
             }
             finally{foreach(var piece in pieces)piece.Dispose();}
         }
-        finally{foreach(var tool in tools)tool.Dispose();}
+        finally{foreach(var tool in tools)tool.Dispose();history?.Dispose();}
     }
 }

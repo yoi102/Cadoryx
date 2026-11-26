@@ -56,6 +56,13 @@ public sealed record TopologyHistory(GeometryRevisionId SourceRevision,AssetId S
         TransformRecipe or ThinWallRecipe or SideDraftRecipe;
     /// <summary>The operations whose history came last, also with several source bodies; files that carry it declare their own capability.</summary>
     public static bool IsSurfaceOrPath(GeometryRecipe recipe)=>recipe is RibRecipe or CurvePatternRecipe or ThickenRecipe or SurfaceEditRecipe;
+    /// <summary>
+    /// The operations whose history came after those (extending, filling, deforming, replacing a face, trimming by a sheet, stepped drafts):
+    /// an older reader would take such a history for one it cannot replay, so files that carry it declare one more capability.
+    /// </summary>
+    public static bool IsLaterSurface(GeometryRecipe recipe)=>recipe is SurfaceEditRecipe {Operation:SurfaceEditOperation.Extend or SurfaceEditOperation.Fill or
+        SurfaceEditOperation.Deform or SurfaceEditOperation.ReplaceFace} or SideDraftRecipe {Steps.IsEmpty:false}||
+        recipe is SurfaceEditRecipe {Operation:SurfaceEditOperation.Trim} trim&&trim.Inputs.Length==2&&trim.Inputs[1].Kind==BodyKind.Sheet;
     /// <summary>History belongs to a feature only with its source: a copy or the body of no feature has none to follow.</summary>
     public static TopologyHistory? For(TopologyHistory? history,ImmutableArray<FeatureId> inputs)=>history is not null&&inputs.Length==history.ArgumentCount?history:null;
     public void ValidateFor(FeatureDefinition feature)
