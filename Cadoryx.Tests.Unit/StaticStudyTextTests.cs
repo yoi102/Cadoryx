@@ -8,6 +8,8 @@ using static Cadoryx.Tests.Cam.CamRefusalMessageTests;
 namespace Cadoryx.Tests;
 
 /// <summary>What the static study window shows is in the language of the window, and a load only takes the values its kind uses.</summary>
+// The interface language is process-wide (Strings.Culture, CurrentUICulture); these classes change or read it, so they run one at a time.
+[Collection("Interface language")]
 public sealed class StaticStudyTextTests
 {
     [Fact]

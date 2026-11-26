@@ -7,6 +7,8 @@ using static Cadoryx.Tests.Cam.CamRefusalMessageTests;
 namespace Cadoryx.Tests.Pdm;
 
 /// <summary>The vault window shows sizes with their unit and refused relations in its own language.</summary>
+// The interface language is process-wide (Strings.Culture, CurrentUICulture); these classes change or read it, so they run one at a time.
+[Collection("Interface language")]
 public sealed class VaultTextTests
 {
     [Theory]

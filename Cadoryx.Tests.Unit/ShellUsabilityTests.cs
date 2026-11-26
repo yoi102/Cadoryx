@@ -11,6 +11,8 @@ namespace Cadoryx.Tests;
 /// The main window shell as a Chinese-speaking user meets it (2026-11-27): settings that are saved are also used, the command and AI panels speak
 /// the interface language, a language change reaches every document and panel, and each modeling tool starts from its own sizes and name.
 /// </summary>
+// The interface language is process-wide (Strings.Culture, CurrentUICulture); these classes change or read it, so they run one at a time.
+[Collection("Interface language")]
 public sealed partial class MainWindowAttachmentFailureTests
 {
     private static readonly CultureInfo Chinese=CultureInfo.GetCultureInfo("zh-CN");

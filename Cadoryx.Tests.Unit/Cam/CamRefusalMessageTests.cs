@@ -14,6 +14,8 @@ namespace Cadoryx.Tests.Cam;
 /// A refused machining value says which value it is, and the window says it in its own language: the model keeps the English text for logs
 /// and the command line and carries the key of the translated one.
 /// </summary>
+// The interface language is process-wide (Strings.Culture, CurrentUICulture); these classes change or read it, so they run one at a time.
+[Collection("Interface language")]
 public sealed class CamRefusalMessageTests
 {
     private static readonly DocumentId Doc=DocumentId.New();

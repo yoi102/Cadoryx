@@ -10,6 +10,8 @@ using Cadoryx.Kernel.Abstractions.Topology;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 namespace Cadoryx.Tests.Surfaces;
+// The interface language is process-wide (Strings.Culture, CurrentUICulture); these classes change or read it, so they run one at a time.
+[Collection("Interface language")]
 public sealed class FiniteSurfaceFromEditorRetentionTests
 {
     [Theory][InlineData(false)][InlineData(true)]

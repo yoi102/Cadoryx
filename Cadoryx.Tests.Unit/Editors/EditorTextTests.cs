@@ -9,6 +9,8 @@ using Strings=Cadoryx.Lang.Strings.Strings;
 namespace Cadoryx.Tests.Editors;
 
 /// <summary>What the modeling editors show as text: field names, units, defaults and messages in the interface language, and coordinate lists typed with an input method.</summary>
+// The interface language is process-wide (Strings.Culture, CurrentUICulture); these classes change or read it, so they run one at a time.
+[Collection("Interface language")]
 public sealed class EditorTextTests
 {
     private static T InChinese<T>(Func<T> read)
