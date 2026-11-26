@@ -9,13 +9,13 @@ public static class PrimitiveRecipes
     {
         BoxRecipe r=>r.Placement,CylinderRecipe r=>r.Placement,SphereRecipe r=>r.Placement,
         ConeRecipe r=>r.Placement,TorusRecipe r=>r.Placement,WedgeRecipe r=>r.Placement,
-        _=>throw new CadValidationException("Unsupported body placement.")
+        _=>throw CadMessage.Failure("Db.UnsupportedBodyPlacement","Unsupported body placement.")
     };
 
     public static GeometryRecipe WithPlacement(GeometryRecipe recipe,RigidTransform3d placement)=>recipe switch
     {
         BoxRecipe r=>r with{Placement=placement},CylinderRecipe r=>r with{Placement=placement},SphereRecipe r=>r with{Placement=placement},
         ConeRecipe r=>r with{Placement=placement},TorusRecipe r=>r with{Placement=placement},WedgeRecipe r=>r with{Placement=placement},
-        _=>throw new CadValidationException("Unsupported body placement.")
+        _=>throw CadMessage.Failure("Db.UnsupportedBodyPlacement","Unsupported body placement.")
     };
 }

@@ -38,7 +38,7 @@ public static class ContourParameterTargets
     private static (ContourLocalProgram Program,string Field,Guid? Row) Resolve(ContourLocalRecipe recipe,string property)
     {
         if(property is null||!Properties(recipe).Contains(property,StringComparer.Ordinal))
-            throw new CadValidationException("The contour program or authored radius field is missing. Inspect parameters again.");
+            throw CadMessage.Failure("Db.ContourProgramAuthoredRadiusField","The contour program or authored radius field is missing. Inspect parameters again.");
         var parts=property.Split(':');var program=recipe.Programs.Single(p=>p.Id==Guid.ParseExact(parts[1],"N"));
         return(program,parts[2],parts.Length==4?Guid.ParseExact(parts[3],"N"):null);
     }
@@ -54,7 +54,7 @@ public static class ContourParameterTargets
             (SampledContourRadius r,"SampleRadius")=>r.Samples.Single(s=>s.Id==row).Radius,
             (SplineContourRadius r,"PoleRadius")=>r.Poles.Single(s=>s.Id==row).Radius,
             (_,"Distance")=>p.Distance!.Value,(_,"SecondDistance")=>p.SecondDistance!.Value,
-            _=>throw new CadValidationException("Unsupported contour field.")
+            _=>throw CadMessage.Failure("Db.UnsupportedContourField","Unsupported contour field.")
         };
     }
     public static ContourLocalRecipe Write(ContourLocalRecipe recipe,string property,double value)
@@ -69,7 +69,7 @@ public static class ContourParameterTargets
             (SampledContourRadius r,"SampleRadius")=>r with{Samples=r.Samples.Select(s=>s.Id==row?s with{Radius=value}:s).ToImmutableArray()},
             (SplineContourRadius r,"PoleRadius")=>r with{Poles=r.Poles.Select(s=>s.Id==row?s with{Radius=value}:s).ToImmutableArray()},
             (_,"Distance" or "SecondDistance")=>p.Radius,
-            _=>throw new CadValidationException("Unsupported contour field.")
+            _=>throw CadMessage.Failure("Db.UnsupportedContourField","Unsupported contour field.")
         };
         var updated=p with{Radius=law,Distance=field=="Distance"?value:p.Distance,SecondDistance=field=="SecondDistance"?value:p.SecondDistance};
         return recipe with{Programs=recipe.Programs.Replace(p,updated)};
@@ -83,10 +83,10 @@ public static class ContourParameterTargets
             if(!before.Features.TryGetValue(new(target.Owner),out var feature)||feature.Recipe is not ContourLocalRecipe old)continue;
             var(p,_,_)=Resolve(old,target.Property);
             if(!after.Features.TryGetValue(feature.Id,out var current)||current.Recipe is not ContourLocalRecipe recipe)
-                throw new CadValidationException("Detach contour parameter targets before deleting the feature.");
+                throw CadMessage.Failure("Db.DetachContourParameterTargetsBefore","Detach contour parameter targets before deleting the feature.");
             var(next,_,_)=Resolve(recipe,target.Property);
             if(recipe.Operation!=old.Operation||next.Id!=p.Id||next.Radius?.GetType()!=p.Radius?.GetType())
-                throw new CadValidationException("Detach contour parameter targets before changing the radius law family.");
+                throw CadMessage.Failure("Db.DetachContourParameterTargetsBeforeChanging","Detach contour parameter targets before changing the radius law family.");
         }
     }
 }

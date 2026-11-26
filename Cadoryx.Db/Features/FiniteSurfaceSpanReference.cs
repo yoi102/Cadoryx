@@ -13,7 +13,7 @@ public sealed record FiniteSurfaceReference(ExactTopologySelection Selection,Geo
         if(Selection.Kind!=HistoryShapeKind.Face||!Enum.IsDefined(Branch)||
             Geometry.Kind is BodyKind.Empty or BodyKind.Wire or BodyKind.Mesh||
             Selection.Asset!=Geometry.AssetId||Selection.Revision!=Geometry.Revision)
-            throw new CadValidationException("A finite surface reference requires one exact face, its original geometry/revision and an explicit branch.");
+            throw CadMessage.Failure("Db.FiniteSurfaceReferenceRequiresExact","A finite surface reference requires one exact face, its original geometry/revision and an explicit branch.");
     }
 }
 
@@ -35,7 +35,7 @@ public sealed record FiniteSurfaceSpanReference(FiniteSurfaceReference From,Fini
         From.Validate();Until.Validate();
         if(SchemaVersion!=1||From.Selection.DocumentId!=Until.Selection.DocumentId||
             From.Selection==Until.Selection&&From.Branch==Until.Branch)
-            throw new CadValidationException("Finite FromUntil references require one document, distinct directed limits and a supported author schema.");
+            throw CadMessage.Failure("Db.FiniteFromUntilReferencesRequireDocument","Finite FromUntil references require one document, distinct directed limits and a supported author schema.");
     }
 
     /// <summary>Checks business-state membership only; the kernel must still confirm both exact native selections.</summary>
@@ -50,11 +50,11 @@ public sealed record FiniteSurfaceSpanReference(FiniteSurfaceReference From,Fini
     {
         ArgumentNullException.ThrowIfNull(document);Validate();CadGuard.Id(owner);
         if(!document.Definitions.TryGetValue(owner,out var definition)||definition is not PartDefinition part)
-            throw new CadValidationException("Finite FromUntil references require an existing owning part.");
+            throw CadMessage.Failure("Db.FiniteFromUntilReferencesRequireExisting","Finite FromUntil references require an existing owning part.");
         if(!Current(document,part,From))
-            throw new CadValidationException("The From surface is stale, suppressed or belongs to another exact document/part output. Reselect explicitly.");
+            throw CadMessage.Failure("Db.SurfaceStaleSuppressedBelongsAnother","The From surface is stale, suppressed or belongs to another exact document/part output. Reselect explicitly.");
         if(!Current(document,part,Until))
-            throw new CadValidationException("The Until surface is stale, suppressed or belongs to another exact document/part output. Reselect explicitly.");
+            throw CadMessage.Failure("Db.UntilSurfaceStaleSuppressedBelongs","The Until surface is stale, suppressed or belongs to another exact document/part output. Reselect explicitly.");
     }
 
     private static bool Current(DocumentSnapshot document,PartDefinition part,FiniteSurfaceReference reference)

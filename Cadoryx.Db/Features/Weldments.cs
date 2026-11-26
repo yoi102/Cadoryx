@@ -36,10 +36,10 @@ public sealed record StructuralMemberRecipe(StructuralProfileKind Kind,double Wi
     public override void Validate()
     {
         if(!Enum.IsDefined(Kind)||Path.IsDefault||Path.Length<2||Path.Length>MaxPoints||Closed&&Path.Length<3)
-            throw new CadValidationException("A structural member needs a section kind and a path of 2–256 points (3 for a closed path).");
+            throw CadMessage.Failure("Db.StructuralMemberNeedsSectionKind","A structural member needs a section kind and a path of 2–256 points (3 for a closed path).");
         foreach(var p in Path)p.Validate();
         CadGuard.Finite(Width,Height,Wall);
-        if(!double.IsFinite(RotationDegrees)||Math.Abs(RotationDegrees)>360)throw new CadValidationException("The section rotation must be between −360° and 360°.");
+        if(!double.IsFinite(RotationDegrees)||Math.Abs(RotationDegrees)>360)throw CadMessage.Failure("Db.SectionRotationBetween360360","The section rotation must be between −360° and 360°.");
         bool sizes=Kind switch
         {
             StructuralProfileKind.RectangularTube=>Height>1e-4&&Wall>1e-4&&2*Wall<Math.Min(Width,Height),
@@ -49,14 +49,14 @@ public sealed record StructuralMemberRecipe(StructuralProfileKind Kind,double Wi
             StructuralProfileKind.FlatBar=>Height>1e-4&&Wall==0,
             _=>Height==0&&Wall==0
         };
-        if(!sizes||Width is <= 1e-4 or > 10_000||Height>10_000)throw new CadValidationException("The section sizes are out of range for this kind.");
+        if(!sizes||Width is <= 1e-4 or > 10_000||Height>10_000)throw CadMessage.Failure("Db.SectionSizesOutRangeKind","The section sizes are out of range for this kind.");
         var segments=Segments();
-        foreach(var (a,b) in segments)if((b-a).Length<=1e-6)throw new CadValidationException("A structural member path has a zero-length segment.");
+        foreach(var (a,b) in segments)if((b-a).Length<=1e-6)throw CadMessage.Failure("Db.StructuralMemberPathZeroLength","A structural member path has a zero-length segment.");
         for(int i=0;i<segments.Length;i++)
         {
             if(!Closed&&i==segments.Length-1)break;
             var d1=Direction(segments[i]);var d2=Direction(segments[(i+1)%segments.Length]);
-            if(d1.Dot(d2)<=-1+1e-9)throw new CadValidationException("A structural member path turns back on itself.");
+            if(d1.Dot(d2)<=-1+1e-9)throw CadMessage.Failure("Db.StructuralMemberPathTurnsBack","A structural member path turns back on itself.");
         }
     }
     /// <summary>Path segments in order (including the closing one for a closed path).</summary>
@@ -88,9 +88,9 @@ public sealed record FilletWeldRecipe(ImmutableArray<GeometryAssetRef> Inputs,do
     public override IEnumerable<GeometryAssetRef> AssetInputs=>Inputs.IsDefault?[]:Inputs;
     public override void Validate()
     {
-        if(Inputs.IsDefault||Inputs.Length!=2||Inputs[0]==Inputs[1])throw new CadValidationException("A fillet weld joins exactly two different bodies.");
+        if(Inputs.IsDefault||Inputs.Length!=2||Inputs[0]==Inputs[1])throw CadMessage.Failure("Db.FilletWeldJoinsExactlyTwo","A fillet weld joins exactly two different bodies.");
         foreach(var input in Inputs)input.Validate();
-        if(!double.IsFinite(Leg)||Leg is <= 1e-3 or > 1000)throw new CadValidationException("The weld leg must be between 0.001 and 1000 mm.");
+        if(!double.IsFinite(Leg)||Leg is <= 1e-3 or > 1000)throw CadMessage.Failure("Db.WeldLegBetween0001","The weld leg must be between 0.001 and 1000 mm.");
     }
     /// <summary>Throat thickness a of an equal-leg fillet in a 90° corner (a = z / √2).</summary>
     public double Throat=>Leg/Math.Sqrt(2);

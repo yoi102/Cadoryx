@@ -53,21 +53,21 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
             BackwardTermination==ExtrusionTermination.Next&&Operation==ExtrusionOperation.NewBody||
             Termination is ExtrusionTermination.Plane or ExtrusionTermination.PlanarFace or ExtrusionTermination.FiniteSurface&&Side is not (ExtrusionSide.Positive or ExtrusionSide.Negative)||
             Termination is ExtrusionTermination.Next or ExtrusionTermination.Vertex&&Side is ExtrusionSide.Symmetric)
-            throw new CadValidationException("Invalid extrusion direction, operation, termination or reference payload.");
+            throw CadMessage.Failure("Db.InvalidExtrusionDirectionOperationTermination","Invalid extrusion direction, operation, termination or reference payload.");
         if(FromSurface is not null)
         {
             if(Termination!=ExtrusionTermination.FiniteSurface||SurfaceSpan is not {} span)
-                throw new CadValidationException("An explicit From surface requires a complete finite Until surface author.");
+                throw CadMessage.Failure("Db.ExplicitSurfaceRequiresCompleteFinite","An explicit From surface requires a complete finite Until surface author.");
             span.Validate();
         }
         if(Termination==ExtrusionTermination.Distance&&(distance<=1e-6||distance>1_000_000))
-            throw new CadValidationException("Extrusion distance is outside its bounds.");
+            throw CadMessage.Failure("Db.ExtrusionDistanceOutsideBounds","Extrusion distance is outside its bounds.");
     }
     public ExtrusionOptions Refresh(DocumentSnapshot doc,DefinitionId part)
     {
         if(Datum is not {} id)return this;
         if(!doc.Datums.Planes.TryGetValue(id,out var plane)||plane.PartId!=part)
-            throw new CadValidationException("Extrusion limit datum is missing or belongs to another part.");
+            throw CadMessage.Failure("Db.ExtrusionLimitDatumMissingBelongs","Extrusion limit datum is missing or belongs to another part.");
         if(plane.IsStale)throw new DatumSourceUnavailableException();
         return this with{LimitPlane=plane.Frame,DatumRevision=plane.Revision};
     }
@@ -82,29 +82,29 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
     {
         if(FromSurface is not null)
         {
-            if(SurfaceSpan is not {} span)throw new CadValidationException("Finite FromUntil author references are incomplete.");
+            if(SurfaceSpan is not {} span)throw CadMessage.Failure("Db.FiniteFromUntilAuthorReferencesIncomplete","Finite FromUntil author references are incomplete.");
             // Stale authors keep their original references for explicit reselection.
             // Validate every identity and owner even when current outputs are frozen.
             span.Validate();
             if(span.From.Selection.DocumentId!=doc.Id||span.Until.Selection.DocumentId!=doc.Id||
                 !doc.Features.TryGetValue(span.From.Selection.FeatureId,out var fromFeature)||fromFeature.PartId!=feature.PartId)
-                throw new CadValidationException("The From surface belongs to another exact document/part context.");
+                throw CadMessage.Failure("Db.SurfaceBelongsAnotherExactDocument","The From surface belongs to another exact document/part context.");
             if(!feature.IsStale)span.ValidateApplied(doc,feature.PartId);
         }
-        if(feature.Inputs.Length!=(Source is null?0:1))throw new CadValidationException("Extrusion target dependency differs from its operation.");
+        if(feature.Inputs.Length!=(Source is null?0:1))throw CadMessage.Failure("Db.ExtrusionTargetDependencyDiffersOperation","Extrusion target dependency differs from its operation.");
         if(Source is {} source&&(!doc.Features.TryGetValue(feature.Inputs[0],out var target)||target.PartId!=feature.PartId||
             !feature.IsStale&&(target.Result!=source||target.IsStale||target.IsSuppressed)))
-            throw new CadValidationException("Extrusion target identity is not current.");
+            throw CadMessage.Failure("Db.ExtrusionTargetIdentityNotCurrent","Extrusion target identity is not current.");
         if(LimitFace is {} face&&(face.DocumentId!=doc.Id||!doc.Features.TryGetValue(face.FeatureId,out var limit)||limit.PartId!=feature.PartId||
             face.Asset!=LimitGeometry!.AssetId||face.Revision!=LimitGeometry.Revision||!feature.IsStale&&!HasCurrentFace(doc)))
-            throw new CadValidationException("Extrusion limit face is stale or in another context. Reselect explicitly.");
+            throw CadMessage.Failure("Db.ExtrusionLimitFaceStaleAnother","Extrusion limit face is stale or in another context. Reselect explicitly.");
         if(SupportFace is {} support&&(support.DocumentId!=doc.Id||feature.Inputs.SingleOrDefault()!=support.FeatureId||
             !doc.Features.TryGetValue(support.FeatureId,out var supportTarget)||supportTarget.PartId!=feature.PartId||
             support.Asset!=Source!.AssetId||support.Revision!=Source.Revision||!feature.IsStale&&!HasCurrentFace(doc)))
-            throw new CadValidationException("Extrusion starting support is stale or belongs to another exact target. Reselect explicitly.");
+            throw CadMessage.Failure("Db.ExtrusionStartingSupportStaleBelongs","Extrusion starting support is stale or belongs to another exact target. Reselect explicitly.");
         var current=feature.IsStale?this:Refresh(doc,feature.PartId);
         if(!feature.IsStale&&(current.DatumRevision!=DatumRevision||
             LimitPlane is {} a&&current.LimitPlane is {} b&&!DatumPlanes.SameFrame(a,b)))
-            throw new CadValidationException("Extrusion limit datum cache is stale.");
+            throw CadMessage.Failure("Db.ExtrusionLimitDatumCacheStale","Extrusion limit datum cache is stale.");
     }
 }
