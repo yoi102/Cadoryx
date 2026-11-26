@@ -24,6 +24,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
   `verify-installer.ps1` 加了 `-SoftwareOpenGl`，没有显卡驱动的机器上可以带软件 OpenGL 跑启动检查；这条路径也还没有运行过。
 - 发布目录里的程序用临时用户目录（`CADORYX_USER_DATA`）在本机真实桌面上启动过一次，窗口正常响应，没有用鼠标键盘操作。
 
+- 2026-11-26 第二轮：运行 `installer-20261126-002` 构建 `Cadoryx-0.7.23-win-x64.msi`（提交 `ce6cc84`），682 个文件解包一致；`verify-installer.ps1` 在本机按用户
+  **真实安装**：每个文件哈希一致、开始菜单和卸载登记都在、安装后的程序冒烟通过、0 个绑定错误、卸载干净且没动已有的用户数据。冒烟时用临时用户目录
+  （`CADORYX_USER_DATA`），按钮用自动化调用（`CADORYX_SMOKE_BUTTON_INPUT=automation-invoke`），没有用真实鼠标。干净机器（沙盒）上仍没有装过。
+- 之后又装了一次并启动，准备真实键鼠、输入法和双显卡操作；操作这个窗口的授权被用户拒绝，所以没有做，程序关闭并卸载，卸载干净。
+
 ## 签名与时间戳
 
 `-SigningThumbprint` 用当前用户证书存储里的证书签名自己的程序（`Cadoryx.*.exe/dll`）和 MSI；`-TimestampUrl` 加 RFC 3161 时间戳，
