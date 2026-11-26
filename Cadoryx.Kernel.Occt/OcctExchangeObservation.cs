@@ -58,12 +58,12 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
             if(definition is PartDefinition)reuse[definition.Id]=reuse.GetValueOrDefault(definition.Id)+1;
             foreach(var id in bodies)
             {
-                token.ThrowIfCancellationRequested();if(++count>256)throw new CadValidationException("Exchange measurement is limited to 256 body instances and 4096 occurrences.");
+                token.ThrowIfCancellationRequested();if(++count>256)throw CadMessage.Failure("Kernel.ExchangeMeasurementLimits","Exchange measurement is limited to 256 body instances and 4096 occurrences.");
                 var body=snapshot.Bodies[id];using var local=OcctGeometryBridge.ReadShape(body.Geometry,assets);
                 using var transform=OcctGeometryBridge.ToNative(occurrence.WorldTransform);using var shape=local.Transformed(transform);
-                var topology=shape.GetTopologySummary();if(!topology.IsValid)throw new CadValidationException("Exchange measurement requires valid native topology.");
+                var topology=shape.GetTopologySummary();if(!topology.IsValid)throw CadMessage.Failure("Kernel.ExchangeMeasurementInvalidTopology","Exchange measurement requires valid native topology.");
                 facesCount=checked(facesCount+topology.UniqueCounts.FaceCount);edgesCount=checked(edgesCount+topology.UniqueCounts.EdgeCount);
-                if(facesCount>250000)throw new CadValidationException("Exchange measurement face budget exceeded.");
+                if(facesCount>250000)throw CadMessage.Failure("Kernel.ExchangeMeasurementFaceBudget","Exchange measurement face budget exceeded.");
                 var box=ExchangeGeometryBounds(shape,body.Geometry.Kind,token);var min=box.Min;var max=box.Max;
                 minimum=minimum is {} oldMin?new(Math.Min(oldMin.X,min.X),Math.Min(oldMin.Y,min.Y),Math.Min(oldMin.Z,min.Z)):min;
                 maximum=maximum is {} oldMax?new(Math.Max(oldMax.X,max.X),Math.Max(oldMax.Y,max.Y),Math.Max(oldMax.Z,max.Z)):max;
@@ -89,7 +89,7 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
                 bodyColors.Add(several?0:uniform??fallback);
             }
         }
-        if(count==0)throw new CadValidationException("There is no geometry to measure.");
+        if(count==0)throw CadMessage.Failure("Kernel.ExchangeNoGeometry","There is no geometry to measure.");
         CadGuard.Finite(area,volume);var bounds=new Bounds3d(minimum!.Value,maximum!.Value);bounds.Validate();token.ThrowIfCancellationRequested();
         return new(count,reuse.Count,[..reuse.Values.Order()],bounds,area,volume,solidBodies,otherBodies,
             facesCount,edgesCount,[..colors.Order()],[..styles.Order()],[..effective.Order()],graph.ToImmutable())

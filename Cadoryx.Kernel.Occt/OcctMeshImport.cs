@@ -16,7 +16,7 @@ public sealed partial class OcctGeometryKernel
         token.ThrowIfCancellationRequested();
         using var shape=NativeShapeExchange.ReadStl(Path.GetFullPath(path));
         using var stored=OcctGeometryBridge.StoreShape(shape,assets);
-        if(stored.Geometry.Kind==BodyKind.Empty)throw new CadValidationException("STL contains no geometry.");
+        if(stored.Geometry.Kind==BodyKind.Empty)throw CadMessage.Failure("Kernel.StlNoGeometry","STL contains no geometry.");
         var document=DocumentSnapshot.Create(Path.GetFileNameWithoutExtension(path));
         var part=DefinitionId.New();var bodyId=BodyId.New();var featureId=FeatureId.New();var geometry=stored.Geometry;
         var body=new CadBody(bodyId,part,document.Name,geometry,featureId,document.Layers.Keys.First(),new(0xFF86ACC5));

@@ -19,11 +19,11 @@ public sealed partial class OcctGeometryKernel
     /// </summary>
     private static MappedShape DeformMapped(Shape sheet,double distance,int pole,List<CadDiagnostic> diagnostics)
     {
-        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Deform edits an open sheet, not a solid.");
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw CadMessage.Failure("Kernel.DeformNeedsSheet","Deform edits an open sheet, not a solid.");
         var faces=sheet.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try
         {
-            if(faces.Length!=1)throw new CadValidationException("Deform needs a sheet with exactly one face.");
+            if(faces.Length!=1)throw CadMessage.Failure("Kernel.DeformNeedsOneFace","Deform needs a sheet with exactly one face.");
             var face=faces[0];
             using(var native=global::OCCT.TopoDSFunctions.Face(face))
             {
@@ -31,7 +31,7 @@ public sealed partial class OcctGeometryKernel
                 using var surface=global::OCCT.BRep_Tool.Surface(native);
                 using var boxMaker=new global::OCCT.BRepBuilderAPI_MakeFace(surface,u1,u2,v1,v2,1e-7);using var box=boxMaker.Shape();
                 if(Math.Abs(FaceArea(box)-FaceArea(face))>Math.Max(1e-9,FaceArea(box)*1e-6))
-                    throw new CadValidationException("Deform needs an untrimmed face; its trimming would be lost.");
+                    throw CadMessage.Failure("Kernel.DeformNeedsUntrimmedFace","Deform needs an untrimmed face; its trimming would be lost.");
             }
             FreeformSurfaceDefinition definition;
             Shape? converted=null;
@@ -43,17 +43,17 @@ public sealed partial class OcctGeometryKernel
                     // Analytic faces (planes, cylinders, …) are first written as exact NURBS.
                     using var nurbs=new global::OCCT.BRepBuilderAPI_NurbsConvert(face,true);converted=nurbs.Shape();
                     using var convertedFaces=new DisposableShapes(converted.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));
-                    if(convertedFaces.Items.Length!=1)throw new CadValidationException("The face could not be converted to a B-spline.");
+                    if(convertedFaces.Items.Length!=1)throw CadMessage.Failure("Kernel.FaceNotConvertibleToBSpline","The face could not be converted to a B-spline.");
                     definition=FreeformAuthoring.GetSurfaceDefinition(convertedFaces.Items[0]);
                 }
             }
             finally{converted?.Dispose();}
             var poles=definition.Poles.ToArray();
-            if(pole>=poles.Length)throw new CadValidationException($"The surface has {definition.UPoleCount}×{definition.VPoleCount} control points; choose 0 to {poles.Length-1}.");
+            if(pole>=poles.Length)throw CadMessage.Failure("Kernel.SurfaceControlPointIndexRange",$"The surface has {definition.UPoleCount}×{definition.VPoleCount} control points; choose 0 to {poles.Length-1}.",definition.UPoleCount,definition.VPoleCount,poles.Length-1);
             var p=poles[pole];
             var nearest=SurfaceModeling.ProjectPoint(face,p,false);
-            if(nearest.Count==0)throw new CadValidationException("The control point cannot be projected onto its surface.");
-            var normal=SurfaceModeling.Evaluate(face,nearest.MinBy(s=>s.Distance).Uv).Normal??throw new CadValidationException("The surface has no normal there.");
+            if(nearest.Count==0)throw CadMessage.Failure("Kernel.ControlPointNotProjectable","The control point cannot be projected onto its surface.");
+            var normal=SurfaceModeling.Evaluate(face,nearest.MinBy(s=>s.Distance).Uv).Normal??throw CadMessage.Failure("Kernel.SurfaceNoNormalThere","The surface has no normal there.");
             double length=Math.Sqrt(normal.X*normal.X+normal.Y*normal.Y+normal.Z*normal.Z);
             poles[pole]=new(p.X+normal.X/length*distance,p.Y+normal.Y/length*distance,p.Z+normal.Z/length*distance);
             var moved=definition.Kind==FreeformGeometryKind.Bezier?

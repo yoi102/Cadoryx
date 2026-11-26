@@ -14,11 +14,11 @@ public sealed partial class OcctGeometryKernel:IExactSketchRegionRelations
     {
         static SketchProfile Profile(ImmutableArray<SketchBoundaryCurve> curves)
         {
-            if(curves.IsDefaultOrEmpty||curves.Length>256)throw new CadValidationException("A region requires one to 256 explicitly directed edges.");
+            if(curves.IsDefaultOrEmpty||curves.Length>256)throw CadMessage.Failure("Kernel.RegionEdgeCountDirected","A region requires one to 256 explicitly directed edges.");
             for(int i=0;i<curves.Length;i++)
             {
                 var curve=ExactSketchCurve.FromBoundary(curves[i]);var next=curves[(i+1)%curves.Length].Start;
-                if(double.Hypot(curve.End.X-next.X,curve.End.Y-next.Y)>1e-7)throw new CadValidationException("Exact region comparison requires a closed directed chain.");
+                if(double.Hypot(curve.End.X-next.X,curve.End.Y-next.Y)>1e-7)throw CadMessage.Failure("Kernel.RegionComparisonNeedsClosedChain","Exact region comparison requires a closed directed chain.");
             }
             return new([]){BoundaryCurves=curves};
         }
@@ -28,7 +28,7 @@ public sealed partial class OcctGeometryKernel:IExactSketchRegionRelations
         var aw=a.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);var bw=b.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         try
         {
-            if(aw.Length!=1||bw.Length!=1)throw new CadValidationException("A region comparison requires one outer wire per region.");
+            if(aw.Length!=1||bw.Length!=1)throw CadMessage.Failure("Kernel.RegionComparisonOneOuterWire","A region comparison requires one outer wire per region.");
             if(aw[0].DistanceTo(bw[0]).Distance<=1e-7)return ExactRegionRelation.ContactOrOverlap;
             using var common=a.Common(b);
             if(common.GetTopologySummary().UniqueCounts.FaceCount==0)return ExactRegionRelation.Disjoint;

@@ -22,7 +22,7 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
         token.ThrowIfCancellationRequested();
         if(!document.Bodies.TryGetValue(body,out var found)||found.Geometry.Kind!=BodyKind.Solid||found.Producer is not {} producer||
             !document.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed)
-            throw new CadValidationException("A static study needs a current solid body.");
+            throw CadMessage.Failure("Kernel.StudyNeedsCurrentSolid","A static study needs a current solid body.");
         var geometry=found.Geometry;using var hold=assets.Acquire(geometry.AssetId);
         return await Run(()=>
         {
@@ -45,12 +45,12 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
         IProgress<double>? progress=null,CancellationToken token=default)
     {
         geometry.Validate();options.Validate();
-        if(geometry.Kind!=BodyKind.Solid)throw new CadValidationException("A static study needs one solid body.");
+        if(geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.StudyNeedsOneSolidBody","A static study needs one solid body.");
         foreach(var face in faces)
         {
             face.Validate();
             if(face.Kind!=HistoryShapeKind.Face||face.Asset!=geometry.AssetId||face.Revision!=geometry.Revision)
-                throw new CadValidationException("Selected face differs from its exact native source map. Reselect explicitly.");
+                throw CadMessage.Failure("Kernel.StudyFaceSourceDiffers","Selected face differs from its exact native source map. Reselect explicitly.");
         }
         using var hold=assets.Acquire(geometry.AssetId);
         var surface=await Run(()=>
@@ -71,7 +71,7 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
     private static void RequireAnalysisSolid(Shape shape)
     {
         var counts=shape.GetTopologySummary().UniqueCounts;
-        if(counts.SolidCount!=1||!shape.GetValidationReport(true,true).IsValid)throw new CadValidationException("A static study needs one valid solid.");
+        if(counts.SolidCount!=1||!shape.GetValidationReport(true,true).IsValid)throw CadMessage.Failure("Kernel.StudyNeedsOneValidSolid","A static study needs one valid solid.");
     }
 
     /// <summary>The faces, edges and vertices of one shape in map order, with a fine triangulation when a mesh size is given.</summary>
@@ -95,14 +95,14 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
             try
             {
                 global::OCCT.TopExp.MapShapes(copy,members);int count=members.Extent();
-                if(count>100_000)throw new CadValidationException("The body has too many faces and edges for a static study.");
+                if(count>100_000)throw CadMessage.Failure("Kernel.StudyBodyTooComplex","The body has too many faces and edges for a static study.");
                 for(int i=1;i<=count;i++)
                 {
                     using var item=members.FindKey(i);var kind=item.ShapeType();
                     if(kind==Kind.TopAbs_EDGE){edges.Add(i);continue;}
                     if(kind!=Kind.TopAbs_FACE)continue;
                     var face=global::OCCT.TopoDSFunctions.Face(item);faces.Add(face);
-                    if(faces.Count>MaximumAnalysisFaces)throw new CadValidationException($"The body has more than {MaximumAnalysisFaces} faces.");
+                    if(faces.Count>MaximumAnalysisFaces)throw CadMessage.Failure("Kernel.StudyBodyTooManyFaces",$"The body has more than {MaximumAnalysisFaces} faces.",MaximumAnalysisFaces);
                     using var adaptor=global::OCCT.Handle_BRepAdaptor_Surface.Create(face,true);
                     double area=Math.Abs(face.InspectProperties(MassPropertyKind.Area).Mass);
                     Faces.Add((i-1,adaptor.GetType()==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane,area));
@@ -128,13 +128,13 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
             var box=copy.GetBoundingBox();double diagonal=box.Minimum.DistanceTo(box.Maximum);
             double linear=size>0?Math.Max(Math.Min(size*.004,diagonal*.002),diagonal*2e-6):diagonal*.003,angular=size>0?.12:.35;
             using(var mesh=global::OCCT.Handle_BRepMesh_IncrementalMesh.Create(copy,linear,false,angular,false))
-                if(!mesh.IsDone())throw new CadValidationException("The body boundary could not be triangulated.");
+                if(!mesh.IsDone())throw CadMessage.Failure("Kernel.StudyBoundaryNotTriangulated","The body boundary could not be triangulated.");
             for(int f=0;f<faces.Count;f++)
             {
                 token.ThrowIfCancellationRequested();
                 using var location=new global::OCCT.TopLoc_Location();using var triangulation=global::OCCT.BRep_Tool.Triangulation(faces[f],location);
-                if(triangulation.IsNull()||!triangulation.HasUVNodes())throw new CadValidationException($"Face {Faces[f].Index} could not be triangulated.");
-                if(TriangleFaces.Count+triangulation.NbTriangles()>AnalysisSurface.MaximumTriangles)throw new CadValidationException("The body needs too fine a boundary for this mesh size: choose a larger mesh size.");
+                if(triangulation.IsNull()||!triangulation.HasUVNodes())throw CadMessage.Failure("Kernel.StudyFaceNotTriangulated",$"Face {Faces[f].Index} could not be triangulated.",Faces[f].Index);
+                if(TriangleFaces.Count+triangulation.NbTriangles()>AnalysisSurface.MaximumTriangles)throw CadMessage.Failure("Kernel.StudyBoundaryTooFine","The body needs too fine a boundary for this mesh size: choose a larger mesh size.");
                 using var transform=location.Transformation();int n=triangulation.NbNodes();var points=new Vector3d[n];var uv=new (double U,double V)[n];
                 for(int i=1;i<=n;i++)
                 {
@@ -174,7 +174,7 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
                 token.ThrowIfCancellationRequested();
                 using var item=members.FindKey(index);using var edge=global::OCCT.TopoDSFunctions.Edge(item);
                 using var first=global::OCCT.TopExp.FirstVertex(edge,false);using var last=global::OCCT.TopExp.LastVertex(edge,false);
-                if(first.IsNull()||last.IsNull())throw new CadValidationException($"Edge {index-1} has no end points.");
+                if(first.IsNull()||last.IsNull())throw CadMessage.Failure("Kernel.StudyEdgeNoEndPoints",$"Edge {index-1} has no end points.",index-1);
                 int a=corner[members.FindIndex(first)],b=corner[members.FindIndex(last)];
                 var points=polygons[edgeFaces[index][0]].GetValueOrDefault(index)??Sample(edge);
                 if(points[0].Parameter>points[^1].Parameter)Array.Reverse(points);
@@ -182,7 +182,7 @@ public sealed partial class OcctGeometryKernel:IAnalysisGeometryKernel
                 // The ends are the vertices themselves; a body whose curves miss them by more than their tolerance is not meshed.
                 double length=0;for(int i=1;i<list.Length;i++)length+=(list[i]-list[i-1]).Length;
                 if((list[0]-corners[a]).Length>Math.Max(1e-4,.02*length)||(list[^1]-corners[b]).Length>Math.Max(1e-4,.02*length))
-                    throw new CadValidationException($"Edge {index-1} does not end at its vertices.");
+                    throw CadMessage.Failure("Kernel.StudyEdgeNotAtVertices",$"Edge {index-1} does not end at its vertices.",index-1);
                 list[0]=corners[a];list[^1]=corners[b];
                 result.Add(new(a,b,[..edgeFaces[index]],[..points.Select(p=>p.Parameter)],[..list]));
             }

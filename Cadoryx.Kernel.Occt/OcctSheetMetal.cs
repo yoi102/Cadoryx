@@ -23,7 +23,7 @@ public sealed partial class OcctGeometryKernel
         token.ThrowIfCancellationRequested();
         using var placement=OcctGeometryBridge.ToNative(recipe.Placement);using var placed=local.Transformed(placement);
         using var stored=OcctGeometryBridge.StoreShape(placed,assets);
-        if(stored.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("Sheet metal did not produce one connected solid.");
+        if(stored.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.SheetMetalNotOneSolid","Sheet metal did not produce one connected solid.");
         var table=recipe.BendTable();
         var summary=string.Join("; ",table.Select(b=>$"#{b.Flange} edge {b.Edge}: {b.AngleDegrees:0.###}°, BA {b.Allowance:0.###}{(b.IsConical?$" to {b.EndAllowance:0.###}":"")}, BD {(double.IsFinite(b.Deduction)?b.Deduction.ToString("0.###"):"—")}"));
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
@@ -130,7 +130,7 @@ public sealed partial class OcctGeometryKernel
                 }
                 double actual=result.InspectVolumeProperties().Mass;
                 if(Math.Abs(actual-expected)>Math.Max(1e-6,expected*1e-6))
-                    throw new CadValidationException($"Flanges collide with each other or the base (volume {actual:0.###} vs {expected:0.###} mm³); add reliefs or shorten them.");
+                    throw CadMessage.Failure("Kernel.FlangesCollide",$"Flanges collide with each other or the base (volume {actual:0.###} vs {expected:0.###} mm³); add reliefs or shorten them.",actual,expected);
                 return result;
             }
             catch{result.Dispose();throw;}
@@ -206,7 +206,7 @@ public sealed partial class OcctGeometryKernel
             // In the edge frame y points into the material; the section must stay on its side of the arc centre.
             double minY=sections.Min(s=>s.GetBoundingBox().Minimum.Y),maxY=sections.Max(s=>s.GetBoundingBox().Maximum.Y);
             if(convex?rho-maxY<=1e-6:rho+minY<=1e-6)
-                throw new CadValidationException($"The flange on curved edge {flange.Edge} reaches past the arc centre; use a larger radius or a shorter flange.");
+                throw CadMessage.Failure("Kernel.CurvedFlangePastArcCentre",$"The flange on curved edge {flange.Edge} reaches past the arc centre; use a larger radius or a shorter flange.",flange.Edge);
             double rx=a.X-arc.Center.X,ry=a.Y-arc.Center.Y;var (tx,ty)=convex?(-ry,rx):(ry,-rx);double turn=convex?1:-1;
             var place=RigidTransform3d.Translate(arc.Center.X,arc.Center.Y,0)*new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(Vector3d.UnitZ,turn*start/rho))*
                 RigidTransform3d.Translate(-arc.Center.X,-arc.Center.Y,0)*new RigidTransform3d(new(a.X,a.Y,0),Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.Atan2(ty,tx)));

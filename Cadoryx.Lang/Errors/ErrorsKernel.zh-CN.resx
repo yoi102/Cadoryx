@@ -12,24 +12,403 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Kernel.AnalyticBranchRequired" xml:space="preserve"><value>需要明确的解析分支。</value></data>
+  <data name="Kernel.AnalyticStopDegenerateDerivatives" xml:space="preserve"><value>解析终止面的导数退化。</value></data>
+  <data name="Kernel.AnalyticStopDegenerateRadius" xml:space="preserve"><value>解析终止面的半径退化。</value></data>
+  <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>解析终止面的 UV 域退化。</value></data>
+  <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>所选实体不在此实例定义中。</value></data>
+  <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>所拾取的 BRep 映射已改变；请重新选择面或边。</value></data>
+  <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>所选实例路径已不存在。</value></data>
+  <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>附着对象与其原始 BRep 证据不一致。</value></data>
+  <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>制造附着对象已不再有一条经过验证的原始历史链：{0}</value></data>
+  <data name="Kernel.AttachmentNoFiniteBoundary" xml:space="preserve"><value>所选拓扑没有有限且非退化的边界附着点。</value></data>
+  <data name="Kernel.AttachmentOccurrenceMissing" xml:space="preserve"><value>附着的实例缺失。</value></data>
+  <data name="Kernel.BackwardVertexBehindProfile" xml:space="preserve"><value>反向顶点位于轮廓后方或离轮廓太远。</value></data>
+  <data name="Kernel.BendFacesNotRotation" xml:space="preserve"><value>一个折弯的各面之间不是绕其轴的旋转关系。</value></data>
+  <data name="Kernel.BendJoinsMoreThanTwoFaces" xml:space="preserve"><value>一个折弯连接了两个以上的平面面。</value></data>
+  <data name="Kernel.BendNotEndingOnTangentFace" xml:space="preserve"><value>一个折弯没有终止于相切的平面面。</value></data>
+  <data name="Kernel.BendTighterThanThickness" xml:space="preserve"><value>一个折弯比板厚还要紧。</value></data>
+  <data name="Kernel.BodiesNoWeldableEdge" xml:space="preserve"><value>这些实体没有沿着带有开口拐角、可供焊接的直边或圆边相接。</value></data>
+  <data name="Kernel.BodyCouldNotBeCopied" xml:space="preserve"><value>无法复制该实体。</value></data>
+  <data name="Kernel.BodyNoMeasurableVolume" xml:space="preserve"><value>该实体没有可测量的体积。</value></data>
+  <data name="Kernel.BodyScaleFailed" xml:space="preserve"><value>无法缩放该实体。</value></data>
+  <data name="Kernel.BodySplitByPlaneFailed" xml:space="preserve"><value>无法用此平面分割该实体。</value></data>
+  <data name="Kernel.BooleanHistoryMissingSourceSlot" xml:space="preserve"><value>原生布尔运算历史遗漏了一个源拓扑槽位。</value></data>
+  <data name="Kernel.BooleanHistoryRelationUnknown" xml:space="preserve"><value>未知的原生布尔运算关系。</value></data>
+  <data name="Kernel.BooleanHistorySourceLocatorInvalid" xml:space="preserve"><value>原生布尔运算的源定位符无效。</value></data>
+  <data name="Kernel.BooleanHistoryTargetLocatorInvalid" xml:space="preserve"><value>原生布尔运算的目标定位符无效。</value></data>
+  <data name="Kernel.BoundChamferEdgeMissing" xml:space="preserve"><value>绑定的倒角边或支撑面缺失。</value></data>
+  <data name="Kernel.BoundEdgeNotInTarget" xml:space="preserve"><value>绑定的边不在精确目标 BRep 中。</value></data>
+  <data name="Kernel.BranchDomainDegenerate" xml:space="preserve"><value>精确分支域的边界退化。</value></data>
+  <data name="Kernel.BranchHasNoMaterial" xml:space="preserve"><value>原始有限面在明确选择的解析分支上没有材料。</value></data>
+  <data name="Kernel.BridgeNeedsAdjacentSlots" xml:space="preserve"><value>桥接需要两个明确相邻的源槽位。</value></data>
   <data name="Kernel.BridgeUndeclaredParallelPrefix" xml:space="preserve"><value>桥接不能继承未声明的平行源前缀。</value></data>
+  <data name="Kernel.BrokenOutHatchPatternsInvalid" xml:space="preserve"><value>与源对齐的剖面线样式无效。</value></data>
+  <data name="Kernel.BrokenOutNeedsDepthAndCircle" xml:space="preserve"><value>局部剖视图需要有限的深度和剖切圆。</value></data>
+  <data name="Kernel.BrokenOutNeedsUnitDirection" xml:space="preserve"><value>局部剖视图需要单位长度的视向。</value></data>
+  <data name="Kernel.BrokenOutOutlineNotFlat" xml:space="preserve"><value>剖切轮廓无法构成平面。</value></data>
+  <data name="Kernel.BrokenOutStrokeBudgetExceeded" xml:space="preserve"><value>局部剖视投影超出了其笔画数预算。</value></data>
+  <data name="Kernel.CamBodyMustBeOneSolid" xml:space="preserve"><value>被加工实体必须是一个实体。</value></data>
+  <data name="Kernel.CamBodyNoFiniteBounds" xml:space="preserve"><value>该实体没有有限的范围。</value></data>
+  <data name="Kernel.CamBodyNoProducingFeature" xml:space="preserve"><value>被加工实体当前没有生成它的特征。</value></data>
+  <data name="Kernel.CamBodyNoSuchFace" xml:space="preserve"><value>该实体上没有这个面。</value></data>
+  <data name="Kernel.CamBodyPlacementFailed" xml:space="preserve"><value>无法将该实体放置到此工序设置中。</value></data>
+  <data name="Kernel.CamBodyTooDetailed" xml:space="preserve"><value>该实体过于精细，无法检查刀具路径。</value></data>
+  <data name="Kernel.CamBoundaryCircleNotInPlane" xml:space="preserve"><value>有一个边界圆不在该面所在的平面内。</value></data>
+  <data name="Kernel.CamBoundaryCurveNotApproximated" xml:space="preserve"><value>有一条边界曲线无法在弦公差内逼近。</value></data>
+  <data name="Kernel.CamBoundaryCurveStationaryPoint" xml:space="preserve"><value>有一条边界曲线存在驻点。</value></data>
+  <data name="Kernel.CamBoundaryDegenerateEdge" xml:space="preserve"><value>边界包含退化的边。</value></data>
+  <data name="Kernel.CamBoundaryEdgeLeavesPlane" xml:space="preserve"><value>有一条边界边离开了该面所在的平面。</value></data>
+  <data name="Kernel.CamBoundaryLoopEmpty" xml:space="preserve"><value>有一个边界闭环未包围任何区域。</value></data>
+  <data name="Kernel.CamBoundaryNotOnPlanarFace" xml:space="preserve"><value>边界必须属于一个平面面。</value></data>
+  <data name="Kernel.CamBoundaryTooManyPieces" xml:space="preserve"><value>边界需要的分段过多；请使用更大的弦公差。</value></data>
+  <data name="Kernel.CamBoundaryUnboundedEdge" xml:space="preserve"><value>边界包含无界的边。</value></data>
+  <data name="Kernel.CamCuttingMoveTooShort" xml:space="preserve"><value>有一段切削移动太短，无法验证。</value></data>
+  <data name="Kernel.CamFaceBoundaryNotClosed" xml:space="preserve"><value>该面的边界不闭合。</value></data>
+  <data name="Kernel.CamFaceBoundaryUnreadable" xml:space="preserve"><value>无法完整读取该面的边界。</value></data>
+  <data name="Kernel.CamFaceNeedsOneOuterBoundary" xml:space="preserve"><value>该面必须恰好有一个外边界。</value></data>
+  <data name="Kernel.CamFaceNoOuterBoundary" xml:space="preserve"><value>该面没有外边界。</value></data>
+  <data name="Kernel.CamFaceNotDividedAtHeight" xml:space="preserve"><value>零件的某个面无法在切削高度处分割；无法验证刀具路径。</value></data>
+  <data name="Kernel.CamFaceNotTriangulated" xml:space="preserve"><value>实体的某个面无法三角化；无法验证刀具路径。</value></data>
+  <data name="Kernel.CamIslandBodyNotMeasured" xml:space="preserve"><value>无法测量岛屿上方的实体。</value></data>
+  <data name="Kernel.CamIslandOutlineNotFace" xml:space="preserve"><value>无法将岛屿的轮廓读取为面。</value></data>
+  <data name="Kernel.CamNothingToCheck" xml:space="preserve"><value>没有可检查的内容。</value></data>
+  <data name="Kernel.CamPathTooManyPiecesAlongPart" xml:space="preserve"><value>刀具路径中沿零件延伸的分段超过 {0} 段，无法全部精确测量；请使用更大的弦公差或更少的闭环。</value></data>
+  <data name="Kernel.CamPlaneNotPerpendicularToTool" xml:space="preserve"><value>该面或草图平面与刀具轴不垂直。</value></data>
+  <data name="Kernel.CamTooManyVerticalCylinders" xml:space="preserve"><value>该实体有超过 500 个竖直圆柱面。</value></data>
+  <data name="Kernel.CamTopologySelectionStale" xml:space="preserve"><value>精确拓扑选择已过期；请重新选择。</value></data>
+  <data name="Kernel.ChamferSupportFaceMissing" xml:space="preserve"><value>倒角支撑面缺失或不明确。</value></data>
+  <data name="Kernel.ChannelNeedsOneSectionBoundary" xml:space="preserve"><value>通道需要恰好一个截面边界。</value></data>
+  <data name="Kernel.CircularDatumDegenerate" xml:space="preserve"><value>圆形基准已退化或太短，无法确定其圆心。</value></data>
+  <data name="Kernel.CircularDatumRadiusInvalid" xml:space="preserve"><value>圆形基准的半径无效。</value></data>
+  <data name="Kernel.CircularOffsetZeroRadius" xml:space="preserve"><value>圆形偏移越过了零半径塌缩点。</value></data>
   <data name="Kernel.ClampedSplineEndpointsMismatch" xml:space="preserve"><value>夹持样条的端点必须与其控制点一致。</value></data>
+  <data name="Kernel.ClosingFaceNotInSource" xml:space="preserve"><value>封闭面不是所选源的原生成员。</value></data>
+  <data name="Kernel.ConicalBendNotSquare" xml:space="preserve"><value>圆锥折弯的端部与其折弯线不垂直。</value></data>
+  <data name="Kernel.ConnectionLostSourceEndpoints" xml:space="preserve"><value>自然或桥接连接丢失了其声明的有向源端点。</value></data>
+  <data name="Kernel.ConnectionMustKeepPrimitive" xml:space="preserve"><value>连接必须保留其明确的图元定义。</value></data>
+  <data name="Kernel.ConnectionNeedsParallelOutputs" xml:space="preserve"><value>连接要求每个相邻源都有一个完整声明的平行输出。</value></data>
+  <data name="Kernel.ConnectionPrimitiveUnknown" xml:space="preserve"><value>未知的精确连接图元。</value></data>
+  <data name="Kernel.ConnectionWitnessAdjacencyChanged" xml:space="preserve"><value>区域连接见证改变了其有向源邻接关系。</value></data>
+  <data name="Kernel.ConnectionWitnessDiffersFromOutput" xml:space="preserve"><value>连接见证与其复制的平行输出范围不一致。</value></data>
+  <data name="Kernel.ConnectionWitnessesIncomplete" xml:space="preserve"><value>区域连接见证未覆盖完整的原始拐角集合。</value></data>
+  <data name="Kernel.ContactToleranceRange" xml:space="preserve"><value>接触公差必须大于零且不超过 1 mm。</value></data>
+  <data name="Kernel.ContourAssignmentIncomplete" xml:space="preserve"><value>原生轮廓分配不完整或不唯一。</value></data>
+  <data name="Kernel.ContourChooseOperationAndEdge" xml:space="preserve"><value>请选择一个轮廓操作和一条精确的边。</value></data>
+  <data name="Kernel.ContourDiffersFromReviewedEvidence" xml:space="preserve"><value>原生轮廓的成员、顺序或方向与已审核的证据不一致。请重新识别并明确地重新选择。</value></data>
+  <data name="Kernel.ContourFilletNoSupportFace" xml:space="preserve"><value>圆角识别不使用支撑面。</value></data>
+  <data name="Kernel.ContourNativeDiscoveryFailed" xml:space="preserve"><value>原生轮廓识别失败：{0}</value></data>
+  <data name="Kernel.ContourOrdinalsIncomplete" xml:space="preserve"><value>原生轮廓序号不完整或无界。</value></data>
+  <data name="Kernel.ContourRadiusLawUnknown" xml:space="preserve"><value>未知的轮廓半径规律。</value></data>
+  <data name="Kernel.ContourRestoreSuppressedSource" xml:space="preserve"><value>请先恢复被抑制的轮廓源。</value></data>
+  <data name="Kernel.ContourSelectionDiffersFromSource" xml:space="preserve"><value>轮廓选择与精确的原生源不一致。请明确地重新选择。</value></data>
+  <data name="Kernel.ContourSupportFaceSameSource" xml:space="preserve"><value>请在同一精确源上选择支撑面。</value></data>
+  <data name="Kernel.ControlPointNotProjectable" xml:space="preserve"><value>无法将控制点投影到其曲面上。</value></data>
+  <data name="Kernel.ControlPointOneFace" xml:space="preserve"><value>控制点只属于一个面；请只选择该面。</value></data>
+  <data name="Kernel.ControlPointOnFaceBorder" xml:space="preserve"><value>控制点 {0} 位于 {1}×{2} 面的边界上；移动它会移动相邻面的边。</value></data>
+  <data name="Kernel.CopiedCurveIntervalMissing" xml:space="preserve"><value>缺少复制的原生曲线区间。</value></data>
+  <data name="Kernel.CopiedFilledRegionAreaDiffers" xml:space="preserve"><value>复制的填充区域面积与原生结果不一致。</value></data>
+  <data name="Kernel.CopiedRegionBoundaryAreaDiffers" xml:space="preserve"><value>复制的区域边界与其原生面积不一致：面={0:R}，轮廓={1:R}。</value></data>
+  <data name="Kernel.CopiedRegionFaceInvalid" xml:space="preserve"><value>复制的区域面几何无效或存在自干涉。</value></data>
+  <data name="Kernel.CopiedRegionSegmentChanged" xml:space="preserve"><value>复制的区域线段改变了其精确的有限几何。</value></data>
+  <data name="Kernel.CornerJoinUnknown" xml:space="preserve"><value>未知的拐角连接方式。</value></data>
+  <data name="Kernel.CurvedFlangePastArcCentre" xml:space="preserve"><value>曲边 {0} 上的法兰超过了圆弧中心；请使用更大的半径或更短的法兰。</value></data>
+  <data name="Kernel.CurveFamilyUnsupported" xml:space="preserve"><value>不支持的精确曲线类型；未知的原生边不会被采样。</value></data>
   <data name="Kernel.CurveNeedsOneRepresentation" xml:space="preserve"><value>一条曲线必须恰好有一种几何表示。</value></data>
+  <data name="Kernel.CurveParameterOutOfRange" xml:space="preserve"><value>曲线参数必须位于 [0,1] 内。</value></data>
+  <data name="Kernel.CyclicSourceAssembly" xml:space="preserve"><value>源装配体存在循环引用。</value></data>
+  <data name="Kernel.DatumConeNoTaper" xml:space="preserve"><value>圆锥面没有可测量的锥度。</value></data>
+  <data name="Kernel.DatumCrossSectionsInconsistent" xml:space="preserve"><value>解析截面与其原生曲面类型不一致。</value></data>
+  <data name="Kernel.DatumCylinderAngleAmbiguous" xml:space="preserve"><value>圆柱面的角度范围不明确。</value></data>
+  <data name="Kernel.DatumEdgeNotAnalyticCircle" xml:space="preserve"><value>所选的边不是非退化的解析圆。</value></data>
+  <data name="Kernel.DatumOnlyAnalyticCircle" xml:space="preserve"><value>只有非退化的解析圆形边才能作为基准。</value></data>
+  <data name="Kernel.DatumOnlyAnalyticFaces" xml:space="preserve"><value>只有解析的平面、圆柱面、球面、圆锥面或圆环面才能作为装配体基准。</value></data>
+  <data name="Kernel.DatumRoundFaceAngleAmbiguous" xml:space="preserve"><value>回转面的角度范围不明确。</value></data>
+  <data name="Kernel.DatumRoundFaceTooShort" xml:space="preserve"><value>回转面太短，无法确定其轴线。</value></data>
+  <data name="Kernel.DatumSelectAnalyticPlaneOrCircle" xml:space="preserve"><value>请选择精确的解析平面、圆柱、圆锥或圆形边。</value></data>
+  <data name="Kernel.DatumSelectFaceOrCircularEdge" xml:space="preserve"><value>请选择平面、圆柱面、球面、圆锥面或圆环面，或者一条圆形边。</value></data>
+  <data name="Kernel.DatumSelectionAssetMismatch" xml:space="preserve"><value>基准选择与资源标识不一致，或者不支持该适配器。</value></data>
+  <data name="Kernel.DatumSelectionBRepChanged" xml:space="preserve"><value>精确基准选择已不再与其原始 BRep 一致。</value></data>
+  <data name="Kernel.DatumSourceChangedInspectRevision" xml:space="preserve"><value>精确基准源已更改。请检查其当前的特征版本。</value></data>
+  <data name="Kernel.DatumSourceChangedSelectCurrent" xml:space="preserve"><value>精确基准源已更改。请明确选择其当前的面或边。</value></data>
+  <data name="Kernel.DatumSourcePageBudgetInvalid" xml:space="preserve"><value>基准源的页预算无效。</value></data>
+  <data name="Kernel.DatumSourceTopologyBudgetExceeded" xml:space="preserve"><value>源超出了精确拓扑索引预算。</value></data>
+  <data name="Kernel.DatumStoredValuesDiffer" xml:space="preserve"><value>存储的解析基准值与精确的原生资源不一致。</value></data>
+  <data name="Kernel.DatumSurfaceDegenerateDomain" xml:space="preserve"><value>解析曲面的角度域或轴向域已退化。</value></data>
+  <data name="Kernel.DatumSurfaceNoFiniteBounds" xml:space="preserve"><value>所选解析曲面没有有限的参数范围。</value></data>
+  <data name="Kernel.DatumSurfaceNoUniqueAxis" xml:space="preserve"><value>解析曲面没有唯一的轴向。</value></data>
+  <data name="Kernel.DatumTorusNoMajorRadius" xml:space="preserve"><value>圆环面没有可测量的主半径。</value></data>
+  <data name="Kernel.DatumTorusTooNarrow" xml:space="preserve"><value>圆环面太窄，无法确定其轴线和管道。</value></data>
+  <data name="Kernel.DefeatureDeletionNotSourceFace" xml:space="preserve"><value>简化特征的删除证据不是精确的源面。</value></data>
+  <data name="Kernel.DefeatureDeletionUnconfirmed" xml:space="preserve"><value>简化特征历史未确认完整的明确删除集合。</value></data>
+  <data name="Kernel.DefeatureHistoryIncomplete" xml:space="preserve"><value>简化特征历史未涵盖每个源面、边和顶点。</value></data>
+  <data name="Kernel.DefeatureNeedsOneOperand" xml:space="preserve"><value>简化特征必须有一个精确的源操作对象。</value></data>
+  <data name="Kernel.DefeatureProvenanceUnverified" xml:space="preserve"><value>简化特征的历史来源未经验证。</value></data>
+  <data name="Kernel.DefeatureSourceHistoryInvalid" xml:space="preserve"><value>简化特征的完整子形状源历史无效。</value></data>
   <data name="Kernel.DeferredEquationNeedsActiveGroup" xml:space="preserve"><value>延迟方程元数据需要其当前完整的活动组。</value></data>
+  <data name="Kernel.DeformNeedsOneFace" xml:space="preserve"><value>变形需要恰好有一个面的片体。</value></data>
+  <data name="Kernel.DeformNeedsSheet" xml:space="preserve"><value>变形编辑的是开放片体，而不是实体。</value></data>
+  <data name="Kernel.DeformNeedsUntrimmedFace" xml:space="preserve"><value>变形需要未修剪的面；其修剪会丢失。</value></data>
   <data name="Kernel.DeliveryNeedsExchangeFormat" xml:space="preserve"><value>请至少选择一种用于测量的交换格式。</value></data>
   <data name="Kernel.DerivedEquationsLostOutputIds" xml:space="preserve"><value>派生方程必须保留每个精确拥有的输出 ID。</value></data>
   <data name="Kernel.DerivedEquationsNeedNaturalGroups" xml:space="preserve"><value>派生局部方程需要其精确的活动自然组。</value></data>
+  <data name="Kernel.DevelopedConicalBendNotClosed" xml:space="preserve"><value>展开后的圆锥折弯不封闭。</value></data>
+  <data name="Kernel.DraftAngleNotApplicable" xml:space="preserve"><value>此拔模角无法应用到每个侧面；请尝试更小的角度。</value></data>
+  <data name="Kernel.DraftBuildFailed" xml:space="preserve"><value>无法创建拔模；请尝试更小的角度。</value></data>
+  <data name="Kernel.DraftIncomplete" xml:space="preserve"><value>拔模未完成：{0}</value></data>
+  <data name="Kernel.DraftNoSideFaces" xml:space="preserve"><value>该实体没有可拔模的侧面。</value></data>
+  <data name="Kernel.DraftPreflightFailed" xml:space="preserve"><value>拔模预检失败：{0}</value></data>
+  <data name="Kernel.DraftStepInvalidPiece" xml:space="preserve"><value>有一个拔模台阶生成了无效的部分；请尝试更小的角度。</value></data>
+  <data name="Kernel.DraftStepOutsideBody" xml:space="preserve"><value>有一个拔模台阶位于实体之外。</value></data>
+  <data name="Kernel.DraftStepsNotJoined" xml:space="preserve"><value>各拔模台阶无法合并为一个实体；请尝试更小的角度。</value></data>
+  <data name="Kernel.DraftStepSplitsBody" xml:space="preserve"><value>有一个拔模台阶把实体切成了互相分离的部分。</value></data>
+  <data name="Kernel.DrawingAttachmentBodyMissing" xml:space="preserve"><value>工程图附着的实体缺失。</value></data>
+  <data name="Kernel.DrawingAttachmentBodyStale" xml:space="preserve"><value>工程图附着的实体缺失或已过期。</value></data>
+  <data name="Kernel.DrawingAttachmentBRepChanged" xml:space="preserve"><value>原始 BRep 已更改；请明确地重新选择附着对象。</value></data>
+  <data name="Kernel.DrawingAttachmentOccurrenceMissing" xml:space="preserve"><value>工程图附着的实例缺失。</value></data>
+  <data name="Kernel.DrawingHoleSelectShaftOrThread" xml:space="preserve"><value>请选择当前的原始孔壁，或直接创建的螺纹牙面。</value></data>
+  <data name="Kernel.DrawingInputExceedsTransferBudget" xml:space="preserve"><value>原生工程图输入超出了有限的资源传输预算。</value></data>
+  <data name="Kernel.DrawingProjectionInvalid" xml:space="preserve"><value>工程图投影无效。</value></data>
+  <data name="Kernel.DrawingProjectionNonFinitePoint" xml:space="preserve"><value>工程图投影包含非有限的点。</value></data>
+  <data name="Kernel.DrawingProjectionPolylineBudget" xml:space="preserve"><value>工程图投影超出了其折线预算。</value></data>
+  <data name="Kernel.DrawingProjectionUnsupported" xml:space="preserve"><value>不支持的工程图投影。</value></data>
+  <data name="Kernel.DrawingRequestExceedsJsonBudget" xml:space="preserve"><value>工程图创建请求超出了其 JSON 传输预算。</value></data>
+  <data name="Kernel.DrawingSelectCylindricalSizeWall" xml:space="preserve"><value>请选择一个当前的原始圆柱尺寸壁。</value></data>
+  <data name="Kernel.DrawingSelectExactFaceOrEdge" xml:space="preserve"><value>请选择一个精确的面或边。</value></data>
+  <data name="Kernel.DrawingSelectTwoPlanarSizeFaces" xml:space="preserve"><value>请在同一实体上选择两个不同的当前原始平面尺寸面。</value></data>
+  <data name="Kernel.DrawingSourceMissingOrChanged" xml:space="preserve"><value>精确工程图源缺失、来自其他文档或已更改。</value></data>
+  <data name="Kernel.DrawingSourcePageBudgetInvalid" xml:space="preserve"><value>工程图源的页预算无效。</value></data>
+  <data name="Kernel.DrawingSourceTopologyBudgetExceeded" xml:space="preserve"><value>工程图源超出了拓扑索引预算。</value></data>
   <data name="Kernel.DrawingTemplateImportUnavailable" xml:space="preserve"><value>工程图模板导入不可用。</value></data>
+  <data name="Kernel.DrawingTraceFromAuthoredAttachment" xml:space="preserve"><value>请从不可变的原始附着对象追溯，而不是从派生槽位追溯。</value></data>
+  <data name="Kernel.DrawingWorkerInstanceCount" xml:space="preserve"><value>工程图工作进程需要 1 到 256 个源实例。</value></data>
+  <data name="Kernel.DrawingWorkTimedOut" xml:space="preserve"><value>原生工程图处理超过了 {0:0} 秒。请缩小其源范围；未提交任何工程图更改。</value></data>
+  <data name="Kernel.DuplicateReviewInstance" xml:space="preserve"><value>审查实例重复。</value></data>
+  <data name="Kernel.EdgeProjectionAdapterUnsupported" xml:space="preserve"><value>不支持的边投影适配器。</value></data>
   <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>边投影的标识与其精确资源不一致。</value></data>
+  <data name="Kernel.EdgeSelectionNoLongerMatchesBRep" xml:space="preserve"><value>精确的边选择已不再与其 BRep 匹配。</value></data>
   <data name="Kernel.EllipseEndpointsDiffer" xml:space="preserve"><value>椭圆的端点与其有限区间不一致。</value></data>
+  <data name="Kernel.EmptyGeometryCannotReview" xml:space="preserve"><value>空几何无法审查。</value></data>
+  <data name="Kernel.EndTangentSquareToSpline" xml:space="preserve"><value>点 {0} 处的端点切线与该处样条垂直，因此其方向无法确定。</value></data>
+  <data name="Kernel.ExactCurveOperationRejected" xml:space="preserve"><value>精确曲线操作被拒绝：{0}</value></data>
+  <data name="Kernel.ExactExpressionWrongConsumer" xml:space="preserve"><value>精确表达式必须使用其表达式处理程序。</value></data>
+  <data name="Kernel.ExactRegionExpressionCount" xml:space="preserve"><value>精确区域需要 1 到 256 个有序的有限表达式。</value></data>
+  <data name="Kernel.ExchangeBoundsNoWitness" xml:space="preserve"><value>交换包围盒缺少一致的原生外侧平面距离见证：axis={0}, side={1}, plane={2:R}, distance={3:R}, coordinate={4:R}, residual={5:R}, witness=({6:R},{7:R},{8:R}), box=({9:R},{10:R},{11:R})-({12:R},{13:R},{14:R}), solutions={15}。</value></data>
+  <data name="Kernel.ExchangeFileNoModel" xml:space="preserve"><value>交换文件中没有可传递的模型。</value></data>
+  <data name="Kernel.ExchangeMeasurementFaceBudget" xml:space="preserve"><value>交换测量超出了面数预算。</value></data>
+  <data name="Kernel.ExchangeMeasurementInvalidTopology" xml:space="preserve"><value>交换测量需要有效的原生拓扑。</value></data>
+  <data name="Kernel.ExchangeMeasurementLimits" xml:space="preserve"><value>交换测量最多支持 256 个实体实例和 4096 个实例引用。</value></data>
+  <data name="Kernel.ExchangeNoGeometry" xml:space="preserve"><value>没有可测量的几何体。</value></data>
+  <data name="Kernel.ExchangePartInvalidBRep" xml:space="preserve"><value>交换零件“{0}”（{1}）未通过精确 BRep 验证：{2}</value></data>
+  <data name="Kernel.ExpectedFiniteSurfaceExtrusion" xml:space="preserve"><value>需要有限曲面拉伸配方。</value></data>
+  <data name="Kernel.ExpectedIndependentFiniteExtrusion" xml:space="preserve"><value>需要独立的有限曲面拉伸。</value></data>
+  <data name="Kernel.ExportFormatsSupported" xml:space="preserve"><value>导出支持 STEP、IGES、STL、OBJ 和 3MF。</value></data>
+  <data name="Kernel.ExpressionBoundaryCurveCount" xml:space="preserve"><value>表达式边界需要 1 到 256 条明确排序的曲线。</value></data>
   <data name="Kernel.ExpressionEndpointsDiffer" xml:space="preserve"><value>表达式曲线的端点与其精确有限区间不一致。</value></data>
+  <data name="Kernel.ExpressionExchangeConsistency" xml:space="preserve"><value>精确表达式交换未通过不变的 1e-7 几何一致性检查。</value></data>
+  <data name="Kernel.ExpressionExchangeRegionCount" xml:space="preserve"><value>精确表达式交换改变了材料区域的数量。</value></data>
+  <data name="Kernel.ExpressionExportNoCircleLine" xml:space="preserve"><value>此表达式轮廓没有经过验证的精确圆/直线交换表示。请保存为 Cadoryx 文件以保留精确偏移；此导出不会近似曲线。</value></data>
+  <data name="Kernel.ExpressionExportNoStepOffset" xml:space="preserve"><value>此表达式轮廓没有可写入 STEP 的精确原生偏移曲线。请保存为 Cadoryx 文件以保留精确偏移；此导出不会近似曲线。</value></data>
+  <data name="Kernel.ExpressionPreparationChangedOrder" xml:space="preserve"><value>表达式预处理改变了创建时的顺序或方向。</value></data>
+  <data name="Kernel.ExpressionRegionInvalidGeometry" xml:space="preserve"><value>精确表达式区域的几何无效或存在自干涉。</value></data>
+  <data name="Kernel.ExpressionRegionNoArea" xml:space="preserve"><value>精确表达式区域没有正面积。</value></data>
+  <data name="Kernel.ExpressionRegularityNotCertified" xml:space="preserve"><value>精确表达式的正则性未获证明：{0}</value></data>
+  <data name="Kernel.ExpressionRevolutionOutsideHalfPlane" xml:space="preserve"><value>精确表达式的旋转边界位于其径向半平面之外。</value></data>
+  <data name="Kernel.ExpressionTouchesRevolutionAxis" xml:space="preserve"><value>精确表达式不能在内部接触或穿过旋转轴。</value></data>
+  <data name="Kernel.ExtendFaceEdgeInsideDomain" xml:space="preserve"><value>面 {0} 在其 UV 域内有边；自由边界延伸需要未修剪的面。</value></data>
+  <data name="Kernel.ExtendFaceTrimmed" xml:space="preserve"><value>面 {0} 已被修剪；自由边界延伸需要由其四条等参线围成的面。</value></data>
+  <data name="Kernel.ExtendNeedsOpenSheet" xml:space="preserve"><value>延伸需要开放的片体，而不是实体。</value></data>
+  <data name="Kernel.ExtendNeedsSheetWithFaces" xml:space="preserve"><value>延伸需要有面的片体。</value></data>
+  <data name="Kernel.ExtendNeedsSingleFaceSheet" xml:space="preserve"><value>延伸需要恰好有一个面的片体。</value></data>
+  <data name="Kernel.ExtendTooManyFaces" xml:space="preserve"><value>延伸仅支持最多 256 个面的片体。</value></data>
+  <data name="Kernel.ExtrusionDidNotChangeTarget" xml:space="preserve"><value>拉伸未改变目标材料。</value></data>
+  <data name="Kernel.ExtrusionDirectionParallelLimit" xml:space="preserve"><value>拉伸方向与其限定平面平行。</value></data>
+  <data name="Kernel.ExtrusionExtentOutOfBounds" xml:space="preserve"><value>拉伸范围超出了支持的界限。</value></data>
+  <data name="Kernel.ExtrusionFaceNoFiniteDomain" xml:space="preserve"><value>所选的面没有有限的参数域。</value></data>
+  <data name="Kernel.ExtrusionInvalidSolidGeometry" xml:space="preserve"><value>拉伸未生成有效的实体几何。</value></data>
+  <data name="Kernel.ExtrusionLimitBehindProfile" xml:space="preserve"><value>限定平面位于轮廓后方或距离轮廓太远。</value></data>
+  <data name="Kernel.ExtrusionLimitFaceChanged" xml:space="preserve"><value>所选的限定面已更改。请明确地重新选择。</value></data>
+  <data name="Kernel.ExtrusionLimitFacesTooMany" xml:space="preserve"><value>限定面的数量过多；请隔离要建模的零件。</value></data>
+  <data name="Kernel.ExtrusionLimitMustBePlanar" xml:space="preserve"><value>限定对象必须是平面面。</value></data>
+  <data name="Kernel.ExtrusionLimitPrecedesProfile" xml:space="preserve"><value>限定平面与起始轮廓相交或位于其之前。</value></data>
+  <data name="Kernel.ExtrusionMustLeaveOneTarget" xml:space="preserve"><value>拉伸必须恰好留下一个目标实体。</value></data>
+  <data name="Kernel.ExtrusionMustLeaveValidSolid" xml:space="preserve"><value>拉伸必须留下有效的实体材料。</value></data>
+  <data name="Kernel.ExtrusionParallelToStopAxis" xml:space="preserve"><value>拉伸方向与圆柱终止面的轴平行。</value></data>
+  <data name="Kernel.ExtrusionSelectOneTarget" xml:space="preserve"><value>请为拉伸恰好选择一个实体目标。</value></data>
+  <data name="Kernel.FaceAlreadyHasRadius" xml:space="preserve"><value>该面已经是这个半径。</value></data>
+  <data name="Kernel.FaceCannotExtendFreeSides" xml:space="preserve"><value>面 {0} 无法在其自由边侧延伸。</value></data>
+  <data name="Kernel.FaceCannotExtendOnSides" xml:space="preserve"><value>该面的曲面无法在所选的边侧延伸。</value></data>
+  <data name="Kernel.FaceCannotTurnThisFar" xml:space="preserve"><value>此处无法将该面旋转这么多。{0}</value></data>
+  <data name="Kernel.FaceClosesOnItself" xml:space="preserve"><value>该面自身闭合，其边会随控制点一起移动。</value></data>
+  <data name="Kernel.FaceControlPointIndexRange" xml:space="preserve"><value>该面有 {0}×{1} 个控制点；请选择 0 到 {2}。</value></data>
+  <data name="Kernel.FaceCoversNoBranchMaterial" xml:space="preserve"><value>原始有限面没有覆盖任何所选分支的材料。</value></data>
+  <data name="Kernel.FaceEdgeNoParameterCurve" xml:space="preserve"><value>该面的某条边没有参数曲线。</value></data>
+  <data name="Kernel.FaceEditRecipeExpected" xml:space="preserve"><value>此处需要面编辑配方。</value></data>
+  <data name="Kernel.FaceEditRestoreSource" xml:space="preserve"><value>请先恢复源，再选择其面。</value></data>
+  <data name="Kernel.FaceEditSelectPlanarFace" xml:space="preserve"><value>请选择一个精确的平面面。</value></data>
+  <data name="Kernel.FaceHasNoNormal" xml:space="preserve"><value>该面没有法向。</value></data>
+  <data name="Kernel.FaceHasNoSurface" xml:space="preserve"><value>该面没有曲面。</value></data>
+  <data name="Kernel.FaceIsTrimmed" xml:space="preserve"><value>该面经过修剪，其边会随控制点一起移动。</value></data>
+  <data name="Kernel.FaceLacksMovedPole" xml:space="preserve"><value>该面不包含移动后的控制点。</value></data>
+  <data name="Kernel.FaceNoFiniteParameterRange" xml:space="preserve"><value>该面没有有限的参数范围。</value></data>
+  <data name="Kernel.FaceNotConvertibleToBSpline" xml:space="preserve"><value>无法将该面转换为 B 样条。</value></data>
+  <data name="Kernel.FaceNotExactBSpline" xml:space="preserve"><value>该面未能精确地写成 B 样条。</value></data>
+  <data name="Kernel.FaceNotUniqueNativeMember" xml:space="preserve"><value>该面不是精确源中唯一的原生成员。</value></data>
+  <data name="Kernel.FaceNotWritableAsBSpline" xml:space="preserve"><value>该面无法写成 B 样条。</value></data>
+  <data name="Kernel.FaceOffsetFailed" xml:space="preserve"><value>这些面无法在此处偏移 {0:0.###} mm（OCCT 偏移错误 {1}）；请尝试更小的距离。</value></data>
+  <data name="Kernel.FaceOffsetNoChange" xml:space="preserve"><value>面偏移未在创建方向上改变材料。</value></data>
+  <data name="Kernel.FaceOffsetNotOneSolid" xml:space="preserve"><value>面偏移后没有得到单个实体。</value></data>
+  <data name="Kernel.FaceRemovalHistoryUnconfirmed" xml:space="preserve"><value>原生完整子形状历史未确认所有选定面均已删除；部分结果和无变化结果均被拒绝。</value></data>
+  <data name="Kernel.FaceRemovalMutatedSource" xml:space="preserve"><value>原生删除面修改了其源表示。</value></data>
+  <data name="Kernel.FaceRemovalNoChange" xml:space="preserve"><value>删除面没有产生经过验证的几何变化。</value></data>
+  <data name="Kernel.FaceTooComplexForSupport" xml:space="preserve"><value>该面过于复杂，无法复制为支撑面。</value></data>
+  <data name="Kernel.FillBoundaryOutOfRange" xml:space="preserve"><value>该片体有 {0} 条封闭的自由边界；请选择 0 到 {1}。</value></data>
+  <data name="Kernel.FillNeedsOpenSheet" xml:space="preserve"><value>填充需要开放的片体，而不是实体。</value></data>
+  <data name="Kernel.FillTangencyNotMet" xml:space="preserve"><value>填充在此处无法与片体保持相切（角度误差 {0:0.#}°）；请使用 G0 或坡度较缓的边界。</value></data>
+  <data name="Kernel.FillTooManyFreeEdges" xml:space="preserve"><value>该片体的自由边过多，无法填充。</value></data>
+  <data name="Kernel.FiniteStopAlternateEvaluator" xml:space="preserve"><value>原始有限终止面使用了替代曲面求值器。</value></data>
+  <data name="Kernel.FiniteStopNotAhead" xml:space="preserve"><value>所选有限终止面必须在建模范围内完全位于起始平面前方。</value></data>
+  <data name="Kernel.FiniteStopPartialCap" xml:space="preserve"><value>原始有限终止面只部分覆盖了原生终端封盖。</value></data>
+  <data name="Kernel.FiniteSurfaceExtrusionNoChange" xml:space="preserve"><value>有限曲面拉伸没有在设定的操作中改变嵌套材料。</value></data>
+  <data name="Kernel.FiniteSurfaceFamilyUnproved" xml:space="preserve"><value>所选有限曲面类型没有完整的方向域证明。</value></data>
+  <data name="Kernel.FiniteSurfaceInventoryTooLarge" xml:space="preserve"><value>有限曲面清单过大；请隔离建模零件。</value></data>
+  <data name="Kernel.FiniteSurfaceReplayDiffers" xml:space="preserve"><value>存储的有限曲面结果与其精确重放结果不同。</value></data>
+  <data name="Kernel.FixedProfileIslandOneHole" xml:space="preserve"><value>固定轮廓的岛必须严格只属于一个孔。</value></data>
+  <data name="Kernel.FlangesCollide" xml:space="preserve"><value>法兰彼此或与基体发生碰撞（体积 {0:0.###} 与 {1:0.###} mm³）；请添加止裂槽或缩短法兰。</value></data>
+  <data name="Kernel.FlatPatternFallsApart" xml:space="preserve"><value>展开图分裂成了多个部分。</value></data>
+  <data name="Kernel.FlatPatternOverlaps" xml:space="preserve"><value>展开图自身重叠（{1:0.###} mm² 中的 {0:0.###}）；请为零件添加止裂槽。</value></data>
+  <data name="Kernel.FreeBoundaryNotFilled" xml:space="preserve"><value>无法填充该自由边界。</value></data>
+  <data name="Kernel.FreeEdgeMustBoundOneFace" xml:space="preserve"><value>自由边界边必须恰好是一个片体面的边界。</value></data>
+  <data name="Kernel.FreeEdgeNoSupportingFace" xml:space="preserve"><value>一条自由边界边没有可用于相切填充的支撑面。</value></data>
   <data name="Kernel.FreeformEndpointsDiffer" xml:space="preserve"><value>自由曲线的端点与其有限区间不一致。</value></data>
+  <data name="Kernel.FreeformRevolutionOutsideHalfPlane" xml:space="preserve"><value>复制的自由曲线旋转边界位于其声明的径向半平面之外。</value></data>
+  <data name="Kernel.FreeformTouchesRevolutionAxis" xml:space="preserve"><value>复制的自由曲线边界不能在内部接触或穿过旋转轴。</value></data>
+  <data name="Kernel.FromUntilAlternateEvaluator" xml:space="preserve"><value>某个原始起始/终止曲面使用了替代求值器。</value></data>
+  <data name="Kernel.FromUntilChangedSource" xml:space="preserve"><value>起始/终止构建修改了原始源或完整的限制图。</value></data>
+  <data name="Kernel.FromUntilLimitCheckIncomplete" xml:space="preserve"><value>OCCT 无法完成对原始有限起始/终止限制的自干涉检查；已拒绝该限制。</value></data>
+  <data name="Kernel.FromUntilLimitInvalid" xml:space="preserve"><value>原始有限起始/终止限制无效或自干涉。</value></data>
+  <data name="Kernel.FromUntilNeedsBothBranches" xml:space="preserve"><value>有限起始/终止拉伸需要在两个限制上都明确选择分支。</value></data>
+  <data name="Kernel.FromUntilNeedsNearBranches" xml:space="preserve"><value>方向上单值的有限起始/终止拉伸需要在两个限制上都明确选择近侧分支。</value></data>
+  <data name="Kernel.FromUntilNoStartProfile" xml:space="preserve"><value>没有完整的起始/终止初始材料轮廓。</value></data>
+  <data name="Kernel.FromUntilProfileNotPlanar" xml:space="preserve"><value>完整的起始/终止轮廓必须位于其精确的平面支撑上。</value></data>
+  <data name="Kernel.FromUntilProofRejectedLimits" xml:space="preserve"><value>有限起始/终止材料证明拒绝了所选限制：{0}</value></data>
+  <data name="Kernel.FromUntilStartOmitsHole" xml:space="preserve"><value>起始/终止的初始材料遗漏了设定的孔或岛。</value></data>
+  <data name="Kernel.GeneralSurfaceInjectivityUnproved" xml:space="preserve"><value>一般曲面的方向单射性未得到证明：{0} {1} {2}</value></data>
+  <data name="Kernel.GeneralSurfaceTrimBoundaries" xml:space="preserve"><value>一般曲面需要每条精确有限修剪边界，且不能有歧义面积、接缝或退化。</value></data>
+  <data name="Kernel.GuidedAuthoringInvalidBRep" xml:space="preserve"><value>引导建模生成了无效的 BRep。</value></data>
+  <data name="Kernel.GuidedAuthoringSelfInterference" xml:space="preserve"><value>引导建模存在原生自干涉或未分类的故障。</value></data>
+  <data name="Kernel.GuidedBoundaryCurveBudget" xml:space="preserve"><value>引导表达式边界超出了曲线数量上限。</value></data>
+  <data name="Kernel.GuidedCanonicalizationChangedOrder" xml:space="preserve"><value>引导规范化改变了提供的设定顺序。</value></data>
+  <data name="Kernel.GuidedCircleNonpositiveRadius" xml:space="preserve"><value>规范化的引导圆半径不为正。</value></data>
+  <data name="Kernel.GuidedCurveApproximationBound" xml:space="preserve"><value>引导曲线准备未达到其声明的逼近界限。</value></data>
+  <data name="Kernel.GuidedHoleNotContained" xml:space="preserve"><value>某个引导孔/岛没有在整个设定体积中被包含。</value></data>
+  <data name="Kernel.GuidedLoftLeavesGuide" xml:space="preserve"><value>带引导线的放样曲面偏离其引导线超过 1e-7 mm。</value></data>
+  <data name="Kernel.GuidedLoftLeavesSectionAngle" xml:space="preserve"><value>带引导线的放样曲面离开其截面时与端部切向相差 {0:G3} rad。</value></data>
+  <data name="Kernel.GuidedLoftSurfaceNotExact" xml:space="preserve"><value>无法精确表示带引导线的放样曲面。</value></data>
+  <data name="Kernel.GuidedOccurrenceNeedsSweepLoft" xml:space="preserve"><value>完整的引导实例建模需要扫掠或放样配方。</value></data>
+  <data name="Kernel.GuidedOutputKindMismatch" xml:space="preserve"><value>引导建模的输出与明确要求的实体或片体不同。</value></data>
+  <data name="Kernel.GuidedReportNeedsEvaluation" xml:space="preserve"><value>引导建模报告需要实际的扫掠或放样求值。</value></data>
+  <data name="Kernel.GuidedSweepApproximationExceeded" xml:space="preserve"><value>引导扫掠超出了原生曲面逼近界限（估计 {0:G3} mm，允许 1e-7 mm）。</value></data>
   <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>组合的原生历史超出了其条目预算。</value></data>
   <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>组合的原生历史超出了其阶段预算。</value></data>
   <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>缺少一个原生历史阶段。</value></data>
   <data name="Kernel.HistoryStagesNotShared" xml:space="preserve"><value>原生历史阶段没有共享同一个不可变的中间结果。</value></data>
+  <data name="Kernel.HoleAdjacencyBudgetExceeded" xml:space="preserve"><value>制造孔的邻接预算已超出。</value></data>
+  <data name="Kernel.HoleAdjacencyLostFace" xml:space="preserve"><value>邻接关系丢失了原始面的标识。</value></data>
+  <data name="Kernel.HoleAmbiguousEdgeVertex" xml:space="preserve"><value>原始边/顶点的标识不明确。</value></data>
+  <data name="Kernel.HoleAmbiguousFace" xml:space="preserve"><value>原始面的标识不明确。</value></data>
+  <data name="Kernel.HoleAmbiguousShoulder" xml:space="preserve"><value>沉孔台肩的邻接关系不明确。</value></data>
+  <data name="Kernel.HoleBottomUnproved" xml:space="preserve"><value>孔底未得到证明。</value></data>
+  <data name="Kernel.HoleBoundaryBudgetUnsupported" xml:space="preserve"><value>不支持的圆柱/圆锥边界预算。</value></data>
+  <data name="Kernel.HoleBoundaryNeedsOneFace" xml:space="preserve"><value>圆形边界需要恰好一个不同的相邻面。</value></data>
+  <data name="Kernel.HoleBoundaryNotFullTurn" xml:space="preserve"><value>圆形边界未覆盖完整的一周。</value></data>
+  <data name="Kernel.HoleBrokenAdjacency" xml:space="preserve"><value>原始边/面的邻接关系已断开。</value></data>
+  <data name="Kernel.HoleClosedCavity" xml:space="preserve"><value>封闭型腔或不支持的过渡不是制造孔。</value></data>
+  <data name="Kernel.HoleConicalRecessRadiusDiffers" xml:space="preserve"><value>锥形沉孔在原始共享边处的半径不同。</value></data>
+  <data name="Kernel.HoleCounterboreLacksShoulder" xml:space="preserve"><value>沉孔缺少其原始台肩边。</value></data>
+  <data name="Kernel.HoleCylinderRadiusInconsistent" xml:space="preserve"><value>圆柱半径不一致。</value></data>
+  <data name="Kernel.HoleDegenerateCircularBoundary" xml:space="preserve"><value>圆形边界退化。</value></data>
+  <data name="Kernel.HoleHeadNotCoaxial" xml:space="preserve"><value>孔头与孔身在精确共享的台肩处不同轴。</value></data>
+  <data name="Kernel.HoleIncomplete" xml:space="preserve"><value>孔未完成。请检查入口、方向和盲孔深度。</value></data>
+  <data name="Kernel.HoleInspectionChangedBRep" xml:space="preserve"><value>孔检查改变了 BRep。</value></data>
+  <data name="Kernel.HoleInspectionNeedsOneSolid" xml:space="preserve"><value>制造检查需要恰好一个有效且正向的实体。</value></data>
+  <data name="Kernel.HoleInvalidBoreRadius" xml:space="preserve"><value>孔壁半径无效。</value></data>
+  <data name="Kernel.HoleInvalidCircularBoundary" xml:space="preserve"><value>解析圆形边界无效。</value></data>
+  <data name="Kernel.HoleInvalidDepth" xml:space="preserve"><value>完整孔深度无效。</value></data>
+  <data name="Kernel.HoleInvalidWallDepth" xml:space="preserve"><value>孔壁的有限深度无效。</value></data>
+  <data name="Kernel.HoleMultipleRecesses" xml:space="preserve"><value>多个沉孔需要另行支持的孔定义。</value></data>
+  <data name="Kernel.HoleMustLeaveExactlyOneSolid" xml:space="preserve"><value>孔加工后必须恰好剩下一个实体。</value></data>
+  <data name="Kernel.HoleMustLeaveOneSolid" xml:space="preserve"><value>孔必须留下一个有效实体。</value></data>
+  <data name="Kernel.HoleNeedsOneSolid" xml:space="preserve"><value>孔需要恰好一个实体目标。</value></data>
+  <data name="Kernel.HoleNoUniqueCenterProjection" xml:space="preserve"><value>平面边界的中心投影不唯一。</value></data>
+  <data name="Kernel.HoleOpenSideNotSeam" xml:space="preserve"><value>开放侧的线不能作为周期接缝处理。</value></data>
+  <data name="Kernel.HolePartiallyCutWall" xml:space="preserve"><value>被部分切除的孔壁无法构成完整的制造孔。</value></data>
+  <data name="Kernel.HoleRecessLacksShaftEdge" xml:space="preserve"><value>锥形沉孔缺少与孔身精确共享的边。</value></data>
+  <data name="Kernel.HoleRecessNeedsPlanarAperture" xml:space="preserve"><value>沉孔必须开口于已证明的有界平面开口上。</value></data>
+  <data name="Kernel.HoleRecessOverlapsShaft" xml:space="preserve"><value>沉孔与孔身内部重叠。</value></data>
+  <data name="Kernel.HoleRemovedNothing" xml:space="preserve"><value>孔没有去除材料，或破坏了其目标。</value></data>
+  <data name="Kernel.HoleRingEdgeLostTopology" xml:space="preserve"><value>环形边丢失了原始拓扑标识。</value></data>
+  <data name="Kernel.HoleRingEdgeNoVertex" xml:space="preserve"><value>环形边没有原始顶点邻接。</value></data>
+  <data name="Kernel.HoleRingGapOrOverlap" xml:space="preserve"><value>圆环存在间隙或重叠的圆弧。</value></data>
+  <data name="Kernel.HoleRingNotClosedChain" xml:space="preserve"><value>圆环端点未构成原始的闭合链。</value></data>
+  <data name="Kernel.HoleRingOpenOrBranched" xml:space="preserve"><value>圆环端点开放或有分支。</value></data>
+  <data name="Kernel.HoleRingPiecesDiffer" xml:space="preserve"><value>圆环各段的平面或半径不同。</value></data>
+  <data name="Kernel.HoleSelectCompleteBore" xml:space="preserve"><value>请选择完整的圆柱孔壁。</value></data>
+  <data name="Kernel.HoleSelectShaftNotCounterbore" xml:space="preserve"><value>请选择较小的圆柱孔身，而不是沉孔壁。</value></data>
+  <data name="Kernel.HoleSelectShaftNotRecess" xml:space="preserve"><value>请选择圆柱孔身，而不是锥形沉孔。</value></data>
+  <data name="Kernel.HoleSizeInspectionChangedBRep" xml:space="preserve"><value>尺寸检查改变了 BRep。</value></data>
+  <data name="Kernel.HoleSizeRingIdentitiesInvalid" xml:space="preserve"><value>尺寸环的标识无效。</value></data>
+  <data name="Kernel.HoleSizeWallNeedsNeighbors" xml:space="preserve"><value>有限尺寸的孔壁需要两个不同的原始端部相邻面。</value></data>
+  <data name="Kernel.HoleSurfaceIsOuterMaterial" xml:space="preserve"><value>所选曲面是外侧材料，而不是向内的孔壁。</value></data>
+  <data name="Kernel.HoleTopologyBudgetExceeded" xml:space="preserve"><value>孔检查的拓扑预算已超出。</value></data>
+  <data name="Kernel.HoleUnsupportedPlanarBoundary" xml:space="preserve"><value>不支持的平面圆形边界。</value></data>
+  <data name="Kernel.HoleWallCentersNotCoaxial" xml:space="preserve"><value>孔壁中心不在同一条精确轴线上。</value></data>
+  <data name="Kernel.HoleWallNeedsTwoEnds" xml:space="preserve"><value>孔壁需要两个完整的圆形端。</value></data>
+  <data name="Kernel.HoleWallNotInSolid" xml:space="preserve"><value>所选圆柱壁不在原始实体中。</value></data>
+  <data name="Kernel.HoleWallOrientationInconsistent" xml:space="preserve"><value>圆柱/圆锥孔壁的方向不一致。</value></data>
+  <data name="Kernel.HollowBodyNotOneWall" xml:space="preserve"><value>空心实体不是围绕一个封闭空腔的单层壁。</value></data>
+  <data name="Kernel.ImportGraphExceedsLimits" xml:space="preserve"><value>导入图超出限制。</value></data>
+  <data name="Kernel.IndependentMaterialLooseTopology" xml:space="preserve"><value>独立有限曲面材料在其完整实体之外有重复或游离的拓扑。</value></data>
+  <data name="Kernel.IndependentMaterialNotSolids" xml:space="preserve"><value>独立有限曲面材料必须由完整、互不干涉的精确实体组成。</value></data>
+  <data name="Kernel.InnerSectionNeedsSmoothPath" xml:space="preserve"><value>路径中间的截面要求路径在该处光滑。</value></data>
+  <data name="Kernel.InspectionInstanceCount" xml:space="preserve"><value>请为精确检查选择 1 到 256 个实体实例。</value></data>
+  <data name="Kernel.InterferenceNeedsSolidBodies" xml:space="preserve"><value>干涉检查需要实体；不支持片体、网格以及混有游离面或边的实体。</value></data>
   <data name="Kernel.InvalidCircularInterval" xml:space="preserve"><value>圆弧曲线区间无效。</value></data>
+  <data name="Kernel.InvalidGeometryNoCaptureFallback" xml:space="preserve"><value>无法将无效几何保留为实例捕获的后备。</value></data>
+  <data name="Kernel.InvalidNativeHistoryResult" xml:space="preserve"><value>原生历史结果无效。</value></data>
+  <data name="Kernel.InvalidNativeHistorySource" xml:space="preserve"><value>原生历史源无效。</value></data>
+  <data name="Kernel.InvalidNativeHistorySourceTopology" xml:space="preserve"><value>原生历史源拓扑无效。</value></data>
   <data name="Kernel.InvalidQuadraticCurve" xml:space="preserve"><value>二次曲线定义无效。</value></data>
+  <data name="Kernel.LocalEdgeMissing" xml:space="preserve"><value>局部边缺失或不明确。请重新选择。</value></data>
+  <data name="Kernel.LoftChannelSplitIntoSolids" xml:space="preserve"><value>单一放样通道意外地分裂成多个实体。</value></data>
+  <data name="Kernel.LoftCurveChangedAsBSpline" xml:space="preserve"><value>有一条放样曲线在转换为 B 样条时发生了变化。</value></data>
+  <data name="Kernel.LoftCurvesNoCommonKnots" xml:space="preserve"><value>放样曲线无法用共同的结点表示。</value></data>
+  <data name="Kernel.LoftEndTangentLengthsMismatch" xml:space="preserve"><value>端部切向长度与放样引导线的速度相差过大，无法精确沿引导线放样。</value></data>
+  <data name="Kernel.LoftGuideContradictsEndTangent" xml:space="preserve"><value>一条放样引导线到达最后一个截面时与终止切向相差 {0:G3} rad；引导线与端部切向相互矛盾。</value></data>
+  <data name="Kernel.LoftGuideContradictsStartTangent" xml:space="preserve"><value>一条放样引导线离开第一个截面时与起始切向相差 {0:G3} rad；引导线与端部切向相互矛盾。</value></data>
+  <data name="Kernel.LoftGuideCornerToCorner" xml:space="preserve"><value>放样引导线须从第一个截面的某个角点延伸到最后一个截面的同一角点。</value></data>
+  <data name="Kernel.LoftGuideMissesCorner" xml:space="preserve"><value>有一条放样引导线与截面 {0} 的角点相差 {1:G3} mm；它必须在 1e-7 mm 以内经过每个截面。</value></data>
+  <data name="Kernel.LoftGuideNoCurve" xml:space="preserve"><value>有一条放样引导线没有曲线。</value></data>
+  <data name="Kernel.LoftGuideNotExactWithTangent" xml:space="preserve"><value>无法在满足端部切向的情况下精确表示放样引导线。</value></data>
+  <data name="Kernel.LoftGuideSectionOrder" xml:space="preserve"><value>放样引导线必须按顺序经过各截面。</value></data>
+  <data name="Kernel.LoftGuidesNonPositiveWeight" xml:space="preserve"><value>放样引导线生成的曲面包含非正权重。</value></data>
+  <data name="Kernel.LoftGuidesShareCorner" xml:space="preserve"><value>有两条放样引导线从同一个角点开始。</value></data>
+  <data name="Kernel.LoftGuidesTooComplex" xml:space="preserve"><value>放样引导线过于复杂。</value></data>
+  <data name="Kernel.LoftGuideTooComplexForTangents" xml:space="preserve"><value>放样引导线过于复杂，无法精确满足端部切向。</value></data>
+  <data name="Kernel.LoftMatchingEdgesArcShape" xml:space="preserve"><value>相互对应的截面边需要相同形状的圆弧（扫过的角度相等），才能精确连接。</value></data>
+  <data name="Kernel.LoftSectionBoundaryNotJoined" xml:space="preserve"><value>无法连接某个放样截面的边界。</value></data>
+  <data name="Kernel.LoftSectionEdgeChangedAsBSpline" xml:space="preserve"><value>有一条截面边在转换为 B 样条时发生了变化。</value></data>
+  <data name="Kernel.LoftSectionEdgeNoCurve" xml:space="preserve"><value>有一条截面边没有曲线。</value></data>
+  <data name="Kernel.LoftSectionEdgeNotBSpline" xml:space="preserve"><value>有一条截面边无法表示为 B 样条。</value></data>
+  <data name="Kernel.LoftSectionEdgeUnclamped" xml:space="preserve"><value>有一条截面边是非夹持的 B 样条。</value></data>
+  <data name="Kernel.LoftSectionNotClosedChain" xml:space="preserve"><value>有一个放样截面不是一条闭合链。</value></data>
+  <data name="Kernel.LoftSectionNotPlanar" xml:space="preserve"><value>有一个放样截面不是平面的。</value></data>
+  <data name="Kernel.LoftSectionsEdgeCountDiffer" xml:space="preserve"><value>此放样的各截面需要相同数量的边。</value></data>
+  <data name="Kernel.LoftSurfacesNotClosed" xml:space="preserve"><value>各放样曲面未围成一个实体。</value></data>
+  <data name="Kernel.LoftSurfacesNotJoined" xml:space="preserve"><value>无法连接各放样曲面。</value></data>
+  <data name="Kernel.LoftTwoSectionsNeedTangent" xml:space="preserve"><value>两个截面之间的放样需要一个端部切向；没有它就会成为直纹面。</value></data>
+  <data name="Kernel.MassPropertiesNeedSolid" xml:space="preserve"><value>质量属性需要实体。</value></data>
+  <data name="Kernel.MemberPiecesOverlap" xml:space="preserve"><value>构件各段相互重叠（{0:0.###} 与 {1:0.###} mm³）；路径对于该截面过于急弯。</value></data>
   <data name="Kernel.MeshAngleExceedsPi" xml:space="preserve"><value>网格角度不得超过 PI。</value></data>
   <data name="Kernel.MeshBadlyShapedElements" xml:space="preserve"><value>网格中包含形状不良的单元（最小角 {0:0.##}°）：请选择其他网格尺寸。</value></data>
   <data name="Kernel.MeshBodyBoundaryFailed" xml:space="preserve"><value>无法对实体边界划分网格。</value></data>
@@ -47,29 +426,347 @@
   <data name="Kernel.MeshNoElementsInside" xml:space="preserve"><value>在实体内部未找到任何单元：请选择更小的网格尺寸。</value></data>
   <data name="Kernel.MeshSizeNotPositive" xml:space="preserve"><value>网格尺寸必须是以 mm 为单位的正数。</value></data>
   <data name="Kernel.MeshSurfaceNotClosed" xml:space="preserve"><value>网格表面在 ({0:0.###}, {1:0.###}, {2:0.###}) mm 附近不封闭：请选择更小的网格尺寸。</value></data>
+  <data name="Kernel.MeshTooLargeToExport" xml:space="preserve"><value>网格过大，无法导出。</value></data>
   <data name="Kernel.MeshTooManyElements" xml:space="preserve"><value>网格需要 {0} 个单元，超过上限 {1}：请选择更大的网格尺寸。</value></data>
+  <data name="Kernel.ModeledThreadBRepDiffersFromReplay" xml:space="preserve"><value>存储的建模螺纹 BRep 与完整的原生创建重放不一致。不接受采样匹配或最近拓扑匹配。</value></data>
+  <data name="Kernel.MovedBossFootChanges" xml:space="preserve"><value>移动后的凸台在实体各面上的立足方式将会改变。</value></data>
+  <data name="Kernel.MovedBossRunsIntoBody" xml:space="preserve"><value>移动后的凸台会与实体相交。</value></data>
+  <data name="Kernel.MovedFacesMisplaced" xml:space="preserve"><value>移动后的面不在要求的位置；该改动对相邻面来说过大。</value></data>
+  <data name="Kernel.MovedPocketLeavesBody" xml:space="preserve"><value>移动后的型腔会离开实体或与另一个开口相交。</value></data>
+  <data name="Kernel.MovedPocketOpeningChanges" xml:space="preserve"><value>移动后的型腔在实体各面上的开口方式将会改变。</value></data>
+  <data name="Kernel.MovedPoleChangesFaces" xml:space="preserve"><value>移动后的控制点改变了实体的面。</value></data>
+  <data name="Kernel.MovedPoleInvalidBody" xml:space="preserve"><value>移动后的控制点使实体无效或自相交。{0}</value></data>
+  <data name="Kernel.NativeBoundaryUncovered" xml:space="preserve"><value>某个原生边界既不是设定的棱柱侧面/起始面，也未被原始有限终止面完全覆盖：area={0:R}, uncovered={1:R}, budget={2:R}, surface={3}.</value></data>
+  <data name="Kernel.NativeChangedOutsideProfile" xml:space="preserve"><value>原生运算改变了完整设定方向轮廓之外的材料。</value></data>
+  <data name="Kernel.NativeConicEdgeExceedsRevolution" xml:space="preserve"><value>原生圆锥曲线边超过了一整圈。</value></data>
+  <data name="Kernel.NativeEdgeIntervalInvalid" xml:space="preserve"><value>原生边的区间无效或无界。</value></data>
+  <data name="Kernel.NativeExtrusionLostStartDomain" xml:space="preserve"><value>原生拉伸没有保留完整的起始材料域。</value></data>
+  <data name="Kernel.NativeFaceRemovalIncomplete" xml:space="preserve"><value>原生删除面未完成：{0}</value></data>
+  <data name="Kernel.NativeFiniteSurfaceExtrusionFailed" xml:space="preserve"><value>原生有限曲面拉伸失败：{0}</value></data>
+  <data name="Kernel.NativeHistoryReplayUnavailable" xml:space="preserve"><value>此配方无法使用原生历史重放。</value></data>
+  <data name="Kernel.NativeHoleDiffers" xml:space="preserve"><value>原生孔去除的材料与设定的入口、方向或深度不一致。</value></data>
+  <data name="Kernel.NeighbourFacesCannotExtend" xml:space="preserve"><value>相邻面无法延伸到与移动后的面相交；请尝试更小的改动。</value></data>
+  <data name="Kernel.NoExactStartProfile" xml:space="preserve"><value>未找到完整的精确起始轮廓。</value></data>
+  <data name="Kernel.NoFaceMovesInDirection" xml:space="preserve"><value>没有任何面沿此方向移动。</value></data>
+  <data name="Kernel.NoFaceNearReplacement" xml:space="preserve"><value>实体上没有靠近替换曲面的面。</value></data>
+  <data name="Kernel.NoFaceSideOnFreeBoundary" xml:space="preserve"><value>没有任何面的边侧完全位于片体的自由边界上。</value></data>
+  <data name="Kernel.NoGeometryToExport" xml:space="preserve"><value>没有可导出的几何。</value></data>
+  <data name="Kernel.NoStoredOccurrenceGraph" xml:space="preserve"><value>没有完整存储的当前实例图；请明确选择当前几何。</value></data>
+  <data name="Kernel.NoStoredReferenceEvidence" xml:space="preserve"><value>没有存储的原生引用证据；请明确选择当前图。</value></data>
+  <data name="Kernel.NoTerminalCapProved" xml:space="preserve"><value>未能在原始有限终止面上证明完整的原生终端封盖。</value></data>
+  <data name="Kernel.OcctInvalidTopology" xml:space="preserve"><value>OCCT 生成了无效的拓扑。</value></data>
+  <data name="Kernel.OccurrenceSelectionStale" xml:space="preserve"><value>实例选择来自其他文档或已过时；请明确选择当前实体。</value></data>
+  <data name="Kernel.OffsetAreaCollapse" xml:space="preserve"><value>单个闭合偏移越过了面积塌缩点，或面积不单调。</value></data>
+  <data name="Kernel.OffsetCannotBuild" xml:space="preserve"><value>此处无法创建偏移（OCCT 偏移错误 {0}）；请尝试更小的距离。</value></data>
+  <data name="Kernel.OffsetFilledComponentInvalid" xml:space="preserve"><value>实际填充的原生组件几何无效或存在自干涉。</value></data>
+  <data name="Kernel.OffsetNeedsValidSolid" xml:space="preserve"><value>面或实体偏移需要一个精确有效且无原生自干涉的实体。Kind={0}; solids={1}; exactValid={2}; selfClear={3}; volume={4:R}.</value></data>
+  <data name="Kernel.OffsetRegularityNotCertified" xml:space="preserve"><value>单个闭合偏移的正则性未经证明：{0}</value></data>
+  <data name="Kernel.OffsetSurfaceNoExactBSpline" xml:space="preserve"><value>没有精确等价形式的偏移曲面不存在精确的 B 样条形式。</value></data>
+  <data name="Kernel.OnlySplineFacesHavePoles" xml:space="preserve"><value>只有 Bézier 面和 B 样条面才有可移动的控制点。</value></data>
   <data name="Kernel.OutputCorrespondenceUnproved" xml:space="preserve"><value>输出类型和原始源槽位无法证明完整的作者对应关系。</value></data>
+  <data name="Kernel.ParallelOutputLostPrefix" xml:space="preserve"><value>平行输出丢失了完整声明的源前缀。</value></data>
   <data name="Kernel.ParallelOutputTraversalUnknown" xml:space="preserve"><value>平行输出的源遍历方式未知，或有限操作前缀不完整。</value></data>
   <data name="Kernel.ParallelPrefixMissing" xml:space="preserve"><value>缺少平行前缀。</value></data>
+  <data name="Kernel.ParallelSegmentNeedsOneSource" xml:space="preserve"><value>平行线段需要恰好一个源。</value></data>
+  <data name="Kernel.PathAroundSupportSurface" xml:space="preserve"><value>路径绕支撑曲面一整圈。</value></data>
+  <data name="Kernel.PathCrossesSupportSeam" xml:space="preserve"><value>路径穿过支撑曲面的接缝或绕其一周。</value></data>
+  <data name="Kernel.PathLeavesSupportSurface" xml:space="preserve"><value>路径偏离支撑曲面 {0:G3} mm；它必须在 1e-7 mm 以内位于曲面上。</value></data>
+  <data name="Kernel.PathNotOnSupportSurface" xml:space="preserve"><value>路径不在支撑曲面上。</value></data>
+  <data name="Kernel.PathPassesUndefinedNormal" xml:space="preserve"><value>路径经过支撑曲面上法向未定义的点。</value></data>
+  <data name="Kernel.PathPreparationChangedOrder" xml:space="preserve"><value>原生路径准备试图改变设定的方向/顺序。</value></data>
+  <data name="Kernel.PathTooCloseToSupportAxis" xml:space="preserve"><value>路径过于靠近支撑曲面的轴线。</value></data>
+  <data name="Kernel.PatternCurveNoLength" xml:space="preserve"><value>阵列曲线没有长度。</value></data>
+  <data name="Kernel.PeriodicSegmentationChanged" xml:space="preserve"><value>原生周期分段改变了请求的有限区间或曲线类型。</value></data>
+  <data name="Kernel.PickedFacesBoundBothSides" xml:space="preserve"><value>所选面两侧都有材料，无法作为一个特征移动。</value></data>
+  <data name="Kernel.PickedFacesNotWholeFeature" xml:space="preserve"><value>所选面不是可以整体移除的完整型腔或凸台：{0}</value></data>
+  <data name="Kernel.PickedTopologyNotFace" xml:space="preserve"><value>所选拓扑不是面。</value></data>
+  <data name="Kernel.PipeNotFollowingPath" xml:space="preserve"><value>管道未能顺畅地沿路径生成（{0:0.###} 与 {1:0.###} mm³）；路径的弯曲比管道半径更紧。</value></data>
+  <data name="Kernel.PipeNotOneSolid" xml:space="preserve"><value>管道不是一个实体。</value></data>
+  <data name="Kernel.PipePathNotSingleWire" xml:space="preserve"><value>管道路径必须是单条线。</value></data>
+  <data name="Kernel.PlanarFaceEdgeNoPCurve" xml:space="preserve"><value>平面面的某条边没有参数曲线。</value></data>
+  <data name="Kernel.PlanarFaceInvalidOnPatch" xml:space="preserve"><value>平面面在其面片上无效。</value></data>
+  <data name="Kernel.PlanarFaceNormalDiffers" xml:space="preserve"><value>平面面的法向与已审核的原生方向不一致。请明确地重新选择。</value></data>
+  <data name="Kernel.PlaneNotBilinearPatch" xml:space="preserve"><value>该平面无法表示为双线性面片。</value></data>
+  <data name="Kernel.ProjectedCurveDiffersFromEdge" xml:space="preserve"><value>存储的投影曲线与其精确原生边不一致。</value></data>
+  <data name="Kernel.ProjectionExceedsJsonBudget" xml:space="preserve"><value>原生投影超出了其 JSON 传输预算。</value></data>
+  <data name="Kernel.ProjectionNoGeometry" xml:space="preserve"><value>投影没有可见或隐藏的几何。</value></data>
   <data name="Kernel.ProviderChangedParallelOperation" xml:space="preserve"><value>提供者改变了平行操作的距离或方向。</value></data>
   <data name="Kernel.ProviderChangedSourceIdentity" xml:space="preserve"><value>提供者改变了已声明源的标识、类型或遍历方式。</value></data>
   <data name="Kernel.ProviderReplacedParallelSource" xml:space="preserve"><value>提供者替换了平行源的值。</value></data>
+  <data name="Kernel.PushPullMutatedSource" xml:space="preserve"><value>原生面推拉修改了其源表示。</value></data>
+  <data name="Kernel.PushPullNeedsPlaneFace" xml:space="preserve"><value>有限平面推拉需要平面面；曲面需要使用各自的操作。</value></data>
+  <data name="Kernel.PushPullNoChangeOrDisconnected" xml:space="preserve"><value>面推拉未在创建方向上改变材料，或返回了不相连的材料。</value></data>
+  <data name="Kernel.RadiusOnlyCylinderSphere" xml:space="preserve"><value>只有圆柱面和球面才有可修改的半径。</value></data>
+  <data name="Kernel.RegionBoundariesNotAuthoredChain" xml:space="preserve"><value>精确区域的边界必须构成所创建的闭合链。</value></data>
+  <data name="Kernel.RegionClassificationChanged" xml:space="preserve"><value>区域分类的变化超出了其声明的闭环方向。</value></data>
+  <data name="Kernel.RegionComparisonNeedsClosedChain" xml:space="preserve"><value>精确区域比较需要一条闭合的有向链。</value></data>
+  <data name="Kernel.RegionComparisonOneOuterWire" xml:space="preserve"><value>区域比较要求每个区域有一条外边界线。</value></data>
   <data name="Kernel.RegionConnectionBranchChanged" xml:space="preserve"><value>区域创建操作的连接分支已改变；请明确重新选择完整的组。</value></data>
+  <data name="Kernel.RegionConnectionBranchDiffersFromReplay" xml:space="preserve"><value>存储的区域创建操作连接分支或源参数与精确重放不一致。</value></data>
   <data name="Kernel.RegionConnectionBranchUnknown" xml:space="preserve"><value>未知的创建操作区域连接分支。</value></data>
   <data name="Kernel.RegionConnectionTableMissing" xml:space="preserve"><value>缺少完整的创建操作区域连接见证表。</value></data>
   <data name="Kernel.RegionConnectionWitnessMissing" xml:space="preserve"><value>缺少所拥有的区域连接见证。</value></data>
+  <data name="Kernel.RegionContainmentDiffersFromReplay" xml:space="preserve"><value>存储的区域包含关系或输出对应关系与精确重放不一致。</value></data>
+  <data name="Kernel.RegionEdgeCountDirected" xml:space="preserve"><value>区域需要 1 到 256 条明确定向的边。</value></data>
+  <data name="Kernel.RegionEdgeCountOrdered" xml:space="preserve"><value>区域需要 1 到 256 条明确排序的有限边。</value></data>
   <data name="Kernel.RegionEndpointProvidersDisagree" xml:space="preserve"><value>整区域生成的端点提供者不一致。</value></data>
+  <data name="Kernel.RegionInvalidOrSelfInterfering" xml:space="preserve"><value>精确区域的几何无效或存在自干涉。</value></data>
+  <data name="Kernel.RegionJoinUnknown" xml:space="preserve"><value>未知的区域连接方式。</value></data>
   <data name="Kernel.RegionLoopChanged" xml:space="preserve"><value>区域闭环方向、包含关系或输出数量已改变；请保留上一个有效组并重新选择。</value></data>
+  <data name="Kernel.RegionNativeReorderedBoundary" xml:space="preserve"><value>原生预处理试图重新排序或反转所创建的边界。</value></data>
+  <data name="Kernel.RegionNestingTooDeep" xml:space="preserve"><value>区域嵌套深度超过十二层。</value></data>
+  <data name="Kernel.RegionNoPositiveArea" xml:space="preserve"><value>精确区域没有正面积。</value></data>
+  <data name="Kernel.RegionOffsetContainmentChanged" xml:space="preserve"><value>区域偏移改变了明确的源包含树。</value></data>
+  <data name="Kernel.RegionOffsetExceedsResourceBounds" xml:space="preserve"><value>区域偏移超出了现有的闭环/曲线资源上限。</value></data>
+  <data name="Kernel.RegionOffsetLoopCorrespondenceChanged" xml:space="preserve"><value>区域偏移改变了源闭环的对应关系。</value></data>
+  <data name="Kernel.RegionOffsetNeedsDistanceAndJoin" xml:space="preserve"><value>区域偏移需要一个非零的有限距离和明确的连接方式。</value></data>
+  <data name="Kernel.RegionOffsetRejected" xml:space="preserve"><value>精确区域偏移被拒绝：{0}</value></data>
+  <data name="Kernel.RegionOffsetUnknownSegmentCorrespondence" xml:space="preserve"><value>区域偏移包含未知的源线段对应关系。</value></data>
+  <data name="Kernel.RegionOutputValueDiffersFromReplay" xml:space="preserve"><value>存储的区域输出值或源角色与精确重放不一致。</value></data>
+  <data name="Kernel.RegionPreparationChangedOrder" xml:space="preserve"><value>精确区域的准备过程改变了创建时的顺序或方向。</value></data>
   <data name="Kernel.RegionProviderChangedSource" xml:space="preserve"><value>整区域提供者改变了其源/闭环数量或所设定的距离。</value></data>
+  <data name="Kernel.RegionResultExceedsCurveCount" xml:space="preserve"><value>区域结果超出了现有的边界曲线数量。</value></data>
+  <data name="Kernel.RegionSourceInSeveralSlots" xml:space="preserve"><value>一个区域源标识出现在多个输入槽位中。</value></data>
+  <data name="Kernel.RegionSourceNeedsIdentity" xml:space="preserve"><value>区域源需要一个自有的创建标识和精确几何。</value></data>
   <data name="Kernel.RegionSourceSlotsChanged" xml:space="preserve"><value>区域源槽位已改变；请明确重新选择。</value></data>
+  <data name="Kernel.RemovingFacesChangesNothing" xml:space="preserve"><value>移除所选面不会产生任何变化。</value></data>
+  <data name="Kernel.RepairCouldNotMakeValid" xml:space="preserve"><value>修复无法在此精度下使形状有效。</value></data>
+  <data name="Kernel.RepeatedGeometryInvalidValidationProperties" xml:space="preserve"><value>重复的几何保留了无效的源验证属性。</value></data>
+  <data name="Kernel.RepetitionHistoryDiffersFromReplay" xml:space="preserve"><value>存储的重复历史与完整的原生重放不一致。</value></data>
+  <data name="Kernel.RepetitionHistoryMissingSourceSlot" xml:space="preserve"><value>原生重复历史遗漏了一个源槽位。</value></data>
+  <data name="Kernel.RepetitionHistoryRelationUnknown" xml:space="preserve"><value>未知的重复历史关系。</value></data>
+  <data name="Kernel.RepetitionPresentationEvidenceMissing" xml:space="preserve"><value>缺少重复外观证据。</value></data>
+  <data name="Kernel.RepetitionPresentationReportDiffersFromReplay" xml:space="preserve"><value>存储的重复外观报告与完整的原生重放不一致。</value></data>
+  <data name="Kernel.RepetitionResultDiffersFromReplay" xml:space="preserve"><value>存储的重复结果与完整的原生重放不一致。</value></data>
+  <data name="Kernel.RepetitionSourceLocatorInvalid" xml:space="preserve"><value>原生重复的源定位器无效。</value></data>
+  <data name="Kernel.RepetitionSubshapePresentationDiffers" xml:space="preserve"><value>存储的重复子形状外观与原生重放不一致，或保留了无效的源验证属性。</value></data>
+  <data name="Kernel.RepetitionTargetLocatorInvalid" xml:space="preserve"><value>原生重复的目标定位器无效。</value></data>
+  <data name="Kernel.RepetitionUnaccountedIntermediateSource" xml:space="preserve"><value>重复组合中存在未计入的中间源。</value></data>
+  <data name="Kernel.ReplaceFaceIndexRange" xml:space="preserve"><value>该实体有 {0} 个面；请选择 0 到 {1}，或选择 −1 表示最靠近替换曲面的面。</value></data>
+  <data name="Kernel.ReplaceFaceNeedsSolid" xml:space="preserve"><value>替换面需要第一个实体为单个实体。</value></data>
+  <data name="Kernel.ReplacementDoesNotCrossFace" xml:space="preserve"><value>替换曲面没有完全横穿该面；请将其延伸以覆盖整个面。</value></data>
+  <data name="Kernel.ReplacementMustBeSheet" xml:space="preserve"><value>替换对象必须是片体（曲面实体）。</value></data>
+  <data name="Kernel.ReplaceRemovesAllOrNothing" xml:space="preserve"><value>替换该面会移除整个实体或什么都不移除；请检查替换曲面。</value></data>
+  <data name="Kernel.ReplaceSplitsSolid" xml:space="preserve"><value>替换该面会把实体分成多块。</value></data>
+  <data name="Kernel.ReplayPresentationContextMissing" xml:space="preserve"><value>缺少重放外观上下文。</value></data>
+  <data name="Kernel.ReselectStaleBindingsBeforeExport" xml:space="preserve"><value>导出前请重新选择已失效的特征绑定。</value></data>
   <data name="Kernel.ResumeFrozenRegionGroup" xml:space="preserve"><value>请恢复或明确重新选择冻结的整区域组。</value></data>
   <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>检查输入已与此文档实例及其几何不一致。</value></data>
+  <data name="Kernel.ReviewInstanceCount" xml:space="preserve"><value>请选择 {0}–{1} 个实体实例。</value></data>
+  <data name="Kernel.RevolutionBoundaryNotOneSolid" xml:space="preserve"><value>一个旋转边界必须恰好生成一个实体。</value></data>
+  <data name="Kernel.RevolutionInvalidGeometry" xml:space="preserve"><value>旋转生成了无效或自干涉的精确几何。</value></data>
+  <data name="Kernel.RevolutionMustMakeSolids" xml:space="preserve"><value>旋转必须生成有效的实体材料区域。</value></data>
+  <data name="Kernel.RibLinesMustRunOutsideBody" xml:space="preserve"><value>筋的直线必须位于实体外部，且实体位于筋的一侧；请翻转方向或移动直线。</value></data>
+  <data name="Kernel.RibLinesNoLength" xml:space="preserve"><value>筋的直线没有长度。</value></data>
+  <data name="Kernel.RibLinesSelfCrossing" xml:space="preserve"><value>筋的直线自相交；请将其画成一条简单的链。</value></data>
+  <data name="Kernel.RibNotClosedByBody" xml:space="preserve"><value>实体没有在该侧将筋封闭；请翻转方向或将直线延伸到实体。</value></data>
+  <data name="Kernel.ScaledPlacementsMustBeBaked" xml:space="preserve"><value>导入前必须先固化带缩放或镜像的装配体放置。</value></data>
+  <data name="Kernel.SectionChildOutsideParent" xml:space="preserve"><value>截面子边界必须严格位于其所选父边界内部。</value></data>
+  <data name="Kernel.SectionFacesNeedClosedSolid" xml:space="preserve"><value>截面面需要单个封闭的实体。</value></data>
+  <data name="Kernel.SectionHatchClippingNotStraight" xml:space="preserve"><value>剖面线裁剪未返回直边。</value></data>
+  <data name="Kernel.SectionHatchingStrokeBudget" xml:space="preserve"><value>剖面线超出了其笔画预算。</value></data>
+  <data name="Kernel.SectionHatchingTooManyLines" xml:space="preserve"><value>剖面线超过每个实体 4096 条的上限。</value></data>
+  <data name="Kernel.SectionHatchSpacingInvalid" xml:space="preserve"><value>剖面线间距必须是有限的正数。</value></data>
+  <data name="Kernel.SectionHolesOverlap" xml:space="preserve"><value>截面中的孔相互接触或重叠。</value></data>
+  <data name="Kernel.SectionIslandsOverlap" xml:space="preserve"><value>截面中的岛相互接触或重叠。</value></data>
+  <data name="Kernel.SectionLeavesGuide" xml:space="preserve"><value>截面在此处没有保持在引导线上；请使用从截面起始并贯穿整条路径的引导线。</value></data>
+  <data name="Kernel.SectionLosesSupportAngle" xml:space="preserve"><value>截面在此处未能保持与支撑曲面的角度。</value></data>
+  <data name="Kernel.SectionNormalNotUnit" xml:space="preserve"><value>剖切法向必须是单位长度。</value></data>
+  <data name="Kernel.SectionOriginAtPathStart" xml:space="preserve"><value>请将截面原点放在设定路径的起点，并使其法向沿前进切线方向。</value></data>
+  <data name="Kernel.SectionOriginsAtPathEnds" xml:space="preserve"><value>请将每个截面原点放在其所在路径边的端点，并使其法向沿前进切线方向。</value></data>
   <data name="Kernel.SectionPlaneInvalid" xml:space="preserve"><value>截面法向必须是单位向量，且偏移必须是 ±1e9 mm 以内的有限值。</value></data>
+  <data name="Kernel.SectionProjectionNeedsPlane" xml:space="preserve"><value>剖切投影需要一个剖切平面。</value></data>
+  <data name="Kernel.SectionProjectionStrokeBudget" xml:space="preserve"><value>剖切投影超出了其合计笔画预算。</value></data>
+  <data name="Kernel.SectionRegionInvalidTopology" xml:space="preserve"><value>剖面材料区域的拓扑无效。</value></data>
   <data name="Kernel.SegmentZeroLength" xml:space="preserve"><value>线段长度不能为零。</value></data>
+  <data name="Kernel.SelectCurrentNativeEdgeInPart" xml:space="preserve"><value>请在草图所属零件中选择一条当前的原生边。</value></data>
+  <data name="Kernel.SelectProvenThreadFace" xml:space="preserve"><value>请选择经原生证明的螺纹牙面或保留的底孔壁，而不是无关的面。</value></data>
+  <data name="Kernel.SewingInputNeedsFaces" xml:space="preserve"><value>每个缝合输入都需要有面。</value></data>
+  <data name="Kernel.SewingNotOneClosedShell" xml:space="preserve"><value>实体需要一个封闭的壳；缝合后留下 {0} 个壳和 {1} 条自由边。</value></data>
+  <data name="Kernel.SewingProducedNoShape" xml:space="preserve"><value>缝合未生成任何形状。</value></data>
+  <data name="Kernel.SewnShellNotClosable" xml:space="preserve"><value>缝合的壳无法封闭成实体。</value></data>
+  <data name="Kernel.SewnSolidNoVolume" xml:space="preserve"><value>缝合的实体不包围任何体积。</value></data>
+  <data name="Kernel.SheetEdgeNoCurveOnFace" xml:space="preserve"><value>片体的一条边在其面上没有曲线。</value></data>
+  <data name="Kernel.SheetMetalNotOneSolid" xml:space="preserve"><value>钣金未生成一个相连的实体。</value></data>
+  <data name="Kernel.ShellDirectionMismatch" xml:space="preserve"><value>抽壳没有去除源材料，或与设定的偏移方向不一致。</value></data>
+  <data name="Kernel.SingleBranchChooseNear" xml:space="preserve"><value>该方向单值曲面只有一个分支；请选择近侧。</value></data>
+  <data name="Kernel.SingleValuedSurfaceNeedsNear" xml:space="preserve"><value>经认证的单值一般曲面需要近侧分支。</value></data>
+  <data name="Kernel.SizeAreasContradictPrism" xml:space="preserve"><value>完整端面面积或实体体积与原始棱柱边界矛盾。</value></data>
+  <data name="Kernel.SizeCapBoundaryNotOnPlane" xml:space="preserve"><value>端面边界不属于其所选的原始平面。</value></data>
+  <data name="Kernel.SizeCapBudgetsInconsistent" xml:space="preserve"><value>棱柱端面的原始边界预算不一致。</value></data>
+  <data name="Kernel.SizeCapsOutsideAdjacency" xml:space="preserve"><value>所选端面不在原始邻接关系内。</value></data>
+  <data name="Kernel.SizeConnectingEdgeMisclassified" xml:space="preserve"><value>一条连接边的分类有误。</value></data>
+  <data name="Kernel.SizeConnectingEdgeOutsideCaps" xml:space="preserve"><value>连接边的端点在所选端面之外。</value></data>
+  <data name="Kernel.SizeDegeneratePrismEdge" xml:space="preserve"><value>棱柱边退化。</value></data>
+  <data name="Kernel.SizeExtrusionSurfaceBasis" xml:space="preserve"><value>拉伸曲面需要一个精确的线性基线和线性母线。</value></data>
+  <data name="Kernel.SizeFacesNoThickness" xml:space="preserve"><value>尺寸面之间没有包含正的有限材料厚度。</value></data>
+  <data name="Kernel.SizeFacesNotOpposite" xml:space="preserve"><value>尺寸面的外法向必须相反。</value></data>
+  <data name="Kernel.SizeIdentityNotUnique" xml:space="preserve"><value>原始面/边的标识不唯一。</value></data>
+  <data name="Kernel.SizeInspectionChangedOriginalBRep" xml:space="preserve"><value>尺寸检查改变了原始 BRep。</value></data>
+  <data name="Kernel.SizeNeedsOneSolid" xml:space="preserve"><value>需要一个有效的正向实体。</value></data>
+  <data name="Kernel.SizePlaneNoOutwardNormal" xml:space="preserve"><value>平面没有单位外法向。</value></data>
+  <data name="Kernel.SizePlaneRequired" xml:space="preserve"><value>需要一个有限且非退化的原始平面：{0}，U={1:R}..{2:R}，V={3:R}..{4:R}。</value></data>
+  <data name="Kernel.SizePrismBoundaryNotCovered" xml:space="preserve"><value>整个有限棱柱边界未被完全覆盖。</value></data>
+  <data name="Kernel.SizePrismBoundaryOpen" xml:space="preserve"><value>棱柱边界开放或有分支。</value></data>
+  <data name="Kernel.SizePrismBudgetExceeded" xml:space="preserve"><value>多边形棱柱的证据预算已超出。</value></data>
+  <data name="Kernel.SizePrismSideJoinsCaps" xml:space="preserve"><value>棱柱的每个侧面必须恰好各连接一次两个所选的有限端面。</value></data>
+  <data name="Kernel.SizeSelectTwoFaces" xml:space="preserve"><value>请选择两个不同的原始面。</value></data>
+  <data name="Kernel.SizeSideEdgeNotTranslated" xml:space="preserve"><value>原始侧边连接的不是平移后相同的端面位置。</value></data>
+  <data name="Kernel.SizeStraightBoundariesOnly" xml:space="preserve"><value>此约定只接受有限的直线多边形边界。</value></data>
+  <data name="Kernel.SizeTaperedWall" xml:space="preserve"><value>带锥度或台阶的壁无法证明棱柱厚度恒定。</value></data>
+  <data name="Kernel.Sketch3DEdgesNotConnected" xml:space="preserve"><value>3D 草图的边未构成一条相连的路径。</value></data>
+  <data name="Kernel.Sketch3DNoWire" xml:space="preserve"><value>3D 草图未生成线。</value></data>
+  <data name="Kernel.Sketch3DWireLengthDiffers" xml:space="preserve"><value>3D 草图线的长度 {0:0.######} 与其定义 {1:0.######} 不一致。</value></data>
+  <data name="Kernel.SolidOffsetExtraTopology" xml:space="preserve"><value>实体偏移的源包含其唯一实体之外的拓扑。SourceUnique={0}；childUnique={1}；sourceOccurrences={2}；childOccurrences={3}。</value></data>
+  <data name="Kernel.SolidOffsetNeedsSingleSolid" xml:space="preserve"><value>实体偏移需要单个精确实体，可以包含在复合包装中。</value></data>
+  <data name="Kernel.SolidOffsetNotNested" xml:space="preserve"><value>实体偏移未在其创建方向上生成嵌套材料。</value></data>
+  <data name="Kernel.SolidPieceNotLocated" xml:space="preserve"><value>实体的某一部分无法相对替换曲面定位。</value></data>
   <data name="Kernel.SolverChangedRegionIntent" xml:space="preserve"><value>求解器改变了完整的区域意图、对应关系或派生值。</value></data>
+  <data name="Kernel.SpanColumnNotSplit" xml:space="preserve"><value>无法用 {0}曲面分割材料柱。</value></data>
+  <data name="Kernel.SpanColumnTooManyFaces" xml:space="preserve"><value>{0}曲面将材料柱分割出过多的面。</value></data>
+  <data name="Kernel.SpanColumnTooManyPieces" xml:space="preserve"><value>{0}曲面将材料柱分割成过多部分。</value></data>
+  <data name="Kernel.SpanCylinderAlongDirection" xml:space="preserve"><value>{0}圆柱沿拉伸方向延伸。</value></data>
+  <data name="Kernel.SpanDirectionTangentToSurface" xml:space="preserve"><value>在轮廓范围内拉伸方向与 {0}曲面相切：在部分轮廓上相交一次，在其余部分相交两次。</value></data>
+  <data name="Kernel.SpanFromNotBeforeUntil" xml:space="preserve"><value>在整个轮廓范围内，起始曲面必须完全位于终止曲面之前。</value></data>
+  <data name="Kernel.SpanFromNotInFront" xml:space="preserve"><value>起始曲面不在轮廓平面的前方。</value></data>
+  <data name="Kernel.SpanMaterialInvalid" xml:space="preserve"><value>两个曲面之间的材料无效。</value></data>
+  <data name="Kernel.SpanProfileNoArea" xml:space="preserve"><value>轮廓没有面积。</value></data>
+  <data name="Kernel.SpanRoleFrom" xml:space="preserve"><value>起始</value></data>
+  <data name="Kernel.SpanRoleUntil" xml:space="preserve"><value>终止</value></data>
+  <data name="Kernel.SpanSurfaceDoesNotSeparate" xml:space="preserve"><value>{0}曲面没有将轮廓与材料柱的远端分开。</value></data>
+  <data name="Kernel.SpanSurfaceEndsInsideColumn" xml:space="preserve"><value>{0}曲面终止于材料柱内部；在此分支上它没有覆盖整个材料轮廓。</value></data>
+  <data name="Kernel.SpanSurfaceFoldsBack" xml:space="preserve"><value>{0}曲面在轮廓范围内沿拉伸方向折回。</value></data>
+  <data name="Kernel.SpanSurfaceFoldsBackPieces" xml:space="preserve"><value>{0}曲面在轮廓范围内沿拉伸方向折回：沿该方向的直线到达它之前与材料相交成多段（{1:R} mm³）。</value></data>
+  <data name="Kernel.SpanSurfaceMeetsProfileTwice" xml:space="preserve"><value>{0}曲面与轮廓相交不止一次（{2:R} mm² 中的 {1:R}）。</value></data>
+  <data name="Kernel.SpanSurfaceMetMoreThanTwice" xml:space="preserve"><value>在轮廓范围内沿拉伸方向与 {0}曲面相交超过两次；无法确定其近侧或远侧部分。</value></data>
+  <data name="Kernel.SpanSurfaceMetOnceNearBranch" xml:space="preserve"><value>{0}曲面只相交一次；请选择近侧分支。</value></data>
+  <data name="Kernel.SpanSurfaceMetOnceOverProfile" xml:space="preserve"><value>在轮廓范围内 {0}曲面只相交一次；请选择近侧分支。</value></data>
+  <data name="Kernel.SpanSurfaceMissedByLine" xml:space="preserve"><value>{0}曲面在此分支上没有覆盖整个材料轮廓：沿该方向的一条直线未与其相交。</value></data>
+  <data name="Kernel.SpanSurfaceMissesProfile" xml:space="preserve"><value>{0}曲面在此分支上未与轮廓相交。</value></data>
+  <data name="Kernel.SpanSurfaceOnColumnBoundary" xml:space="preserve"><value>{0}曲面位于材料柱的边界上。</value></data>
+  <data name="Kernel.SpanSurfaceUndercoversProfile" xml:space="preserve"><value>{0}曲面在此分支上没有覆盖整个材料轮廓（{2:R} mm² 中的 {1:R}）。</value></data>
   <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>样条结点需要控制点。</value></data>
+  <data name="Kernel.SplineNotFollowingEndTangent" xml:space="preserve"><value>样条没有沿其端点切线方向。</value></data>
   <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>暂存的区域距离需要其当前未冻结的组和一个有限的非零值。</value></data>
+  <data name="Kernel.StartFacesMissPrism" xml:space="preserve"><value>起始材料面未涵盖完整的精确单位棱柱（包括所有孔和岛）：area={0:R}, volume={1:R}, starts={2}.</value></data>
+  <data name="Kernel.StartProfileMustPrecedeEntry" xml:space="preserve"><value>完整的起始轮廓必须位于解析曲面入口之前；穿越或内部起始需要单独的分支约定。</value></data>
+  <data name="Kernel.StartProfileNotOnSupport" xml:space="preserve"><value>完整的起始轮廓必须位于精确的平面支撑面上。</value></data>
+  <data name="Kernel.SteppedDraftNeedsOneSolid" xml:space="preserve"><value>阶梯拔模需要一个实体。</value></data>
+  <data name="Kernel.SteppedDraftNeedsStraightSides" xml:space="preserve"><value>阶梯拔模需要沿拔模方向笔直延伸的侧面。</value></data>
+  <data name="Kernel.SteppedDraftUprightAfterLean" xml:space="preserve"><value>连续阶梯拔模在倾斜之后不能再竖直延伸；请给该台阶一个小角度，或改用台肩。</value></data>
+  <data name="Kernel.StepPmiReadBackMismatch" xml:space="preserve"><value>STEP 文件读回时与工程图的 PMI 不一致（缺少：{0}；多出：{1}）。请不带 PMI 导出。</value></data>
+  <data name="Kernel.StlNoGeometry" xml:space="preserve"><value>STL 中没有几何。</value></data>
+  <data name="Kernel.StoredPresentationContextMissing" xml:space="preserve"><value>缺少存储的外观上下文。</value></data>
+  <data name="Kernel.StoredReferenceNotInRoot" xml:space="preserve"><value>存储的引用不是此解码根的实际成员。</value></data>
+  <data name="Kernel.StructuralMemberNotOneSolid" xml:space="preserve"><value>结构构件未生成一个相连的实体。</value></data>
+  <data name="Kernel.StudyBodyTooComplex" xml:space="preserve"><value>该实体的面和边太多，无法进行静力分析。</value></data>
+  <data name="Kernel.StudyBodyTooManyFaces" xml:space="preserve"><value>该实体的面超过 {0} 个。</value></data>
+  <data name="Kernel.StudyBoundaryNotTriangulated" xml:space="preserve"><value>无法对实体边界进行三角剖分。</value></data>
+  <data name="Kernel.StudyBoundaryTooFine" xml:space="preserve"><value>对于此网格尺寸，实体边界需要过细的划分：请选择更大的网格尺寸。</value></data>
+  <data name="Kernel.StudyEdgeNoEndPoints" xml:space="preserve"><value>边 {0} 没有端点。</value></data>
+  <data name="Kernel.StudyEdgeNotAtVertices" xml:space="preserve"><value>边 {0} 未终止于其顶点。</value></data>
+  <data name="Kernel.StudyFaceNotTriangulated" xml:space="preserve"><value>无法对面 {0} 进行三角剖分。</value></data>
+  <data name="Kernel.StudyFaceSourceDiffers" xml:space="preserve"><value>所选面与其精确原生源映射不一致。请明确重新选择。</value></data>
+  <data name="Kernel.StudyNeedsCurrentSolid" xml:space="preserve"><value>静力分析需要一个当前的实体。</value></data>
+  <data name="Kernel.StudyNeedsOneSolidBody" xml:space="preserve"><value>静力分析需要一个实体。</value></data>
+  <data name="Kernel.StudyNeedsOneValidSolid" xml:space="preserve"><value>静力分析需要一个有效的实体。</value></data>
+  <data name="Kernel.StylesContainerBoundariesNotBijective" xml:space="preserve"><value>STYLES.CONTAINER：原生容器边界不是一一对应的。</value></data>
+  <data name="Kernel.StylesContainerBoundaryPathsChanged" xml:space="preserve"><value>STYLES.CONTAINER：所分配的容器存在被分割、合并、删除或未经证明的原生边界路径。请明确选择整个实体的外观。</value></data>
+  <data name="Kernel.StylesContainerContributorsConflict" xml:space="preserve"><value>STYLES.CONFLICT：完整原生容器的各来源外观互不兼容。</value></data>
+  <data name="Kernel.StylesContainerNoBoundaryMembership" xml:space="preserve"><value>STYLES.CONTAINER：所分配的容器没有完整的原生边界成员。</value></data>
+  <data name="Kernel.StylesContainerProofBudgetExceeded" xml:space="preserve"><value>STYLES.CONTAINER：完整的原生容器成员超出了外观证明预算。请明确选择整个实体的外观。</value></data>
+  <data name="Kernel.StylesContributorsConflictAtSlots" xml:space="preserve"><value>STYLES.CONFLICT：不同的原生来源在结果槽位 {0} 的外观互不兼容。请明确选择整个实体的外观。</value></data>
+  <data name="Kernel.StylesHistoryUnavailable" xml:space="preserve"><value>STYLES.HISTORY：无法获得完整的原生历史。请明确选择整个实体的外观。</value></data>
+  <data name="Kernel.StylesInvalidContributor" xml:space="preserve"><value>STYLES.HISTORY：原生外观来源无效。</value></data>
+  <data name="Kernel.StylesNoUniqueResultContainer" xml:space="preserve"><value>STYLES.CONTAINER：没有唯一完整的原生结果容器。请明确选择整个实体的外观。</value></data>
+  <data name="Kernel.StylesRepetitionNeedsSimpleXde" xml:space="preserve"><value>STYLES.SOURCE：重复需要一个简单的 XDE 定义。</value></data>
+  <data name="Kernel.StylesResultXdeMembershipDiffers" xml:space="preserve"><value>STYLES.RESULT：结果的 XDE 成员与存储的原生结果不一致。</value></data>
+  <data name="Kernel.StylesRoundtripAssignmentLost" xml:space="preserve"><value>STYLES.ROUNDTRIP：一项已证明的结果外观分配未能在原生持久化后保留。</value></data>
+  <data name="Kernel.StylesRoundtripGeometryChanged" xml:space="preserve"><value>STYLES.ROUNDTRIP：结果几何或根外观在原生持久化过程中发生了变化。</value></data>
+  <data name="Kernel.StylesSourceMapsIncompatible" xml:space="preserve"><value>STYLES.SOURCE：导入的源上下文与精确 BRep 的原生映射不兼容。</value></data>
+  <data name="Kernel.StylesSourceNotSimpleDefinition" xml:space="preserve"><value>STYLES.SOURCE：导入的源上下文必须是简单定义。</value></data>
+  <data name="Kernel.StylesSubshapeNoCorrespondence" xml:space="preserve"><value>STYLES.HISTORY：所分配的源子形状没有原生外观对应关系。</value></data>
+  <data name="Kernel.StylesXdeSourceMapMismatch" xml:space="preserve"><value>STYLES.SOURCE：XDE 定义与存储的源 BRep 的完整原生映射不一致。</value></data>
+  <data name="Kernel.SupportMissesStartProfile" xml:space="preserve"><value>精确的有限支撑面没有覆盖整个起始材料轮廓。</value></data>
+  <data name="Kernel.SupportSurfaceNoNormalOnPath" xml:space="preserve"><value>支撑曲面在路径上没有法向。</value></data>
+  <data name="Kernel.SurfaceControlPointIndexRange" xml:space="preserve"><value>该曲面有 {0}×{1} 个控制点；请选择 0 到 {2}。</value></data>
+  <data name="Kernel.SurfaceExtrusionChangedSource" xml:space="preserve"><value>原生曲面拉伸修改了其精确源表示。</value></data>
+  <data name="Kernel.SurfaceExtrusionChangedStop" xml:space="preserve"><value>原生曲面拉伸修改了原始有限终止面的表示。</value></data>
+  <data name="Kernel.SurfaceNoNormalThere" xml:space="preserve"><value>该曲面在此处没有法向。</value></data>
+  <data name="Kernel.SurfaceOperationLeftNoFaces" xml:space="preserve"><value>曲面操作后没有剩下任何面。</value></data>
+  <data name="Kernel.SurfaceOperationUnsupported" xml:space="preserve"><value>不支持的曲面操作。</value></data>
+  <data name="Kernel.SweepExpressionPathOpen" xml:space="preserve"><value>扫掠表达式路径必须保持开放。</value></data>
+  <data name="Kernel.SweepSplitIntoSolids" xml:space="preserve"><value>单一扫掠边界意外地分裂成多个实体。</value></data>
+  <data name="Kernel.TerminalCapBranchMismatch" xml:space="preserve"><value>原生终端封盖与明确选择的解析入口/出口分支不同，或包含方向相切。</value></data>
+  <data name="Kernel.ThickenFailed" xml:space="preserve"><value>无法将该曲面加厚 {0:0.###} mm（OCCT 偏移错误 {1}）。</value></data>
+  <data name="Kernel.ThickenSelfIntersects" xml:space="preserve"><value>在此处加厚 {0:0.###} mm 会得到自相交的实体；请尝试更小的厚度或另一侧。</value></data>
+  <data name="Kernel.ThinWallNeedsSolid" xml:space="preserve"><value>薄壁需要一个实体。</value></data>
+  <data name="Kernel.ThinWallNoEndFaces" xml:space="preserve"><value>该实体没有可开口以形成薄壁的端面。</value></data>
+  <data name="Kernel.ThinWallTooThick" xml:space="preserve"><value>对此轮廓而言壁太厚；请尝试更薄的壁。</value></data>
+  <data name="Kernel.ThreadAttachmentDiffers" xml:space="preserve"><value>所选原生螺纹附着与原始索引 BRep 不同。</value></data>
+  <data name="Kernel.ThreadCutterInvalid" xml:space="preserve"><value>裁剪后的螺纹刀具未通过实体有效性检查或超出其 1e-5 mm 的拓扑公差上限。</value></data>
+  <data name="Kernel.ThreadCutterSelfInterference" xml:space="preserve"><value>裁剪后的螺纹刀具存在自干涉或未解决的原生分析错误。</value></data>
+  <data name="Kernel.ThreadDrawingNeedsBooleanHistory" xml:space="preserve"><value>建模螺纹的工程图需要从底孔到牙齿的完整原生布尔运算历史。</value></data>
+  <data name="Kernel.ThreadEnvelopePitchRange" xml:space="preserve"><value>建模螺纹的轴向范围必须为 1 到 64 个螺距。更长或更短的孔请使用符号螺纹表达。</value></data>
+  <data name="Kernel.ThreadInputExceedsTransferBudget" xml:space="preserve"><value>原生螺纹输入超出了有限的资源传输预算。</value></data>
+  <data name="Kernel.ThreadInternalDimensionsInvalid" xml:space="preserve"><value>建模内螺纹需要有限的正尺寸、1 到 64 个螺距的长度以及明确的旋向。</value></data>
+  <data name="Kernel.ThreadNeedsOnePilotProof" xml:space="preserve"><value>建模螺纹需要一个独立测量的完整底孔。缺少证明或有多个证明均被拒绝。</value></data>
+  <data name="Kernel.ThreadPilotRemovalDiffers" xml:space="preserve"><value>建模螺纹的底孔去除量与其有限前向刀具不一致。</value></data>
+  <data name="Kernel.ThreadPilotUnsupported" xml:space="preserve"><value>所选底孔不支持无重叠圈的有界基本螺纹牙型。</value></data>
+  <data name="Kernel.ThreadProofNeedsSelectedAsset" xml:space="preserve"><value>原生螺纹证明需要精确选定的当前资源和建模来源。</value></data>
+  <data name="Kernel.ThreadRemovalVolumeDiffers" xml:space="preserve"><value>建模螺纹去除量 {0:R} mm³ 与独立精确刀具相交体积 {1:R} mm³ 不一致。</value></data>
+  <data name="Kernel.ThreadSweepNoApproximationEvidence" xml:space="preserve"><value>原生螺纹扫掠没有可接受的近似误差证据。</value></data>
+  <data name="Kernel.ThreadSweepNotOneSolid" xml:space="preserve"><value>原生螺纹扫掠必须是一个有效实体。</value></data>
+  <data name="Kernel.ThreadTargetVerificationFailed" xml:space="preserve"><value>建模螺纹目标未通过实体或自干涉验证。</value></data>
+  <data name="Kernel.ThreadVerificationNeedsHole" xml:space="preserve"><value>建模螺纹验证需要直接的螺纹孔或其孔重放。</value></data>
+  <data name="Kernel.ThreadWorkerModeledHoleOnly" xml:space="preserve"><value>原生螺纹工作进程只接受建模孔或其创建重放。</value></data>
+  <data name="Kernel.ThreadWorkTimedOut" xml:space="preserve"><value>原生螺纹处理超过了 {0:0} 秒。请减小其长度/数量或使用符号表示；未提交任何文档更改。</value></data>
+  <data name="Kernel.ToothSolidReplayDiffers" xml:space="preserve"><value>当前螺纹牙实体与完整的原生建模重放结果不同。不接受近似的拓扑匹配。</value></data>
+  <data name="Kernel.TopologySelectionMismatch" xml:space="preserve"><value>精确拓扑选择已与此 BRep 不匹配。</value></data>
+  <data name="Kernel.TrimmedPieceNoInteriorSample" xml:space="preserve"><value>一个修剪后的部分没有内部采样点。</value></data>
+  <data name="Kernel.TrimmedPieceOnTrimmingSheet" xml:space="preserve"><value>一个修剪后的部分位于修剪片体上，无法确定它属于哪一侧。</value></data>
+  <data name="Kernel.TrimNeedsSheetFirst" xml:space="preserve"><value>修剪的第一个输入需要是片体。</value></data>
+  <data name="Kernel.TrimRemovedWholeSheet" xml:space="preserve"><value>修剪去除了整个片体。</value></data>
+  <data name="Kernel.TrimSheetDoesNotCrossSheet" xml:space="preserve"><value>修剪片体未与片体相交。</value></data>
+  <data name="Kernel.TrimToolDoesNotCrossSheet" xml:space="preserve"><value>修剪工具未与片体相交。</value></data>
+  <data name="Kernel.TrimToolMustBeSolidOrSheet" xml:space="preserve"><value>修剪工具必须是实体或片体。</value></data>
+  <data name="Kernel.TrimTooManyFaces" xml:space="preserve"><value>修剪生成了过多的面。</value></data>
+  <data name="Kernel.TwistNeedsStraightPath" xml:space="preserve"><value>扭转需要一条直线路径。</value></data>
+  <data name="Kernel.UnconnectedRegionNeedsIsland" xml:space="preserve"><value>不相连的材料区域必须作为明确的岛来创建。</value></data>
+  <data name="Kernel.UnfoldFixedFaceOutOfRange" xml:space="preserve"><value>该实体有 {0} 个平面面；请选择 0 到 {1} 之间的固定面。</value></data>
+  <data name="Kernel.UnfoldNeedsOneSheetMetalSolid" xml:space="preserve"><value>展开需要一个钣金实体。</value></data>
+  <data name="Kernel.UnfoldNoOppositeFace" xml:space="preserve"><value>没有与固定面相对的面，因此该实体没有板厚。</value></data>
+  <data name="Kernel.UnfoldNotUniformSheet" xml:space="preserve"><value>从该面看，该实体不是由平面面和圆柱或圆锥折弯组成的均匀 {0:0.###} mm 板（体积 {1:0.###} 与 {2:0.###} mm³）。</value></data>
+  <data name="Kernel.UnfoldTooManyFaces" xml:space="preserve"><value>展开仅支持最多 4096 个面的实体。</value></data>
   <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>精确边界的控制点未初始化。</value></data>
   <data name="Kernel.UnknownDeliveryOutput" xml:space="preserve"><value>未知的交付输出。</value></data>
+  <data name="Kernel.UnknownNativePairClass" xml:space="preserve"><value>未知的原生配对分类。</value></data>
+  <data name="Kernel.UnsupportedHistorySubshapeKind" xml:space="preserve"><value>不支持的历史子形状类型。</value></data>
+  <data name="Kernel.UnsupportedLocalHistoryProvenance" xml:space="preserve"><value>不支持的局部历史来源。</value></data>
+  <data name="Kernel.UnsupportedThreadProfile" xml:space="preserve"><value>不支持的建模螺纹牙型。</value></data>
+  <data name="Kernel.UpToNextNoTargetFace" xml:space="preserve"><value>“到下一面”在轮廓前方未找到目标面。</value></data>
+  <data name="Kernel.UpToNextNoTargetMaterial" xml:space="preserve"><value>“到下一面”在拉伸方向上未找到目标材料。</value></data>
+  <data name="Kernel.UseExpressionChain" xml:space="preserve"><value>表达式路径请使用表达式链。</value></data>
+  <data name="Kernel.VertexBehindProfile" xml:space="preserve"><value>顶点位于轮廓后方或离轮廓太远。</value></data>
+  <data name="Kernel.WallFaceNotInSource" xml:space="preserve"><value>某个壁面不是所选源的原生成员。</value></data>
+  <data name="Kernel.WeldBeadNotSolid" xml:space="preserve"><value>焊道不是实体。</value></data>
+  <data name="Kernel.WholeRegionAuthorDiffersFromReplay" xml:space="preserve"><value>存储的整体区域创建与其精确重放不一致。</value></data>
   <data name="Kernel.WholeRegionSourceChangedFamily" xml:space="preserve"><value>整区域的源已改变类型；请明确重新选择。</value></data>
+  <data name="Kernel.WidthBudgetExceeded" xml:space="preserve"><value>内部宽度的证据预算已超出。</value></data>
+  <data name="Kernel.WidthGapOnMaterialSide" xml:space="preserve"><value>声称的整个间隙位于端面区域的材料一侧。</value></data>
+  <data name="Kernel.WidthInspectionChangedBRep" xml:space="preserve"><value>内部宽度检查改变了原始 BRep。</value></data>
+  <data name="Kernel.WidthMaterialEntersGap" xml:space="preserve"><value>有材料边界进入了声称的整个槽间隙。</value></data>
+  <data name="Kernel.WidthNeedsOneSolid" xml:space="preserve"><value>内部宽度需要一个有效的有界实体。</value></data>
+  <data name="Kernel.WidthNeedsRectangularWalls" xml:space="preserve"><value>此内部宽度约定需要两个完整的矩形壁。</value></data>
+  <data name="Kernel.WidthNeedsUniquePrismDomain" xml:space="preserve"><value>所选的壁需要一个唯一的完整棱柱区域。</value></data>
+  <data name="Kernel.WidthNoCommonCapEdge" xml:space="preserve"><value>所选的壁并非各自都有一条完整的共同端面边。</value></data>
+  <data name="Kernel.WidthNoCommonPrismBoundaries" xml:space="preserve"><value>这些壁没有完整的共同棱柱边界。</value></data>
+  <data name="Kernel.WidthNoInternalGap" xml:space="preserve"><value>所选的壁之间没有正的内部间隙。</value></data>
+  <data name="Kernel.WidthSelectTwoSlotWalls" xml:space="preserve"><value>请选择两个不同的原始槽壁。</value></data>
+  <data name="Kernel.WidthSlotCapNotPerpendicular" xml:space="preserve"><value>槽的端面边与其两个区域方向不垂直。</value></data>
+  <data name="Kernel.WidthSlotDomainsNotTranslated" xml:space="preserve"><value>两个完整的槽壁区域无法通过平移重合。</value></data>
+  <data name="Kernel.WidthSlotNeedsStraightEdges" xml:space="preserve"><value>槽区域需要精确的直线边界边。</value></data>
+  <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>槽壁没有有限的共同长度。</value></data>
+  <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>槽壁的外法向必须相反。</value></data>
+  <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>存储的 XDE 根几何/外观与原生重放不一致。</value></data>
 </root>

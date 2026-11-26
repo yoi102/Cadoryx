@@ -36,13 +36,13 @@ public sealed partial class OcctGeometryKernel
                 SurfaceEditOperation.Deform=>Deform(inputs[0],recipe.Value,recipe.Option,diagnostics),
                 SurfaceEditOperation.Analyze=>AnalyzeContinuity(inputs[0],diagnostics,token),
                 SurfaceEditOperation.ReplaceFace=>ReplaceFace(inputs[0],inputs[1],recipe.Option,diagnostics,token),
-                _=>throw new CadValidationException("Unsupported surface operation.")
+                _=>throw CadMessage.Failure("Kernel.SurfaceOperationUnsupported","Unsupported surface operation.")
             };
             token.ThrowIfCancellationRequested();
             var stored=OcctGeometryBridge.StoreShape(result,assets);
             try
             {
-                if(stored.Geometry.Kind is BodyKind.Empty or BodyKind.Wire)throw new CadValidationException("The surface operation left no faces.");
+                if(stored.Geometry.Kind is BodyKind.Empty or BodyKind.Wire)throw CadMessage.Failure("Kernel.SurfaceOperationLeftNoFaces","The surface operation left no faces.");
                 diagnostics.Add(new("HISTORY.UNSUPPORTED",recipe.Operation==SurfaceEditOperation.Unfold?
                     "A flat pattern has no topology history: its faces are built anew and the skin faces and bends become one blank face; reselect final topology explicitly.":
                     "Surface operation topology history could not be verified; reselect final topology explicitly."));
@@ -89,7 +89,7 @@ public sealed partial class OcctGeometryKernel
                     SurfaceEditOperation.Fill=>FillMapped(copies[0],recipe.Option,(int)recipe.Value,diagnostics,token),
                     SurfaceEditOperation.Deform=>DeformMapped(copies[0],recipe.Value,recipe.Option,diagnostics),
                     SurfaceEditOperation.ReplaceFace=>ReplaceFaceMapped(copies[0],copies[1],recipe.Option,diagnostics,token),
-                    _=>throw new CadValidationException("Unsupported surface operation.")
+                    _=>throw CadMessage.Failure("Kernel.SurfaceOperationUnsupported","Unsupported surface operation.")
                 });
             }
             // The copies the history is read on are checked more strictly than the plain inputs; without them the operation goes on untraced.
@@ -129,13 +129,13 @@ public sealed partial class OcctGeometryKernel
         foreach(var input in inputs)
         {
             faces+=Count(input,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-            if(Count(input,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("Every sewing input needs faces.");
+            if(Count(input,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw CadMessage.Failure("Kernel.SewingInputNeedsFaces","Every sewing input needs faces.");
             sewing.Add(input);
         }
         token.ThrowIfCancellationRequested();
         using(var progress=new global::OCCT.Message_ProgressRange())sewing.Perform(progress);
         var sewed=sewing.SewedShape();
-        if(sewed.IsNull()){sewed.Dispose();throw new CadValidationException("Sewing produced no shape.");}
+        if(sewed.IsNull()){sewed.Dispose();throw CadMessage.Failure("Kernel.SewingProducedNoShape","Sewing produced no shape.");}
         int free=sewing.NbFreeEdges();
         diagnostics.Add(new("SURFACE.SEW",$"Sewed {faces} faces at {tolerance:g6} mm; {free} free edges remain."));
         if(!makeSolid)return sewed;
@@ -145,15 +145,15 @@ public sealed partial class OcctGeometryKernel
             try
             {
                 if(shells.Length!=1||free!=0)
-                    throw new CadValidationException($"A solid needs one closed shell; sewing left {shells.Length} shells and {free} free edges.");
+                    throw CadMessage.Failure("Kernel.SewingNotOneClosedShell",$"A solid needs one closed shell; sewing left {shells.Length} shells and {free} free edges.",shells.Length,free);
                 using var shell=global::OCCT.TopoDSFunctions.Shell(shells[0]);
                 using var maker=new global::OCCT.BRepBuilderAPI_MakeSolid(shell);
-                if(!maker.IsDone())throw new CadValidationException("The sewn shell could not be closed into a solid.");
+                if(!maker.IsDone())throw CadMessage.Failure("Kernel.SewnShellNotClosable","The sewn shell could not be closed into a solid.");
                 using var solid=maker.Solid();
                 // Orient the shell outward: a negative volume means the material is inside-out.
                 var oriented=new Shape(solid);
                 if(oriented.InspectVolumeProperties().Mass<0){var reversed=oriented.Reversed();oriented.Dispose();oriented=reversed;}
-                if(oriented.InspectVolumeProperties().Mass<=1e-9){oriented.Dispose();throw new CadValidationException("The sewn solid encloses no volume.");}
+                if(oriented.InspectVolumeProperties().Mass<=1e-9){oriented.Dispose();throw CadMessage.Failure("Kernel.SewnSolidNoVolume","The sewn solid encloses no volume.");}
                 return oriented;
             }
             finally{foreach(var shell in shells)shell?.Dispose();}
@@ -164,17 +164,17 @@ public sealed partial class OcctGeometryKernel
     private static Shape Trim(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)
-            throw new CadValidationException("Trim needs a sheet body as its first input.");
+            throw CadMessage.Failure("Kernel.TrimNeedsSheetFirst","Trim needs a sheet body as its first input.");
         if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)==0)
         {
-            if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("The trimming tool must be a solid or a sheet body.");
+            if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw CadMessage.Failure("Kernel.TrimToolMustBeSolidOrSheet","The trimming tool must be a solid or a sheet body.");
             using var mapped=TrimBySheet(sheet,tool,keep,diagnostics,token);return new Shape(mapped.Shape);
         }
         token.ThrowIfCancellationRequested();
         var result=keep==SurfaceTrimKeep.Inside?sheet.Common(tool):sheet.Cut(tool);
         double before=FaceArea(sheet),after=FaceArea(result);
-        if(after<=Math.Max(1e-9,before*1e-9)){result.Dispose();throw new CadValidationException("Trimming removed the whole sheet.");}
-        if(Math.Abs(before-after)<=Math.Max(1e-9,before*1e-9)){result.Dispose();throw new CadValidationException("The trimming tool does not cross the sheet.");}
+        if(after<=Math.Max(1e-9,before*1e-9)){result.Dispose();throw CadMessage.Failure("Kernel.TrimRemovedWholeSheet","Trimming removed the whole sheet.");}
+        if(Math.Abs(before-after)<=Math.Max(1e-9,before*1e-9)){result.Dispose();throw CadMessage.Failure("Kernel.TrimToolDoesNotCrossSheet","The trimming tool does not cross the sheet.");}
         return result;
     }
 
@@ -182,9 +182,9 @@ public sealed partial class OcctGeometryKernel
     private static MappedShape TrimMapped(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)
-            throw new CadValidationException("Trim needs a sheet body as its first input.");
+            throw CadMessage.Failure("Kernel.TrimNeedsSheetFirst","Trim needs a sheet body as its first input.");
         if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new InvalidOperationException("A solid trimming tool is traced as a Boolean.");
-        if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("The trimming tool must be a solid or a sheet body.");
+        if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw CadMessage.Failure("Kernel.TrimToolMustBeSolidOrSheet","The trimming tool must be a solid or a sheet body.");
         return TrimBySheet(sheet,tool,keep,diagnostics,token);
     }
 
@@ -204,18 +204,18 @@ public sealed partial class OcctGeometryKernel
         var toolFaces=tool.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try
         {
-            if(pieces.Length<=before)throw new CadValidationException("The trimming sheet does not cross the sheet.");
-            if(pieces.Length>4096)throw new CadValidationException("Trimming produced too many faces.");
+            if(pieces.Length<=before)throw CadMessage.Failure("Kernel.TrimSheetDoesNotCrossSheet","The trimming sheet does not cross the sheet.");
+            if(pieces.Length>4096)throw CadMessage.Failure("Kernel.TrimTooManyFaces","Trimming produced too many faces.");
             var kept=new List<Shape>();int removed=0;
             foreach(var piece in pieces)
             {
                 token.ThrowIfCancellationRequested();
                 double side=SideOf(piece,toolFaces);
-                if(Math.Abs(side)<=1e-9)throw new CadValidationException("A trimmed piece lies on the trimming sheet; its side is ambiguous.");
+                if(Math.Abs(side)<=1e-9)throw CadMessage.Failure("Kernel.TrimmedPieceOnTrimmingSheet","A trimmed piece lies on the trimming sheet; its side is ambiguous.");
                 if((side>0)==(keep==SurfaceTrimKeep.Outside))kept.Add(piece);else removed++;
             }
-            if(kept.Count==0)throw new CadValidationException("Trimming removed the whole sheet.");
-            if(removed==0)throw new CadValidationException("The trimming sheet does not cross the sheet.");
+            if(kept.Count==0)throw CadMessage.Failure("Kernel.TrimRemovedWholeSheet","Trimming removed the whole sheet.");
+            if(removed==0)throw CadMessage.Failure("Kernel.TrimSheetDoesNotCrossSheet","The trimming sheet does not cross the sheet.");
             diagnostics.Add(new("SURFACE.TRIM",$"Split {before} faces into {pieces.Length}; kept {kept.Count}, removed {removed}."));
             if(kept.Count==1){var single=split.Then(HistoryStep.Keeping(kept[0]));owned=null;return single.Map(kept[0].Clone());}
             using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();
@@ -239,7 +239,7 @@ public sealed partial class OcctGeometryKernel
         var grid=SurfaceModeling.SampleGrid(piece,9,9);
         var inside=grid.Samples.Where(s=>s.DomainState==SurfaceDomainState.Inside)
             .OrderBy(s=>Math.Abs(s.Uv.X-0.5)+Math.Abs(s.Uv.Y-0.5)).Cast<SurfaceEvaluationPoint?>().FirstOrDefault()?.Point??
-            throw new CadValidationException("A trimmed piece has no interior sample.");
+            throw CadMessage.Failure("Kernel.TrimmedPieceNoInteriorSample","A trimmed piece has no interior sample.");
         var best=(Distance:double.PositiveInfinity,Side:0.0);
         foreach(var toolFace in toolFaces)
         {
@@ -274,12 +274,12 @@ public sealed partial class OcctGeometryKernel
         try
         {
             if(faces.Length!=1||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)
-                throw new CadValidationException("Extend needs a sheet with exactly one face.");
+                throw CadMessage.Failure("Kernel.ExtendNeedsSingleFaceSheet","Extend needs a sheet with exactly one face.");
             using var face=global::OCCT.TopoDSFunctions.Face(faces[0]);
             var extended=new global::OCCT.TopoDS_Face();
             global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
             if(extended.IsNull()||FaceArea(extended)<=FaceArea(face)*(1+1e-9))
-            {extended.Dispose();throw new CadValidationException("The face surface cannot be extended on the chosen sides.");}
+            {extended.Dispose();throw CadMessage.Failure("Kernel.FaceCannotExtendOnSides","The face surface cannot be extended on the chosen sides.");}
             return Rebuilt([faces[0]],[extended]).Map(extended);
         }
         finally{foreach(var face in faces)face?.Dispose();}
@@ -307,11 +307,11 @@ public sealed partial class OcctGeometryKernel
     /// <summary>Each face is extended on its own (no native record, so face i of the sheet is by construction face i built), then the sewing records follow.</summary>
     private static MappedShape ExtendFreeBoundaryMapped(Shape sheet,double length,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
-        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Extend needs an open sheet, not a solid.");
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw CadMessage.Failure("Kernel.ExtendNeedsOpenSheet","Extend needs an open sheet, not a solid.");
         using var adjacency=sheet.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         int faceCount=adjacency.Ancestors.Count;
-        if(faceCount==0)throw new CadValidationException("Extend needs a sheet with faces.");
-        if(faceCount>256)throw new CadValidationException("Extend supports sheets of at most 256 faces.");
+        if(faceCount==0)throw CadMessage.Failure("Kernel.ExtendNeedsSheetWithFaces","Extend needs a sheet with faces.");
+        if(faceCount>256)throw CadMessage.Failure("Kernel.ExtendTooManyFaces","Extend supports sheets of at most 256 faces.");
         var bounds=new (double U1,double U2,double V1,double V2)[faceCount];
         for(int f=0;f<faceCount;f++)
         {
@@ -323,7 +323,7 @@ public sealed partial class OcctGeometryKernel
             using var boxMaker=new global::OCCT.BRepBuilderAPI_MakeFace(surface,u1,u2,v1,v2,1e-7);using var box=boxMaker.Shape();
             double area=FaceArea(face),full=FaceArea(box);
             if(Math.Abs(full-area)>Math.Max(1e-9,full*1e-6))
-                throw new CadValidationException($"Face {f+1} is trimmed; free-boundary extend needs faces bounded by their four iso-lines.");
+                throw CadMessage.Failure("Kernel.ExtendFaceTrimmed",$"Face {f+1} is trimmed; free-boundary extend needs faces bounded by their four iso-lines.",f+1);
         }
         var free=new int[faceCount];var shared=new int[faceCount];
         for(int i=0;i<adjacency.Items.Count;i++)
@@ -338,11 +338,11 @@ public sealed partial class OcctGeometryKernel
                 if(global::OCCT.BRep_Tool.IsClosed(edge,face))continue;
                 double first=0,last=0;
                 using var pcurve=global::OCCT.BRep_Tool.CurveOnSurface(edge,face,ref first,ref last);
-                if(pcurve.IsNull())throw new CadValidationException("A sheet edge has no curve on its face.");
+                if(pcurve.IsNull())throw CadMessage.Failure("Kernel.SheetEdgeNoCurveOnFace","A sheet edge has no curve on its face.");
                 using var mid=pcurve.Value((first+last)/2);
                 var (u1,u2,v1,v2)=bounds[f];double tu=Math.Max(1e-9,(u2-u1)*1e-6),tv=Math.Max(1e-9,(v2-v1)*1e-6);
                 int side=Math.Abs(mid.X()-u1)<=tu?1:Math.Abs(mid.X()-u2)<=tu?2:Math.Abs(mid.Y()-v1)<=tv?4:Math.Abs(mid.Y()-v2)<=tv?8:0;
-                if(side==0)throw new CadValidationException($"Face {f+1} has an edge inside its UV domain; free-boundary extend needs untrimmed faces.");
+                if(side==0)throw CadMessage.Failure("Kernel.ExtendFaceEdgeInsideDomain",$"Face {f+1} has an edge inside its UV domain; free-boundary extend needs untrimmed faces.",f+1);
                 if(owners.Length==1)free[f]|=side;else shared[f]|=side;
             }
         }
@@ -359,10 +359,10 @@ public sealed partial class OcctGeometryKernel
                 var extended=new global::OCCT.TopoDS_Face();
                 global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
                 if(extended.IsNull()||FaceArea(extended)<=FaceArea(face)*(1+1e-9))
-                {extended.Dispose();throw new CadValidationException($"Face {f+1} cannot be extended on its free sides.");}
+                {extended.Dispose();throw CadMessage.Failure("Kernel.FaceCannotExtendFreeSides",$"Face {f+1} cannot be extended on its free sides.",f+1);}
                 faces.Add(extended);builder.Add(compound,extended);extendedSides+=System.Numerics.BitOperations.PopCount((uint)sides);
             }
-            if(extendedSides==0)throw new CadValidationException("No face side lies wholly on the sheet's free boundary.");
+            if(extendedSides==0)throw CadMessage.Failure("Kernel.NoFaceSideOnFreeBoundary","No face side lies wholly on the sheet's free boundary.");
             token.ThrowIfCancellationRequested();
             var rebuilt=Rebuilt([..Enumerable.Range(0,faceCount).Select(f=>adjacency.Ancestors[f])],faces);
             try
@@ -389,12 +389,12 @@ public sealed partial class OcctGeometryKernel
     /// <summary>The patch is new; the sheet's own members follow the sewing records.</summary>
     private static MappedShape FillMapped(Shape sheet,int index,int continuity,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
-        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Fill needs an open sheet, not a solid.");
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw CadMessage.Failure("Kernel.FillNeedsOpenSheet","Fill needs an open sheet, not a solid.");
         var wires=FreeBoundaryWires(sheet);
         try
         {
             var ordered=wires.OrderByDescending(w=>w.InspectProperties(MassPropertyKind.Length).Mass).ToArray();
-            if(index>=ordered.Length)throw new CadValidationException($"The sheet has {ordered.Length} closed free boundaries; choose 0 to {Math.Max(0,ordered.Length-1)}.");
+            if(index>=ordered.Length)throw CadMessage.Failure("Kernel.FillBoundaryOutOfRange",$"The sheet has {ordered.Length} closed free boundaries; choose 0 to {Math.Max(0,ordered.Length-1)}.",ordered.Length,Math.Max(0,ordered.Length-1));
             var edges=ordered[index].GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
             try
             {
@@ -411,14 +411,14 @@ public sealed partial class OcctGeometryKernel
                 }
                 token.ThrowIfCancellationRequested();
                 using(var progress=new global::OCCT.Message_ProgressRange())filling.Build(progress);
-                if(!filling.IsDone())throw new CadValidationException("The free boundary could not be filled.");
+                if(!filling.IsDone())throw CadMessage.Failure("Kernel.FreeBoundaryNotFilled","The free boundary could not be filled.");
                 using var patch=filling.Shape();
                 string tangency=continuity>0?$", G1 angle {filling.G1Error()*180/Math.PI:g3}°":"";
                 string curvature=continuity>1?$", G2 {filling.G2Error():g3}":"";
                 // The plate patch deforms an initial plane along its normal, so it cannot meet every tangency (e.g. a vertical
                 // tube wall); a fill that misses the requested continuity is refused instead of committed as G0.
                 if(continuity>0&&filling.G1Error()>MaxFillTangencyError)
-                    throw new CadValidationException($"The fill cannot meet tangency with the sheet here (angle error {filling.G1Error()*180/Math.PI:0.#}°); use G0 or a less steep boundary.");
+                    throw CadMessage.Failure("Kernel.FillTangencyNotMet",$"The fill cannot meet tangency with the sheet here (angle error {filling.G1Error()*180/Math.PI:0.#}°); use G0 or a less steep boundary.",filling.G1Error()*180/Math.PI);
                 diagnostics.Add(new("SURFACE.FILL",$"Filled boundary {index} of {ordered.Length} with {(continuity==0?"G0":continuity==1?"G1":"G2")} constraints (G0 deviation {filling.G0Error():g3} mm{tangency}{curvature})."));
                 return SewMapped([sheet,patch],Math.Max(1e-6,filling.G0Error()*2+1e-6),false,diagnostics,token);
             }
@@ -444,7 +444,7 @@ public sealed partial class OcctGeometryKernel
             if(global::OCCT.BRep_Tool.IsClosed(edge,face))continue;
             free.Add(i);
         }
-        if(free.Count>4096)throw new CadValidationException("The sheet has too many free edges to fill.");
+        if(free.Count>4096)throw CadMessage.Failure("Kernel.FillTooManyFreeEdges","The sheet has too many free edges to fill.");
         var vertices=free.ToDictionary(i=>i,i=>adjacency.Items[i].GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX));
         bool Shares(int a,int b)=>vertices[a].Any(x=>vertices[b].Any(y=>x.IsSame(y)));
         var wires=new List<Shape>();
@@ -492,9 +492,9 @@ public sealed partial class OcctGeometryKernel
                 if(distance.IsDone()&&distance.NbSolution()>0&&distance.Value()<=1e-6*Math.Max(1,length))match=i;
             }
         }
-        if(match<0)throw new CadValidationException("A free-boundary edge has no supporting face for a tangent fill.");
+        if(match<0)throw CadMessage.Failure("Kernel.FreeEdgeNoSupportingFace","A free-boundary edge has no supporting face for a tangent fill.");
         var faces=adjacency.GetAncestorIndices(match);
-        if(faces.Length!=1)throw new CadValidationException("A free-boundary edge must bound exactly one sheet face.");
+        if(faces.Length!=1)throw CadMessage.Failure("Kernel.FreeEdgeMustBoundOneFace","A free-boundary edge must bound exactly one sheet face.");
         return faces.Span[0];
     }
 
@@ -518,7 +518,7 @@ public sealed partial class OcctGeometryKernel
         var fixedShape=fixer.Shape();
         var after=Census(fixedShape);
         diagnostics.Add(new("SURFACE.REPAIR",$"Repair {(changed?"changed":"did not change")} the shape: valid {before.Valid}→{after.Valid}, faces {before.Faces}→{after.Faces}, edges {before.Edges}→{after.Edges}."));
-        if(!after.Valid){fixedShape.Dispose();throw new CadValidationException("Repair could not make the shape valid at this precision.");}
+        if(!after.Valid){fixedShape.Dispose();throw CadMessage.Failure("Kernel.RepairCouldNotMakeValid","Repair could not make the shape valid at this precision.");}
         return fixedShape;
     }
 }

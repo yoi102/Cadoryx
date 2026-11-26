@@ -28,7 +28,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                     if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)continue;
                     result.Add(new(new(document.Id,id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,item.Selection.Index,
                         HistoryShapeKind.Face,HistoryAdapterVersion),feature.Result));
-                    if(result.Count>10000)throw new CadValidationException("Limit face inventory is too large; isolate the modeling part.");
+                    if(result.Count>10000)throw CadMessage.Failure("Kernel.ExtrusionLimitFacesTooMany","Limit face inventory is too large; isolate the modeling part.");
                 }
             }
             return result;
@@ -42,7 +42,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         {
             using var map=TopologySnapshot.Create(source);
             if(map.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
-                throw new CadValidationException("Select exactly one solid target for extrusion.");
+                throw CadMessage.Failure("Kernel.ExtrusionSelectOneTarget","Select exactly one solid target for extrusion.");
         }
         if(options.Termination==ExtrusionTermination.FiniteSurface)return options.Operation==ExtrusionOperation.NewBody?
             EvaluateFiniteSurfaceNewBody(recipe,assets,token):EvaluateFiniteSurfaceExtrusion(recipe,source!,assets,token);
@@ -55,12 +55,12 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             using var map=TopologySnapshot.Create(shape);
             if(!IsTopologySelectionAdapter(selection.AdapterVersion)||selection.Fingerprint!=map.Fingerprint||
                 selection.FullTopologyIndex>=map.Topology.Count||map.Topology[selection.FullTopologyIndex].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
-                throw new CadValidationException("The selected limit face changed. Reselect it explicitly.");
+                throw CadMessage.Failure("Kernel.ExtrusionLimitFaceChanged","The selected limit face changed. Reselect it explicitly.");
             using var face=map.CopySubshape(map.Select(selection.FullTopologyIndex));
             var surface=face.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)throw new CadValidationException("The limit must be a planar face.");
+            if(surface.SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)throw CadMessage.Failure("Kernel.ExtrusionLimitMustBePlanar","The limit must be a planar face.");
             double Mid(double first,double last)=>double.IsFinite(first)&&double.IsFinite(last)?(first+last)/2:
-                throw new CadValidationException("The selected face has no finite parameter domain.");
+                throw CadMessage.Failure("Kernel.ExtrusionFaceNoFiniteDomain","The selected face has no finite parameter domain.");
             var evaluated=face.EvaluateFace(Mid(surface.FirstUParameter,surface.LastUParameter),Mid(surface.FirstVParameter,surface.LastVParameter));
             var normal=new Vector3d(evaluated.Normal.X,evaluated.Normal.Y,evaluated.Normal.Z).Normalized();
             limit=new(new(evaluated.Point.X,evaluated.Point.Y,evaluated.Point.Z),NormalRotation(normal));
@@ -89,15 +89,15 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             var plane=limit!.Value;var normal=plane.Rotation.Rotate(Vector3d.UnitZ);
             if(normal.Dot(direction)<0){plane=new(plane.Translation,plane.Rotation*Quaterniond.FromAxisAngle(new(1,0,0),Math.PI));normal=normal*-1;}
             double dot=normal.Dot(direction);
-            if(dot<1e-8)throw new CadValidationException("Extrusion direction is parallel to its limit plane.");
+            if(dot<1e-8)throw CadMessage.Failure("Kernel.ExtrusionDirectionParallelLimit","Extrusion direction is parallel to its limit plane.");
             using var profile=OcctSketchProfileGeometry.CreateFace(recipe.Profile,false);
             using var placement=OcctGeometryBridge.ToNative(recipe.Placement);using var face=profile.Transformed(placement);
             length=Corners(face).Max(p=>(plane.Translation-p).Dot(normal)/dot)+1;
-            if(!double.IsFinite(length)||length<=1e-6||length>1_000_000)throw new CadValidationException("The limit plane is behind or too far from the profile.");
+            if(!double.IsFinite(length)||length<=1e-6||length>1_000_000)throw CadMessage.Failure("Kernel.ExtrusionLimitBehindProfile","The limit plane is behind or too far from the profile.");
             if(options.Side==ExtrusionSide.Negative)start=-length;
             limit=plane;
         }
-        if(length<=1e-6||length>2_000_000)throw new CadValidationException("Extrusion extent is outside supported bounds.");
+        if(length<=1e-6||length>2_000_000)throw CadMessage.Failure("Kernel.ExtrusionExtentOutOfBounds","Extrusion extent is outside supported bounds.");
         token.ThrowIfCancellationRequested();
         using var tool=Create(new ExtrudeRecipe(recipe.Profile,length,recipe.Placement*RigidTransform3d.Translate(0,0,start)),assets,token);
         Shape? clipped=null;
@@ -112,25 +112,25 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 using var excluded=face.Common(beyond);
                 double area=face.InspectProperties(MassPropertyKind.Area).Mass;
                 if(FaceArea(excluded)>Math.Max(1e-8,area*1e-9))
-                    throw new CadValidationException("The limit plane intersects or precedes the starting profile.");
+                    throw CadMessage.Failure("Kernel.ExtrusionLimitPrecedesProfile","The limit plane intersects or precedes the starting profile.");
                 clipped=tool.Cut(beyond);
             }
             token.ThrowIfCancellationRequested();var effective=clipped??tool;
             using var result=options.Operation switch{ExtrusionOperation.Fuse=>source!.Fuse(effective),ExtrusionOperation.Cut=>source!.Cut(effective),_=>effective.Clone()};
             using var check=TopologySnapshot.Create(result);
-            if(check.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))throw new CadValidationException("Extrusion must leave valid solid material.");
+            if(check.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))throw CadMessage.Failure("Kernel.ExtrusionMustLeaveValidSolid","Extrusion must leave valid solid material.");
             double after=result.InspectVolumeProperties().Mass;
             if(source is not null)
             {
-                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
+                if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.ExtrusionMustLeaveOneTarget","Extrusion must leave exactly one target solid.");
                 double before=source.InspectVolumeProperties().Mass;
                 double change=options.Operation==ExtrusionOperation.Cut?before-after:after-before;
-                if(change<=Math.Max(1e-9,before*1e-12))throw new CadValidationException("Extrusion did not change the target material.");
+                if(change<=Math.Max(1e-9,before*1e-12))throw CadMessage.Failure("Kernel.ExtrusionDidNotChangeTarget","Extrusion did not change the target material.");
             }
             if(ExtrusionWithHistory(recipe,source,effective,after,assets,token) is {} traced)return traced;
             using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);
             if(stored.Geometry.Kind is not (BodyKind.Solid or BodyKind.Compound)||after<=1e-9)
-                throw new CadValidationException("Extrusion did not produce valid solid geometry.");
+                throw CadMessage.Failure("Kernel.ExtrusionInvalidSolidGeometry","Extrusion did not produce valid solid geometry.");
             return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),source is null?[]:[new("HISTORY.UNSUPPORTED",
                 "Extrusion and target boolean history are not composed; reselect final topology explicitly.")]);
         }
@@ -170,7 +170,8 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
             var axis=recipe.Placement.Rotation.Rotate(Vector3d.UnitZ)*(negative?-1:1);
             length=(vertex!.Value.Translation-recipe.Placement.Translation).Dot(axis);
             if(!double.IsFinite(length)||length<=1e-6||length>1_000_000)
-                throw new CadValidationException(negative?"The backward vertex is behind or too far from the profile.":"The vertex is behind or too far from the profile.");
+                throw negative?CadMessage.Failure("Kernel.BackwardVertexBehindProfile","The backward vertex is behind or too far from the profile."):
+                    CadMessage.Failure("Kernel.VertexBehindProfile","The vertex is behind or too far from the profile.");
         }
         return Create(new ExtrudeRecipe(recipe.Profile,length,recipe.Placement*RigidTransform3d.Translate(0,0,negative?-length:0)),assets,token);
     }
@@ -180,7 +181,7 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         var options=recipe.Options!;
         var extent=Corners(source).Select(p=>recipe.Placement.Inverse().Apply(p).Z*(negative?-1:1)).ToArray();
         double length=Math.Max(0,extent.Max())+1;
-        if(length>2_000_000)throw new CadValidationException("Extrusion extent is outside supported bounds.");
+        if(length>2_000_000)throw CadMessage.Failure("Kernel.ExtrusionExtentOutOfBounds","Extrusion extent is outside supported bounds.");
         using var tool=Create(new ExtrudeRecipe(recipe.Profile,length,recipe.Placement*RigidTransform3d.Translate(0,0,negative?-length:0)),assets,token);
         using var profile=OcctSketchProfileGeometry.CreateFace(recipe.Profile,false);
         using var placement=OcctGeometryBridge.ToNative(recipe.Placement);using var face=profile.Transformed(placement);
@@ -196,11 +197,11 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
                 return query.IsDone()&&query.NbSolution()>0?query.Value():double.PositiveInfinity;
             }
             var measured=solids.Where(x=>x.InspectVolumeProperties().Mass>1e-9).Select(x=>(Solid:x,Distance:Distance(face,x))).ToArray();
-            if(measured.Length==0)throw new CadValidationException("Up to next found no target material in the extrusion direction.");
+            if(measured.Length==0)throw CadMessage.Failure("Kernel.UpToNextNoTargetMaterial","Up to next found no target material in the extrusion direction.");
             double nearest=measured.Min(x=>x.Distance);double tolerance=Math.Max(1e-6,length*1e-9);
             var kept=measured.Where(x=>x.Distance<=nearest+tolerance).Select(x=>x.Solid).ToArray();
             if(options.Operation==ExtrusionOperation.Fuse&&kept.Any(x=>Distance(endFace,x)<=tolerance))
-                throw new CadValidationException("Up to next found no target face ahead of the profile.");
+                throw CadMessage.Failure("Kernel.UpToNextNoTargetFace","Up to next found no target face ahead of the profile.");
             token.ThrowIfCancellationRequested();
             using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();
             builder.MakeCompound(compound);foreach(var solid in kept)builder.Add(compound,solid);
@@ -215,12 +216,12 @@ public sealed partial class OcctGeometryKernel:IExtrusionLimitResolver
         using var check=TopologySnapshot.Create(result);
         int solids=check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         double after=result.InspectVolumeProperties().Mass;
-        if(source is null?solids==0||after<=1e-9:solids!=1)throw new CadValidationException("Extrusion must leave exactly one target solid.");
+        if(source is null?solids==0||after<=1e-9:solids!=1)throw CadMessage.Failure("Kernel.ExtrusionMustLeaveOneTarget","Extrusion must leave exactly one target solid.");
         if(source is not null)
         {
             double before=source.InspectVolumeProperties().Mass;
             if((options.Operation==ExtrusionOperation.Cut?before-after:after-before)<=Math.Max(1e-9,before*1e-12))
-                throw new CadValidationException("Extrusion did not change the target material.");
+                throw CadMessage.Failure("Kernel.ExtrusionDidNotChangeTarget","Extrusion did not change the target material.");
         }
         if(ExtrusionWithHistory(recipe,source,tool,after,assets,token) is {} traced)return traced;
         using var stored=OcctGeometryBridge.StoreShape(result,assets,adaptiveVolume:recipe.Profile.RequiresExactRegionInspection);

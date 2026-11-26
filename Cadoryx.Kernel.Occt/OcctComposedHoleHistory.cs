@@ -36,7 +36,7 @@ public sealed partial class OcctGeometryKernel
                 head=EvaluateBoolean(new(BooleanOperation.Cut,[recipe.Source,tool.Geometry]),assets,token);
             }
             using var shaft=EvaluateHole(Shaft(recipe,head.Geometry),assets,token);
-            if(shaft.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("A hole must leave one valid solid.");
+            if(shaft.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.HoleMustLeaveOneSolid","A hole must leave one valid solid.");
             return FinishComposedDrilling(shaft,[head.TopologyHistory,shaft.TopologyHistory],assets,token);
         }
         finally{head?.Dispose();}

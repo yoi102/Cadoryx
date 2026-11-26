@@ -33,12 +33,12 @@ public sealed partial class OcctGeometryKernel
                 {
                     var curve=original.Curves[0];var shifted=curve.Offset(Math.Sign(original.Measure().SignedArea)*outward);
                     var regularity=SketchCurveRegularity2d.Inspect(shifted);
-                    if(!regularity.IsCertified)throw new ArgumentException("Single closed offset regularity is not certified: "+regularity.Diagnostic);
+                    if(!regularity.IsCertified)throw new CadMessage("Kernel.OffsetRegularityNotCertified","Single closed offset regularity is not certified: "+regularity.Diagnostic,regularity.Diagnostic).On(new ArgumentException("Single closed offset regularity is not certified: "+regularity.Diagnostic));
                     RejectRegionCircularCollapse(curve,shifted);
                     var chain=SketchExpressionChain2d.CreateOrdered([shifted],true,1e-7);
                     double before=original.Measure().SignedArea,after=chain.Measure().SignedArea;
                     if(before*after<=0||(Math.Abs(after)-Math.Abs(before))*outward<=0)
-                        throw new ArgumentException("Single closed offset crosses an area collapse or lacks monotonic area.");
+                        throw new CadMessage("Kernel.OffsetAreaCollapse","Single closed offset crosses an area collapse or lacks monotonic area.").On(new ArgumentException("Single closed offset crosses an area collapse or lacks monotonic area."));
                     boundary=new(chain,[new(shifted,SketchExpressionOffsetSegmentKind.Parallel,new[]{0})],[]);
                 }
                 else
@@ -78,7 +78,7 @@ public sealed partial class OcctGeometryKernel
             {
                 using var face=result.Profiles[i].CreateFace(SketchPlane.XY);
                 if(!face.GetValidationReport(true,true).IsValid||!face.GetSelfInterferenceReport().IsClear)
-                    throw new ArgumentException("The actual filled native component has invalid geometry or self-interference.");
+                    throw new CadMessage("Kernel.OffsetFilledComponentInvalid","The actual filled native component has invalid geometry or self-interference.").On(new ArgumentException("The actual filled native component has invalid geometry or self-interference."));
                 faceArea+=Math.Abs(face.InspectAdaptiveProperties(MassPropertyKind.Area,1e-12).Properties.Mass);
             }
             catch(Exception error) when(error is ArgumentException or InvalidOperationException || error.Data["OCCT.Native.StandardFailure"] is true)
@@ -99,7 +99,7 @@ public sealed partial class OcctGeometryKernel
             return primitive.MajorRadius+snapshot.Nodes.Where(n=>n.Kind==SketchNativeCurveKind.Offset).Sum(n=>n.SignedOffset)*orientation;
         }
         double before=Radius(original),after=Radius(shifted);
-        if(Math.Abs(after)<=1e-7||before*after<=0)throw new ArgumentException("Circular offset crosses a zero-radius collapse.");
+        if(Math.Abs(after)<=1e-7||before*after<=0)throw new CadMessage("Kernel.CircularOffsetZeroRadius","Circular offset crosses a zero-radius collapse.").On(new ArgumentException("Circular offset crosses a zero-radius collapse."));
     }
     private static void RequireRegionSeparation(IReadOnlyList<SketchExpressionChain2d> loops,string phase)
     {
@@ -118,7 +118,7 @@ public sealed partial class OcctGeometryKernel
     }
     private static CadValidationException RegionOffsetRejected(string phase,int first,int second,string message)
     {
-        var error=new CadValidationException("Exact region offset rejected: "+message);
+        var error=CadMessage.Failure("Kernel.RegionOffsetRejected","Exact region offset rejected: "+message,message);
         error.Data["RegionOffset.Failure"]=phase;error.Data["RegionOffset.FirstLoopIndex"]=first;error.Data["RegionOffset.SecondLoopIndex"]=second;
         return error;
     }

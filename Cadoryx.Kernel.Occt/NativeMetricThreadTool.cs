@@ -4,6 +4,7 @@ using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Sketches;
 using Cadoryx.NativeOcct.Surfaces;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.Db;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -25,13 +26,13 @@ internal static class NativeMetricThreadTool
         if(!double.IsFinite(nominalDiameter)||!double.IsFinite(pilotDiameter)||!double.IsFinite(pitch)||!double.IsFinite(length)||
             nominalDiameter<=0||pilotDiameter<=0||pilotDiameter>=nominalDiameter||pitch<=0||hand is not (1 or -1)||
             length<pitch||length/pitch>MaximumTurns)
-            throw new InvalidOperationException("Modeled internal threads require finite positive dimensions, one to 64 pitches of length and an explicit hand.");
+            throw new CadMessage("Kernel.ThreadInternalDimensionsInvalid","Modeled internal threads require finite positive dimensions, one to 64 pitches of length and an explicit hand.").On(new InvalidOperationException("Modeled internal threads require finite positive dimensions, one to 64 pitches of length and an explicit hand."));
         double major=nominalDiameter/2,pilot=pilotDiameter/2;
         double basicMinor=major-5*Math.Sqrt(3)*pitch/16;
         double inner=Math.Min(basicMinor,pilot)-.02*pitch;
         double halfRoot=pitch/16,halfInner=halfRoot+(major-inner)/Math.Sqrt(3);
         if(inner<=0||halfInner>=.5*pitch||pilot<=inner||pilot>=major)
-            throw new InvalidOperationException("The selected pilot does not support the bounded basic thread profile without overlapping turns.");
+            throw new CadMessage("Kernel.ThreadPilotUnsupported","The selected pilot does not support the bounded basic thread profile without overlapping turns.").On(new InvalidOperationException("The selected pilot does not support the bounded basic thread profile without overlapping turns."));
         token.ThrowIfCancellationRequested();
         double radius=(inner+major)/2,span=length+2*pitch;
         using var support=SurfaceModeling.CreateAnalyticFace(AnalyticSurfaceKind.Cylinder,SketchPlane.XY,
@@ -56,10 +57,10 @@ internal static class NativeMetricThreadTool
         token.ThrowIfCancellationRequested();
         using var sweep=plan.Build();
         if(sweep.Diagnostics.ApproximationError is not {} error||!double.IsFinite(error)||error>Tolerance)
-            throw new InvalidOperationException("Native thread sweep has no acceptable approximation-error evidence.");
+            throw new CadMessage("Kernel.ThreadSweepNoApproximationEvidence","Native thread sweep has no acceptable approximation-error evidence.").On(new InvalidOperationException("Native thread sweep has no acceptable approximation-error evidence."));
         var swept=sweep.RequireShape();
         if(!swept.IsValid||swept.GetTopologySummary().UniqueCounts.SolidCount!=1)
-            throw new InvalidOperationException("Native thread sweep must be one valid solid.");
+            throw new CadMessage("Kernel.ThreadSweepNotOneSolid","Native thread sweep must be one valid solid.").On(new InvalidOperationException("Native thread sweep must be one valid solid."));
         token.ThrowIfCancellationRequested();
         using var envelopeMaker=new global::OCCT.BRepPrimAPI_MakeCylinder(major+.1*pitch,length);
         using var envelope=envelopeMaker.Shape();
@@ -67,10 +68,10 @@ internal static class NativeMetricThreadTool
         var tool=clipped.RequireShape();var topology=tool.GetTopologySummary();
         double maximum=Math.Max(topology.VertexTolerance.Maximum,Math.Max(topology.EdgeTolerance.Maximum,topology.FaceTolerance.Maximum));
         if(!topology.IsValid||topology.UniqueCounts.SolidCount!=1||!double.IsFinite(maximum)||maximum>1e-5)
-            throw new InvalidOperationException("Clipped thread cutter failed solid validity or its 1e-5 mm topology tolerance limit.");
+            throw new CadMessage("Kernel.ThreadCutterInvalid","Clipped thread cutter failed solid validity or its 1e-5 mm topology tolerance limit.").On(new InvalidOperationException("Clipped thread cutter failed solid validity or its 1e-5 mm topology tolerance limit."));
         token.ThrowIfCancellationRequested();
         if(!tool.GetSelfInterferenceReport().IsClear)
-            throw new InvalidOperationException("Clipped thread cutter has self-interference or unresolved native analysis faults.");
+            throw new CadMessage("Kernel.ThreadCutterSelfInterference","Clipped thread cutter has self-interference or unresolved native analysis faults.").On(new InvalidOperationException("Clipped thread cutter has self-interference or unresolved native analysis faults."));
         token.ThrowIfCancellationRequested();
         proof=new(major,pilot,pitch,length,pitch/8,Math.PI/3,error,maximum);
         // Independent owned topology copy survives every temporary owner above.

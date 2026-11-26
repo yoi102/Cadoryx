@@ -40,7 +40,7 @@ public static partial class OcctGeometryBridge
     /// <summary>Root and members belong to this one decoded graph. File import never proves original capture.</summary>
     public static BrepReferenceRestoreResult ReadReferencedShape(GeometryAssetRef geometry,IAssetStore assets)
     {
-        geometry.Validate();var references=geometry.SerializedReferences??throw new CadValidationException("No stored native reference evidence; explicitly select the current graph.");
+        geometry.Validate();var references=geometry.SerializedReferences??throw CadMessage.Failure("Kernel.NoStoredReferenceEvidence","No stored native reference evidence; explicitly select the current graph.");
         using var boundary=assets.Acquire(geometry.AssetId);using var table=assets.Acquire(references.TableAssetId);
         var referenceFormat=references.Format??AssetFormatPolicy.Inspect(table.Content.Span);
         AssetFormatPolicy.RequireReferenceTable(referenceFormat);AssetFormatPolicy.VerifyPayload(referenceFormat,table.Content.Span);
@@ -55,13 +55,13 @@ public static partial class OcctGeometryBridge
         if((uint)referenceIndex>=(uint)graph.Members.Count)throw new ArgumentOutOfRangeException(nameof(referenceIndex));
         int actual=NativeTopologyEditing.FindTopologyIndex(graph.Root,graph.Members[referenceIndex]);
         if(actual<0||actual!=graph.Report.Rows[referenceIndex].DecodedTopologyIndex)
-            throw new CadValidationException("Stored reference is not an actual member of this decoded root.");
+            throw CadMessage.Failure("Kernel.StoredReferenceNotInRoot","Stored reference is not an actual member of this decoded root.");
         return actual;
     }
     public static BrepOccurrenceRestoreResult ReadOccurrenceShape(GeometryAssetRef geometry,IAssetStore assets,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();geometry.Validate();
-        var occurrences=geometry.SerializedOccurrences??throw new CadValidationException("No complete stored current occurrence graph; explicitly select current geometry.");
+        var occurrences=geometry.SerializedOccurrences??throw CadMessage.Failure("Kernel.NoStoredOccurrenceGraph","No complete stored current occurrence graph; explicitly select current geometry.");
         using var boundary=assets.Acquire(geometry.AssetId);using var table=assets.Acquire(occurrences.TableAssetId);
         var format=geometry.Format??AssetFormatPolicy.Inspect(boundary.Content.Span);
         AssetFormatPolicy.RequireBRep(format);AssetFormatPolicy.VerifyPayload(format,boundary.Content.Span);
@@ -77,7 +77,7 @@ public static partial class OcctGeometryBridge
         token.ThrowIfCancellationRequested();expected.Validate();
         if(current.Id!=expectedDocument||!current.Bodies.TryGetValue(body,out var selected)||selected.Geometry!=expected||
             selected.Producer is {} producer&&(!current.Features.TryGetValue(producer,out var feature)||feature.IsStale||feature.IsSuppressed))
-            throw new CadValidationException("Occurrence selection is foreign or stale; select the current body explicitly.");
+            throw CadMessage.Failure("Kernel.OccurrenceSelectionStale","Occurrence selection is foreign or stale; select the current body explicitly.");
         using var graph=ReadOccurrenceShape(expected,assets,token);var member=graph.Resolve(path);
         try{token.ThrowIfCancellationRequested();return member;}catch{member?.Dispose();throw;}
     }
@@ -94,7 +94,7 @@ public static partial class OcctGeometryBridge
         Action<BrepOccurrenceReport>? captureEvidence=null)
     {
         ArgumentNullException.ThrowIfNull(shape);ArgumentNullException.ThrowIfNull(assets);token.ThrowIfCancellationRequested();
-        if(!NativeBrep.IsValid(shape))throw new CadValidationException("Cannot retain invalid geometry as an occurrence capture fallback.");
+        if(!NativeBrep.IsValid(shape))throw CadMessage.Failure("Kernel.InvalidGeometryNoCaptureFallback","Cannot retain invalid geometry as an occurrence capture fallback.");
         BrepOccurrenceSnapshot snapshot;
         try{snapshot=BrepOccurrenceSnapshot.Capture(shape,token);}
         catch(ArgumentException error)
@@ -165,7 +165,7 @@ public static partial class OcctGeometryBridge
         int solids=NativeBrep.CountUnique(shape,OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         bool empty=vertices==0&&edges==0&&faces==0;
         double topologyMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
-        if(!empty&&!NativeBrep.IsValid(shape))throw new CadValidationException("OCCT produced invalid topology.");
+        if(!empty&&!NativeBrep.IsValid(shape))throw CadMessage.Failure("Kernel.OcctInvalidTopology","OCCT produced invalid topology.");
         double validityMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;start=Stopwatch.GetTimestamp();
         var kind=empty?BodyKind.Empty:solids==1?BodyKind.Solid:solids>1?BodyKind.Compound:faces>0?BodyKind.Sheet:BodyKind.Wire;
         Bounds3d box;
@@ -211,7 +211,7 @@ public static partial class OcctGeometryBridge
         var z=new Vector3d(t.Value(1,3),t.Value(2,3),t.Value(3,3));
         if(Math.Abs(x.Length-1)>1e-7||Math.Abs(y.Length-1)>1e-7||Math.Abs(z.Length-1)>1e-7||
             Math.Abs(x.Dot(y))>1e-7||Math.Abs(x.Cross(y).Dot(z)-1)>1e-7)
-            throw new NotSupportedException("Scaled or mirrored assembly placements must be baked before import.");
+            throw new CadMessage("Kernel.ScaledPlacementsMustBeBaked","Scaled or mirrored assembly placements must be baked before import.").On(new NotSupportedException("Scaled or mirrored assembly placements must be baked before import."));
         double a=x.X,b=y.X,c=z.X,d=x.Y,e=y.Y,f=z.Y,g=x.Z,h=y.Z,i=z.Z;
         Quaterniond q;
         double trace=a+e+i;

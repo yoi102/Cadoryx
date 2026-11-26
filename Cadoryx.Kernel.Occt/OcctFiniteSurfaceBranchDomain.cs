@@ -19,7 +19,7 @@ public sealed partial class OcctGeometryKernel
         var bounds=SurfaceFrameBounds(independent,proof.Frame);
         bool far=requested==ExtrusionSurfaceBranch.Far;
         if(far?bounds.Max.Z<=1e-6:bounds.Min.Z>=-1e-6)
-            throw new CadValidationException("The original finite face has no material on the explicitly selected analytic branch.");
+            throw CadMessage.Failure("Kernel.BranchHasNoMaterial","The original finite face has no material on the explicitly selected analytic branch.");
         double margin=Math.Max(1,proof.Radius*1e-6);
         double minimumZ=far?0:bounds.Min.Z-margin;
         double maximumZ=far?bounds.Max.Z+margin:0;
@@ -28,7 +28,7 @@ public sealed partial class OcctGeometryKernel
         double height=maximumZ-minimumZ;
         CadGuard.Finite(width,depth,height,minimumZ);
         if(width<=0||depth<=0||height<=0)
-            throw new CadValidationException("The exact branch domain has degenerate bounds.");
+            throw CadMessage.Failure("Kernel.BranchDomainDegenerate","The exact branch domain has degenerate bounds.");
         using var localBoxMaker=new global::OCCT.BRepPrimAPI_MakeBox(width,depth,height);
         using var localBox=localBoxMaker.Shape();
         using var placement=OcctGeometryBridge.ToNative(proof.Frame*
@@ -40,7 +40,7 @@ public sealed partial class OcctGeometryKernel
         {
             token.ThrowIfCancellationRequested();
             if(FiniteSurfaceArea(branch)<=1e-8)
-                throw new CadValidationException("The original finite face does not cover any selected branch material.");
+                throw CadMessage.Failure("Kernel.FaceCoversNoBranchMaterial","The original finite face does not cover any selected branch material.");
             return branch;
         }
         catch{branch?.Dispose();throw;}

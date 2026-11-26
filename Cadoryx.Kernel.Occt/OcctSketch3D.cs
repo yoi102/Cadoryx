@@ -20,9 +20,9 @@ public sealed partial class OcctGeometryKernel
         using var wire=Sketch3DWire(recipe,token);
         double length=wire.InspectProperties(MassPropertyKind.Length).Mass;
         if(recipe.Curve==Sketch3DCurve.Polyline&&Math.Abs(length-recipe.PolylineLength)>Math.Max(1e-6,length*1e-9))
-            throw new CadValidationException($"The 3D sketch wire length {length:0.######} differs from its definition {recipe.PolylineLength:0.######}.");
+            throw CadMessage.Failure("Kernel.Sketch3DWireLengthDiffers",$"The 3D sketch wire length {length:0.######} differs from its definition {recipe.PolylineLength:0.######}.",length,recipe.PolylineLength);
         using var stored=OcctGeometryBridge.StoreShape(wire,assets);
-        if(stored.Geometry.Kind!=BodyKind.Wire)throw new CadValidationException("The 3D sketch did not produce a wire.");
+        if(stored.Geometry.Kind!=BodyKind.Wire)throw CadMessage.Failure("Kernel.Sketch3DNoWire","The 3D sketch did not produce a wire.");
         int edges=Count(wire,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
         return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
             [new("SKETCH3D.PATH",FormattableString.Invariant($"{edges} edges, length {length:0.###} mm{(recipe.Closed?", closed":"")}{(recipe.BendRadius>0?$", {recipe.Bends().Length} bends of R {recipe.BendRadius:0.###}":"")}.")),
@@ -61,7 +61,7 @@ public sealed partial class OcctGeometryKernel
             }
             using var maker=new global::OCCT.BRepBuilderAPI_MakeWire();
             foreach(var edge in edges){using var native=global::OCCT.TopoDSFunctions.Edge(edge);maker.Add(native);}
-            if(!maker.IsDone())throw new CadValidationException("The 3D sketch edges do not form one connected path.");
+            if(!maker.IsDone())throw CadMessage.Failure("Kernel.Sketch3DEdgesNotConnected","The 3D sketch edges do not form one connected path.");
             return maker.Wire();
         }
         finally{foreach(var edge in edges)edge.Dispose();}
@@ -77,7 +77,7 @@ public sealed partial class OcctGeometryKernel
             if(index<0)return null;
             var chord=at==0?points[1]-points[0]:points[n-1]-points[n-2];
             double along=index switch{0=>chord.X,1=>chord.Y,_=>chord.Z};
-            if(Math.Abs(along)<=1e-9*Math.Max(1,chord.Length))throw new CadValidationException($"The end tangent at point {at+1} is square to the spline there, so its direction is not defined.");
+            if(Math.Abs(along)<=1e-9*Math.Max(1,chord.Length))throw CadMessage.Failure("Kernel.EndTangentSquareToSpline",$"The end tangent at point {at+1} is square to the spline there, so its direction is not defined.",at+1);
             return new Vector3d(index==0?Math.Sign(along):0,index==1?Math.Sign(along):0,index==2?Math.Sign(along):0);
         }
         var first=Tangent(0);var last=Tangent(n-1);
@@ -91,7 +91,7 @@ public sealed partial class OcctGeometryKernel
             {
                 if(wanted is not {} w)return;
                 var t=edge.EvaluateEdge(parameter).Tangent;
-                if(new Vector3d(t.X,t.Y,t.Z).Normalized().Dot(w)<1-1e-9)throw new CadValidationException("The spline does not follow its end tangent.");
+                if(new Vector3d(t.X,t.Y,t.Z).Normalized().Dot(w)<1-1e-9)throw CadMessage.Failure("Kernel.SplineNotFollowingEndTangent","The spline does not follow its end tangent.");
             }
             Check(first,curve.FirstParameter());Check(last,curve.LastParameter());
             return edge;
@@ -123,7 +123,7 @@ public sealed partial class OcctGeometryKernel
         var wires=path.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
         try
         {
-            if(wires.Length!=1)throw new CadValidationException("The pipe path must be a single wire.");
+            if(wires.Length!=1)throw CadMessage.Failure("Kernel.PipePathNotSingleWire","The pipe path must be a single wire.");
             var spine=wires[0];
             var (start,tangent)=PathStart(spine);
             // Sharp corners are joined with mitred (right-corner) transitions, which keep the section area: volume stays section × length.
@@ -146,9 +146,9 @@ public sealed partial class OcctGeometryKernel
                 double expected=recipe.SectionArea*length,actual=pipe.InspectVolumeProperties().Mass;
                 // A swept section keeps its area along a G1 path, so the volume is section × path length (the sweep is approximated).
                 if(Math.Abs(actual-expected)>expected*1e-4)
-                    throw new CadValidationException($"The pipe does not follow its path cleanly ({actual:0.###} vs {expected:0.###} mm³); the path bends more tightly than the pipe radius.");
+                    throw CadMessage.Failure("Kernel.PipeNotFollowingPath",$"The pipe does not follow its path cleanly ({actual:0.###} vs {expected:0.###} mm³); the path bends more tightly than the pipe radius.",actual,expected);
                 using var stored=OcctGeometryBridge.StoreShape(pipe,assets);
-                if(stored.Geometry.Kind!=BodyKind.Solid)throw new CadValidationException("The pipe is not one solid.");
+                if(stored.Geometry.Kind!=BodyKind.Solid)throw CadMessage.Failure("Kernel.PipeNotOneSolid","The pipe is not one solid.");
                 return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),
                     [new("PIPE.SWEEP",FormattableString.Invariant($"Pipe Ø{recipe.OuterDiameter:0.###}{(recipe.Wall>0?$" × {recipe.Wall:0.###}":"")} along {length:0.###} mm.")),
                      new("HISTORY.UNSUPPORTED","Pipe topology history is not composed; reselect final topology explicitly.")]);

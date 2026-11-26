@@ -20,7 +20,7 @@ internal static class OcctBodyEdits
             using var transform=new global::OCCT.gp_Trsf();transform.SetScale(point,factor);
             // A scale cannot live in a location: copy the geometry.
             using var maker=new global::OCCT.BRepBuilderAPI_Transform(source,transform,true,false);
-            if(!maker.IsDone())throw new CadValidationException("The body could not be scaled.");
+            if(!maker.IsDone())throw CadMessage.Failure("Kernel.BodyScaleFailed","The body could not be scaled.");
             return maker.Shape();
         }
     }
@@ -47,9 +47,9 @@ internal static class OcctBodyEdits
             using var common=new global::OCCT.BRepAlgoAPI_Common(source,space);
             using var progress=new global::OCCT.Message_ProgressRange();
             common.Build(progress);
-            if(!common.IsDone())throw new CadValidationException("The body could not be split by this plane.");
+            if(!common.IsDone())throw CadMessage.Failure("Kernel.BodySplitByPlaneFailed","The body could not be split by this plane.");
             var result=common.Shape();
-            if(result.IsNull()){result.Dispose();throw new CadValidationException("The body could not be split by this plane.");}
+            if(result.IsNull()){result.Dispose();throw CadMessage.Failure("Kernel.BodySplitByPlaneFailed","The body could not be split by this plane.");}
             // A side with no material (the plane misses the body, after an upstream change say) is an empty result, as other
             // features give, so recompute goes on; the Split command itself refuses a plane that does not cut. Sheets split too.
             return result;
@@ -177,7 +177,7 @@ internal static class OcctWallEdits
         try
         {
             var sides=faces.Where(f=>!IsCap(f,normal)).ToArray();
-            if(sides.Length==0)throw new CadValidationException("The body has no side faces to draft.");
+            if(sides.Length==0)throw CadMessage.Failure("Kernel.DraftNoSideFaces","The body has no side faces to draft.");
             using var at=new global::OCCT.gp_Pnt(origin.X,origin.Y,origin.Z);using var n=new global::OCCT.gp_Dir(normal.X,normal.Y,normal.Z);
             using var plane=new global::OCCT.gp_Pln(at,n);
             var draft=new global::OCCT.BRepOffsetAPI_DraftAngle(source);
@@ -186,10 +186,10 @@ internal static class OcctWallEdits
                 foreach(var face in sides)
                 {
                     draft.Add(face,n,angle,plane,true);
-                    if(!draft.AddDone())throw new CadValidationException("This draft angle cannot be applied to every side face; try a smaller angle.");
+                    if(!draft.AddDone())throw CadMessage.Failure("Kernel.DraftAngleNotApplicable","This draft angle cannot be applied to every side face; try a smaller angle.");
                 }
                 draft.Build();
-                if(!draft.IsDone())throw new CadValidationException("The draft could not be built; try a smaller angle.");
+                if(!draft.IsDone())throw CadMessage.Failure("Kernel.DraftBuildFailed","The draft could not be built; try a smaller angle.");
                 var drafted=draft.Shape();step=HistoryStep.Of(draft,source).Owns(draft);return drafted;
             }
             catch{draft.Dispose();throw;}
@@ -204,9 +204,9 @@ internal static class OcctWallEdits
         try
         {
             using(var progress=new global::OCCT.Message_ProgressRange())common.Build(progress);
-            if(!common.IsDone())throw new CadValidationException("The body could not be split by this plane.");
+            if(!common.IsDone())throw CadMessage.Failure("Kernel.BodySplitByPlaneFailed","The body could not be split by this plane.");
             var result=common.Shape();
-            if(result.IsNull()){result.Dispose();throw new CadValidationException("The body could not be split by this plane.");}
+            if(result.IsNull()){result.Dispose();throw CadMessage.Failure("Kernel.BodySplitByPlaneFailed","The body could not be split by this plane.");}
             step=HistoryStep.Of(common,source,space).Owns(common);return result;
         }
         catch{common.Dispose();throw;}
@@ -225,7 +225,7 @@ internal static class OcctWallEdits
     {
         {
             var (_,normal)=Plane(recipe.NeutralPlane);
-            using(var whole=TopologySnapshot.Create(source))if(whole.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw new CadValidationException("A stepped draft needs one solid.");
+            using(var whole=TopologySnapshot.Create(source))if(whole.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.SteppedDraftNeedsOneSolid","A stepped draft needs one solid.");
             RequirePrismatic(source,normal);
             RigidTransform3d At(double height)=>recipe.NeutralPlane with{Translation=recipe.NeutralPlane.Translation+normal*height};
             var starts=new[]{double.NegativeInfinity}.Concat(recipe.Steps.Select(s=>s.Height)).ToArray();var angles=new[]{recipe.AngleRadians}.Concat(recipe.Steps.Select(s=>s.AngleRadians)).ToArray();
@@ -243,12 +243,12 @@ internal static class OcctWallEdits
                         void Cut(double at,bool above){var cut=SplitTraced(piece,At(at),above,out var step);piece.Dispose();piece=cut;branch=branch.Then(step);}
                         if(i>0)Cut(starts[i],true);if(i+1<starts.Length)Cut(starts[i+1],false);
                         using var solids=new global::OCCT.TopExp_Explorer(piece,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHAPE);
-                        if(!solids.More())throw new CadValidationException("A draft step lies outside the body.");
-                        using var solid=solids.Current();solids.Next();if(solids.More())throw new CadValidationException("A draft step cuts the body into separate pieces.");
+                        if(!solids.More())throw CadMessage.Failure("Kernel.DraftStepOutsideBody","A draft step lies outside the body.");
+                        using var solid=solids.Current();solids.Next();if(solids.More())throw CadMessage.Failure("Kernel.DraftStepSplitsBody","A draft step cuts the body into separate pieces.");
                         double angle=angles[i];var neutral=At(height);
                         if(recipe.Continuous&&Math.Abs(leaned)>1e-12)
                         {
-                            if(Math.Abs(angle)<1e-9)throw new CadValidationException("A continuous stepped draft cannot go on upright after a lean; give the step a small angle or use ledges.");
+                            if(Math.Abs(angle)<1e-9)throw CadMessage.Failure("Kernel.SteppedDraftUprightAfterLean","A continuous stepped draft cannot go on upright after a lean; give the step a small angle or use ledges.");
                             // The undrafted wall is where this lean would have started: that plane keeps its section.
                             neutral=At(height-leaned/Math.Tan(angle));
                         }
@@ -257,7 +257,7 @@ internal static class OcctWallEdits
                         {
                             using var upright=new Shape(solid);drafted=SideDraftTraced(upright,neutral,angle,out var step);branch=branch.Then(step);
                         }
-                        if(!NativeBrep.IsValid(drafted))throw new CadValidationException("A draft step gives an invalid piece; try smaller angles.");
+                        if(!NativeBrep.IsValid(drafted))throw CadMessage.Failure("Kernel.DraftStepInvalidPiece","A draft step gives an invalid piece; try smaller angles.");
                         expected+=Volume(drafted);
                         if(i+1<starts.Length)leaned+=(starts[i+1]-height)*Math.Tan(angle);
                         if(result is null)result=new Shape(drafted);
@@ -267,7 +267,7 @@ internal static class OcctWallEdits
                 }
                 using var check=TopologySnapshot.Create(result!);
                 if(check.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1||Math.Abs(Volume(result!)-expected)>Math.Max(1e-6,expected*1e-8))
-                    throw new CadValidationException("The draft steps do not join into one solid; try smaller angles.");
+                    throw CadMessage.Failure("Kernel.DraftStepsNotJoined","The draft steps do not join into one solid; try smaller angles.");
                 var history=HistoryStep.Union(branches);branches.Clear();
                 foreach(var join in joins)history=history.Then(join);
                 joins.Clear();
@@ -289,7 +289,7 @@ internal static class OcctWallEdits
                 for(int i=0;i<=8;i++)for(int j=0;j<=2;j++)
                 {
                     var n=face.EvaluateFace(u1+(u2-u1)*i/8,v1+(v2-v1)*j/2).Normal;double length=Math.Sqrt(n.X*n.X+n.Y*n.Y+n.Z*n.Z);
-                    if(length>0&&Math.Abs(n.X*normal.X+n.Y*normal.Y+n.Z*normal.Z)/length>1e-7)throw new CadValidationException("A stepped draft needs sides that run straight along the pull direction.");
+                    if(length>0&&Math.Abs(n.X*normal.X+n.Y*normal.Y+n.Z*normal.Z)/length>1e-7)throw CadMessage.Failure("Kernel.SteppedDraftNeedsStraightSides","A stepped draft needs sides that run straight along the pull direction.");
                 }
             }
         }
@@ -304,13 +304,13 @@ internal static class OcctWallEdits
             try
             {
                 var caps=faces.Where(f=>IsCap(f,normal)).Cast<Shape>().ToArray();
-                if(caps.Length==0)throw new CadValidationException("The body has no end faces to open for a thin wall.");
+                if(caps.Length==0)throw CadMessage.Failure("Kernel.ThinWallNoEndFaces","The body has no end faces to open for a thin wall.");
                 // The thick-solid algorithm needs the solid itself, not a compound holding it.
                 using var solids=new global::OCCT.TopExp_Explorer(source,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID,global::OCCT.TopAbs_ShapeEnum.TopAbs_SHAPE);
-                if(!solids.More())throw new CadValidationException("A thin wall needs a solid body.");
+                if(!solids.More())throw CadMessage.Failure("Kernel.ThinWallNeedsSolid","A thin wall needs a solid body.");
                 using var solid=solids.Current();
                 try{return solid.MakeThickSolid(caps,-thickness);}
-                catch(InvalidOperationException){throw new CadValidationException("The wall is too thick for this profile; try a thinner wall.");}
+                catch(InvalidOperationException){throw CadMessage.Failure("Kernel.ThinWallTooThick","The wall is too thick for this profile; try a thinner wall.");}
             }
             finally{foreach(var f in faces)f.Dispose();}
         }
@@ -328,14 +328,14 @@ internal static class OcctWallEdits
             // Join-based thickening (sharp edges meet by intersection), then OCCT shape healing.
             offset.Initialize(source,thickness,1e-7,global::OCCT.BRepOffset_Mode.BRepOffset_Skin,false,false,global::OCCT.GeomAbs_JoinType.GeomAbs_Intersection,true,false);
             using(var progress=new global::OCCT.Message_ProgressRange())offset.MakeOffsetShape(progress);
-            if(!offset.IsDone())throw new CadValidationException($"The surface cannot be thickened by {thickness:0.###} mm (OCCT offset error {offset.Error()}).");
+            if(!offset.IsDone())throw CadMessage.Failure("Kernel.ThickenFailed",$"The surface cannot be thickened by {thickness:0.###} mm (OCCT offset error {offset.Error()}).",thickness,offset.Error());
             using var raw=offset.Shape();
             // Thickening leaves tolerance and orientation defects that OCCT's own shape healing repairs.
             fix=global::OCCT.Handle_ShapeFix_Shape.Create(raw);
             fix.SetPrecision(1e-7);fix.SetMaxTolerance(1e-4);
             using(var progress=new global::OCCT.Message_ProgressRange())fix.Perform(progress);
             var healed=fix.Shape();
-            if(!NativeBrep.IsValid(healed)){healed.Dispose();throw new CadValidationException($"Thickening by {thickness:0.###} mm gives a self-intersecting solid here; try a smaller thickness or the other side.");}
+            if(!NativeBrep.IsValid(healed)){healed.Dispose();throw CadMessage.Failure("Kernel.ThickenSelfIntersects",$"Thickening by {thickness:0.###} mm gives a self-intersecting solid here; try a smaller thickness or the other side.",thickness);}
             var context=fix.Context();
             IReadOnlyList<Shape> Follow(global::OCCT.NCollection_List_TopoDS_Shape list)
             {

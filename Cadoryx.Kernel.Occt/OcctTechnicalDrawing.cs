@@ -20,20 +20,20 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
         IReadOnlyList<SectionHatchPattern>? sectionHatchPatterns=null)
     {
         if(!Enum.IsDefined(kind)||!double.IsFinite(sectionOffsetMm)||Math.Abs(sectionOffsetMm)>1e9)
-            throw new CadValidationException("Invalid drawing projection.");
+            throw CadMessage.Failure("Kernel.DrawingProjectionInvalid","Invalid drawing projection.");
         if(kind==DrawingViewKind.Section&&sectionNormal is not {} normal)
-            throw new CadValidationException("Section projection needs a cutting plane.");
+            throw CadMessage.Failure("Kernel.SectionProjectionNeedsPlane","Section projection needs a cutting plane.");
         if(sectionNormal is {} n&&Math.Abs(n.Length-1)>1e-8)
-            throw new CadValidationException("Section normal must be unit length.");
+            throw CadMessage.Failure("Kernel.SectionNormalNotUnit","Section normal must be unit length.");
         if(!double.IsFinite(sectionHatchSpacingMm)||sectionHatchSpacingMm<=0||sectionHatchSpacingMm>1e9)
-            throw new CadValidationException("Section hatch spacing must be finite and positive.");
+            throw CadMessage.Failure("Kernel.SectionHatchSpacingInvalid","Section hatch spacing must be finite and positive.");
         var inputs=ReviewInputs(instances,1,256);
         var patterns=sectionHatchPatterns?.ToArray()??inputs.Select((_,index)=>
             new SectionHatchPattern(index%2==0?45:135,sectionHatchSpacingMm)).ToArray();
         if(patterns.Length!=inputs.Length||patterns.Any(p=>p is null||
            !double.IsFinite(p.AngleDegrees)||p.AngleDegrees is <0 or >=180||
            !double.IsFinite(p.SpacingMm)||p.SpacingMm<=0||p.SpacingMm>1e9))
-            throw new CadValidationException("Invalid source-aligned section hatch patterns.");
+            throw CadMessage.Failure("Kernel.BrokenOutHatchPatternsInvalid","Invalid source-aligned section hatch patterns.");
         return Run(() =>
         {
             if(drawingExecutor is {} executor)
@@ -51,7 +51,7 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
                     DrawingViewKind.Isometric=>DrawingProjection.Isometric,
                     DrawingViewKind.Section or DrawingViewKind.Auxiliary=>new(new(0,0,0),new(sectionNormal!.Value.X,sectionNormal.Value.Y,sectionNormal.Value.Z),
                         Math.Abs(sectionNormal.Value.Z)<.9?new(0,0,1):new(0,1,0)),
-                    _=>throw new CadValidationException("Unsupported drawing projection.")
+                    _=>throw CadMessage.Failure("Kernel.DrawingProjectionUnsupported","Unsupported drawing projection.")
                 };
                 if(kind==DrawingViewKind.Section)
                 {
@@ -87,12 +87,12 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
             {
                 if(line.Points.Count<2)continue;
                 points+=line.Points.Count;
-                if(strokes.Count>=100000||points>1000000)throw new CadValidationException("Drawing projection exceeds its polyline budget.");
+                if(strokes.Count>=100000||points>1000000)throw CadMessage.Failure("Kernel.DrawingProjectionPolylineBudget","Drawing projection exceeds its polyline budget.");
                 var coordinates=ImmutableArray.CreateBuilder<Point2d>(line.Points.Count);
                 foreach(var point in line.Points)
                 {
                     if(!double.IsFinite(point.X)||!double.IsFinite(point.Y))
-                        throw new CadValidationException("Drawing projection contains a non-finite point.");
+                        throw CadMessage.Failure("Kernel.DrawingProjectionNonFinitePoint","Drawing projection contains a non-finite point.");
                     coordinates.Add(new(point.X,point.Y));
                     minX=Math.Min(minX,point.X);maxX=Math.Max(maxX,point.X);
                     minY=Math.Min(minY,point.Y);maxY=Math.Max(maxY,point.Y);
@@ -100,7 +100,7 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
                 strokes.Add(new(kind,layer.Visibility==DrawingVisibility.Hidden,coordinates.ToImmutable(),line.Closed));
             }
         }
-        if(strokes.Count==0)throw new CadValidationException("Projection has no visible or hidden geometry.");
+        if(strokes.Count==0)throw CadMessage.Failure("Kernel.ProjectionNoGeometry","Projection has no visible or hidden geometry.");
         return new(strokes.ToImmutable(),new(minX,minY),new(maxX,maxY));
     }
 }

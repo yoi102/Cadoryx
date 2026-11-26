@@ -26,7 +26,7 @@ public sealed partial class OcctGeometryKernel
                 if(samples.Count>0)length+=double.Hypot(p.X-samples[^1].P.X,p.Y-samples[^1].P.Y);
                 samples.Add((p,t.Length>1e-12?t.Normalized():samples.Count>0?samples[^1].T:new Vector3d(1,0,0),length));
             }
-        if(length<1e-7)throw new CadValidationException("The pattern curve has no length.");
+        if(length<1e-7)throw CadMessage.Failure("Kernel.PatternCurveNoLength","The pattern curve has no length.");
         var first=samples[0].P;var last=samples[^1].P;
         bool closed=double.Hypot(first.X-last.X,first.Y-last.Y)<1e-7;
         // A closed curve spreads the copies all the way round; an open one puts the last copy at its end.
@@ -131,7 +131,7 @@ public sealed partial class OcctGeometryKernel
             double size=new Vector3d(bounds.Maximum.X-bounds.Minimum.X,bounds.Maximum.Y-bounds.Minimum.Y,bounds.Maximum.Z-bounds.Minimum.Z).Length;
             var points=recipe.Path.Curves.Select(c=>c.Start).Append(recipe.Path.Curves[^1].End).ToArray();
             double lines=recipe.Path.Curves.Sum(c=>double.Hypot(c.End.X-c.Start.X,c.End.Y-c.Start.Y));
-            if(lines<1e-7)throw new CadValidationException("The rib lines have no length.");
+            if(lines<1e-7)throw CadMessage.Failure("Kernel.RibLinesNoLength","The rib lines have no length.");
             double reach=10*(size+lines)+100;
             static Vector3d Direction(Point2d a,Point2d b)=>new Vector3d(b.X-a.X,b.Y-a.Y,0).Normalized();
             var firstDirection=Direction(points[0],points[1]);var lastDirection=Direction(points[^2],points[^1]);
@@ -152,7 +152,7 @@ public sealed partial class OcctGeometryKernel
             }
             polygon.Close();using var wire=polygon.Wire();
             using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,true);
-            if(!faceMaker.IsDone())throw new CadValidationException("The rib lines cross themselves; draw them as one simple chain.");
+            if(!faceMaker.IsDone())throw CadMessage.Failure("Kernel.RibLinesSelfCrossing","The rib lines cross themselves; draw them as one simple chain.");
             using var face=faceMaker.Face();
             var normal=plane.Rotation.Rotate(Vector3d.UnitZ)*recipe.Thickness;
             using var vector=new global::OCCT.gp_Vec(normal.X,normal.Y,normal.Z);
@@ -173,11 +173,11 @@ public sealed partial class OcctGeometryKernel
                 }
                 solid.Dispose();
             }
-            if(rib is null)throw new CadValidationException("The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.");
+            if(rib is null)throw CadMessage.Failure("Kernel.RibLinesMustRunOutsideBody","The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.");
             {
                 var ribBounds=rib.GetBoundingBox();
                 double extent=new Vector3d(ribBounds.Maximum.X-ribBounds.Minimum.X,ribBounds.Maximum.Y-ribBounds.Minimum.Y,ribBounds.Maximum.Z-ribBounds.Minimum.Z).Length;
-                if(extent>2*(size+lines)){rib.Dispose();throw new CadValidationException("The body does not close the rib off on that side; flip the side or extend the lines to the body.");}
+                if(extent>2*(size+lines)){rib.Dispose();throw CadMessage.Failure("Kernel.RibNotClosedByBody","The body does not close the rib off on that side; flip the side or extend the lines to the body.");}
                 return rib;
             }
         }
