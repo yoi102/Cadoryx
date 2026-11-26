@@ -16,11 +16,11 @@ public static class TechnicalDrawingDxf
     public static void Write(DocumentSnapshot snapshot,string path)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        if(snapshot.DrawingSheets.Count==0)throw new CadValidationException("There are no drawing sheets to export.");
+        if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null))
-            throw new CadValidationException("Refresh or reselect stale drawing references before DXF export.");
+            throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferences","Refresh or reselect stale drawing references before DXF export.");
         var text=Create(snapshot);
         var full=Path.GetFullPath(path);var temp=full+".tmp";
         File.WriteAllText(temp,text,new UTF8Encoding(false));File.Move(temp,full,true);

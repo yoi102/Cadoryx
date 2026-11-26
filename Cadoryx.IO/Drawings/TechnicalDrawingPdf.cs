@@ -13,14 +13,14 @@ public static class TechnicalDrawingPdf
     public static void Write(DocumentSnapshot snapshot,string path)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        if(snapshot.DrawingSheets.Count==0)throw new CadValidationException("There are no drawing sheets to export.");
+        if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
-            throw new CadValidationException("Refresh or reselect stale drawing references before PDF export.");
+            throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBefore","Refresh or reselect stale drawing references before PDF export.");
         if(GlobalFontSettings.FontResolver is null)
             GlobalFontSettings.FontResolver=new DrawingFontResolver();
         using var pdf=new PdfDocument();
@@ -53,7 +53,7 @@ public static class TechnicalDrawingPdf
                         part.Family,XUnit.FromMillimeter(sizeMm).Point,XFontStyleEx.Regular)).Width);
                     double available=XUnit.FromMillimeter(maxWidth).Point;
                     if(width>available)sizeMm*=available/width;
-                    if(sizeMm<1.5)throw new CadValidationException("A title block field is too long to print legibly. Shorten the field.");
+                    if(sizeMm<1.5)throw CadMessage.Failure("IO.TitleBlockFieldTooLong","A title block field is too long to print legibly. Shorten the field.");
                 }
                 foreach(var part in runs)
                 {
@@ -99,7 +99,7 @@ public static class TechnicalDrawingPdf
             var candidates=faceName switch{"drawing-cjk"=>new[]{"simhei.ttf","simsunb.ttf","segoeui.ttf"},
                 "drawing-symbols"=>new[]{"seguisym.ttf"},_=>new[]{"segoeui.ttf"}};
             var path=candidates.Select(file=>Path.Combine(fontFolder,file)).FirstOrDefault(File.Exists)??
-                throw new FileNotFoundException("No compatible system font is available for drawing PDF export.");
+                throw new CadMessage("IO.NoCompatibleSystemFontAvailable","No compatible system font is available for drawing PDF export.").As(t=>new FileNotFoundException(t));
             return File.ReadAllBytes(path);
         }
     }

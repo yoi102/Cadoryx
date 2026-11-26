@@ -12,6 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AbsoluteOutputPathRequired" xml:space="preserve">
+    <value>需要绝对输出路径。</value>
+  </data>
+  <data name="IO.AbsoluteTemplatePathRequired" xml:space="preserve">
+    <value>需要绝对模板路径。</value>
+  </data>
   <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
     <value>旧版架构中存在高级拉伸。</value>
   </data>
@@ -156,8 +162,35 @@
   <data name="IO.CustomWorkPlanePayloadNot" xml:space="preserve">
     <value>自定义工作平面数据与其类型不匹配。</value>
   </data>
+  <data name="IO.DWGFileHoldsNumberNot" xml:space="preserve">
+    <value>DWG 文件包含非有限数值。</value>
+  </data>
+  <data name="IO.DWGFileReadBackDiffers" xml:space="preserve">
+    <value>回读的 DWG 文件与图纸不一致。</value>
+  </data>
+  <data name="IO.DWGFileReadBackNot" xml:space="preserve">
+    <value>回读的 DWG 文件单位不是 mm。</value>
+  </data>
+  <data name="IO.DWGFileTooLarge" xml:space="preserve">
+    <value>DWG 文件过大。</value>
+  </data>
+  <data name="IO.DWGLengthUnitNotSupported" xml:space="preserve">
+    <value>不支持 DWG 长度单位 {0}。</value>
+  </data>
+  <data name="IO.DWGRadiusRatioPositive" xml:space="preserve">
+    <value>DWG 半径或比例必须为正。</value>
+  </data>
+  <data name="IO.DeclaredUnitDiffersMeasuredFile" xml:space="preserve">
+    <value>声明的单位与实测文件不一致。</value>
+  </data>
   <data name="IO.DeferredPayloadMissing" xml:space="preserve">
     <value>缺少延迟数据。</value>
+  </data>
+  <data name="IO.DeliveryFileHashMismatch" xml:space="preserve">
+    <value>交付文件哈希不匹配：{0}</value>
+  </data>
+  <data name="IO.DeliveryFileSizeMismatch" xml:space="preserve">
+    <value>交付文件大小不匹配。</value>
   </data>
   <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
     <value>图纸制造数据与其声明不匹配。</value>
@@ -176,6 +209,9 @@
   </data>
   <data name="IO.DrawingSurfaceFinishSymbolsRequire" xml:space="preserve">
     <value>图纸表面粗糙度符号需要显式能力声明。</value>
+  </data>
+  <data name="IO.DrawingTemplateExceeds128KiB" xml:space="preserve">
+    <value>图纸模板超过 128 KiB。</value>
   </data>
   <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
     <value>图纸焊接符号需要显式能力声明。</value>
@@ -213,8 +249,20 @@
   <data name="IO.DuplicateUnknownFeatureBinding" xml:space="preserve">
     <value>特征绑定重复或未知。</value>
   </data>
+  <data name="IO.DwgNotRead" xml:space="preserve">
+    <value>无法读取 DWG 文件：{0}</value>
+  </data>
+  <data name="IO.DwgNotReadCompletely" xml:space="preserve">
+    <value>无法完整读取 DWG 文件：{0}</value>
+  </data>
+  <data name="IO.DwgWriterNotWriteEverything" xml:space="preserve">
+    <value>DWG 写入器未能写入全部内容：{0}</value>
+  </data>
   <data name="IO.EmptyConfigurationPartition" xml:space="preserve">
     <value>配置分区为空。</value>
+  </data>
+  <data name="IO.EmptyDrawingTemplate" xml:space="preserve">
+    <value>图纸模板为空。</value>
   </data>
   <data name="IO.EmptyDuplicateMalformedGuidedModeling" xml:space="preserve">
     <value>引导建模报告条目为空、重复或格式错误。</value>
@@ -225,11 +273,20 @@
   <data name="IO.EmptyDuplicateTrailingMalformedMaterial" xml:space="preserve">
     <value>材质外观为空、重复、末尾有多余数据或格式错误。</value>
   </data>
+  <data name="IO.EmptyExchangeReport" xml:space="preserve">
+    <value>交换报告为空。</value>
+  </data>
   <data name="IO.EmptyLoftOptions" xml:space="preserve">
     <value>放样选项为空。</value>
   </data>
   <data name="IO.EmptyMachiningPartition" xml:space="preserve">
     <value>加工分区为空。</value>
+  </data>
+  <data name="IO.EmptyManifest" xml:space="preserve">
+    <value>清单为空。</value>
+  </data>
+  <data name="IO.EmptyMeasurementReport" xml:space="preserve">
+    <value>实测报告为空。</value>
   </data>
   <data name="IO.EmptyMechanismPartition" xml:space="preserve">
     <value>机构分区为空。</value>
@@ -288,6 +345,9 @@
   <data name="IO.ExactDatumGeometryDiffersGeometry" xml:space="preserve">
     <value>精确基准几何与其几何表记录不一致。</value>
   </data>
+  <data name="IO.ExactDrawingTemplateMissing" xml:space="preserve">
+    <value>缺少精确的图纸模板。</value>
+  </data>
   <data name="IO.ExactExpressionAuthorsCannotAppear" xml:space="preserve">
     <value>精确表达式设计不能出现在旧版文档架构中。</value>
   </data>
@@ -297,6 +357,15 @@
   <data name="IO.ExactExpressionPayloadExceedsBounded" xml:space="preserve">
     <value>精确表达式数据超出其字节上限。</value>
   </data>
+  <data name="IO.ExchangeMeasurementRequiresZipOutput" xml:space="preserve">
+    <value>交换实测需要 .zip 输出。</value>
+  </data>
+  <data name="IO.ExchangeReportDiffersDeliveryManifest" xml:space="preserve">
+    <value>交换报告与交付清单不一致。</value>
+  </data>
+  <data name="IO.ExchangeReportTooLarge" xml:space="preserve">
+    <value>交换报告过大。</value>
+  </data>
   <data name="IO.ExpandedAssetExceedsDeclaredLength" xml:space="preserve">
     <value>解压后的资源超出声明的长度。</value>
   </data>
@@ -305,6 +374,9 @@
   </data>
   <data name="IO.ExpandedMixedProfileLegacyFeatures" xml:space="preserve">
     <value>旧版特征架构中存在扩展的混合轮廓。</value>
+  </data>
+  <data name="IO.ExpectedDeliveryExtension" xml:space="preserve">
+    <value>交付文件的扩展名应为 {0}</value>
   </data>
   <data name="IO.ExpectedOneSource" xml:space="preserve">
     <value>应只有一个来源。</value>
@@ -375,6 +447,9 @@
   <data name="IO.FeatureSuppressionLegacySchema" xml:space="preserve">
     <value>旧版架构中存在特征抑制。</value>
   </data>
+  <data name="IO.FileGenerationReportedError" xml:space="preserve">
+    <value>文件生成报告了错误：{0}</value>
+  </data>
   <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
     <value>文件使用了 {0}，但未声明。</value>
   </data>
@@ -432,6 +507,9 @@
   <data name="IO.IncompleteRegionOutput" xml:space="preserve">
     <value>区域输出不完整。</value>
   </data>
+  <data name="IO.InconsistentObservedDefinitionGroup" xml:space="preserve">
+    <value>观测到的定义组不一致。</value>
+  </data>
   <data name="IO.InvalidAnalyticalContourLawPayload" xml:space="preserve">
     <value>解析轮廓规律数据无效。</value>
   </data>
@@ -465,11 +543,41 @@
   <data name="IO.InvalidDeferredPayloadLength" xml:space="preserve">
     <value>延迟数据长度无效。</value>
   </data>
+  <data name="IO.InvalidDeliveryArchiveEntriesSize" xml:space="preserve">
+    <value>交付归档条目或大小无效。</value>
+  </data>
+  <data name="IO.InvalidDeliveryManifest" xml:space="preserve">
+    <value>交付清单无效。</value>
+  </data>
   <data name="IO.InvalidDirectedPathSourcePayload" xml:space="preserve">
     <value>有向路径源数据无效。</value>
   </data>
   <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
     <value>有向扫掠路径数量无效。</value>
+  </data>
+  <data name="IO.InvalidDrawingTemplate" xml:space="preserve">
+    <value>图纸模板无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeBodyPMIObservations" xml:space="preserve">
+    <value>交换实体或 PMI 观测无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeGraphObservation" xml:space="preserve">
+    <value>交换图观测无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeMassProperties" xml:space="preserve">
+    <value>交换质量属性无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeMeasurementEntriesSizes" xml:space="preserve">
+    <value>交换实测条目或大小无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeMeasurementReportIdentity" xml:space="preserve">
+    <value>交换实测报告的标识或基础无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeObservationCounts" xml:space="preserve">
+    <value>交换观测计数无效。</value>
+  </data>
+  <data name="IO.InvalidExchangeOccurrenceDepthBody" xml:space="preserve">
+    <value>交换实例深度或实体数量无效。</value>
   </data>
   <data name="IO.InvalidExpressionContactRecord" xml:space="preserve">
     <value>表达式接触记录无效。</value>
@@ -500,6 +608,9 @@
   </data>
   <data name="IO.InvalidFaceMovePayload" xml:space="preserve">
     <value>面移动数据无效。</value>
+  </data>
+  <data name="IO.InvalidFileOperationOptions" xml:space="preserve">
+    <value>文件操作或选项无效。</value>
   </data>
   <data name="IO.InvalidGuidedAuthoringPayloadKind" xml:space="preserve">
     <value>引导设计数据/类型无效。</value>
@@ -543,11 +654,20 @@
   <data name="IO.InvalidMaterialAppearanceIdentityLength" xml:space="preserve">
     <value>材质外观标识或长度无效。</value>
   </data>
+  <data name="IO.InvalidMeasuredComparisonsEntry" xml:space="preserve">
+    <value>实测比较或条目无效。</value>
+  </data>
+  <data name="IO.InvalidMeasurementReportJSON" xml:space="preserve">
+    <value>实测报告 JSON 无效。</value>
+  </data>
   <data name="IO.InvalidMixedProfileExtrusion" xml:space="preserve">
     <value>混合轮廓拉伸无效。</value>
   </data>
   <data name="IO.InvalidOccurrenceGeometryRevisionSchema" xml:space="preserve">
     <value>实例几何修订/架构无效。</value>
+  </data>
+  <data name="IO.InvalidOutputExtensionFor" xml:space="preserve">
+    <value>{0} 的输出扩展名无效。</value>
   </data>
   <data name="IO.InvalidOversizedDatumBook" xml:space="preserve">
     <value>基准集无效或过大。</value>
@@ -641,6 +761,9 @@
   </data>
   <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
     <value>旧版特征架构中存在岛。</value>
+  </data>
+  <data name="IO.KernelNoNativeExchangeObservation" xml:space="preserve">
+    <value>内核没有原生交换观测服务。</value>
   </data>
   <data name="IO.LegacyAssemblyArraySectionContains" xml:space="preserve">
     <value>旧版装配阵列节包含未声明的镜像数据。</value>
@@ -873,6 +996,12 @@
   <data name="IO.ManifestDocumentIdentityMismatch" xml:space="preserve">
     <value>清单与文档标识不匹配。</value>
   </data>
+  <data name="IO.ManifestPayloadDiffersDeclaredOptions" xml:space="preserve">
+    <value>清单数据与声明的选项不一致。</value>
+  </data>
+  <data name="IO.ManifestTooLarge" xml:space="preserve">
+    <value>清单过大。</value>
+  </data>
   <data name="IO.MaterialAppearancePartitionRequiresActual" xml:space="preserve">
     <value>材质外观分区需要实际的外观。</value>
   </data>
@@ -884,6 +1013,21 @@
   </data>
   <data name="IO.MaterialEngineeringPropertiesRequireDeclared" xml:space="preserve">
     <value>材质工程属性需要其声明的能力和必需节。</value>
+  </data>
+  <data name="IO.MeasuredExchangeFileChangedDuring" xml:space="preserve">
+    <value>实测的交换文件在重新导入期间发生了变化。</value>
+  </data>
+  <data name="IO.MeasuredExchangeHashMismatch" xml:space="preserve">
+    <value>实测的交换文件哈希不匹配。</value>
+  </data>
+  <data name="IO.MeasuredExchangeSizeMismatch" xml:space="preserve">
+    <value>实测的交换文件大小不匹配。</value>
+  </data>
+  <data name="IO.MeasurementFormatsDifferOptions" xml:space="preserve">
+    <value>实测格式与选项不一致。</value>
+  </data>
+  <data name="IO.MeasurementReportTooLarge" xml:space="preserve">
+    <value>实测报告过大。</value>
   </data>
   <data name="IO.MechanismPartitionRequiresJointsRelations" xml:space="preserve">
     <value>机构分区需要关节或关系。</value>
@@ -911,6 +1055,12 @@
   </data>
   <data name="IO.MissingDatumCoordinate" xml:space="preserve">
     <value>缺少基准坐标。</value>
+  </data>
+  <data name="IO.MissingDeliveryFile" xml:space="preserve">
+    <value>缺少交付文件。</value>
+  </data>
+  <data name="IO.MissingDeliveryManifest" xml:space="preserve">
+    <value>缺少交付清单。</value>
   </data>
   <data name="IO.MissingDocumentSection" xml:space="preserve">
     <value>缺少文档节。</value>
@@ -990,6 +1140,12 @@
   <data name="IO.MissingMaterialHatchRule" xml:space="preserve">
     <value>缺少材质剖面线规则。</value>
   </data>
+  <data name="IO.MissingMeasuredExchangeFile" xml:space="preserve">
+    <value>缺少实测的交换文件。</value>
+  </data>
+  <data name="IO.MissingMeasurementReport" xml:space="preserve">
+    <value>缺少实测报告。</value>
+  </data>
   <data name="IO.MissingMigration" xml:space="preserve">
     <value>缺少 {0} 节从版本 {1} 起的迁移。</value>
   </data>
@@ -1059,8 +1215,17 @@
   <data name="IO.NewTemplateLibrarySheetContent" xml:space="preserve">
     <value>旧版图纸节中存在新的模板库或图纸内容。</value>
   </data>
+  <data name="IO.NoCompatibleSystemFontAvailable" xml:space="preserve">
+    <value>没有可用于图纸 PDF 导出的兼容系统字体。</value>
+  </data>
+  <data name="IO.NoDrawingSheetsExport" xml:space="preserve">
+    <value>没有可导出的图纸。</value>
+  </data>
   <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
     <value>没有可用的有效恢复快照。{0}</value>
+  </data>
+  <data name="IO.NoncanonicalObservedDefinitionGroups" xml:space="preserve">
+    <value>观测到的定义组不是规范形式。</value>
   </data>
   <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
     <value>曲线表达式数据为空。</value>
@@ -1110,6 +1275,9 @@
   <data name="IO.NullSection" xml:space="preserve">
     <value>节为空。</value>
   </data>
+  <data name="IO.ObservationGraphSummaryCountsDiffer" xml:space="preserve">
+    <value>观测图与汇总计数不一致。</value>
+  </data>
   <data name="IO.OccurrenceDeclarationMissingForeignMixed" xml:space="preserve">
     <value>实例声明缺失、来自外部，或与独立的旧版捕获混用。</value>
   </data>
@@ -1157,6 +1325,9 @@
   </data>
   <data name="IO.OpeningSavingRepetitionPresentationRequires" xml:space="preserve">
     <value>打开或保存镜像/阵列显示需要完整的内核重放验证。</value>
+  </data>
+  <data name="IO.OutputExistsReplacementNotRequested" xml:space="preserve">
+    <value>输出已存在；未请求替换。</value>
   </data>
   <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
     <value>参数绑定表超出上限。</value>
@@ -1215,6 +1386,15 @@
   <data name="IO.RecoverySessionUseAnotherCadoryx" xml:space="preserve">
     <value>此恢复会话正被另一个 Cadoryx 进程使用。</value>
   </data>
+  <data name="IO.RefreshReselectStaleDrawingReferences" xml:space="preserve">
+    <value>导出 DXF 前，请刷新或重新选择过期的图纸引用。</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferencesBefore" xml:space="preserve">
+    <value>导出 PDF 前，请刷新或重新选择过期的图纸引用。</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferencesBeforeDWG" xml:space="preserve">
+    <value>导出 DWG 前，请刷新或重新选择过期的图纸引用。</value>
+  </data>
   <data name="IO.RegionArrayBudgetExceeded" xml:space="preserve">
     <value>区域数组超出上限。</value>
   </data>
@@ -1269,6 +1449,9 @@
   <data name="IO.RevolutionCannotContainAnotherModeling" xml:space="preserve">
     <value>旋转不能包含其他建模操作的数据。</value>
   </data>
+  <data name="IO.SelectLeastOneExchangeFormat" xml:space="preserve">
+    <value>请至少选择一种用于实测的交换格式。</value>
+  </data>
   <data name="IO.SheetMetalBendRadiiMissing" xml:space="preserve">
     <value>缺少钣金折弯半径。</value>
   </data>
@@ -1286,6 +1469,9 @@
   </data>
   <data name="IO.SketchRegistryExceedsTableBudget" xml:space="preserve">
     <value>草图注册表超出其表上限。</value>
+  </data>
+  <data name="IO.SketchTakesUpDWGEntities" xml:space="preserve">
+    <value>一个草图最多接受 {0} 个 DWG 图元。</value>
   </data>
   <data name="IO.SolidOffsetLegacyFeatureSchema" xml:space="preserve">
     <value>旧版特征架构中出现实体偏移。</value>
@@ -1329,6 +1515,9 @@
   <data name="IO.SymbolicLinksNotSupported" xml:space="preserve">
     <value>不支持符号链接。</value>
   </data>
+  <data name="IO.TemplateIdentityRequiredOnlyTemplate" xml:space="preserve">
+    <value>仅在导出模板时需要模板标识。</value>
+  </data>
   <data name="IO.TextureFormatProvenanceDiffersAsset" xml:space="preserve">
     <value>纹理格式/来源信息与资源目录不一致。</value>
   </data>
@@ -1340,6 +1529,9 @@
   </data>
   <data name="IO.ThreePointArcLegacySketches" xml:space="preserve">
     <value>旧版草图架构中出现三点圆弧。</value>
+  </data>
+  <data name="IO.TitleBlockFieldTooLong" xml:space="preserve">
+    <value>标题栏字段过长，无法清晰打印。请缩短该字段。</value>
   </data>
   <data name="IO.TooManyCircularHoles" xml:space="preserve">
     <value>圆孔过多。</value>
@@ -1515,6 +1707,9 @@
   <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
     <value>未知的区域节版本。</value>
   </data>
+  <data name="IO.UnknownReportOutput" xml:space="preserve">
+    <value>未知的报告输出。</value>
+  </data>
   <data name="IO.UnknownSketchConstraint" xml:space="preserve">
     <value>未知的草图约束：{0}</value>
   </data>
@@ -1553,6 +1748,9 @@
   </data>
   <data name="IO.UnsupportedDrawingManufacturingPartition" xml:space="preserve">
     <value>不支持的图纸制造分区。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingTemplateVersion" xml:space="preserve">
+    <value>不支持该图纸模板版本。</value>
   </data>
   <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
     <value>不支持的椭圆轴。</value>

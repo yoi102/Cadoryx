@@ -12,6 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="IO.AbsoluteOutputPathRequired" xml:space="preserve">
+    <value>An absolute output path is required.</value>
+  </data>
+  <data name="IO.AbsoluteTemplatePathRequired" xml:space="preserve">
+    <value>An absolute template path is required.</value>
+  </data>
   <data name="IO.AdvancedExtrusionLegacySchema" xml:space="preserve">
     <value>Advanced extrusion in legacy schema.</value>
   </data>
@@ -156,8 +162,35 @@
   <data name="IO.CustomWorkPlanePayloadNot" xml:space="preserve">
     <value>Custom work plane payload does not match its kind.</value>
   </data>
+  <data name="IO.DWGFileHoldsNumberNot" xml:space="preserve">
+    <value>The DWG file holds a number that is not finite.</value>
+  </data>
+  <data name="IO.DWGFileReadBackDiffers" xml:space="preserve">
+    <value>The DWG file that was read back differs from the drawing.</value>
+  </data>
+  <data name="IO.DWGFileReadBackNot" xml:space="preserve">
+    <value>The DWG file that was read back is not in millimetres.</value>
+  </data>
+  <data name="IO.DWGFileTooLarge" xml:space="preserve">
+    <value>The DWG file is too large.</value>
+  </data>
+  <data name="IO.DWGLengthUnitNotSupported" xml:space="preserve">
+    <value>The DWG length unit {0} is not supported.</value>
+  </data>
+  <data name="IO.DWGRadiusRatioPositive" xml:space="preserve">
+    <value>A DWG radius or ratio must be positive.</value>
+  </data>
+  <data name="IO.DeclaredUnitDiffersMeasuredFile" xml:space="preserve">
+    <value>The declared unit differs from the measured file.</value>
+  </data>
   <data name="IO.DeferredPayloadMissing" xml:space="preserve">
     <value>Deferred payload missing.</value>
+  </data>
+  <data name="IO.DeliveryFileHashMismatch" xml:space="preserve">
+    <value>Delivery file hash mismatch: {0}</value>
+  </data>
+  <data name="IO.DeliveryFileSizeMismatch" xml:space="preserve">
+    <value>Delivery file size mismatch.</value>
   </data>
   <data name="IO.DrawingManufacturingDataNotMatch" xml:space="preserve">
     <value>Drawing manufacturing data does not match its declaration.</value>
@@ -176,6 +209,9 @@
   </data>
   <data name="IO.DrawingSurfaceFinishSymbolsRequire" xml:space="preserve">
     <value>Drawing surface finish symbols require their explicit capability declaration.</value>
+  </data>
+  <data name="IO.DrawingTemplateExceeds128KiB" xml:space="preserve">
+    <value>Drawing template exceeds 128 KiB.</value>
   </data>
   <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
     <value>Drawing weld symbols require their explicit capability declaration.</value>
@@ -213,8 +249,20 @@
   <data name="IO.DuplicateUnknownFeatureBinding" xml:space="preserve">
     <value>Duplicate or unknown feature binding.</value>
   </data>
+  <data name="IO.DwgNotRead" xml:space="preserve">
+    <value>The DWG file could not be read: {0}</value>
+  </data>
+  <data name="IO.DwgNotReadCompletely" xml:space="preserve">
+    <value>The DWG file could not be read completely: {0}</value>
+  </data>
+  <data name="IO.DwgWriterNotWriteEverything" xml:space="preserve">
+    <value>The DWG writer could not write everything: {0}</value>
+  </data>
   <data name="IO.EmptyConfigurationPartition" xml:space="preserve">
     <value>Empty configuration partition.</value>
+  </data>
+  <data name="IO.EmptyDrawingTemplate" xml:space="preserve">
+    <value>Empty drawing template.</value>
   </data>
   <data name="IO.EmptyDuplicateMalformedGuidedModeling" xml:space="preserve">
     <value>Empty, duplicate or malformed guided modeling report entries.</value>
@@ -225,11 +273,20 @@
   <data name="IO.EmptyDuplicateTrailingMalformedMaterial" xml:space="preserve">
     <value>Empty, duplicate, trailing or malformed material appearances.</value>
   </data>
+  <data name="IO.EmptyExchangeReport" xml:space="preserve">
+    <value>Empty exchange report.</value>
+  </data>
   <data name="IO.EmptyLoftOptions" xml:space="preserve">
     <value>Empty loft options.</value>
   </data>
   <data name="IO.EmptyMachiningPartition" xml:space="preserve">
     <value>Empty machining partition.</value>
+  </data>
+  <data name="IO.EmptyManifest" xml:space="preserve">
+    <value>Empty manifest.</value>
+  </data>
+  <data name="IO.EmptyMeasurementReport" xml:space="preserve">
+    <value>Empty measurement report.</value>
   </data>
   <data name="IO.EmptyMechanismPartition" xml:space="preserve">
     <value>Empty mechanism partition.</value>
@@ -288,6 +345,9 @@
   <data name="IO.ExactDatumGeometryDiffersGeometry" xml:space="preserve">
     <value>Exact datum geometry differs from its geometry table record.</value>
   </data>
+  <data name="IO.ExactDrawingTemplateMissing" xml:space="preserve">
+    <value>Exact drawing template is missing.</value>
+  </data>
   <data name="IO.ExactExpressionAuthorsCannotAppear" xml:space="preserve">
     <value>Exact expression authors cannot appear under a legacy document schema.</value>
   </data>
@@ -297,6 +357,15 @@
   <data name="IO.ExactExpressionPayloadExceedsBounded" xml:space="preserve">
     <value>Exact expression payload exceeds its bounded byte contract.</value>
   </data>
+  <data name="IO.ExchangeMeasurementRequiresZipOutput" xml:space="preserve">
+    <value>Exchange measurement requires a .zip output.</value>
+  </data>
+  <data name="IO.ExchangeReportDiffersDeliveryManifest" xml:space="preserve">
+    <value>Exchange report differs from delivery manifest.</value>
+  </data>
+  <data name="IO.ExchangeReportTooLarge" xml:space="preserve">
+    <value>Exchange report is too large.</value>
+  </data>
   <data name="IO.ExpandedAssetExceedsDeclaredLength" xml:space="preserve">
     <value>Expanded asset exceeds declared length.</value>
   </data>
@@ -305,6 +374,9 @@
   </data>
   <data name="IO.ExpandedMixedProfileLegacyFeatures" xml:space="preserve">
     <value>Expanded mixed profile in legacy features schema.</value>
+  </data>
+  <data name="IO.ExpectedDeliveryExtension" xml:space="preserve">
+    <value>Expected delivery extension {0}</value>
   </data>
   <data name="IO.ExpectedOneSource" xml:space="preserve">
     <value>Expected one source.</value>
@@ -375,6 +447,9 @@
   <data name="IO.FeatureSuppressionLegacySchema" xml:space="preserve">
     <value>Feature suppression in legacy schema.</value>
   </data>
+  <data name="IO.FileGenerationReportedError" xml:space="preserve">
+    <value>File generation reported an error: {0}</value>
+  </data>
   <data name="IO.FileUsesWithoutDeclaring" xml:space="preserve">
     <value>The file uses {0} without declaring it.</value>
   </data>
@@ -432,6 +507,9 @@
   <data name="IO.IncompleteRegionOutput" xml:space="preserve">
     <value>Incomplete region output.</value>
   </data>
+  <data name="IO.InconsistentObservedDefinitionGroup" xml:space="preserve">
+    <value>Inconsistent observed definition group.</value>
+  </data>
   <data name="IO.InvalidAnalyticalContourLawPayload" xml:space="preserve">
     <value>Invalid analytical contour law payload.</value>
   </data>
@@ -465,11 +543,41 @@
   <data name="IO.InvalidDeferredPayloadLength" xml:space="preserve">
     <value>Invalid deferred payload length.</value>
   </data>
+  <data name="IO.InvalidDeliveryArchiveEntriesSize" xml:space="preserve">
+    <value>Invalid delivery archive entries or size.</value>
+  </data>
+  <data name="IO.InvalidDeliveryManifest" xml:space="preserve">
+    <value>Invalid delivery manifest.</value>
+  </data>
   <data name="IO.InvalidDirectedPathSourcePayload" xml:space="preserve">
     <value>Invalid directed path source payload.</value>
   </data>
   <data name="IO.InvalidDirectedSweepPathCount" xml:space="preserve">
     <value>Invalid directed sweep path count.</value>
+  </data>
+  <data name="IO.InvalidDrawingTemplate" xml:space="preserve">
+    <value>Invalid drawing template.</value>
+  </data>
+  <data name="IO.InvalidExchangeBodyPMIObservations" xml:space="preserve">
+    <value>Invalid exchange body or PMI observations.</value>
+  </data>
+  <data name="IO.InvalidExchangeGraphObservation" xml:space="preserve">
+    <value>Invalid exchange graph observation.</value>
+  </data>
+  <data name="IO.InvalidExchangeMassProperties" xml:space="preserve">
+    <value>Invalid exchange mass properties.</value>
+  </data>
+  <data name="IO.InvalidExchangeMeasurementEntriesSizes" xml:space="preserve">
+    <value>Invalid exchange measurement entries or sizes.</value>
+  </data>
+  <data name="IO.InvalidExchangeMeasurementReportIdentity" xml:space="preserve">
+    <value>Invalid exchange measurement report identity or basis.</value>
+  </data>
+  <data name="IO.InvalidExchangeObservationCounts" xml:space="preserve">
+    <value>Invalid exchange observation counts.</value>
+  </data>
+  <data name="IO.InvalidExchangeOccurrenceDepthBody" xml:space="preserve">
+    <value>Invalid exchange occurrence depth or body count.</value>
   </data>
   <data name="IO.InvalidExpressionContactRecord" xml:space="preserve">
     <value>Invalid expression contact record.</value>
@@ -500,6 +608,9 @@
   </data>
   <data name="IO.InvalidFaceMovePayload" xml:space="preserve">
     <value>Invalid face move payload.</value>
+  </data>
+  <data name="IO.InvalidFileOperationOptions" xml:space="preserve">
+    <value>Invalid file operation or options.</value>
   </data>
   <data name="IO.InvalidGuidedAuthoringPayloadKind" xml:space="preserve">
     <value>Invalid guided authoring payload/kind.</value>
@@ -543,11 +654,20 @@
   <data name="IO.InvalidMaterialAppearanceIdentityLength" xml:space="preserve">
     <value>Invalid material appearance identity or length.</value>
   </data>
+  <data name="IO.InvalidMeasuredComparisonsEntry" xml:space="preserve">
+    <value>Invalid measured comparisons or entry.</value>
+  </data>
+  <data name="IO.InvalidMeasurementReportJSON" xml:space="preserve">
+    <value>Invalid measurement report JSON.</value>
+  </data>
   <data name="IO.InvalidMixedProfileExtrusion" xml:space="preserve">
     <value>Invalid mixed profile extrusion.</value>
   </data>
   <data name="IO.InvalidOccurrenceGeometryRevisionSchema" xml:space="preserve">
     <value>Invalid occurrence geometry revision/schema.</value>
+  </data>
+  <data name="IO.InvalidOutputExtensionFor" xml:space="preserve">
+    <value>Invalid output extension for {0}.</value>
   </data>
   <data name="IO.InvalidOversizedDatumBook" xml:space="preserve">
     <value>Invalid or oversized datum book.</value>
@@ -641,6 +761,9 @@
   </data>
   <data name="IO.IslandsLegacyFeaturesSchema" xml:space="preserve">
     <value>Islands in legacy features schema.</value>
+  </data>
+  <data name="IO.KernelNoNativeExchangeObservation" xml:space="preserve">
+    <value>The kernel has no native exchange observation service.</value>
   </data>
   <data name="IO.LegacyAssemblyArraySectionContains" xml:space="preserve">
     <value>Legacy assembly array section contains undeclared mirror data.</value>
@@ -873,6 +996,12 @@
   <data name="IO.ManifestDocumentIdentityMismatch" xml:space="preserve">
     <value>Manifest/document identity mismatch.</value>
   </data>
+  <data name="IO.ManifestPayloadDiffersDeclaredOptions" xml:space="preserve">
+    <value>Manifest payload differs from declared options.</value>
+  </data>
+  <data name="IO.ManifestTooLarge" xml:space="preserve">
+    <value>Manifest too large.</value>
+  </data>
   <data name="IO.MaterialAppearancePartitionRequiresActual" xml:space="preserve">
     <value>Material appearance partition requires actual appearances.</value>
   </data>
@@ -884,6 +1013,21 @@
   </data>
   <data name="IO.MaterialEngineeringPropertiesRequireDeclared" xml:space="preserve">
     <value>Material engineering properties require their declared capability and required section.</value>
+  </data>
+  <data name="IO.MeasuredExchangeFileChangedDuring" xml:space="preserve">
+    <value>The measured exchange file changed during re-import.</value>
+  </data>
+  <data name="IO.MeasuredExchangeHashMismatch" xml:space="preserve">
+    <value>Measured exchange hash mismatch.</value>
+  </data>
+  <data name="IO.MeasuredExchangeSizeMismatch" xml:space="preserve">
+    <value>Measured exchange size mismatch.</value>
+  </data>
+  <data name="IO.MeasurementFormatsDifferOptions" xml:space="preserve">
+    <value>Measurement formats differ from options.</value>
+  </data>
+  <data name="IO.MeasurementReportTooLarge" xml:space="preserve">
+    <value>Measurement report is too large.</value>
   </data>
   <data name="IO.MechanismPartitionRequiresJointsRelations" xml:space="preserve">
     <value>Mechanism partition requires joints or relations.</value>
@@ -911,6 +1055,12 @@
   </data>
   <data name="IO.MissingDatumCoordinate" xml:space="preserve">
     <value>Missing datum coordinate.</value>
+  </data>
+  <data name="IO.MissingDeliveryFile" xml:space="preserve">
+    <value>Missing delivery file.</value>
+  </data>
+  <data name="IO.MissingDeliveryManifest" xml:space="preserve">
+    <value>Missing delivery manifest.</value>
   </data>
   <data name="IO.MissingDocumentSection" xml:space="preserve">
     <value>Missing document section.</value>
@@ -990,6 +1140,12 @@
   <data name="IO.MissingMaterialHatchRule" xml:space="preserve">
     <value>Missing material hatch rule.</value>
   </data>
+  <data name="IO.MissingMeasuredExchangeFile" xml:space="preserve">
+    <value>Missing measured exchange file.</value>
+  </data>
+  <data name="IO.MissingMeasurementReport" xml:space="preserve">
+    <value>Missing measurement report.</value>
+  </data>
   <data name="IO.MissingMigration" xml:space="preserve">
     <value>Missing {0} migration from {1}.</value>
   </data>
@@ -1059,8 +1215,17 @@
   <data name="IO.NewTemplateLibrarySheetContent" xml:space="preserve">
     <value>New template library or sheet content in legacy drawing section.</value>
   </data>
+  <data name="IO.NoCompatibleSystemFontAvailable" xml:space="preserve">
+    <value>No compatible system font is available for drawing PDF export.</value>
+  </data>
+  <data name="IO.NoDrawingSheetsExport" xml:space="preserve">
+    <value>There are no drawing sheets to export.</value>
+  </data>
   <data name="IO.NoValidRecoverySnapshot" xml:space="preserve">
     <value>No valid recovery snapshot is available. {0}</value>
+  </data>
+  <data name="IO.NoncanonicalObservedDefinitionGroups" xml:space="preserve">
+    <value>Noncanonical observed definition groups.</value>
   </data>
   <data name="IO.NullCurveExpressionPayload" xml:space="preserve">
     <value>Null curve expression payload.</value>
@@ -1110,6 +1275,9 @@
   <data name="IO.NullSection" xml:space="preserve">
     <value>Null section.</value>
   </data>
+  <data name="IO.ObservationGraphSummaryCountsDiffer" xml:space="preserve">
+    <value>Observation graph and summary counts differ.</value>
+  </data>
   <data name="IO.OccurrenceDeclarationMissingForeignMixed" xml:space="preserve">
     <value>Occurrence declaration is missing, foreign or mixed with an independent legacy capture.</value>
   </data>
@@ -1157,6 +1325,9 @@
   </data>
   <data name="IO.OpeningSavingRepetitionPresentationRequires" xml:space="preserve">
     <value>Opening or saving repetition presentation requires complete native replay verification.</value>
+  </data>
+  <data name="IO.OutputExistsReplacementNotRequested" xml:space="preserve">
+    <value>Output exists; replacement was not requested.</value>
   </data>
   <data name="IO.ParameterBindingTableExceedsLimits" xml:space="preserve">
     <value>Parameter binding table exceeds limits.</value>
@@ -1215,6 +1386,15 @@
   <data name="IO.RecoverySessionUseAnotherCadoryx" xml:space="preserve">
     <value>This recovery session is in use by another Cadoryx process.</value>
   </data>
+  <data name="IO.RefreshReselectStaleDrawingReferences" xml:space="preserve">
+    <value>Refresh or reselect stale drawing references before DXF export.</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferencesBefore" xml:space="preserve">
+    <value>Refresh or reselect stale drawing references before PDF export.</value>
+  </data>
+  <data name="IO.RefreshReselectStaleDrawingReferencesBeforeDWG" xml:space="preserve">
+    <value>Refresh or reselect stale drawing references before DWG export.</value>
+  </data>
   <data name="IO.RegionArrayBudgetExceeded" xml:space="preserve">
     <value>Region array budget exceeded.</value>
   </data>
@@ -1269,6 +1449,9 @@
   <data name="IO.RevolutionCannotContainAnotherModeling" xml:space="preserve">
     <value>Revolution cannot contain another modeling operation's payload.</value>
   </data>
+  <data name="IO.SelectLeastOneExchangeFormat" xml:space="preserve">
+    <value>Select at least one exchange format for measurement.</value>
+  </data>
   <data name="IO.SheetMetalBendRadiiMissing" xml:space="preserve">
     <value>Sheet metal bend radii are missing.</value>
   </data>
@@ -1286,6 +1469,9 @@
   </data>
   <data name="IO.SketchRegistryExceedsTableBudget" xml:space="preserve">
     <value>Sketch registry exceeds its table budget.</value>
+  </data>
+  <data name="IO.SketchTakesUpDWGEntities" xml:space="preserve">
+    <value>A sketch takes up to {0} DWG entities.</value>
   </data>
   <data name="IO.SolidOffsetLegacyFeatureSchema" xml:space="preserve">
     <value>Solid offset in legacy feature schema.</value>
@@ -1329,6 +1515,9 @@
   <data name="IO.SymbolicLinksNotSupported" xml:space="preserve">
     <value>Symbolic links are not supported.</value>
   </data>
+  <data name="IO.TemplateIdentityRequiredOnlyTemplate" xml:space="preserve">
+    <value>Template identity is required only for template export.</value>
+  </data>
   <data name="IO.TextureFormatProvenanceDiffersAsset" xml:space="preserve">
     <value>Texture format/provenance differs from the asset catalog.</value>
   </data>
@@ -1340,6 +1529,9 @@
   </data>
   <data name="IO.ThreePointArcLegacySketches" xml:space="preserve">
     <value>Three-point arc in legacy sketches schema.</value>
+  </data>
+  <data name="IO.TitleBlockFieldTooLong" xml:space="preserve">
+    <value>A title block field is too long to print legibly. Shorten the field.</value>
   </data>
   <data name="IO.TooManyCircularHoles" xml:space="preserve">
     <value>Too many circular holes.</value>
@@ -1515,6 +1707,9 @@
   <data name="IO.UnknownRegionSectionVersion" xml:space="preserve">
     <value>Unknown region section version.</value>
   </data>
+  <data name="IO.UnknownReportOutput" xml:space="preserve">
+    <value>Unknown report output.</value>
+  </data>
   <data name="IO.UnknownSketchConstraint" xml:space="preserve">
     <value>Unknown sketch constraint: {0}</value>
   </data>
@@ -1553,6 +1748,9 @@
   </data>
   <data name="IO.UnsupportedDrawingManufacturingPartition" xml:space="preserve">
     <value>Unsupported drawing manufacturing partition.</value>
+  </data>
+  <data name="IO.UnsupportedDrawingTemplateVersion" xml:space="preserve">
+    <value>Unsupported drawing template version.</value>
   </data>
   <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
     <value>Unsupported ellipse axis.</value>

@@ -22,11 +22,11 @@ public static class TechnicalDrawingDwg
     public static void Write(DocumentSnapshot snapshot,string path)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        if(snapshot.DrawingSheets.Count==0)throw new CadValidationException("There are no drawing sheets to export.");
+        if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null))
-            throw new CadValidationException("Refresh or reselect stale drawing references before DWG export.");
+            throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBeforeDWG","Refresh or reselect stale drawing references before DWG export.");
         var bytes=Create(snapshot);var full=Path.GetFullPath(path);var temp=full+".tmp";
         File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);
     }
@@ -76,19 +76,19 @@ public static class TechnicalDrawingDwg
                 (_,e)=>{if(e.NotificationType is NotificationType.Error or NotificationType.Warning or NotificationType.NotSupported)lock(problems)problems.Add(e.Message);});
             bytes=stream.ToArray();
         }
-        if(problems.Count>0)throw new CadValidationException("The DWG writer could not write everything: "+string.Join("; ",problems.Take(3)));
+        if(problems.Count>0){string first=string.Join("; ",problems.Take(3));throw CadMessage.Failure("IO.DwgWriterNotWriteEverything","The DWG writer could not write everything: "+first,first);}
         Compare(bytes,written);return bytes;
     }
     private static void Compare(byte[] bytes,Content written)
     {
         using var stream=new MemoryStream(bytes,writable:false);var document=SketchDwgImport.Open(stream);
-        if(document.Header.InsUnits!=UnitsType.Millimeters)throw new CadValidationException("The DWG file that was read back is not in millimetres.");
+        if(document.Header.InsUnits!=UnitsType.Millimeters)throw CadMessage.Failure("IO.DWGFileReadBackNot","The DWG file that was read back is not in millimetres.");
         var lines=document.Entities.OfType<Line>().Select(l=>(l.Layer.Name,l.StartPoint.X,l.StartPoint.Y,l.EndPoint.X,l.EndPoint.Y)).ToArray();
         var texts=document.Entities.OfType<TextEntity>().Select(t=>(t.Value,t.InsertPoint.X,t.InsertPoint.Y,t.Height)).ToArray();
         static bool Near(double a,double b)=>Math.Abs(a-b)<=1e-9*Math.Max(1,Math.Abs(a));
         if(document.Entities.Count()!=lines.Length+texts.Length||lines.Length!=written.Lines.Count||texts.Length!=written.Texts.Count||
            !lines.Zip(written.Lines).All(p=>p.First.Name==p.Second.Layer&&Near(p.First.Item2,p.Second.X1)&&Near(p.First.Item3,p.Second.Y1)&&Near(p.First.Item4,p.Second.X2)&&Near(p.First.Item5,p.Second.Y2))||
            !texts.Zip(written.Texts).All(p=>p.First.Value==p.Second.Text&&Near(p.First.X,p.Second.X)&&Near(p.First.Y,p.Second.Y)&&Near(p.First.Height,p.Second.Height)))
-            throw new CadValidationException("The DWG file that was read back differs from the drawing.");
+            throw CadMessage.Failure("IO.DWGFileReadBackDiffers","The DWG file that was read back differs from the drawing.");
     }
 }

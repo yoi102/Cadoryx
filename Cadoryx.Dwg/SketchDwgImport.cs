@@ -22,7 +22,7 @@ public static class SketchDwgImport
     public static SketchDxfContent Read(string path)
     {
         using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
-        if(stream.Length>MaximumBytes)throw new CadValidationException("The DWG file is too large.");
+        if(stream.Length>MaximumBytes)throw CadMessage.Failure("IO.DWGFileTooLarge","The DWG file is too large.");
         return Read(stream);
     }
     public static SketchDxfContent Read(Stream stream)
@@ -70,7 +70,7 @@ public static class SketchDwgImport
                 case Arc or Circle or Line or Point or Ellipse or LwPolyline or Polyline2D:Skip(type+" (3D)");break;
                 default:Skip(type);break;
             }
-            if(entities.Count>SketchDxfImport.MaximumEntities)throw new CadValidationException($"A sketch takes up to {SketchDxfImport.MaximumEntities} DWG entities.");
+            if(entities.Count>SketchDxfImport.MaximumEntities)throw CadMessage.Failure("IO.SketchTakesUpDWGEntities",$"A sketch takes up to {SketchDxfImport.MaximumEntities} DWG entities.",SketchDxfImport.MaximumEntities);
         }
         return new(entities.ToImmutable(),[..skipped.Select(s=>(s.Key,s.Value))],unit);
 
@@ -95,20 +95,20 @@ public static class SketchDwgImport
         try
         {
             var document=DwgReader.Read(stream,new DwgReaderConfiguration{Failsafe=false},(_,e)=>{if(e.NotificationType==NotificationType.Error)lock(errors)errors.Add(e.Message);});
-            if(errors.Count>0)throw new CadValidationException("The DWG file could not be read completely: "+string.Join("; ",errors.Take(3)));
+            if(errors.Count>0){string first=string.Join("; ",errors.Take(3));throw CadMessage.Failure("IO.DwgNotReadCompletely","The DWG file could not be read completely: "+first,first);}
             return document;
         }
         catch(Exception error) when(error is not (CadValidationException or OutOfMemoryException or OperationCanceledException))
-        {throw new CadValidationException("The DWG file could not be read: "+error.Message);}
+        {throw CadMessage.Failure("IO.DwgNotRead","The DWG file could not be read: "+error.Message,error.Message);}
     }
     private static (string Unit,double Factor) Units(UnitsType unit)=>unit switch
     {
         UnitsType.Inches=>("in",25.4),UnitsType.Feet=>("ft",304.8),UnitsType.Millimeters=>("mm",1),UnitsType.Centimeters=>("cm",10),UnitsType.Meters=>("m",1000),
         UnitsType.Microns=>("µm",.001),UnitsType.Decimeters=>("dm",100),UnitsType.Unitless=>("mm (not stated)",1),
-        _=>throw new CadValidationException($"The DWG length unit {unit} is not supported.")
+        _=>throw CadMessage.Failure("IO.DWGLengthUnitNotSupported",$"The DWG length unit {unit} is not supported.",unit)
     };
-    private static double Finite(double v)=>double.IsFinite(v)?v:throw new CadValidationException("The DWG file holds a number that is not finite.");
-    private static double Positive(double v)=>Finite(v)>0?v:throw new CadValidationException("A DWG radius or ratio must be positive.");
+    private static double Finite(double v)=>double.IsFinite(v)?v:throw CadMessage.Failure("IO.DWGFileHoldsNumberNot","The DWG file holds a number that is not finite.");
+    private static double Positive(double v)=>Finite(v)>0?v:throw CadMessage.Failure("IO.DWGRadiusRatioPositive","A DWG radius or ratio must be positive.");
     private static bool Flat(XYZ normal,double thickness,params ReadOnlySpan<double> heights)
     {
         if(normal.X!=0||normal.Y!=0||!(normal.Z>0)||thickness!=0)return false;
