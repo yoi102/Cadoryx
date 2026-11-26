@@ -21,6 +21,35 @@ public sealed class CamPathTests
     internal static CamOperation Operation(CamOperationKind kind,CamTool tool)=>new(Guid.NewGuid(),"Op",kind,tool.Id,[Face()],new(CamHeightKind.StockTop),new(CamHeightKind.Geometry));
 
     [Fact]
+    public void AnIslandStandsOnlyAtThePassesBelowItsTop()
+    {
+        // Island tops become passes of their own; heights outside the operation or already a pass are not repeated.
+        Assert.Equal([7.5,6,5,2.5,0],CamPathBuilder.Levels(10,0,2.5,[6,5,10,0,-1,6]).ToArray());
+        Assert.Throws<CadValidationException>(()=>CamPathBuilder.Levels(10,0,2.5,[double.NaN]));
+        var tool=Mill();var op=Operation(CamOperationKind.Pocket,tool) with{StepDown=10,StepOver=5,Entry=CamEntry.Plunge};
+        List<ImmutableArray<ImmutableArray<CamSegment>>> Offsets(ImmutableArray<CamSegment>[] region)
+        {
+            var offsets=new List<ImmutableArray<ImmutableArray<CamSegment>>>();
+            for(int k=0;;k++){var o=CamOffset.Inward(region,tool.Radius+k*op.StepOver);if(o.IsEmpty)break;offsets.Add(o);}
+            return offsets;
+        }
+        // A 60 x 60 pocket with a 10 x 10 island in the middle up to Z4: cut over it at Z4 (flush), around it at Z0.
+        var open=Offsets([Rectangle(0,0,60,60)]);var around=Offsets([Rectangle(0,0,60,60),CamOffset.Reversed(Rectangle(25,25,10,10))]);
+        var path=new CamPathBuilder(op,Heights).Pocket([(4,open),(0,around)]).Finish().Build();
+        // The tool (radius 5) reaches over the island.
+        static bool Over(CamMove m)=>m.Kind==CamMoveKind.Cut&&Enumerable.Range(0,11).Select(k=>m.Plan.At(k/10.0)).Any(p=>Math.Sqrt(Math.Pow(Math.Max(Math.Max(25-p.X,p.X-35),0),2)+Math.Pow(Math.Max(Math.Max(25-p.Y,p.Y-35),0),2))<5-1e-6);
+        Assert.Equal([4d,0],path.Moves.Where(m=>m.Kind==CamMoveKind.Cut).Select(m=>m.To.Z).Distinct());
+        Assert.Contains(path.Moves,m=>Over(m)&&m.To.Z==4);Assert.True(!path.Moves.Any(m=>Over(m)&&m.To.Z==0),string.Join("; ",path.Moves.Where(m=>Over(m)&&m.To.Z==0).Select(m=>$"{m.From} {m.To} {m.Center} {m.Sweep}")));
+        CamPathChecks.Rapids(path,10);
+        // The cut over the island is checked at its own height, not hidden under the lower pass.
+        Assert.Contains(CamPathChecks.Cuts(path),c=>c.Z==4);
+        // Passes go down, stay within the operation and have loops.
+        Assert.Throws<CadValidationException>(()=>new CamPathBuilder(op,Heights).Pocket([(0,around),(4,open)]));
+        Assert.Throws<CadValidationException>(()=>new CamPathBuilder(op,Heights).Pocket([(10,open)]));
+        Assert.Throws<CadValidationException>(()=>new CamPathBuilder(op,Heights).Pocket([(4,new List<ImmutableArray<ImmutableArray<CamSegment>>>())]));
+    }
+
+    [Fact]
     public void ContourLengthAndPassesAreAnalytic()
     {
         var tool=Mill();var op=Operation(CamOperationKind.Contour,tool) with{StepDown=4,Entry=CamEntry.Plunge};

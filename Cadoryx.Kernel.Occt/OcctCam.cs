@@ -140,16 +140,16 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         {
             using var shape=OcctGeometryBridge.ReadShape(source.Geometry,assets);using var map=TopologySnapshot.Create(shape);ConfirmFaceFeatureMap(map,[face]);
             using var member=map.CopySubshape(map.Select(face.FullTopologyIndex));using var placed=CamPlaced(shape,frame);using var classifier=new global::OCCT.BRepClass3d_SolidClassifier(placed);
-            return ReadCamBoundary(member,frame,chordTolerance,classifier,token);
+            return ReadCamBoundary(member,frame,chordTolerance,classifier,placed,token);
         },token);
     }
     public Task<CamBoundary> CamProfileBoundaryAsync(SketchProfile profile,RigidTransform3d plane,RigidTransform3d frame,double chordTolerance,CancellationToken token=default)
     {
         profile.Validate();plane.Validate();frame.Validate();CadGuard.Positive(chordTolerance);
-        return Run(()=>{using var face=OcctSketchProfileGeometry.CreateFace(profile,false);return ReadCamBoundary(face,(frame.Inverse()*plane).Inverse(),chordTolerance,null,token);},token);
+        return Run(()=>{using var face=OcctSketchProfileGeometry.CreateFace(profile,false);return ReadCamBoundary(face,(frame.Inverse()*plane).Inverse(),chordTolerance,null,null,token);},token);
     }
 
-    private static CamBoundary ReadCamBoundary(Shape source,RigidTransform3d frame,double chordTolerance,global::OCCT.BRepClass3d_SolidClassifier? classifier,CancellationToken token)
+    private static CamBoundary ReadCamBoundary(Shape source,RigidTransform3d frame,double chordTolerance,global::OCCT.BRepClass3d_SolidClassifier? classifier,Shape? body,CancellationToken token)
     {
         using var placed=CamPlaced(source,frame);using var face=global::OCCT.TopoDSFunctions.Face(placed);
         var surface=placed.GetFaceSurfaceSnapshot();
@@ -161,37 +161,52 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         var loops=ImmutableArray.CreateBuilder<CamBoundaryLoop>();
         using var outer=global::OCCT.BRepTools.OuterWire(face);
         if(outer.IsNull())throw new CadValidationException("The face has no outer boundary.");
-        using var wires=new global::OCCT.TopExp_Explorer(face,global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);
-        for(;wires.More();wires.Next())
+        using var wires=new global::OCCT.TopExp_Explorer(face,global::OCCT.TopAbs_ShapeEnum.TopAbs_WIRE);var kept=new List<global::OCCT.TopoDS_Wire>();
+        try
         {
-            using var current=wires.Current();using var wire=global::OCCT.TopoDSFunctions.Wire(current);bool isOuter=wire.IsSame(outer);
-            var edges=new List<List<CamSegment>>();
-            using(var traversal=new global::OCCT.BRepTools_WireExplorer(wire,face))
-                for(;traversal.More();traversal.Next())
-                {
-                    token.ThrowIfCancellationRequested();using var edge=traversal.Current();
-                    edges.Add(CamEdge(edge,height,chordTolerance,ref approximate,ref error));
-                    if((pieces+=edges[^1].Count)>CamMaxBoundaryPieces)throw new CadValidationException("The boundary needs too many pieces; use a larger chord tolerance.");
-                }
-            using(var children=new global::OCCT.TopoDS_Iterator(wire)){int n=0;for(;children.More();children.Next())n++;if(n!=edges.Count||n==0)throw new CadValidationException("The boundary of the face could not be read completely.");}
-            loops.Add(CamLoop(edges,isOuter));
-        }
-        if(loops.Count(l=>l.IsOuter)!=1)throw new CadValidationException("The face needs exactly one outer boundary.");
-        if(classifier is not null&&normal.Z>0)
-            for(int i=0;i<loops.Count;i++)
+            for(;wires.More();wires.Next())
             {
-                token.ThrowIfCancellationRequested();// Chords lie up to their tolerance inside the curve, so the probe goes past it.
-                int walls=0,open=0;double step=1e-3+(approximate?chordTolerance:0);
-                foreach(var s in loops[i].Segments)
-                    foreach(double t in new[]{.2,.5,.8})
+                using var current=wires.Current();var wire=global::OCCT.TopoDSFunctions.Wire(current);kept.Add(wire);bool isOuter=wire.IsSame(outer);
+                var edges=new List<List<CamSegment>>();
+                using(var traversal=new global::OCCT.BRepTools_WireExplorer(wire,face))
+                    for(;traversal.More();traversal.Next())
                     {
-                        // Just outside the face and just above its plane: material there is a wall.
-                        var p=s.At(t);var d=s.Tangent(t);
-                        if(CamInside(classifier,new(p.X+d.Y*step,p.Y-d.X*step,height+1e-3)))walls++;else open++;
+                        token.ThrowIfCancellationRequested();using var edge=traversal.Current();
+                        edges.Add(CamEdge(edge,height,chordTolerance,ref approximate,ref error));
+                        if((pieces+=edges[^1].Count)>CamMaxBoundaryPieces)throw new CadValidationException("The boundary needs too many pieces; use a larger chord tolerance.");
                     }
-                loops[i]=loops[i] with{HasWall=open==0?true:walls==0?false:null};
+                using(var children=new global::OCCT.TopoDS_Iterator(wire)){int n=0;for(;children.More();children.Next())n++;if(n!=edges.Count||n==0)throw new CadValidationException("The boundary of the face could not be read completely.");}
+                loops.Add(CamLoop(edges,isOuter));
             }
-        return new(height,loops.ToImmutable(),approximate,error);
+            if(loops.Count(l=>l.IsOuter)!=1)throw new CadValidationException("The face needs exactly one outer boundary.");
+            if(classifier is not null&&normal.Z>0)
+                for(int i=0;i<loops.Count;i++)
+                {
+                    token.ThrowIfCancellationRequested();// Chords lie up to their tolerance inside the curve, so the probe goes past it.
+                    int walls=0,open=0;double step=1e-3+(approximate?chordTolerance:0);
+                    foreach(var s in loops[i].Segments)
+                        foreach(double t in new[]{.2,.5,.8})
+                        {
+                            // Just outside the face and just above its plane: material there is a wall.
+                            var p=s.At(t);var d=s.Tangent(t);
+                            if(CamInside(classifier,new(p.X+d.Y*step,p.Y-d.X*step,height+1e-3)))walls++;else open++;
+                        }
+                    loops[i]=loops[i] with{HasWall=open==0?true:walls==0?false:null};
+                }
+            // An island stands up to the highest point of the body over its outline; the pocket is cut over it above that height.
+            if(body is not null)
+            {
+                var bounds=CamBounds(body);
+                for(int i=0;i<loops.Count;i++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if(loops[i].IsOuter||loops[i].HasWall!=true)continue;
+                    var (top,open)=CamColumn(kept[i],height,body,bounds);loops[i]=loops[i] with{Top=top,OpenBelowTop=open};
+                }
+            }
+            return new(height,loops.ToImmutable(),approximate,error);
+        }
+        finally{foreach(var w in kept)w.Dispose();}
     }
 
     /// <summary>One edge in the parameter direction of its curve: a line, an arc, or a polyline within the chord tolerance.</summary>
@@ -353,6 +368,25 @@ public sealed partial class OcctGeometryKernel:ICamKernel
         double area=0;var faces=shape.GetFaces();
         try{foreach(var f in faces)area+=Math.Abs(f.InspectProperties(MassPropertyKind.Area).Mass);}finally{foreach(var f in faces)f?.Dispose();}
         return area;
+    }
+    /// <summary>
+    /// The body over the region inside an island's loop: its highest point, and the volume of that column up to the highest point that is not body.
+    /// Both come from the exact common of the body with the vertical prism over the loop.
+    /// </summary>
+    private static (double? Top,double Open) CamColumn(global::OCCT.TopoDS_Wire wire,double floor,Shape body,Bounds3d bounds)
+    {
+        using var maker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,true);
+        if(!maker.IsDone())throw new CadValidationException("The outline of an island could not be read as a face.");
+        using var made=maker.Face();var s=made.GetFaceSurfaceSnapshot();
+        // The face looks up, so that the prism is the column itself and not the rest of space.
+        bool down=made.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.Z<0;
+        using var reversed=down?made.Reversed():null;Shape face=reversed??made;
+        using var up=new global::OCCT.gp_Vec(0,0,bounds.Max.Z-floor+1);using var column=face.Extrude(up);
+        using var common=body.Common(column);double volume=CamVolume(common);
+        if(!(volume>1e-9))return(null,0);
+        double top=CamBounds(common).Max.Z,full=CamArea(face)*(top-floor);
+        if(!(volume<=full*(1+1e-7)+1e-9))throw new CadValidationException("The body over an island could not be measured.");
+        return(top,Math.Max(0,full-volume));
     }
     private static bool CamIsVertical(Shape shape)
     {

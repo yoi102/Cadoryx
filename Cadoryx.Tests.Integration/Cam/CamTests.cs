@@ -116,6 +116,49 @@ public sealed class CamTests(ITestOutputHelper output)
         await Refused(step.Generate(step.Op(CamOperationKind.Pocket,await step.Face(f=>f.FacesUp&&Math.Abs(f.Z-12)<1e-9))),"open pocket");
     }
 
+    /// <summary>The pocket with a round island of radius 3 at (30,20) up to Z16.5, or stepped: radius 3 to Z15, radius 1.5 to Z17.</summary>
+    private static async Task<Part> WithIsland(bool stepped)
+    {
+        var p=await Pocketed();
+        if(!stepped)await p.Add(SketchProfile.FromCircle(new(0,0),3),4.5,30,20,12);
+        else{await p.Add(SketchProfile.FromCircle(new(0,0),3),3,30,20,12);await p.Add(SketchProfile.FromCircle(new(0,0),1.5),2,30,20,15);}
+        return p;
+    }
+
+    [Fact]
+    public async Task TheStockOverALowIslandIsCutDownToItsTop()
+    {
+        // Found by the FreeCAD comparison of 2026-11-26: the island stood at every level, and the stock over it stayed without a word.
+        await using var p=await WithIsland(false);
+        var r=await p.Generate(p.Op(CamOperationKind.Pocket,await p.Face(f=>f.FacesUp&&Math.Abs(f.Z-12)<1e-9)));Assert.True(r.Check.IsClear);
+        static bool Over(CamMove m,double radius)=>m.Kind==CamMoveKind.Cut&&Enumerable.Range(0,11).Any(k=>CamGeometry.Distance(m.Plan.At(k/10.0),new(30,20))<radius-1e-6);
+        // The passes of 3 mm and the island top: above the island the tool passes over it, the lowest time flush with its top; below it, never.
+        Assert.Equal([17,16.5,14,12],r.Path.Moves.Where(m=>m.Kind==CamMoveKind.Cut).Select(m=>m.To.Z).Distinct().OrderDescending().ToArray());
+        Assert.Equal(16.5,r.Path.Moves.Where(m=>Over(m,3)).Min(m=>m.LowestZ),9);
+        Assert.DoesNotContain(r.Messages,m=>m.Contains("island",StringComparison.Ordinal));
+        // A stepped island: its outline stands up to its top, and the stock over the lower step that this leaves is said exactly (pi (9·5 − 9·3 − 2.25·2)).
+        await using var s=await WithIsland(true);
+        var t=await s.Generate(s.Op(CamOperationKind.Pocket,await s.Face(f=>f.FacesUp&&Math.Abs(f.Z-12)<1e-9)));Assert.True(t.Check.IsClear);
+        Assert.Equal(17,t.Path.Moves.Where(m=>Over(m,3)).Min(m=>m.LowestZ),9);
+        Assert.Contains(t.Messages,m=>m.Contains("not a straight prism",StringComparison.Ordinal)&&m.Contains((13.5*Math.PI).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+" mm³",StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AnIslandOfAFloorKnowsItsTop()
+    {
+        foreach(bool stepped in new[]{false,true})
+        {
+            await using var p=await WithIsland(stepped);
+            await p.Session.ExecuteAsync(new AddHoleCommand(p.Body.Id,new(p.Body.Geometry,RigidTransform3d.Translate(0,0,12),new(20,15),4,true,0),"Hole"));
+            var floor=await p.Face(f=>f.FacesUp&&Math.Abs(f.Z-12)<1e-9);
+            var b=await Kernel.CamFaceBoundaryAsync(p.Doc,p.Body.Id,floor.Face,p.Frame,.01,p.Session.Assets);
+            var island=b.Loops.Single(l=>!l.IsOuter&&l.HasWall==true);Assert.Equal(stepped?17:16.5,island.Top!.Value,7);
+            Assert.Equal(stepped?13.5*Math.PI:0,island.OpenBelowTop,4);
+            // An opening and the outer boundary have no top.
+            Assert.Null(b.Loops.Single(l=>l.HasWall==false).Top);Assert.Null(b.Loops.Single(l=>l.IsOuter).Top);
+        }
+    }
+
     [Fact]
     public async Task AMaterialAboveTheFloorIsNeverCut()
     {
