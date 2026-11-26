@@ -44,14 +44,14 @@ internal sealed partial class SketchExpressionDifferentials
         if(order is <1 or >3||parameter.Gradient.Length!=coordinates.Length||!double.IsFinite(parameter.Value)||parameter.Value<0||parameter.Value>1)
             throw new CadValidationException("Invalid exact expression differential order or parameter.");
         CadGuard.Positive(scale);CadGuard.Finite(origin.X,origin.Y);
-        var author=sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==curve)??throw new CadValidationException("Select an exact expression entity.");
+        var author=sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==curve)??throw CadMessage.Failure("Commands.SelectExactExpressionEntity","Select an exact expression entity.");
         author.Geometry.Validate();if(parameter.Value>0&&parameter.Value<1)author.Geometry.RequireDerivativeContinuity(parameter.Value,order);
         var context=new SketchExpressionDifferentials(sketch,coordinates,points,radii,origin,scale,regionChart);var node=context.Author(curve);
         var span=node.Last-node.First;var native=node.Reversed?node.Last-span*parameter:node.First+span*parameter;
         var jet=context.Jet(node,native,includeCurvature?2:1,native.Value==node.Last.Value);var direction=span*(node.Reversed?-1:1);
         var position=jet[0]*(1/scale);var first=jet[1]*direction*(1/scale);
         var speed=Scalar.Sqrt(first.X*first.X+first.Y*first.Y);
-        if(!double.IsFinite(speed.Value)||speed.Value*scale<=1e-7)throw new CadValidationException("Expression differential has a degenerate tangent.");
+        if(!double.IsFinite(speed.Value)||speed.Value*scale<=1e-7)throw CadMessage.Failure("Commands.ExpressionDifferentialDegenerateTangent","Expression differential has a degenerate tangent.");
         var unit=first/speed;var curvature=context.C(0);
         if(includeCurvature)
         {var second=jet[2]*direction*direction*(2/scale);curvature=(first.X*second.Y-first.Y*second.X)/(speed*speed*speed);}
@@ -64,7 +64,7 @@ internal sealed partial class SketchExpressionDifferentials
     private Vector P(SketchEntityId id)
     {int i=points[id];return new(Scalar.Variable(coordinates[i],i,coordinates.Length)*scale,Scalar.Variable(coordinates[i+1],i+1,coordinates.Length)*scale);}
     private void Finite(Scalar scalar)
-    {if(!double.IsFinite(scalar.Value)||!scalar.Gradient.All(double.IsFinite))throw new CadValidationException("Exact expression differential overflow or singularity.");}
+    {if(!double.IsFinite(scalar.Value)||!scalar.Gradient.All(double.IsFinite))throw CadMessage.Failure("Commands.ExactExpressionDifferentialOverflow","Exact expression differential overflow or singularity.");}
     private Node Plain(Scalar first,Scalar last,bool reversed,Func<Scalar,int,bool,Vector[]> primitive)=>
         new(SketchCurveExpressionKind.Primitive,first,last,reversed,0,null,primitive);
     private Node Static(SketchCurveExpressionGeometry geometry)=>new(geometry.Kind,C(geometry.FirstParameter),C(geometry.LastParameter),
@@ -75,7 +75,7 @@ internal sealed partial class SketchExpressionDifferentials
     {
         if(authors.TryGetValue(id,out var cached))return cached;
         if(!active.Add(id)||active.Count>SketchCurveExpressionGeometry.MaximumDepth)
-            throw new CadValidationException("Expression differential source cycle or author depth exceeded.");
+            throw CadMessage.Failure("Commands.ExpressionDifferentialSourceCycle","Expression differential source cycle or author depth exceeded.");
         try
         {
             Node result;
@@ -88,7 +88,7 @@ internal sealed partial class SketchExpressionDifferentials
                 else
                 {
                     var basis=Author(source.Entity);var path=new List<SketchCurveExpressionGeometry>();var node=expression.Geometry;
-                    for(int i=0;i<source.BasisDepth;i++){path.Add(node);node=node.Basis??throw new CadValidationException("Incomplete expression differential source path.");}
+                    for(int i=0;i<source.BasisDepth;i++){path.Add(node);node=node.Basis??throw CadMessage.Failure("Commands.IncompleteExpressionDifferentialSource","Incomplete expression differential source path.");}
                     for(int i=path.Count-1;i>=0;i--)
                     {
                         var operation=path[i];var oldBasis=operation.Basis!;
@@ -96,7 +96,7 @@ internal sealed partial class SketchExpressionDifferentials
                         var first=whole?basis.First:C(operation.FirstParameter);var last=whole?basis.Last:C(operation.LastParameter);
                         if(first.Value>=last.Value||operation.Kind==SketchCurveExpressionKind.Offset&&
                             (first.Value<basis.First.Value||last.Value>basis.Last.Value))
-                            throw new CadValidationException("A differential source no longer contains the finite native author window.");
+                            throw CadMessage.Failure("Commands.DifferentialSourceLongerContains","A differential source no longer contains the finite native author window.");
                         basis=new(operation.Kind,first,last,operation.Reversed^oldBasis.Reversed^basis.Reversed,operation.SignedOffset,basis,null);
                     }
                     result=basis;
@@ -107,7 +107,7 @@ internal sealed partial class SketchExpressionDifferentials
             else if(sketch.Circles.SingleOrDefault(c=>c.Id==id) is {} circle)
             {
                 int index=radii[circle.Id];var radius=Scalar.Variable(coordinates[index],index,coordinates.Length)*scale;
-                if(radius.Value<=1e-7)throw new CadValidationException("A differential source circle has invalid radius.");
+                if(radius.Value<=1e-7)throw CadMessage.Failure("Commands.DifferentialSourceCircleInvalid","A differential source circle has invalid radius.");
                 result=Conic(P(circle.Center),new(radius,C(0)),new(C(0),radius),C(0),C(Math.Tau),false);
             }
             else if(sketch.Arcs.SingleOrDefault(c=>c.Id==id) is {} arc)result=Arc(P(arc.Start),P(arc.Middle),P(arc.End),
@@ -131,7 +131,7 @@ internal sealed partial class SketchExpressionDifferentials
     private Node Line(Vector start,Vector end)
     {
         var delta=end-start;var length=Scalar.Sqrt(delta.X*delta.X+delta.Y*delta.Y);
-        if(length.Value<=1e-7)throw new CadValidationException("A differential source line degenerates.");
+        if(length.Value<=1e-7)throw CadMessage.Failure("Commands.DifferentialSourceLineDegenerates","A differential source line degenerates.");
         var direction=delta/length;
         return Plain(C(0),length,false,(u,n,_)=>{var result=Enumerable.Range(0,n+1).Select(_=>Zero()).ToArray();result[0]=start+direction*u;if(n>0)result[1]=direction;return result;});
     }
@@ -143,7 +143,7 @@ internal sealed partial class SketchExpressionDifferentials
         var offset=new Vector((av*b.Y-bv*a.Y)/(cross*2),(bv*a.X-av*b.X)/(cross*2));var center=start+offset;
         var radius=Scalar.Sqrt(offset.X*offset.X+offset.Y*offset.Y);var from=start-center;var to=end-center;
         var angle=Scalar.Atan2(from.Y,from.X);var sweep=Scalar.Atan2(to.Y,to.X)-angle;
-        if(cross.Value*previous<=0||radius.Value<=1e-7)throw new CadValidationException("A differential source arc changed its author branch.");
+        if(cross.Value*previous<=0||radius.Value<=1e-7)throw CadMessage.Failure("Commands.DifferentialSourceArcChanged","A differential source arc changed its author branch.");
         if(cross.Value>0&&sweep.Value<=0)sweep+=Math.Tau;if(cross.Value<0&&sweep.Value>=0)sweep-=Math.Tau;
         var first=sweep.Value<0?angle+sweep:angle;var last=sweep.Value<0?angle:angle+sweep;
         return Conic(center,new(radius,C(0)),new(C(0),radius),first,last,sweep.Value<0);

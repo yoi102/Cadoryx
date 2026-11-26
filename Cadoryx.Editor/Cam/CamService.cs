@@ -95,8 +95,8 @@ public static class CamService
     public static async Task<CamResult> GenerateAsync(DocumentSnapshot doc,CamBook book,Guid setupId,Guid operationId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default)
     {
         book.Validate(doc.Id);
-        var setup=book.Setup(setupId)??throw new CadValidationException("The machining setup does not exist.");
-        var op=setup.Operations.FirstOrDefault(o=>o.Id==operationId)??throw new CadValidationException("The machining operation does not exist.");
+        var setup=book.Setup(setupId)??throw CadMessage.Failure("Commands.MachiningSetupDoesNotExist","The machining setup does not exist.");
+        var op=setup.Operations.FirstOrDefault(o=>o.Id==operationId)??throw CadMessage.Failure("Commands.MachiningOperationDoesNotExist","The machining operation does not exist.");
         var tool=book.Tool(op.ToolId)!;
         var problems=Problems(doc,setup,op);
         if(!problems.IsEmpty)throw new CadValidationException(string.Join(" ",problems));
@@ -105,7 +105,7 @@ public static class CamService
         var features=await kernel.InspectCamBodyAsync(doc,setup.Body,setup.Frame,assets,token).ConfigureAwait(false);
         double stockTop=features.Bounds.Max.Z+setup.Stock.Top,stockBottom=features.Bounds.Min.Z-setup.Stock.Bottom;
         var messages=ImmutableArray.CreateBuilder<string>();
-        double FaceZ(CamFaceReference face)=>features.Faces.FirstOrDefault(f=>f.Face.FullTopologyIndex==face.Face.FullTopologyIndex)?.Z??throw new CadValidationException("A height must be taken from a horizontal planar face.");
+        double FaceZ(CamFaceReference face)=>features.Faces.FirstOrDefault(f=>f.Face.FullTopologyIndex==face.Face.FullTopologyIndex)?.Z??throw CadMessage.Failure("Commands.HeightTakenHorizontalPlanar","A height must be taken from a horizontal planar face.");
         double Height(CamHeight h,Func<double> geometry)=>h.Kind switch
         {
             CamHeightKind.StockTop=>stockTop+h.Offset,CamHeightKind.StockBottom=>stockBottom+h.Offset,CamHeightKind.Geometry=>geometry()+h.Offset,CamHeightKind.Face=>FaceZ(h.Face!)+h.Offset,_=>h.Offset
@@ -114,16 +114,16 @@ public static class CamService
         CamPath path;CamHeights heights;CamGougeRequest request;ImmutableArray<CamSegment> shown=[];
         if(op.Kind==CamOperationKind.Drill)
         {
-            var holes=op.Faces.Select(f=>features.Holes.FirstOrDefault(h=>h.Face.FullTopologyIndex==f.Face.FullTopologyIndex)??throw new CadValidationException("A selected face is not a complete vertical cylindrical hole of the body.")).OrderBy(h=>h.Center.X).ThenBy(h=>h.Center.Y).ToArray();
+            var holes=op.Faces.Select(f=>features.Holes.FirstOrDefault(h=>h.Face.FullTopologyIndex==f.Face.FullTopologyIndex)??throw CadMessage.Failure("Commands.SelectedFaceCompleteVertical","A selected face is not a complete vertical cylindrical hole of the body.")).OrderBy(h=>h.Center.X).ThenBy(h=>h.Center.Y).ToArray();
             foreach(var h in holes)
-                if(tool.Diameter>h.Diameter+1e-6)throw new CadValidationException(string.Create(CultureInfo.InvariantCulture,$"The drill of {tool.Diameter:0.###} mm is larger than the hole of {h.Diameter:0.###} mm."));
+                if(tool.Diameter>h.Diameter+1e-6)throw CadMessage.Failure("Commands.DrillLargerThanHole",string.Create(CultureInfo.InvariantCulture,$"The drill of {tool.Diameter:0.###} mm is larger than the hole of {h.Diameter:0.###} mm."),tool.Diameter,h.Diameter);
             if(holes.Any(h=>tool.Diameter<h.Diameter-1e-6))messages.Add("Some holes are larger than the drill; they are only predrilled.");
             var strokes=ImmutableArray.CreateBuilder<CamDrillStroke>();double top=double.NegativeInfinity,bottom=double.PositiveInfinity;
             foreach(var h in holes)
             {
                 double t=Height(op.Top,()=>h.TopZ),b=Height(op.Bottom,()=>h.BottomZ),shoulder=op.TipAtBottom?b+tool.TipLength:b,tip=shoulder-tool.TipLength;
-                if(t<h.TopZ-1e-9)throw new CadValidationException("The top of the operation is below the upper end of a hole.");
-                if(t-tip>tool.FluteLength+1e-9)throw new CadValidationException(string.Create(CultureInfo.InvariantCulture,$"A hole needs {t-tip:0.###} mm of drilling depth; the drill has {tool.FluteLength:0.###} mm."));
+                if(t<h.TopZ-1e-9)throw CadMessage.Failure("Commands.TopOperationBelowUpper","The top of the operation is below the upper end of a hole.");
+                if(t-tip>tool.FluteLength+1e-9)throw CadMessage.Failure("Commands.HoleDeeperThanDrillFlutes",string.Create(CultureInfo.InvariantCulture,$"A hole needs {t-tip:0.###} mm of drilling depth; the drill has {tool.FluteLength:0.###} mm."),t-tip,tool.FluteLength);
                 if(h.Through&&shoulder>h.BottomZ+1e-9)messages.Add(string.Create(CultureInfo.InvariantCulture,$"The through hole at X{h.Center.X:0.###} Y{h.Center.Y:0.###} is not drilled through at full diameter."));
                 strokes.Add(new(h.Center,shoulder,tip));top=Math.Max(top,t);bottom=Math.Min(bottom,tip);
             }
@@ -142,7 +142,7 @@ public static class CamService
             else boundary=await kernel.CamFaceBoundaryAsync(doc,setup.Body,op.Faces[0].Face,setup.Frame,op.ChordTolerance,assets,token).ConfigureAwait(false);
             heights=Resolve(()=>boundary.Z);CheckTop(heights);
             if(op.StepDown>tool.FluteLength+1e-9||heights.Top-heights.Bottom>tool.FluteLength+1e-9)
-                throw new CadValidationException(string.Create(CultureInfo.InvariantCulture,$"The operation is {heights.Top-heights.Bottom:0.###} mm deep (step {op.StepDown:0.###} mm); the tool has {tool.FluteLength:0.###} mm of flutes."));
+                throw CadMessage.Failure("Commands.OperationDeeperThanFlutes",string.Create(CultureInfo.InvariantCulture,$"The operation is {heights.Top-heights.Bottom:0.###} mm deep (step {op.StepDown:0.###} mm); the tool has {tool.FluteLength:0.###} mm of flutes."),heights.Top-heights.Bottom,op.StepDown,tool.FluteLength);
             // Curves replaced by polylines: the whole chord tolerance is left as extra stock, so the polyline never cuts past the curve.
             double distance=tool.Radius+op.StockSide+(boundary.IsApproximate?op.ChordTolerance:0);
             if(boundary.IsApproximate)
@@ -154,11 +154,11 @@ public static class CamService
             if(op.Kind==CamOperationKind.Pocket)region=[..Standing(heights.Bottom)];
             shown=[..region.SelectMany(l=>l)];
             var first=CamOffset.Inward(region,distance,token);
-            if(first.IsEmpty)throw new CadValidationException("The tool does not fit into the region (its offset vanishes); use a smaller tool.");
+            if(first.IsEmpty)throw CadMessage.Failure("Commands.ToolFitRegionOffset","The tool does not fit into the region (its offset vanishes); use a smaller tool.");
             if(op.Kind==CamOperationKind.Contour)path=new CamPathBuilder(op,heights).Contour(first).Finish().Build();
             else
             {
-                if(op.StepOver>tool.Radius+StepOverSlack)throw new CadValidationException("The step over of a pocket must not exceed the tool radius; larger steps can leave material between the paths.");
+                if(op.StepOver>tool.Radius+StepOverSlack)throw CadMessage.Failure("Commands.StepOverPocketExceed","The step over of a pocket must not exceed the tool radius; larger steps can leave material between the paths.");
                 List<ImmutableArray<ImmutableArray<CamSegment>>> Offsets(ImmutableArray<CamSegment>[] area)
                 {
                     var offsets=new List<ImmutableArray<ImmutableArray<CamSegment>>>();
@@ -168,9 +168,9 @@ public static class CamService
                         var next=CamOffset.Inward(area,distance+offsets.Count*op.StepOver,token);
                         if(next.IsEmpty)break;
                         offsets.Add(next);
-                        if(offsets.Count>2000)throw new CadValidationException("The step over gives more than 2000 offset paths.");
+                        if(offsets.Count>2000)throw CadMessage.Failure("Commands.StepOverGives2000","The step over gives more than 2000 offset paths.");
                     }
-                    if(offsets.Count==0)throw new CadValidationException("The tool does not fit into the region (its offset vanishes); use a smaller tool.");
+                    if(offsets.Count==0)throw CadMessage.Failure("Commands.ToolFitRegionOffset","The tool does not fit into the region (its offset vanishes); use a smaller tool.");
                     return offsets;
                 }
                 // Every island top inside the operation is a level of its own, so that the stock over the island is cut flush with it.
@@ -204,14 +204,14 @@ public static class CamService
         if(heights.Bottom<stockBottom-1e-6)messages.Add("The operation cuts below the stock.");
         CamPathChecks.Rapids(path,stockTop);
         var check=await kernel.CheckCamGougeAsync(request,assets,token).ConfigureAwait(false);
-        if(!check.IsClear)throw new CadValidationException("The tool would cut into the finished part, or the check could not be completed: "+check.Reason);
+        if(!check.IsClear)throw CadMessage.Failure("Commands.ToolWouldGouge","The tool would cut into the finished part, or the check could not be completed: "+check.Reason,check.Reason??"");
         return new(op,tool,path,heights,shown,messages.ToImmutable(),check,new(InputHash(doc,book,setup,op),path.CutLength,path.Seconds(tool,setup.RapidRate),path.Moves.Length));
     }
 
     private static void CheckTop(CamHeights h)
     {
-        if(h.Top>h.Retract+1e-9)throw new CadValidationException("The top of the operation is above the retract height.");
-        if(!(h.Top-h.Bottom>1e-9))throw new CadValidationException("The bottom of the operation is not below its top.");
+        if(h.Top>h.Retract+1e-9)throw CadMessage.Failure("Commands.TopOperationAboveRetract","The top of the operation is above the retract height.");
+        if(!(h.Top-h.Bottom>1e-9))throw CadMessage.Failure("Commands.BottomOperationBelowTop","The bottom of the operation is not below its top.");
     }
 
     /// <summary>The loops with the region the tool moves in on their left.</summary>
@@ -220,15 +220,15 @@ public static class CamService
         var outer=boundary.Loops.Single(l=>l.IsOuter);
         if(op.Kind==CamOperationKind.Pocket)
         {
-            if(outer.HasWall!=true)throw new CadValidationException(outer.HasWall is null?"The outer boundary of the floor is only partly walled (an open pocket); this version machines closed pockets only.":"The outer boundary of the face has no wall above it; it is not a pocket floor.");
-            if(boundary.Loops.Any(l=>!l.IsOuter&&l.HasWall is null))throw new CadValidationException("An inner boundary of the floor is neither an island nor an opening.");
+            if(outer.HasWall!=true)throw outer.HasWall is null?CadMessage.Failure("Commands.OpenPocketNotMachined","The outer boundary of the floor is only partly walled (an open pocket); this version machines closed pockets only."):CadMessage.Failure("Commands.FaceNotPocketFloor","The outer boundary of the face has no wall above it; it is not a pocket floor.");
+            if(boundary.Loops.Any(l=>!l.IsOuter&&l.HasWall is null))throw CadMessage.Failure("Commands.InnerBoundaryFloorNeither","An inner boundary of the floor is neither an island nor an opening.");
             // Openings in the floor (holes) are milled over; islands stay.
             return [..boundary.Loops.Where(l=>l.IsOuter||l.HasWall==true).Select(l=>l.Segments)];
         }
         if(op.InnerBoundaries)
         {
             var inner=boundary.Loops.Where(l=>!l.IsOuter).ToArray();
-            if(inner.Length==0)throw new CadValidationException("The face has no inner boundary.");
+            if(inner.Length==0)throw CadMessage.Failure("Commands.FaceInnerBoundary","The face has no inner boundary.");
             // An inner loop has the face on its left; the tool goes inside the opening (or around it, when it is an island).
             return [..inner.Select(l=>op.Side==CamSide.Inside?CamOffset.Reversed(l.Segments):l.Segments)];
         }
@@ -251,7 +251,7 @@ public static class CamService
     /// references without a unique proof stay as they are and are listed.</summary>
     public static async Task<CamRefreshResult> RefreshAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IAssetStore assets,CancellationToken token=default)
     {
-        var setup=book.Setup(setupId)??throw new CadValidationException("The machining setup does not exist.");
+        var setup=book.Setup(setupId)??throw CadMessage.Failure("Commands.MachiningSetupDoesNotExist","The machining setup does not exist.");
         if(!doc.Bodies.TryGetValue(setup.Body,out var body))
         {
             // A later feature takes over the body: the setup follows when exactly one body of today was made from it.
@@ -312,15 +312,15 @@ public static class CamService
     /// <summary>Generates every enabled operation of a setup again and writes one program. Any refused operation refuses the whole program.</summary>
     public static async Task<CamProgram> ProgramAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default)
     {
-        var setup=book.Setup(setupId)??throw new CadValidationException("The machining setup does not exist.");
+        var setup=book.Setup(setupId)??throw CadMessage.Failure("Commands.MachiningSetupDoesNotExist","The machining setup does not exist.");
         var results=ImmutableArray.CreateBuilder<CamResult>();var messages=ImmutableArray.CreateBuilder<string>();
         foreach(var op in setup.Operations.Where(o=>o.IsEnabled))
         {
             try{results.Add(await GenerateAsync(doc,book,setupId,op.Id,kernel,references,assets,token).ConfigureAwait(false));}
-            catch(CadValidationException e){throw new CadValidationException($"{op.Name}: {e.Message}");}
+            catch(CadValidationException e){throw CadMessage.Failure("Commands.NamedReason",$"{op.Name}: {e.Message}",op.Name,Cadoryx.Commands.CommandMessages.Reason(e));}
             messages.AddRange(results[^1].Messages.Select(m=>op.Name+": "+m));
         }
-        if(results.Count==0)throw new CadValidationException("There is no enabled operation to export.");
+        if(results.Count==0)throw CadMessage.Failure("Commands.EnabledOperationExport","There is no enabled operation to export.");
         var code=CamGCode.Write(doc.Name,setup,results[0].Heights.StockTop,[..results.Select(r=>new CamProgramStep(r.Operation,r.Tool,r.Path))]);
         return new(code,results.ToImmutable(),messages.ToImmutable());
     }

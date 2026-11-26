@@ -25,25 +25,25 @@ internal sealed partial class SketchRegionSolveChart
     internal ImmutableDictionary<SketchEntityId,SketchCurveExpressionGeometry> DeriveLocalAuthors(CadSketch candidate,Guid id)
     {
         var group=candidate.RegionOffsets.Single(g=>g.Id==id);
-        if(!IsLivePointCoupled||!Contains(group))throw new CadValidationException("Local authors require this solve's exact natural group proof.");
+        if(!IsLivePointCoupled||!Contains(group))throw CadMessage.Failure("Commands.LocalAuthorsRequireSolve","Local authors require this solve's exact natural group proof.");
         var values=ImmutableDictionary.CreateBuilder<SketchEntityId,SketchCurveExpressionGeometry>();
         for(int i=0;i<group.Loops.Length;i++)
         foreach(var output in group.Loops[i].Outputs)
         {
             if(output.Role!=SketchRegionAuthorRole.Parallel||output.SourceSlots.Length!=1||output.BasisDepth is <1 or >2)
-                throw new CadValidationException("Only proved full natural parallel authors may be derived for live equations.");
+                throw CadMessage.Failure("Commands.ProvedFullNaturalParallel","Only proved full natural parallel authors may be derived for live equations.");
             var source=group.Sources[i][output.SourceSlots[0]];
             var current=SketchExpressionEntities.Author(candidate,source.Entity);
             if(current.Kind!=source.Kind||!SketchExpressionEntities.SameFamily(source.Geometry,current.Geometry))
-                throw new CadValidationException("Live equation source changed its exact author family.");
+                throw CadMessage.Failure("Commands.LiveEquationSourceChanged","Live equation source changed its exact author family.");
             var path=new List<SketchCurveExpressionGeometry>();var old=output.Geometry;
             for(int depth=0;depth<output.BasisDepth;depth++)
             {
                 if(old.Basis is not {} basis||old.FirstParameter!=basis.FirstParameter||old.LastParameter!=basis.LastParameter)
-                    throw new CadValidationException("Live natural equation authors require the full original finite operation window.");
+                    throw CadMessage.Failure("Commands.LiveNaturalEquationAuthors","Live natural equation authors require the full original finite operation window.");
                 path.Add(old);old=basis;
             }
-            if(!old.SameValues(source.Geometry))throw new CadValidationException("Live natural author lost its declared complete source basis.");
+            if(!old.SameValues(source.Geometry))throw CadMessage.Failure("Commands.LiveNaturalAuthorLost","Live natural author lost its declared complete source basis.");
             var geometry=current.Geometry;
             for(int depth=path.Count-1;depth>=0;depth--)
             {

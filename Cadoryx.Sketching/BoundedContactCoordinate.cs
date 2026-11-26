@@ -17,10 +17,10 @@ internal sealed record BoundedContactCoordinate
     internal double Coordinate(double parameter)
     {
         if(!double.IsFinite(parameter)||parameter<=Lower||parameter>=Upper||parameter<=0||parameter>=1)
-            throw new CadValidationException("A contact seed or solution must be strictly inside its allowed interval.");
+            throw CadMessage.Failure("Commands.ContactSeedSolutionStrictly","A contact seed or solution must be strictly inside its allowed interval.");
         // Separate logarithms avoid overflow in an otherwise valid distance ratio.
         double coordinate=Math.Log(parameter-Lower)-Math.Log(Upper-parameter);
-        if(!double.IsFinite(coordinate))throw new CadValidationException("Contact parameter has no finite local coordinate.");
+        if(!double.IsFinite(coordinate))throw CadMessage.Failure("Commands.ContactParameterFiniteLocal","Contact parameter has no finite local coordinate.");
         return coordinate;
     }
     internal bool TryEvaluate(double coordinate,int index,int count,out SketchContactDifferentials.Scalar parameter)

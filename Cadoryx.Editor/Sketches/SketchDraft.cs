@@ -49,13 +49,13 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
         Change(s=>SketchFixedCurveEndpoints.Attach(s,id,start,end));
     public void EditFreeform(SketchEntityId id,SketchFreeformGeometry geometry)=>Change(s=>
     {
-        var curve=s.Freeforms.SingleOrDefault(e=>e.Id==id)??throw new CadValidationException("Select an exact freeform curve.");
-        if(curve.Geometry.Kind!=geometry.Kind)throw new CadValidationException("Editing must retain the freeform family.");
+        var curve=s.Freeforms.SingleOrDefault(e=>e.Id==id)??throw CadMessage.Failure("Commands.SelectExactFreeformCurve","Select an exact freeform curve.");
+        if(curve.Geometry.Kind!=geometry.Kind)throw CadMessage.Failure("Commands.EditingRetainFreeformFamily","Editing must retain the freeform family.");
         return SketchFixedCurveEndpoints.Synchronize(s with{Freeforms=s.Freeforms.Replace(curve,curve with{Geometry=geometry})},id);
     });
     public void EditEllipse(SketchEntityId id,SketchEllipseGeometry geometry)=>Change(s=>
     {
-        var ellipse=s.Ellipses.SingleOrDefault(e=>e.Id==id)??throw new CadValidationException("Select an exact ellipse.");
+        var ellipse=s.Ellipses.SingleOrDefault(e=>e.Id==id)??throw CadMessage.Failure("Commands.SelectExactEllipse","Select an exact ellipse.");
         return SketchFixedCurveEndpoints.Synchronize(s with{Ellipses=s.Ellipses.Replace(ellipse,ellipse with{Geometry=geometry})},id);
     });
     public void AddLine(Point2d a,Point2d b,SketchEntityId? start=null,SketchEntityId? end=null,bool construction=false)=>Change(s=>
@@ -99,7 +99,7 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
         geometry.Validate();var locations=geometry.Controls;
         if(existingStart is {} startId&&s.Points.Single(p=>p.Id==startId).Position!=locations[0]||
             existingEnd is {} endId&&s.Points.Single(p=>p.Id==endId).Position!=locations[^1])
-            throw new CadValidationException("Selected endpoint identities must match the authored controls.");
+            throw CadMessage.Failure("Commands.SelectedEndpointIdentitiesMatch","Selected endpoint identities must match the authored controls.");
         var ids=locations.Select((_,i)=>i==0&&existingStart is {} start?start:i==locations.Length-1&&existingEnd is {} end?end:SketchEntityId.New()).ToImmutableArray();
         return s with{Points=s.Points.AddRange(locations.Select((p,i)=>(p,i)).Where(v=>!(v.i==0&&existingStart is not null||v.i==locations.Length-1&&existingEnd is not null))
                 .Select(v=>new SketchPoint(ids[v.i],v.p){Origin=SketchPointOrigin.CurveGenerated})),
@@ -140,12 +140,12 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
     {
         if(s.NativeProjections.SingleOrDefault(p=>p.TargetEntity==id) is {} native)
             return s with{NativeProjections=s.NativeProjections.Remove(native),Constraints=s.Constraints.Where(c=>!native.Anchors.Contains(c.Id)).ToImmutableArray()};
-        var p=s.Projections.SingleOrDefault(p=>p.TargetEntity==id)??throw new CadValidationException("Select a projected entity.");
+        var p=s.Projections.SingleOrDefault(p=>p.TargetEntity==id)??throw CadMessage.Failure("Commands.SelectProjectedEntity","Select a projected entity.");
         return s with{Projections=s.Projections.Remove(p),Constraints=s.Constraints.Where(c=>!p.Anchors.Contains(c.Id)).ToImmutableArray()};
     });
     public void Project(CadSketch source,SketchEntityId id)=>Change(s=>
     {
-        if(source.PartId!=s.PartId||source.Id==s.Id)throw new CadValidationException("Select a different sketch in the same part.");
+        if(source.PartId!=s.PartId||source.Id==s.Id)throw CadMessage.Failure("Commands.SelectDifferentSketchSame","Select a different sketch in the same part.");
         SketchProjectionGeometry.Points(source,id);var d=new SketchDraft(s);
         bool conic=source.Ellipses.Any(e=>e.Id==id)||source.Circles.Any(c=>c.Id==id)||source.Arcs.Any(a=>a.Id==id);
         var transform=s.Plane.Inverse()*source.Plane;
@@ -175,7 +175,7 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
     {
         var selected=ids.ToHashSet();
         if(selected.Count==0||selected.Any(id=>!s.Points.Any(p=>p.Id==id)&&!s.Lines.Any(l=>l.Id==id)&&!s.Circles.Any(c=>c.Id==id)&&!s.Arcs.Any(a=>a.Id==id)&&!s.Beziers.Any(b=>b.Id==id)&&!s.Splines.Any(b=>b.Id==id)&&!s.Ellipses.Any(e=>e.Id==id)&&!s.Freeforms.Any(e=>e.Id==id)&&!s.ExpressionCurves.Any(e=>e.Id==id)))
-            throw new CadValidationException("Select existing sketch geometry.");
+            throw CadMessage.Failure("Commands.SelectExistingSketchGeometry","Select existing sketch geometry.");
         if(!value)foreach(var id in selected.Where(id=>s.ExpressionCurves.Any(c=>c.Id==id&&c.Endpoints is null)))
             s=SketchAssociativeEndpoints.Attach(s,id);
         return s with{Points=s.Points.Select(p=>selected.Contains(p.Id)?p with{IsConstruction=value}:p).ToImmutableArray(),

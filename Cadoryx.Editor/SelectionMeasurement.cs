@@ -14,16 +14,16 @@ public sealed record SelectionMeasurement(int BodyInstances,Bounds3d WorldEnvelo
         foreach(var target in targets)
         {
             if(target.Path.DocumentId!=snapshot.Id||target.Path.Slots.IsEmpty||target.Path.Slots.Length>128)
-                throw new CadValidationException("Invalid measurement instance path.");
+                throw CadMessage.Failure("Commands.InvalidMeasurementInstancePath","Invalid measurement instance path.");
             var id=snapshot.RootAssemblyId;var world=RigidTransform3d.Identity;
             foreach(var slotId in target.Path.Slots)
             {
-                if(snapshot.Definitions[id] is not AssemblyDefinition assembly)throw new CadValidationException("Invalid measurement path.");
-                var slot=assembly.Children.SingleOrDefault(s=>s.Id==slotId)??throw new CadValidationException("Measurement instance no longer exists.");
+                if(snapshot.Definitions[id] is not AssemblyDefinition assembly)throw CadMessage.Failure("Commands.InvalidMeasurementPath","Invalid measurement path.");
+                var slot=assembly.Children.SingleOrDefault(s=>s.Id==slotId)??throw CadMessage.Failure("Commands.MeasurementInstanceLongerExists","Measurement instance no longer exists.");
                 world*=slot.LocalTransform;id=slot.DefinitionId;
             }
             if(!snapshot.Bodies.TryGetValue(target.BodyId,out var body)||body.PartId!=id||body.Geometry.Revision!=target.GeometryRevision)
-                throw new CadValidationException("Measurement selection is stale or belongs to a different part.");
+                throw CadMessage.Failure("Commands.MeasurementSelectionStaleBelongs","Measurement selection is stale or belongs to a different part.");
             var bounds=body.Geometry.Bounds;var points=new List<Vector3d>(8);
             foreach(var x in new[]{bounds.Min.X,bounds.Max.X})
             foreach(var y in new[]{bounds.Min.Y,bounds.Max.Y})

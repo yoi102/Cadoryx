@@ -35,22 +35,22 @@ public sealed partial class SketchDraft
             Constraints=next.Constraints.Where(c=>!SketchConstraintEditing.Targets(c).Any(removed.Contains)).ToImmutableArray()};
     },true);
     private static SketchRegionOffsetAuthor Group(CadSketch s,Guid id)=>s.RegionOffsets.SingleOrDefault(g=>g.Id==id)??
-        throw new CadValidationException("Select a whole region author group.");
+        throw CadMessage.Failure("Commands.SelectWholeRegionAuthor","Select a whole region author group.");
     private static void RequireUnchangedRegionOutputs(CadSketch before,CadSketch after)
     {
         foreach(var g in before.RegionOffsets)
         {
             var current=after.RegionOffsets.SingleOrDefault(v=>v.Id==g.Id);
             if(current is null||!SketchRegionAuthorModel.SameValues(g,current))
-                throw new CadValidationException("Change, freeze, detach or remove the complete region group explicitly.");
+                throw CadMessage.Failure("Commands.ChangeFreezeDetachRemove","Change, freeze, detach or remove the complete region group explicitly.");
             foreach(var o in g.Loops.SelectMany(l=>l.Outputs))
             {
                 var old=before.ExpressionCurves.Single(c=>c.Id==o.Curve);var next=after.ExpressionCurves.SingleOrDefault(c=>c.Id==o.Curve);
                 if(next is null||!SketchExpressionEntities.SameValues(old,next))
-                    throw new CadValidationException("Detach the complete region before editing one of its output segments.");
+                    throw CadMessage.Failure("Commands.DetachCompleteRegionEditing","Detach the complete region before editing one of its output segments.");
                 foreach(var id in new[]{o.Endpoints.Start,o.Endpoints.End})
                     if(before.Points.Single(p=>p.Id==id)!=after.Points.SingleOrDefault(p=>p.Id==id))
-                        throw new CadValidationException("Region-generated endpoints are driven by the complete group.");
+                        throw CadMessage.Failure("Commands.RegionGeneratedEndpointsDriven","Region-generated endpoints are driven by the complete group.");
             }
         }
     }

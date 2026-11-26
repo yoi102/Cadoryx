@@ -10,7 +10,7 @@ public sealed record ElasticMaterial(double YoungsModulusMPa,double PoissonRatio
     public void Validate()
     {
         if(!double.IsFinite(YoungsModulusMPa)||YoungsModulusMPa is <=0 or >=1e9||!double.IsFinite(PoissonRatio)||PoissonRatio is <0 or >.495||!double.IsFinite(DensityKgPerMm3)||DensityKgPerMm3<=0)
-            throw new CadValidationException("The material values cannot be used for a static study.");
+            throw CadMessage.Failure("Commands.MaterialValuesUsedStatic","The material values cannot be used for a static study.");
     }
 }
 /// <summary>Faces by their index in the mesh, held in the chosen directions.</summary>
@@ -57,7 +57,7 @@ public sealed class ElasticSolver
         var b=new double[3*n];for(int i=0;i<b.Length;i++)b[i]=held[i]?0:force[i];
         var (u,residual,iterations)=ConjugateGradients(b,options,p=>progress?.Report(.25+.65*p),token);
         if(!(residual<=ElasticSolverOptions.LargestResidual))
-            throw new CadValidationException($"The equations were not solved: relative residual {residual:E2} after {iterations} iterations. Choose another mesh size or check the supports.");
+            throw CadMessage.Failure("Commands.EquationsWereSolvedRelative",$"The equations were not solved: relative residual {residual:E2} after {iterations} iterations. Choose another mesh size or check the supports.",residual,iterations);
         // Reactions are what the stiffness needs beyond the loads where the body is held.
         var ku=new double[3*n];Multiply(u,ku,false);
         double energy=0,work=0;var applied=Vector3d.Zero;var reaction=Vector3d.Zero;var moment=Vector3d.Zero;double scale=0,lever=0;
@@ -69,7 +69,7 @@ public sealed class ElasticSolver
             applied+=f;reaction+=r;moment+=(mesh.Nodes[i]-mesh.Nodes[0]).Cross(f+r);scale+=f.Length;lever=Math.Max(lever,(mesh.Nodes[i]-mesh.Nodes[0]).Length);
         }
         double imbalance=scale>0?(applied+reaction).Length/scale:0,momentImbalance=scale>0?moment.Length/(scale*lever):0;
-        if(!(imbalance<=1e-6)||!(momentImbalance<=1e-6))throw new CadValidationException($"The reactions do not balance the loads (force {imbalance:E2}, moment {momentImbalance:E2}); the result is not used.");
+        if(!(imbalance<=1e-6)||!(momentImbalance<=1e-6))throw CadMessage.Failure("Commands.ReactionsBalanceLoadsForce",$"The reactions do not balance the loads (force {imbalance:E2}, moment {momentImbalance:E2}); the result is not used.",imbalance,momentImbalance);
         var (nodal,nodalMises,element,elementMises,point)=Stresses(u,token);progress?.Report(1);
         return new(u,nodal,nodalMises,element,elementMises,point,applied,reaction,imbalance,momentImbalance,energy,work,residual,iterations);
     }
@@ -83,7 +83,7 @@ public sealed class ElasticSolver
     private void RequireFaces(IReadOnlySet<int> faces)
     {
         var present=mesh.TriangleFaces.ToHashSet();
-        foreach(int f in faces)if(!present.Contains(f))throw new CadValidationException($"Face #{f} has no elements.");
+        foreach(int f in faces)if(!present.Contains(f))throw CadMessage.Failure("Commands.FaceHasNoElements",$"Face #{f} has no elements.",f);
     }
     private void Hold(IReadOnlyList<ElasticFixture> fixtures)
     {
@@ -115,10 +115,11 @@ public sealed class ElasticSolver
         {
             var t=new Vector3d(v[0],v[1],v[2]);var w=new Vector3d(v[3],v[4],v[5])/size;
             string N(double x)=>(Math.Abs(x)<5e-7?0:x).ToString("0.###",CultureInfo.InvariantCulture);
-            if(w.Length*size<1e-7){t/=t.Length;return $"translation along ({N(t.X)}, {N(t.Y)}, {N(t.Z)})";}
-            var d=w/w.Length;var p=centre+w.Cross(t)/w.Dot(w);return $"rotation about ({N(d.X)}, {N(d.Y)}, {N(d.Z)}) through ({N(p.X)}, {N(p.Y)}, {N(p.Z)}) mm";
-        });
-        throw new CadValidationException("The body is not held: it is free to move by "+string.Join("; ",text)+".");
+            if(w.Length*size<1e-7){t/=t.Length;return new CadMessage("Commands.FreeTranslation",$"translation along ({N(t.X)}, {N(t.Y)}, {N(t.Z)})",N(t.X),N(t.Y),N(t.Z));}
+            var d=w/w.Length;var p=centre+w.Cross(t)/w.Dot(w);
+            return new CadMessage("Commands.FreeRotation",$"rotation about ({N(d.X)}, {N(d.Y)}, {N(d.Z)}) through ({N(p.X)}, {N(p.Y)}, {N(p.Z)}) mm",N(d.X),N(d.Y),N(d.Z),N(p.X),N(p.Y),N(p.Z));
+        }).ToArray();
+        throw CadMessage.Failure("Commands.BodyNotHeld","The body is not held: it is free to move by "+string.Join("; ",text.Select(m=>m.Text))+".",Cadoryx.Commands.CommandMessages.Join(text,"; "));
     }
     /// <summary>A simple basis of the null space of a small symmetric matrix, found by full pivoting.</summary>
     private static List<double[]> NullSpace(double[,] source,double tolerance)
@@ -199,7 +200,7 @@ public sealed class ElasticSolver
             own.Sort();list.AddRange(own);rows[i+1]=list.Count;
         }
         columns=[..list];
-        if(9L*columns.Length>Array.MaxLength)throw new CadValidationException("The equations do not fit in memory: choose a larger mesh size.");
+        if(9L*columns.Length>Array.MaxLength)throw CadMessage.Failure("Commands.EquationsFitMemoryChoose","The equations do not fit in memory: choose a larger mesh size.");
         values=new double[9*columns.Length];
     }
     private int Slot(int row,int column)=>Array.BinarySearch(columns,rows[row],rows[row+1]-rows[row],column);
@@ -236,7 +237,7 @@ public sealed class ElasticSolver
     {
         QuadraticTetrahedron.Derivatives(r,s,t,d);
         double j=QuadraticTetrahedron.Jacobian(mesh.Nodes,element,d,out var jr,out var js,out var jt);
-        if(!(j>0))throw new CadValidationException("An element of the mesh is folded: choose another mesh size.");
+        if(!(j>0))throw CadMessage.Failure("Commands.ElementMeshFoldedChoose","An element of the mesh is folded: choose another mesh size.");
         var c0=js.Cross(jt)/j;var c1=jt.Cross(jr)/j;var c2=jr.Cross(js)/j;
         for(int i=0;i<10;i++)g[i]=c0*d[3*i]+c1*d[3*i+1]+c2*d[3*i+2];
         return j;
@@ -280,7 +281,7 @@ public sealed class ElasticSolver
         }
         // The diagonal blocks alone always work.
         Array.Clear(lower);
-        for(int i=0;i<n;i++)if(!InvertCholesky(Diagonal(i,0),inverse.AsSpan(9*i,9)))throw new CadValidationException("The stiffness matrix is not positive: the material values or the mesh cannot be used.");
+        for(int i=0;i<n;i++)if(!InvertCholesky(Diagonal(i,0),inverse.AsSpan(9*i,9)))throw CadMessage.Failure("Commands.StiffnessMatrixPositiveMaterial","The stiffness matrix is not positive: the material values or the mesh cannot be used.");
     }
     private double[] Diagonal(int i,double shift)
     {

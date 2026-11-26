@@ -76,7 +76,7 @@ internal sealed class SketchRegionLivePointCouplingProof
             HashSet<Guid> Dependencies(SketchEntityId entity,HashSet<SketchEntityId> path,int depth)
             {
                 if(depth>=SketchCurveExpressionGeometry.MaximumDepth||!path.Add(entity))
-                    throw new CadValidationException("Live point coupling exceeds the existing author depth or contains a cycle.");
+                    throw CadMessage.Failure("Commands.LivePointCouplingExceeds","Live point coupling exceeds the existing author depth or contains a cycle.");
                 try
                 {
                     if(owners.TryGetValue(entity,out var owner))return active.ContainsKey(owner)?[owner]:[];

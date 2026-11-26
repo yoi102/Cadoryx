@@ -14,8 +14,8 @@ public static class SketchLineEditing
         var (line,a,b,t)=Target(sketch,id,click);
         double epsilon=Clearance/Distance(a,b);
         var cuts=Intersections(sketch,line,a,b).Where(v=>v>epsilon&&v<1-epsilon).Order().ToArray();
-        if(cuts.Length==0)throw new CadValidationException("The line has no interior straight-line intersection to trim.");
-        if(cuts.Any(v=>Math.Abs(v-t)<=epsilon))throw new CadValidationException("Click inside the segment to remove, away from an intersection.");
+        if(cuts.Length==0)throw CadMessage.Failure("Commands.LineInteriorStraightLine","The line has no interior straight-line intersection to trim.");
+        if(cuts.Any(v=>Math.Abs(v-t)<=epsilon))throw CadMessage.Failure("Commands.ClickInsideSegmentRemove","Click inside the segment to remove, away from an intersection.");
         double left=cuts.Where(v=>v<t).DefaultIfEmpty(0).Max();
         double right=cuts.Where(v=>v>t).DefaultIfEmpty(1).Min();
         var intervals=new List<(double Start,double End)>();
@@ -27,18 +27,18 @@ public static class SketchLineEditing
     {
         var (line,a,b,t)=Target(sketch,id,click);
         double epsilon=Clearance/Distance(a,b);
-        if(Math.Abs(t-.5)<=epsilon)throw new CadValidationException("Click closer to the endpoint to extend.");
+        if(Math.Abs(t-.5)<=epsilon)throw CadMessage.Failure("Commands.ClickCloserEndpointExtend","Click closer to the endpoint to extend.");
         bool start=t<.5;
         var cuts=Intersections(sketch,line,a,b).Where(v=>start?v < -epsilon:v > 1+epsilon).ToArray();
-        if(cuts.Length==0)throw new CadValidationException("No finite straight-line boundary meets the extension ray.");
+        if(cuts.Length==0)throw CadMessage.Failure("Commands.FiniteStraightLineBoundary","No finite straight-line boundary meets the extension ray.");
         double cut=start?cuts.Max():cuts.Min();
         return Replace(sketch,line,a,b,[(start?cut:0,start?1:cut)],true);
     }
     private static (SketchLine Line,Point2d A,Point2d B,double T) Target(CadSketch sketch,SketchEntityId id,Point2d click)
     {
         CadGuard.Finite(click.X,click.Y);
-        if(sketch.Projections.Any(p=>p.TargetEntity==id))throw new CadValidationException("Detach projected geometry before editing it.");
-        var line=sketch.Lines.SingleOrDefault(l=>l.Id==id)??throw new CadValidationException("Select a straight sketch line.");
+        if(sketch.Projections.Any(p=>p.TargetEntity==id))throw CadMessage.Failure("Commands.DetachProjectedGeometryFirst","Detach projected geometry before editing it.");
+        var line=sketch.Lines.SingleOrDefault(l=>l.Id==id)??throw CadMessage.Failure("Commands.SelectStraightSketchLine","Select a straight sketch line.");
         var a=sketch.Points.Single(p=>p.Id==line.Start).Position;var b=sketch.Points.Single(p=>p.Id==line.End).Position;
         double dx=b.X-a.X,dy=b.Y-a.Y;
         return(line,a,b,Math.Clamp(((click.X-a.X)*dx+(click.Y-a.Y)*dy)/(dx*dx+dy*dy),0,1));
@@ -53,7 +53,7 @@ public static class SketchLineEditing
             if(Math.Abs(den)<=1e-12*length*Distance(c,d))
             {
                 if(Math.Abs(cx*dy-cy*dx)<=Clearance*length)
-                    throw new CadValidationException("Collinear boundaries are ambiguous; select or edit them separately.");
+                    throw CadMessage.Failure("Commands.CollinearBoundariesAmbiguousSelect","Collinear boundaries are ambiguous; select or edit them separately.");
                 continue;
             }
             double u=(cx*dy-cy*dx)/den;
@@ -71,7 +71,7 @@ public static class SketchLineEditing
             // Only actual boundary endpoints can share identity. Never choose among duplicate point IDs.
             var ends=sketch.Lines.Where(l=>l.Id!=line.Id).SelectMany(l=>new[]{l.Start,l.End}).ToHashSet();
             var matches=points.Where(p=>ends.Contains(p.Id)&&Distance(p.Position,position)<=Clearance).ToArray();
-            if(matches.Length>1)throw new CadValidationException("Intersection has multiple endpoint identities; merge or select them explicitly first.");
+            if(matches.Length>1)throw CadMessage.Failure("Commands.IntersectionMultipleEndpointIdentitiesMerge","Intersection has multiple endpoint identities; merge or select them explicitly first.");
             if(matches.Length==1)return matches[0].Id;
             var id=SketchEntityId.New();points=points.Add(new(id,position){Origin=SketchPointOrigin.CurveGenerated});return id;
         }

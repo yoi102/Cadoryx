@@ -21,7 +21,7 @@ public sealed partial class SketchDraft
     public SketchEntityId OffsetExactCurve(SketchEntityId id,double distance,IExactSketchExpressionGeometry geometry)
     {
         if(Value.RegionOffsets.Any(g=>g.Loops.Any(l=>l.Outputs.Any(o=>o.Curve==id))))
-            throw new CadValidationException("Offset the complete region or detach it before offsetting an individual output segment.");
+            throw CadMessage.Failure("Commands.OffsetCompleteRegionDetach","Offset the complete region or detach it before offsetting an individual output segment.");
         SketchEntityId created=default;Change(s=>{var result=SketchExpressionCurveEditing.Offset(s,id,distance,geometry);created=result.Id;return result.Sketch;});return created;
     }
 }
@@ -38,11 +38,11 @@ public static class SketchExpressionCurveEditing
     private static SketchExpressionCurve Definition(CadSketch sketch,SketchEntityId id)
     {
         if(sketch.RegionOffsets.Any(g=>g.Loops.Any(l=>l.Outputs.Any(o=>o.Curve==id))))
-            throw new CadValidationException("Detach the complete region before editing an individual output segment.");
+            throw CadMessage.Failure("Commands.DetachCompleteRegionEditingIndividual","Detach the complete region before editing an individual output segment.");
         sketch.Validate();if(sketch.Projections.Any(p=>p.TargetEntity==id)||sketch.NativeProjections.Any(p=>p.TargetEntity==id))
-            throw new CadValidationException("Detach the projection before editing its author curve.");
-        var c=sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==id)??throw new CadValidationException("Select an exact expression entity.");
-        if(c.Source is {IsFrozen:true})throw new CadValidationException("Resume or detach the frozen expression before editing it.");
+            throw CadMessage.Failure("Commands.DetachProjectionEditingAuthor","Detach the projection before editing its author curve.");
+        var c=sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==id)??throw CadMessage.Failure("Commands.SelectExactExpressionEntity","Select an exact expression entity.");
+        if(c.Source is {IsFrozen:true})throw CadMessage.Failure("Commands.ResumeDetachFrozenExpression","Resume or detach the frozen expression before editing it.");
         return c;
     }
     private static ExactSketchCurve Exact(SketchCurveExpressionGeometry g)=>new(g.At(0),g.At(1),Expression:g);
@@ -61,7 +61,7 @@ public static class SketchExpressionCurveEditing
         if(SketchExpressionPeriod.FullPeriod(g) is not null)
         {
             double a=last,b=first+1;
-            if(a>=b)throw new CadValidationException("The periodic trim removes the whole curve.");
+            if(a>=b)throw CadMessage.Failure("Commands.PeriodicTrimRemovesWhole","The periodic trim removes the whole curve.");
             var retained=a>=0&&b<=1?g.Trim(a,b):new(SketchCurveExpressionKind.Continuation,null,g,0,
                 g.Reversed?g.LastParameter-b*g.ParameterSpan:g.FirstParameter+a*g.ParameterSpan,
                 g.Reversed?g.LastParameter-a*g.ParameterSpan:g.FirstParameter+b*g.ParameterSpan,g.Reversed);
@@ -80,7 +80,7 @@ public static class SketchExpressionCurveEditing
     {
         SketchExactCurveEditing.RequireExtension(amount);
         if(SketchExpressionPeriod.FullPeriod(g) is not null||double.Hypot(g.At(0).X-g.At(1).X,g.At(0).Y-g.At(1).Y)<=1e-7)
-            throw new CadValidationException("A closed expression has no endpoint to extend.");
+            throw CadMessage.Failure("Commands.ClosedExpressionEndpointExtend","A closed expression has no endpoint to extend.");
         bool lower=start!=g.Reversed;
         return g.ContinueNativeRange(lower?g.FirstParameter-amount*g.ParameterSpan:g.FirstParameter,
             lower?g.LastParameter:g.LastParameter+amount*g.ParameterSpan);
@@ -96,7 +96,7 @@ public static class SketchExpressionCurveEditing
     }
     public static (CadSketch Sketch,SketchEntityId Id) Offset(CadSketch s,SketchEntityId id,double distance,IExactSketchExpressionGeometry geometry)
     {
-        s.Validate();CadGuard.Finite(distance);if(Math.Abs(distance)<=1e-7)throw new CadValidationException("Offset distance must be nonzero.");
+        s.Validate();CadGuard.Finite(distance);if(Math.Abs(distance)<=1e-7)throw CadMessage.Failure("Commands.OffsetDistanceNonzero","Offset distance must be nonzero.");
         var author=SketchExpressionEntities.Author(s,id);
         // The existing open-curve tool uses the directed left normal. The exact
         // expression contract uses the directed right normal.

@@ -19,11 +19,11 @@ public static class CamOffset
     public static ImmutableArray<ImmutableArray<CamSegment>> Inward(IReadOnlyList<ImmutableArray<CamSegment>> boundary,double distance,CancellationToken token=default)
     {
         CadGuard.Finite(distance);
-        if(distance<0)throw new CadValidationException("An offset distance cannot be negative.");
+        if(distance<0)throw CadMessage.Failure("Commands.OffsetDistanceNegative","An offset distance cannot be negative.");
         foreach(var loop in boundary)RequireClosed(loop);
         if(distance==0)return [..boundary];
         var source=boundary.SelectMany(l=>l).ToArray();
-        if(source.Length>MaxPieces)throw new CadValidationException($"The boundary has more than {MaxPieces} pieces; use a larger chord tolerance.");
+        if(source.Length>MaxPieces)throw CadMessage.Failure("Commands.BoundaryPiecesUseLarger",$"The boundary has more than {MaxPieces} pieces; use a larger chord tolerance.",MaxPieces);
         var raw=new List<CamSegment>();
         foreach(var loop in boundary)
             for(int i=0;i<loop.Length;i++)
@@ -43,15 +43,15 @@ public static class CamOffset
         var loops=Chain(kept);
         foreach(var piece in loops.SelectMany(l=>l))
             foreach(double t in new[]{0,.1,.3,.7,.9})
-                if(index.Nearest(piece.At(t),distance)<distance-Snap*2)throw new CadValidationException("The offset of this boundary could not be confirmed (a piece comes too close to it).");
+                if(index.Nearest(piece.At(t),distance)<distance-Snap*2)throw CadMessage.Failure("Commands.OffsetBoundaryCouldConfirmed","The offset of this boundary could not be confirmed (a piece comes too close to it).");
         return loops;
     }
 
     public static void RequireClosed(ImmutableArray<CamSegment> loop)
     {
-        if(loop.IsDefaultOrEmpty)throw new CadValidationException("A boundary loop is empty.");
+        if(loop.IsDefaultOrEmpty)throw CadMessage.Failure("Commands.BoundaryLoopEmpty","A boundary loop is empty.");
         for(int i=0;i<loop.Length;i++)
-            if(loop[i].Length<=1e-9||CamGeometry.Distance(loop[i].End,loop[(i+1)%loop.Length].Start)>1e-6)throw new CadValidationException("A boundary loop is not closed.");
+            if(loop[i].Length<=1e-9||CamGeometry.Distance(loop[i].End,loop[(i+1)%loop.Length].Start)>1e-6)throw CadMessage.Failure("Commands.BoundaryLoopClosed","A boundary loop is not closed.");
     }
     public static ImmutableArray<CamSegment> Reversed(ImmutableArray<CamSegment> loop)=>[..loop.Reverse().Select(s=>s.Reversed())];
     public static double Length(IEnumerable<CamSegment> loop)=>loop.Sum(s=>s.Length);
@@ -90,7 +90,7 @@ public static class CamOffset
     private static CamSegment? Corner(CamSegment first,CamSegment second,double d)
     {
         var a=first.Tangent(1);var b=second.Tangent(0);double cross=a.X*b.Y-a.Y*b.X,dot=a.X*b.X+a.Y*b.Y,angle=Math.Atan2(Math.Abs(cross),dot);
-        if(Math.PI-angle<1e-5)throw new CadValidationException("The boundary turns back on itself at a point; such cusps cannot be offset.");
+        if(Math.PI-angle<1e-5)throw CadMessage.Failure("Commands.BoundaryTurnsBackItself","The boundary turns back on itself at a point; such cusps cannot be offset.");
         if(cross>=0||angle*d<1e-9)return null;
         var v=second.Start;
         return new(new(v.X-a.Y*d,v.Y+a.X*d),new(v.X-b.Y*d,v.Y+b.X*d),v,-angle);
@@ -175,7 +175,7 @@ public static class CamOffset
                             var t=pieces[k].Tangent(0);double angle=Math.Atan2(travel.X*t.Y-travel.Y*t.X,travel.X*t.X+travel.Y*t.Y);
                             if(angle>turn){turn=angle;next=k;}
                         }
-                if(next<0)throw new CadValidationException("The offset of this boundary does not close; it cannot be machined with this tool size.");
+                if(next<0)throw CadMessage.Failure("Commands.OffsetBoundaryCloseMachined","The offset of this boundary does not close; it cannot be machined with this tool size.");
                 if(next==first)break;
                 current=next;
             }

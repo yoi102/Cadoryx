@@ -19,7 +19,7 @@ public static class SketchShapes
     /// <summary>A rectangle from its centre to one corner, axis aligned like the corner rectangle.</summary>
     public static void AddCenterRectangle(this SketchDraft draft,Point2d center,Point2d corner,bool construction=false)
     {
-        if(Math.Abs(corner.X-center.X)<1e-9||Math.Abs(corner.Y-center.Y)<1e-9)throw new CadValidationException("A rectangle needs a width and a height.");
+        if(Math.Abs(corner.X-center.X)<1e-9||Math.Abs(corner.Y-center.Y)<1e-9)throw CadMessage.Failure("Commands.RectangleNeedsWidthHeight","A rectangle needs a width and a height.");
         draft.AddRectangle(new(2*center.X-corner.X,2*center.Y-corner.Y),corner,construction);
     }
 
@@ -27,9 +27,9 @@ public static class SketchShapes
     public static void AddThreePointRectangle(this SketchDraft draft,Point2d a,Point2d b,Point2d c,bool construction=false)=>draft.Change(s=>
     {
         double ux=b.X-a.X,uy=b.Y-a.Y,length=double.Hypot(ux,uy);
-        if(length<1e-9)throw new CadValidationException("Pick two different points for the first side.");
+        if(length<1e-9)throw CadMessage.Failure("Commands.PickTwoDifferentPoints","Pick two different points for the first side.");
         double nx=-uy/length,ny=ux/length,width=(c.X-a.X)*nx+(c.Y-a.Y)*ny;
-        if(Math.Abs(width)<1e-9)throw new CadValidationException("A rectangle needs a width.");
+        if(Math.Abs(width)<1e-9)throw CadMessage.Failure("Commands.RectangleNeedsWidth","A rectangle needs a width.");
         var p=new[]{a,b,Add(b,nx*width,ny*width),Add(a,nx*width,ny*width)}.Select(NewPoint).ToImmutableArray();
         var l=Enumerable.Range(0,4).Select(i=>new SketchLine(SketchEntityId.New(),p[i].Id,p[(i+1)%4].Id,construction)).ToImmutableArray();
         return s with{Points=s.Points.AddRange(p),Lines=s.Lines.AddRange(l),Constraints=[..s.Constraints,
@@ -39,9 +39,9 @@ public static class SketchShapes
     /// <summary>A regular polygon with <paramref name="sides"/> equal sides; <paramref name="vertex"/> is one corner.</summary>
     public static void AddPolygon(this SketchDraft draft,Point2d center,Point2d vertex,int sides,bool construction=false)=>draft.Change(s=>
     {
-        if(sides is <3 or >64)throw new CadValidationException("A polygon has 3 to 64 sides.");
+        if(sides is <3 or >64)throw CadMessage.Failure("Commands.Polygon364Sides","A polygon has 3 to 64 sides.");
         double radius=double.Hypot(vertex.X-center.X,vertex.Y-center.Y);
-        if(radius<1e-9)throw new CadValidationException("Pick a corner away from the centre.");
+        if(radius<1e-9)throw CadMessage.Failure("Commands.PickCornerAwayCentre","Pick a corner away from the centre.");
         double start=Math.Atan2(vertex.Y-center.Y,vertex.X-center.X);
         var p=Enumerable.Range(0,sides).Select(i=>NewPoint(new(center.X+radius*Math.Cos(start+2*Math.PI*i/sides),center.Y+radius*Math.Sin(start+2*Math.PI*i/sides)))).ToImmutableArray();
         var l=Enumerable.Range(0,sides).Select(i=>new SketchLine(SketchEntityId.New(),p[i].Id,p[(i+1)%sides].Id,construction)).ToImmutableArray();
@@ -55,8 +55,8 @@ public static class SketchShapes
     public static void AddSlot(this SketchDraft draft,Point2d first,Point2d second,double radius,bool construction=false)=>draft.Change(s=>
     {
         double ux=second.X-first.X,uy=second.Y-first.Y,length=double.Hypot(ux,uy);
-        if(length<1e-9)throw new CadValidationException("Pick two different centres for the slot.");
-        if(!double.IsFinite(radius)||radius<=0)throw new CadValidationException("The slot needs a positive width.");
+        if(length<1e-9)throw CadMessage.Failure("Commands.PickTwoDifferentCentres","Pick two different centres for the slot.");
+        if(!double.IsFinite(radius)||radius<=0)throw CadMessage.Failure("Commands.SlotNeedsPositiveWidth","The slot needs a positive width.");
         ux/=length;uy/=length;double nx=-uy*radius,ny=ux*radius;
         var p=new[]{Add(first,nx,ny),Add(second,nx,ny),Add(second,-nx,-ny),Add(first,-nx,-ny)}.Select(NewPoint).ToImmutableArray();
         var m=new[]{Add(second,ux*radius,uy*radius),Add(first,-ux*radius,-uy*radius)}.Select(NewPoint).ToImmutableArray();
@@ -75,10 +75,10 @@ public static class SketchShapes
     public static void AddCenterArc(this SketchDraft draft,Point2d center,Point2d start,Point2d end,SketchEntityId? existingStart=null,bool construction=false)
     {
         double radius=double.Hypot(start.X-center.X,start.Y-center.Y);
-        if(radius<1e-9)throw new CadValidationException("Pick a start point away from the centre.");
+        if(radius<1e-9)throw CadMessage.Failure("Commands.PickStartPointAway","Pick a start point away from the centre.");
         double a0=Math.Atan2(start.Y-center.Y,start.X-center.X),a1=Math.Atan2(end.Y-center.Y,end.X-center.X);
         double sweep=a1-a0;while(sweep<=1e-9)sweep+=2*Math.PI;
-        if(sweep>=2*Math.PI-1e-6)throw new CadValidationException("Pick an end point on a different direction from the start.");
+        if(sweep>=2*Math.PI-1e-6)throw CadMessage.Failure("Commands.PickEndPointDifferent","Pick an end point on a different direction from the start.");
         Point2d At(double angle)=>new(center.X+radius*Math.Cos(angle),center.Y+radius*Math.Sin(angle));
         draft.AddArc(start,At(a0+sweep/2),At(a0+sweep),existingStart,null,null,construction);
     }
@@ -90,13 +90,13 @@ public static class SketchShapes
     public static void AddTangentArc(this SketchDraft draft,SketchEntityId curve,SketchEntityId from,Point2d end,bool construction=false)
     {
         var s=draft.Value;
-        var line=s.Lines.SingleOrDefault(l=>l.Id==curve&&(l.Start==from||l.End==from))??throw new CadValidationException("Start a tangent arc at the end of a line.");
+        var line=s.Lines.SingleOrDefault(l=>l.Id==curve&&(l.Start==from||l.End==from))??throw CadMessage.Failure("Commands.StartTangentArcEnd","Start a tangent arc at the end of a line.");
         Point2d P(SketchEntityId id)=>s.Points.Single(p=>p.Id==id).Position;
         var start=P(from);var other=P(line.Start==from?line.End:line.Start);
         double tx=start.X-other.X,ty=start.Y-other.Y,tl=double.Hypot(tx,ty);tx/=tl;ty/=tl;
         // Centre on the normal at the start, equally far from start and end.
         double nx=-ty,ny=tx,dx=end.X-start.X,dy=end.Y-start.Y,denominator=2*(dx*nx+dy*ny);
-        if(Math.Abs(denominator)<1e-9)throw new CadValidationException("The end lies on the line's direction; use a line instead.");
+        if(Math.Abs(denominator)<1e-9)throw CadMessage.Failure("Commands.EndOnLineDirection","The end lies on the line's direction; use a line instead.");
         double k=(dx*dx+dy*dy)/denominator;var center=new Point2d(start.X+nx*k,start.Y+ny*k);
         double radius=Math.Abs(k),a0=Math.Atan2(start.Y-center.Y,start.X-center.X),a1=Math.Atan2(end.Y-center.Y,end.X-center.X);
         // Turn the way the tangent points: counter-clockwise when the centre is on the left.
@@ -110,7 +110,7 @@ public static class SketchShapes
     /// <summary>Mirror copies of the selected lines, circles and arcs across <paramref name="axis"/>, kept symmetric.</summary>
     public static void Mirror(this SketchDraft draft,IEnumerable<SketchEntityId> entities,SketchEntityId axis)=>draft.Change(s=>
     {
-        var mirror=s.Lines.SingleOrDefault(l=>l.Id==axis)??throw new CadValidationException("Pick a line to mirror across.");
+        var mirror=s.Lines.SingleOrDefault(l=>l.Id==axis)??throw CadMessage.Failure("Commands.PickLineMirrorAcross","Pick a line to mirror across.");
         Point2d P(SketchEntityId id)=>s.Points.Single(p=>p.Id==id).Position;
         var a=P(mirror.Start);var b=P(mirror.End);double ux=b.X-a.X,uy=b.Y-a.Y,l2=ux*ux+uy*uy;
         Point2d Reflect(Point2d q){double t=((q.X-a.X)*ux+(q.Y-a.Y)*uy)/l2;var f=new Point2d(a.X+ux*t,a.Y+uy*t);return new(2*f.X-q.X,2*f.Y-q.Y);}
@@ -127,7 +127,7 @@ public static class SketchShapes
         var lines=s.Lines.Where(l=>ids.Contains(l.Id)).Select(l=>new SketchLine(SketchEntityId.New(),Copy(l.End),Copy(l.Start),l.IsConstruction)).ToArray();
         var circles=s.Circles.Where(c=>ids.Contains(c.Id)).Select(c=>(c,copy:new SketchCircle(SketchEntityId.New(),Copy(c.Center),c.Radius,c.IsConstruction))).ToArray();
         var arcs=s.Arcs.Where(c=>ids.Contains(c.Id)).Select(c=>new SketchArc(SketchEntityId.New(),Copy(c.End),Copy(c.Middle),Copy(c.Start),c.IsConstruction)).ToArray();
-        if(lines.Length+circles.Length+arcs.Length==0)throw new CadValidationException("Select the lines, circles or arcs to mirror, then the mirror line.");
+        if(lines.Length+circles.Length+arcs.Length==0)throw CadMessage.Failure("Commands.SelectLinesCirclesArcs","Select the lines, circles or arcs to mirror, then the mirror line.");
         constraints=constraints.AddRange(circles.Select(x=>(SketchConstraint)new EqualRadiusConstraint(C(),x.c.Id,x.copy.Id)));
         return s with{Points=points,Lines=s.Lines.AddRange(lines),Circles=s.Circles.AddRange(circles.Select(x=>x.copy)),Arcs=s.Arcs.AddRange(arcs),Constraints=constraints};
     });
@@ -138,11 +138,11 @@ public static class SketchShapes
     /// </summary>
     public static void Pattern(this SketchDraft draft,IEnumerable<SketchEntityId> entities,int count,Point2d? step,Point2d? center,double angle)=>draft.Change(s=>
     {
-        if(count is <2 or >256)throw new CadValidationException("A sketch pattern has 2 to 256 copies.");
-        if(step is null==center is null)throw new CadValidationException("Choose a linear step or a circular centre.");
+        if(count is <2 or >256)throw CadMessage.Failure("Commands.SketchPattern2256","A sketch pattern has 2 to 256 copies.");
+        if(step is null==center is null)throw CadMessage.Failure("Commands.ChooseLinearStepCircular","Choose a linear step or a circular centre.");
         var ids=entities.ToHashSet();
         var lines=s.Lines.Where(l=>ids.Contains(l.Id)).ToArray();var circles=s.Circles.Where(c=>ids.Contains(c.Id)).ToArray();var arcs=s.Arcs.Where(a=>ids.Contains(a.Id)).ToArray();
-        if(lines.Length+circles.Length+arcs.Length==0)throw new CadValidationException("Select the lines, circles or arcs to pattern.");
+        if(lines.Length+circles.Length+arcs.Length==0)throw CadMessage.Failure("Commands.SelectLinesCirclesArcsPattern","Select the lines, circles or arcs to pattern.");
         var points=s.Points;var newLines=s.Lines;var newCircles=s.Circles;var newArcs=s.Arcs;var constraints=s.Constraints;
         Point2d P(SketchEntityId id)=>s.Points.Single(p=>p.Id==id).Position;
         for(int i=1;i<count;i++)
@@ -177,13 +177,13 @@ public static class SketchShapes
     /// <summary>Splits a line at the point nearest <paramref name="at"/> into two lines that share the new point.</summary>
     public static void SplitLine(this SketchDraft draft,SketchEntityId id,Point2d at)=>draft.Change(s=>
     {
-        var line=s.Lines.SingleOrDefault(l=>l.Id==id)??throw new CadValidationException("Pick a line to split.");
+        var line=s.Lines.SingleOrDefault(l=>l.Id==id)??throw CadMessage.Failure("Commands.PickLineSplit","Pick a line to split.");
         if(s.Constraints.Any(c=>SketchConstraintEditing.Targets(c).Contains(id)))
-            throw new CadValidationException("Remove the line's own relations and dimensions before splitting it.");
+            throw CadMessage.Failure("Commands.RemoveLineRelationsBeforeSplit","Remove the line's own relations and dimensions before splitting it.");
         Point2d P(SketchEntityId p)=>s.Points.Single(x=>x.Id==p).Position;
         var a=P(line.Start);var b=P(line.End);double ux=b.X-a.X,uy=b.Y-a.Y;
         double t=((at.X-a.X)*ux+(at.Y-a.Y)*uy)/(ux*ux+uy*uy);
-        if(t is <=1e-6 or >=1-1e-6)throw new CadValidationException("Pick a point inside the line to split it.");
+        if(t is <=1e-6 or >=1-1e-6)throw CadMessage.Failure("Commands.PickPointInsideLine","Pick a point inside the line to split it.");
         var middle=NewPoint(new(a.X+ux*t,a.Y+uy*t));
         var first=line with{End=middle.Id};var second=new SketchLine(SketchEntityId.New(),middle.Id,line.End,line.IsConstruction);
         return s with{Points=s.Points.Add(middle),Lines=s.Lines.Replace(line,first).Add(second),
@@ -194,7 +194,7 @@ public static class SketchShapes
     public static void MakeConcentric(this SketchDraft draft,SketchEntityId first,SketchEntityId second)=>draft.Change(s=>
     {
         var a=s.Circles.SingleOrDefault(c=>c.Id==first);var b=s.Circles.SingleOrDefault(c=>c.Id==second);
-        if(a is null||b is null||a.Id==b.Id)throw new CadValidationException("Concentric needs two circles.");
+        if(a is null||b is null||a.Id==b.Id)throw CadMessage.Failure("Commands.ConcentricNeedsTwoCircles","Concentric needs two circles.");
         return s with{Constraints=s.Constraints.Add(new CoincidentConstraint(C(),a.Center,b.Center))};
     });
 }

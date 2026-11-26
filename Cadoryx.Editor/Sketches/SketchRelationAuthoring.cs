@@ -17,14 +17,14 @@ public static class SketchRelationAuthoring
     /// <param name="value">The dimension; the current one when null.</param>
     public static SketchConstraint Create(CadSketch sketch,string kind,IReadOnlyList<SketchEntityId> picks,double? value=null,SketchConstraintId? id=null)
     {
-        if(picks.Count!=Targets(kind)||picks.Distinct().Count()!=picks.Count)throw new CadValidationException($"This relation needs {Targets(kind)} different entities.");
+        if(picks.Count!=Targets(kind)||picks.Distinct().Count()!=picks.Count)throw CadMessage.Failure("Commands.RelationNeedsDifferentEntities",$"This relation needs {Targets(kind)} different entities.",Targets(kind));
         var key=id??SketchConstraintId.New();
         Point2d P(SketchEntityId p)=>sketch.Points.Single(x=>x.Id==p).Position;
         bool IsPoint(SketchEntityId p)=>sketch.Points.Any(x=>x.Id==p);
         (SketchEntityId Point,SketchEntityId Other) PointAnd()
         {
             var points=picks.Where(IsPoint).ToArray();
-            return points.Length==1?(points[0],picks.Single(p=>p!=points[0])):throw new CadValidationException("Select one point and one curve.");
+            return points.Length==1?(points[0],picks.Single(p=>p!=points[0])):throw CadMessage.Failure("Commands.SelectPointAndCurve","Select one point and one curve.");
         }
         SketchConstraint result;
         switch(kind)
@@ -37,7 +37,7 @@ public static class SketchRelationAuthoring
             case "PointLineDistance":
             {
                 var (point,line)=PointAnd();
-                var l=sketch.Lines.SingleOrDefault(x=>x.Id==line)??throw new CadValidationException("Select one point and one line.");
+                var l=sketch.Lines.SingleOrDefault(x=>x.Id==line)??throw CadMessage.Failure("Commands.SelectPointAndLine","Select one point and one line.");
                 var a=P(l.Start);var b=P(l.End);var p=P(point);
                 double measured=Math.Abs((b.X-a.X)*(p.Y-a.Y)-(b.Y-a.Y)*(p.X-a.X))/double.Hypot(b.X-a.X,b.Y-a.Y);
                 result=new PointLineDistanceConstraint(key,point,line,value??measured);break;
@@ -53,12 +53,12 @@ public static class SketchRelationAuthoring
                 // The axis is the last line picked: the two curves come first, as with the mirror tool.
                 var axis=picks.LastOrDefault(p=>sketch.Lines.Any(l=>l.Id==p));
                 var curves=picks.Where(p=>p!=axis).ToArray();
-                if(curves.Length!=2)throw new CadValidationException("Select two curves of the same kind, then the axis line.");
+                if(curves.Length!=2)throw CadMessage.Failure("Commands.SelectTwoCurvesSame","Select two curves of the same kind, then the axis line.");
                 result=SketchGeometricRelations.Symmetry(sketch,key,curves[0],curves[1],axis);break;
             }
             case "EllipseMajorAxis" or "EllipseMinorAxis":
             {
-                var ellipse=sketch.Ellipses.SingleOrDefault(e=>e.Id==picks[0])??throw new CadValidationException("Select an exact ellipse.");
+                var ellipse=sketch.Ellipses.SingleOrDefault(e=>e.Id==picks[0])??throw CadMessage.Failure("Commands.SelectExactEllipse","Select an exact ellipse.");
                 var principal=ellipse.Geometry.Principal();var axis=kind=="EllipseMajorAxis"?EllipseAxis.Major:EllipseAxis.Minor;
                 result=new EllipseAxisConstraint(key,picks[0],axis,value??(axis==EllipseAxis.Major?principal.MajorRadius:principal.MinorRadius));break;
             }

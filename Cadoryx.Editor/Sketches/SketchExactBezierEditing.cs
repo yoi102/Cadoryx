@@ -19,15 +19,15 @@ public static class SketchExactBezierEditing
 {
     public static QuadraticBezierRegion Definition(CadSketch s,SketchEntityId id)
     {
-        s.Validate();if(s.Projections.Any(p=>p.TargetEntity==id))throw new CadValidationException("Detach the projection before editing its author curve.");
-        var b=s.Beziers.SingleOrDefault(c=>c.Id==id)??throw new CadValidationException("Select one finite quadratic Bezier.");
+        s.Validate();if(s.Projections.Any(p=>p.TargetEntity==id))throw CadMessage.Failure("Commands.DetachProjectionEditingAuthor","Detach the projection before editing its author curve.");
+        var b=s.Beziers.SingleOrDefault(c=>c.Id==id)??throw CadMessage.Failure("Commands.SelectFiniteQuadraticBezier","Select one finite quadratic Bezier.");
         Point2d P(SketchEntityId point)=>s.Points.Single(p=>p.Id==point).Position;
         return new(P(b.Start),P(b.Control),P(b.End));
     }
     private static ExactSketchCurve Exact(QuadraticBezierRegion b)=>new(b.Start,b.End,Bezier:b);
     private static QuadraticBezierRegion Interval(QuadraticBezierRegion b,double first,double last)
     {
-        CadGuard.Finite(first,last);if(first>=last)throw new CadValidationException("Curve parameters must increase.");
+        CadGuard.Finite(first,last);if(first>=last)throw CadMessage.Failure("Commands.CurveParametersIncrease","Curve parameters must increase.");
         Point2d At(double t)=>SketchBezierGeometry.At(b.Start,b.Control,b.End,t);
         var a=At(first);var e=At(last);double width=last-first;
         var derivative=new Point2d(2*((1-first)*(b.Control.X-b.Start.X)+first*(b.End.X-b.Control.X)),

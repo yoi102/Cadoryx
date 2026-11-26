@@ -38,8 +38,8 @@ public static class StaticStudyRunner
     /// <summary>Refuses with every reason at once.</summary>
     public static void RequireRunnable(DocumentSnapshot document,StaticStudy study)
     {
-        study.Validate(document.Id);var problems=study.Problems(document);
-        if(problems.Count>0)throw new CadValidationException(string.Join(Environment.NewLine,problems));
+        study.Validate(document.Id);var problems=study.ProblemMessages(document);
+        if(problems.Count>0)throw Cadoryx.Commands.CommandMessages.Join(problems,Environment.NewLine).Failure();
     }
     public static Task<StaticStudyResult> RunAsync(DocumentSnapshot document,StaticStudy study,IGeometryKernel kernel,IAssetStore assets,IProgress<double>? progress=null,CancellationToken token=default)
         =>RunAsync(document,study,study.MeshSizeMm,kernel,assets,progress,token);
@@ -73,7 +73,7 @@ public static class StaticStudyRunner
     /// <summary>The study on three mesh sizes: 1.5 times the wanted one, the wanted one, and two thirds of it when that stays within the limits.</summary>
     public static async Task<StaticConvergence> ConvergeAsync(DocumentSnapshot document,StaticStudy study,IGeometryKernel kernel,IAssetStore assets,IProgress<double>? progress=null,CancellationToken token=default)
     {
-        RequireRunnable(document,study);var points=ImmutableArray.CreateBuilder<StaticConvergencePoint>();var notes=ImmutableArray.CreateBuilder<string>();StaticStudyResult? finest=null;
+        RequireRunnable(document,study);var points=ImmutableArray.CreateBuilder<StaticConvergencePoint>();var notes=ImmutableArray.CreateBuilder<string>();var noteMessages=new List<CadMessage>();StaticStudyResult? finest=null;
         var sizes=new[]{1.5*study.MeshSizeMm,study.MeshSizeMm,study.MeshSizeMm/1.5};
         for(int i=0;i<sizes.Length;i++)
         {
@@ -82,13 +82,17 @@ public static class StaticStudyRunner
             {
                 var result=await RunAsync(document,study,sizes[i],kernel,assets,Part(progress,i/3.0,(i+1)/3.0),token).ConfigureAwait(false);
                 // A body that needed the same elements twice has nothing to compare.
-                if(finest is not null&&result.Mesh.ElementCount<=finest.Mesh.ElementCount){notes.Add(string.Create(CultureInfo.InvariantCulture,$"Mesh size {sizes[i]:0.####} mm gives no more elements than the size before it and is left out."));continue;}
+                if(finest is not null&&result.Mesh.ElementCount<=finest.Mesh.ElementCount){notes.Add(string.Create(CultureInfo.InvariantCulture,$"Mesh size {sizes[i]:0.####} mm gives no more elements than the size before it and is left out."));noteMessages.Add(new("Commands.MeshSizeLeftOut",notes[^1],sizes[i]));continue;}
                 points.Add(new(sizes[i],result.Mesh.Report.SizeMm,result.Mesh.ElementCount,result.Mesh.Report.VolumeError,result.MaximumDisplacementMm,result.MaximumVonMisesMPa,result.Solution.StrainEnergyNmm,result.Solution.RelativeResidual));
                 finest=result;
             }
-            catch(CadValidationException ex){notes.Add(string.Create(CultureInfo.InvariantCulture,$"Mesh size {sizes[i]:0.####} mm: {ex.Message}"));}
+            catch(CadValidationException ex){notes.Add(string.Create(CultureInfo.InvariantCulture,$"Mesh size {sizes[i]:0.####} mm: {ex.Message}"));noteMessages.Add(new("Commands.MeshSizeReason",notes[^1],sizes[i],Cadoryx.Commands.CommandMessages.Reason(ex)));}
         }
-        if(finest is null||points.Count<2)throw new CadValidationException("A convergence run needs two meshes."+Environment.NewLine+string.Join(Environment.NewLine,notes));
+        if(finest is null||points.Count<2)
+        {
+            var joined=Cadoryx.Commands.CommandMessages.Join([new("Commands.ConvergenceNeedsTwoMeshes","A convergence run needs two meshes."),..noteMessages],Environment.NewLine);
+            throw new CadMessage(joined.Key,"A convergence run needs two meshes."+Environment.NewLine+string.Join(Environment.NewLine,notes),joined.Arguments).Failure();
+        }
         var (a,b)=(points[^2],points[^1]);
         static double Change(double x,double y)=>y==0?0:Math.Abs(y-x)/Math.Abs(y);
         return new(points.ToImmutable(),Change(a.MaximumDisplacementMm,b.MaximumDisplacementMm),Change(a.MaximumVonMisesMPa,b.MaximumVonMisesMPa),Change(a.StrainEnergyNmm,b.StrainEnergyNmm),notes.ToImmutable(),finest);
@@ -160,7 +164,7 @@ public static class StaticStudyExport
     public static async Task WriteAsync(StaticStudyResult result,string path,CancellationToken token=default)
     {
         bool vtk=Path.GetExtension(path).Equals(".vtk",StringComparison.OrdinalIgnoreCase);
-        if(!vtk&&!Path.GetExtension(path).Equals(".csv",StringComparison.OrdinalIgnoreCase))throw new CadValidationException("Results are written as .csv or .vtk.");
+        if(!vtk&&!Path.GetExtension(path).Equals(".csv",StringComparison.OrdinalIgnoreCase))throw CadMessage.Failure("Commands.ResultsWrittenCsvVtk","Results are written as .csv or .vtk.");
         string full=Path.GetFullPath(path),temp=full+".tmp";
         try
         {

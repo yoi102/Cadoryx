@@ -69,7 +69,7 @@ internal sealed class SketchRegionPointCouplingProof
             HashSet<Guid> Dependencies(SketchEntityId entity,HashSet<SketchEntityId> path,int depth)
             {
                 if(depth>=SketchCurveExpressionGeometry.MaximumDepth||!path.Add(entity))
-                    throw new CadValidationException("Point coupling proof exceeded the original depth or contains a source cycle.");
+                    throw CadMessage.Failure("Commands.PointCouplingProofExceeded","Point coupling proof exceeded the original depth or contains a source cycle.");
                 try
                 {
                     if(owners.TryGetValue(entity,out var owner))return active.ContainsKey(owner)?[owner]:[];

@@ -27,12 +27,12 @@ public sealed partial class SketchDraft
     });
     public void FreezeExpression(SketchEntityId id)=>Change(s=>
     {
-        var curve=Expression(s,id);var source=curve.Source??throw new CadValidationException("Select an expression with author provenance.");
+        var curve=Expression(s,id);var source=curve.Source??throw CadMessage.Failure("Commands.SelectExpressionAuthorProvenance","Select an expression with author provenance.");
         return s with{ExpressionCurves=s.ExpressionCurves.Replace(curve,curve with{Source=source with{IsFrozen=true}})};
     });
     public void ResumeExpression(SketchEntityId id)=>Change(s=>
     {
-        var curve=Expression(s,id);var source=curve.Source??throw new CadValidationException("A detached expression needs explicit source selection.");
+        var curve=Expression(s,id);var source=curve.Source??throw CadMessage.Failure("Commands.DetachedExpressionNeedsExplicit","A detached expression needs explicit source selection.");
         return s with{ExpressionCurves=s.ExpressionCurves.Replace(curve,curve with{Source=source with{IsFrozen=false}})};
     });
     public void RemoveExpression(SketchEntityId id)=>Change(s=>s with{ExpressionCurves=s.ExpressionCurves.Remove(Expression(s,id)),
@@ -46,5 +46,5 @@ public sealed partial class SketchDraft
         c=Expression(s,id);return s with{ExpressionCurves=s.ExpressionCurves.Replace(c,c with{IsConstruction=construction})};
     });
     private static SketchExpressionCurve Expression(CadSketch sketch,SketchEntityId id)=>
-        sketch.ExpressionCurves.SingleOrDefault(e=>e.Id==id)??throw new CadValidationException("Select an exact expression entity.");
+        sketch.ExpressionCurves.SingleOrDefault(e=>e.Id==id)??throw CadMessage.Failure("Commands.SelectExactExpressionEntity","Select an exact expression entity.");
 }

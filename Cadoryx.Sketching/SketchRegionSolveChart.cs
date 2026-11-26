@@ -50,7 +50,7 @@ internal sealed partial class SketchRegionSolveChart
             HashSet<Guid> Dependencies(SketchEntityId entity,HashSet<SketchEntityId> path,int depth)
             {
                 if(depth>=SketchCurveExpressionGeometry.MaximumDepth||!path.Add(entity))
-                    throw new CadValidationException("Mixed equation dependency proof exceeded the original author depth or contains a cycle.");
+                    throw CadMessage.Failure("Commands.MixedEquationDependencyProof","Mixed equation dependency proof exceeded the original author depth or contains a cycle.");
                 try
                 {
                     if(owners.TryGetValue(entity,out var owner))return [owner];
