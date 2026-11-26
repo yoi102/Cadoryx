@@ -28,11 +28,11 @@ internal static class RibbonNavigationSmokeRunner
         var focus=primary.CaptureFocusTarget(SceneEnvelope.Measure([item])!.Value);
         var start=focus with{Scale=focus.Scale*3};primary.RestoreCamera(start);doc.Review.ActivePane=0;
         await IntermediateFrame(panes[0],()=>{ribbon.FocusButton.Command.Execute(null);Same(start,primary.CaptureCamera(),"Focus must not jump before first animation frame");},focus.Scale,start.Scale,"Scale-only focus animation",output);
-        await Task.Delay(360);Same(focus,primary.CaptureCamera(),"Focus final camera");
+        await AnimationDone(panes);Same(focus,primary.CaptureCamera(),"Focus final camera");
         var fit=primary.CaptureFitTarget();start=fit with{Scale=fit.Scale*3};primary.RestoreCamera(start);
         await IntermediateFrame(panes[0],()=>{ribbon.FitButton.Command.Execute(null);Same(start,primary.CaptureCamera(),"Fit must not present destination before animation");},fit.Scale,start.Scale,"Fit intermediate frame",output);
         var interrupted=primary.CaptureCamera();ribbon.FocusButton.Command.Execute(null);
-        Same(interrupted,primary.CaptureCamera(),"Retarget starts at current frame");await Task.Delay(380);
+        Same(interrupted,primary.CaptureCamera(),"Retarget starts at current frame");await AnimationDone(panes);
         Same(primary.CaptureFocusTarget(SceneEnvelope.Measure([item])!.Value),primary.CaptureCamera(),"Retarget completion");
         primary.RestoreCamera(start);await IntermediateFrame(panes[0],()=>ribbon.FitButton.Command.Execute(null),fit.Scale,start.Scale,"Fit before wheel cancellation",output);
         primary.MouseWheel(120,150,150,0);var navigated=primary.CaptureCamera();await Task.Delay(380);
@@ -65,7 +65,7 @@ internal static class RibbonNavigationSmokeRunner
         SendMessage(hosts[1].Handle,0x204,2,Point(100,100));SendMessage(hosts[1].Handle,0x205,0,Point(100,100));await Idle();
         Require(panes[1].ReviewMenu.IsOpen&&doc.Review.ActivePane==1,"Secondary right click activates its pane");panes[1].ReviewMenu.IsOpen=false;
         camera=primary.CaptureCamera();var secondFit=secondary.CaptureFitTarget();secondary.RestoreCamera(secondFit with{Scale=secondFit.Scale*3});
-        ribbon.FitButton.Command.Execute(null);await Task.Delay(380);Same(camera,primary.CaptureCamera(),"Ribbon leaves inactive camera unchanged");Same(secondFit,secondary.CaptureCamera(),"Ribbon fits active second pane");
+        ribbon.FitButton.Command.Execute(null);await AnimationDone(panes);Same(camera,primary.CaptureCamera(),"Ribbon leaves inactive camera unchanged");Same(secondFit,secondary.CaptureCamera(),"Ribbon fits active second pane");
         Capture(ribbon,Path.Combine(output,"ribbon-view.png"));
         for(int tab=0;tab<3;tab++){ribbon.RibbonTabs.SelectedIndex=tab;await Idle();Capture(ribbon,Path.Combine(output,$"ribbon-tab-{tab}.png"));}
         ribbon.ViewTab.IsSelected=true;await Idle();
@@ -94,6 +94,14 @@ internal static class RibbonNavigationSmokeRunner
     }
     private static void Same(CadCamera a,CadCamera b,string message)=>Require((a.Eye-b.Eye).Length<1e-5&&(a.Target-b.Target).Length<1e-5&&(a.Up-b.Up).Length<1e-5&&Math.Abs(a.Scale-b.Scale)<1e-5,$"{message}: eye delta={(a.Eye-b.Eye).Length}, target delta={(a.Target-b.Target).Length}, scale={a.Scale}/{b.Scale}");
     private static void Require(bool value,string message){if(!value)throw new InvalidOperationException(message);}
+    // The animation lasts 320 ms of wall time but ends on the next 16 ms frame after that; with two native views redrawing on a real
+    // graphics card a frame can come late, so a fixed wait of 360-380 ms sometimes compared a camera still in flight. Wait for the end.
+    private static async Task AnimationDone(IReadOnlyList<ViewportPane> panes)
+    {
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        while(panes.Any(p=>p.IsCameraAnimationActive)&&clock.ElapsedMilliseconds<3000)await Task.Delay(16);
+        Require(!panes.Any(p=>p.IsCameraAnimationActive),"Camera animation did not finish within 3 s");
+    }
     private static async Task Idle(){await Application.Current.Dispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);await Task.Delay(100);}
     private static void Capture(FrameworkElement element,string path)
     {
