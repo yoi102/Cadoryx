@@ -33,7 +33,7 @@ public static class DrawingLinearDimensions
             AssemblyDatumGeometry.CircleEdge or AssemblyDatumGeometry.SphereFace=>true,
             _=>false
         };
-        if(!single)throw new CadValidationException("The picked face has no single position in this direction: pick a plane square to it, a cylinder across it, or a circle.");
+        if(!single)throw CadMessage.Failure("Db.PickedFaceNoSinglePosition","The picked face has no single position in this direction: pick a plane square to it, a cylinder across it, or a circle.");
         return world.Apply(datum.LocalPoint).Dot(direction);
     }
 

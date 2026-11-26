@@ -11,15 +11,15 @@ public sealed record DrawingViewGap(bool Vertical,double From,double To)
     public const double PageMm=4;
     public static void Validate(IReadOnlyList<DrawingViewGap> gaps,double scale)
     {
-        if(gaps.Count>16)throw new CadValidationException("A view has at most 16 gaps.");
+        if(gaps.Count>16)throw CadMessage.Failure("Db.ViewMost16Gaps","A view has at most 16 gaps.");
         foreach(var axis in gaps.GroupBy(g=>g.Vertical))
         {
             double end=double.NegativeInfinity;
             foreach(var g in axis.OrderBy(g=>g.From))
             {
                 if(!double.IsFinite(g.From)||!double.IsFinite(g.To)||Math.Abs(g.From)>1e9||Math.Abs(g.To)>1e9||g.To-g.From<=PageMm/scale)
-                    throw new CadValidationException($"A gap must be longer than the {PageMm:0} mm it is drawn with.");
-                if(g.From<=end)throw new CadValidationException("The gaps of a view must not overlap or touch.");
+                    throw CadMessage.Failure("Db.GapLongerMmDrawn",$"A gap must be longer than the {PageMm:0} mm it is drawn with.",PageMm);
+                if(g.From<=end)throw CadMessage.Failure("Db.GapsViewNotOverlapTouch","The gaps of a view must not overlap or touch.");
                 end=g.To;
             }
         }
@@ -33,7 +33,7 @@ public sealed record DrawingViewGap(bool Vertical,double From,double To)
             bool vertical=item.StartsWith("y",StringComparison.OrdinalIgnoreCase);var range=item[1..].Split("..",StringSplitOptions.TrimEntries);
             if(!vertical&&!item.StartsWith("x",StringComparison.OrdinalIgnoreCase)||range.Length!=2||
                 !double.TryParse(range[0],NumberStyles.Float,CultureInfo.InvariantCulture,out double from)||!double.TryParse(range[1],NumberStyles.Float,CultureInfo.InvariantCulture,out double to))
-                throw new CadValidationException("Write the gaps as x 20..80; y 5..40.");
+                throw CadMessage.Failure("Db.WriteGapsX2080","Write the gaps as x 20..80; y 5..40.");
             result.Add(new(vertical,Math.Min(from,to),Math.Max(from,to)));
         }
         return result.ToImmutable();

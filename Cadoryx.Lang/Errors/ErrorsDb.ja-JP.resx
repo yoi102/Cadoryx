@@ -21,6 +21,9 @@
   <data name="Db.AnchorFollowsProjectionExactNumeric" xml:space="preserve">
     <value>このアンカーは投影または厳密な数値曲線に従っています。ユーザー定義の寸法を選択してください。</value>
   </data>
+  <data name="Db.AngleDimensionGivesChamferLength" xml:space="preserve">
+    <value>面取りの長さを指定できるのは角度寸法のみです。</value>
+  </data>
   <data name="Db.AngleDimensionLieStrictlyBetween" xml:space="preserve">
     <value>角度寸法は 0° より大きく 180° 未満である必要があります。</value>
   </data>
@@ -48,6 +51,9 @@
   <data name="Db.AssemblyDepthExceeds128" xml:space="preserve">
     <value>アセンブリの階層が 128 を超えています。</value>
   </data>
+  <data name="Db.AssemblyItemNumbersIdentifyExplicit" xml:space="preserve">
+    <value>アセンブリの品番は 1 つの明示的な定義を指す必要があります。バルーンはビューごと、インスタンスごとに 1 つです。</value>
+  </data>
   <data name="Db.AssetIdNotSha256" xml:space="preserve">
     <value>アセット ID は小文字の SHA-256 である必要があります。</value>
   </data>
@@ -63,17 +69,32 @@
   <data name="Db.AutomaticallySolvedContactParameterRead" xml:space="preserve">
     <value>自動的に解かれる接触パラメーターは読み取り専用です。代わりに明示的な初期値または区間をバインドしてください。</value>
   </data>
+  <data name="Db.AuxiliaryViewNeedsUnitDirection" xml:space="preserve">
+    <value>補助ビューまたは部分断面ビューには、単位視線方向が必要です。</value>
+  </data>
+  <data name="Db.AuxiliaryViewNotCutModel" xml:space="preserve">
+    <value>補助ビューはモデルを切断しません。</value>
+  </data>
   <data name="Db.AxisEllipseAlreadyDimension" xml:space="preserve">
     <value>楕円のこの軸にはすでに寸法があります。</value>
   </data>
   <data name="Db.AxisPlaneIntersectionParallelCoincident" xml:space="preserve">
     <value>軸と平面が平行または一致しているため、点が一意に決まりません。</value>
   </data>
+  <data name="Db.AxisTargetRequiresExactCylindrical" xml:space="preserve">
+    <value>軸線の対象には、厳密な円筒面が必要です。</value>
+  </data>
+  <data name="Db.AxisToleranceRequiresCompleteOriginal" xml:space="preserve">
+    <value>軸線の公差には、完全な元の円筒サイズ根拠が必要です。</value>
+  </data>
   <data name="Db.BaseOutlineEnclosesNoArea" xml:space="preserve">
     <value>ベース輪郭が面積を囲んでいません。</value>
   </data>
   <data name="Db.BaseOutlineZeroLengthEdge" xml:space="preserve">
     <value>ベース輪郭に長さゼロのエッジがあります。</value>
+  </data>
+  <data name="Db.BaseSectionViewOwnsHatch" xml:space="preserve">
+    <value>ハッチング設定を持てるのは、基本の断面ビューのみです。</value>
   </data>
   <data name="Db.BendRadiusAppliesPolylinesBetween" xml:space="preserve">
     <value>曲げ半径はポリラインにのみ適用され、0～100000 mm の範囲である必要があります。</value>
@@ -111,8 +132,23 @@
   <data name="Db.BoundaryLinesNotFormOrdered" xml:space="preserve">
     <value>境界直線が順序付きの閉じたループを形成していません。</value>
   </data>
+  <data name="Db.BreakOutlineCrossesItself" xml:space="preserve">
+    <value>破断境界が自己交差しています。</value>
+  </data>
+  <data name="Db.BreakOutlineEnclosesNoArea" xml:space="preserve">
+    <value>破断境界が領域を囲んでいません。</value>
+  </data>
+  <data name="Db.BreakOutlineNeeds3256" xml:space="preserve">
+    <value>破断境界には、有限の角点が 3～256 個必要です。</value>
+  </data>
+  <data name="Db.BreakOutlineRepeatsCorner" xml:space="preserve">
+    <value>破断境界に重複した角点があります。</value>
+  </data>
   <data name="Db.BridgeNeedsTwoDeclaredAdjacent" xml:space="preserve">
     <value>ブリッジには、宣言済みの隣接する参照元スロット 2 つと、厳密なプリミティブ定義が必要です。</value>
+  </data>
+  <data name="Db.BrokenOutViewBreakOutline" xml:space="preserve">
+    <value>破断境界を持てるのは部分断面ビューのみです。</value>
   </data>
   <data name="Db.CachedFeatureProfileDiffersSketch" xml:space="preserve">
     <value>キャッシュされたフィーチャー プロファイルがスケッチと一致しません。</value>
@@ -122,6 +158,12 @@
   </data>
   <data name="Db.CenterRequiresExplicitlySelectedAnalytic" xml:space="preserve">
     <value>中心には明示的に選択した解析的な円形エッジが必要です。</value>
+  </data>
+  <data name="Db.CentreLineEvidenceDifferentAttachment" xml:space="preserve">
+    <value>中心線の根拠のアタッチメントが異なります。</value>
+  </data>
+  <data name="Db.CentreLineNeedsCompleteCylinder" xml:space="preserve">
+    <value>中心線には、完全な円柱と 50 mm 以下の延長が必要です。</value>
   </data>
   <data name="Db.ChamferDistanceTooLarge" xml:space="preserve">
     <value>面取り距離が大きすぎます。</value>
@@ -134,6 +176,12 @@
   </data>
   <data name="Db.ChangedDatumSourceExplicitlyFrozen" xml:space="preserve">
     <value>変更された基準の参照元は明示的に固定する必要があります。</value>
+  </data>
+  <data name="Db.CharacteristicNotSupportPlanarSize" xml:space="preserve">
+    <value>この特性は、平面サイズの中心平面の対象をサポートしていません。</value>
+  </data>
+  <data name="Db.CharacteristicRequiresSurfaceTarget" xml:space="preserve">
+    <value>この特性には表面の対象が必要です。</value>
   </data>
   <data name="Db.ChooseExactEdgeSeed" xml:space="preserve">
     <value>厳密な元エッジを選択してください。</value>
@@ -180,6 +228,9 @@
   <data name="Db.ClearanceDiameterDiffersCatalogDetach" xml:space="preserve">
     <value>キリ穴の直径がカタログ値と一致しません。カスタム直径を編集するには、規格との関連を解除してください。</value>
   </data>
+  <data name="Db.ClearanceSpecificationDiffersCurrentHole" xml:space="preserve">
+    <value>クリアランス穴の仕様が、現在の穴の直径と一致しません。</value>
+  </data>
   <data name="Db.CoincidentBoundariesAmbiguous" xml:space="preserve">
     <value>一致する境界があいまいです。</value>
   </data>
@@ -191,6 +242,18 @@
   </data>
   <data name="Db.CombinedAuthoredStructuralConstraintTable" xml:space="preserve">
     <value>ユーザー定義の拘束と構造拘束を合わせたテーブルが上限を超えています。</value>
+  </data>
+  <data name="Db.CommonAxisDatumProofMissing" xml:space="preserve">
+    <value>共通軸線データムの証明がありません。</value>
+  </data>
+  <data name="Db.CommonCylindricalDatumAxesCoaxial" xml:space="preserve">
+    <value>このサポート範囲では、共通の円筒データム軸線は同軸である必要があります。</value>
+  </data>
+  <data name="Db.CommonMedianPlaneProofMissing" xml:space="preserve">
+    <value>共通中心平面の証明がありません。</value>
+  </data>
+  <data name="Db.CommonSizeMedianPlanesCoplanar" xml:space="preserve">
+    <value>このサポート範囲では、共通のサイズ中心平面は同一平面上にある必要があります。</value>
   </data>
   <data name="Db.ConcentricRequiresCirclesArcsPoint" xml:space="preserve">
     <value>同心には円、円弧、または点が必要です。</value>
@@ -284,6 +347,18 @@
   </data>
   <data name="Db.ContourRadiiBetween0000001" xml:space="preserve">
     <value>輪郭の半径は 0.000001～100000 mm の範囲にしてください。</value>
+  </data>
+  <data name="Db.ControlFrameDatumFeatureBindings" xml:space="preserve">
+    <value>公差記入枠のデータム形体のバインドが、順序付き参照と一致しません。</value>
+  </data>
+  <data name="Db.ControlFrameReferencesMissingDatum" xml:space="preserve">
+    <value>公差記入枠が存在しないデータム ID を参照しています。</value>
+  </data>
+  <data name="Db.ControlFrameSizeEvidenceDifferent" xml:space="preserve">
+    <value>公差記入枠のサイズ根拠のアタッチメントが異なります。</value>
+  </data>
+  <data name="Db.ControlledFeatureCannotReferenceItself" xml:space="preserve">
+    <value>規制される形体は、自身をデータムとして参照できません。</value>
   </data>
   <data name="Db.CoordinatesFinite" xml:space="preserve">
     <value>座標は有限の値である必要があります。</value>
@@ -381,20 +456,41 @@
   <data name="Db.CurvesSharePointNotOwn" xml:space="preserve">
     <value>2 本の曲線が、自身の鏡像ではない点を共有しています。もう一方の端点どうしを対応させてください。</value>
   </data>
+  <data name="Db.CustomFieldsNotesNotOverlap" xml:space="preserve">
+    <value>カスタム フィールドと注記は、互いに、または表題欄や投影法記号と重ならないようにしてください。</value>
+  </data>
+  <data name="Db.CustomFieldsRequirePrintableCaption" xml:space="preserve">
+    <value>カスタム フィールドには、印字可能な見出し（48 文字）と値（128 文字）が必要です。</value>
+  </data>
+  <data name="Db.CustomPaperNoPredefinedDimensions" xml:space="preserve">
+    <value>カスタム用紙には定義済みの寸法がありません。</value>
+  </data>
   <data name="Db.CustomPlaneOriginStayWithin" xml:space="preserve">
     <value>カスタム平面の原点は ±1,000,000 mm 以内である必要があります。</value>
   </data>
   <data name="Db.CyclicDependency" xml:space="preserve">
     <value>循環依存があります。</value>
   </data>
+  <data name="Db.CylindricalDatumAxisRequiresComplete" xml:space="preserve">
+    <value>円筒データム軸線には、完全な元のサイズ根拠が必要です。</value>
+  </data>
   <data name="Db.DatumAxisCacheStale" xml:space="preserve">
     <value>基準軸のキャッシュが古くなっています。</value>
+  </data>
+  <data name="Db.DatumCannotRepeatedWithinAcross" xml:space="preserve">
+    <value>データムを優先順位グループ内またはグループ間で重複させることはできません。</value>
   </data>
   <data name="Db.DatumCoordinatesExceedMillionMm" xml:space="preserve">
     <value>基準の座標が 100 万 mm を超えています。</value>
   </data>
   <data name="Db.DatumKeyOwnerIdentityName" xml:space="preserve">
     <value>基準のキー、所有者、ID、または名前が無効か重複しています。</value>
+  </data>
+  <data name="Db.DatumLabelsUniqueSheet" xml:space="preserve">
+    <value>データム ラベルは、図面シート内で一意である必要があります。</value>
+  </data>
+  <data name="Db.DatumLabelsUseThreeUppercase" xml:space="preserve">
+    <value>データム ラベルには、I、O、Q を除く 1～3 文字の英大文字を使用します。</value>
   </data>
   <data name="Db.DatumOffsetMidpointAngleContract" xml:space="preserve">
     <value>基準のオフセット、中点、または角度の規約が無効です。</value>
@@ -405,14 +501,26 @@
   <data name="Db.DatumPointCacheStale" xml:space="preserve">
     <value>基準点のキャッシュが古くなっています。</value>
   </data>
+  <data name="Db.DatumPrecedenceGroupRequiresThree" xml:space="preserve">
+    <value>データムの優先順位グループには、型付き参照が 1～3 個必要です。</value>
+  </data>
   <data name="Db.DatumReferenceWrongTypeMissing" xml:space="preserve">
     <value>基準の参照の種類が正しくないか、見つからないか、別のパーツのものです。</value>
+  </data>
+  <data name="Db.DatumSizeEvidenceDifferentAttachment" xml:space="preserve">
+    <value>データムのサイズ根拠のアタッチメントが異なります。</value>
   </data>
   <data name="Db.DatumSourceMissingBelongsAnother" xml:space="preserve">
     <value>基準の参照元が見つからないか、別のパーツのものです。再選択するか、明示的に関連を解除してください。</value>
   </data>
   <data name="Db.DatumSourceUnavailable" xml:space="preserve">
     <value>基準の参照元が変更されたか、抑制されています。再選択するか、明示的に関連を解除してください。</value>
+  </data>
+  <data name="Db.DatumSystemBelongSamePart" xml:space="preserve">
+    <value>データム系は、規制される形体と同じパーツ インスタンスに属している必要があります。</value>
+  </data>
+  <data name="Db.DatumSystemTextTooLong" xml:space="preserve">
+    <value>データム系のテキストが長すぎます。</value>
   </data>
   <data name="Db.DefinitionKeyMismatch" xml:space="preserve">
     <value>定義のキーが一致しません。</value>
@@ -480,6 +588,27 @@
   <data name="Db.DetachRegionDistanceTargetsBeforeReselecting" xml:space="preserve">
     <value>参照元の定義を再選択する前に、領域距離ターゲットの関連を解除してください。</value>
   </data>
+  <data name="Db.DetailPictorialViewCannotInterrupted" xml:space="preserve">
+    <value>詳細ビューまたは立体図ビューは破断できません。</value>
+  </data>
+  <data name="Db.DetailViewNeedsParentFinite" xml:space="preserve">
+    <value>詳細ビューには、親ビューと有限のトリミング円が必要です。</value>
+  </data>
+  <data name="Db.DetailViewShareParentProjection" xml:space="preserve">
+    <value>詳細ビューは、親ビューと投影の参照元を共有する必要があります。</value>
+  </data>
+  <data name="Db.DetailViewsMayCropCircle" xml:space="preserve">
+    <value>トリミング円を持てるのは詳細ビューのみです。</value>
+  </data>
+  <data name="Db.DiameterZoneRequiresSupportedCylindrical" xml:space="preserve">
+    <value>直径の公差域には、サポートされている円筒軸線の公差が必要です。</value>
+  </data>
+  <data name="Db.DifferentDatumLabelsCannotRepeat" xml:space="preserve">
+    <value>データム系内で、異なるデータム ラベルがサイズ形体のいずれかの元の面を重複して使用することはできません。</value>
+  </data>
+  <data name="Db.DimensionDiagnosticTooLong" xml:space="preserve">
+    <value>寸法の診断情報が長すぎます。</value>
+  </data>
   <data name="Db.DimensionKeyMismatch" xml:space="preserve">
     <value>寸法のキーが一致しません。</value>
   </data>
@@ -528,17 +657,44 @@
   <data name="Db.DrawRibLines" xml:space="preserve">
     <value>スケッチでリブの直線を描いてください。</value>
   </data>
+  <data name="Db.DrawingAuthorTooLong" xml:space="preserve">
+    <value>図面の作成者名が長すぎます。</value>
+  </data>
+  <data name="Db.DrawingDiagnosticTooLong" xml:space="preserve">
+    <value>図面の診断情報が長すぎます。</value>
+  </data>
+  <data name="Db.DrawingFrameMargins5100" xml:space="preserve">
+    <value>図枠の余白は 5～100 mm で指定してください。</value>
+  </data>
   <data name="Db.DrawingHatchRuleReferencesMissing" xml:space="preserve">
     <value>図面のハッチング ルールが存在しない材料を参照しています。</value>
+  </data>
+  <data name="Db.DrawingParentViewMissing" xml:space="preserve">
+    <value>図面の親ビューが見つかりません。</value>
   </data>
   <data name="Db.DrawingSheetKeyMismatch" xml:space="preserve">
     <value>図面シートのキーが一致しません。</value>
   </data>
+  <data name="Db.DrawingViewHierarchyCyclic" xml:space="preserve">
+    <value>図面ビューの階層が循環しています。</value>
+  </data>
   <data name="Db.DrivenDimensionDiffersParameterEdit" xml:space="preserve">
     <value>従動寸法がパラメーターと一致しません。パラメーターを編集するか、バインドを解除してください。</value>
   </data>
+  <data name="Db.DuplicateDrawingSource" xml:space="preserve">
+    <value>図面の参照元が重複しています。</value>
+  </data>
+  <data name="Db.DuplicateDrawingViewID" xml:space="preserve">
+    <value>図面ビューの ID が重複しています。</value>
+  </data>
   <data name="Db.DuplicateExpressionEntityID" xml:space="preserve">
     <value>式エンティティ ID が重複しています。</value>
+  </data>
+  <data name="Db.DuplicateManufacturingHoleRowID" xml:space="preserve">
+    <value>製造用穴一覧の行 ID が重複しています。</value>
+  </data>
+  <data name="Db.DuplicateMissingMaterialHatchRule" xml:space="preserve">
+    <value>材料のハッチング規則が重複しているか、ありません。</value>
   </data>
   <data name="Db.DuplicateSketchConstraintID" xml:space="preserve">
     <value>スケッチ拘束 ID が重複しています。</value>
@@ -816,6 +972,12 @@
   <data name="Db.FiniteSurfaceReferenceRequiresExact" xml:space="preserve">
     <value>有限サーフェス参照には、1 つの厳密な面、その元のジオメトリ/改訂、および明示的な分岐が必要です。</value>
   </data>
+  <data name="Db.FitBelongsSizeWithoutOther" xml:space="preserve">
+    <value>はめあいは、他の公差のない寸法にのみ指定できます。</value>
+  </data>
+  <data name="Db.FitNamesHoleClassFirst" xml:space="preserve">
+    <value>はめあいは、穴の公差クラスを先に、軸の公差クラスを後に記入します。</value>
+  </data>
   <data name="Db.FixedAssemblyInstanceCannotMove" xml:space="preserve">
     <value>固定されたアセンブリ インスタンスは、拘束を無効にするか削除するまで移動できません。</value>
   </data>
@@ -830,6 +992,15 @@
   </data>
   <data name="Db.FlangeInvalidEdgeLengthAngle" xml:space="preserve">
     <value>フランジのエッジ、長さ、角度、方向、またはインセットが無効です。</value>
+  </data>
+  <data name="Db.FormTolerancesExcludeDatumsOrientation" xml:space="preserve">
+    <value>形状公差にはデータムを使用しません。姿勢、位置、振れの公差にはデータムが必要です。</value>
+  </data>
+  <data name="Db.FrameLeaveLeast18072" xml:space="preserve">
+    <value>図枠には、表題欄と図のために少なくとも 180 × 72 mm の領域を残す必要があります。</value>
+  </data>
+  <data name="Db.FrameZonesRequire132" xml:space="preserve">
+    <value>図枠の区域には 1–32 列、1–26 行が必要で、各区域は 20 mm 以上にしてください。</value>
   </data>
   <data name="Db.FreeformCurveNeedsFiniteIncreasing" xml:space="preserve">
     <value>自由曲線には有限で増加するカーネル区間が必要です。</value>
@@ -873,6 +1044,12 @@
   <data name="Db.G3SupportsLinesArcsQuadratic" xml:space="preserve">
     <value>G3 でサポートされるのは、直線、円弧、2 次ベジェ、およびクランプされた 3 次スプラインです。</value>
   </data>
+  <data name="Db.GapLongerMmDrawn" xml:space="preserve">
+    <value>破断ギャップは、描画に使う {0:0} mm より長くしてください。</value>
+  </data>
+  <data name="Db.GapsViewNotOverlapTouch" xml:space="preserve">
+    <value>ビューの破断ギャップは、重なったり接したりしないようにしてください。</value>
+  </data>
   <data name="Db.GraphDepthExceeds128" xml:space="preserve">
     <value>グラフの深さが 128 を超えています。</value>
   </data>
@@ -891,11 +1068,35 @@
   <data name="Db.GuidedSourceSketchMissingBelongs" xml:space="preserve">
     <value>ガイド付きの参照元スケッチが見つからないか、別のパーツに属しています。</value>
   </data>
+  <data name="Db.HatchAngle0Less180" xml:space="preserve">
+    <value>ハッチングの角度は 0° 以上 180° 未満、用紙上の間隔は 0.1～100 mm で指定してください。</value>
+  </data>
+  <data name="Db.HatchedDetailBelongSectionView" xml:space="preserve">
+    <value>ハッチング付きの詳細ビューは、断面ビューに属している必要があります。</value>
+  </data>
   <data name="Db.HistoryOperandOrderDiffersUpstream" xml:space="preserve">
     <value>履歴のオペランドの順序が上流のフィーチャーと一致しません。</value>
   </data>
   <data name="Db.HistoryQueryKeyMismatch" xml:space="preserve">
     <value>履歴クエリのキーが一致しません。</value>
+  </data>
+  <data name="Db.HoleAxisParallelExplicitTable" xml:space="preserve">
+    <value>穴の軸線は、穴一覧で明示的に指定した Z 軸と平行である必要があります。</value>
+  </data>
+  <data name="Db.HoleCalloutBelongsDiameterSame" xml:space="preserve">
+    <value>穴の注記は、同じ穴壁の直径寸法に属している必要があります。</value>
+  </data>
+  <data name="Db.HoleCoordinateCacheDiffersCurrent" xml:space="preserve">
+    <value>穴座標のキャッシュが、現在の名前付き基準と一致しません。</value>
+  </data>
+  <data name="Db.HoleCoordinateOccurrenceMissingChanged" xml:space="preserve">
+    <value>穴座標のインスタンスが見つからないか、変更されています。</value>
+  </data>
+  <data name="Db.HoleCoordinateOriginLieSelected" xml:space="preserve">
+    <value>穴座標の原点は、選択した基準平面上にある必要があります。</value>
+  </data>
+  <data name="Db.HoleCoordinateXDirectionParallel" xml:space="preserve">
+    <value>穴座標の X 方向は、選択した基準平面と平行である必要があります。</value>
   </data>
   <data name="Db.HoleDatumCacheStale" xml:space="preserve">
     <value>穴の基準キャッシュが古くなっています。</value>
@@ -918,8 +1119,14 @@
   <data name="Db.HoleReplayTemplateDiffersExact" xml:space="preserve">
     <value>穴の再生テンプレートが、現在の元の穴の厳密な定義と一致しません。</value>
   </data>
+  <data name="Db.HoleRowIDsNumbersSelected" xml:space="preserve">
+    <value>穴一覧内の行 ID、番号、選択した元の穴壁は一意である必要があります。</value>
+  </data>
   <data name="Db.HoleSourceFeatureIdentityNot" xml:space="preserve">
     <value>穴の参照元フィーチャーの ID が最新ではありません。</value>
+  </data>
+  <data name="Db.HoleSpecificationRequiresCurrentProducing" xml:space="preserve">
+    <value>穴の仕様には、その穴を作成する現在のフィーチャーが必要です。</value>
   </data>
   <data name="Db.HoleStrictlyInsideOuterBoundary" xml:space="preserve">
     <value>穴は外側境界の厳密に内側にある必要があります。</value>
@@ -927,8 +1134,20 @@
   <data name="Db.HoleTableCoordinateCacheDiffers" xml:space="preserve">
     <value>穴一覧の座標キャッシュが現在のインスタンス配置と一致しません。</value>
   </data>
+  <data name="Db.HoleTableCoordinateOccurrenceMissing" xml:space="preserve">
+    <value>穴一覧の座標インスタンスが見つからないか、変更されています。</value>
+  </data>
+  <data name="Db.HoleTableFitInsideFrame" xml:space="preserve">
+    <value>穴一覧は、図枠内かつ表題欄の予約領域の外に収まる必要があります。</value>
+  </data>
+  <data name="Db.HoleTablesNotOverlapOther" xml:space="preserve">
+    <value>穴一覧は、他の表、カスタム フィールド、製造注記と重ならないようにしてください。</value>
+  </data>
   <data name="Db.HolesTouchOverlapNest" xml:space="preserve">
     <value>穴どうしが接触、重複、または入れ子になっています。</value>
+  </data>
+  <data name="Db.IncompleteOriginalFinitePlanarSize" xml:space="preserve">
+    <value>元の有限平面サイズの境界証明が不完全です。</value>
   </data>
   <data name="Db.IncompleteOwnedRegionLoopOutput" xml:space="preserve">
     <value>所有する領域のループまたは出力が不完全です。</value>
@@ -945,11 +1164,17 @@
   <data name="Db.InitializeFaceRemovalCollection" xml:space="preserve">
     <value>面削除のコレクションを初期化してください。</value>
   </data>
+  <data name="Db.IntermittentWeldGivesNumberLength" xml:space="preserve">
+    <value>断続溶接では、溶接の数、長さ、溶接間の間隔を指定します。</value>
+  </data>
   <data name="Db.Invalid3DSketchConstraint" xml:space="preserve">
     <value>3D スケッチの拘束が無効です。</value>
   </data>
   <data name="Db.InvalidAdditionalBoxEdges" xml:space="preserve">
     <value>追加のボックス エッジが無効です。</value>
+  </data>
+  <data name="Db.InvalidAssemblyItemNumberQuantity" xml:space="preserve">
+    <value>アセンブリの品番、数量、またはパーツ名が無効です。</value>
   </data>
   <data name="Db.InvalidAssetFormatIdentity" xml:space="preserve">
     <value>アセット形式の ID が無効です。</value>
@@ -974,6 +1199,9 @@
   </data>
   <data name="Db.InvalidBoxEdge" xml:space="preserve">
     <value>ボックスのエッジが無効です。</value>
+  </data>
+  <data name="Db.InvalidCentreLineArray" xml:space="preserve">
+    <value>中心線の配列が無効です。</value>
   </data>
   <data name="Db.InvalidCommonMetricCoarseThread" xml:space="preserve">
     <value>一般的なメートル並目ねじの仕様が無効です。</value>
@@ -1008,8 +1236,14 @@
   <data name="Db.InvalidCubicCurveTables" xml:space="preserve">
     <value>3 次曲線のテーブルが無効です。</value>
   </data>
+  <data name="Db.InvalidCurrentManufacturingHoleEvidence" xml:space="preserve">
+    <value>現在の製造用穴の根拠が無効です。</value>
+  </data>
   <data name="Db.InvalidDatumAxisConstructionHidden" xml:space="preserve">
     <value>基準軸の作成方法または非表示の付随要素が無効です。</value>
+  </data>
+  <data name="Db.InvalidDatumFeatureBindingType" xml:space="preserve">
+    <value>データム形体のバインドの種類、または 2 番目のサイズ面が無効です。</value>
   </data>
   <data name="Db.InvalidDatumIdentityEvaluatedRevisions" xml:space="preserve">
     <value>基準の ID または評価済みリビジョンが無効です。</value>
@@ -1035,6 +1269,30 @@
   <data name="Db.InvalidDraftSteps" xml:space="preserve">
     <value>抜き勾配のステップが無効です。</value>
   </data>
+  <data name="Db.InvalidDrawingDimension" xml:space="preserve">
+    <value>図面の寸法が無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingDimensionOwner" xml:space="preserve">
+    <value>図面寸法の所有者が無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingOccurrencePath" xml:space="preserve">
+    <value>図面のインスタンス パスが無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingPolyline" xml:space="preserve">
+    <value>図面のポリラインが無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingScale" xml:space="preserve">
+    <value>図面の尺度が無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingSheet" xml:space="preserve">
+    <value>図面シートが無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingView" xml:space="preserve">
+    <value>図面ビューが無効です。</value>
+  </data>
+  <data name="Db.InvalidDrawingViewGaps" xml:space="preserve">
+    <value>図面ビューの破断ギャップが無効です。</value>
+  </data>
   <data name="Db.InvalidDuplicateDrivingBindingReference" xml:space="preserve">
     <value>駆動バインドが無効か重複しているか、参照パラメーターが駆動に使われています。</value>
   </data>
@@ -1055,6 +1313,9 @@
   </data>
   <data name="Db.InvalidExactAnalyticDatumEvidence" xml:space="preserve">
     <value>厳密な解析的基準の根拠が無効です。</value>
+  </data>
+  <data name="Db.InvalidExactDrawingAttachment" xml:space="preserve">
+    <value>厳密な図面アタッチメントが無効です。</value>
   </data>
   <data name="Db.InvalidExactEllipseBoundary" xml:space="preserve">
     <value>厳密な楕円の境界が無効です。</value>
@@ -1077,6 +1338,9 @@
   <data name="Db.InvalidFeature" xml:space="preserve">
     <value>フィーチャーが無効です。</value>
   </data>
+  <data name="Db.InvalidFeatureControlFrame" xml:space="preserve">
+    <value>幾何公差の記入枠が無効です。</value>
+  </data>
   <data name="Db.InvalidFeatureDependency" xml:space="preserve">
     <value>フィーチャーの依存関係が無効です。</value>
   </data>
@@ -1098,6 +1362,12 @@
   <data name="Db.InvalidGuidedModelingStageIdentity" xml:space="preserve">
     <value>ガイド付きモデリングのステージ ID、ハッシュ、またはコピーされたメッセージが無効です。</value>
   </data>
+  <data name="Db.InvalidHoleCoordinateDatumIdentities" xml:space="preserve">
+    <value>穴座標の基準 ID が無効です。</value>
+  </data>
+  <data name="Db.InvalidHoleCoordinateRevisionCache" xml:space="preserve">
+    <value>穴座標の改訂キャッシュが無効です。</value>
+  </data>
   <data name="Db.InvalidHoleDimensionsLocationIdentity" xml:space="preserve">
     <value>穴の寸法、位置、または ID が無効です。</value>
   </data>
@@ -1106,6 +1376,27 @@
   </data>
   <data name="Db.InvalidLoftOptions" xml:space="preserve">
     <value>ロフトのオプションが無効です。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAnnotationArrays" xml:space="preserve">
+    <value>製造注記の配列が無効です。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAnnotationIdentityPlacement" xml:space="preserve">
+    <value>製造注記の ID または配置が無効です。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAnnotationOwnerDuplicate" xml:space="preserve">
+    <value>製造注記の所有者が無効か、ID が重複しています。</value>
+  </data>
+  <data name="Db.InvalidManufacturingAttachmentHistoryOrigin" xml:space="preserve">
+    <value>製造用アタッチメントの履歴の起点が無効です。</value>
+  </data>
+  <data name="Db.InvalidManufacturingDrawingTemplate" xml:space="preserve">
+    <value>製造図面テンプレートが無効です。</value>
+  </data>
+  <data name="Db.InvalidManufacturingHoleRow" xml:space="preserve">
+    <value>製造用穴一覧の行が無効です。</value>
+  </data>
+  <data name="Db.InvalidManufacturingHoleTable" xml:space="preserve">
+    <value>製造用穴一覧が無効です。</value>
   </data>
   <data name="Db.InvalidMaterialAppearance" xml:space="preserve">
     <value>材料の外観が無効です。</value>
@@ -1130,6 +1421,9 @@
   </data>
   <data name="Db.InvalidOrderedLoftSections" xml:space="preserve">
     <value>順序付きのロフト断面が無効です。</value>
+  </data>
+  <data name="Db.InvalidOriginalCylindricalSizeFeature" xml:space="preserve">
+    <value>元の円筒サイズ形体の根拠が無効です。</value>
   </data>
   <data name="Db.InvalidOversizedDatumBook" xml:space="preserve">
     <value>基準ブックが無効か、大きすぎます。</value>
@@ -1161,11 +1455,17 @@
   <data name="Db.InvalidReviewVisibilityPath" xml:space="preserve">
     <value>レビューの表示パスが無効です。</value>
   </data>
+  <data name="Db.InvalidRevisionTable" xml:space="preserve">
+    <value>改訂表が無効です。</value>
+  </data>
   <data name="Db.InvalidRevolutionAxisDirectionDatum" xml:space="preserve">
     <value>回転軸の方向または基準の ID が無効です。</value>
   </data>
   <data name="Db.InvalidSavedCamera" xml:space="preserve">
     <value>保存されたカメラが無効です。</value>
+  </data>
+  <data name="Db.InvalidSectionHatchSettings" xml:space="preserve">
+    <value>断面ハッチングの設定が無効です。</value>
   </data>
   <data name="Db.InvalidSectionSourceIdentity" xml:space="preserve">
     <value>断面の参照元 ID が無効です。</value>
@@ -1194,6 +1494,9 @@
   <data name="Db.InvalidSupportSurfaceKnots" xml:space="preserve">
     <value>サポート サーフェスのノットが無効です。</value>
   </data>
+  <data name="Db.InvalidSurfaceFinishSymbolArray" xml:space="preserve">
+    <value>表面性状記号の配列が無効です。</value>
+  </data>
   <data name="Db.InvalidSweepOptions" xml:space="preserve">
     <value>スイープのオプションが無効です。</value>
   </data>
@@ -1218,6 +1521,15 @@
   <data name="Db.InvalidTopologyReferenceOwnership" xml:space="preserve">
     <value>トポロジ参照の所有者が無効です。</value>
   </data>
+  <data name="Db.InvalidWeldSymbolArray" xml:space="preserve">
+    <value>溶接記号の配列が無効です。</value>
+  </data>
+  <data name="Db.InvalidWeldSymbolFields" xml:space="preserve">
+    <value>溶接記号のフィールドが無効です。</value>
+  </data>
+  <data name="Db.InvalidWeldSymbolLeg" xml:space="preserve">
+    <value>溶接記号の脚長が無効です。</value>
+  </data>
   <data name="Db.InvalidWorkPlane" xml:space="preserve">
     <value>作業平面が無効です。</value>
   </data>
@@ -1233,6 +1545,9 @@
   <data name="Db.IslandsTouchOverlapNest" xml:space="preserve">
     <value>島どうしが接触、重複、または入れ子になっています。</value>
   </data>
+  <data name="Db.IssueDateUseYyyyMM" xml:space="preserve">
+    <value>発行日は yyyy-MM-dd 形式で指定してください。</value>
+  </data>
   <data name="Db.KnotMultiplicitiesNotMatchCubic" xml:space="preserve">
     <value>ノットの多重度が 3 次の制御点数と一致しません。</value>
   </data>
@@ -1244,6 +1559,9 @@
   </data>
   <data name="Db.LegacyRegionSemanticsCannotCarry" xml:space="preserve">
     <value>従来の領域セマンティクスに、作成操作に由来しない推測の接続を含めることはできません。</value>
+  </data>
+  <data name="Db.LibraryEntryRequiresManufacturingFrame" xml:space="preserve">
+    <value>ライブラリ項目には製造用図枠が必要です。</value>
   </data>
   <data name="Db.LinearSpacingNonzeroWithinMillion" xml:space="preserve">
     <value>直線方向の間隔は 0 以外で、100 万 mm 以内である必要があります。</value>
@@ -1290,14 +1608,32 @@
   <data name="Db.MalformedTextureEnvelope" xml:space="preserve">
     <value>テクスチャのエンベロープの形式が正しくありません。</value>
   </data>
+  <data name="Db.ManufacturingNotesRequireUp20" xml:space="preserve">
+    <value>製造注記は最大 20 行のテキストにしてください。</value>
+  </data>
+  <data name="Db.ManufacturingTitleLimited96Printable" xml:space="preserve">
+    <value>製造用タイトルは印字可能文字 96 文字以内、作成者は 28 文字以内です。</value>
+  </data>
+  <data name="Db.MaterialBoundaryModifiersRequireComplete" xml:space="preserve">
+    <value>実体境界の修飾記号には、完全なサイズのデータム軸線または中心平面が必要です。</value>
+  </data>
   <data name="Db.MaterialColorUsesOpaqueRGB" xml:space="preserve">
     <value>材料の色は不透明な RGB を使用します。不透明度には Alpha を使用してください。</value>
+  </data>
+  <data name="Db.MaterialConditionsRequireSupportedComplete" xml:space="preserve">
+    <value>実体条件には、サポートされている完全なサイズの軸線または中心平面と、それに適した公差域が必要です。</value>
   </data>
   <data name="Db.MaterialEngineeringPropertiesNeedLeast" xml:space="preserve">
     <value>材料の工学特性には少なくとも 1 つの値が必要です。</value>
   </data>
   <data name="Db.MaterialKeyMismatch" xml:space="preserve">
     <value>材料のキーが一致しません。</value>
+  </data>
+  <data name="Db.MedianPlaneProofDifferentFirst" xml:space="preserve">
+    <value>中心平面の証明の最初のアタッチメントが異なります。</value>
+  </data>
+  <data name="Db.MedianPlaneTargetRequiresComplete" xml:space="preserve">
+    <value>中心平面の対象には、完全な 2 面の平面サイズ証明が必要です。</value>
   </data>
   <data name="Db.MidplaneSourcesParallelAntiparallel" xml:space="preserve">
     <value>中間平面の参照元は平行または逆平行である必要があります。</value>
@@ -1310,6 +1646,12 @@
   </data>
   <data name="Db.MirrorProducesReflectedCopyOptionally" xml:space="preserve">
     <value>ミラーは反転コピーを 1 つ作成し、必要に応じて参照元も残します。</value>
+  </data>
+  <data name="Db.MissingBalloon" xml:space="preserve">
+    <value>バルーンがありません。</value>
+  </data>
+  <data name="Db.MissingCentreLine" xml:space="preserve">
+    <value>中心線がありません。</value>
   </data>
   <data name="Db.MissingConfigurationTable" xml:space="preserve">
     <value>コンフィギュレーション テーブルがありません。</value>
@@ -1329,8 +1671,14 @@
   <data name="Db.MissingConstructionSplineBoundary" xml:space="preserve">
     <value>スプラインの境界が見つからないか、補助ジオメトリです。</value>
   </data>
+  <data name="Db.MissingControlFrame" xml:space="preserve">
+    <value>公差記入枠がありません。</value>
+  </data>
   <data name="Db.MissingDatum" xml:space="preserve">
     <value>基準が見つかりません。</value>
+  </data>
+  <data name="Db.MissingDatumSymbol" xml:space="preserve">
+    <value>データム記号がありません。</value>
   </data>
   <data name="Db.MissingDocumentGridSettings" xml:space="preserve">
     <value>ドキュメントのグリッド設定がありません。</value>
@@ -1343,6 +1691,12 @@
   </data>
   <data name="Db.MissingExpressionDistanceOperation" xml:space="preserve">
     <value>式の距離操作が見つかりません。</value>
+  </data>
+  <data name="Db.MissingHoleRow" xml:space="preserve">
+    <value>穴一覧の行がありません。</value>
+  </data>
+  <data name="Db.MissingHoleTable" xml:space="preserve">
+    <value>穴一覧がありません。</value>
   </data>
   <data name="Db.MissingMachiningData" xml:space="preserve">
     <value>加工データがありません。</value>
@@ -1368,6 +1722,9 @@
   <data name="Db.MissingRegionConnectionAuthor" xml:space="preserve">
     <value>領域接続の定義がありません。</value>
   </data>
+  <data name="Db.MissingRevision" xml:space="preserve">
+    <value>改訂がありません。</value>
+  </data>
   <data name="Db.MissingRootAssembly" xml:space="preserve">
     <value>ルート アセンブリがありません。</value>
   </data>
@@ -1377,8 +1734,14 @@
   <data name="Db.MissingSketchRevision" xml:space="preserve">
     <value>スケッチの改訂がありません。</value>
   </data>
+  <data name="Db.MissingSurfaceFinishSymbol" xml:space="preserve">
+    <value>表面性状記号がありません。</value>
+  </data>
   <data name="Db.MissingSweepCurve" xml:space="preserve">
     <value>スイープ曲線がありません。</value>
+  </data>
+  <data name="Db.MissingWeldSymbol" xml:space="preserve">
+    <value>溶接記号がありません。</value>
   </data>
   <data name="Db.MixedBoundaryCurvesNotForm" xml:space="preserve">
     <value>混合境界の曲線が閉じたチェーンを形成していません。</value>
@@ -1413,6 +1776,9 @@
   <data name="Db.MixedProfileRequiresNonConstruction" xml:space="preserve">
     <value>混合プロファイルには補助ジオメトリではない曲線エッジが必要です。</value>
   </data>
+  <data name="Db.MixedSurfaceSizeAxisCommon" xml:space="preserve">
+    <value>表面とサイズ軸線を混在させた共通データムはサポートされていません。</value>
+  </data>
   <data name="Db.ModelDependencyCycle" xml:space="preserve">
     <value>モデルの依存関係が循環しています：{0}</value>
   </data>
@@ -1424,6 +1790,9 @@
   </data>
   <data name="Db.Module0150Mm" xml:space="preserve">
     <value>モジュールは 0.1～50 mm、歯幅は正の値である必要があります。</value>
+  </data>
+  <data name="Db.MostThreeDatumPrecedenceGroups" xml:space="preserve">
+    <value>データムの優先順位グループは最大 3 つまでです。</value>
   </data>
   <data name="Db.NameContain1512Characters" xml:space="preserve">
     <value>名前は 1–512 文字である必要があります。</value>
@@ -1479,6 +1848,15 @@
   <data name="Db.NotFaceFeature" xml:space="preserve">
     <value>面フィーチャーではありません。</value>
   </data>
+  <data name="Db.NotTabulatedSize" xml:space="preserve">
+    <value>{0} はこの寸法の表に含まれていません。</value>
+  </data>
+  <data name="Db.NotesSupport20Lines96" xml:space="preserve">
+    <value>注記は、1 行あたり印字可能文字 96 文字で最大 20 行までです。改行を使ってテキストをレイアウトしてください。</value>
+  </data>
+  <data name="Db.NullDrawingSource" xml:space="preserve">
+    <value>図面の参照元が空です。</value>
+  </data>
   <data name="Db.OffsetCannotEvaluateOutsideFinite" xml:space="preserve">
     <value>オフセットは有限の基底の外では評価できません。先に明示的に継続してください。</value>
   </data>
@@ -1530,6 +1908,9 @@
   <data name="Db.ParametricCurveTakesParameter" xml:space="preserve">
     <value>パラメーターを指定できるのはパラメトリック曲線だけです。</value>
   </data>
+  <data name="Db.PartsTableFitPhysicalSheet" xml:space="preserve">
+    <value>部品表は、物理的な図面シート内に収まる必要があります。</value>
+  </data>
   <data name="Db.PathBezierNeedsDistinctEndpoints" xml:space="preserve">
     <value>パスのベジェには、異なる端点と 0 以外の端点接線が必要です。</value>
   </data>
@@ -1545,6 +1926,9 @@
   <data name="Db.PathSplineNeedsDistinctEndpoints" xml:space="preserve">
     <value>パスのスプラインには、異なる端点と 0 以外の端点接線が必要です。</value>
   </data>
+  <data name="Db.PickedFaceNoSinglePosition" xml:space="preserve">
+    <value>選択した面は、この方向で位置が 1 つに定まりません。この方向に垂直な平面、この方向を横切る円柱、または円を選択してください。</value>
+  </data>
   <data name="Db.PipeDiameterWallThicknessOut" xml:space="preserve">
     <value>パイプの直径または肉厚が範囲外です。</value>
   </data>
@@ -1553,6 +1937,9 @@
   </data>
   <data name="Db.PlanarFacePushPullRequires" xml:space="preserve">
     <value>平面のプッシュ/プルには、0.000001 mm を超える符号付き距離と、カーネルの外向き単位法線が必要です。</value>
+  </data>
+  <data name="Db.PlanarSizeRequiresTwoDistinct" xml:space="preserve">
+    <value>平面サイズには、同じ現在のソリッド上にある 2 つの異なる厳密な面と、有限の正の幅が必要です。</value>
   </data>
   <data name="Db.PlaneDatumRequired" xml:space="preserve">
     <value>基準平面が必要です。</value>
@@ -1707,6 +2094,9 @@
   <data name="Db.ReferenceParameterCannotExpression" xml:space="preserve">
     <value>参照パラメーター {0} に式を設定することはできません。</value>
   </data>
+  <data name="Db.ReferencedDatumFeatureChangedExplicitly" xml:space="preserve">
+    <value>参照しているデータム形体が変更されました。公差記入枠を明示的に確認してください。</value>
+  </data>
   <data name="Db.RefreshCompleteGroupBeforePublishing" xml:space="preserve">
     <value>変更した参照元を公開する前に、グループ全体を更新してください。</value>
   </data>
@@ -1779,6 +2169,15 @@
   <data name="Db.ReviewTableExceedsLimit" xml:space="preserve">
     <value>レビュー テーブルが上限を超えています。</value>
   </data>
+  <data name="Db.RevisionMarksUniqueSheet" xml:space="preserve">
+    <value>改訂記号は、図面シート内で一意である必要があります。</value>
+  </data>
+  <data name="Db.RevisionNeedsMarkUp8" xml:space="preserve">
+    <value>改訂には、記号（最大 8 文字）と、それぞれ 1 行の説明（80）、日付（16）、氏名（28）が必要です。</value>
+  </data>
+  <data name="Db.RevisionTableFitSheet" xml:space="preserve">
+    <value>改訂表は図面シート内に収まる必要があります。</value>
+  </data>
   <data name="Db.RevolutionAxisCacheStale" xml:space="preserve">
     <value>回転軸のキャッシュが古くなっています。</value>
   </data>
@@ -1809,6 +2208,12 @@
   <data name="Db.RotationUnitQuaternion" xml:space="preserve">
     <value>回転は単位四元数である必要があります。</value>
   </data>
+  <data name="Db.RoughnessRaBetween01000" xml:space="preserve">
+    <value>粗さ Ra は 0～1000 µm の範囲で指定してください。</value>
+  </data>
+  <data name="Db.RunoutRequiresCompleteCylindricalDatum" xml:space="preserve">
+    <value>このサポート範囲では、振れ公差には完全な円筒データム軸線が必要です。</value>
+  </data>
   <data name="Db.SKETCHEXPRESSIONENDPOINTOUTPUT" xml:space="preserve">
     <value>式の端点の出力位置が曲線と一致しません。</value>
   </data>
@@ -1830,6 +2235,9 @@
   <data name="Db.SecondDistanceValidChamfer" xml:space="preserve">
     <value>2 番目の距離は面取りでのみ有効です。</value>
   </data>
+  <data name="Db.SectionAuxiliaryViewsMayDirection" xml:space="preserve">
+    <value>方向を指定できるのは、断面ビューと補助ビューのみです。</value>
+  </data>
   <data name="Db.SectionCachePlacementStale" xml:space="preserve">
     <value>断面キャッシュの配置が古くなっています。</value>
   </data>
@@ -1839,6 +2247,12 @@
   <data name="Db.SectionCacheStaleStateDisagree" xml:space="preserve">
     <value>断面キャッシュと古さの状態が一致しません。</value>
   </data>
+  <data name="Db.SectionHatchVisibleStraightSegment" xml:space="preserve">
+    <value>断面ハッチングは、1 本の可視の直線セグメントである必要があります。</value>
+  </data>
+  <data name="Db.SectionHatchingNeedsSectionView" xml:space="preserve">
+    <value>断面ハッチングには、断面ビューまたはその詳細ビューが必要です。</value>
+  </data>
   <data name="Db.SectionRotationBetween360360" xml:space="preserve">
     <value>断面の回転角度は −360°～360° である必要があります。</value>
   </data>
@@ -1847,6 +2261,9 @@
   </data>
   <data name="Db.SectionSpacingBelongsSmoothLoft" xml:space="preserve">
     <value>断面間隔は滑らかなロフトにのみ適用されます。</value>
+  </data>
+  <data name="Db.SectionViewNeedsUnitNormal" xml:space="preserve">
+    <value>断面ビューには、切断面の単位法線が必要です。</value>
   </data>
   <data name="Db.SelectBoundedDistinctContourPrograms" xml:space="preserve">
     <value>1 つのソリッド上で、上限数以内の異なる輪郭プログラムを選択してください。</value>
@@ -1865,6 +2282,9 @@
   </data>
   <data name="Db.SelectExpressionEndpoint" xml:space="preserve">
     <value>式の端点を選択してください。</value>
+  </data>
+  <data name="Db.SelectManufacturingFrameBeforeSaving" xml:space="preserve">
+    <value>テンプレートを保存する前に、製造用図枠を選択してください。</value>
   </data>
   <data name="Db.SelectNonConstructionEllipseBoundary" xml:space="preserve">
     <value>補助ジオメトリではない楕円の境界を選択してください。</value>
@@ -1905,8 +2325,17 @@
   <data name="Db.SelectedSourceNotAnalyticPlane" xml:space="preserve">
     <value>選択した参照元は解析的な平面ではありません。</value>
   </data>
+  <data name="Db.SelectedSurfaceNotSupportForm" xml:space="preserve">
+    <value>選択した表面は、この形状特性をサポートしていません。</value>
+  </data>
   <data name="Db.SemanticFaceRequiresCurrentAuthored" xml:space="preserve">
     <value>セマンティック面には、同じパーツ内の現在のユーザー定義 Box フィーチャーが必要です。再選択するか、明示的に関連を解除してください。</value>
+  </data>
+  <data name="Db.SheetContentIDsUniquePhysical" xml:space="preserve">
+    <value>図面シートの内容の ID は一意である必要があり、その物理的な範囲は図枠内に収まる必要があります。</value>
+  </data>
+  <data name="Db.SheetDimensionsDifferSelectedPaper" xml:space="preserve">
+    <value>図面シートの寸法が、選択した用紙サイズと一致しません。任意のサイズにするには「カスタム」を選択してください。</value>
   </data>
   <data name="Db.SheetMetalAllowsMost64" xml:space="preserve">
     <value>板金の切り抜きは最大 64 個です。</value>
@@ -1923,8 +2352,14 @@
   <data name="Db.SheetMetalNeeds3256" xml:space="preserve">
     <value>板金には 3–256 点のベース輪郭が必要で、フランジは最大 64 個です。</value>
   </data>
+  <data name="Db.SheetSupportsUp32Custom" xml:space="preserve">
+    <value>図面シートでは、カスタム フィールドと製造注記をそれぞれ最大 32 個まで使用できます。</value>
+  </data>
   <data name="Db.SheetThicknessInnerBendRadius" xml:space="preserve">
     <value>板厚、内側曲げ半径、または K 係数が範囲外です。</value>
+  </data>
+  <data name="Db.SizeMedianPlaneRequiresTwo" xml:space="preserve">
+    <value>サイズの中心平面には、完全な元の平面の面領域が 2 つ必要です。</value>
   </data>
   <data name="Db.Sketch3DConstraintInvalidSecond" xml:space="preserve">
     <value>3D スケッチ拘束 {0} の 2 番目の参照が無効です。</value>
@@ -2073,6 +2508,9 @@
   <data name="Db.SymmetryRequiresTwoLinesCircles" xml:space="preserve">
     <value>対称には、同じ種類の直線、円、円弧、ベジェ、またはスプラインが 2 つ必要です。</value>
   </data>
+  <data name="Db.TablesCoverNominalSizesUp" xml:space="preserve">
+    <value>{0}：表の対象は呼び寸法 500 mm までです。</value>
+  </data>
   <data name="Db.TangencyJointCurveEndpoint" xml:space="preserve">
     <value>接線の接続点は曲線の端点である必要があります。</value>
   </data>
@@ -2084,6 +2522,9 @@
   </data>
   <data name="Db.TemplateLibraryNamesUniqueIgnoring" xml:space="preserve">
     <value>テンプレート ライブラリ名は一意である必要があります（大文字と小文字、前後の空白は区別しません）。</value>
+  </data>
+  <data name="Db.TemplateNamesRequire164" xml:space="preserve">
+    <value>テンプレート名には、印字可能文字が 1～64 文字必要です。</value>
   </data>
   <data name="Db.TemporaryHistoryViewCannotSaved" xml:space="preserve">
     <value>一時的な履歴ビューは保存、エクスポート、コミットできません。</value>
@@ -2126,6 +2567,12 @@
   </data>
   <data name="Db.ThreePointArcNeedsDistinct" xml:space="preserve">
     <value>3 点円弧には、互いに異なり同一直線上にない点が必要です。</value>
+  </data>
+  <data name="Db.TitleBlockFieldExceedsCell" xml:space="preserve">
+    <value>表題欄のフィールドがセルの容量を超えています（番号と小さいフィールドは 28 文字、改訂は 12 文字、組織は 48 文字）。</value>
+  </data>
+  <data name="Db.TitleBlockFieldsContainMost" xml:space="preserve">
+    <value>表題欄のフィールドは、印字可能文字 128 文字以内にしてください。</value>
   </data>
   <data name="Db.TooMany3DSketchConstraints" xml:space="preserve">
     <value>3D スケッチの拘束が多すぎます。</value>
@@ -2217,11 +2664,17 @@
   <data name="Db.UnknownDatumPointConstruction" xml:space="preserve">
     <value>不明な基準点の作成方法です。</value>
   </data>
+  <data name="Db.UnknownDatumReference" xml:space="preserve">
+    <value>不明なデータム参照：{0}</value>
+  </data>
   <data name="Db.UnknownDefinitionType" xml:space="preserve">
     <value>不明な定義の種類です。</value>
   </data>
   <data name="Db.UnknownExactCurveExpressionKind" xml:space="preserve">
     <value>厳密曲線の式の種類が不明です。</value>
+  </data>
+  <data name="Db.UnknownFit" xml:space="preserve">
+    <value>不明なはめあい「{0}」です。</value>
   </data>
   <data name="Db.UnknownMetricSizeUse" xml:space="preserve">
     <value>不明なメートル サイズ「{0}」です。{1} のいずれかを使用してください。</value>
@@ -2234,6 +2687,9 @@
   </data>
   <data name="Db.UnknownSketchPointOrigin" xml:space="preserve">
     <value>スケッチ点の由来が不明です。</value>
+  </data>
+  <data name="Db.UnknownToleranceClassUseClasses" xml:space="preserve">
+    <value>不明な公差クラス「{0}」です。基礎となる寸法許容差 d～s または D～S、js または JS と、等級 5～12 を使用してください（例：H7、g6、H7/g6）。</value>
   </data>
   <data name="Db.UnsupportedAssemblyArrayField" xml:space="preserve">
     <value>アセンブリ パターンのフィールドがサポートされていません。</value>
@@ -2289,6 +2745,9 @@
   <data name="Db.UntilSurfaceStaleSuppressedBelongs" xml:space="preserve">
     <value>Until サーフェスが古くなっているか、抑制されているか、別の厳密なドキュメント/パーツの出力に属しています。明示的に再選択してください。</value>
   </data>
+  <data name="Db.UseOrderedDatumSystemMost" xml:space="preserve">
+    <value>優先順位グループが最大 3 つの順序付きデータム系を 1 つ使用してください。</value>
+  </data>
   <data name="Db.ValidateCopiedConicFreeformHoles" xml:space="preserve">
     <value>コピーした円錐曲線／自由曲線の穴は、カーネルの厳密な領域サービスで検証してください。</value>
   </data>
@@ -2300,6 +2759,9 @@
   </data>
   <data name="Db.VersionRequiresIdentifiedProducer" xml:space="preserve">
     <value>バージョンには識別可能な作成元が必要です。</value>
+  </data>
+  <data name="Db.ViewMost16Gaps" xml:space="preserve">
+    <value>1 つのビューの破断ギャップは最大 16 個です。</value>
   </data>
   <data name="Db.WallThicknessPositive" xml:space="preserve">
     <value>壁厚は正の値にしてください。</value>
@@ -2327,6 +2789,15 @@
   </data>
   <data name="Db.WorkplaneDatumMissing" xml:space="preserve">
     <value>作業平面の基準が見つかりません。</value>
+  </data>
+  <data name="Db.WriteBreakOutlineXY" xml:space="preserve">
+    <value>破断境界は x,y; x,y; x,y の形式で入力してください。</value>
+  </data>
+  <data name="Db.WriteGapsX2080" xml:space="preserve">
+    <value>破断ギャップは x 20..80; y 5..40 の形式で入力してください。</value>
+  </data>
+  <data name="Db.WriteRevisionLineMarkDescription" xml:space="preserve">
+    <value>1 行に 1 つの改訂を記入してください：記号 | 説明 | 日付 | 担当者。</value>
   </data>
   <data name="Db.YieldStrengthCannotExceedTensile" xml:space="preserve">
     <value>降伏強さは引張強さを超えることはできません。</value>

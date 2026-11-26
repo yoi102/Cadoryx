@@ -13,7 +13,7 @@ public sealed record DrawingFrameMargins(double Left=20,double Top=10,double Rig
     public void Validate()
     {
         if(new[]{Left,Top,Right,Bottom}.Any(x=>!double.IsFinite(x)||x is <5 or >100))
-            throw new CadValidationException("Drawing frame margins must be 5 to 100 mm.");
+            throw CadMessage.Failure("Db.DrawingFrameMargins5100","Drawing frame margins must be 5 to 100 mm.");
     }
 }
 
@@ -27,12 +27,12 @@ public sealed record DrawingTitleBlock(string DrawingNumber="",string Revision="
         foreach(var field in new[]{DrawingNumber,Revision,Organization,Material,SurfaceFinish,GeneralTolerance,
             DrawnBy,CheckedBy,ApprovedBy,IssueDate})
             if(field is null||field.Length>128||field.Any(char.IsControl))
-                throw new CadValidationException("Title block fields must contain at most 128 printable characters.");
+                throw CadMessage.Failure("Db.TitleBlockFieldsContainMost","Title block fields must contain at most 128 printable characters.");
         if(DrawingNumber.Length>28||Revision.Length>12||Organization.Length>48||Material.Length>28||
            SurfaceFinish.Length>28||GeneralTolerance.Length>28||DrawnBy.Length>28||CheckedBy.Length>28||ApprovedBy.Length>28)
-            throw new CadValidationException("Title block field exceeds its cell capacity (number and small fields 28, revision 12, organization 48 characters).");
+            throw CadMessage.Failure("Db.TitleBlockFieldExceedsCell","Title block field exceeds its cell capacity (number and small fields 28, revision 12, organization 48 characters).");
         if(IssueDate.Length!=0&&!DateOnly.TryParseExact(IssueDate,"yyyy-MM-dd",CultureInfo.InvariantCulture,
-            DateTimeStyles.None,out _))throw new CadValidationException("Issue date must use yyyy-MM-dd.");
+            DateTimeStyles.None,out _))throw CadMessage.Failure("Db.IssueDateUseYyyyMM","Issue date must use yyyy-MM-dd.");
     }
 }
 
@@ -55,15 +55,15 @@ public sealed record DrawingSheetTemplate(DrawingPaperFormat Paper,bool Landscap
     public void Validate(double width,double height)
     {
         if(!Enum.IsDefined(Paper)||!Enum.IsDefined(Projection)||!Enum.IsDefined(Language)||Margins is null||TitleBlock is null)
-            throw new CadValidationException("Invalid manufacturing drawing template.");
+            throw CadMessage.Failure("Db.InvalidManufacturingDrawingTemplate","Invalid manufacturing drawing template.");
         Margins.Validate();TitleBlock.Validate();
         if(width-Margins.Left-Margins.Right<180-1e-8||height-Margins.Top-Margins.Bottom<72)
-            throw new CadValidationException("The frame must leave at least 180 by 72 mm for the title block and drawing.");
+            throw CadMessage.Failure("Db.FrameLeaveLeast18072","The frame must leave at least 180 by 72 mm for the title block and drawing.");
         if(Paper!=DrawingPaperFormat.Custom)
         {
             var size=PaperSize(Paper,Landscape);
             if(Math.Abs(width-size.Width)>1e-8||Math.Abs(height-size.Height)>1e-8)
-                throw new CadValidationException("Sheet dimensions differ from the selected paper format. Select Custom for a custom size.");
+                throw CadMessage.Failure("Db.SheetDimensionsDifferSelectedPaper","Sheet dimensions differ from the selected paper format. Select Custom for a custom size.");
         }
         DrawingTemplateContent.Validate(this,width,height);
     }
@@ -76,7 +76,7 @@ public sealed record DrawingSheetTemplate(DrawingPaperFormat Paper,bool Landscap
             DrawingPaperFormat.AnsiA=>(215.9,279.4),DrawingPaperFormat.AnsiB=>(279.4,431.8),
             DrawingPaperFormat.AnsiC=>(431.8,558.8),DrawingPaperFormat.AnsiD=>(558.8,863.6),
             DrawingPaperFormat.AnsiE=>(863.6,1117.6),
-            _=>throw new CadValidationException("Custom paper has no predefined dimensions.")
+            _=>throw CadMessage.Failure("Db.CustomPaperNoPredefinedDimensions","Custom paper has no predefined dimensions.")
         };
         return landscape?(longer,shorter):(shorter,longer);
     }
