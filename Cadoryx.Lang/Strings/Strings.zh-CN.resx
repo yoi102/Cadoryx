@@ -3938,7 +3938,7 @@
   <data name="CamPeckDepthMinimum" xml:space="preserve"><value>啄钻深度至少为 0.01 mm。</value></data>
   <data name="CamStepOverRange" xml:space="preserve"><value>行距必须在 0.001 到 1000 mm 之间。</value></data>
   <data name="CamStockToLeaveRange" xml:space="preserve"><value>余量必须在 0 到 100 mm 之间。</value></data>
-  <data name="CamRampAngleRange" xml:space="preserve"><value>斜坡角必须在 0.1 到 45 度之间。</value></data>
+  <data name="CamRampAngleRange" xml:space="preserve"><value>斜坡角必须在 0.1° 到 45° 之间。</value></data>
   <data name="CamChordToleranceRange" xml:space="preserve"><value>弦高误差必须在 0.0005 到 1 mm 之间。</value></data>
   <data name="CamHeightRange" xml:space="preserve"><value>高度偏移须在 ±100000 mm 以内。</value></data>
   <data name="CamHeightFaceRequired" xml:space="preserve"><value>请选择用于确定高度的面。</value></data>

@@ -67,7 +67,7 @@ public sealed class CamEditorRefusalTests
         var (p,editor)=await Open();await using var part=p;await using var _=editor;
         editor.AddMillCommand.Execute(null);editor.AddContourCommand.Execute(null);var contour=editor.SelectedOperation!;
         contour.RampAngle=60;await editor.SaveCommand.ExecuteAsync(null);
-        Assert.Contains(contour.Name+"：斜坡角必须在 0.1 到 45 度之间。",editor.Status);
+        Assert.Contains(contour.Name+"：斜坡角必须在 0.1° 到 45° 之间。",editor.Status);
         contour.RampAngle=3;var mill=editor.Tools[0];mill.Feed=0;await editor.SaveCommand.ExecuteAsync(null);
         Assert.Contains(mill.Label+"：进给必须大于 0 且不超过 100000 mm/min。",editor.Status);
         mill.Feed=600;editor.SelectedSetup!.RetractHeight=30;await editor.SaveCommand.ExecuteAsync(null);

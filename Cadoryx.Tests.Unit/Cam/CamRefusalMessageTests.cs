@@ -63,7 +63,7 @@ public sealed class CamRefusalMessageTests
     {
         var error=Assert.Throws<CadValidationException>(()=>(Contour with{RampAngleDegrees=60}).Validate(Doc));
         Assert.Equal("The ramp angle must be between 0.1 and 45 degrees.",error.Message);
-        Assert.Equal("斜坡角必须在 0.1 到 45 度之间。",InCulture("zh-CN",()=>CadMessageText.Of(error)));
+        Assert.Equal("斜坡角必须在 0.1° 到 45° 之间。",InCulture("zh-CN",()=>CadMessageText.Of(error)));
         Assert.Equal(error.Message,InCulture("en-US",()=>CadMessageText.Of(error)));
         // A refusal without a key keeps its own text.
         Assert.Equal("plain",CadMessageText.Of(new CadValidationException("plain")));
