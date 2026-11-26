@@ -9,22 +9,22 @@ internal static class SketchExpressionTaylor
 {
     internal static (double First,double Last,bool Reversed) PrimitiveDomain(SketchBoundaryCurve c)
     {
-        if(c is null||c.SplineControls.IsDefault||c.Expression is not null)throw new CadValidationException("An expression leaf needs a complete primitive, never an embedded expression boundary.");
+        if(c is null||c.SplineControls.IsDefault||c.Expression is not null)throw CadMessage.Failure("Db.ExpressionLeafNeedsCompletePrimitive","An expression leaf needs a complete primitive, never an embedded expression boundary.");
         CadGuard.Finite(c.Start.X,c.Start.Y,c.End.X,c.End.Y);
         if((c.Middle is null?0:1)+(c.BezierControl is null?0:1)+(c.SplineControls.IsEmpty?0:1)+(c.Ellipse is null?0:1)+(c.Freeform is null?0:1)>1||
             c.SplineKnots is not null&&c.SplineControls.IsEmpty)
-            throw new CadValidationException("An expression primitive needs exactly one curve representation.");
+            throw CadMessage.Failure("Db.ExpressionPrimitiveNeedsExactlyCurve","An expression primitive needs exactly one curve representation.");
         bool Near(Point2d a,Point2d b)=>double.Hypot(a.X-b.X,a.Y-b.Y)<=1e-7;
         if(c.Freeform is {} freeform)
         {
             freeform.Validate();if(!Near(c.Start,freeform.At(0))||!Near(c.End,freeform.At(1)))
-                throw new CadValidationException("Expression freeform endpoints differ from the copied author interval.");
+                throw CadMessage.Failure("Db.ExpressionFreeformEndpointsDifferCopied","Expression freeform endpoints differ from the copied author interval.");
             return(freeform.FirstParameter,freeform.LastParameter,freeform.Reversed);
         }
         if(c.Ellipse is {} ellipse)
         {
             ellipse.Validate();if(!Near(c.Start,ellipse.At(0))||!Near(c.End,ellipse.At(1)))
-                throw new CadValidationException("Expression ellipse endpoints differ from the copied author interval.");
+                throw CadMessage.Failure("Db.ExpressionEllipseEndpointsDifferCopied","Expression ellipse endpoints differ from the copied author interval.");
             return(Math.Min(ellipse.StartAngle,ellipse.StartAngle+ellipse.SweepAngle),Math.Max(ellipse.StartAngle,ellipse.StartAngle+ellipse.SweepAngle),ellipse.SweepAngle<0);
         }
         if(c.Middle is {} middle)
@@ -33,9 +33,9 @@ internal static class SketchExpressionTaylor
             return(Math.Min(arc.StartAngle,arc.StartAngle+arc.SweepAngle),Math.Max(arc.StartAngle,arc.StartAngle+arc.SweepAngle),arc.SweepAngle<0);
         }
         if(c.BezierControl is {} control){SketchBezierGeometry.Validate(c.Start,control,c.End);return(0,1,false);}
-        if(!c.SplineControls.IsEmpty){var s=c.SplineDefinition;s.Validate();if(!Near(c.Start,s.Controls[0])||!Near(c.End,s.Controls[^1]))throw new CadValidationException("Expression spline endpoints differ from its author controls.");return(s.Knots[0],s.Knots[^1],false);}
+        if(!c.SplineControls.IsEmpty){var s=c.SplineDefinition;s.Validate();if(!Near(c.Start,s.Controls[0])||!Near(c.End,s.Controls[^1]))throw CadMessage.Failure("Db.ExpressionSplineEndpointsDifferAuthor","Expression spline endpoints differ from its author controls.");return(s.Knots[0],s.Knots[^1],false);}
         double length=double.Hypot(c.End.X-c.Start.X,c.End.Y-c.Start.Y);
-        if(!double.IsFinite(length)||length<=1e-7)throw new CadValidationException("An expression segment needs nonzero length.");
+        if(!double.IsFinite(length)||length<=1e-7)throw CadMessage.Failure("Db.ExpressionSegmentNeedsNonzeroLength","An expression segment needs nonzero length.");
         return(0,length,false);
     }
     internal static SketchFreeformGeometry? Freeform(SketchBoundaryCurve c)
@@ -49,7 +49,7 @@ internal static class SketchExpressionTaylor
     private static Point2d Mul(Point2d a,double b)=>new(a.X*b,a.Y*b);
     internal static Point2d[] Evaluate(SketchCurveExpressionGeometry node,double u,int order,bool upperBoundary)
     {
-        if(order>67)throw new CadValidationException("Expression derivative order exceeds its 64-node resource bound.");
+        if(order>67)throw CadMessage.Failure("Db.ExpressionDerivativeOrderExceeds64","Expression derivative order exceeds its 64-node resource bound.");
         if(node.Primitive is {} primitive)return Primitive(primitive,u,order,upperBoundary);
         var basis=node.Basis!;
         if(node.Kind==SketchCurveExpressionKind.Continuation)return Evaluate(basis,u,order,upperBoundary);
@@ -58,7 +58,7 @@ internal static class SketchExpressionTaylor
         for(int k=0;k<=order;k++)velocity[k]=Mul(values[k+1],k+1);
         for(int k=0;k<=order;k++)for(int j=0;j<=k;j++)squared[k]+=velocity[j].X*velocity[k-j].X+velocity[j].Y*velocity[k-j].Y;
         speed[0]=Math.Sqrt(squared[0]);
-        if(!double.IsFinite(speed[0])||speed[0]<=0)throw new CadValidationException("An exact offset has a singular basis tangent.");
+        if(!double.IsFinite(speed[0])||speed[0]<=0)throw CadMessage.Failure("Db.ExactOffsetSingularBasisTangent","An exact offset has a singular basis tangent.");
         inverse[0]=1/speed[0];
         for(int k=1;k<=order;k++)
         {
@@ -133,7 +133,7 @@ internal static class SketchExpressionTaylor
             }
             homogeneous=values[^1];
         }
-        if(!double.IsFinite(homogeneous[0].W)||homogeneous[0].W<=0)throw new CadValidationException("An exact author continuation has a singular rational denominator.");
+        if(!double.IsFinite(homogeneous[0].W)||homogeneous[0].W<=0)throw CadMessage.Failure("Db.ExactAuthorContinuationSingularRational","An exact author continuation has a singular rational denominator.");
         var result=new Point2d[order+1];
         for(int k=0;k<=order;k++)
         {

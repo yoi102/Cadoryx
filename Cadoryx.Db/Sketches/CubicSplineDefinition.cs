@@ -12,7 +12,7 @@ public sealed record CubicSplineDefinition(ImmutableArray<Point2d> Controls,
     public static CubicSplineDefinition Uniform(ImmutableArray<Point2d> controls)
     {
         if(controls.IsDefault||controls.Length is <4 or >MaximumControls)
-            throw new CadValidationException("A cubic curve needs 4 to 1024 control points.");
+            throw CadMessage.Failure("Db.CubicCurveNeeds41024","A cubic curve needs 4 to 1024 control points.");
         var knots=Enumerable.Range(0,controls.Length-2).Select(i=>i/(double)(controls.Length-3)).ToImmutableArray();
         return new(controls,knots,knots.Select((_,i)=>i==0||i==knots.Length-1?4:1).ToImmutableArray());
     }
@@ -20,22 +20,22 @@ public sealed record CubicSplineDefinition(ImmutableArray<Point2d> Controls,
     {
         if(Controls.IsDefault||Controls.Length is <4 or >MaximumControls||Knots.IsDefault||Multiplicities.IsDefault||
            Knots.Length<2||Knots.Length!=Multiplicities.Length||Knots.Length>Controls.Length)
-            throw new CadValidationException("Invalid cubic curve tables.");
+            throw CadMessage.Failure("Db.InvalidCubicCurveTables","Invalid cubic curve tables.");
         foreach(var point in Controls)CadGuard.Finite(point.X,point.Y);
         if(Multiplicities[0]!=4||Multiplicities[^1]!=4)
-            throw new CadValidationException("Cubic endpoint knots must have multiplicity four.");
+            throw CadMessage.Failure("Db.CubicEndpointKnotsMultiplicityFour","Cubic endpoint knots must have multiplicity four.");
         long total=0;
         for(int i=0;i<Knots.Length;i++)
         {
             if(!double.IsFinite(Knots[i])||i>0&&Knots[i]<=Knots[i-1]||Multiplicities[i]<1||
                i>0&&i<Knots.Length-1&&Multiplicities[i]>Degree)
-                throw new CadValidationException("Knots must increase with continuous cubic multiplicities.");
+                throw CadMessage.Failure("Db.KnotsIncreaseContinuousCubicMultiplicities","Knots must increase with continuous cubic multiplicities.");
             total+=Multiplicities[i];
         }
         if(total!=Controls.Length+Degree+1||!double.IsFinite(Knots[^1]-Knots[0])||Knots[^1]-Knots[0]<=0)
-            throw new CadValidationException("Knot multiplicities do not match the cubic control count.");
+            throw CadMessage.Failure("Db.KnotMultiplicitiesNotMatchCubic","Knot multiplicities do not match the cubic control count.");
         if(Controls.All(p=>double.Hypot(p.X-Controls[0].X,p.Y-Controls[0].Y)<=1e-12))
-            throw new CadValidationException("A curve cannot collapse to one point.");
+            throw CadMessage.Failure("Db.CurveCannotCollapsePoint","A curve cannot collapse to one point.");
     }
     public ImmutableArray<double> ExpandedKnots()
     {Validate();return Knots.Zip(Multiplicities).SelectMany(p=>Enumerable.Repeat(p.First,p.Second)).ToImmutableArray();}
@@ -148,7 +148,7 @@ public sealed record CubicSplineDefinition(ImmutableArray<Point2d> Controls,
     {
         Validate();RequireParameter(firstNormalizedParameter);RequireParameter(lastNormalizedParameter);
         if(firstNormalizedParameter>=lastNormalizedParameter)
-            throw new CadValidationException("Trim parameters must increase.");
+            throw CadMessage.Failure("Db.TrimParametersIncrease","Trim parameters must increase.");
         double width=Knots[^1]-Knots[0],first=Knots[0]+firstNormalizedParameter*width,last=Knots[0]+lastNormalizedParameter*width;
         var controls=Controls;var full=ExpandedKnots();
         InsertToClamp(first,ref controls,ref full);InsertToClamp(last,ref controls,ref full);
@@ -163,7 +163,7 @@ public sealed record CubicSplineDefinition(ImmutableArray<Point2d> Controls,
     public CubicSplineDefinition ExtendEndpoint(bool start,double normalizedAmount)
     {
         Validate();if(!double.IsFinite(normalizedAmount)||normalizedAmount<=0||normalizedAmount>4)
-            throw new CadValidationException("Polynomial extension amount must be in (0,4].");
+            throw CadMessage.Failure("Db.PolynomialExtensionAmount04","Polynomial extension amount must be in (0,4].");
         if(start)return Reverse().ExtendEndpoint(false,normalizedAmount).Reverse();
         double added=normalizedAmount*(Knots[^1]-Knots[0]);var spans=new List<CubicSplineDefinition>();
         for(int i=0;i<Knots.Length-1;i++)spans.Add(Trim((Knots[i]-Knots[0])/(Knots[^1]-Knots[0]),
@@ -227,5 +227,5 @@ public sealed record CubicSplineDefinition(ImmutableArray<Point2d> Controls,
         int span=degree;while(span<count-1&&u>=full[span+1])span++;return span;
     }
     private static void RequireParameter(double t)
-    {if(!double.IsFinite(t)||t<0||t>1)throw new CadValidationException("Curve parameter must lie in [0,1].");}
+    {if(!double.IsFinite(t)||t<0||t>1)throw CadMessage.Failure("Db.CurveParameterLie01","Curve parameter must lie in [0,1].");}
 }

@@ -21,8 +21,14 @@
   <data name="Db.AnchorFollowsProjectionExactNumeric" xml:space="preserve">
     <value>This anchor follows a projection or an exact numeric curve; select an authored dimension.</value>
   </data>
+  <data name="Db.AngleDimensionLieStrictlyBetween" xml:space="preserve">
+    <value>Angle dimension must lie strictly between 0 and 180 degrees.</value>
+  </data>
   <data name="Db.AngularDatumHingeLieSource" xml:space="preserve">
     <value>Angular datum hinge must lie in its source plane.</value>
+  </data>
+  <data name="Db.ArcCurvatureUsesExactThree" xml:space="preserve">
+    <value>Arc curvature uses its exact three-point circle.</value>
   </data>
   <data name="Db.ArrayCountIntegerBetween2" xml:space="preserve">
     <value>Array count must be an integer between 2 and 256.</value>
@@ -45,11 +51,29 @@
   <data name="Db.AuthoredPlaneNormalNotDefine" xml:space="preserve">
     <value>Authored plane normal does not define a side of its exact source.</value>
   </data>
+  <data name="Db.AutomaticContactParametersRequireExplicit" xml:space="preserve">
+    <value>Automatic contact parameters require explicit seed/bounds; fixed parameters cannot contain hidden sliding authors.</value>
+  </data>
   <data name="Db.AutomaticallySolvedContactParameterRead" xml:space="preserve">
     <value>An automatically solved contact parameter is read-only; bind its explicit seed or interval instead.</value>
   </data>
+  <data name="Db.AxisEllipseAlreadyDimension" xml:space="preserve">
+    <value>This axis of the ellipse already has a dimension.</value>
+  </data>
   <data name="Db.AxisPlaneIntersectionParallelCoincident" xml:space="preserve">
     <value>Axis/plane intersection is parallel or coincident; no unique point.</value>
+  </data>
+  <data name="Db.BendRadiusAppliesPolylinesBetween" xml:space="preserve">
+    <value>A bend radius applies to polylines only and must be between 0 and 100000 mm.</value>
+  </data>
+  <data name="Db.BendRadiusTooLargeSegment" xml:space="preserve">
+    <value>The bend radius is too large for segment {0}.</value>
+  </data>
+  <data name="Db.BezierEndpointsDiffer" xml:space="preserve">
+    <value>Bezier endpoints must differ.</value>
+  </data>
+  <data name="Db.BezierRegionNeedsDistinctEndpoints" xml:space="preserve">
+    <value>A Bezier region needs distinct endpoints and a non-collinear control point.</value>
   </data>
   <data name="Db.BindingDimensionMismatch" xml:space="preserve">
     <value>Binding dimension mismatch: {0}.</value>
@@ -66,6 +90,15 @@
   <data name="Db.BoundLocalFeatureSupportFace" xml:space="preserve">
     <value>Bound local feature support face differs from its recipe.</value>
   </data>
+  <data name="Db.BoundaryLinesNotFormOrdered" xml:space="preserve">
+    <value>Boundary lines do not form an ordered closed loop.</value>
+  </data>
+  <data name="Db.BridgeNeedsTwoDeclaredAdjacent" xml:space="preserve">
+    <value>A bridge needs two declared adjacent source slots and its exact primitive definition.</value>
+  </data>
+  <data name="Db.CachedFeatureProfileDiffersSketch" xml:space="preserve">
+    <value>Cached feature profile differs from its sketch.</value>
+  </data>
   <data name="Db.CenterRequiresExplicitlySelectedAnalytic" xml:space="preserve">
     <value>Center requires an explicitly selected analytic circular edge.</value>
   </data>
@@ -74,6 +107,36 @@
   </data>
   <data name="Db.ChooseStandardPartKind" xml:space="preserve">
     <value>Choose a standard part kind.</value>
+  </data>
+  <data name="Db.CircleArcProjectionRequiresParallel" xml:space="preserve">
+    <value>Circle and arc projection requires parallel planes; elliptical projection is unsupported.</value>
+  </data>
+  <data name="Db.CirclesNoDirection" xml:space="preserve">
+    <value>Circles have no direction.</value>
+  </data>
+  <data name="Db.CircularArcTangentsRequireThree" xml:space="preserve">
+    <value>Circular arc tangents require the three-point branch.</value>
+  </data>
+  <data name="Db.ClassifyCopiedCurvesExactNative" xml:space="preserve">
+    <value>Classify copied curves with the exact native region service.</value>
+  </data>
+  <data name="Db.CoincidentBoundariesAmbiguous" xml:space="preserve">
+    <value>Coincident boundaries are ambiguous.</value>
+  </data>
+  <data name="Db.CoincidentCircularBoundariesAmbiguous" xml:space="preserve">
+    <value>Coincident circular boundaries are ambiguous.</value>
+  </data>
+  <data name="Db.CollinearRequiresTwoDifferentLines" xml:space="preserve">
+    <value>Collinear requires two different lines.</value>
+  </data>
+  <data name="Db.CombinedAuthoredStructuralConstraintTable" xml:space="preserve">
+    <value>Combined authored and structural constraint table exceeds its budget.</value>
+  </data>
+  <data name="Db.ConcentricRequiresCirclesArcsPoint" xml:space="preserve">
+    <value>Concentric requires circles, arcs or a point.</value>
+  </data>
+  <data name="Db.ConcentricRequiresTwoDifferentCentres" xml:space="preserve">
+    <value>Concentric requires two different centres.</value>
   </data>
   <data name="Db.ConfigurationEmptyExpression" xml:space="preserve">
     <value>Configuration {0} has an empty expression.</value>
@@ -93,8 +156,65 @@
   <data name="Db.ConfigurationSetsParameterTwice" xml:space="preserve">
     <value>Configuration {0} sets a parameter twice.</value>
   </data>
+  <data name="Db.Consecutive3DSketchPointsCoincide" xml:space="preserve">
+    <value>Consecutive 3D sketch points coincide.</value>
+  </data>
+  <data name="Db.Constrained3DSketchesSupportMost" xml:space="preserve">
+    <value>Constrained 3D sketches support at most 256 points.</value>
+  </data>
+  <data name="Db.ConstraintRequiresCircle" xml:space="preserve">
+    <value>Constraint requires a circle.</value>
+  </data>
+  <data name="Db.ConstraintRequiresDistinctTargets" xml:space="preserve">
+    <value>A constraint requires distinct targets.</value>
+  </data>
+  <data name="Db.ConstraintRequiresLine" xml:space="preserve">
+    <value>Constraint requires a line.</value>
+  </data>
+  <data name="Db.ContactDerivativeNotContinuousKnot" xml:space="preserve">
+    <value>Contact derivative is not continuous at this knot or periodic seam; choose an unambiguous finite parameter.</value>
+  </data>
+  <data name="Db.ContactMultipleInternalKnotRequires" xml:space="preserve">
+    <value>Contact at a multiple internal knot requires an explicit one-sided derivative; select an unambiguous interior parameter.</value>
+  </data>
+  <data name="Db.ContactRequiresCircleThreePoint" xml:space="preserve">
+    <value>Contact requires a circle or three-point arc.</value>
+  </data>
+  <data name="Db.ContactSeedActualParameterStrictly" xml:space="preserve">
+    <value>Contact seed and actual parameter must be strictly inside the explicit allowed interval.</value>
+  </data>
+  <data name="Db.ContactSolverChangedConstraintAuthor" xml:space="preserve">
+    <value>Contact solver changed the constraint author table.</value>
+  </data>
+  <data name="Db.ContactSolverChangedConstraintIdentity" xml:space="preserve">
+    <value>Contact solver changed a constraint identity.</value>
+  </data>
+  <data name="Db.ContactSolverChangedFixedParameter" xml:space="preserve">
+    <value>Contact solver changed a fixed parameter, branch, mode, seed, interval or constraint author.</value>
+  </data>
+  <data name="Db.ContinuationIncludeExistingFiniteInterval" xml:space="preserve">
+    <value>Continuation must include the existing finite interval.</value>
+  </data>
+  <data name="Db.ContinuityNeedsInteriorDirectedParameter" xml:space="preserve">
+    <value>Continuity needs an interior directed parameter and derivative order from one to three.</value>
+  </data>
   <data name="Db.CoordinatesFinite" xml:space="preserve">
     <value>Coordinates must be finite.</value>
+  </data>
+  <data name="Db.CornerConnectionNeedsCurrentRegion" xml:space="preserve">
+    <value>A corner connection needs a current region author with several sources in its loop.</value>
+  </data>
+  <data name="Db.CubicAuthorKnotNotProve" xml:space="preserve">
+    <value>A cubic author knot does not prove a continuous third derivative; select an unambiguous interior parameter.</value>
+  </data>
+  <data name="Db.CubicCurveNeeds41024" xml:space="preserve">
+    <value>A cubic curve needs 4 to 1024 control points.</value>
+  </data>
+  <data name="Db.CubicEndpointKnotsMultiplicityFour" xml:space="preserve">
+    <value>Cubic endpoint knots must have multiplicity four.</value>
+  </data>
+  <data name="Db.CubicSplineRegionNeeds4" xml:space="preserve">
+    <value>A cubic spline region needs 4 to 16 control points.</value>
   </data>
   <data name="Db.CurrentControlFrameConsumesStale" xml:space="preserve">
     <value>Current control frame consumes a stale datum.</value>
@@ -119,6 +239,33 @@
   </data>
   <data name="Db.CurrentWeldSymbolAnnotateFillet" xml:space="preserve">
     <value>A current weld symbol must annotate a fillet weld bead with the same leg.</value>
+  </data>
+  <data name="Db.CurvatureContinuityRequiresExactlyShared" xml:space="preserve">
+    <value>Curvature continuity requires exactly one shared endpoint ID.</value>
+  </data>
+  <data name="Db.CurvatureContinuityRequiresUniqueShared" xml:space="preserve">
+    <value>Curvature continuity requires a unique shared endpoint and the smooth branch.</value>
+  </data>
+  <data name="Db.CurvatureJointArcEndpoint" xml:space="preserve">
+    <value>Curvature joint must be an arc endpoint.</value>
+  </data>
+  <data name="Db.CurvatureJointEndpoint" xml:space="preserve">
+    <value>Curvature joint must be an endpoint.</value>
+  </data>
+  <data name="Db.CurveCannotCollapsePoint" xml:space="preserve">
+    <value>A curve cannot collapse to one point.</value>
+  </data>
+  <data name="Db.CurveParameterLie01" xml:space="preserve">
+    <value>Curve parameter must lie in [0,1].</value>
+  </data>
+  <data name="Db.CurvesShareAllTheirPoints" xml:space="preserve">
+    <value>The curves share all their points.</value>
+  </data>
+  <data name="Db.CurvesShareExactlyEndpointID" xml:space="preserve">
+    <value>Curves must share exactly one endpoint ID. Coincident coordinates do not merge identities.</value>
+  </data>
+  <data name="Db.CurvesSharePointNotOwn" xml:space="preserve">
+    <value>The curves share a point that is not its own mirror image; pair the other ends.</value>
   </data>
   <data name="Db.CustomPlaneOriginStayWithin" xml:space="preserve">
     <value>Custom plane origin must stay within ±1,000,000 mm.</value>
@@ -156,8 +303,62 @@
   <data name="Db.DefinitionKeyMismatch" xml:space="preserve">
     <value>Definition key mismatch.</value>
   </data>
+  <data name="Db.DegenerateEllipseAxes" xml:space="preserve">
+    <value>Degenerate ellipse axes.</value>
+  </data>
+  <data name="Db.DegenerateEndpointDerivative" xml:space="preserve">
+    <value>Degenerate endpoint derivative.</value>
+  </data>
+  <data name="Db.DegenerateExpressionEndpointTangent" xml:space="preserve">
+    <value>Degenerate expression endpoint tangent.</value>
+  </data>
+  <data name="Db.DegenerateSketchLine" xml:space="preserve">
+    <value>Degenerate sketch line.</value>
+  </data>
   <data name="Db.DetachAssociatedSectionBeforeUsing" xml:space="preserve">
     <value>Detach the associated section before using its result as a modeling or section input.</value>
+  </data>
+  <data name="Db.DetachDistanceDriverBeforeFreezing" xml:space="preserve">
+    <value>Detach the distance driver before freezing its complete region group.</value>
+  </data>
+  <data name="Db.DetachDistanceParameterTargetsBefore" xml:space="preserve">
+    <value>Detach distance parameter targets before changing expression provenance.</value>
+  </data>
+  <data name="Db.DetachDistanceParameterTargetsBeforeChanging" xml:space="preserve">
+    <value>Detach distance parameter targets before changing author operation paths, native ranges or direction.</value>
+  </data>
+  <data name="Db.DetachExactCurveParameterTargets" xml:space="preserve">
+    <value>Detach exact curve parameter targets before changing the curve family, table structure or direction.</value>
+  </data>
+  <data name="Db.DetachExpressionBeforeChangingCopied" xml:space="preserve">
+    <value>Detach the expression before changing its copied basis or frozen author value.</value>
+  </data>
+  <data name="Db.DetachExpressionDistanceTargetsBefore" xml:space="preserve">
+    <value>Detach expression distance targets before removing the curve.</value>
+  </data>
+  <data name="Db.DetachNativeProjectionBeforeEditing" xml:space="preserve">
+    <value>Detach the native projection before editing its conic.</value>
+  </data>
+  <data name="Db.DetachNativeProjectionBeforeEditingCoordinates" xml:space="preserve">
+    <value>Detach the native projection before editing its coordinates.</value>
+  </data>
+  <data name="Db.DetachProjectedConicBeforeEditing" xml:space="preserve">
+    <value>Detach projected conic before editing its definition.</value>
+  </data>
+  <data name="Db.DetachProjectedGeometryBeforeEditing" xml:space="preserve">
+    <value>Detach projected geometry before editing its coordinates.</value>
+  </data>
+  <data name="Db.DetachProjectedGeometryBeforeEditingRadius" xml:space="preserve">
+    <value>Detach projected geometry before editing its radius.</value>
+  </data>
+  <data name="Db.DetachProjectionBeforeDrivingExact" xml:space="preserve">
+    <value>Detach the projection before driving its exact curve definition.</value>
+  </data>
+  <data name="Db.DetachRegionDistanceTargetsBefore" xml:space="preserve">
+    <value>Detach region distance targets before changing the whole author correspondence.</value>
+  </data>
+  <data name="Db.DetachRegionDistanceTargetsBeforeReselecting" xml:space="preserve">
+    <value>Detach region distance targets before reselecting their source authors.</value>
   </data>
   <data name="Db.DimensionKeyMismatch" xml:space="preserve">
     <value>Dimension key mismatch.</value>
@@ -170,6 +371,9 @@
   </data>
   <data name="Db.DimensionsPositive" xml:space="preserve">
     <value>Dimensions must be positive.</value>
+  </data>
+  <data name="Db.DirectionsArcsNeedOtherPairing" xml:space="preserve">
+    <value>The directions of the arcs need the other pairing of their ends.</value>
   </data>
   <data name="Db.DocumentBackgroundColorsOpaque" xml:space="preserve">
     <value>Document background colors must be opaque.</value>
@@ -186,11 +390,71 @@
   <data name="Db.DrivenDimensionDiffersParameterEdit" xml:space="preserve">
     <value>A driven dimension differs from its parameter; edit the parameter or detach the binding.</value>
   </data>
+  <data name="Db.DuplicateExpressionEntityID" xml:space="preserve">
+    <value>Duplicate expression entity ID.</value>
+  </data>
+  <data name="Db.DuplicateSketchConstraintID" xml:space="preserve">
+    <value>Duplicate sketch constraint ID.</value>
+  </data>
+  <data name="Db.DuplicateSketchEntityID" xml:space="preserve">
+    <value>Duplicate sketch entity ID.</value>
+  </data>
+  <data name="Db.EllipseCircleAxesCannotTold" xml:space="preserve">
+    <value>The ellipse is a circle; its axes cannot be told apart.</value>
+  </data>
+  <data name="Db.EllipseDiffersAxisDimension" xml:space="preserve">
+    <value>The ellipse differs from its axis dimension.</value>
+  </data>
+  <data name="Db.EllipseDimensionedDriveAxisDimension" xml:space="preserve">
+    <value>This ellipse is dimensioned; drive its axis dimension instead.</value>
+  </data>
+  <data name="Db.EllipseFieldCannotTableIndex" xml:space="preserve">
+    <value>An ellipse field cannot have a table index.</value>
+  </data>
+  <data name="Db.EllipseProjectionCollapsesExceedsSize" xml:space="preserve">
+    <value>Ellipse projection collapses or exceeds its size budget.</value>
+  </data>
   <data name="Db.EmptyIdentityInvalid" xml:space="preserve">
     <value>An empty identity is invalid.</value>
   </data>
+  <data name="Db.EndAxisBelongBothCurves" xml:space="preserve">
+    <value>An end on the axis must belong to both curves.</value>
+  </data>
+  <data name="Db.EndTangentBelongsFirstLast" xml:space="preserve">
+    <value>An end tangent belongs to the first or the last point of an open spline, once for each.</value>
+  </data>
+  <data name="Db.EndpointTangencyRequiresUniqueShared" xml:space="preserve">
+    <value>Endpoint tangency requires the unique shared endpoint and the smooth branch.</value>
+  </data>
+  <data name="Db.EndpointTangencySupportsLinesArcs" xml:space="preserve">
+    <value>Endpoint tangency supports lines, arcs, quadratic Beziers and clamped cubic splines.</value>
+  </data>
+  <data name="Db.EndpointTangentControlMore1e" xml:space="preserve">
+    <value>Endpoint tangent control must be more than 1e-7 mm from the joint.</value>
+  </data>
+  <data name="Db.EqualArcLengthRequiresTwo" xml:space="preserve">
+    <value>Equal arc length requires two arcs, or an arc and a line.</value>
+  </data>
+  <data name="Db.ExactAuthorContinuationSingularRational" xml:space="preserve">
+    <value>An exact author continuation has a singular rational denominator.</value>
+  </data>
+  <data name="Db.ExactCurveParameterIdentityMissing" xml:space="preserve">
+    <value>Exact curve parameter identity is missing or malformed.</value>
+  </data>
+  <data name="Db.ExactCurveParameterTableIndex" xml:space="preserve">
+    <value>Exact curve parameter table index is missing or outside its authored table.</value>
+  </data>
   <data name="Db.ExactDatumSourceForeignMissing" xml:space="preserve">
     <value>Exact datum source is foreign, missing or belongs to another part.</value>
+  </data>
+  <data name="Db.ExactExpressionBoundariesRequireAssociative" xml:space="preserve">
+    <value>Exact expression boundaries require associative endpoints.</value>
+  </data>
+  <data name="Db.ExactOffsetSingularBasisTangent" xml:space="preserve">
+    <value>An exact offset has a singular basis tangent.</value>
+  </data>
+  <data name="Db.ExistingPointOriginCannotReinterpreted" xml:space="preserve">
+    <value>An existing point origin cannot be reinterpreted by an edit.</value>
   </data>
   <data name="Db.ExpandedOccurrenceLimitExceeded" xml:space="preserve">
     <value>Expanded occurrence limit exceeded.</value>
@@ -204,23 +468,128 @@
   <data name="Db.ExpectedValueBetweenZero" xml:space="preserve">
     <value>Expected a value between zero and one.</value>
   </data>
+  <data name="Db.ExplicitInteriorParameterDerivativeOrder" xml:space="preserve">
+    <value>An explicit interior parameter and derivative order from one to three are required.</value>
+  </data>
+  <data name="Db.ExplicitlyIdentifiedExactCurveMissing" xml:space="preserve">
+    <value>The explicitly identified exact curve is missing.</value>
+  </data>
+  <data name="Db.ExplicitlyIdentifiedExpressionSourceMissing" xml:space="preserve">
+    <value>The explicitly identified expression source is missing.</value>
+  </data>
+  <data name="Db.ExplicitlySelectedPointMatchExpression" xml:space="preserve">
+    <value>The explicitly selected point must match the expression endpoint.</value>
+  </data>
   <data name="Db.ExplicitlySelectedWorkplaneOccurrenceMissing" xml:space="preserve">
     <value>The explicitly selected workplane occurrence is missing or has changed ownership.</value>
+  </data>
+  <data name="Db.ExpressionAuthorDependenciesContainCycle" xml:space="preserve">
+    <value>Expression author dependencies contain a cycle.</value>
+  </data>
+  <data name="Db.ExpressionBasisCyclesExceeds64" xml:space="preserve">
+    <value>Expression basis cycles or exceeds the 64-node bound.</value>
   </data>
   <data name="Db.ExpressionContain12048Characters" xml:space="preserve">
     <value>Expression must contain 1–2048 characters.</value>
   </data>
+  <data name="Db.ExpressionDerivativeAmbiguousSourceKnot" xml:space="preserve">
+    <value>Expression derivative is ambiguous at the source knot or periodic seam.</value>
+  </data>
+  <data name="Db.ExpressionDerivativeOrderExceeds64" xml:space="preserve">
+    <value>Expression derivative order exceeds its 64-node resource bound.</value>
+  </data>
+  <data name="Db.ExpressionDistanceRequiresExplicitMutable" xml:space="preserve">
+    <value>Expression distance requires an explicit mutable author operation path.</value>
+  </data>
+  <data name="Db.ExpressionEllipseEndpointsDifferCopied" xml:space="preserve">
+    <value>Expression ellipse endpoints differ from the copied author interval.</value>
+  </data>
+  <data name="Db.ExpressionEndpointIdentitiesMissing" xml:space="preserve">
+    <value>Expression endpoint identities are missing.</value>
+  </data>
+  <data name="Db.ExpressionEndpointsAlreadyExist" xml:space="preserve">
+    <value>Expression endpoints already exist.</value>
+  </data>
+  <data name="Db.ExpressionEndpointsNeedDistinctExisting" xml:space="preserve">
+    <value>Expression endpoints need distinct existing point identities and unique structural equation identities.</value>
+  </data>
+  <data name="Db.ExpressionFreeformEndpointsDifferCopied" xml:space="preserve">
+    <value>Expression freeform endpoints differ from the copied author interval.</value>
+  </data>
+  <data name="Db.ExpressionLeafNeedsCompletePrimitive" xml:space="preserve">
+    <value>An expression leaf needs a complete primitive, never an embedded expression boundary.</value>
+  </data>
+  <data name="Db.ExpressionNeedsFiniteIncreasingNative" xml:space="preserve">
+    <value>An expression needs a finite increasing native interval.</value>
+  </data>
+  <data name="Db.ExpressionOperationNeedsExactlyComplete" xml:space="preserve">
+    <value>An expression operation needs exactly one complete basis.</value>
+  </data>
+  <data name="Db.ExpressionPrimitiveContainCompleteAuthor" xml:space="preserve">
+    <value>An expression primitive must contain one complete author definition.</value>
+  </data>
+  <data name="Db.ExpressionPrimitiveNeedsExactlyCurve" xml:space="preserve">
+    <value>An expression primitive needs exactly one curve representation.</value>
+  </data>
+  <data name="Db.ExpressionProvenanceNameDistinctSource" xml:space="preserve">
+    <value>Expression provenance must name a distinct source and retain its exact copied basis.</value>
+  </data>
+  <data name="Db.ExpressionSegmentNeedsNonzeroLength" xml:space="preserve">
+    <value>An expression segment needs nonzero length.</value>
+  </data>
+  <data name="Db.ExpressionSourceChangedFamilyExplicitly" xml:space="preserve">
+    <value>Expression source changed family; explicitly reselect it.</value>
+  </data>
+  <data name="Db.ExpressionSourceMissingAuthorPoint" xml:space="preserve">
+    <value>Expression source has a missing author point.</value>
+  </data>
+  <data name="Db.ExpressionSourceNeedsExplicitOperation" xml:space="preserve">
+    <value>An expression source needs an explicit operation path within the author budget.</value>
+  </data>
+  <data name="Db.ExpressionSourcePathIncomplete" xml:space="preserve">
+    <value>Expression source path is incomplete.</value>
+  </data>
+  <data name="Db.ExpressionSplineEndpointsDifferAuthor" xml:space="preserve">
+    <value>Expression spline endpoints differ from its author controls.</value>
+  </data>
   <data name="Db.ExpressionTooManyTokens" xml:space="preserve">
     <value>Expression has too many tokens.</value>
+  </data>
+  <data name="Db.ExpressionTrimNeedsIncreasingDirected" xml:space="preserve">
+    <value>An expression trim needs an increasing directed interval in [0,1].</value>
   </data>
   <data name="Db.ExternalPartFrozenPartSnapshot" xml:space="preserve">
     <value>External part must be a frozen part snapshot.</value>
   </data>
+  <data name="Db.ExtrusionRevolutionReferenceSketchProfile" xml:space="preserve">
+    <value>Only extrusion and revolution can reference a sketch profile.</value>
+  </data>
   <data name="Db.FeatureBranchKeyMismatch" xml:space="preserve">
     <value>Feature branch key mismatch.</value>
   </data>
+  <data name="Db.FeatureReferencesOutdatedSketchRevision" xml:space="preserve">
+    <value>The feature references an outdated sketch revision.</value>
+  </data>
+  <data name="Db.FiniteContactDerivativeExceed1e" xml:space="preserve">
+    <value>Finite contact derivative must exceed 1e-7 mm per normalized parameter.</value>
+  </data>
+  <data name="Db.FiniteParametricContactSupportsLines" xml:space="preserve">
+    <value>Finite parametric contact supports lines, quadratic Beziers and clamped nonrational cubic author splines.</value>
+  </data>
   <data name="Db.FixedAssemblyInstanceCannotMove" xml:space="preserve">
     <value>A fixed assembly instance cannot move until its constraint is disabled or removed.</value>
+  </data>
+  <data name="Db.FreeformCurveNeedsFiniteIncreasing" xml:space="preserve">
+    <value>A freeform curve needs a finite increasing native interval.</value>
+  </data>
+  <data name="Db.FreeformIntervalLiesOutsideSupported" xml:space="preserve">
+    <value>Freeform interval lies outside its supported native domain.</value>
+  </data>
+  <data name="Db.FreeformKnotMultiplicitiesNotMatch" xml:space="preserve">
+    <value>Freeform knot multiplicities do not match the poles.</value>
+  </data>
+  <data name="Db.FreeformKnotsIncreaseValidMultiplicities" xml:space="preserve">
+    <value>Freeform knots must increase with valid multiplicities.</value>
   </data>
   <data name="Db.FrozenAxisCacheDiffersRetained" xml:space="preserve">
     <value>Frozen axis cache differs from its retained source evidence.</value>
@@ -230,6 +599,18 @@
   </data>
   <data name="Db.FrozenPointCacheDiffersRetained" xml:space="preserve">
     <value>Frozen point cache differs from its retained source evidence.</value>
+  </data>
+  <data name="Db.FrozenRegionAuthorsNeedExplicit" xml:space="preserve">
+    <value>Frozen region authors need an explicit reason and retain their exact last valid value.</value>
+  </data>
+  <data name="Db.G3RequiresBezierSplineLeast" xml:space="preserve">
+    <value>G3 requires a Bezier or spline on at least one side.</value>
+  </data>
+  <data name="Db.G3RequiresExactlySharedEndpoint" xml:space="preserve">
+    <value>G3 requires exactly one shared endpoint.</value>
+  </data>
+  <data name="Db.G3SupportsLinesArcsQuadratic" xml:space="preserve">
+    <value>G3 supports lines, arcs, quadratic Beziers and clamped cubic splines.</value>
   </data>
   <data name="Db.GraphDepthExceeds128" xml:space="preserve">
     <value>Graph depth exceeds 128.</value>
@@ -243,11 +624,26 @@
   <data name="Db.HistoryQueryKeyMismatch" xml:space="preserve">
     <value>History query key mismatch.</value>
   </data>
+  <data name="Db.HoleStrictlyInsideOuterBoundary" xml:space="preserve">
+    <value>A hole must be strictly inside the outer boundary.</value>
+  </data>
   <data name="Db.HoleTableCoordinateCacheDiffers" xml:space="preserve">
     <value>Hole table coordinate cache differs from current instance placements.</value>
   </data>
+  <data name="Db.HolesTouchOverlapNest" xml:space="preserve">
+    <value>Holes touch, overlap or nest.</value>
+  </data>
+  <data name="Db.IncompleteOwnedRegionLoopOutput" xml:space="preserve">
+    <value>Incomplete owned region loop or output.</value>
+  </data>
+  <data name="Db.IncompleteRegionSourcePrefix" xml:space="preserve">
+    <value>Incomplete region source prefix.</value>
+  </data>
   <data name="Db.IndependentNativeReferenceCapturesCannot" xml:space="preserve">
     <value>Independent native reference captures cannot share one declared BRep.</value>
+  </data>
+  <data name="Db.Invalid3DSketchConstraint" xml:space="preserve">
+    <value>Invalid 3D sketch constraint.</value>
   </data>
   <data name="Db.InvalidAssetFormatIdentity" xml:space="preserve">
     <value>Invalid asset format identity.</value>
@@ -257,6 +653,9 @@
   </data>
   <data name="Db.InvalidAssociatedSection" xml:space="preserve">
     <value>Invalid associated section.</value>
+  </data>
+  <data name="Db.InvalidBezierDegreeInterval" xml:space="preserve">
+    <value>Invalid Bezier degree or interval.</value>
   </data>
   <data name="Db.InvalidBodyOwnership" xml:space="preserve">
     <value>Invalid body ownership.</value>
@@ -269,6 +668,15 @@
   </data>
   <data name="Db.InvalidConfigurationTable" xml:space="preserve">
     <value>Invalid configuration table.</value>
+  </data>
+  <data name="Db.InvalidCopiedFreeformBoundary" xml:space="preserve">
+    <value>Invalid copied freeform boundary.</value>
+  </data>
+  <data name="Db.InvalidCopiedFreeformCurveTables" xml:space="preserve">
+    <value>Invalid copied freeform curve tables.</value>
+  </data>
+  <data name="Db.InvalidCubicCurveTables" xml:space="preserve">
+    <value>Invalid cubic curve tables.</value>
   </data>
   <data name="Db.InvalidDatumAxisConstructionHidden" xml:space="preserve">
     <value>Invalid datum axis construction or hidden companion.</value>
@@ -294,14 +702,35 @@
   <data name="Db.InvalidDuplicateDrivingBindingReference" xml:space="preserve">
     <value>Invalid/duplicate driving binding or reference parameter used as a driver.</value>
   </data>
+  <data name="Db.InvalidDuplicateNativeSketchProjections" xml:space="preserve">
+    <value>Invalid or duplicate native sketch projections.</value>
+  </data>
   <data name="Db.InvalidDuplicateParameterNameIdentity" xml:space="preserve">
     <value>Invalid or duplicate parameter name/identity.</value>
+  </data>
+  <data name="Db.InvalidDuplicateRegionAuthorIdentity" xml:space="preserve">
+    <value>Invalid or duplicate region author identity or join.</value>
+  </data>
+  <data name="Db.InvalidDuplicateRegionSourceSlot" xml:space="preserve">
+    <value>Invalid or duplicate region source slot.</value>
   </data>
   <data name="Db.InvalidDuplicatedAssemblySlot" xml:space="preserve">
     <value>Invalid or duplicated assembly slot.</value>
   </data>
   <data name="Db.InvalidExactAnalyticDatumEvidence" xml:space="preserve">
     <value>Invalid exact analytic datum evidence.</value>
+  </data>
+  <data name="Db.InvalidExactEllipseBoundary" xml:space="preserve">
+    <value>Invalid exact ellipse boundary.</value>
+  </data>
+  <data name="Db.InvalidExactNativeProjectionSource" xml:space="preserve">
+    <value>Invalid exact native projection source.</value>
+  </data>
+  <data name="Db.InvalidExplicitRegionContainmentTree" xml:space="preserve">
+    <value>Invalid explicit region containment tree or output boundary budget.</value>
+  </data>
+  <data name="Db.InvalidExpressionEntityTable" xml:space="preserve">
+    <value>Invalid expression entity table.</value>
   </data>
   <data name="Db.InvalidExtensionVersion" xml:space="preserve">
     <value>Invalid extension version.</value>
@@ -315,6 +744,12 @@
   <data name="Db.InvalidFeatureOwnership" xml:space="preserve">
     <value>Invalid feature ownership.</value>
   </data>
+  <data name="Db.InvalidFiniteEllipseInterval" xml:space="preserve">
+    <value>Invalid finite ellipse interval.</value>
+  </data>
+  <data name="Db.InvalidFreeformKnotTables" xml:space="preserve">
+    <value>Invalid freeform knot tables.</value>
+  </data>
   <data name="Db.InvalidGeometryMetadata" xml:space="preserve">
     <value>Invalid geometry metadata.</value>
   </data>
@@ -327,11 +762,23 @@
   <data name="Db.InvalidMaterialRefractionEmission" xml:space="preserve">
     <value>Invalid material refraction or emission.</value>
   </data>
+  <data name="Db.InvalidMultiplyOwnedOutputCorrespondence" xml:space="preserve">
+    <value>Invalid or multiply owned output correspondence.</value>
+  </data>
   <data name="Db.InvalidOversizedDatumBook" xml:space="preserve">
     <value>Invalid or oversized datum book.</value>
   </data>
+  <data name="Db.InvalidOwnedExpressionBoundary" xml:space="preserve">
+    <value>Invalid owned expression boundary.</value>
+  </data>
   <data name="Db.InvalidParameterTargetIdentity" xml:space="preserve">
     <value>Invalid parameter target identity.</value>
+  </data>
+  <data name="Db.InvalidProjectionAnchors" xml:space="preserve">
+    <value>Invalid projection anchors.</value>
+  </data>
+  <data name="Db.InvalidProjectionSourceRevision" xml:space="preserve">
+    <value>Invalid projection source or revision.</value>
   </data>
   <data name="Db.InvalidRetainedOutputMetadata" xml:space="preserve">
     <value>Invalid retained output metadata.</value>
@@ -354,11 +801,26 @@
   <data name="Db.InvalidSketchOwnership" xml:space="preserve">
     <value>Invalid sketch ownership.</value>
   </data>
+  <data name="Db.InvalidSketchProfileReference" xml:space="preserve">
+    <value>Invalid sketch profile reference.</value>
+  </data>
+  <data name="Db.InvalidSketchProjections" xml:space="preserve">
+    <value>Invalid sketch projections.</value>
+  </data>
+  <data name="Db.InvalidSplineControlCount" xml:space="preserve">
+    <value>Invalid spline control count.</value>
+  </data>
   <data name="Db.InvalidTemplateLibraryIdentity" xml:space="preserve">
     <value>Invalid template library identity.</value>
   </data>
   <data name="Db.InvalidTextureMapping" xml:space="preserve">
     <value>Invalid texture mapping.</value>
+  </data>
+  <data name="Db.InvalidThreePointArcRadius" xml:space="preserve">
+    <value>Invalid three-point arc radius.</value>
+  </data>
+  <data name="Db.InvalidThreePointArcSweep" xml:space="preserve">
+    <value>Invalid three-point arc sweep.</value>
   </data>
   <data name="Db.InvalidTopologyReferenceOwnership" xml:space="preserve">
     <value>Invalid topology reference ownership.</value>
@@ -372,11 +834,35 @@
   <data name="Db.InvertedBounds" xml:space="preserve">
     <value>Inverted bounds.</value>
   </data>
+  <data name="Db.IslandStrictlyInsideHole" xml:space="preserve">
+    <value>An island must be strictly inside one hole.</value>
+  </data>
+  <data name="Db.IslandsTouchOverlapNest" xml:space="preserve">
+    <value>Islands touch, overlap or nest.</value>
+  </data>
+  <data name="Db.KnotMultiplicitiesNotMatchCubic" xml:space="preserve">
+    <value>Knot multiplicities do not match the cubic control count.</value>
+  </data>
+  <data name="Db.KnotsIncreaseContinuousCubicMultiplicities" xml:space="preserve">
+    <value>Knots must increase with continuous cubic multiplicities.</value>
+  </data>
   <data name="Db.LayerKeyMismatch" xml:space="preserve">
     <value>Layer key mismatch.</value>
   </data>
+  <data name="Db.LegacyRegionSemanticsCannotCarry" xml:space="preserve">
+    <value>Legacy region semantics cannot carry invented creating-operation connections.</value>
+  </data>
+  <data name="Db.LinkedExpressionBasisDiffersCurrent" xml:space="preserve">
+    <value>Linked expression basis differs from its current author; refresh the whole candidate before publishing.</value>
+  </data>
+  <data name="Db.LinkedExpressionSourceWasRemoved" xml:space="preserve">
+    <value>Linked expression source was removed; explicitly freeze or detach first.</value>
+  </data>
   <data name="Db.LocalFeatureReferenceCurrentUpstream" xml:space="preserve">
     <value>Local feature must reference its current upstream box.</value>
+  </data>
+  <data name="Db.MajorAxisStayLongerMinor" xml:space="preserve">
+    <value>The major axis must stay longer than the minor axis.</value>
   </data>
   <data name="Db.MalformedTextureEnvelope" xml:space="preserve">
     <value>Malformed texture envelope.</value>
@@ -393,8 +879,29 @@
   <data name="Db.MidplaneSourcesParallelAntiparallel" xml:space="preserve">
     <value>Midplane sources must be parallel or antiparallel.</value>
   </data>
+  <data name="Db.MidpointTargetDifferLineEndpoints" xml:space="preserve">
+    <value>Midpoint target must differ from the line endpoints.</value>
+  </data>
+  <data name="Db.MirrorAxisLine" xml:space="preserve">
+    <value>The mirror axis must be a line.</value>
+  </data>
   <data name="Db.MissingConfigurationTable" xml:space="preserve">
     <value>Missing configuration table.</value>
+  </data>
+  <data name="Db.MissingConstructionBezierBoundary" xml:space="preserve">
+    <value>Missing or construction Bezier boundary.</value>
+  </data>
+  <data name="Db.MissingConstructionBoundaryArc" xml:space="preserve">
+    <value>Missing or construction boundary arc.</value>
+  </data>
+  <data name="Db.MissingConstructionBoundaryCircle" xml:space="preserve">
+    <value>Missing or construction boundary circle.</value>
+  </data>
+  <data name="Db.MissingConstructionBoundaryLine" xml:space="preserve">
+    <value>Missing or construction boundary line.</value>
+  </data>
+  <data name="Db.MissingConstructionSplineBoundary" xml:space="preserve">
+    <value>Missing or construction spline boundary.</value>
   </data>
   <data name="Db.MissingDatum" xml:space="preserve">
     <value>Missing datum.</value>
@@ -408,14 +915,68 @@
   <data name="Db.MissingDocumentWorkPlane" xml:space="preserve">
     <value>Missing document work plane.</value>
   </data>
+  <data name="Db.MissingExpressionDistanceOperation" xml:space="preserve">
+    <value>Missing expression distance operation.</value>
+  </data>
   <data name="Db.MissingMachiningData" xml:space="preserve">
     <value>Missing machining data.</value>
   </data>
   <data name="Db.MissingMechanismBook" xml:space="preserve">
     <value>Missing mechanism book.</value>
   </data>
+  <data name="Db.MissingOwnedRegionAuthor" xml:space="preserve">
+    <value>Missing owned region author.</value>
+  </data>
+  <data name="Db.MissingOwnedRegionOutput" xml:space="preserve">
+    <value>Missing owned region output.</value>
+  </data>
+  <data name="Db.MissingOwnedRegionSource" xml:space="preserve">
+    <value>Missing owned region source.</value>
+  </data>
+  <data name="Db.MissingProjectionSource" xml:space="preserve">
+    <value>Missing projection source.</value>
+  </data>
+  <data name="Db.MissingRegionConnectionAuthor" xml:space="preserve">
+    <value>Missing region connection author.</value>
+  </data>
   <data name="Db.MissingRootAssembly" xml:space="preserve">
     <value>Missing root assembly.</value>
+  </data>
+  <data name="Db.MissingSketchPoint" xml:space="preserve">
+    <value>Missing sketch point.</value>
+  </data>
+  <data name="Db.MissingSketchRevision" xml:space="preserve">
+    <value>Missing sketch revision.</value>
+  </data>
+  <data name="Db.MixedBoundaryCurvesNotForm" xml:space="preserve">
+    <value>Mixed boundary curves do not form a closed chain.</value>
+  </data>
+  <data name="Db.MixedCurvesNotFormOrdered" xml:space="preserve">
+    <value>Mixed curves do not form an ordered closed loop.</value>
+  </data>
+  <data name="Db.MixedEdgeExactlyCurveRepresentation" xml:space="preserve">
+    <value>A mixed edge must have exactly one curve representation.</value>
+  </data>
+  <data name="Db.MixedProfileContainsZeroLength" xml:space="preserve">
+    <value>Mixed profile contains a zero-length line.</value>
+  </data>
+  <data name="Db.MixedProfileIntersectsTouchesItself" xml:space="preserve">
+    <value>Mixed profile intersects or touches itself.</value>
+  </data>
+  <data name="Db.MixedProfileNoEnclosedArea" xml:space="preserve">
+    <value>Mixed profile has no enclosed area.</value>
+  </data>
+  <data name="Db.MixedProfileReferencesMissingConstruction" xml:space="preserve">
+    <value>Mixed profile references missing or construction geometry.</value>
+  </data>
+  <data name="Db.MixedProfileRequiresCurvedEdge" xml:space="preserve">
+    <value>A mixed profile requires a curved edge and three boundary curves.</value>
+  </data>
+  <data name="Db.MixedProfileRequiresDistinctOrdered" xml:space="preserve">
+    <value>A mixed profile requires distinct ordered curves.</value>
+  </data>
+  <data name="Db.MixedProfileRequiresNonConstruction" xml:space="preserve">
+    <value>A mixed profile requires a non-construction curved edge.</value>
   </data>
   <data name="Db.ModelDependencyCycle" xml:space="preserve">
     <value>Model dependency cycle: {0}</value>
@@ -441,14 +1002,53 @@
   <data name="Db.NamedPointMissingForeign" xml:space="preserve">
     <value>Named point is missing or foreign.</value>
   </data>
+  <data name="Db.NativeProjectionAnchorsCannotEdited" xml:space="preserve">
+    <value>Native projection anchors cannot be edited or disabled.</value>
+  </data>
+  <data name="Db.NativeProjectionCoordinatesSourceDriven" xml:space="preserve">
+    <value>Native projection coordinates are source-driven.</value>
+  </data>
+  <data name="Db.NativeProjectionRetainExactDefinition" xml:space="preserve">
+    <value>A native projection must retain its exact definition and coordinate anchors.</value>
+  </data>
   <data name="Db.NativeSketchProjectionBelongsDifferent" xml:space="preserve">
     <value>Native sketch projection belongs to a different document or part.</value>
+  </data>
+  <data name="Db.NaturalBridgedRegionConnectionRetain" xml:space="preserve">
+    <value>Natural or bridged region connection must retain its directed full source endpoints.</value>
+  </data>
+  <data name="Db.NestedRegionNeedsExactlyClosed" xml:space="preserve">
+    <value>A nested region needs exactly one closed boundary.</value>
+  </data>
+  <data name="Db.NestedRegionsCannotCombinedLegacy" xml:space="preserve">
+    <value>Nested regions cannot be combined with legacy flat hole selections.</value>
+  </data>
+  <data name="Db.NestedRegionsReuseBoundaryEntity" xml:space="preserve">
+    <value>Nested regions reuse a boundary entity.</value>
+  </data>
+  <data name="Db.NestedSketchRegionLimitExceeded" xml:space="preserve">
+    <value>Nested sketch region limit exceeded.</value>
+  </data>
+  <data name="Db.NestedSketchRegionLimitMissing" xml:space="preserve">
+    <value>Nested sketch region limit or missing fields.</value>
+  </data>
+  <data name="Db.NonConstructionExpressionNeedsExplicit" xml:space="preserve">
+    <value>A non-construction expression needs explicit associative endpoints.</value>
+  </data>
+  <data name="Db.OffsetCannotEvaluateOutsideFinite" xml:space="preserve">
+    <value>An offset cannot evaluate outside its finite basis; explicitly continue first.</value>
   </data>
   <data name="Db.OriginAxesStyleSizeInvalid" xml:space="preserve">
     <value>Origin axes style or size is invalid (1–1000 mm).</value>
   </data>
   <data name="Db.OrphanBodyFeature" xml:space="preserve">
     <value>Orphan body or feature.</value>
+  </data>
+  <data name="Db.ParallelOutputNeedsExplicitComplete" xml:space="preserve">
+    <value>Parallel output needs one explicit complete source prefix.</value>
+  </data>
+  <data name="Db.ParallelRegionOutputDifferentDistance" xml:space="preserve">
+    <value>Parallel region output has a different distance or direction from its declared operation.</value>
   </data>
   <data name="Db.ParameterConstraintMissingDisabled" xml:space="preserve">
     <value>Parameter constraint is missing or disabled.</value>
@@ -477,26 +1077,182 @@
   <data name="Db.ParameterUnknownDependency" xml:space="preserve">
     <value>Parameter {0}: unknown dependency {1}.</value>
   </data>
+  <data name="Db.ParametricCurveTakesParameter" xml:space="preserve">
+    <value>Only a parametric curve takes a parameter.</value>
+  </data>
+  <data name="Db.PipeDiameterWallThicknessOut" xml:space="preserve">
+    <value>The pipe diameter or wall thickness is out of range.</value>
+  </data>
+  <data name="Db.PipeFollowsWireBodySuch" xml:space="preserve">
+    <value>A pipe follows a wire body such as a 3D sketch.</value>
+  </data>
   <data name="Db.PlaneDatumRequired" xml:space="preserve">
     <value>A plane datum is required.</value>
   </data>
   <data name="Db.PlaneIntersectionParallelCoincidentThere" xml:space="preserve">
     <value>Plane intersection is parallel or coincident; there is no unique axis.</value>
   </data>
+  <data name="Db.PointAlreadyDefinesCurve" xml:space="preserve">
+    <value>The point already defines this curve.</value>
+  </data>
+  <data name="Db.PointArcCannotCentre" xml:space="preserve">
+    <value>A point of the arc cannot be its centre.</value>
+  </data>
+  <data name="Db.PointCurveNeedsParameterStrictly" xml:space="preserve">
+    <value>A point on this curve needs a parameter strictly inside it; use coincidence at its ends.</value>
+  </data>
+  <data name="Db.PointEndLine" xml:space="preserve">
+    <value>The point is an end of this line.</value>
+  </data>
+  <data name="Db.PolygonRequiresDistinctBoundaryLines" xml:space="preserve">
+    <value>A polygon requires distinct boundary lines.</value>
+  </data>
+  <data name="Db.Polyline3DTurnsBackOnItself" xml:space="preserve">
+    <value>A 3D polyline turns back on itself.</value>
+  </data>
+  <data name="Db.PolynomialExtensionAmount04" xml:space="preserve">
+    <value>Polynomial extension amount must be in (0,4].</value>
+  </data>
+  <data name="Db.PrimitiveIntervalLiesOutsideCopied" xml:space="preserve">
+    <value>A primitive interval lies outside its copied finite definition.</value>
+  </data>
+  <data name="Db.ProfileSketchMissingBelongsAnother" xml:space="preserve">
+    <value>The profile sketch is missing or belongs to another part.</value>
+  </data>
+  <data name="Db.ProfileSourceSketchMissing" xml:space="preserve">
+    <value>The profile source sketch is missing.</value>
+  </data>
+  <data name="Db.ProjectedConicCacheDiffersSource" xml:space="preserve">
+    <value>Projected conic cache differs from its source.</value>
+  </data>
+  <data name="Db.ProjectedCoordinatesDrivenTheirSource" xml:space="preserve">
+    <value>Projected coordinates are driven by their source; detach before editing.</value>
+  </data>
   <data name="Db.ProjectedDimensionsCannotDrivenParameters" xml:space="preserve">
     <value>Projected dimensions cannot be driven by parameters; detach the projection first.</value>
+  </data>
+  <data name="Db.ProjectedEllipseFollowsSourceDetach" xml:space="preserve">
+    <value>A projected ellipse follows its source; detach it before dimensioning it.</value>
+  </data>
+  <data name="Db.ProjectedFreeformCacheDiffersSource" xml:space="preserve">
+    <value>Projected freeform cache differs from its source.</value>
+  </data>
+  <data name="Db.ProjectedFreeformCurveCannotCollapse" xml:space="preserve">
+    <value>A projected freeform curve cannot collapse to a point.</value>
+  </data>
+  <data name="Db.ProjectedFreeformSourceChangedFamily" xml:space="preserve">
+    <value>Projected freeform source changed family; explicitly reselect it.</value>
+  </data>
+  <data name="Db.ProjectedFreeformSourceChangedFamily2" xml:space="preserve">
+    <value>Projected freeform source changed family.</value>
+  </data>
+  <data name="Db.ProjectedRadiusDrivenSource" xml:space="preserve">
+    <value>Projected radius is driven by its source.</value>
+  </data>
+  <data name="Db.ProjectedSourceMissingForeignSelf" xml:space="preserve">
+    <value>Projected source is missing, foreign or self-referential.</value>
+  </data>
+  <data name="Db.ProjectionAnchorsCannotEditedDisabled" xml:space="preserve">
+    <value>Projection anchors cannot be edited or disabled.</value>
+  </data>
+  <data name="Db.ProjectionCacheDiffersSource" xml:space="preserve">
+    <value>Projection cache differs from its source.</value>
+  </data>
+  <data name="Db.ProjectionDependenciesCyclicExceed64" xml:space="preserve">
+    <value>Projection dependencies are cyclic or exceed 64 levels.</value>
+  </data>
+  <data name="Db.ProjectionDependenciesExceed64Levels" xml:space="preserve">
+    <value>Projection dependencies exceed 64 levels.</value>
+  </data>
+  <data name="Db.ProjectionRadiusCacheDiffersSource" xml:space="preserve">
+    <value>Projection radius cache differs from its source.</value>
+  </data>
+  <data name="Db.ProjectionRequiresExistingLineCircle" xml:space="preserve">
+    <value>Projection requires an existing line, circle, circular arc or exact ellipse.</value>
+  </data>
+  <data name="Db.ProjectionSourceRevisionStale" xml:space="preserve">
+    <value>Projection source revision is stale.</value>
+  </data>
+  <data name="Db.ProjectionSourceTypeChangedReselect" xml:space="preserve">
+    <value>Projection source type changed; reselect explicitly.</value>
   </data>
   <data name="Db.RackNeeds11000Teeth" xml:space="preserve">
     <value>A rack needs 1 to 1000 teeth.</value>
   </data>
+  <data name="Db.RadiusConstraintRequiresCircleArc" xml:space="preserve">
+    <value>Radius constraint requires a circle or arc.</value>
+  </data>
   <data name="Db.ReferenceParameterCannotExpression" xml:space="preserve">
     <value>Reference parameter {0} cannot have an expression.</value>
+  </data>
+  <data name="Db.RefreshCompleteGroupBeforePublishing" xml:space="preserve">
+    <value>Refresh the complete group before publishing changed sources.</value>
+  </data>
+  <data name="Db.RegionAuthorExceedsExistingSource" xml:space="preserve">
+    <value>Region author exceeds the existing source loop/curve budget.</value>
+  </data>
+  <data name="Db.RegionBridgeDiffersDeclaredConnection" xml:space="preserve">
+    <value>Region bridge differs from its declared connection branch.</value>
+  </data>
+  <data name="Db.RegionConnectionLostOriginalSource" xml:space="preserve">
+    <value>Region connection lost its original source identity, adjacency or directed traversal.</value>
+  </data>
+  <data name="Db.RegionConnectionNotMatchComplete" xml:space="preserve">
+    <value>Region connection does not match its complete output adjacency.</value>
+  </data>
+  <data name="Db.RegionConnectionParameterDiffersComplete" xml:space="preserve">
+    <value>Region connection parameter differs from its complete parallel output bound.</value>
+  </data>
+  <data name="Db.RegionConnectionRequiresCompleteParallel" xml:space="preserve">
+    <value>Region connection requires one complete parallel output per original source.</value>
+  </data>
+  <data name="Db.RegionConnectionsCoverExactlyDeclared" xml:space="preserve">
+    <value>Region connections must cover exactly the declared original corner set.</value>
+  </data>
+  <data name="Db.RegionDistanceTargetContainmentOutput" xml:space="preserve">
+    <value>Region distance target containment or output count changed.</value>
+  </data>
+  <data name="Db.RegionDistanceTargetOutputRole" xml:space="preserve">
+    <value>Region distance target output role or identity changed.</value>
+  </data>
+  <data name="Db.RegionDistanceTargetSourceSlots" xml:space="preserve">
+    <value>Region distance target source slots changed.</value>
+  </data>
+  <data name="Db.RegionExpressionSourceAuthorDepth" xml:space="preserve">
+    <value>Region/expression source author depth exceeds the unchanged author budget.</value>
+  </data>
+  <data name="Db.RegionExpressionSourceDependenciesContain" xml:space="preserve">
+    <value>Region/expression source dependencies contain a self or cross-group cycle, including structural point providers.</value>
+  </data>
+  <data name="Db.RegionNeighboursRequireExplicitlyShared" xml:space="preserve">
+    <value>Region neighbours require one explicitly shared generated endpoint identity.</value>
+  </data>
+  <data name="Db.RegionOutputAuthorMissing" xml:space="preserve">
+    <value>Region output author is missing.</value>
+  </data>
+  <data name="Db.RegionOutputExceedsExistingTotal" xml:space="preserve">
+    <value>Region output exceeds the existing total curve budget.</value>
+  </data>
+  <data name="Db.RegionOutputLostOriginalFull" xml:space="preserve">
+    <value>Region output lost its original full source value.</value>
+  </data>
+  <data name="Db.RegionOutputsRequireExplicitlyGenerated" xml:space="preserve">
+    <value>Region outputs require explicitly generated endpoint identities.</value>
+  </data>
+  <data name="Db.RegionOwnsCompleteOutputAuthor" xml:space="preserve">
+    <value>Region owns complete output author values and structural endpoint identities.</value>
+  </data>
+  <data name="Db.RelationRequiresLine" xml:space="preserve">
+    <value>The relation requires a line.</value>
   </data>
   <data name="Db.ReviewTableExceedsLimit" xml:space="preserve">
     <value>Review table exceeds its limit.</value>
   </data>
   <data name="Db.RotationUnitQuaternion" xml:space="preserve">
     <value>Rotation must be a unit quaternion.</value>
+  </data>
+  <data name="Db.SKETCHEXPRESSIONENDPOINTOUTPUT" xml:space="preserve">
+    <value>SKETCH.EXPRESSION_ENDPOINT_OUTPUT</value>
   </data>
   <data name="Db.SectionCachePlacementStale" xml:space="preserve">
     <value>Section cache placement is stale.</value>
@@ -507,17 +1263,113 @@
   <data name="Db.SectionCacheStaleStateDisagree" xml:space="preserve">
     <value>Section cache and stale state disagree.</value>
   </data>
+  <data name="Db.SelectExactConic" xml:space="preserve">
+    <value>Select an exact conic.</value>
+  </data>
+  <data name="Db.SelectExactEllipse" xml:space="preserve">
+    <value>Select an exact ellipse.</value>
+  </data>
+  <data name="Db.SelectExactExpression" xml:space="preserve">
+    <value>Select an exact expression.</value>
+  </data>
+  <data name="Db.SelectExpressionEndpoint" xml:space="preserve">
+    <value>Select an expression endpoint.</value>
+  </data>
+  <data name="Db.SelectNonConstructionEllipseBoundary" xml:space="preserve">
+    <value>Select a non-construction ellipse boundary.</value>
+  </data>
+  <data name="Db.SelectNonConstructionExpressionBoundary" xml:space="preserve">
+    <value>Select a non-construction expression boundary.</value>
+  </data>
+  <data name="Db.SelectNonConstructionFreeformBoundary" xml:space="preserve">
+    <value>Select a non-construction freeform boundary.</value>
+  </data>
+  <data name="Db.SelectParametricCurve" xml:space="preserve">
+    <value>Select a parametric curve.</value>
+  </data>
+  <data name="Db.SelectPointCurve" xml:space="preserve">
+    <value>Select a point and a curve.</value>
+  </data>
+  <data name="Db.SelectPointLine" xml:space="preserve">
+    <value>Select a point and a line.</value>
+  </data>
+  <data name="Db.SelectStraightLineCircleCircular" xml:space="preserve">
+    <value>Select a straight line, circle or circular arc.</value>
+  </data>
+  <data name="Db.SelectTwoDistinctAuthorCurves" xml:space="preserve">
+    <value>Select two distinct author curves and an explicit tangent branch.</value>
+  </data>
+  <data name="Db.SelectTwoDistinctCurves" xml:space="preserve">
+    <value>Select two distinct curves.</value>
+  </data>
+  <data name="Db.SelectTwoDistinctCurvesIncluding" xml:space="preserve">
+    <value>Select two distinct curves, including at least one curved entity.</value>
+  </data>
+  <data name="Db.SelectedExpressionOperationNotOffset" xml:space="preserve">
+    <value>The selected expression operation is not an offset.</value>
+  </data>
   <data name="Db.SelectedSourceNotAnalyticPlane" xml:space="preserve">
     <value>Selected source is not an analytic plane.</value>
   </data>
   <data name="Db.SemanticFaceRequiresCurrentAuthored" xml:space="preserve">
     <value>Semantic face requires the current authored Box feature in the same part. Reselect or detach explicitly.</value>
   </data>
+  <data name="Db.Sketch3DConstraintInvalidSecond" xml:space="preserve">
+    <value>3D sketch constraint {0} has an invalid second reference.</value>
+  </data>
+  <data name="Db.Sketch3DConstraintMissingPoint" xml:space="preserve">
+    <value>3D sketch constraint {0} refers to a missing point.</value>
+  </data>
+  <data name="Db.Sketch3DConstraintMissingSegment" xml:space="preserve">
+    <value>3D sketch constraint {0} refers to a missing segment.</value>
+  </data>
+  <data name="Db.Sketch3DConstraintValueOutOfRange" xml:space="preserve">
+    <value>3D sketch constraint {0} has a value out of range.</value>
+  </data>
+  <data name="Db.Sketch3DConstraintsUnmet" xml:space="preserve">
+    <value>The 3D sketch constraints conflict or cannot be met (remaining error {0:g3}).</value>
+  </data>
+  <data name="Db.Sketch3DConstraintsUnmetTogether" xml:space="preserve">
+    <value>The 3D sketch constraints conflict or cannot be met (remaining error {0:g3}). Not met together from here: {1}</value>
+  </data>
+  <data name="Db.Sketch3DPointCount" xml:space="preserve">
+    <value>A 3D sketch needs 2–1024 points (3 when closed).</value>
+  </data>
   <data name="Db.SketchDatumBindingInvalidIdentity" xml:space="preserve">
     <value>Sketch datum binding has invalid identity or ownership.</value>
   </data>
   <data name="Db.SketchDatumCacheStale" xml:space="preserve">
     <value>Sketch datum cache is stale.</value>
+  </data>
+  <data name="Db.SketchTableLimitExceeded" xml:space="preserve">
+    <value>Sketch table limit exceeded.</value>
+  </data>
+  <data name="Db.SolverChangedCompleteRegionAuthor" xml:space="preserve">
+    <value>Solver changed complete region author intent or derived values.</value>
+  </data>
+  <data name="Db.SolverChangedExpressionIdentityAuthor" xml:space="preserve">
+    <value>Solver changed expression identity, author operations or source evidence.</value>
+  </data>
+  <data name="Db.SolverChangedPointIdentityConstruction" xml:space="preserve">
+    <value>Solver changed point identity, construction or author origin.</value>
+  </data>
+  <data name="Db.SplineControlsAdvanceAlongStay" xml:space="preserve">
+    <value>Spline controls must advance along and stay away from the closing chord.</value>
+  </data>
+  <data name="Db.SplineControlsNotMatchMixed" xml:space="preserve">
+    <value>Spline controls do not match the mixed edge endpoints.</value>
+  </data>
+  <data name="Db.SplineControlsStaySideChord" xml:space="preserve">
+    <value>Spline controls must stay on one side of the chord.</value>
+  </data>
+  <data name="Db.SplineEndpointsDiffer" xml:space="preserve">
+    <value>Spline endpoints must differ.</value>
+  </data>
+  <data name="Db.SplineNeedsDistinctControlPoint" xml:space="preserve">
+    <value>Spline needs distinct control point identities.</value>
+  </data>
+  <data name="Db.SplineParameterFinite" xml:space="preserve">
+    <value>Spline parameter must be finite.</value>
   </data>
   <data name="Db.SpurGearNeeds8200" xml:space="preserve">
     <value>A spur gear needs 8 to 200 teeth and a bore well inside its root circle.</value>
@@ -527,6 +1379,24 @@
   </data>
   <data name="Db.SuppressedFeatureNoActiveBody" xml:space="preserve">
     <value>A suppressed feature must have no active body.</value>
+  </data>
+  <data name="Db.SymmetricPointsDifferAxisEndpoints" xml:space="preserve">
+    <value>Symmetric points must differ from the axis endpoints.</value>
+  </data>
+  <data name="Db.SymmetricSplinesNeedSameControl" xml:space="preserve">
+    <value>Symmetric splines need the same control count and knots.</value>
+  </data>
+  <data name="Db.SymmetryRequiresTwoDifferentCurves" xml:space="preserve">
+    <value>Symmetry requires two different curves and an axis.</value>
+  </data>
+  <data name="Db.SymmetryRequiresTwoLinesCircles" xml:space="preserve">
+    <value>Symmetry requires two lines, circles, arcs, Beziers or splines of the same kind.</value>
+  </data>
+  <data name="Db.TangencyJointCurveEndpoint" xml:space="preserve">
+    <value>Tangency joint must be a curve endpoint.</value>
+  </data>
+  <data name="Db.TangentContactCannotDefineCut" xml:space="preserve">
+    <value>A tangent contact cannot define a cut or extension.</value>
   </data>
   <data name="Db.TeethWouldPointedUseMore" xml:space="preserve">
     <value>The teeth would be pointed; use more teeth.</value>
@@ -567,6 +1437,12 @@
   <data name="Db.ThreePlaneIntersectionSingularNo" xml:space="preserve">
     <value>Three-plane intersection is singular; no unique point.</value>
   </data>
+  <data name="Db.ThreePointArcNeedsDistinct" xml:space="preserve">
+    <value>A three-point arc needs distinct, non-collinear points.</value>
+  </data>
+  <data name="Db.TooMany3DSketchConstraints" xml:space="preserve">
+    <value>Too many 3D sketch constraints.</value>
+  </data>
   <data name="Db.TooManyAssemblyConstraints" xml:space="preserve">
     <value>Too many assembly constraints.</value>
   </data>
@@ -591,6 +1467,9 @@
   <data name="Db.TopologyOutputIdentityMismatch" xml:space="preserve">
     <value>Topology output identity mismatch.</value>
   </data>
+  <data name="Db.TrimParametersIncrease" xml:space="preserve">
+    <value>Trim parameters must increase.</value>
+  </data>
   <data name="Db.TwoPointAxisRequiresDistinct" xml:space="preserve">
     <value>Two-point axis requires distinct points.</value>
   </data>
@@ -600,14 +1479,32 @@
   <data name="Db.UnexpectedFeatureTopologyBinding" xml:space="preserve">
     <value>Unexpected feature topology binding.</value>
   </data>
+  <data name="Db.UninitializedBoundarySplineControls" xml:space="preserve">
+    <value>Uninitialized boundary spline controls.</value>
+  </data>
   <data name="Db.UninitializedChildren" xml:space="preserve">
     <value>Uninitialized children.</value>
+  </data>
+  <data name="Db.UninitializedCubicKnots" xml:space="preserve">
+    <value>Uninitialized cubic knots.</value>
   </data>
   <data name="Db.UninitializedOversizedParameterTable" xml:space="preserve">
     <value>Uninitialized or oversized parameter table.</value>
   </data>
+  <data name="Db.UninitializedOversizedRegionAuthorTable" xml:space="preserve">
+    <value>Uninitialized or oversized region author table.</value>
+  </data>
   <data name="Db.UninitializedPart" xml:space="preserve">
     <value>Uninitialized part.</value>
+  </data>
+  <data name="Db.UninitializedRegionConnectionAuthorTable" xml:space="preserve">
+    <value>Uninitialized region connection author table.</value>
+  </data>
+  <data name="Db.UninitializedSketchTables" xml:space="preserve">
+    <value>Uninitialized sketch tables.</value>
+  </data>
+  <data name="Db.UnknownCompleteRegionAuthor" xml:space="preserve">
+    <value>Unknown complete region author.</value>
   </data>
   <data name="Db.UnknownCoordinateField" xml:space="preserve">
     <value>Unknown coordinate field.</value>
@@ -624,6 +1521,9 @@
   <data name="Db.UnknownDefinitionType" xml:space="preserve">
     <value>Unknown definition type.</value>
   </data>
+  <data name="Db.UnknownExactCurveExpressionKind" xml:space="preserve">
+    <value>Unknown exact curve expression kind.</value>
+  </data>
   <data name="Db.UnknownMetricSizeUse" xml:space="preserve">
     <value>Unknown metric size '{0}'. Use one of {1}.</value>
   </data>
@@ -633,8 +1533,20 @@
   <data name="Db.UnknownParameterDimension" xml:space="preserve">
     <value>Unknown parameter dimension.</value>
   </data>
+  <data name="Db.UnknownSketchPointOrigin" xml:space="preserve">
+    <value>Unknown sketch point origin.</value>
+  </data>
   <data name="Db.UnsupportedAssemblyArrayField" xml:space="preserve">
     <value>Unsupported assembly array field.</value>
+  </data>
+  <data name="Db.UnsupportedEllipseParameterField" xml:space="preserve">
+    <value>Unsupported ellipse parameter field.</value>
+  </data>
+  <data name="Db.UnsupportedFreeformParameterField" xml:space="preserve">
+    <value>Unsupported freeform parameter field.</value>
+  </data>
+  <data name="Db.UnsupportedFreeformParameterFieldUnexpected" xml:space="preserve">
+    <value>Unsupported freeform parameter field or unexpected table index.</value>
   </data>
   <data name="Db.UnsupportedMaterialTextureSchema" xml:space="preserve">
     <value>Unsupported material texture schema.</value>
@@ -648,17 +1560,35 @@
   <data name="Db.UnsupportedParameterSketchDimension" xml:space="preserve">
     <value>Unsupported parameter sketch dimension.</value>
   </data>
+  <data name="Db.UnsupportedRegionAuthorAlgorithm" xml:space="preserve">
+    <value>Unsupported region author algorithm.</value>
+  </data>
   <data name="Db.UnsupportedSerializedGeometryOccurrenceSchema" xml:space="preserve">
     <value>Unsupported serialized geometry occurrence schema.</value>
   </data>
   <data name="Db.UnsupportedSerializedGeometryReferenceSchema" xml:space="preserve">
     <value>Unsupported serialized geometry reference schema.</value>
   </data>
+  <data name="Db.UnsupportedSketchConstraint" xml:space="preserve">
+    <value>Unsupported sketch constraint.</value>
+  </data>
   <data name="Db.UnsupportedTextureMediaTypeEncoding" xml:space="preserve">
     <value>Unsupported texture media type, encoding or version.</value>
   </data>
+  <data name="Db.ValidateCopiedConicFreeformHoles" xml:space="preserve">
+    <value>Validate copied conic/freeform holes with the exact native region service.</value>
+  </data>
+  <data name="Db.ValidateCopiedConicFreeformIslands" xml:space="preserve">
+    <value>Validate copied conic/freeform islands with the exact native region service.</value>
+  </data>
   <data name="Db.VersionRequiresIdentifiedProducer" xml:space="preserve">
     <value>Version requires an identified producer.</value>
+  </data>
+  <data name="Db.WholeRegionParameterGroupMissing" xml:space="preserve">
+    <value>Whole-region parameter group is missing.</value>
+  </data>
+  <data name="Db.WholeRegionParameterNeedsExplicit" xml:space="preserve">
+    <value>Whole-region parameter needs an explicit sketch/group identity and distance field.</value>
   </data>
   <data name="Db.WorkPlaneAnglesWithin3600" xml:space="preserve">
     <value>Work plane angles must be within ±3600 degrees.</value>

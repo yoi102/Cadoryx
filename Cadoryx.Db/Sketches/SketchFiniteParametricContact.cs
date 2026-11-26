@@ -10,12 +10,12 @@ public static class SketchFiniteParametricContact
     {
         if(constraint.A==constraint.B||!Enum.IsDefined(constraint.Branch)||!Enum.IsDefined(constraint.Continuity)||!Enum.IsDefined(constraint.ParameterMode))
         {
-            var error=new CadValidationException("Select two distinct author curves and an explicit tangent branch.");
+            var error=CadMessage.Failure("Db.SelectTwoDistinctAuthorCurves","Select two distinct author curves and an explicit tangent branch.");
             error.Data["SketchContact.Message"]="SlidingContactInvalidMode";throw error;
         }
         if(constraint.SolvesA!=(constraint.SlidingA is not null)||constraint.SolvesB!=(constraint.SlidingB is not null))
         {
-            var error=new CadValidationException("Automatic contact parameters require explicit seed/bounds; fixed parameters cannot contain hidden sliding authors.");
+            var error=CadMessage.Failure("Db.AutomaticContactParametersRequireExplicit","Automatic contact parameters require explicit seed/bounds; fixed parameters cannot contain hidden sliding authors.");
             error.Data["SketchContact.Message"]="SlidingContactInvalidMode";throw error;
         }
         constraint.SlidingA?.Validate(constraint.ParameterA);constraint.SlidingB?.Validate(constraint.ParameterB);
@@ -53,12 +53,12 @@ public static class SketchFiniteParametricContact
             return [(bezier.Start,s*s,-2*s,2),(bezier.Control,2*s*parameter,2-4*parameter,-4),(bezier.End,parameter*parameter,2*parameter,2)];
         }
         if(sketch.Splines.SingleOrDefault(s=>s.Id==curve) is not {} spline)
-            throw new CadValidationException("Finite parametric contact supports lines, quadratic Beziers and clamped nonrational cubic author splines.");
+            throw CadMessage.Failure("Db.FiniteParametricContactSupportsLines","Finite parametric contact supports lines, quadratic Beziers and clamped nonrational cubic author splines.");
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         var definition=CubicSplineKnotVector.Definition(spline.Controls.Select(id=>points[id]).ToImmutableArray(),spline.Knots);
         for(int i=1;i<definition.Knots.Length-1;i++)
             if(definition.Multiplicities[i]>1&&Math.Abs((definition.Knots[i]-definition.Knots[0])/(definition.Knots[^1]-definition.Knots[0])-parameter)<=1e-12)
-                throw new CadValidationException("Contact at a multiple internal knot requires an explicit one-sided derivative; select an unambiguous interior parameter.");
+                throw CadMessage.Failure("Db.ContactMultipleInternalKnotRequires","Contact at a multiple internal knot requires an explicit one-sided derivative; select an unambiguous interior parameter.");
         var basis=definition.BasisDerivatives(parameter);
         return spline.Controls.Select((id,i)=>(id,basis[i].Position,basis[i].FirstDerivative,basis[i].SecondDerivative)).ToImmutableArray();
     }
@@ -119,7 +119,7 @@ public static class SketchFiniteParametricContact
         for(int i=1;i<definition.Knots.Length-1;i++)
             if(Math.Abs((definition.Knots[i]-definition.Knots[0])/(definition.Knots[^1]-definition.Knots[0])-parameter)<=1e-12)
             {
-                var error=new CadValidationException("A cubic author knot does not prove a continuous third derivative; select an unambiguous interior parameter.");
+                var error=CadMessage.Failure("Db.CubicAuthorKnotNotProve","A cubic author knot does not prove a continuous third derivative; select an unambiguous interior parameter.");
                 error.Data["SketchContact.Message"]="SlidingContactDerivativeAmbiguous";throw error;
             }
         var basis=definition.BasisThirdDerivatives(parameter);
@@ -170,7 +170,7 @@ public static class SketchFiniteParametricContact
     {
         var(position,first,second)=EvaluateDerivatives(sketch,curve,parameter,order);
         double speed=double.Hypot(first.X,first.Y);
-        if(!double.IsFinite(speed)||speed<=1e-7)throw new CadValidationException("Finite contact derivative must exceed 1e-7 mm per normalized parameter.");
+        if(!double.IsFinite(speed)||speed<=1e-7)throw CadMessage.Failure("Db.FiniteContactDerivativeExceed1e","Finite contact derivative must exceed 1e-7 mm per normalized parameter.");
         double curvature=(first.X*second.Y-first.Y*second.X)/(speed*speed*speed);CadGuard.Finite(curvature);
         return(position,new(first.X/speed,first.Y/speed),curvature);
     }
@@ -195,11 +195,11 @@ public static class SketchFiniteParametricContact
     }
     public static void RequireUnchangedAuthors(CadSketch authored,CadSketch solved)
     {
-        if(authored.Constraints.Length!=solved.Constraints.Length)throw new CadValidationException("Contact solver changed the constraint author table.");
+        if(authored.Constraints.Length!=solved.Constraints.Length)throw CadMessage.Failure("Db.ContactSolverChangedConstraintAuthor","Contact solver changed the constraint author table.");
         var output=solved.Constraints.ToDictionary(c=>c.Id);
         foreach(var source in authored.Constraints)
         {
-            if(!output.TryGetValue(source.Id,out var actual))throw new CadValidationException("Contact solver changed a constraint identity.");
+            if(!output.TryGetValue(source.Id,out var actual))throw CadMessage.Failure("Db.ContactSolverChangedConstraintIdentity","Contact solver changed a constraint identity.");
             var expected=source;
             if(source is FiniteParametricContactConstraint c&&actual is FiniteParametricContactConstraint value)
             {
@@ -210,7 +210,7 @@ public static class SketchFiniteParametricContact
             // The parameter of a point on a curve is found by the solver.
             if(source is PointOnCurveConstraint {Parameter:not null,IsEnabled:true} on&&actual is PointOnCurveConstraint {Parameter:{} t}&&double.IsFinite(t)&&t>0&&t<1)
                 expected=on with{Parameter=t};
-            if(expected!=actual)throw new CadValidationException("Contact solver changed a fixed parameter, branch, mode, seed, interval or constraint author.");
+            if(expected!=actual)throw CadMessage.Failure("Db.ContactSolverChangedFixedParameter","Contact solver changed a fixed parameter, branch, mode, seed, interval or constraint author.");
         }
     }
 }

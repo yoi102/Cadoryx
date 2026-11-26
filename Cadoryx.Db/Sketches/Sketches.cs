@@ -71,7 +71,7 @@ public sealed record SlidingContactParameter(double Seed,double Lower,double Upp
         if(Lower<0||Upper>1||Lower>=Upper||Seed<=Lower||Seed>=Upper||Seed<=0||Seed>=1||
            actual<=Lower||actual>=Upper||actual<=0||actual>=1)
         {
-            var error=new CadValidationException("Contact seed and actual parameter must be strictly inside the explicit allowed interval.");
+            var error=CadMessage.Failure("Db.ContactSeedActualParameterStrictly","Contact seed and actual parameter must be strictly inside the explicit allowed interval.");
             error.Data["SketchContact.Message"]="SlidingContactInvalidInterval";throw error;
         }
     }
@@ -108,20 +108,20 @@ public sealed record CadSketch(SketchId Id,DefinitionId PartId,string Name,Rigid
     public void Validate()
     {
         CadGuard.Id(Id);CadGuard.Id(PartId);CadGuard.Name(Name);Plane.Validate();
-        if(Revision==Guid.Empty)throw new CadValidationException("Missing sketch revision.");
-        if(Points.IsDefault||Lines.IsDefault||Circles.IsDefault||Arcs.IsDefault||Beziers.IsDefault||Splines.IsDefault||Ellipses.IsDefault||Freeforms.IsDefault||ExpressionCurves.IsDefault||Constraints.IsDefault)throw new CadValidationException("Uninitialized sketch tables.");
-        if(Points.Length+Lines.Length+Circles.Length+Arcs.Length+Beziers.Length+Splines.Length+Ellipses.Length+Freeforms.Length+ExpressionCurves.Length>10000||Constraints.Length>10000)throw new CadValidationException("Sketch table limit exceeded.");
+        if(Revision==Guid.Empty)throw CadMessage.Failure("Db.MissingSketchRevision","Missing sketch revision.");
+        if(Points.IsDefault||Lines.IsDefault||Circles.IsDefault||Arcs.IsDefault||Beziers.IsDefault||Splines.IsDefault||Ellipses.IsDefault||Freeforms.IsDefault||ExpressionCurves.IsDefault||Constraints.IsDefault)throw CadMessage.Failure("Db.UninitializedSketchTables","Uninitialized sketch tables.");
+        if(Points.Length+Lines.Length+Circles.Length+Arcs.Length+Beziers.Length+Splines.Length+Ellipses.Length+Freeforms.Length+ExpressionCurves.Length>10000||Constraints.Length>10000)throw CadMessage.Failure("Db.SketchTableLimitExceeded","Sketch table limit exceeded.");
         var entities=new HashSet<SketchEntityId>();var constraints=new HashSet<SketchConstraintId>();
         var points=Points.ToDictionary(p=>p.Id);var lines=Lines.ToDictionary(l=>l.Id);var circles=Circles.ToDictionary(c=>c.Id);
-        void Entity(SketchEntityId id){CadGuard.Id(id);if(!entities.Add(id))throw new CadValidationException("Duplicate sketch entity ID.");}
-        void Point(SketchEntityId id){if(!points.ContainsKey(id))throw new CadValidationException("Missing sketch point.");}
-        void Line(SketchEntityId id){if(!lines.ContainsKey(id))throw new CadValidationException("Constraint requires a line.");}
-        void Circle(SketchEntityId id){if(!circles.ContainsKey(id))throw new CadValidationException("Constraint requires a circle.");}
-        void Circular(SketchEntityId id){if(!circles.ContainsKey(id)&&!Arcs.Any(a=>a.Id==id))throw new CadValidationException("Radius constraint requires a circle or arc.");}
+        void Entity(SketchEntityId id){CadGuard.Id(id);if(!entities.Add(id))throw CadMessage.Failure("Db.DuplicateSketchEntityID","Duplicate sketch entity ID.");}
+        void Point(SketchEntityId id){if(!points.ContainsKey(id))throw CadMessage.Failure("Db.MissingSketchPoint","Missing sketch point.");}
+        void Line(SketchEntityId id){if(!lines.ContainsKey(id))throw CadMessage.Failure("Db.ConstraintRequiresLine","Constraint requires a line.");}
+        void Circle(SketchEntityId id){if(!circles.ContainsKey(id))throw CadMessage.Failure("Db.ConstraintRequiresCircle","Constraint requires a circle.");}
+        void Circular(SketchEntityId id){if(!circles.ContainsKey(id)&&!Arcs.Any(a=>a.Id==id))throw CadMessage.Failure("Db.RadiusConstraintRequiresCircleArc","Radius constraint requires a circle or arc.");}
         void Pair(SketchEntityId a,SketchEntityId b,Action<SketchEntityId> type)
-        {type(a);type(b);if(a==b)throw new CadValidationException("A constraint requires distinct targets.");}
-        foreach(var p in Points){Entity(p.Id);CadGuard.Finite(p.Position.X,p.Position.Y);if(!Enum.IsDefined(p.Origin))throw new CadValidationException("Unknown sketch point origin.");}
-        foreach(var l in Lines){Entity(l.Id);Pair(l.Start,l.End,Point);if(Distance(points[l.Start].Position,points[l.End].Position)<=1e-10)throw new CadValidationException("Degenerate sketch line.");}
+        {type(a);type(b);if(a==b)throw CadMessage.Failure("Db.ConstraintRequiresDistinctTargets","A constraint requires distinct targets.");}
+        foreach(var p in Points){Entity(p.Id);CadGuard.Finite(p.Position.X,p.Position.Y);if(!Enum.IsDefined(p.Origin))throw CadMessage.Failure("Db.UnknownSketchPointOrigin","Unknown sketch point origin.");}
+        foreach(var l in Lines){Entity(l.Id);Pair(l.Start,l.End,Point);if(Distance(points[l.Start].Position,points[l.End].Position)<=1e-10)throw CadMessage.Failure("Db.DegenerateSketchLine","Degenerate sketch line.");}
         foreach(var c in Circles){Entity(c.Id);Point(c.Center);CadGuard.Positive(c.Radius);}
         foreach(var e in Ellipses){Entity(e.Id);e.Geometry.Validate();}
         foreach(var e in Freeforms){Entity(e.Id);e.Geometry.Validate();}
@@ -134,20 +134,20 @@ public sealed record CadSketch(SketchId Id,DefinitionId PartId,string Name,Rigid
         foreach(var bezier in Beziers)
         {
             Entity(bezier.Id);Point(bezier.Start);Point(bezier.Control);Point(bezier.End);
-            if(bezier.Start==bezier.End)throw new CadValidationException("Bezier endpoints must differ.");
+            if(bezier.Start==bezier.End)throw CadMessage.Failure("Db.BezierEndpointsDiffer","Bezier endpoints must differ.");
             SketchBezierGeometry.Validate(points[bezier.Start].Position,points[bezier.Control].Position,points[bezier.End].Position);
         }
         foreach(var spline in Splines)
         {
             Entity(spline.Id);
             if(spline.Controls.IsDefault||spline.Controls.Distinct().Count()!=spline.Controls.Length)
-                throw new CadValidationException("Spline needs distinct control point identities.");
+                throw CadMessage.Failure("Db.SplineNeedsDistinctControlPoint","Spline needs distinct control point identities.");
             foreach(var id in spline.Controls)Point(id);
             SketchSplineGeometry.Validate(spline.Controls.Select(id=>points[id].Position).ToImmutableArray(),spline.Knots);
         }
         foreach(var c in Constraints)
         {
-            CadGuard.Id(c.Id);if(!constraints.Add(c.Id))throw new CadValidationException("Duplicate sketch constraint ID.");
+            CadGuard.Id(c.Id);if(!constraints.Add(c.Id))throw CadMessage.Failure("Db.DuplicateSketchConstraintID","Duplicate sketch constraint ID.");
             // Disabled constraints retain valid typed references so they can be enabled safely later.
             switch(c)
             {
@@ -170,15 +170,15 @@ public sealed record CadSketch(SketchId Id,DefinitionId PartId,string Name,Rigid
                 case FiniteParametricContactConstraint t:SketchFiniteParametricContact.ValidateTargets(this,t);break;
                 case EndpointTangentConstraint t:
                     if(t.Branch!=EndpointTangentBranch.Opposed||SketchEndpointTangency.CommonEndpoint(this,t.A,t.B)!=t.Joint)
-                        throw new CadValidationException("Endpoint tangency requires the unique shared endpoint and the smooth branch.");
+                        throw CadMessage.Failure("Db.EndpointTangencyRequiresUniqueShared","Endpoint tangency requires the unique shared endpoint and the smooth branch.");
                     SketchEndpointTangency.ValidateParametricDerivative(this,t.A,t.Joint);SketchEndpointTangency.ValidateParametricDerivative(this,t.B,t.Joint);break;
                 case MidpointConstraint m:Point(m.Point);Line(m.Line);
-                    if(m.Point==lines[m.Line].Start||m.Point==lines[m.Line].End)throw new CadValidationException("Midpoint target must differ from the line endpoints.");break;
+                    if(m.Point==lines[m.Line].Start||m.Point==lines[m.Line].End)throw CadMessage.Failure("Db.MidpointTargetDifferLineEndpoints","Midpoint target must differ from the line endpoints.");break;
                 case SymmetryConstraint s:Pair(s.A,s.B,Point);Line(s.Axis);
-                    if(new[]{s.A,s.B}.Any(p=>p==lines[s.Axis].Start||p==lines[s.Axis].End))throw new CadValidationException("Symmetric points must differ from the axis endpoints.");break;
+                    if(new[]{s.A,s.B}.Any(p=>p==lines[s.Axis].Start||p==lines[s.Axis].End))throw CadMessage.Failure("Db.SymmetricPointsDifferAxisEndpoints","Symmetric points must differ from the axis endpoints.");break;
                 case AngleConstraint a:Pair(a.A,a.B,Line);CadGuard.Finite(a.AngleRadians);
                     if(a.AngleRadians<=1e-6||a.AngleRadians>=Math.PI-1e-6)
-                        throw new CadValidationException("Angle dimension must lie strictly between 0 and 180 degrees.");break;
+                        throw CadMessage.Failure("Db.AngleDimensionLieStrictlyBetween","Angle dimension must lie strictly between 0 and 180 degrees.");break;
                 default:SketchGeometricRelations.Validate(this,c);break;
             }
         }
@@ -198,7 +198,7 @@ public static class SketchProfileBuilder
     {
         sketch.Validate();
         var spline=sketch.Splines.SingleOrDefault(s=>s.Id==splineId);
-        if(spline is null||spline.IsConstruction)throw new CadValidationException("Missing or construction spline boundary.");
+        if(spline is null||spline.IsConstruction)throw CadMessage.Failure("Db.MissingConstructionSplineBoundary","Missing or construction spline boundary.");
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         var profile=new SketchProfile([]){Spline=new(spline.Controls.Select(id=>points[id]).ToImmutableArray()){Knots=spline.Knots}};
         profile.Validate();return profile;
@@ -207,7 +207,7 @@ public static class SketchProfileBuilder
     {
         sketch.Validate();
         var bezier=sketch.Beziers.SingleOrDefault(b=>b.Id==bezierId);
-        if(bezier is null||bezier.IsConstruction)throw new CadValidationException("Missing or construction Bezier boundary.");
+        if(bezier is null||bezier.IsConstruction)throw CadMessage.Failure("Db.MissingConstructionBezierBoundary","Missing or construction Bezier boundary.");
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         var profile=new SketchProfile([]){Bezier=new(points[bezier.Start],points[bezier.Control],points[bezier.End])};
         profile.Validate();return profile;
@@ -218,27 +218,27 @@ public static class SketchProfileBuilder
         foreach(var id in ids.Where(id=>sketch.ExpressionCurves.Any(c=>c.Id==id)))SketchAssociativeEndpoints.RequireSolved(sketch,curve:id);
         if(ids.Length==1&&sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==ids[0]) is {} expression)
         {
-            if(expression.IsConstruction)throw new CadValidationException("Select a non-construction expression boundary.");
+            if(expression.IsConstruction)throw CadMessage.Failure("Db.SelectNonConstructionExpressionBoundary","Select a non-construction expression boundary.");
             var e=expression.Geometry;var edge=new SketchBoundaryCurve(e.At(0),e.At(1)){Expression=e};
             var expressionProfile=new SketchProfile([]){BoundaryCurves=double.Hypot(edge.Start.X-edge.End.X,edge.Start.Y-edge.End.Y)<=1e-7?
                 [edge]:[edge,new(edge.End,edge.Start)]};expressionProfile.Validate();return expressionProfile;
         }
         if(ids.Length==1&&sketch.Freeforms.SingleOrDefault(e=>e.Id==ids[0]) is {} freeform)
         {
-            if(freeform.IsConstruction)throw new CadValidationException("Select a non-construction freeform boundary.");
+            if(freeform.IsConstruction)throw CadMessage.Failure("Db.SelectNonConstructionFreeformBoundary","Select a non-construction freeform boundary.");
             var g=freeform.Geometry;var edge=new SketchBoundaryCurve(g.At(0),g.At(1)){Freeform=g};
             var freeformProfile=new SketchProfile([]){BoundaryCurves=double.Hypot(edge.Start.X-edge.End.X,edge.Start.Y-edge.End.Y)<=1e-7?
                 [edge]:[edge,new(edge.End,edge.Start)]};freeformProfile.Validate();return freeformProfile;
         }
         if(ids.Length==1&&sketch.Ellipses.SingleOrDefault(e=>e.Id==ids[0]) is {} ellipse)
         {
-            if(ellipse.IsConstruction)throw new CadValidationException("Select a non-construction ellipse boundary.");
+            if(ellipse.IsConstruction)throw CadMessage.Failure("Db.SelectNonConstructionEllipseBoundary","Select a non-construction ellipse boundary.");
             var e=ellipse.Geometry;var edge=new SketchBoundaryCurve(e.At(0),e.At(1)){Ellipse=e};
             var conicProfile=new SketchProfile([]){BoundaryCurves=Math.Abs(Math.Abs(e.SweepAngle)-Math.Tau)<=1e-10?[edge]:
                 [edge,new(edge.End,edge.Start)]};conicProfile.Validate();return conicProfile;
         }
         if(ids.Length is <2 or >256||ids.Distinct().Count()!=ids.Length)
-            throw new CadValidationException("A mixed profile requires distinct ordered curves.");
+            throw CadMessage.Failure("Db.MixedProfileRequiresDistinctOrdered","A mixed profile requires distinct ordered curves.");
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         var lines=sketch.Lines.Where(l=>!l.IsConstruction).ToDictionary(l=>l.Id);
         var arcs=sketch.Arcs.Where(a=>!a.IsConstruction).ToDictionary(a=>a.Id);
@@ -248,7 +248,7 @@ public static class SketchProfileBuilder
         var freeforms=sketch.Freeforms.Where(e=>!e.IsConstruction&&e.Endpoints is not null).ToDictionary(e=>e.Id);
         var expressions=sketch.ExpressionCurves.Where(e=>!e.IsConstruction&&e.Endpoints is not null).ToDictionary(e=>e.Id);
         if(!ids.Any(id=>arcs.ContainsKey(id)||beziers.ContainsKey(id)||splines.ContainsKey(id)||ellipses.ContainsKey(id)||freeforms.ContainsKey(id)||expressions.ContainsKey(id)))
-            throw new CadValidationException("A mixed profile requires a non-construction curved edge.");
+            throw CadMessage.Failure("Db.MixedProfileRequiresNonConstruction","A mixed profile requires a non-construction curved edge.");
         (SketchEntityId Start,SketchEntityId End,SketchEntityId? Middle,SketchEntityId? Control,ImmutableArray<SketchEntityId> Spline) Edge(SketchEntityId id)=>
             lines.TryGetValue(id,out var line)?(line.Start,line.End,null,null,[]):
             arcs.TryGetValue(id,out var arc)?(arc.Start,arc.End,arc.Middle,null,[]):
@@ -257,7 +257,7 @@ public static class SketchProfileBuilder
             ellipses.TryGetValue(id,out var conic)?(conic.Endpoints!.Start,conic.Endpoints.End,null,null,[]):
             freeforms.TryGetValue(id,out var copied)?(copied.Endpoints!.Start,copied.Endpoints.End,null,null,[]):
             expressions.TryGetValue(id,out var derived)?(derived.Endpoints!.Start,derived.Endpoints.End,null,null,[]):
-            throw new CadValidationException("Mixed profile references missing or construction geometry.");
+            throw CadMessage.Failure("Db.MixedProfileReferencesMissingConstruction","Mixed profile references missing or construction geometry.");
         SketchProfile? Build(SketchEntityId first)
         {
             var curves=ImmutableArray.CreateBuilder<SketchBoundaryCurve>();var at=first;
@@ -280,14 +280,14 @@ public static class SketchProfileBuilder
             return at==first?new SketchProfile([]){BoundaryCurves=curves.ToImmutable()}:null;
         }
         var seed=Edge(ids[0]);
-        var profile=Build(seed.Start)??Build(seed.End)??throw new CadValidationException("Mixed curves do not form an ordered closed loop.");
+        var profile=Build(seed.Start)??Build(seed.End)??throw CadMessage.Failure("Db.MixedCurvesNotFormOrdered","Mixed curves do not form an ordered closed loop.");
         profile.Validate();return profile;
     }
     public static SketchProfile ArcSegment(CadSketch sketch,SketchEntityId arcId)
     {
         sketch.Validate();
         var arc=sketch.Arcs.SingleOrDefault(a=>a.Id==arcId);
-        if(arc is null||arc.IsConstruction)throw new CadValidationException("Missing or construction boundary arc.");
+        if(arc is null||arc.IsConstruction)throw CadMessage.Failure("Db.MissingConstructionBoundaryArc","Missing or construction boundary arc.");
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         var region=new ThreePointArcRegion(points[arc.Start],points[arc.Middle],points[arc.End]);
         var profile=new SketchProfile([]){Arc=region};profile.Validate();return profile;
@@ -296,16 +296,16 @@ public static class SketchProfileBuilder
     {
         sketch.Validate();
         var circle=sketch.Circles.SingleOrDefault(c=>c.Id==circleId);
-        if(circle is null||circle.IsConstruction)throw new CadValidationException("Missing or construction boundary circle.");
+        if(circle is null||circle.IsConstruction)throw CadMessage.Failure("Db.MissingConstructionBoundaryCircle","Missing or construction boundary circle.");
         var center=sketch.Points.Single(p=>p.Id==circle.Center).Position;
         var profile=SketchProfile.FromCircle(center,circle.Radius);profile.Validate();return profile;
     }
     public static SketchProfile Polygon(CadSketch sketch,IEnumerable<SketchEntityId> orderedLines)
     {
         sketch.Validate();var ids=orderedLines.ToArray();
-        if(ids.Length<3||ids.Distinct().Count()!=ids.Length)throw new CadValidationException("A polygon requires distinct boundary lines.");
+        if(ids.Length<3||ids.Distinct().Count()!=ids.Length)throw CadMessage.Failure("Db.PolygonRequiresDistinctBoundaryLines","A polygon requires distinct boundary lines.");
         var lines=sketch.Lines.ToDictionary(l=>l.Id);var points=sketch.Points.ToDictionary(p=>p.Id);
-        var boundary=ids.Select(id=>lines.TryGetValue(id,out var line)&&!line.IsConstruction?line:throw new CadValidationException("Missing or construction boundary line.")).ToArray();
+        var boundary=ids.Select(id=>lines.TryGetValue(id,out var line)&&!line.IsConstruction?line:throw CadMessage.Failure("Db.MissingConstructionBoundaryLine","Missing or construction boundary line.")).ToArray();
         SketchProfile? Build(SketchEntityId first)
         {
             var vertices=ImmutableArray.CreateBuilder<Point2d>();var next=first;
@@ -316,7 +316,7 @@ public static class SketchProfileBuilder
             }
             return next==first?new(vertices.ToImmutable()):null;
         }
-        var profile=Build(boundary[0].Start)??Build(boundary[0].End)??throw new CadValidationException("Boundary lines do not form an ordered closed loop.");
+        var profile=Build(boundary[0].Start)??Build(boundary[0].End)??throw CadMessage.Failure("Db.BoundaryLinesNotFormOrdered","Boundary lines do not form an ordered closed loop.");
         profile.Validate();return profile;
     }
 }

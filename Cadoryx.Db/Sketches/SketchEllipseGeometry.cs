@@ -10,10 +10,10 @@ public readonly record struct SketchEllipseGeometry(Point2d Center,Point2d Cosin
         CadGuard.Finite(Center.X,Center.Y,Cosine.X,Cosine.Y,Sine.X,Sine.Y,StartAngle,SweepAngle);
         if(Math.Abs(Center.X)>1e9||Math.Abs(Center.Y)>1e9||Math.Abs(StartAngle)>1e9||
            Math.Abs(SweepAngle)<=1e-12||Math.Abs(SweepAngle)>Math.Tau+1e-12)
-            throw new CadValidationException("Invalid finite ellipse interval.");
+            throw CadMessage.Failure("Db.InvalidFiniteEllipseInterval","Invalid finite ellipse interval.");
         var principal=Principal();
         if(principal.MajorRadius>1e9||principal.MinorRadius<=1e-7)
-            throw new CadValidationException("Ellipse projection collapses or exceeds its size budget.");
+            throw CadMessage.Failure("Db.EllipseProjectionCollapsesExceedsSize","Ellipse projection collapses or exceeds its size budget.");
     }
     public Point2d At(double normalized)
     {
@@ -60,7 +60,7 @@ public readonly record struct SketchEllipseGeometry(Point2d Center,Point2d Cosin
         double xy=Cosine.X*Cosine.Y+Sine.X*Sine.Y,det=Cosine.X*Sine.Y-Cosine.Y*Sine.X;
         double major=Math.Sqrt((xx+yy+double.Hypot(xx-yy,2*xy))/2);
         if(!double.IsFinite(major)||major<=0||!double.IsFinite(det)||det==0)
-            throw new CadValidationException("Degenerate ellipse axes.");
+            throw CadMessage.Failure("Db.DegenerateEllipseAxes","Degenerate ellipse axes.");
         double minor=Math.Min(major,Math.Abs(det)/major),axis=.5*Math.Atan2(2*xy,xx-yy);
         double a=(Math.Cos(axis)*Cosine.X+Math.Sin(axis)*Cosine.Y)/major;
         double b=(Math.Cos(axis)*Sine.X+Math.Sin(axis)*Sine.Y)/major;

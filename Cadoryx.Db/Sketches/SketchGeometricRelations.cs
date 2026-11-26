@@ -44,64 +44,64 @@ public static class SketchGeometricRelations
     public static void Validate(CadSketch sketch,SketchConstraint constraint)
     {
         bool IsPoint(SketchEntityId id)=>sketch.Points.Any(p=>p.Id==id);
-        SketchLine Line(SketchEntityId id)=>sketch.Lines.SingleOrDefault(l=>l.Id==id)??throw Failure("The relation requires a line.");
+        SketchLine Line(SketchEntityId id)=>sketch.Lines.SingleOrDefault(l=>l.Id==id)??throw CadMessage.Failure("Db.RelationRequiresLine","The relation requires a line.");
         bool Circle(SketchEntityId id)=>sketch.Circles.Any(c=>c.Id==id);
         bool Arc(SketchEntityId id)=>sketch.Arcs.Any(c=>c.Id==id);
         switch(constraint)
         {
             case PointOnCurveConstraint c:
-                if(!IsPoint(c.Point))throw Failure("Select a point and a curve.");
-                if(OwnPoints(sketch,c.Curve).Contains(c.Point))throw Failure("The point already defines this curve.");
+                if(!IsPoint(c.Point))throw CadMessage.Failure("Db.SelectPointCurve","Select a point and a curve.");
+                if(OwnPoints(sketch,c.Curve).Contains(c.Point))throw CadMessage.Failure("Db.PointAlreadyDefinesCurve","The point already defines this curve.");
                 if(NeedsParameter(sketch,c.Curve))
                 {
-                    if(c.Parameter is not {} t||!double.IsFinite(t)||t<=0||t>=1)throw Failure("A point on this curve needs a parameter strictly inside it; use coincidence at its ends.");
+                    if(c.Parameter is not {} t||!double.IsFinite(t)||t<=0||t>=1)throw CadMessage.Failure("Db.PointCurveNeedsParameterStrictly","A point on this curve needs a parameter strictly inside it; use coincidence at its ends.");
                 }
-                else if(c.Parameter is not null)throw Failure("Only a parametric curve takes a parameter.");
-                else if(!sketch.Lines.Any(l=>l.Id==c.Curve)&&!Circle(c.Curve)&&!Arc(c.Curve)&&!sketch.Ellipses.Any(e=>e.Id==c.Curve))throw Failure("Select a point and a curve.");
+                else if(c.Parameter is not null)throw CadMessage.Failure("Db.ParametricCurveTakesParameter","Only a parametric curve takes a parameter.");
+                else if(!sketch.Lines.Any(l=>l.Id==c.Curve)&&!Circle(c.Curve)&&!Arc(c.Curve)&&!sketch.Ellipses.Any(e=>e.Id==c.Curve))throw CadMessage.Failure("Db.SelectPointCurve","Select a point and a curve.");
                 break;
             case PointLineDistanceConstraint c:
-                if(!IsPoint(c.Point))throw Failure("Select a point and a line.");
+                if(!IsPoint(c.Point))throw CadMessage.Failure("Db.SelectPointLine","Select a point and a line.");
                 CadGuard.Positive(c.Distance);
                 var measured=Line(c.Line);
-                if(c.Point==measured.Start||c.Point==measured.End)throw Failure("The point is an end of this line.");
+                if(c.Point==measured.Start||c.Point==measured.End)throw CadMessage.Failure("Db.PointEndLine","The point is an end of this line.");
                 break;
             case ConcentricConstraint c:
                 foreach(var id in new[]{c.A,c.B})
-                    if(!IsPoint(id)&&!Circle(id)&&!Arc(id))throw Failure("Concentric requires circles, arcs or a point.");
+                    if(!IsPoint(id)&&!Circle(id)&&!Arc(id))throw CadMessage.Failure("Db.ConcentricRequiresCirclesArcsPoint","Concentric requires circles, arcs or a point.");
                 var centreA=CentrePoint(sketch,c.A);var centreB=CentrePoint(sketch,c.B);
-                if(c.A==c.B||IsPoint(c.A)&&IsPoint(c.B)||centreA is not null&&centreA==centreB)throw Failure("Concentric requires two different centres.");
+                if(c.A==c.B||IsPoint(c.A)&&IsPoint(c.B)||centreA is not null&&centreA==centreB)throw CadMessage.Failure("Db.ConcentricRequiresTwoDifferentCentres","Concentric requires two different centres.");
                 foreach(var arc in sketch.Arcs.Where(x=>x.Id==c.A||x.Id==c.B))
-                    if(new SketchEntityId?[]{arc.Start,arc.Middle,arc.End}.Any(p=>p==centreA||p==centreB))throw Failure("A point of the arc cannot be its centre.");
+                    if(new SketchEntityId?[]{arc.Start,arc.Middle,arc.End}.Any(p=>p==centreA||p==centreB))throw CadMessage.Failure("Db.PointArcCannotCentre","A point of the arc cannot be its centre.");
                 break;
             case CollinearConstraint c:
                 var first=Line(c.A);var second=Line(c.B);
-                if(c.A==c.B||new[]{second.Start,second.End}.All(p=>p==first.Start||p==first.End))throw Failure("Collinear requires two different lines.");
+                if(c.A==c.B||new[]{second.Start,second.End}.All(p=>p==first.Start||p==first.End))throw CadMessage.Failure("Db.CollinearRequiresTwoDifferentLines","Collinear requires two different lines.");
                 break;
             case EqualArcLengthConstraint c:
-                if(c.A==c.B||!Arc(c.A)&&!Arc(c.B)||new[]{c.A,c.B}.Any(id=>!Arc(id)&&!sketch.Lines.Any(l=>l.Id==id)))throw Failure("Equal arc length requires two arcs, or an arc and a line.");
+                if(c.A==c.B||!Arc(c.A)&&!Arc(c.B)||new[]{c.A,c.B}.Any(id=>!Arc(id)&&!sketch.Lines.Any(l=>l.Id==id)))throw CadMessage.Failure("Db.EqualArcLengthRequiresTwo","Equal arc length requires two arcs, or an arc and a line.");
                 break;
             case CurveSymmetryConstraint c:_=SymmetricPairs(sketch,c);break;
             case EllipseAxisConstraint c:
                 CadGuard.Positive(c.Radius);
-                if(!Enum.IsDefined(c.Axis)||sketch.Ellipses.SingleOrDefault(e=>e.Id==c.Ellipse) is not {} ellipse)throw Failure("Select an exact ellipse.");
+                if(!Enum.IsDefined(c.Axis)||sketch.Ellipses.SingleOrDefault(e=>e.Id==c.Ellipse) is not {} ellipse)throw CadMessage.Failure("Db.SelectExactEllipse","Select an exact ellipse.");
                 if(!c.IsEnabled)break;
-                if(SketchCurveParameterTargets.SourceDriven(sketch,c.Ellipse))throw Failure("A projected ellipse follows its source; detach it before dimensioning it.");
-                if(sketch.Constraints.OfType<EllipseAxisConstraint>().Count(o=>o.IsEnabled&&o.Ellipse==c.Ellipse&&o.Axis==c.Axis)>1)throw Failure("This axis of the ellipse already has a dimension.");
+                if(SketchCurveParameterTargets.SourceDriven(sketch,c.Ellipse))throw CadMessage.Failure("Db.ProjectedEllipseFollowsSourceDetach","A projected ellipse follows its source; detach it before dimensioning it.");
+                if(sketch.Constraints.OfType<EllipseAxisConstraint>().Count(o=>o.IsEnabled&&o.Ellipse==c.Ellipse&&o.Axis==c.Axis)>1)throw CadMessage.Failure("Db.AxisEllipseAlreadyDimension","This axis of the ellipse already has a dimension.");
                 var principal=ellipse.Geometry.Principal();
                 if(Math.Abs((c.Axis==EllipseAxis.Major?principal.MajorRadius:principal.MinorRadius)-c.Radius)>1e-9*Math.Max(1,c.Radius))
-                    throw Failure("The ellipse differs from its axis dimension.");
+                    throw CadMessage.Failure("Db.EllipseDiffersAxisDimension","The ellipse differs from its axis dimension.");
                 break;
             case EndpointCurvatureRateConstraint c:
-                if(SketchEndpointCurvature.CommonEndpoint(sketch,c.A,c.B)!=c.Joint)throw Failure("G3 requires exactly one shared endpoint.");
-                if(!SketchEndpointTangency.IsParametric(sketch,c.A)&&!SketchEndpointTangency.IsParametric(sketch,c.B))throw Failure("G3 requires a Bezier or spline on at least one side.");
+                if(SketchEndpointCurvature.CommonEndpoint(sketch,c.A,c.B)!=c.Joint)throw CadMessage.Failure("Db.G3RequiresExactlySharedEndpoint","G3 requires exactly one shared endpoint.");
+                if(!SketchEndpointTangency.IsParametric(sketch,c.A)&&!SketchEndpointTangency.IsParametric(sketch,c.B))throw CadMessage.Failure("Db.G3RequiresBezierSplineLeast","G3 requires a Bezier or spline on at least one side.");
                 foreach(var curve in new[]{c.A,c.B})
                 {
-                    if(sketch.ExpressionCurves.Any(e=>e.Id==curve))throw Failure("G3 supports lines, arcs, quadratic Beziers and clamped cubic splines.");
+                    if(sketch.ExpressionCurves.Any(e=>e.Id==curve))throw CadMessage.Failure("Db.G3SupportsLinesArcsQuadratic","G3 supports lines, arcs, quadratic Beziers and clamped cubic splines.");
                     SketchEndpointTangency.ValidateParametricDerivative(sketch,curve,c.Joint);
                     CadGuard.Finite(CurvatureRate(sketch,curve,c.Joint));
                 }
                 break;
-            default:throw new CadValidationException("Unsupported sketch constraint.");
+            default:throw CadMessage.Failure("Db.UnsupportedSketchConstraint","Unsupported sketch constraint.");
         }
     }
 
@@ -142,7 +142,7 @@ public static class SketchGeometricRelations
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         if(sketch.Splines.SingleOrDefault(s=>s.Id==curve) is {} spline)
             return CubicSplineKnotVector.Definition(spline.Controls.Select(id=>points[id]).ToImmutableArray(),spline.Knots).Evaluate(parameter).Point;
-        var bezier=sketch.Beziers.SingleOrDefault(b=>b.Id==curve)??throw Failure("Select a parametric curve.");
+        var bezier=sketch.Beziers.SingleOrDefault(b=>b.Id==curve)??throw CadMessage.Failure("Db.SelectParametricCurve","Select a parametric curve.");
         double s=1-parameter;var p=points[bezier.Start];var q=points[bezier.Control];var r=points[bezier.End];
         return new(s*s*p.X+2*s*parameter*q.X+parameter*parameter*r.X,s*s*p.Y+2*s*parameter*q.Y+parameter*parameter*r.Y);
     }
@@ -153,19 +153,19 @@ public static class SketchGeometricRelations
     /// </summary>
     public static ImmutableArray<(SketchEntityId A,SketchEntityId B)> SymmetricPairs(CadSketch sketch,CurveSymmetryConstraint c)
     {
-        var axis=sketch.Lines.SingleOrDefault(l=>l.Id==c.Axis)??throw Failure("The mirror axis must be a line.");
-        if(c.A==c.B||c.A==c.Axis||c.B==c.Axis)throw Failure("Symmetry requires two different curves and an axis.");
+        var axis=sketch.Lines.SingleOrDefault(l=>l.Id==c.Axis)??throw CadMessage.Failure("Db.MirrorAxisLine","The mirror axis must be a line.");
+        if(c.A==c.B||c.A==c.Axis||c.B==c.Axis)throw CadMessage.Failure("Db.SymmetryRequiresTwoDifferentCurves","Symmetry requires two different curves and an axis.");
         ImmutableArray<(SketchEntityId A,SketchEntityId B)> pairs;
         if(sketch.Lines.SingleOrDefault(l=>l.Id==c.A) is {} lineA&&sketch.Lines.SingleOrDefault(l=>l.Id==c.B) is {} lineB)
             pairs=c.Reversed?[(lineA.Start,lineB.End),(lineA.End,lineB.Start)]:[(lineA.Start,lineB.Start),(lineA.End,lineB.End)];
         else if(sketch.Circles.SingleOrDefault(l=>l.Id==c.A) is {} circleA&&sketch.Circles.SingleOrDefault(l=>l.Id==c.B) is {} circleB)
         {
-            if(c.Reversed)throw Failure("Circles have no direction.");
+            if(c.Reversed)throw CadMessage.Failure("Db.CirclesNoDirection","Circles have no direction.");
             pairs=[(circleA.Center,circleB.Center)];
         }
         else if(sketch.Arcs.SingleOrDefault(l=>l.Id==c.A) is {} arcA&&sketch.Arcs.SingleOrDefault(l=>l.Id==c.B) is {} arcB)
         {
-            if(c.Reversed!=(ArcDirection(sketch,arcA)==ArcDirection(sketch,arcB)))throw Failure("The directions of the arcs need the other pairing of their ends.");
+            if(c.Reversed!=(ArcDirection(sketch,arcA)==ArcDirection(sketch,arcB)))throw CadMessage.Failure("Db.DirectionsArcsNeedOtherPairing","The directions of the arcs need the other pairing of their ends.");
             pairs=c.Reversed?[(arcA.Start,arcB.End),(arcA.End,arcB.Start)]:[(arcA.Start,arcB.Start),(arcA.End,arcB.End)];
         }
         else if(sketch.Beziers.SingleOrDefault(l=>l.Id==c.A) is {} bezierA&&sketch.Beziers.SingleOrDefault(l=>l.Id==c.B) is {} bezierB)
@@ -179,15 +179,15 @@ public static class SketchGeometricRelations
             double ra=a.Knots[^1]-a.Knots[0],rb=b.Knots[^1]-b.Knots[0];
             var ka=a.ExpandedKnots().Select(k=>(k-a.Knots[0])/ra).ToArray();
             var kb=b.ExpandedKnots().Select(k=>c.Reversed?(b.Knots[^1]-k)/rb:(k-b.Knots[0])/rb).ToArray();if(c.Reversed)Array.Reverse(kb);
-            if(ka.Length!=kb.Length||ka.Zip(kb).Any(k=>Math.Abs(k.First-k.Second)>1e-12))throw Failure("Symmetric splines need the same control count and knots.");
+            if(ka.Length!=kb.Length||ka.Zip(kb).Any(k=>Math.Abs(k.First-k.Second)>1e-12))throw CadMessage.Failure("Db.SymmetricSplinesNeedSameControl","Symmetric splines need the same control count and knots.");
             pairs=splineA.Controls.Zip(c.Reversed?splineB.Controls.Reverse():splineB.Controls).ToImmutableArray();
         }
-        else throw Failure("Symmetry requires two lines, circles, arcs, Beziers or splines of the same kind.");
+        else throw CadMessage.Failure("Db.SymmetryRequiresTwoLinesCircles","Symmetry requires two lines, circles, arcs, Beziers or splines of the same kind.");
         foreach(var (p,q) in pairs)
-            if(p!=q&&new[]{p,q}.Any(id=>id==axis.Start||id==axis.End))throw Failure("An end on the axis must belong to both curves.");
-        if(pairs.All(p=>p.A==p.B))throw Failure("The curves share all their points.");
+            if(p!=q&&new[]{p,q}.Any(id=>id==axis.Start||id==axis.End))throw CadMessage.Failure("Db.EndAxisBelongBothCurves","An end on the axis must belong to both curves.");
+        if(pairs.All(p=>p.A==p.B))throw CadMessage.Failure("Db.CurvesShareAllTheirPoints","The curves share all their points.");
         if(pairs.SelectMany(p=>p.A==p.B?new[]{p.A}:new[]{p.A,p.B}).GroupBy(id=>id).Any(g=>g.Count()>1))
-            throw Failure("The curves share a point that is not its own mirror image; pair the other ends.");
+            throw CadMessage.Failure("Db.CurvesSharePointNotOwn","The curves share a point that is not its own mirror image; pair the other ends.");
         return pairs;
     }
     /// <summary>1 counter-clockwise, -1 clockwise.</summary>
@@ -200,7 +200,7 @@ public static class SketchGeometricRelations
     /// <summary>The pairing whose mirror images are nearer, for authoring.</summary>
     public static CurveSymmetryConstraint Symmetry(CadSketch sketch,SketchConstraintId id,SketchEntityId a,SketchEntityId b,SketchEntityId axis)
     {
-        var line=sketch.Lines.SingleOrDefault(l=>l.Id==axis)??throw Failure("The mirror axis must be a line.");
+        var line=sketch.Lines.SingleOrDefault(l=>l.Id==axis)??throw CadMessage.Failure("Db.MirrorAxisLine","The mirror axis must be a line.");
         Point2d P(SketchEntityId p)=>sketch.Points.Single(x=>x.Id==p).Position;
         var o=P(line.Start);var e=P(line.End);double ux=e.X-o.X,uy=e.Y-o.Y,square=ux*ux+uy*uy;
         double Error(CurveSymmetryConstraint c)=>SymmetricPairs(sketch,c).Sum(pair=>
@@ -229,8 +229,8 @@ public static class SketchGeometricRelations
             double major=Value(EllipseAxis.Major)??principal.MajorRadius,minor=Value(EllipseAxis.Minor)??principal.MinorRadius;
             CadGuard.Positive(major,minor);
             if(Math.Abs(major-principal.MajorRadius)<=1e-12*major&&Math.Abs(minor-principal.MinorRadius)<=1e-12*minor)continue;
-            if(principal.MajorRadius-principal.MinorRadius<=1e-9*principal.MajorRadius)throw Failure("The ellipse is a circle; its axes cannot be told apart.");
-            if(major-minor<=1e-9*major)throw Failure("The major axis must stay longer than the minor axis.");
+            if(principal.MajorRadius-principal.MinorRadius<=1e-9*principal.MajorRadius)throw CadMessage.Failure("Db.EllipseCircleAxesCannotTold","The ellipse is a circle; its axes cannot be told apart.");
+            if(major-minor<=1e-9*major)throw CadMessage.Failure("Db.MajorAxisStayLongerMinor","The major axis must stay longer than the minor axis.");
             double cos=Math.Cos(principal.AxisAngle),sin=Math.Sin(principal.AxisAngle),fa=major/principal.MajorRadius,fb=minor/principal.MinorRadius;
             Point2d Scale(Point2d v)
             {
@@ -269,7 +269,7 @@ public static class SketchGeometricRelations
             double dx=points[w.Point].X-o.X,dy=points[w.Point].Y-o.Y;
             fx+=w.First*dx;fy+=w.First*dy;sx+=w.Second*dx;sy+=w.Second*dy;tx+=w.Third*dx;ty+=w.Third*dy;
         }
-        double speed=double.Hypot(fx,fy);if(speed<=1e-7)throw Failure("Degenerate endpoint derivative.");
+        double speed=double.Hypot(fx,fy);if(speed<=1e-7)throw CadMessage.Failure("Db.DegenerateEndpointDerivative","Degenerate endpoint derivative.");
         double cube=speed*speed*speed;
         return ((fx*ty-fy*tx)/cube-3*(fx*sy-fy*sx)*(fx*sx+fy*sy)/(cube*speed*speed))/speed;
     }
@@ -284,5 +284,4 @@ public static class SketchGeometricRelations
                 throw SketchCurveFailure.Create("CurvatureOutputFailure","SKETCH.CURVATURE_RATE_OUTPUT");
         }
     }
-    private static CadValidationException Failure(string message)=>new(message);
 }

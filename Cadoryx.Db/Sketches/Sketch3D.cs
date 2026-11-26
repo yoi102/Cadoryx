@@ -27,28 +27,28 @@ public sealed record Sketch3DRecipe(ImmutableArray<Vector3d> Points,Sketch3DCurv
     public override void Validate()
     {
         if(Points.IsDefault||Points.Length<2||Points.Length>MaxPoints||Closed&&Points.Length<3||!Enum.IsDefined(Curve))
-            throw new CadValidationException("A 3D sketch needs 2–1024 points (3 when closed).");
+            throw CadMessage.Failure("Db.Sketch3DPointCount","A 3D sketch needs 2–1024 points (3 when closed).");
         foreach(var p in Points)p.Validate();
         Sketch3DSolver.Validate(Points.Length,Closed,Constraints);
         if(!Constraints.IsDefaultOrEmpty&&Constraints.Where(c=>c.TangentAxis>=0).ToArray() is {Length:>0} tangents&&
             (Curve!=Sketch3DCurve.Spline||Closed||tangents.Any(c=>c.A!=0&&c.A!=Points.Length-1)||tangents.Select(c=>c.A).Distinct().Count()!=tangents.Length))
-            throw new CadValidationException("An end tangent belongs to the first or the last point of an open spline, once for each.");
+            throw CadMessage.Failure("Db.EndTangentBelongsFirstLast","An end tangent belongs to the first or the last point of an open spline, once for each.");
         if(!double.IsFinite(BendRadius)||BendRadius<0||BendRadius>100_000||BendRadius>0&&Curve!=Sketch3DCurve.Polyline)
-            throw new CadValidationException("A bend radius applies to polylines only and must be between 0 and 100000 mm.");
+            throw CadMessage.Failure("Db.BendRadiusAppliesPolylinesBetween","A bend radius applies to polylines only and must be between 0 and 100000 mm.");
         // Constrained sketches are checked geometrically after solving, on the solved points.
         if(!Constraints.IsDefaultOrEmpty)return;
         int segments=Closed?Points.Length:Points.Length-1;
-        for(int i=0;i<segments;i++)if((Points[(i+1)%Points.Length]-Points[i]).Length<=1e-6)throw new CadValidationException("Consecutive 3D sketch points coincide.");
+        for(int i=0;i<segments;i++)if((Points[(i+1)%Points.Length]-Points[i]).Length<=1e-6)throw CadMessage.Failure("Db.Consecutive3DSketchPointsCoincide","Consecutive 3D sketch points coincide.");
         if(Curve!=Sketch3DCurve.Polyline)return;
         var bends=Bends();
-        foreach(var bend in bends)if(bend.Angle>=Math.PI-1e-9)throw new CadValidationException("A 3D polyline turns back on itself.");
+        foreach(var bend in bends)if(bend.Angle>=Math.PI-1e-9)throw CadMessage.Failure("Db.Polyline3DTurnsBackOnItself","A 3D polyline turns back on itself.");
         // Each straight segment must hold the setbacks of the bends at both of its ends.
         var setback=bends.ToDictionary(b=>b.Vertex,b=>b.Setback);
         for(int i=0;i<segments;i++)
         {
             double length=(Points[(i+1)%Points.Length]-Points[i]).Length;
             if(setback.GetValueOrDefault(i)+setback.GetValueOrDefault((i+1)%Points.Length)>length-1e-6)
-                throw new CadValidationException($"The bend radius is too large for segment {i+1}.");
+                throw CadMessage.Failure("Db.BendRadiusTooLargeSegment",$"The bend radius is too large for segment {i+1}.",i+1);
         }
     }
     /// <summary>Turning corners of the polyline (interior vertices, and every vertex when closed) with their setback R·tan(θ/2).</summary>
@@ -85,9 +85,9 @@ public sealed record PipeRecipe(GeometryAssetRef Path,double OuterDiameter,doubl
     public override void Validate()
     {
         Path.Validate();
-        if(Path.Kind!=BodyKind.Wire)throw new CadValidationException("A pipe follows a wire body such as a 3D sketch.");
+        if(Path.Kind!=BodyKind.Wire)throw CadMessage.Failure("Db.PipeFollowsWireBodySuch","A pipe follows a wire body such as a 3D sketch.");
         if(!double.IsFinite(OuterDiameter)||!double.IsFinite(Wall)||OuterDiameter is <= 1e-3 or > 10_000||Wall<0||2*Wall>=OuterDiameter)
-            throw new CadValidationException("The pipe diameter or wall thickness is out of range.");
+            throw CadMessage.Failure("Db.PipeDiameterWallThicknessOut","The pipe diameter or wall thickness is out of range.");
     }
     public double SectionArea=>Math.PI/4*(OuterDiameter*OuterDiameter-(Wall==0?0:(OuterDiameter-2*Wall)*(OuterDiameter-2*Wall)));
 }
@@ -120,7 +120,7 @@ public static class RoutingParameters
         (PipeRecipe p,"OuterDiameter")=>p.OuterDiameter,(PipeRecipe p,"Wall")=>p.Wall,(FilletWeldRecipe w,"Leg")=>w.Leg,
         (Sketch3DRecipe s,"BendRadius")=>s.BendRadius,
         (Sketch3DRecipe s,_) when Constraint(property) is int i=>s.Constraints[i].Kind==Sketch3DConstraintKind.Angle?Radians(s.Constraints[i].Value):s.Constraints[i].Value,
-        _=>throw new CadValidationException("Unsupported parameter feature field.")
+        _=>throw CadMessage.Failure("Db.UnsupportedParameterFeatureField","Unsupported parameter feature field.")
     };
     public static GeometryRecipe Write(GeometryRecipe recipe,string property,double value)=>(recipe,property) switch
     {
@@ -130,6 +130,6 @@ public static class RoutingParameters
         (Sketch3DRecipe s,"BendRadius")=>s with{BendRadius=value},
         (Sketch3DRecipe s,_) when Constraint(property) is int i=>s with{Constraints=s.Constraints.SetItem(i,s.Constraints[i] with
             {Value=s.Constraints[i].Kind==Sketch3DConstraintKind.Angle?Degrees(value):value})},
-        _=>throw new CadValidationException("Unsupported parameter feature field.")
+        _=>throw CadMessage.Failure("Db.UnsupportedParameterFeatureField","Unsupported parameter feature field.")
     };
 }

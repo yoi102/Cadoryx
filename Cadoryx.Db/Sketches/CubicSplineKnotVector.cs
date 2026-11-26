@@ -11,7 +11,7 @@ public sealed record CubicSplineKnotVector(ImmutableArray<double> Knots,Immutabl
     public CubicSplineKnotVector Reverse()
     {
         if(Knots.IsDefaultOrEmpty||Multiplicities.IsDefault||Knots.Length!=Multiplicities.Length)
-            throw new CadValidationException("Uninitialized cubic knots.");
+            throw CadMessage.Failure("Db.UninitializedCubicKnots","Uninitialized cubic knots.");
         double first=Knots[0],last=Knots[^1];
         return new(Knots.Reverse().Select(k=>first+(last-k)).ToImmutableArray(),Multiplicities.Reverse().ToImmutableArray());
     }

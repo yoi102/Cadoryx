@@ -12,7 +12,7 @@ public static class SketchBezierGeometry
         double chord=double.Hypot(dx,dy);
         double cross=dx*(control.Y-start.Y)-dy*(control.X-start.X);
         if(chord<=1e-7||!double.IsFinite(cross)||Math.Abs(cross)<=1e-9*chord*chord)
-            throw new CadValidationException("A Bezier region needs distinct endpoints and a non-collinear control point.");
+            throw CadMessage.Failure("Db.BezierRegionNeedsDistinctEndpoints","A Bezier region needs distinct endpoints and a non-collinear control point.");
     }
     public static Point2d At(Point2d start,Point2d control,Point2d end,double t)
     {
