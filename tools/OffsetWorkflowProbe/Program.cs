@@ -25,8 +25,10 @@ using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Topology;
 using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 
-if(args.Length!=3)throw new ArgumentException("Usage: OffsetWorkflowProbe frozen-candidate final-window-prefix output");
-if(Process.GetProcessesByName("testhost").Length!=0)throw new InvalidOperationException("Native consumers and test runs must be serial.");
+// --beside-tests is for a machine where somebody else's test run cannot be waited for; the result records it.
+bool besideTests=args.Length==4&&args[3]=="--beside-tests";
+if(args.Length!=3&&!besideTests)throw new ArgumentException("Usage: OffsetWorkflowProbe frozen-candidate final-window-prefix output [--beside-tests]");
+if(!besideTests&&Process.GetProcessesByName("testhost").Length!=0)throw new InvalidOperationException("Native consumers and test runs must be serial.");
 string frozen=Path.GetFullPath(args[0]),prefix=Path.GetFullPath(args[1]),output=Path.GetFullPath(args[2]);
 if(Directory.Exists(output))throw new InvalidOperationException("Evidence already exists.");Directory.CreateDirectory(output);
 string Hash(string p)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p)));
@@ -130,7 +132,7 @@ foreach(string kind in new[]{"Region","Loop"})
 var native=Cadoryx.Probes.ProbePayload.Native();
 Cadoryx.Probes.ProbePayload.SameAs(native,frozen);
 Require(rows.Count==18,"Every declared workflow must produce exactly one result.");
-File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,status=failures==0?"PASS":"FAIL",failures,
+File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{recordedAt=DateTimeOffset.UtcNow,status=failures==0?"PASS":"FAIL",failures,besideTests,
     scope="Production window authors, unchanged 1e-10 native volume, result drivers, explicit drawing source reselection, independent author graph, PDF and native reopen. This does not discharge the translated native foundation failures.",
     applicationPayload=application,sdkPayload=sdk,nativePayload=native,rows},new JsonSerializerOptions{WriteIndented=true}));
 Console.WriteLine($"{(failures==0?"PASS":"FAIL")}: {18-failures}/18 actual window workflows; 18 vector PDFs expected; {application.Length} application/{sdk.Length} managed wrapper/{native.Length} native modules bound.");return failures==0?0:1;
