@@ -47,7 +47,9 @@ public sealed partial class EditorWindowTests
         var (w,h)=Size(host);var before=viewport.CaptureCamera();
         SendMessageW(host.Handle,0x20A,120<<16,At(w/2,h/2));await HiddenDesktop.Settle(50);
         Assert.NotEqual(before.Scale,viewport.CaptureCamera().Scale);
-        var turned=viewport.CaptureCamera();main.SetViewCommand.Execute("Top");await HiddenDesktop.Settle(50);
+        // The standard view animates for 320 ms and eases in, so 50 ms in it had sometimes turned less than 0.1 rad: wait for the turn.
+        var turned=viewport.CaptureCamera();main.SetViewCommand.Execute("Top");
+        for(int i=0;i<100&&Angle(turned,viewport.CaptureCamera())<=0.1;i++)await HiddenDesktop.Settle(20);
         Assert.True(Angle(turned,viewport.CaptureCamera())>0.1,"The standard view did not turn the camera.");
         main.SetDisplayCommand.Execute(nameof(CadDisplayMode.Wireframe));Assert.Equal(CadDisplayMode.Wireframe,document.CurrentDisplayMode);
 
