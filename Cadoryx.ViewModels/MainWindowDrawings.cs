@@ -8,7 +8,7 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute=nameof(CanEditDocument))]
     private void OpenTechnicalDrawing()
     {
-        if(ActiveDocument is {IsReadOnly:false} document)
+        if(ActiveDocument is {IsReadOnly:false} document&&!RefuseWhileEditing())
             TechnicalDrawingRequested?.Invoke(this,document);
     }
 }

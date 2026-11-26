@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using Cadoryx.ViewModels;
+using Cadoryx.wpf.Controls;
 using MahApps.Metro.Controls;
 using Microsoft.Win32;
 
@@ -22,7 +23,7 @@ public partial class StaticStudyWindow:MetroWindow
     public StaticStudyViewModel Study {get;}
     public StaticStudyWindow(StaticStudyViewModel study)
     {
-        Study=study;InitializeComponent();DataContext=study;Height=Math.Min(Height,SystemParameters.WorkArea.Height-32);
+        Study=study;InitializeComponent();ClosePrompt.Attach(this,study);DataContext=study;Height=Math.Min(Height,SystemParameters.WorkArea.Height-32);
         LegendBar.Fill=ScaleBrush();Study.PlotChanged+=OnPlot;Study.CloseRequested+=OnClose;Closed+=OnClosed;Loaded+=OnLoaded;Draw();
     }
     private async void OnLoaded(object sender,RoutedEventArgs e)=>await Study.InitializeAsync();
@@ -116,11 +117,11 @@ public partial class StaticStudyWindow:MetroWindow
 public sealed class StaticStudyHost:IStaticStudyHost
 {
     public Task ShowAsync(StaticStudyViewModel study)
-    {new StaticStudyWindow(study){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new StaticStudyWindow(study));
     public string? ChooseResultFile(string name)
     {
         var safe=string.Concat(name.Select(c=>Path.GetInvalidFileNameChars().Contains(c)?'_':c));
         var dialog=new SaveFileDialog{FileName=safe,DefaultExt=".csv",Filter="CSV|*.csv|VTK|*.vtk",AddExtension=true};
-        return dialog.ShowDialog(Application.Current.MainWindow)==true?dialog.FileName:null;
+        return dialog.ShowDialog(EditorWindows.Current??Application.Current.MainWindow)==true?dialog.FileName:null;
     }
 }

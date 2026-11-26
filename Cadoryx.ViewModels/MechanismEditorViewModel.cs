@@ -7,6 +7,7 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
+using Cadoryx.ViewModels.Services.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Cadoryx.Db.Assemblies;
@@ -129,7 +130,7 @@ public sealed partial class MechanismRelationViewModel:ObservableObject
 }
 
 /// <summary>Joints, relations, motion study with collision detection, frame scrubbing and pose application.</summary>
-public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
+public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,IUnsavedChangesEditor
 {
     private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
     private readonly CadDocumentViewModel document;
@@ -187,13 +188,32 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
         OnPropertyChanged(nameof(StudyUnit));
     }
 
-    public MechanismEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel)
+    public MechanismEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,IDialogService? dialogs=null)
     {
-        this.document=document;this.kernel=kernel;loading=true;
+        this.document=document;this.kernel=kernel;this.dialogs=dialogs;loading=true;
         try{Reload();}
         finally{loading=false;}
         document.Session.Changed+=OnDocumentChanged;
     }
+    private readonly IDialogService? dialogs;
+    /// <summary>The joints, relations and loops as they were read from or stored in the document; null when they did not make a book.</summary>
+    private MechanismBook? saved;
+    public string DialogIdentifier {get;set;}=ViewServiceIdentifiers.RootDialogHost;
+    private MechanismBook? Edited(){try{return Book();}catch(CadValidationException){return null;}}
+    private static bool Same(MechanismBook? a,MechanismBook? b)
+    {
+        if(a is null||b is null)return a is null&&b is null;
+        static ImmutableArray<CamPoint> Cam(MechanismRelation r)=>r.Cam.IsDefault?[]:r.Cam;
+        return a.Joints.SequenceEqual(b.Joints)&&a.Loops.SequenceEqual(b.Loops)&&a.Relations.Length==b.Relations.Length&&
+            a.Relations.Zip(b.Relations).All(p=>(p.First with{Cam=[]})==(p.Second with{Cam=[]})&&Cam(p.First).SequenceEqual(Cam(p.Second)));
+    }
+    /// <summary>Whether the joints, relations or loops differ from what the document holds (the study and its range are not stored).</summary>
+    public bool HasUnsavedChanges=>!disposed&&!Same(Edited(),saved);
+    public bool NeedsCloseQuestion=>dialogs is not null&&HasUnsavedChanges;
+    public Task<bool> ConfirmCloseAsync()=>!NeedsCloseQuestion?Task.FromResult(true):EditorQuestions.ConfirmCloseAsync(dialogs,DialogIdentifier,L("Mechanism","Mechanism"),async()=>
+    {
+        await SaveAsync();return !HasUnsavedChanges;
+    });
     private void Reload()
     {
         var snapshot=document.Session.Snapshot;
@@ -213,6 +233,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
                 Driver=Coordinates.FirstOrDefault(j=>j.Id==relation.Driver),Follower=Coordinates.FirstOrDefault(j=>j.Id==relation.Follower),
                 Cam=relation.Cam.IsEmpty?"0:0; 90:10; 180:10; 270:0":string.Join("; ",relation.Cam.Select(p=>string.Create(CultureInfo.InvariantCulture,$"{p.AngleDegrees:0.###}:{p.Lift:0.###}")))});
         SelectedJoint=Joints.FirstOrDefault();SelectedRelation=Relations.FirstOrDefault();SelectedLoop=Loops.FirstOrDefault();StudyDriver=DriverChoices().FirstOrDefault();
+        saved=Edited();
     }
     public IEnumerable<MechanismCoordinateViewModel> DriverChoices()=>Coordinates.Where(c=>!c.Passive&&Relations.All(r=>r.Follower!=c));
     private void AttachJoint(MechanismJointViewModel joint){joint.CoordinatesChanged+=(_,_)=>ListCoordinates();Joints.Add(joint);ListCoordinates();}
@@ -263,7 +284,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand] private async Task SaveAsync()
     {
         if(!CanEdit)return;IsWorking=true;
-        try{await document.Session.ExecuteAsync(new SetMechanismsCommand(Book(),L("Mechanism","Mechanism")));Status=L("MechanismSaved","Mechanism saved.");}
+        try{var book=Book();await document.Session.ExecuteAsync(new SetMechanismsCommand(book,L("Mechanism","Mechanism")));saved=book;Status=L("MechanismSaved","Mechanism saved.");}
         catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
         finally{IsWorking=false;}
     }

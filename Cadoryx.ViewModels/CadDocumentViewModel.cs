@@ -122,6 +122,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public async Task SetGridAsync(bool? visible=null,double? spacingMm=null,bool? snap=null,
         CancellationToken cancellationToken=default,DocumentCommandExpectation? expectation=null)
     {
+        if(RefuseEdit())return;
         await gridEditQueue.WaitAsync(cancellationToken);
         try
         {
@@ -133,7 +134,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     public async Task SetWorkPlaneAsync(DocumentWorkPlaneSettings plane)
     {
-        ArgumentNullException.ThrowIfNull(plane);
+        ArgumentNullException.ThrowIfNull(plane);if(RefuseEdit())return;
         await Session.ExecuteAsync(DocumentEdits.SetSettings(Session.Snapshot.Settings with { WorkPlane=plane }));
     }
     public CadDocumentSession Session {get;}
@@ -359,6 +360,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     public void StartTool(string kind)
     {
+        if(RefuseEdit())return;
         preservedCurveProfile=null;originalRevolveAngle=null;independentRevolveAxis=null;SelectedRevolveAxis=null;RefreshRevolveAxes();OnPropertyChanged(nameof(CanEditProfilePoints));
         if(ProfilePoints.Count<3){ProfilePoints.Clear();foreach(var p in new[]{new Point2d(0,0),new(30,0),new(30,20),new(0,20)})ProfilePoints.Add(new(p.X,p.Y));}
         IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
@@ -368,6 +370,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     [RelayCommand] public void BeginViewportConstruction()
     {
+        if(RefuseEdit())return;
         if(IsReadOnly&&IsDrawingKind(ToolKind))
         {ToolStatus=Strings.ResourceManager.GetString(Session.Snapshot.Extensions.IsDefaultOrEmpty?"ViewportDrawingRolledBack":"ViewportDrawingReadOnly",Strings.Culture)!;return;}
         if(IsReadOnly||EditingFeature is not null||!IsDrawingKind(ToolKind))return;
@@ -513,6 +516,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     public void StartSketchFeature(string kind)
     {
+        if(RefuseEdit())return;
         var sketch=SelectedSketchId;StartTool(kind);UseLinkedSketch=true;
         SelectedSketchProfile=SketchProfiles.FirstOrDefault(p=>p.Source.SketchId==sketch)??SketchProfiles.FirstOrDefault();
         ToolStatus=SelectedSketchProfile is null?Strings.PickProfile:Strings.LinkedSketchHint;
@@ -916,7 +920,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command)
     {
-        if(IsClosingRequested)return;
+        if(IsClosingRequested||RefuseEdit())return;
         InvalidatePreview();long request=previewSequence;var cancel=new CancellationTokenSource();previewCancellation=cancel;
         IsWorking=true;ToolStatus=Strings.CalculatingPreview;
         try
@@ -946,7 +950,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
-        if(prepared is null||!HasPreview||IsClosingRequested)return;
+        if(prepared is null||!HasPreview||IsClosingRequested||RefuseEdit())return;
         var edit=prepared;long expected=preparedGeneration;IsWorking=true;
         try
         {

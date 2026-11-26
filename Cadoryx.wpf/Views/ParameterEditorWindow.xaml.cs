@@ -23,5 +23,5 @@ public partial class ParameterEditorWindow:MetroWindow
 public sealed class ParameterEditorHost:IParameterEditorHost
 {
     public Task ShowAsync(ParameterEditorViewModel editor)
-    {new ParameterEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new ParameterEditorWindow(editor));
 }

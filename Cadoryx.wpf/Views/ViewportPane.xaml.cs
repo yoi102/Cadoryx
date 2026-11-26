@@ -395,7 +395,7 @@ public partial class ViewportPane
         foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is string t&&t.StartsWith("BodyEdit:",StringComparison.Ordinal)))item.IsEnabled=oneBody;
         // "Edit feature" opens the feature that made the one selected body.
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "EditFeature") is {} edit)
-            edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
+            edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsLockedByEditor&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
     }
@@ -418,7 +418,7 @@ public partial class ViewportPane
     // Move/copy, scale, split, thicken, curve pattern or rib of the one selected body, through a small numeric dialog.
     private async void OnBodyEditClicked(object sender,RoutedEventArgs e)
     {
-        if(sender is not MenuItem {Tag:string tag}||document is not {} vm||Window.GetWindow(this) is not {} owner)return;
+        if(sender is not MenuItem {Tag:string tag}||document is not {} vm||vm.RefuseEdit()||Window.GetWindow(this) is not {} owner)return;
         var bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();if(bodies.Length!=1)return;
         var snapshot=vm.Session.Snapshot;if(!snapshot.Bodies.TryGetValue(bodies[0],out var selected))return;
         var request=BodyEditDialog.Show(owner,tag["BodyEdit:".Length..],sketches:PartSketches(snapshot,selected.PartId));if(request is null)return;
@@ -440,7 +440,7 @@ public partial class ViewportPane
     // Editing a body feature reopens its dialog with its numbers and recomputes it (and what follows) in place.
     private async void OnBodyFeatureEditRequested(object? sender,Cadoryx.Db.FeatureId id)
     {
-        if(document is not {} vm||Window.GetWindow(this) is not {} owner)return;
+        if(document is not {} vm||vm.RefuseEdit()||Window.GetWindow(this) is not {} owner)return;
         var snapshot=vm.Session.Snapshot;if(!snapshot.Features.TryGetValue(id,out var feature))return;
         var recipe=feature.Recipe;
         string kind=recipe switch
@@ -726,7 +726,7 @@ public partial class ViewportPane
     private void OnViewportSettings(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);}});
     private void OnDocumentProperty(object? sender,PropertyChangedEventArgs e)
     {
-        if(e.PropertyName is nameof(CadDocumentViewModel.EditingFeature) or nameof(CadDocumentViewModel.IsWorking))
+        if(e.PropertyName is nameof(CadDocumentViewModel.EditingFeature) or nameof(CadDocumentViewModel.IsWorking) or nameof(CadDocumentViewModel.IsLockedByEditor))
             Guard(()=>{RefreshSolidHandles();RefreshOccurrenceHandles();});
         // However sketching in the viewport ends (another tool, an error, closing), its preview goes with it.
         if(e.PropertyName is nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind) or
@@ -829,7 +829,7 @@ public partial class ViewportPane
         occurrenceHandleState=null;occurrenceHandleBody=null;
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
-        if(selected is not null&&!vm.IsReadOnly&&!vm.IsClosingRequested&&!vm.Session.IsClosing&&
+        if(selected is not null&&!vm.IsLockedByEditor&&!vm.IsReadOnly&&!vm.IsClosingRequested&&!vm.Session.IsClosing&&
             !vm.IsWorking&&!vm.IsViewportConstructing&&!vm.Review.HasViewportReview&&vm.ExplodeFactor<=0&&vm.Review.SelectionLevel==CadSelectionLevel.Entity&&vm.EditingFeature is null&&vm.PreviewScene is null&&
             vm.Selection.Items.All(i=>i.Path.Equals(selected)))
         {
@@ -879,6 +879,7 @@ public partial class ViewportPane
         (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
     {
         if(!result.Commit||document is not {} vm||host?.Viewport is not {} viewport)return;
+        if(vm.RefuseEdit()){viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();return;}
         try
         {
             var snapshot=vm.Session.Snapshot;

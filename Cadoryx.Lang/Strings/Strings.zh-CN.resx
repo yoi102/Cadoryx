@@ -5264,4 +5264,22 @@
   <data name="RibbonFilletChamfer" xml:space="preserve"><value>圆角/倒角</value></data>
   <data name="RibbonFilletChamferTip" xml:space="preserve"><value>边线圆角或倒角</value></data>
   <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 轴加工</value></data>
+  <data name="EditorUnsavedChangesFormat" xml:space="preserve">
+    <value>“{0}”有未保存的更改。关闭前要保存吗？</value>
+  </data>
+  <data name="VaultReleaseConfirmFormat" xml:space="preserve">
+    <value>要发布 {1} 的版本 {0} 吗？发布后不能再回到工作中，此操作无法撤销。</value>
+  </data>
+  <data name="VaultObsoleteConfirmFormat" xml:space="preserve">
+    <value>要将 {1} 的版本 {0} 作废吗？作废后不能恢复，此操作无法撤销。</value>
+  </data>
+  <data name="StaticStudyBodyChangeConfirmFormat" xml:space="preserve">
+    <value>更换实体会删除此算例的 {0} 个约束和 {1} 个载荷。要更换实体吗？</value>
+  </data>
+  <data name="StaticStudyChangeBody" xml:space="preserve">
+    <value>更换实体</value>
+  </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>编辑器窗口已打开。请先在其中完成或关闭它，再修改文档。</value>
+  </data>
 </root>

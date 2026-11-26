@@ -23,5 +23,5 @@ public partial class ExtrusionEditorWindow:MetroWindow
 public sealed class ExtrusionEditorHost:IExtrusionEditorHost
 {
     public Task ShowAsync(ExtrusionEditorViewModel editor)
-    {new ExtrusionEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new ExtrusionEditorWindow(editor));
 }

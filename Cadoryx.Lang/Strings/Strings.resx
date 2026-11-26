@@ -5286,4 +5286,22 @@
   <data name="RibbonFilletChamfer" xml:space="preserve"><value>Fillet / chamfer</value></data>
   <data name="RibbonFilletChamferTip" xml:space="preserve"><value>Fillet or chamfer edges</value></data>
   <data name="RibbonCamLabel" xml:space="preserve"><value>2.5-axis CAM</value></data>
+  <data name="EditorUnsavedChangesFormat" xml:space="preserve">
+    <value>{0} has changes that are not saved. Save them before closing?</value>
+  </data>
+  <data name="VaultReleaseConfirmFormat" xml:space="preserve">
+    <value>Release version {0} of {1}? A released version cannot be put back in work; this cannot be undone.</value>
+  </data>
+  <data name="VaultObsoleteConfirmFormat" xml:space="preserve">
+    <value>Make version {0} of {1} obsolete? An obsolete version stays obsolete; this cannot be undone.</value>
+  </data>
+  <data name="StaticStudyBodyChangeConfirmFormat" xml:space="preserve">
+    <value>Another body removes the {0} fixtures and {1} loads of this study. Change the body?</value>
+  </data>
+  <data name="StaticStudyChangeBody" xml:space="preserve">
+    <value>Change body</value>
+  </data>
+  <data name="EditorOpenBlocked" xml:space="preserve">
+    <value>An editor window is open. Finish or close it before changing the document.</value>
+  </data>
 </root>

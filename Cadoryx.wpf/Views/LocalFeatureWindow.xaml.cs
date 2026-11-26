@@ -68,5 +68,5 @@ public partial class LocalFeatureWindow:MetroWindow
 public sealed class LocalFeatureHost:ILocalFeatureHost
 {
     public Task ShowAsync(LocalFeatureViewModel editor)
-    {new LocalFeatureWindow(editor){Owner=System.Windows.Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new LocalFeatureWindow(editor));
 }

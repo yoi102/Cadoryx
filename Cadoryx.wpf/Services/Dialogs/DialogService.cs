@@ -104,6 +104,31 @@ public sealed class DialogService : IDialogService, IApplicationSettingsDialogSe
         return result is string value && value == bool.TrueString;
     }
 
+    public async Task<SaveDecision> ConfirmSaveChangesAsync(string message,
+        string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        var result = await ShowReplacingCurrentAsync(
+            () => new ConfirmationDialog(Strings.Close, message, Strings.Save, Strings.DontSave),
+            dialogIdentifier);
+        return (result as string) switch
+        {
+            ConfirmationDialogResult.Accept => SaveDecision.Save,
+            ConfirmationDialogResult.Discard => SaveDecision.Discard,
+            _ => SaveDecision.Cancel
+        };
+    }
+
+    public async Task<bool> ConfirmAsync(string message, string acceptLabel,
+        string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        var result = await ShowReplacingCurrentAsync(
+            () => new ConfirmationDialog(acceptLabel, message, acceptLabel),
+            dialogIdentifier);
+        return result as string == ConfirmationDialogResult.Accept;
+    }
+
     public void ShowApplicationSettingsDialog(
         CadoryxApplicationSettings settings,
         Action<CadoryxApplicationSettings> applySettings)

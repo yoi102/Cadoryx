@@ -46,5 +46,5 @@ public partial class ContourLocalEditorWindow:MetroWindow
 public sealed class ContourLocalEditorHost:IContourLocalEditorHost
 {
     public Task ShowAsync(ContourLocalEditorViewModel editor)
-    {new ContourLocalEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new ContourLocalEditorWindow(editor));
 }

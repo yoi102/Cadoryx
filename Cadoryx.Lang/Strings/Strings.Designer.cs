@@ -5469,5 +5469,11 @@ namespace Cadoryx.Lang.Strings {
         public static string RibbonFilletChamfer => ResourceManager.GetString("RibbonFilletChamfer", resourceCulture)!;
         public static string RibbonFilletChamferTip => ResourceManager.GetString("RibbonFilletChamferTip", resourceCulture)!;
         public static string RibbonCamLabel => ResourceManager.GetString("RibbonCamLabel", resourceCulture)!;
+        public static string EditorUnsavedChangesFormat => ResourceManager.GetString("EditorUnsavedChangesFormat", resourceCulture)!;
+        public static string VaultReleaseConfirmFormat => ResourceManager.GetString("VaultReleaseConfirmFormat", resourceCulture)!;
+        public static string VaultObsoleteConfirmFormat => ResourceManager.GetString("VaultObsoleteConfirmFormat", resourceCulture)!;
+        public static string StaticStudyBodyChangeConfirmFormat => ResourceManager.GetString("StaticStudyBodyChangeConfirmFormat", resourceCulture)!;
+        public static string StaticStudyChangeBody => ResourceManager.GetString("StaticStudyChangeBody", resourceCulture)!;
+        public static string EditorOpenBlocked => ResourceManager.GetString("EditorOpenBlocked", resourceCulture)!;
     }
 }

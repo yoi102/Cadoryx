@@ -108,6 +108,6 @@ public sealed class SketchEditorHost:ISketchEditorHost
 {
     public Task ShowAsync(SketchEditorViewModel editor)
     {
-        var window=new SketchEditorWindow(editor){Owner=System.Windows.Application.Current.MainWindow};window.ShowDialog();return Task.CompletedTask;
+        return EditorWindows.ShowAsync(new SketchEditorWindow(editor));
     }
 }

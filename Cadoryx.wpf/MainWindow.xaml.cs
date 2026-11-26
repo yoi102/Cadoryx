@@ -34,6 +34,7 @@ public partial class MainWindow
         ToolboxLayoutPersistenceService toolboxLayoutPersistence)
     {
         Controls.ShortcutHint.Register();
+        Controls.EditorLock.Register();
         InitializeComponent();
         Controls.TextSafeKeyGesture.Apply(this);
         // Ctrl+Shift+P searches the ribbon's commands by name.
@@ -224,7 +225,11 @@ public partial class MainWindow
     private void OnDialogClosed(object? sender,MaterialDesignThemes.Wpf.DialogClosedEventArgs e)
         =>Controls.OcctViewportHost.SuspendAll(false);
     private void OnActiveContentChanged(object? sender,EventArgs e)
-    {if(dockManager.ActiveContent is CadDocumentViewModel doc)_viewModel.ActiveDocument=doc;}
+    {
+        // While an editor is open the document it works on stays in front; a click on another tab is refused and undone.
+        if(dockManager.ActiveContent is CadDocumentViewModel doc&&!_viewModel.ActivateDocument(doc))
+            Dispatcher.BeginInvoke(DispatcherPriority.Input,()=>{if(_viewModel.ActiveDocument is {} kept)dockManager.ActiveContent=kept;});
+    }
     private void OnDocumentClosing(object? sender,DocumentClosingEventArgs e)
     {
         if(e.Document.Content is not CadDocumentViewModel doc)return;

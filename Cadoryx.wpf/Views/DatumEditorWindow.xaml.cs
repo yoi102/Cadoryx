@@ -38,5 +38,5 @@ public partial class DatumEditorWindow:MetroWindow
 public sealed class DatumEditorHost:IDatumEditorHost
 {
     public Task ShowAsync(DatumEditorViewModel editor)
-    {new DatumEditorWindow(editor){Owner=Application.Current.MainWindow}.ShowDialog();return Task.CompletedTask;}
+    =>EditorWindows.ShowAsync(new DatumEditorWindow(editor));
 }

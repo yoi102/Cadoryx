@@ -14,8 +14,8 @@ public partial class MainWindowViewModel
     private async Task OpenVaultAsync()
     {
         if(VaultHost is not {} host||storage is not IDocumentIdentityReader identities)return;
-        var model=vault??=new(identities,files,HasUnsavedChanges);
-        await RunAsync(()=>host.ShowAsync(model));
+        var model=vault??=new(identities,files,HasUnsavedChanges,dialogs:_dialogService);
+        await RunEditorAsync(()=>host.ShowAsync(model));
         if(model.TakeFileToOpen() is {} path)await OpenPathAsync(path);
     }
     private bool HasUnsavedChanges(string path)=>Documents.Any(d=>d.Session.IsDirty&&d.Session.FilePath is {} file&&
