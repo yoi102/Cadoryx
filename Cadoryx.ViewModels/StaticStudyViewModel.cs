@@ -26,7 +26,9 @@ public enum StaticStudyPlotKind { VonMises, Displacement }
 public sealed partial class StaticStudyFaceViewModel(AnalysisFace face):ObservableObject
 {
     public AnalysisFace Face=>face;
-    public string Label=>string.Create(CultureInfo.CurrentCulture,$"#{face.Index}  {face.SurfaceKind}  {face.AreaMm2:0.###} mm²");
+    public string Label=>string.Create(CultureInfo.CurrentCulture,$"#{face.Index}  {SurfaceName(face.SurfaceKind)}  {face.AreaMm2:0.###} mm²");
+    /// <summary>The kind of surface (an OCCT name such as Plane or BSplineSurface) in the language of the window.</summary>
+    public static string SurfaceName(string kind)=>Strings.ResourceManager.GetString("StaticStudySurface"+kind,Strings.Culture)??kind;
     [ObservableProperty] private bool isSelected;
 }
 public sealed partial class StaticFixtureViewModel(Guid id,ImmutableArray<ExactTopologySelection> faces):ObservableObject
@@ -47,7 +49,10 @@ public sealed partial class StaticLoadViewModel(Guid id,ImmutableArray<ExactTopo
     /// <summary>N for a force, m/s² for gravity.</summary>
     [ObservableProperty] private double vectorX,vectorY,vectorZ;
     [ObservableProperty] private double pressure;
-    partial void OnKindChanged(StudyLoadKind value)=>OnPropertyChanged(nameof(FaceLabel));
+    /// <summary>Force and gravity take the vector, a pressure only its value; the cells of the other cannot be edited.</summary>
+    public bool HasVector=>Kind!=StudyLoadKind.Pressure;
+    public bool HasPressure=>Kind==StudyLoadKind.Pressure;
+    partial void OnKindChanged(StudyLoadKind value){OnPropertyChanged(nameof(FaceLabel));OnPropertyChanged(nameof(HasVector));OnPropertyChanged(nameof(HasPressure));}
     public void Replace(ImmutableArray<ExactTopologySelection> value){Faces=value;OnPropertyChanged(nameof(FaceLabel));}
     public StudyLoad Value=>Kind switch
     {
@@ -197,11 +202,11 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         try
         {
             var study=Build();
-            foreach(var p in study.Problems(Snapshot))Problems.Add(p);
+            foreach(var p in study.ProblemMessages(Snapshot))Problems.Add(CadMessageText.Of(p));
             study.Validate(Snapshot.Id);
             if(Problems.Count==0)fit=Cache.Find(Snapshot,study);
         }
-        catch(CadValidationException e){Problems.Add(e.Message);}
+        catch(CadValidationException e){Problems.Add(CadMessageText.Of(e));}
         if(!ReferenceEquals(fit,Result)){Result=fit;Convergence.Clear();}
         ShowResult();Notify();
     }
@@ -283,7 +288,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         foreach(var f in Faces)f.IsSelected=false;
         return list;
     }
-    private void Try(Action action){try{action();Refresh();}catch(CadValidationException e){Status=e.Message;}}
+    private void Try(Action action){try{action();Refresh();}catch(CadValidationException e){Status=CadMessageText.Of(e);}}
 
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddFixture()=>Try(()=>{var f=new StaticFixtureViewModel(Guid.NewGuid(),Chosen());Fixtures.Add(f);SelectedFixture=f;Watch();});
     [RelayCommand(CanExecute=nameof(CanEdit))] private void ReselectFixture()=>Try(()=>{if(SelectedFixture is {} f)f.Replace(Chosen());});
@@ -308,7 +313,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
             var study=Build();await document.Session.ExecuteAsync(new SetStaticStudyCommand(study.Id,study));
             Reload(study.Id);Status=L("StaticStudySaved","Study saved.");
         }
-        catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task DeleteAsync()
@@ -336,11 +341,13 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         try
         {
             var study=Build();using var capture=document.Session.Capture();var snapshot=capture.Snapshot;
+            // The runner refuses with the same reasons in English; the window gives them in its own language.
+            if(study.ProblemMessages(snapshot) is {Count:>0} problems)throw new CadValidationException(string.Join(Environment.NewLine,problems.Select(CadMessageText.Of)));
             Status=L("StaticStudyRunning","Meshing and solving…");
             await run(study,snapshot,new Reporter(this,SynchronizationContext.Current),cancel.Token);
         }
         catch(OperationCanceledException){if(!disposed)Status=L("StaticStudyCancelled","Cancelled.");}
-        catch(Exception e){if(!disposed)Status=e is CadValidationException?e.Message:string.Format(Strings.ParameterError,e.Message);}
+        catch(Exception e){if(!disposed)Status=e is CadValidationException?CadMessageText.Of(e):string.Format(Strings.ParameterError,e.Message);}
         finally{IsWorking=false;Progress=0;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;CancelRunCommand.NotifyCanExecuteChanged();}
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private Task RunAsync()=>Work(async(study,snapshot,report,token)=>

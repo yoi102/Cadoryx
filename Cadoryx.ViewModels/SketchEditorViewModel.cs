@@ -95,7 +95,9 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     [ObservableProperty] private CircularContactBranch contactBranch=CircularContactBranch.External;
     partial void OnContactBranchChanged(CircularContactBranch value)
     {if(!loadingInputs&&Sketch.Constraints.Any(c=>c.Id==SelectedConstraint?.Id&&c is CircularContactConstraint)){pendingContactBranch=true;Invalidate();}}
-    public IReadOnlyList<string> Planes=>CanChangePlane?["Document","XY","XZ","YZ",Strings.ExistingSketchPlane]:[Plane];
+    /// <summary>The choice for the work plane of the document, in the language of the window.</summary>
+    public static string DocumentPlane=>Strings.SketchPlaneDocument;
+    public IReadOnlyList<string> Planes=>CanChangePlane?[DocumentPlane,"XY","XZ","YZ",Strings.ExistingSketchPlane]:[Plane];
     public bool CanChangePlane {get;}
     public bool CanEdit=>!IsWorking&&!IsStale&&!disposed;
     public bool CanConfirm=>CanEdit&&prepared is not null;
@@ -137,7 +139,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         FeatureProfileUpdates=baseline.Snapshot.Features.Values.Where(f=>f.SketchSource?.SketchId==sketch.Id&&f.Recipe is ExtrudeRecipe or RevolveRecipe)
             .OrderBy(f=>f.Name).Select(f=>new SketchFeatureUpdateChoice(f.Id,f.Name)).ToArray();
         foreach(var choice in FeatureProfileUpdates)choice.PropertyChanged+=(_,_)=>{Invalidate();OnPropertyChanged(nameof(CornerSelectionSummary));};
-        plane=isNew&&sketch.Plane.Rotation==document.WorkPlaneSettings.Rotation?"Document":
+        plane=isNew&&sketch.Plane.Rotation==document.WorkPlaneSettings.Rotation?DocumentPlane:
             sketch.Plane.Rotation==Quaterniond.Identity?"XY":sketch.Plane.Rotation==Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2)?"XZ":
             sketch.Plane.Rotation==Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2)?"YZ":Strings.ExistingSketchPlane;
         originX=sketch.Plane.Translation.X;originY=sketch.Plane.Translation.Y;originZ=sketch.Plane.Translation.Z;
@@ -337,14 +339,14 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     }
     private void ApplyMetadata()
     {
-        var next=Sketch with{Name=Name,Plane=CanChangePlane?new(new(OriginX,OriginY,OriginZ),Plane switch
-            {"Document"=>document.WorkPlaneSettings.Rotation,"XY"=>Quaterniond.Identity,"XZ"=>Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2),"YZ"=>Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2),_=>Sketch.Plane.Rotation}):Sketch.Plane};
+        var next=Sketch with{Name=Name,Plane=CanChangePlane?new(new(OriginX,OriginY,OriginZ),Plane==DocumentPlane?document.WorkPlaneSettings.Rotation:Plane switch
+            {"XY"=>Quaterniond.Identity,"XZ"=>Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2),"YZ"=>Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2),_=>Sketch.Plane.Rotation}):Sketch.Plane};
         next.Validate();if(next!=Sketch)Draft.Change(_=>next);
     }
     [RelayCommand] private void Undo(){if(!CanEdit)return;Draft.Undo();RestoreMetadata();Invalidate();Refresh();ScheduleLiveSolve();}
     [RelayCommand] private void Redo(){if(!CanEdit)return;Draft.Redo();RestoreMetadata();Invalidate();Refresh();ScheduleLiveSolve();}
     private void RestoreMetadata(){Name=Sketch.Name;OriginX=Sketch.Plane.Translation.X;OriginY=Sketch.Plane.Translation.Y;OriginZ=Sketch.Plane.Translation.Z;
-        if(CanChangePlane)Plane=Sketch.Plane.Rotation==document.WorkPlaneSettings.Rotation?"Document":
+        if(CanChangePlane)Plane=Sketch.Plane.Rotation==document.WorkPlaneSettings.Rotation?DocumentPlane:
             Sketch.Plane.Rotation==Quaterniond.Identity?"XY":Sketch.Plane.Rotation==Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2)?"XZ":
             Sketch.Plane.Rotation==Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2)?"YZ":Strings.ExistingSketchPlane;
         pendingDimension=false;pendingCoordinates=false;pendingContactBranch=false;LoadFiniteContactInputs();

@@ -80,10 +80,10 @@ public sealed class VaultSnapshot
                     var source=RelationSource(item,r.Version,e.Author);var target=new VaultVersionRef(r.TargetItem,r.TargetVersion);
                     if(!Enum.IsDefined(r.Relation))throw new CadValidationException("Unknown relation kind.");
                     var other=Item(r.TargetItem);
-                    if(other.Version(r.TargetVersion).State==VaultVersionState.Obsolete)throw new CadValidationException($"{other.Name} version {r.TargetVersion} is obsolete.");
-                    if(source.Relations.Any(x=>x.Kind==r.Relation&&x.Target==target))throw new CadValidationException("The relation is already declared.");
-                    if(source.Relations.Length>=Limits.MaxRelationsPerVersion)throw new CadValidationException("The version has reached its relation limit.");
-                    if(VaultRelations.Reaches(this,target,new(item.Id,r.Version),r.Relation))throw new CadValidationException("The relation would form a cycle.");
+                    if(other.Version(r.TargetVersion).State==VaultVersionState.Obsolete)throw CadMessage.Failure("VaultTargetObsoleteFormat",$"{other.Name} version {r.TargetVersion} is obsolete.",other.Name,r.TargetVersion);
+                    if(source.Relations.Any(x=>x.Kind==r.Relation&&x.Target==target))throw CadMessage.Failure("VaultRelationExists","The relation is already declared.");
+                    if(source.Relations.Length>=Limits.MaxRelationsPerVersion)throw CadMessage.Failure("VaultRelationLimit","The version has reached its relation limit.");
+                    if(VaultRelations.Reaches(this,target,new(item.Id,r.Version),r.Relation))throw CadMessage.Failure("VaultRelationCycle","The relation would form a cycle.");
                     item=Set(item,source with{Relations=source.Relations.Add(new(r.Relation,target,e.Author,e.TimeUtc))});
                     (version,text)=(r.Version,$"{r.Relation} {other.Name} {r.TargetVersion}");break;
                 }

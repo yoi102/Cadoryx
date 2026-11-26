@@ -3833,12 +3833,12 @@
   <data name="CamAddDrillTool" xml:space="preserve"><value>ドリルを追加</value></data>
   <data name="CamToolNumber" xml:space="preserve"><value>番号</value></data>
   <data name="CamKind" xml:space="preserve"><value>種類</value></data>
-  <data name="CamDiameter" xml:space="preserve"><value>直径</value></data>
-  <data name="CamFluteLength" xml:space="preserve"><value>刃長</value></data>
-  <data name="CamTipAngle" xml:space="preserve"><value>先端角</value></data>
-  <data name="CamSpindle" xml:space="preserve"><value>回転数</value></data>
-  <data name="CamFeed" xml:space="preserve"><value>送り</value></data>
-  <data name="CamPlungeFeed" xml:space="preserve"><value>突込み送り</value></data>
+  <data name="CamDiameter" xml:space="preserve"><value>直径（mm）</value></data>
+  <data name="CamFluteLength" xml:space="preserve"><value>刃長（mm）</value></data>
+  <data name="CamTipAngle" xml:space="preserve"><value>先端角（°）</value></data>
+  <data name="CamSpindle" xml:space="preserve"><value>回転数（rpm）</value></data>
+  <data name="CamFeed" xml:space="preserve"><value>送り（mm/min）</value></data>
+  <data name="CamPlungeFeed" xml:space="preserve"><value>突込み送り（mm/min）</value></data>
   <data name="CamOperations" xml:space="preserve"><value>工程（この順に加工）</value></data>
   <data name="CamAddContour" xml:space="preserve"><value>輪郭を追加</value></data>
   <data name="CamAddPocket" xml:space="preserve"><value>ポケットを追加</value></data>
@@ -3868,6 +3868,115 @@
   <data name="CamPreview" xml:space="preserve"><value>生成した工具経路の上面図</value></data>
   <data name="CamMessages" xml:space="preserve"><value>メッセージ</value></data>
   <data name="CamNotVerified" xml:space="preserve"><value>確認済み：仕上げ形状への食い込みなし、早送りは素材外。未確認：機械の可動範囲、治具、ホルダー、切削条件、実機。</value></data>
+  <data name="SketchPlaneDocument" xml:space="preserve"><value>ドキュメントの作業平面</value></data>
+  <data name="SketchGridStep" xml:space="preserve"><value>グリッド（mm）</value></data>
+  <data name="SketchGridStepHint" xml:space="preserve"><value>スナップ用グリッドの間隔（mm）</value></data>
+  <data name="CadListSeparator" xml:space="preserve"><value>、</value></data>
+  <data name="CadItemProblemFormat" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="StudyProblemBodyMissing" xml:space="preserve"><value>解析対象のボディはもう存在しません。</value></data>
+  <data name="StudyProblemNotSolid" xml:space="preserve"><value>ボディが単一のソリッドではありません。</value></data>
+  <data name="StudyProblemExternal" xml:space="preserve"><value>このボディにはこのドキュメント内のフィーチャーがありません（外部部品など）。その部品自身のドキュメントで解析してください。</value></data>
+  <data name="StudyProblemNotUpToDate" xml:space="preserve"><value>ボディが最新ではありません。先にモデルを再計算してください。</value></data>
+  <data name="StudyProblemNoMaterial" xml:space="preserve"><value>ボディに材料がありません。</value></data>
+  <data name="StudyProblemMaterialMissingFormat" xml:space="preserve"><value>材料「{0}」に{1}がありません。</value></data>
+  <data name="StudyMaterialYoungsModulus" xml:space="preserve"><value>ヤング率</value></data>
+  <data name="StudyMaterialPoissonRatio" xml:space="preserve"><value>ポアソン比</value></data>
+  <data name="StudyMaterialYieldStrength" xml:space="preserve"><value>降伏強さ</value></data>
+  <data name="StudyMaterialDensity" xml:space="preserve"><value>密度</value></data>
+  <data name="StudyProblemPoissonFormat" xml:space="preserve"><value>ポアソン比 {0} が 0〜0.495 の範囲外です。この要素では表現できません。</value></data>
+  <data name="StudyProblemNoFixture" xml:space="preserve"><value>固定された面がありません。</value></data>
+  <data name="StudyProblemNoLoad" xml:space="preserve"><value>荷重がありません。</value></data>
+  <data name="StudyProblemFixtureFaceStaleFormat" xml:space="preserve"><value>拘束 {0}：面 #{1} はボディの以前の状態のものです。選び直してください。</value></data>
+  <data name="StudyProblemLoadFaceStaleFormat" xml:space="preserve"><value>荷重 {0}：面 #{1} はボディの以前の状態のものです。選び直してください。</value></data>
+  <data name="StudyFixtureDirection" xml:space="preserve"><value>拘束は少なくとも 1 方向を固定する必要があります。</value></data>
+  <data name="StudyFaceCountFormat" xml:space="preserve"><value>面を 1〜{0} 個選んでください。</value></data>
+  <data name="StudyMeshSizeRange" xml:space="preserve"><value>メッシュサイズは 0.0001〜1e6 mm の範囲で指定してください。</value></data>
+  <data name="StudyNameLength" xml:space="preserve"><value>解析名は 1〜512 文字で指定してください。</value></data>
+  <data name="StudyForceRange" xml:space="preserve"><value>力のベクトルはゼロ以外かつ 1e12 N 以下にしてください。</value></data>
+  <data name="StudyPressureRange" xml:space="preserve"><value>圧力はゼロ以外かつ絶対値 1e7 MPa 以下にしてください。</value></data>
+  <data name="StudyGravityRange" xml:space="preserve"><value>重力加速度はゼロ以外かつ 1e6 m/s² 以下で、面は選びません。</value></data>
+  <data name="AnalysisMeshTooManyElementsFormat" xml:space="preserve"><value>メッシュに {0} 個を超える要素が必要です。より大きなメッシュサイズを選んでください。</value></data>
+  <data name="AnalysisMeshFailed" xml:space="preserve"><value>このサイズではボディをメッシュ分割できません。</value></data>
+  <data name="StaticStudyLoadX" xml:space="preserve"><value>X&#xA;（N, m/s²）</value></data>
+  <data name="StaticStudyLoadY" xml:space="preserve"><value>Y&#xA;（N, m/s²）</value></data>
+  <data name="StaticStudyLoadZ" xml:space="preserve"><value>Z&#xA;（N, m/s²）</value></data>
+  <data name="StaticStudyLoadPressure" xml:space="preserve"><value>圧力&#xA;（MPa）</value></data>
+  <data name="StaticStudySurfacePlane" xml:space="preserve"><value>平面</value></data>
+  <data name="StaticStudySurfaceCylinder" xml:space="preserve"><value>円筒面</value></data>
+  <data name="StaticStudySurfaceCone" xml:space="preserve"><value>円錐面</value></data>
+  <data name="StaticStudySurfaceSphere" xml:space="preserve"><value>球面</value></data>
+  <data name="StaticStudySurfaceTorus" xml:space="preserve"><value>トーラス面</value></data>
+  <data name="StaticStudySurfaceBezierSurface" xml:space="preserve"><value>ベジェ曲面</value></data>
+  <data name="StaticStudySurfaceBSplineSurface" xml:space="preserve"><value>B スプライン曲面</value></data>
+  <data name="StaticStudySurfaceSurfaceOfRevolution" xml:space="preserve"><value>回転面</value></data>
+  <data name="StaticStudySurfaceSurfaceOfExtrusion" xml:space="preserve"><value>押し出し面</value></data>
+  <data name="StaticStudySurfaceOffsetSurface" xml:space="preserve"><value>オフセット面</value></data>
+  <data name="StaticStudySurfaceOtherSurface" xml:space="preserve"><value>その他の曲面</value></data>
+  <data name="CamProblemBodyReplaced" xml:space="preserve"><value>加工対象のボディは後のフィーチャーで置き換えられました。参照を更新してください。</value></data>
+  <data name="CamProblemBodyMissing" xml:space="preserve"><value>加工対象のボディはもう存在しません。</value></data>
+  <data name="CamProblemNotSolid" xml:space="preserve"><value>加工対象のボディが単一のソリッドではありません。</value></data>
+  <data name="CamProblemFeatureStale" xml:space="preserve"><value>ボディを作成したフィーチャーがないか、最新ではありません。</value></data>
+  <data name="CamProblemFaceStaleFormat" xml:space="preserve"><value>面 {0} はボディの以前の版のものです。選び直すか参照を更新してください。</value></data>
+  <data name="CamProblemTopFaceStale" xml:space="preserve"><value>上端高さの面はボディの以前の版のものです。</value></data>
+  <data name="CamProblemBottomFaceStale" xml:space="preserve"><value>下端高さの面はボディの以前の版のものです。</value></data>
+  <data name="CamProblemSketchMissing" xml:space="preserve"><value>輪郭のスケッチはもう存在しません。</value></data>
+  <data name="CamProblemSketchOtherPart" xml:space="preserve"><value>輪郭のスケッチは別の部品に属しています。</value></data>
+  <data name="CamProblemSketchChanged" xml:space="preserve"><value>輪郭のスケッチが変更されました。輪郭を選び直すか参照を更新してください。</value></data>
+  <data name="CamToolNameLength" xml:space="preserve"><value>工具名は 1〜80 文字で指定してください。</value></data>
+  <data name="CamToolNumberRange" xml:space="preserve"><value>工具番号は 1〜999 にしてください。</value></data>
+  <data name="CamToolDiameterRange" xml:space="preserve"><value>直径は 0.05〜200 mm にしてください。</value></data>
+  <data name="CamToolFluteLengthRange" xml:space="preserve"><value>刃長は 0 より大きく 1000 mm 以下にしてください。</value></data>
+  <data name="CamToolSpindleRange" xml:space="preserve"><value>主軸回転数は 0 より大きく 200000 rpm 以下にしてください。</value></data>
+  <data name="CamToolFeedRange" xml:space="preserve"><value>送り速度は 0 より大きく 100000 mm/min 以下にしてください。</value></data>
+  <data name="CamToolPlungeFeedRange" xml:space="preserve"><value>突込み送りは 0 より大きく 100000 mm/min 以下にしてください。</value></data>
+  <data name="CamToolTipAngleRange" xml:space="preserve"><value>フラットエンドミルの先端角は 180 度、ドリルは 60〜170 度です。</value></data>
+  <data name="CamToolNumbersUnique" xml:space="preserve"><value>工具番号は重複できません。</value></data>
+  <data name="CamOperationNoTool" xml:space="preserve"><value>工程には工具が必要です。</value></data>
+  <data name="CamOperationNameLength" xml:space="preserve"><value>工程名は 1〜80 文字で指定してください。</value></data>
+  <data name="CamOperationGeometryRequired" xml:space="preserve"><value>輪郭・ポケットは 1 つの面（またはスケッチ輪郭）、穴あけは 1 つ以上の穴が必要です。</value></data>
+  <data name="CamStepDownRange" xml:space="preserve"><value>切込みは 0.001〜1000 mm にしてください（ステップ送りなしの穴あけは 0）。</value></data>
+  <data name="CamPeckDepthMinimum" xml:space="preserve"><value>ステップ送り深さは 0.01 mm 以上にしてください。</value></data>
+  <data name="CamStepOverRange" xml:space="preserve"><value>ピッチは 0.001〜1000 mm にしてください。</value></data>
+  <data name="CamStockToLeaveRange" xml:space="preserve"><value>取り代は 0〜100 mm にしてください。</value></data>
+  <data name="CamRampAngleRange" xml:space="preserve"><value>傾斜角は 0.1〜45 度にしてください。</value></data>
+  <data name="CamChordToleranceRange" xml:space="preserve"><value>弦公差は 0.0005〜1 mm にしてください。</value></data>
+  <data name="CamHeightRange" xml:space="preserve"><value>高さのオフセットは ±100000 mm 以内にしてください。</value></data>
+  <data name="CamHeightFaceRequired" xml:space="preserve"><value>高さの基準にする面を選んでください。</value></data>
+  <data name="CamStockMarginRange" xml:space="preserve"><value>素材の余白は 0〜10000 mm にしてください。</value></data>
+  <data name="CamSetupNameLength" xml:space="preserve"><value>セットアップ名は 1〜80 文字で指定してください。</value></data>
+  <data name="CamRapidRateRange" xml:space="preserve"><value>早送り速度は 0 より大きく 1000000 mm/min 以下にしてください。</value></data>
+  <data name="CamOriginRange" xml:space="preserve"><value>ワーク原点は ±1,000,000 mm 以内にしてください。</value></data>
+  <data name="CamRetractRange" xml:space="preserve"><value>退避高さは素材から 0.1 mm 以上、かつ安全高さ以下にしてください。</value></data>
+  <data name="CamSafeHeightRange" xml:space="preserve"><value>安全高さは素材から 10000 mm 以下にしてください。</value></data>
+  <data name="CamOperationToolMissing" xml:space="preserve"><value>工具表にない工具を使っている工程があります。</value></data>
+  <data name="CamToolKindMismatch" xml:space="preserve"><value>穴あけにはドリル、輪郭とポケットにはエンドミルが必要です。</value></data>
+  <data name="CamKernelNoToolPaths" xml:space="preserve"><value>このカーネルでは工具経路を生成できません。</value></data>
+  <data name="CamToolInUseFormat" xml:space="preserve"><value>{0} は {1} で使われています。先にこれらの工程に別の工具を選んでください。</value></data>
+  <data name="CamNoMatchingToolFormat" xml:space="preserve"><value>工具表に「{0}」の工具がありません。追加して「{1}」の工具に選んでください。</value></data>
+  <data name="CamOperationToolMissingFormat" xml:space="preserve"><value>「{0}」に工具がありません。工具表から選んでください。</value></data>
+  <data name="CamStepDown" xml:space="preserve"><value>切込み（mm）</value></data>
+  <data name="CamPeckDepth" xml:space="preserve"><value>ステップ送り深さ（mm、0 = 一回で加工）</value></data>
+  <data name="CamEntry" xml:space="preserve"><value>進入</value></data>
+  <data name="DrawingNumberInvalid" xml:space="preserve"><value>有効な数値を入力してください。</value></data>
+  <data name="DrawingNumberInvalidFormat" xml:space="preserve"><value>{0}：有効な数値を入力してください。</value></data>
+  <data name="DrawingScaleInvalidFormat" xml:space="preserve"><value>{0}：正の数値または 1:2 のような比率を入力してください。</value></data>
+  <data name="DrawingColorInvalid" xml:space="preserve"><value>8 桁の ARGB 色を入力してください。</value></data>
+  <data name="DrawingParentViewRequired" xml:space="preserve"><value>親ビューを選択してください。</value></data>
+  <data name="DrawingZoneCountsWhole" xml:space="preserve"><value>区域数は 1〜32 の整数にしてください。</value></data>
+  <data name="DrawingFieldX" xml:space="preserve"><value>X（mm）</value></data>
+  <data name="DrawingFieldY" xml:space="preserve"><value>Y（mm）</value></data>
+  <data name="DrawingFieldWidth" xml:space="preserve"><value>幅（mm）</value></data>
+  <data name="DrawingFieldHeight" xml:space="preserve"><value>欄の高さ（mm）</value></data>
+  <data name="DrawingZoneColumns" xml:space="preserve"><value>列数</value></data>
+  <data name="DrawingZoneRows" xml:space="preserve"><value>行数</value></data>
+  <data name="DrawingDetailRadius" xml:space="preserve"><value>半径（mm）</value></data>
+  <data name="DrawingToleranceUpper" xml:space="preserve"><value>上の公差</value></data>
+  <data name="DrawingToleranceLower" xml:space="preserve"><value>下の公差</value></data>
+  <data name="DrawingScaleHint" xml:space="preserve"><value>縮尺：数値（0.5）または比率（1:2）</value></data>
+  <data name="VaultTargetObsoleteFormat" xml:space="preserve"><value>{0} のバージョン {1} は廃止されています。</value></data>
+  <data name="VaultRelationExists" xml:space="preserve"><value>この関係はすでに宣言されています。</value></data>
+  <data name="VaultRelationLimit" xml:space="preserve"><value>このバージョンの関係数が上限に達しました。</value></data>
+  <data name="VaultRelationCycle" xml:space="preserve"><value>この関係は循環になります。</value></data>
   <data name="CamEndMill" xml:space="preserve"><value>フラットエンドミル</value></data>
   <data name="CamDrill" xml:space="preserve"><value>ドリル</value></data>
   <data name="CamContour" xml:space="preserve"><value>輪郭</value></data>
@@ -4818,7 +4927,7 @@
     <value>日時</value>
   </data>
   <data name="VaultSize" xml:space="preserve">
-    <value>バイト数</value>
+    <value>サイズ</value>
   </data>
   <data name="VaultWriter" xml:space="preserve">
     <value>書き込み版</value>

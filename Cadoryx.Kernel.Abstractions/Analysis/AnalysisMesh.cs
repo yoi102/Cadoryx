@@ -113,7 +113,7 @@ public sealed class AnalysisMeshDraft
         var tree=new SurfaceTree(surface.Triangles);var faceTrees=new FaceTrees(surface);
         // Roughly six elements per cube of the wanted size; far too many are refused before any work.
         if(surface.VolumeMm3/Math.Pow(options.SizeMm,3)>options.MaximumElements)
-            throw new CadValidationException($"The mesh needs more than {options.MaximumElements} elements: choose a larger mesh size.");
+            throw CadMessage.Failure("AnalysisMeshTooManyElementsFormat",$"The mesh needs more than {options.MaximumElements} elements: choose a larger mesh size.",options.MaximumElements);
         // Elements larger than a good part of the body itself cannot follow it.
         options=options with{SizeMm=Math.Min(options.SizeMm,.4*tree.Diagonal)};
         LinearMesh? best=null;double quality=-1,used=options.SizeMm;MeshShapeException? failure=null;
@@ -136,7 +136,7 @@ public sealed class AnalysisMeshDraft
             catch(MeshShapeException e){failure=e;}
             catch(CadValidationException) when(best is not null){break;}
         }
-        if(best is null)throw new CadValidationException(failure?.Message??"The body cannot be meshed with this size.");
+        if(best is null)throw failure is null?CadMessage.Failure("AnalysisMeshFailed","The body cannot be meshed with this size."):new CadValidationException(failure.Message);
         if(quality<=0)throw new CadValidationException("The mesh contains an element without volume: choose another mesh size.");
         if(best.Tets.Count>options.MaximumElements)throw new CadValidationException($"The mesh needs {best.Tets.Count} elements, more than the limit of {options.MaximumElements}: choose a larger mesh size.");
         progress?.Report(.95);

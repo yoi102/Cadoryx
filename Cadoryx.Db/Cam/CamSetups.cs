@@ -15,14 +15,17 @@ public sealed record CamTool(Guid Id,string Name,int Number,CamToolKind Kind,dou
     [JsonIgnore] public double TipLength=>Kind==CamToolKind.Drill?Radius/Math.Tan(TipAngleDegrees*Math.PI/360):0;
     public void Validate()
     {
-        if(Id==Guid.Empty)throw new CadValidationException("A tool needs an identity.");
-        CadGuard.Name(Name);CadGuard.Positive(Diameter,FluteLength,SpindleRpm,Feed,PlungeFeed);
-        if(Name.Length>80)throw new CadValidationException("A tool name has at most 80 characters.");
-        if(!Enum.IsDefined(Kind)||Number is <1 or >999)throw new CadValidationException("A tool number must be between 1 and 999.");
-        if(Diameter is <0.05 or >200||FluteLength>1000||SpindleRpm>200_000||Feed>100_000||PlungeFeed>100_000)
-            throw new CadValidationException("The tool size, spindle speed or feed is out of range (diameter 0.05–200 mm, flutes ≤ 1000 mm, ≤ 200000 rpm, ≤ 100000 mm/min).");
+        if(Id==Guid.Empty||!Enum.IsDefined(Kind))throw new CadValidationException("A tool needs an identity and a kind.");
+        // One value per refusal, so that the window can say which one is wrong.
+        if(string.IsNullOrWhiteSpace(Name)||Name.Length>80)throw CadMessage.Failure("CamToolNameLength","A tool name has 1 to 80 characters.");
+        if(Number is <1 or >999)throw CadMessage.Failure("CamToolNumberRange","A tool number must be between 1 and 999.");
+        if(!(Diameter is >=0.05 and <=200))throw CadMessage.Failure("CamToolDiameterRange","The diameter must be between 0.05 and 200 mm.");
+        if(!(FluteLength is >0 and <=1000))throw CadMessage.Failure("CamToolFluteLengthRange","The flute length must be more than 0 and at most 1000 mm.");
+        if(!(SpindleRpm is >0 and <=200_000))throw CadMessage.Failure("CamToolSpindleRange","The spindle speed must be more than 0 and at most 200000 rpm.");
+        if(!(Feed is >0 and <=100_000))throw CadMessage.Failure("CamToolFeedRange","The feed must be more than 0 and at most 100000 mm/min.");
+        if(!(PlungeFeed is >0 and <=100_000))throw CadMessage.Failure("CamToolPlungeFeedRange","The plunge feed must be more than 0 and at most 100000 mm/min.");
         if(Kind==CamToolKind.EndMill?TipAngleDegrees!=180:!double.IsFinite(TipAngleDegrees)||TipAngleDegrees is <60 or >170)
-            throw new CadValidationException("A flat end mill has a tip angle of 180 degrees; a drill between 60 and 170 degrees.");
+            throw CadMessage.Failure("CamToolTipAngleRange","A flat end mill has a tip angle of 180 degrees; a drill between 60 and 170 degrees.");
     }
 }
 
@@ -61,7 +64,9 @@ public sealed record CamHeight(CamHeightKind Kind,double Offset=0,[property:Json
     public void Validate(DocumentId document)
     {
         CadGuard.Finite(Offset);
-        if(!Enum.IsDefined(Kind)||Math.Abs(Offset)>100_000||Kind==CamHeightKind.Face!=Face is not null)throw new CadValidationException("Invalid machining height.");
+        if(!Enum.IsDefined(Kind)||Kind!=CamHeightKind.Face&&Face is not null)throw new CadValidationException("Invalid machining height.");
+        if(Math.Abs(Offset)>100_000)throw CadMessage.Failure("CamHeightRange","A height offset must stay within ±100000 mm.");
+        if(Kind==CamHeightKind.Face&&Face is null)throw CadMessage.Failure("CamHeightFaceRequired","Choose the face the height is taken from.");
         Face?.Validate(document);
     }
 }
@@ -104,22 +109,25 @@ public sealed record CamOperation(Guid Id,string Name,CamOperationKind Kind,Guid
 
     public void Validate(DocumentId document)
     {
-        if(Id==Guid.Empty||ToolId==Guid.Empty)throw new CadValidationException("A machining operation needs an identity and a tool.");
-        CadGuard.Name(Name);if(Name.Length>80)throw new CadValidationException("An operation name has at most 80 characters.");
+        if(Id==Guid.Empty)throw new CadValidationException("A machining operation needs an identity.");
+        if(ToolId==Guid.Empty)throw CadMessage.Failure("CamOperationNoTool","The operation needs a tool.");
+        if(string.IsNullOrWhiteSpace(Name)||Name.Length>80)throw CadMessage.Failure("CamOperationNameLength","An operation name has 1 to 80 characters.");
         if(!Enum.IsDefined(Kind)||!Enum.IsDefined(Side)||!Enum.IsDefined(Entry)||Faces.IsDefault||Faces.Length>MaxFaces||Faces.Any(f=>f is null)||Faces.Distinct().Count()!=Faces.Length)
             throw new CadValidationException("Invalid machining operation.");
         foreach(var face in Faces)face.Validate(document);
         Chain?.Validate();
         if(Chain is not null&&(Kind!=CamOperationKind.Contour||!Faces.IsEmpty))throw new CadValidationException("Only a contour takes a sketch chain, and then no face.");
-        if(Chain is null&&Faces.IsEmpty||Kind!=CamOperationKind.Drill&&Faces.Length>1)throw new CadValidationException("A contour or pocket works on one face (or a sketch chain); drilling on at least one hole.");
+        if(Chain is null&&Faces.IsEmpty||Kind!=CamOperationKind.Drill&&Faces.Length>1)
+            throw CadMessage.Failure("CamOperationGeometryRequired","A contour or pocket works on one face (or a sketch chain); drilling on at least one hole.");
         (Top??throw new CadValidationException("Missing machining height.")).Validate(document);(Bottom??throw new CadValidationException("Missing machining height.")).Validate(document);
         CadGuard.Finite(StepDown,StepOver,StockSide,StockFloor,RampAngleDegrees,ChordTolerance);
-        if(Kind==CamOperationKind.Drill?StepDown is <0 or >1000:StepDown is <0.001 or >1000)throw new CadValidationException("The step down must be between 0.001 and 1000 mm (0 for a drill without pecking).");
-        if(Kind==CamOperationKind.Drill&&StepDown is >0 and <0.01)throw new CadValidationException("The peck depth must be at least 0.01 mm.");
-        if(Kind==CamOperationKind.Pocket&&StepOver is <0.001 or >1000)throw new CadValidationException("The step over must be between 0.001 and 1000 mm.");
-        if(StockSide is <0 or >100||StockFloor is <0 or >100)throw new CadValidationException("The stock to leave must be between 0 and 100 mm.");
-        if(RampAngleDegrees is <0.1 or >45)throw new CadValidationException("The ramp angle must be between 0.1 and 45 degrees.");
-        if(ChordTolerance is <0.0005 or >1)throw new CadValidationException("The chord tolerance must be between 0.0005 and 1 mm.");
+        if(Kind==CamOperationKind.Drill?StepDown is <0 or >1000:StepDown is <0.001 or >1000)
+            throw CadMessage.Failure("CamStepDownRange","The step down must be between 0.001 and 1000 mm (0 for a drill without pecking).");
+        if(Kind==CamOperationKind.Drill&&StepDown is >0 and <0.01)throw CadMessage.Failure("CamPeckDepthMinimum","The peck depth must be at least 0.01 mm.");
+        if(Kind==CamOperationKind.Pocket&&StepOver is <0.001 or >1000)throw CadMessage.Failure("CamStepOverRange","The step over must be between 0.001 and 1000 mm.");
+        if(StockSide is <0 or >100||StockFloor is <0 or >100)throw CadMessage.Failure("CamStockToLeaveRange","The stock to leave must be between 0 and 100 mm.");
+        if(RampAngleDegrees is <0.1 or >45)throw CadMessage.Failure("CamRampAngleRange","The ramp angle must be between 0.1 and 45 degrees.");
+        if(ChordTolerance is <0.0005 or >1)throw CadMessage.Failure("CamChordToleranceRange","The chord tolerance must be between 0.0005 and 1 mm.");
         Generated?.Validate();
     }
     /// <summary>All face references of the operation, for the freshness check.</summary>
@@ -136,7 +144,7 @@ public sealed record CamStock(double SideX,double SideY,double Top,double Bottom
     public void Validate()
     {
         CadGuard.Finite(SideX,SideY,Top,Bottom);
-        if(new[]{SideX,SideY,Top,Bottom}.Any(m=>m is <0 or >10_000))throw new CadValidationException("Stock margins must be between 0 and 10000 mm.");
+        if(new[]{SideX,SideY,Top,Bottom}.Any(m=>m is <0 or >10_000))throw CadMessage.Failure("CamStockMarginRange","Stock margins must be between 0 and 10000 mm.");
     }
 }
 
@@ -148,13 +156,14 @@ public sealed record CamSetup(Guid Id,string Name,BodyId Body,RigidTransform3d F
     public void Validate(DocumentId document)
     {
         if(Id==Guid.Empty)throw new CadValidationException("A machining setup needs an identity.");
-        CadGuard.Name(Name);if(Name.Length>80)throw new CadValidationException("A setup name has at most 80 characters.");
+        if(string.IsNullOrWhiteSpace(Name)||Name.Length>80)throw CadMessage.Failure("CamSetupNameLength","A setup name has 1 to 80 characters.");
         CadGuard.Id(Body);Frame.Validate();(Stock??throw new CadValidationException("Missing stock.")).Validate();
-        CadGuard.Positive(SafeHeight,RetractHeight,RapidRate);
         var t=Frame.Translation;
-        if(Math.Abs(t.X)>1_000_000||Math.Abs(t.Y)>1_000_000||Math.Abs(t.Z)>1_000_000)throw new CadValidationException("The work origin must stay within ±1,000,000 mm.");
-        if(RetractHeight<0.1||SafeHeight<RetractHeight||SafeHeight>10_000||RapidRate>1_000_000)
-            throw new CadValidationException("The retract height must be at least 0.1 mm above the stock and not above the safe height (≤ 10000 mm).");
+        if(Math.Abs(t.X)>1_000_000||Math.Abs(t.Y)>1_000_000||Math.Abs(t.Z)>1_000_000)throw CadMessage.Failure("CamOriginRange","The work origin must stay within ±1,000,000 mm.");
+        if(!(RetractHeight>=0.1&&SafeHeight>=RetractHeight))
+            throw CadMessage.Failure("CamRetractRange","The retract height must be at least 0.1 mm above the stock and not above the safe height.");
+        if(!(SafeHeight<=10_000))throw CadMessage.Failure("CamSafeHeightRange","The safe height must be at most 10000 mm above the stock.");
+        if(!(RapidRate is >0 and <=1_000_000))throw CadMessage.Failure("CamRapidRateRange","The rapid rate must be more than 0 and at most 1000000 mm/min.");
         if(Operations.IsDefault||Operations.Length>200||Operations.Any(o=>o is null)||Operations.Select(o=>o.Id).Distinct().Count()!=Operations.Length)throw new CadValidationException("Invalid machining operations.");
         foreach(var o in Operations)o.Validate(document);
     }
@@ -174,15 +183,15 @@ public sealed record CamBook(ImmutableArray<CamTool> Tools,ImmutableArray<CamSet
     {
         if(Tools.IsDefault||Setups.IsDefault||Tools.Length>500||Setups.Length>64||Tools.Any(t=>t is null)||Setups.Any(s=>s is null))throw new CadValidationException("Invalid machining data.");
         foreach(var t in Tools)t.Validate();
-        if(Tools.Select(t=>t.Id).Distinct().Count()!=Tools.Length||Tools.Select(t=>t.Number).Distinct().Count()!=Tools.Length)throw new CadValidationException("Tool numbers must be unique.");
+        if(Tools.Select(t=>t.Id).Distinct().Count()!=Tools.Length||Tools.Select(t=>t.Number).Distinct().Count()!=Tools.Length)throw CadMessage.Failure("CamToolNumbersUnique","Tool numbers must be unique.");
         if(Setups.Select(s=>s.Id).Distinct().Count()!=Setups.Length)throw new CadValidationException("Duplicate machining setup.");
         foreach(var s in Setups)
         {
             s.Validate(document);
             foreach(var o in s.Operations)
             {
-                if(Tool(o.ToolId) is not {} tool)throw new CadValidationException("A machining operation uses a tool that is not in the table.");
-                if((tool.Kind==CamToolKind.Drill)!=(o.Kind==CamOperationKind.Drill))throw new CadValidationException("Drilling needs a drill; contours and pockets need an end mill.");
+                if(Tool(o.ToolId) is not {} tool)throw CadMessage.Failure("CamOperationToolMissing","A machining operation uses a tool that is not in the table.");
+                if((tool.Kind==CamToolKind.Drill)!=(o.Kind==CamOperationKind.Drill))throw CadMessage.Failure("CamToolKindMismatch","Drilling needs a drill; contours and pockets need an end mill.");
             }
         }
     }

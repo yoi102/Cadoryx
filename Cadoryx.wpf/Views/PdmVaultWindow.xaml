@@ -63,7 +63,7 @@
        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultTime}}" Binding="{Binding Time,StringFormat=yyyy-MM-dd HH:mm:ss}" Width="Auto"/>
        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultAuthor}}" Binding="{Binding Author}" Width="Auto"/>
        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultComment}}" Binding="{Binding Comment}" Width="*"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultSize}}" Binding="{Binding Length}" Width="Auto"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultSize}}" Binding="{Binding Size,Mode=OneWay}" SortMemberPath="Length" Width="Auto"/>
        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultWriter}}" Binding="{Binding Writer}" Width="Auto"/>
        <DataGridTextColumn Header="SHA-256" Binding="{Binding Sha256}" Width="120"/>
       </DataGrid.Columns>

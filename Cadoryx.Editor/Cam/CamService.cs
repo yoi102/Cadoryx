@@ -10,6 +10,7 @@ using Cadoryx.Db.Sketches;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Topology;
+using Cadoryx.Lang.Strings;
 
 namespace Cadoryx.Editor.Cam;
 
@@ -27,22 +28,22 @@ public static class CamService
     /// <summary>An island stands at a level when its top is higher than the level by more than this (mm).</summary>
     public const double IslandTolerance=1e-9;
 
-    /// <summary>Why the operation cannot be generated from the current document; empty when every reference is current.</summary>
+    /// <summary>Why the operation cannot be generated from the current document, in the language of the interface; empty when every reference is current.</summary>
     public static ImmutableArray<string> Problems(DocumentSnapshot doc,CamSetup setup,CamOperation op)
     {
-        if(!doc.Bodies.TryGetValue(setup.Body,out var body))return [Successors(doc,setup.Body).Length>0?"The machined body was replaced by a later feature; update the references.":"The machined body no longer exists."];
+        if(!doc.Bodies.TryGetValue(setup.Body,out var body))return [Successors(doc,setup.Body).Length>0?Strings.CamProblemBodyReplaced:Strings.CamProblemBodyMissing];
         var result=ImmutableArray.CreateBuilder<string>();
-        if(body.Geometry.Kind!=BodyKind.Solid)result.Add("The machined body is not one solid.");
-        if(body.Producer is not {} producer||!doc.Features.TryGetValue(producer,out var feature)||feature.IsStale)result.Add("The feature that made the body is missing or not up to date.");
+        if(body.Geometry.Kind!=BodyKind.Solid)result.Add(Strings.CamProblemNotSolid);
+        if(body.Producer is not {} producer||!doc.Features.TryGetValue(producer,out var feature)||feature.IsStale)result.Add(Strings.CamProblemFeatureStale);
         int n=0;
-        foreach(var face in op.Faces){n++;if(!face.IsCurrent(body))result.Add($"Face {n} belongs to an earlier version of the body; choose it again or update the references.");}
-        if(op.Top.Face is {} top&&!top.IsCurrent(body))result.Add("The face of the top height belongs to an earlier version of the body.");
-        if(op.Bottom.Face is {} bottom&&!bottom.IsCurrent(body))result.Add("The face of the bottom height belongs to an earlier version of the body.");
+        foreach(var face in op.Faces){n++;if(!face.IsCurrent(body))result.Add(string.Format(CultureInfo.CurrentCulture,Strings.CamProblemFaceStaleFormat,n));}
+        if(op.Top.Face is {} top&&!top.IsCurrent(body))result.Add(Strings.CamProblemTopFaceStale);
+        if(op.Bottom.Face is {} bottom&&!bottom.IsCurrent(body))result.Add(Strings.CamProblemBottomFaceStale);
         if(op.Chain is {} chain)
         {
-            if(!doc.Sketches.TryGetValue(chain.Sketch,out var sketch))result.Add("The sketch of the contour no longer exists.");
-            else if(sketch.PartId!=body.PartId)result.Add("The sketch of the contour belongs to another part.");
-            else if(sketch.Revision!=chain.Revision)result.Add("The sketch of the contour has changed; choose the chain again or update the references.");
+            if(!doc.Sketches.TryGetValue(chain.Sketch,out var sketch))result.Add(Strings.CamProblemSketchMissing);
+            else if(sketch.PartId!=body.PartId)result.Add(Strings.CamProblemSketchOtherPart);
+            else if(sketch.Revision!=chain.Revision)result.Add(Strings.CamProblemSketchChanged);
         }
         return result.ToImmutable();
     }

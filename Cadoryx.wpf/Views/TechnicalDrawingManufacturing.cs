@@ -30,7 +30,7 @@ public partial class TechnicalDrawingWindow
     private DrawingWeldDetail? ReadWeld()
     {
         var detail=new DrawingWeldDetail(((WeldChoice<DrawingWeldKind>)WeldKindChoice.SelectedItem).Kind,((WeldChoice<DrawingWeldSide>)WeldSideChoice.SelectedItem).Kind,
-            Optional(WeldCount) is {} n?n==Math.Floor(n)&&n is >=1 and <=9999?(int)n:throw new CadValidationException("Enter a valid number."):null,Optional(WeldLength),Optional(WeldPitch),
+            Optional(WeldCount) is {} n?n==Math.Floor(n)&&n is >=1 and <=9999?(int)n:throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,Strings.DrawingNumberInvalidFormat,FieldName(WeldCount))):null,Optional(WeldLength),Optional(WeldPitch),
             WeldField.IsChecked==true,((WeldChoice<DrawingWeldContour>)WeldContourChoice.SelectedItem).Kind,WeldTail.Text.Trim());
         return detail==new DrawingWeldDetail()?null:detail;
     }
@@ -86,7 +86,7 @@ public partial class TechnicalDrawingWindow
     {
         var parts=PrintOffset.Text.Split(';',StringSplitOptions.TrimEntries);
         if(parts.Length!=2||!double.TryParse(parts[0],NumberStyles.Float,CultureInfo.CurrentCulture,out double x)||!double.TryParse(parts[1],NumberStyles.Float,CultureInfo.CurrentCulture,out double y))
-            throw new CadValidationException("Enter a valid number.");
+            throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,Strings.DrawingNumberInvalidFormat,FieldName(PrintOffset)));
         var chosen=(PrintScaleItem)PrintScaleChoice.SelectedItem;var area=dialog.PrintQueue.GetPrintCapabilities(dialog.PrintTicket).PageImageableArea;
         double mm=DrawingSheetCanvas.PixelsPerMm;
         return new(chosen.Percent??100,chosen.Percent is null,x,y,dialog.PrintableAreaWidth/mm,dialog.PrintableAreaHeight/mm,

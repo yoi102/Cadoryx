@@ -17,6 +17,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.IO.Drawings;
+using Cadoryx.Lang.Strings;
 
 namespace Cadoryx.wpf.Views;
 
@@ -235,9 +236,32 @@ public partial class TechnicalDrawingWindow
         return $"{instance?.Name??datum.Path.Slots[^1].Value.ToString("N")[..8]} · {datum.Geometry} · #{datum.FullTopologyIndex}";
     }
     private static double Number(TextBox box)=>double.TryParse(box.Text,NumberStyles.Float,CultureInfo.CurrentCulture,out var n)?n:
-        throw new CadValidationException("Enter a valid number.");
+        throw new CadValidationException(FieldName(box) is {Length:>0} name?string.Format(CultureInfo.CurrentCulture,Strings.DrawingNumberInvalidFormat,name):Strings.DrawingNumberInvalid);
+    /// <summary>A scale as a number (0.5) or as a ratio of drawing to model (1:2).</summary>
+    private static double Scale(TextBox box)
+    {
+        var parts=box.Text.Replace('：',':').Split(':',StringSplitOptions.TrimEntries);
+        double value=parts.Length==2&&double.TryParse(parts[0],NumberStyles.Float,CultureInfo.CurrentCulture,out var drawing)&&
+            double.TryParse(parts[1],NumberStyles.Float,CultureInfo.CurrentCulture,out var model)&&model!=0?drawing/model:
+            parts.Length==1&&double.TryParse(parts[0],NumberStyles.Float,CultureInfo.CurrentCulture,out var plain)?plain:double.NaN;
+        return double.IsFinite(value)&&value>0?value:throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,Strings.DrawingScaleInvalidFormat,FieldName(box)));
+    }
+    /// <summary>
+    /// What a box holds, for a refusal that names it: the label above the box (or above its row of boxes) and the box's own name or tooltip.
+    /// </summary>
+    internal static string FieldName(TextBox box)
+    {
+        string? own=System.Windows.Automation.AutomationProperties.GetName(box) is {Length:>0} name?name:box.ToolTip as string;
+        string? label=null;FrameworkElement node=box;
+        for(int up=0;up<2&&label is null&&node.Parent is Panel panel;up++,node=panel)
+        {
+            int at=panel.Children.IndexOf(node);
+            if(at>0&&panel.Children[at-1] is TextBlock {Text.Length:>0} text)label=text.Text;
+        }
+        return label is null?own??"":own is null||label.Contains(own,StringComparison.CurrentCulture)?label:label+" · "+own;
+    }
     private uint ColorValue()=>uint.TryParse(DimensionColor.Text.Trim().TrimStart('#'),NumberStyles.HexNumber,
-        CultureInfo.InvariantCulture,out var value)?value:throw new CadValidationException("Enter an eight-digit ARGB color.");
+        CultureInfo.InvariantCulture,out var value)?value:throw new CadValidationException(Strings.DrawingColorInvalid);
     private (TechnicalDrawingSheet Sheet,int Number,int Count)? shownPage;
     /// <summary>A broken-out outline being clicked corner by corner on the selected view (shown on the page while drawn).</summary>
     private DrawingBreakOutlineSketch? outlineSketch;
@@ -359,16 +383,16 @@ public partial class TechnicalDrawingWindow
         InspectorTabs.SelectedIndex=1;
         try
         {
-            var kind=((ViewChoice)KindChoice.SelectedItem).Kind;
+            var choice=(ViewChoice)KindChoice.SelectedItem;var kind=choice.Kind;
             var center=new Point2d(string.IsNullOrWhiteSpace(ViewX.Text)?sheet.WidthMm/2:Number(ViewX),
                 string.IsNullOrWhiteSpace(ViewY.Text)?sheet.HeightMm/2:Number(ViewY));
-            var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Number(ViewScale);
+            var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Scale(ViewScale);
             Guid? parent=kind==DrawingViewKind.Detail||LinkParentCheck.IsChecked==true?
-                View?.Id??throw new CadValidationException("Select a parent drawing view."):null;
+                View?.Id??throw new CadValidationException(Strings.DrawingParentViewRequired):null;
             Vector3d? normal=kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut?
                 new Vector3d(Number(NormalX),Number(NormalY),Number(NormalZ)).Normalized():null;
             await ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),
-                $"{kind} {sheet.Views.Length+1}",kind,center,scale,document.Selection.Occurrence,
+                $"{choice.Name} {sheet.Views.Length+1}",kind,center,scale,document.Selection.Occurrence,
                 parentView:parent,sectionNormal:normal,sectionOffsetMm:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Number(SectionOffset):0,
                 detailCenter:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?new(Number(DetailX),Number(DetailY)):null,
                 detailRadius:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Number(DetailRadius):0,
@@ -394,7 +418,7 @@ public partial class TechnicalDrawingWindow
         try
         {
             if(Sheet is not {} sheet||View is not {} view)return;
-            await ExecuteAsync(TechnicalDrawingCommands.EditView(sheet.Id,view.Id,new(Number(ViewX),Number(ViewY)),Number(ViewScale)));
+            await ExecuteAsync(TechnicalDrawingCommands.EditView(sheet.Id,view.Id,new(Number(ViewX),Number(ViewY)),Scale(ViewScale)));
             // A broken-out view also takes its break from the boxes: the outline when one is typed, else the circle.
             if(view.Kind==DrawingViewKind.BrokenOut)
             {

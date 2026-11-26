@@ -68,18 +68,19 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
                 <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tool}" Value="Fillet"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding Tool}" Value="FilletCorners"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                 <TextBlock Text="{I18N {x:Static r:LangKeys.FilletRadius}}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <mah:NumericUpDown x:Name="FilletRadiusInput" Width="90" Value="{Binding FilletRadius}"/>
+                <mah:NumericUpDown x:Name="FilletRadiusInput" Width="90" Minimum="0.001" Value="{Binding FilletRadius}"/>
                 <Button x:Name="ApplyFilletButton" Content="{I18N {x:Static r:LangKeys.ApplyFillet}}" Command="{Binding ApplyFilletCommand}" Margin="6,0,0,0"/>
                 <CheckBox x:Name="ConstrainRadiusCheck" Content="{I18N {x:Static r:LangKeys.ConstrainArcRadius}}" IsChecked="{Binding ConstrainFilletRadius}" Margin="6,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
                 <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tool}" Value="Chamfer"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding Tool}" Value="ChamferCorners"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                 <TextBlock Text="{I18N {x:Static r:LangKeys.ChamferDistances}}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <mah:NumericUpDown x:Name="ChamferDistanceAInput" Width="85" Value="{Binding ChamferDistanceA}"/>
-                <mah:NumericUpDown x:Name="ChamferDistanceBInput" Width="85" Value="{Binding ChamferDistanceB}" Margin="4,0,0,0"/>
+                <mah:NumericUpDown x:Name="ChamferDistanceAInput" Width="85" Minimum="0.001" Value="{Binding ChamferDistanceA}"/>
+                <mah:NumericUpDown x:Name="ChamferDistanceBInput" Width="85" Minimum="0.001" Value="{Binding ChamferDistanceB}" Margin="4,0,0,0"/>
                 <Button x:Name="ApplyChamferButton" Content="{I18N {x:Static r:LangKeys.ApplyChamfer}}" Command="{Binding ApplyChamferCommand}" Margin="6,0,0,0"/>
             </StackPanel>
-            <mah:NumericUpDown Width="90" Value="{Binding GridStep}" Minimum="0.001" Maximum="100000"/>
+            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchGridStep}}" VerticalAlignment="Center" Margin="10,0,6,0"/>
+            <mah:NumericUpDown x:Name="GridStepInput" Width="90" Value="{Binding GridStep}" Minimum="0.001" Maximum="100000" ToolTip="{I18N {x:Static r:LangKeys.SketchGridStepHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.SketchGridStep}}"/>
             <Button Content="{I18N {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="10,0"/>
             <Button x:Name="ImportDxfButton" Content="{I18N {x:Static r:LangKeys.SketchImportDxf}}" Click="OnImportDxf" Margin="0,0,10,0"/>
             <Button x:Name="UndoButton" Content="{I18N {x:Static r:LangKeys.Undo}}" Command="{Binding UndoCommand}" Margin="0,0,8,0"/>
