@@ -48,6 +48,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
   - 测完强制结束、卸载，安装目录删除；用户的 `toolbox-layout.json`、`application-settings.json` 和资源缓存这次都没有变化。
 
 - 2026-11-27：运行 `installer-20261127-001` 用 master `3e96c858` 重建 0.7.23 MSI（含功能和界面检查一轮的全部改动），682 个文件解包一致；`verify-installer.ps1` 本机按用户安装第 4 次通过（哈希、开始菜单与卸载登记、冒烟、0 绑定错误、卸载干净）。前 3 次的失败和原因见[恢复计划第 9 节](AF_RESUME_PLAN.md)。
+- 2026-11-27：动画检查改为等动画结束后，运行 `installer-20261127-002`（提交 `1eb7afb6`）重建，682 个文件一致，本机按用户安装验证连续 3 次通过；清理计划 0 目标。
 
 ## 签名与时间戳
 
