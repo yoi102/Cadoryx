@@ -975,6 +975,7 @@ public sealed partial class OcctViewport : ICadViewport
         RefreshHandlesForCamera();CacheGraphicsState();
         bool selectionGesture=button==0&&(selectionClick||rectangleSelection);selectionClick=false;
         if(!selectionGesture)return;
+        if(!rectangleSelection&&!reviewMeasurementInteraction&&TryPickControlPoint(x,y))return;
         if(reviewMeasurementInteraction)
         {
             if(pointMeasurementMode!=ViewportMeasurementMode.Body){PickMeasurementPoint(selected,x,y);return;}
@@ -1112,6 +1113,7 @@ public sealed partial class OcctViewport : ICadViewport
             SetSolidHandles(recipe,solidHandleOccurrence);
         if(showSectionPlanes&&sectionDrag is null)RebuildSectionOverlays();
         if(measurementOverlayPoints.Length>0)RebuildMeasurementOverlays();
+        if(controlPoints.Length>0)RebuildControlPointOverlays();
     }
     public void SaveScreenshot(string path)=>viewer.SaveScreenshot(path,overwrite:true);
     public (int X,int Y) WorldToScreen(Vector3d point)
@@ -1132,6 +1134,7 @@ public sealed partial class OcctViewport : ICadViewport
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();
         RunCleanup(ClearSectionOverlays,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
+        RunCleanup(ClearControlPointOverlays,ref failure);
         RunCleanup(ClearSketchOverlays,ref failure);
         RunCleanup(ResetMeasurementCapture,ref failure);
         DisposeOwnedResource(preview,ref failure);preview=null;DisposeOwnedResource(previewShape,ref failure);previewShape=null;
