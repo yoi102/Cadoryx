@@ -25,4 +25,7 @@ public abstract class CadToolboxViewModelBase : ObservableToolboxBase
     }
 
     public string ContentId => Id;
+
+    /// <summary>The dock header follows a language change.</summary>
+    protected void Retitle(string title) { Title = title; ToolTipText = title; }
 }

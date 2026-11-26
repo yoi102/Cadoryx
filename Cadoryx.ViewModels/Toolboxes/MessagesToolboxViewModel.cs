@@ -27,4 +27,5 @@ public partial class MessagesToolboxViewModel : CadToolboxViewModelBase
 
     public ReadOnlyObservableCollection<CadMessageEntry> Messages { get; }
     public CommunityToolkit.Mvvm.Input.IRelayCommand ClearCommand {get;}
+    public void RefreshLanguage() => Retitle(Strings.Messages);
 }

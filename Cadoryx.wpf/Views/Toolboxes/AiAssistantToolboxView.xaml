@@ -3,7 +3,10 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
  xmlns:ai="clr-namespace:Cadoryx.AI.Contracts;assembly=Cadoryx.AI.Contracts"
- xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang">
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:AiAssistantToolboxViewModel}">
  <Grid Margin="8,6">
   <Grid.Resources><BooleanToVisibilityConverter x:Key="BoolVisibility"/></Grid.Resources>
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -20,9 +23,9 @@
            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
            VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/></Style></ListBox.ItemContainerStyle>
-   <ListBox.ItemTemplate><DataTemplate>
+   <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:CadChatEntry}">
     <Border x:Name="Card" Margin="3,3" Padding="9,7" CornerRadius="6" Background="#12000000">
-     <StackPanel><TextBlock Text="{Binding Role}" FontSize="11" Opacity="0.65" Margin="0,0,0,3"/>
+     <StackPanel><TextBlock Text="{Binding RoleLabel}" FontSize="11" Opacity="0.65" Margin="0,0,0,3"/>
       <TextBox Text="{Binding Content,Mode=OneWay}" TextWrapping="Wrap" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0"/></StackPanel>
     </Border>
     <DataTemplate.Triggers>
@@ -37,9 +40,10 @@
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding Attachments}" Margin="0,0,0,5"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-    <ItemsControl.ItemTemplate><DataTemplate><Border Margin="0,0,5,3" Padding="5" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
+    <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:CadChatAttachment}"><Border Margin="0,0,5,3" Padding="5" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
      <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}" MaxWidth="135" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
       <Button Content="×" Width="22" Height="22" Padding="0" Style="{StaticResource MaterialDesignFlatButton}"
+       ToolTip="{I18N {x:Static r:LangKeys.AiRemoveAttachment}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.AiRemoveAttachment}}"
        Command="{Binding DataContext.RemoveAttachmentCommand,RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate>
    </ItemsControl>
    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Height="2" IsIndeterminate="True" Visibility="{Binding IsBusy,Converter={StaticResource BoolVisibility}}"/>

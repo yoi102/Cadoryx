@@ -84,13 +84,14 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             if(cancel.IsCancellationRequested||document!=doc||doc.Session.Snapshot.StateId!=snapshot.StateId)return;
             searchState=snapshot.StateId;
             foreach(var hit in result.Hits)SearchResults.Add(hit);
-            searchTruncated=result.Truncated;RefreshLanguage();ShowSearchResults=result.Hits.Count>0;
+            searchTruncated=result.Truncated;RefreshSearchSummary();ShowSearchResults=result.Hits.Count>0;
         }
         catch(OperationCanceledException){}
         catch(Exception ex){doc.Report(ex);}
         finally{if(ReferenceEquals(searchCancellation,cancel))searchCancellation=null;}
     }
-    public void RefreshLanguage()=>SearchSummary=searchState is null?"":string.Format(
+    public void RefreshLanguage(){Retitle(Strings.Model);RefreshSearchSummary();}
+    private void RefreshSearchSummary()=>SearchSummary=searchState is null?"":string.Format(
         Strings.ResourceManager.GetString(searchTruncated?"ModelSearchLimitedFormat":"ModelSearchCountFormat",Strings.Culture)!,SearchResults.Count);
     [RelayCommand] private void LocateSearchResult()
     {

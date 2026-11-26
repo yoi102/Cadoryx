@@ -188,13 +188,13 @@ public sealed class WorkspaceAgentTests
         };
         assistant.UserInput = "Create a document then a box"; await assistant.SendCommand.ExecuteAsync(null);
         Assert.Single(f.Active!.Session.Snapshot.Bodies); Assert.Equal(0, codex.Resets);
-        Assert.Contains(assistant.Messages, m => m.Role == "User"); Assert.Equal("Ready", assistant.ConnectionStatus);
+        Assert.Contains(assistant.Messages, m => m.Role == "User"); Assert.Equal(Cadoryx.Lang.Strings.Strings.Ready, assistant.ConnectionStatus);
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         runner.Run = async (_, token) => { started.SetResult(); await Task.Delay(Timeout.Infinite, token); };
         assistant.UserInput = "Wait"; var pending = assistant.SendCommand.ExecuteAsync(null); await started.Task;
         f.SetActive(null); await pending; Assert.Equal(1, codex.Resets);
-        Assert.Single(assistant.Messages); Assert.Equal("No active document.", assistant.Messages[0].Content);
-        Assert.Equal("Ready", assistant.ConnectionStatus);
+        Assert.Single(assistant.Messages); Assert.Equal(Cadoryx.Lang.Strings.Strings.NoActiveDocument, assistant.Messages[0].Content);
+        Assert.Equal(Cadoryx.Lang.Strings.Strings.Ready, assistant.ConnectionStatus);
     }
 
     [Theory]

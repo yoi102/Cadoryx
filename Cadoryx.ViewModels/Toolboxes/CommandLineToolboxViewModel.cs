@@ -10,7 +10,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
-public sealed record CadTerminalEntry(DateTime Timestamp, string Kind, string Text);
+/// <summary>A line of the command panel. Kind (Info, Action, Input, Output, Warning, Error) is a key; KindLabel is what the panel shows.</summary>
+public sealed record CadTerminalEntry(DateTime Timestamp, string Kind, string Text)
+{
+    public string KindLabel => Strings.ResourceManager.GetString("TerminalKind" + Kind, Strings.Culture) ?? Kind;
+}
 
 public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
 {
@@ -38,7 +42,7 @@ public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
         log.MessageAdded += OnMessageAdded;
         Icon = icons.CommandLine;
         Shortcut = "Ctrl+Oem3";
-        Add("Info", "Type HELP to see available commands.");
+        Add("Info", Strings.TerminalHelpHint);
     }
 
     public void Bind(CadDocumentViewModel? value)
@@ -48,10 +52,17 @@ public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
         if (document is not null) document.Session.CommandCommitted -= OnCommandCommitted;
         document = value;
         if (document is not null) document.Session.CommandCommitted += OnCommandCommitted;
-        Add("Info", value is null ? "No active document." : $"Active document: {value.Session.Snapshot.Name}");
+        Add("Info", value is null ? Strings.NoActiveDocument : string.Format(Strings.ActiveDocumentFormat, value.Session.Snapshot.Name));
     }
 
     public void RecordAction(string text) => Add("Action", text);
+
+    /// <summary>The header and the type column of the lines follow a language change; the lines keep their text.</summary>
+    public void RefreshLanguage()
+    {
+        Retitle(Strings.ResourceManager.GetString("CommandTerminal", Strings.Culture) ?? "Commands");
+        for (int i = 0; i < Entries.Count; i++) Entries[i] = Entries[i] with { };
+    }
 
     private void OnCommandCommitted(object? sender, CadDocumentCommandActivity activity)
     {

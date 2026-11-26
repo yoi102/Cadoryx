@@ -22,4 +22,5 @@ public sealed class ModelingToolboxViewModel : CadToolboxViewModelBase
     }
 
     public void Bind(CadDocumentViewModel? value) => Document = value;
+    public void RefreshLanguage() => Retitle(Strings.ModelingParameters);
 }

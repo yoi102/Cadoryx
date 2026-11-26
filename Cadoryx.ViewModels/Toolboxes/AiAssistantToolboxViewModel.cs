@@ -11,7 +11,14 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
-public sealed record CadChatEntry(string Role, string Content);
+/// <summary>A chat line. Role (User, Assistant, System, Tool, Error) is a key; RoleLabel is what the panel shows. A line made from
+/// the resources keeps its key so that it follows a language change.</summary>
+public sealed record CadChatEntry(string Role, string Content)
+{
+    public string RoleLabel => Strings.ResourceManager.GetString("AiRole" + Role, Strings.Culture) ?? Role;
+    internal string? TextKey { get; init; }
+    internal object[] TextArgs { get; init; } = [];
+}
 public sealed record CadChatAttachment(string Name, AiChatContentPart ContentPart);
 
 public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDisposable
@@ -34,9 +41,17 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     private readonly SynchronizationContext? uiContext;
     private int conversationVersion;
     private AiAssistantSettings? settingsDraftBaseline;
-    private string? settingsDraftStatus;
     private string[]? settingsDraftModels;
     private bool restoringSettings;
+    private Func<string>? statusText;
+    private Func<string>? settingsDraftStatusText;
+    private static string T(string key) => Strings.ResourceManager.GetString(key, Strings.Culture) ?? key;
+    private static CadChatEntry SystemEntry(string key, params object[] args) => new("System", string.Format(T(key), args)) { TextKey = key, TextArgs = args };
+    private static CadChatEntry DocumentEntry(CadDocumentViewModel? value) => value is null ? SystemEntry("NoActiveDocument") : SystemEntry("ActiveDocumentFormat", value.Session.Snapshot.Name);
+    private string ProviderName => Provider == AiAssistantProvider.Codex ? "Codex" : "LM Studio";
+    /// <summary>The status line is kept as the way to make it, so a language change can make it again.</summary>
+    private void Status(Func<string> text) { statusText = text; ConnectionStatus = text(); }
+    private void Status(string literal) => Status(() => literal);
     [ObservableProperty] private string userInput = "";
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private string connectionStatus = "";
@@ -66,8 +81,8 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         Provider = settings.Provider; Endpoint = settings.Endpoint; Model = settings.Model;
         CodexExecutablePath = settings.CodexExecutablePath; CodexModel = settings.CodexModel;
         ReasoningEffort = settings.CodexReasoningEffort; EnableCadTools = settings.EnableCadTools;
-        ConnectionStatus = Provider == AiAssistantProvider.Codex ? "Codex" : "LM Studio";
-        Messages.Add(new CadChatEntry("System", "Configure a provider, then ask about the active CAD document. Type HELP in the command toolbox to see available CAD actions."));
+        Status(ProviderName);
+        Messages.Add(SystemEntry("AiWelcome"));
     }
 
     public void Bind(CadDocumentViewModel? value)
@@ -76,15 +91,15 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         if (workspace?.IsTransitioning == true)
         {
             document = value;
-            Messages.Add(new CadChatEntry("System", value is null ? "No active document." : $"Active document: {value.Session.Snapshot.Name}"));
+            Messages.Add(DocumentEntry(value));
             return;
         }
         running?.Cancel(); conversationVersion++; document = value; conversation = new AgentConversation();
         resetTask = codex.ResetConversationAsync();
-        ConnectionStatus = "Ready";
+        Status(() => Strings.Ready);
         Attachments.Clear();
         Messages.Clear();
-        Messages.Add(new CadChatEntry("System", value is null ? "No active document." : $"Active document: {value.Session.Snapshot.Name}"));
+        Messages.Add(DocumentEntry(value));
     }
 
     partial void OnProviderChanged(AiAssistantProvider value)
@@ -94,14 +109,14 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         if (settingsDraftBaseline is not null || restoringSettings) return;
         conversationVersion++; conversation = new AgentConversation();
         if (codex is not null) resetTask = codex.ResetConversationAsync();
-        ConnectionStatus = value == AiAssistantProvider.Codex ? "Codex" : "LM Studio";
+        Status(ProviderName);
     }
 
     public void BeginSettingsEdit()
     {
         if (settingsDraftBaseline is not null) return;
         settingsDraftBaseline = CurrentSettings();
-        settingsDraftStatus = ConnectionStatus;
+        settingsDraftStatusText = statusText;
         settingsDraftModels = Models.ToArray();
     }
 
@@ -115,13 +130,13 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             ApplySettings(baseline);
             Models.Clear();
             foreach (var modelName in settingsDraftModels ?? []) Models.Add(modelName);
-            ConnectionStatus = settingsDraftStatus ?? "";
+            Status(settingsDraftStatusText ?? (() => ""));
         }
         finally
         {
             restoringSettings = false;
             settingsDraftBaseline = null;
-            settingsDraftStatus = null;
+            settingsDraftStatusText = null;
             settingsDraftModels = null;
         }
     }
@@ -146,15 +161,15 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
                 conversation = new AgentConversation();
                 resetTask = codex.ResetConversationAsync();
                 Messages.Clear();
-                Messages.Add(new CadChatEntry("System", "AI connection changed; a new conversation has started."));
+                Messages.Add(SystemEntry("AiConnectionChanged"));
             }
             settingsDraftBaseline = null;
-            settingsDraftStatus = null;
+            settingsDraftStatusText = null;
             settingsDraftModels = null;
-            ConnectionStatus = Provider == AiAssistantProvider.Codex ? "Codex configured" : "LM Studio configured";
+            var configured = ProviderName; Status(() => string.Format(T("AiStatusConfiguredFormat"), configured));
             return true;
         }
-        catch (Exception e) { ConnectionStatus = "Error"; Messages.Add(new CadChatEntry("Error", e.Message)); return false; }
+        catch (Exception e) { Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", e.Message)); return false; }
     }
     private void ApplySettings(AiAssistantSettings settings)
     {
@@ -170,7 +185,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         var cancellation = new CancellationTokenSource();
         modelsCancellation = cancellation;
         var requestedProvider = Provider;
-        IsBusy = true; ConnectionStatus = "Loading models...";
+        IsBusy = true; Status(() => T("AiStatusLoadingModels"));
         try
         {
             var settings = CurrentSettings();
@@ -180,14 +195,14 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             cancellation.Token.ThrowIfCancellationRequested();
             if (requestedProvider != Provider) return;
             Models.Clear(); foreach (var name in available) Models.Add(name);
-            ConnectionStatus = $"{available.Count} models";
+            int count = available.Count; Status(() => string.Format(T("AiModelCountFormat"), count));
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception e)
         {
             if (!cancellation.IsCancellationRequested)
             {
-                ConnectionStatus = e.Message;
+                Status(e.Message);
                 Messages.Add(new CadChatEntry("Error", e.Message));
             }
         }
@@ -228,13 +243,13 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         var settings = CurrentSettings();
         if (settings.Provider == AiAssistantProvider.LmStudio && string.IsNullOrWhiteSpace(settings.Model))
         {
-            ConnectionStatus = "Select an LM Studio model first.";
+            Status(() => T("AiSelectLmStudioModel"));
             return;
         }
         try { store.Save(settings); }
         catch (Exception e)
         {
-            ConnectionStatus = "Error";
+            Status(() => T("AiStatusError"));
             Messages.Add(new CadChatEntry("Error", e.Message));
             return;
         }
@@ -247,7 +262,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         var requestVersion = conversationVersion;
         Messages.Add(new CadChatEntry("User", files.Length == 0 ? prompt :
             $"{prompt}\n{string.Join(", ", files.Select(x => x.Name))}"));
-        running = new CancellationTokenSource(); IsBusy = true; ConnectionStatus = "Thinking...";
+        running = new CancellationTokenSource(); IsBusy = true; Status(() => T("AiStatusThinking"));
         try
         {
             await resetTask;
@@ -259,7 +274,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
                 var result = await codex.RunAsync(new CodexAgentRunRequest(prompt, context, Options(settings), toolset, contentParts),
                     entry => ReportAsync(entry, requestVersion), running.Token);
                 if (result.ResponseWasEmpty && requestVersion == conversationVersion)
-                    Messages.Add(new CadChatEntry("System", "The model returned no text."));
+                    Messages.Add(SystemEntry("AiNoText"));
             }
             else
             {
@@ -269,19 +284,19 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
                     prompt, conversation, settings.ContextWindowTokens, settings.Temperature, toolset),
                     entry => ReportAsync(entry, requestVersion), running.Token);
                 if (result.ResponseWasEmpty && requestVersion == conversationVersion)
-                    Messages.Add(new CadChatEntry("System", "The model returned no text."));
+                    Messages.Add(SystemEntry("AiNoText"));
             }
-            if (requestVersion == conversationVersion) ConnectionStatus = "Ready";
+            if (requestVersion == conversationVersion) Status(() => Strings.Ready);
         }
         catch (OperationCanceledException)
         {
-            if (requestVersion == conversationVersion) { ConnectionStatus = "Stopped"; conversation = new AgentConversation(); }
+            if (requestVersion == conversationVersion) { Status(() => T("AiStatusStopped")); conversation = new AgentConversation(); }
         }
         catch (Exception e)
         {
             if (requestVersion == conversationVersion)
             {
-                ConnectionStatus = "Error"; Messages.Add(new CadChatEntry("Error", e.Message)); conversation = new AgentConversation();
+                Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", e.Message)); conversation = new AgentConversation();
             }
         }
         finally { running?.Dispose(); running = null; IsBusy = false; }
@@ -294,7 +309,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         {
             AgentRunEventKind.AssistantMessage => entry.Content,
             AgentRunEventKind.ToolResult => $"{entry.ToolName}: {entry.Content}",
-            AgentRunEventKind.ContextReduced => "Context was shortened to fit the model window.",
+            AgentRunEventKind.ContextReduced => T("AiContextReduced"),
             AgentRunEventKind.EmptyResponseRetry => Strings.AiEmptyResponseRetry,
             AgentRunEventKind.TruncatedResponseRetry => Strings.AiTruncatedResponseRetry,
             _ => null
@@ -320,5 +335,13 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         settings.CodexExecutablePath, settings.CodexModel, settings.CodexReasoningEffort,
         settings.CodexServiceTier, document?.Session.FilePath is { } path ? Path.GetDirectoryName(path)! : Environment.CurrentDirectory,
         settings.ContextWindowTokens);
+    /// <summary>The header, the status line, the role names and the lines made from the resources follow a language change.</summary>
+    public void RefreshLanguage()
+    {
+        Retitle(T("AiAssistant"));
+        if (statusText is { } status) ConnectionStatus = status();
+        for (int i = 0; i < Messages.Count; i++)
+            Messages[i] = Messages[i] is { TextKey: { } key } entry ? entry with { Content = string.Format(T(key), entry.TextArgs) } : Messages[i] with { };
+    }
     public void Dispose() { running?.Cancel(); running?.Dispose(); modelsCancellation?.Cancel(); }
 }
