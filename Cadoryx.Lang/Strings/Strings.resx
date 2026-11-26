@@ -4636,6 +4636,30 @@
   <data name="GuidedSupportSphere" xml:space="preserve">
     <value>Sphere</value>
   </data>
+  <data name="GuidedSupportFreeform" xml:space="preserve">
+    <value>Copied face</value>
+  </data>
+  <data name="GuidedSupportBody" xml:space="preserve">
+    <value>Copy a face of this body (B-spline, Bézier, revolved, extruded …)</value>
+  </data>
+  <data name="GuidedSupportReadFaces" xml:space="preserve">
+    <value>Read faces</value>
+  </data>
+  <data name="GuidedSupportFace" xml:space="preserve">
+    <value>Face to copy</value>
+  </data>
+  <data name="GuidedSupportCopied" xml:space="preserve">
+    <value>Copied surface: degree {0}×{1}, {2}×{3} control points</value>
+  </data>
+  <data name="GuidedSupportChooseFace" xml:space="preserve">
+    <value>Read the faces of a body and choose the face to copy.</value>
+  </data>
+  <data name="GuidedSupportChooseBody" xml:space="preserve">
+    <value>Choose the body to copy a face from.</value>
+  </data>
+  <data name="GuidedSupportNoFaces" xml:space="preserve">
+    <value>The body has no face with an exact B-spline form.</value>
+  </data>
   <data name="GuidedContinuity" xml:space="preserve">
     <value>Continuity at sections</value>
   </data>
@@ -4655,7 +4679,7 @@
     <value>Tangent at the last section (X, Y, Z in its frame)</value>
   </data>
   <data name="GuidedLoftGuides" xml:space="preserve">
-    <value>Guides: one curve each, from a corner of the first section to the same corner of the last</value>
+    <value>Guides: one curve each, from a corner of the first section through the same corner of every section to the last; with end tangents a guide must leave along them</value>
   </data>
   <data name="GuidedAddLoftGuide" xml:space="preserve">
     <value>Add guide</value>

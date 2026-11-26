@@ -4614,6 +4614,30 @@
   <data name="GuidedSupportSphere" xml:space="preserve">
     <value>球</value>
   </data>
+  <data name="GuidedSupportFreeform" xml:space="preserve">
+    <value>コピーした面</value>
+  </data>
+  <data name="GuidedSupportBody" xml:space="preserve">
+    <value>このボディの面をコピー（B スプライン、ベジェ、回転面、押し出し面 …）</value>
+  </data>
+  <data name="GuidedSupportReadFaces" xml:space="preserve">
+    <value>面を読み取る</value>
+  </data>
+  <data name="GuidedSupportFace" xml:space="preserve">
+    <value>コピーする面</value>
+  </data>
+  <data name="GuidedSupportCopied" xml:space="preserve">
+    <value>コピーした曲面：次数 {0}×{1}、制御点 {2}×{3}</value>
+  </data>
+  <data name="GuidedSupportChooseFace" xml:space="preserve">
+    <value>ボディの面を読み取り、コピーする面を選んでください。</value>
+  </data>
+  <data name="GuidedSupportChooseBody" xml:space="preserve">
+    <value>面をコピーするボディを選んでください。</value>
+  </data>
+  <data name="GuidedSupportNoFaces" xml:space="preserve">
+    <value>このボディには B スプラインで正確に表せる面がありません。</value>
+  </data>
   <data name="GuidedContinuity" xml:space="preserve">
     <value>断面での連続性</value>
   </data>
@@ -4633,7 +4657,7 @@
     <value>最後の断面の接線（断面座標系 X、Y、Z）</value>
   </data>
   <data name="GuidedLoftGuides" xml:space="preserve">
-    <value>ガイド：それぞれ 1 本の曲線、最初の断面の角から最後の断面の同じ角まで</value>
+    <value>ガイド：それぞれ 1 本の曲線、最初の断面の角から各断面の同じ角を通って最後の断面まで。端の接線がある場合、ガイドはその方向に出ること</value>
   </data>
   <data name="GuidedAddLoftGuide" xml:space="preserve">
     <value>ガイドを追加</value>

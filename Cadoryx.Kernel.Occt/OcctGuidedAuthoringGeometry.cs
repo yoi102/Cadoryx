@@ -178,11 +178,13 @@ public sealed partial class OcctGeometryKernel
                 CurvilinearEquivalence=preparedGuide is not null&&options!.GuideScales,Contact=preparedGuide is not null&&options!.GuideScales?GuidedSweepContact.ContactOnBorder:GuidedSweepContact.None,
                 Transition=(GuidedSweepTransition)recipe.Corner,
                 SolidPolicy=recipe.Output==GuidedOutput.Solid?SweepSolidPolicy.RequireSolid:SweepSolidPolicy.Shell,
-                Tolerance3d=GuidedCurveTolerance,ToleranceBoundary=GuidedCurveTolerance
+                Tolerance3d=GuidedCurveTolerance,ToleranceBoundary=GuidedCurveTolerance,
+                // A copied freeform support gives a frame law with many pieces; the approximation needs more of its own.
+                MaximumSegments=options?.Support?.Kind==SweepSupportKind.Freeform?512:64
             },supportFace??preparedGuide,endScale!=1?Cadoryx.NativeOcct.Surfaces.ScalarLawDefinition.Linear(new(0,1),1,endScale):null);
             using var built=plan.Build();
             if(built.Diagnostics.ApproximationError is not {} error||!double.IsFinite(error)||error<0||error>1e-7)
-                throw new CadValidationException("Guided sweep exceeded its native surface approximation bound.");
+                throw new CadValidationException(FormattableString.Invariant($"Guided sweep exceeded its native surface approximation bound (estimated {built.Diagnostics.ApproximationError:G3} mm, allowed 1e-7 mm)."));
             recorder?.Record(GuidedModelingOperation.Sweep,scope,null,null,[preparedSpine!,preparedSection],built.RequireShape(),built.Diagnostics,
                 plan.Options.Tolerance3d,plan.Options.MaximumSegments,plan.Options.MaximumDegree,plan.Options.ToleranceBoundary,plan.Options.ToleranceAngular,plan.Options);
             if(options?.Support is {} on)OcctSweepSupport.Confirm(built.RequireShape(),preparedSpine!,wire,on,token);

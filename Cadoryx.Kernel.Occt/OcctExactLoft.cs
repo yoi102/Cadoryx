@@ -18,7 +18,15 @@ internal static class OcctExactLoft
         public bool IsRational=>Poles.Any(p=>Math.Abs(p[3]-1)>1e-14);
         public double[] At(double t){var basis=Basis(Degree,Knots,Poles.Length,t);var r=new double[4];for(int i=0;i<Poles.Length;i++)if(basis[i]!=0)for(int k=0;k<4;k++)r[k]+=basis[i]*Poles[i][k];return r;}
         public Vector3d Point(double t){var h=At(t);return new(h[0]/h[3],h[1]/h[3],h[2]/h[3]);}
+        private Vector3d Pole(int i)=>new(Poles[i][0]/Poles[i][3],Poles[i][1]/Poles[i][3],Poles[i][2]/Poles[i][3]);
+        /// <summary>The first derivative at the start or the end, from the end poles of the clamped spline.</summary>
+        public Vector3d Derivative(bool end)
+        {
+            int n=Poles.Length;
+            return end?(Pole(n-1)-Pole(n-2))*(Degree/(1-Knots[n-1])*Poles[n-2][3]/Poles[n-1][3]):(Pole(1)-Pole(0))*(Degree/Knots[Degree+1]*Poles[1][3]/Poles[0][3]);
+        }
     }
+    private static double Angle(Vector3d a,Vector3d b)=>Math.Atan2(a.Cross(b).Length,a.Dot(b));
     private static double[] Basis(int degree,double[] knots,int count,double t)
     {
         t=Math.Clamp(t,knots[degree],knots[count]);int span=degree;while(span<count-1&&t>=knots[span+1])span++;
@@ -79,6 +87,19 @@ internal static class OcctExactLoft
     {
         double first=0,last=0;using var curve=global::OCCT.BRep_Tool.Curve(edge,ref first,ref last);
         if(curve.IsNull())throw new CadValidationException("A section edge has no curve.");
+        var result=FromCurve(curve,first,last,reversed);
+        // The conversion is exact: check it against the edge itself.
+        using var adaptor=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
+        foreach(var t in new[]{first,last})
+        {
+            using var p=adaptor.Value(t);var q=result.Point((t==first)!=reversed?0:1);
+            if((new Vector3d(p.X(),p.Y(),p.Z())-q).Length>1e-7)throw new CadValidationException("A section edge changed when written as a B-spline.");
+        }
+        return result;
+    }
+    /// <summary>The piece of a curve between two parameters as a B-spline from 0 to 1 (the native conversion is exact for the curves allowed here).</summary>
+    private static Spline FromCurve(global::OCCT.Handle_Geom_Curve curve,double first,double last,bool reversed)
+    {
         using var trimmed=global::OCCT.Handle_Geom_TrimmedCurve.Create(curve,first,last);using var general=trimmed.AsGeom_Curve();
         using var spline=global::OCCT.GeomConvert.CurveToBSplineCurve(general);
         if(spline.IsNull())throw new CadValidationException("A section edge cannot be written as a B-spline.");
@@ -91,12 +112,10 @@ internal static class OcctExactLoft
             knots.AddRange(Enumerable.Repeat(i==1?0:i==spline.NbKnots()?1:(spline.Knot(i)-a)/(b-a),i==1||i==spline.NbKnots()?degree+1:spline.Multiplicity(i)));
         if(knots.Count!=count+degree+1||spline.Multiplicity(1)!=degree+1)throw new CadValidationException("A section edge has an unclamped B-spline.");
         var result=new Spline(degree,knots.ToArray(),poles);
-        // The conversion is exact: check it against the edge itself.
-        using var adaptor=global::OCCT.Handle_BRepAdaptor_Curve.Create(edge);
         foreach(var t in new[]{first,last})
         {
-            using var p=adaptor.Value(t);var q=result.Point((t==first)!=reversed?0:1);
-            if((new Vector3d(p.X(),p.Y(),p.Z())-q).Length>1e-7)throw new CadValidationException("A section edge changed when written as a B-spline.");
+            using var p=curve.Value(t);var q=result.Point((t==first)!=reversed?0:1);
+            if((new Vector3d(p.X(),p.Y(),p.Z())-q).Length>1e-7)throw new CadValidationException("A loft curve changed when written as a B-spline.");
         }
         return result;
     }
@@ -112,12 +131,6 @@ internal static class OcctExactLoft
             if((result[i].Point(1)-result[(i+1)%result.Count].Point(0)).Length>1e-6)throw new CadValidationException("A loft section is not one closed chain.");
         return result.ToArray();
     }
-    private static Spline FromWire(Shape path)
-    {
-        using var wire=global::OCCT.TopoDSFunctions.Wire(path);using var explorer=new global::OCCT.BRepTools_WireExplorer(wire);
-        using var edge=explorer.Current();return FromEdge(edge,edge.Orientation()==global::OCCT.TopAbs_Orientation.TopAbs_REVERSED);
-    }
-
     /// <summary>One loft channel through its section wires; the guides are wires in space.</summary>
     public static Shape Build(LoftRecipe recipe,IReadOnlyList<Shape> sections,IReadOnlyList<Shape> guides,CancellationToken token)
     {
@@ -126,14 +139,19 @@ internal static class OcctExactLoft
         for(int i=0;i<edges.Length;i++)edges[i]=Forward(edges[i],recipe.Stations[i]);
         for(int i=1;i<edges.Length;i++)edges[i]=Aligned(edges[i],edges[i-1],recipe.Stations[i],recipe.Stations[i-1]);
         var patches=new List<FreeformSurfaceDefinition>();
-        var rails=guides.Count==0?null:Rails(edges[0],edges[1],guides);
+        // With guides the surface is written piece by piece between neighbouring sections; an end tangent becomes the slope of the first or last piece.
+        var t=Parameters(recipe,options.Spacing);
+        Vector3d? start=options.StartTangent is {} a?recipe.Stations[0].Rotation.Rotate(a)*(t[1]-t[0]):null,end=options.EndTangent is {} b?recipe.Stations[^1].Rotation.Rotate(b)*(t[^1]-t[^2]):null;
+        var rails=guides.Count==0?null:Rails(edges,guides,start,end,token);
         for(int j=0;j<count;j++)
         {
             token.ThrowIfCancellationRequested();
             var curves=Compatible(edges.Select(e=>e[j]).ToArray());
             for(int k=0;k<curves[0].Poles.Length;k++)if(curves.Any(c=>Math.Abs(c.Poles[k][3]-curves[0].Poles[k][3])>1e-10))
                 throw new CadValidationException("Matching section edges need the same shape of arc (equal sweep angles), so that they can be joined exactly.");
-            patches.Add(rails is null?Through(curves,recipe,options):Guided(curves[0],curves[1],rails[j],rails[(j+1)%count]));
+            if(rails is null){patches.Add(Through(curves,recipe,options));continue;}
+            for(int k=0;k+1<curves.Length;k++)
+                patches.Add(Guided(curves[k],curves[k+1],rails[k][j],rails[k][(j+1)%count],k==0?start:null,k+2==curves.Length?end:null));
         }
         return Join(patches,edges,recipe.Output,token);
     }
@@ -156,21 +174,94 @@ internal static class OcctExactLoft
         }
         return Enumerable.Range(0,n).Select(k=>edges[(k+best)%n]).ToArray();
     }
-    /// <summary>For every corner its guide, or the straight line.</summary>
-    private static Spline[] Rails(Spline[] first,Spline[] last,IReadOnlyList<Shape> guides)
+    /// <summary>
+    /// For every piece between neighbouring sections and every corner: the piece of its guide, split where the guide passes the corners of the sections, or
+    /// else the line between the corners (with an end tangent the quadratic or cubic that leaves the corner along it).
+    /// </summary>
+    private static Spline[][] Rails(Spline[][] sections,IReadOnlyList<Shape> guides,Vector3d? start,Vector3d? end,CancellationToken token)
     {
-        var rails=new Spline?[first.Length];
+        int corners=sections[0].Length,pieces=sections.Length-1;var rails=new Spline?[pieces][];for(int k=0;k<pieces;k++)rails[k]=new Spline?[corners];
+        var guided=new bool[corners];
         foreach(var shape in guides)
         {
-            var guide=FromWire(shape);
-            int corner=Enumerable.Range(0,first.Length).Where(i=>(first[i].Point(0)-guide.Point(0)).Length<=1e-6).DefaultIfEmpty(-1).First();
-            if(corner<0||(last[corner].Point(0)-guide.Point(1)).Length>1e-6)throw new CadValidationException("A loft guide runs from a corner of the first section to the same corner of the last section.");
-            if(rails[corner] is not null)throw new CadValidationException("Two loft guides start at one corner.");
-            rails[corner]=guide;
+            token.ThrowIfCancellationRequested();
+            using var wire=global::OCCT.TopoDSFunctions.Wire(shape);using var explorer=new global::OCCT.BRepTools_WireExplorer(wire);using var edge=explorer.Current();
+            bool reversed=edge.Orientation()==global::OCCT.TopAbs_Orientation.TopAbs_REVERSED;double first=0,last=0;
+            using var curve=global::OCCT.BRep_Tool.Curve(edge,ref first,ref last);if(curve.IsNull())throw new CadValidationException("A loft guide has no curve.");
+            Vector3d At(double s){using var p=curve.Value(s);return new(p.X(),p.Y(),p.Z());}
+            var from=At(reversed?last:first);
+            int corner=Enumerable.Range(0,corners).Where(i=>(sections[0][i].Point(0)-from).Length<=1e-7).DefaultIfEmpty(-1).First();
+            if(corner<0||(sections[^1][corner].Point(0)-At(reversed?first:last)).Length>1e-7)
+                throw new CadValidationException("A loft guide runs from a corner of the first section to the same corner of the last section.");
+            if(guided[corner])throw new CadValidationException("Two loft guides start at one corner.");
+            guided[corner]=true;
+            // Where the guide passes the same corner of every inner section, in the direction of the loft.
+            var at=new double[sections.Length];at[0]=reversed?last:first;at[^1]=reversed?first:last;
+            for(int k=1;k<pieces;k++)
+            {
+                var c=sections[k][corner].Point(0);using var point=new global::OCCT.gp_Pnt(c.X,c.Y,c.Z);using var projection=new global::OCCT.GeomAPI_ProjectPointOnCurve(point,curve,first,last);
+                double best=double.PositiveInfinity;
+                for(int p=1;p<=projection.NbPoints();p++){double s=projection.Parameter(p),d=(At(s)-c).Length;if(d<best){best=d;at[k]=s;}}
+                if(best>1e-7)throw new CadValidationException(FormattableString.Invariant($"A loft guide misses the corner of section {k+1} by {(double.IsFinite(best)?best:double.NaN):G3} mm; it must pass every section within 1e-7 mm."));
+            }
+            for(int k=0;k<pieces;k++)
+            {
+                if(reversed?at[k+1]>=at[k]:at[k+1]<=at[k])throw new CadValidationException("A loft guide must pass the sections in their order.");
+                rails[k][corner]=reversed?FromCurve(curve,at[k+1],at[k],true):FromCurve(curve,at[k],at[k+1],false);
+            }
         }
-        return rails.Select((r,i)=>r??Line(first[i].Point(0),last[i].Point(0))).ToArray();
+        var result=new Spline[pieces][];
+        for(int k=0;k<pieces;k++)
+        {
+            Vector3d? s=k==0?start:null,e=k==pieces-1?end:null;
+            result[k]=Enumerable.Range(0,corners).Select(i=>rails[k][i] is {} rail?Reparametrized(rail,s,e):Plain(sections[k][i].Point(0),sections[k+1][i].Point(0),s,e)).ToArray();
+        }
+        return result;
     }
-    private static Spline Line(Vector3d a,Vector3d b)=>new(1,[0,0,1,1],[[a.X,a.Y,a.Z,1],[b.X,b.Y,b.Z,1]]);
+    /// <summary>The rail of a corner without a guide: the line, or the Bézier curve that leaves and reaches the corners with the end tangents.</summary>
+    private static Spline Plain(Vector3d a,Vector3d b,Vector3d? start,Vector3d? end)
+    {
+        static double[] H(Vector3d p)=>[p.X,p.Y,p.Z,1];
+        return (start,end) switch
+        {
+            ({} s,{} e)=>new(3,[0,0,0,0,1,1,1,1],[H(a),H(a+s*(1d/3)),H(b-e*(1d/3)),H(b)]),
+            ({} s,null)=>new(2,[0,0,0,1,1,1],[H(a),H(a+s*.5),H(b)]),
+            (null,{} e)=>new(2,[0,0,0,1,1,1],[H(a),H(b-e*.5),H(b)]),
+            _=>new(1,[0,0,1,1],[H(a),H(b)])
+        };
+    }
+    /// <summary>
+    /// The same guide traversed so that it leaves (reaches) its corner with the end tangent itself: its direction must already be that of the tangent, its speed is
+    /// changed by a monotone cubic φ with φ(0)=0, φ(1)=1. L∘φ is a spline of three times the degree with the knots moved to φ⁻¹, written down by matching.
+    /// </summary>
+    private static Spline Reparametrized(Spline rail,Vector3d? start,Vector3d? end)
+    {
+        double a=1,b=1;
+        foreach(var (tangent,atEnd) in new[]{(start,false),(end,true)})
+        {
+            if(tangent is not {} wanted)continue;var d=rail.Derivative(atEnd);double angle=Angle(d,wanted);
+            if(!(d.Length>1e-12)||!(angle<=1e-9))
+                throw new CadValidationException(FormattableString.Invariant($"A loft guide {(atEnd?"reaches the last":"leaves the first")} section {angle:G3} rad away from the {(atEnd?"end":"start")} tangent; guides and end tangents contradict each other."));
+            if(atEnd)b=wanted.Length/d.Length;else a=wanted.Length/d.Length;
+        }
+        if(Math.Abs(a-1)<=1e-12&&Math.Abs(b-1)<=1e-12)return rail;
+        // φ(v)=3v²-2v³+a(v-2v²+v³)+b(v³-v²); its slope c0+c1·v+c2·v² must stay positive.
+        double c0=a,c1=6-4*a-2*b,c2=-6+3*a+3*b;double least=Math.Min(a,b);
+        if(c2>0&&-c1/(2*c2) is >0 and <1)least=Math.Min(least,c0-c1*c1/(4*c2));
+        if(!(least>1e-9))throw new CadValidationException("The end tangent lengths differ too much from the speed of a loft guide to follow the guide exactly.");
+        double Phi(double v)=>v*v*(3-2*v)+a*v*(1-v)*(1-v)+b*v*v*(v-1);
+        double Inverse(double k){double lo=0,hi=1;for(int i=0;i<200&&hi-lo>1e-16;i++){double mid=(lo+hi)/2;if(Phi(mid)<k)lo=mid;else hi=mid;}return(lo+hi)/2;}
+        int degree=3*rail.Degree;
+        if(degree>25)throw new CadValidationException("A loft guide is too complex to follow the end tangents exactly.");
+        double[] knots=[..Enumerable.Repeat(0d,degree+1),..Inner(rail).SelectMany(k=>Enumerable.Repeat(Inverse(k.Knot),Math.Min(degree,2*rail.Degree+k.Multiplicity))),..Enumerable.Repeat(1d,degree+1)];
+        var result=new Spline(degree,knots,Match(degree,knots,v=>rail.At(Phi(v))));
+        for(int i=0;i<=64;i++)
+        {
+            double v=(i+.29)/65.3;
+            if((result.Point(v)-rail.Point(Phi(v))).Length>1e-9)throw new CadValidationException("A loft guide could not be written exactly with the end tangent.");
+        }
+        return result;
+    }
 
     private static double[] Parameters(LoftRecipe recipe,LoftSpacing spacing)
     {
@@ -231,22 +322,28 @@ internal static class OcctExactLoft
     }
     /// <summary>
     /// The Coons patch of two section edges and the rails at their ends. Over the common denominator W(u)·A(v)·B(v) it is a polynomial spline of known
-    /// degree and knots, so matching it at as many points as it has poles writes it down exactly.
+    /// degree and knots, so matching it at as many points as it has poles writes it down exactly. At an end with a tangent the sections are blended with
+    /// functions of zero slope there (cubic Hermite, or quadratic with one tangent), so that the slope across that section is the one of the rails.
     /// </summary>
-    private static FreeformSurfaceDefinition Guided(Spline c0,Spline c1,Spline left,Spline right)
+    private static FreeformSurfaceDefinition Guided(Spline c0,Spline c1,Spline left,Spline right,Vector3d? start=null,Vector3d? end=null)
     {
         static bool Same(Spline x,Spline y)=>x.Degree==y.Degree&&x.Knots.Length==y.Knots.Length&&x.Knots.Zip(y.Knots).All(k=>Math.Abs(k.First-k.Second)<1e-12)&&x.Poles.Zip(y.Poles).All(p=>Math.Abs(p.First[3]-p.Second[3])<1e-12);
         bool one=Same(left,right)||!left.IsRational&&!right.IsRational,leftOnly=!one&&!right.IsRational,rightOnly=!one&&!left.IsRational;
         double Denominator(double v)=>one?left.At(v)[3]:leftOnly?left.At(v)[3]:rightOnly?right.At(v)[3]:left.At(v)[3]*right.At(v)[3];
         int rail=one?left.Degree==right.Degree?left.Degree:Math.Max(left.Degree,right.Degree):left.Degree+right.Degree;
-        bool rational=left.IsRational||right.IsRational;int uDegree=c0.Degree+1,vDegree=rational?rail+1:Math.Max(1,rail);
+        Func<double,double> f0,f1;int blend;
+        if(start is not null&&end is not null){f0=v=>1-v*v*(3-2*v);f1=v=>v*v*(3-2*v);blend=3;}
+        else if(start is not null){f0=v=>1-v*v;f1=v=>v*v;blend=2;}
+        else if(end is not null){f0=v=>(1-v)*(1-v);f1=v=>1-(1-v)*(1-v);blend=2;}
+        else{f0=v=>1-v;f1=v=>v;blend=1;}
+        bool rational=left.IsRational||right.IsRational;int uDegree=c0.Degree+1,vDegree=rational?rail+blend:Math.Max(blend,rail);
         var uKnots=Knots(uDegree,[(c0,1)]);var vKnots=Knots(vDegree,[(left,vDegree-left.Degree),(right,vDegree-right.Degree)]);
         if(vKnots.Length-vDegree-1>512||vDegree>25)throw new CadValidationException("The loft guides are too complex.");
         Vector3d p00=c0.Point(0),p10=c0.Point(1),p01=c1.Point(0),p11=c1.Point(1);
         double[] Homogeneous(double u,double v)
         {
-            double w=c0.At(u)[3]*Denominator(v);
-            var s=c0.Point(u)*(1-v)+c1.Point(u)*v+left.Point(v)*(1-u)+right.Point(v)*u-(p00*((1-u)*(1-v))+p10*(u*(1-v))+p01*((1-u)*v)+p11*(u*v));
+            double w=c0.At(u)[3]*Denominator(v),a=f0(v),b=f1(v);
+            var s=c0.Point(u)*a+c1.Point(u)*b+left.Point(v)*(1-u)+right.Point(v)*u-(p00*((1-u)*a)+p10*(u*a)+p01*((1-u)*b)+p11*(u*b));
             return[s.X*w,s.Y*w,s.Z*w,w];
         }
         int rows=uKnots.Length-uDegree-1,columns=vKnots.Length-vDegree-1;
@@ -267,6 +364,24 @@ internal static class OcctExactLoft
             for(int r=0;r<rows;r++)if(bu[r]!=0)for(int c=0;c<columns;c++){double b=bu[r]*bv[c];for(int k=0;k<4;k++)sum[k]+=b*alongU[r][4*c+k];}
             var expected=Homogeneous(u,v);
             for(int k=0;k<3;k++)if(Math.Abs(sum[k]/sum[3]-expected[k]/expected[3])>1e-8)throw new CadValidationException("The guided loft surface could not be written exactly.");
+        }
+        // Measured on the poles written: the sides follow the rails, and across a section with a tangent the surface leaves along it.
+        double[] Column(double u,int c){var bu=Basis(uDegree,uKnots,rows,u);var h=new double[4];for(int r=0;r<rows;r++)if(bu[r]!=0)for(int k=0;k<4;k++)h[k]+=bu[r]*alongU[r][4*c+k];return h;}
+        Vector3d Point(double[] h)=>new(h[0]/h[3],h[1]/h[3],h[2]/h[3]);
+        Vector3d On(double u,double v){var bv=Basis(vDegree,vKnots,columns,v);var h=new double[4];for(int c=0;c<columns;c++)if(bv[c]!=0){var x=Column(u,c);for(int k=0;k<4;k++)h[k]+=bv[c]*x[k];}return Point(h);}
+        for(int i=0;i<=32;i++)
+        {
+            double v=i/32d;
+            if((On(0,v)-left.Point(v)).Length>1e-7||(On(1,v)-right.Point(v)).Length>1e-7)throw new CadValidationException("The guided loft surface leaves its guide by more than 1e-7 mm.");
+        }
+        foreach(var (tangent,atEnd) in new[]{(start,false),(end,true)})
+        {
+            if(tangent is not {} wanted)continue;
+            for(int i=0;i<=32;i++)
+            {
+                double u=i/32d;var slope=atEnd?Point(Column(u,columns-1))-Point(Column(u,columns-2)):Point(Column(u,1))-Point(Column(u,0));
+                if(!(Angle(slope,wanted)<=1e-9))throw new CadValidationException(FormattableString.Invariant($"The guided loft surface leaves its section {Angle(slope,wanted):G3} rad away from the end tangent."));
+            }
         }
         return Surface(rows,columns,poles,weights,uDegree,uKnots,vDegree,vKnots);
     }

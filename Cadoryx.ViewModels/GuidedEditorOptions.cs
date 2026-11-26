@@ -30,7 +30,8 @@ public partial class GuidedEditorViewModel
     public IReadOnlyList<GuidedChoice<LoftContinuity>> Continuities {get;}=[new(LoftContinuity.Default,Text("GuidedContinuityDefault","Standard")),
         new(LoftContinuity.Tangent,Text("GuidedContinuityTangent","Same tangent")),new(LoftContinuity.Curvature,Text("GuidedContinuityCurvature","Same curvature"))];
     public IReadOnlyList<GuidedChoice<SweepSupportKind?>> SupportKinds {get;}=[new(null,Text("GuidedSupportNone","None")),new(SweepSupportKind.Cylinder,Text("GuidedSupportCylinder","Cylinder")),
-        new(SweepSupportKind.Cone,Text("GuidedSupportCone","Cone")),new(SweepSupportKind.Sphere,Text("GuidedSupportSphere","Sphere"))];
+        new(SweepSupportKind.Cone,Text("GuidedSupportCone","Cone")),new(SweepSupportKind.Sphere,Text("GuidedSupportSphere","Sphere")),
+        new(SweepSupportKind.Freeform,Text("GuidedSupportFreeform","Copied face"))];
     /// <summary>X, Y and Z of the tangent in the frame of the first or last section.</summary>
     public GuidedFrameViewModel StartTangent {get;}=new(){Z=10};
     public GuidedFrameViewModel EndTangent {get;}=new(){Z=10};
@@ -53,16 +54,46 @@ public partial class GuidedEditorViewModel
     [ObservableProperty] private GuidedSweepStationViewModel? selectedSweepStation;
     private SweepPath? frozenGuide;
     private SweepSupport? frozenSupport;
-    partial void OnSupportKindChanged(SweepSupportKind? value){if(!loading)frozenSupport=null;}
-    partial void OnSupportRadiusChanged(double value){if(!loading)frozenSupport=null;}
-    partial void OnSupportHalfAngleChanged(double value){if(!loading)frozenSupport=null;}
+    partial void OnSupportKindChanged(SweepSupportKind? value){if(!loading)FreezeSupport(null);}
+    partial void OnSupportRadiusChanged(double value){if(!loading&&SupportKind!=SweepSupportKind.Freeform)FreezeSupport(null);}
+    partial void OnSupportHalfAngleChanged(double value){if(!loading&&SupportKind!=SweepSupportKind.Freeform)FreezeSupport(null);}
+    /// <summary>Bodies whose faces can be copied as a freeform support, and the faces read from the chosen one.</summary>
+    public IReadOnlyList<GuidedChoice<BodyId>> SupportBodies=>supportBodies??=baseline.Snapshot.Bodies.Values.Where(b=>!baseline.Snapshot.ExternalParts.ContainsKey(b.PartId))
+        .Select(b=>new GuidedChoice<BodyId>(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
+    private IReadOnlyList<GuidedChoice<BodyId>>? supportBodies;
+    public ObservableCollection<GuidedChoice<SweepSupportSurface>> SupportFaces {get;}=[];
+    [ObservableProperty] private GuidedChoice<BodyId>? selectedSupportBody;
+    [ObservableProperty] private GuidedChoice<SweepSupportSurface>? selectedSupportFace;
+    /// <summary>What the freeform support is: the copied surface, or nothing yet.</summary>
+    public string SupportSurfaceLabel=>frozenSupport?.Surface is {} s?string.Format(Strings.Culture,Text("GuidedSupportCopied","Copied surface: degree {0}×{1}, {2}×{3} control points"),s.UDegree,s.VDegree,s.UCount,s.VCount):"";
+    private void FreezeSupport(SweepSupport? support){frozenSupport=support;OnPropertyChanged(nameof(SupportSurfaceLabel));}
+    partial void OnSelectedSupportBodyChanged(GuidedChoice<BodyId>? value){SupportFaces.Clear();SelectedSupportFace=null;}
+    partial void OnSelectedSupportFaceChanged(GuidedChoice<SweepSupportSurface>? value)
+    {
+        if(loading||value is null)return;
+        SupportKind=SweepSupportKind.Freeform;FreezeSupport(SweepSupport.FromSurface(value.Value,RigidTransform3d.Identity));
+    }
+    /// <summary>The faces of the chosen body that have an exact B-spline form; choosing one copies it.</summary>
+    [RelayCommand(CanExecute=nameof(CanEdit))] private async Task ReadSupportFacesAsync()
+    {
+        SupportFaces.Clear();SelectedSupportFace=null;
+        try
+        {
+            if(SelectedSupportBody is not {} choice||!baseline.Snapshot.Bodies.TryGetValue(choice.Value,out var body))throw new CadValidationException(Text("GuidedSupportChooseBody","Choose the body to copy a face from."));
+            if(kernel is not Cadoryx.Kernel.Abstractions.ISweepSupportReader reader)throw new NotSupportedException("The kernel cannot copy faces as supports.");
+            foreach(var face in await reader.ReadSupportFacesAsync(body.Geometry,document.Session.Assets))
+                SupportFaces.Add(new(face.Surface,$"{Strings.Face} #{face.Face} · {face.Kind} · {face.Surface.UCount}×{face.Surface.VCount}"));
+            Status=SupportFaces.Count==0?Text("GuidedSupportNoFaces","The body has no face with an exact B-spline form."):Strings.GuidedHint;
+        }
+        catch(Exception e)when(e is CadValidationException or NotSupportedException or InvalidOperationException){Status=string.Format(Strings.ParameterError,e.Message);}
+    }
 
     private void LoadSweepOptions(SweepOptions? options)
     {
         if(options is null)return;
         Orientation=options.Orientation;EndScale=options.EndScale;TwistDegrees=options.TwistAngle*180/Math.PI;GuideScales=options.GuideScales;
         SelectedGuideSketch=PathSketches.FirstOrDefault(p=>p.Value==options.Guide?.Source?.Sketch);frozenGuide=options.Guide;
-        if(options.Support is {} support){SupportKind=support.Kind;SupportFrame.Load(support.Frame);SupportRadius=support.Radius;SupportHalfAngle=support.HalfAngle*180/Math.PI;frozenSupport=support;}
+        if(options.Support is {} support){SupportKind=support.Kind;SupportFrame.Load(support.Frame);SupportRadius=support.Radius;SupportHalfAngle=support.HalfAngle*180/Math.PI;FreezeSupport(support);}
         foreach(var s in options.Stations)AddSweepStationRow(new(s.Section,s.AfterEdge,Text("GuidedStationSection","Section")+" "+(SweepStations.Count+1)));
     }
     private void LoadLoftOptions(LoftOptions? options)
@@ -99,7 +130,8 @@ public partial class GuidedEditorViewModel
     private SweepOptions? BuildSweepOptions(DefinitionId part,Vector3d near)
     {
         var options=new SweepOptions{Orientation=Orientation,EndScale=EndScale,TwistAngle=TwistDegrees*Math.PI/180,GuideScales=GuideScales,
-            Support=SupportKind is not {} kind?null:frozenSupport is {} unchanged&&unchanged.Frame==SupportFrame.Value?unchanged:new(kind,SupportFrame.Value,SupportRadius,kind==SweepSupportKind.Cone?SupportHalfAngle*Math.PI/180:0),
+            Support=SupportKind is not {} kind?null:kind==SweepSupportKind.Freeform?frozenSupport is {Kind:SweepSupportKind.Freeform} copied?copied:
+                throw new CadValidationException(Text("GuidedSupportChooseFace","Read the faces of a body and choose the face to copy.")):frozenSupport is {} unchanged&&unchanged.Frame==SupportFrame.Value?unchanged:new(kind,SupportFrame.Value,SupportRadius,kind==SweepSupportKind.Cone?SupportHalfAngle*Math.PI/180:0),
             Guide=frozenGuide??(SelectedGuideSketch is {} guide?Chain(baseline.Snapshot,guide.Value,part,near):null),
             Stations=SweepStations.OrderBy(s=>s.AfterEdge).Select(s=>new SweepStation(s.AfterEdge,s.Section)).ToImmutableArray()};
         return options.IsDefault?null:options;

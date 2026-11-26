@@ -44,7 +44,7 @@ internal static partial class MessagePackSections
             recipe.Options is {IsDefault:false} o?new((int)o.Orientation,o.EndScale,o.TwistAngle,o.Guide?.Curves.Select(PackCurve).ToArray(),o.Guide is {} guide?T(guide.Placement):null,
                 o.Guide is null?null:PathSource(o.Guide),o.GuideScales,o.Stations.Select(s=>new PackSweepStation(s.AfterEdge,GuidedProfile(s.Section.Profile),T(s.Section.Placement),
                     s.Section.Source is {} at?GuidedSource(at):null)).ToArray(),
-                o.Support is {} support?new((int)support.Kind,T(support.Frame),support.Radius,support.HalfAngle):null):null)));
+                o.Support is {} support?PackSupport(support):null):null)));
     }
     private static PackSketchPathReference? PathSource(SweepPath path)=>path.Source is {} s?
         new(s.Sketch.Value,s.Revision,s.Edges.Select(e=>e.Entity.Value).ToArray(),s.Edges.Select(e=>e.Reverse).ToArray()):null;
@@ -55,6 +55,20 @@ internal static partial class MessagePackSections
             throw new InvalidDataException("Invalid directed path source payload.");
         return new(new(p.Sketch),p.Revision,p.Entities.Select((id,i)=>new SketchPathEdge(new(id),p.Reverse[i])).ToImmutableArray());
     }
+    private static PackSweepSupport PackSupport(SweepSupport support)=>new((int)support.Kind,T(support.Frame),support.Radius,support.HalfAngle,
+        support.Surface is {} s?new(s.UDegree,s.VDegree,s.UKnots.ToArray(),s.UMultiplicities.ToArray(),s.VKnots.ToArray(),s.VMultiplicities.ToArray(),s.UCount,
+            s.Poles.SelectMany(p=>new[]{p.X,p.Y,p.Z}).ToArray(),s.Weights.IsEmpty?null:s.Weights.ToArray()):null);
+    private static SweepSupport ReadSupport(PackSweepSupport support)
+    {
+        if(support.Surface is not {} s)return new((SweepSupportKind)support.Kind,T(support.Frame),support.Radius,support.HalfAngle);
+        if(s.UKnots is null||s.VKnots is null||s.UMultiplicities is null||s.VMultiplicities is null||s.Poles is not {Length:>0}||s.Poles.Length%3!=0||
+           s.Poles.Length>3*SweepSupportSurface.MaximumPoles||s.Weights is {Length:0})throw new InvalidDataException("Malformed sweep support surface.");
+        return new((SweepSupportKind)support.Kind,T(support.Frame),support.Radius,support.HalfAngle)
+        {
+            Surface=new(s.UDegree,s.VDegree,[..s.UKnots],[..s.UMultiplicities],[..s.VKnots],[..s.VMultiplicities],s.UCount,
+                Enumerable.Range(0,s.Poles.Length/3).Select(i=>new Vector3d(s.Poles[3*i],s.Poles[3*i+1],s.Poles[3*i+2])).ToImmutableArray()){Weights=s.Weights is null?[]:[..s.Weights]}
+        };
+    }
     private static SweepOptions? ReadSweepOptions(PackSweepOptions? o)
     {
         if(o is null)return null;
@@ -63,7 +77,7 @@ internal static partial class MessagePackSections
         var options=new SweepOptions{Orientation=(SweepOrientation)o.Orientation,EndScale=o.EndScale,TwistAngle=o.TwistAngle,GuideScales=o.GuideScales,
             Guide=o.Guide is null?null:new SweepPath(o.Guide.Select(ReadCurve).ToImmutableArray(),T(o.GuideFrame!)){Source=PathSource(o.GuideSource)},
             Stations=o.Stations.Select(s=>new SweepStation(s.AfterEdge,new(GuidedProfile(s.Section),T(s.Frame)){Source=s.Source is {} at?GuidedSource(at):null})).ToImmutableArray(),
-            Support=o.Support is {} support?new((SweepSupportKind)support.Kind,T(support.Frame),support.Radius,support.HalfAngle):null};
+            Support=o.Support is {} support?ReadSupport(support):null};
         return options.IsDefault?throw new InvalidDataException("Empty sweep options."):options;
     }
     private static LoftOptions? ReadLoftOptions(PackLoftOptions? o)

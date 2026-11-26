@@ -4614,6 +4614,30 @@
   <data name="GuidedSupportSphere" xml:space="preserve">
     <value>球</value>
   </data>
+  <data name="GuidedSupportFreeform" xml:space="preserve">
+    <value>复制的面</value>
+  </data>
+  <data name="GuidedSupportBody" xml:space="preserve">
+    <value>从这个实体复制一个面（B 样条、Bézier、旋转面、拉伸面……）</value>
+  </data>
+  <data name="GuidedSupportReadFaces" xml:space="preserve">
+    <value>读取面</value>
+  </data>
+  <data name="GuidedSupportFace" xml:space="preserve">
+    <value>要复制的面</value>
+  </data>
+  <data name="GuidedSupportCopied" xml:space="preserve">
+    <value>已复制的曲面：次数 {0}×{1}，控制点 {2}×{3}</value>
+  </data>
+  <data name="GuidedSupportChooseFace" xml:space="preserve">
+    <value>先读取实体的面，再选择要复制的面。</value>
+  </data>
+  <data name="GuidedSupportChooseBody" xml:space="preserve">
+    <value>请选择要从中复制面的实体。</value>
+  </data>
+  <data name="GuidedSupportNoFaces" xml:space="preserve">
+    <value>这个实体没有能精确写成 B 样条的面。</value>
+  </data>
   <data name="GuidedContinuity" xml:space="preserve">
     <value>截面处的连续性</value>
   </data>
@@ -4633,7 +4657,7 @@
     <value>终止截面的切向（截面坐标系 X、Y、Z）</value>
   </data>
   <data name="GuidedLoftGuides" xml:space="preserve">
-    <value>导轨：每条一条曲线，从起始截面的角点到终止截面的同一角点</value>
+    <value>导轨：每条一条曲线，从起始截面的角点经过每个截面的同一角点到终止截面；有端部切向时导轨必须沿切向离开</value>
   </data>
   <data name="GuidedAddLoftGuide" xml:space="preserve">
     <value>添加导轨</value>

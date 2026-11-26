@@ -256,17 +256,78 @@ public sealed partial class GuidedSweepPlan
         using var surface = BRep_Tool.Surface(face);
         double tolerance = 1e-9;
         using var flat = GeomProjLib.Curve2d(curve, first, last, surface, ref tolerance);
-        if (flat.IsNull()) return false;
-        for (int index = 0; index <= 64; ++index)
+        bool Follows(Handle_Geom2d_Curve candidate, int count, double bound)
         {
-            double parameter = first + (last - first) * index / 64;
-            using var uv = flat.Value(parameter);
-            using var on = surface.Value(uv.X(), uv.Y());
-            using var at = curve.Value(parameter);
-            if (on.Distance(at) > 1e-7) return false;
+            for (int index = 0; index <= count; ++index)
+            {
+                double parameter = first + (last - first) * index / count;
+                using var uv = candidate.Value(parameter);
+                using var on = surface.Value(uv.X(), uv.Y());
+                using var at = curve.Value(parameter);
+                if (!(on.Distance(at) <= bound)) return false;
+            }
+            return true;
         }
         using var builder = new BRep_Builder();
-        builder.UpdateEdge(edge, flat, face, 1e-7);
-        return true;
+        if (!flat.IsNull() && Follows(flat, 64, 1e-7))
+        {
+            builder.UpdateEdge(edge, flat, face, 1e-7);
+            return true;
+        }
+        // The native projection is an approximation that can miss 1e-7 on rational surfaces: write the parameter curve as a cubic Hermite spline through
+        // projected points with their exact parameter slopes instead, refining until it follows the edge within 1e-8 at four times as many points.
+        for (int segments = 16; segments <= 1024; segments *= 2)
+        {
+            using var hermite = HermiteParameterCurve(curve, first, last, surface, segments);
+            if (hermite is null) return false;
+            using var general = hermite.AsGeom2d_Curve();
+            if (!Follows(general, 4 * segments, 1e-8)) continue;
+            builder.UpdateEdge(edge, general, face, 1e-7);
+            return true;
+        }
+        return false;
+    }
+
+    private static Handle_Geom2d_BSplineCurve? HermiteParameterCurve(Handle_Geom_Curve curve, double first, double last, Handle_Geom_Surface surface, int segments)
+    {
+        double u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+        surface.Bounds(ref u1, ref u2, ref v1, ref v2);
+        bool bounded = double.IsFinite(u1) && double.IsFinite(u2) && double.IsFinite(v1) && double.IsFinite(v2);
+        var nodes = new (double U, double V, double DU, double DV)[segments + 1];
+        for (int index = 0; index <= segments; ++index)
+        {
+            double parameter = first + (last - first) * index / segments;
+            using var point = new gp_Pnt();
+            using var tangent = new gp_Vec();
+            curve.D1(parameter, point, tangent);
+            using var projection = bounded ? new GeomAPI_ProjectPointOnSurf(point, surface, u1, u2, v1, v2, 1e-12) : new GeomAPI_ProjectPointOnSurf(point, surface);
+            if (projection.NbPoints() == 0 || !(projection.LowerDistance() <= 1e-7)) return null;
+            double u = 0, v = 0;
+            projection.LowerDistanceParameters(ref u, ref v);
+            if (index > 0 && bounded && (Math.Abs(u - nodes[index - 1].U) > .25 * (u2 - u1) || Math.Abs(v - nodes[index - 1].V) > .25 * (v2 - v1))) return null;
+            using var at = new gp_Pnt();
+            using var su = new gp_Vec();
+            using var sv = new gp_Vec();
+            surface.D1(u, v, at, su, sv);
+            // The slope (du, dv) with Su·du + Sv·dv equal to the edge tangent, in the least-squares sense.
+            double a = su.Dot(su), b = su.Dot(sv), c = sv.Dot(sv), p = su.Dot(tangent), q = sv.Dot(tangent), determinant = a * c - b * b;
+            if (!(determinant > 1e-24 * a * c)) return null;
+            nodes[index] = (u, v, (c * p - b * q) / determinant, (a * q - b * p) / determinant);
+        }
+        // A C2 cubic through the nodes at the edge's own parameters, leaving and arriving with the exact slopes (the sweep law needs two derivatives).
+        using var points = Handle_NCollection_HArray1_gp_Pnt2d.Create(1, segments + 1);
+        using var parameters = Handle_NCollection_HArray1_double.Create(1, segments + 1);
+        for (int index = 0; index <= segments; ++index)
+        {
+            using var on = new gp_Pnt2d(nodes[index].U, nodes[index].V);
+            points.SetValue(index + 1, on);
+            parameters.SetValue(index + 1, index == segments ? last : first + (last - first) * index / segments);
+        }
+        using var interpolation = new Geom2dAPI_Interpolate(points, parameters, false, 1e-12);
+        using var start = new gp_Vec2d(nodes[0].DU, nodes[0].DV);
+        using var end = new gp_Vec2d(nodes[^1].DU, nodes[^1].DV);
+        interpolation.Load(start, end, false);
+        interpolation.Perform();
+        return interpolation.IsDone() ? interpolation.Curve() : null;
     }
 }

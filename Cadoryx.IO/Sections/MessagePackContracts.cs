@@ -200,7 +200,10 @@ public sealed record PackSweepOptions([property:Key(0)] int Orientation,[propert
     [property:Key(3)] PackMixedCurve[]? Guide,[property:Key(4)] PackTransform? GuideFrame,[property:Key(5)] PackSketchPathReference? GuideSource,
     [property:Key(6)] bool GuideScales,[property:Key(7)] PackSweepStation[] Stations,[property:Key(8)] PackSweepSupport? Support=null);
 [MessagePackObject]
-public sealed record PackSweepSupport([property:Key(0)] int Kind,[property:Key(1)] PackTransform Frame,[property:Key(2)] double Radius,[property:Key(3)] double HalfAngle);
+public sealed record PackSweepSupport([property:Key(0)] int Kind,[property:Key(1)] PackTransform Frame,[property:Key(2)] double Radius,[property:Key(3)] double HalfAngle,[property:Key(4)] PackSupportSurface? Surface=null);
+[MessagePackObject]
+public sealed record PackSupportSurface([property:Key(0)] int UDegree,[property:Key(1)] int VDegree,[property:Key(2)] double[] UKnots,[property:Key(3)] int[] UMultiplicities,
+    [property:Key(4)] double[] VKnots,[property:Key(5)] int[] VMultiplicities,[property:Key(6)] int UCount,[property:Key(7)] double[] Poles,[property:Key(8)] double[]? Weights=null);
 [MessagePackObject]
 public sealed record PackSweepStation([property:Key(0)] int AfterEdge,[property:Key(1)] PackRecipe Section,[property:Key(2)] PackTransform Frame,[property:Key(3)] PackSketchProfileReference? Source=null);
 [MessagePackObject]
