@@ -128,6 +128,10 @@ public static class ExtendedModelingCapability
     /// <summary>Capability declared when a rib, curve pattern, thickened sheet or surface operation carries topology history.</summary>
     public const string SurfaceHistory="cadoryx.surface-topology-history.1";
     public static bool UsesSurfaceHistory(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.TopologyHistory is not null&&Cadoryx.Db.History.TopologyHistory.IsSurfaceOrPath(f.Recipe));
+    /// <summary>Capability declared, besides the ones above, when an extended, filled, deformed or sheet-trimmed surface, a replaced face or a stepped draft carries topology history.</summary>
+    public const string LaterSurfaceHistory="cadoryx.surface-topology-history.2";
+    public const string LaterSurfaceHistoryVersion="0.7.23";
+    public static bool UsesLaterSurfaceHistory(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.TopologyHistory is not null&&Cadoryx.Db.History.TopologyHistory.IsLaterSurface(f.Recipe));
     public static bool UsesExtendedHistory(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.TopologyHistory is not null&&Cadoryx.Db.History.TopologyHistory.IsExtended(f.Recipe));
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
@@ -165,6 +169,7 @@ public static class ExtendedModelingCapability
         Check(FaceMoves,UsesFaceMoves(snapshot),true);
         Check(GuidedSurfaces,UsesGuidedSurfaces(snapshot),true);
         Check(SurfaceHistory,UsesSurfaceHistory(snapshot),true);
+        Check(LaterSurfaceHistory,UsesLaterSurfaceHistory(snapshot),true);
         Check(MechanismJoints,UsesMechanismJoints(snapshot),true);
         Check(ExtendedHistory,UsesExtendedHistory(snapshot),true);
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);

@@ -186,7 +186,8 @@ public sealed class GuidedSurfaceTests
         // A positive angle narrows or widens as the single draft does.
         var single=session.Snapshot.Features.Values.First().Result;Assert.True(Math.Min(Math.Abs(feature.Result.VolumeMm3-volume),Math.Abs(feature.Result.VolumeMm3-other))<1e-6,$"{feature.Result.VolumeMm3} {volume} {other}");
         using var files=new TestFiles();string path=files.PathFor("steps.cadoryx");var storage=new CadDocumentStorage();await session.SaveAsync(storage,path);
-        Assert.Contains("cadoryx.guided-surfaces.1",CadoryxArchive.Manifest(path).RequiredCapabilities);Assert.Equal("0.7.22",CadoryxArchive.Manifest(path).ApplicationVersion);
+        // The stepped draft carries its topology history, which came with 0.7.23.
+        Assert.Contains("cadoryx.guided-surfaces.1",CadoryxArchive.Manifest(path).RequiredCapabilities);Assert.Contains("cadoryx.surface-topology-history.2",CadoryxArchive.Manifest(path).RequiredCapabilities);Assert.Equal("0.7.23",CadoryxArchive.Manifest(path).ApplicationVersion);
         using(var loaded=await storage.LoadAsync(path,new MemoryAssetStore()))
         {
             var recipe=Assert.IsType<SideDraftRecipe>(loaded.Snapshot.Features[feature.Id].Recipe);Assert.Equal(continuous,recipe.Continuous);Assert.Equal([new DraftStep(10,b),new(20,c)],recipe.Steps.AsEnumerable());

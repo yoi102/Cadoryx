@@ -43,7 +43,9 @@ public sealed partial class OcctGeometryKernel
             try
             {
                 if(stored.Geometry.Kind is BodyKind.Empty or BodyKind.Wire)throw new CadValidationException("The surface operation left no faces.");
-                diagnostics.Add(new("HISTORY.UNSUPPORTED","Surface operation topology history is not composed; reselect final topology explicitly."));
+                diagnostics.Add(new("HISTORY.UNSUPPORTED",recipe.Operation==SurfaceEditOperation.Unfold?
+                    "A flat pattern has no topology history: its faces are built anew and the skin faces and bends become one blank face; reselect final topology explicitly.":
+                    "Surface operation topology history could not be verified; reselect final topology explicitly."));
                 return new(stored.Geometry,GeometryAssetLease.Acquire(stored.Geometry,assets),[..diagnostics]);
             }
             finally{stored.Dispose();}
@@ -52,13 +54,15 @@ public sealed partial class OcctGeometryKernel
     }
 
     /// <summary>
-    /// Sewing, trimming by a solid, healing and analysis with the members of every input followed as the native algorithm reports them. Null for the
-    /// other operations, and when the history cannot be read; the operation is then done again without it, so its own messages stay the same.
+    /// Every surface operation with the members of every input followed as the native algorithms it is made of report them (see
+    /// docs/EXTENDED_HISTORY.md for each). Null when the history cannot be read or verified; the operation is then done again without it, so its
+    /// own messages stay the same.
     /// </summary>
     private GeometryResult? SurfaceEditWithHistory(SurfaceEditRecipe recipe,IReadOnlyList<Shape> inputs,IAssetStore assets,CancellationToken token)
     {
         bool trim=recipe.Operation==SurfaceEditOperation.Trim&&Count(inputs[1],global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0;
-        if(!trim&&recipe.Operation is not (SurfaceEditOperation.Sew or SurfaceEditOperation.Repair or SurfaceEditOperation.Analyze))return null;
+        // The flat pattern is built anew: the walked skin and its bends fuse into one blank face, so no source face has an image of its own.
+        if(recipe.Operation==SurfaceEditOperation.Unfold)return null;
         var diagnostics=new List<CadDiagnostic>();var maps=new List<TopologySnapshot>();
         try
         {
@@ -71,16 +75,32 @@ public sealed partial class OcctGeometryKernel
                    Math.Abs(FaceArea(cut.RequireShape())-FaceArea(accepted))>Math.Max(1e-9,FaceArea(accepted)*1e-9))return null;
                 return FinishOrdered(recipe.Inputs,maps,cut,HistoryAdapterVersion,assets,token,[..diagnostics]);
             }
-            using var built=MappedHistoryModeling.Build(maps,copies=>recipe.Operation switch
+            LocalFeatureResult built;
+            try
             {
-                SurfaceEditOperation.Sew=>SewMapped(copies,recipe.Value,recipe.Option==1,diagnostics,token),
-                SurfaceEditOperation.Repair=>RepairMapped(copies[0],recipe.Value,diagnostics,token),
-                _=>new(AnalyzeContinuity(copies[0],diagnostics,token),_=>[])
-            });
+                built=MappedHistoryModeling.Build(maps,copies=>recipe.Operation switch
+                {
+                    SurfaceEditOperation.Sew=>SewMapped(copies,recipe.Value,recipe.Option==1,diagnostics,token),
+                    SurfaceEditOperation.Repair=>RepairMapped(copies[0],recipe.Value,diagnostics,token),
+                    SurfaceEditOperation.Analyze=>new(AnalyzeContinuity(copies[0],diagnostics,token),_=>[]),
+                    SurfaceEditOperation.Trim=>TrimMapped(copies[0],copies[1],(SurfaceTrimKeep)recipe.Option,diagnostics,token),
+                    SurfaceEditOperation.Extend=>recipe.Option==SurfaceEditRecipe.FreeBoundary?
+                        ExtendFreeBoundaryMapped(copies[0],recipe.Value,diagnostics,token):ExtendMapped(copies[0],recipe.Value,recipe.Option),
+                    SurfaceEditOperation.Fill=>FillMapped(copies[0],recipe.Option,(int)recipe.Value,diagnostics,token),
+                    SurfaceEditOperation.Deform=>DeformMapped(copies[0],recipe.Value,recipe.Option,diagnostics),
+                    SurfaceEditOperation.ReplaceFace=>ReplaceFaceMapped(copies[0],copies[1],recipe.Option,diagnostics,token),
+                    _=>throw new CadValidationException("Unsupported surface operation.")
+                });
+            }
+            // The copies the history is read on are checked more strictly than the plain inputs; without them the operation goes on untraced.
+            catch(Exception error) when(error is InvalidOperationException or ArgumentException&&error is not CadValidationException){return null;}
+            using(built)
+            {
             if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.GroupSupport.HasFlag(LocalFeatureGroupSupport.Evolution))return null;
             var result=FinishOrdered(recipe.Inputs,maps,built,HistoryAdapterVersion,assets,token,[..diagnostics]);
             if(result.TopologyHistory is not null&&result.Geometry.Kind is not (BodyKind.Empty or BodyKind.Wire))return result;
             result.Dispose();return null;
+            }
         }
         finally{foreach(var map in maps)map.Dispose();}
     }
@@ -90,9 +110,17 @@ public sealed partial class OcctGeometryKernel
     private static Shape Sew(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
     {using var mapped=SewMapped(inputs,tolerance,makeSolid,diagnostics,token);return new Shape(mapped.Shape);}
     private static MappedShape SewMapped(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {var sewn=SewTraced(inputs,tolerance,makeSolid,diagnostics,token,out var step);return step.Map(sewn);}
+    /// <summary>Sewing with the replacements it records: a member it does not replace stays itself.</summary>
+    private static Shape SewTraced(IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token,out HistoryStep step)
     {
         var sewing=global::OCCT.Handle_BRepBuilderAPI_Sewing.Create(tolerance);
-        try{return new MappedShape(Sewn(sewing,inputs,tolerance,makeSolid,diagnostics,token),s=>sewing.IsModified(s)?[sewing.Modified(s)]:sewing.IsModifiedSubShape(s)?[sewing.ModifiedSubShape(s)]:[]).Owns(sewing);}
+        try
+        {
+            var sewn=Sewn(sewing,inputs,tolerance,makeSolid,diagnostics,token);
+            step=HistoryStep.Replacing(s=>sewing.IsModified(s)?[sewing.Modified(s)]:sewing.IsModifiedSubShape(s)?[sewing.ModifiedSubShape(s)]:[]).Owns(sewing);
+            return sewn;
+        }
         catch{sewing.Dispose();throw;}
     }
     private static Shape Sewn(global::OCCT.Handle_BRepBuilderAPI_Sewing sewing,IReadOnlyList<Shape> inputs,double tolerance,bool makeSolid,List<CadDiagnostic> diagnostics,CancellationToken token)
@@ -140,7 +168,7 @@ public sealed partial class OcctGeometryKernel
         if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)==0)
         {
             if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("The trimming tool must be a solid or a sheet body.");
-            return TrimBySheet(sheet,tool,keep,diagnostics,token);
+            using var mapped=TrimBySheet(sheet,tool,keep,diagnostics,token);return new Shape(mapped.Shape);
         }
         token.ThrowIfCancellationRequested();
         var result=keep==SurfaceTrimKeep.Inside?sheet.Common(tool):sheet.Cut(tool);
@@ -150,16 +178,29 @@ public sealed partial class OcctGeometryKernel
         return result;
     }
 
+    /// <summary>Trimming by a sheet with the records of the split, of the pieces kept and of the sewing; trimming by a solid is a Boolean, traced as one.</summary>
+    private static MappedShape TrimMapped(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {
+        if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0||Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)
+            throw new CadValidationException("Trim needs a sheet body as its first input.");
+        if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new InvalidOperationException("A solid trimming tool is traced as a Boolean.");
+        if(Count(tool,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)==0)throw new CadValidationException("The trimming tool must be a solid or a sheet body.");
+        return TrimBySheet(sheet,tool,keep,diagnostics,token);
+    }
+
     /// <summary>
     /// Splits the sheet by a sheet tool and keeps the split faces on one side of it. The side of each piece is the sign of
     /// the tool's oriented normal at the tool point nearest to an interior sample of that piece.
     /// </summary>
-    private static Shape TrimBySheet(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
+    private static MappedShape TrimBySheet(Shape sheet,Shape tool,SurfaceTrimKeep keep,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         int before=Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
-        using var split=FreeformAuthoring.SplitTopology([sheet],[tool]);
+        using var splitShape=NativeHistoryOperations.Split([sheet],[tool],out var split);
+        HistoryStep? owned=split;
+        try
+        {
         token.ThrowIfCancellationRequested();
-        var pieces=split.Shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
+        var pieces=splitShape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var toolFaces=tool.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try
         {
@@ -176,17 +217,21 @@ public sealed partial class OcctGeometryKernel
             if(kept.Count==0)throw new CadValidationException("Trimming removed the whole sheet.");
             if(removed==0)throw new CadValidationException("The trimming sheet does not cross the sheet.");
             diagnostics.Add(new("SURFACE.TRIM",$"Split {before} faces into {pieces.Length}; kept {kept.Count}, removed {removed}."));
-            if(kept.Count==1)return kept[0].Clone();
+            if(kept.Count==1){var single=split.Then(HistoryStep.Keeping(kept[0]));owned=null;return single.Map(kept[0].Clone());}
             using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();
             try
             {
                 builder.MakeCompound(compound);foreach(var face in kept)builder.Add(compound,face);
+                var keeping=split.Then(HistoryStep.Keeping(compound));owned=keeping;
                 // Split faces of one object share their edges, so sewing at a tight tolerance only rebuilds the shell.
-                return Sew([compound],1e-6,false,[],token);
+                var sewn=SewTraced([compound],1e-6,false,[],token,out var sewing);
+                var all=keeping.Then(sewing);owned=null;return all.Map(sewn);
             }
             finally{compound.Dispose();}
         }
         finally{foreach(var face in pieces)face?.Dispose();foreach(var face in toolFaces)face?.Dispose();}
+        }
+        catch{owned?.Dispose();throw;}
     }
 
     private static double SideOf(Shape piece,IReadOnlyList<Shape> toolFaces)
@@ -218,7 +263,12 @@ public sealed partial class OcctGeometryKernel
         return best.Side;
     }
 
-    private static Shape Extend(Shape sheet,double length,int sides)
+    private static Shape Extend(Shape sheet,double length,int sides){using var mapped=ExtendMapped(sheet,length,sides);return new Shape(mapped.Shape);}
+    /// <summary>
+    /// BRepLib::ExtendFace keeps no record. The sheet's one face is rebuilt on its own surface, so by construction that face is the extended one;
+    /// its edges and vertices are new and have no record.
+    /// </summary>
+    private static MappedShape ExtendMapped(Shape sheet,double length,int sides)
     {
         var faces=sheet.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         try
@@ -230,9 +280,21 @@ public sealed partial class OcctGeometryKernel
             global::OCCT.BRepLib.ExtendFace(face,length,(sides&1)!=0,(sides&2)!=0,(sides&4)!=0,(sides&8)!=0,extended);
             if(extended.IsNull()||FaceArea(extended)<=FaceArea(face)*(1+1e-9))
             {extended.Dispose();throw new CadValidationException("The face surface cannot be extended on the chosen sides.");}
-            return extended;
+            return Rebuilt([faces[0]],[extended]).Map(extended);
         }
         finally{foreach(var face in faces)face?.Dispose();}
+    }
+    /// <summary>The record of faces this file builds one for one: source face i became face i. Edges and vertices get none.</summary>
+    private static HistoryStep Rebuilt(IReadOnlyList<Shape> sources,IReadOnlyList<Shape> images)
+    {
+        if(sources.Count!=images.Count)throw new InvalidOperationException("Every rebuilt face needs its source.");
+        var from=sources.Select(s=>new Shape(s)).ToArray();var to=images.Select(s=>new Shape(s)).ToArray();
+        return HistoryStep.Replacing(s=>
+        {
+            if(s.ShapeType()!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return [];
+            for(int i=0;i<from.Length;i++)if(from[i].IsSame(s))return [new Shape(to[i])];
+            return [];
+        }).Owns([..from,..to]);
     }
 
     /// <summary>
@@ -241,6 +303,9 @@ public sealed partial class OcctGeometryKernel
     /// shared sides keep their length and neighbouring extensions meet along the extended shared edges.
     /// </summary>
     private static Shape ExtendFreeBoundary(Shape sheet,double length,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {using var mapped=ExtendFreeBoundaryMapped(sheet,length,diagnostics,token);return new Shape(mapped.Shape);}
+    /// <summary>Each face is extended on its own (no native record, so face i of the sheet is by construction face i built), then the sewing records follow.</summary>
+    private static MappedShape ExtendFreeBoundaryMapped(Shape sheet,double length,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Extend needs an open sheet, not a solid.");
         using var adjacency=sheet.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
@@ -299,9 +364,19 @@ public sealed partial class OcctGeometryKernel
             }
             if(extendedSides==0)throw new CadValidationException("No face side lies wholly on the sheet's free boundary.");
             token.ThrowIfCancellationRequested();
-            var sewn=faceCount==1?faces[0].Clone():Sew([compound],Math.Max(1e-6,length*1e-7),false,[],token);
-            diagnostics.Add(new("SURFACE.EXTEND",$"Extended {extendedSides} free face sides of {faceCount} faces by {length:g6} mm."));
-            return sewn;
+            var rebuilt=Rebuilt([..Enumerable.Range(0,faceCount).Select(f=>adjacency.Ancestors[f])],faces);
+            try
+            {
+                if(faceCount==1)
+                {
+                    diagnostics.Add(new("SURFACE.EXTEND",$"Extended {extendedSides} free face sides of {faceCount} faces by {length:g6} mm."));
+                    var single=rebuilt;rebuilt=null;return single.Map(faces[0].Clone());
+                }
+                var sewn=SewTraced([compound],Math.Max(1e-6,length*1e-7),false,[],token,out var sewing);
+                diagnostics.Add(new("SURFACE.EXTEND",$"Extended {extendedSides} free face sides of {faceCount} faces by {length:g6} mm."));
+                var all=rebuilt.Then(sewing);rebuilt=null;return all.Map(sewn);
+            }
+            finally{rebuilt?.Dispose();}
         }
         finally{compound.Dispose();foreach(var face in faces)face.Dispose();}
     }
@@ -310,6 +385,9 @@ public sealed partial class OcctGeometryKernel
     private const double MaxFillTangencyError=0.035;
 
     private static Shape Fill(Shape sheet,int index,int continuity,List<CadDiagnostic> diagnostics,CancellationToken token)
+    {using var mapped=FillMapped(sheet,index,continuity,diagnostics,token);return new Shape(mapped.Shape);}
+    /// <summary>The patch is new; the sheet's own members follow the sewing records.</summary>
+    private static MappedShape FillMapped(Shape sheet,int index,int continuity,List<CadDiagnostic> diagnostics,CancellationToken token)
     {
         if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Fill needs an open sheet, not a solid.");
         var wires=FreeBoundaryWires(sheet);
@@ -342,7 +420,7 @@ public sealed partial class OcctGeometryKernel
                 if(continuity>0&&filling.G1Error()>MaxFillTangencyError)
                     throw new CadValidationException($"The fill cannot meet tangency with the sheet here (angle error {filling.G1Error()*180/Math.PI:0.#}°); use G0 or a less steep boundary.");
                 diagnostics.Add(new("SURFACE.FILL",$"Filled boundary {index} of {ordered.Length} with {(continuity==0?"G0":continuity==1?"G1":"G2")} constraints (G0 deviation {filling.G0Error():g3} mm{tangency}{curvature})."));
-                return Sew([sheet,patch],Math.Max(1e-6,filling.G0Error()*2+1e-6),false,diagnostics,token);
+                return SewMapped([sheet,patch],Math.Max(1e-6,filling.G0Error()*2+1e-6),false,diagnostics,token);
             }
             finally{foreach(var edge in edges)edge?.Dispose();}
         }

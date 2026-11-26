@@ -2,6 +2,7 @@ using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
 using Cadoryx.Kernel.Abstractions;
+using Cadoryx.NativeOcct.Features;
 using Cadoryx.NativeOcct.Surfaces;
 using Cadoryx.NativeOcct.Topology;
 
@@ -11,6 +12,12 @@ namespace Cadoryx.Kernel.Occt;
 public sealed partial class OcctGeometryKernel
 {
     private static Shape Deform(Shape sheet,double distance,int pole,List<CadDiagnostic> diagnostics)
+    {using var mapped=DeformMapped(sheet,distance,pole,diagnostics);return new Shape(mapped.Shape);}
+    /// <summary>
+    /// The one face is rebuilt from its moved control points with no native record, so by construction it is the new face; its edges and
+    /// vertices are new and have no record.
+    /// </summary>
+    private static MappedShape DeformMapped(Shape sheet,double distance,int pole,List<CadDiagnostic> diagnostics)
     {
         if(Count(sheet,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=0)throw new CadValidationException("Deform edits an open sheet, not a solid.");
         var faces=sheet.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
@@ -58,7 +65,8 @@ public sealed partial class OcctGeometryKernel
             int row=pole/definition.VPoleCount,column=pole%definition.VPoleCount;
             diagnostics.Add(new("SURFACE.DEFORM",FormattableString.Invariant(
                 $"Moved control point ({row},{column}) of the {definition.UPoleCount}×{definition.VPoleCount} {definition.Kind} surface by {distance:0.###} mm along its normal.")));
-            return result;
+            try{return Rebuilt([face],[result]).Map(result);}
+            catch{result.Dispose();throw;}
         }
         finally{foreach(var face in faces)face.Dispose();}
     }
