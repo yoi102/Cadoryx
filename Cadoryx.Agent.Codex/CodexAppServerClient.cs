@@ -79,10 +79,17 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         if (Interlocked.CompareExchange(ref _activeTurn, active, null) is not null)
             throw new InvalidOperationException("A Codex turn is already running.");
 
+        var interruptRequested = 0;
+        void RequestInterrupt()
+        {
+            if (Interlocked.Exchange(ref interruptRequested, 1) == 0)
+                _ = InterruptTurnAsync(active.ThreadId);
+        }
+
         using var registration = cancellationToken.Register(() =>
         {
             active.Completion.TrySetCanceled(cancellationToken);
-            _ = InterruptTurnAsync(active.ThreadId);
+            RequestInterrupt();
         });
 
         try
@@ -156,6 +163,13 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             return new CodexAgentRunResult(
                 NullIfWhiteSpace(request.Options.Model),
                 active.AssistantMessageCount == 0);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Without a synchronization context the cancelled wait above can resume inside
+            // Cancel() itself and dispose the registration before its callback runs.
+            RequestInterrupt();
+            throw;
         }
         finally
         {

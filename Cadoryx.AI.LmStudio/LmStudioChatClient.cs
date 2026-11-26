@@ -94,6 +94,11 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             ? contentElement.GetString()
             : null;
         var toolCalls = ParseToolCalls(message);
+        if (toolCalls.Count == 0 && TextToolCalls.TryParse(content, request.Tools, out var writtenCalls))
+        {
+            toolCalls = writtenCalls;
+            content = null;
+        }
         if (request.FinalResponseOnly && toolCalls.Count > 0)
             throw new InvalidOperationException("LM Studio requested tools in a final response-only round. No tool calls were accepted.");
         if (finish.ValueKind == JsonValueKind.String && finish.GetString() == "tool_calls" && toolCalls.Count == 0)

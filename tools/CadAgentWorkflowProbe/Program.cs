@@ -23,7 +23,8 @@ var provider=Arg("--provider")??"lmstudio";var endpoint=Arg("--endpoint")??AiAss
 var model=Arg("--model")??"";var output=Path.GetFullPath(Arg("--output")??throw new ArgumentException("--output is required."));
 if(Directory.Exists(output))throw new IOException("Probe evidence directory already exists.");Directory.CreateDirectory(output);
 var events=new List<object>();var turns=new List<object>();var calls=new List<object>();
-using var http=new HttpClient(new WireRecordingHandler(output)){Timeout=TimeSpan.FromMinutes(3)};using var codex=new CodexAppServerClient();
+ProbeLimits.Turn=double.TryParse(Arg("--turn-minutes"),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var turnMinutes)&&turnMinutes>0?TimeSpan.FromMinutes(turnMinutes):null;
+using var http=new HttpClient(new WireRecordingHandler(output)){Timeout=ProbeLimits.Turn is {} longer&&longer>TimeSpan.FromMinutes(3)?longer:TimeSpan.FromMinutes(3)};using var codex=new CodexAppServerClient();
 var recording=new RecordingChat(new LmStudioChatClient(http),output);var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var storage=new CadDocumentStorage();
 if (Arg("--scenario") == "workspace")
 {
@@ -85,7 +86,7 @@ finally
 }
 async Task Turn(string prompt,IReadOnlyList<AiChatContentPart>? attachments=null)
 {
-    var index=turns.Count+1;Console.WriteLine("Provider turn "+index+" started.");var watch=Stopwatch.StartNew();using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(3));var initialCalls=calls.Count;
+    var index=turns.Count+1;Console.WriteLine("Provider turn "+index+" started.");var watch=Stopwatch.StartNew();using var timeout=new CancellationTokenSource(ProbeLimits.Turn??TimeSpan.FromMinutes(3));var initialCalls=calls.Count;
     var parts=new List<AiChatContentPart>{AiChatContentPart.TextPart(prompt)};if(attachments is not null)parts.AddRange(attachments);
     ValueTask Report(AgentRunEvent e){events.Add(new{turn=index,kind=e.Kind.ToString(),e.ToolName,e.Content,e.ContextWindowTokens});return ValueTask.CompletedTask;}
     bool empty;
@@ -100,6 +101,8 @@ async Task Turn(string prompt,IReadOnlyList<AiChatContentPart>? attachments=null
 }
 void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
 
+/// <summary>Optional per-turn limit from --turn-minutes; each scenario keeps its own default when absent.</summary>
+static class ProbeLimits{internal static TimeSpan? Turn;}
 sealed class RecordingTools(IAgentToolset real,List<object> calls):IAgentToolset
 {
     public IReadOnlyList<AiToolDefinition> ToolDefinitions=>real.ToolDefinitions;

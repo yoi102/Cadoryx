@@ -86,6 +86,31 @@ public sealed class CodexAppServerClientTests
         Assert.Contains(server.Writes, line => Method(line) == "turn/interrupt");
     }
 
+    [Fact]
+    public async Task CancellingWithoutASynchronizationContextStillSendsExactlyOneInterrupt()
+    {
+        // Off the test's synchronization context the cancelled request resumes inside Cancel()
+        // itself; before the fix the turn's registration was disposed first and no interrupt went out.
+        await Task.Run(async () =>
+        {
+            for (var attempt = 0; attempt < 50; attempt++)
+            {
+                var factory = new FakeTransportFactory(FakeTurnMode.Hold);
+                using var client = new CodexAppServerClient(factory);
+                using var cancellation = new CancellationTokenSource();
+                var pending = client.RunAsync(new CodexAgentRunRequest("Inspect", "", Options(), null),
+                    cancellationToken: cancellation.Token);
+                var server = Assert.Single(factory.Transports);
+                await server.TurnStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                cancellation.Cancel();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+                    await pending.WaitAsync(TimeSpan.FromSeconds(10)));
+                await server.Interrupted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                Assert.Single(server.Writes, line => Method(line) == "turn/interrupt");
+            }
+        });
+    }
+
     private static CodexAgentOptions Options() =>
         new("fake-codex", "gpt-6-sol", "medium", "default", Environment.CurrentDirectory);
 
