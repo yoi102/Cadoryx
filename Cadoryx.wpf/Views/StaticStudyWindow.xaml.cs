@@ -26,6 +26,14 @@ public partial class StaticStudyWindow:MetroWindow
         LegendBar.Fill=ScaleBrush();Study.PlotChanged+=OnPlot;Study.CloseRequested+=OnClose;Closed+=OnClosed;Loaded+=OnLoaded;Draw();
     }
     private async void OnLoaded(object sender,RoutedEventArgs e)=>await Study.InitializeAsync();
+    /// <summary>Whether the kind of the load ignores the value of this column (a typed value would be dropped without a word).</summary>
+    internal static bool Ignores(StaticLoadViewModel load,string? column)=>column switch
+    {
+        nameof(StaticLoadViewModel.VectorX) or nameof(StaticLoadViewModel.VectorY) or nameof(StaticLoadViewModel.VectorZ)=>!load.HasVector,
+        nameof(StaticLoadViewModel.Pressure)=>!load.HasPressure,_=>false
+    };
+    private void OnLoadCellEdit(object? sender,System.Windows.Controls.DataGridBeginningEditEventArgs e)
+    {if(e.Row.Item is StaticLoadViewModel load&&Ignores(load,e.Column.SortMemberPath))e.Cancel=true;}
     private static LinearGradientBrush ScaleBrush()
     {
         var brush=new LinearGradientBrush{StartPoint=new(0,0),EndPoint=new(1,0)};

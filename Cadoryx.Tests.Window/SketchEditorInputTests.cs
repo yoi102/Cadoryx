@@ -75,7 +75,8 @@ public sealed partial class EditorWindowTests
     {
         var editor=((SketchEditorWindow)window).Editor;var canvas=Find<SketchCanvas>(window,"Canvas");
         editor.Snap=false;editor.Tool="Line";int lines=editor.Sketch.Lines.Length;
-        var first=new Point(canvas.ActualWidth*.3,canvas.ActualHeight*.6);var start=canvas.ToWorld(first);
+        // Clicks away from the rectangle, so that nothing of it is snapped to.
+        var first=canvas.ToScreen(new(-20,-15));var start=canvas.ToWorld(first);
         canvas.PointerPressed(first,MouseButton.Left,ModifierKeys.None);
         if(pan)
         {
@@ -84,7 +85,7 @@ public sealed partial class EditorWindowTests
         }
         else canvas.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice,0,240){RoutedEvent=UIElement.MouseWheelEvent});
         await HiddenDesktop.Settle();
-        var second=new Point(canvas.ActualWidth*.7,canvas.ActualHeight*.2);var end=canvas.ToWorld(second);
+        var second=canvas.ToScreen(new(-45,-32));var end=canvas.ToWorld(second);
         canvas.PointerPressed(second,MouseButton.Left,ModifierKeys.None);await HiddenDesktop.Settle();
         Assert.Equal(lines+1,editor.Sketch.Lines.Length);
         var line=editor.Sketch.Lines[^1];Point2d At(SketchEntityId id)=>editor.Sketch.Points.Single(p=>p.Id==id).Position;

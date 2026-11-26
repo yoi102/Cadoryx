@@ -132,7 +132,7 @@ public partial class TechnicalDrawingWindow
         if(Sheet is not {} sheet)return;
         try
         {
-            int Count(TextBox field){double number=Number(field);if(number!=Math.Truncate(number)||number is <1 or >32)throw new CadValidationException("Zone counts must be whole numbers.");return (int)number;}
+            int Count(TextBox field){double number=Number(field);if(number!=Math.Truncate(number)||number is <1 or >32)throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,Strings.CadItemProblemFormat,FieldName(field),Strings.DrawingZoneCountsWhole));return (int)number;}
             await ExecuteAsync(DrawingTemplateCommands.SetZones(sheet.Id,FrameZonesEnabled.IsChecked==true?
                 new(Count(FrameZoneColumns),Count(FrameZoneRows),FrameZonesReverseColumns.IsChecked==true,FrameZonesReverseRows.IsChecked==true):null));
         }

@@ -28,6 +28,12 @@ public sealed record PdmVersionRow(VaultVersion Version,string State)
     public string Author=>Version.Author;
     public string Comment=>Version.Comment;
     public long Length=>Version.Length;
+    /// <summary>The length with its unit (B, KB, MB, GB); the column sorts by <see cref="Length"/>.</summary>
+    public string Size=>Bytes(Version.Length);
+    public static string Bytes(long length)=>length<1024?string.Create(CultureInfo.CurrentCulture,$"{length} B"):
+        length<1024*1024?string.Create(CultureInfo.CurrentCulture,$"{length/1024d:0.#} KB"):
+        length<1024L*1024*1024?string.Create(CultureInfo.CurrentCulture,$"{length/(1024d*1024):0.#} MB"):
+        string.Create(CultureInfo.CurrentCulture,$"{length/(1024d*1024*1024):0.##} GB");
     public string Sha256=>Version.Sha256;
     public string Writer=>Version.Document?.WriterVersion??"";
 }
@@ -141,7 +147,7 @@ public partial class PdmVaultViewModel:ObservableObject
     {
         if(IsWorking)return;IsWorking=true;
         try{Status=await action();}
-        catch(Exception e){Status=e.Message;}
+        catch(Exception e){Status=CadMessageText.Of(e);}
         finally{IsWorking=false;}
     }
     private VaultStore Store=>store??throw new InvalidOperationException("No vault is open.");
@@ -197,7 +203,7 @@ public partial class PdmVaultViewModel:ObservableObject
             foreach(var link in VaultRelations.Contains(vault,item.Id,version.Number,Recursive))ContainsLinks.Add(LinkRow(link,link.To));
             foreach(var link in VaultRelations.WhereUsed(vault,item.Id,version.Number,Recursive))WhereUsedLinks.Add(LinkRow(link,link.From));
         }
-        catch(CadValidationException e){Status=e.Message;}
+        catch(CadValidationException e){Status=CadMessageText.Of(e);}
 
         PdmLinkRow LinkRow(VaultLink link,VaultVersionRef? at)=>new(link,KindName(link.Kind),
             link.Origin==VaultLinkOrigin.Document?L("VaultOriginDocument","In the document"):L("VaultOriginDeclared","Declared"),
