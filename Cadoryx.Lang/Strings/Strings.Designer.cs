@@ -4058,6 +4058,9 @@ namespace Cadoryx.Lang.Strings {
         public static string GuidedSupportKind => ResourceManager.GetString("GuidedSupportKind", resourceCulture);
         public static string GuidedSupportRadius => ResourceManager.GetString("GuidedSupportRadius", resourceCulture);
         public static string GuidedSupportHalfAngle => ResourceManager.GetString("GuidedSupportHalfAngle", resourceCulture);
+        public static string GuidedSupportBody => ResourceManager.GetString("GuidedSupportBody", resourceCulture);
+        public static string GuidedSupportReadFaces => ResourceManager.GetString("GuidedSupportReadFaces", resourceCulture);
+        public static string GuidedSupportFace => ResourceManager.GetString("GuidedSupportFace", resourceCulture);
         public static string GuidedContinuity => ResourceManager.GetString("GuidedContinuity", resourceCulture);
         public static string GuidedStartTangent => ResourceManager.GetString("GuidedStartTangent", resourceCulture);
         public static string GuidedEndTangent => ResourceManager.GetString("GuidedEndTangent", resourceCulture);

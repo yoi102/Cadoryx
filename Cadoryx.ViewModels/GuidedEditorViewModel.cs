@@ -183,7 +183,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanConfirm) or nameof(CanSetSectionFrame) or nameof(CanSetPathFrame) or nameof(AssignmentDescription))return;
+        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanConfirm) or nameof(CanSetSectionFrame) or nameof(CanSetPathFrame) or nameof(AssignmentDescription) or nameof(SupportSurfaceLabel))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         Edited();
     }
@@ -228,7 +228,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
         foreach(var property in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(CanSetSectionFrame),nameof(CanSetPathFrame),nameof(AssignmentDescription)})OnPropertyChanged(property);
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
         foreach(var command in new IRelayCommand[]{AddEdgeCommand,RemoveEdgeCommand,MoveEdgeUpCommand,MoveEdgeDownCommand,DetachPathCommand,DetachSectionCommand,
-            AddStationCommand,RemoveStationCommand,MoveStationUpCommand,MoveStationDownCommand,AddChildCommand,RemoveChannelCommand,AssignProfileCommand,DetachStationCommand,AddLoftGuideCommand,RemoveLoftGuideCommand,AddSweepStationCommand,RemoveSweepStationCommand,ClearGuideCommand})command.NotifyCanExecuteChanged();
+            AddStationCommand,RemoveStationCommand,MoveStationUpCommand,MoveStationDownCommand,AddChildCommand,RemoveChannelCommand,AssignProfileCommand,DetachStationCommand,AddLoftGuideCommand,RemoveLoftGuideCommand,AddSweepStationCommand,RemoveSweepStationCommand,ClearGuideCommand,ReadSupportFacesCommand})command.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);}
     private void OnDocumentChanged(object? sender,DocumentChangeSet e){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}

@@ -42,6 +42,7 @@ public sealed partial class EditorBindingTests
         {"ConfigurationEditorWindow",typeof(ConfigurationEditorViewModel)},
         {"PdmVaultWindow",typeof(PdmVaultViewModel)},
         {"FaceFeatureEditorWindow",typeof(FaceFeatureEditorViewModel)},
+        {"GuidedEditorWindow",typeof(GuidedEditorViewModel)},
         {"MainRibbonView",typeof(MainWindowViewModel)},
         {"MainStatusBarView",typeof(MainWindowViewModel)},
         {"DocumentReviewView",typeof(DocumentReviewViewModel)},

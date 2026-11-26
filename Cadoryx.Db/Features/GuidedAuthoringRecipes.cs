@@ -85,18 +85,67 @@ public sealed record AuthoringSection(SketchProfile Profile,RigidTransform3d Pla
 public enum SweepOrientation { FollowPath=0, KeepParallel=1 }
 /// <summary>Another section at the end of path edge <paramref name="AfterEdge"/> (0-based).</summary>
 public sealed record SweepStation(int AfterEdge,AuthoringSection Section);
-public enum SweepSupportKind { Cylinder=0, Cone=1, Sphere=2 }
-/// <summary>A cylinder, cone (radius at the frame, growing along Z with the half angle) or sphere around the frame's Z axis or origin.</summary>
-public sealed record SweepSupport(SweepSupportKind Kind,RigidTransform3d Frame,double Radius,double HalfAngle=0)
+public enum SweepSupportKind { Cylinder=0, Cone=1, Sphere=2, Freeform=3 }
+/// <summary>
+/// A copied B-spline surface (a Bézier, B-spline, revolved or extruded face written exactly as one), poles row by row along U. Weights are empty when
+/// it is not rational. It is never periodic: a closed surface has its seam where the copy was cut.
+/// </summary>
+public sealed record SweepSupportSurface(int UDegree,int VDegree,ImmutableArray<double> UKnots,ImmutableArray<int> UMultiplicities,
+    ImmutableArray<double> VKnots,ImmutableArray<int> VMultiplicities,int UCount,ImmutableArray<Vector3d> Poles)
 {
+    public const int MaximumPoles=65536;
+    public ImmutableArray<double> Weights {get;init;}=[];
+    [System.Text.Json.Serialization.JsonIgnore] public int VCount=>UCount==0?0:Poles.Length/UCount;
     public void Validate()
     {
-        Frame.Validate();CadGuard.Positive(Radius);CadGuard.Finite(HalfAngle);
-        if(!Enum.IsDefined(Kind)||(Kind==SweepSupportKind.Cone)!=(HalfAngle!=0)||Math.Abs(HalfAngle)>=Math.PI/2-1e-6)throw new CadValidationException("Invalid sweep support surface.");
+        if(UKnots.IsDefault||VKnots.IsDefault||UMultiplicities.IsDefault||VMultiplicities.IsDefault||Poles.IsDefault||Weights.IsDefault||
+           UDegree is <1 or >25||VDegree is <1 or >25||UCount<2||Poles.Length>MaximumPoles||Poles.Length%UCount!=0||VCount<2||!Weights.IsEmpty&&Weights.Length!=Poles.Length)
+            throw new CadValidationException("Invalid copied support surface tables.");
+        static void Knots(ImmutableArray<double> knots,ImmutableArray<int> multiplicities,int degree,int count)
+        {
+            if(knots.Length<2||knots.Length!=multiplicities.Length)throw new CadValidationException("Invalid support surface knots.");
+            long total=0;
+            for(int i=0;i<knots.Length;i++)
+            {
+                CadGuard.Finite(knots[i]);
+                if(i>0&&knots[i]<=knots[i-1]||multiplicities[i]<1||multiplicities[i]>(i==0||i==knots.Length-1?degree+1:degree))
+                    throw new CadValidationException("Support surface knots must increase with valid multiplicities.");
+                total+=multiplicities[i];
+            }
+            if(total!=count+degree+1)throw new CadValidationException("Support surface knot multiplicities do not match the poles.");
+        }
+        Knots(UKnots,UMultiplicities,UDegree,UCount);Knots(VKnots,VMultiplicities,VDegree,VCount);
+        foreach(var p in Poles)CadGuard.Finite(p.X,p.Y,p.Z);foreach(var w in Weights)CadGuard.Positive(w);
     }
-    /// <summary>The distance to the surface (signed, outward), and its outward normal.</summary>
+    public bool Equals(SweepSupportSurface? other)=>other is not null&&UDegree==other.UDegree&&VDegree==other.VDegree&&UCount==other.UCount&&
+        UKnots.SequenceEqual(other.UKnots)&&UMultiplicities.SequenceEqual(other.UMultiplicities)&&VKnots.SequenceEqual(other.VKnots)&&
+        VMultiplicities.SequenceEqual(other.VMultiplicities)&&Poles.SequenceEqual(other.Poles)&&Weights.SequenceEqual(other.Weights);
+    public override int GetHashCode()=>HashCode.Combine(UDegree,VDegree,UCount,Poles.Length,Poles.IsEmpty?default:Poles[0]);
+}
+/// <summary>
+/// A cylinder, cone (radius at the frame, growing along Z with the half angle) or sphere around the frame's Z axis or origin; or a copied freeform
+/// surface placed by the frame (its radius and half angle are zero).
+/// </summary>
+public sealed record SweepSupport(SweepSupportKind Kind,RigidTransform3d Frame,double Radius,double HalfAngle=0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public SweepSupportSurface? Surface {get;init;}
+    public static SweepSupport FromSurface(SweepSupportSurface surface,RigidTransform3d frame)=>new(SweepSupportKind.Freeform,frame,0){Surface=surface};
+    public void Validate()
+    {
+        Frame.Validate();
+        if(!Enum.IsDefined(Kind))throw new CadValidationException("Invalid sweep support surface.");
+        if(Kind==SweepSupportKind.Freeform)
+        {
+            if(Surface is null||Radius!=0||HalfAngle!=0)throw new CadValidationException("A freeform support is a copied surface without radius or angle.");
+            Surface.Validate();return;
+        }
+        CadGuard.Positive(Radius);CadGuard.Finite(HalfAngle);
+        if(Surface is not null||(Kind==SweepSupportKind.Cone)!=(HalfAngle!=0)||Math.Abs(HalfAngle)>=Math.PI/2-1e-6)throw new CadValidationException("Invalid sweep support surface.");
+    }
+    /// <summary>The distance to the surface (signed, outward), and its outward normal. Analytic surfaces only.</summary>
     public (double Distance,Vector3d Normal) At(Vector3d point)
     {
+        if(Kind==SweepSupportKind.Freeform)throw new InvalidOperationException("A freeform support is measured by the kernel.");
         var p=Frame.Inverse().Apply(point);double r=double.Hypot(p.X,p.Y);
         if(Kind==SweepSupportKind.Sphere)return(p.Length-Radius,Frame.Rotation.Rotate(p.Length>0?p.Normalized():Vector3d.UnitZ));
         double c=Math.Cos(HalfAngle),s=Math.Sin(HalfAngle);
@@ -174,11 +223,16 @@ public sealed record LoftOptions(Vector3d? StartPoint=null,Vector3d? EndPoint=nu
     public Vector3d? StartTangent {get;init;}
     public Vector3d? EndTangent {get;init;}
     public LoftContinuity Continuity {get;init;}
-    /// <summary>Curves from a corner of the first section to the same corner of the last; a corner without one follows a straight line.</summary>
+    /// <summary>
+    /// Curves from a corner of the first section through the same corner of every section to the last; a corner without one follows a straight line
+    /// (with an end tangent, the curve that leaves along it).
+    /// </summary>
     public ImmutableArray<SweepPath> Guides {get;init;}=[];
     public bool IsDefault=>StartPoint is null&&EndPoint is null&&Spacing==LoftSpacing.ChordLength&&!IsExact;
     /// <summary>The surfaces are written down exactly from the section curves instead of by the native loft.</summary>
     public bool IsExact=>StartTangent is not null||EndTangent is not null||Continuity!=LoftContinuity.Default||!Guides.IsEmpty;
+    /// <summary>Guides together with end tangents or through more than two sections (written from 0.7.23 on).</summary>
+    public bool CombinesGuides(LoftRecipe loft)=>!Guides.IsEmpty&&(StartTangent is not null||EndTangent is not null||loft.Stations.Length>2);
     public bool Equals(LoftOptions? other)=>other is not null&&StartPoint==other.StartPoint&&EndPoint==other.EndPoint&&Spacing==other.Spacing&&StartTangent==other.StartTangent&&EndTangent==other.EndTangent&&
         Continuity==other.Continuity&&Guides.Length==other.Guides.Length&&Guides.Zip(other.Guides).All(g=>g.First.Placement==g.Second.Placement&&SketchMixedProfile.SameLoop(g.First.Curves,g.Second.Curves));
     public override int GetHashCode()=>HashCode.Combine(StartPoint,EndPoint,Spacing,StartTangent,EndTangent,Continuity,Guides.Length);
@@ -191,8 +245,9 @@ public sealed record LoftOptions(Vector3d? StartPoint=null,Vector3d? EndPoint=nu
         foreach(var tangent in new[]{StartTangent,EndTangent})
             if(tangent is {} t){CadGuard.Finite(t.X,t.Y,t.Z);if(t.Z<=1e-6||t.Length>1e6)throw new CadValidationException("An end tangent points forward out of its section.");}
         if(Guides.IsEmpty)return;
-        if(StartTangent is not null||EndTangent is not null||Continuity!=LoftContinuity.Default||loft.Stations.Length!=2||loft.Channels.Length!=1)
-            throw new CadValidationException("Loft guides run between exactly two sections of one boundary, without end tangents or continuity.");
+        // Between sections the guided surfaces are joined edge to edge (G0); a continuity choice cannot be kept there.
+        if(Continuity!=LoftContinuity.Default||loft.Channels.Length!=1)
+            throw new CadValidationException("Loft guides run through the sections of one boundary, with the standard continuity.");
         foreach(var g in Guides)
         {
             g.Validate();
