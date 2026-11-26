@@ -123,13 +123,15 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch{baseline.Dispose();throw;}
         finally{loading=false;}
+        ShowPickBody();
     }
 
     private void OnChoiceChanged(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(SurfaceBodyChoice.IsSelected))Edited();}
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(Report) or nameof(CanEdit) or nameof(CanConfirm))return;
+        OnPickPropertyChanged(e.PropertyName);
+        if(e.PropertyName is nameof(Status) or nameof(Report) or nameof(CanEdit) or nameof(CanConfirm)||IsPickNotification(e.PropertyName))return;
         if(e.PropertyName==nameof(Operation))
         {
             foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsReplaceFace),nameof(UsesTool),nameof(ToolLabel),nameof(IsExtend),nameof(IsFill),nameof(IsUnfold),nameof(IsDeform),nameof(IsAnalyze),nameof(CanConfirm),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
@@ -211,7 +213,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        Invalidate();disposed=true;Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
+        Invalidate();disposed=true;StopPicks();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
         foreach(var choice in Bodies)choice.PropertyChanged-=OnChoiceChanged;
         try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }

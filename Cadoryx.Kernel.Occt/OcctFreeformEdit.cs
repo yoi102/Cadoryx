@@ -33,21 +33,7 @@ public sealed partial class OcctGeometryKernel
                 if(Math.Abs(FaceArea(box)-FaceArea(face))>Math.Max(1e-9,FaceArea(box)*1e-6))
                     throw CadMessage.Failure("Kernel.DeformNeedsUntrimmedFace","Deform needs an untrimmed face; its trimming would be lost.");
             }
-            FreeformSurfaceDefinition definition;
-            Shape? converted=null;
-            try
-            {
-                try{definition=FreeformAuthoring.GetSurfaceDefinition(face);}
-                catch(ArgumentException)
-                {
-                    // Analytic faces (planes, cylinders, …) are first written as exact NURBS.
-                    using var nurbs=new global::OCCT.BRepBuilderAPI_NurbsConvert(face,true);converted=nurbs.Shape();
-                    using var convertedFaces=new DisposableShapes(converted.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));
-                    if(convertedFaces.Items.Length!=1)throw CadMessage.Failure("Kernel.FaceNotConvertibleToBSpline","The face could not be converted to a B-spline.");
-                    definition=FreeformAuthoring.GetSurfaceDefinition(convertedFaces.Items[0]);
-                }
-            }
-            finally{converted?.Dispose();}
+            var definition=DeformDefinition(face);
             var poles=definition.Poles.ToArray();
             if(pole>=poles.Length)throw CadMessage.Failure("Kernel.SurfaceControlPointIndexRange",$"The surface has {definition.UPoleCount}×{definition.VPoleCount} control points; choose 0 to {poles.Length-1}.",definition.UPoleCount,definition.VPoleCount,poles.Length-1);
             var p=poles[pole];
@@ -69,6 +55,27 @@ public sealed partial class OcctGeometryKernel
             catch{result.Dispose();throw;}
         }
         finally{foreach(var face in faces)face.Dispose();}
+    }
+
+    /// <summary>
+    /// The control points a deform moves: those of a Bézier or B-spline face, or of an analytic face (plane, cylinder, …) first written as exact
+    /// NURBS.
+    /// </summary>
+    private static FreeformSurfaceDefinition DeformDefinition(Shape face)
+    {
+        Shape? converted=null;
+        try
+        {
+            try{return FreeformAuthoring.GetSurfaceDefinition(face);}
+            catch(ArgumentException)
+            {
+                using var nurbs=new global::OCCT.BRepBuilderAPI_NurbsConvert(face,true);converted=nurbs.Shape();
+                using var convertedFaces=new DisposableShapes(converted.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE));
+                if(convertedFaces.Items.Length!=1)throw CadMessage.Failure("Kernel.FaceNotConvertibleToBSpline","The face could not be converted to a B-spline.");
+                return FreeformAuthoring.GetSurfaceDefinition(convertedFaces.Items[0]);
+            }
+        }
+        finally{converted?.Dispose();}
     }
 
     private sealed class DisposableShapes(Shape[] items):IDisposable

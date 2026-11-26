@@ -13,6 +13,7 @@ public partial class SheetMetalEditorWindow:MetroWindow
     public SheetMetalEditorWindow(SheetMetalEditorViewModel editor)
     {
         Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;Editor.CloseRequested+=OnClose;Closing+=OnClosing;
+        AttachViewport();
     }
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosing(object? sender,CancelEventArgs e)

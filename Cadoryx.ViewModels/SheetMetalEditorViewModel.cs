@@ -73,20 +73,22 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
                 foreach(var f in recipe.Flanges)AddRow(new(){Edge=f.Edge,Length=f.Length,AngleDegrees=f.AngleDegrees,Direction=f.Direction,StartInset=f.StartInset,EndInset=f.EndInset,StartRadius=f.StartRadius,EndRadius=f.EndRadius});
             }
             else for(int i=0;i<4;i++)AddRow(new(){Edge=i});
-            Flanges.CollectionChanged+=(_,_)=>Edited();
+            Flanges.CollectionChanged+=(_,_)=>Edited();Flanges.CollectionChanged+=OnFlangesChanged;
             document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
             RefreshTable();
         }
         catch{baseline.Dispose();throw;}
         finally{loading=false;}
+        ShowBasePlate();
     }
     private Quaterniond Rotation=>editing is {} id&&baseline.Snapshot.Features[id].Recipe is SheetMetalRecipe r?r.Placement.Rotation:Quaterniond.Identity;
     private void AddRow(SheetMetalFlangeViewModel row){row.PropertyChanged+=OnRowChanged;Flanges.Add(row);}
-    private void OnRowChanged(object? sender,PropertyChangedEventArgs e)=>Edited();
+    private void OnRowChanged(object? sender,PropertyChangedEventArgs e){Edited();NotifyPicks();}
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange))return;
+        OnPickPropertyChanged(e.PropertyName);
+        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange)||IsPickNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         Edited();
     }
@@ -158,13 +160,15 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
         }
         return (points.ToImmutable(),bulges.Any(b=>b!=0)?bulges.ToImmutable():[]);
     }
-    public SheetMetalRecipe BuildRecipe()
+    public SheetMetalRecipe BuildRecipe()=>BuildRecipe([..Flanges.Select(f=>f.Value)],Flat,CloseCorners);
+    /// <summary>The recipe of the outline, cut-outs, thickness and placement with the given flanges; with none, the base plate alone.</summary>
+    public SheetMetalRecipe BuildRecipe(ImmutableArray<SheetMetalFlange> flanges,bool flat,bool closeCorners)
     {
         var (outlinePoints,bulges)=ParseShape(Outline);
-        var recipe=new SheetMetalRecipe(outlinePoints,Thickness,BendRadius,KFactor,Flanges.Select(f=>f.Value).ToImmutableArray(),
-            new RigidTransform3d(new(PositionX,PositionY,PositionZ),Rotation),Flat);
+        var recipe=new SheetMetalRecipe(outlinePoints,Thickness,BendRadius,KFactor,flanges,
+            new RigidTransform3d(new(PositionX,PositionY,PositionZ),Rotation),flat);
         var (polygons,circles)=ParseCutouts(Cutouts);
-        recipe=recipe with{Cutouts=polygons,RoundCutouts=circles,CloseCorners=CloseCorners,Bulges=bulges};
+        recipe=recipe with{Cutouts=polygons,RoundCutouts=circles,CloseCorners=closeCorners,Bulges=bulges};
         recipe.Validate();return recipe;
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddFlange()
@@ -213,7 +217,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        Invalidate();disposed=true;Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
+        Invalidate();disposed=true;StopPicks();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
         foreach(var row in Flanges)row.PropertyChanged-=OnRowChanged;
         try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }

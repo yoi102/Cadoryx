@@ -133,8 +133,8 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 }
                 ObjectName=Title;Status="";
             }
-            ClosingFaces.CollectionChanged+=(_,_)=>Edited();Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
-            document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();
+            ClosingFaces.CollectionChanged+=(_,_)=>{Edited();LoadControlPoints();};Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
+            document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();LoadControlPoints();
         }
         catch{baseline.Dispose();throw;}
         finally{loading=false;}
@@ -142,7 +142,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Faces) or nameof(NeutralDatumLabel) or nameof(PlanarNormalLabel))return;
+        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Faces) or nameof(NeutralDatumLabel) or nameof(PlanarNormalLabel)||IsControlPointNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(e.PropertyName is nameof(SelectedProgram) or nameof(SelectedClosingFace) or nameof(SelectedWall) or nameof(PicksWalls) or nameof(SelectedDatum))return;
         Edited();
@@ -276,7 +276,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;foreach(var row in Programs)Unsubscribe(row);
+        disposed=true;StopControlPoints();Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;foreach(var row in Programs)Unsubscribe(row);
         try{await Task.WhenAll(new[]{InspectFaceCommand.ExecutionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }
 }

@@ -67,22 +67,25 @@ public partial class GuidedEditorViewModel
     /// <summary>What the freeform support is: the copied surface, or nothing yet.</summary>
     public string SupportSurfaceLabel=>frozenSupport?.Surface is {} s?string.Format(Strings.Culture,Text("GuidedSupportCopied","Copied surface: degree {0}×{1}, {2}×{3} control points"),s.UDegree,s.VDegree,s.UCount,s.VCount):"";
     private void FreezeSupport(SweepSupport? support){frozenSupport=support;OnPropertyChanged(nameof(SupportSurfaceLabel));}
-    partial void OnSelectedSupportBodyChanged(GuidedChoice<BodyId>? value){SupportFaces.Clear();SelectedSupportFace=null;}
+    partial void OnSelectedSupportBodyChanged(GuidedChoice<BodyId>? value){SupportFaces.Clear();supportFaceNumbers.Clear();SelectedSupportFace=null;ShowSupportBody();}
     partial void OnSelectedSupportFaceChanged(GuidedChoice<SweepSupportSurface>? value)
     {
-        if(loading||value is null)return;
+        NotifyPicks();if(loading||value is null)return;
         SupportKind=SweepSupportKind.Freeform;FreezeSupport(SweepSupport.FromSurface(value.Value,RigidTransform3d.Identity));
     }
     /// <summary>The faces of the chosen body that have an exact B-spline form; choosing one copies it.</summary>
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task ReadSupportFacesAsync()
     {
-        SupportFaces.Clear();SelectedSupportFace=null;
+        SupportFaces.Clear();supportFaceNumbers.Clear();SelectedSupportFace=null;
         try
         {
             if(SelectedSupportBody is not {} choice||!baseline.Snapshot.Bodies.TryGetValue(choice.Value,out var body))throw new CadValidationException(Text("GuidedSupportChooseBody","Choose the body to copy a face from."));
             if(kernel is not Cadoryx.Kernel.Abstractions.ISweepSupportReader reader)throw new NotSupportedException(Strings.GuidedSupportUnsupported);
             foreach(var face in await reader.ReadSupportFacesAsync(body.Geometry,document.Session.Assets))
-                SupportFaces.Add(new(face.Surface,$"{Strings.Face} #{face.Face} · {SurfaceKindLabel(face.Kind)} · {face.Surface.UCount}×{face.Surface.VCount}"));
+            {
+                var entry=new GuidedChoice<SweepSupportSurface>(face.Surface,$"{Strings.Face} #{face.Face} · {SurfaceKindLabel(face.Kind)} · {face.Surface.UCount}×{face.Surface.VCount}");
+                supportFaceNumbers[entry]=face.Face;SupportFaces.Add(entry);
+            }
             Status=SupportFaces.Count==0?Text("GuidedSupportNoFaces","The body has no face with an exact B-spline form."):"";
         }
         catch(Exception e)when(e is CadValidationException or NotSupportedException or InvalidOperationException){Status=string.Format(Strings.ParameterError,e.Message);}

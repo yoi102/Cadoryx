@@ -431,7 +431,9 @@ public sealed partial class OcctGeometryKernel
     /// Closed wires of the sheet's own free edges: edges bounding exactly one face, other than seams and degenerate edges,
     /// grouped by shared vertices. Using the sheet's edges keeps their support faces for tangent fills.
     /// </summary>
-    private static Shape[] FreeBoundaryWires(Shape sheet)
+    private static Shape[] FreeBoundaryWires(Shape sheet)=>FreeBoundaryWires(sheet,null);
+    /// <summary>The same wires; <paramref name="members"/> gets, wire by wire, the full topology indices of its edges in the sheet.</summary>
+    private static Shape[] FreeBoundaryWires(Shape sheet,List<int[]>? members)
     {
         using var adjacency=sheet.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
         var free=new List<int>();
@@ -464,7 +466,9 @@ public sealed partial class OcctGeometryKernel
                 }
                 if(!maker.IsDone())continue;
                 var wire=maker.Wire();
-                if(global::OCCT.BRep_Tool.IsClosed(wire))wires.Add(wire);else wire.Dispose();
+                if(!global::OCCT.BRep_Tool.IsClosed(wire)){wire.Dispose();continue;}
+                wires.Add(wire);
+                members?.Add([..added.Select(i=>NativeTopologyEditing.FindTopologyIndex(sheet,adjacency.Items[i]))]);
             }
             return [..wires];
         }
