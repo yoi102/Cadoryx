@@ -18,14 +18,17 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionHint}}" TextWrapping="Wrap" Margin="0,0,0,12"/>
-    <ComboBox x:Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberPath="Label" Margin="0,0,0,12"/>
-    <TextBox x:Name="NameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNew}" Margin="0,0,0,12"/>
-    <ComboBox ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" DisplayMemberPath="Label" IsEnabled="{Binding IsNew}" Margin="0,0,0,12"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionFeatureLabel}}"/>
+    <ComboBox x:Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberPath="Label" Margin="0,4,0,12"/>
+    <UniformGrid Columns="2">
+     <StackPanel Margin="0,0,12,12"><TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/><TextBox x:Name="NameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNew}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.Part}}"/><ComboBox x:Name="PartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" DisplayMemberPath="Label" IsEnabled="{Binding IsNew}" Margin="0,4,0,0"/></StackPanel>
+    </UniformGrid>
     <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionProfile}}"/>
     <ComboBox x:Name="ProfilePicker" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Label" IsEnabled="{Binding CanChooseProfile}" Margin="0,4,0,12"/>
     <UniformGrid Columns="2">
      <StackPanel Margin="0,0,12,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionOperation}}"/><ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValue="{Binding Operation}" SelectedValuePath="Value" DisplayMemberPath="Label" IsEnabled="{Binding IsNew}" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSource}}"/>
+     <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionTargetBody}}"/>
       <ComboBox x:Name="TargetPicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberPath="Label" IsEnabled="{Binding CanChooseTarget}" Margin="0,4,0,0">
        <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsNew}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
       </ComboBox>

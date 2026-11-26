@@ -32,7 +32,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     private bool disposed,loading,committing;
     public IReadOnlyList<HoleSourceChoice> Sources {get;}
     public IReadOnlyList<HoleFeatureChoice> Features {get;}
-    public IReadOnlyList<HoleDatumChoice> Datums {get;}
+    public IReadOnlyList<HoleDatumChoice> Datums {get;private set;}=[new(null,Strings.HoleManualFrame)];
     public IReadOnlyList<int> Nominals=>MetricClearanceHoles.Nominals;
     public IReadOnlyList<int> ThreadNominals=>MetricThreadHoles.Sizes.Select(s=>s.NominalMm).ToArray();
     public IReadOnlyList<HoleThreadHandChoice> ThreadHands {get;}=[new(ThreadHand.Right,Strings.HoleThreadRight),new(ThreadHand.Left,Strings.HoleThreadLeft)];
@@ -56,7 +56,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private double diameter=2,depth=6,headDiameter=4,headDepth=2,headAngle=90,u,v;
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
     [ObservableProperty] private bool isWorking,isStale;
-    [ObservableProperty] private string status=Strings.HoleHint;
+    [ObservableProperty] private string status="";
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsNew=>SelectedFeature?.Feature is null;
@@ -82,7 +82,6 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         Sources=baseline.Snapshot.Bodies.Values.Where(b=>b.Producer is {} p&&!baseline.Snapshot.Features[p].IsStale&&!baseline.Snapshot.Features[p].IsSuppressed)
             .Select(b=>new HoleSourceChoice(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
         Features=[new(null,Strings.HoleNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is HoleRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new HoleFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
-        Datums=[new(null,Strings.HoleManualFrame),..baseline.Snapshot.Datums.Planes.Values.Select(p=>new HoleDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name))];
         SelectedSource=Sources.FirstOrDefault();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
         document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;
     }
@@ -95,7 +94,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             {
                 var f=baseline.Snapshot.Features[id];var r=(HoleRecipe)f.Recipe;SelectedSource=null;ObjectName=f.Name;Head=r.Head;Through=r.Through;Diameter=r.Diameter;Depth=r.Through?6:r.Depth;
                 HeadDiameter=r.HeadDiameter==0?r.Diameter*2:r.HeadDiameter;HeadDepth=r.HeadDepth==0?2:r.HeadDepth;HeadAngle=r.HeadAngle==0?90:r.HeadAngle*180/Math.PI;
-                U=r.Position.X;V=r.Position.Y;UseStandard=r.Standard is not null;Nominal=r.Standard?.NominalMm??3;Fit=r.Standard?.Fit??ClearanceFit.Normal;SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
+                U=r.Position.X;V=r.Position.Y;UseStandard=r.Standard is not null;Nominal=r.Standard?.NominalMm??3;Fit=r.Standard?.Fit??ClearanceFit.Normal;RefreshDatums(r.Datum);SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
                 UseThread=r.Thread is not null;ThreadNominal=r.Thread?.NominalMm??3;ThreadHand=r.Thread?.Hand??ThreadHand.Right;
                 ThreadRepresentation=r.Thread?.Representation??ThreadHoleRepresentation.Symbolic;
                 ThreadDepth=r.Thread is {Through:false} thread?thread.DepthMm:5;
@@ -107,6 +106,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     }
     partial void OnSelectedSourceChanged(HoleSourceChoice? value)
     {
+        RefreshDatums();
         if(!loading&&value is not null)
         {
             // Only authored box placement supplies a default. Bounds of arbitrary topology do not define entry planes.
@@ -114,6 +114,17 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             if(body.Producer is {} id&&baseline.Snapshot.Features[id].Recipe is BoxRecipe box)
             {SetFrame(box.Placement*RigidTransform3d.Translate(0,0,box.Z));U=box.X/2;V=box.Y/2;}
         }
+    }
+    /// <summary>The datum planes of the part the hole is made in, without the stale ones; a datum that is already chosen stays listed.</summary>
+    private void RefreshDatums(Guid? keep=null)
+    {
+        var doc=baseline.Snapshot;var selected=keep??SelectedDatum?.Datum;
+        DefinitionId? part=SelectedFeature?.Feature is {} id?doc.Features[id].PartId:SelectedSource is {} source?doc.Bodies[source.Body].PartId:null;
+        HoleDatumChoice[] next=[new(null,Strings.HoleManualFrame),..doc.Datums.Planes.Values.Where(p=>(part is null||p.PartId==part)&&(!p.IsStale||p.Id==selected))
+            .Select(p=>new HoleDatumChoice(p.Id,doc.Definitions[p.PartId].Name+" · "+p.Name))];
+        if(Datums.SequenceEqual(next))return;
+        Datums=next;OnPropertyChanged(nameof(Datums));
+        SelectedDatum=Datums.FirstOrDefault(d=>d.Datum==selected)??Datums[0];
     }
     private void SetFrame(RigidTransform3d frame)
     {OriginX=frame.Translation.X;OriginY=frame.Translation.Y;OriginZ=frame.Translation.Z;var e=frame.Rotation.ToEulerDegrees();RotationX=e.X;RotationY=e.Y;RotationZ=e.Z;}
@@ -166,7 +177,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Status=Strings.ParameterPreviewReady;
         }
-        catch(OperationCanceledException){if(!IsStale)Status=Strings.HoleHint;}
+        catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }
