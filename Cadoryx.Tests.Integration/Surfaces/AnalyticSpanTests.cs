@@ -44,8 +44,8 @@ public sealed class AnalyticSpanTests
         var poles=Enumerable.Range(0,3).SelectMany(u=>Enumerable.Range(0,3).Select(v=>new ModelPoint(5*u,5*v,z+.2*u*v))).ToArray();
         return FreeformAuthoring.CreateSurfaceFace(FreeformSurfaceDefinition.Bezier(3,3,poles));
     }
-    private static async Task<(CadDocumentSession Session,ExtrudeRecipe Recipe,CadBody Target)> Setup(TopoDS_Shape from,TopoDS_Shape until,RigidTransform3d frame,ExtrusionOperation operation,
-        ExtrusionSurfaceBranch start=ExtrusionSurfaceBranch.Near,ExtrusionSurfaceBranch stop=ExtrusionSurfaceBranch.Near,bool same=false)
+    internal static async Task<(CadDocumentSession Session,ExtrudeRecipe Recipe,CadBody Target)> Setup(TopoDS_Shape from,TopoDS_Shape until,RigidTransform3d frame,ExtrusionOperation operation,
+        ExtrusionSurfaceBranch start=ExtrusionSurfaceBranch.Near,ExtrusionSurfaceBranch stop=ExtrusionSurfaceBranch.Near,bool same=false,SketchProfile? profile=null)
     {
         var session=new CadDocumentSession(DocumentSnapshot.Create("Analytic span"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,5,frame),"Target"));var target=session.Snapshot.Bodies.Values.Single();
@@ -59,12 +59,12 @@ public sealed class AnalyticSpanTests
         var a=FiniteSurfaceExtrusionTests.Pick(session.Snapshot,first.Id,session.Assets,_=>true);var b=FiniteSurfaceExtrusionTests.Pick(session.Snapshot,last.Id,session.Assets,_=>true);
         using var inverse=OcctGeometryBridge.ToNative(frame.Inverse());
         var support=FiniteSurfaceExtrusionTests.Pick(session.Snapshot,target.Producer!.Value,session.Assets,f=>{using var local=f.Transformed(inverse);return local.GetBoundingBox().Maximum.Z<1e-5;});
-        var recipe=new ExtrudeRecipe(new SketchProfile([new(3,3),new(7,3),new(7,7),new(3,7)]){PolygonHoles=[[new(4,4),new(6,4),new(6,6),new(4,6)]]},0,frame,new(Side:ExtrusionSide.Positive,Operation:operation,
+        var recipe=new ExtrudeRecipe(profile??new SketchProfile([new(3,3),new(7,3),new(7,7),new(3,7)]){PolygonHoles=[[new(4,4),new(6,4),new(6,6),new(4,6)]]},0,frame,new(Side:ExtrusionSide.Positive,Operation:operation,
             Source:operation==ExtrusionOperation.NewBody?null:target.Geometry,Termination:ExtrusionTermination.FiniteSurface,LimitFace:b,LimitGeometry:last.Result,
             SupportFace:operation==ExtrusionOperation.NewBody?null:support,SurfaceBranch:stop,FromSurface:new(a,first.Result,start)));
         return(session,recipe,target);
     }
-    private static Task Add(CadDocumentSession session,ExtrudeRecipe recipe,CadBody target)=>
+    internal static Task Add(CadDocumentSession session,ExtrudeRecipe recipe,CadBody target)=>
         session.ExecuteAsync(new AddExtrusionCommand(recipe,"Span",target.PartId,recipe.Options!.Operation==ExtrusionOperation.NewBody?null:target.Id));
     private static double Simpson(Func<double,double> f,double a,double b)
     {const int n=400;double h=(b-a)/n,s=f(a)+f(b);for(int i=1;i<n;i++)s+=f(a+i*h)*(i%2==1?4:2);return s*h/3;}

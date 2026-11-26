@@ -46,8 +46,10 @@ public sealed partial class OcctGeometryKernel
             foreach(var item in new[]{(Graph:fromRoot,Limit:from),(Graph:untilRoot,Limit:until)})
             {
                 var limit=item.Limit;
-                if(!limit.GetValidationReport(true,true).IsValid||!limit.GetSelfInterferenceReport().IsClear)
-                    throw new CadValidationException("An original finite FromUntil limit is invalid or self-interfering.");
+                if(!limit.GetValidationReport(true,true).IsValid)throw new CadValidationException("An original finite FromUntil limit is invalid or self-interfering.");
+                var interference=limit.GetSelfInterferenceReport();
+                if(!interference.IsClear)throw new CadValidationException(interference.SelfInterferenceFaultCount==0?
+                    "OCCT could not complete the self-interference check of an original finite FromUntil limit; it is refused.":"An original finite FromUntil limit is invalid or self-interfering.");
                 ConfirmOriginalFiniteSpanLimit(item.Graph,limit,token);
             }
             using var fromMap=TopologySnapshot.Create(fromRoot);ConfirmFaceFeatureMap(fromMap,[first.Selection]);
@@ -91,7 +93,7 @@ public sealed partial class OcctGeometryKernel
                 var x=recipe.Placement.Rotation.Rotate(new Vector3d(1,0,0));var y=recipe.Placement.Rotation.Rotate(new Vector3d(0,1,0));
                 var origin=recipe.Placement.Translation;
                 var plane=new Axis3(new(origin.X,origin.Y,origin.Z),new(normal.X,normal.Y,normal.Z),new(x.X,x.Y,x.Z),new(y.X,y.Y,y.Z));
-                if(OcctAnalyticSpan.Is(from)||OcctAnalyticSpan.Is(until))
+                if(OcctAnalyticSpan.Routes(from,first.Branch)||OcctAnalyticSpan.Routes(until,options.SurfaceBranch!.Value))
                 {
                     using var material=OcctAnalyticSpan.Material(profile,origin,direction,(from,first.Branch),(until,options.SurfaceBranch!.Value),token);
                     using var joined=extractNewBody?null:options.Operation==ExtrusionOperation.Fuse?source.Fuse(material):source.Cut(material);
@@ -138,14 +140,14 @@ public sealed partial class OcctGeometryKernel
         _=FreeformAuthoring.InspectOriginalFacePCurveRepresentations(exactMember);
     }
 
-    // Planes, cylinders and spheres are handled (see OcctAnalyticSpan and the plane patch below); other surfaces go to the coefficient guards.
+    // Planes, cylinders, spheres, cones, tori, surfaces of revolution and extrusion and offset surfaces are handled (see OcctAnalyticSpan and the plane patch below); other surfaces go to the coefficient guards.
     static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,
         CancellationToken token,ref bool handled);
     static partial void TryConfirmOriginalAnalyticSpanLimit(Shape originalGraph,Shape exactMember,CancellationToken token,ref bool handled)
     {
         token.ThrowIfCancellationRequested();
         handled=exactMember.GetFaceSurfaceSnapshot().SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or
-            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere;
+            global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere||OcctAnalyticSpan.General(exactMember);
     }
 
     /// <summary>
