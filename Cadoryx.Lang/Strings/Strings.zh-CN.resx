@@ -487,7 +487,7 @@
     <value>显示视图立方体</value>
   </data>
   <data name="ViewCubeRotationStep" xml:space="preserve">
-    <value>视图立方体旋转角度（度）</value>
+    <value>视图立方体旋转角度（°）</value>
   </data>
   <data name="SingleSelection" xml:space="preserve">
     <value>单选</value>
@@ -523,7 +523,7 @@
     <value>并集</value>
   </data>
   <data name="UnitMillimeter" xml:space="preserve">
-    <value>毫米</value>
+    <value>mm</value>
   </data>
   <data name="UnsupportedDocumentReadOnly" xml:space="preserve">
     <value>此文档类型为只读。</value>
@@ -1056,7 +1056,7 @@
     <value>直线与圆相切</value>
   </data>
   <data name="AngleBetweenLines" xml:space="preserve">
-    <value>两直线夹角（度）</value>
+    <value>两直线夹角（°）</value>
   </data>
   <data name="AssociateSketch" xml:space="preserve">
     <value>关联草图</value>
@@ -1182,7 +1182,7 @@
     <value>先分析已保存的边查询，确认精确目标后再创建圆角或重新绑定。</value>
   </data>
   <data name="HistoryFilletRadius" xml:space="preserve">
-    <value>圆角半径（毫米）</value>
+    <value>圆角半径（mm）</value>
   </data>
   <data name="HistoryFilletCreate" xml:space="preserve">
     <value>从已确认的边创建圆角</value>
@@ -1242,7 +1242,7 @@
     <value>显示工作网格</value>
   </data>
   <data name="GridSpacing" xml:space="preserve">
-    <value>网格间距（毫米）</value>
+    <value>网格间距（mm）</value>
   </data>
   <data name="SnapToGrid" xml:space="preserve">
     <value>创建点吸附到网格</value>
@@ -1293,7 +1293,7 @@
     <value>样式</value>
   </data>
   <data name="DocumentOriginSize" xml:space="preserve">
-    <value>尺寸（毫米）</value>
+    <value>尺寸（mm）</value>
   </data>
   <data name="DocumentOriginHint" xml:space="preserve">
     <value>固定在世界坐标 (0, 0, 0)；X 红、Y 绿、Z 蓝。</value>
@@ -1311,13 +1311,13 @@
     <value>工作平面</value>
   </data>
   <data name="DocumentWorkPlaneOffset" xml:space="preserve">
-    <value>平面偏移（毫米）</value>
+    <value>平面偏移（mm）</value>
   </data>
   <data name="LocalVariableRadius" xml:space="preserve">
     <value>线性变半径</value>
   </data>
   <data name="LocalEndRadius" xml:space="preserve">
-    <value>终点半径（毫米）</value>
+    <value>终点半径（mm）</value>
   </data>
   <data name="LocalAddEdgesOnPick" xml:space="preserve">
     <value>点击添加或移除边</value>
@@ -1419,7 +1419,7 @@
     <value>参照实例</value>
   </data>
   <data name="AssemblyDistance" xml:space="preserve">
-    <value>目标距离（毫米）</value>
+    <value>目标距离（mm）</value>
   </data>
   <data name="AssemblyFix" xml:space="preserve">
     <value>固定选中实例</value>
@@ -1515,7 +1515,7 @@
     <value>添加平面贴合关系</value>
   </data>
   <data name="AssemblyAngle" xml:space="preserve">
-    <value>角度（度）</value>
+    <value>角度（°）</value>
   </data>
   <data name="AssemblyAngleName" xml:space="preserve">
     <value>角度</value>
@@ -1824,7 +1824,7 @@
     <value>工程标注</value>
   </data>
   <data name="DimensionHint" xml:space="preserve">
-    <value>标注保存固定的世界坐标点，不随几何编辑变化。可引用测量距离或输入毫米坐标。</value>
+    <value>标注保存固定的世界坐标点，不随几何编辑变化。可引用测量距离或输入 mm 坐标。</value>
   </data>
   <data name="NewDimension" xml:space="preserve">
     <value>新建标注</value>
@@ -1836,10 +1836,10 @@
     <value>角度（第二点为顶点）</value>
   </data>
   <data name="DimensionPoints" xml:space="preserve">
-    <value>坐标点：X, Y, Z（毫米）</value>
+    <value>坐标点：X, Y, Z（mm）</value>
   </data>
   <data name="DimensionFlyout" xml:space="preserve">
-    <value>标注偏移（毫米）</value>
+    <value>标注偏移（mm）</value>
   </data>
   <data name="SaveDimension" xml:space="preserve">
     <value>保存标注</value>
@@ -1914,10 +1914,10 @@
     <value>自由平面</value>
   </data>
   <data name="WorkPlaneOrigin" xml:space="preserve">
-    <value>平面原点（毫米）</value>
+    <value>平面原点（mm）</value>
   </data>
   <data name="WorkPlaneAngles" xml:space="preserve">
-    <value>X / Y / Z 旋转角（度）</value>
+    <value>X / Y / Z 旋转角（°）</value>
   </data>
   <data name="SplineHoles" xml:space="preserve">
     <value>B 样条孔</value>
@@ -2733,7 +2733,7 @@
     <value>第二来源（中间平面）</value>
   </data>
   <data name="DatumValue" xml:space="preserve">
-    <value>偏移 mm / 角度 度</value>
+    <value>偏移 mm / 角度 °</value>
   </data>
   <data name="DatumHinge" xml:space="preserve">
     <value>源平面旋转轴</value>
@@ -3107,14 +3107,14 @@
   <data name="GuidedLoftHint" xml:space="preserve">
     <value>每个站位先指定外轮廓，再指定孔或岛。新增内轮廓属于选中的父轮廓；关联站位的位置由草图决定。</value>
   </data>
-  <data name="FaceAngle" xml:space="preserve"><value>带符号角度（度）</value></data>
+  <data name="FaceAngle" xml:space="preserve"><value>带符号角度（°）</value></data>
   <data name="FaceChooseSource" xml:space="preserve"><value>请选择当前实体来源。</value></data>
   <data name="FaceClear" xml:space="preserve"><value>清空面</value></data>
   <data name="FaceClosingFaces" xml:space="preserve"><value>去除面</value></data>
   <data name="FaceDraft" xml:space="preserve"><value>拔模</value></data>
   <data name="FaceDuplicate" xml:space="preserve"><value>该面已选择。</value></data>
   <data name="FaceLinkDatum" xml:space="preserve"><value>关联中性基准</value></data>
-  <data name="FaceNeutral" xml:space="preserve"><value>中性平面：X / Y / Z（mm），Rx / Ry / Rz（度）</value></data>
+  <data name="FaceNeutral" xml:space="preserve"><value>中性平面：X / Y / Z（mm），Rx / Ry / Rz（°）</value></data>
   <data name="FaceOutward" xml:space="preserve"><value>向外偏移</value></data>
   <data name="FacePickHint" xml:space="preserve"><value>选择来源，再点击其面。每个拔模面分别保留设置。</value></data>
   <data name="FacePrograms" xml:space="preserve"><value>逐面程序</value></data>
@@ -3158,7 +3158,7 @@
   <data name="DatumUseFace" xml:space="preserve"><value>用此框架建立所选平面来源</value></data>
   <data name="DatumUseIndependent" xml:space="preserve"><value>使用独立平面框架</value></data>
   <data name="DatumState" xml:space="preserve"><value>状态</value></data>
-  <data name="DatumFrameRotation" xml:space="preserve"><value>框架旋转 X／Y／Z（度）</value></data>
+  <data name="DatumFrameRotation" xml:space="preserve"><value>框架旋转 X／Y／Z（°）</value></data>
   <data name="DatumFirstSource" xml:space="preserve"><value>第一来源</value></data>
   <data name="DatumSecondSource" xml:space="preserve"><value>第二来源</value></data>
   <data name="DatumApplyRecipe" xml:space="preserve"><value>应用配方</value></data>
@@ -3273,16 +3273,16 @@
   <data name="RegionOffsetTopology" xml:space="preserve"><value>边界接触、相交或包含关系改变，整次偏移已拒绝。</value></data>
   <data name="ExactEllipse" xml:space="preserve"><value>精确椭圆</value></data>
   <data name="ExactEllipseHint" xml:space="preserve"><value>数值定义：中心 + 余弦轴 × cos(u) + 正弦轴 × sin(u)。点击应用后更改固定尺寸；关联投影须先解除来源。</value></data>
-  <data name="EllipseCenter" xml:space="preserve"><value>中心 X / Y（毫米）</value></data>
-  <data name="EllipseCosineAxis" xml:space="preserve"><value>余弦轴 X / Y（毫米）</value></data>
-  <data name="EllipseSineAxis" xml:space="preserve"><value>正弦轴 X / Y（毫米）</value></data>
-  <data name="EllipseInterval" xml:space="preserve"><value>起始角 / 扫角（度）</value></data>
+  <data name="EllipseCenter" xml:space="preserve"><value>中心 X / Y（mm）</value></data>
+  <data name="EllipseCosineAxis" xml:space="preserve"><value>余弦轴 X / Y（mm）</value></data>
+  <data name="EllipseSineAxis" xml:space="preserve"><value>正弦轴 X / Y（mm）</value></data>
+  <data name="EllipseInterval" xml:space="preserve"><value>起始角 / 扫角（°）</value></data>
   <data name="AddExactEllipse" xml:space="preserve"><value>添加椭圆</value></data>
   <data name="SelectExactEllipse" xml:space="preserve"><value>请选择精确椭圆。</value></data>
   <data name="DetachEllipseBeforeEditing" xml:space="preserve"><value>编辑此椭圆前请解除投影来源。</value></data>
   <data name="NativeEdgeProjection" xml:space="preserve"><value>投影实体边</value></data>
   <data name="NativeEdgeProjectionHint" xml:space="preserve"><value>选择来源特征，再选择一条精确直线、圆锥曲线、Bézier 或 B 样条边。投影保留完整定义和有限区间；不支持或退化的曲线会被拒绝。</value></data>
-  <data name="NativeConicProjectionReady" xml:space="preserve"><value>精确椭圆：长半轴 {0:G6} 毫米；短半轴 {1:G6} 毫米；扫角 {2:G6}°</value></data>
+  <data name="NativeConicProjectionReady" xml:space="preserve"><value>精确椭圆：长半轴 {0:G6} mm；短半轴 {1:G6} mm；扫角 {2:G6}°</value></data>
   <data name="NativeLineProjectionReady" xml:space="preserve"><value>精确有限直线投影已就绪。</value></data>
   <data name="NativeProjectionNoSource" xml:space="preserve"><value>此草图所属零件没有可选择的当前实体特征。</value></data>
   <data name="NativeProjectionUnsupported" xml:space="preserve"><value>当前内核不能核验精确实体边投影。</value></data>
@@ -3325,7 +3325,7 @@
   <data name="DrawingSectionHatching" xml:space="preserve"><value>剖面线</value></data>
   <data name="DrawingHatchDefault" xml:space="preserve"><value>默认材料规则</value></data>
   <data name="DrawingHatchEnabled" xml:space="preserve"><value>显示材料剖面线</value></data>
-  <data name="DrawingHatchAngle" xml:space="preserve"><value>角度（度）</value></data>
+  <data name="DrawingHatchAngle" xml:space="preserve"><value>角度（°）</value></data>
   <data name="DrawingHatchSpacing" xml:space="preserve"><value>纸面间距（mm）</value></data>
   <data name="DrawingHatchAlternate" xml:space="preserve"><value>交替零件方向</value></data>
   <data name="DrawingHatchRemoveRule" xml:space="preserve"><value>移除材料覆盖规则</value></data>
@@ -3413,7 +3413,7 @@
   <data name="DrawingZonesReverseRows" xml:space="preserve"><value>反向行字母</value></data>
   <data name="DrawingHoleTable" xml:space="preserve"><value>孔表</value></data>
   <data name="DrawingHoleOrigin" xml:space="preserve"><value>坐标实例内的原点 (mm)</value></data>
-  <data name="DrawingHoleAxes" xml:space="preserve"><value>坐标轴旋转 X / Y / Z (度)</value></data>
+  <data name="DrawingHoleAxes" xml:space="preserve"><value>坐标轴旋转 X / Y / Z (°)</value></data>
   <data name="DrawingHoleCreateTable" xml:space="preserve"><value>从当前视图创建孔表</value></data>
   <data name="DrawingHoleApplyTable" xml:space="preserve"><value>应用名称、位置和坐标轴</value></data>
   <data name="DrawingHoleDeleteTable" xml:space="preserve"><value>删除孔表</value></data>
@@ -3806,7 +3806,7 @@
   <data name="MechanismSlider" xml:space="preserve"><value>滑动副</value></data>
   <data name="MechanismGear" xml:space="preserve"><value>齿轮</value></data>
   <data name="MechanismRack" xml:space="preserve"><value>齿轮齿条</value></data>
-  <data name="MechanismHint" xml:space="preserve"><value>为实例添加运动副并建立传动关系，然后运行运动仿真。旋转副上下限单位为度。</value></data>
+  <data name="MechanismHint" xml:space="preserve"><value>为实例添加运动副并建立传动关系，然后运行运动仿真。旋转副上下限单位为 °。</value></data>
   <data name="MechanismPickInstance" xml:space="preserve"><value>请先选择一个实例。</value></data>
   <data name="MechanismOneJoint" xml:space="preserve"><value>该实例已有运动副。</value></data>
   <data name="MechanismTwoJoints" xml:space="preserve"><value>传动关系需要两个运动副。</value></data>
@@ -3823,7 +3823,7 @@
   <data name="CamAddSetup" xml:space="preserve"><value>添加装夹</value></data>
   <data name="CamBody" xml:space="preserve"><value>实体</value></data>
   <data name="CamOrigin" xml:space="preserve"><value>工件原点在零件中的 X、Y、Z（mm）</value></data>
-  <data name="CamAngles" xml:space="preserve"><value>绕 X、Y、Z 的转角（度）；Z 是刀轴</value></data>
+  <data name="CamAngles" xml:space="preserve"><value>绕 X、Y、Z 的转角（°）；Z 是刀轴</value></data>
   <data name="CamOriginTopCentre" xml:space="preserve"><value>原点放在毛坯顶面中心</value></data>
   <data name="CamOriginTopCorner" xml:space="preserve"><value>原点放在毛坯顶面角点</value></data>
   <data name="CamStockMargins" xml:space="preserve"><value>毛坯余量 X、Y、顶、底（mm）</value></data>
@@ -3857,7 +3857,7 @@
   <data name="CamSteps" xml:space="preserve"><value>每层深度、行距（mm）</value></data>
   <data name="CamClimb" xml:space="preserve"><value>顺铣</value></data>
   <data name="CamStock" xml:space="preserve"><value>留量：侧面、底面（mm）</value></data>
-  <data name="CamEntryRamp" xml:space="preserve"><value>下刀方式、斜坡角（度）</value></data>
+  <data name="CamEntryRamp" xml:space="preserve"><value>下刀方式、斜坡角（°）</value></data>
   <data name="CamChordTolerance" xml:space="preserve"><value>非直线、圆弧曲线的弦高误差（mm）</value></data>
   <data name="CamTipAtBottom" xml:space="preserve"><value>以刀尖到底为准</value></data>
   <data name="CamSave" xml:space="preserve"><value>保存</value></data>
@@ -3929,7 +3929,7 @@
   <data name="CamToolSpindleRange" xml:space="preserve"><value>主轴转速必须大于 0 且不超过 200000 rpm。</value></data>
   <data name="CamToolFeedRange" xml:space="preserve"><value>进给必须大于 0 且不超过 100000 mm/min。</value></data>
   <data name="CamToolPlungeFeedRange" xml:space="preserve"><value>下刀进给必须大于 0 且不超过 100000 mm/min。</value></data>
-  <data name="CamToolTipAngleRange" xml:space="preserve"><value>平底铣刀的顶角为 180 度；钻头的顶角须在 60 到 170 度之间。</value></data>
+  <data name="CamToolTipAngleRange" xml:space="preserve"><value>平底铣刀的顶角为 180°；钻头的顶角须在 60° 到 170° 之间。</value></data>
   <data name="CamToolNumbersUnique" xml:space="preserve"><value>刀具号不能重复。</value></data>
   <data name="CamOperationNoTool" xml:space="preserve"><value>工序需要刀具。</value></data>
   <data name="CamOperationNameLength" xml:space="preserve"><value>工序名称须为 1 到 80 个字符。</value></data>
@@ -4225,7 +4225,7 @@
     <value>剖切边界（可选；留空则用圆）</value>
   </data>
   <data name="DrawingBreakOutlineHint" xml:space="preserve">
-    <value>投影平面上的角点（毫米）：x,y; x,y; x,y（至少三个）</value>
+    <value>投影平面上的角点（mm）：x,y; x,y; x,y（至少三个）</value>
   </data>
   <data name="ViewportSketchEllipse" xml:space="preserve">
     <value>在视口中画椭圆</value>
@@ -4456,7 +4456,7 @@
     <value>螺距</value>
   </data>
   <data name="MechanismCoordinates" xml:space="preserve">
-    <value>所选运动副的自由度（度、毫米）</value>
+    <value>所选运动副的自由度（°、mm）</value>
   </data>
   <data name="MechanismPassive" xml:space="preserve">
     <value>由闭环求解</value>
@@ -4657,7 +4657,7 @@
     <value>打印比例</value>
   </data>
   <data name="DrawingPrintOffset" xml:space="preserve">
-    <value>打印偏移 X; Y（毫米）</value>
+    <value>打印偏移 X; Y（mm）</value>
   </data>
   <data name="DrawingPrintFit" xml:space="preserve">
     <value>适应纸张</value>

@@ -487,7 +487,7 @@
     <value>ビューキューブを表示</value>
   </data>
   <data name="ViewCubeRotationStep" xml:space="preserve">
-    <value>ビューキューブの回転角度（度）</value>
+    <value>ビューキューブの回転角度（°）</value>
   </data>
   <data name="SingleSelection" xml:space="preserve">
     <value>単一選択</value>
@@ -523,7 +523,7 @@
     <value>和集合</value>
   </data>
   <data name="UnitMillimeter" xml:space="preserve">
-    <value>ミリメートル</value>
+    <value>mm</value>
   </data>
   <data name="UnsupportedDocumentReadOnly" xml:space="preserve">
     <value>このドキュメント形式は読み取り専用です。</value>
@@ -1056,7 +1056,7 @@
     <value>直線と円の接線</value>
   </data>
   <data name="AngleBetweenLines" xml:space="preserve">
-    <value>2直線の角度（度）</value>
+    <value>2直線の角度（°）</value>
   </data>
   <data name="AssociateSketch" xml:space="preserve">
     <value>スケッチと関連付け</value>
@@ -1515,7 +1515,7 @@
     <value>平面合致を追加</value>
   </data>
   <data name="AssemblyAngle" xml:space="preserve">
-    <value>角度（度）</value>
+    <value>角度（°）</value>
   </data>
   <data name="AssemblyAngleName" xml:space="preserve">
     <value>角度</value>
@@ -1917,7 +1917,7 @@
     <value>平面原点 (mm)</value>
   </data>
   <data name="WorkPlaneAngles" xml:space="preserve">
-    <value>X / Y / Z 回転角 (度)</value>
+    <value>X / Y / Z 回転角 (°)</value>
   </data>
   <data name="SplineHoles" xml:space="preserve">
     <value>B スプラインの穴</value>
@@ -2733,7 +2733,7 @@
     <value>第 2 参照（中間平面）</value>
   </data>
   <data name="DatumValue" xml:space="preserve">
-    <value>オフセット mm / 角度 度</value>
+    <value>オフセット mm / 角度 °</value>
   </data>
   <data name="DatumHinge" xml:space="preserve">
     <value>参照平面の回転軸</value>
@@ -2829,7 +2829,7 @@
     <value>関連基準または手動座標系</value>
   </data>
   <data name="RepetitionFrameHint" xml:space="preserve">
-    <value>座標は部品ローカルです。ミラーの法線と円形の軸はローカル Z、直線方向はローカル X を使用します。回転は内因性 X/Y/Z 角度（度）です。</value>
+    <value>座標は部品ローカルです。ミラーの法線と円形の軸はローカル Z、直線方向はローカル X を使用します。回転は内因性 X/Y/Z 角度（°）です。</value>
   </data>
   <data name="RepetitionKind" xml:space="preserve">
     <value>コピーの種類</value>
@@ -3107,14 +3107,14 @@
   <data name="GuidedLoftHint" xml:space="preserve">
     <value>各位置の外側輪郭を先に割り当て、穴や島を追加します。内側輪郭は選択した親に属し、関連位置はスケッチに従います。</value>
   </data>
-  <data name="FaceAngle" xml:space="preserve"><value>符号付き角度 (度)</value></data>
+  <data name="FaceAngle" xml:space="preserve"><value>符号付き角度 (°)</value></data>
   <data name="FaceChooseSource" xml:space="preserve"><value>現在のソリッドを選択してください。</value></data>
   <data name="FaceClear" xml:space="preserve"><value>すべての面を解除</value></data>
   <data name="FaceClosingFaces" xml:space="preserve"><value>除去する面</value></data>
   <data name="FaceDraft" xml:space="preserve"><value>抜き勾配</value></data>
   <data name="FaceDuplicate" xml:space="preserve"><value>この面は選択済みです。</value></data>
   <data name="FaceLinkDatum" xml:space="preserve"><value>中立基準面に関連付け</value></data>
-  <data name="FaceNeutral" xml:space="preserve"><value>中立平面: X / Y / Z (mm)、Rx / Ry / Rz (度)</value></data>
+  <data name="FaceNeutral" xml:space="preserve"><value>中立平面: X / Y / Z (mm)、Rx / Ry / Rz (°)</value></data>
   <data name="FaceOutward" xml:space="preserve"><value>外側へオフセット</value></data>
   <data name="FacePickHint" xml:space="preserve"><value>ソースを選び、面をクリックします。各面の設定は個別に保持されます。</value></data>
   <data name="FacePrograms" xml:space="preserve"><value>面ごとの設定</value></data>
@@ -3158,7 +3158,7 @@
   <data name="DatumUseFace" xml:space="preserve"><value>この座標系で選択した平面を使用</value></data>
   <data name="DatumUseIndependent" xml:space="preserve"><value>独立した平面座標系を使用</value></data>
   <data name="DatumState" xml:space="preserve"><value>状態</value></data>
-  <data name="DatumFrameRotation" xml:space="preserve"><value>座標系回転 X / Y / Z（度）</value></data>
+  <data name="DatumFrameRotation" xml:space="preserve"><value>座標系回転 X / Y / Z（°）</value></data>
   <data name="DatumFirstSource" xml:space="preserve"><value>第1参照</value></data>
   <data name="DatumSecondSource" xml:space="preserve"><value>第2参照</value></data>
   <data name="DatumApplyRecipe" xml:space="preserve"><value>構成を適用</value></data>
@@ -3185,7 +3185,7 @@
   <data name="AssemblyPatternSource" xml:space="preserve"><value>元のインスタンスパス</value></data>
   <data name="AssemblyPatternSelectSource" xml:space="preserve"><value>既存の元インスタンスを選択してください。</value></data>
   <data name="AssemblyPatternManualFrame" xml:space="preserve"><value>親アセンブリの手動座標系</value></data>
-  <data name="AssemblyPatternFrameHint" xml:space="preserve"><value>親アセンブリのローカル座標です。直線方向は X、円形軸とミラー面の法線は Z を使用します。元部品の基準は元の姿勢で変換されます。回転は内因性 X/Y/Z 角度（度）です。</value></data>
+  <data name="AssemblyPatternFrameHint" xml:space="preserve"><value>親アセンブリのローカル座標です。直線方向は X、円形軸とミラー面の法線は Z を使用します。元部品の基準は元の姿勢で変換されます。回転は内因性 X/Y/Z 角度（°）です。</value></data>
   <data name="AssemblyPatternDetach" xml:space="preserve"><value>配置の関連を解除してプレビュー</value></data>
   <data name="AssemblyPatternDetachReady" xml:space="preserve"><value>関連解除のプレビューが完了しました。確定するとすべてのインスタンスを保持し、姿勢を個別編集できます。</value></data>
   <data name="AssemblyPatternPoseControlled" xml:space="preserve"><value>このインスタンスの姿勢はパターンで制御されています。配置を編集するか、関連を解除してください。</value></data>
@@ -3276,7 +3276,7 @@
   <data name="EllipseCenter" xml:space="preserve"><value>中心 X / Y（mm）</value></data>
   <data name="EllipseCosineAxis" xml:space="preserve"><value>余弦軸 X / Y（mm）</value></data>
   <data name="EllipseSineAxis" xml:space="preserve"><value>正弦軸 X / Y（mm）</value></data>
-  <data name="EllipseInterval" xml:space="preserve"><value>開始角 / 回転角（度）</value></data>
+  <data name="EllipseInterval" xml:space="preserve"><value>開始角 / 回転角（°）</value></data>
   <data name="AddExactEllipse" xml:space="preserve"><value>楕円を追加</value></data>
   <data name="SelectExactEllipse" xml:space="preserve"><value>厳密楕円を選択してください。</value></data>
   <data name="DetachEllipseBeforeEditing" xml:space="preserve"><value>この楕円を編集する前に投影リンクを解除してください。</value></data>
@@ -3325,7 +3325,7 @@
   <data name="DrawingSectionHatching" xml:space="preserve"><value>断面ハッチング</value></data>
   <data name="DrawingHatchDefault" xml:space="preserve"><value>既定の材料ルール</value></data>
   <data name="DrawingHatchEnabled" xml:space="preserve"><value>材料ハッチングを表示</value></data>
-  <data name="DrawingHatchAngle" xml:space="preserve"><value>角度（度）</value></data>
+  <data name="DrawingHatchAngle" xml:space="preserve"><value>角度（°）</value></data>
   <data name="DrawingHatchSpacing" xml:space="preserve"><value>用紙上の間隔（mm）</value></data>
   <data name="DrawingHatchAlternate" xml:space="preserve"><value>部品の方向を交互にする</value></data>
   <data name="DrawingHatchRemoveRule" xml:space="preserve"><value>材料の上書きを削除</value></data>
@@ -3413,7 +3413,7 @@
   <data name="DrawingZonesReverseRows" xml:space="preserve"><value>行の文字を逆順にする</value></data>
   <data name="DrawingHoleTable" xml:space="preserve"><value>穴一覧</value></data>
   <data name="DrawingHoleOrigin" xml:space="preserve"><value>座標インスタンス内の原点 (mm)</value></data>
-  <data name="DrawingHoleAxes" xml:space="preserve"><value>軸の回転 X / Y / Z (度)</value></data>
+  <data name="DrawingHoleAxes" xml:space="preserve"><value>軸の回転 X / Y / Z (°)</value></data>
   <data name="DrawingHoleCreateTable" xml:space="preserve"><value>現在のビューから穴一覧を作成</value></data>
   <data name="DrawingHoleApplyTable" xml:space="preserve"><value>名称・位置・座標軸を適用</value></data>
   <data name="DrawingHoleDeleteTable" xml:space="preserve"><value>穴一覧を削除</value></data>
@@ -3806,7 +3806,7 @@
   <data name="MechanismSlider" xml:space="preserve"><value>スライダー</value></data>
   <data name="MechanismGear" xml:space="preserve"><value>歯車</value></data>
   <data name="MechanismRack" xml:space="preserve"><value>ラック・ピニオン</value></data>
-  <data name="MechanismHint" xml:space="preserve"><value>インスタンスにジョイントを追加し連動を設定してから解析します。回転の上下限は度単位です。</value></data>
+  <data name="MechanismHint" xml:space="preserve"><value>インスタンスにジョイントを追加し連動を設定してから解析します。回転の上下限は ° 単位です。</value></data>
   <data name="MechanismPickInstance" xml:space="preserve"><value>先にインスタンスを選んでください。</value></data>
   <data name="MechanismOneJoint" xml:space="preserve"><value>このインスタンスには既にジョイントがあります。</value></data>
   <data name="MechanismTwoJoints" xml:space="preserve"><value>連動には2つのジョイントが必要です。</value></data>
@@ -3823,7 +3823,7 @@
   <data name="CamAddSetup" xml:space="preserve"><value>セットアップを追加</value></data>
   <data name="CamBody" xml:space="preserve"><value>ボディ</value></data>
   <data name="CamOrigin" xml:space="preserve"><value>部品内のワーク原点 X、Y、Z（mm）</value></data>
-  <data name="CamAngles" xml:space="preserve"><value>X、Y、Z まわりの回転（度）。Z が工具軸</value></data>
+  <data name="CamAngles" xml:space="preserve"><value>X、Y、Z まわりの回転（°）。Z が工具軸</value></data>
   <data name="CamOriginTopCentre" xml:space="preserve"><value>原点を素材上面の中心へ</value></data>
   <data name="CamOriginTopCorner" xml:space="preserve"><value>原点を素材上面の角へ</value></data>
   <data name="CamStockMargins" xml:space="preserve"><value>素材の余裕 X、Y、上、下（mm）</value></data>
@@ -3857,7 +3857,7 @@
   <data name="CamSteps" xml:space="preserve"><value>切込み、ピッチ（mm）</value></data>
   <data name="CamClimb" xml:space="preserve"><value>ダウンカット</value></data>
   <data name="CamStock" xml:space="preserve"><value>残し代：側面、底面（mm）</value></data>
-  <data name="CamEntryRamp" xml:space="preserve"><value>進入、傾斜角（度）</value></data>
+  <data name="CamEntryRamp" xml:space="preserve"><value>進入、傾斜角（°）</value></data>
   <data name="CamChordTolerance" xml:space="preserve"><value>直線・円弧以外の弦公差（mm）</value></data>
   <data name="CamTipAtBottom" xml:space="preserve"><value>先端を下端で止める</value></data>
   <data name="CamSave" xml:space="preserve"><value>保存</value></data>
@@ -3929,7 +3929,7 @@
   <data name="CamToolSpindleRange" xml:space="preserve"><value>主軸回転数は 0 より大きく 200000 rpm 以下にしてください。</value></data>
   <data name="CamToolFeedRange" xml:space="preserve"><value>送り速度は 0 より大きく 100000 mm/min 以下にしてください。</value></data>
   <data name="CamToolPlungeFeedRange" xml:space="preserve"><value>突込み送りは 0 より大きく 100000 mm/min 以下にしてください。</value></data>
-  <data name="CamToolTipAngleRange" xml:space="preserve"><value>フラットエンドミルの先端角は 180 度、ドリルは 60〜170 度です。</value></data>
+  <data name="CamToolTipAngleRange" xml:space="preserve"><value>フラットエンドミルの先端角は 180°、ドリルは 60〜170°です。</value></data>
   <data name="CamToolNumbersUnique" xml:space="preserve"><value>工具番号は重複できません。</value></data>
   <data name="CamOperationNoTool" xml:space="preserve"><value>工程には工具が必要です。</value></data>
   <data name="CamOperationNameLength" xml:space="preserve"><value>工程名は 1〜80 文字で指定してください。</value></data>
@@ -3938,7 +3938,7 @@
   <data name="CamPeckDepthMinimum" xml:space="preserve"><value>ステップ送り深さは 0.01 mm 以上にしてください。</value></data>
   <data name="CamStepOverRange" xml:space="preserve"><value>ピッチは 0.001〜1000 mm にしてください。</value></data>
   <data name="CamStockToLeaveRange" xml:space="preserve"><value>取り代は 0〜100 mm にしてください。</value></data>
-  <data name="CamRampAngleRange" xml:space="preserve"><value>傾斜角は 0.1〜45 度にしてください。</value></data>
+  <data name="CamRampAngleRange" xml:space="preserve"><value>傾斜角は 0.1〜45°にしてください。</value></data>
   <data name="CamChordToleranceRange" xml:space="preserve"><value>弦公差は 0.0005〜1 mm にしてください。</value></data>
   <data name="CamHeightRange" xml:space="preserve"><value>高さのオフセットは ±100000 mm 以内にしてください。</value></data>
   <data name="CamHeightFaceRequired" xml:space="preserve"><value>高さの基準にする面を選んでください。</value></data>
@@ -4456,7 +4456,7 @@
     <value>ピッチ</value>
   </data>
   <data name="MechanismCoordinates" xml:space="preserve">
-    <value>選択した継手の自由度（度、mm）</value>
+    <value>選択した継手の自由度（°、mm）</value>
   </data>
   <data name="MechanismPassive" xml:space="preserve">
     <value>閉ループで求解</value>
