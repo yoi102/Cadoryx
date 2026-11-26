@@ -47,6 +47,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
     提示“已恢复为未保存的副本”。
   - 测完强制结束、卸载，安装目录删除；用户的 `toolbox-layout.json`、`application-settings.json` 和资源缓存这次都没有变化。
 
+- 2026-11-27：运行 `installer-20261127-001` 用 master `3e96c858` 重建 0.7.23 MSI（含功能和界面检查一轮的全部改动），682 个文件解包一致；`verify-installer.ps1` 本机按用户安装第 4 次通过（哈希、开始菜单与卸载登记、冒烟、0 绑定错误、卸载干净）。前 3 次的失败和原因见[恢复计划第 9 节](AF_RESUME_PLAN.md)。
+
 ## 签名与时间戳
 
 `-SigningThumbprint` 用当前用户证书存储里的证书签名自己的程序（`Cadoryx.*.exe/dll`）和 MSI；`-TimestampUrl` 加 RFC 3161 时间戳，
