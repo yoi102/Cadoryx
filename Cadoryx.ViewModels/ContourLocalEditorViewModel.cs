@@ -66,13 +66,13 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
                 var f=Snapshot.Features[id];if(f.Recipe is not ContourLocalRecipe recipe||recipe.Operation!=operation||f.IsSuppressed||f.Inputs.Length!=1)throw new CadValidationException(Strings.UnsupportedFeatureEdit);
                 var source=Snapshot.Features[f.Inputs[0]];if(source.IsStale||source.IsSuppressed)throw new CadValidationException(Strings.ReferenceStale);
                 Sources.Add(new(source.Id,source.OutputBodyId,source.PartId,source.Name));SelectedSource=Sources[0];ObjectName=f.Name;
-                foreach(var p in recipe.Programs)AddProgram(new(p));SelectedProgram=Programs.FirstOrDefault();Status=f.IsStale?Strings.ContourReselectHint:Hint;
+                foreach(var p in recipe.Programs)AddProgram(new(p));SelectedProgram=Programs.FirstOrDefault();Status=f.IsStale?Strings.ContourReselectHint:"";
             }
             else
             {
                 foreach(var body in Snapshot.Bodies.Values.Where(b=>b.Geometry.Kind==BodyKind.Solid&&b.Producer is not null&&!Snapshot.Layers[b.LayerId].IsLocked&&!Snapshot.ExternalParts.ContainsKey(b.PartId)))
                 {var source=Snapshot.Features[body.Producer!.Value];if(!source.IsStale&&!source.IsSuppressed)Sources.Add(new(source.Id,body.Id,body.PartId,Snapshot.Definitions[body.PartId].Name+" · "+body.Name));}
-                ObjectName=Title;Status=Hint;
+                ObjectName=Title;Status="";
             }
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();
         }

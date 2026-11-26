@@ -96,7 +96,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     [ObservableProperty] private double pushPullDistance=1;
     [ObservableProperty] private double faceOffsetDistance=1;
     [ObservableProperty] private bool outward,isWorking,isStale;
-    [ObservableProperty] private string objectName="",status=Strings.FacePickHint;
+    [ObservableProperty] private string objectName="",status="";
     public event EventHandler? SceneChanged,CloseRequested;
 
     public FaceFeatureEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,FaceFeatureKind kind,FeatureId? feature=null)
@@ -123,7 +123,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 else if(existing.Recipe is FaceOffsetRecipe moved){FaceOffsetDistance=moved.Distance;LoadMove(moved.Move);foreach(var face in moved.Faces)ClosingFaces.Add(face);}
                 else foreach(var p in ((DraftRecipe)existing.Recipe).Programs)AddProgram(new(p));
                 if(existing.IsStale)Status=Strings.FaceReselectHint;
-                else Status=Hint;
+                else Status="";
             }
             else
             {
@@ -131,7 +131,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 {
                     var source=doc.Features[body.Producer!.Value];if(!source.IsStale&&!source.IsSuppressed)Sources.Add(new(source.Id,body.Id,body.PartId,doc.Definitions[body.PartId].Name+" · "+body.Name));
                 }
-                ObjectName=Title;Status=Hint;
+                ObjectName=Title;Status="";
             }
             ClosingFaces.CollectionChanged+=(_,_)=>Edited();Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();

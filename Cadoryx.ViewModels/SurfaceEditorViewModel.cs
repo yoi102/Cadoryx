@@ -71,6 +71,12 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
     public bool IsReplaceFace=>Operation==SurfaceEditOperation.ReplaceFace;
     /// <summary>Trim and replace face take a second (tool or replacement) body.</summary>
     public bool UsesTool=>IsTrim||IsReplaceFace;
+    /// <summary>Trimming takes a solid or a sheet; replacing a face takes the sheet that replaces it.</summary>
+    public string ToolLabel=>IsReplaceFace?Strings.SurfaceReplacementSheet:Strings.SurfaceTrimTool;
+    private static string KindText(BodyKind kind)=>kind switch
+    {
+        BodyKind.Solid=>Strings.Solid,BodyKind.Sheet=>Strings.Sheet,BodyKind.Wire=>Strings.Wire,BodyKind.Compound=>Strings.Compound,BodyKind.Mesh=>Strings.Mesh,_=>Strings.Empty
+    };
     public bool IsExtend=>Operation==SurfaceEditOperation.Extend;
     public bool IsFill=>Operation==SurfaceEditOperation.Fill;
     public bool IsUnfold=>Operation==SurfaceEditOperation.Unfold;
@@ -105,14 +111,14 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
                 b.Geometry.Kind is BodyKind.Solid or BodyKind.Sheet or BodyKind.Compound&&!doc.Layers[b.LayerId].IsLocked&&!doc.ExternalParts.ContainsKey(b.PartId))
                 .OrderBy(b=>b.Name,StringComparer.CurrentCulture))
             {
-                var choice=new SurfaceBodyChoice(body.Id,doc.Definitions[body.PartId].Name+" · "+body.Name+" ("+body.Geometry.Kind+")",body.Geometry.Kind);
+                var choice=new SurfaceBodyChoice(body.Id,doc.Definitions[body.PartId].Name+" · "+body.Name+" ("+KindText(body.Geometry.Kind)+")",body.Geometry.Kind);
                 choice.PropertyChanged+=OnChoiceChanged;Bodies.Add(choice);
             }
             var selected=document.Selection.Items.Select(i=>i.BodyId).ToArray();
             foreach(var choice in Bodies)choice.IsSelected=selected.Contains(choice.Body);
             SelectedBody=Bodies.FirstOrDefault(b=>selected.FirstOrDefault()==b.Body)??Bodies.FirstOrDefault(b=>b.Kind==BodyKind.Sheet)??Bodies.FirstOrDefault();
             SelectedTool=Tools.FirstOrDefault(b=>selected.Skip(1).Contains(b.Body))??Tools.FirstOrDefault(b=>b!=SelectedBody);
-            Operation=initial;ObjectName=Operations.Single(o=>o.Value==initial).Label;Status=Hint;
+            Operation=initial;ObjectName=Operations.Single(o=>o.Value==initial).Label;
             document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
         }
         catch{baseline.Dispose();throw;}
@@ -126,8 +132,8 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
         if(e.PropertyName is nameof(Status) or nameof(Report) or nameof(CanEdit) or nameof(CanConfirm))return;
         if(e.PropertyName==nameof(Operation))
         {
-            foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsReplaceFace),nameof(UsesTool),nameof(IsExtend),nameof(IsFill),nameof(IsUnfold),nameof(IsDeform),nameof(IsAnalyze),nameof(CanConfirm),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
-            if(!loading){ObjectName=Operations.Single(o=>o.Value==Operation).Label;Status=Hint;}
+            foreach(var name in new[]{nameof(IsSew),nameof(IsTrim),nameof(IsReplaceFace),nameof(UsesTool),nameof(ToolLabel),nameof(IsExtend),nameof(IsFill),nameof(IsUnfold),nameof(IsDeform),nameof(IsAnalyze),nameof(CanConfirm),nameof(UsesTolerance),nameof(UsesSingleBody),nameof(Hint)})OnPropertyChanged(name);
+            if(!loading){if(ObjectName.Trim().Length==0||Operations.Any(o=>o.Label==ObjectName.Trim()))ObjectName=Operations.Single(o=>o.Value==Operation).Label;Status="";}
         }
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         Edited();
@@ -180,7 +186,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
                 candidate.Snapshot.Validate();
                 var feature=candidate.Snapshot.Features.Values.Single(f=>!baseline.Snapshot.Features.ContainsKey(f.Id));
                 var geometry=feature.Result;
-                var lines=new List<string>{$"{geometry.Kind}  ·  {(geometry.Kind==BodyKind.Solid?$"V = {geometry.VolumeMm3:0.###} mm³":"")}".TrimEnd(' ','·')};
+                var lines=new List<string>{$"{KindText(geometry.Kind)}  ·  {(geometry.Kind==BodyKind.Solid?$"V = {geometry.VolumeMm3:0.###} mm³":"")}".TrimEnd(' ','·')};
                 lines.AddRange(command.Diagnostics.Where(d=>d.Code!="HISTORY.UNSUPPORTED").Select(d=>d.Message));
                 Report=string.Join(Environment.NewLine,lines);
                 document.SetSketchPreview(candidate.Snapshot);
@@ -188,7 +194,7 @@ public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
             catch{candidate.Dispose();throw;}
             prepared=candidate;Status=Strings.ParameterPreviewReady;
         }
-        catch(OperationCanceledException){if(!IsStale)Status=Hint;}
+        catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;Notify();}
     }

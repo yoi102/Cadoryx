@@ -98,7 +98,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private GuidedPathEdgeViewModel? selectedPathEdge;
     [ObservableProperty] private GuidedLoftStationViewModel? selectedStation;
     [ObservableProperty] private GuidedLoftChannelViewModel? selectedChannel;
-    [ObservableProperty] private string objectName="",status=Strings.GuidedHint;
+    [ObservableProperty] private string objectName="",status="";
     [ObservableProperty] private GuidedOutput output;
     [ObservableProperty] private SweepCorner corner;
     [ObservableProperty] private bool ruled,isWorking,isStale;
@@ -235,7 +235,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
     private void OnDetached(object? sender,EventArgs e){IsStale=true;Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}
     public event EventHandler? CloseRequested;
     private void Edit(Action edit)
-    {if(!CanEdit)return;try{edit();Status=Strings.GuidedHint;Edited();}catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}}
+    {if(!CanEdit)return;try{edit();Status="";Edited();}catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}}
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddEdge()=>Edit(()=>
     {
         if(pathSource is not {} id||SelectedAvailableEdge is not {} edge)throw new CadValidationException(Strings.GuidedChoosePath);
@@ -318,7 +318,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
             try{candidate.Snapshot.Validate();document.SetSketchPreview(candidate.Snapshot);}catch{candidate.Dispose();throw;}
             prepared=candidate;Status=Strings.ParameterPreviewReady;
         }
-        catch(OperationCanceledException){if(!IsStale)Status=Strings.GuidedHint;}
+        catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception e){Status=string.Format(Strings.ParameterError,e.Message);}
         finally{IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}
     }

@@ -115,7 +115,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     public static (ImmutableArray<ImmutableArray<Point2d>> Polygons,ImmutableArray<CircularSketchRegion> Circles) ParseCutouts(string text)
     {
         var polygons=ImmutableArray.CreateBuilder<ImmutableArray<Point2d>>();var circles=ImmutableArray.CreateBuilder<CircularSketchRegion>();
-        foreach(var part in text.Split('|',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        foreach(var part in CoordinateText.Normalize(text).Split('|',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var values=part.Split(',',StringSplitOptions.TrimEntries);
             if(!part.Contains(';')&&values.Length==3)
@@ -132,7 +132,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     public static ImmutableArray<Point2d> ParseOutline(string text)
     {
         var points=ImmutableArray.CreateBuilder<Point2d>();
-        foreach(var pair in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        foreach(var pair in CoordinateText.Normalize(text).Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var xy=pair.Split(',',StringSplitOptions.TrimEntries);
             if(xy.Length!=2||!double.TryParse(xy[0],NumberStyles.Float,CultureInfo.InvariantCulture,out var x)||!double.TryParse(xy[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var y))
@@ -148,7 +148,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     public static (ImmutableArray<Point2d> Points,ImmutableArray<double> Bulges) ParseShape(string text)
     {
         var points=ImmutableArray.CreateBuilder<Point2d>();var bulges=ImmutableArray.CreateBuilder<double>();
-        foreach(var item in text.Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+        foreach(var item in CoordinateText.Normalize(text).Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             var values=item.Split(',',StringSplitOptions.TrimEntries);
             var numbers=values.Select(v=>double.TryParse(v,NumberStyles.Float,CultureInfo.InvariantCulture,out var x)?x:double.NaN).ToArray();

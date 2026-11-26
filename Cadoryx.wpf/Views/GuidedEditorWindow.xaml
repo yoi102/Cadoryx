@@ -17,6 +17,22 @@
     <StackPanel Margin="0,0,0,8"><TextBlock Text="RZ (°)"/><mah:NumericUpDown Value="{Binding Rz}" Minimum="-3600" Maximum="3600"/></StackPanel>
    </UniformGrid>
   </DataTemplate>
+  <!-- A loft end point: only the position is used. -->
+  <DataTemplate x:Key="PointTemplate" DataType="{x:Type vm:GuidedFrameViewModel}">
+   <UniformGrid Columns="3">
+    <StackPanel Margin="0,0,10,8"><TextBlock Text="X (mm)"/><mah:NumericUpDown Value="{Binding X}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+    <StackPanel Margin="0,0,10,8"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding Y}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+    <StackPanel Margin="0,0,0,8"><TextBlock Text="Z (mm)"/><mah:NumericUpDown Value="{Binding Z}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+   </UniformGrid>
+  </DataTemplate>
+  <!-- A loft end tangent: a direction whose length weights it, so it has no unit. -->
+  <DataTemplate x:Key="VectorTemplate" DataType="{x:Type vm:GuidedFrameViewModel}">
+   <UniformGrid Columns="3">
+    <StackPanel Margin="0,0,10,8"><TextBlock Text="X"/><mah:NumericUpDown Value="{Binding X}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+    <StackPanel Margin="0,0,10,8"><TextBlock Text="Y"/><mah:NumericUpDown Value="{Binding Y}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+    <StackPanel Margin="0,0,0,8"><TextBlock Text="Z"/><mah:NumericUpDown Value="{Binding Z}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+   </UniformGrid>
+  </DataTemplate>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="MinWidth" Value="90"/></Style>
  </mah:MetroWindow.Resources>
  <DockPanel Margin="18">
@@ -42,6 +58,7 @@
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSection}}"/>
      <ComboBox x:Name="SectionPicker" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedSweepProfile}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
      <Button x:Name="DetachSectionButton" Content="{I18N {x:Static r:LangKeys.GuidedDetach}}" Command="{Binding DetachSectionCommand}" Style="{StaticResource EditorButton}" HorizontalAlignment="Left"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSectionPlacement}}" Margin="0,4,0,4"/>
      <ContentControl x:Name="SectionFrameEditor" Content="{Binding SectionFrame}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding CanSetSectionFrame}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedPathHint}}" TextWrapping="Wrap" Margin="0,8,0,8"/>
      <ComboBox x:Name="PathSketchPicker" ItemsSource="{Binding PathSketches}" SelectedItem="{Binding SelectedPathSketch}" DisplayMemberPath="Label" Margin="0,0,0,8"/>
@@ -59,6 +76,7 @@
       </Grid></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
      <Button x:Name="DetachPathButton" Content="{I18N {x:Static r:LangKeys.GuidedDetach}}" Command="{Binding DetachPathCommand}" Style="{StaticResource EditorButton}" HorizontalAlignment="Left"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedPathPlacement}}" Margin="0,4,0,4"/>
      <ContentControl x:Name="PathFrameEditor" Content="{Binding PathFrame}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding CanSetPathFrame}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedCorner}}" Margin="0,4,0,0"/>
      <ComboBox x:Name="CornerPicker" ItemsSource="{Binding Corners}" SelectedValue="{Binding Corner}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,10"/>
@@ -77,6 +95,7 @@
       <StackPanel Margin="0,0,10,8"><TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSupportRadius}}"/><mah:NumericUpDown x:Name="SupportRadiusInput" Value="{Binding SupportRadius,UpdateSourceTrigger=PropertyChanged}" Minimum="0.000001" StringFormat="0.######"/></StackPanel>
       <StackPanel Margin="0,0,0,8"><TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSupportHalfAngle}}"/><mah:NumericUpDown x:Name="SupportHalfAngleInput" Value="{Binding SupportHalfAngle,UpdateSourceTrigger=PropertyChanged}" Minimum="-89" Maximum="89" StringFormat="0.######"/></StackPanel>
      </UniformGrid>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSupportPlacement}}" Margin="0,0,0,4"/>
      <ContentControl x:Name="SupportFrameEditor" Content="{Binding SupportFrame}" ContentTemplate="{StaticResource FrameTemplate}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSupportBody}}" TextWrapping="Wrap"/>
      <DockPanel Margin="0,4,0,8"><Button DockPanel.Dock="Right" x:Name="ReadSupportFacesButton" Content="{I18N {x:Static r:LangKeys.GuidedSupportReadFaces}}" Command="{Binding ReadSupportFacesCommand}" Style="{StaticResource EditorButton}" Margin="8,0,0,0"/>
@@ -124,14 +143,14 @@
      <CheckBox x:Name="RuledCheckBox" Content="{I18N {x:Static r:LangKeys.GuidedRuled}}" IsChecked="{Binding Ruled}" Margin="0,8,0,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSpacing}}"/><ComboBox x:Name="SpacingPicker" ItemsSource="{Binding Spacings}" SelectedValue="{Binding Spacing}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,8"/>
      <CheckBox x:Name="StartPointCheck" Content="{I18N {x:Static r:LangKeys.GuidedStartPoint}}" IsChecked="{Binding HasStartPoint}" Margin="0,0,0,4"/>
-     <ContentControl Content="{Binding StartPoint}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding HasStartPoint}"/>
+     <ContentControl x:Name="StartPointEditor" Content="{Binding StartPoint}" ContentTemplate="{StaticResource PointTemplate}" IsEnabled="{Binding HasStartPoint}"/>
      <CheckBox x:Name="EndPointCheck" Content="{I18N {x:Static r:LangKeys.GuidedEndPoint}}" IsChecked="{Binding HasEndPoint}" Margin="0,0,0,4"/>
-     <ContentControl Content="{Binding EndPoint}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding HasEndPoint}"/>
+     <ContentControl x:Name="EndPointEditor" Content="{Binding EndPoint}" ContentTemplate="{StaticResource PointTemplate}" IsEnabled="{Binding HasEndPoint}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedContinuity}}"/><ComboBox x:Name="ContinuityPicker" ItemsSource="{Binding Continuities}" SelectedValue="{Binding Continuity}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,8"/>
      <CheckBox x:Name="StartTangentCheck" Content="{I18N {x:Static r:LangKeys.GuidedStartTangent}}" IsChecked="{Binding HasStartTangent}" Margin="0,0,0,4"/>
-     <ContentControl Content="{Binding StartTangent}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding HasStartTangent}"/>
+     <ContentControl x:Name="StartTangentEditor" Content="{Binding StartTangent}" ContentTemplate="{StaticResource VectorTemplate}" IsEnabled="{Binding HasStartTangent}"/>
      <CheckBox x:Name="EndTangentCheck" Content="{I18N {x:Static r:LangKeys.GuidedEndTangent}}" IsChecked="{Binding HasEndTangent}" Margin="0,0,0,4"/>
-     <ContentControl Content="{Binding EndTangent}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding HasEndTangent}"/>
+     <ContentControl x:Name="EndTangentEditor" Content="{Binding EndTangent}" ContentTemplate="{StaticResource VectorTemplate}" IsEnabled="{Binding HasEndTangent}"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedLoftGuides}}" TextWrapping="Wrap"/>
      <ComboBox x:Name="LoftGuidePicker" ItemsSource="{Binding PathSketches}" SelectedItem="{Binding SelectedLoftGuideSketch}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
      <WrapPanel><Button x:Name="AddLoftGuideButton" Content="{I18N {x:Static r:LangKeys.GuidedAddLoftGuide}}" Command="{Binding AddLoftGuideCommand}" Style="{StaticResource EditorButton}"/>
