@@ -12,6 +12,6 @@ public sealed record HistoryQuery(HistoryQueryId Id,string Name,TopologyReferenc
     {
         CadGuard.Id(Id);CadGuard.Name(Name);CadGuard.Id(TargetFeatureId);Source.Validate();
         if(SchemaVersion!=1||Source.DocumentId!=document||Source.Policy!=TopologyRebindPolicy.Semantic)
-            throw new CadValidationException("Invalid history query contract.");
+            throw CadMessage.Failure("Db.InvalidHistoryQueryContract","Invalid history query contract.");
     }
 }

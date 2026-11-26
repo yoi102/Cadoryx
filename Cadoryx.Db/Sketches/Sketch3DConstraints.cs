@@ -52,20 +52,20 @@ public static class Sketch3DSolver
 
     public static void Validate(int points,bool closed,ImmutableArray<Sketch3DConstraint> constraints)
     {
-        if(constraints.IsDefault||constraints.Length>MaxConstraints)throw new CadValidationException("Too many 3D sketch constraints.");
-        if(constraints.Length>0&&points>MaxSolvedPoints)throw new CadValidationException("Constrained 3D sketches support at most 256 points.");
+        if(constraints.IsDefault||constraints.Length>MaxConstraints)throw CadMessage.Failure("Db.TooMany3DSketchConstraints","Too many 3D sketch constraints.");
+        if(constraints.Length>0&&points>MaxSolvedPoints)throw CadMessage.Failure("Db.Constrained3DSketchesSupportMost","Constrained 3D sketches support at most 256 points.");
         int segments=closed?points:points-1;
         foreach(var c in constraints)
         {
-            if(c is null||!Enum.IsDefined(c.Kind)||!double.IsFinite(c.Value))throw new CadValidationException("Invalid 3D sketch constraint.");
+            if(c is null||!Enum.IsDefined(c.Kind)||!double.IsFinite(c.Value))throw CadMessage.Failure("Db.Invalid3DSketchConstraint","Invalid 3D sketch constraint.");
             int limitA=c.UsesPoints?points:segments;
-            if(c.A<0||c.A>=limitA)throw new CadValidationException($"3D sketch constraint {c.Kind} refers to a missing {(c.UsesPoints?"point":"segment")}.");
+            if(c.A<0||c.A>=limitA)throw c.UsesPoints?CadMessage.Failure("Db.Sketch3DConstraintMissingPoint",$"3D sketch constraint {c.Kind} refers to a missing point.",c.Kind):CadMessage.Failure("Db.Sketch3DConstraintMissingSegment",$"3D sketch constraint {c.Kind} refers to a missing segment.",c.Kind);
             if(c.UsesPointB&&(c.B<0||c.B>=points||c.B==c.A)||c.UsesSegmentB&&(c.B<0||c.B>=segments||c.B==c.A&&c.Kind!=Sketch3DConstraintKind.PointOnLine)||
                 c.Kind==Sketch3DConstraintKind.PointOnLine&&(c.A==c.B||c.A==(c.B+1)%points)||!c.UsesSegmentB&&!c.UsesPointB&&c.B!=-1)
-                throw new CadValidationException($"3D sketch constraint {c.Kind} has an invalid second reference.");
+                throw CadMessage.Failure("Db.Sketch3DConstraintInvalidSecond",$"3D sketch constraint {c.Kind} has an invalid second reference.",c.Kind);
             if(c.Kind is Sketch3DConstraintKind.Length or Sketch3DConstraintKind.Distance&&c.Value is <= 1e-6 or > 1_000_000||c.UsesPlane&&Math.Abs(c.Value)>1_000_000||c.Kind==Sketch3DConstraintKind.Angle&&c.Value is < 0 or >= 180||
                 !c.HasValue&&c.Value!=0)
-                throw new CadValidationException($"3D sketch constraint {c.Kind} has a value out of range.");
+                throw CadMessage.Failure("Db.Sketch3DConstraintValueOutOfRange",$"3D sketch constraint {c.Kind} has a value out of range.",c.Kind);
         }
     }
 
@@ -75,8 +75,10 @@ public static class Sketch3DSolver
         var solution=TrySolve(authored,closed,constraints,token,out double remaining);
         if(solution is not null)return solution;
         var together=Conflict(authored,closed,constraints,token);
-        throw new CadValidationException(FormattableString.Invariant($"The 3D sketch constraints conflict or cannot be met (remaining error {remaining:g3}).")+
-            (together.IsEmpty?"":" Not met together from here: "+string.Join("; ",together)));
+        string unmet=FormattableString.Invariant($"The 3D sketch constraints conflict or cannot be met (remaining error {remaining:g3}).");
+        if(together.IsEmpty)throw CadMessage.Failure("Db.Sketch3DConstraintsUnmet",unmet,remaining);
+        string group=string.Join("; ",together);
+        throw CadMessage.Failure("Db.Sketch3DConstraintsUnmetTogether",unmet+" Not met together from here: "+group,remaining,group);
     }
     /// <summary>
     /// A set of constraints that cannot be met together from the authored points, while any of them left out can. Empty when there are too many to

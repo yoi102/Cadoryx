@@ -22,24 +22,24 @@ public sealed record ConfigurationBook(ImmutableArray<ParameterConfiguration> Co
     /// <summary>Structure only: unique ids and names, known parameters, non-empty expressions and a valid active row.</summary>
     public void Validate(ParameterBook parameters)
     {
-        if(Configurations.IsDefault||Configurations.Length>MaxConfigurations)throw new CadValidationException("Invalid configuration table.");
+        if(Configurations.IsDefault||Configurations.Length>MaxConfigurations)throw CadMessage.Failure("Db.InvalidConfigurationTable","Invalid configuration table.");
         var known=parameters.Parameters.Select(p=>p.Id).ToHashSet();
-        if(Configurations.Select(c=>c?.Id).Distinct().Count()!=Configurations.Length)throw new CadValidationException("Configuration ids must be unique.");
+        if(Configurations.Select(c=>c?.Id).Distinct().Count()!=Configurations.Length)throw CadMessage.Failure("Db.ConfigurationIdsUnique","Configuration ids must be unique.");
         if(Configurations.Select(c=>c?.Name?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=Configurations.Length)
-            throw new CadValidationException("Configuration names must be unique.");
+            throw CadMessage.Failure("Db.ConfigurationNamesUnique","Configuration names must be unique.");
         foreach(var configuration in Configurations)
         {
-            if(configuration is null||configuration.Id==Guid.Empty||configuration.Values.IsDefault)throw new CadValidationException("Invalid configuration.");
+            if(configuration is null||configuration.Id==Guid.Empty||configuration.Values.IsDefault)throw CadMessage.Failure("Db.InvalidConfiguration","Invalid configuration.");
             CadGuard.Name(configuration.Name);
             if(configuration.Values.Select(v=>v?.Parameter).Distinct().Count()!=configuration.Values.Length)
-                throw new CadValidationException($"Configuration {configuration.Name} sets a parameter twice.");
+                throw CadMessage.Failure("Db.ConfigurationSetsParameterTwice",$"Configuration {configuration.Name} sets a parameter twice.",configuration.Name);
             foreach(var value in configuration.Values)
             {
-                if(value is null||!known.Contains(value.Parameter))throw new CadValidationException($"Configuration {configuration.Name} refers to a missing parameter.");
-                if(string.IsNullOrWhiteSpace(value.Expression)||value.Expression.Length>1024)throw new CadValidationException($"Configuration {configuration.Name} has an empty expression.");
+                if(value is null||!known.Contains(value.Parameter))throw CadMessage.Failure("Db.ConfigurationRefersMissingParameter",$"Configuration {configuration.Name} refers to a missing parameter.",configuration.Name);
+                if(string.IsNullOrWhiteSpace(value.Expression)||value.Expression.Length>1024)throw CadMessage.Failure("Db.ConfigurationEmptyExpression",$"Configuration {configuration.Name} has an empty expression.",configuration.Name);
             }
         }
-        if(Active is {} active&&Configurations.All(c=>c.Id!=active))throw new CadValidationException("The active configuration is missing.");
+        if(Active is {} active&&Configurations.All(c=>c.Id!=active))throw CadMessage.Failure("Db.ActiveConfigurationMissing","The active configuration is missing.");
     }
 
     /// <summary>The parameter book with the configuration's expressions applied (other parameters keep theirs).</summary>
@@ -63,7 +63,7 @@ public sealed record ConfigurationBom(ImmutableArray<string> Parameters,Immutabl
     /// <summary>Builds the BOM from each configuration's recomputed document (in table order).</summary>
     public static ConfigurationBom Create(ConfigurationBook book,IReadOnlyList<DocumentSnapshot> recomputed,CancellationToken token=default)
     {
-        if(recomputed.Count!=book.Configurations.Length)throw new CadValidationException("Each configuration needs its recomputed document.");
+        if(recomputed.Count!=book.Configurations.Length)throw CadMessage.Failure("Db.ConfigurationNeedsRecomputedDocument","Each configuration needs its recomputed document.");
         var parameters=recomputed.Count==0?ImmutableArray<CadParameter>.Empty:recomputed[0].Parameters.Parameters;
         var rows=ImmutableArray.CreateBuilder<ConfigurationBomRow>();var settings=ImmutableArray.CreateBuilder<(string,ImmutableArray<string>)>();
         for(int i=0;i<recomputed.Count;i++)

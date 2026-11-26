@@ -34,7 +34,7 @@ public sealed record SketchAnalyticalCurve(Point2d Start,Point2d End,SketchArcGe
             return new(start,start,new(center,c.Radius,0,Math.Tau),true);
         }
         if(s.Arcs.SingleOrDefault(a=>a.Id==id) is {} a)return new(P(a.Start),P(a.End),SketchArcGeometry.Through(P(a.Start),P(a.Middle),P(a.End)));
-        throw new CadValidationException("Select a straight line, circle or circular arc.");
+        throw CadMessage.Failure("Db.SelectStraightLineCircleCircular","Select a straight line, circle or circular arc.");
     }
     public static IEnumerable<SketchEntityId> Ids(CadSketch s)=>s.Lines.Select(l=>l.Id).Concat(s.Circles.Select(c=>c.Id)).Concat(s.Arcs.Select(a=>a.Id));
     public static IEnumerable<Point2d> Intersections(SketchAnalyticalCurve a,SketchAnalyticalCurve b)
@@ -45,7 +45,7 @@ public sealed record SketchAnalyticalCurve(Point2d Start,Point2d End,SketchArcGe
             double cx=b.Start.X-a.Start.X,cy=b.Start.Y-a.Start.Y,den=dx*ey-dy*ex;
             if(Math.Abs(den)<=1e-12*a.Length*b.Length)
             {
-                if(Math.Abs(cx*dy-cy*dx)<=Tolerance*a.Length)throw new CadValidationException("Coincident boundaries are ambiguous.");
+                if(Math.Abs(cx*dy-cy*dx)<=Tolerance*a.Length)throw CadMessage.Failure("Db.CoincidentBoundariesAmbiguous","Coincident boundaries are ambiguous.");
                 yield break;
             }
             double u=(cx*dy-cy*dx)/den;
@@ -62,7 +62,7 @@ public sealed record SketchAnalyticalCurve(Point2d Start,Point2d End,SketchArcGe
             if(distance>arc.Radius+Tolerance)yield break;
             if(Math.Abs(distance-arc.Radius)<=Tolerance)
             {
-                if(b.Contains(closest))throw new CadValidationException("A tangent contact cannot define a cut or extension.");
+                if(b.Contains(closest))throw CadMessage.Failure("Db.TangentContactCannotDefineCut","A tangent contact cannot define a cut or extension.");
                 yield break;
             }
             double half=Math.Sqrt((arc.Radius-distance)*(arc.Radius+distance));
@@ -77,12 +77,12 @@ public sealed record SketchAnalyticalCurve(Point2d Start,Point2d End,SketchArcGe
         double separation=double.Hypot(second.Center.X-first.Center.X,second.Center.Y-first.Center.Y);
         if(separation<=Tolerance)
         {
-            if(Math.Abs(first.Radius-second.Radius)<=Tolerance)throw new CadValidationException("Coincident circular boundaries are ambiguous.");
+            if(Math.Abs(first.Radius-second.Radius)<=Tolerance)throw CadMessage.Failure("Db.CoincidentCircularBoundariesAmbiguous","Coincident circular boundaries are ambiguous.");
             yield break;
         }
         if(separation>first.Radius+second.Radius+Tolerance||separation<Math.Abs(first.Radius-second.Radius)-Tolerance)yield break;
         if(Math.Abs(separation-first.Radius-second.Radius)<=Tolerance||Math.Abs(separation-Math.Abs(first.Radius-second.Radius))<=Tolerance)
-            throw new CadValidationException("A tangent contact cannot define a cut or extension.");
+            throw CadMessage.Failure("Db.TangentContactCannotDefineCut","A tangent contact cannot define a cut or extension.");
         double x=(first.Radius*first.Radius-second.Radius*second.Radius+separation*separation)/(2*separation);
         double height=Math.Sqrt(Math.Max(0,(first.Radius-x)*(first.Radius+x)));
         double ux=(second.Center.X-first.Center.X)/separation,uy=(second.Center.Y-first.Center.Y)/separation;

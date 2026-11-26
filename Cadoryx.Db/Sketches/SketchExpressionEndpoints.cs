@@ -28,19 +28,19 @@ public static class SketchAssociativeEndpoints
         foreach(var c in sketch.ExpressionCurves)
         {
             if(c.Endpoints is not {} ends)
-            {if(!c.IsConstruction)throw new CadValidationException("A non-construction expression needs explicit associative endpoints.");continue;}
+            {if(!c.IsConstruction)throw CadMessage.Failure("Db.NonConstructionExpressionNeedsExplicit","A non-construction expression needs explicit associative endpoints.");continue;}
             CadGuard.Id(ends.Start);CadGuard.Id(ends.End);CadGuard.Id(ends.StartEquation);CadGuard.Id(ends.EndEquation);
             if(ends.Start==ends.End||!ids.Add(ends.StartEquation)||!ids.Add(ends.EndEquation)||
                 !sketch.Points.Any(p=>p.Id==ends.Start)||!sketch.Points.Any(p=>p.Id==ends.End))
-                throw new CadValidationException("Expression endpoints need distinct existing point identities and unique structural equation identities.");
+                throw CadMessage.Failure("Db.ExpressionEndpointsNeedDistinctExisting","Expression endpoints need distinct existing point identities and unique structural equation identities.");
         }
         if(sketch.Constraints.Length+Equations(sketch).Count()>10000)
-            throw new CadValidationException("Combined authored and structural constraint table exceeds its budget.");
+            throw CadMessage.Failure("Db.CombinedAuthoredStructuralConstraintTable","Combined authored and structural constraint table exceeds its budget.");
     }
     public static CadSketch Attach(CadSketch sketch,SketchEntityId id,SketchEntityId? start=null,SketchEntityId? end=null)
     {
-        sketch.Validate();var c=sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==id)??throw new CadValidationException("Select an exact expression.");
-        if(c.Endpoints is not null)throw new CadValidationException("Expression endpoints already exist.");
+        sketch.Validate();var c=sketch.ExpressionCurves.SingleOrDefault(c=>c.Id==id)??throw CadMessage.Failure("Db.SelectExactExpression","Select an exact expression.");
+        if(c.Endpoints is not null)throw CadMessage.Failure("Db.ExpressionEndpointsAlreadyExist","Expression endpoints already exist.");
         var ends=new SketchExpressionEndpoints(start??SketchEntityId.New(),end??SketchEntityId.New(),SketchConstraintId.New(),SketchConstraintId.New());
         var points=sketch.Points;
         void Add(SketchEntityId? selected,SketchEntityId point,Point2d position)
@@ -48,7 +48,7 @@ public static class SketchAssociativeEndpoints
             if(selected is not null)
             {
                 if(!points.Any(p=>p.Id==point&&Near(p.Position,position,1e-7)))
-                    throw new CadValidationException("The explicitly selected point must match the expression endpoint.");
+                    throw CadMessage.Failure("Db.ExplicitlySelectedPointMatchExpression","The explicitly selected point must match the expression endpoint.");
             }
             else points=points.Add(new(point,position,c.IsConstruction){Origin=SketchPointOrigin.CurveGenerated});
         }
@@ -62,7 +62,7 @@ public static class SketchAssociativeEndpoints
         foreach(var e in Equations(sketch).Where(e=>curve is null||e.Curve==curve))
         {
             var c=sketch.ExpressionCurves.Single(c=>c.Id==e.Curve);var p=sketch.Points.Single(p=>p.Id==e.Point).Position;
-            if(!Near(p,c.Geometry.At(e.Parameter),tolerance))throw new CadValidationException("SKETCH.EXPRESSION_ENDPOINT_OUTPUT");
+            if(!Near(p,c.Geometry.At(e.Parameter),tolerance))throw CadMessage.Failure("Db.SKETCHEXPRESSIONENDPOINTOUTPUT","SKETCH.EXPRESSION_ENDPOINT_OUTPUT");
         }
     }
     public static bool HasExpressionTarget(CadSketch sketch,SketchConstraint constraint)

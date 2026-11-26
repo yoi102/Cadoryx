@@ -32,7 +32,7 @@ public static class SketchCircularContact
     {
         var points=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
         if(sketch.Circles.SingleOrDefault(c=>c.Id==id) is {} circle)return(points[circle.Center],circle.Radius);
-        var arc=sketch.Arcs.SingleOrDefault(a=>a.Id==id)??throw new CadValidationException("Contact requires a circle or three-point arc.");
+        var arc=sketch.Arcs.SingleOrDefault(a=>a.Id==id)??throw CadMessage.Failure("Db.ContactRequiresCircleThreePoint","Contact requires a circle or three-point arc.");
         var geometry=SketchArcGeometry.Through(points[arc.Start],points[arc.Middle],points[arc.End]);
         return(geometry.Center,geometry.Radius);
     }

@@ -11,7 +11,7 @@ public sealed record PlanarPushPullRecipe(GeometryAssetRef Source,ExactTopologyS
     {
         FaceFeatureRecipes.ValidateSelections(Source,[Face]);CadGuard.Finite(Distance,OutwardNormal.X,OutwardNormal.Y,OutwardNormal.Z);
         if(Math.Abs(Distance)<=1e-6||Math.Abs(Distance)>100000||Math.Abs(OutwardNormal.Length-1)>1e-9)
-            throw new CadValidationException("Planar face push/pull requires a signed distance above 0.000001 mm and a unit native outward normal.");
+            throw CadMessage.Failure("Db.PlanarFacePushPullRequires","Planar face push/pull requires a signed distance above 0.000001 mm and a unit native outward normal.");
     }
 }
 /// <summary>Heals explicitly selected source faces with native defeaturing; never simply opens a shell.</summary>
@@ -20,7 +20,7 @@ public sealed record DefeatureRecipe(GeometryAssetRef Source,ImmutableArray<Exac
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
     public override void Validate()
     {
-        if(Faces.IsDefault)throw new CadValidationException("Initialize the face removal collection.");
+        if(Faces.IsDefault)throw CadMessage.Failure("Db.InitializeFaceRemovalCollection","Initialize the face removal collection.");
         FaceFeatureRecipes.ValidateSelections(Source,Faces);
     }
 }
@@ -37,9 +37,9 @@ public sealed record FaceMove(FaceMoveKind Kind,Vector3d Vector,Vector3d Origin,
         CadGuard.Finite(Vector.X,Vector.Y,Vector.Z,Origin.X,Origin.Y,Origin.Z,Direction.X,Direction.Y,Direction.Z,Angle,Radius);
         if(!Enum.IsDefined(Kind)||Math.Abs(Direction.Length-1)>1e-9||Kind is FaceMoveKind.Translate or FaceMoveKind.ControlPoint&&Vector.Length is <=1e-6 or >100000||
             Kind==FaceMoveKind.Rotate&&(Math.Abs(Angle)<=1e-9||Math.Abs(Angle)>Math.PI)||Kind==FaceMoveKind.Radius&&Radius is <=1e-6 or >100000)
-            throw new CadValidationException("A face move needs a distance, an angle up to 180 degrees about a unit axis, or a positive radius.");
+            throw CadMessage.Failure("Db.FaceMoveNeedsDistanceAngle","A face move needs a distance, an angle up to 180 degrees about a unit axis, or a positive radius.");
         if(Kind is not (FaceMoveKind.Translate or FaceMoveKind.ControlPoint)&&Vector!=Vector3d.Zero||Kind!=FaceMoveKind.Rotate&&(Angle!=0||Origin!=Vector3d.Zero||Direction!=Vector3d.UnitZ)||Kind!=FaceMoveKind.Radius&&Radius!=0||(Kind==FaceMoveKind.ControlPoint?Pole is <0 or >=1_000_000:Pole!=-1))
-            throw new CadValidationException("A face move carries only the values of its own kind.");
+            throw CadMessage.Failure("Db.FaceMoveCarriesValuesOwn","A face move carries only the values of its own kind.");
     }
     [System.Text.Json.Serialization.JsonIgnore]
     public RigidTransform3d Transform
@@ -62,9 +62,9 @@ public sealed record FaceOffsetRecipe(GeometryAssetRef Source,ImmutableArray<Exa
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public FaceMove? Move {get;init;}
     public override void Validate()
     {
-        if(Faces.IsDefault)throw new CadValidationException("Initialize the face offset collection.");
+        if(Faces.IsDefault)throw CadMessage.Failure("Db.InitializeFaceOffsetCollection","Initialize the face offset collection.");
         FaceFeatureRecipes.ValidateSelections(Source,Faces);CadGuard.Finite(Distance);
-        if(Move is {} move){move.Validate();if(Distance!=0)throw new CadValidationException("A face move has no offset distance.");return;}
-        if(Math.Abs(Distance)<=1e-6||Math.Abs(Distance)>100000)throw new CadValidationException("Face offset requires a signed distance above 0.000001 mm.");
+        if(Move is {} move){move.Validate();if(Distance!=0)throw CadMessage.Failure("Db.FaceMoveNoOffsetDistance","A face move has no offset distance.");return;}
+        if(Math.Abs(Distance)<=1e-6||Math.Abs(Distance)>100000)throw CadMessage.Failure("Db.FaceOffsetRequiresSignedDistance","Face offset requires a signed distance above 0.000001 mm.");
     }
 }

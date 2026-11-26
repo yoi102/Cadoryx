@@ -27,36 +27,36 @@ public static class ParameterTargets
 {
     public static ParameterQuantity Read(DocumentSnapshot doc,ParameterTarget target)
     {
-        if(target is null||!Enum.IsDefined(target.Kind)||target.Owner==Guid.Empty)throw new CadValidationException("Invalid parameter target identity.");
+        if(target is null||!Enum.IsDefined(target.Kind)||target.Owner==Guid.Empty)throw CadMessage.Failure("Db.InvalidParameterTargetIdentity","Invalid parameter target identity.");
         if(target.Kind==ParameterTargetKind.SketchRegion)return SketchRegionParameterTargets.Read(doc,target);
         if(target.Kind==ParameterTargetKind.ExactSketchCurve)return SketchCurveParameterTargets.Read(doc,target);
-        if(target.Curve is not null||target.Index is not null)throw new CadValidationException("Unexpected curve identity on a parameter target.");
+        if(target.Curve is not null||target.Index is not null)throw CadMessage.Failure("Db.UnexpectedCurveIdentityParameterTarget","Unexpected curve identity on a parameter target.");
         double value;var dimension=ParameterDimension.Length;
         if(target.Kind==ParameterTargetKind.AssemblyPattern)
         {
-            if(target.Constraint is not null||!doc.AssemblyPatterns.TryGetValue(target.Owner,out var pattern))throw new CadValidationException("Assembly array parameter identity is missing.");
+            if(target.Constraint is not null||!doc.AssemblyPatterns.TryGetValue(target.Owner,out var pattern))throw CadMessage.Failure("Db.AssemblyArrayParameterIdentityMissing","Assembly array parameter identity is missing.");
             value=target.Property switch
             {"Count" when pattern.Kind!=RepetitionKind.Mirror=>pattern.Count,"Spacing" when pattern.Kind==RepetitionKind.Linear=>pattern.Step,
-                "Angle" when pattern.Kind==RepetitionKind.Circular&&!pattern.FullCircle=>pattern.Step,_=>throw new CadValidationException("Unsupported assembly array field.")};
+                "Angle" when pattern.Kind==RepetitionKind.Circular&&!pattern.FullCircle=>pattern.Step,_=>throw CadMessage.Failure("Db.UnsupportedAssemblyArrayField","Unsupported assembly array field.")};
             dimension=target.Property=="Count"?ParameterDimension.Scalar:target.Property=="Angle"?ParameterDimension.Angle:ParameterDimension.Length;
         }
         else if(target.Kind==ParameterTargetKind.Datum)
         {
-            if(target.Constraint is not null)throw new CadValidationException("Parameter datum has a hidden constraint.");
+            if(target.Constraint is not null)throw CadMessage.Failure("Db.ParameterDatumHiddenConstraint","Parameter datum has a hidden constraint.");
             if(doc.Datums.Planes.TryGetValue(target.Owner,out var plane)&&target.Property==(plane.Kind==DatumPlaneKind.Offset?"Offset":plane.Kind==DatumPlaneKind.Angle?"Angle":""))
             {value=plane.Value;if(plane.Kind==DatumPlaneKind.Angle)dimension=ParameterDimension.Angle;}
             else if(doc.Datums.Axes.TryGetValue(target.Owner,out var axis)&&AxisFields(axis).Contains(target.Property))
                 value=target.Property=="Offset"?axis.Offset:Component(axis.Origin,target.Property);
             else if(doc.Datums.Points.TryGetValue(target.Owner,out var point)&&point.Kind is DatumPointKind.Independent or DatumPointKind.Offset&&target.Property is "X" or "Y" or "Z")
                 value=Component(point.Value,target.Property);
-            else throw new CadValidationException("Parameter datum identity or numeric field is invalid.");
+            else throw CadMessage.Failure("Db.ParameterDatumIdentityNumericField","Parameter datum identity or numeric field is invalid.");
         }
         else if(target.Kind==ParameterTargetKind.Feature)
         {
             // These are authored numeric fields, not measurements of a potentially frozen BRep.
             // Existing drivers remain readable while a feature is suppressed or awaits reselection.
             if(target.Constraint is not null||!doc.Features.TryGetValue(new(target.Owner),out var feature))
-                throw new CadValidationException("Parameter feature identity is missing.");
+                throw CadMessage.Failure("Db.ParameterFeatureIdentityMissing","Parameter feature identity is missing.");
             value=(feature.Recipe,target.Property) switch
             {
                 (BoxRecipe r,"X")=>r.X,(BoxRecipe r,"Y")=>r.Y,(BoxRecipe r,"Z")=>r.Z,
@@ -96,7 +96,7 @@ public static class ParameterTargets
                 (LocalFeatureRecipe r,"EndRadius") when r.EndRadius.HasValue=>r.EndRadius.Value,
                 (HistoryFilletRecipe r,"Radius")=>r.Radius,(HistoryFilletRecipe r,"EndRadius") when r.EndRadius.HasValue=>r.EndRadius.Value,
                 (HistoryChamferRecipe r,"Distance")=>r.Distance,(HistoryChamferRecipe r,"SecondDistance") when r.SecondDistance.HasValue=>r.SecondDistance.Value,
-                _=>throw new CadValidationException("Unsupported parameter feature field.")
+                _=>throw CadMessage.Failure("Db.UnsupportedParameterFeatureField","Unsupported parameter feature field.")
             };
             if(target.Property is "Angle" or "HeadAngle" or "Twist")dimension=ParameterDimension.Angle;
             if(feature.Recipe is DraftRecipe)dimension=ParameterDimension.Angle;
@@ -119,7 +119,7 @@ public static class ParameterTargets
                 (FiniteParametricContactConstraint {SlidingB:{} r},"SeedB")=>r.Seed,
                 (FiniteParametricContactConstraint {SlidingB:{} r},"LowerB")=>r.Lower,
                 (FiniteParametricContactConstraint {SlidingB:{} r},"UpperB")=>r.Upper,
-                _=>throw new CadValidationException("Unsupported parameter sketch dimension.")
+                _=>throw CadMessage.Failure("Db.UnsupportedParameterSketchDimension","Unsupported parameter sketch dimension.")
             };
             if(constraint is AngleConstraint)dimension=ParameterDimension.Angle;
             if(constraint is FiniteParametricContactConstraint)dimension=ParameterDimension.Scalar;
@@ -181,20 +181,20 @@ public static class ParameterTargets
     }
     public static DocumentSnapshot WriteAssemblyPattern(DocumentSnapshot doc,ParameterTarget target,double value)
     {
-        _=Read(doc,target);if(target.Kind!=ParameterTargetKind.AssemblyPattern)throw new CadValidationException("Expected assembly array parameter.");
+        _=Read(doc,target);if(target.Kind!=ParameterTargetKind.AssemblyPattern)throw CadMessage.Failure("Db.ExpectedAssemblyArrayParameter","Expected assembly array parameter.");
         var pattern=doc.AssemblyPatterns[target.Owner];
-        if(target.Property=="Count"&&(value!=Math.Truncate(value)||value<2||value>256))throw new CadValidationException("Array count must be an integer between 2 and 256.");
+        if(target.Property=="Count"&&(value!=Math.Truncate(value)||value<2||value>256))throw CadMessage.Failure("Db.ArrayCountIntegerBetween2","Array count must be an integer between 2 and 256.");
         pattern=target.Property=="Count"?pattern.Resize((int)value):pattern with{Step=value};
         var owner=(AssemblyDefinition)doc.Definitions[pattern.Owner];var removed=doc.AssemblyPatterns[target.Owner].CopySlots.Except(pattern.CopySlots).ToArray();
         return doc with{AssemblyPatterns=doc.AssemblyPatterns.SetItem(pattern.Id,pattern),
             Definitions=doc.Definitions.SetItem(owner.Id,owner with{Children=owner.Children.Where(s=>!removed.Contains(s.Id)).ToImmutableArray()})};
     }
     private static string[] AxisFields(CadDatumAxis axis)=>axis.Kind==DatumAxisKind.TwoPoints?["Offset"]:["Offset","X","Y","Z"];
-    private static double Component(Vector3d p,string key)=>key switch{"X"=>p.X,"Y"=>p.Y,"Z"=>p.Z,_=>throw new CadValidationException("Unknown coordinate field.")};
-    private static Vector3d Component(Vector3d p,string key,double value)=>key switch{"X"=>p with{X=value},"Y"=>p with{Y=value},"Z"=>p with{Z=value},_=>throw new CadValidationException("Unknown coordinate field.")};
+    private static double Component(Vector3d p,string key)=>key switch{"X"=>p.X,"Y"=>p.Y,"Z"=>p.Z,_=>throw CadMessage.Failure("Db.UnknownCoordinateField","Unknown coordinate field.")};
+    private static Vector3d Component(Vector3d p,string key,double value)=>key switch{"X"=>p with{X=value},"Y"=>p with{Y=value},"Z"=>p with{Z=value},_=>throw CadMessage.Failure("Db.UnknownCoordinateField","Unknown coordinate field.")};
     public static DocumentSnapshot WriteDatum(DocumentSnapshot doc,ParameterTarget target,double value)
     {
-        _=Read(doc,target);if(target.Kind!=ParameterTargetKind.Datum)throw new CadValidationException("Expected datum parameter.");
+        _=Read(doc,target);if(target.Kind!=ParameterTargetKind.Datum)throw CadMessage.Failure("Db.ExpectedDatumParameter","Expected datum parameter.");
         if(doc.Datums.Planes.TryGetValue(target.Owner,out var plane))
         {plane=plane with{Value=value};plane.Validate();return doc with{Datums=doc.Datums with{Planes=doc.Datums.Planes.SetItem(plane.Id,plane)}};}
         if(doc.Datums.Axes.TryGetValue(target.Owner,out var axis))
@@ -239,7 +239,7 @@ public static class ParameterTargets
             (LocalFeatureRecipe r,"Size")=>r with{Size=value},(LocalFeatureRecipe r,"SecondDistance")=>r with{SecondDistance=value},
             (LocalFeatureRecipe r,"EndRadius")=>r with{EndRadius=value},(HistoryFilletRecipe r,"Radius")=>r with{Radius=value},
             (HistoryFilletRecipe r,"EndRadius")=>r with{EndRadius=value},(HistoryChamferRecipe r,"Distance")=>r with{Distance=value},
-            (HistoryChamferRecipe r,"SecondDistance")=>r with{SecondDistance=value},_=>throw new CadValidationException("Unsupported parameter field.")
+            (HistoryChamferRecipe r,"SecondDistance")=>r with{SecondDistance=value},_=>throw CadMessage.Failure("Db.UnsupportedParameterField","Unsupported parameter field.")
         };
         if(validate)result.Validate();return result;
     }
@@ -259,7 +259,7 @@ public static class ParameterTargets
             (FiniteParametricContactConstraint {SlidingB:{} s} r,"SeedB")=>r with{SlidingB=s with{Seed=value}},
             (FiniteParametricContactConstraint {SlidingB:{} s} r,"LowerB")=>r with{SlidingB=s with{Lower=value}},
             (FiniteParametricContactConstraint {SlidingB:{} s} r,"UpperB")=>r with{SlidingB=s with{Upper=value}},
-            _=>throw new CadValidationException("Unsupported parameter field.")
+            _=>throw CadMessage.Failure("Db.UnsupportedParameterField","Unsupported parameter field.")
         };
         return result is FiniteParametricContactConstraint contact?
             contact with{ParameterA=contact.SlidingA?.Seed??contact.ParameterA,ParameterB=contact.SlidingB?.Seed??contact.ParameterB}:result;
@@ -270,16 +270,16 @@ public static class ParameterTargets
         if(target.Kind==ParameterTargetKind.SketchConstraint&&Constraint(doc,target) is FiniteParametricContactConstraint c&&
            (target.Property=="ParameterA"&&c.SolvesA||target.Property=="ParameterB"&&c.SolvesB))
         {
-            var error=new CadValidationException("An automatically solved contact parameter is read-only; bind its explicit seed or interval instead.");
+            var error=CadMessage.Failure("Db.AutomaticallySolvedContactParameterRead","An automatically solved contact parameter is read-only; bind its explicit seed or interval instead.");
             error.Data["SketchContact.Message"]="SlidingContactDriverConflict";throw error;
         }
     }
     private static SketchConstraint Constraint(DocumentSnapshot doc,ParameterTarget target)
     {
         if(target.Kind!=ParameterTargetKind.SketchConstraint||target.Constraint is not {} id||!doc.Sketches.TryGetValue(new(target.Owner),out var sketch))
-            throw new CadValidationException("Parameter sketch identity is missing.");
-        if(IsSourceDriven(sketch,new(id)))throw new CadValidationException("This anchor follows a projection or an exact numeric curve; select an authored dimension.");
-        return sketch.Constraints.FirstOrDefault(c=>c.Id.Value==id&&c.IsEnabled)??throw new CadValidationException("Parameter constraint is missing or disabled.");
+            throw CadMessage.Failure("Db.ParameterSketchIdentityMissing","Parameter sketch identity is missing.");
+        if(IsSourceDriven(sketch,new(id)))throw CadMessage.Failure("Db.AnchorFollowsProjectionExactNumeric","This anchor follows a projection or an exact numeric curve; select an authored dimension.");
+        return sketch.Constraints.FirstOrDefault(c=>c.Id.Value==id&&c.IsEnabled)??throw CadMessage.Failure("Db.ParameterConstraintMissingDisabled","Parameter constraint is missing or disabled.");
     }
     private static bool IsSourceDriven(CadSketch sketch,SketchConstraintId id)=>
         sketch.Projections.Any(p=>p.Anchors.Contains(id))||sketch.NativeProjections.Any(p=>p.Anchors.Contains(id))||
@@ -292,32 +292,32 @@ public static class ParameterGraph
     {
         var book=doc.Parameters;
         if(book is null||book.Parameters.IsDefault||book.Bindings.IsDefault||book.Parameters.Length>256||book.Bindings.Length>1024)
-            throw new CadValidationException("Uninitialized or oversized parameter table.");
+            throw CadMessage.Failure("Db.UninitializedOversizedParameterTable","Uninitialized or oversized parameter table.");
         if(book.Parameters.IsEmpty&&book.Bindings.IsEmpty)return ImmutableDictionary<Guid,ParameterQuantity>.Empty;
         var byName=new Dictionary<string,CadParameter>(StringComparer.OrdinalIgnoreCase);var byId=new Dictionary<Guid,CadParameter>();
         foreach(var p in book.Parameters)
         {
             if(p is null||p.Id==Guid.Empty||!ParameterExpressions.IsName(p.Name)||!Enum.IsDefined(p.Dimension)||!byName.TryAdd(p.Name,p)||!byId.TryAdd(p.Id,p))
-                throw new CadValidationException("Invalid or duplicate parameter name/identity.");
-            if(p.Reference is not null&&p.Expression!="")throw new CadValidationException($"Reference parameter {p.Name} cannot have an expression.");
+                throw CadMessage.Failure("Db.InvalidDuplicateParameterNameIdentity","Invalid or duplicate parameter name/identity.");
+            if(p.Reference is not null&&p.Expression!="")throw CadMessage.Failure("Db.ReferenceParameterCannotExpression",$"Reference parameter {p.Name} cannot have an expression.",p.Name);
         }
         var drivers=new Dictionary<ParameterTarget,CadParameter>();var bindingIds=new HashSet<Guid>();
         foreach(var b in book.Bindings)
         {
             if(b is null||b.Target is null||b.Id==Guid.Empty||!bindingIds.Add(b.Id)||!byId.TryGetValue(b.Parameter,out var p)||p.Reference is not null||!drivers.TryAdd(b.Target,p))
-                throw new CadValidationException("Invalid/duplicate driving binding or reference parameter used as a driver.");
+                throw CadMessage.Failure("Db.InvalidDuplicateDrivingBindingReference","Invalid/duplicate driving binding or reference parameter used as a driver.");
             ParameterTargets.RequireWritable(doc,b.Target);
-            if(!ParameterTargets.Read(doc,b.Target).HasDimension(p.Dimension))throw new CadValidationException($"Binding dimension mismatch: {p.Name}.");
+            if(!ParameterTargets.Read(doc,b.Target).HasDimension(p.Dimension))throw CadMessage.Failure("Db.BindingDimensionMismatch",$"Binding dimension mismatch: {p.Name}.",p.Name);
             if(b.Target.Kind==ParameterTargetKind.SketchConstraint&&doc.Sketches[new(b.Target.Owner)].Projections.Any(projection=>projection.Anchors.Any(id=>id.Value==b.Target.Constraint)))
-                throw new CadValidationException("Projected dimensions cannot be driven by parameters; detach the projection first.");
+                throw CadMessage.Failure("Db.ProjectedDimensionsCannotDrivenParameters","Projected dimensions cannot be driven by parameters; detach the projection first.");
         }
         var values=ImmutableDictionary.CreateBuilder<Guid,ParameterQuantity>();var path=new List<CadParameter>();
         ParameterQuantity Resolve(CadParameter p)
         {
             token.ThrowIfCancellationRequested();if(values.TryGetValue(p.Id,out var existing))return existing;
             int cycle=path.FindIndex(item=>item.Id==p.Id);
-            if(cycle>=0)throw new CadValidationException("Parameter cycle: "+string.Join(" -> ",path.Skip(cycle).Select(item=>item.Name).Append(p.Name)));
-            if(path.Count>=64)throw new CadValidationException("Parameter dependency depth exceeds 64.");
+            if(cycle>=0){string names=string.Join(" -> ",path.Skip(cycle).Select(item=>item.Name).Append(p.Name));throw CadMessage.Failure("Db.ParameterCycle","Parameter cycle: "+names,names);}
+            if(path.Count>=64)throw CadMessage.Failure("Db.ParameterDependencyDepthExceeds64","Parameter dependency depth exceeds 64.");
             path.Add(p);
             try
             {
@@ -331,10 +331,10 @@ public static class ParameterGraph
                 {
                     // Resolve graph nodes before entering the parser so graph depth and expression nesting do not multiply on the call stack.
                     foreach(string name in ParameterExpressions.Dependencies(p.Expression))
-                        Resolve(byName.GetValueOrDefault(name)??throw new CadValidationException($"Parameter {p.Name}: unknown dependency {name}."));
+                        Resolve(byName.GetValueOrDefault(name)??throw CadMessage.Failure("Db.ParameterUnknownDependency",$"Parameter {p.Name}: unknown dependency {name}.",p.Name,name));
                     value=ParameterExpressions.Evaluate(p.Expression,name=>values[byName[name].Id]);
                 }
-                if(!value.HasDimension(p.Dimension)||!double.IsFinite(value.Value)||Math.Abs(value.Value)>1e12)throw new CadValidationException($"Parameter dimension or value mismatch: {p.Name}.");
+                if(!value.HasDimension(p.Dimension)||!double.IsFinite(value.Value)||Math.Abs(value.Value)>1e12)throw CadMessage.Failure("Db.ParameterDimensionValueMismatch",$"Parameter dimension or value mismatch: {p.Name}.",p.Name);
                 values.Add(p.Id,value);return value;
             }
             finally{path.RemoveAt(path.Count-1);}
@@ -348,7 +348,7 @@ public static class ParameterGraph
         foreach(var binding in doc.Parameters.Bindings)
         {
             double expected=values[binding.Parameter].Value,actual=ParameterTargets.Read(doc,binding.Target).Value;
-            if(Math.Abs(actual-expected)>1e-10*Math.Max(1,Math.Abs(expected)))throw new CadValidationException("A driven dimension differs from its parameter; edit the parameter or detach the binding.");
+            if(Math.Abs(actual-expected)>1e-10*Math.Max(1,Math.Abs(expected)))throw CadMessage.Failure("Db.DrivenDimensionDiffersParameterEdit","A driven dimension differs from its parameter; edit the parameter or detach the binding.");
         }
     }
 }

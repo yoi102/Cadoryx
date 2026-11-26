@@ -32,11 +32,11 @@ public static class SketchCurveParameterTargets
     {
         if(target.Kind!=ParameterTargetKind.ExactSketchCurve||target.Constraint is not null||target.Curve is not {} curve||curve==Guid.Empty||
            !document.Sketches.TryGetValue(new(target.Owner),out var sketch))
-            throw new CadValidationException("Exact curve parameter identity is missing or malformed.");
+            throw CadMessage.Failure("Db.ExactCurveParameterIdentityMissing","Exact curve parameter identity is missing or malformed.");
         var id=new SketchEntityId(curve);
         if(target.Property is "CosineX" or "CosineY" or "SineX" or "SineY"&&sketch.Constraints.OfType<EllipseAxisConstraint>().Any(c=>c.IsEnabled&&c.Ellipse==id))
-            throw new CadValidationException("This ellipse is dimensioned; drive its axis dimension instead.");
-        if(SourceDriven(sketch,id))throw new CadValidationException("Detach the projection before driving its exact curve definition.");
+            throw CadMessage.Failure("Db.EllipseDimensionedDriveAxisDimension","This ellipse is dimensioned; drive its axis dimension instead.");
+        if(SourceDriven(sketch,id))throw CadMessage.Failure("Db.DetachProjectionBeforeDrivingExact","Detach the projection before driving its exact curve definition.");
         return(sketch,id);
     }
     public static ParameterQuantity Read(DocumentSnapshot document,ParameterTarget target)
@@ -45,30 +45,30 @@ public static class SketchCurveParameterTargets
         if(sketch.ExpressionCurves.SingleOrDefault(e=>e.Id==id) is {} expression)return SketchExpressionParameters.Read(expression,target);
         if(sketch.Ellipses.SingleOrDefault(e=>e.Id==id) is {} ellipse)
         {
-            if(target.Index is not null)throw new CadValidationException("An ellipse field cannot have a table index.");
+            if(target.Index is not null)throw CadMessage.Failure("Db.EllipseFieldCannotTableIndex","An ellipse field cannot have a table index.");
             var g=ellipse.Geometry;
             value=target.Property switch
             {
                 "CenterX"=>g.Center.X,"CenterY"=>g.Center.Y,"CosineX"=>g.Cosine.X,"CosineY"=>g.Cosine.Y,
                 "SineX"=>g.Sine.X,"SineY"=>g.Sine.Y,"StartAngle"=>g.StartAngle,"SweepAngle"=>g.SweepAngle,
-                _=>throw new CadValidationException("Unsupported ellipse parameter field.")
+                _=>throw CadMessage.Failure("Db.UnsupportedEllipseParameterField","Unsupported ellipse parameter field.")
             };
             if(target.Property is "StartAngle" or "SweepAngle")dimension=ParameterDimension.Angle;
         }
         else if(sketch.Freeforms.SingleOrDefault(e=>e.Id==id) is {} freeform)
         {
             var g=freeform.Geometry;int TableIndex(int count)=>target.Index is {} index&&index>=0&&index<count?index:
-                throw new CadValidationException("Exact curve parameter table index is missing or outside its authored table.");
+                throw CadMessage.Failure("Db.ExactCurveParameterTableIndex","Exact curve parameter table index is missing or outside its authored table.");
             value=target.Property switch
             {
                 "PoleX"=>g.Poles[TableIndex(g.Poles.Length)].X,"PoleY"=>g.Poles[TableIndex(g.Poles.Length)].Y,
                 "Weight"=>g.Weights[TableIndex(g.Weights.Length)],"Knot"=>g.Knots[TableIndex(g.Knots.Length)],
                 "FirstParameter" when target.Index is null=>g.FirstParameter,"LastParameter" when target.Index is null=>g.LastParameter,
-                _=>throw new CadValidationException("Unsupported freeform parameter field or unexpected table index.")
+                _=>throw CadMessage.Failure("Db.UnsupportedFreeformParameterFieldUnexpected","Unsupported freeform parameter field or unexpected table index.")
             };
             if(target.Property is not ("PoleX" or "PoleY"))dimension=ParameterDimension.Scalar;
         }
-        else throw new CadValidationException("The explicitly identified exact curve is missing.");
+        else throw CadMessage.Failure("Db.ExplicitlyIdentifiedExactCurveMissing","The explicitly identified exact curve is missing.");
         CadGuard.Finite(value);return ParameterQuantity.Of(value,dimension);
     }
 
@@ -88,7 +88,7 @@ public static class SketchCurveParameterTargets
                 "CenterX"=>g with{Center=g.Center with{X=value}},"CenterY"=>g with{Center=g.Center with{Y=value}},
                 "CosineX"=>g with{Cosine=g.Cosine with{X=value}},"CosineY"=>g with{Cosine=g.Cosine with{Y=value}},
                 "SineX"=>g with{Sine=g.Sine with{X=value}},"SineY"=>g with{Sine=g.Sine with{Y=value}},
-                "StartAngle"=>g with{StartAngle=value},"SweepAngle"=>g with{SweepAngle=value},_=>throw new CadValidationException("Unsupported ellipse parameter field.")
+                "StartAngle"=>g with{StartAngle=value},"SweepAngle"=>g with{SweepAngle=value},_=>throw CadMessage.Failure("Db.UnsupportedEllipseParameterField","Unsupported ellipse parameter field.")
             };
             sketch=sketch with{Ellipses=sketch.Ellipses.Replace(ellipse,ellipse with{Geometry=g})};
         }
@@ -101,7 +101,7 @@ public static class SketchCurveParameterTargets
                 "PoleY"=>g with{Poles=g.Poles.SetItem(index,g.Poles[index] with{Y=value})},
                 "Weight"=>g with{Weights=g.Weights.SetItem(index,value)},"Knot"=>g with{Knots=g.Knots.SetItem(index,value)},
                 "FirstParameter"=>g with{FirstParameter=value},"LastParameter"=>g with{LastParameter=value},
-                _=>throw new CadValidationException("Unsupported freeform parameter field.")
+                _=>throw CadMessage.Failure("Db.UnsupportedFreeformParameterField","Unsupported freeform parameter field.")
             };
             sketch=sketch with{Freeforms=sketch.Freeforms.Replace(freeform,freeform with{Geometry=g})};
         }
@@ -130,12 +130,12 @@ public static class SketchCurveParameterTargets
             if(a.ExpressionCurves.SingleOrDefault(e=>e.Id==id) is {} expression)
             {
                 SketchExpressionParameters.GuardStructure(expression,b.ExpressionCurves.SingleOrDefault(e=>e.Id==id)??
-                    throw new CadValidationException("Detach expression distance targets before removing the curve."),target);continue;
+                    throw CadMessage.Failure("Db.DetachExpressionDistanceTargetsBefore","Detach expression distance targets before removing the curve."),target);continue;
             }
             var x=a.Freeforms.SingleOrDefault(e=>e.Id==id)?.Geometry;var y=b.Freeforms.SingleOrDefault(e=>e.Id==id)?.Geometry;
             if(x is null?y is not null||b.Ellipses.All(e=>e.Id!=id):y is null||x.Kind!=y.Kind||x.Degree!=y.Degree||x.Periodic!=y.Periodic||x.Reversed!=y.Reversed||
                x.Poles.Length!=y.Poles.Length||x.Weights.Length!=y.Weights.Length||x.Knots.Length!=y.Knots.Length||!x.Multiplicities.SequenceEqual(y.Multiplicities))
-                throw new CadValidationException("Detach exact curve parameter targets before changing the curve family, table structure or direction.");
+                throw CadMessage.Failure("Db.DetachExactCurveParameterTargets","Detach exact curve parameter targets before changing the curve family, table structure or direction.");
         }
     }
 }

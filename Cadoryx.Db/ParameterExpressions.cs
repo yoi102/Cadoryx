@@ -7,7 +7,7 @@ public enum ParameterDimension { Scalar=0, Length=1, Angle=2 }
 public readonly record struct ParameterQuantity(double Value,int LengthPower=0,int AnglePower=0)
 {
     public static ParameterQuantity Of(double value,ParameterDimension dimension)=>dimension switch
-    {ParameterDimension.Scalar=>new(value),ParameterDimension.Length=>new(value,1),ParameterDimension.Angle=>new(value,0,1),_=>throw new CadValidationException("Unknown parameter dimension.")};
+    {ParameterDimension.Scalar=>new(value),ParameterDimension.Length=>new(value,1),ParameterDimension.Angle=>new(value,0,1),_=>throw CadMessage.Failure("Db.UnknownParameterDimension","Unknown parameter dimension.")};
     public bool HasDimension(ParameterDimension dimension)=>this with{Value=0}==Of(0,dimension);
 }
 
@@ -23,7 +23,7 @@ public static class ParameterExpressions
     public static bool IsName(string name)=>name is {Length:>0 and <=64}&&(char.IsAsciiLetter(name[0])||name[0]=='_')&&
         name.All(c=>char.IsAsciiLetterOrDigit(c)||c=='_')&&!Constants.ContainsKey(name)&&!Functions.Contains(name,StringComparer.OrdinalIgnoreCase);
     public static ParameterQuantity Evaluate(string expression,Func<string,ParameterQuantity>? lookup=null)
-        =>new Parser(expression,lookup??(name=>throw new CadValidationException($"Unknown parameter: {name}."))).Parse();
+        =>new Parser(expression,lookup??(name=>throw CadMessage.Failure("Db.UnknownParameter",$"Unknown parameter: {name}.",name))).Parse();
     public static ImmutableArray<string> Dependencies(string expression)
     {
         var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -46,12 +46,12 @@ public static class ParameterExpressions
         public Token Token {get;private set;}
         public Parser(string text,Func<string,ParameterQuantity> lookup)
         {
-            if(string.IsNullOrWhiteSpace(text)||text.Length>2048)throw new CadValidationException("Expression must contain 1–2048 characters.");
+            if(string.IsNullOrWhiteSpace(text)||text.Length>2048)throw CadMessage.Failure("Db.ExpressionContain12048Characters","Expression must contain 1–2048 characters.");
             input=text;this.lookup=lookup;Next();
         }
         public void Next()
         {
-            if(++tokens>512)throw new CadValidationException("Expression has too many tokens.");
+            if(++tokens>512)throw CadMessage.Failure("Db.ExpressionTooManyTokens","Expression has too many tokens.");
             while(position<input.Length&&char.IsWhiteSpace(input[position]))position++;
             if(position==input.Length){Token=new(Kind.End,"");return;}
             int start=position;char c=input[position++];

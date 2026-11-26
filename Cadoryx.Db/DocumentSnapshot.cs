@@ -68,96 +68,96 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public void Validate()=>Validate(true);
     public void Validate(bool validateReviewCache)
     {
-        if(IsTemporaryHistoryView)throw new CadValidationException("A temporary history view cannot be saved, exported or committed.");
+        if(IsTemporaryHistoryView)throw CadMessage.Failure("Db.TemporaryHistoryViewCannotSaved","A temporary history view cannot be saved, exported or committed.");
         ParameterGraph.ValidateApplied(this);
         DatumPlanes.ValidateApplied(this);
         AssemblyRepetitions.ValidateApplied(this);
-        (Mechanisms??throw new CadValidationException("Missing mechanism book.")).ValidateStructure(Id);
-        (Cam??throw new CadValidationException("Missing machining data.")).Validate(Id);
-        (Configurations??throw new CadValidationException("Missing configuration table.")).Validate(Parameters);
+        (Mechanisms??throw CadMessage.Failure("Db.MissingMechanismBook","Missing mechanism book.")).ValidateStructure(Id);
+        (Cam??throw CadMessage.Failure("Db.MissingMachiningData","Missing machining data.")).Validate(Id);
+        (Configurations??throw CadMessage.Failure("Db.MissingConfigurationTable","Missing configuration table.")).Validate(Parameters);
         EngineeringReviewValidation.Validate(this);
-        if(DrawingSheets.Count>64)throw new CadValidationException("Too many drawing sheets.");
-        if(DrawingTemplates is null||DrawingTemplates.Count>64)throw new CadValidationException("Too many drawing templates.");
+        if(DrawingSheets.Count>64)throw CadMessage.Failure("Db.TooManyDrawingSheets","Too many drawing sheets.");
+        if(DrawingTemplates is null||DrawingTemplates.Count>64)throw CadMessage.Failure("Db.TooManyDrawingTemplates","Too many drawing templates.");
         foreach(var (key,entry) in DrawingTemplates)
         {
-            if(entry is null||key!=entry.Id)throw new CadValidationException("Invalid template library identity.");
+            if(entry is null||key!=entry.Id)throw CadMessage.Failure("Db.InvalidTemplateLibraryIdentity","Invalid template library identity.");
             entry.Validate();
         }
         if(DrawingTemplates.Values.Select(t=>t.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=DrawingTemplates.Count)
-            throw new CadValidationException("Template library names must be unique, ignoring case and outer spaces.");
+            throw CadMessage.Failure("Db.TemplateLibraryNamesUniqueIgnoring","Template library names must be unique, ignoring case and outer spaces.");
         foreach(var (id,sheet) in DrawingSheets)
         {
-            if(id!=sheet.Id)throw new CadValidationException("Drawing sheet key mismatch.");sheet.Validate(Id);
+            if(id!=sheet.Id)throw CadMessage.Failure("Db.DrawingSheetKeyMismatch","Drawing sheet key mismatch.");sheet.Validate(Id);
             if(sheet.Views.Any(v=>v.Hatching is {} hatch&&hatch.Materials.Any(r=>!Materials.ContainsKey(r.Material))))
-                throw new CadValidationException("Drawing hatch rule references a missing material.");
+                throw CadMessage.Failure("Db.DrawingHatchRuleReferencesMissing","Drawing hatch rule references a missing material.");
         }
         CadGuard.Id(Id);CadGuard.Id(StateId);CadGuard.Name(Name);Settings.Validate();
         foreach(var (id,reference) in TopologyReferences)
         {
             reference.Validate();
-            if(id!=reference.Id||reference.DocumentId!=Id)throw new CadValidationException("Invalid topology reference ownership.");
+            if(id!=reference.Id||reference.DocumentId!=Id)throw CadMessage.Failure("Db.InvalidTopologyReferenceOwnership","Invalid topology reference ownership.");
             // Deleted producers remain diagnosable and can be restored by exact undo.
             if(Features.TryGetValue(reference.FeatureId,out var producer)&&producer.OutputBodyId!=reference.OutputBodyId)
-                throw new CadValidationException("Topology output identity mismatch.");
+                throw CadMessage.Failure("Db.TopologyOutputIdentityMismatch","Topology output identity mismatch.");
         }
         foreach(var (id,query) in HistoryQueries)
         {
             query.Validate(Id);
-            if(id!=query.Id)throw new CadValidationException("History query key mismatch.");
+            if(id!=query.Id)throw CadMessage.Failure("Db.HistoryQueryKeyMismatch","History query key mismatch.");
         }
         foreach(var (id,branch) in FeatureBranches)
         {
-            if(branch is null||id!=branch.Id)throw new CadValidationException("Feature branch key mismatch.");branch.Validate(this);
+            if(branch is null||id!=branch.Id)throw CadMessage.Failure("Db.FeatureBranchKeyMismatch","Feature branch key mismatch.");branch.Validate(this);
         }
-        if(FeatureBranches.Count>1000)throw new CadValidationException("Too many feature branches.");
+        if(FeatureBranches.Count>1000)throw CadMessage.Failure("Db.TooManyFeatureBranches","Too many feature branches.");
         StaticStudy.ValidateAll(StaticStudies,Id);
-        if(!Extensions.IsDefault)foreach(var extension in Extensions){CadGuard.Name(extension.Kind);extension.PayloadAssetId.Validate();if(extension.SchemaVersion<1)throw new CadValidationException("Invalid extension version.");}
+        if(!Extensions.IsDefault)foreach(var extension in Extensions){CadGuard.Name(extension.Kind);extension.PayloadAssetId.Validate();if(extension.SchemaVersion<1)throw CadMessage.Failure("Db.InvalidExtensionVersion","Invalid extension version.");}
         if(!RetainedAssets.IsDefault)foreach(var asset in RetainedAssets)asset.Validate();
         if(RetainedAssetFormats is not null)foreach(var (id,format) in RetainedAssetFormats){id.Validate();format.Validate();}
-        if(!Definitions.TryGetValue(RootAssemblyId,out var root)||root is not AssemblyDefinition) throw new CadValidationException("Missing root assembly.");
-        if(Layers.Count==0) throw new CadValidationException("A document requires a layer.");
+        if(!Definitions.TryGetValue(RootAssemblyId,out var root)||root is not AssemblyDefinition) throw CadMessage.Failure("Db.MissingRootAssembly","Missing root assembly.");
+        if(Layers.Count==0) throw CadMessage.Failure("Db.DocumentRequiresLayer","A document requires a layer.");
         foreach(var (id,sketch) in Sketches)
         {
             sketch.Validate();
             SketchFiniteParametricContact.RequireSolvedRelations(sketch);
             if(id!=sketch.Id||!Definitions.TryGetValue(sketch.PartId,out var owner)||owner is not PartDefinition)
-                throw new CadValidationException("Invalid sketch ownership.");
+                throw CadMessage.Failure("Db.InvalidSketchOwnership","Invalid sketch ownership.");
             foreach(var projection in sketch.NativeProjections)
                 if(projection.Selection.DocumentId!=Id||Features.TryGetValue(projection.Selection.FeatureId,out var producer)&&producer.PartId!=sketch.PartId)
-                    throw new CadValidationException("Native sketch projection belongs to a different document or part.");
+                    throw CadMessage.Failure("Db.NativeSketchProjectionBelongsDifferent","Native sketch projection belongs to a different document or part.");
         }
         SketchProjectionGeometry.ValidateGraph(Sketches);
         if(Sketches.Values.Any(s=>!s.NativeProjections.IsEmpty))DatumPlanes.Order(this);
         var slots=new HashSet<ComponentSlotId>();var ownedBodies=new HashSet<BodyId>();var ownedFeatures=new HashSet<FeatureId>();
         foreach(var (id,definition) in Definitions)
         {
-            CadGuard.Id(id);CadGuard.Name(definition.Name);if(id!=definition.Id)throw new CadValidationException("Definition key mismatch.");
+            CadGuard.Id(id);CadGuard.Name(definition.Name);if(id!=definition.Id)throw CadMessage.Failure("Db.DefinitionKeyMismatch","Definition key mismatch.");
             if(definition is AssemblyDefinition a)
             {
-                if(a.Children.IsDefault)throw new CadValidationException("Uninitialized children.");
+                if(a.Children.IsDefault)throw CadMessage.Failure("Db.UninitializedChildren","Uninitialized children.");
                 foreach(var child in a.Children)
                 {
                     CadGuard.Id(child.Id);CadGuard.Name(child.Name);child.LocalTransform.Validate();
-                    if(!slots.Add(child.Id)||!Definitions.ContainsKey(child.DefinitionId)||child.DefinitionId==RootAssemblyId)throw new CadValidationException("Invalid or duplicated assembly slot.");
+                    if(!slots.Add(child.Id)||!Definitions.ContainsKey(child.DefinitionId)||child.DefinitionId==RootAssemblyId)throw CadMessage.Failure("Db.InvalidDuplicatedAssemblySlot","Invalid or duplicated assembly slot.");
                 }
             }
             else if(definition is PartDefinition p)
             {
-                if(p.Bodies.IsDefault||p.Features.IsDefault)throw new CadValidationException("Uninitialized part.");
+                if(p.Bodies.IsDefault||p.Features.IsDefault)throw CadMessage.Failure("Db.UninitializedPart","Uninitialized part.");
                 foreach(var body in p.Bodies)
-                    if(!ownedBodies.Add(body)||!Bodies.TryGetValue(body,out var b)||b.PartId!=id)throw new CadValidationException("Invalid body ownership.");
+                    if(!ownedBodies.Add(body)||!Bodies.TryGetValue(body,out var b)||b.PartId!=id)throw CadMessage.Failure("Db.InvalidBodyOwnership","Invalid body ownership.");
                 foreach(var feature in p.Features)
-                    if(!ownedFeatures.Add(feature)||!Features.TryGetValue(feature,out var f)||f.PartId!=id)throw new CadValidationException("Invalid feature ownership.");
+                    if(!ownedFeatures.Add(feature)||!Features.TryGetValue(feature,out var f)||f.PartId!=id)throw CadMessage.Failure("Db.InvalidFeatureOwnership","Invalid feature ownership.");
             }
-            else throw new CadValidationException("Unknown definition type.");
+            else throw CadMessage.Failure("Db.UnknownDefinitionType","Unknown definition type.");
         }
-        if(ownedBodies.Count!=Bodies.Count || ownedFeatures.Count!=Features.Count)throw new CadValidationException("Orphan body or feature.");
+        if(ownedBodies.Count!=Bodies.Count || ownedFeatures.Count!=Features.Count)throw CadMessage.Failure("Db.OrphanBodyFeature","Orphan body or feature.");
         foreach(var (id,b) in Bodies)
         {
             CadGuard.Id(id);CadGuard.Name(b.Name);b.Geometry.Validate();
             if(b.Id!=id||!Layers.ContainsKey(b.LayerId)||(b.MaterialId is {} m&&!Materials.ContainsKey(m))||
                 (b.Producer is {} f&&(!Features.TryGetValue(f,out var feature)||feature.OutputBodyId!=id||feature.Result!=b.Geometry)))
-                throw new CadValidationException("Invalid body references.");
+                throw CadMessage.Failure("Db.InvalidBodyReferences","Invalid body references.");
         }
         foreach(var (id,f) in Features)
         {
@@ -176,12 +176,12 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
             f.TopologyHistory?.ValidateFor(f);
             f.RepetitionPresentation?.ValidateFor(f);
             f.GuidedModelingReport?.ValidateFor(f.Result);
-            if(f.IsStale&&f.TopologyHistory is not null)throw new CadValidationException("A stale feature cannot retain topology history.");
+            if(f.IsStale&&f.TopologyHistory is not null)throw CadMessage.Failure("Db.StaleFeatureCannotRetainTopology","A stale feature cannot retain topology history.");
             if(f.IsSuppressed&&(!f.IsStale||Bodies.ContainsKey(f.OutputBodyId)))
-                throw new CadValidationException("A suppressed feature must have no active body.");
+                throw CadMessage.Failure("Db.SuppressedFeatureNoActiveBody","A suppressed feature must have no active body.");
             if(f.Recipe is HistoryFilletRecipe or HistoryChamferRecipe)
             {
-                var binding=f.TopologyBinding??throw new CadValidationException("Bound local feature has no confirmed binding.");
+                var binding=f.TopologyBinding??throw CadMessage.Failure("Db.BoundLocalFeatureNoConfirmed","Bound local feature has no confirmed binding.");
                 binding.Validate(Id);
                 var source=f.Recipe is HistoryFilletRecipe fillet?fillet.Source:((HistoryChamferRecipe)f.Recipe).Source;
                 var edgeIndex=f.Recipe is HistoryFilletRecipe f1?f1.FullTopologyIndex:((HistoryChamferRecipe)f.Recipe).FullTopologyIndex;
@@ -189,54 +189,54 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                     source.Revision!=binding.TargetRevision||source.AssetId!=binding.TargetAsset||
                     !Features.TryGetValue(binding.TargetFeatureId,out var target)||target.PartId!=f.PartId||
                     !f.IsStale&&(target.Result.Revision!=binding.TargetRevision||target.Result.AssetId!=binding.TargetAsset||target.IsStale))
-                    throw new CadValidationException("Bound local feature differs from its target.");
+                    throw CadMessage.Failure("Db.BoundLocalFeatureDiffersTarget","Bound local feature differs from its target.");
                 if(f.Recipe is HistoryChamferRecipe chamfer&&
                     (binding.SupportFace is null||chamfer.SupportFaceIndex!=binding.SupportFace.FullTopologyIndex)||
                     f.Recipe is HistoryFilletRecipe&&binding.SupportFace is not null)
-                    throw new CadValidationException("Bound local feature support face differs from its recipe.");
+                    throw CadMessage.Failure("Db.BoundLocalFeatureSupportFace","Bound local feature support face differs from its recipe.");
             }
-            else if(f.TopologyBinding is not null)throw new CadValidationException("Unexpected feature topology binding.");
-            if(id!=f.Id||f.SchemaVersion!=1||f.Inputs.IsDefault||f.Inputs.Distinct().Count()!=f.Inputs.Length)throw new CadValidationException("Invalid feature.");
+            else if(f.TopologyBinding is not null)throw CadMessage.Failure("Db.UnexpectedFeatureTopologyBinding","Unexpected feature topology binding.");
+            if(id!=f.Id||f.SchemaVersion!=1||f.Inputs.IsDefault||f.Inputs.Distinct().Count()!=f.Inputs.Length)throw CadMessage.Failure("Db.InvalidFeature","Invalid feature.");
             if(f.OutputMetadata is {} metadata)
             {
                 CadGuard.Name(metadata.Name);
-                if(!Layers.ContainsKey(metadata.Layer)||metadata.Material is {} material&&!Materials.ContainsKey(material))throw new CadValidationException("Invalid retained output metadata.");
+                if(!Layers.ContainsKey(metadata.Layer)||metadata.Material is {} material&&!Materials.ContainsKey(material))throw CadMessage.Failure("Db.InvalidRetainedOutputMetadata","Invalid retained output metadata.");
             }
             foreach(var input in f.Inputs)
-                if(!Features.TryGetValue(input,out var upstream)||upstream.PartId!=f.PartId)throw new CadValidationException("Invalid feature dependency.");
+                if(!Features.TryGetValue(input,out var upstream)||upstream.PartId!=f.PartId)throw CadMessage.Failure("Db.InvalidFeatureDependency","Invalid feature dependency.");
             if(f.TopologyHistory is {} history)
                 for(int argument=0;argument<f.Inputs.Length;argument++)
                 {
                     var geometry=Features[f.Inputs[argument]].Result;var source=history.GetSource(argument);
                     if(geometry.Revision!=source.Revision||geometry.AssetId!=source.Asset)
-                        throw new CadValidationException("History operand order differs from its upstream features.");
+                        throw CadMessage.Failure("Db.HistoryOperandOrderDiffersUpstream","History operand order differs from its upstream features.");
                 }
             if(!f.IsStale&&f.Recipe is LocalFeatureRecipe local&&
                 (f.Inputs.Length!=1||Features[f.Inputs[0]].Recipe is not BoxRecipe box||local.Box!=box||local.Source!=Features[f.Inputs[0]].Result))
-                throw new CadValidationException("Local feature must reference its current upstream box.");
+                throw CadMessage.Failure("Db.LocalFeatureReferenceCurrentUpstream","Local feature must reference its current upstream box.");
         }
-        foreach(var (id,l) in Layers){CadGuard.Id(id);CadGuard.Name(l.Name);if(id!=l.Id)throw new CadValidationException("Layer key mismatch.");}
-        foreach(var (id,m) in Materials){CadGuard.Id(id);CadGuard.Name(m.Name);CadGuard.Positive(m.DensityKgPerMm3);m.Appearance?.Validate();m.Engineering?.Validate();if(id!=m.Id)throw new CadValidationException("Material key mismatch.");}
+        foreach(var (id,l) in Layers){CadGuard.Id(id);CadGuard.Name(l.Name);if(id!=l.Id)throw CadMessage.Failure("Db.LayerKeyMismatch","Layer key mismatch.");}
+        foreach(var (id,m) in Materials){CadGuard.Id(id);CadGuard.Name(m.Name);CadGuard.Positive(m.DensityKgPerMm3);m.Appearance?.Validate();m.Engineering?.Validate();if(id!=m.Id)throw CadMessage.Failure("Db.MaterialKeyMismatch","Material key mismatch.");}
         ValidateDag(Definitions.Keys,id=>Definitions[id] is AssemblyDefinition a?a.Children.Select(x=>x.DefinitionId):[]);
         ValidateDag(Features.Keys,id=>Features[id].Inputs);
         if(validateReviewCache)EngineeringReviewValidation.ValidateBindings(this);
-        if(ExternalParts.Count>4096)throw new CadValidationException("Too many external part links.");
+        if(ExternalParts.Count>4096)throw CadMessage.Failure("Db.TooManyExternalPartLinks","Too many external part links.");
         foreach(var (id,link) in ExternalParts)
         {
             link.Validate();
             if(id!=link.TargetPartId||!Definitions.TryGetValue(id,out var definition)||
                definition is not PartDefinition part||!part.Features.IsEmpty||
                part.Bodies.Any(body=>Bodies[body].Producer is not null))
-                throw new CadValidationException("External part must be a frozen part snapshot.");
+                throw CadMessage.Failure("Db.ExternalPartFrozenPartSnapshot","External part must be a frozen part snapshot.");
         }
-        if(AssemblyConstraints.Count>4096)throw new CadValidationException("Too many assembly constraints.");
+        if(AssemblyConstraints.Count>4096)throw CadMessage.Failure("Db.TooManyAssemblyConstraints","Too many assembly constraints.");
         var constraintOccurrences=AssemblyConstraints.Count>0?EnumerateOccurrences().ToDictionary(o=>o.Path):null;
         foreach(var (id,constraint) in AssemblyConstraints)
         {
-            if(id!=constraint.Id)throw new CadValidationException("Assembly constraint key mismatch.");
+            if(id!=constraint.Id)throw CadMessage.Failure("Db.AssemblyConstraintKeyMismatch","Assembly constraint key mismatch.");
             var evaluation=constraint.Evaluate(this,constraintOccurrences!);
             if(constraint.Kind==AssemblyConstraintKind.Fixed&&evaluation.Status==AssemblyConstraintStatus.Unsatisfied)
-                throw new CadValidationException("A fixed assembly instance cannot move until its constraint is disabled or removed.");
+                throw CadMessage.Failure("Db.FixedAssemblyInstanceCannotMove","A fixed assembly instance cannot move until its constraint is disabled or removed.");
         }
         if(DrawingSheets.Count>0)
         {
@@ -251,7 +251,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                            !part.Bodies.Contains(source.Body)||!Bodies.TryGetValue(source.Body,out var body)||
                            body.Producer!=source.Feature||body.Geometry.Revision!=source.Revision||
                            body.Geometry.AssetId!=source.Asset||occurrence.WorldTransform!=source.WorldTransform)
-                            throw new CadValidationException("Current drawing view has a mismatched source.");
+                            throw CadMessage.Failure("Db.CurrentDrawingViewMismatchedSource","Current drawing view has a mismatched source.");
                     }
                 foreach(var dimension in sheet.Dimensions.Where(d=>d.StaleReason is null))
                 {
@@ -261,18 +261,18 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                        dimension.Second is {} paired&&!view.Sources.Any(s=>s.Path.Equals(paired.Path)&&s.Body==paired.BodyId)||
                        !dimension.First.IsCurrent(this,dimension.First.Path,dimension.First.DefinitionId)||
                        dimension.Second is {} other&&!other.IsCurrent(this,other.Path,other.DefinitionId))
-                        throw new CadValidationException("Current drawing dimension has a stale datum.");
+                        throw CadMessage.Failure("Db.CurrentDrawingDimensionStaleDatum","Current drawing dimension has a stale datum.");
                 }
                 void Attachment(Guid viewId,DrawingTopologyReference reference)
                 {
                     var view=sheet.Views.Single(v=>v.Id==viewId);
                     if(view.StaleReason is not null||!reference.IsCurrent(this)||
                        !view.Sources.Any(s=>s.Path.Equals(reference.Path)&&s.Body==reference.BodyId))
-                        throw new CadValidationException("Current manufacturing annotation has a stale or foreign attachment.");
+                        throw CadMessage.Failure("Db.CurrentManufacturingAnnotationStaleForeign","Current manufacturing annotation has a stale or foreign attachment.");
                     if(reference.HistoryOrigin is {} origin&&(!Features.TryGetValue(origin.FeatureId!.Value,out var original)||
                         original.IsStale||original.PartId!=origin.DefinitionId||original.OutputBodyId!=origin.BodyId||
                         original.Result.Revision!=origin.Revision||original.Result.AssetId!=origin.Asset))
-                        throw new CadValidationException("Current manufacturing annotation lost its immutable authored origin.");
+                        throw CadMessage.Failure("Db.CurrentManufacturingAnnotationLostImmutable","Current manufacturing annotation lost its immutable authored origin.");
                 }
                 foreach(var datum in sheet.DatumSymbols.Where(d=>d.StaleReason is null))
                 {
@@ -283,12 +283,12 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                 {
                     if(!occurrences.TryGetValue(table.CoordinatePath,out var basis)||basis.DefinitionId!=table.CoordinateDefinition||
                         !sheet.Views.Single(v=>v.Id==table.ViewId).Sources.Any(s=>s.Path.Equals(table.CoordinatePath)))
-                        throw new CadValidationException("Current hole table has a stale or foreign coordinate occurrence.");
+                        throw CadMessage.Failure("Db.CurrentHoleTableStaleForeign","Current hole table has a stale or foreign coordinate occurrence.");
                     table.ConfirmCoordinateCache(this);
                     foreach(var row in table.Rows.Where(r=>r.StaleReason is null))
                     {
                         Attachment(table.ViewId,row.Evidence.Source);
-                        if(table.Coordinates(this,row.Evidence)!=row.CoordinatesMm)throw new CadValidationException("Hole table coordinate cache differs from current instance placements.");
+                        if(table.Coordinates(this,row.Evidence)!=row.CoordinatesMm)throw CadMessage.Failure("Db.HoleTableCoordinateCacheDiffers","Hole table coordinate cache differs from current instance placements.");
                     }
                 }
                 foreach(var frame in sheet.ControlFrames.Where(f=>f.StaleReason is null))
@@ -296,7 +296,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                     Attachment(frame.ViewId,frame.Source);
                     if(frame.PlanarSizeEvidence is {} planar)Attachment(frame.ViewId,planar.OppositeSource);
                     if(frame.ReferencedDatumIds.Any(id=>sheet.DatumSymbols.Single(d=>d.Id==id).StaleReason is not null))
-                        throw new CadValidationException("Current control frame consumes a stale datum.");
+                        throw CadMessage.Failure("Db.CurrentControlFrameConsumesStale","Current control frame consumes a stale datum.");
                 }
                 foreach(var weld in sheet.WeldSymbols.Where(w=>w.StaleReason is null))
                 {
@@ -304,7 +304,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                     if(!weld.IsFillet)continue;
                     if(!Bodies.TryGetValue(weld.Source.BodyId,out var bead)||bead.Producer is not {} producer||!Features.TryGetValue(producer,out var weldFeature)||
                        weldFeature.Recipe is not FilletWeldRecipe recipe||recipe.Leg!=weld.LegMm)
-                        throw new CadValidationException("A current weld symbol must annotate a fillet weld bead with the same leg.");
+                        throw CadMessage.Failure("Db.CurrentWeldSymbolAnnotateFillet","A current weld symbol must annotate a fillet weld bead with the same leg.");
                 }
                 foreach(var finish in sheet.SurfaceFinishSymbols.Where(f=>f.StaleReason is null))Attachment(finish.ViewId,finish.Source);
                 foreach(var mark in sheet.CentreMarks.Where(m=>m.StaleReason is null))Attachment(mark.ViewId,mark.Source);
@@ -313,7 +313,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                     Attachment(balloon.ViewId,balloon.Source);
                     if(balloon.Quantity!=DrawingAssemblyParts.Quantity(this,sheet,balloon.Source.DefinitionId)||
                        balloon.PartName!=Definitions[balloon.Source.DefinitionId].Name)
-                        throw new CadValidationException("Current parts table cache differs from its explicit definition or occurrences.");
+                        throw CadMessage.Failure("Db.CurrentPartsTableCacheDiffers","Current parts table cache differs from its explicit definition or occurrences.");
                 }
             }
         }
@@ -323,9 +323,9 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         var done=new HashSet<T>();var active=new HashSet<T>();
         void Visit(T id,int depth)
         {
-            if(depth>128)throw new CadValidationException("Graph depth exceeds 128.");
+            if(depth>128)throw CadMessage.Failure("Db.GraphDepthExceeds128","Graph depth exceeds 128.");
             if(done.Contains(id))return;
-            if(!active.Add(id))throw new CadValidationException("Cyclic dependency.");
+            if(!active.Add(id))throw CadMessage.Failure("Db.CyclicDependency","Cyclic dependency.");
             foreach(var c in children(id))Visit(c,depth+1);
             active.Remove(id);done.Add(id);
         }
@@ -336,11 +336,11 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         int count=0;
         IEnumerable<CadOccurrence> Expand(DefinitionId id,OccurrencePath path,RigidTransform3d world,bool visible,CadAppearance? appearance,int depth)
         {
-            if(depth>128)throw new CadValidationException("Assembly depth exceeds 128.");
+            if(depth>128)throw CadMessage.Failure("Db.AssemblyDepthExceeds128","Assembly depth exceeds 128.");
             if(Definitions[id] is not AssemblyDefinition assembly)yield break;
             foreach(var slot in assembly.Children)
             {
-                if(++count>limit)throw new CadValidationException("Expanded occurrence limit exceeded.");
+                if(++count>limit)throw CadMessage.Failure("Db.ExpandedOccurrenceLimitExceeded","Expanded occurrence limit exceeded.");
                 var p=path.Append(slot.Id);var t=world*slot.LocalTransform;var v=visible&&slot.IsVisible;var a=slot.AppearanceOverride??appearance;
                 yield return new(p,slot.DefinitionId,slot.Name,t,v,a);
                 foreach(var child in Expand(slot.DefinitionId,p,t,v,a,depth+1))yield return child;

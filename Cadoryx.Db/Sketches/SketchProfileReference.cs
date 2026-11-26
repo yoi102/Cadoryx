@@ -49,7 +49,7 @@ public sealed record SketchProfileReference(SketchId SketchId,Guid Revision,Immu
     public bool HasUnavailableEntities(DocumentSnapshot document)
     {
         if(!document.Sketches.TryGetValue(SketchId,out var sketch))
-            throw new CadValidationException("The profile source sketch is missing.");
+            throw CadMessage.Failure("Db.ProfileSourceSketchMissing","The profile source sketch is missing.");
         if(SketchNativeProjectionGeometry.HasStaleInputs(document,SketchId))return true;
         var lines=sketch.Lines.Where(c=>!c.IsConstruction).Select(c=>c.Id).ToHashSet();
         var circles=sketch.Circles.Where(c=>!c.IsConstruction).Select(c=>c.Id).ToHashSet();
@@ -60,7 +60,7 @@ public sealed record SketchProfileReference(SketchId SketchId,Guid Revision,Immu
         bool Missing(IEnumerable<SketchEntityId> ids,HashSet<SketchEntityId> available)=>ids.Any(id=>!available.Contains(id));
         bool Region(SketchRegionReference region,int depth)
         {
-            if(depth>12)throw new CadValidationException("Nested sketch region limit exceeded.");
+            if(depth>12)throw CadMessage.Failure("Db.NestedSketchRegionLimitExceeded","Nested sketch region limit exceeded.");
             return region.CircleId is {} c&&!circles.Contains(c)||region.SplineId is {} s&&!splines.Contains(s)||
                 Missing(region.PolygonLineIds,lines)||Missing(region.MixedCurveIds,curves)||region.Children.Any(child=>Region(child,depth+1));
         }
@@ -100,14 +100,14 @@ public sealed record SketchProfileReference(SketchId SketchId,Guid Revision,Immu
                .Concat(IslandPolygonLines.SelectMany(h=>h)).Concat(IslandMixedIds.SelectMany(h=>h))
                .Distinct().Count()!=Lines.Length+MixedBoundaryIds.Length+PolygonHoleLines.Sum(h=>h.Length)+MixedHoleIds.Sum(h=>h.Length)+
                    IslandPolygonLines.Sum(h=>h.Length)+IslandMixedIds.Sum(h=>h.Length))
-            throw new CadValidationException("Invalid sketch profile reference.");
+            throw CadMessage.Failure("Db.InvalidSketchProfileReference","Invalid sketch profile reference.");
         if(!Regions.IsEmpty&&(!HoleCircleIds.IsEmpty||!PolygonHoleLines.IsEmpty||!MixedHoleIds.IsEmpty||
             !HoleSplineIds.IsEmpty||!IslandsEmpty))
-            throw new CadValidationException("Nested regions cannot be combined with legacy flat hole selections.");
+            throw CadMessage.Failure("Db.NestedRegionsCannotCombinedLegacy","Nested regions cannot be combined with legacy flat hole selections.");
         if(!document.Sketches.TryGetValue(SketchId,out var sketch)||sketch.PartId!=part)
-            throw new CadValidationException("The profile sketch is missing or belongs to another part.");
+            throw CadMessage.Failure("Db.ProfileSketchMissingBelongsAnother","The profile sketch is missing or belongs to another part.");
         if(SketchNativeProjectionGeometry.HasStaleInputs(document,SketchId))throw SketchCurveFailure.Create("NativeProjectionFrozen","Native projection source is stale. Detach or explicitly reselect it.");
-        if(!refresh&&Revision!=sketch.Revision)throw new CadValidationException("The feature references an outdated sketch revision.");
+        if(!refresh&&Revision!=sketch.Revision)throw CadMessage.Failure("Db.FeatureReferencesOutdatedSketchRevision","The feature references an outdated sketch revision.");
         var profile=CircleId is {} circle?SketchProfileBuilder.Circle(sketch,circle):
             ArcId is {} arc?SketchProfileBuilder.ArcSegment(sketch,arc):
             BezierId is {} bezier?SketchProfileBuilder.BezierSegment(sketch,bezier):
@@ -153,15 +153,15 @@ public sealed record SketchProfileReference(SketchId SketchId,Guid Revision,Immu
             {
                 if(depth>12||++count>64||region is null||region.PolygonLineIds.IsDefault||
                     region.MixedCurveIds.IsDefault||region.Children.IsDefault)
-                    throw new CadValidationException("Nested sketch region limit or missing fields.");
+                    throw CadMessage.Failure("Db.NestedSketchRegionLimitMissing","Nested sketch region limit or missing fields.");
                 int kinds=(region.CircleId is null?0:1)+(region.SplineId is null?0:1)+
                     (region.PolygonLineIds.IsEmpty?0:1)+(region.MixedCurveIds.IsEmpty?0:1);
-                if(kinds!=1)throw new CadValidationException("A nested region needs exactly one closed boundary.");
+                if(kinds!=1)throw CadMessage.Failure("Db.NestedRegionNeedsExactlyClosed","A nested region needs exactly one closed boundary.");
                 IEnumerable<SketchEntityId> ids=region.CircleId is {} circle?[circle]:
                     region.SplineId is {} spline?[spline]:
                     region.PolygonLineIds.IsEmpty?region.MixedCurveIds:region.PolygonLineIds;
                 foreach(var id in ids)if(!used.Add(id))
-                    throw new CadValidationException("Nested regions reuse a boundary entity.");
+                    throw CadMessage.Failure("Db.NestedRegionsReuseBoundaryEntity","Nested regions reuse a boundary entity.");
                 return region.CircleId is {} c?SketchProfileBuilder.Circle(sketch,c):
                     region.SplineId is {} s?SketchProfileBuilder.SplineSegment(sketch,s):
                     !region.PolygonLineIds.IsEmpty?SketchProfileBuilder.Polygon(sketch,region.PolygonLineIds):
@@ -199,7 +199,7 @@ public sealed record SketchProfileReference(SketchId SketchId,Guid Revision,Immu
         {
             ExtrudeRecipe e=>e with{Profile=profile,Placement=sketch.Plane},
             RevolveRecipe r=>ValidatedRevolve(r with{Profile=profile,Placement=sketch.Plane}),
-            _=>throw new CadValidationException("Only extrusion and revolution can reference a sketch profile.")
+            _=>throw CadMessage.Failure("Db.ExtrusionRevolutionReferenceSketchProfile","Only extrusion and revolution can reference a sketch profile.")
         };
     }
     private static RevolveRecipe ValidatedRevolve(RevolveRecipe recipe){recipe.Validate();return recipe;}
@@ -223,7 +223,7 @@ public sealed record SketchProfileReference(SketchId SketchId,Guid Revision,Immu
             (RevolveRecipe a,RevolveRecipe b)=>a.Placement==b.Placement&&SameProfile(a.Profile,b.Profile),
             _=>false
         };
-        if(!matches)throw new CadValidationException("Cached feature profile differs from its sketch.");
+        if(!matches)throw CadMessage.Failure("Db.CachedFeatureProfileDiffersSketch","Cached feature profile differs from its sketch.");
     }
     private static bool SameIsland(SketchIslandRegion a,SketchIslandRegion b)=>
         a.Circle==b.Circle&&a.Points.SequenceEqual(b.Points)&&

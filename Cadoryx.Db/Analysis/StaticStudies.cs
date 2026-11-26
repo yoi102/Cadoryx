@@ -16,7 +16,7 @@ public sealed record StudyFixture(Guid Id,ImmutableArray<ExactTopologySelection>
     public override int GetHashCode()=>HashCode.Combine(Id,X,Y,Z,Faces.Length);
     public void Validate(DocumentId document)
     {
-        if(Id==Guid.Empty)throw new CadValidationException("Invalid study fixture.");
+        if(Id==Guid.Empty)throw CadMessage.Failure("Db.InvalidStudyFixture","Invalid study fixture.");
         if(!X&&!Y&&!Z)throw CadMessage.Failure("StudyFixtureDirection","A fixture holds at least one direction.");
         StaticStudy.ValidateFaces(Faces,document);
     }
@@ -32,7 +32,7 @@ public sealed record StudyLoad(Guid Id,StudyLoadKind Kind,ImmutableArray<ExactTo
     public override int GetHashCode()=>HashCode.Combine(Id,Kind,Vector,PressureMPa,Faces.Length);
     public void Validate(DocumentId document)
     {
-        if(Id==Guid.Empty||!Enum.IsDefined(Kind)||Faces.IsDefault)throw new CadValidationException("Invalid study load.");
+        if(Id==Guid.Empty||!Enum.IsDefined(Kind)||Faces.IsDefault)throw CadMessage.Failure("Db.InvalidStudyLoad","Invalid study load.");
         Vector.Validate();CadGuard.Finite(PressureMPa);
         if(Kind==StudyLoadKind.Gravity)
         {
@@ -58,23 +58,23 @@ public sealed record StaticStudy(Guid Id,string Name,BodyId Body,ImmutableArray<
     /// <summary>The structure only; whether the study still fits the document is listed by <see cref="Problems"/>.</summary>
     public void Validate(DocumentId document)
     {
-        if(Id==Guid.Empty||Fixtures.IsDefault||Loads.IsDefault||Fixtures.Length>MaximumItems||Loads.Length>MaximumItems)throw new CadValidationException("Invalid static study.");
+        if(Id==Guid.Empty||Fixtures.IsDefault||Loads.IsDefault||Fixtures.Length>MaximumItems||Loads.Length>MaximumItems)throw CadMessage.Failure("Db.InvalidStaticStudy","Invalid static study.");
         if(string.IsNullOrWhiteSpace(Name)||Name.Length>512)throw CadMessage.Failure("StudyNameLength","A study name has 1 to 512 characters.");
         CadGuard.Id(Body);
         if(!double.IsFinite(MeshSizeMm)||MeshSizeMm is <1e-4 or >1e6)throw CadMessage.Failure("StudyMeshSizeRange","The mesh size of a study must lie between 0.0001 and 1e6 mm.");
-        foreach(var f in Fixtures)(f??throw new CadValidationException("Invalid static study.")).Validate(document);
-        foreach(var l in Loads)(l??throw new CadValidationException("Invalid static study.")).Validate(document);
-        if(Fixtures.Select(f=>f.Id).Concat(Loads.Select(l=>l.Id)).Distinct().Count()!=Fixtures.Length+Loads.Length)throw new CadValidationException("Study items need their own identities.");
+        foreach(var f in Fixtures)(f??throw CadMessage.Failure("Db.InvalidStaticStudy","Invalid static study.")).Validate(document);
+        foreach(var l in Loads)(l??throw CadMessage.Failure("Db.InvalidStaticStudy","Invalid static study.")).Validate(document);
+        if(Fixtures.Select(f=>f.Id).Concat(Loads.Select(l=>l.Id)).Distinct().Count()!=Fixtures.Length+Loads.Length)throw CadMessage.Failure("Db.StudyItemsNeedTheirOwn","Study items need their own identities.");
     }
     internal static void ValidateFaces(ImmutableArray<ExactTopologySelection> faces,DocumentId document)
     {
         if(faces.IsDefaultOrEmpty||faces.Length>MaximumFaces)throw CadMessage.Failure("StudyFaceCountFormat",$"Choose between 1 and {MaximumFaces} faces.",MaximumFaces);
         foreach(var face in faces)
         {
-            (face??throw new CadValidationException("Invalid study face.")).Validate();
-            if(face.Kind!=HistoryShapeKind.Face||face.DocumentId!=document)throw new CadValidationException("A study is applied to faces of its own document.");
+            (face??throw CadMessage.Failure("Db.InvalidStudyFace","Invalid study face.")).Validate();
+            if(face.Kind!=HistoryShapeKind.Face||face.DocumentId!=document)throw CadMessage.Failure("Db.StudyAppliedFacesOwnDocument","A study is applied to faces of its own document.");
         }
-        if(faces.Distinct().Count()!=faces.Length)throw new CadValidationException("A face is listed twice.");
+        if(faces.Distinct().Count()!=faces.Length)throw CadMessage.Failure("Db.FaceListedTwice","A face is listed twice.");
     }
     public IEnumerable<ExactTopologySelection> Faces=>Fixtures.SelectMany(f=>f.Faces).Concat(Loads.SelectMany(l=>l.Faces));
     /// <summary>Whether a face belongs to the current geometry of a body.</summary>
@@ -132,12 +132,12 @@ public sealed record StaticStudy(Guid Id,string Name,BodyId Body,ImmutableArray<
     }
     public static void ValidateAll(ImmutableDictionary<Guid,StaticStudy> studies,DocumentId document)
     {
-        if(studies is null||studies.Count>MaximumStudies)throw new CadValidationException($"A document holds at most {MaximumStudies} static studies.");
+        if(studies is null||studies.Count>MaximumStudies)throw CadMessage.Failure("Db.DocumentHoldsMostStaticStudies",$"A document holds at most {MaximumStudies} static studies.",MaximumStudies);
         foreach(var (id,study) in studies)
         {
-            if(study is null||study.Id!=id)throw new CadValidationException("Static study key mismatch.");
+            if(study is null||study.Id!=id)throw CadMessage.Failure("Db.StaticStudyKeyMismatch","Static study key mismatch.");
             study.Validate(document);
         }
-        if(studies.Values.Select(s=>s.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=studies.Count)throw new CadValidationException("Static study names must be unique, ignoring case and outer spaces.");
+        if(studies.Values.Select(s=>s.Name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=studies.Count)throw CadMessage.Failure("Db.StaticStudyNamesUniqueIgnoring","Static study names must be unique, ignoring case and outer spaces.");
     }
 }

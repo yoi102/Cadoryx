@@ -37,25 +37,25 @@ public static class StandardParts
     public static IReadOnlyList<StandardPartKind> Kinds {get;}=Enum.GetValues<StandardPartKind>();
 
     public static MetricFastenerSize Fastener(string size)=>Fasteners.FirstOrDefault(f=>string.Equals(f.Name,size,StringComparison.OrdinalIgnoreCase))
-        ??throw new CadValidationException($"Unknown metric size '{size}'. Use one of {string.Join(", ",Fasteners.Select(f=>f.Name))}.");
+        ??throw CadMessage.Failure("Db.UnknownMetricSizeUse",$"Unknown metric size '{size}'. Use one of {string.Join(", ",Fasteners.Select(f=>f.Name))}.",size,string.Join(", ",Fasteners.Select(f=>f.Name)));
 
     public static void Validate(StandardPartSpec spec)
     {
-        if(spec is null||!Enum.IsDefined(spec.Kind))throw new CadValidationException("Choose a standard part kind.");
+        if(spec is null||!Enum.IsDefined(spec.Kind))throw CadMessage.Failure("Db.ChooseStandardPartKind","Choose a standard part kind.");
         switch(spec.Kind)
         {
             case StandardPartKind.HexBolt:
                 _=Fastener(spec.Size);
-                if(!double.IsFinite(spec.Length)||spec.Length is < 2 or > 1000)throw new CadValidationException("Bolt length must be 2 to 1000 mm.");
+                if(!double.IsFinite(spec.Length)||spec.Length is < 2 or > 1000)throw CadMessage.Failure("Db.BoltLength21000Mm","Bolt length must be 2 to 1000 mm.");
                 break;
             case StandardPartKind.HexNut or StandardPartKind.Washer:_=Fastener(spec.Size);break;
             default:
                 if(!double.IsFinite(spec.Module)||spec.Module is < 0.1 or > 50||!double.IsFinite(spec.Width)||spec.Width is <= 0 or > 2000)
-                    throw new CadValidationException("Module must be 0.1 to 50 mm and the face width positive.");
+                    throw CadMessage.Failure("Db.Module0150Mm","Module must be 0.1 to 50 mm and the face width positive.");
                 if(spec.Kind==StandardPartKind.SpurGear&&(spec.Teeth is < 8 or > 200||!double.IsFinite(spec.Bore)||spec.Bore<0||
                     spec.Bore>=2*(spec.Module*spec.Teeth/2-1.25*spec.Module)*0.9))
-                    throw new CadValidationException("A spur gear needs 8 to 200 teeth and a bore well inside its root circle.");
-                if(spec.Kind==StandardPartKind.Rack&&spec.Teeth is < 1 or > 1000)throw new CadValidationException("A rack needs 1 to 1000 teeth.");
+                    throw CadMessage.Failure("Db.SpurGearNeeds8200","A spur gear needs 8 to 200 teeth and a bore well inside its root circle.");
+                if(spec.Kind==StandardPartKind.Rack&&spec.Teeth is < 1 or > 1000)throw CadMessage.Failure("Db.RackNeeds11000Teeth","A rack needs 1 to 1000 teeth.");
                 break;
         }
     }
@@ -107,7 +107,7 @@ public static class StandardParts
         double half=Math.PI/(2*teeth)+Inv(alpha);
         double start=Math.Max(rb,rf);
         double Phi(double rho)=>half-Inv(Math.Acos(Math.Min(1,rb/rho)));
-        if(Phi(ra)<=1e-6)throw new CadValidationException("The teeth would be pointed; use more teeth.");
+        if(Phi(ra)<=1e-6)throw CadMessage.Failure("Db.TeethWouldPointedUseMore","The teeth would be pointed; use more teeth.");
         const int flank=8,tip=3,root=4;
         var points=new List<Point2d>();
         Point2d P(double rho,double theta)=>new(rho*Math.Cos(theta),rho*Math.Sin(theta));
@@ -121,7 +121,7 @@ public static class StandardParts
             for(int k=flank;k>=0;k--){double rho=start+(ra-start)*k/flank;points.Add(P(rho,c+Phi(rho)));}
             if(rf<start)points.Add(P(rf,c+Phi(start)));
             double from=c+Phi(start),to=c+pitch-Phi(start);
-            if(to<=from)throw new CadValidationException("The tooth count is too high for this pressure angle; the root gap closes.");
+            if(to<=from)throw CadMessage.Failure("Db.ToothCountTooHighPressure","The tooth count is too high for this pressure angle; the root gap closes.");
             for(int k=1;k<root;k++)points.Add(P(rf,from+(to-from)*k/root));
         }
         return [..points];

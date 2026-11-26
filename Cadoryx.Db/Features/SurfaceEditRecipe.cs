@@ -49,11 +49,11 @@ public sealed record SurfaceEditRecipe(SurfaceEditOperation Operation,ImmutableA
 
     public override void Validate()
     {
-        if(!Enum.IsDefined(Operation)||Inputs.IsDefaultOrEmpty)throw new CadValidationException("Choose a surface operation and its input bodies.");
+        if(!Enum.IsDefined(Operation)||Inputs.IsDefaultOrEmpty)throw CadMessage.Failure("Db.ChooseSurfaceOperationInputBodies","Choose a surface operation and its input bodies.");
         foreach(var input in Inputs)input.Validate();
         if(Inputs.Length!=InputCount(Operation,Inputs.Length)||Inputs.Distinct().Count()!=Inputs.Length)
-            throw new CadValidationException("The surface operation has the wrong number of distinct inputs.");
-        if(!double.IsFinite(Value))throw new CadValidationException("Surface operation value must be finite.");
+            throw CadMessage.Failure("Db.SurfaceOperationWrongNumberDistinct","The surface operation has the wrong number of distinct inputs.");
+        if(!double.IsFinite(Value))throw CadMessage.Failure("Db.SurfaceOperationValueFinite","Surface operation value must be finite.");
         bool valid=Operation switch
         {
             SurfaceEditOperation.Sew=>Value is > 0 and <= 10&&Option is 0 or 1,
@@ -67,6 +67,6 @@ public sealed record SurfaceEditRecipe(SurfaceEditOperation Operation,ImmutableA
             SurfaceEditOperation.ReplaceFace=>Value==0&&Option is >= -1 and < 4096,
             _=>false
         };
-        if(!valid)throw new CadValidationException("Surface operation parameters are outside their allowed range.");
+        if(!valid)throw CadMessage.Failure("Db.SurfaceOperationParametersOutsideTheir","Surface operation parameters are outside their allowed range.");
     }
 }

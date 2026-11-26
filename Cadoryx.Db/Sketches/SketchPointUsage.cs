@@ -33,11 +33,11 @@ public static class SketchPointUsage
     {
         var previous=before.Points.ToDictionary(p=>p.Id,p=>p.Origin);
         if(after.Points.Any(p=>previous.TryGetValue(p.Id,out var origin)&&origin!=p.Origin))
-            throw new CadValidationException("An existing point origin cannot be reinterpreted by an edit.");
+            throw CadMessage.Failure("Db.ExistingPointOriginCannotReinterpreted","An existing point origin cannot be reinterpreted by an edit.");
     }
     public static void RequireUnchangedOrigins(CadSketch authored,CadSketch solved)
     {
         if(!authored.Points.Select(p=>(p.Id,p.IsConstruction,p.Origin)).SequenceEqual(solved.Points.Select(p=>(p.Id,p.IsConstruction,p.Origin))))
-            throw new CadValidationException("Solver changed point identity, construction or author origin.");
+            throw CadMessage.Failure("Db.SolverChangedPointIdentityConstruction","Solver changed point identity, construction or author origin.");
     }
 }

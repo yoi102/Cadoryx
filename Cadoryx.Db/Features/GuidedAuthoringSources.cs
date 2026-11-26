@@ -12,9 +12,9 @@ public sealed record SketchPathReference(SketchId Sketch,Guid Revision,Immutable
         if(Revision==Guid.Empty||Edges.IsDefaultOrEmpty||Edges.Length>256||Edges.Any(e=>e is null)||
             Edges.Select(e=>e.Entity).Distinct().Count()!=Edges.Length||
             !doc.Sketches.TryGetValue(Sketch,out var sketch)||sketch.PartId!=part||!refresh&&sketch.Revision!=Revision)
-            throw new CadValidationException("Sweep path identity, revision or directed edge selection is invalid.");
+            throw CadMessage.Failure("Db.SweepPathIdentityRevisionDirected","Sweep path identity, revision or directed edge selection is invalid.");
         sketch.Validate();var points=sketch.Points.ToDictionary(p=>p.Id);
-        if(SketchNativeProjectionGeometry.HasStaleInputs(doc,Sketch))throw new CadValidationException("The sweep path has a stale native projection source.");
+        if(SketchNativeProjectionGeometry.HasStaleInputs(doc,Sketch))throw CadMessage.Failure("Db.SweepPathStaleNativeProjection","The sweep path has a stale native projection source.");
         Point2d P(SketchEntityId id)=>points[id].Position;
         var curves=Edges.Select(e=>
         {
@@ -34,7 +34,7 @@ public sealed record SketchPathReference(SketchId Sketch,Guid Revision,Immutable
                 SketchAssociativeEndpoints.RequireSolved(sketch,curve:e.Entity);
                 curve=new(expression.Geometry.At(0),expression.Geometry.At(1)){Expression=expression.Geometry};
             }
-            else throw new CadValidationException("An explicitly selected path curve is missing, construction-only or unsupported.");
+            else throw CadMessage.Failure("Db.ExplicitlySelectedPathCurveMissing","An explicitly selected path curve is missing, construction-only or unsupported.");
             return e.Reverse?curve.Reversed():curve;
         }).ToImmutableArray();
         var result=new SweepPath(curves,sketch.Plane){Source=this with{Revision=sketch.Revision}};result.Validate();return result;
@@ -57,7 +57,7 @@ public static class GuidedAuthoringSources
     private static bool Unavailable(DocumentSnapshot doc,SketchPathReference source)
     {
         if(!doc.Sketches.TryGetValue(source.Sketch,out var sketch))
-            throw new CadValidationException("The sweep path sketch is missing.");
+            throw CadMessage.Failure("Db.SweepPathSketchMissing","The sweep path sketch is missing.");
         if(SketchNativeProjectionGeometry.HasStaleInputs(doc,source.Sketch))return true;
         var curves=sketch.Lines.Where(c=>!c.IsConstruction).Select(c=>c.Id)
             .Concat(sketch.Arcs.Where(c=>!c.IsConstruction).Select(c=>c.Id))
@@ -100,7 +100,7 @@ public static class GuidedAuthoringSources
                 {
                     var section=Resolve(doc,part,new(profiles[i],stations[i]){Source=source});
                     if(frames.TryGetValue(i,out var earlier)&&!DatumPlanes.SameFrame(earlier,section.Placement))
-                        throw new CadValidationException("Linked boundaries at one loft station have different sketch planes.");
+                        throw CadMessage.Failure("Db.LinkedBoundariesLoftStationDifferent","Linked boundaries at one loft station have different sketch planes.");
                     frames[i]=section.Placement;profiles[i]=section.Profile;sources[i]=section.Source;
                 }
                 return channel with{Profiles=profiles.ToImmutableArray(),Sources=sources.ToImmutableArray()};
@@ -115,10 +115,10 @@ public static class GuidedAuthoringSources
     {
         if(feature.Recipe is not (SweepRecipe or LoftRecipe))return;
         if(!feature.Inputs.IsEmpty||feature.SketchSource is not null)
-            throw new CadValidationException("Guided source references belong to the recipe; feature body inputs must be empty.");
+            throw CadMessage.Failure("Db.GuidedSourceReferencesBelongRecipe","Guided source references belong to the recipe; feature body inputs must be empty.");
         // Even stale features retain valid source identities. Cache checks are required only for current outputs.
         foreach(var id in Sketches(feature.Recipe))if(!doc.Sketches.TryGetValue(id,out var s)||s.PartId!=feature.PartId)
-            throw new CadValidationException("A guided source sketch is missing or belongs to another part.");
+            throw CadMessage.Failure("Db.GuidedSourceSketchMissingBelongs","A guided source sketch is missing or belongs to another part.");
         if(feature.IsStale)return;
         void Section(SketchProfile profile,RigidTransform3d placement,SketchProfileReference? source)
         {source?.ValidateCache(doc,feature with{Recipe=new ExtrudeRecipe(profile,1,placement),SketchSource=null});}
@@ -133,7 +133,7 @@ public static class GuidedAuthoringSources
             if(path?.Source is not {} source)return;
             var resolved=source.Resolve(doc,feature.PartId);
             if(!DatumPlanes.SameFrame(path.Placement,resolved.Placement)||!SketchMixedProfile.SameLoop(path.Curves,resolved.Curves))
-                throw new CadValidationException("Cached sweep path differs from its selected sketch entities.");
+                throw CadMessage.Failure("Db.CachedSweepPathDiffersSelected","Cached sweep path differs from its selected sketch entities.");
         }
         if(feature.Recipe is not LoftRecipe loft)return;
         foreach(var guide in loft.Options?.Guides??[])CheckPath(guide);

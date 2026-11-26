@@ -29,9 +29,9 @@ public sealed record DatumPlaneSource(DatumSourceKind Kind,DocumentWorkPlaneKind
             (Kind==DatumSourceKind.ExactFace)!=(Exact is not null)||
             (Kind is DatumSourceKind.ExactFace or DatumSourceKind.Independent)!=(AuthoredFrame is not null)||
             Kind!=DatumSourceKind.AxisNormal&&Point is not null||Point==Guid.Empty)
-            throw new CadValidationException("Invalid datum plane source identity.");
+            throw CadMessage.Failure("Db.InvalidDatumPlaneSourceIdentity","Invalid datum plane source identity.");
         Exact?.Validate();AuthoredFrame?.Validate();
-        if(Exact is not null&&Exact.Kind!=ExactDatumKind.Plane)throw new CadValidationException("Selected source is not an analytic plane.");
+        if(Exact is not null&&Exact.Kind!=ExactDatumKind.Plane)throw CadMessage.Failure("Db.SelectedSourceNotAnalyticPlane","Selected source is not an analytic plane.");
     }
 }
 public sealed record CadDatumPlane(Guid Id,DefinitionId PartId,string Name,DatumPlaneKind Kind,DatumPlaneSource Primary,
@@ -45,11 +45,11 @@ public sealed record CadDatumPlane(Guid Id,DefinitionId PartId,string Name,Datum
     public void Validate()
     {
         if(Id==Guid.Empty||Revision==Guid.Empty||!Enum.IsDefined(Kind)||!Enum.IsDefined(Hinge)||SourceRevisions.IsDefault||SourceRevisions.Length>5||SourceRevisions.Any(r=>r==Guid.Empty)||HingeAxis==Guid.Empty||Kind!=DatumPlaneKind.Angle&&HingeAxis is not null)
-            throw new CadValidationException("Invalid datum plane identity or kind.");
+            throw CadMessage.Failure("Db.InvalidDatumPlaneIdentityKind","Invalid datum plane identity or kind.");
         CadGuard.Id(PartId);CadGuard.Name(Name);CadGuard.Finite(Value);Frame.Validate();Primary.Validate();Secondary?.Validate();
         if((Kind==DatumPlaneKind.Midplane)!=(Secondary is not null)||Kind==DatumPlaneKind.Midplane&&Value!=0||
             Kind!=DatumPlaneKind.Angle&&Hinge!=DatumHinge.U||Math.Abs(Value)>(Kind==DatumPlaneKind.Angle?20*Math.PI:1_000_000))
-            throw new CadValidationException("Datum offset, midpoint or angle contract is invalid.");
+            throw CadMessage.Failure("Db.DatumOffsetMidpointAngleContract","Datum offset, midpoint or angle contract is invalid.");
     }
 }
 public sealed record SketchDatumBinding(SketchId Sketch,Guid Datum,Guid Revision);
@@ -79,7 +79,7 @@ public static class DatumPlanes
                 {
                     var axis=DatumConstructions.Axis(doc,plane.PartId,axisId,frozen);var direction=axis.Frame.Rotation.Rotate(Vector3d.UnitZ);
                     if(Math.Abs(direction.Dot(normal))>1e-8||Math.Abs((axis.Frame.Translation-first.Translation).Dot(normal))>1e-7)
-                        throw new CadValidationException("Angular datum hinge must lie in its source plane.");
+                        throw CadMessage.Failure("Db.AngularDatumHingeLieSource","Angular datum hinge must lie in its source plane.");
                     var rotate=Quaterniond.FromAxisAngle(direction,plane.Value);
                     frame=new(axis.Frame.Translation+rotate.Rotate(first.Translation-axis.Frame.Translation),rotate*first.Rotation);revisions=revisions.Add(axis.Revision);break;
                 }
@@ -88,10 +88,10 @@ public static class DatumPlanes
             case DatumPlaneKind.Midplane:
                 var (second,secondRevision)=Source(doc,plane.PartId,plane.Secondary!,frozen);
                 if(Math.Abs(Math.Abs(normal.Dot(second.Rotation.Rotate(Vector3d.UnitZ)))-1)>1e-10)
-                    throw new CadValidationException("Midplane sources must be parallel or antiparallel.");
+                    throw CadMessage.Failure("Db.MidplaneSourcesParallelAntiparallel","Midplane sources must be parallel or antiparallel.");
                 frame=first with{Translation=first.Translation+normal*((second.Translation-first.Translation).Dot(normal)/2)};
                 if(secondRevision is {} sr)revisions=revisions.Add(sr);break;
-            default:throw new CadValidationException("Unknown datum plane kind.");
+            default:throw CadMessage.Failure("Db.UnknownDatumPlaneKind","Unknown datum plane kind.");
         }
         if(plane.Secondary?.Point is {} secondaryPoint)revisions=revisions.Add(DatumConstructions.Point(doc,plane.PartId,secondaryPoint,frozen).Revision);
         frame.Validate();new DocumentWorkPlaneSettings(DocumentWorkPlaneKind.Custom){CustomOrigin=frame.Translation,CustomRotation=frame.Rotation}.Validate();
@@ -105,7 +105,7 @@ public static class DatumPlanes
         {
             var exact=source.Exact!;if(!exact.IsCurrent(doc,owner)&&!frozen)throw new DatumSourceUnavailableException();
             var authored=source.AuthoredFrame!.Value;var normal=exact.Direction;
-            if(Math.Abs(normal.Dot(authored.Rotation.Rotate(Vector3d.UnitZ)))<1e-8)throw new CadValidationException("Authored plane normal does not define a side of its exact source.");
+            if(Math.Abs(normal.Dot(authored.Rotation.Rotate(Vector3d.UnitZ)))<1e-8)throw CadMessage.Failure("Db.AuthoredPlaneNormalNotDefine","Authored plane normal does not define a side of its exact source.");
             if(normal.Dot(authored.Rotation.Rotate(Vector3d.UnitZ))<0)normal=normal*-1;
             var origin=authored.Translation+normal*(exact.Point-authored.Translation).Dot(normal);
             return(DatumConstructions.Frame(origin,normal,authored.Rotation.Rotate(new(1,0,0))),exact.Selection.Revision.Value);
@@ -120,11 +120,11 @@ public static class DatumPlanes
         if(source.Kind==DatumSourceKind.Datum)
         {
             if(!doc.Datums.Planes.TryGetValue(source.Datum!.Value,out var datum)||datum.PartId!=owner)
-                throw new CadValidationException("Datum source is missing or belongs to another part. Reselect or detach explicitly.");
+                throw CadMessage.Failure("Db.DatumSourceMissingBelongsAnother","Datum source is missing or belongs to another part. Reselect or detach explicitly.");
             if(datum.IsStale&&!frozen)throw new DatumSourceUnavailableException();return(datum.Frame,datum.Revision);
         }
         if(!doc.Features.TryGetValue(source.Feature!.Value,out var feature)||feature.PartId!=owner||feature.Recipe is not BoxRecipe box)
-            throw new CadValidationException("Semantic face requires the current authored Box feature in the same part. Reselect or detach explicitly.");
+            throw CadMessage.Failure("Db.SemanticFaceRequiresCurrentAuthored","Semantic face requires the current authored Box feature in the same part. Reselect or detach explicitly.");
         if((feature.IsStale||feature.IsSuppressed)&&!frozen)throw new DatumSourceUnavailableException();
         box.Validate();
         var local=source.Boundary switch
@@ -135,7 +135,7 @@ public static class DatumPlanes
             BoxBoundary.YMax=>new RigidTransform3d(new(0,box.Y,0),Quaterniond.FromAxisAngle(new(1,0,0),-Math.PI/2)),
             BoxBoundary.ZMin=>new RigidTransform3d(new(0,0,0),Quaterniond.FromAxisAngle(new(1,0,0),Math.PI)),
             BoxBoundary.ZMax=>new RigidTransform3d(new(0,0,box.Z),Quaterniond.Identity),
-            _=>throw new CadValidationException("Invalid semantic Box boundary.")
+            _=>throw CadMessage.Failure("Db.InvalidSemanticBoxBoundary","Invalid semantic Box boundary.")
         };
         return(box.Placement*local,feature.Result.Revision.Value);
     }
@@ -145,9 +145,9 @@ public static class DatumPlanes
         (a.Rotation.Rotate(Vector3d.UnitZ)-b.Rotation.Rotate(Vector3d.UnitZ)).Length<=1e-10;
     public static CadOccurrence Occurrence(DocumentSnapshot doc,WorkPlaneDatumBinding binding)
     {
-        var datum=doc.Datums.Planes.GetValueOrDefault(binding.Datum)??throw new CadValidationException("Workplane datum is missing.");
+        var datum=doc.Datums.Planes.GetValueOrDefault(binding.Datum)??throw CadMessage.Failure("Db.WorkplaneDatumMissing","Workplane datum is missing.");
         return doc.EnumerateOccurrences().SingleOrDefault(o=>o.Path.Equals(binding.Occurrence)&&o.DefinitionId==datum.PartId)
-            ??throw new CadValidationException("The explicitly selected workplane occurrence is missing or has changed ownership.");
+            ??throw CadMessage.Failure("Db.ExplicitlySelectedWorkplaneOccurrenceMissing","The explicitly selected workplane occurrence is missing or has changed ownership.");
     }
     public static ImmutableArray<Guid> Order(DocumentSnapshot doc)
     {
@@ -155,11 +155,11 @@ public static class DatumPlanes
         var levels=new Dictionary<(char,Guid),int>();var active=new List<(char,Guid)>();var order=ImmutableArray.CreateBuilder<Guid>();
         int Visit((char,Guid) key)
         {
-            if(levels.TryGetValue(key,out int known))return known;if(active.Count>=128)throw new CadValidationException("Model dependency depth exceeds 128.");
-            if(active.Contains(key))throw new CadValidationException("Model dependency cycle: "+string.Join(" -> ",active.Append(key)));
-            if(!nodes.TryGetValue(key,out var deps))throw new CadValidationException("Model dependency source is missing.");
+            if(levels.TryGetValue(key,out int known))return known;if(active.Count>=128)throw CadMessage.Failure("Db.ModelDependencyDepthExceeds128","Model dependency depth exceeds 128.");
+            if(active.Contains(key)){string cycle=string.Join(" -> ",active.Append(key));throw CadMessage.Failure("Db.ModelDependencyCycle","Model dependency cycle: "+cycle,cycle);}
+            if(!nodes.TryGetValue(key,out var deps))throw CadMessage.Failure("Db.ModelDependencySourceMissing","Model dependency source is missing.");
             active.Add(key);int level=1;foreach(var dep in deps)level=Math.Max(level,1+Visit(dep));active.RemoveAt(active.Count-1);
-            if(level>128)throw new CadValidationException("Model dependency depth exceeds 128.");
+            if(level>128)throw CadMessage.Failure("Db.ModelDependencyDepthExceeds128","Model dependency depth exceeds 128.");
             levels.Add(key,level);if(key.Item1=='D')order.Add(key.Item2);return level;
         }
         foreach(var key in nodes.Keys)Visit(key);return order.ToImmutable();
@@ -182,14 +182,14 @@ public static class DatumPlanes
     internal static Dictionary<(char,Guid),List<(char,Guid)>> DependencyNodes(DocumentSnapshot doc)
     {
         if(doc.Datums is null||doc.Datums.Planes is null||doc.Datums.Axes is null||doc.Datums.Points is null||doc.Datums.SketchBindings is null||doc.Datums.Planes.Count+doc.Datums.Axes.Count+doc.Datums.Points.Count>256||doc.Datums.SketchBindings.Count>4096)
-            throw new CadValidationException("Invalid or oversized datum book.");
+            throw CadMessage.Failure("Db.InvalidOversizedDatumBook","Invalid or oversized datum book.");
         var nodes=new Dictionary<(char,Guid),List<(char,Guid)>>();
         List<(char,Guid)> Node(char kind,Guid id)=>nodes.GetValueOrDefault((kind,id))??(nodes[(kind,id)]=[]);
         void Reference(Guid id,DefinitionId owner,char type)
         {
             bool valid=type switch{'P'=>doc.Datums.Planes.TryGetValue(id,out var p)&&p.PartId==owner,'A'=>doc.Datums.Axes.TryGetValue(id,out var a)&&a.PartId==owner,
                 'T'=>doc.Datums.Points.TryGetValue(id,out var t)&&t.PartId==owner,_=>false};
-            if(!valid)throw new CadValidationException("Datum reference has the wrong type, is missing or belongs to another part.");
+            if(!valid)throw CadMessage.Failure("Db.DatumReferenceWrongTypeMissing","Datum reference has the wrong type, is missing or belongs to another part.");
         }
         foreach(var f in doc.Features.Values)
         {var deps=Node('F',f.Id.Value);deps.AddRange(f.Inputs.Select(id=>('F',id.Value)));deps.AddRange(GuidedAuthoringSources.Sketches(f).Select(id=>('S',id.Value)));
@@ -207,7 +207,7 @@ public static class DatumPlanes
         var names=new HashSet<(DefinitionId,string)>();
         var datumIds=new HashSet<Guid>();
         void Owner(Guid key,Guid id,DefinitionId owner,string name)
-        {if(key!=id||!datumIds.Add(id)||!doc.Definitions.TryGetValue(owner,out var part)||part is not PartDefinition||!names.Add((owner,name.ToUpperInvariant())))throw new CadValidationException("Datum key, owner, identity or name is invalid/duplicated.");}
+        {if(key!=id||!datumIds.Add(id)||!doc.Definitions.TryGetValue(owner,out var part)||part is not PartDefinition||!names.Add((owner,name.ToUpperInvariant())))throw CadMessage.Failure("Db.DatumKeyOwnerIdentityName","Datum key, owner, identity or name is invalid/duplicated.");}
         foreach(var (id,p) in doc.Datums.Planes)
         {
             p.Validate();Owner(id,p.Id,p.PartId,p.Name);
@@ -230,7 +230,7 @@ public static class DatumPlanes
         foreach(var (id,b) in doc.Datums.SketchBindings)
         {
             if(id!=b.Sketch||b.Revision==Guid.Empty||!doc.Sketches.TryGetValue(id,out var sketch)||!doc.Datums.Planes.TryGetValue(b.Datum,out var plane)||sketch.PartId!=plane.PartId)
-                throw new CadValidationException("Sketch datum binding has invalid identity or ownership.");
+                throw CadMessage.Failure("Db.SketchDatumBindingInvalidIdentity","Sketch datum binding has invalid identity or ownership.");
             Node('S',id.Value).Add(('D',b.Datum));
         }
         return nodes;
@@ -250,30 +250,30 @@ public static class DatumPlanes
             try
             {
                 if(doc.Datums.Planes.TryGetValue(id,out var plane))
-                {var (frame,revisions)=Resolve(doc,plane);if(plane.IsStale||!SameFrame(frame,plane.Frame)||!revisions.SequenceEqual(plane.SourceRevisions))throw new CadValidationException("Datum plane cache is stale.");}
+                {var (frame,revisions)=Resolve(doc,plane);if(plane.IsStale||!SameFrame(frame,plane.Frame)||!revisions.SequenceEqual(plane.SourceRevisions))throw CadMessage.Failure("Db.DatumPlaneCacheStale","Datum plane cache is stale.");}
                 else if(doc.Datums.Axes.TryGetValue(id,out var axis))
-                {var (frame,revisions)=DatumConstructions.Resolve(doc,axis);if(axis.IsStale||!SameFrame(frame,axis.Frame)||!revisions.SequenceEqual(axis.SourceRevisions))throw new CadValidationException("Datum axis cache is stale.");}
+                {var (frame,revisions)=DatumConstructions.Resolve(doc,axis);if(axis.IsStale||!SameFrame(frame,axis.Frame)||!revisions.SequenceEqual(axis.SourceRevisions))throw CadMessage.Failure("Db.DatumAxisCacheStale","Datum axis cache is stale.");}
                 else
-                {var point=doc.Datums.Points[id];var(position,revisions)=DatumConstructions.Resolve(doc,point);if(point.IsStale||(position-point.Position).Length>1e-9||!revisions.SequenceEqual(point.SourceRevisions))throw new CadValidationException("Datum point cache is stale.");}
+                {var point=doc.Datums.Points[id];var(position,revisions)=DatumConstructions.Resolve(doc,point);if(point.IsStale||(position-point.Position).Length>1e-9||!revisions.SequenceEqual(point.SourceRevisions))throw CadMessage.Failure("Db.DatumPointCacheStale","Datum point cache is stale.");}
             }
             catch(DatumSourceUnavailableException)
             {
-                if(!DatumConstructions.IsStale(doc.Datums,id))throw new CadValidationException("Changed datum source must be explicitly frozen.");
+                if(!DatumConstructions.IsStale(doc.Datums,id))throw CadMessage.Failure("Db.ChangedDatumSourceExplicitlyFrozen","Changed datum source must be explicitly frozen.");
                 if(doc.Datums.Planes.TryGetValue(id,out var p))
-                {var(frame,revisions)=Resolve(doc,p,true);if(!SameFrame(frame,p.Frame)||!revisions.SequenceEqual(p.SourceRevisions))throw new CadValidationException("Frozen plane cache differs from its retained source evidence.");}
+                {var(frame,revisions)=Resolve(doc,p,true);if(!SameFrame(frame,p.Frame)||!revisions.SequenceEqual(p.SourceRevisions))throw CadMessage.Failure("Db.FrozenPlaneCacheDiffersRetained","Frozen plane cache differs from its retained source evidence.");}
                 else if(doc.Datums.Axes.TryGetValue(id,out var a))
-                {var(frame,revisions)=DatumConstructions.Resolve(doc,a,true);if(!SameFrame(frame,a.Frame)||!revisions.SequenceEqual(a.SourceRevisions))throw new CadValidationException("Frozen axis cache differs from its retained source evidence.");}
+                {var(frame,revisions)=DatumConstructions.Resolve(doc,a,true);if(!SameFrame(frame,a.Frame)||!revisions.SequenceEqual(a.SourceRevisions))throw CadMessage.Failure("Db.FrozenAxisCacheDiffersRetained","Frozen axis cache differs from its retained source evidence.");}
                 else
-                {var point=doc.Datums.Points[id];var(position,revisions)=DatumConstructions.Resolve(doc,point,true);if((position-point.Position).Length>1e-9||!revisions.SequenceEqual(point.SourceRevisions))throw new CadValidationException("Frozen point cache differs from its retained source evidence.");}
+                {var point=doc.Datums.Points[id];var(position,revisions)=DatumConstructions.Resolve(doc,point,true);if((position-point.Position).Length>1e-9||!revisions.SequenceEqual(point.SourceRevisions))throw CadMessage.Failure("Db.FrozenPointCacheDiffersRetained","Frozen point cache differs from its retained source evidence.");}
             }
         }
         foreach(var b in doc.Datums.SketchBindings.Values)
-        {var p=doc.Datums.Planes[b.Datum];if(b.Revision!=p.Revision||!SameFrame(doc.Sketches[b.Sketch].Plane,p.Frame))throw new CadValidationException("Sketch datum cache is stale.");}
+        {var p=doc.Datums.Planes[b.Datum];if(b.Revision!=p.Revision||!SameFrame(doc.Sketches[b.Sketch].Plane,p.Frame))throw CadMessage.Failure("Db.SketchDatumCacheStale","Sketch datum cache is stale.");}
         if(doc.Datums.WorkPlane is {} w)
         {
             w.OccurrenceTransform.Validate();var occurrence=Occurrence(doc,w);var p=doc.Datums.Planes[w.Datum];var wp=doc.Settings.WorkPlane;
             if(!p.IsStale&&(w.Revision!=p.Revision||w.OccurrenceTransform!=occurrence.WorldTransform||wp.Kind!=DocumentWorkPlaneKind.Custom||wp.OffsetMm!=0||!SameFrame(new(wp.Origin,wp.Rotation),occurrence.WorldTransform*p.Frame)))
-                throw new CadValidationException("Workplane datum cache is stale.");
+                throw CadMessage.Failure("Db.WorkplaneDatumCacheStale","Workplane datum cache is stale.");
         }
     }
 }

@@ -17,6 +17,6 @@ public sealed record RepetitionPresentationEvidence(string SourceFingerprint,str
             ConflictingResultIndices.IsDefault||ConflictingResultIndices.Any(i=>i<0||i>=ResultTopologyCount)||
             ConflictingResultIndices.Distinct().Count()!=ConflictingResultIndices.Length||
             recipe.StylePolicy==RepetitionStylePolicy.VerifiedInheritance&&(!CompleteHistory||!ConflictingResultIndices.IsEmpty||feature.TopologyHistory is null))
-            throw new CadValidationException("Invalid or stale repetition presentation evidence.");
+            throw CadMessage.Failure("Db.InvalidStaleRepetitionPresentationEvidence","Invalid or stale repetition presentation evidence.");
     }
 }

@@ -20,12 +20,12 @@ public sealed record AssemblyDatumReference(OccurrencePath Path,DefinitionId Def
            Geometry!=AssemblyDatumGeometry.PlaneFace&&RadiusMm<=0||
            !double.IsFinite(HalfAngleRad)||(Geometry==AssemblyDatumGeometry.ConeFace?HalfAngleRad is <=1e-6 or >=Math.PI/2-1e-6:HalfAngleRad!=0)||
            !double.IsFinite(MinorRadiusMm)||(Geometry==AssemblyDatumGeometry.TorusFace?MinorRadiusMm is <=1e-6 or >1e9:MinorRadiusMm!=0))
-            throw new CadValidationException("Invalid assembly datum evidence.");
+            throw CadMessage.Failure("Db.InvalidAssemblyDatumEvidence","Invalid assembly datum evidence.");
         CadGuard.Id(DefinitionId);CadGuard.Id(BodyId);CadGuard.Id(Revision);Asset.Validate();
         if(FeatureId is {} feature)CadGuard.Id(feature);
         LocalPoint.Validate();LocalAxis.Validate();
         if(Math.Abs(LocalAxis.Length-1)>1e-8)
-            throw new CadValidationException("Assembly datum direction must be unit length.");
+            throw CadMessage.Failure("Db.AssemblyDatumDirectionUnitLength","Assembly datum direction must be unit length.");
     }
     public bool IsCurrent(DocumentSnapshot document,OccurrencePath path,DefinitionId definition)
     {

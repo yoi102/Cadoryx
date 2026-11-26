@@ -14,9 +14,9 @@ public sealed record MechanismLoop(Guid Id,string Name,MechanismLoopKind Kind,Oc
     {
         if(Id==Guid.Empty||!Enum.IsDefined(Kind)||First is null||First.DocumentId!=document||First.Slots.IsEmpty||
             Second is not null&&(Second.DocumentId!=document||Second.Slots.IsEmpty||Second.Equals(First)))
-            throw new CadValidationException("A mechanism loop joins two different instances, or one instance and the assembly.");
+            throw CadMessage.Failure("Db.MechanismLoopJoinsTwoDifferent","A mechanism loop joins two different instances, or one instance and the assembly.");
         CadGuard.Name(Name);Origin.Validate();Axis.Validate();
-        if(Math.Abs(Axis.Length-1)>1e-8)throw new CadValidationException("A mechanism axis must be a unit direction.");
+        if(Math.Abs(Axis.Length-1)>1e-8)throw CadMessage.Failure("Db.MechanismAxisUnitDirection","A mechanism axis must be a unit direction.");
     }
     /// <summary>Millimetres for positions, radians for directions; all zero when the two sides are joined.</summary>
     internal void Residual(RigidTransform3d first,RigidTransform3d second,List<double> positions,List<double> angles)
@@ -47,20 +47,20 @@ public sealed partial record MechanismBook
 
     private void ValidateLoops(DocumentId document,HashSet<OccurrencePath>? occurrences)
     {
-        if(Loops.IsDefault||Loops.Length>64)throw new CadValidationException("Invalid mechanism loops.");
-        if(Loops.Select(l=>l?.Id).Distinct().Count()!=Loops.Length)throw new CadValidationException("Duplicate mechanism loop.");
+        if(Loops.IsDefault||Loops.Length>64)throw CadMessage.Failure("Db.InvalidMechanismLoops","Invalid mechanism loops.");
+        if(Loops.Select(l=>l?.Id).Distinct().Count()!=Loops.Length)throw CadMessage.Failure("Db.DuplicateMechanismLoop","Duplicate mechanism loop.");
         foreach(var loop in Loops)
         {
-            (loop??throw new CadValidationException("Null mechanism loop.")).Validate(document);
+            (loop??throw CadMessage.Failure("Db.NullMechanismLoop","Null mechanism loop.")).Validate(document);
             if(occurrences is not null&&(!occurrences.Contains(loop.First)||loop.Second is not null&&!occurrences.Contains(loop.Second)))
-                throw new CadValidationException($"Mechanism loop '{loop.Name}' refers to a missing instance.");
+                throw CadMessage.Failure("Db.MechanismLoopRefersMissingInstance",$"Mechanism loop '{loop.Name}' refers to a missing instance.",loop.Name);
         }
         var passive=PassiveCoordinates.ToArray();
-        if(passive.Length>0&&Loops.IsEmpty)throw new CadValidationException("Passive coordinates need a loop that determines them.");
-        if(passive.Length==0&&!Loops.IsEmpty)throw new CadValidationException("A loop needs passive coordinates to solve.");
-        if(passive.Length>64)throw new CadValidationException("Too many passive coordinates.");
+        if(passive.Length>0&&Loops.IsEmpty)throw CadMessage.Failure("Db.PassiveCoordinatesNeedLoopDetermines","Passive coordinates need a loop that determines them.");
+        if(passive.Length==0&&!Loops.IsEmpty)throw CadMessage.Failure("Db.LoopNeedsPassiveCoordinatesSolve","A loop needs passive coordinates to solve.");
+        if(passive.Length>64)throw CadMessage.Failure("Db.TooManyPassiveCoordinates","Too many passive coordinates.");
         if(passive.FirstOrDefault(c=>Relations.Any(r=>r.Follower==c.Id)) is {} driven)
-            throw new CadValidationException($"'{Label(driven.Id)}' is driven by a relation, so it cannot be passive.");
+            throw CadMessage.Failure("Db.DrivenRelationSoCannotPassive",$"'{Label(driven.Id)}' is driven by a relation, so it cannot be passive.",Label(driven.Id));
     }
 
     /// <summary>
@@ -76,12 +76,12 @@ public sealed partial record MechanismBook
         var rotary=passive.Select(c=>IsRotary(c.Id)).ToArray();
         double reached=0,step=1;int guard=0;bool singular=false;
         // The start itself must be closed and determined (a dead point at home would leave the branch open).
-        x=Newton(from,x)??throw new CadValidationException(singular?
-            "The loops do not determine the passive coordinates here: there are too many of them, or this is a dead point.":"The mechanism loops are not closed at the starting position.");
+        x=Newton(from,x)??throw (singular?
+            CadMessage.Failure("Db.MechanismLoopsUndetermined","The loops do not determine the passive coordinates here: there are too many of them, or this is a dead point."):CadMessage.Failure("Db.MechanismLoopsNotClosedAtStart","The mechanism loops are not closed at the starting position."));
         if(free.All(c=>from[c.Id]==to[c.Id]))return Values(to,x);
         while(reached<1)
         {
-            if(++guard>20000)throw new CadValidationException("The mechanism needs too many steps to follow its loops.");
+            if(++guard>20000)throw CadMessage.Failure("Db.MechanismNeedsTooManySteps","The mechanism needs too many steps to follow its loops.");
             step=Math.Min(step,1-reached);double at=reached+step>=1?1:reached+step;
             var driver=free.ToDictionary(c=>c.Id,c=>at>=1?to[c.Id]:from[c.Id]+(to[c.Id]-from[c.Id])*at);
             var next=free.All(c=>Math.Abs(driver[c.Id]-(from[c.Id]+(to[c.Id]-from[c.Id])*reached))<=(IsRotary(c.Id)?.2:20))?Newton(driver,x):null;
@@ -90,8 +90,11 @@ public sealed partial record MechanismBook
             if(next is null)
             {
                 step/=2;
-                if(step<1e-7)throw new CadValidationException(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                    $"The mechanism loops cannot be followed past {string.Join(", ",free.Where(c=>from[c.Id]!=to[c.Id]).Select(c=>$"{Label(c.Id)} = {(from[c.Id]+(to[c.Id]-from[c.Id])*reached)*(IsRotary(c.Id)?180/Math.PI:1):0.###}"))}: a dead point or the end of the reachable range."));
+                if(step<1e-7)
+                {
+                    string stuck=string.Join(", ",free.Where(c=>from[c.Id]!=to[c.Id]).Select(c=>$"{Label(c.Id)} = {(from[c.Id]+(to[c.Id]-from[c.Id])*reached)*(IsRotary(c.Id)?180/Math.PI:1):0.###}"));
+                    throw CadMessage.Failure("Db.MechanismLoopsDeadPoint",$"The mechanism loops cannot be followed past {stuck}: a dead point or the end of the reachable range.",stuck);
+                }
                 continue;
             }
             x=next;reached=at;step*=2;

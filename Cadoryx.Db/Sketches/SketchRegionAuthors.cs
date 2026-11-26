@@ -25,7 +25,7 @@ public static class SketchRegionAuthorModel
 {
     public static ImmutableArray<SketchRegionReference> Roots(CadSketch sketch,Guid groupId)
     {
-        sketch.Validate();var group=sketch.RegionOffsets.SingleOrDefault(g=>g.Id==groupId)??throw new CadValidationException("Unknown complete region author.");
+        sketch.Validate();var group=sketch.RegionOffsets.SingleOrDefault(g=>g.Id==groupId)??throw CadMessage.Failure("Db.UnknownCompleteRegionAuthor","Unknown complete region author.");
         SketchRegionReference Loop(int i)=>new(MixedCurveIds:group.Loops[i].Outputs.Select(o=>o.Curve).ToImmutableArray())
         {Children=Enumerable.Range(0,group.Loops.Length).Where(j=>group.Loops[j].Parent==i).Select(Loop).ToImmutableArray()};
         return Enumerable.Range(0,group.Loops.Length).Where(i=>group.Loops[i].Parent is null).Select(Loop).ToImmutableArray();
@@ -60,76 +60,76 @@ public static class SketchRegionAuthorModel
     }
     private static ImmutableArray<SketchRegionDependencyNode> ValidateAndOrder(CadSketch sketch,ImmutableArray<SketchRegionOffsetAuthor> groups,bool requireCurrentSources)
     {
-        if(groups.IsDefault||groups.Length>10000)throw new CadValidationException("Uninitialized or oversized region author table.");
+        if(groups.IsDefault||groups.Length>10000)throw CadMessage.Failure("Db.UninitializedOversizedRegionAuthorTable","Uninitialized or oversized region author table.");
         var owners=new Dictionary<SketchEntityId,Guid>();var byId=new Dictionary<Guid,SketchRegionOffsetAuthor>();
         foreach(var group in groups)
         {
-            if(group is null)throw new CadValidationException("Missing owned region author.");
-            if(group.Algorithm is not (SketchRegionJointAuthors.LegacyAlgorithm or SketchRegionJointAuthors.CurrentAlgorithm))throw new CadValidationException("Unsupported region author algorithm.");
-            if(group.Id==Guid.Empty||!byId.TryAdd(group.Id,group)||!Enum.IsDefined(group.Join))throw new CadValidationException("Invalid or duplicate region author identity or join.");
+            if(group is null)throw CadMessage.Failure("Db.MissingOwnedRegionAuthor","Missing owned region author.");
+            if(group.Algorithm is not (SketchRegionJointAuthors.LegacyAlgorithm or SketchRegionJointAuthors.CurrentAlgorithm))throw CadMessage.Failure("Db.UnsupportedRegionAuthorAlgorithm","Unsupported region author algorithm.");
+            if(group.Id==Guid.Empty||!byId.TryAdd(group.Id,group)||!Enum.IsDefined(group.Join))throw CadMessage.Failure("Db.InvalidDuplicateRegionAuthorIdentity","Invalid or duplicate region author identity or join.");
             CadGuard.Finite(group.Distance);
             if(Math.Abs(group.Distance)<=1e-7||group.Sources.IsDefault||group.Sources.Length is <1 or >64||group.Loops.IsDefault||group.Sources.Length!=group.Loops.Length||
                 group.Sources.Any(l=>l.IsDefault||l.Length is <1 or >256)||group.Sources.Sum(l=>l.Length)>4096)
-                throw new CadValidationException("Region author exceeds the existing source loop/curve budget.");
-            if(group.IsFrozen!=(group.FrozenReason is not null))throw new CadValidationException("Frozen region authors need an explicit reason and retain their exact last valid value.");
+                throw CadMessage.Failure("Db.RegionAuthorExceedsExistingSource","Region author exceeds the existing source loop/curve budget.");
+            if(group.IsFrozen!=(group.FrozenReason is not null))throw CadMessage.Failure("Db.FrozenRegionAuthorsNeedExplicit","Frozen region authors need an explicit reason and retain their exact last valid value.");
             if(group.FrozenReason is {} reason)CadGuard.Name(reason);
             if(group.Loops.Any(l=>l is null||l.Outputs.IsDefault||l.Outputs.Any(o=>o is null||o.Geometry is null||o.Endpoints is null)))
-                throw new CadValidationException("Incomplete owned region loop or output.");
+                throw CadMessage.Failure("Db.IncompleteOwnedRegionLoopOutput","Incomplete owned region loop or output.");
             var sourceIds=new HashSet<SketchEntityId>();
             for(int i=0;i<group.Sources.Length;i++)
             {
                 foreach(var source in group.Sources[i])
                 {
-                    if(source is null||source.Geometry is null)throw new CadValidationException("Missing owned region source.");
+                    if(source is null||source.Geometry is null)throw CadMessage.Failure("Db.MissingOwnedRegionSource","Missing owned region source.");
                     CadGuard.Id(source.Entity);source.Geometry.Validate();
                     if(source.CornerJoin is {} corner&&(!Enum.IsDefined(corner)||group.Sources[i].Length==1||group.Algorithm!=SketchRegionJointAuthors.CurrentAlgorithm))
-                        throw new CadValidationException("A corner connection needs a current region author with several sources in its loop.");
-                    if(!Enum.IsDefined(source.Kind)||!sourceIds.Add(source.Entity))throw new CadValidationException("Invalid or duplicate region source slot.");
+                        throw CadMessage.Failure("Db.CornerConnectionNeedsCurrentRegion","A corner connection needs a current region author with several sources in its loop.");
+                    if(!Enum.IsDefined(source.Kind)||!sourceIds.Add(source.Entity))throw CadMessage.Failure("Db.InvalidDuplicateRegionSourceSlot","Invalid or duplicate region source slot.");
                     if(requireCurrentSources&&!group.IsFrozen)
                     {
                         var current=SketchExpressionEntities.Author(sketch,source.Entity);
-                        if(current.Kind!=source.Kind||!current.Geometry.SameValues(source.Geometry))throw new CadValidationException("Refresh the complete group before publishing changed sources.");
+                        if(current.Kind!=source.Kind||!current.Geometry.SameValues(source.Geometry))throw CadMessage.Failure("Db.RefreshCompleteGroupBeforePublishing","Refresh the complete group before publishing changed sources.");
                     }
                 }
                 var loop=group.Loops[i];
                 if(loop.Depth is <0 or >12||loop.Parent is {} parent&&(parent<0||parent>=group.Loops.Length||parent==i)||
                     (loop.Depth==0)!=(loop.Parent is null)||loop.Parent is {} p&&group.Loops[p].Depth!=loop.Depth-1||
                     loop.Outputs.IsDefault||loop.Outputs.Length is <1 or >256)
-                    throw new CadValidationException("Invalid explicit region containment tree or output boundary budget.");
+                    throw CadMessage.Failure("Db.InvalidExplicitRegionContainmentTree","Invalid explicit region containment tree or output boundary budget.");
                 for(int j=0;j<loop.Outputs.Length;j++)
                 {
                     var output=loop.Outputs[j];
-                    if(output is null||output.Geometry is null||output.Endpoints is null)throw new CadValidationException("Missing owned region output.");
+                    if(output is null||output.Geometry is null||output.Endpoints is null)throw CadMessage.Failure("Db.MissingOwnedRegionOutput","Missing owned region output.");
                     CadGuard.Id(output.Curve);output.Geometry.Validate();
                     if(!owners.TryAdd(output.Curve,group.Id)||!Enum.IsDefined(output.Role)||output.SourceSlots.IsDefault||
-                        output.SourceSlots.Any(slot=>slot<0||slot>=group.Sources[i].Length))throw new CadValidationException("Invalid or multiply owned output correspondence.");
-                    var curve=sketch.ExpressionCurves.SingleOrDefault(e=>e.Id==output.Curve)??throw new CadValidationException("Region output author is missing.");
+                        output.SourceSlots.Any(slot=>slot<0||slot>=group.Sources[i].Length))throw CadMessage.Failure("Db.InvalidMultiplyOwnedOutputCorrespondence","Invalid or multiply owned output correspondence.");
+                    var curve=sketch.ExpressionCurves.SingleOrDefault(e=>e.Id==output.Curve)??throw CadMessage.Failure("Db.RegionOutputAuthorMissing","Region output author is missing.");
                     if(curve.Source is not null||curve.Endpoints!=output.Endpoints||!curve.Geometry.SameValues(output.Geometry))
-                        throw new CadValidationException("Region owns complete output author values and structural endpoint identities.");
+                        throw CadMessage.Failure("Db.RegionOwnsCompleteOutputAuthor","Region owns complete output author values and structural endpoint identities.");
                     if(sketch.Points.Where(p=>p.Id==output.Endpoints.Start||p.Id==output.Endpoints.End).Any(p=>p.Origin!=SketchPointOrigin.CurveGenerated))
-                        throw new CadValidationException("Region outputs require explicitly generated endpoint identities.");
+                        throw CadMessage.Failure("Db.RegionOutputsRequireExplicitlyGenerated","Region outputs require explicitly generated endpoint identities.");
                     if(output.Role==SketchRegionAuthorRole.Parallel)
                     {
-                        if(output.SourceSlots.Length!=1||output.BasisDepth is <1 or >2)throw new CadValidationException("Parallel output needs one explicit complete source prefix.");
-                        var basis=output.Geometry;for(int k=0;k<output.BasisDepth;k++)basis=basis.Basis??throw new CadValidationException("Incomplete region source prefix.");
-                        if(!basis.SameValues(group.Sources[i][output.SourceSlots[0]].Geometry))throw new CadValidationException("Region output lost its original full source value.");
+                        if(output.SourceSlots.Length!=1||output.BasisDepth is <1 or >2)throw CadMessage.Failure("Db.ParallelOutputNeedsExplicitComplete","Parallel output needs one explicit complete source prefix.");
+                        var basis=output.Geometry;for(int k=0;k<output.BasisDepth;k++)basis=basis.Basis??throw CadMessage.Failure("Db.IncompleteRegionSourcePrefix","Incomplete region source prefix.");
+                        if(!basis.SameValues(group.Sources[i][output.SourceSlots[0]].Geometry))throw CadMessage.Failure("Db.RegionOutputLostOriginalFull","Region output lost its original full source value.");
                         var operation=output.BasisDepth==2?output.Geometry.Basis!:output.Geometry;
                         if(operation.Kind!=SketchCurveExpressionKind.Offset||operation.SignedOffset!=group.Distance*(output.SourceTraversalReversed?-1:1)||
                             output.Geometry.Reversed!=(basis.Reversed^output.SourceTraversalReversed))
-                            throw new CadValidationException("Parallel region output has a different distance or direction from its declared operation.");
+                            throw CadMessage.Failure("Db.ParallelRegionOutputDifferentDistance","Parallel region output has a different distance or direction from its declared operation.");
                     }
                     else
                     {
                         int count=group.Sources[i].Length,step=loop.InputTraversalReversed?-1:1;
                         if(output.SourceSlots.Length!=2||output.SourceSlots[1]!=(output.SourceSlots[0]+step+count)%count||output.BasisDepth!=0||output.Geometry.Basis is not null)
-                            throw new CadValidationException("A bridge needs two declared adjacent source slots and its exact primitive definition.");
+                            throw CadMessage.Failure("Db.BridgeNeedsTwoDeclaredAdjacent","A bridge needs two declared adjacent source slots and its exact primitive definition.");
                     }
                     if(loop.Outputs.Length>1&&output.Endpoints.End!=loop.Outputs[(j+1)%loop.Outputs.Length].Endpoints.Start)
-                        throw new CadValidationException("Region neighbours require one explicitly shared generated endpoint identity.");
+                        throw CadMessage.Failure("Db.RegionNeighboursRequireExplicitlyShared","Region neighbours require one explicitly shared generated endpoint identity.");
                 }
                 SketchRegionJointAuthors.Validate(group,i);
             }
-            if(group.Loops.Sum(l=>l.Outputs.Length)>4096)throw new CadValidationException("Region output exceeds the existing total curve budget.");
+            if(group.Loops.Sum(l=>l.Outputs.Length)>4096)throw CadMessage.Failure("Db.RegionOutputExceedsExistingTotal","Region output exceeds the existing total curve budget.");
         }
         var nodes=groups.Select(g=>new SketchRegionDependencyNode(true,g.Id))
             .Concat(sketch.ExpressionCurves.Where(e=>!owners.ContainsKey(e.Id)).Select(e=>new SketchRegionDependencyNode(false,e.Id.Value))).ToArray();
@@ -151,11 +151,11 @@ public static class SketchRegionAuthorModel
         var depths=nodes.ToDictionary(n=>n,_=>1);
         while(ready.TryDequeue(out var node))
         {
-            if(depths[node]>64)throw new CadValidationException("Region/expression source author depth exceeds the unchanged author budget.");
+            if(depths[node]>64)throw CadMessage.Failure("Db.RegionExpressionSourceAuthorDepth","Region/expression source author depth exceeds the unchanged author budget.");
             ordered.Add(node);
             foreach(var child in children[node]){depths[child]=Math.Max(depths[child],depths[node]+1);if(--degree[child]==0)ready.Enqueue(child);}
         }
-        if(ordered.Count!=nodes.Length)throw new CadValidationException("Region/expression source dependencies contain a self or cross-group cycle, including structural point providers.");
+        if(ordered.Count!=nodes.Length)throw CadMessage.Failure("Db.RegionExpressionSourceDependenciesContain","Region/expression source dependencies contain a self or cross-group cycle, including structural point providers.");
         return ordered.ToImmutable();
 
         SketchRegionDependencyNode Owner(SketchEntityId curve)=>owners.TryGetValue(curve,out var group)?new(true,group):new(false,curve.Value);

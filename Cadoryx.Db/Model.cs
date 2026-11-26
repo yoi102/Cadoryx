@@ -9,18 +9,18 @@ public sealed record XdeSourceRef(AssetId ContextAssetId,string DefinitionEntry,
 /// <summary>Stored native reference bytes. No original-source or composed-history proof is persisted.</summary>
 public sealed record SerializedGeometryReferences(AssetId TableAssetId,int SchemaVersion=1,AssetFormat? Format=null)
 {
-    public void Validate(){TableAssetId.Validate();Format?.Validate();if(SchemaVersion!=1)throw new CadValidationException("Unsupported serialized geometry reference schema.");}
+    public void Validate(){TableAssetId.Validate();Format?.Validate();if(SchemaVersion!=1)throw CadMessage.Failure("Db.UnsupportedSerializedGeometryReferenceSchema","Unsupported serialized geometry reference schema.");}
 }
 /// <summary>Complete current containment paths; stored bytes never prove original capture or composed history.</summary>
 public sealed record SerializedGeometryOccurrences(AssetId TableAssetId,int SchemaVersion=1,AssetFormat? Format=null)
 {
-    public void Validate(){TableAssetId.Validate();Format?.Validate();if(SchemaVersion!=1)throw new CadValidationException("Unsupported serialized geometry occurrence schema.");}
+    public void Validate(){TableAssetId.Validate();Format?.Validate();if(SchemaVersion!=1)throw CadMessage.Failure("Db.UnsupportedSerializedGeometryOccurrenceSchema","Unsupported serialized geometry occurrence schema.");}
 }
 public sealed record GeometryAssetRef(AssetId AssetId, GeometryRevisionId Revision, BodyKind Kind, Bounds3d Bounds, double VolumeMm3, XdeSourceRef? Source = null,AssetFormat? Format=null,
     SerializedGeometryReferences? SerializedReferences=null,SerializedGeometryOccurrences? SerializedOccurrences=null,
     CadPresentationBounds? PresentationBounds=null)
 {
-    public void Validate() { AssetId.Validate(); CadGuard.Id(Revision); Bounds.Validate(); CadGuard.Finite(VolumeMm3); Format?.Validate(); SerializedReferences?.Validate(); SerializedOccurrences?.Validate(); PresentationBounds?.Validate(); if(VolumeMm3<0 || !Enum.IsDefined(Kind)) throw new CadValidationException("Invalid geometry metadata."); if(SerializedReferences is not null&&SerializedOccurrences is not null)throw new CadValidationException("Independent native reference captures cannot share one declared BRep."); if(Source is {} s){s.ContextAssetId.Validate();s.Format?.Validate();if(string.IsNullOrWhiteSpace(s.DefinitionEntry))throw new CadValidationException("Invalid XDE source entry.");} }
+    public void Validate() { AssetId.Validate(); CadGuard.Id(Revision); Bounds.Validate(); CadGuard.Finite(VolumeMm3); Format?.Validate(); SerializedReferences?.Validate(); SerializedOccurrences?.Validate(); PresentationBounds?.Validate(); if(VolumeMm3<0 || !Enum.IsDefined(Kind)) throw CadMessage.Failure("Db.InvalidGeometryMetadata","Invalid geometry metadata."); if(SerializedReferences is not null&&SerializedOccurrences is not null)throw CadMessage.Failure("Db.IndependentNativeReferenceCapturesCannot","Independent native reference captures cannot share one declared BRep."); if(Source is {} s){s.ContextAssetId.Validate();s.Format?.Validate();if(string.IsNullOrWhiteSpace(s.DefinitionEntry))throw CadMessage.Failure("Db.InvalidXDESourceEntry","Invalid XDE source entry.");} }
     public IEnumerable<AssetId> BoundaryAssets()=>SerializedReferences is {} references?[AssetId,references.TableAssetId]:SerializedOccurrences is {} occurrences?[AssetId,occurrences.TableAssetId]:[AssetId];
 }
 public sealed record CadAppearance(uint Argb = 0xFF86ACC5, bool ByLayer = false, bool PreserveSourceStyles = false);

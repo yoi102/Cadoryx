@@ -24,22 +24,22 @@ public static class SketchNativeProjectionGeometry
         if(sketch.NativeProjections.IsDefault||sketch.NativeProjections.Length>256||
             sketch.NativeProjections.Select(p=>p.TargetEntity).Concat(sketch.Projections.Select(p=>p.TargetEntity)).Distinct().Count()!=
                 sketch.NativeProjections.Length+sketch.Projections.Length)
-            throw new CadValidationException("Invalid or duplicate native sketch projections.");
+            throw CadMessage.Failure("Db.InvalidDuplicateNativeSketchProjections","Invalid or duplicate native sketch projections.");
         var used=new HashSet<SketchConstraintId>(sketch.Projections.SelectMany(p=>p.Anchors));
         foreach(var p in sketch.NativeProjections)
         {
             CadGuard.Id(p.TargetEntity);p.Selection.Validate();p.Source.Validate();p.TargetPlane.Validate();
             if(p.Selection.Kind!=HistoryShapeKind.Edge||p.Selection.Asset!=p.Source.AssetId||p.Selection.Revision!=p.Source.Revision||
-                p.Anchors.IsDefault||p.Anchors.Any(id=>!used.Add(id)))throw new CadValidationException("Invalid exact native projection source.");
+                p.Anchors.IsDefault||p.Anchors.Any(id=>!used.Add(id)))throw CadMessage.Failure("Db.InvalidExactNativeProjectionSource","Invalid exact native projection source.");
             var points=SketchProjectionGeometry.Points(sketch,p.TargetEntity);
             if(sketch.Ellipses.All(e=>e.Id!=p.TargetEntity)&&sketch.Freeforms.All(e=>e.Id!=p.TargetEntity)&&sketch.Lines.All(l=>l.Id!=p.TargetEntity)||p.Anchors.Length!=points.Length)
-                throw new CadValidationException("A native projection must retain its exact definition and coordinate anchors.");
+                throw CadMessage.Failure("Db.NativeProjectionRetainExactDefinition","A native projection must retain its exact definition and coordinate anchors.");
             foreach(var (id,index) in points.Select((id,index)=>(id,index)))
             {
                 var point=sketch.Points.Single(v=>v.Id==id);
                 if(sketch.Constraints.SingleOrDefault(c=>c.Id==p.Anchors[index]) is not FixPointConstraint {IsEnabled:true} anchor||
                     anchor.Point!=id||double.Hypot(anchor.Position.X-point.Position.X,anchor.Position.Y-point.Position.Y)>1e-7)
-                    throw new CadValidationException("Native projection coordinates are source-driven.");
+                    throw CadMessage.Failure("Db.NativeProjectionCoordinatesSourceDriven","Native projection coordinates are source-driven.");
             }
         }
     }
@@ -52,12 +52,12 @@ public static class SketchNativeProjectionGeometry
                 throw SketchCurveFailure.Create("NativeProjectionDriven","Detach the native projection before editing its freeform definition.");
             if(before.Ellipses.SingleOrDefault(e=>e.Id==p.TargetEntity) is {} ellipse&&
                 ellipse.Geometry!=after.Ellipses.Single(e=>e.Id==p.TargetEntity).Geometry)
-                throw new CadValidationException("Detach the native projection before editing its conic.");
+                throw CadMessage.Failure("Db.DetachNativeProjectionBeforeEditing","Detach the native projection before editing its conic.");
             foreach(var id in SketchProjectionGeometry.Points(before,p.TargetEntity))
                 if(before.Points.Single(v=>v.Id==id).Position!=after.Points.Single(v=>v.Id==id).Position)
-                    throw new CadValidationException("Detach the native projection before editing its coordinates.");
+                    throw CadMessage.Failure("Db.DetachNativeProjectionBeforeEditingCoordinates","Detach the native projection before editing its coordinates.");
             if(p.Anchors.Any(id=>before.Constraints.Single(c=>c.Id==id)!=after.Constraints.Single(c=>c.Id==id)))
-                throw new CadValidationException("Native projection anchors cannot be edited or disabled.");
+                throw CadMessage.Failure("Db.NativeProjectionAnchorsCannotEdited","Native projection anchors cannot be edited or disabled.");
         }
     }
 }

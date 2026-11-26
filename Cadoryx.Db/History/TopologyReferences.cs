@@ -20,16 +20,16 @@ public sealed record TopologyReference(TopologyReferenceId Id,DocumentId Documen
     {
         CadGuard.Id(Id);CadGuard.Id(DocumentId);CadGuard.Id(FeatureId);CadGuard.Id(OutputBodyId);CadGuard.Id(OriginRevision);
         if(SchemaVersion!=1||!Enum.IsDefined(Kind)||!Enum.IsDefined(Boundary)||!Enum.IsDefined(Policy))
-            throw new CadValidationException("Unsupported topology reference contract.");
+            throw CadMessage.Failure("Db.UnsupportedTopologyReferenceContract","Unsupported topology reference contract.");
         if(Kind==TopologyKind.Face&&SecondBoundary is not null || Kind==TopologyKind.Edge&&
             (SecondBoundary is not {} second||!Enum.IsDefined(second)||(int)Boundary/2>=(int)second/2))
-            throw new CadValidationException("An edge requires two ordered boundaries on distinct axes.");
+            throw CadMessage.Failure("Db.EdgeRequiresTwoOrderedBoundaries","An edge requires two ordered boundaries on distinct axes.");
     }
     public static TopologyReference Box(DocumentSnapshot snapshot,FeatureId feature,BoxBoundary boundary,
         BoxBoundary? second=null,TopologyRebindPolicy policy=TopologyRebindPolicy.Semantic)
     {
         if(!snapshot.Features.TryGetValue(feature,out var f)||f.Recipe is not BoxRecipe)
-            throw new CadValidationException("Box semantics require a box feature.");
+            throw CadMessage.Failure("Db.BoxSemanticsRequireBoxFeature","Box semantics require a box feature.");
         var value=new TopologyReference(TopologyReferenceId.New(),snapshot.Id,f.Id,f.OutputBodyId,f.Result.Revision,
             second is null?TopologyKind.Face:TopologyKind.Edge,boundary,second,policy);
         value.Validate();return value;
