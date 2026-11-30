@@ -46,17 +46,17 @@
     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding RequiresSupportFace}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
    </TextBlock>
    <CheckBox x:Name="AddEdgesOnPickCheck" Content="{Binding AddEdgesOnPickLabel}" IsChecked="{Binding AddEdgesOnPick}" IsEnabled="{Binding CanPickAdditionalEdges}" Margin="0,0,0,8">
-    <CheckBox.Style><Style TargetType="CheckBox"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding IsChainedSource}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
+    <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding IsChainedSource}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
    </CheckBox>
    <TextBlock Text="{Binding EdgeListLabel}" Margin="0,0,0,4"/>
    <ScrollViewer Height="124" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanPickAdditionalEdges}">
     <ItemsControl ItemsSource="{Binding EdgeChoices}"><ItemsControl.ItemTemplate><DataTemplate>
      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2">
-      <CheckBox.Style><Style TargetType="CheckBox"><Style.Triggers><DataTrigger Binding="{Binding IsPrimary}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
+      <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsPrimary}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
      </CheckBox>
     </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
    </ScrollViewer>
-   <WrapPanel><Button Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0"/><Button Content="{I18N {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}"><Button.Style><Style TargetType="Button"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button></WrapPanel>
+   <WrapPanel><Button Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0"/><Button Content="{I18N {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button></WrapPanel>
    <StackPanel>
     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SavedReferences}}" TextWrapping="Wrap" Margin="0,18,0,4"/>

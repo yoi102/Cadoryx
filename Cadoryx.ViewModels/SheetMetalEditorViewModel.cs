@@ -28,7 +28,7 @@ public sealed partial class SheetMetalFlangeViewModel:ObservableObject
 /// <summary>Base flange, edge flanges, flat pattern and bend table. Preview prepares; Confirm commits that exact state.</summary>
 public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
 {
-    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly DocumentCapture baseline;

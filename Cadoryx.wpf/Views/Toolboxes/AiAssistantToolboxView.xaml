@@ -22,7 +22,7 @@
   <ListBox x:Name="ChatList" Grid.Row="1" ItemsSource="{Binding Messages}" BorderThickness="0"
            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
            VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
-   <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/></Style></ListBox.ItemContainerStyle>
+   <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/></Style></ListBox.ItemContainerStyle>
    <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:CadChatEntry}">
     <Border x:Name="Card" Margin="3,3" Padding="9,7" CornerRadius="6" Background="#12000000">
      <StackPanel><TextBlock Text="{Binding RoleLabel}" FontSize="11" Opacity="0.65" Margin="0,0,0,3"/>

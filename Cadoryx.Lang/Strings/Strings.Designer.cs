@@ -4641,6 +4641,7 @@ namespace Cadoryx.Lang.Strings {
         public static string FaceNeutral => ResourceManager.GetString("FaceNeutral", resourceCulture);
         public static string FaceOutward => ResourceManager.GetString("FaceOutward", resourceCulture);
         public static string FacePickHint => ResourceManager.GetString("FacePickHint", resourceCulture);
+        public static string FaceShellHint => ResourceManager.GetString("FaceShellHint", resourceCulture);
         public static string FacePrograms => ResourceManager.GetString("FacePrograms", resourceCulture);
         public static string FacePropagation => ResourceManager.GetString("FacePropagation", resourceCulture);
         public static string FacePull => ResourceManager.GetString("FacePull", resourceCulture);

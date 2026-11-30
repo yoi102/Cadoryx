@@ -69,7 +69,7 @@
                          dd:DragDrop.IsDragSource="True" dd:DragDrop.UseDefaultDragAdorner="True">
                     <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
                     <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                             <Setter Property="Width" Value="42"/><Setter Property="Height" Value="42"/>
                             <Setter Property="Padding" Value="6"/><Setter Property="Margin" Value="2"/>
                             <Setter Property="ToolTip" Value="{Binding Name}"/>

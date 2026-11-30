@@ -29,8 +29,10 @@
    <StackPanel x:Name="OutputActions" DockPanel.Dock="Right" Orientation="Horizontal">
     <Button Content="{I18N {x:Static r:LangKeys.DrawingRefresh}}" Click="RefreshViews" Style="{StaticResource SecondaryAction}" Margin="0,0,8,0"/>
     <Button Content="{I18N {x:Static r:LangKeys.DrawingPdf}}" Click="ExportPdf" Margin="0,0,8,0"/>
-    <ComboBox x:Name="PrintScaleChoice" DisplayMemberPath="Name" Width="120" ToolTip="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" Margin="0,0,6,0"/>
-    <TextBox x:Name="PrintOffset" Text="0; 0" Width="64" ToolTip="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" Margin="0,0,6,0"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                    <ComboBox x:Name="PrintScaleChoice" DisplayMemberPath="Name" Width="120" ToolTip="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPrintScale}}" Margin="0,0,6,0"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" VerticalAlignment="Center" Margin="4,0,6,0"/>
+                    <TextBox x:Name="PrintOffset" Text="0; 0" Width="64" ToolTip="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPrintOffset}}" Margin="0,0,6,0"/>
     <Button Content="{I18N {x:Static r:LangKeys.DrawingPrint}}" Click="Print" Style="{StaticResource SecondaryAction}"/>
    </StackPanel>
   </DockPanel>

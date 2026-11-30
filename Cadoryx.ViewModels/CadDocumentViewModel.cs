@@ -59,8 +59,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public uint BackgroundTopArgb => Session.Snapshot.Settings.BackgroundTopArgb;
     public uint BackgroundBottomArgb => Session.Snapshot.Settings.BackgroundBottomArgb;
     public DocumentOriginSettings OriginSettings => Session.Snapshot.Settings.Origin;
-    public string ViewportDrawingLabel=>Strings.ResourceManager.GetString("DrawInViewport")??"Draw in viewport";
-    private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    public string ViewportDrawingLabel=>Strings.ResourceManager.GetString("DrawInViewport",Strings.Culture)??"Draw in viewport";
+    private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     /// <summary>Per-tool captions for the four dimension inputs; null hides an input the tool does not use.</summary>
     public string SizeXLabel=>ToolKind switch
     {
@@ -117,7 +117,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public bool HasSizeY=>SizeYLabel is not null;
     public bool HasSizeZ=>SizeZLabel is not null;
     public bool HasSizeW=>SizeWLabel is not null;
-    public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":"ViewportDrawingHint")??"Click to set the dimensions.";
+    public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":"ViewportDrawingHint",Strings.Culture)??"Click to set the dimensions.";
     public event EventHandler? ViewportSettingsChanged;
     public async Task SetGridAsync(bool? visible=null,double? spacingMm=null,bool? snap=null,
         CancellationToken cancellationToken=default,DocumentCommandExpectation? expectation=null)
@@ -506,7 +506,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             default:EditingFeature=null;ToolStatus=Strings.UnsupportedFeatureEdit;return;
         }
         ToolStatus=feature.Recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe
-            ?Strings.EditingFeatureStatus+" "+(Strings.ResourceManager.GetString("SolidHandleHint")??"Drag the orange handles to change dimensions, then confirm the preview.")
+            ?Strings.EditingFeatureStatus+" "+(Strings.ResourceManager.GetString("SolidHandleHint",Strings.Culture)??"Drag the orange handles to change dimensions, then confirm the preview.")
             :Strings.EditingFeatureStatus;
         UseLinkedSketch=feature.SketchSource is not null;
         SelectedSketchProfile=feature.SketchSource is {} source?SketchProfiles.FirstOrDefault(p=>SameProfileSource(p.Source,source)):null;

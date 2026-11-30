@@ -66,9 +66,9 @@ public sealed partial class MechanismJointViewModel:ObservableObject
         get
         {
             var axis=new Vector3d(AxisX,AxisY,AxisZ);var direction=new Vector3d(DirectionX,DirectionY,DirectionZ);
-            if(axis.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismAxisZero")??"A joint axis cannot be zero.");
+            if(axis.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismAxisZero",Strings.Culture)??"A joint axis cannot be zero.");
             axis=axis.Normalized();direction-=axis*direction.Dot(axis);
-            if(HasDirection&&direction.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismDirectionAlongAxis")??"The reference direction must not lie along the axis.");
+            if(HasDirection&&direction.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismDirectionAlongAxis",Strings.Culture)??"The reference direction must not lie along the axis.");
             MatchCoordinates();var first=Coordinates[0].Value;
             return new(Id,Name.Trim(),Kind,Path,new(OriginX,OriginY,OriginZ),axis,first.Min,first.Max)
             {
@@ -102,8 +102,8 @@ public sealed partial class MechanismLoopViewModel:ObservableObject
         get
         {
             var axis=new Vector3d(AxisX,AxisY,AxisZ);
-            if(axis.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismAxisZero")??"A joint axis cannot be zero.");
-            return new(Id,Name.Trim(),Kind,First is {Path:not null} one?one.Path:throw new CadValidationException(Strings.ResourceManager.GetString("MechanismPickInstance")??"Choose an instance first."),
+            if(axis.Length<1e-9)throw new CadValidationException(Strings.ResourceManager.GetString("MechanismAxisZero",Strings.Culture)??"A joint axis cannot be zero.");
+            return new(Id,Name.Trim(),Kind,First is {Path:not null} one?one.Path:throw new CadValidationException(Strings.ResourceManager.GetString("MechanismPickInstance",Strings.Culture)??"Choose an instance first."),
                 Second is {Path:not null} two?two.Path:null,new(OriginX,OriginY,OriginZ),axis.Normalized());
         }
     }
@@ -124,7 +124,7 @@ public sealed partial class MechanismRelationViewModel:ObservableObject
     {
         var parts=pair.Split(':',StringSplitOptions.TrimEntries);
         if(parts.Length!=2||!double.TryParse(parts[0],NumberStyles.Float,CultureInfo.InvariantCulture,out var a)||!double.TryParse(parts[1],NumberStyles.Float,CultureInfo.InvariantCulture,out var l))
-            throw new CadValidationException(Strings.ResourceManager.GetString("MechanismCamError")??"Write the cam table as angle:lift pairs separated by semicolons.");
+            throw new CadValidationException(Strings.ResourceManager.GetString("MechanismCamError",Strings.Culture)??"Write the cam table as angle:lift pairs separated by semicolons.");
         return new CamPoint(a,l);
     })];
 }
@@ -132,7 +132,7 @@ public sealed partial class MechanismRelationViewModel:ObservableObject
 /// <summary>Joints, relations, motion study with collision detection, frame scrubbing and pose application.</summary>
 public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,IUnsavedChangesEditor
 {
-    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private CancellationTokenSource? cancellation;

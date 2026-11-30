@@ -475,7 +475,7 @@ public partial class TechnicalDrawingWindow
     private void Pick(bool isFirst)
     {
         InspectorTabs.SelectedIndex=2;
-        pickingFirst=isFirst;Status.Text=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DrawingStatusPick")??"Pick a face or edge.";
+        pickingFirst=isFirst;Status.Text=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DrawingStatusPick",Cadoryx.Lang.Strings.Strings.Culture)??"Pick a face or edge.";
         document.RequestDrawingDatumPick(((DatumChoice)DatumKindChoice.SelectedItem).Kind);
         Owner?.Activate();
     }

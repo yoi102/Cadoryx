@@ -11,7 +11,7 @@ public interface IStandardPartHost {Task ShowAsync(StandardPartViewModel library
 /// <summary>Standard-part library: ISO bolts, nuts and washers, spur gears and racks inserted as new part instances.</summary>
 public partial class StandardPartViewModel(CadDocumentViewModel document):ObservableObject
 {
-    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     public IReadOnlyList<ExtrusionChoice<StandardPartKind>> Kinds {get;}=
     [
         new(StandardPartKind.HexBolt,L("StandardHexBolt","Hex bolt (ISO 4017)")),new(StandardPartKind.HexNut,L("StandardHexNut","Hex nut (ISO 4032)")),

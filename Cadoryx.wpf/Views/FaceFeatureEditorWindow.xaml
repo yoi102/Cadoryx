@@ -34,12 +34,15 @@
       <CheckBox x:Name="OutwardCheck" Content="{I18N {x:Static r:LangKeys.FaceOutward}}" IsChecked="{Binding Outward}" Margin="0,0,0,6"/>
       <CheckBox x:Name="SharpCornersCheck" Content="{I18N {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,6"/>
       <CheckBox x:Name="PicksWallsCheck" Content="{I18N {x:Static r:LangKeys.FacePicksWalls}}" IsChecked="{Binding PicksWalls}" Margin="0,0,0,6"/>
+            <!-- The walls with their own thickness, only when picked faces get one. -->
+            <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding PicksWalls}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <ListBox x:Name="WallList" ItemsSource="{Binding Walls}" SelectedItem="{Binding SelectedWall}" Height="90" Margin="0,0,0,6" HorizontalContentAlignment="Stretch">
        <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:WallThicknessViewModel}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
         <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/><mah:NumericUpDown Grid.Column="1" Value="{Binding Thickness,UpdateSourceTrigger=PropertyChanged}" Minimum="0.00001"/>
        </Grid></DataTemplate></ListBox.ItemTemplate>
       </ListBox>
       <Button Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveWallCommand}" Style="{StaticResource EditorButton}" HorizontalAlignment="Left"/>
+            </StackPanel>
      </StackPanel>
      <StackPanel>
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsPushPull}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>

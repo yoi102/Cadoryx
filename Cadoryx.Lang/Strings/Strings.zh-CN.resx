@@ -634,7 +634,7 @@
     <value>原文件</value>
   </data>
   <data name="RecoverySnapshotTime" xml:space="preserve">
-    <value>快照时间 (UTC)</value>
+    <value>快照时间</value>
   </data>
   <data name="RecoverySnapshotCount" xml:space="preserve">
     <value>快照数</value>
@@ -1035,7 +1035,7 @@
     <value>求解并预览</value>
   </data>
   <data name="SketchHint" xml:space="preserve">
-    <value>点击绘制；Ctrl 多选目标，拖动点，滚轮缩放，中键平移。Enter 预览；Esc 取消绘制或关闭。</value>
+    <value>点击绘制；Ctrl 多选目标，拖动点，滚轮缩放，中键平移。Enter 预览；Esc 依次退出绘制、工具和选择。</value>
   </data>
   <data name="DraftChanged" xml:space="preserve">
     <value>草稿已修改，请预览后确认。</value>
@@ -1323,7 +1323,7 @@
     <value>点击添加或移除边</value>
   </data>
   <data name="LocalEdgeList" xml:space="preserve">
-    <value>Box 边（主边固定）</value>
+    <value>长方体的边（主边固定）</value>
   </data>
   <data name="LocalSourceBody" xml:space="preserve">
     <value>来源实体</value>
@@ -3117,6 +3117,7 @@
   <data name="FaceNeutral" xml:space="preserve"><value>中性平面：X / Y / Z（mm），Rx / Ry / Rz（°）</value></data>
   <data name="FaceOutward" xml:space="preserve"><value>向外偏移</value></data>
   <data name="FacePickHint" xml:space="preserve"><value>选择来源，再点击其面。每个拔模面分别保留设置。</value></data>
+  <data name="FaceShellHint" xml:space="preserve"><value>选择来源，再点击要去除的面。勾选“拾取的面使用单独壁厚”后，每个拾取的面保留自己的壁厚。</value></data>
   <data name="FacePrograms" xml:space="preserve"><value>逐面程序</value></data>
   <data name="FacePropagation" xml:space="preserve"><value>传播方式</value></data>
   <data name="FacePull" xml:space="preserve"><value>拉拔方向 X / Y / Z</value></data>

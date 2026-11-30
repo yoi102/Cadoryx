@@ -34,12 +34,12 @@
                         Content="{I18N {x:Static r:LangKeys.Confirm}}"
                         IsDefault="True"
                         Margin="0,0,20,0"
-                        Style="{StaticResource MaterialDesignFlatSecondaryButton}"
                         Command="{x:Static md:DialogHost.CloseDialogCommand}"
                         CommandParameter="{x:Static sys:Boolean.TrueString}" />
             <Button AutomationProperties.AutomationId="ExitConfirmationCancelButton"
                     Content="{I18N {x:Static r:LangKeys.Cancel}}"
                     IsCancel="True"
+                    Style="{StaticResource MaterialDesignFlatSecondaryButton}"
                     Command="{x:Static md:DialogHost.CloseDialogCommand}"
                     CommandParameter="{x:Static sys:Boolean.FalseString}" />
         </StackPanel>

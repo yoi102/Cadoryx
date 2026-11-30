@@ -71,7 +71,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
 
     public AiAssistantToolboxViewModel(IAiAssistantSettingsStore store, IAgentRunner runner,
         IAiChatClient lmClient, ICodexAgentClient codex, ICadCommandLineService commands, IToolboxIconProvider icons)
-        : base("toolbox.ai-assistant", Strings.ResourceManager.GetString("AiAssistant") ?? "AI Assistant",
+        : base("toolbox.ai-assistant", Strings.ResourceManager.GetString("AiAssistant",Strings.Culture) ?? "AI Assistant",
             DockZone.RightBottom, "", false)
     {
         this.store = store; this.runner = runner; this.lmClient = lmClient;

@@ -37,7 +37,7 @@ public partial class TechnicalDrawingWindow
             new ManufacturingDatumChoice(DrawingDatumFeatureType.CylinderSizeAxis,Strings.DrawingManufacturingSizeAxis),
             new ManufacturingDatumChoice(DrawingDatumFeatureType.PlanarSizeMedianPlane,Strings.DrawingManufacturingMedianPlane)};ManufacturingDatumType.SelectedIndex=0;
         AnnotationDatumKind.ItemsSource=new[]{new DatumChoice(TopologyKind.Face,Strings.DrawingDatumFace),new DatumChoice(TopologyKind.Edge,Strings.DrawingDatumEdge)};AnnotationDatumKind.SelectedIndex=0;
-        Characteristic.ItemsSource=Enum.GetValues<DrawingGeometricCharacteristic>().Select(kind=>new CharacteristicChoice(kind,Strings.ResourceManager.GetString("DrawingChar"+kind)??kind.ToString())).ToArray();Characteristic.SelectedIndex=0;
+        Characteristic.ItemsSource=Enum.GetValues<DrawingGeometricCharacteristic>().Select(kind=>new CharacteristicChoice(kind,Strings.ResourceManager.GetString("DrawingChar"+kind,Strings.Culture)??kind.ToString())).ToArray();Characteristic.SelectedIndex=0;
         ToleranceTarget.ItemsSource=new[]{new TargetChoice(DrawingToleranceTarget.Surface,Strings.DrawingTargetSurface),new TargetChoice(DrawingToleranceTarget.Axis,Strings.DrawingTargetAxis),
             new TargetChoice(DrawingToleranceTarget.MedianPlane,Strings.DrawingTargetMedianPlane)};ToleranceTarget.SelectedIndex=0;
         PlanarSizeKind.ItemsSource=new[]{new AnnotationChoice(0,Strings.DrawingExternalThickness),new AnnotationChoice(1,Strings.DrawingInternalWidth)};PlanarSizeKind.SelectedIndex=0;
@@ -63,7 +63,7 @@ public partial class TechnicalDrawingWindow
         var selected=(AnnotationList.SelectedItem as AnnotationRow)?.Id;var sheet=Sheet;
         AnnotationList.ItemsSource=sheet is null?Array.Empty<AnnotationRow>():
             sheet.DatumSymbols.Select(d=>new AnnotationRow(d.Id,0,d,$"{Strings.DrawingDatumSymbol} {d.Name}"))
-            .Concat(sheet.ControlFrames.Select(f=>new AnnotationRow(f.Id,1,f,$"{Strings.ResourceManager.GetString("DrawingChar"+f.Characteristic)} {f.ToleranceMm:G6} mm")))
+            .Concat(sheet.ControlFrames.Select(f=>new AnnotationRow(f.Id,1,f,$"{Strings.ResourceManager.GetString("DrawingChar"+f.Characteristic,Strings.Culture)} {f.ToleranceMm:G6} mm")))
             .Concat(sheet.Balloons.Select(b=>new AnnotationRow(b.Id,2,b,$"{Strings.DrawingBalloon} {b.ItemNumber} · {b.PartName} × {b.Quantity}")))
             .Concat(sheet.WeldSymbols.Select(w=>new AnnotationRow(w.Id,3,w,$"{Strings.DrawingWeldSymbol} {w.ThroatText} {w.LegText}{(w.AllAround?" ○":"")}")))
             .Concat(sheet.SurfaceFinishSymbols.Select(s=>new AnnotationRow(s.Id,4,s,$"{SurfaceFinishLabel} {s.RaText}")))

@@ -68,7 +68,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public bool IsOffsetFaces=>Kind==FaceFeatureKind.OffsetFaces;
     public bool UsesFaceList=>IsShell||IsPushPull||IsDefeature||IsOffsetFaces;
     public bool UsesFaces=>!IsOffset;
-    public string Hint=>IsOffset?Strings.SolidOffsetHint:IsPushPull?Strings.FacePushPullHint:IsDefeature?Strings.FaceDefeatureHint:IsOffsetFaces?Strings.FaceOffsetHint:Strings.FacePickHint;
+    public string Hint=>IsOffset?Strings.SolidOffsetHint:IsPushPull?Strings.FacePushPullHint:IsDefeature?Strings.FaceDefeatureHint:IsOffsetFaces?Strings.FaceOffsetHint:IsShell?Strings.FaceShellHint:Strings.FacePickHint;
     public string Title=>IsShell?Strings.FaceShell:IsDraft?Strings.FaceDraft:IsOffset?Strings.SolidOffset:IsPushPull?Strings.FacePushPull:IsOffsetFaces?Strings.FaceOffset:Strings.FaceDefeature;
     public string FaceListLabel=>IsShell?Strings.FaceClosingFaces:Strings.FaceEditSelectedFaces;
     public string PlanarNormalLabel=>confirmedNormal is {} n?string.Format(Strings.FaceEditNormal,n.X,n.Y,n.Z):Strings.FaceEditNormalPending;

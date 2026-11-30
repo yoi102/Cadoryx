@@ -36,7 +36,7 @@
      <ComboBox x:Name="DimensionPicker" ItemsSource="{Binding Dimensions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Dimension}" Margin="0,4,0,10"/>
      <CheckBox x:Name="ReferenceMode" Content="{I18N {x:Static r:LangKeys.ParameterReferenceMode}}" IsChecked="{Binding IsReference}" Margin="0,4,0,10"/>
      <ComboBox x:Name="ReferencePicker" ItemsSource="{Binding Targets}" DisplayMemberPath="Label" SelectedItem="{Binding ReferenceTarget}" ToolTip="{Binding ReferenceTarget.Label}" IsEnabled="{Binding IsReference}" Margin="0,0,0,10">
-      <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="ToolTip" Value="{Binding Label}"/></Style></ComboBox.ItemContainerStyle>
+      <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}"><Setter Property="ToolTip" Value="{Binding Label}"/></Style></ComboBox.ItemContainerStyle>
      </ComboBox>
      <TextBlock Text="{I18N {x:Static r:LangKeys.ParameterExpression}}"/>
      <TextBox x:Name="ExpressionInput" Text="{Binding Expression,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10">
@@ -49,7 +49,7 @@
      <Separator Margin="0,12"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.ParameterBind}}"/>
      <ComboBox x:Name="DrivingPicker" ItemsSource="{Binding Targets}" DisplayMemberPath="Label" SelectedItem="{Binding DrivingTarget}" ToolTip="{Binding DrivingTarget.Label}" Margin="0,6,0,10">
-      <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem"><Setter Property="ToolTip" Value="{Binding Label}"/></Style></ComboBox.ItemContainerStyle>
+      <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}"><Setter Property="ToolTip" Value="{Binding Label}"/></Style></ComboBox.ItemContainerStyle>
      </ComboBox>
      <Button x:Name="BindDimensionButton" Content="{I18N {x:Static r:LangKeys.ParameterBind}}" Command="{Binding BindDimensionCommand}" HorizontalAlignment="Left"/>
     </StackPanel>

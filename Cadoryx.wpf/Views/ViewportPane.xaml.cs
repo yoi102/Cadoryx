@@ -333,7 +333,7 @@ public partial class ViewportPane
     private void SetSceneLoadStatus(int count,int total)
     {
         if(main is null)return;
-        var format=Strings.ResourceManager.GetString("ViewportLoadingFormat")??"Loading view {0}/{1}…";
+        var format=Strings.ResourceManager.GetString("ViewportLoadingFormat",Strings.Culture)??"Loading view {0}/{1}…";
         main.StatusText=sceneLoadStatus=string.Format(format,count,total);
     }
     private void ClearSceneLoadStatus()
@@ -760,7 +760,7 @@ public partial class ViewportPane
                 return;
             }
             if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
-            {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable")??"Switch to a top or axonometric view.";return;}
+            {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable",Cadoryx.Lang.Strings.Strings.Culture)??"Switch to a top or axonometric view.";return;}
             if(!hit)point=vm.WorkPlaneSettings.Origin;
             var update=vm.ConstructionPointer(point,sample.X,sample.Y,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings),sample.Click);
             if(sample.Click||Environment.TickCount64-lastGhostTick>=40)

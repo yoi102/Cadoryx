@@ -27,7 +27,7 @@ public sealed partial class SurfaceBodyChoice(BodyId body,string label,BodyKind 
 /// </summary>
 public partial class SurfaceEditorViewModel:ObservableObject,IAsyncDisposable
 {
-    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly DocumentCapture baseline;

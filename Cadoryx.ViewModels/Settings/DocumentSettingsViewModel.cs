@@ -135,5 +135,5 @@ public partial class DocumentSettingsViewModel : ObservableObject
         ValidationError=null;
     }
 
-    private static string R(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string R(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
 }

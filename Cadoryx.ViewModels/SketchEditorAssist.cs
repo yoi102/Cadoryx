@@ -27,6 +27,8 @@ public partial class SketchEditorViewModel
     /// <summary>"Fully constrained", "Under-constrained: n degrees of freedom", "Conflicting constraints", or why it could not be told.</summary>
     public string ConstraintStateText=>ConstraintState switch
     {
+        // An empty sketch has no degrees of freedom, but calling it fully constrained only misleads.
+        SketchConstraintState.FullyConstrained when Draft.Value.Points.IsDefaultOrEmpty=>"",
         SketchConstraintState.FullyConstrained=>Text("SketchFullyConstrained","Fully constrained"),
         SketchConstraintState.UnderConstrained=>string.Format(Text("SketchUnderConstrainedFormat","Under-constrained: {0} degrees of freedom"),LiveDegreesOfFreedom?.ToString()??"?"),
         SketchConstraintState.Conflicting=>Text("SketchConflicting","Conflicting constraints"),

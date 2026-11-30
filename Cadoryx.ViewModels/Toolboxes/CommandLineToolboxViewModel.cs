@@ -34,7 +34,7 @@ public partial class CommandLineToolboxViewModel : CadToolboxViewModelBase
     public ObservableCollection<string> Suggestions { get; } = [];
 
     public CommandLineToolboxViewModel(ICadCommandLineService service, IToolboxIconProvider icons, ICadMessageLog log)
-        : base("toolbox.command-line", Strings.ResourceManager.GetString("CommandTerminal") ?? "Commands",
+        : base("toolbox.command-line", Strings.ResourceManager.GetString("CommandTerminal",Strings.Culture) ?? "Commands",
             DockZone.BottomRight, "", true)
     {
         this.service = service;

@@ -131,7 +131,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public SketchEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,ISketchConstraintSolver solver,CadSketch sketch,bool isNew,Guid? datum=null)
     {
         this.document=document;this.kernel=kernel;this.solver=solver;baseline=document.Session.Capture();generation=document.Session.Generation;
-        this.datum=datum;Draft=new(sketch,kernel as IExactSketchExpressionRegions);name=sketch.Name;status=Strings.DraftChanged;CanChangePlane=isNew&&datum is null;
+        this.datum=datum;Draft=new(sketch,kernel as IExactSketchExpressionRegions);name=sketch.Name;status="";CanChangePlane=isNew&&datum is null;
         ProjectionSources=baseline.Snapshot.Sketches.Values.Where(s=>s.Id!=sketch.Id&&s.PartId==sketch.PartId).OrderBy(s=>s.Name)
             .SelectMany(s=>SketchProjectionGeometry.Entities(s).Select((id,index)=>new SketchProjectionChoice(s.Id,id,$"{s.Name} · {index+1} · "+
                 (s.Lines.Any(l=>l.Id==id)?Strings.Line:s.Circles.Any(c=>c.Id==id)?Strings.Circle:s.Ellipses.Any(e=>e.Id==id)?Strings.ExactEllipse:s.Freeforms.Any(e=>e.Id==id)?Strings.ExactFreeform:Strings.ThreePointArc)))).ToArray();

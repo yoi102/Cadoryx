@@ -59,7 +59,7 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
                 <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.RecoverySnapshotTime}}"
-                                    Binding="{Binding CapturedAt,StringFormat=yyyy-MM-dd HH:mm:ss}"
+                                    Binding="{Binding CapturedAt.LocalDateTime,StringFormat=yyyy-MM-dd HH:mm:ss}"
                                     Width="165" />
                 <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.RecoverySnapshotCount}}"
                                     Binding="{Binding SnapshotCount}"

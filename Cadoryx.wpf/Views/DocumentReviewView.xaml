@@ -114,6 +114,9 @@
      <Button Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteBookmarkCommand}" Margin="6,0"/></WrapPanel>
    </StackPanel>
   </Expander>
-  <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelReviewOperationCommand}" IsEnabled="{Binding IsReviewBusy}"/>
+  <!-- Cancels a running interference, section or annotation calculation; shown only while one runs. -->
+        <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelReviewOperationCommand}" IsEnabled="{Binding IsReviewBusy}">
+            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsReviewBusy}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Button.Style>
+        </Button>
  </StackPanel>
 </UserControl>

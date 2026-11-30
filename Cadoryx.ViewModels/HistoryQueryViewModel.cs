@@ -19,7 +19,7 @@ public sealed record HistoryStepRow(int Number,string Feature,string Input,strin
 
 public sealed class HistoryQueryLabels
 {
-    private static string Get(string key)=>Strings.ResourceManager.GetString(key)??key;
+    private static string Get(string key)=>Strings.ResourceManager.GetString(key,Strings.Culture)??key;
     public string Title=>Get("HistoryQueryTitle");
     public string Saved=>Get("HistoryQuerySaved");
     public string New=>Get("HistoryQueryNew");

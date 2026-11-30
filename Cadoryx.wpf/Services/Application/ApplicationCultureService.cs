@@ -13,6 +13,9 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
         var culture = new System.Globalization.CultureInfo(language);
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
+        // Threads and async flows that did not run this call (2026-11-30: some labels stayed in the Windows language) take the same culture.
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
         I18NExtension.Culture = culture;
     }
 
@@ -21,6 +24,9 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
         var culture = new System.Globalization.CultureInfo(lcid);
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
+        // Threads and async flows that did not run this call (2026-11-30: some labels stayed in the Windows language) take the same culture.
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
         I18NExtension.Culture = culture;
     }
 

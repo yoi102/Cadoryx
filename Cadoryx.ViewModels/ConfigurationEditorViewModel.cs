@@ -36,7 +36,7 @@ public sealed partial class ConfigurationRowViewModel:ObservableObject
 /// </summary>
 public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChangesEditor
 {
-    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly IDocumentStorage storage;

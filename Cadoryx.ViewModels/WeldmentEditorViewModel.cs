@@ -21,7 +21,7 @@ public enum WeldmentMode { Member=0, FilletWeld=1, Sketch3D=2, Pipe=3 }
 /// <summary>Structural members along a 3D path and fillet welds between two bodies. Preview prepares; Confirm commits that exact state.</summary>
 public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
 {
-    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key)??fallback;
+    private static string L(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private readonly CadDocumentViewModel document;
     private readonly IGeometryKernel kernel;
     private readonly DocumentCapture baseline;

@@ -28,7 +28,11 @@ public sealed partial class LocalEdgeChoice(BoxBoundary first,BoxBoundary second
 {
     public BoxBoundary First=>first;
     public BoxBoundary Second=>second;
-    public string Label=>first+" / "+second;
+    public string Label=>Edge(first,second);
+    /// <summary>The edge where two box faces meet, named by its faces in the interface language ("X 最小面 / Y 最大面").</summary>
+    public static string Edge(BoxBoundary first,BoxBoundary? second)=>Face(first)+" / "+(second is {} s?Face(s):"");
+    private static string Face(BoxBoundary boundary)=>string.Format(Strings.Culture,
+        boundary is BoxBoundary.XMin or BoxBoundary.YMin or BoxBoundary.ZMin?Strings.DatumBoxMinFormat:Strings.DatumBoxMaxFormat,boundary.ToString()[..1]);
     [ObservableProperty] private bool isSelected;
     [ObservableProperty] private bool isPrimary;
 }
@@ -75,10 +79,10 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
     public bool HasPrimaryEdge=>IsEditing||Selection?.Kind==TopologyKind.Edge||exactEdge is not null;
     public string PrimaryEdgeLabel=>IsReselecting&&exactEdge is {} reselected?ExactEdgeLabel(reselected.FullTopologyIndex):
         IsEditing&&editingFeature is {} id&&Snapshot.Features[id].Recipe is LocalFeatureRecipe local
-        ?local.First+" / "+local.Second:IsBoundEditing&&Snapshot.Features[editingFeature!.Value].TopologyBinding is {} binding
-        ?binding.Origin is {} origin?origin.Boundary+" / "+origin.SecondBoundary:ExactEdgeLabel(binding.FullTopologyIndex):
-        Selection?.SecondBoundary is {} second?Selection.Boundary+" / "+second:exactEdge is {} exact?ExactEdgeLabel(exact.FullTopologyIndex):"—";
-    private static string ExactEdgeLabel(int index)=>string.Format(Strings.ResourceManager.GetString("LocalExactEdge")??"Edge #{0}",index);
+        ?LocalEdgeChoice.Edge(local.First,local.Second):IsBoundEditing&&Snapshot.Features[editingFeature!.Value].TopologyBinding is {} binding
+        ?binding.Origin is {} origin?LocalEdgeChoice.Edge(origin.Boundary,origin.SecondBoundary):ExactEdgeLabel(binding.FullTopologyIndex):
+        Selection?.SecondBoundary is {} second?LocalEdgeChoice.Edge(Selection.Boundary,second):exactEdge is {} exact?ExactEdgeLabel(exact.FullTopologyIndex):Strings.NoSelection;
+    private static string ExactEdgeLabel(int index)=>string.Format(Strings.ResourceManager.GetString("LocalExactEdge",Strings.Culture)??"Edge #{0}",index);
     public int AdditionalEdges=>EdgeChoices.Where(c=>c.IsSelected&&!c.IsPrimary).Aggregate(0,(mask,c)=>mask|LocalFeatureRecipe.EdgeBit(c.First,c.Second));
     public IEnumerable<TopologyReference> HighlightEdges()
     {
@@ -87,17 +91,17 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
         foreach(var choice in EdgeChoices.Where(c=>c.IsSelected&&!c.IsPrimary))
             yield return primary with{Boundary=choice.First,SecondBoundary=choice.Second};
     }
-    public string TwoDistancesLabel=>Strings.ResourceManager.GetString("TwoDistances")??"Two distances";
-    public string SecondDistanceLabel=>Strings.ResourceManager.GetString("SecondDistance")??"Second distance (mm)";
-    public string VariableRadiusLabel=>Strings.ResourceManager.GetString("LocalVariableRadius")??"Linear variable radius";
-    public string EndRadiusLabel=>Strings.ResourceManager.GetString("LocalEndRadius")??"End radius (mm)";
-    public string AddEdgesOnPickLabel=>Strings.ResourceManager.GetString("LocalAddEdgesOnPick")??"Click to add or remove edges";
-    public string EdgeListLabel=>Strings.ResourceManager.GetString("LocalEdgeList")??"Box edges (primary edge is fixed)";
-    public string SourceBodyLabel=>Strings.ResourceManager.GetString("LocalSourceBody")??"Source body";
-    public string ChainedSourceHint=>Strings.ResourceManager.GetString("LocalChainedHint")??"Pick an edge; for chamfer also pick its support face.";
+    public string TwoDistancesLabel=>Strings.ResourceManager.GetString("TwoDistances",Strings.Culture)??"Two distances";
+    public string SecondDistanceLabel=>Strings.ResourceManager.GetString("SecondDistance",Strings.Culture)??"Second distance (mm)";
+    public string VariableRadiusLabel=>Strings.ResourceManager.GetString("LocalVariableRadius",Strings.Culture)??"Linear variable radius";
+    public string EndRadiusLabel=>Strings.ResourceManager.GetString("LocalEndRadius",Strings.Culture)??"End radius (mm)";
+    public string AddEdgesOnPickLabel=>Strings.ResourceManager.GetString("LocalAddEdgesOnPick",Strings.Culture)??"Click to add or remove edges";
+    public string EdgeListLabel=>Strings.ResourceManager.GetString("LocalEdgeList",Strings.Culture)??"Box edges (primary edge is fixed)";
+    public string SourceBodyLabel=>Strings.ResourceManager.GetString("LocalSourceBody",Strings.Culture)??"Source body";
+    public string ChainedSourceHint=>Strings.ResourceManager.GetString("LocalChainedHint",Strings.Culture)??"Pick an edge; for chamfer also pick its support face.";
     public string SupportFaceLabel=>supportFace is {} face
-        ?string.Format(Strings.ResourceManager.GetString("LocalSupportFaceSelected")??"Support face #{0}",face.FullTopologyIndex)
-        :Strings.ResourceManager.GetString("LocalSupportFaceHint")??"Select a support face";
+        ?string.Format(Strings.ResourceManager.GetString("LocalSupportFaceSelected",Strings.Culture)??"Support face #{0}",face.FullTopologyIndex)
+        :Strings.ResourceManager.GetString("LocalSupportFaceHint",Strings.Culture)??"Select a support face";
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool HasCandidate=>prepared is not null;
     public event EventHandler? SceneChanged;
@@ -155,7 +159,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
         foreach(var reference in Snapshot.TopologyReferences.Values)
             References.Add(new(reference,reference.Id.Value.ToString("N")[..8]+" · "+reference.Kind+" · "+reference.Boundary+(reference.SecondBoundary is {} second?" / "+second:"")));
         session.Changed+=OnChanged;SelectedBox=IsEditing?null:Boxes.FirstOrDefault();
-        Status=IsReselecting?Strings.ResourceManager.GetString("LocalReselectHint")??"Pick an edge on the current upstream result; for chamfer also pick its support face.":
+        Status=IsReselecting?Strings.ResourceManager.GetString("LocalReselectHint",Strings.Culture)??"Pick an edge on the current upstream result; for chamfer also pick its support face.":
             IsEditing?Strings.EditingFeatureStatus:Boxes.Count==0?Strings.NoBoxOutput:Strings.LocalFeaturePick;
         if(IsEditing)ShowSource();
     }

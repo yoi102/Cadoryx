@@ -58,7 +58,7 @@ internal static class SketchEndpointCurvatureSmokeRunner
                     try
                     {
                         editor.Select(a);editor.Select(b,true);host.ConstraintKindPicker.SelectedValue="EndpointCurvature";
-                        Check(editor.ConstraintSelectionHint==Strings.ResourceManager.GetString("EndpointCurvatureHint"),"Localized G2 hint");
+                        Check(editor.ConstraintSelectionHint==Strings.ResourceManager.GetString("EndpointCurvatureHint",Strings.Culture),"Localized G2 hint");
                         await ClickButton(host.AddConstraintButton);var relation=editor.Sketch.Constraints.OfType<EndpointCurvatureConstraint>().Single();
                         Check(relation.A==a&&relation.B==b&&relation.Joint==SketchEndpointCurvature.CommonEndpoint(sketch,a,b),"G2 author identities");
                         await ClickButton(host.UndoButton);Check(!editor.Sketch.Constraints.OfType<EndpointCurvatureConstraint>().Any(),"Draft G2 undo");editor.RedoCommand.Execute(null);
@@ -74,7 +74,7 @@ internal static class SketchEndpointCurvatureSmokeRunner
                             Check(editor.CanConfirm,editor.Status);SketchEndpointCurvature.RequireSolvedRelations(editor.Sketch);
                             foreach(var curve in new[]{a,b})proofs.Add(new{language,kind,curve=curve.ToString(),native=NativeEndpoint(editor.Sketch,curve,relation.Joint)});
                             host.ConstraintList.SelectedItem=editor.Constraints.Single(c=>c.Id==relation.Id);await Idle();
-                            Check(editor.Constraints.Single(c=>c.Id==relation.Id).Label.Contains(Strings.ResourceManager.GetString("EndpointCurvatureRelation")!),"Localized G2 row");
+                            Check(editor.Constraints.Single(c=>c.Id==relation.Id).Label.Contains(Strings.ResourceManager.GetString("EndpointCurvatureRelation",Strings.Culture)!),"Localized G2 row");
                             if(linked is {} feature)
                             {
                                 var preview=doc.PreviewScene!.Items.Single(i=>i.BodyId==baseline.Features[feature].OutputBodyId);

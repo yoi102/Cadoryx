@@ -165,13 +165,13 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] private void ShowReview() => _dockLayoutService.ShowAnchorable(Review);
 
     public CadoryxApplicationSettings ApplicationSettings => _applicationSettings;
-    public string GridVisibleLabel=>Strings.ResourceManager.GetString("GridVisible")??"Show work grid";
-    public string GridSpacingLabel=>Strings.ResourceManager.GetString("GridSpacing")??"Grid spacing (mm)";
-    public string GridSnapLabel=>Strings.ResourceManager.GetString("SnapToGrid")??"Snap to grid";
-    public string GridDisplayHint=>Strings.ResourceManager.GetString("GridDisplayHint")??
+    public string GridVisibleLabel=>Strings.ResourceManager.GetString("GridVisible",Strings.Culture)??"Show work grid";
+    public string GridSpacingLabel=>Strings.ResourceManager.GetString("GridSpacing",Strings.Culture)??"Grid spacing (mm)";
+    public string GridSnapLabel=>Strings.ResourceManager.GetString("SnapToGrid",Strings.Culture)??"Snap to grid";
+    public string GridDisplayHint=>Strings.ResourceManager.GetString("GridDisplayHint",Strings.Culture)??
         "Visual grid density adapts to zoom; snapping uses the document spacing.";
-    public string DocumentSettingsTitle=>Strings.ResourceManager.GetString("DocumentSettingsTitle")??"Document settings";
-    public string HistoryQueryTitle=>Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("HistoryQueryTitle")??"History diagnostics";
+    public string DocumentSettingsTitle=>Strings.ResourceManager.GetString("DocumentSettingsTitle",Strings.Culture)??"Document settings";
+    public string HistoryQueryTitle=>Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("HistoryQueryTitle",Cadoryx.Lang.Strings.Strings.Culture)??"History diagnostics";
 
 
     [ObservableProperty]
