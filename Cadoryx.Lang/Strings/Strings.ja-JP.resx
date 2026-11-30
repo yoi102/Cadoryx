@@ -1253,6 +1253,7 @@
   <data name="ViewportDrawingHint" xml:space="preserve">
     <value>始点をクリックし、移動して底面寸法を確定し、さらに移動して高さを確定します。Esc で中止。</value>
   </data>
+  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>中心をクリックし、移動してクリックでサイズを確定します。Esc で中止。</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
     <value>クリックして開始し、移動中に立体を確認してから、クリックして押し出し距離または回転角度を確定します。Esc で中止。</value>
   </data>

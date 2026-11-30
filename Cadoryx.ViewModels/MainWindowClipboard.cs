@@ -17,7 +17,8 @@ public partial class MainWindowViewModel
         try
         {
             var snapshot=doc.Session.Snapshot;
-            if(doc.Selection.Items.IsEmpty)return;
+            // With nothing selected the button used to do nothing at all; say what it needs.
+            if(doc.Selection.Items.IsEmpty){StatusText=Strings.StaticStudyNoBody;return;}
             copiedBodies=doc.Selection.Items.Select(i=>i.BodyId).Distinct().Select(id=>CopiedBody.From(snapshot,id,doc.Session.Assets)).ToArray();
             StatusText=string.Format(Strings.ResourceManager.GetString("CopiedBodiesFormat",Strings.Culture)??"{0} bodies copied.",copiedBodies.Count);
             PasteBodiesCommand.NotifyCanExecuteChanged();

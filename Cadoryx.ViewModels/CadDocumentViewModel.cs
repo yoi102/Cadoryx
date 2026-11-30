@@ -98,7 +98,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public bool CanChangeSelectionLevel=>!Review.HasViewportReview&&!IsViewportConstructing&&!IsDrawingDatumPickPending&&EditingFeature is null;
     private void OnReviewPropertyChanged(object? sender,PropertyChangedEventArgs e)
     {if(e.PropertyName is null or nameof(DocumentReviewViewModel.HasViewportReview))OnPropertyChanged(nameof(CanChangeSelectionLevel));}
-    private static readonly string[] StatusKeys=["ToolStatusHint","ViewportDrawingHint","ViewportProfileDrawingHint","CalculatingPreview","PreviewReadyStatus",
+    private static readonly string[] StatusKeys=["ToolStatusHint","ViewportDrawingHint","ViewportSingleStageDrawingHint","ViewportProfileDrawingHint","CalculatingPreview","PreviewReadyStatus",
         "EmptyPreviewStatus","CommittedStatus","CanceledStatus","HistoryCursorHint","LinkedSketchHint","PickProfile","EditingFeatureStatus","HistoryEditRequiresEnd",
         "UnsupportedFeatureEdit","ViewportPlaneUnavailable","ViewportDrawingReadOnly","ViewportDrawingRolledBack"];
     /// <summary>After a language change: the labels, the automatic object name and a status text that came from the resources.</summary>
@@ -117,7 +117,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public bool HasSizeY=>SizeYLabel is not null;
     public bool HasSizeZ=>SizeZLabel is not null;
     public bool HasSizeW=>SizeWLabel is not null;
-    public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":"ViewportDrawingHint",Strings.Culture)??"Click to set the dimensions.";
+    public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":ToolKind is "Sphere" or "Torus"?"ViewportSingleStageDrawingHint":"ViewportDrawingHint",Strings.Culture)??"Click to set the dimensions.";
     public event EventHandler? ViewportSettingsChanged;
     public async Task SetGridAsync(bool? visible=null,double? spacingMm=null,bool? snap=null,
         CancellationToken cancellationToken=default,DocumentCommandExpectation? expectation=null)

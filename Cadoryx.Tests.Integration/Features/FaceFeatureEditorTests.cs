@@ -25,7 +25,8 @@ public sealed class FaceFeatureEditorTests
     {
         await using var f=new Fixture();await f.Initialize();var before=f.Session.Snapshot;
         await using var editor=new FaceFeatureEditorViewModel(f.Document,f.Kernel,draft?FaceFeatureKind.Draft:FaceFeatureKind.Shell);
-        Assert.Null(editor.SelectedSource);Assert.Empty(editor.Faces);await editor.PreviewCommand.ExecuteAsync(null);Assert.False(editor.CanConfirm);
+        // The only body is the source from the start (2026-11-30); with no face picked the preview asks for faces instead of failing.
+        Assert.Same(Assert.Single(editor.Sources),editor.SelectedSource);Assert.Empty(editor.Faces);await editor.PreviewCommand.ExecuteAsync(null);Assert.False(editor.CanConfirm);Assert.Equal(editor.Hint,editor.Status);
         editor.SelectedSource=Assert.Single(editor.Sources);editor.PickExact(draft?f.Left:f.Top);
         if(draft){editor.SelectedProgram!.AngleDegrees=.05*180/Math.PI;editor.PickExact(f.Right);editor.SelectedProgram!.AngleDegrees=.1*180/Math.PI;}
         else{editor.PickExact(f.Top);Assert.Single(editor.ClosingFaces);}

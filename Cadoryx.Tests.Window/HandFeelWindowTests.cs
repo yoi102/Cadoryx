@@ -99,6 +99,22 @@ public sealed partial class EditorWindowTests
     });
 
     /// <summary>
+    /// Switching the language from the title bar while the window is open: the idle status, the command lines and the level
+    /// column of the messages already shown follow it (they stayed "Ready", "Info" and "Information" when switching to Chinese).
+    /// </summary>
+    [ViewportFact]
+    public Task SwitchingToChineseInTheWindowTranslatesTheStatusAndTheRowsAlreadyShown()=>InMainWindow(s=>s.General.CultureLcid=1033,async (window,main,_)=>
+    {
+        Assert.Equal("Ready",main.StatusText);
+        main.ChangeCultureCommand.Execute("2052");await HiddenDesktop.Settle(300);
+        Assert.Equal("就绪",main.StatusText);
+        Assert.All(main.CommandLine.Entries,e=>Assert.DoesNotMatch("^(Info|Action)$",e.KindLabel));
+        var levels=Tree(window).OfType<Cadoryx.wpf.Views.Toolboxes.MessagesToolboxView>().Single().FindName("MessagesList") is System.Windows.Controls.ItemsControl list
+            ?Tree(list).OfType<System.Windows.Controls.TextBlock>().Select(t=>t.Text).ToList():[];
+        Assert.Contains("信息",levels);Assert.DoesNotContain("Information",levels);
+    });
+
+    /// <summary>
     /// The shell editor starts on the only body (the list was empty and the 3D view blank until it was chosen) and, before
     /// a face is picked, says what to pick instead of reporting a parameter error.
     /// </summary>
@@ -152,11 +168,13 @@ public sealed partial class EditorWindowTests
         await HiddenDesktop.Settle(200);
         System.Windows.Controls.TreeViewItem? row=null;
         await Until(()=>{foreach(var r in Tree(window).OfType<System.Windows.Controls.TreeViewItem>())r.IsExpanded=true;return (row=Tree(window).OfType<System.Windows.Controls.TreeViewItem>().FirstOrDefault(r=>r.DataContext is Cadoryx.ViewModels.Toolboxes.ModelTreeItemViewModel{Name:"Small",Target:not null}))is not null;},()=>string.Join(" | ",Tree(window).OfType<System.Windows.Controls.TreeViewItem>().Select(r=>r.DataContext is Cadoryx.ViewModels.Toolboxes.ModelTreeItemViewModel m?m.Name+"/"+m.Kind+"/"+(m.Target is not null):r.DataContext?.GetType().Name)));
+        // The row has its menu before the first right click: a menu made during the opening event showed only on the second one.
+        var before=Assert.IsType<System.Windows.Controls.ContextMenu>(row!.ContextMenu);
         var inside=Tree(row!).OfType<System.Windows.Controls.TextBlock>().First(t=>t.Text=="Small");
         var opening=(System.Windows.Controls.ContextMenuEventArgs)typeof(System.Windows.Controls.ContextMenuEventArgs)
             .GetConstructor(System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance,[typeof(object),typeof(bool)])!.Invoke([inside,true]);
         opening.RoutedEvent=System.Windows.FrameworkElement.ContextMenuOpeningEvent;inside.RaiseEvent(opening);
-        var menu=Assert.IsType<System.Windows.Controls.ContextMenu>(row!.ContextMenu);
+        var menu=Assert.IsType<System.Windows.Controls.ContextMenu>(row!.ContextMenu);Assert.Same(before,menu);
         var headers=menu.Items.OfType<System.Windows.Controls.MenuItem>().Select(m=>(string)m.Header).ToArray();
         foreach(var expected in new[]{Cadoryx.Lang.Strings.Strings.ReviewFocus,Cadoryx.Lang.Strings.Strings.ReviewIsolate,Cadoryx.Lang.Strings.Strings.ReviewHide,Cadoryx.Lang.Strings.Strings.Rename,Cadoryx.Lang.Strings.Strings.Delete})
             Assert.Contains(expected,headers);

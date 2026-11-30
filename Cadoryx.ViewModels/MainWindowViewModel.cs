@@ -204,7 +204,10 @@ public partial class MainWindowViewModel : ObservableObject
         if (!int.TryParse(lcidString, out var lcid))
             return;
         CurrentCultureLCID = lcid;
+        var ready = Strings.Ready;
         _cultureSettingService.ChangeCulture(lcid);
+        // The idle status follows the language (it stayed "Ready" after switching to Chinese).
+        if (StatusText == ready) StatusText = Strings.Ready;
         RefreshLanguage();
         _applicationSettings.General.CultureLcid = lcid;
         _applicationSettingsStore.Save(_applicationSettings);

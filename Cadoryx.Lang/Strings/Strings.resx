@@ -1275,6 +1275,7 @@
   <data name="ViewportDrawingHint" xml:space="preserve">
     <value>Click a start point, move and click the base size, then move and click the height. Esc cancels.</value>
   </data>
+  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>Click the centre, then move and click to set the size. Esc cancels.</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
     <value>Click to start, move to preview the solid, then click to set the extrusion distance or revolution angle. Esc cancels.</value>
   </data>

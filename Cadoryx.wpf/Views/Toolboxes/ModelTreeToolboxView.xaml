@@ -9,6 +9,7 @@
  mc:Ignorable="d"
  d:DataContext="{d:DesignInstance Type=vm:ModelTreeToolboxViewModel}">
  <UserControl.Resources>
+        <ContextMenu x:Key="TreeRowMenu" x:Shared="False"/>
   <Style x:Key="TreeSearchAction" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
    <Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/>
    <Setter Property="Padding" Value="5"/><Setter Property="MinWidth" Value="34"/>
@@ -149,6 +150,8 @@
     <EventSetter Event="DragOver" Handler="OnTreeItemDragOver"/>
     <EventSetter Event="Drop" Handler="OnTreeItemDrop"/>
     <EventSetter Event="MouseDoubleClick" Handler="OnTreeItemDoubleClick"/>
+    <!-- Every row has its own menu from the start, filled when it opens: WPF opens only a menu it finds before ContextMenuOpening, so one made there showed on the second right click only. -->
+    <Setter Property="ContextMenu" Value="{StaticResource TreeRowMenu}"/>
     <EventSetter Event="ContextMenuOpening" Handler="OnFeatureContextMenuOpening"/>
    </Style></TreeView.ItemContainerStyle>
    <TreeView.Resources>

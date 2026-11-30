@@ -41,7 +41,7 @@ public sealed partial class ContourLocalTests
     [Fact]public async Task EditorDiscoversFullChainsRejectsDuplicatesAndSupportsExplicitTwoDistanceChamfer()
     {
         await using var f=await Fixture.Create();var before=f.Session.Snapshot;
-        await using var editor=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Chamfer);Assert.Null(editor.SelectedSource);
+        await using var editor=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Chamfer);Assert.Same(Assert.Single(editor.Sources),editor.SelectedSource);
         editor.SelectedSource=Assert.Single(editor.Sources);
         var seed=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
         var face=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);

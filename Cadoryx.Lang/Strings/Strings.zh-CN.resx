@@ -1253,6 +1253,7 @@
   <data name="ViewportDrawingHint" xml:space="preserve">
     <value>点击起点，移动并点击确定底面尺寸，再移动并点击确定高度。Esc 取消。</value>
   </data>
+  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>点击中心，移动并点击确定大小。Esc 取消。</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
     <value>点击开始，移动鼠标查看实时形体，再点击确定拉伸距离或旋转角度。Esc 取消。</value>
   </data>

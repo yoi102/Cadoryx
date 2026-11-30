@@ -135,7 +135,8 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
             if(SelectionMeasurement.Measure(snapshot,document!.Selection.Items) is not {} m)return;
             var settings=snapshot.Settings;var factor=DocumentSettings.MillimetersPerUnit(settings.DisplayUnit);
             var unit=settings.DisplayUnit switch{LengthUnit.Centimeter=>"cm",LengthUnit.Meter=>"m",LengthUnit.Inch=>"in",_=>"mm"};
-            string Number(double value)=>value.ToString("F"+settings.DecimalPlaces);
+            // A value that rounds to zero is shown as 0, not -0.000.
+        string Number(double value){var text=value.ToString("F"+settings.DecimalPlaces);return text.StartsWith('-')&&double.Parse(text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.CurrentCulture)==0?text[1..]:text;}
             string Point(Vector3d p)=>$"({Number(p.X/factor)}, {Number(p.Y/factor)}, {Number(p.Z/factor)}) {unit}";
             string R(string key)=>Strings.ResourceManager.GetString(key,Strings.Culture)!;
             Measurements.Add(new(R("MeasuredInstances"),m.BodyInstances.ToString()));

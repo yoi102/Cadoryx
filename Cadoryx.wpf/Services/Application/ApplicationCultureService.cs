@@ -17,6 +17,9 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
         I18NExtension.Culture = culture;
+        // Also set here, after the extension (set before, it sees no change and the XAML texts stay): the panels refresh
+        // their rows right after this call and must read the new language (2026-11-30).
+        Cadoryx.Lang.Strings.Strings.Culture = culture;
     }
 
     public void ChangeCulture(int lcid)
@@ -28,6 +31,9 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
         I18NExtension.Culture = culture;
+        // Also set here, after the extension (set before, it sees no change and the XAML texts stay): the panels refresh
+        // their rows right after this call and must read the new language (2026-11-30).
+        Cadoryx.Lang.Strings.Strings.Culture = culture;
     }
 
     public int GetCurrentCultureLCID()

@@ -201,8 +201,11 @@ public partial class ModelTreeToolboxView
         if(menu is not null&&(item.Target is not null||ModelTreeToolboxViewModel.IsInstanceRow(item))&&vm.Review is {} review)AddViewItems(menu,vm,review,item);
         if(menu is not null)AddRenameAndDelete(menu,vm,item);
         // The history group row, or a body in a read-only document, has nothing to offer: open no empty menu.
-        if(menu is null||menu.Items.Count==0){row.ContextMenu=null;e.Handled=true;return;}
-        row.ContextMenu=menu;
+        if(menu is null||menu.Items.Count==0){e.Handled=true;return;}
+        // Filled into the row's own menu, the one WPF is about to open (a menu set here appeared only on the second right click).
+        var shown=row.ContextMenu??=new ContextMenu();
+        shown.Items.Clear();
+        foreach(var entry in menu.Items.Cast<object>().ToList()){menu.Items.Remove(entry);shown.Items.Add(entry);}
     }
     private static void AddViewItems(ContextMenu menu,ModelTreeToolboxViewModel vm,DocumentReviewViewModel review,ModelTreeItemViewModel row)
     {
