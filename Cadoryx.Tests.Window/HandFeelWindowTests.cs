@@ -309,4 +309,52 @@ public sealed partial class EditorWindowTests
         finally{host.Dispose();window.Close();}
         Assert.Null(error);
     });
+
+    /// <summary>
+    /// Zoomed out so far that one millimetre is under two pixels, a size ball still takes a press, and the drag changes
+    /// the size by what the mouse travelled along the axis on screen.
+    /// </summary>
+    [ViewportFact]
+    public Task ASizeBallZoomedOutStillTakesThePressAndFollowsTheMouse()=>desktop.Run(async ()=>
+    {
+        Assert.True(SoftwareOpenGl.Load());
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Ball"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        var host=new OcctViewportHost(session.Assets);Exception? error=null;host.Error+=(_,e)=>error??=e;
+        var window=new System.Windows.Window{Width=640,Height=480,Content=host,ShowActivated=false};window.Show();
+        try
+        {
+            await Ready(window,host);var viewport=host.Viewport!;
+            var scene=CadScene.FromDocument(session.Snapshot);viewport.SetScene(scene);viewport.FitAll();await HiddenDesktop.Settle(50);
+            var item=Assert.Single(scene.Items);
+            var ballWorld=item.WorldTransform.Apply(new(Block.X,Block.Y/2,Block.Z/2));
+            for(int step=0;step<80&&viewport.PixelsPerMillimeter(ballWorld)>=1.5;step++)
+            {
+                var c=viewport.WorldToScreen(item.WorldTransform.Apply(new(Block.X/2,Block.Y/2,Block.Z/2)));
+                viewport.MouseWheel(-120,c.X,c.Y,0);
+            }
+            double perMillimetre=viewport.PixelsPerMillimeter(ballWorld);
+            Assert.True(perMillimetre<1.5,$"Still {perMillimetre:0.00} px/mm.");
+            viewport.SetSolidHandles(Block,item.WorldTransform);viewport.Redraw();
+            var ball=viewport.WorldToScreen(ballWorld);
+            var far=viewport.WorldToScreen(ballWorld+item.WorldTransform.Rotation.Rotate(new Vector3d(100,0,0)));
+            double pixels=Math.Sqrt(Math.Pow(far.X-ball.X,2)+Math.Pow(far.Y-ball.Y,2));
+            double ux=(far.X-ball.X)/pixels,uy=(far.Y-ball.Y)/pixels;
+            var end=(X:ball.X+(int)Math.Round(ux*30),Y:ball.Y+(int)Math.Round(uy*30));
+            double travelled=(end.X-ball.X)*ux+(end.Y-ball.Y)*uy;
+            double expected=Block.X+travelled*100/pixels;
+
+            double? last=null;bool finished=false;
+            viewport.SolidHandleChanged+=(_,c)=>{if(c.Dimension==SolidDimension.BoxX)last=c.Value;};
+            viewport.SolidHandleFinished+=(_,_)=>finished=true;
+            viewport.PointerPressed(0,ball.X,ball.Y,0);
+            viewport.PointerMoved(end.X,end.Y,1,0);
+            viewport.PointerReleased(0,end.X,end.Y,0);
+            Assert.True(finished,"A press on the zoomed-out ball did not take the size handle.");
+            Assert.NotNull(last);
+            Assert.True(Math.Abs(last!.Value-expected)<expected*0.03,$"Size {last:0.00}, expected {expected:0.00}.");
+        }
+        finally{host.Dispose();window.Close();}
+        Assert.Null(error);
+    });
 }

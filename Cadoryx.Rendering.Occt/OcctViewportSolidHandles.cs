@@ -14,7 +14,10 @@ public sealed partial class OcctViewport
     private static readonly ViewerColor SolidHandleColor=new(1,0.58,0.08),SolidHandleHoverColor=new(1,0.8,0.5);
     /// <summary>Ball radius and catch radius of a size handle, in device-independent pixels.</summary>
     private const double SolidHandleRadius=8,SolidHandleCatch=14;
+    /// <summary>Screen length (pixels) of the axis stretch a drag follows, and the shortest one still dragged rather than seen end-on.</summary>
+    private const double SolidHandleAxisPixels=100,SolidHandleEndOn=10;
     private (int X,int Y) dragHandlePixel,dragAxisPixel;
+    private double dragAxisUnits=1;
     private int dragStartX,dragStartY;
     private double lastDragValue;
     private GeometryRecipe? solidHandleRecipe;
@@ -45,6 +48,8 @@ public sealed partial class OcctViewport
                         handle.WorldPoint.X,handle.WorldPoint.Y,handle.WorldPoint.Z));
                     presentation.SetTransform(transform);
                     presentation.SetColor(SolidHandleColor);
+                    // A ball, not the wireframe default: that draws only the sphere's seam, a faint ring.
+                    presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
                     presentation.SetOverlay(true);
                     presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE); // Sphere has no edges; model picking stays intact.
                 }
@@ -93,12 +98,25 @@ public sealed partial class OcctViewport
             double distance=Math.Sqrt(Math.Pow(point.X-x,2)+Math.Pow(point.Y-y,2));
             double reach=onBall?BallPixels(i)+1:SolidHandleCatch*HandleScale;
             if(distance>reach||distance>=bestDistance)continue;
-            var axis=WorldToScreen(handle.WorldPoint+handle.WorldAxis);
+            var (axis,_)=ScreenAxis(handle);
             double dx=axis.X-point.X,dy=axis.Y-point.Y;
-            if(dx*dx+dy*dy<4)continue;
+            if(dx*dx+dy*dy<SolidHandleEndOn*SolidHandleEndOn)continue;
             best=i;bestDistance=distance;
         }
         return best;
+    }
+
+    /// <summary>
+    /// The screen point a stretch of the handle's axis reaches, about <see cref="SolidHandleAxisPixels"/> long when seen
+    /// side-on, and how many value units (axis vectors) that stretch spans. A single axis vector (1 mm for a length)
+    /// rounds to a pixel or two once the camera is zoomed out, which made every handle look end-on and its drag coarse.
+    /// </summary>
+    private ((int X,int Y) Pixel,double Units) ScreenAxis(SolidDimensionHandle handle)
+    {
+        double perMillimetre=PixelsPerMillimeter(handle.WorldPoint),length=handle.WorldAxis.Length;
+        double units=SolidHandleAxisPixels/(perMillimetre*length);
+        if(!double.IsFinite(units)||units<=0)units=1;
+        return (WorldToScreen(handle.WorldPoint+handle.WorldAxis*units),units);
     }
 
     private double BallPixels(int index)
@@ -124,9 +142,9 @@ public sealed partial class OcctViewport
         if(index<0)return false;
         var handle=solidHandles[index].Handle;
         var point=WorldToScreen(handle.WorldPoint);
-        var axis=WorldToScreen(handle.WorldPoint+handle.WorldAxis);
+        var (axis,units)=ScreenAxis(handle);
         SetSolidHandleHover(index);
-        draggingSolidHandle=handle;dragHandlePixel=point;dragAxisPixel=axis;
+        draggingSolidHandle=handle;dragHandlePixel=point;dragAxisPixel=axis;dragAxisUnits=units;
         dragStartX=x;dragStartY=y;lastDragValue=handle.Value;
         return true;
     }
@@ -135,7 +153,7 @@ public sealed partial class OcctViewport
     {
         if(draggingSolidHandle is not {} handle)return;
         double value=SolidDimensionHandles.DragValue(handle.Value,dragStartX,dragStartY,x,y,
-            dragHandlePixel,dragAxisPixel);
+            dragHandlePixel,dragAxisPixel,axisUnits:dragAxisUnits);
         if(handle.Dimension==SolidDimension.RevolveAngle)value=Math.Clamp(value,0.001,Math.PI*2);
         if(Math.Abs(value-lastDragValue)<1e-7)return;
         lastDragValue=value;

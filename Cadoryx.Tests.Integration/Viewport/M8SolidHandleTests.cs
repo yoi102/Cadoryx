@@ -28,6 +28,9 @@ public sealed class M8SolidHandleTests
         Assert.Equal(15,SolidDimensionHandles.DragValue(10,10,20,20,20,(10,20),(12,20)),10);
         Assert.Equal(20,SolidDimensionHandles.DragValue(10,10,20,20,20,(10,20),(12,20),10),10);
         Assert.Throws<ArgumentOutOfRangeException>(()=>SolidDimensionHandles.DragValue(10,0,0,5,5,(0,0),(0,0)));
+        // A 100 px stretch spanning 50 axis units: 10 px along it is 5 units.
+        Assert.Equal(15,SolidDimensionHandles.DragValue(10,10,20,20,20,(10,20),(110,20),axisUnits:50),10);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>SolidDimensionHandles.DragValue(10,10,20,20,20,(10,20),(110,20),axisUnits:0));
         var cylinder=new CylinderRecipe(7,12,RigidTransform3d.Identity);
         Assert.Equal([SolidDimension.CylinderRadius,SolidDimension.CylinderHeight],
             SolidDimensionHandles.Describe(cylinder,RigidTransform3d.Identity).Select(h=>h.Dimension));

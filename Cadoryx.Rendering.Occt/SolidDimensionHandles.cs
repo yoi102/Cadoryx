@@ -84,14 +84,16 @@ public static class SolidDimensionHandles
         return [at(SolidDimension.RevolveAngle,point,tangent,angle)];
     }
 
+    /// <param name="axisUnits">How many value units the stretch from the handle to <paramref name="axisPixel"/> spans: one per handle axis vector.</param>
     public static double DragValue(double initial,int startX,int startY,int x,int y,
-        (int X,int Y) handlePixel,(int X,int Y) axisPixel,double? snapSpacing=null)
+        (int X,int Y) handlePixel,(int X,int Y) axisPixel,double? snapSpacing=null,double axisUnits=1)
     {
         double dx=axisPixel.X-handlePixel.X,dy=axisPixel.Y-handlePixel.Y;
         double length2=dx*dx+dy*dy;
         if(!double.IsFinite(initial)||initial<=0||length2<4||!double.IsFinite(length2))
             throw new ArgumentOutOfRangeException(nameof(axisPixel));
-        double value=initial+((x-startX)*dx+(y-startY)*dy)/length2;
+        if(!double.IsFinite(axisUnits)||axisUnits<=0)throw new ArgumentOutOfRangeException(nameof(axisUnits));
+        double value=initial+axisUnits*((x-startX)*dx+(y-startY)*dy)/length2;
         if(snapSpacing is {} spacing)
         {
             if(!double.IsFinite(spacing)||spacing<=0)throw new ArgumentOutOfRangeException(nameof(snapSpacing));
