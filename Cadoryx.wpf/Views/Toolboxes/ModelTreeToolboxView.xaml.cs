@@ -197,10 +197,27 @@ public partial class ModelTreeToolboxView
             array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
         }
         else if(item.Target is not null||item.Branch is not null)menu=new ContextMenu();
+        // A body or an instance gets what the viewport menu offers for it: focus, isolate, hide, show all (2026-11-30).
+        if(menu is not null&&(item.Target is not null||ModelTreeToolboxViewModel.IsInstanceRow(item))&&vm.Review is {} review)AddViewItems(menu,vm,review,item);
         if(menu is not null)AddRenameAndDelete(menu,vm,item);
         // The history group row, or a body in a read-only document, has nothing to offer: open no empty menu.
         if(menu is null||menu.Items.Count==0){row.ContextMenu=null;e.Handled=true;return;}
         row.ContextMenu=menu;
+    }
+    private static void AddViewItems(ContextMenu menu,ModelTreeToolboxViewModel vm,DocumentReviewViewModel review,ModelTreeItemViewModel row)
+    {
+        if(menu.Items.Count>0)menu.Items.Add(new Separator());
+        // Each acts on the row clicked, which becomes the selection first.
+        void Add(string header,CommunityToolkit.Mvvm.Input.IRelayCommand command)
+        {
+            var item=new MenuItem{Header=header};
+            item.Click+=(_,_)=>{vm.Select(row);if(command.CanExecute(null))command.Execute(null);};menu.Items.Add(item);
+        }
+        Add(Strings.ReviewFocus,review.FocusCommand);Add(Strings.ReviewIsolate,review.IsolateCommand);Add(Strings.ReviewHide,review.HideCommand);
+        if(review.ShowAllCommand.CanExecute(null))
+        {
+            var all=new MenuItem{Header=Strings.ReviewShowAll};all.Click+=(_,_)=>review.ShowAllCommand.Execute(null);menu.Items.Add(all);
+        }
     }
     private static void AddRenameAndDelete(ContextMenu menu,ModelTreeToolboxViewModel vm,ModelTreeItemViewModel row)
     {

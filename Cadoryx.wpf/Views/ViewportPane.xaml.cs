@@ -32,6 +32,19 @@ public partial class ViewportPane
     private OcctViewportHost? host;
     private CadDocumentViewModel? document;
     private long lastGhostTick;
+    private DispatcherTimer? ghostTimer;
+    private (Cadoryx.Db.Features.GeometryRecipe? Ghost,RigidTransform3d Transform,OcctViewport Viewport)? pendingGhost;
+    private void OnGhostTimer(object? sender,EventArgs e)
+    {
+        var pending=pendingGhost;StopGhostTimer();
+        if(pending is not {} p||document?.IsViewportConstructing!=true||!ReferenceEquals(host?.Viewport,p.Viewport))return;
+        Guard(()=>p.Viewport.SetConstructionGhost(p.Ghost,p.Transform));lastGhostTick=Environment.TickCount64;
+    }
+    private void StopGhostTimer()
+    {
+        if(ghostTimer is {} timer){timer.Stop();timer.Tick-=OnGhostTimer;ghostTimer=null;}
+        pendingGhost=null;
+    }
     private DispatcherTimer? cameraTimer;
     private Stopwatch? cameraClock;
     private CadCamera? cameraFrom,cameraTo;
@@ -244,7 +257,7 @@ public partial class ViewportPane
     private void OnDocumentDetaching(object? sender,EventArgs e)=>Detach();
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
     private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();}});
-    private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
+    private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();StopGhostTimer();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
     private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnFit(object? sender,EventArgs e){if(IsActive)Guard(()=>{if(host?.Viewport is {} viewport)StartCameraAnimation(viewport.CaptureFitTarget());});}
@@ -733,6 +746,7 @@ public partial class ViewportPane
            nameof(CadDocumentViewModel.IsViewportSketching)&&document?.IsViewportSketching!=true)
             Guard(()=>host?.Viewport?.SetSketchOverlay([]));
         if(e.PropertyName!=nameof(CadDocumentViewModel.IsViewportConstructing))return;
+        StopGhostTimer();
         if(document?.IsViewportConstructing==true)lastGhostTick=0;
         Guard(()=>host?.Viewport?.SetConstructionMode(document?.IsViewportConstructing==true));
         Guard(RefreshSolidHandles);
@@ -763,11 +777,24 @@ public partial class ViewportPane
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable",Cadoryx.Lang.Strings.Strings.Culture)??"Switch to a top or axonometric view.";return;}
             if(!hit)point=vm.WorkPlaneSettings.Origin;
             var update=vm.ConstructionPointer(point,sample.X,sample.Y,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings),sample.Click);
-            if(sample.Click||Environment.TickCount64-lastGhostTick>=40)
+            long since=Environment.TickCount64-lastGhostTick;
+            if(sample.Click||since>=40)
             {
+                StopGhostTimer();
                 viewport.SetConstructionGhost(update.Ghost,vm.ConstructionOccurrenceTransform);
                 // A click starts the next construction stage; its first move must not inherit this frame's throttle.
                 lastGhostTick=sample.Click?0:Environment.TickCount64;
+            }
+            else
+            {
+                // A move inside the throttle is drawn when it ends: otherwise a mouse that stops there leaves the ghost
+                // behind the cursor, and the body made by the click appears where the ghost was not (2026-11-30).
+                pendingGhost=(update.Ghost,vm.ConstructionOccurrenceTransform,viewport);
+                if(ghostTimer is null)
+                {
+                    ghostTimer=new DispatcherTimer(DispatcherPriority.Render,Dispatcher){Interval=TimeSpan.FromMilliseconds(Math.Max(1,40-since))};
+                    ghostTimer.Tick+=OnGhostTimer;ghostTimer.Start();
+                }
             }
             if(update.PreviewNow)
             {

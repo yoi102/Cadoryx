@@ -354,9 +354,11 @@ public sealed partial class OcctViewport : ICadViewport
         foreach(var (shape,_) in originShapes)DisposeOwnedResource(shape,ref failure);originShapes.Clear();
         ThrowCleanupFailure(failure);
     }
+    /// <summary>The recipe of the construction ghost now shown, or null.</summary>
+    public GeometryRecipe? ConstructionGhostRecipe {get;private set;}
     public void SetConstructionGhost(GeometryRecipe? recipe,RigidTransform3d? occurrence=null)
     {
-        recipe?.Validate();
+        recipe?.Validate();ConstructionGhostRecipe=recipe;
         try
         {
             if(recipe is null)

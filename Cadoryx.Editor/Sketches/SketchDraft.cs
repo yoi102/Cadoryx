@@ -116,6 +116,8 @@ public sealed partial class SketchDraft(CadSketch initial,IExactSketchExpression
             new OffsetXConstraint(SketchConstraintId.New(),p[0].Id,p[1].Id,max.X-min.X),new OffsetYConstraint(SketchConstraintId.New(),p[0].Id,p[3].Id,max.Y-min.Y)]};
     });
     public void MovePoint(SketchEntityId id,Point2d position)=>Change(s=>s with{Points=s.Points.Select(p=>p.Id==id?p with{Position=position}:p).ToImmutableArray()});
+    /// <summary>Takes the geometry a drag solved, in one step that undo takes back whole; the relations stay as they are.</summary>
+    public void UseDragged(CadSketch solved)=>Change(s=>solved with{Constraints=s.Constraints,Revision=s.Revision});
     public void TrimLine(SketchEntityId id,Point2d click)=>Change(s=>SketchLineEditing.Trim(s,id,click));
     public void ExtendLine(SketchEntityId id,Point2d click)=>Change(s=>SketchLineEditing.Extend(s,id,click));
     public void TrimCurve(SketchEntityId id,Point2d click)=>Change(s=>SketchCurveEditing.Trim(s,id,click));

@@ -201,6 +201,34 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         ex.Data["SketchCurve.Message"] is string curveKey?Strings.ResourceManager.GetString(curveKey,Strings.Culture)??ex.Message:
         ex.Data["SketchContact.Message"] is string contactKey?Strings.ResourceManager.GetString(contactKey,Strings.Culture)??ex.Message:CadMessageText.Of(ex);
     public void MovePoint(SketchEntityId point,Point2d position)=>Mutate(d=>d.MovePoint(point,position));
+    /// <summary>
+    /// The sketch solved with <paramref name="point"/> dragged to <paramref name="position"/>: the point is held there while the
+    /// rest follows its relations, as in other sketchers. Solved freely, the point was moved back as much as its neighbours
+    /// moved forward, so a rectangle corner dragged 10 mm ended 5 mm away (2026-11-30). A point its relations do not let go
+    /// there is solved freely instead. A drag shows this while the mouse moves and the release keeps it. Null when it does not solve.
+    /// </summary>
+    public async Task<CadSketch?> SolveDragAsync(SketchEntityId point,Point2d position,CancellationToken token)
+    {
+        var moved=Sketch with{Points=Sketch.Points.Select(p=>p.Id==point?p with{Position=position}:p).ToImmutableArray()};
+        try
+        {
+            var held=moved with{Constraints=moved.Constraints.Add(new FixPointConstraint(SketchConstraintId.New(),point,position))};
+            var report=await solver.SolveAsync(held,null,token);
+            if(report.Succeeded&&report.Solution is {} solution)return solution with{Constraints=moved.Constraints};
+            report=await solver.SolveAsync(moved,null,token);
+            return report.Succeeded?report.Solution:null;
+        }
+        catch(OperationCanceledException){throw;}
+        catch(Exception){return null;}
+    }
+    /// <summary>Ends a drag of <paramref name="point"/> at <paramref name="position"/> with the geometry the drag showed, then previews.</summary>
+    public async Task DragPointAsync(SketchEntityId point,Point2d position)
+    {
+        if(!CanEdit)return;
+        var solved=await SolveDragAsync(point,position,CancellationToken.None);
+        if(solved is not null)Mutate(d=>d.UseDragged(solved));else MovePoint(point,position);
+        await PreviewCommand.ExecuteAsync(null);
+    }
     [RelayCommand] private void ApplyFillet()
     {
         var before=Sketch;

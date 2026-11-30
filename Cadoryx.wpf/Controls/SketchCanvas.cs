@@ -30,6 +30,10 @@ public sealed class SketchCanvas:FrameworkElement
     private SketchEntityId? splineStartId;
     private SketchEntityId? dragging;
     private Point2d? draggedPosition;
+    // While a point is dragged, the sketch solved with it at the latest position: the rest follows as it will on release.
+    private CadSketch? dragSolution;
+    private CancellationTokenSource? dragSolve;
+    private bool dragSolving,dragQueued;
     private SketchEntityId? resizingCircle;
     private double? resizedRadius;
     private Point pointer;
@@ -89,7 +93,8 @@ public sealed class SketchCanvas:FrameworkElement
             for(double y=((offset.Y%pixel)+pixel)%pixel;y<ActualHeight;y+=pixel)dc.DrawLine(grid,new(0,y),new(ActualWidth,y));
         }
         dc.DrawLine(new(Brushes.IndianRed,1),new(0,offset.Y),new(ActualWidth,offset.Y));dc.DrawLine(new(Brushes.SeaGreen,1),new(offset.X,0),new(offset.X,ActualHeight));
-        var s=editor.Sketch;var points=s.Points.ToDictionary(p=>p.Id,p=>p.Id==dragging&&draggedPosition is {} pos?pos:p.Position);
+        var solvedDrag=dragging is not null?dragSolution:null;
+        var s=solvedDrag??editor.Sketch;var points=s.Points.ToDictionary(p=>p.Id,p=>solvedDrag is null&&p.Id==dragging&&draggedPosition is {} pos?pos:p.Position);
         if(!ReferenceEquals(mixedCacheSketch,s))
         {
             mixedCacheSketch=s;
@@ -454,9 +459,15 @@ public sealed class SketchCanvas:FrameworkElement
     }
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        base.OnMouseMove(e);pointer=e.GetPosition(this);
+        base.OnMouseMove(e);PointerMoved(e.GetPosition(this));
+    }
+    /// <summary>The sketch a drag shows at the moment: solved for the latest position, or null before the first solve and when not dragging.</summary>
+    internal CadSketch? DragShown=>dragging is not null?dragSolution:null;
+    internal void PointerMoved(Point position)
+    {
+        pointer=position;
         if(panning){offset+=pointer-panStart;panStart=pointer;}
-        else if(dragging is not null){draggedPosition=SnapPoint(pointer).Position;}
+        else if(dragging is not null){draggedPosition=SnapPoint(pointer).Position;SolveDrag();}
         else if(resizingCircle is {} id&&editor is {} vm)
         {
             var circle=vm.Sketch.Circles.Single(c=>c.Id==id);
@@ -471,9 +482,12 @@ public sealed class SketchCanvas:FrameworkElement
     }
     protected override async void OnMouseUp(MouseButtonEventArgs e)
     {
-        base.OnMouseUp(e);
-        if(e.ChangedButton==MouseButton.Middle){panning=false;ReleaseMouseCapture();return;}
-        if(e.ChangedButton==MouseButton.Left&&resizingCircle is {} circle)
+        base.OnMouseUp(e);await PointerReleased(e.ChangedButton);
+    }
+    internal async Task PointerReleased(MouseButton button)
+    {
+        if(button==MouseButton.Middle){panning=false;ReleaseMouseCapture();return;}
+        if(button==MouseButton.Left&&resizingCircle is {} circle)
         {
             var radius=resizedRadius;resizingCircle=null;resizedRadius=null;ReleaseMouseCapture();
             if(radius is {} value&&editor is {CanEdit:true})
@@ -482,25 +496,48 @@ public sealed class SketchCanvas:FrameworkElement
             }
             InvalidateVisual();return;
         }
-        if(e.ChangedButton==MouseButton.Left&&dragging is {} point)
+        if(button==MouseButton.Left&&dragging is {} point)
         {
-            var position=draggedPosition;dragging=null;draggedPosition=null;ReleaseMouseCapture();
+            var position=draggedPosition;dragging=null;draggedPosition=null;EndDragSolve();ReleaseMouseCapture();
             if(position is {} value&&editor is {CanEdit:true})
             {
-                try{editor.MovePoint(point,value);await editor.PreviewCommand.ExecuteAsync(null);}
+                try{await editor.DragPointAsync(point,value);}
                 catch(CadValidationException ex){editor.Status=Cadoryx.ViewModels.CadMessageText.Of(ex);}
             }
         }
     }
-    protected override void OnLostMouseCapture(MouseEventArgs e){base.OnLostMouseCapture(e);dragging=null;draggedPosition=null;resizingCircle=null;resizedRadius=null;panning=false;InvalidateVisual();}
+    protected override void OnLostMouseCapture(MouseEventArgs e){base.OnLostMouseCapture(e);dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;InvalidateVisual();}
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);var at=e.GetPosition(this);var before=ToWorld(at);scale=Math.Clamp(scale*Math.Pow(1.15,e.Delta/120d),0.01,5000);
         offset=new(at.X-before.X*scale,at.Y+before.Y*scale);InvalidateVisual();e.Handled=true;
     }
+    /// <summary>Solves the dragged sketch for the latest pointer position, one solve at a time; moves during a solve only update the position it takes next.</summary>
+    private async void SolveDrag()
+    {
+        if(dragSolving){dragQueued=true;return;}
+        if(dragging is not {} point||editor is not {} vm)return;
+        dragSolving=true;
+        try
+        {
+            do
+            {
+                dragQueued=false;
+                if(dragging!=point||draggedPosition is not {} target)break;
+                var cancel=new CancellationTokenSource();dragSolve=cancel;
+                var solved=await vm.SolveDragAsync(point,target,cancel.Token);
+                if(cancel.IsCancellationRequested||dragging!=point)break;
+                dragSolution=solved;InvalidateVisual();
+            }
+            while(dragQueued);
+        }
+        catch(OperationCanceledException){}
+        finally{dragSolving=false;}
+    }
+    private void EndDragSolve(){dragSolve?.Cancel();dragSolve=null;dragSolution=null;dragQueued=false;}
     public bool CancelGesture()
     {
-        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;resizingCircle=null;resizedRadius=null;panning=false;
+        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;
         if(IsMouseCaptured)ReleaseMouseCapture();InvalidateVisual();return active;
     }
 }

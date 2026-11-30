@@ -404,6 +404,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         document.EditFeature(id);
         return true;
     }
+    /// <summary>The focus, isolate and hide commands of the bound document, offered on body and instance rows as in the viewport menu.</summary>
+    public DocumentReviewViewModel? Review=>document?.Review;
     public void Select(ModelTreeItemViewModel item)
     {
         bool programmatic=ReferenceEquals(item,revealedRow);revealedRow=null;
