@@ -174,10 +174,17 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
         hwnd=Native.CreateWindowEx(0,ClassName,"",0x40000000|0x10000000|0x04000000|0x02000000,0,0,1,1,parent.Handle,0,Native.GetModuleHandle(null),0);
         if(hwnd==0)throw new Win32Exception(Marshal.GetLastPInvokeError());
         Hosts.Add(hwnd,this);
-        try{Viewport=new(hwnd,assets);Viewport.Resize();}
+        try{Viewport=new(hwnd,assets);Viewport.HandleScale=System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX;Viewport.Resize();}
         catch{Hosts.Remove(hwnd);Native.DestroyWindow(hwnd);hwnd=0;throw;}
         if(suspended)Native.ShowWindow(hwnd,0);
         Dispatcher.BeginInvoke(()=>{if(Viewport is not null)Ready?.Invoke(this,EventArgs.Empty);});return new(this,hwnd);
+    }
+    /// <summary>Moving to a monitor with another scale redraws the gizmo and size handles at that scale.</summary>
+    protected override void OnDpiChanged(System.Windows.DpiScale oldDpi,System.Windows.DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi,newDpi);
+        try{if(Viewport is {} viewport)viewport.HandleScale=newDpi.DpiScaleX;}
+        catch(Exception error){Error?.Invoke(this,error);}
     }
     protected override void DestroyWindowCore(HandleRef handle)
     {

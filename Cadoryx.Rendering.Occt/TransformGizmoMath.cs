@@ -46,10 +46,11 @@ public readonly record struct GizmoFrame(Vector3d X,Vector3d Y,Vector3d Z)
 /// </summary>
 public static class TransformGizmoMath
 {
-    public const double ArrowLength=92,ShaftLength=72,ConeRadius=6;
-    public const double ArcRadius=56,KnobRadius=7,PlaneHandleHalf=5,CenterRadius=8;
+    // Sizes in device-independent pixels (1/96 inch); the viewer multiplies them by the display scale.
+    public const double ArrowLength=124,ShaftLength=98,ConeRadius=9;
+    public const double ArcRadius=76,KnobRadius=9,PlaneHandleHalf=7,CenterRadius=10;
     /// <summary>Pixel tolerance for the thin parts (shafts and arcs).</summary>
-    public const double LineTolerance=6;
+    public const double LineTolerance=8;
     public const int ArcSamples=24;
 
     public static Vector3d Axis(int axis)=>axis switch{0=>new(1,0,0),1=>new(0,1,0),2=>new(0,0,1),
@@ -66,14 +67,17 @@ public static class TransformGizmoMath
 
     /// <summary>
     /// Finds the part under the mouse. <paramref name="project"/> maps a gizmo-local offset (in pixels) to screen pixels.
-    /// Round handles win over the thin shafts and arcs they sit on.
+    /// Round handles win over the thin shafts and arcs they sit on. <paramref name="scale"/> is the display scale the
+    /// gizmo is drawn at (device pixels per device-independent pixel); it widens the tolerances to match.
     /// </summary>
-    public static TransformGizmoPart? Hit(Func<Vector3d,(double X,double Y)> project,(double X,double Y) mouse)
+    public static TransformGizmoPart? Hit(Func<Vector3d,(double X,double Y)> project,(double X,double Y) mouse,double scale=1)
     {
         ArgumentNullException.ThrowIfNull(project);
+        if(!double.IsFinite(scale)||scale<=0)throw new ArgumentOutOfRangeException(nameof(scale));
         TransformGizmoPart? best=null;double bestScore=double.PositiveInfinity;
         void Consider(TransformGizmoPart part,double distance,double tolerance,double priority)
         {
+            tolerance*=scale;
             if(distance>tolerance)return;
             double score=distance/tolerance+priority;
             if(score<bestScore){bestScore=score;best=part;}

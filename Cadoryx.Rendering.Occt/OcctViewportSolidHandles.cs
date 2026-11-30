@@ -10,6 +10,10 @@ public sealed partial class OcctViewport
 {
     private readonly List<(SolidDimensionHandle Handle,Shape Shape,ViewerPresentation Presentation)> solidHandles=[];
     private SolidDimensionHandle? draggingSolidHandle;
+    private int hoveredSolidHandle=-1;
+    private static readonly ViewerColor SolidHandleColor=new(1,0.58,0.08),SolidHandleHoverColor=new(1,0.8,0.5);
+    /// <summary>Ball radius and catch radius of a size handle, in device-independent pixels.</summary>
+    private const double SolidHandleRadius=8,SolidHandleCatch=14;
     private (int X,int Y) dragHandlePixel,dragAxisPixel;
     private int dragStartX,dragStartY;
     private double lastDragValue;
@@ -31,7 +35,7 @@ public sealed partial class OcctViewport
         {
             foreach(var handle in handles)
             {
-                using var shapeMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(8/PixelsPerMillimeter(handle.WorldPoint),0.5,8));
+                using var shapeMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(SolidHandleRadius*HandleScale/PixelsPerMillimeter(handle.WorldPoint),0.5,8*HandleScale));
                 var shape=shapeMaker.Shape();
                 ViewerPresentation? presentation=null;
                 try
@@ -40,7 +44,7 @@ public sealed partial class OcctViewport
                     using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(
                         handle.WorldPoint.X,handle.WorldPoint.Y,handle.WorldPoint.Z));
                     presentation.SetTransform(transform);
-                    presentation.SetColor(new(1,0.58,0.08));
+                    presentation.SetColor(SolidHandleColor);
                     presentation.SetOverlay(true);
                     presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE); // Sphere has no edges; model picking stays intact.
                 }
@@ -56,7 +60,7 @@ public sealed partial class OcctViewport
     {
         Exception? failure=null;
         foreach(var (_,shape,presentation) in solidHandles){DisposeOwnedResource(presentation,ref failure);DisposeOwnedResource(shape,ref failure);}
-        solidHandles.Clear();solidHandleRecipe=null;
+        solidHandles.Clear();solidHandleRecipe=null;hoveredSolidHandle=-1;
         if(!disposed)RunCleanup(viewer.Redraw,ref failure);
         ThrowCleanupFailure(failure);
     }
@@ -74,20 +78,57 @@ public sealed partial class OcctViewport
         viewer.Redraw();
     }
 
-    private bool TryStartSolidHandle(int x,int y)
+    /// <summary>
+    /// The nearest size handle within reach of the point, or -1: with <paramref name="onBall"/> only where its ball is
+    /// drawn, otherwise within the wider catch radius. A handle whose axis is seen end-on is never reached, which
+    /// leaves camera navigation available there.
+    /// </summary>
+    private int SolidHandleAt(int x,int y,bool onBall)
     {
-        foreach(var (handle,_,_) in solidHandles)
+        int best=-1;double bestDistance=double.PositiveInfinity;
+        for(int i=0;i<solidHandles.Count;i++)
         {
+            var handle=solidHandles[i].Handle;
             var point=WorldToScreen(handle.WorldPoint);
-            if(Math.Pow(point.X-x,2)+Math.Pow(point.Y-y,2)>14*14)continue;
+            double distance=Math.Sqrt(Math.Pow(point.X-x,2)+Math.Pow(point.Y-y,2));
+            double reach=onBall?BallPixels(i)+1:SolidHandleCatch*HandleScale;
+            if(distance>reach||distance>=bestDistance)continue;
             var axis=WorldToScreen(handle.WorldPoint+handle.WorldAxis);
             double dx=axis.X-point.X,dy=axis.Y-point.Y;
-            if(dx*dx+dy*dy<4)continue; // Axis is edge-on; leave camera navigation available.
-            draggingSolidHandle=handle;dragHandlePixel=point;dragAxisPixel=axis;
-            dragStartX=x;dragStartY=y;lastDragValue=handle.Value;
-            return true;
+            if(dx*dx+dy*dy<4)continue;
+            best=i;bestDistance=distance;
         }
-        return false;
+        return best;
+    }
+
+    private double BallPixels(int index)
+    {
+        var (handle,shape,_)=solidHandles[index];
+        var box=shape.GetBoundingBox();
+        return (box.Maximum.X-box.Minimum.X)*PixelsPerMillimeter(handle.WorldPoint)/2;
+    }
+
+    /// <summary>Brightens one size ball (-1: none); returns true when the highlight changed.</summary>
+    private bool SetSolidHandleHover(int index)
+    {
+        if(index==hoveredSolidHandle)return false;
+        if(hoveredSolidHandle>=0&&hoveredSolidHandle<solidHandles.Count)solidHandles[hoveredSolidHandle].Presentation.SetColor(SolidHandleColor);
+        hoveredSolidHandle=index;
+        if(index>=0)solidHandles[index].Presentation.SetColor(SolidHandleHoverColor);
+        return true;
+    }
+
+    private bool TryStartSolidHandle(int x,int y,bool onBall)
+    {
+        int index=SolidHandleAt(x,y,onBall);
+        if(index<0)return false;
+        var handle=solidHandles[index].Handle;
+        var point=WorldToScreen(handle.WorldPoint);
+        var axis=WorldToScreen(handle.WorldPoint+handle.WorldAxis);
+        SetSolidHandleHover(index);
+        draggingSolidHandle=handle;dragHandlePixel=point;dragAxisPixel=axis;
+        dragStartX=x;dragStartY=y;lastDragValue=handle.Value;
+        return true;
     }
 
     private void MoveSolidHandle(int x,int y)

@@ -909,6 +909,24 @@ public sealed partial class OcctViewport : ICadViewport
         viewer.Redraw();CacheGraphicsState();
     }
     public bool HasPointerCapture=>pressedButtons!=0;
+    private double handleScale=1;
+    /// <summary>
+    /// Device pixels per device-independent pixel of the window (1 at 96 dpi). The gizmo, the size balls and their
+    /// catch areas are sized in device-independent pixels and drawn at this scale; changing it redraws them.
+    /// </summary>
+    public double HandleScale
+    {
+        get=>handleScale;
+        set
+        {
+            if(!double.IsFinite(value)||value<=0)throw new ArgumentOutOfRangeException(nameof(value));
+            if(Math.Abs(value-handleScale)<1e-9)return;
+            handleScale=value;
+            if(dragOccurrence is not null||draggingSolidHandle is not null)return; // Picked up by the next refresh.
+            if(solidHandleRecipe is {} recipe)SetSolidHandles(recipe,solidHandleOccurrence);
+            if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation);
+        }
+    }
     public void PointerMoved(int x,int y,int buttons,int modifiers)
     {
         lastX=x;lastY=y;
@@ -918,7 +936,7 @@ public sealed partial class OcctViewport : ICadViewport
         if(cubeClick){viewer.MoveTo(x,y);UpdateCubeHover(x,y);return;}
         if(constructing&&(buttons&6)==0){ConstructionPointer?.Invoke(this,(x,y,false));UpdateCubeHover(x,y);return;}
         if(Math.Abs(x-pressX)>2||Math.Abs(y-pressY)>2)selectionClick=false;
-        if(buttons==0&&UpdateTransformGizmoHover(x,y))viewer.Redraw();
+        if(buttons==0&&UpdateHandleHover(x,y))viewer.Redraw();
         var navigationButtons=buttons&pressedButtons;
         if(highlightWhileHover||navigationButtons!=0)
             viewer.Input.PointerMoved(x,y,(ViewerPointerButtons)navigationButtons,(ViewerModifierKeys)modifiers);
@@ -938,9 +956,9 @@ public sealed partial class OcctViewport : ICadViewport
         {cubeClick=true;pressX=x;pressY=y;selectionClick=true;return;}
         if(button==0&&reviewSectionInteraction&&modifiers==0&&TryStartReviewSection(x,y))
         {selectionClick=false;return;}
-        if(button==0&&!constructing&&!reviewMeasurementInteraction&&modifiers==0&&TryStartSolidHandle(x,y))
-        {selectionClick=false;return;}
-        if(button==0&&!constructing&&!reviewMeasurementInteraction&&modifiers==0&&TryStartOccurrenceHandle(x,y))
+        // A size ball under the mouse, then a gizmo part, then the ball's wider catch area (see HandleAt).
+        if(button==0&&!constructing&&!reviewMeasurementInteraction&&modifiers==0&&
+            (TryStartSolidHandle(x,y,true)||TryStartOccurrenceHandle(x,y)||TryStartSolidHandle(x,y,false)))
         {selectionClick=false;return;}
         if(constructing&&button==0){ConstructionPressed?.Invoke(this,(x,y));return;}
         pressX=x;pressY=y;selectionClick=button==0;

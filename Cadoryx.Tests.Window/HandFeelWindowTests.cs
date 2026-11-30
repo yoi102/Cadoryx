@@ -233,4 +233,80 @@ public sealed partial class EditorWindowTests
         finally{host.Dispose();window.Close();}
         Assert.Null(error);
     });
+
+    /// <summary>
+    /// A size ball sits on the face center, which lies on the gizmo arrow of the same axis. A press on the ball resizes,
+    /// a press on the arrow beside it moves, and the hover shows which of the two a press would take.
+    /// </summary>
+    [ViewportFact]
+    public Task ASizeBallOnTheGizmoArrowAndTheArrowBesideItEachTakeTheirOwnPress()=>desktop.Run(async ()=>
+    {
+        Assert.True(SoftwareOpenGl.Load());
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Gizmo"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        var host=new OcctViewportHost(session.Assets);Exception? error=null;host.Error+=(_,e)=>error??=e;
+        var window=new System.Windows.Window{Width=640,Height=480,Content=host,ShowActivated=false};window.Show();
+        try
+        {
+            await Ready(window,host);var viewport=host.Viewport!;
+            var scene=CadScene.FromDocument(session.Snapshot);viewport.SetScene(scene);viewport.FitAll();await HiddenDesktop.Settle(50);
+            var item=Assert.Single(scene.Items);
+            viewport.SetOccurrenceHandles(item.Path,item.BodyId);viewport.SetSolidHandles(Block,item.WorldTransform);viewport.Redraw();
+            Assert.Equal(TransformGizmoMath.ArrowLength*viewport.HandleScale,viewport.OccurrenceGizmoState!.Size,6);
+            static Vector3d V(ViewerXyz v)=>new(v.X,v.Y,v.Z);
+            double Distance((int X,int Y) a,(int X,int Y) b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Y-b.Y,2));
+            // Zoom until the +X face center (the BoxX ball) lies on the X arrow, between the plane square and the tip.
+            (int X,int Y) center=default,ball=default;
+            for(int step=0;step<40;step++)
+            {
+                center=viewport.WorldToScreen(V(viewport.OccurrenceGizmoState!.Position.Origin));
+                ball=viewport.WorldToScreen(item.WorldTransform.Apply(new(Block.X,Block.Y/2,Block.Z/2)));
+                double along=Distance(center,ball)/viewport.HandleScale;
+                if(along>TransformGizmoMath.ShaftLength-20&&along<TransformGizmoMath.ArrowLength-8)break;
+                viewport.MouseWheel(along>TransformGizmoMath.ArrowLength-8?-120:120,center.X,center.Y,0);
+                viewport.SetOccurrenceHandles(item.Path,item.BodyId);viewport.SetSolidHandles(Block,item.WorldTransform);
+            }
+            double reach=Distance(center,ball)/viewport.HandleScale;
+            Assert.True(reach>TransformGizmoMath.ShaftLength-20&&reach<TransformGizmoMath.ArrowLength-8,$"The ball is {reach:0} px from the gizmo center.");
+            var arrow=new TransformGizmoPart(ViewerManipulatorMode.Translation,0);
+            double ux=(ball.X-center.X)/Distance(center,ball),uy=(ball.Y-center.Y)/Distance(center,ball);
+            double ballRadius=viewport.SolidHandleScreenRadii.Max();
+            // On the ball the press is the ball's: no gizmo part is offered there.
+            Assert.Null(viewport.HitTransformGizmo(ball.X,ball.Y));
+            // A point on the same arrow just clear of the ball, still inside the ball's catch area, belongs to the arrow.
+            (int X,int Y)? onArrow=null;
+            foreach(double offset in new[]{-12d,-13,-11,12,13,11})
+            {
+                var p=(X:ball.X+(int)Math.Round(ux*offset),Y:ball.Y+(int)Math.Round(uy*offset));
+                if(Distance(p,ball)>ballRadius+2&&viewport.HitTransformGizmo(p.X,p.Y)==arrow){onArrow=p;break;}
+            }
+            Assert.NotNull(onArrow);
+
+            var sized=new List<SolidDimension>();bool sizeFinished=false;double[]? moved=null;
+            viewport.SolidHandleChanged+=(_,c)=>sized.Add(c.Dimension);
+            viewport.SolidHandleFinished+=(_,_)=>sizeFinished=true;
+            viewport.OccurrenceGizmoFinished+=(_,r)=>moved=r.WorldMatrix;
+
+            viewport.PointerMoved(ball.X,ball.Y,0,0);
+            Assert.Equal(ViewerManipulatorMode.None,viewport.OccurrenceGizmoState!.ActiveMode);
+            viewport.PointerPressed(0,ball.X,ball.Y,0);
+            viewport.PointerMoved(ball.X+(int)Math.Round(ux*20),ball.Y+(int)Math.Round(uy*20),1,0);
+            viewport.PointerReleased(0,ball.X+(int)Math.Round(ux*20),ball.Y+(int)Math.Round(uy*20),0);
+            Assert.True(sizeFinished,"A press on the ball did not take the size handle.");
+            Assert.Contains(SolidDimension.BoxX,sized);Assert.Null(moved);
+
+            sized.Clear();sizeFinished=false;
+            viewport.SetOccurrenceHandles(item.Path,item.BodyId);viewport.SetSolidHandles(Block,item.WorldTransform);
+            viewport.PointerMoved(onArrow.Value.X,onArrow.Value.Y,0,0);
+            Assert.Equal(0,viewport.OccurrenceGizmoState!.ActiveAxis);
+            viewport.PointerPressed(0,onArrow.Value.X,onArrow.Value.Y,0);
+            viewport.PointerMoved(onArrow.Value.X+(int)Math.Round(ux*20),onArrow.Value.Y+(int)Math.Round(uy*20),1,0);
+            viewport.PointerReleased(0,onArrow.Value.X+(int)Math.Round(ux*20),onArrow.Value.Y+(int)Math.Round(uy*20),0);
+            Assert.NotNull(moved);Assert.False(sizeFinished);Assert.Empty(sized);
+            var (delta,_)=OccurrenceGizmoMath.Decompose(moved!);
+            Assert.True(delta.Translation.X>0&&Math.Abs(delta.Translation.Y)<1e-6&&Math.Abs(delta.Translation.Z)<1e-6,$"Moved by {delta.Translation}.");
+        }
+        finally{host.Dispose();window.Close();}
+        Assert.Null(error);
+    });
 }

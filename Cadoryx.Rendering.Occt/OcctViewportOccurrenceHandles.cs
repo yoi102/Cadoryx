@@ -26,11 +26,11 @@ public sealed partial class OcctViewport
     public event EventHandler<(OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit)>? OccurrenceGizmoFinished;
     public ViewerManipulatorState? OccurrenceGizmoState=>transformGizmo is {} gizmo?
         new(true,gizmo.Hovered?.Mode??ViewerManipulatorMode.None,gizmo.Hovered?.Axis??-1,dragGizmoPart is not null,true,true,
-            ViewerManipulatorSkin.Shaded,TransformGizmoMath.ArrowLength,0,
+            ViewerManipulatorSkin.Shaded,TransformGizmoMath.ArrowLength*gizmo.Scale,0,
             new ViewerAxis2(gizmo.Center,new(gizmo.Frame.Z.X,gizmo.Frame.Z.Y,gizmo.Frame.Z.Z),new(gizmo.Frame.X.X,gizmo.Frame.X.Y,gizmo.Frame.X.Z))):
         occurrenceManipulator?.State;
     /// <summary>The move/rotate gizmo part under the screen point, or null (also null in scale mode).</summary>
-    public TransformGizmoPart? HitTransformGizmo(int x,int y)=>transformGizmo?.Hit(x,y);
+    public TransformGizmoPart? HitTransformGizmo(int x,int y)=>HandleAt(x,y).Part;
     public bool CanScaleOccurrence=>handleOccurrence is not null&&occurrenceAllowScale;
     public OccurrenceGizmoMode GizmoMode {get;private set;}=OccurrenceGizmoMode.Move;
     public void SetOccurrenceGizmoMode(OccurrenceGizmoMode mode)
@@ -41,20 +41,38 @@ public sealed partial class OcctViewport
         GizmoMode=mode;
         if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation);
     }
+    /// <summary>The gizmo mode a press at the point would start; None where a size ball takes the press (see <see cref="HandleAt"/>).</summary>
     public ViewerManipulatorMode HitOccurrenceGizmo(int x,int y)
     {
-        if(transformGizmo is {} gizmo)return gizmo.Hit(x,y)?.Mode??ViewerManipulatorMode.None;
-        if(occurrenceManipulator is not {} manipulator)return ViewerManipulatorMode.None;
+        if(transformGizmo is not null)return HandleAt(x,y).Part?.Mode??ViewerManipulatorMode.None;
+        if(occurrenceManipulator is not {} manipulator||SolidHandleAt(x,y,true)>=0)return ViewerManipulatorMode.None;
         viewer.MoveTo(x,y);return manipulator.State.ActiveMode;
     }
 
-    /// <summary>Brightens the gizmo part under an idle pointer; returns true when the highlight changed.</summary>
-    private bool UpdateTransformGizmoHover(int x,int y)
+    /// <summary>
+    /// Brightens the handle a press at an idle pointer would grab, a gizmo part or a size ball (see
+    /// <see cref="HandleAt"/>); returns true when the highlight changed.
+    /// </summary>
+    private bool UpdateHandleHover(int x,int y)
     {
-        if(transformGizmo is not {} gizmo||dragOccurrence is not null)return false;
-        var before=gizmo.Hovered;var part=gizmo.Hit(x,y);
-        if(before==part)return false;
-        gizmo.SetHovered(part);return true;
+        if(dragOccurrence is not null||draggingSolidHandle is not null)return false;
+        var (ball,part)=HandleAt(x,y);
+        bool changed=SetSolidHandleHover(ball);
+        if(transformGizmo is {} gizmo&&gizmo.Hovered!=part){gizmo.SetHovered(part);changed=true;}
+        return changed;
+    }
+
+    /// <summary>
+    /// What a press at the point grabs. The size balls sit on the face centers, which lie on the gizmo's axes, so they
+    /// often overlap an arrow: a ball wins where the ball itself is drawn, the gizmo wherever one of its parts is, and
+    /// the ball's wider catch area comes last. A press therefore grabs what is visibly under the mouse.
+    /// </summary>
+    private (int Ball,TransformGizmoPart? Part) HandleAt(int x,int y)
+    {
+        int ball=SolidHandleAt(x,y,true);
+        if(ball>=0)return (ball,null);
+        if(transformGizmo?.Hit(x,y) is {} part)return (-1,part);
+        return (SolidHandleAt(x,y,false),null);
     }
 
     /// <param name="orientation">The gizmo's axes in world coordinates; when null, the focus presentation's world rotation.
@@ -80,7 +98,7 @@ public sealed partial class OcctViewport
             occurrenceGizmoPresentation=entries[(focus.Path,focus.BodyId)].Presentation;
             // The gizmo takes the orientation of the occurrence it moves, so it stays on the part's own axes.
             if(GizmoMode==OccurrenceGizmoMode.Move)
-                transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z),GizmoFrame.From(orientation??focus.WorldTransform.Rotation));
+                transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z),GizmoFrame.From(orientation??focus.WorldTransform.Rotation),HandleScale);
             else
             {
                 occurrenceManipulator=occurrenceGizmoPresentation.CreateManipulator(new()
@@ -88,7 +106,7 @@ public sealed partial class OcctViewport
                     AdjustPosition=false,AdjustSize=false,ActivationOnDetection=true,
                     ZoomPersistence=true,Skin=ViewerManipulatorSkin.Shaded,
                     EnabledModes=ViewerManipulatorModes.Scaling,
-                    Size=70,Gap=8,
+                    Size=70*HandleScale,Gap=8*HandleScale,
                     Position=new ViewerAxis2(new(center.X,center.Y,center.Z),new(0,0,1),new(1,0,0))
                 });
                 // EnabledModes controls selection only. OCCT still draws all parts until

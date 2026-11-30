@@ -13,7 +13,7 @@ public sealed class ViewerTransformGizmo : IDisposable
 {
     private static readonly ViewerColor[] AxisColors = [new(0.95, 0.36, 0.47), new(0.58, 0.84, 0.29), new(0.38, 0.68, 0.96)];
     private static readonly ViewerColor CenterColor = new(0.72, 0.74, 0.78);
-    private const double LineWidth = 3.0;
+    private const double LineWidth = 4.0;
 
     private readonly NativeViewer viewer;
     private readonly List<(TransformGizmoPart Part, Handle_AIS_Shape Shape, ViewerColor Color)> parts = [];
@@ -22,25 +22,32 @@ public sealed class ViewerTransformGizmo : IDisposable
 
     internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center) : this(viewer, center, GizmoFrame.Identity) { }
 
-    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center, GizmoFrame frame)
+    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center, GizmoFrame frame) : this(viewer, center, frame, 1) { }
+
+    /// <param name="scale">Device pixels per device-independent pixel; the parts are drawn and hit at this size.</param>
+    internal ViewerTransformGizmo(NativeViewer viewer, ViewerXyz center, GizmoFrame frame, double scale)
     {
+        if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
         this.viewer = viewer;
+        Scale = scale;
         Center = center;
         Frame = frame;
         try
         {
             for (int axis = 0; axis < 3; axis++)
             {
-                Add(new(ViewerManipulatorMode.Translation, axis), BuildArrow(axis), AxisColors[axis]);
-                Add(new(ViewerManipulatorMode.Rotation, axis), BuildArc(axis), AxisColors[axis]);
-                Add(new(ViewerManipulatorMode.TranslationPlane, axis), BuildPlaneHandle(axis), AxisColors[axis]);
+                Add(new(ViewerManipulatorMode.Translation, axis), BuildArrow(axis, scale), AxisColors[axis]);
+                Add(new(ViewerManipulatorMode.Rotation, axis), BuildArc(axis, scale), AxisColors[axis]);
+                Add(new(ViewerManipulatorMode.TranslationPlane, axis), BuildPlaneHandle(axis, scale), AxisColors[axis]);
             }
-            Add(TransformGizmoPart.Free, BuildSphere(Vector3d.Zero, TransformGizmoMath.CenterRadius), CenterColor);
+            Add(TransformGizmoPart.Free, BuildSphere(Vector3d.Zero, TransformGizmoMath.CenterRadius * scale), CenterColor);
         }
         catch { Dispose(); throw; }
     }
 
     public ViewerXyz Center { get; private set; }
+    /// <summary>Device pixels per device-independent pixel the gizmo is drawn at.</summary>
+    public double Scale { get; }
     /// <summary>The gizmo's axes in world coordinates; the arrows and rings are drawn and hit along these.</summary>
     public GizmoFrame Frame { get; private set; }
     public TransformGizmoPart? Hovered => hovered;
@@ -69,7 +76,7 @@ public sealed class ViewerTransformGizmo : IDisposable
         var anchor = viewer.WorldToScreen(Center);
         var a = viewer.ScreenToWorld(anchor.X, anchor.Y);
         var b = viewer.ScreenToWorld(anchor.X + 100, anchor.Y);
-        double worldPerPixel = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z)) / 100;
+        double worldPerPixel = Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y) + (b.Z - a.Z) * (b.Z - a.Z)) / 100 * Scale;
         if (!double.IsFinite(worldPerPixel) || worldPerPixel <= 0) return null;
         (double X, double Y) Project(Vector3d local)
         {
@@ -77,7 +84,7 @@ public sealed class ViewerTransformGizmo : IDisposable
             var screen = viewer.WorldToScreen(new(Center.X + local.X * worldPerPixel, Center.Y + local.Y * worldPerPixel, Center.Z + local.Z * worldPerPixel));
             return (screen.X, screen.Y);
         }
-        return TransformGizmoMath.Hit(Project, (x, y));
+        return TransformGizmoMath.Hit(Project, (x, y), Scale);
     }
 
     /// <summary>Brightens the hovered part; null clears the hover.</summary>
@@ -102,7 +109,7 @@ public sealed class ViewerTransformGizmo : IDisposable
         try
         {
             shape = Handle_AIS_Shape.Create(geometry);
-            shape.SetWidth(LineWidth);
+            shape.SetWidth(LineWidth * Scale);
             using (var native = color.ToNative()) shape.SetColor(native);
             ApplyPersistence(shape);
             shape.SetZLayer(NativeViewer.ZLayerTopmost);
@@ -137,28 +144,28 @@ public sealed class ViewerTransformGizmo : IDisposable
     private static gp_Pnt Point(Vector3d v) => new(v.X, v.Y, v.Z);
     private static gp_Dir Direction(Vector3d v) => new(v.X, v.Y, v.Z);
 
-    private static TopoDS_Shape BuildArrow(int axis)
+    private static TopoDS_Shape BuildArrow(int axis, double scale)
     {
         var direction = TransformGizmoMath.Axis(axis);
         using var builder = new TopoDS_Builder();
         using var compound = new TopoDS_Compound();
         builder.MakeCompound(compound);
         var root = new TopoDS_Shape(compound);
-        using (var from = Point(direction * (TransformGizmoMath.CenterRadius + 1)))
-        using (var to = Point(direction * TransformGizmoMath.ShaftLength))
+        using (var from = Point(direction * ((TransformGizmoMath.CenterRadius + 1) * scale)))
+        using (var to = Point(direction * (TransformGizmoMath.ShaftLength * scale)))
         using (var shaft = new BRepBuilderAPI_MakeEdge(from, to))
         using (var edge = shaft.Edge())
             builder.Add(root, edge);
-        using (var origin = Point(direction * TransformGizmoMath.ShaftLength))
+        using (var origin = Point(direction * (TransformGizmoMath.ShaftLength * scale)))
         using (var dir = Direction(direction))
         using (var frame = new gp_Ax2(origin, dir))
-        using (var cone = new BRepPrimAPI_MakeCone(frame, TransformGizmoMath.ConeRadius, 0, TransformGizmoMath.ArrowLength - TransformGizmoMath.ShaftLength))
+        using (var cone = new BRepPrimAPI_MakeCone(frame, TransformGizmoMath.ConeRadius * scale, 0, (TransformGizmoMath.ArrowLength - TransformGizmoMath.ShaftLength) * scale))
         using (var solid = cone.Shape())
             builder.Add(root, solid);
         return root;
     }
 
-    private static TopoDS_Shape BuildArc(int axis)
+    private static TopoDS_Shape BuildArc(int axis, double scale)
     {
         var (from, _) = TransformGizmoMath.ArcAxes(axis);
         using var builder = new TopoDS_Builder();
@@ -169,19 +176,19 @@ public sealed class ViewerTransformGizmo : IDisposable
         using (var normal = Direction(TransformGizmoMath.Axis(axis)))
         using (var start = Direction(TransformGizmoMath.Axis(from)))
         using (var frame = new gp_Ax2(origin, normal, start))
-        using (var circle = new gp_Circ(frame, TransformGizmoMath.ArcRadius))
+        using (var circle = new gp_Circ(frame, TransformGizmoMath.ArcRadius * scale))
         using (var arc = new BRepBuilderAPI_MakeEdge(circle, 0, Math.PI / 2))
         using (var edge = arc.Edge())
             builder.Add(root, edge);
-        using (var knob = BuildSphere(TransformGizmoMath.KnobCenter(axis), TransformGizmoMath.KnobRadius))
+        using (var knob = BuildSphere(TransformGizmoMath.KnobCenter(axis) * scale, TransformGizmoMath.KnobRadius * scale))
             builder.Add(root, knob);
         return root;
     }
 
-    private static TopoDS_Shape BuildPlaneHandle(int axis)
+    private static TopoDS_Shape BuildPlaneHandle(int axis, double scale)
     {
-        var center = TransformGizmoMath.PlaneHandleCenter(axis);
-        double half = TransformGizmoMath.PlaneHandleHalf;
+        var center = TransformGizmoMath.PlaneHandleCenter(axis) * scale;
+        double half = TransformGizmoMath.PlaneHandleHalf * scale;
         using var corner = new gp_Pnt(center.X - half, center.Y - half, center.Z - half);
         using var box = new BRepPrimAPI_MakeBox(corner, 2 * half, 2 * half, 2 * half);
         return box.Shape();
