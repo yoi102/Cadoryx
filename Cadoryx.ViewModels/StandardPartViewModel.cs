@@ -52,7 +52,7 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
         try
         {
             await document.Session.ExecuteAsync(new InsertStandardPartCommand(Spec,RigidTransform3d.Translate(PositionX,PositionY,PositionZ)));
-            document.FitView();Status=string.Format(L("StandardInserted","Inserted {0}."),Spec.DisplayName);
+            document.RevealResult();Status=string.Format(L("StandardInserted","Inserted {0}."),Spec.DisplayName);
         }
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}

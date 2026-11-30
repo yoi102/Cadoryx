@@ -343,6 +343,8 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if(ActiveDocument is null)await NewAsync();
         ActiveDocument?.StartTool(kind);
+        // The tool's hint and sizes are in the modeling panel: bring it forward when another panel (the assistant, say) covers it (2026-11-30).
+        if(ActiveDocument?.IsViewportConstructing==true)_dockLayoutService.ShowAnchorable(Modeling);
         if(ActiveDocument?.IsViewportConstructing==true)CommandLine.RecordAction(string.Format(Strings.TerminalToolActiveFormat,CadDocumentViewModel.ToolName(kind)));
         // A read-only document does not start drawing; say why instead of doing nothing.
         else if(ActiveDocument is {IsReadOnly:true} doc&&CadDocumentViewModel.IsDrawingKind(kind))StatusText=doc.ToolStatus;

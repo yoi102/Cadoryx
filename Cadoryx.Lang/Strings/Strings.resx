@@ -3140,6 +3140,7 @@
   <data name="FaceOutward" xml:space="preserve"><value>Offset outward</value></data>
   <data name="FacePickHint" xml:space="preserve"><value>Select a source, then click its faces. Each draft face keeps its own settings.</value></data>
   <data name="FaceShellHint" xml:space="preserve"><value>Select a source, then click the faces to remove. With "Picked faces get their own wall thickness", each picked face keeps its own wall thickness.</value></data>
+  <data name="SketchDragHeld" xml:space="preserve"><value>This point is held by its relations and cannot go there; change a dimension or remove a relation to move it.</value></data>
   <data name="FacePrograms" xml:space="preserve"><value>Face programs</value></data>
   <data name="FacePropagation" xml:space="preserve"><value>Propagation</value></data>
   <data name="FacePull" xml:space="preserve"><value>Pull direction X / Y / Z</value></data>

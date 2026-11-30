@@ -132,6 +132,9 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                     var source=doc.Features[body.Producer!.Value];if(!source.IsStale&&!source.IsSuppressed)Sources.Add(new(source.Id,body.Id,body.PartId,doc.Definitions[body.PartId].Name+" · "+body.Name));
                 }
                 ObjectName=Title;Status="";
+                // The selected body, or the only one, is the source already: choosing it from the list was a needless first step (2026-11-30).
+                var selected=document.Selection.Items.Select(i=>i.BodyId).ToHashSet();
+                SelectedSource=Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
             }
             ClosingFaces.CollectionChanged+=(_,_)=>{Edited();LoadControlPoints();};Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();LoadControlPoints();
@@ -241,7 +244,10 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
-        Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}IsWorking=true;var cancel=new CancellationTokenSource();cancellation=cancel;
+        Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
+        // Nothing picked yet is not an error: the live preview right after choosing the source said "Parameter error" (2026-11-30).
+        if(!IsOffset&&SelectedSource is not null&&!Faces.Any()){Status=Hint;return;}
+        IsWorking=true;var cancel=new CancellationTokenSource();cancellation=cancel;
         try
         {
             var recipe=BuildRecipe();ICadDocumentCommand command=IsOffset?
@@ -266,7 +272,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
-        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
+        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
         catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }

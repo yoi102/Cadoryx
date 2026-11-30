@@ -86,12 +86,57 @@ public sealed partial class EditorWindowTests
         await HiddenDesktop.Settle(150);
         ghost=Assert.IsType<CylinderRecipe>(viewport.ConstructionGhostRecipe);
         Assert.Equal(document.SizeZ,ghost.Height,9);Assert.Equal(document.SizeX,ghost.Radius,9);
+        var camera=viewport.CaptureCamera();
         await Click(host,x+91,y-66);
 
         await Until(()=>document.Session.Snapshot.Features.Values.Any(f=>f.Recipe is CylinderRecipe)&&!document.IsWorking,()=>document.ToolStatus);
         var made=document.Session.Snapshot.Features.Values.Select(f=>f.Recipe).OfType<CylinderRecipe>().Single();
         Assert.Equal(ghost.Radius,made.Radius,9);Assert.Equal(ghost.Height,made.Height,9);
         Assert.True((made.Placement.Translation-ghost.Placement.Translation).Length<1e-9,$"The body moved on the click: {ghost.Placement.Translation} became {made.Placement.Translation}.");
+        // The body is in view, so the camera stays where the user had it (every commit used to fit the whole scene).
+        await HiddenDesktop.Settle(500);Assert.False(pane.IsCameraAnimationActive);
+        Assert.Equal(camera.Scale,viewport.CaptureCamera().Scale,9);Assert.True(Angle(camera,viewport.CaptureCamera())<1e-9,"The camera turned after the commit.");
+    });
+
+    /// <summary>
+    /// The shell editor starts on the only body (the list was empty and the 3D view blank until it was chosen) and, before
+    /// a face is picked, says what to pick instead of reporting a parameter error.
+    /// </summary>
+    [ViewportFact]
+    public Task TheShellEditorStartsOnTheOnlyBodyAndAsksForFacesWithoutAnError()=>Show(async ()=>
+    {
+        SoftwareOpenGl.Load();var d=await Document((Block,"Block"));
+        return(new FaceFeatureEditorWindow(new FaceFeatureEditorViewModel(d,Kernel,FaceFeatureKind.Shell)),d);
+    },async (window,_)=>
+    {
+        var editor=(FaceFeatureEditorViewModel)window.DataContext;
+        Assert.NotNull(editor.SelectedSource);
+        await editor.PreviewCommand.ExecuteAsync(null);
+        Assert.Equal(editor.Hint,editor.Status);Assert.False(editor.HasCandidate);
+    });
+
+    /// <summary>A body made out of view (typed far away in the modeling panel) brings the camera to it, eased; one in view leaves it alone.</summary>
+    [ViewportFact]
+    public Task ABodyConfirmedOutOfViewIsShownAndTheCameraMovesOnlyThen()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        var document=main.ActiveDocument!;var host=await Ready(window);var viewport=host.Viewport!;
+        var pane=Tree(window).OfType<ViewportPane>().First(p=>p.IsVisible);
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        main.FitViewCommand.Execute(null);await Until(()=>!pane.IsCameraAnimationActive);await HiddenDesktop.Settle(100);
+        async Task Confirm(double x)
+        {
+            document.StartTool("Box");document.CancelViewportConstruction();
+            document.PositionX=x;document.PositionY=0;document.PositionZ=0;document.SizeX=10;document.SizeY=10;document.SizeZ=10;
+            await document.PreviewCommand.ExecuteAsync(null);await document.ConfirmCommand.ExecuteAsync(null);
+            await Until(()=>!document.IsWorking,()=>document.ToolStatus);await HiddenDesktop.Settle(100);
+        }
+        var before=viewport.CaptureCamera();
+        await Confirm(5);
+        Assert.False(pane.IsCameraAnimationActive,"A box made inside the view moved the camera.");Assert.Equal(before.Scale,viewport.CaptureCamera().Scale,9);
+        await Confirm(4000);
+        Assert.True(pane.IsCameraAnimationActive||Math.Abs(viewport.CaptureCamera().Scale-before.Scale)>1e-6,"A box made far out of view was not brought into it.");
+        await Until(()=>!pane.IsCameraAnimationActive);
+        Assert.Equal(3,document.Session.Snapshot.Bodies.Count);
     });
 
     /// <summary>

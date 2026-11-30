@@ -26,10 +26,13 @@ public partial class FaceFeatureEditorWindow:MetroWindow
     {if(Editor.HasCandidate||Editor.IsOffset)return;if(pick.Exact is {} face)await Editor.PickExactAsync(face);else Editor.RejectPick(Strings.AmbiguousSelection);}
     private void OnError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
+    private object? fittedSource;
     private void Refresh()
     {
         if(Host.Viewport is not {} viewport||Editor.Scene is not {} scene)return;
         viewport.SetScene(scene);
+        // A newly chosen source is shown whole: it used to keep the camera of the empty view, off to one side and small.
+        if(!Equals(fittedSource,Editor.SelectedSource)){fittedSource=Editor.SelectedSource;viewport.FitAll();}
         if(!Editor.IsOffset&&!Editor.HasCandidate&&Editor.SelectedSource is {} source)viewport.SetExactSelectionSource(Editor.Snapshot.Id,source.Feature);
         else viewport.ClearExactSelectionSource();
         viewport.SetBoxSelection(null,Editor.HasCandidate||Editor.IsOffset?null:TopologyKind.Face);

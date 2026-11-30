@@ -528,6 +528,9 @@ public sealed class SketchCanvas:FrameworkElement
                 var solved=await vm.SolveDragAsync(point,target,cancel.Token);
                 if(cancel.IsCancellationRequested||dragging!=point)break;
                 dragSolution=solved;InvalidateVisual();
+                // A point its relations hold elsewhere does not follow the cursor: say why, instead of leaving the user guessing.
+                var reached=solved?.Points.FirstOrDefault(p=>p.Id==point)?.Position;
+                if(reached is not {} at||Math.Sqrt((at.X-target.X)*(at.X-target.X)+(at.Y-target.Y)*(at.Y-target.Y))*scale>1)vm.Status=Cadoryx.Lang.Strings.Strings.SketchDragHeld;
             }
             while(dragQueued);
         }

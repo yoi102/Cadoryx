@@ -300,6 +300,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public event EventHandler? SceneChanged;
     public event EventHandler? PreviewChanged;
     public event EventHandler? FitRequested;
+    /// <summary>After a commit: shows the new or changed bodies, moving the camera only when they are not in view.</summary>
+    public event EventHandler? RevealRequested;
     public event EventHandler<CadProjection>? ProjectionRequested;
     public event EventHandler<CadDisplayMode>? DisplayModeRequested;
     public ObservableCollection<ProfilePointViewModel> ProfilePoints {get;}=[new(0,0),new(30,0),new(30,20),new(0,20)];
@@ -352,6 +354,11 @@ public partial class CadDocumentViewModel : ObservableDocument
     public override bool OnClose(){if(allowClose)return true;CloseRequested?.Invoke(this,EventArgs.Empty);return false;}
     public void PermitClose()=>allowClose=true;
     public void FitView()=>FitRequested?.Invoke(this,EventArgs.Empty);
+    /// <summary>
+    /// What a commit asks of the view. Every commit used to fit the whole scene, so the camera jumped each time a body was
+    /// drawn or a feature confirmed (2026-11-30); now it keeps the view the user chose unless the result is out of it.
+    /// </summary>
+    public void RevealResult()=>RevealRequested?.Invoke(this,EventArgs.Empty);
     public void SetView(CadProjection projection)=>ProjectionRequested?.Invoke(this,projection);
     public void SetDisplay(CadDisplayMode mode)
     {
@@ -955,7 +962,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         try
         {
             await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,preparedCursor));
-            IsViewportConstructing=false;InvalidatePreview();ToolStatus=Strings.CommittedStatus;FitView();
+            IsViewportConstructing=false;InvalidatePreview();ToolStatus=Strings.CommittedStatus;RevealResult();
         }
         catch(Exception ex){Report(ex);InvalidatePreview();}
         finally{IsWorking=false;}

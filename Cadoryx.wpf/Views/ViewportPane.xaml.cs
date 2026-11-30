@@ -96,7 +96,7 @@ public partial class ViewportPane
         host.RadialModifiersChanged+=OnRadialModifiersChanged;
         host.RadialCompleted+=OnRadialCompleted;host.RadialCancelled+=OnRadialCancelled;
         host.RadialWheel+=OnRadialWheel;
-        vm.SceneChanged+=OnScene;vm.PreviewChanged+=OnPreview;vm.FitRequested+=OnFit;
+        vm.SceneChanged+=OnScene;vm.PreviewChanged+=OnPreview;vm.FitRequested+=OnFit;vm.RevealRequested+=OnReveal;
         vm.ProjectionRequested+=OnProjection;vm.DisplayModeRequested+=OnDisplay;vm.Selection.Changed+=OnSelection;
         vm.ViewportSettingsChanged+=OnViewportSettings;vm.PropertyChanged+=OnDocumentProperty;
         vm.Detaching+=OnDocumentDetaching;vm.Review.ViewChanged+=OnReview;vm.Review.FocusRequested+=OnFocus;
@@ -181,7 +181,7 @@ public partial class ViewportPane
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.SceneChanged-=OnScene);
             Retire(()=>vm.PreviewChanged-=OnPreview);
-            Retire(()=>vm.FitRequested-=OnFit);
+            Retire(()=>vm.FitRequested-=OnFit);Retire(()=>vm.RevealRequested-=OnReveal);
             Retire(()=>vm.ProjectionRequested-=OnProjection);
             Retire(()=>vm.DisplayModeRequested-=OnDisplay);
             Retire(()=>vm.Selection.Changed-=OnSelection);
@@ -258,8 +258,32 @@ public partial class ViewportPane
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
     private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();}});
     private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();StopGhostTimer();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
-    private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
+    private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){RememberScene(vm.Scene);ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
+    // The bodies of the scene shown before the latest change, to tell what a commit made or changed.
+    private HashSet<(OccurrencePath Path,BodyId Body,GeometryAssetRef Geometry)> sceneBefore=[],sceneNow=[];
+    private static HashSet<(OccurrencePath Path,BodyId Body,GeometryAssetRef Geometry)> Keys(CadScene scene)=>scene.Items.Select(i=>(i.Path,i.BodyId,i.Geometry)).ToHashSet();
+    private void RememberScene(CadScene scene){sceneBefore=sceneNow;sceneNow=Keys(scene);}
+    /// <summary>After a commit: the camera moves (eased, to fit everything) only when a new or changed body is not wholly in view.</summary>
+    private void OnReveal(object? sender,EventArgs e)
+    {
+        if(!IsActive)return;
+        Guard(()=>
+        {
+            if(document is not {} vm||host?.Viewport is not {} viewport)return;
+            // The scene before the commit: the one before the last shown change when that change was the commit, else the one shown.
+            var baseline=Keys(vm.Scene).SetEquals(sceneNow)?sceneBefore:sceneNow;
+            var made=vm.Review.Filter(vm.Scene).Items.Where(i=>!baseline.Contains((i.Path,i.BodyId,i.Geometry))).ToArray();
+            if(SceneEnvelope.Measure(made) is not {} b)return;
+            var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(host);double w=host.ActualWidth*dpi.DpiScaleX,h=host.ActualHeight*dpi.DpiScaleY;
+            for(int i=0;i<8;i++)
+            {
+                var corner=new Vector3d((i&1)==0?b.Min.X:b.Max.X,(i&2)==0?b.Min.Y:b.Max.Y,(i&4)==0?b.Min.Z:b.Max.Z);
+                var (x,y)=viewport.WorldToScreen(corner);
+                if(x<0||y<0||x>w||y>h){StartCameraAnimation(viewport.CaptureFitTarget());return;}
+            }
+        });
+    }
     private void OnFit(object? sender,EventArgs e){if(IsActive)Guard(()=>{if(host?.Viewport is {} viewport)StartCameraAnimation(viewport.CaptureFitTarget());});}
     private void OnReview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));OnReviewSection(sender,e);RefreshOccurrenceHandles();}});
     private void OnReviewSection(object? sender,EventArgs e)=>Guard(()=>

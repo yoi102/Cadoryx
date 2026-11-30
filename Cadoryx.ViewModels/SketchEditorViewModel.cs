@@ -595,7 +595,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         try
         {
             await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.EditSketch));
-            document.SelectedSketchId=Sketch.Id;document.SelectedTargetPart=Sketch.PartId;document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);
+            document.SelectedSketchId=Sketch.Id;document.SelectedTargetPart=Sketch.PartId;document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);
         }
         catch(Exception ex){Invalidate();IsStale=true;Status=CadMessageText.Of(ex);}
         finally{committing=false;IsWorking=false;}

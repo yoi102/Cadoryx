@@ -73,6 +73,9 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
                 foreach(var body in Snapshot.Bodies.Values.Where(b=>b.Geometry.Kind==BodyKind.Solid&&b.Producer is not null&&!Snapshot.Layers[b.LayerId].IsLocked&&!Snapshot.ExternalParts.ContainsKey(b.PartId)))
                 {var source=Snapshot.Features[body.Producer!.Value];if(!source.IsStale&&!source.IsSuppressed)Sources.Add(new(source.Id,body.Id,body.PartId,Snapshot.Definitions[body.PartId].Name+" · "+body.Name));}
                 ObjectName=Title;Status="";
+            // The selected body, or the only one, is the source already (2026-11-30).
+            var selected=document.Selection.Items.Select(i=>i.BodyId).ToHashSet();
+            SelectedSource=Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
             }
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();
         }
@@ -164,7 +167,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
-        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.FitView();CloseRequested?.Invoke(this,EventArgs.Empty);}
+        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
         catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }

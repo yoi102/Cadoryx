@@ -3118,6 +3118,7 @@
   <data name="FaceOutward" xml:space="preserve"><value>外側へオフセット</value></data>
   <data name="FacePickHint" xml:space="preserve"><value>ソースを選び、面をクリックします。各面の設定は個別に保持されます。</value></data>
   <data name="FaceShellHint" xml:space="preserve"><value>ソースを選び、除去する面をクリックします。「選択した面に個別の肉厚を設定」をオンにすると、選択した面ごとに肉厚を保持します。</value></data>
+  <data name="SketchDragHeld" xml:space="preserve"><value>この点は拘束で決まっているため、ここへは移動できません。寸法を変更するか拘束を削除してから移動してください。</value></data>
   <data name="FacePrograms" xml:space="preserve"><value>面ごとの設定</value></data>
   <data name="FacePropagation" xml:space="preserve"><value>伝播</value></data>
   <data name="FacePull" xml:space="preserve"><value>抜き方向 X / Y / Z</value></data>

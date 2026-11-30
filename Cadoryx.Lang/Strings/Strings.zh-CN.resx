@@ -3118,6 +3118,7 @@
   <data name="FaceOutward" xml:space="preserve"><value>向外偏移</value></data>
   <data name="FacePickHint" xml:space="preserve"><value>选择来源，再点击其面。每个拔模面分别保留设置。</value></data>
   <data name="FaceShellHint" xml:space="preserve"><value>选择来源，再点击要去除的面。勾选“拾取的面使用单独壁厚”后，每个拾取的面保留自己的壁厚。</value></data>
+  <data name="SketchDragHeld" xml:space="preserve"><value>此点已被约束确定，不能拖到这里；请修改尺寸值或删除约束后再拖。</value></data>
   <data name="FacePrograms" xml:space="preserve"><value>逐面程序</value></data>
   <data name="FacePropagation" xml:space="preserve"><value>传播方式</value></data>
   <data name="FacePull" xml:space="preserve"><value>拉拔方向 X / Y / Z</value></data>
