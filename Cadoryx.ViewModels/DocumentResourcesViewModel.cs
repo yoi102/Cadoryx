@@ -24,7 +24,13 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     [ObservableProperty] private PartDefinition? selectedPart;
     [ObservableProperty] private CadLayer? selectedLayer;
     [ObservableProperty] private CadMaterial? selectedMaterial;
+    /// <summary>The selected part's name, for Rename.</summary>
     [ObservableProperty] private string partName="";
+    /// <summary>
+    /// The name of a part to add, a box of its own (2026-12-01: Add and Rename shared one box, so a part selected before Add was added
+    /// again under its own name). Left empty, the new part is named "Part n".
+    /// </summary>
+    [ObservableProperty] private string newPartName="";
     [ObservableProperty] private string layerName="";
     [ObservableProperty] private uint layerArgb=0xFF86ACC5;
     [ObservableProperty] private bool layerVisible=true;
@@ -92,8 +98,10 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     }
     [RelayCommand] private async Task AddPartAsync()
     {
-        var id=DefinitionId.New();if(await RunAsync(ResourceCommands.AddPart(id,PartName.Trim())))
-        {SelectedPart=Parts.First(p=>p.Id==id);document.SelectedTargetPart=id;}
+        var name=NewPartName.Trim();
+        if(name.Length==0){int n=Parts.Count+1;while(Parts.Any(p=>p.Name==Strings.Part+" "+n))n++;name=Strings.Part+" "+n;}
+        var id=DefinitionId.New();if(await RunAsync(ResourceCommands.AddPart(id,name)))
+        {SelectedPart=Parts.First(p=>p.Id==id);document.SelectedTargetPart=id;NewPartName="";}
     }
     [RelayCommand] private async Task RenamePartAsync()
     {if(SelectedPart is {} part)await RunAsync(ResourceCommands.RenamePart(part.Id,PartName.Trim()));}

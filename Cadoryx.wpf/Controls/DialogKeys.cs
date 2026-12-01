@@ -31,6 +31,13 @@ public static class DialogKeys
     {
         if(d is not ButtonBase button||(DialogEnterAction)e.NewValue==DialogEnterAction.None)return;
         if(button.IsLoaded)Hook(button);else button.Loaded+=(_,_)=>Hook(button);
+        if((DialogEnterAction)e.NewValue==DialogEnterAction.Confirm&&button.ReadLocalValue(FrameworkElement.ToolTipProperty)==DependencyProperty.UnsetValue)
+        {
+            // A Confirm button is disabled until a preview has been calculated; it says so instead of just being grey (2026-12-01).
+            ToolTipService.SetShowOnDisabled(button,true);
+            void Explain()=>button.ToolTip=button.IsEnabled?null:Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ConfirmNeedsPreview",Cadoryx.Lang.Strings.Strings.Culture);
+            button.IsEnabledChanged+=(_,_)=>Explain();Explain();
+        }
     }
     private static void Hook(ButtonBase button)
     {

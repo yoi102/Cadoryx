@@ -235,7 +235,8 @@ public sealed partial class NativeViewer : IDisposable
         EnsureThread();
         if (manipulators.Any(m => m.Skin == ViewerManipulatorSkin.Flat))
             throw new InvalidOperationException("OCCT 8.0.1 cannot safely fit a view while a flat-skin manipulator is attached; detach it or fit before attachment.");
-        view.FitAll(0.01, true);
+        // A margin around the model (2026-12-01: with 0.01 the editors' previews put the body's edges on the border, hard to pick; 0.08 still left only about 4 %).
+        view.FitAll(0.15, true);
     }
 
     public void Redraw() { EnsureThread(); view.Redraw(); }

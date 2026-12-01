@@ -57,6 +57,9 @@ public sealed class NotificationSettingsTests
         Assert.Equal(legacy.General.McpHttpToken,token);
         Assert.Contains($"http://127.0.0.1:{CadoryxGeneralSettings.DefaultMcpHttpPort}/mcp",vm.General.McpHttpRegisterCommand);
         Assert.Contains("Bearer "+token,vm.General.McpHttpRegisterCommand);
+        // The settings show the command with the token hidden until asked; copying takes the full command (2026-12-01).
+        Assert.DoesNotContain(token,vm.General.McpHttpRegisterCommandShown);Assert.Contains("Bearer ••••",vm.General.McpHttpRegisterCommandShown);
+        vm.General.ShowMcpToken=true;Assert.Equal(vm.General.McpHttpRegisterCommand,vm.General.McpHttpRegisterCommandShown);vm.General.ShowMcpToken=false;
         vm.General.McpHttpPort=41000;Assert.True(vm.TryApply());
         Assert.Equal(41000,store.Load().Clone().General.McpHttpPort);Assert.Equal(token,store.Load().Clone().General.McpHttpToken);
         vm.ResetToDefaults();Assert.True(vm.TryApply());

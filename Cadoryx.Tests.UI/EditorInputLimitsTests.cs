@@ -49,7 +49,8 @@ public sealed class EditorInputLimitsTests
     [Fact]
     public void MachiningShowsOnlyTheValuesTheOperationUses()
     {
-        var root=View("CamEditorWindow");string? Shown(string name)=>(string?)Named(root,name).Attribute("Visibility");
+        // An input with its own caption is shown and hidden with it: the condition is then on the panel around both.
+        var root=View("CamEditorWindow");string? Shown(string name)=>(string?)Named(root,name).Attribute("Visibility")??(string?)Named(root,name).Parent?.Attribute("Visibility");
         Assert.Contains("SelectedOperation.IsPocket",Shown("StepsLabel"));Assert.Contains("SelectedOperation.IsPocket",Shown("StepOverInput"));
         Assert.Contains("SelectedOperation.IsContour",Shown("StepDownLabel"));Assert.Contains("SelectedOperation.IsDrilling",Shown("PeckDepthLabel"));
         Assert.Contains("SelectedOperation.UsesRamp",Shown("RampAngleInput"));Assert.Contains("SelectedOperation.UsesRamp",Shown("EntryRampLabel"));

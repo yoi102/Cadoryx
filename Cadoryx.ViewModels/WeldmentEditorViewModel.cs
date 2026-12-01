@@ -111,6 +111,7 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
                 FirstBody=Bodies.FirstOrDefault();SecondBody=Bodies.Skip(1).FirstOrDefault();SelectedPath=Paths.LastOrDefault();
                 if(Mode==WeldmentMode.Sketch3D){Path="0,0,0; 300,0,0; 300,200,0; 300,200,150";BendRadius=40;}
             }
+            PathTable.Load(Path);LoadConstraintRows(Constraints);RefreshConstraintChoices();
             document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
         }
         catch{baseline.Dispose();throw;}
@@ -120,7 +121,10 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
     {
         base.OnPropertyChanged(e);
         if(e.PropertyName is nameof(Status) or nameof(Report) or nameof(CanEdit) or nameof(CanConfirm) or nameof(IsMember) or nameof(IsWeld) or
-            nameof(CanChooseBodies) or nameof(UsesHeight) or nameof(UsesWall) or nameof(IsSketch3D) or nameof(IsPipe) or nameof(UsesPath) or nameof(CanChoosePath) or nameof(CanSetBendRadius))return;
+            nameof(CanChooseBodies) or nameof(UsesHeight) or nameof(UsesWall) or nameof(IsSketch3D) or nameof(IsPipe) or nameof(UsesPath) or nameof(CanChoosePath) or nameof(CanSetBendRadius) or
+            // Choosing a row or the next constraint to add changes nothing yet.
+            nameof(SelectedPathPoint) or nameof(SelectedConstraintRow) or nameof(NewConstraintKind) or nameof(NewConstraintFirst) or nameof(NewConstraintSecond) or
+            nameof(NewConstraintValue) or nameof(FirstReferences) or nameof(SecondReferences) or nameof(NewConstraintHasSecond) or nameof(NewConstraintHasValue) or nameof(NewConstraintValueLabel))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(e.PropertyName is nameof(Mode) or nameof(Curve)){foreach(var name in new[]{nameof(IsMember),nameof(IsWeld),nameof(IsSketch3D),nameof(IsPipe),nameof(UsesPath),nameof(CanChoosePath),nameof(CanSetBendRadius),nameof(CanChooseBodies)})OnPropertyChanged(name);
             Status=Mode switch{WeldmentMode.FilletWeld=>L("FilletWeldHint","Choose two touching solids; a bead is laid in every open corner along their straight contact edges."),

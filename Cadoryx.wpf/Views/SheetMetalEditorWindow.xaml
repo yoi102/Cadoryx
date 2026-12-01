@@ -20,8 +20,29 @@
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/>
     <TextBox x:Name="SheetNameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalOutline}}"/>
-    <TextBox x:Name="SheetOutlineInput" Text="{Binding Outline,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,8"/>
+    <!-- The outline point by point, each with the bulge of its edge to the next point (2026-12-01: one typed line of numbers). -->
+    <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalOutlinePoints}}"/>
+    <DataGrid x:Name="SheetOutlineGrid" ItemsSource="{Binding OutlinePoints}" SelectedItem="{Binding SelectedOutlinePoint}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+              CanUserSortColumns="False" CanUserReorderColumns="False" Height="150" Margin="0,4,0,4">
+     <DataGrid.Columns>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.RowNumber}}" Binding="{Binding Number}" IsReadOnly="True" Width="64"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisX}}" Binding="{Binding X}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisY}}" Binding="{Binding Y}" Width="*"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalBulge}}" Binding="{Binding Bulge}" Width="*"/>
+     </DataGrid.Columns>
+    </DataGrid>
+    <WrapPanel Margin="0,0,0,4">
+     <Button x:Name="AddOutlinePointButton" Content="{I18N {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddOutlinePointCommand}" Margin="0,0,8,4"/>
+     <Button Content="{I18N {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemoveOutlinePointCommand}" Margin="0,0,8,4"/>
+     <Button Content="{I18N {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveOutlinePointUpCommand}" Margin="0,0,8,4"/>
+     <Button Content="{I18N {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveOutlinePointDownCommand}" Margin="0,0,0,4"/>
+    </WrapPanel>
+    <Expander Header="{I18N {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
+     <StackPanel Margin="8">
+      <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalOutline}}"/>
+      <TextBox x:Name="SheetOutlineInput" Text="{Binding Outline,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,0"/>
+     </StackPanel>
+    </Expander>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalCutouts}}"/>
     <TextBox x:Name="SheetCutoutsInput" Text="{Binding Cutouts,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,8"/>
     <UniformGrid Columns="3" Margin="0,0,0,8">
@@ -62,6 +83,6 @@
   </ScrollViewer>
   <TextBox x:Name="SheetBendTable" Grid.Row="1" Grid.Column="1" Text="{Binding BendTable,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="160" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
   <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
-  <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Right"><Button x:Name="FitViewButton" Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource EditorButton}"/><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
+  <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Right"><Button x:Name="FitViewButton" Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource EditorButton}"/><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
  </Grid>
 </mah:MetroWindow>

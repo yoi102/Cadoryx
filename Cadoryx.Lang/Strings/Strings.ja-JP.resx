@@ -3770,7 +3770,7 @@
   <data name="SheetMetalFlat" xml:space="preserve"><value>展開図</value></data>
   <data name="SheetMetalUp" xml:space="preserve"><value>上</value></data>
   <data name="SheetMetalDown" xml:space="preserve"><value>下</value></data>
-  <data name="SheetMetalHint" xml:space="preserve"><value>輪郭点はセミコロン区切りの x,y で入力します。x,y,b とすると次の点までの辺が円弧になります（b はバルジ＝円弧角の 1/4 の正接、反時計回りが正）。辺 N は点 N から点 N+1 までです。</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>輪郭を表に 1 点ずつ入力します。膨らみが 0 以外なら次の点への辺は円弧です（円弧角の 4 分の 1 の正接、反時計回りが正）。辺 N は点 N から点 N+1 です。</value></data>
   <data name="SheetMetalOutline" xml:space="preserve"><value>ベース輪郭（x,y[,b]; …）</value></data>
   <data name="SheetMetalThickness" xml:space="preserve"><value>板厚（mm）</value></data>
   <data name="SheetMetalBendRadius" xml:space="preserve"><value>内曲げ半径（mm）</value></data>
@@ -3900,10 +3900,10 @@
   <data name="StudyGravityRange" xml:space="preserve"><value>重力加速度はゼロ以外かつ 1e6 m/s² 以下で、面は選びません。</value></data>
   <data name="AnalysisMeshTooManyElementsFormat" xml:space="preserve"><value>メッシュに {0} 個を超える要素が必要です。より大きなメッシュサイズを選んでください。</value></data>
   <data name="AnalysisMeshFailed" xml:space="preserve"><value>このサイズではボディをメッシュ分割できません。</value></data>
-  <data name="StaticStudyLoadX" xml:space="preserve"><value>X&#xA;（N, m/s²）</value></data>
-  <data name="StaticStudyLoadY" xml:space="preserve"><value>Y&#xA;（N, m/s²）</value></data>
-  <data name="StaticStudyLoadZ" xml:space="preserve"><value>Z&#xA;（N, m/s²）</value></data>
-  <data name="StaticStudyLoadPressure" xml:space="preserve"><value>圧力&#xA;（MPa）</value></data>
+  <data name="StaticStudyLoadX" xml:space="preserve"><value>X&#xA;(N, m/s²)</value></data>
+  <data name="StaticStudyLoadY" xml:space="preserve"><value>Y&#xA;(N, m/s²)</value></data>
+  <data name="StaticStudyLoadZ" xml:space="preserve"><value>Z&#xA;(N, m/s²)</value></data>
+  <data name="StaticStudyLoadPressure" xml:space="preserve"><value>圧力&#xA;(MPa)</value></data>
   <data name="StaticStudySurfacePlane" xml:space="preserve"><value>平面</value></data>
   <data name="StaticStudySurfaceCylinder" xml:space="preserve"><value>円筒面</value></data>
   <data name="StaticStudySurfaceCone" xml:space="preserve"><value>円錐面</value></data>
@@ -4049,7 +4049,7 @@
   <data name="WeldmentWall" xml:space="preserve"><value>肉厚（mm）</value></data>
   <data name="WeldmentPath" xml:space="preserve"><value>パス（x,y,z; …）</value></data>
   <data name="WeldmentClosed" xml:space="preserve"><value>閉じたパス（フレーム）</value></data>
-  <data name="WeldmentHint" xml:space="preserve"><value>パスの点はセミコロン区切りの x,y,z です。角は留め継ぎになります。</value></data>
+  <data name="WeldmentHint" xml:space="preserve"><value>パスの点を表に 1 点ずつ入力します（「テキストで編集」に貼り付けも可）。角はマイター接合です。</value></data>
   <data name="WeldmentPathError" xml:space="preserve"><value>パスはセミコロン区切りの x,y,z 点で入力してください。</value></data>
   <data name="WeldmentRectangularTube" xml:space="preserve"><value>角パイプ</value></data>
   <data name="WeldmentRoundTube" xml:space="preserve"><value>丸パイプ</value></data>
@@ -4084,7 +4084,7 @@
   <data name="Sketch3DSpline" xml:space="preserve"><value>点を通るスプライン</value></data>
   <data name="Sketch3DCurve" xml:space="preserve"><value>曲線</value></data>
   <data name="Sketch3DBendRadius" xml:space="preserve"><value>曲げ半径（mm、0 = 鋭角）</value></data>
-  <data name="Sketch3DHint" xml:space="preserve"><value>点はセミコロン区切りの x,y,z です。直線の角には曲げ半径の接線円弧が入ります。</value></data>
+  <data name="Sketch3DHint" xml:space="preserve"><value>点を表に入力します。直線は角で曲げ半径の接円弧になります。拘束は一覧の下で選んで追加します。</value></data>
   <data name="Sketch3DReport" xml:space="preserve"><value>{0} 点、長さ {1:0.###} mm。</value></data>
   <data name="Sketch3DSplineReport" xml:space="preserve"><value>{0} 点を通るスプライン。</value></data>
   <data name="PipeHint" xml:space="preserve"><value>曲げ付き（接線連続）の 3D スケッチなどのワイヤーパスを選びます。</value></data>
@@ -5356,4 +5356,60 @@
   <data name="ContourFilletTip" xml:space="preserve"><value>輪郭フィレット：ビューでエッジをクリックすると、それに接して続くエッジ列全体を丸めます。</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>輪郭面取り：エッジをクリックし、方向を決める隣接面をクリックすると、そのエッジに接して続くエッジ列全体を面取りします。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>面にスケッチ：クリック後、ビューで平面をクリックすると、その面上に新しいスケッチを作成します（Esc でキャンセル）。</value></data>
+  <data name="ConfirmNeedsPreview" xml:space="preserve"><value>先に「プレビューを計算」（または Enter）を実行すると、成功後に確認できます。</value></data>
+  <data name="ParameterBindings" xml:space="preserve"><value>既存のバインド（パラメーターで駆動される寸法）</value></data>
+  <data name="ParameterBindTarget" xml:space="preserve"><value>選択したパラメーターで駆動する寸法</value></data>
+  <data name="ShowMcpToken" xml:space="preserve"><value>アクセストークンを表示</value></data>
+  <data name="CopyCommand" xml:space="preserve"><value>コピー</value></data>
+  <data name="NewPartNameHint" xml:space="preserve"><value>新しい部品の名前（省略可）</value></data>
+  <data name="ConfigurationEditParameters" xml:space="preserve"><value>パラメーターを編集…</value></data>
+  <data name="MoreSketchTools" xml:space="preserve"><value>その他のツール</value></data>
+  <data name="CamMarginTopShort" xml:space="preserve"><value>上</value></data>
+  <data name="CamMarginBottomShort" xml:space="preserve"><value>下</value></data>
+  <data name="CamSafeHeightShort" xml:space="preserve"><value>安全高さ</value></data>
+  <data name="CamRetractShort" xml:space="preserve"><value>リトラクト高さ</value></data>
+  <data name="CamRapidShort" xml:space="preserve"><value>早送り速度</value></data>
+  <data name="CamStepDownShort" xml:space="preserve"><value>切込み深さ</value></data>
+  <data name="CamStepOverShort" xml:space="preserve"><value>ピッチ</value></data>
+  <data name="CamStockSideShort" xml:space="preserve"><value>側面</value></data>
+  <data name="CamStockFloorShort" xml:space="preserve"><value>底面</value></data>
+  <data name="CamReferenceShort" xml:space="preserve"><value>基準</value></data>
+  <data name="CamOffsetShort" xml:space="preserve"><value>オフセット／値</value></data>
+  <data name="CamEntryShort" xml:space="preserve"><value>方法</value></data>
+  <data name="CamRampShort" xml:space="preserve"><value>ランプ角</value></data>
+  <data name="CamEmptyHint" xml:space="preserve"><value>まず「セットアップを追加」で加工する実体を選び、次に工具と工程を追加します。</value></data>
+  <data name="WeldmentPathPoints" xml:space="preserve"><value>パスの点（mm）</value></data>
+  <data name="RowNumber" xml:space="preserve"><value>番号</value></data>
+  <data name="AxisZ" xml:space="preserve"><value>Z</value></data>
+  <data name="EditAsText" xml:space="preserve"><value>テキストで編集</value></data>
+  <data name="Sketch3DConstraintList" xml:space="preserve"><value>拘束</value></data>
+  <data name="Sketch3DNewConstraint" xml:space="preserve"><value>追加する拘束</value></data>
+  <data name="Sketch3DAddConstraint" xml:space="preserve"><value>拘束を追加</value></data>
+  <data name="Sketch3DValueDegrees" xml:space="preserve"><value>値（°）</value></data>
+  <data name="Sketch3DValueMm" xml:space="preserve"><value>値（mm）</value></data>
+  <data name="Sketch3DPointChoice" xml:space="preserve"><value>点 {0}（{1:0.###}, {2:0.###}, {3:0.###}）</value></data>
+  <data name="Sketch3DSegmentChoice" xml:space="preserve"><value>線分 {0}（点 {1} → 点 {2}）</value></data>
+  <data name="Sketch3DPointShort" xml:space="preserve"><value>点 {0}</value></data>
+  <data name="Sketch3DSegmentShort" xml:space="preserve"><value>線分 {0}</value></data>
+  <data name="Sketch3DKindFix" xml:space="preserve"><value>点を固定</value></data>
+  <data name="Sketch3DKindLength" xml:space="preserve"><value>線分の長さ</value></data>
+  <data name="Sketch3DKindAlongX" xml:space="preserve"><value>線分を X 方向に</value></data>
+  <data name="Sketch3DKindAlongY" xml:space="preserve"><value>線分を Y 方向に</value></data>
+  <data name="Sketch3DKindAlongZ" xml:space="preserve"><value>線分を Z 方向に</value></data>
+  <data name="Sketch3DKindAngle" xml:space="preserve"><value>線分間の角度</value></data>
+  <data name="Sketch3DKindPerpendicular" xml:space="preserve"><value>線分を垂直に</value></data>
+  <data name="Sketch3DKindParallel" xml:space="preserve"><value>線分を平行に</value></data>
+  <data name="Sketch3DKindCoincident" xml:space="preserve"><value>点を一致</value></data>
+  <data name="Sketch3DKindPlaneX" xml:space="preserve"><value>点の X 座標</value></data>
+  <data name="Sketch3DKindPlaneY" xml:space="preserve"><value>点の Y 座標</value></data>
+  <data name="Sketch3DKindPlaneZ" xml:space="preserve"><value>点の Z 座標</value></data>
+  <data name="Sketch3DKindDistance" xml:space="preserve"><value>点間の距離</value></data>
+  <data name="Sketch3DKindEqualLength" xml:space="preserve"><value>線分を等長に</value></data>
+  <data name="Sketch3DKindPointOnLine" xml:space="preserve"><value>点を線分の直線上に</value></data>
+  <data name="Sketch3DKindCoplanar" xml:space="preserve"><value>線分を同一平面に</value></data>
+  <data name="Sketch3DKindTangentX" xml:space="preserve"><value>端の接線を X 方向に</value></data>
+  <data name="Sketch3DKindTangentY" xml:space="preserve"><value>端の接線を Y 方向に</value></data>
+  <data name="Sketch3DKindTangentZ" xml:space="preserve"><value>端の接線を Z 方向に</value></data>
+  <data name="SheetMetalOutlinePoints" xml:space="preserve"><value>基本輪郭の点（mm）</value></data>
+  <data name="SheetMetalBulge" xml:space="preserve"><value>次の点への膨らみ</value></data>
 </root>

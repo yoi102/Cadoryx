@@ -4,12 +4,39 @@
     xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
     xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
     xmlns:controls="clr-namespace:Cadoryx.wpf.Controls"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
     Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.SketchEditorTitle}}"
     Width="1160" Height="790" MinWidth="900" MinHeight="600" WindowStartupLocation="CenterOwner">
+    <mah:MetroWindow.Resources>
+        <!-- A tool button: framed and darker while it is the tool. -->
+        <Style x:Key="QuickToolButton" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Margin" Value="0,0,4,4"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+                <Border x:Name="Frame" CornerRadius="3" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="#20808080"/></Trigger>
+                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{Binding Foreground,RelativeSource={RelativeSource TemplatedParent}}"/><Setter TargetName="Frame" Property="Background" Value="#40808080"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </mah:MetroWindow.Resources>
     <Grid Margin="12">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <WrapPanel Margin="0,0,0,10">
-            <ComboBox x:Name="ToolPicker" Width="220" ItemsSource="{Binding Tools}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Tool}"/>
+            <!-- The tools used most as buttons (2026-12-01: every tool was only in the drop-down); the drop-down still has all of them. -->
+            <ItemsControl x:Name="QuickToolBar" ItemsSource="{Binding QuickTools}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchToolButton}">
+                    <ToggleButton IsChecked="{Binding IsSelected,Mode=TwoWay}" ToolTip="{Binding Label}" AutomationProperties.Name="{Binding Label}" Style="{StaticResource QuickToolButton}">
+                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"/><TextBlock Text="{Binding Label}" Margin="4,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                    </ToggleButton>
+                </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{I18N {x:Static r:LangKeys.MoreSketchTools}}" VerticalAlignment="Center" Margin="8,0,6,4" Opacity="0.75"/>
+            <ComboBox x:Name="ToolPicker" Width="200" ItemsSource="{Binding Tools}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Tool}" Margin="0,0,0,4"/>
             <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
                 <StackPanel.Style>
                     <Style TargetType="StackPanel">
@@ -97,6 +124,57 @@
                         <TextBlock Text="{I18N {x:Static r:LangKeys.PlaneOrigin}}"/><UniformGrid Columns="3" Margin="0,4,0,8">
                             <mah:NumericUpDown Value="{Binding OriginX}" HideUpDownButtons="True"/><mah:NumericUpDown Value="{Binding OriginY}" HideUpDownButtons="True"/><mah:NumericUpDown x:Name="OriginZInput" Value="{Binding OriginZ}" HideUpDownButtons="True"/>
                         </UniformGrid>
+                    </StackPanel>
+                    <!-- Constraints and dimensions first, the advanced geometry below (2026-12-01: six expanders came before them). -->
+                    <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6"/>
+                    <ListBox x:Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4"/>
+                    <UniformGrid Columns="2"><mah:NumericUpDown x:Name="DimensionInput" Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/><mah:NumericUpDown Value="{Binding DimensionY}"/></UniformGrid>
+                    <WrapPanel Margin="0,6"><Button Content="{I18N {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4"/><Button Content="{I18N {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4"/></WrapPanel>
+                    <Button Content="{I18N {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8"/>
+                    <ComboBox x:Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValue="{Binding ConstraintKind}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
+                    <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <StackPanel Margin="0,6,0,0">
+                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowContactBranch}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.CircularContactBranch}}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="ContactBranchPicker" ItemsSource="{Binding ContactBranches}" SelectedValue="{Binding ContactBranch}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
+                        <Button x:Name="ApplyContactBranchButton" Content="{I18N {x:Static r:LangKeys.ContactApplyBranch}}" Command="{Binding ApplyContactBranchCommand}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Button x:Name="AddConstraintButton" Content="{I18N {x:Static r:LangKeys.AddConstraint}}" Command="{Binding AddConstraintCommand}" Margin="0,6,0,0"/>
+                    <StackPanel x:Name="FiniteContactInputs" Margin="0,6,0,0">
+                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowFiniteContact}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactMode}}" TextWrapping="Wrap"/>
+                        <ComboBox x:Name="ContactParameterModePicker" ItemsSource="{Binding FiniteContactParameterModes}" SelectedValue="{Binding ContactParameterMode}" SelectedValuePath="Key" DisplayMemberPath="Label" Margin="0,4,0,4"/>
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactResult}}" TextWrapping="Wrap"/>
+                        <UniformGrid Columns="2" Margin="0,4,0,4">
+                            <mah:NumericUpDown x:Name="ContactParameterAInput" IsEnabled="{Binding ContactParameterAWritable}" Value="{Binding ContactParameterA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" StringFormat="0.########" ToolTip="{Binding ContactParameterA}" ToolTipService.ShowOnDisabled="True" Minimum="0" Maximum="1" Interval="0.01"/>
+                            <mah:NumericUpDown x:Name="ContactParameterBInput" IsEnabled="{Binding ContactParameterBWritable}" Value="{Binding ContactParameterB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" StringFormat="0.########" ToolTip="{Binding ContactParameterB}" ToolTipService.ShowOnDisabled="True" Minimum="0" Maximum="1" Interval="0.01"/>
+                        </UniformGrid>
+                        <StackPanel x:Name="SlidingContactAInputs" Margin="0,4,0,4">
+                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasSlidingContactA}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactAuthorsA}}" TextWrapping="Wrap"/>
+                            <UniformGrid Columns="3" Margin="0,4,0,0">
+                                <mah:NumericUpDown x:Name="ContactSeedAInput" Value="{Binding ContactSeedA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
+                                <mah:NumericUpDown x:Name="ContactLowerAInput" Value="{Binding ContactLowerA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
+                                <mah:NumericUpDown x:Name="ContactUpperAInput" Value="{Binding ContactUpperA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
+                            </UniformGrid>
+                        </StackPanel>
+                        <StackPanel x:Name="SlidingContactBInputs" Margin="0,4,0,4">
+                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasSlidingContactB}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactAuthorsB}}" TextWrapping="Wrap"/>
+                            <UniformGrid Columns="3" Margin="0,4,0,0">
+                                <mah:NumericUpDown x:Name="ContactSeedBInput" Value="{Binding ContactSeedB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
+                                <mah:NumericUpDown x:Name="ContactLowerBInput" Value="{Binding ContactLowerB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
+                                <mah:NumericUpDown x:Name="ContactUpperBInput" Value="{Binding ContactUpperB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
+                            </UniformGrid>
+                        </StackPanel>
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactHint}}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="FiniteContactBranchPicker" ItemsSource="{Binding FiniteContactBranches}" SelectedValue="{Binding FiniteContactBranch}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.FiniteContactContinuity}}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <ComboBox x:Name="FiniteContactContinuityPicker" ItemsSource="{Binding FiniteContactContinuities}" SelectedValue="{Binding ContactContinuity}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
+                        <Button x:Name="ApplyFiniteContactButton" Content="{I18N {x:Static r:LangKeys.FiniteContactApply}}" Command="{Binding ApplyFiniteContactCommand}" Margin="0,4,0,0"/>
                     </StackPanel>
                     <Expander x:Name="GeometrySection" Header="{I18N {x:Static r:LangKeys.Geometry}}" IsExpanded="False">
                         <StackPanel Margin="0,6,0,8">
@@ -194,56 +272,6 @@
                             <TextBlock Text="{Binding CornerSelectionSummary}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Expander>
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6"/>
-                    <ListBox x:Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
-                    </ListBox>
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4"/>
-                    <UniformGrid Columns="2"><mah:NumericUpDown x:Name="DimensionInput" Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/><mah:NumericUpDown Value="{Binding DimensionY}"/></UniformGrid>
-                    <WrapPanel Margin="0,6"><Button Content="{I18N {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4"/><Button Content="{I18N {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4"/></WrapPanel>
-                    <Button Content="{I18N {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8"/>
-                    <ComboBox x:Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValue="{Binding ConstraintKind}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
-                    <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    <StackPanel Margin="0,6,0,0">
-                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowContactBranch}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.CircularContactBranch}}" Margin="0,0,0,4"/>
-                        <ComboBox x:Name="ContactBranchPicker" ItemsSource="{Binding ContactBranches}" SelectedValue="{Binding ContactBranch}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
-                        <Button x:Name="ApplyContactBranchButton" Content="{I18N {x:Static r:LangKeys.ContactApplyBranch}}" Command="{Binding ApplyContactBranchCommand}" Margin="0,4,0,0"/>
-                    </StackPanel>
-                    <Button x:Name="AddConstraintButton" Content="{I18N {x:Static r:LangKeys.AddConstraint}}" Command="{Binding AddConstraintCommand}" Margin="0,6,0,0"/>
-                    <StackPanel x:Name="FiniteContactInputs" Margin="0,6,0,0">
-                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ShowFiniteContact}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactMode}}" TextWrapping="Wrap"/>
-                        <ComboBox x:Name="ContactParameterModePicker" ItemsSource="{Binding FiniteContactParameterModes}" SelectedValue="{Binding ContactParameterMode}" SelectedValuePath="Key" DisplayMemberPath="Label" Margin="0,4,0,4"/>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactResult}}" TextWrapping="Wrap"/>
-                        <UniformGrid Columns="2" Margin="0,4,0,4">
-                            <mah:NumericUpDown x:Name="ContactParameterAInput" IsEnabled="{Binding ContactParameterAWritable}" Value="{Binding ContactParameterA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" StringFormat="0.########" ToolTip="{Binding ContactParameterA}" ToolTipService.ShowOnDisabled="True" Minimum="0" Maximum="1" Interval="0.01"/>
-                            <mah:NumericUpDown x:Name="ContactParameterBInput" IsEnabled="{Binding ContactParameterBWritable}" Value="{Binding ContactParameterB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" StringFormat="0.########" ToolTip="{Binding ContactParameterB}" ToolTipService.ShowOnDisabled="True" Minimum="0" Maximum="1" Interval="0.01"/>
-                        </UniformGrid>
-                        <StackPanel x:Name="SlidingContactAInputs" Margin="0,4,0,4">
-                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasSlidingContactA}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactAuthorsA}}" TextWrapping="Wrap"/>
-                            <UniformGrid Columns="3" Margin="0,4,0,0">
-                                <mah:NumericUpDown x:Name="ContactSeedAInput" Value="{Binding ContactSeedA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
-                                <mah:NumericUpDown x:Name="ContactLowerAInput" Value="{Binding ContactLowerA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
-                                <mah:NumericUpDown x:Name="ContactUpperAInput" Value="{Binding ContactUpperA,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
-                            </UniformGrid>
-                        </StackPanel>
-                        <StackPanel x:Name="SlidingContactBInputs" Margin="0,4,0,4">
-                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasSlidingContactB}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactAuthorsB}}" TextWrapping="Wrap"/>
-                            <UniformGrid Columns="3" Margin="0,4,0,0">
-                                <mah:NumericUpDown x:Name="ContactSeedBInput" Value="{Binding ContactSeedB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
-                                <mah:NumericUpDown x:Name="ContactLowerBInput" Value="{Binding ContactLowerB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
-                                <mah:NumericUpDown x:Name="ContactUpperBInput" Value="{Binding ContactUpperB,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01"/>
-                            </UniformGrid>
-                        </StackPanel>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.SlidingContactHint}}" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <ComboBox x:Name="FiniteContactBranchPicker" ItemsSource="{Binding FiniteContactBranches}" SelectedValue="{Binding FiniteContactBranch}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.FiniteContactContinuity}}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <ComboBox x:Name="FiniteContactContinuityPicker" ItemsSource="{Binding FiniteContactContinuities}" SelectedValue="{Binding ContactContinuity}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
-                        <Button x:Name="ApplyFiniteContactButton" Content="{I18N {x:Static r:LangKeys.FiniteContactApply}}" Command="{Binding ApplyFiniteContactCommand}" Margin="0,4,0,0"/>
-                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

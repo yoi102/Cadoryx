@@ -76,8 +76,10 @@
                                 <StackPanel IsEnabled="{Binding EnableMcpServer}" Margin="0,0,0,14">
                                     <TextBlock Text="stdio" Opacity="0.75" FontWeight="SemiBold" />
                                     <TextBox Text="{Binding McpStdioRegisterCommand, Mode=OneWay}" IsReadOnly="True"
-                                             FontFamily="Consolas" TextWrapping="Wrap" Margin="0,2,0,10"
+                                             FontFamily="Consolas" TextWrapping="Wrap" Margin="0,2,0,4"
                                              AutomationProperties.AutomationId="McpStdioRegisterCommand" />
+                                    <Button Content="{Binding CopyCommandLabel}" Tag="{Binding McpStdioRegisterCommand}" Click="OnCopyClicked" HorizontalAlignment="Left"
+                                            Margin="0,0,0,10" AutomationProperties.AutomationId="CopyMcpStdioRegisterCommand" />
                                     <CheckBox Content="{Binding EnableMcpHttpLabel}" IsChecked="{Binding EnableMcpHttp}"
                                               AutomationProperties.AutomationId="EnableMcpHttp" Margin="0,0,0,6" />
                                     <StackPanel IsEnabled="{Binding EnableMcpHttp}">
@@ -88,9 +90,15 @@
                                             <Button Content="{Binding RegenerateMcpTokenLabel}" Command="{Binding RegenerateMcpTokenCommand}"
                                                     Margin="12,0,0,0" AutomationProperties.AutomationId="RegenerateMcpToken" />
                                         </StackPanel>
-                                        <TextBox Text="{Binding McpHttpRegisterCommand, Mode=OneWay}" IsReadOnly="True"
+                                        <TextBox Text="{Binding McpHttpRegisterCommandShown, Mode=OneWay}" IsReadOnly="True"
                                                  FontFamily="Consolas" TextWrapping="Wrap"
                                                  AutomationProperties.AutomationId="McpHttpRegisterCommand" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <Button Content="{Binding CopyCommandLabel}" Tag="{Binding McpHttpRegisterCommand}" Click="OnCopyClicked"
+                                                    AutomationProperties.AutomationId="CopyMcpHttpRegisterCommand" />
+                                            <CheckBox Content="{Binding ShowMcpTokenLabel}" IsChecked="{Binding ShowMcpToken}" VerticalAlignment="Center"
+                                                      Margin="12,0,0,0" AutomationProperties.AutomationId="ShowMcpToken" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
                                 <TextBlock Text="{I18N {x:Static r:LangKeys.SettingsSavedHint}}"

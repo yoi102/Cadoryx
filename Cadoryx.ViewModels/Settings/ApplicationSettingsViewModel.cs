@@ -129,8 +129,17 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
     /// <summary>Registers the HTTP endpoint with Claude Code, access token included.</summary>
     public string McpHttpRegisterCommand =>
         $"claude mcp add --transport http cadoryx-http {McpHttpUrl} --header \"Authorization: Bearer {McpHttpToken}\"";
-    partial void OnMcpHttpPortChanged(double value) { OnPropertyChanged(nameof(McpHttpUrl)); OnPropertyChanged(nameof(McpHttpRegisterCommand)); }
-    partial void OnMcpHttpTokenChanged(string value) => OnPropertyChanged(nameof(McpHttpRegisterCommand));
+    /// <summary>
+    /// The HTTP command as the settings show it: the access token hidden unless asked for (2026-12-01: it was shown in plain text).
+    /// Copying takes the full command.
+    /// </summary>
+    public string McpHttpRegisterCommandShown =>
+        ShowMcpToken || string.IsNullOrEmpty(McpHttpToken) ? McpHttpRegisterCommand : McpHttpRegisterCommand.Replace(McpHttpToken, new string('•', 12), StringComparison.Ordinal);
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(McpHttpRegisterCommandShown))] public partial bool ShowMcpToken { get; set; }
+    public string ShowMcpTokenLabel => Strings.ResourceManager.GetString("ShowMcpToken", Strings.Culture) ?? "Show the access token";
+    public string CopyCommandLabel => Strings.ResourceManager.GetString("CopyCommand", Strings.Culture) ?? "Copy";
+    partial void OnMcpHttpPortChanged(double value) { OnPropertyChanged(nameof(McpHttpUrl)); OnPropertyChanged(nameof(McpHttpRegisterCommand)); OnPropertyChanged(nameof(McpHttpRegisterCommandShown)); }
+    partial void OnMcpHttpTokenChanged(string value) { OnPropertyChanged(nameof(McpHttpRegisterCommand)); OnPropertyChanged(nameof(McpHttpRegisterCommandShown)); }
     /// <summary>Replaces the HTTP access token; clients registered with the old one must be registered again.</summary>
     [RelayCommand] private void RegenerateMcpToken() => McpHttpToken = CadoryxGeneralSettings.NewMcpToken();
 

@@ -23,7 +23,7 @@
       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ParameterValue}}" Binding="{Binding Value}" Width="*"/>
      </DataGrid.Columns>
     </DataGrid>
-    <TextBlock Grid.Row="1" Text="{I18N {x:Static r:LangKeys.ParameterBind}}" Margin="0,12,0,6"/>
+    <TextBlock Grid.Row="1" Text="{I18N {x:Static r:LangKeys.ParameterBindings}}" Margin="0,12,0,6"/>
     <ListBox Grid.Row="2" ItemsSource="{Binding Bindings}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedBinding}"/>
     <Button Grid.Row="3" Content="{I18N {x:Static r:LangKeys.ParameterDetach}}" Command="{Binding DetachBindingCommand}" Margin="0,8,0,0" HorizontalAlignment="Left"/>
    </Grid>
@@ -47,7 +47,7 @@
       <Button Content="{I18N {x:Static r:LangKeys.ParameterDelete}}" Command="{Binding DeleteParameterCommand}" Margin="0,0,0,8"/>
      </WrapPanel>
      <Separator Margin="0,12"/>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.ParameterBind}}"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.ParameterBindTarget}}" TextWrapping="Wrap"/>
      <ComboBox x:Name="DrivingPicker" ItemsSource="{Binding Targets}" DisplayMemberPath="Label" SelectedItem="{Binding DrivingTarget}" ToolTip="{Binding DrivingTarget.Label}" Margin="0,6,0,10">
       <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}"><Setter Property="ToolTip" Value="{Binding Label}"/></Style></ComboBox.ItemContainerStyle>
      </ComboBox>
@@ -57,7 +57,7 @@
   </Grid>
   <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12"/>
   <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-   <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0"/>
+   <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0"/>
    <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0"/>
    <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True"/>
   </StackPanel>

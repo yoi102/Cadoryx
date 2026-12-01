@@ -27,6 +27,16 @@ public sealed partial class SketchConstraintItem(SketchConstraintId id,string te
     public string Label=>Mark==""?text:Mark+" "+text;
 }
 public sealed record SketchOption(string Key,string Label);
+/// <summary>A sketch tool as a button above the canvas: pressed while it is the editor's tool, and a press makes it the tool.</summary>
+public sealed partial class SketchToolButton(SketchEditorViewModel editor,SketchOption option,string icon):ObservableObject
+{
+    public string Key=>option.Key;
+    public string Label=>option.Label;
+    /// <summary>A Material Design icon name.</summary>
+    public string Icon=>icon;
+    public bool IsSelected{get=>editor.Tool==option.Key;set{if(value&&editor.Tool!=option.Key)editor.Tool=option.Key;OnPropertyChanged();}}
+    internal void Refresh()=>OnPropertyChanged(nameof(IsSelected));
+}
 public sealed record SketchOffsetJoinOption(SketchOffsetJoin Key,string Label);
 public sealed record CircularContactOption(CircularContactBranch Key,string Label);
 public sealed record SketchProjectionChoice(SketchId Sketch,SketchEntityId Entity,string Label);
@@ -78,7 +88,12 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public string LineEditingHint=>Tool switch{"TrimLine"=>Strings.TrimLineHint,"ExtendLine"=>Strings.ExtendLineHint,
         "TrimCurve"=>Strings.TrimCurveHint,"ExtendCurve"=>Strings.ExtendCurveHint,"OffsetCurve"=>Strings.OffsetCurveHint,"OffsetLoop"=>Strings.OffsetLoopHint,"OffsetRegions"=>Strings.OffsetRegionsHint,
         "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,_=>Strings.SketchHint};
-    partial void OnToolChanged(string value)=>OnPropertyChanged(nameof(LineEditingHint));
+    partial void OnToolChanged(string value){OnPropertyChanged(nameof(LineEditingHint));if(quickTools is not null)foreach(var button in quickTools)button.Refresh();}
+    private static readonly (string Key,string Icon)[] QuickToolKeys=[("Select","CursorDefaultOutline"),("Dimension","RulerSquare"),("Point","CircleSmall"),("Line","VectorLine"),
+        ("Rectangle","VectorRectangle"),("Circle","VectorCircle"),("ArcSegment","VectorCurve"),("TrimCurve","ContentCut"),("Fillet","VectorRadius"),("Mirror","FlipHorizontal")];
+    private SketchToolButton[]? quickTools;
+    /// <summary>The tools used most, as buttons above the canvas (2026-12-01: all 31 were only in a drop-down); the drop-down still has every tool.</summary>
+    public IReadOnlyList<SketchToolButton> QuickTools=>quickTools??=QuickToolKeys.Select(t=>new SketchToolButton(this,Tools.Single(o=>o.Key==t.Key),t.Icon)).ToArray();
     public IReadOnlyList<SketchOption> ConstraintKinds {get;}=new[]{"FixPoint","Coincident","Horizontal","Vertical","Distance","OffsetX","OffsetY","Length","Parallel","Perpendicular","EqualLength","Radius","EqualRadius","Tangent","Angle","Midpoint","Symmetry","EndpointTangent","EndpointCurvature","CircularContact","FiniteParametricContact","Concentric","Diameter","PointOnCurve","PointLineDistance","Collinear","CurveSymmetry","EqualArcLength","EllipseMajorAxis","EllipseMinorAxis","EndpointCurvatureRate"}.Select(k=>new SketchOption(k,ConstraintLabel(k))).ToArray();
     public string ConstraintSelectionHint=>ConstraintKind switch{"Midpoint"=>Strings.MidpointHint,"Symmetry"=>Strings.SymmetryHint,"EndpointTangent"=>Strings.EndpointTangentHint,"EndpointCurvature"=>CurvatureText("EndpointCurvatureHint"),"CircularContact"=>Strings.CircularContactHint,"FiniteParametricContact"=>Strings.FiniteContactHint,"Radius" or "EqualRadius"=>Strings.ArcRadiusHint,
         "PointOnCurve"=>Text("SketchPointOnCurveHint","Select a point and a curve. Lines, circles, arcs and ellipses count as whole; on a Bezier, spline or freeform curve the point stays inside it."),

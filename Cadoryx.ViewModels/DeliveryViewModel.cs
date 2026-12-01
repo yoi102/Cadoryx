@@ -17,10 +17,13 @@ public partial class DeliveryViewModel:ObservableObject
     [ObservableProperty] private bool visibleOnly=true;
     [ObservableProperty] private bool includeStep=true;
     [ObservableProperty] private bool includeIges;
-    [ObservableProperty] private bool includeStl;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(UsesMesh))] private bool includeStl;
     [ObservableProperty] private double linearDeflectionMm=.1;
-    [ObservableProperty] private double angularDeflectionDegrees=28.64788975654116;
-    [ObservableProperty] private int outputIndex;
+    /// <summary>30°, as the export dialog starts with (it was 0.5 rad, shown as 28.65°).</summary>
+    [ObservableProperty] private double angularDeflectionDegrees=30;
+    [ObservableProperty][NotifyPropertyChangedFor(nameof(UsesMesh))] private int outputIndex;
+    /// <summary>The mesh accuracy is used: STL is in the package, or the exchange measurement meshes its STL.</summary>
+    public bool UsesMesh=>IncludeStl||OutputIndex==3;
     public BillOfMaterials Bom {get;private set;}
     public string Summary=>string.Format(Strings.DeliverySummary,Bom.Parts.Length,Bom.Parts.Sum(p=>p.Quantity));
     public DeliveryViewModel(DocumentSnapshot snapshot){this.snapshot=snapshot;Bom=BillOfMaterials.Create(snapshot);}

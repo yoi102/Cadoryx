@@ -3770,7 +3770,7 @@
   <data name="SheetMetalFlat" xml:space="preserve"><value>展开图</value></data>
   <data name="SheetMetalUp" xml:space="preserve"><value>向上</value></data>
   <data name="SheetMetalDown" xml:space="preserve"><value>向下</value></data>
-  <data name="SheetMetalHint" xml:space="preserve"><value>轮廓点写成以分号分隔的 x,y；写成 x,y,b 时到下一点的边为圆弧（b 为凸度，即圆弧角四分之一的正切，逆时针为正）。第 N 条边从第 N 点到第 N+1 点。</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>在表格中逐点填写轮廓；凸度不为 0 时，到下一点的边为圆弧（凸度为圆弧角四分之一的正切，逆时针为正）。第 N 条边从第 N 点到第 N+1 点。</value></data>
   <data name="SheetMetalOutline" xml:space="preserve"><value>基础轮廓（x,y[,b]; …）</value></data>
   <data name="SheetMetalThickness" xml:space="preserve"><value>板厚（mm）</value></data>
   <data name="SheetMetalBendRadius" xml:space="preserve"><value>内折弯半径（mm）</value></data>
@@ -3900,10 +3900,10 @@
   <data name="StudyGravityRange" xml:space="preserve"><value>重力加速度不能为零，且不超过 1e6 m/s²，并且不选择面。</value></data>
   <data name="AnalysisMeshTooManyElementsFormat" xml:space="preserve"><value>网格需要超过 {0} 个单元：请选择更大的网格尺寸。</value></data>
   <data name="AnalysisMeshFailed" xml:space="preserve"><value>无法以此尺寸为该实体划分网格。</value></data>
-  <data name="StaticStudyLoadX" xml:space="preserve"><value>X&#xA;（N, m/s²）</value></data>
-  <data name="StaticStudyLoadY" xml:space="preserve"><value>Y&#xA;（N, m/s²）</value></data>
-  <data name="StaticStudyLoadZ" xml:space="preserve"><value>Z&#xA;（N, m/s²）</value></data>
-  <data name="StaticStudyLoadPressure" xml:space="preserve"><value>压力&#xA;（MPa）</value></data>
+  <data name="StaticStudyLoadX" xml:space="preserve"><value>X&#xA;(N, m/s²)</value></data>
+  <data name="StaticStudyLoadY" xml:space="preserve"><value>Y&#xA;(N, m/s²)</value></data>
+  <data name="StaticStudyLoadZ" xml:space="preserve"><value>Z&#xA;(N, m/s²)</value></data>
+  <data name="StaticStudyLoadPressure" xml:space="preserve"><value>压力&#xA;(MPa)</value></data>
   <data name="StaticStudySurfacePlane" xml:space="preserve"><value>平面</value></data>
   <data name="StaticStudySurfaceCylinder" xml:space="preserve"><value>圆柱面</value></data>
   <data name="StaticStudySurfaceCone" xml:space="preserve"><value>圆锥面</value></data>
@@ -4049,7 +4049,7 @@
   <data name="WeldmentWall" xml:space="preserve"><value>壁厚（mm）</value></data>
   <data name="WeldmentPath" xml:space="preserve"><value>路径（x,y,z; …）</value></data>
   <data name="WeldmentClosed" xml:space="preserve"><value>闭合路径（框架）</value></data>
-  <data name="WeldmentHint" xml:space="preserve"><value>路径点写成以分号分隔的 x,y,z；转角处斜接。</value></data>
+  <data name="WeldmentHint" xml:space="preserve"><value>在路径点表格中逐点填写坐标（也可展开“以文本编辑”粘贴）；转角处斜接。</value></data>
   <data name="WeldmentPathError" xml:space="preserve"><value>路径请写成以分号分隔的 x,y,z 点。</value></data>
   <data name="WeldmentRectangularTube" xml:space="preserve"><value>矩形管</value></data>
   <data name="WeldmentRoundTube" xml:space="preserve"><value>圆管</value></data>
@@ -4084,7 +4084,7 @@
   <data name="Sketch3DSpline" xml:space="preserve"><value>过点样条</value></data>
   <data name="Sketch3DCurve" xml:space="preserve"><value>曲线类型</value></data>
   <data name="Sketch3DBendRadius" xml:space="preserve"><value>折弯半径（mm，0 = 尖角）</value></data>
-  <data name="Sketch3DHint" xml:space="preserve"><value>点写成以分号分隔的 x,y,z；直线在转角处按折弯半径生成相切圆弧。</value></data>
+  <data name="Sketch3DHint" xml:space="preserve"><value>在表格中逐点填写坐标；直线在转角处按折弯半径生成相切圆弧。约束在列表下方选择后添加。</value></data>
   <data name="Sketch3DReport" xml:space="preserve"><value>{0} 个点，长度 {1:0.###} mm。</value></data>
   <data name="Sketch3DSplineReport" xml:space="preserve"><value>通过 {0} 个点的样条。</value></data>
   <data name="PipeHint" xml:space="preserve"><value>选择带折弯（相切连续）的 3D 草图或其他线框路径。</value></data>
@@ -5356,4 +5356,60 @@
   <data name="ContourFilletTip" xml:space="preserve"><value>轮廓圆角：在视图中点选一条边，与它相切相连的整条边链都做圆角。</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>轮廓倒角：点选一条边，再点选一个相邻面确定方向，与该边相切相连的整条边链都做倒角。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>在面上建草图：点击后在视图中点选一个平面，新草图就建在这个面上（Esc 取消）。</value></data>
+  <data name="ConfirmNeedsPreview" xml:space="preserve"><value>先点“计算预览”（或按 Enter），预览成功后才能确认。</value></data>
+  <data name="ParameterBindings" xml:space="preserve"><value>已有绑定（由参数驱动的尺寸）</value></data>
+  <data name="ParameterBindTarget" xml:space="preserve"><value>要由所选参数驱动的尺寸</value></data>
+  <data name="ShowMcpToken" xml:space="preserve"><value>显示访问令牌</value></data>
+  <data name="CopyCommand" xml:space="preserve"><value>复制</value></data>
+  <data name="NewPartNameHint" xml:space="preserve"><value>新零件名称（可不填）</value></data>
+  <data name="ConfigurationEditParameters" xml:space="preserve"><value>编辑参数…</value></data>
+  <data name="MoreSketchTools" xml:space="preserve"><value>更多工具</value></data>
+  <data name="CamMarginTopShort" xml:space="preserve"><value>顶</value></data>
+  <data name="CamMarginBottomShort" xml:space="preserve"><value>底</value></data>
+  <data name="CamSafeHeightShort" xml:space="preserve"><value>安全高度</value></data>
+  <data name="CamRetractShort" xml:space="preserve"><value>退刀高度</value></data>
+  <data name="CamRapidShort" xml:space="preserve"><value>快移速度</value></data>
+  <data name="CamStepDownShort" xml:space="preserve"><value>每层深度</value></data>
+  <data name="CamStepOverShort" xml:space="preserve"><value>行距</value></data>
+  <data name="CamStockSideShort" xml:space="preserve"><value>侧面</value></data>
+  <data name="CamStockFloorShort" xml:space="preserve"><value>底面</value></data>
+  <data name="CamReferenceShort" xml:space="preserve"><value>基准</value></data>
+  <data name="CamOffsetShort" xml:space="preserve"><value>偏移 / 数值</value></data>
+  <data name="CamEntryShort" xml:space="preserve"><value>方式</value></data>
+  <data name="CamRampShort" xml:space="preserve"><value>斜坡角</value></data>
+  <data name="CamEmptyHint" xml:space="preserve"><value>先点“添加装夹”，选择要加工的实体；再添加刀具和工序。</value></data>
+  <data name="WeldmentPathPoints" xml:space="preserve"><value>路径点（mm）</value></data>
+  <data name="RowNumber" xml:space="preserve"><value>序号</value></data>
+  <data name="AxisZ" xml:space="preserve"><value>Z</value></data>
+  <data name="EditAsText" xml:space="preserve"><value>以文本编辑</value></data>
+  <data name="Sketch3DConstraintList" xml:space="preserve"><value>约束</value></data>
+  <data name="Sketch3DNewConstraint" xml:space="preserve"><value>要添加的约束</value></data>
+  <data name="Sketch3DAddConstraint" xml:space="preserve"><value>添加约束</value></data>
+  <data name="Sketch3DValueDegrees" xml:space="preserve"><value>数值（°）</value></data>
+  <data name="Sketch3DValueMm" xml:space="preserve"><value>数值（mm）</value></data>
+  <data name="Sketch3DPointChoice" xml:space="preserve"><value>点 {0}（{1:0.###}, {2:0.###}, {3:0.###}）</value></data>
+  <data name="Sketch3DSegmentChoice" xml:space="preserve"><value>段 {0}（点 {1} → 点 {2}）</value></data>
+  <data name="Sketch3DPointShort" xml:space="preserve"><value>点 {0}</value></data>
+  <data name="Sketch3DSegmentShort" xml:space="preserve"><value>段 {0}</value></data>
+  <data name="Sketch3DKindFix" xml:space="preserve"><value>固定点</value></data>
+  <data name="Sketch3DKindLength" xml:space="preserve"><value>段长度</value></data>
+  <data name="Sketch3DKindAlongX" xml:space="preserve"><value>段沿 X 方向</value></data>
+  <data name="Sketch3DKindAlongY" xml:space="preserve"><value>段沿 Y 方向</value></data>
+  <data name="Sketch3DKindAlongZ" xml:space="preserve"><value>段沿 Z 方向</value></data>
+  <data name="Sketch3DKindAngle" xml:space="preserve"><value>两段夹角</value></data>
+  <data name="Sketch3DKindPerpendicular" xml:space="preserve"><value>两段垂直</value></data>
+  <data name="Sketch3DKindParallel" xml:space="preserve"><value>两段平行</value></data>
+  <data name="Sketch3DKindCoincident" xml:space="preserve"><value>两点重合</value></data>
+  <data name="Sketch3DKindPlaneX" xml:space="preserve"><value>点的 X 坐标</value></data>
+  <data name="Sketch3DKindPlaneY" xml:space="preserve"><value>点的 Y 坐标</value></data>
+  <data name="Sketch3DKindPlaneZ" xml:space="preserve"><value>点的 Z 坐标</value></data>
+  <data name="Sketch3DKindDistance" xml:space="preserve"><value>两点距离</value></data>
+  <data name="Sketch3DKindEqualLength" xml:space="preserve"><value>两段等长</value></data>
+  <data name="Sketch3DKindPointOnLine" xml:space="preserve"><value>点在段所在直线上</value></data>
+  <data name="Sketch3DKindCoplanar" xml:space="preserve"><value>两段共面</value></data>
+  <data name="Sketch3DKindTangentX" xml:space="preserve"><value>端点切线沿 X 方向</value></data>
+  <data name="Sketch3DKindTangentY" xml:space="preserve"><value>端点切线沿 Y 方向</value></data>
+  <data name="Sketch3DKindTangentZ" xml:space="preserve"><value>端点切线沿 Z 方向</value></data>
+  <data name="SheetMetalOutlinePoints" xml:space="preserve"><value>基础轮廓点（mm）</value></data>
+  <data name="SheetMetalBulge" xml:space="preserve"><value>到下一点的凸度</value></data>
 </root>

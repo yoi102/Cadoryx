@@ -17,7 +17,8 @@
   <DataTemplate x:Key="WrappedHeader" DataType="{x:Type s:String}"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <!-- 500 px: the load table's value columns keep their unit on a second line instead of a third. -->
+  <Grid.ColumnDefinitions><ColumnDefinition Width="500"/><ColumnDefinition/></Grid.ColumnDefinitions>
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
    <StackPanel>
@@ -28,11 +29,14 @@
       <Button x:Name="NewStudyButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.New}}" Command="{Binding NewStudyCommand}" Style="{StaticResource EditorButton}"/>
       <ComboBox x:Name="StudyPicker" ItemsSource="{Binding Studies}" SelectedItem="{Binding SelectedStudy}" DisplayMemberPath="Name" Margin="0,4,8,4"/>
      </DockPanel>
-     <UniformGrid Columns="2">
-      <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/><TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyMeshSize}}"/>
-      <TextBox x:Name="StudyNameInput" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,8,8"/>
-      <mah:NumericUpDown x:Name="MeshSizeInput" Value="{Binding MeshSize,UpdateSourceTrigger=PropertyChanged}" Minimum="0.0001" Maximum="1000000" Margin="0,4,8,8"/>
-     </UniformGrid>
+     <!-- Each label right over its box (2026-12-01: a uniform grid made the label row as tall as the boxes, leaving a gap under each label). -->
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/><TextBlock Grid.Column="1" Text="{I18N {x:Static r:LangKeys.StaticStudyMeshSize}}"/>
+      <TextBox x:Name="StudyNameInput" Grid.Row="1" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,8,8"/>
+      <mah:NumericUpDown x:Name="MeshSizeInput" Grid.Row="1" Grid.Column="1" Value="{Binding MeshSize,UpdateSourceTrigger=PropertyChanged}" Minimum="0.0001" Maximum="1000000" Margin="0,4,8,8"/>
+     </Grid>
      <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyBody}}"/>
      <ComboBox x:Name="StudyBodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedBody}" DisplayMemberPath="Label" Margin="0,4,8,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.StaticStudyFaces}}" FontWeight="SemiBold"/>

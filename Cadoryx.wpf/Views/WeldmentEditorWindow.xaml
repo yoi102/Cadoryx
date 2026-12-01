@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:WeldmentEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Weldments}}"
- Width="520" Height="640" MinWidth="420" MinHeight="460" WindowStartupLocation="Manual" Left="40" Top="100">
+ Width="640" Height="780" MinWidth="480" MinHeight="460" WindowStartupLocation="Manual" Left="40" Top="100">
  <mah:MetroWindow.Resources>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
   <BooleanToVisibilityConverter x:Key="Visible"/>
@@ -35,13 +35,58 @@
      <TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3DCurve}}"/>
      <ComboBox x:Name="Sketch3DCurvePicker" ItemsSource="{Binding Curves}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding Curve}" Margin="0,4,0,8"/>
      <StackPanel IsEnabled="{Binding CanSetBendRadius}"><TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3DBendRadius}}"/><mah:NumericUpDown x:Name="Sketch3DBendRadiusInput" Value="{Binding BendRadius,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100000" StringFormat="0.###" Margin="0,4,0,8"/></StackPanel>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3DConstraints}}" TextWrapping="Wrap"/>
-     <TextBox x:Name="Sketch3DConstraintsInput" Text="{Binding Constraints,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,8"/>
     </StackPanel>
+    <!-- The path point by point and the constraints from choices (2026-12-01: both typed as one line); the text stays for pasting. -->
     <StackPanel Visibility="{Binding UsesPath,Converter={StaticResource Visible}}">
-     <TextBlock Text="{I18N {x:Static r:LangKeys.WeldmentPath}}"/>
-     <TextBox x:Name="WeldmentPathInput" Text="{Binding Path,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,8"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.WeldmentPathPoints}}"/>
+     <DataGrid x:Name="WeldmentPathGrid" ItemsSource="{Binding PathPoints}" SelectedItem="{Binding SelectedPathPoint}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+               CanUserSortColumns="False" CanUserReorderColumns="False" Height="170" Margin="0,4,0,4">
+      <DataGrid.Columns>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.RowNumber}}" Binding="{Binding Number}" IsReadOnly="True" Width="64"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisX}}" Binding="{Binding X}" Width="*"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisY}}" Binding="{Binding Y}" Width="*"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisZ}}" Binding="{Binding Z}" Width="*"/>
+      </DataGrid.Columns>
+     </DataGrid>
+     <WrapPanel>
+      <Button x:Name="AddPathPointButton" Content="{I18N {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddPathPointCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="RemovePathPointButton" Content="{I18N {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemovePathPointCommand}" Style="{StaticResource EditorButton}"/>
+      <Button Content="{I18N {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MovePathPointUpCommand}" Style="{StaticResource EditorButton}"/>
+      <Button Content="{I18N {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MovePathPointDownCommand}" Style="{StaticResource EditorButton}"/>
+     </WrapPanel>
      <CheckBox x:Name="WeldmentClosedCheck" Content="{I18N {x:Static r:LangKeys.WeldmentClosed}}" IsChecked="{Binding Closed}" Margin="0,0,0,8"/>
+     <Expander Header="{I18N {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
+      <StackPanel Margin="8">
+       <TextBlock Text="{I18N {x:Static r:LangKeys.WeldmentPath}}"/>
+       <TextBox x:Name="WeldmentPathInput" Text="{Binding Path,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,0"/>
+      </StackPanel>
+     </Expander>
+    </StackPanel>
+    <StackPanel Visibility="{Binding IsSketch3D,Converter={StaticResource Visible}}">
+     <TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3DConstraintList}}"/>
+     <ListBox x:Name="Sketch3DConstraintList" ItemsSource="{Binding ConstraintRows}" SelectedItem="{Binding SelectedConstraintRow}" DisplayMemberPath="Label" Height="110" Margin="0,4,0,6"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3DNewConstraint}}"/>
+     <ComboBox x:Name="Sketch3DConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValuePath="Value" DisplayMemberPath="Label" SelectedValue="{Binding NewConstraintKind}" Margin="0,4,0,4"/>
+     <Grid Margin="0,0,0,4">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
+      <ComboBox x:Name="Sketch3DFirstPicker" ItemsSource="{Binding FirstReferences}" SelectedItem="{Binding NewConstraintFirst}" DisplayMemberPath="Label" VerticalAlignment="Bottom"/>
+      <ComboBox x:Name="Sketch3DSecondPicker" Grid.Column="2" ItemsSource="{Binding SecondReferences}" SelectedItem="{Binding NewConstraintSecond}" DisplayMemberPath="Label" VerticalAlignment="Bottom"
+                Visibility="{Binding NewConstraintHasSecond,Converter={StaticResource Visible}}"/>
+      <StackPanel Grid.Column="4" Visibility="{Binding NewConstraintHasValue,Converter={StaticResource Visible}}">
+       <TextBlock Text="{Binding NewConstraintValueLabel}"/>
+       <mah:NumericUpDown x:Name="Sketch3DValueInput" Value="{Binding NewConstraintValue}" Minimum="-1000000" Maximum="1000000" StringFormat="0.###"/>
+      </StackPanel>
+     </Grid>
+     <WrapPanel>
+      <Button x:Name="AddSketch3DConstraintButton" Content="{I18N {x:Static r:LangKeys.Sketch3DAddConstraint}}" Command="{Binding AddConstraintCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="RemoveSketch3DConstraintButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveConstraintCommand}" Style="{StaticResource EditorButton}"/>
+     </WrapPanel>
+     <Expander Header="{I18N {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
+      <StackPanel Margin="8">
+       <TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3DConstraints}}" TextWrapping="Wrap"/>
+       <TextBox x:Name="Sketch3DConstraintsInput" Text="{Binding Constraints,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,0"/>
+      </StackPanel>
+     </Expander>
     </StackPanel>
     <StackPanel Visibility="{Binding IsPipe,Converter={StaticResource Visible}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.PipePath}}"/>
@@ -62,6 +107,6 @@
   </ScrollViewer>
   <TextBox x:Name="WeldmentReport" Grid.Row="1" Text="{Binding Report,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="48" Margin="0,8,0,0"/>
   <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
-  <WrapPanel Grid.Row="3" HorizontalAlignment="Right"><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
+  <WrapPanel Grid.Row="3" HorizontalAlignment="Right"><Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/></WrapPanel>
  </Grid>
 </mah:MetroWindow>

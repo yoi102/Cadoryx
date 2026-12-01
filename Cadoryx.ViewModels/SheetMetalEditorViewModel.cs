@@ -74,6 +74,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
             }
             else for(int i=0;i<4;i++)AddRow(new(){Edge=i});
             Flanges.CollectionChanged+=(_,_)=>Edited();Flanges.CollectionChanged+=OnFlangesChanged;
+            OutlineTable.Load(Outline);
             document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
             RefreshTable();
         }
@@ -88,7 +89,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     {
         base.OnPropertyChanged(e);
         OnPickPropertyChanged(e.PropertyName);
-        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange)||IsPickNotification(e.PropertyName))return;
+        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange) or nameof(SelectedOutlinePoint)||IsPickNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         Edited();
     }

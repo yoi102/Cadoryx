@@ -48,7 +48,8 @@ public sealed class DocumentResourcesTests
     [Fact] public async Task ResourceDefaultsArePerDocumentAndFollowUndoOfTheirCreation()
     {
         await using var f=new Fixture();await using var other=new Fixture();using var manager=new DocumentResourcesViewModel(f.Vm);
-        manager.PartName="New target";await manager.AddPartCommand.ExecuteAsync(null);var part=manager.SelectedPart!.Id;
+        manager.NewPartName="New target";await manager.AddPartCommand.ExecuteAsync(null);var part=manager.SelectedPart!.Id;
+        Assert.Equal("New target",manager.SelectedPart.Name);Assert.Equal("",manager.NewPartName);
         Assert.Equal(part,f.Vm.SelectedTargetPart);Assert.Empty(other.Vm.TargetParts);
         await f.Session.UndoAsync();Assert.Empty(f.Vm.TargetParts);Assert.Null(f.Vm.SelectedTargetPart);
         await f.Session.RedoAsync();Assert.Equal(part,f.Vm.SelectedTargetPart);

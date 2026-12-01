@@ -3792,7 +3792,7 @@
   <data name="SheetMetalFlat" xml:space="preserve"><value>Flat pattern</value></data>
   <data name="SheetMetalUp" xml:space="preserve"><value>Up</value></data>
   <data name="SheetMetalDown" xml:space="preserve"><value>Down</value></data>
-  <data name="SheetMetalHint" xml:space="preserve"><value>Outline points are x,y pairs separated by semicolons; add a third value x,y,b to make the edge to the next point an arc (b = bulge, tan of a quarter of the arc angle, positive counter-clockwise). Edge N runs from point N to point N+1.</value></data>
+  <data name="SheetMetalHint" xml:space="preserve"><value>Enter the outline point by point; a bulge other than 0 makes the edge to the next point an arc (the tangent of a quarter of its angle, counter-clockwise positive). Edge N runs from point N to point N+1.</value></data>
   <data name="SheetMetalOutline" xml:space="preserve"><value>Base outline (x,y[,b]; …)</value></data>
   <data name="SheetMetalThickness" xml:space="preserve"><value>Thickness (mm)</value></data>
   <data name="SheetMetalBendRadius" xml:space="preserve"><value>Inner bend radius (mm)</value></data>
@@ -4071,7 +4071,7 @@
   <data name="WeldmentWall" xml:space="preserve"><value>Wall thickness (mm)</value></data>
   <data name="WeldmentPath" xml:space="preserve"><value>Path (x,y,z; …)</value></data>
   <data name="WeldmentClosed" xml:space="preserve"><value>Closed path (frame)</value></data>
-  <data name="WeldmentHint" xml:space="preserve"><value>Path points are x,y,z separated by semicolons; corners are mitred.</value></data>
+  <data name="WeldmentHint" xml:space="preserve"><value>Enter the path point by point in the table (or paste it under Edit as text); corners are mitred.</value></data>
   <data name="WeldmentPathError" xml:space="preserve"><value>Write the path as x,y,z points separated by semicolons.</value></data>
   <data name="WeldmentRectangularTube" xml:space="preserve"><value>Rectangular tube</value></data>
   <data name="WeldmentRoundTube" xml:space="preserve"><value>Round tube</value></data>
@@ -4106,7 +4106,7 @@
   <data name="Sketch3DSpline" xml:space="preserve"><value>Spline through points</value></data>
   <data name="Sketch3DCurve" xml:space="preserve"><value>Curve</value></data>
   <data name="Sketch3DBendRadius" xml:space="preserve"><value>Bend radius (mm, 0 = sharp corners)</value></data>
-  <data name="Sketch3DHint" xml:space="preserve"><value>Points are x,y,z separated by semicolons; lines get tangent bends of the bend radius at their corners.</value></data>
+  <data name="Sketch3DHint" xml:space="preserve"><value>Enter the points in the table; lines get tangent bends of the bend radius at their corners. Add constraints from the choices below the list.</value></data>
   <data name="Sketch3DReport" xml:space="preserve"><value>{0} points, length {1:0.###} mm.</value></data>
   <data name="Sketch3DSplineReport" xml:space="preserve"><value>Spline through {0} points.</value></data>
   <data name="PipeHint" xml:space="preserve"><value>Choose a 3D sketch or other wire path with bends (tangent-continuous).</value></data>
@@ -5378,4 +5378,60 @@
   <data name="ContourFilletTip" xml:space="preserve"><value>Contour fillet: click an edge in the view; the whole chain of edges tangent to it is rounded.</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>Contour chamfer: click an edge, then an adjacent face for the direction; the whole chain of edges tangent to the edge is chamfered.</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>Sketch on face: click this, then a planar face in the view; the new sketch lies on that face (Esc cancels).</value></data>
+  <data name="ConfirmNeedsPreview" xml:space="preserve"><value>Calculate the preview first (or press Enter); Confirm becomes available once it succeeds.</value></data>
+  <data name="ParameterBindings" xml:space="preserve"><value>Bound dimensions (driven by parameters)</value></data>
+  <data name="ParameterBindTarget" xml:space="preserve"><value>Dimension to drive with the selected parameter</value></data>
+  <data name="ShowMcpToken" xml:space="preserve"><value>Show the access token</value></data>
+  <data name="CopyCommand" xml:space="preserve"><value>Copy</value></data>
+  <data name="NewPartNameHint" xml:space="preserve"><value>Name of the new part (optional)</value></data>
+  <data name="ConfigurationEditParameters" xml:space="preserve"><value>Edit parameters…</value></data>
+  <data name="MoreSketchTools" xml:space="preserve"><value>More tools</value></data>
+  <data name="CamMarginTopShort" xml:space="preserve"><value>Top</value></data>
+  <data name="CamMarginBottomShort" xml:space="preserve"><value>Bottom</value></data>
+  <data name="CamSafeHeightShort" xml:space="preserve"><value>Safe height</value></data>
+  <data name="CamRetractShort" xml:space="preserve"><value>Retract height</value></data>
+  <data name="CamRapidShort" xml:space="preserve"><value>Rapid rate</value></data>
+  <data name="CamStepDownShort" xml:space="preserve"><value>Step down</value></data>
+  <data name="CamStepOverShort" xml:space="preserve"><value>Step over</value></data>
+  <data name="CamStockSideShort" xml:space="preserve"><value>Side</value></data>
+  <data name="CamStockFloorShort" xml:space="preserve"><value>Floor</value></data>
+  <data name="CamReferenceShort" xml:space="preserve"><value>Reference</value></data>
+  <data name="CamOffsetShort" xml:space="preserve"><value>Offset / value</value></data>
+  <data name="CamEntryShort" xml:space="preserve"><value>Entry</value></data>
+  <data name="CamRampShort" xml:space="preserve"><value>Ramp angle</value></data>
+  <data name="CamEmptyHint" xml:space="preserve"><value>Start with Add setup and choose the body to machine; then add tools and operations.</value></data>
+  <data name="WeldmentPathPoints" xml:space="preserve"><value>Path points (mm)</value></data>
+  <data name="RowNumber" xml:space="preserve"><value>No.</value></data>
+  <data name="AxisZ" xml:space="preserve"><value>Z</value></data>
+  <data name="EditAsText" xml:space="preserve"><value>Edit as text</value></data>
+  <data name="Sketch3DConstraintList" xml:space="preserve"><value>Constraints</value></data>
+  <data name="Sketch3DNewConstraint" xml:space="preserve"><value>Constraint to add</value></data>
+  <data name="Sketch3DAddConstraint" xml:space="preserve"><value>Add constraint</value></data>
+  <data name="Sketch3DValueDegrees" xml:space="preserve"><value>Value (°)</value></data>
+  <data name="Sketch3DValueMm" xml:space="preserve"><value>Value (mm)</value></data>
+  <data name="Sketch3DPointChoice" xml:space="preserve"><value>Point {0} ({1:0.###}, {2:0.###}, {3:0.###})</value></data>
+  <data name="Sketch3DSegmentChoice" xml:space="preserve"><value>Segment {0} (point {1} to {2})</value></data>
+  <data name="Sketch3DPointShort" xml:space="preserve"><value>point {0}</value></data>
+  <data name="Sketch3DSegmentShort" xml:space="preserve"><value>segment {0}</value></data>
+  <data name="Sketch3DKindFix" xml:space="preserve"><value>Fix point</value></data>
+  <data name="Sketch3DKindLength" xml:space="preserve"><value>Segment length</value></data>
+  <data name="Sketch3DKindAlongX" xml:space="preserve"><value>Segment along X</value></data>
+  <data name="Sketch3DKindAlongY" xml:space="preserve"><value>Segment along Y</value></data>
+  <data name="Sketch3DKindAlongZ" xml:space="preserve"><value>Segment along Z</value></data>
+  <data name="Sketch3DKindAngle" xml:space="preserve"><value>Angle between segments</value></data>
+  <data name="Sketch3DKindPerpendicular" xml:space="preserve"><value>Perpendicular segments</value></data>
+  <data name="Sketch3DKindParallel" xml:space="preserve"><value>Parallel segments</value></data>
+  <data name="Sketch3DKindCoincident" xml:space="preserve"><value>Coincident points</value></data>
+  <data name="Sketch3DKindPlaneX" xml:space="preserve"><value>Point X coordinate</value></data>
+  <data name="Sketch3DKindPlaneY" xml:space="preserve"><value>Point Y coordinate</value></data>
+  <data name="Sketch3DKindPlaneZ" xml:space="preserve"><value>Point Z coordinate</value></data>
+  <data name="Sketch3DKindDistance" xml:space="preserve"><value>Distance between points</value></data>
+  <data name="Sketch3DKindEqualLength" xml:space="preserve"><value>Equal segment lengths</value></data>
+  <data name="Sketch3DKindPointOnLine" xml:space="preserve"><value>Point on the line of a segment</value></data>
+  <data name="Sketch3DKindCoplanar" xml:space="preserve"><value>Coplanar segments</value></data>
+  <data name="Sketch3DKindTangentX" xml:space="preserve"><value>End tangent along X</value></data>
+  <data name="Sketch3DKindTangentY" xml:space="preserve"><value>End tangent along Y</value></data>
+  <data name="Sketch3DKindTangentZ" xml:space="preserve"><value>End tangent along Z</value></data>
+  <data name="SheetMetalOutlinePoints" xml:space="preserve"><value>Base outline points (mm)</value></data>
+  <data name="SheetMetalBulge" xml:space="preserve"><value>Bulge to next point</value></data>
 </root>

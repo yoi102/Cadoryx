@@ -14,12 +14,18 @@
   <TabControl x:Name="ResourceTabs" Grid.Row="2" IsEnabled="{Binding CanEdit}" Style="{StaticResource MahApps.Styles.TabControl}">
    <TabItem Header="{I18N {x:Static r:LangKeys.Parts}}">
     <Grid Margin="0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
-     <ListBox ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" DisplayMemberPath="Name"/>
+     <!-- Adding has its own name box under the list; the form on the right renames the selected part. -->
+     <DockPanel>
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+       <Button x:Name="AddPartButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.AddPart}}" Command="{Binding AddPartCommand}" Margin="8,0,0,0"/>
+       <TextBox x:Name="NewPartNameInput" Text="{Binding NewPartName,UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="{I18N {x:Static r:LangKeys.NewPartNameHint}}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <ListBox ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" DisplayMemberPath="Name"/>
+     </DockPanel>
      <StackPanel Grid.Column="1" Margin="20,0,0,0">
       <TextBlock Text="{I18N {x:Static r:LangKeys.PartDefinitionName}}"/>
       <TextBox x:Name="PartNameInput" Text="{Binding PartName,UpdateSourceTrigger=PropertyChanged}" Margin="0,6,0,12"/>
       <TextBlock Text="{I18N {x:Static r:LangKeys.SharedPartEditingHint}}" TextWrapping="Wrap" Margin="0,0,0,12"/>
-      <Button Content="{I18N {x:Static r:LangKeys.AddPart}}" Command="{Binding AddPartCommand}" Margin="0,0,0,8"/>
       <Button Content="{I18N {x:Static r:LangKeys.Rename}}" Command="{Binding RenamePartCommand}" Margin="0,0,0,8"/>
       <Button Content="{I18N {x:Static r:LangKeys.UseAsTargetPart}}" Command="{Binding UsePartCommand}"/>
      </StackPanel>
