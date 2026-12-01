@@ -34,7 +34,9 @@ internal static class ResourceSmokeRunner
             var vm=(DocumentResourcesViewModel)dialog.DataContext;
             try
             {
-                dialog.PartNameInput.SetCurrentValue(TextBox.TextProperty,"Housing");await vm.AddPartCommand.ExecuteAsync(null);
+                // A new part takes its name from its own box under the list (2026-12-01); the other box renames the selected part.
+                dialog.NewPartNameInput.SetCurrentValue(TextBox.TextProperty,"Housing");await vm.AddPartCommand.ExecuteAsync(null);
+                Require(document.Session.Snapshot.Definitions[vm.SelectedPart!.Id].Name=="Housing"&&vm.NewPartName.Length==0,"Add part did not take its name from the new part box.");
                 target=vm.SelectedPart!.Id;Require(document.SelectedTargetPart==target,"Added part did not become the target.");
                 dialog.ResourceTabs.SelectedIndex=1;await Idle();
                 dialog.LayerNameInput.SetCurrentValue(TextBox.TextProperty,"Finishing");vm.LayerArgb=0xFFED9A4B;
