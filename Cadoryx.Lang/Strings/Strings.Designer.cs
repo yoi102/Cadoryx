@@ -5532,5 +5532,21 @@ namespace Cadoryx.Lang.Strings {
         public static string DockWindow => ResourceManager.GetString("DockWindow", resourceCulture)!;
         public static string DockDocked => ResourceManager.GetString("DockDocked", resourceCulture)!;
         public static string DockHidden => ResourceManager.GetString("DockHidden", resourceCulture)!;
+        public static string RibbonAdvancedModeling => ResourceManager.GetString("RibbonAdvancedModeling", resourceCulture)!;
+        public static string RibbonCopy => ResourceManager.GetString("RibbonCopy", resourceCulture)!;
+        public static string RibbonSelectAllShort => ResourceManager.GetString("RibbonSelectAllShort", resourceCulture)!;
+        public static string RibbonArc => ResourceManager.GetString("RibbonArc", resourceCulture)!;
+        public static string RibbonEllipse => ResourceManager.GetString("RibbonEllipse", resourceCulture)!;
+        public static string RibbonSpline => ResourceManager.GetString("RibbonSpline", resourceCulture)!;
+        public static string RibbonPushPull => ResourceManager.GetString("RibbonPushPull", resourceCulture)!;
+        public static string RibbonDefeature => ResourceManager.GetString("RibbonDefeature", resourceCulture)!;
+        public static string RibbonUnfold => ResourceManager.GetString("RibbonUnfold", resourceCulture)!;
+        public static string RibbonInstanceArray => ResourceManager.GetString("RibbonInstanceArray", resourceCulture)!;
+        public static string BooleanUnionTip => ResourceManager.GetString("BooleanUnionTip", resourceCulture)!;
+        public static string BooleanDifferenceTip => ResourceManager.GetString("BooleanDifferenceTip", resourceCulture)!;
+        public static string BooleanIntersectionTip => ResourceManager.GetString("BooleanIntersectionTip", resourceCulture)!;
+        public static string ContourFilletTip => ResourceManager.GetString("ContourFilletTip", resourceCulture)!;
+        public static string ContourChamferTip => ResourceManager.GetString("ContourChamferTip", resourceCulture)!;
+        public static string SketchOnFaceTip => ResourceManager.GetString("SketchOnFaceTip", resourceCulture)!;
     }
 }

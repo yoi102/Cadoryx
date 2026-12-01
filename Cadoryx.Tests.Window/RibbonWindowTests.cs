@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using Cadoryx.Db;
 using Cadoryx.Rendering;
 using Cadoryx.wpf.Views;
 using Xunit;
@@ -11,7 +12,7 @@ using Xunit;
 namespace Cadoryx.Tests;
 
 /// <summary>
-/// The ribbon of the real main window after its regrouping (2026-11-27): at the window's first width every tab shows all its groups without
+/// The ribbon of the real main window after its regroupings (2026-11-27, 2026-12-01): at 1280 px every tab shows all its groups without
 /// scrolling, every button and name stays in its group's row in the three interface languages, and the display modes show the active document's mode.
 /// </summary>
 public sealed partial class EditorWindowTests
@@ -21,8 +22,8 @@ public sealed partial class EditorWindowTests
     [ViewportFact]
     public Task TheRibbonShowsEveryButtonAndNameInTheThreeLanguages()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
     {
-        // 1450 px: the width the main window opens with.
-        window.Width=1450;await HiddenDesktop.Settle(100);
+        // 1280 px, a common small screen (2026-12-01: the modeling tab scrolled below about 1350 px before its features were split over three tabs).
+        window.Width=1280;await HiddenDesktop.Settle(100);
         var ribbon=Tree(window).OfType<MainRibbonView>().Single();var problems=new List<string>();
         foreach(var lcid in new[]{"2052","1033","1041"})
         {
@@ -31,11 +32,12 @@ public sealed partial class EditorWindowTests
             {
                 tab.IsSelected=true;await HiddenDesktop.Settle(50);
                 var scroll=Assert.IsType<ScrollViewer>(tab.Content);
-                if(scroll.ScrollableWidth>0)problems.Add($"{lcid} {tab.Name}: {scroll.ExtentWidth:0} px of groups in {scroll.ViewportWidth:0} px");
+                if(scroll.ScrollableWidth>0)problems.Add($"{lcid} {tab.Name}: {scroll.ExtentWidth:0} px of groups in {scroll.ViewportWidth:0} px ("+
+                    string.Join(", ",Tree(scroll).OfType<HeaderedContentControl>().Select(g=>$"{g.Header} {g.ActualWidth:0}"))+")");
                 foreach(var group in Tree(scroll).OfType<HeaderedContentControl>())
                 {
                     foreach(var control in Tree(group).OfType<ButtonBase>().Where(b=>b.IsVisible))
-                        if(Bounds(control,group) is var r&&(r.Top< -0.5||r.Bottom>62.5))problems.Add($"{lcid} {group.Header}: {control.ToolTip} at {r.Top:0}..{r.Bottom:0} px");
+                        if(Bounds(control,group) is var r&&(r.Top< -0.5||r.Bottom>66.5))problems.Add($"{lcid} {group.Header}: {control.ToolTip} at {r.Top:0}..{r.Bottom:0} px");
                     foreach(var text in Tree(group).OfType<TextBlock>().Where(t=>t.IsVisible&&t.Text.Length>0))
                     {
                         if(text.DesiredSize.Width>text.ActualWidth+0.5)problems.Add($"{lcid} {group.Header}: '{text.Text}' cut to {text.ActualWidth:0} of {text.DesiredSize.Width:0} px");
@@ -45,8 +47,36 @@ public sealed partial class EditorWindowTests
                 }
             }
         }
-        Assert.Empty(problems);
+        Assert.True(problems.Count==0,string.Join(Environment.NewLine,problems));
         main.ChangeCultureCommand.Execute("2052");await HiddenDesktop.Settle(50);
+    });
+
+    /// <summary>
+    /// The difference on the ribbon (2026-12-01: the booleans were only at the foot of the modeling panel) subtracts the bodies selected after the
+    /// first from the first, and brings the modeling panel forward over the assistant, since the preview is confirmed there.
+    /// </summary>
+    [ViewportFact]
+    public Task TheRibbonDifferenceKeepsTheFirstSelectedBodyAndShowsTheModelingPanel()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
+    {
+        var document=main.ActiveDocument!;
+        await document.Session.ExecuteAsync(new Cadoryx.Commands.AddBodyCommand(Block,"Block"));
+        await document.Session.ExecuteAsync(new Cadoryx.Commands.AddBodyCommand(new Cadoryx.Db.Features.BoxRecipe(10,10,40,RigidTransform3d.Translate(5,5,-10)),"Tool"));
+        main.ShowAiAssistantCommand.Execute(null);await HiddenDesktop.Settle(200);Assert.False(main.Modeling.IsOpen);
+        document.SelectAllBodies();
+        Assert.Equal(new[]{"Block","Tool"},document.Selection.Items.Select(i=>document.Session.Snapshot.Bodies[i.BodyId].Name));
+        var ribbon=Tree(window).OfType<MainRibbonView>().Single();ribbon.ModelingTab.IsSelected=true;await HiddenDesktop.Settle(100);
+        var difference=Tree(ribbon).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="BooleanDifference");
+        Assert.Equal("差集",AutomationProperties.GetName(difference));
+        ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(difference)
+            .GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)).Invoke();
+        await Until(()=>document.HasPreview&&!document.IsWorking,()=>document.ToolStatus);
+        Assert.True(main.Modeling.IsOpen);Assert.False(main.AiAssistant.IsOpen);
+        await document.ConfirmCommand.ExecuteAsync(null);
+        await Until(()=>document.Session.Snapshot.Bodies.Count==1,()=>document.ToolStatus);
+        var result=document.Session.Snapshot.Bodies.Values.Single();
+        var mass=await document.MeasureMassAsync(result);
+        // 40 x 30 x 20 less the 10 x 10 x 20 the tool cuts through it.
+        Assert.Equal(24000-2000,mass!.VolumeMm3,3);
     });
 
     [ViewportFact]

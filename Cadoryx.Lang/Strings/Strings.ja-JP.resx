@@ -181,10 +181,10 @@
     <value>レイヤー依存</value>
   </data>
   <data name="Right" xml:space="preserve">
-    <value>右</value>
+    <value>右面</value>
   </data>
   <data name="Top" xml:space="preserve">
-    <value>上</value>
+    <value>上面</value>
   </data>
   <data name="Apply" xml:space="preserve">
     <value>適用</value>
@@ -256,7 +256,7 @@
     <value>バイナリ STL</value>
   </data>
   <data name="BooleanInstruction" xml:space="preserve">
-    <value>フィーチャを選択してブール演算を選択してください。</value>
+    <value>2 つ以上の実体を選択してから演算を選びます。差分は最初に選んだ実体からほかの選択実体を差し引きます。結果はプレビューされ、「確認」で適用されます。</value>
   </data>
   <data name="BoundsMaximum" xml:space="preserve">
     <value>最大境界</value>
@@ -436,7 +436,7 @@
     <value>ポリゴン押し出し</value>
   </data>
   <data name="PolygonRevolve" xml:space="preserve">
-    <value>回転</value>
+    <value>ポリゴン回転</value>
   </data>
   <data name="PositionXYZ" xml:space="preserve">
     <value>位置 X、Y、Z (mm)</value>
@@ -1047,7 +1047,7 @@
     <value>先にモデルツリーでスケッチを選択してください。</value>
   </data>
   <data name="PickProfile" xml:space="preserve">
-    <value>閉じた線分ループまたは円を選択してください。押し出しの円穴は穴付きの組み合わせを明示的に選択します。</value>
+    <value>閉じた線分ループまたは円を選択してください。円穴が必要な場合は穴付きの組み合わせを明示的に選択します。</value>
   </data>
   <data name="SketchCircularHoles" xml:space="preserve">
     <value>円形の貫通穴（明示的に選択）</value>
@@ -3691,7 +3691,7 @@
   <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>選択を保存して終了</value></data>
   <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>すべて破棄して終了</value></data>
   <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>未保存</value></data>
-  <data name="ViewportSectionHint" xml:space="preserve"><value>プロパティで X/Y/Z 平面を追加・削除できます。平面を選び、オレンジ色の中央グリップを法線方向にドラッグします。Esc で操作終了、リセットですべて解除します。</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>レビュー パネルで X/Y/Z 平面を追加・削除できます。平面を選び、オレンジ色の中央グリップを法線方向にドラッグします。Esc で操作終了、リセットですべて解除します。</value></data>
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>実体をクリックして正確な面積と体積を測定し、次の実体で表面間の最短距離を測定します。3 回目は新しい測定です。Esc で終了します。</value></data>
   <data name="MoveBody" xml:space="preserve"><value>実体を移動</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>選択レベル</value></data>
@@ -5265,7 +5265,7 @@
   <data name="RibbonHole" xml:space="preserve"><value>穴</value></data>
   <data name="RibbonPattern" xml:space="preserve"><value>パターン</value></data>
   <data name="RibbonFilletChamfer" xml:space="preserve"><value>フィレット/面取り</value></data>
-  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>エッジのフィレットまたは面取り</value></data>
+  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>エッジのフィレットまたは面取り：局所フィーチャー ウィンドウで 1 本以上のエッジを選び、半径または距離で丸めるか面取りします。</value></data>
   <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 軸加工</value></data>
   <data name="EditorUnsavedChangesFormat" xml:space="preserve">
     <value>「{0}」に保存されていない変更があります。閉じる前に保存しますか？</value>
@@ -5340,4 +5340,20 @@
   <data name="DockWindow" xml:space="preserve"><value>別ウィンドウ</value></data>
   <data name="DockDocked" xml:space="preserve"><value>ドッキング</value></data>
   <data name="DockHidden" xml:space="preserve"><value>非表示</value></data>
+  <data name="RibbonAdvancedModeling" xml:space="preserve"><value>高度なモデリング</value></data>
+  <data name="RibbonCopy" xml:space="preserve"><value>コピー</value></data>
+  <data name="RibbonSelectAllShort" xml:space="preserve"><value>すべて選択</value></data>
+  <data name="RibbonArc" xml:space="preserve"><value>円弧</value></data>
+  <data name="RibbonEllipse" xml:space="preserve"><value>楕円</value></data>
+  <data name="RibbonSpline" xml:space="preserve"><value>スプライン</value></data>
+  <data name="RibbonPushPull" xml:space="preserve"><value>プッシュプル</value></data>
+  <data name="RibbonDefeature" xml:space="preserve"><value>面の削除</value></data>
+  <data name="RibbonUnfold" xml:space="preserve"><value>展開</value></data>
+  <data name="RibbonInstanceArray" xml:space="preserve"><value>インスタンス配列</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。結果はプレビューされ、モデリング パラメーター パネルで確認します。</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。結果はプレビューされ、モデリング パラメーター パネルで確認します。</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>共通部分：選択した実体の共通部分だけを残します。結果はプレビューされ、モデリング パラメーター パネルで確認します。</value></data>
+  <data name="ContourFilletTip" xml:space="preserve"><value>輪郭フィレット：ビューでエッジをクリックすると、それに接して続くエッジ列全体を丸めます。</value></data>
+  <data name="ContourChamferTip" xml:space="preserve"><value>輪郭面取り：エッジをクリックし、方向を決める隣接面をクリックすると、そのエッジに接して続くエッジ列全体を面取りします。</value></data>
+  <data name="SketchOnFaceTip" xml:space="preserve"><value>面にスケッチ：クリック後、ビューで平面をクリックすると、その面上に新しいスケッチを作成します（Esc でキャンセル）。</value></data>
 </root>

@@ -92,7 +92,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     }; // NaN: a size the tool does not use keeps its value (the extrusion distance is the Z size).
     private string automaticObjectName=ToolName("Box");
     /// <summary>A name the user typed is theirs; the automatic one follows the tool and the language.</summary>
-    private void SetAutomaticObjectName(){ObjectName=automaticObjectName=ToolName(ToolKind);}
+    /// <summary>Extrude and revolve of a sketch profile make an "Extrude" / "Revolve", the polygon tools a "Polygon extrude" / "Polygon revolve".</summary>
+    private void SetAutomaticObjectName(){ObjectName=automaticObjectName=UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?Strings.ResourceManager.GetString(ToolKind,Strings.Culture)??ToolKind:ToolName(ToolKind);}
     private bool HasAutomaticObjectName=>string.IsNullOrWhiteSpace(ObjectName)||ObjectName==automaticObjectName;
     /// <summary>The selection level (body, face, edge) can change now; measuring, sectioning, drawing, a datum pick and feature editing keep it.</summary>
     public bool CanChangeSelectionLevel=>!Review.HasViewportReview&&!IsViewportConstructing&&!IsDrawingDatumPickPending&&EditingFeature is null;
@@ -524,7 +525,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void StartSketchFeature(string kind)
     {
         if(RefuseEdit())return;
-        var sketch=SelectedSketchId;StartTool(kind);UseLinkedSketch=true;
+        var sketch=SelectedSketchId;StartTool(kind);UseLinkedSketch=true;SetAutomaticObjectName();
         SelectedSketchProfile=SketchProfiles.FirstOrDefault(p=>p.Source.SketchId==sketch)??SketchProfiles.FirstOrDefault();
         ToolStatus=SelectedSketchProfile is null?Strings.PickProfile:Strings.LinkedSketchHint;
     }

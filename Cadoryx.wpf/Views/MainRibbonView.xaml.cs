@@ -29,7 +29,7 @@ public partial class MainRibbonView
         if(e.OriginalSource is not ButtonBase {Command:{} command} button||DataContext is not MainWindowViewModel main||
            BindingOperations.GetBinding(button,ButtonBase.CommandProperty)?.Path?.Path is not {} path||!RepeatableCommands.Contains(path))
             return;
-        main.RememberCommand(command,button.CommandParameter,button.ToolTip as string??path);
+        main.RememberCommand(command,button.CommandParameter,Cadoryx.wpf.Controls.CommandPalette.NameOf(button)??path);
     }
     private void OnMeasureMenuClicked(object sender,System.Windows.RoutedEventArgs e)
     {

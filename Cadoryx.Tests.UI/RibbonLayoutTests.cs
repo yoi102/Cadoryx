@@ -6,13 +6,13 @@ using Xunit;
 namespace Cadoryx.Tests;
 
 /// <summary>
-/// Static layout checks of the ribbon XAML. A ribbon group's content row is 62 px high: it fits two small 28 px icon buttons over each other
-/// (each with a 1 px margin) or one large 58 px button with its name under the icon. Since the regrouping of 2026-11-27 a group lays large and
-/// small buttons side by side in a horizontal panel with inner panels, so the height of every nested panel is checked, not only the group's own.
+/// Static layout checks of the ribbon XAML. A ribbon group's content row is 66 px high: it fits three small 22 px buttons (an icon beside its
+/// name) over each other or one large 58 px button with its name under the icon. A group lays large buttons and columns of small ones side by
+/// side in a horizontal panel with inner panels, so the height of every nested panel is checked, not only the group's own.
 /// </summary>
 public sealed class RibbonLayoutTests
 {
-    private const double ContentRow=62,Small=28+2,Large=58+2;
+    private const double ContentRow=66,Small=22,Large=58+2,IconOnly=28+2;
     private static readonly XNamespace Presentation="http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace Xaml="http://schemas.microsoft.com/winfx/2006/xaml";
 
@@ -28,12 +28,13 @@ public sealed class RibbonLayoutTests
     private static bool IsControl(XElement e)=>e.Name.LocalName is "Button" or "ToggleButton" or "CheckBox" or "RadioButton";
     private static string Style(XElement e)=>(string?)e.Attribute("Style")??"";
     private static bool IsLarge(XElement e)=>Style(e).Contains("RibbonLargeButton",StringComparison.Ordinal)||Style(e).Contains("RibbonModeToggle",StringComparison.Ordinal);
+    private static bool IsSmall(XElement e)=>Style(e).Contains("RibbonSmallButton",StringComparison.Ordinal);
 
     /// <summary>The height an element takes in its panel, margins included; <paramref name="problems"/> gets the panels that cannot show all their buttons.</summary>
     private static double Height(XElement e,string header,List<string> problems)
     {
         if(IsControl(e))
-            return (string?)e.Attribute("Height") is {} h?double.Parse(h,CultureInfo.InvariantCulture)+2:IsLarge(e)?Large:Small;
+            return (string?)e.Attribute("Height") is {} h?double.Parse(h,CultureInfo.InvariantCulture)+2:IsLarge(e)?Large:IsSmall(e)?Small:IconOnly;
         var children=e.Elements().Where(c=>!c.Name.LocalName.Contains('.')).ToList();
         switch(e.Name.LocalName)
         {
@@ -108,6 +109,7 @@ public sealed class RibbonLayoutTests
             "SetViewCommand Back","SetViewCommand Bottom","SetViewCommand Left","SetDisplayCommand Shaded","SetDisplayCommand Wireframe","SetDisplayCommand XRay",
             "ActiveDocument.Review.ToggleViewportSectionCommand","ShowReviewCommand",
             "CopyBodiesCommand","PasteBodiesCommand","SelectAllCommand",
+            "ResetWindowLayoutCommand","StartBooleanCommand Fuse","StartBooleanCommand Cut","StartBooleanCommand Common",
         ];
         var offered=Ribbon().Descendants().Where(IsControl).Select(Key).ToHashSet();
         var missing=commands.Select(c=>c.Split(' ') is var p?Bound(p[0],p.Length>1?p[1]:null):"").Except(offered).ToList();
@@ -120,14 +122,48 @@ public sealed class RibbonLayoutTests
     public void EveryRibbonCommandHasItsOwnIcon()
     {
         var icons=Ribbon().Descendants().Where(IsControl).Select(c=>(Key:Key(c),
-                Icon:c.Descendants().FirstOrDefault(i=>i.Name.LocalName=="PackIcon")?.Attribute("Kind")?.Value??(string?)c.Attribute("ContentTemplate")))
+                Icon:c.Descendants().FirstOrDefault(i=>i.Name.LocalName=="PackIcon")?.Attribute("Kind")?.Value??(string?)c.Attribute("ContentTemplate")??
+                    c.Descendants().FirstOrDefault(i=>i.Name.LocalName=="ContentControl")?.Attribute("ContentTemplate")?.Value))
             .Where(x=>x.Icon is not null).ToList();
-        Assert.True(icons.Count>=80,$"{icons.Count} ribbon controls with an icon");
+        Assert.True(icons.Count>=85,$"{icons.Count} ribbon controls with an icon");
         var shared=icons.GroupBy(x=>x.Icon).Where(g=>g.Select(x=>x.Key).Distinct().Count()>1).Select(g=>g.Key+": "+string.Join(", ",g.Select(x=>x.Key))).ToList();
         Assert.Empty(shared);
     }
 
-    /// <summary>The commands used most show their name under a large icon; the others are small icons that say their name in a localized tooltip.</summary>
+    /// <summary>
+    /// Every ribbon command shows its name (2026-12-01: 56 of them were icons that named themselves only in a tooltip): a large button under its
+    /// icon, a small one beside it, each from the resources or the view model's localized title.
+    /// </summary>
+    [Fact]
+    public void EveryRibbonCommandShowsItsName()
+    {
+        var unnamed=Ribbon().Descendants().Where(IsControl).Where(c=>c.Descendants(Presentation+"TextBlock").SingleOrDefault() is not {} label||
+            (string?)label.Attribute("Text") is not {} text||!(text.StartsWith("{I18N {x:Static r:LangKeys.",StringComparison.Ordinal)||
+                text.StartsWith("{Binding ",StringComparison.Ordinal)&&text.EndsWith("Title}",StringComparison.Ordinal))).Select(Key).ToList();
+        Assert.Empty(unnamed);
+        Assert.All(Ribbon().Descendants().Where(IsControl),c=>Assert.True(IsLarge(c)||IsSmall(c),Key(c)+" is neither a large nor a small ribbon button"));
+    }
+
+    /// <summary>The booleans are on the ribbon (2026-12-01: only at the foot of the modeling panel); each names itself and says in its tooltip what it keeps.</summary>
+    [Theory][InlineData("Fuse","Union","BooleanUnionTip")][InlineData("Cut","Difference","BooleanDifferenceTip")][InlineData("Common","Intersection","BooleanIntersectionTip")]
+    public void TheBooleansAreOnTheModelingTab(string operation,string name,string tip)
+    {
+        var button=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>Key(c)==Bound("StartBooleanCommand",operation));
+        Assert.Equal("ModelingTab",(string?)button.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+        Assert.Equal("{I18N {x:Static r:LangKeys."+name+"}}",(string?)button.Attribute(XName.Get("AutomationProperties.Name")));
+        Assert.Equal("{I18N {x:Static r:LangKeys."+tip+"}}",(string?)button.Attribute("ToolTip"));
+    }
+
+    /// <summary>The standard views are named alike in each language (2026-12-01: "前视" and "后视" beside a bare "顶" and "右").</summary>
+    [Theory][InlineData("zh-CN","视")][InlineData("ja-JP","面")]
+    public void TheStandardViewsAreNamedAlike(string culture,string ending)
+    {
+        var language=CultureInfo.GetCultureInfo(culture);
+        foreach(var key in new[]{"Front","ViewBack","ViewLeft","Right","Top","ViewBottom"})
+            Assert.EndsWith(ending,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString(key,language));
+    }
+
+    /// <summary>The commands used most show their name under a large icon; the others show it beside a small icon.</summary>
     [Theory]
     [InlineData("StartToolCommand","Box")][InlineData("StartToolCommand","Cylinder")][InlineData("StartToolCommand","Sphere")][InlineData("StartToolCommand","Cone")]
     [InlineData("StartToolCommand","Torus")][InlineData("StartToolCommand","Wedge")][InlineData("StartToolCommand","Extrude")][InlineData("StartToolCommand","Revolve")]
@@ -155,14 +191,19 @@ public sealed class RibbonLayoutTests
         Assert.Empty(unnamed);
     }
 
-    /// <summary>Home holds the file, the history, the clipboard and the document; modeling the features; analysis and manufacturing the mechanism, the study and the machining.</summary>
+    /// <summary>
+    /// Home holds the file, the history, the clipboard and the document; modeling the solid features and the booleans; advanced modeling direct
+    /// editing, surfaces, sheet metal and weldments; assembly the standard parts and instance arrays; analysis and manufacturing the mechanism,
+    /// the study and the machining.
+    /// </summary>
     [Theory]
     [InlineData("HomeTab","NewCommand")][InlineData("HomeTab","ExportCommand")][InlineData("HomeTab","UndoCommand")][InlineData("HomeTab","PasteBodiesCommand")]
     [InlineData("HomeTab","EditParametersCommand")][InlineData("HomeTab","ConfigurationsCommand")][InlineData("HomeTab","OpenDocumentSettingsCommand")][InlineData("HomeTab","ManageResourcesCommand")]
     [InlineData("ModelingTab","StartToolCommand")][InlineData("ModelingTab","SweepCommand")][InlineData("ModelingTab","LoftCommand")][InlineData("ModelingTab","EditHolesCommand")]
     [InlineData("ModelingTab","EditRepetitionsCommand")][InlineData("ModelingTab","ShellCommand")][InlineData("ModelingTab","DraftCommand")][InlineData("ModelingTab","ContourFilletCommand")]
-    [InlineData("ModelingTab","LocalFeatureCommand")][InlineData("ModelingTab","PlanarPushPullCommand")][InlineData("ModelingTab","EditDatumsCommand")][InlineData("ModelingTab","SurfaceEditCommand")]
-    [InlineData("ModelingTab","SheetMetalCommand")][InlineData("ModelingTab","WeldmentCommand")][InlineData("ModelingTab","StandardPartsCommand")][InlineData("ModelingTab","EditAssemblyRepetitionsCommand")]
+    [InlineData("ModelingTab","LocalFeatureCommand")][InlineData("SketchTab","EditDatumsCommand")][InlineData("ModelingTab","StartBooleanCommand")]
+    [InlineData("AdvancedTab","PlanarPushPullCommand")][InlineData("AdvancedTab","SurfaceEditCommand")][InlineData("AdvancedTab","SheetMetalCommand")][InlineData("AdvancedTab","WeldmentCommand")]
+    [InlineData("AssemblyTab","StandardPartsCommand")][InlineData("AssemblyTab","EditAssemblyRepetitionsCommand")]
     [InlineData("SketchTab","NewSketchCommand")][InlineData("SketchTab","StartSketchFeatureCommand")]
     [InlineData("AnalysisTab","MechanismCommand")][InlineData("AnalysisTab","StaticStudyCommand")][InlineData("AnalysisTab","CamCommand")]
     [InlineData("ViewTab","SetDisplayCommand")][InlineData("ViewTab","SetViewCommand")]

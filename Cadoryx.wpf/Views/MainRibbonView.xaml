@@ -11,6 +11,13 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
              AutomationProperties.AutomationId="MainRibbon">
+    <!--
+    Every command shows its name (2026-12-01: 56 of 105 were icons only). The most used ones are large buttons, an icon over
+    the name; the others are small buttons, an icon beside the name, up to three in a column. A group's content row is 66 px:
+    one large 58 px button, or three small 22 px ones. The solid features stay on Modeling and the datum planes go with the
+    sketches; direct editing, surfaces, sheet metal and weldments are on Advanced modeling and the assembly commands on
+    Assembly, so no tab scrolls at 1280 px in any of the three languages.
+    -->
     <UserControl.Resources>
         <Style x:Key="RibbonGroup"
                TargetType="HeaderedContentControl">
@@ -24,7 +31,7 @@
                                 Padding="0,0,8,0">
                             <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="62" />
+                                    <RowDefinition Height="66" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <ContentPresenter VerticalAlignment="Center" />
@@ -40,19 +47,14 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Small ribbon button: a 20 px icon, its name in the tooltip. Two of them stack in a group's 62 px content row. -->
         <Style TargetType="Button"
                BasedOn="{StaticResource MaterialDesignFlatButton}">
             <Setter Property="Margin"
                     Value="1" />
             <Setter Property="MinWidth"
                     Value="32" />
-            <Setter Property="Width"
-                    Value="32" />
             <Setter Property="Padding"
                     Value="4" />
-            <Setter Property="Height"
-                    Value="28" />
             <Setter Property="HorizontalAlignment"
                     Value="Center" />
             <Setter Property="ToolTipService.ShowOnDisabled"
@@ -67,7 +69,7 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        <!-- Large ribbon button for the most used commands: a 22 px icon over its name, as Office ribbons show them. It fills the 62 px row alone. -->
+        <!-- Large ribbon button for the most used commands: a 22 px icon over its name, as Office ribbons show them. It fills the row alone. -->
         <Style x:Key="RibbonLargeButton"
                TargetType="Button"
                BasedOn="{StaticResource {x:Type Button}}">
@@ -82,14 +84,34 @@
             <Setter Property="VerticalContentAlignment"
                     Value="Top" />
         </Style>
+        <!-- Small ribbon button: a 16 px icon beside its name; three stack in a group's row, as wide as the widest name. -->
+        <Style x:Key="RibbonSmallButton"
+               TargetType="Button"
+               BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width"
+                    Value="Auto" />
+            <Setter Property="MinWidth"
+                    Value="0" />
+            <Setter Property="Height"
+                    Value="22" />
+            <Setter Property="Margin"
+                    Value="0" />
+            <Setter Property="Padding"
+                    Value="4,0,8,0" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Left" />
+        </Style>
         <Style x:Key="RibbonLabel"
                TargetType="TextBlock">
             <Setter Property="FontSize"
                     Value="11" />
             <Setter Property="Margin"
                     Value="0,3,0,0" />
+            <!-- A long name takes two lines rather than widening its button (two 13 px lines still fit under the icon). -->
             <Setter Property="MaxWidth"
-                    Value="84" />
+                    Value="72" />
             <Setter Property="TextWrapping"
                     Value="Wrap" />
             <Setter Property="TextAlignment"
@@ -101,6 +123,13 @@
             <Setter Property="LineHeight"
                     Value="13" />
         </Style>
+        <Style x:Key="RibbonSmallLabel"
+               TargetType="TextBlock">
+            <Setter Property="FontSize"
+                    Value="12" />
+            <Setter Property="VerticalAlignment"
+                    Value="Center" />
+        </Style>
         <Style x:Key="RibbonLargeIcon"
                TargetType="md:PackIcon">
             <Setter Property="Width"
@@ -110,21 +139,37 @@
             <Setter Property="HorizontalAlignment"
                     Value="Center" />
         </Style>
-        <Style x:Key="RibbonIconCheck"
-               TargetType="CheckBox">
+        <Style x:Key="RibbonSmallIcon"
+               TargetType="md:PackIcon">
             <Setter Property="Width"
-                    Value="32" />
+                    Value="16" />
             <Setter Property="Height"
-                    Value="28" />
-            <Setter Property="Padding"
-                    Value="0" />
-            <Setter Property="VerticalContentAlignment"
+                    Value="16" />
+            <Setter Property="Margin"
+                    Value="0,0,5,0" />
+            <Setter Property="VerticalAlignment"
                     Value="Center" />
+        </Style>
+        <!-- A toggle that looks like the large buttons beside it: a frame and a darker background while it is on. -->
+        <Style x:Key="RibbonModeToggle"
+               TargetType="CheckBox">
+            <Setter Property="MinWidth"
+                    Value="46" />
+            <Setter Property="Height"
+                    Value="58" />
+            <Setter Property="Margin"
+                    Value="1" />
+            <Setter Property="Padding"
+                    Value="4,4,4,2" />
+            <Setter Property="VerticalContentAlignment"
+                    Value="Top" />
             <!-- The colour of the ribbon buttons, so a toggle looks like the buttons beside it. -->
             <Setter Property="Foreground"
                     Value="{DynamicResource MaterialDesign.Brush.Primary}" />
             <Setter Property="ToolTipService.ShowOnDisabled"
                     Value="True" />
+            <Setter Property="AutomationProperties.Name"
+                    Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
@@ -168,25 +213,6 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-        <!-- A display mode: checked while it is the active document's mode (ActiveDocument.CurrentDisplayMode); a click sets that mode. -->
-        <Style x:Key="RibbonModeToggle"
-               TargetType="CheckBox"
-               BasedOn="{StaticResource RibbonIconCheck}">
-            <Setter Property="Width"
-                    Value="Auto" />
-            <Setter Property="MinWidth"
-                    Value="46" />
-            <Setter Property="Height"
-                    Value="58" />
-            <Setter Property="Margin"
-                    Value="1" />
-            <Setter Property="Padding"
-                    Value="4,4,4,2" />
-            <Setter Property="VerticalContentAlignment"
-                    Value="Top" />
-            <Setter Property="AutomationProperties.Name"
-                    Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding ActiveDocument}"
                              Value="{x:Null}">
@@ -195,102 +221,61 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- Standard view icons: a cube with the face looked at filled; a face at the back is filled and dashed. -->
         <DataTemplate x:Key="FrontIcon">
-            <Viewbox Width="20"
-                     Height="20">
-                <Grid Width="24"
-                      Height="24">
-                    <Path Data="M4,8 L12,12 L12,21 L4,17 Z"
-                          Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          Opacity="0.55" />
+            <Viewbox Width="16" Height="16">
+                <Grid Width="24" Height="24">
+                    <Path Data="M4,8 L12,12 L12,21 L4,17 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.7" />
                     <Path Data="M4,8 L12,3 L20,8 L20,17 L12,21 L4,17 Z M4,8 L12,12 L20,8 M12,12 L12,21"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"
-                          StrokeLineJoin="Round" />
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
                 </Grid>
             </Viewbox>
         </DataTemplate>
         <DataTemplate x:Key="TopIcon">
-            <Viewbox Width="20"
-                     Height="20">
-                <Grid Width="24"
-                      Height="24">
-                    <Path Data="M4,8 L12,3 L20,8 L12,12 Z"
-                          Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          Opacity="0.55" />
+            <Viewbox Width="16" Height="16">
+                <Grid Width="24" Height="24">
+                    <Path Data="M4,8 L12,3 L20,8 L12,12 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.7" />
                     <Path Data="M4,8 L12,3 L20,8 L20,17 L12,21 L4,17 Z M4,8 L12,12 L20,8 M12,12 L12,21"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"
-                          StrokeLineJoin="Round" />
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
                 </Grid>
             </Viewbox>
         </DataTemplate>
         <DataTemplate x:Key="RightIcon">
-            <Viewbox Width="20"
-                     Height="20">
-                <Grid Width="24"
-                      Height="24">
-                    <Path Data="M12,12 L20,8 L20,17 L12,21 Z"
-                          Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          Opacity="0.55" />
+            <Viewbox Width="16" Height="16">
+                <Grid Width="24" Height="24">
+                    <Path Data="M12,12 L20,8 L20,17 L12,21 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.7" />
                     <Path Data="M4,8 L12,3 L20,8 L20,17 L12,21 L4,17 Z M4,8 L12,12 L20,8 M12,12 L12,21"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"
-                          StrokeLineJoin="Round" />
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
                 </Grid>
             </Viewbox>
         </DataTemplate>
         <DataTemplate x:Key="ViewBackIcon">
-            <Viewbox Width="20"
-                     Height="20">
-                <Grid Width="24"
-                      Height="24">
-                    <Path Data="M12,3 L20,8 L20,17 L12,12 Z"
-                          Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          Opacity="0.55"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeDashArray="2,1"
-                          StrokeThickness="1" />
+            <Viewbox Width="16" Height="16">
+                <Grid Width="24" Height="24">
+                    <Path Data="M12,3 L20,8 L20,17 L12,12 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.55"
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeDashArray="2,1" StrokeThickness="1" />
                     <Path Data="M4,8 L12,3 L20,8 L20,17 L12,21 L4,17 Z M4,8 L12,12 L20,8 M12,12 L12,21"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"
-                          StrokeLineJoin="Round" />
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
                 </Grid>
             </Viewbox>
         </DataTemplate>
         <DataTemplate x:Key="ViewBottomIcon">
-            <Viewbox Width="20"
-                     Height="20">
-                <Grid Width="24"
-                      Height="24">
-                    <Path Data="M4,17 L12,12 L20,17 L12,21 Z"
-                          Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          Opacity="0.55"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeDashArray="2,1"
-                          StrokeThickness="1" />
+            <Viewbox Width="16" Height="16">
+                <Grid Width="24" Height="24">
+                    <Path Data="M4,17 L12,12 L20,17 L12,21 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.55"
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeDashArray="2,1" StrokeThickness="1" />
                     <Path Data="M4,8 L12,3 L20,8 L20,17 L12,21 L4,17 Z M4,8 L12,12 L20,8 M12,12 L12,21"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"
-                          StrokeLineJoin="Round" />
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
                 </Grid>
             </Viewbox>
         </DataTemplate>
         <DataTemplate x:Key="ViewLeftIcon">
-            <Viewbox Width="20"
-                     Height="20">
-                <Grid Width="24"
-                      Height="24">
-                    <Path Data="M4,8 L12,3 L12,12 L4,17 Z"
-                          Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          Opacity="0.55"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeDashArray="2,1"
-                          StrokeThickness="1" />
+            <Viewbox Width="16" Height="16">
+                <Grid Width="24" Height="24">
+                    <Path Data="M4,8 L12,3 L12,12 L4,17 Z" Fill="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Opacity="0.55"
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeDashArray="2,1" StrokeThickness="1" />
                     <Path Data="M4,8 L12,3 L20,8 L20,17 L12,21 L4,17 Z M4,8 L12,12 L20,8 M12,12 L12,21"
-                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.4"
-                          StrokeLineJoin="Round" />
+                          Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
                 </Grid>
             </Viewbox>
         </DataTemplate>
@@ -311,46 +296,62 @@
                     <StackPanel Orientation="Horizontal">
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.File}}">
-                            <UniformGrid Rows="2"
-                                         Columns="4">
-                                <Button Command="{Binding NewCommand}" dk:ShortcutHint.Gesture="Ctrl+N"
-                                        ToolTip="{I18N {x:Static r:LangKeys.New}}">
-                                    <md:PackIcon Kind="FilePlusOutline" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding OpenFileCommand}" dk:ShortcutHint.Gesture="Ctrl+O"
-                                        ToolTip="{I18N {x:Static r:LangKeys.OpenImport}}">
-                                    <md:PackIcon Kind="FolderOpenOutline" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding SaveCommand}" dk:ShortcutHint.Gesture="Ctrl+S"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Save}}">
-                                    <md:PackIcon Kind="ContentSaveOutline" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding SaveAsCommand}" dk:ShortcutHint.Gesture="Ctrl+Shift+S"
-                                        ToolTip="{I18N {x:Static r:LangKeys.SaveAs}}">
-                                    <md:PackIcon Kind="ContentSaveEditOutline" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding ExportCommand}"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Export}}">
-                                    <md:PackIcon Kind="FileExportOutline" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding DeliveryCommand}" ToolTip="{I18N {x:Static r:LangKeys.EngineeringDelivery}}">
-                                    <md:PackIcon Kind="PackageVariantClosed" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding OpenTechnicalDrawingCommand}" ToolTip="{I18N {x:Static r:LangKeys.DrawingSheets}}">
-                                    <md:PackIcon Kind="FileDocumentOutline" Width="20" Height="20" />
-                                </Button>
-                            </UniformGrid>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding NewCommand}" dk:ShortcutHint.Gesture="Ctrl+N"
+                                            ToolTip="{I18N {x:Static r:LangKeys.New}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FilePlusOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.New}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OpenFileCommand}" dk:ShortcutHint.Gesture="Ctrl+O"
+                                            ToolTip="{I18N {x:Static r:LangKeys.OpenImport}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FolderOpenOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.OpenImport}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SaveCommand}" dk:ShortcutHint.Gesture="Ctrl+S"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Save}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ContentSaveOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Save}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SaveAsCommand}" dk:ShortcutHint.Gesture="Ctrl+Shift+S"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SaveAs}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ContentSaveEditOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SaveAs}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ExportCommand}"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Export}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FileExportOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Export}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding DeliveryCommand}"
+                                            ToolTip="{I18N {x:Static r:LangKeys.EngineeringDelivery}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="PackageVariantClosed" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.EngineeringDelivery}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OpenTechnicalDrawingCommand}"
+                                            ToolTip="{I18N {x:Static r:LangKeys.DrawingSheets}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FileDocumentOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSheets}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonHistory}}">
                             <StackPanel>
-                                <Button Command="{Binding UndoCommand}" dk:ShortcutHint.Gesture="Ctrl+Z"
+                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding UndoCommand}" dk:ShortcutHint.Gesture="Ctrl+Z"
                                         ToolTip="{I18N {x:Static r:LangKeys.Undo}}">
-                                    <md:PackIcon Kind="Undo" Width="20" Height="20" />
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Undo" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Undo}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                 </Button>
-                                <Button Command="{Binding RedoCommand}" dk:ShortcutHint.Gesture="Ctrl+Y"
+                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding RedoCommand}" dk:ShortcutHint.Gesture="Ctrl+Y"
                                         ToolTip="{I18N {x:Static r:LangKeys.Redo}}">
-                                    <md:PackIcon Kind="Redo" Width="20" Height="20" />
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Redo" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Redo}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -365,13 +366,15 @@
                                     </StackPanel>
                                 </Button>
                                 <StackPanel>
-                                    <Button Command="{Binding CopyBodiesCommand}" dk:ShortcutHint.Gesture="Ctrl+C"
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding CopyBodiesCommand}" dk:ShortcutHint.Gesture="Ctrl+C"
                                             AutomationProperties.AutomationId="CopyBodies" ToolTip="{I18N {x:Static r:LangKeys.RibbonCopyBodies}}">
-                                        <md:PackIcon Kind="ContentCopy" Width="20" Height="20" />
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ContentCopy" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonCopy}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
-                                    <Button Command="{Binding SelectAllCommand}" dk:ShortcutHint.Gesture="Ctrl+A"
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SelectAllCommand}" dk:ShortcutHint.Gesture="Ctrl+A"
                                             AutomationProperties.AutomationId="SelectAllBodies" ToolTip="{I18N {x:Static r:LangKeys.RibbonSelectAll}}">
-                                        <md:PackIcon Kind="SelectAll" Width="20" Height="20" />
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SelectAll" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonSelectAllShort}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
@@ -394,15 +397,17 @@
                                     </StackPanel>
                                 </Button>
                                 <StackPanel>
-                                    <Button Command="{Binding OpenDocumentSettingsCommand}"
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OpenDocumentSettingsCommand}"
                                             AutomationProperties.AutomationId="OpenDocumentSettings"
                                             ToolTip="{Binding DocumentSettingsTitle}">
-                                        <md:PackIcon Kind="CogOutline" Width="20" Height="20" />
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CogOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{Binding DocumentSettingsTitle}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
-                                    <Button Command="{Binding ManageResourcesCommand}"
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ManageResourcesCommand}"
                                             AutomationProperties.AutomationId="ManageResources"
                                             ToolTip="{I18N {x:Static r:LangKeys.DocumentResources}}">
-                                        <md:PackIcon Kind="DatabaseCogOutline" Width="20" Height="20" />
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="DatabaseCogOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.DocumentResources}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
@@ -410,7 +415,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <!-- Modeling: the solid features, then surfaces, sheet metal, weldments and assembly. -->
+            <!-- Modeling: the solid part features and the booleans. -->
             <TabItem x:Name="ModelingTab"
                      Header="{I18N {x:Static r:LangKeys.Modeling}}">
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
@@ -463,21 +468,22 @@
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <!-- Extrude and revolve here draw a polygon in the viewport; the sketch tab's extrude and revolve take a sketch profile. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonProfiles}}">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding StartToolCommand}" CommandParameter="Extrude"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Extrude}}">
+                                        AutomationProperties.AutomationId="PolygonExtrude" ToolTip="{I18N {x:Static r:LangKeys.PolygonExtrude}}">
                                     <StackPanel>
                                         <md:PackIcon Kind="VectorArrangeAbove" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Extrude}}" Style="{StaticResource RibbonLabel}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.PolygonExtrude}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding StartToolCommand}" CommandParameter="Revolve"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Revolve}}">
+                                        AutomationProperties.AutomationId="PolygonRevolve" ToolTip="{I18N {x:Static r:LangKeys.PolygonRevolve}}">
                                     <StackPanel>
                                         <md:PackIcon Kind="Rotate_3dVariant" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Revolve}}" Style="{StaticResource RibbonLabel}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.PolygonRevolve}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding SweepCommand}"
@@ -494,12 +500,13 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedLoft}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
-                                <StackPanel>
-                                    <Button Command="{Binding EditExtrusionsCommand}" AutomationProperties.AutomationId="EditExtrusions"
-                                            ToolTip="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}">
-                                        <md:PackIcon Kind="ArrowExpandVertical" Width="20" Height="20" />
-                                    </Button>
-                                </StackPanel>
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding EditExtrusionsCommand}" AutomationProperties.AutomationId="EditExtrusions"
+                                        ToolTip="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="ArrowExpandVertical" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
@@ -531,6 +538,18 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonFilletChamfer}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ContourFilletCommand}" AutomationProperties.AutomationId="ContourFillet"
+                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.ContourFillet}}" ToolTip="{I18N {x:Static r:LangKeys.ContourFilletTip}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorRadius" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ContourFillet}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ContourChamferCommand}" AutomationProperties.AutomationId="ContourChamfer"
+                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.ContourChamfer}}" ToolTip="{I18N {x:Static r:LangKeys.ContourChamferTip}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="OctagonOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ContourChamfer}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ShellCommand}"
                                         AutomationProperties.AutomationId="Shell" ToolTip="{I18N {x:Static r:LangKeys.FaceShell}}">
                                     <StackPanel>
@@ -538,23 +557,53 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.FaceShell}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
-                                <UniformGrid Rows="2" Columns="2">
-                                    <Button Command="{Binding DraftCommand}" AutomationProperties.AutomationId="Draft" ToolTip="{I18N {x:Static r:LangKeys.FaceDraft}}"><md:PackIcon Kind="AngleAcute" Width="20" Height="20" /></Button>
-                                    <Button Command="{Binding SolidOffsetCommand}" AutomationProperties.AutomationId="SolidOffset" ToolTip="{I18N {x:Static r:LangKeys.SolidOffset}}"><md:PackIcon Kind="ArrowExpandAll" Width="20" Height="20" /></Button>
-                                    <Button Command="{Binding ContourFilletCommand}" AutomationProperties.AutomationId="ContourFillet" ToolTip="{I18N {x:Static r:LangKeys.ContourFillet}}"><md:PackIcon Kind="VectorRadius" Width="20" Height="20" /></Button>
-                                    <Button Command="{Binding ContourChamferCommand}" AutomationProperties.AutomationId="ContourChamfer" ToolTip="{I18N {x:Static r:LangKeys.ContourChamfer}}"><md:PackIcon Kind="OctagonOutline" Width="20" Height="20" /></Button>
-                                </UniformGrid>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding DraftCommand}" AutomationProperties.AutomationId="Draft"
+                                            ToolTip="{I18N {x:Static r:LangKeys.FaceDraft}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AngleAcute" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.FaceDraft}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SolidOffsetCommand}" AutomationProperties.AutomationId="SolidOffset"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SolidOffset}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ArrowExpandAll" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SolidOffset}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <!-- The booleans act on the selected bodies; the result is previewed and confirmed in the modeling panel. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.RibbonDirectEditing}}">
-                            <UniformGrid Rows="2" Columns="2">
-                                <Button Command="{Binding PlanarPushPullCommand}" AutomationProperties.AutomationId="PlanarPushPull" ToolTip="{I18N {x:Static r:LangKeys.FacePushPull}}"><md:PackIcon Kind="ArrowUpDown" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding OffsetFacesCommand}" AutomationProperties.AutomationId="OffsetFaces" ToolTip="{I18N {x:Static r:LangKeys.FaceOffset}}"><md:PackIcon Kind="ArrowExpand" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding DefeatureCommand}" AutomationProperties.AutomationId="Defeature" ToolTip="{I18N {x:Static r:LangKeys.FaceDefeature}}"><md:PackIcon Kind="Eraser" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding HistoryQueryCommand}" AutomationProperties.AutomationId="HistoryQuery" ToolTip="{Binding HistoryQueryTitle}"><md:PackIcon Kind="History" Width="20" Height="20" /></Button>
-                            </UniformGrid>
+                                                Header="{I18N {x:Static r:LangKeys.BooleanOperations}}">
+                            <StackPanel>
+                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding StartBooleanCommand}" CommandParameter="Fuse"
+                                        AutomationProperties.AutomationId="BooleanUnion"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.Union}}" ToolTip="{I18N {x:Static r:LangKeys.BooleanUnionTip}}">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorUnion" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Union}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding StartBooleanCommand}" CommandParameter="Cut"
+                                        AutomationProperties.AutomationId="BooleanDifference"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.Difference}}" ToolTip="{I18N {x:Static r:LangKeys.BooleanDifferenceTip}}">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorDifferenceAb" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Difference}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding StartBooleanCommand}" CommandParameter="Common"
+                                        AutomationProperties.AutomationId="BooleanIntersection"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.Intersection}}" ToolTip="{I18N {x:Static r:LangKeys.BooleanIntersectionTip}}">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorIntersection" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Intersection}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                </Button>
+                            </StackPanel>
                         </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Sketch: the datum planes sketches are made on, then the sketches, their curves and the features made from them. -->
+            <TabItem x:Name="SketchTab"
+                     Header="{I18N {x:Static r:LangKeys.Sketch}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonDatums}}">
                             <StackPanel Orientation="Horizontal">
@@ -568,47 +617,6 @@
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.RibbonSurfaces}}">
-                            <UniformGrid Rows="2" Columns="3">
-                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Sew" AutomationProperties.AutomationId="SurfaceSew" ToolTip="{I18N {x:Static r:LangKeys.SurfaceSew}}"><md:PackIcon Kind="Needle" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Trim" AutomationProperties.AutomationId="SurfaceTrim" ToolTip="{I18N {x:Static r:LangKeys.SurfaceTrim}}"><md:PackIcon Kind="ContentCut" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Extend" AutomationProperties.AutomationId="SurfaceExtend" ToolTip="{I18N {x:Static r:LangKeys.SurfaceExtend}}"><md:PackIcon Kind="ArrowExpandHorizontal" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Fill" AutomationProperties.AutomationId="SurfaceFill" ToolTip="{I18N {x:Static r:LangKeys.SurfaceFill}}"><md:PackIcon Kind="FormatColorFill" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Repair" AutomationProperties.AutomationId="SurfaceRepair" ToolTip="{I18N {x:Static r:LangKeys.SurfaceRepair}}"><md:PackIcon Kind="Wrench" Width="20" Height="20" /></Button>
-                            </UniformGrid>
-                        </HeaderedContentControl>
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.SheetMetal}}">
-                            <StackPanel>
-                                <Button Command="{Binding SheetMetalCommand}" AutomationProperties.AutomationId="SheetMetal" ToolTip="{I18N {x:Static r:LangKeys.SheetMetal}}"><md:PackIcon Kind="TrayFull" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold" AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip="{I18N {x:Static r:LangKeys.SheetMetalUnfold}}"><md:PackIcon Kind="CubeUnfolded" Width="20" Height="20" /></Button>
-                            </StackPanel>
-                        </HeaderedContentControl>
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.Weldments}}">
-                            <UniformGrid Rows="2" Columns="2">
-                                <Button Command="{Binding WeldmentCommand}" CommandParameter="Member" AutomationProperties.AutomationId="WeldmentMember" ToolTip="{I18N {x:Static r:LangKeys.WeldmentMember}}"><md:PackIcon Kind="VectorPolyline" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding WeldmentCommand}" CommandParameter="FilletWeld" AutomationProperties.AutomationId="FilletWeld" ToolTip="{I18N {x:Static r:LangKeys.FilletWeld}}"><md:PackIcon Kind="Fire" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding WeldmentCommand}" CommandParameter="Sketch3D" AutomationProperties.AutomationId="Sketch3D" ToolTip="{I18N {x:Static r:LangKeys.Sketch3D}}"><md:PackIcon Kind="Draw" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding WeldmentCommand}" CommandParameter="Pipe" AutomationProperties.AutomationId="Pipe" ToolTip="{I18N {x:Static r:LangKeys.Pipe}}"><md:PackIcon Kind="Pipe" Width="20" Height="20" /></Button>
-                            </UniformGrid>
-                        </HeaderedContentControl>
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.RibbonAssembly}}">
-                            <StackPanel>
-                                <Button Command="{Binding StandardPartsCommand}" AutomationProperties.AutomationId="StandardParts" ToolTip="{I18N {x:Static r:LangKeys.StandardParts}}"><md:PackIcon Kind="Nut" Width="20" Height="20" /></Button>
-                                <Button Command="{Binding EditAssemblyRepetitionsCommand}" AutomationProperties.AutomationId="EditAssemblyRepetitions" ToolTip="{I18N {x:Static r:LangKeys.AssemblyPattern}}"><md:PackIcon Kind="ContentDuplicate" Width="20" Height="20" /></Button>
-                            </StackPanel>
-                        </HeaderedContentControl>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-            <TabItem x:Name="SketchTab"
-                     Header="{I18N {x:Static r:LangKeys.Sketch}}">
-                <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Disabled">
-                    <StackPanel Orientation="Horizontal">
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.Sketch}}">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding NewSketchCommand}"
@@ -619,53 +627,65 @@
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding SketchOnFaceCommand}"
-                                        AutomationProperties.AutomationId="SketchOnFace" ToolTip="{I18N {x:Static r:LangKeys.SketchOnFace}}">
+                                        AutomationProperties.AutomationId="SketchOnFace"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.SketchOnFace}}" ToolTip="{I18N {x:Static r:LangKeys.SketchOnFaceTip}}">
                                     <StackPanel>
                                         <md:PackIcon Kind="PencilBoxOutline" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.SketchOnFace}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                                 <StackPanel>
-                                    <Button Command="{Binding EditSketchCommand}"
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding EditSketchCommand}"
                                             ToolTip="{I18N {x:Static r:LangKeys.EditSketch}}">
-                                        <md:PackIcon Kind="VectorSquareEdit" Width="20" Height="20" />
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorSquareEdit" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.EditSketch}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
-                                    <Button Command="{Binding DeleteSketchCommand}"
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding DeleteSketchCommand}"
                                             ToolTip="{I18N {x:Static r:LangKeys.RemoveSketch}}">
-                                        <md:PackIcon Kind="VectorSquareRemove" Width="20" Height="20" />
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorSquareRemove" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RemoveSketch}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonDraw}}">
-                            <UniformGrid Rows="2"
-                                         Columns="3">
-                                <Button Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Line"
-                                        ToolTip="{I18N {x:Static r:LangKeys.SketchInViewport}}">
-                                    <md:PackIcon Kind="DrawPen" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Arc"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchArc}}">
-                                    <md:PackIcon Kind="VectorCurve" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Circle"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchCircle}}">
-                                    <md:PackIcon Kind="VectorCircle" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Rectangle"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchRectangle}}">
-                                    <md:PackIcon Kind="VectorRectangle" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Ellipse"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchEllipse}}">
-                                    <md:PackIcon Kind="VectorEllipse" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Spline"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchSpline}}">
-                                    <md:PackIcon Kind="VectorBezier" Width="20" Height="20" />
-                                </Button>
-                            </UniformGrid>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Line"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SketchInViewport}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="DrawPen" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Line}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Arc"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchArc}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorCurve" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonArc}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Circle"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchCircle}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorCircle" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Circle}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Rectangle"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchRectangle}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorRectangle" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Rectangle}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Ellipse"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchEllipse}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorEllipse" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonEllipse}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Spline"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewportSketchSpline}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorBezier" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonSpline}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonProfiles}}">
@@ -674,14 +694,162 @@
                                         ToolTip="{I18N {x:Static r:LangKeys.SketchExtrude}}">
                                     <StackPanel>
                                         <md:PackIcon Kind="ArrowUpBoldBoxOutline" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Extrude}}" Style="{StaticResource RibbonLabel}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.SketchExtrude}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Revolve"
                                         ToolTip="{I18N {x:Static r:LangKeys.SketchRevolve}}">
                                     <StackPanel>
                                         <md:PackIcon Kind="Rotate_360" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Revolve}}" Style="{StaticResource RibbonLabel}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.SketchRevolve}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Advanced modeling: direct editing of faces, surfaces, sheet metal and weldments. -->
+            <TabItem x:Name="AdvancedTab"
+                     Header="{I18N {x:Static r:LangKeys.RibbonAdvancedModeling}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.RibbonDirectEditing}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding PlanarPushPullCommand}" AutomationProperties.AutomationId="PlanarPushPull"
+                                            ToolTip="{I18N {x:Static r:LangKeys.FacePushPull}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ArrowUpDown" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonPushPull}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OffsetFacesCommand}" AutomationProperties.AutomationId="OffsetFaces"
+                                            ToolTip="{I18N {x:Static r:LangKeys.FaceOffset}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ArrowExpand" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.FaceOffset}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding DefeatureCommand}" AutomationProperties.AutomationId="Defeature"
+                                            ToolTip="{I18N {x:Static r:LangKeys.FaceDefeature}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Eraser" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonDefeature}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding HistoryQueryCommand}" AutomationProperties.AutomationId="HistoryQuery"
+                                            ToolTip="{Binding HistoryQueryTitle}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="History" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{Binding HistoryQueryTitle}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.RibbonSurfaces}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Sew" AutomationProperties.AutomationId="SurfaceSew"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceSew}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Needle" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceSew}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Trim" AutomationProperties.AutomationId="SurfaceTrim"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceTrim}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ContentCut" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceTrim}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Extend" AutomationProperties.AutomationId="SurfaceExtend"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceExtend}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ArrowExpandHorizontal" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceExtend}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Fill" AutomationProperties.AutomationId="SurfaceFill"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceFill}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FormatColorFill" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceFill}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Repair" AutomationProperties.AutomationId="SurfaceRepair"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceRepair}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Wrench" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceRepair}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.SheetMetal}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding SheetMetalCommand}" AutomationProperties.AutomationId="SheetMetal"
+                                        ToolTip="{I18N {x:Static r:LangKeys.SheetMetal}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="TrayFull" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetal}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold" AutomationProperties.AutomationId="SheetMetalUnfold"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SheetMetalUnfold}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CubeUnfolded" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonUnfold}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.Weldments}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding WeldmentCommand}" CommandParameter="Member" AutomationProperties.AutomationId="WeldmentMember"
+                                            ToolTip="{I18N {x:Static r:LangKeys.WeldmentMember}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorPolyline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.WeldmentMember}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding WeldmentCommand}" CommandParameter="FilletWeld" AutomationProperties.AutomationId="FilletWeld"
+                                            ToolTip="{I18N {x:Static r:LangKeys.FilletWeld}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Fire" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.FilletWeld}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding WeldmentCommand}" CommandParameter="Sketch3D" AutomationProperties.AutomationId="Sketch3D"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Sketch3D}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Draw" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Sketch3D}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding WeldmentCommand}" CommandParameter="Pipe" AutomationProperties.AutomationId="Pipe"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Pipe}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Pipe" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Pipe}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Assembly: standard parts and instance arrays. -->
+            <TabItem x:Name="AssemblyTab"
+                     Header="{I18N {x:Static r:LangKeys.RibbonAssembly}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.RibbonAssembly}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding StandardPartsCommand}" AutomationProperties.AutomationId="StandardParts"
+                                        ToolTip="{I18N {x:Static r:LangKeys.StandardParts}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="Nut" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.StandardParts}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding EditAssemblyRepetitionsCommand}" AutomationProperties.AutomationId="EditAssemblyRepetitions"
+                                        ToolTip="{I18N {x:Static r:LangKeys.AssemblyPattern}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="ContentDuplicate" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonInstanceArray}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -737,15 +905,17 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonNavigation}}">
                             <StackPanel>
-                                <Button x:Name="FocusButton"
+                                <Button x:Name="FocusButton" Style="{StaticResource RibbonSmallButton}"
                                         Command="{Binding ActiveDocument.Review.FocusCommand}"
                                         ToolTip="{I18N {x:Static r:LangKeys.ReviewFocus}}">
-                                    <md:PackIcon Kind="SelectionSearch" Width="20" Height="20" />
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SelectionSearch" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ReviewFocus}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                 </Button>
-                                <Button x:Name="FitButton"
+                                <Button x:Name="FitButton" Style="{StaticResource RibbonSmallButton}"
                                         Command="{Binding FitViewCommand}" dk:ShortcutHint.Gesture="F"
                                         ToolTip="{I18N {x:Static r:LangKeys.Fit}}">
-                                    <md:PackIcon Kind="FitToScreenOutline" Width="20" Height="20" />
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FitToScreenOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.Fit}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -756,40 +926,52 @@
                                     VerticalAlignment="Center"
                                     Value="{Binding ActiveDocument.ExplodeFactor}" ToolTip="{I18N {x:Static r:LangKeys.ExplodedView}}"/>
                         </HeaderedContentControl>
+                        <!-- Front, back, left / right, top, bottom / axonometric, named alike ("Front view", "Top view"). -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonStandardViews}}">
-                            <UniformGrid Rows="2"
-                                         Columns="4">
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Front" dk:ShortcutHint.Gesture="Ctrl+1"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Front}}"
-                                        ContentTemplate="{StaticResource FrontIcon}" />
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Top" dk:ShortcutHint.Gesture="Ctrl+5"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Top}}"
-                                        ContentTemplate="{StaticResource TopIcon}" />
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Right" dk:ShortcutHint.Gesture="Ctrl+4"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Right}}"
-                                        ContentTemplate="{StaticResource RightIcon}" />
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Axonometric" dk:ShortcutHint.Gesture="Ctrl+7"
-                                        ToolTip="{I18N {x:Static r:LangKeys.Axonometric}}">
-                                    <md:PackIcon Kind="AxisArrow" Width="20" Height="20" />
-                                </Button>
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Back" dk:ShortcutHint.Gesture="Ctrl+2"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewBack}}"
-                                        ContentTemplate="{StaticResource ViewBackIcon}" />
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Bottom" dk:ShortcutHint.Gesture="Ctrl+6"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewBottom}}"
-                                        ContentTemplate="{StaticResource ViewBottomIcon}" />
-                                <Button Command="{Binding SetViewCommand}"
-                                        CommandParameter="Left" dk:ShortcutHint.Gesture="Ctrl+3"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ViewLeft}}"
-                                        ContentTemplate="{StaticResource ViewLeftIcon}" />
-                            </UniformGrid>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Front" dk:ShortcutHint.Gesture="Ctrl+1"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Front}}">
+                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource FrontIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Front}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Back" dk:ShortcutHint.Gesture="Ctrl+2"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewBack}}">
+                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource ViewBackIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ViewBack}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Left" dk:ShortcutHint.Gesture="Ctrl+3"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewLeft}}">
+                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource ViewLeftIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ViewLeft}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Right" dk:ShortcutHint.Gesture="Ctrl+4"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Right}}">
+                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource RightIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Right}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Top" dk:ShortcutHint.Gesture="Ctrl+5"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Top}}">
+                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource TopIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Top}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Bottom" dk:ShortcutHint.Gesture="Ctrl+6"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ViewBottom}}">
+                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource ViewBottomIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ViewBottom}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Axonometric" dk:ShortcutHint.Gesture="Ctrl+7"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Axonometric}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AxisArrow" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Axonometric}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonDisplay}}">
@@ -822,14 +1004,16 @@
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.ExactInspection}}">
                             <StackPanel Orientation="Horizontal">
-                                <Button Command="{Binding ActiveDocument.Review.ToggleViewportSectionCommand}" Width="80" Height="58"
-                                        AutomationProperties.AutomationId="ViewSectionButton" ToolTip="{I18N {x:Static r:LangKeys.ViewportSectionHint}}">
-                                    <StackPanel><md:PackIcon Kind="BoxCutter" Width="20" Height="20" HorizontalAlignment="Center" />
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.Review.ToggleViewportSectionCommand}"
+                                        AutomationProperties.AutomationId="ViewSectionButton"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.SectionView}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportSectionHint}}">
+                                    <StackPanel><md:PackIcon Kind="BoxCutter" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.SectionView}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
                                 </Button>
                                 <!-- No Command, so the implicit style would disable it: it is enabled while a document is open and opens its menu on click. -->
-                                <Button Click="OnMeasureMenuClicked" Width="80" Height="58" IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
-                                        AutomationProperties.AutomationId="ViewMeasureButton" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
+                                <Button Style="{StaticResource RibbonLargeButton}" Click="OnMeasureMenuClicked" IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
+                                        AutomationProperties.AutomationId="ViewMeasureButton"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.ExactMeasure}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
                                     <Button.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
                                             <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureDistance}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="Distance"/>
@@ -839,13 +1023,13 @@
                                             <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureBodyProperties}}" Command="{Binding ActiveDocument.Review.ToggleViewportMeasurementCommand}"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
-                                    <StackPanel><md:PackIcon Kind="Ruler" Width="20" Height="20" HorizontalAlignment="Center" />
+                                    <StackPanel><md:PackIcon Kind="Ruler" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.ExactMeasure}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
                                 </Button>
-                                <Button Command="{Binding ShowReviewCommand}" Width="80" Height="58"
-                                        AutomationProperties.AutomationId="ViewReviewPanelButton" AutomationProperties.Name="{I18N {x:Static r:LangKeys.ReviewPanel}}"
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ShowReviewCommand}"
+                                        AutomationProperties.AutomationId="ViewReviewPanelButton"
                                         ToolTip="{I18N {x:Static r:LangKeys.ReviewPanel}}">
-                                    <StackPanel><md:PackIcon Kind="TextBoxSearchOutline" Width="20" Height="20" HorizontalAlignment="Center" />
+                                    <StackPanel><md:PackIcon Kind="TextBoxSearchOutline" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.ReviewPanel}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
                                 </Button>
                             </StackPanel>
@@ -853,36 +1037,20 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonLayout}}">
                             <StackPanel Orientation="Horizontal">
-                                <Button Command="{Binding ResetWindowLayoutCommand}" Width="80" Height="58"
-                                        AutomationProperties.AutomationId="ResetWindowLayoutButton" AutomationProperties.Name="{I18N {x:Static r:LangKeys.ResetWindowLayout}}"
-                                        ToolTip="{I18N {x:Static r:LangKeys.ResetWindowLayoutHint}}">
-                                    <StackPanel><md:PackIcon Kind="ViewDashboardOutline" Width="20" Height="20" HorizontalAlignment="Center" />
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ResetWindowLayoutCommand}"
+                                        AutomationProperties.AutomationId="ResetWindowLayoutButton"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.ResetWindowLayout}}" ToolTip="{I18N {x:Static r:LangKeys.ResetWindowLayoutHint}}">
+                                    <StackPanel><md:PackIcon Kind="ViewDashboardOutline" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.ResetWindowLayout}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
                                 </Button>
-                                <CheckBox x:Name="SplitCheck"
+                                <CheckBox x:Name="SplitCheck" Style="{StaticResource RibbonModeToggle}"
+                                          AutomationProperties.AutomationId="ReviewSplitToggle"
                                           ToolTip="{I18N {x:Static r:LangKeys.ReviewSplit}}"
-                                          AutomationProperties.Name="{I18N {x:Static r:LangKeys.ReviewSplit}}"
-                                          IsChecked="{Binding ActiveDocument.Review.SplitView,Mode=TwoWay,FallbackValue=False}"
-                                          Margin="1"
-                                          VerticalAlignment="Center"
-                                          HorizontalAlignment="Center">
-                                    <CheckBox.Content>
-                                        <md:PackIcon Kind="ViewSplitVertical"
-                                                     Width="20"
-                                                     Height="20" />
-                                    </CheckBox.Content>
-                                    <CheckBox.Style>
-                                        <Style TargetType="CheckBox"
-                                               BasedOn="{StaticResource RibbonIconCheck}">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding ActiveDocument}"
-                                                             Value="{x:Null}">
-                                                    <Setter Property="IsEnabled"
-                                                            Value="False" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </CheckBox.Style>
+                                          IsChecked="{Binding ActiveDocument.Review.SplitView,Mode=TwoWay,FallbackValue=False}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="ViewSplitVertical" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ReviewSplit}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
                                 </CheckBox>
                             </StackPanel>
                         </HeaderedContentControl>

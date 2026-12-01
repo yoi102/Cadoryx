@@ -355,6 +355,16 @@ public partial class MainWindowViewModel : ObservableObject
         // A read-only document does not start drawing; say why instead of doing nothing.
         else if(ActiveDocument is {IsReadOnly:true} doc&&CadDocumentViewModel.IsDrawingKind(kind))StatusText=doc.ToolStatus;
     }
+    /// <summary>
+    /// Union, difference or intersection of the selected bodies from the ribbon (before 2026-12-01 only at the foot of the
+    /// modeling panel): the modeling panel comes forward, since the preview is confirmed there.
+    /// </summary>
+    [RelayCommand] private async Task StartBooleanAsync(string operation)
+    {
+        if(RefuseWhileEditing()||ActiveDocument is not {} doc)return;
+        _dockLayoutService.ShowAnchorable(Modeling);
+        if(doc.BooleanPreviewCommand.CanExecute(operation))await doc.BooleanPreviewCommand.ExecuteAsync(operation);
+    }
     [RelayCommand] private void SetDisplay(string mode)
     {
         if(Enum.TryParse<CadDisplayMode>(mode,true,out var display)&&Enum.IsDefined(display))ActiveDocument?.SetDisplay(display);
@@ -589,7 +599,7 @@ public partial class MainWindowViewModel : ObservableObject
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();
         OpenRecoveryCommand.NotifyCanExecuteChanged();OpenVaultCommand.NotifyCanExecuteChanged();
         ManageResourcesCommand.NotifyCanExecuteChanged();
-        NewSketchCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();WeldmentCommand.NotifyCanExecuteChanged();ConfigurationsCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StaticStudyCommand.NotifyCanExecuteChanged();CamCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();
+        NewSketchCommand.NotifyCanExecuteChanged();SketchOnFaceCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();WeldmentCommand.NotifyCanExecuteChanged();ConfigurationsCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StaticStudyCommand.NotifyCanExecuteChanged();CamCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();
     }
     private CadDocumentViewModel Attach(CadDocumentSession session)
     {

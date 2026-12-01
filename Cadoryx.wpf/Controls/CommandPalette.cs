@@ -35,8 +35,9 @@ public static class CommandPalette
         Walk(root);
         return found.OrderBy(c=>c.Name,StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
-    private static string? NameOf(ButtonBase button)=>button.ToolTip as string??
-        (System.Windows.Automation.AutomationProperties.GetName(button) is {Length:>0} automation?automation:button.Content as string);
+    /// <summary>The automation name first: a ribbon button whose tooltip explains how it works names itself there (it is the tooltip otherwise).</summary>
+    internal static string? NameOf(ButtonBase button)=>
+        System.Windows.Automation.AutomationProperties.GetName(button) is {Length:>0} automation?automation:button.ToolTip as string??button.Content as string;
 
     /// <summary>Opens the palette over <paramref name="owner"/> with the commands found under <paramref name="source"/>.</summary>
     public static void Show(Window owner,DependencyObject source,string title)

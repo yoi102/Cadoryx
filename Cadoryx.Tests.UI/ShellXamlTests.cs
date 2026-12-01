@@ -33,12 +33,28 @@ public sealed class ShellXamlTests
         Assert.Empty(used.Except(english));
     }
 
-    /// <summary>The ribbon's implicit button style disables a button without a Command; such a button must say itself when it is enabled.</summary>
+    /// <summary>
+    /// A main-window command with a CanExecute condition is asked again whenever the state changes; otherwise its button keeps the answer it had at
+    /// start, before there was a document (2026-12-01: "Sketch on face" stayed disabled for good).
+    /// </summary>
+    [Fact]
+    public void EveryGuardedMainWindowCommandIsRefreshed()
+    {
+        var folder=Source("Cadoryx.ViewModels");
+        var code=string.Concat(Directory.GetFiles(folder,"MainWindowViewModel*.cs").Select(File.ReadAllText));
+        var guarded=Regex.Matches(code,@"\[RelayCommand\(CanExecute=nameof\(\w+\)\)\]\s*(?:public|private|internal)\s+(?:async\s+Task|void)\s+(\w+?)(?:Async)?\(")
+            .Select(m=>m.Groups[1].Value+"Command").ToHashSet();
+        Assert.True(guarded.Count>=30,$"{guarded.Count} guarded commands found");
+        var refreshed=Regex.Matches(code,@"(\w+Command)\.NotifyCanExecuteChanged\(\)").Select(m=>m.Groups[1].Value).ToHashSet();
+        Assert.Empty(guarded.Except(refreshed).Order());
+    }
+
+    /// <summary>The ribbon's button styles (all based on its implicit one) disable a button without a Command; such a button must say itself when it is enabled.</summary>
     [Fact]
     public void ARibbonButtonWithoutACommandIsNotDisabledForGood()
     {
         var ribbon=View("MainRibbonView.xaml");
-        var plain=ribbon.Descendants(Presentation+"Button").Where(b=>b.Attribute("Style") is null&&b.Attribute("Command") is null).ToList();
+        var plain=ribbon.Descendants(Presentation+"Button").Where(b=>b.Attribute("Command") is null).ToList();
         Assert.Contains(plain,b=>(string?)b.Attribute(XName.Get("AutomationProperties.AutomationId"))=="ViewMeasureButton");
         Assert.All(plain,b=>Assert.NotNull(b.Attribute("IsEnabled")));
     }
