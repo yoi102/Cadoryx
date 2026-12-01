@@ -5320,4 +5320,24 @@
   <data name="AiAttachmentLimit" xml:space="preserve"><value>添付できるのは 5 件までです。</value></data>
   <data name="AiClipboardErrorFormat" xml:space="preserve"><value>クリップボード: {0}</value></data>
   <data name="TerminalExecuted" xml:space="preserve"><value>実行</value></data>
+  <data name="ResetWindowLayout" xml:space="preserve"><value>レイアウトをリセット</value></data>
+  <data name="ResetWindowLayoutHint" xml:space="preserve"><value>サイドパネルを既定の位置・サイズ・表示状態に戻します。</value></data>
+  <data name="ModelSearchPlaceholder" xml:space="preserve"><value>名前を検索</value></data>
+  <data name="HistoryLimits" xml:space="preserve"><value>履歴の上限</value></data>
+  <data name="DockOptions" xml:space="preserve"><value>オプション</value></data>
+  <data name="DockMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="DockHiddenPanels" xml:space="preserve"><value>非表示のパネル</value></data>
+  <data name="DockHide" xml:space="preserve"><value>非表示</value></data>
+  <data name="DockMoveTo" xml:space="preserve"><value>移動先</value></data>
+  <data name="DockLeftTop" xml:space="preserve"><value>左側の上</value></data>
+  <data name="DockLeftBottom" xml:space="preserve"><value>左側の下</value></data>
+  <data name="DockRightTop" xml:space="preserve"><value>右側の上</value></data>
+  <data name="DockRightBottom" xml:space="preserve"><value>右側の下</value></data>
+  <data name="DockBottomLeft" xml:space="preserve"><value>下部の左</value></data>
+  <data name="DockBottomRight" xml:space="preserve"><value>下部の右</value></data>
+  <data name="DockViewMode" xml:space="preserve"><value>表示方法</value></data>
+  <data name="DockFloat" xml:space="preserve"><value>フローティング</value></data>
+  <data name="DockWindow" xml:space="preserve"><value>別ウィンドウ</value></data>
+  <data name="DockDocked" xml:space="preserve"><value>ドッキング</value></data>
+  <data name="DockHidden" xml:space="preserve"><value>非表示</value></data>
 </root>

@@ -5342,4 +5342,24 @@
   <data name="AiAttachmentLimit" xml:space="preserve"><value>Only five attachments are allowed.</value></data>
   <data name="AiClipboardErrorFormat" xml:space="preserve"><value>Clipboard: {0}</value></data>
   <data name="TerminalExecuted" xml:space="preserve"><value>Executed</value></data>
+  <data name="ResetWindowLayout" xml:space="preserve"><value>Reset layout</value></data>
+  <data name="ResetWindowLayoutHint" xml:space="preserve"><value>Put the side panels back in their default places, sizes and open state.</value></data>
+  <data name="ModelSearchPlaceholder" xml:space="preserve"><value>Search names</value></data>
+  <data name="HistoryLimits" xml:space="preserve"><value>History limits</value></data>
+  <data name="DockOptions" xml:space="preserve"><value>Options</value></data>
+  <data name="DockMinimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="DockHiddenPanels" xml:space="preserve"><value>Hidden panels</value></data>
+  <data name="DockHide" xml:space="preserve"><value>Hide</value></data>
+  <data name="DockMoveTo" xml:space="preserve"><value>Move to</value></data>
+  <data name="DockLeftTop" xml:space="preserve"><value>Left, top</value></data>
+  <data name="DockLeftBottom" xml:space="preserve"><value>Left, bottom</value></data>
+  <data name="DockRightTop" xml:space="preserve"><value>Right, top</value></data>
+  <data name="DockRightBottom" xml:space="preserve"><value>Right, bottom</value></data>
+  <data name="DockBottomLeft" xml:space="preserve"><value>Bottom, left</value></data>
+  <data name="DockBottomRight" xml:space="preserve"><value>Bottom, right</value></data>
+  <data name="DockViewMode" xml:space="preserve"><value>Show as</value></data>
+  <data name="DockFloat" xml:space="preserve"><value>Floating</value></data>
+  <data name="DockWindow" xml:space="preserve"><value>Separate window</value></data>
+  <data name="DockDocked" xml:space="preserve"><value>Docked</value></data>
+  <data name="DockHidden" xml:space="preserve"><value>Hidden</value></data>
 </root>

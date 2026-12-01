@@ -14,7 +14,7 @@ public partial class ReviewToolboxViewModel:CadToolboxViewModelBase
     private CadDocumentViewModel? document;
     public DocumentReviewViewModel? Review=>document?.Review;
     public bool HasDocument=>document is not null;
-    public ReviewToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.review",Strings.ReviewPanel,DockZone.RightTop,"",true)
+    public ReviewToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.review",Strings.ReviewPanel,DockZone.RightTop,"",false)
     {
         ArgumentNullException.ThrowIfNull(iconProvider);
         Icon=iconProvider.Review;

@@ -17,11 +17,17 @@ namespace Cadoryx.wpf.Services.Application;
 public sealed class ToolboxLayoutPersistenceService
 {
     private readonly string _layoutFilePath = LayoutFilePath();
+    /// <summary>
+    /// The file name carries the default layout's version: a layout saved under an older default arrangement is not
+    /// restored (2026-12-01: the panels moved, and the old file kept the bottom panels across the window, the
+    /// properties in the right column and the assistant splitting it).
+    /// </summary>
+    private const string LayoutFileName = "toolbox-layout-2.json";
     private static string LayoutFilePath()
     {
         var args=Environment.GetCommandLineArgs();
-        if(Diagnostics.DiagnosticPaths.OutputDirectory(args) is {} output)return Path.Combine(output,"toolbox-layout.json");
-        return Path.Combine(UserData.Roaming,"toolbox-layout.json");
+        if(Diagnostics.DiagnosticPaths.OutputDirectory(args) is {} output)return Path.Combine(output,LayoutFileName);
+        return Path.Combine(UserData.Roaming,LayoutFileName);
     }
 
     public void Save(ToggleDockingManager dockingManager, IEnumerable<IDockable> anchorables)

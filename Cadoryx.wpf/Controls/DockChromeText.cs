@@ -1,0 +1,62 @@
+using System.Windows;
+using System.Windows.Controls;
+using AvalonDock.Controls;
+using Cadoryx.Lang.Strings;
+
+namespace Cadoryx.wpf.Controls;
+
+/// <summary>
+/// The dock writes its own panel chrome in English: the tooltips of a panel header's options and minimize buttons and of
+/// the hidden-panels button, and the menu of the options button and of a side button's right click ("Move To", "Float",
+/// "Hidden"...). They showed in English in a Chinese or Japanese window (2026-12-01). The opened tooltip and menu get
+/// the interface language's words; the dock's own text is left as it is.
+/// </summary>
+public static class DockChromeText
+{
+    private static readonly (string English, string Key)[] Words =
+    [
+        ("Options", "DockOptions"), ("Minimize", "DockMinimize"), ("Hidden Panels", "DockHiddenPanels"), ("Hide", "DockHide"),
+        ("Move To", "DockMoveTo"), ("Left Top", "DockLeftTop"), ("Left Bottom", "DockLeftBottom"), ("Right Top", "DockRightTop"),
+        ("Right Bottom", "DockRightBottom"), ("Bottom Left", "DockBottomLeft"), ("Bottom Right", "DockBottomRight"),
+        ("View Mode", "DockViewMode"), ("Float", "DockFloat"), ("Window", "DockWindow"), ("Docked", "DockDocked"), ("Hidden", "DockHidden"),
+    ];
+
+    static DockChromeText()
+    {
+        EventManager.RegisterClassHandler(typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler(OnToolTipOpened));
+        EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent, new RoutedEventHandler(OnMenuOpened));
+    }
+    public static void Register() { }
+
+    /// <summary>The interface language's word for one of the dock's English texts, or null for any other text.</summary>
+    public static string? Translate(string text)
+    {
+        foreach (var (english, key) in Words)
+            if (text == english) return Strings.ResourceManager.GetString(key, Strings.Culture) ?? english;
+        return null;
+    }
+
+    private static bool IsDockChrome(DependencyObject? owner) =>
+        owner is ToggleDockButton || owner is Button { Name: "PART_OptionsButton" or "PART_MinimizeButton" or "PART_ToggleMenu" or "PART_AutoHidePin" };
+
+    private static void OnToolTipOpened(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ToolTip { Content: string text } tip) return;
+        // The hidden-panels button is a plain button the dock makes in code; its text alone identifies it.
+        if ((IsDockChrome(tip.PlacementTarget) || text == "Hidden Panels") && Translate(text) is { } word) tip.Content = word;
+    }
+
+    private static void OnMenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ContextMenu menu || !IsDockChrome(menu.PlacementTarget)) return;
+        void Walk(ItemsControl items)
+        {
+            foreach (var item in items.Items.OfType<MenuItem>())
+            {
+                if (item.Header is string text && Translate(text) is { } word) item.Header = word;
+                Walk(item);
+            }
+        }
+        Walk(menu);
+    }
+}

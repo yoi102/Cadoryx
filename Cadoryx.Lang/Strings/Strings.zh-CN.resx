@@ -5320,4 +5320,24 @@
   <data name="AiAttachmentLimit" xml:space="preserve"><value>最多只能添加五个附件。</value></data>
   <data name="AiClipboardErrorFormat" xml:space="preserve"><value>剪贴板：{0}</value></data>
   <data name="TerminalExecuted" xml:space="preserve"><value>已执行</value></data>
+  <data name="ResetWindowLayout" xml:space="preserve"><value>重置布局</value></data>
+  <data name="ResetWindowLayoutHint" xml:space="preserve"><value>把侧边面板恢复到默认的位置、大小和打开状态。</value></data>
+  <data name="ModelSearchPlaceholder" xml:space="preserve"><value>搜索名称</value></data>
+  <data name="HistoryLimits" xml:space="preserve"><value>历史记录限额</value></data>
+  <data name="DockOptions" xml:space="preserve"><value>选项</value></data>
+  <data name="DockMinimize" xml:space="preserve"><value>最小化</value></data>
+  <data name="DockHiddenPanels" xml:space="preserve"><value>已隐藏的面板</value></data>
+  <data name="DockHide" xml:space="preserve"><value>隐藏</value></data>
+  <data name="DockMoveTo" xml:space="preserve"><value>移动到</value></data>
+  <data name="DockLeftTop" xml:space="preserve"><value>左侧上方</value></data>
+  <data name="DockLeftBottom" xml:space="preserve"><value>左侧下方</value></data>
+  <data name="DockRightTop" xml:space="preserve"><value>右侧上方</value></data>
+  <data name="DockRightBottom" xml:space="preserve"><value>右侧下方</value></data>
+  <data name="DockBottomLeft" xml:space="preserve"><value>底部左侧</value></data>
+  <data name="DockBottomRight" xml:space="preserve"><value>底部右侧</value></data>
+  <data name="DockViewMode" xml:space="preserve"><value>显示为</value></data>
+  <data name="DockFloat" xml:space="preserve"><value>浮动</value></data>
+  <data name="DockWindow" xml:space="preserve"><value>独立窗口</value></data>
+  <data name="DockDocked" xml:space="preserve"><value>停靠</value></data>
+  <data name="DockHidden" xml:space="preserve"><value>隐藏</value></data>
 </root>

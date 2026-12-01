@@ -294,18 +294,25 @@ public partial class App : Application
             {
                 opts.ButtonSize = 28;
                 opts.DefaultDockWidth = 280;
-                opts.DefaultDockHeight = 220;
-                opts.LayoutPriority = nameof(DockLayoutPriority.BottomFullWidth);
+                // The command panel shows about five lines and its input; at 220 px under the whole window (2026-12-01)
+                // the 3D view kept only 290 px of height on a 1366x768 screen.
+                opts.DefaultDockHeight = 160;
+                // The side columns run the full height and the bottom panel sits under the 3D view only, so the model
+                // tree, properties and modeling parameters are not cut short by it.
+                opts.LayoutPriority = nameof(DockLayoutPriority.SidesFullHeight);
             });
 
-            // Register toolboxes — order determines the sidebar button order.
+            // Register toolboxes — order determines the sidebar button order. One panel shows per zone at a time:
+            // left: model tree above properties (both open, so a selection's properties are always in view);
+            // right: modeling parameters, review and AI assistant in turn, each the full height of the column;
+            // bottom: the command panel, or the messages instead.
             dock.AddToolbox<ModelTreeToolboxViewModel>();
             dock.AddToolbox<PropertiesToolboxViewModel>();
-            dock.AddToolbox<ReviewToolboxViewModel>();
             dock.AddToolbox<ModelingToolboxViewModel>();
-            dock.AddToolbox<MessagesToolboxViewModel>();
-            dock.AddToolbox<CommandLineToolboxViewModel>();
+            dock.AddToolbox<ReviewToolboxViewModel>();
             dock.AddToolbox<AiAssistantToolboxViewModel>();
+            dock.AddToolbox<CommandLineToolboxViewModel>();
+            dock.AddToolbox<MessagesToolboxViewModel>();
 
         });
 

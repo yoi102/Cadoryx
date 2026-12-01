@@ -21,10 +21,19 @@ public abstract class CadToolboxViewModelBase : ObservableToolboxBase
         Zone = zone;
         Icon = icon;
         IsOpenByDefault = isOpenByDefault;
+        DefaultZone = zone;
+        DefaultOpen = isOpenByDefault;
         CanClose = false;
     }
 
     public string ContentId => Id;
+
+    /// <summary>
+    /// Where the panel docks and whether it is open in the default layout. Zone and IsOpenByDefault follow the user's
+    /// arrangement once it is saved; "Reset window layout" returns to these.
+    /// </summary>
+    public DockZone DefaultZone { get; }
+    public bool DefaultOpen { get; }
 
     /// <summary>The dock header follows a language change.</summary>
     protected void Retitle(string title) { Title = title; ToolTipText = title; }

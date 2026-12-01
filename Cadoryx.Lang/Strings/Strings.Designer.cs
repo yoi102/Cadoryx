@@ -5512,5 +5512,25 @@ namespace Cadoryx.Lang.Strings {
         public static string AiAttachmentLimit => ResourceManager.GetString("AiAttachmentLimit", resourceCulture)!;
         public static string AiClipboardErrorFormat => ResourceManager.GetString("AiClipboardErrorFormat", resourceCulture)!;
         public static string TerminalExecuted => ResourceManager.GetString("TerminalExecuted", resourceCulture)!;
+        public static string ResetWindowLayout => ResourceManager.GetString("ResetWindowLayout", resourceCulture)!;
+        public static string ResetWindowLayoutHint => ResourceManager.GetString("ResetWindowLayoutHint", resourceCulture)!;
+        public static string ModelSearchPlaceholder => ResourceManager.GetString("ModelSearchPlaceholder", resourceCulture)!;
+        public static string HistoryLimits => ResourceManager.GetString("HistoryLimits", resourceCulture)!;
+        public static string DockOptions => ResourceManager.GetString("DockOptions", resourceCulture)!;
+        public static string DockMinimize => ResourceManager.GetString("DockMinimize", resourceCulture)!;
+        public static string DockHiddenPanels => ResourceManager.GetString("DockHiddenPanels", resourceCulture)!;
+        public static string DockHide => ResourceManager.GetString("DockHide", resourceCulture)!;
+        public static string DockMoveTo => ResourceManager.GetString("DockMoveTo", resourceCulture)!;
+        public static string DockLeftTop => ResourceManager.GetString("DockLeftTop", resourceCulture)!;
+        public static string DockLeftBottom => ResourceManager.GetString("DockLeftBottom", resourceCulture)!;
+        public static string DockRightTop => ResourceManager.GetString("DockRightTop", resourceCulture)!;
+        public static string DockRightBottom => ResourceManager.GetString("DockRightBottom", resourceCulture)!;
+        public static string DockBottomLeft => ResourceManager.GetString("DockBottomLeft", resourceCulture)!;
+        public static string DockBottomRight => ResourceManager.GetString("DockBottomRight", resourceCulture)!;
+        public static string DockViewMode => ResourceManager.GetString("DockViewMode", resourceCulture)!;
+        public static string DockFloat => ResourceManager.GetString("DockFloat", resourceCulture)!;
+        public static string DockWindow => ResourceManager.GetString("DockWindow", resourceCulture)!;
+        public static string DockDocked => ResourceManager.GetString("DockDocked", resourceCulture)!;
+        public static string DockHidden => ResourceManager.GetString("DockHidden", resourceCulture)!;
     }
 }

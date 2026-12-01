@@ -163,6 +163,9 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] private void ShowCommandLine() => _dockLayoutService.ShowAnchorable(CommandLine);
     [RelayCommand] private void ShowAiAssistant() => _dockLayoutService.ShowAnchorable(AiAssistant);
     [RelayCommand] private void ShowReview() => _dockLayoutService.ShowAnchorable(Review);
+    /// <summary>Asks the window to put every side panel back in its default place, size and open state.</summary>
+    public event EventHandler? WindowLayoutResetRequested;
+    [RelayCommand] private void ResetWindowLayout() => WindowLayoutResetRequested?.Invoke(this, EventArgs.Empty);
 
     public CadoryxApplicationSettings ApplicationSettings => _applicationSettings;
     public string GridVisibleLabel=>Strings.ResourceManager.GetString("GridVisible",Strings.Culture)??"Show work grid";

@@ -27,6 +27,7 @@
    <Grid Margin="0,0,0,6">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <TextBox x:Name="SearchInput" Grid.Column="0" Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}"
+            md:HintAssist.Hint="{I18N {x:Static r:LangKeys.ModelSearchPlaceholder}}"
             ToolTip="{I18N {x:Static r:LangKeys.ModelSearchHint}}"
             AutomationProperties.Name="{I18N {x:Static r:LangKeys.ModelSearchHint}}" VerticalContentAlignment="Center" Margin="0,0,4,0">
     <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}"/></TextBox.InputBindings>
@@ -77,13 +78,18 @@
      </ItemsControl.ItemTemplate>
     </ItemsControl>
     <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryBudgetHint}}" TextWrapping="Wrap" Opacity="0.65" Margin="0,0,0,10"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryEntryLimit}}" Margin="0,0,0,4"/>
-    <mah:NumericUpDown Minimum="1" Maximum="5000" Interval="1" StringFormat="F0" Value="{Binding EntryLimit}" Margin="0,0,0,10"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryAssetBudget}}" Margin="0,0,0,4"/>
-    <mah:NumericUpDown x:Name="HistoryBudgetInput" Minimum="0" Maximum="32768" Interval="64" Value="{Binding AssetBudgetMiB}" Margin="0,0,0,10"/>
-    <Button x:Name="ApplyHistoryButton" Content="{I18N {x:Static r:LangKeys.ApplyHistoryBudget}}" Command="{Binding ApplyCommand}" Margin="0,0,0,6"/>
-    <Button Content="{I18N {x:Static r:LangKeys.ClearSessionHistory}}" Command="{Binding ClearCommand}"/>
+    <Button Content="{I18N {x:Static r:LangKeys.ClearSessionHistory}}" Command="{Binding ClearCommand}" Margin="0,0,0,6"/>
+    <!-- The limits are settings, not history: folded away under their own heading (2026-12-01). -->
+    <Expander x:Name="HistoryLimitsExpander" Header="{I18N {x:Static r:LangKeys.HistoryLimits}}">
+     <StackPanel Margin="8,8,8,10">
+      <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryBudgetHint}}" TextWrapping="Wrap" FontSize="11" Opacity="0.65" Margin="0,0,0,10"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryEntryLimit}}" Margin="0,0,0,4"/>
+      <mah:NumericUpDown Minimum="1" Maximum="5000" Interval="1" StringFormat="F0" Value="{Binding EntryLimit}" Margin="0,0,0,10"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.HistoryAssetBudget}}" Margin="0,0,0,4"/>
+      <mah:NumericUpDown x:Name="HistoryBudgetInput" Minimum="0" Maximum="32768" Interval="64" Value="{Binding AssetBudgetMiB}" Margin="0,0,0,10"/>
+      <Button x:Name="ApplyHistoryButton" Content="{I18N {x:Static r:LangKeys.ApplyHistoryBudget}}" Command="{Binding ApplyCommand}"/>
+     </StackPanel>
+    </Expander>
    </StackPanel>
    </ScrollViewer>
   </Expander>
@@ -177,6 +183,12 @@
         <DataTrigger Binding="{Binding CanCheck}" Value="False"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
        </Style.Triggers></Style></ToggleButton.Style>
       </ToggleButton>
+      <md:PackIcon DockPanel.Dock="Left" Kind="{Binding Icon}" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.7"
+                   ToolTip="{Binding Kind}">
+       <md:PackIcon.Style><Style TargetType="md:PackIcon"><Style.Triggers>
+        <DataTrigger Binding="{Binding HasIcon}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+       </Style.Triggers></Style></md:PackIcon.Style>
+      </md:PackIcon>
       <Grid>
        <TextBlock Text="{Binding Name}" ToolTip="{Binding Kind}" VerticalAlignment="Center"
                   TextTrimming="CharacterEllipsis" Margin="0,0,6,0">

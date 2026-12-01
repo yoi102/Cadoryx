@@ -852,6 +852,13 @@
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonLayout}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Command="{Binding ResetWindowLayoutCommand}" Width="80" Height="58"
+                                        AutomationProperties.AutomationId="ResetWindowLayoutButton" AutomationProperties.Name="{I18N {x:Static r:LangKeys.ResetWindowLayout}}"
+                                        ToolTip="{I18N {x:Static r:LangKeys.ResetWindowLayoutHint}}">
+                                    <StackPanel><md:PackIcon Kind="ViewDashboardOutline" Width="20" Height="20" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ResetWindowLayout}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
+                                </Button>
                                 <CheckBox x:Name="SplitCheck"
                                           ToolTip="{I18N {x:Static r:LangKeys.ReviewSplit}}"
                                           AutomationProperties.Name="{I18N {x:Static r:LangKeys.ReviewSplit}}"
@@ -877,6 +884,7 @@
                                         </Style>
                                     </CheckBox.Style>
                                 </CheckBox>
+                            </StackPanel>
                         </HeaderedContentControl>
                     </StackPanel>
                 </ScrollViewer>

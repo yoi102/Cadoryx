@@ -109,6 +109,8 @@ public sealed partial class EditorWindowTests
         main.ChangeCultureCommand.Execute("2052");await HiddenDesktop.Settle(300);
         Assert.Equal("就绪",main.StatusText);
         Assert.All(main.CommandLine.Entries,e=>Assert.DoesNotMatch("^(Info|Action)$",e.KindLabel));
+        // The messages share the bottom panel with the commands and are closed at first.
+        main.Messages.IsOpen=true;await HiddenDesktop.Settle(200);
         var levels=Tree(window).OfType<Cadoryx.wpf.Views.Toolboxes.MessagesToolboxView>().Single().FindName("MessagesList") is System.Windows.Controls.ItemsControl list
             ?Tree(list).OfType<System.Windows.Controls.TextBlock>().Select(t=>t.Text).ToList():[];
         Assert.Contains("信息",levels);Assert.DoesNotContain("Information",levels);

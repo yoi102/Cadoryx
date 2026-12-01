@@ -10,7 +10,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 public partial class MessagesToolboxViewModel : CadToolboxViewModelBase
 {
     public MessagesToolboxViewModel(ICadMessageLog messageLog, IToolboxIconProvider iconProvider)
-        : base("toolbox.messages", Strings.Messages, DockZone.BottomLeft, "", isOpenByDefault: true)
+        : base("toolbox.messages", Strings.Messages, DockZone.BottomLeft, "", isOpenByDefault: false)
     {
         ArgumentNullException.ThrowIfNull(messageLog);
         ArgumentNullException.ThrowIfNull(iconProvider);

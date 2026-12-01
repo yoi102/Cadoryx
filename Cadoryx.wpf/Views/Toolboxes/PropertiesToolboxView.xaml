@@ -16,17 +16,8 @@
      <DataTrigger Binding="{Binding ShowSelectionHint}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
     </Style.Triggers></Style></TextBlock.Style>
    </TextBlock>
-   <Expander Header="{I18N {x:Static r:LangKeys.SelectionMeasurements}}" IsExpanded="True" Margin="0,0,0,12">
-    <Expander.Style><Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}"><Style.Triggers>
-     <DataTrigger Binding="{Binding HasSelection}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-    </Style.Triggers></Style></Expander.Style>
-    <StackPanel Margin="8,8,8,10">
-     <TextBlock Text="{I18N {x:Static r:LangKeys.SelectionMeasurementHint}}" TextWrapping="Wrap" Opacity="0.65" Margin="0,0,0,8"/>
-     <ItemsControl ItemsSource="{Binding Measurements}">
-      <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:PropertyRowViewModel}"><StackPanel Margin="0,4,0,8"><TextBlock Text="{Binding Name}" Opacity="0.6"/><TextBlock Text="{Binding Value}" TextWrapping="Wrap"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
-     </ItemsControl>
-    </StackPanel>
-   </Expander>
+   <!-- What can be changed comes first; the measurements, with what they leave out, follow (2026-12-01: with several
+        bodies selected the long measurement note and summary pushed name, colour and material out of view). -->
    <StackPanel IsEnabled="{Binding HasSelection}" Margin="0,0,0,8">
     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
      <DataTrigger Binding="{Binding HasSelection}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
@@ -43,6 +34,17 @@
     <ComboBox ItemsSource="{Binding Layers}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding SelectedLayer}" Margin="0,4,0,12"/>
     <Button Content="{I18N {x:Static r:LangKeys.EditFeature}}" Command="{Binding EditFeatureCommand}" Margin="0,0,0,16"/>
    </StackPanel>
+   <Expander Header="{I18N {x:Static r:LangKeys.SelectionMeasurements}}" IsExpanded="True" Margin="0,0,0,12">
+    <Expander.Style><Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}"><Style.Triggers>
+     <DataTrigger Binding="{Binding HasSelection}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+    </Style.Triggers></Style></Expander.Style>
+    <StackPanel Margin="8,8,8,10">
+     <ItemsControl ItemsSource="{Binding Measurements}">
+      <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:PropertyRowViewModel}"><StackPanel Margin="0,4,0,8"><TextBlock Text="{Binding Name}" Opacity="0.6"/><TextBlock Text="{Binding Value}" TextWrapping="Wrap"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.SelectionMeasurementHint}}" TextWrapping="Wrap" FontSize="11" Opacity="0.6" Margin="0,2,0,0"/>
+    </StackPanel>
+   </Expander>
    <ItemsControl ItemsSource="{Binding Properties}" Margin="0,0,0,12">
     <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:PropertyRowViewModel}"><StackPanel Margin="0,4"><TextBlock Text="{Binding Name}" Opacity="0.6"/><TextBlock Text="{Binding Value}" TextWrapping="Wrap"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
    </ItemsControl>

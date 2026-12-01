@@ -35,6 +35,7 @@ public partial class MainWindow
     {
         Controls.ShortcutHint.Register();
         Controls.EditorLock.Register();
+        Controls.DockChromeText.Register();
         InitializeComponent();
         Controls.TextSafeKeyGesture.Apply(this);
         // Ctrl+Shift+P searches the ribbon's commands by name.
@@ -44,6 +45,7 @@ public partial class MainWindow
         _viewModel = viewModel;
         _viewModel.InitializeWorkspaceTools();
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
+        _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
         _toolboxLayoutPersistence = toolboxLayoutPersistence;
         DataContext = _viewModel;
 
@@ -106,7 +108,25 @@ public partial class MainWindow
     }
 
     private void OnAnchorableStateChanged(object? sender, EventArgs e)
-        => ScheduleToolboxLayoutSave();
+    {
+        ScheduleToolboxLayoutSave();
+        // After the dock has finished opening or closing the panel (a panel opened from code raises this before the dock
+        // moves it), and before the window is drawn again.
+        if (_isSidesFullHeightPending || dockManager.LayoutPriority != DockLayoutPriority.SidesFullHeight) return;
+        _isSidesFullHeightPending = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Normal, () =>
+        {
+            _isSidesFullHeightPending = false;
+            ToolboxLayoutDefaults.EnsureSidesFullHeight(dockManager.Layout);
+        });
+    }
+    private bool _isSidesFullHeightPending;
+
+    private void OnWindowLayoutResetRequested(object? sender, EventArgs e)
+    {
+        ToolboxLayoutDefaults.Reset(dockManager, _viewModel.LayoutService.Anchorables);
+        ScheduleToolboxLayoutSave();
+    }
 
     private void OnDockLayoutChanged(object? sender, EventArgs e)
         => ScheduleToolboxLayoutSave();
@@ -170,6 +190,7 @@ public partial class MainWindow
         _toolboxLayoutSaveTimer.Stop();
         _toolboxLayoutSaveTimer.Tick -= OnToolboxLayoutSaveTimerTick;
         _viewModel.LayoutService.AnchorableStateChanged -= OnAnchorableStateChanged;
+        _viewModel.WindowLayoutResetRequested -= OnWindowLayoutResetRequested;
         dockManager.LayoutChanged -= OnDockLayoutChanged;
         dockManager.ContentDocked -= OnDockLayoutChanged;
         dockManager.ContentFloated -= OnDockLayoutChanged;

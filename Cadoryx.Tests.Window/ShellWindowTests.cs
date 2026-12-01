@@ -156,7 +156,8 @@ public sealed partial class EditorWindowTests
         var part=document.Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Single();Assert.Equal("零件 1",part.Name);
         Assert.Equal("长方体",document.Session.Snapshot.Bodies.Values.Single().Name);
 
-        // The messages scroll and follow the newest one.
+        // The messages scroll and follow the newest one. They share the bottom panel with the commands and are closed at first.
+        main.Messages.IsOpen=true;await HiddenDesktop.Settle(200);
         var log=provider.GetRequiredService<ICadMessageLog>();for(int i=0;i<80;i++)log.Add("消息 "+i+" "+new string('长',60),CadMessageLevel.Warning,"Test");
         var scroll=Tree(window).OfType<ScrollViewer>().Single(s=>s.Name=="MessagesScroll");
         await Until(()=>scroll.ScrollableHeight>0&&scroll.VerticalOffset>=scroll.ScrollableHeight-1,()=>$"{scroll.VerticalOffset}/{scroll.ScrollableHeight}");

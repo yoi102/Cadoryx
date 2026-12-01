@@ -30,7 +30,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     public ObservableCollection<PropertyRowViewModel> Properties {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Measurements {get;}=[];
     public void RefreshLanguage(){Retitle(Strings.Properties);document?.AssemblyConstraints.RefreshLanguage();Refresh(this,EventArgs.Empty);}
-    public PropertiesToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.properties",Strings.Properties,DockZone.RightTop,"",true)
+    public PropertiesToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.properties",Strings.Properties,DockZone.LeftBottom,"",true)
     {
         ArgumentNullException.ThrowIfNull(iconProvider);
         Icon=iconProvider.Properties;

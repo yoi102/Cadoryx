@@ -164,7 +164,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 .Where(id=>snapshot.Sketches.ContainsKey(id)&&consumed.Add(id)).ToArray());
             if(!part.Features.IsEmpty)
                 yield return new ModelTreeItemViewModel(Strings.FeatureHistory,Strings.FeatureHistory,path:path,
-                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path)));
+                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path))){Icon="History"};
             foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
         }
@@ -172,7 +172,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             definition is PartDefinition p&&(!p.Bodies.IsEmpty||!p.Features.IsEmpty||
                 snapshot.Sketches.Values.Any(s=>s.PartId==p.Id));
         var node=new ModelTreeItemViewModel(label,definition is PartDefinition?Strings.Part:Strings.Assembly,
-            path:path,loadChildren:hasChildren?Load:null);
+            path:path,loadChildren:hasChildren?Load:null){Icon=definition is PartDefinition?"PackageVariantClosed":"PackageVariant"};
         occurrenceNodes.Add(path,node);return node;
     }
     /// <summary>Ctrl+click on a body row adds it to the selection or takes it out, as in other CAD trees.</summary>
@@ -495,6 +495,15 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     private Func<IEnumerable<ModelTreeItemViewModel>>? loader=loadChildren;
     public string Name {get;}=name;
     public string Kind {get;}=kind;
+    private readonly string? icon;
+    /// <summary>
+    /// The row's type icon, a Material Design icon name (2026-12-01: rows were names only, and a body, a feature and a
+    /// sketch of the same name looked alike). Parts, assemblies and the feature history set theirs when made.
+    /// </summary>
+    public string Icon {get=>icon??(Target is not null?"CubeOutline":Feature is not null?"CogOutline":Sketch is not null?"VectorPolyline":
+        Branch is not null?"SourceBranch":"FolderOutline");init=>icon=value;}
+    /// <summary>The rollback bar and the row standing in for unloaded children show no icon.</summary>
+    public bool HasIcon=>!IsRollbackBar&&Name.Length>0;
     public SelectionTarget? Target {get;}=target;
     public FeatureId? Feature {get;}=feature;
     public bool IsSuppressed {get;}=isSuppressed;
