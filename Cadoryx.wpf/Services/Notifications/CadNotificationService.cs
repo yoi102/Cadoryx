@@ -89,6 +89,12 @@ public sealed class CadNotificationService : ICadNotificationService,IDisposable
         catch{await handle.CloseAsync();throw;}
         return(card,handle);
     }
+    /// <summary>Closes every card but a running operation's (the smoke test starts its timing checks from an empty stack).</summary>
+    internal async Task CloseAllAsync()
+    {
+        foreach(var handle in active.ToArray())
+            if(!ReferenceEquals(handle,ActiveProgress?.Handle))await handle.CloseAsync();
+    }
     private async Task ForgetClosedAsync(INotificationHandle handle)
     {await handle.Completion;active.Remove(handle);if(!disposed)host?.SetHasItems(active.Count>0);}
     private static Task OnUiAsync(Func<Task> action)=>System.Windows.Application.Current.Dispatcher.CheckAccess()?action():

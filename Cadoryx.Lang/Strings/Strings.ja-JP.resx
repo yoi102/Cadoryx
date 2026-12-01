@@ -5435,4 +5435,61 @@
   <data name="RotationXYZ" xml:space="preserve"><value>回転 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>部品はクリックした平面上に立ち、軸は面の法線方向です。「挿入」でそこに配置します。</value></data>
   <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="CommandHelpHISTORY" xml:space="preserve"><value>正確なフィーチャー順序、またはこのセッションだけのロールバックプレビューを編集します。依存関係と現在のカーソルは保護されます。</value></data>
+  <data name="CommandHelpDATUM" xml:space="preserve"><value>正確な基準平面・軸・点を作成/編集し、スケッチと作業平面をバインド/解除します。JSON は documentId/stateId を除き cad_datum の作成フィールドと同じです。単位は mm/rad、部品ローカル座標です。ソースページは元の完全マップ番号を保持します。</value></data>
+  <data name="CommandHelpMODEL" xml:space="preserve"><value>正確な一般モデリングレシピを作成/編集します。MODEL CONTRACT、RECIPES、SKETCH_GEOMETRY を先に読みます。作成 JSON は形状キャッシュを使わずに解析します。単位は mm/rad、部品ローカル座標です。</value></data>
+  <data name="CommandHelpDRAWING" xml:space="preserve"><value>正確で完全な図面を検査・作成します。CONTRACT を先に読み、inspect_sources の完全な選択を使います。キャッシュされた線や測定値は入力に使いません。</value></data>
+  <data name="CommandHelpFILE" xml:space="preserve"><value>正確な作成スナップショットを絶対パスに書き出します。FILE CONTRACT を先に読み、置き換えは明示します。記録には実際のバイト数、SHA256、元の状態と診断が含まれます。</value></data>
+  <data name="CommandHelpMATERIAL" xml:space="preserve"><value>マテリアル外観の検査・作成・編集・削除、正確な実体への割り当て、サイズ制限内の RGBA ピクセルの取り込みを行います。MATERIAL {"action":"contract"} を先に読みます。ドキュメントと状態を記録し、トポロジや画像パスは推測しません。</value></data>
+  <data name="CommandHelpWORKSPACE" xml:space="preserve"><value>セッションを一覧表示するか、指定したドキュメントを作成・オープン・アクティブ化します。アクティブなドキュメントがなくても使えます。ターミナルはワークスペースの識別子を記録します。</value></data>
+  <data name="CommandHelpSKETCH_REGION_SOURCES" xml:space="preserve"><value>領域全体の完全なソース対応を明示します。id はグループ GUID、sources はすべてのループとスロットの順序付き配列です。証明済みの作成ロールだけを保持し、保持された領域パラメーターは拒否します。記録したドキュメントと状態を使います。</value></data>
+  <data name="CommandHelpSKETCH_OFFSET" xml:space="preserve"><value>独立した正確なループ/領域のオフセットを作成します。アクション：offset_sketch_loop（シード 1 つ）、offset_sketch_regions。接続：Miter（既定）、Round、Bevel。返される境界 ID は新しい作成要素です。</value></data>
+  <data name="CommandHelpSKETCH_FINITE_CONTACT" xml:space="preserve"><value>作成曲線の明示的な内部パラメーターと接線方向で接触を設定/削除します。正確な識別子は SKETCH_GEOMETRY で調べます。</value></data>
+  <data name="CommandHelpSKETCH_RELATION" xml:space="preserve"><value>スケッチを 1 回で解き直して幾何関係を設定/削除します。正確な要素 ID と関係名は SKETCH_GEOMETRY を読みます。</value></data>
+  <data name="CommandHelpSKETCH_CURVATURE" xml:space="preserve"><value>スケッチを 1 回で解き直して端点の G2 連続を設定/削除します。曲線 ID と符号付き曲率は SKETCH_GEOMETRY を読みます。</value></data>
+  <data name="CommandHelpSKETCH_CONTACT" xml:space="preserve"><value>スケッチを 1 回で解き直して有限の円接触を設定/削除します。正確な識別子と分岐は SKETCH_GEOMETRY で調べます。</value></data>
+  <data name="CommandHelpPARAMETERS" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpBINDINGS" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpTARGETS" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpDATUMS" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpDATUM_BINDINGS" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpRECIPES" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpSKETCH_GEOMETRY" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpASSEMBLY_PATTERNS" xml:space="preserve"><value>正確な ID 付きの安定した作成ページを読みます（単位 mm/rad）。</value></data>
+  <data name="CommandHelpTIMELINE" xml:space="preserve"><value>1 つの部品のフィーチャー順序の識別子と、このセッションのロールバックカーソルを読みます。</value></data>
+  <data name="CommandHelpPARAM" xml:space="preserve"><value>名前付きパラメーターと正確な作成フィールドを 1 回の再計算で編集します。角度は rad、長さは mm で評価します。</value></data>
+  <data name="CommandHelpHELP" xml:space="preserve"><value>コマンドの一覧、またはコマンドの書式を表示します。</value></data>
+  <data name="CommandHelpCLEAR" xml:space="preserve"><value>ターミナルの出力を消去します。</value></data>
+  <data name="CommandHelpSTATUS" xml:space="preserve"><value>アクティブなドキュメントと選択を表示します。</value></data>
+  <data name="CommandHelpSTATS" xml:space="preserve"><value>ドキュメントの定義、インスタンス、フィーチャー、アセットのサイズを表示します。</value></data>
+  <data name="CommandHelpLIST" xml:space="preserve"><value>アクティブなドキュメントの最初の 50 個の実体を一覧表示します。</value></data>
+  <data name="CommandHelpFIND" xml:space="preserve"><value>名前が一致する実体インスタンスを最大 30 個検索します。</value></data>
+  <data name="CommandHelpSELECTION" xml:space="preserve"><value>選択中の実体インスタンスを一覧表示します。</value></data>
+  <data name="CommandHelpPARTS" xml:space="preserve"><value>部品定義を最大 50 個一覧表示します。</value></data>
+  <data name="CommandHelpFEATURES" xml:space="preserve"><value>モデリングフィーチャーを最大 50 個一覧表示します。</value></data>
+  <data name="CommandHelpLAYERS" xml:space="preserve"><value>ドキュメントのレイヤーを最大 50 個一覧表示します。</value></data>
+  <data name="CommandHelpMATERIALS" xml:space="preserve"><value>ドキュメントのマテリアルを最大 50 個一覧表示します。</value></data>
+  <data name="CommandHelpSKETCHES" xml:space="preserve"><value>スケッチを最大 50 個一覧表示します。</value></data>
+  <data name="CommandHelpDRAWINGS" xml:space="preserve"><value>図面シートを最大 50 枚一覧表示します。</value></data>
+  <data name="CommandHelpOCCURRENCES" xml:space="preserve"><value>アセンブリインスタンスを最大 50 個一覧表示します。</value></data>
+  <data name="CommandHelpSELECT" xml:space="preserve"><value>名前が一意の実体インスタンスを選択します。あいまいな名前は拒否します。</value></data>
+  <data name="CommandHelpUNDO" xml:space="preserve"><value>直前のドキュメント編集を元に戻します。</value></data>
+  <data name="CommandHelpREDO" xml:space="preserve"><value>元に戻した編集をやり直します。</value></data>
+  <data name="CommandHelpFIT" xml:space="preserve"><value>表示中の形状をビューポートに合わせます。</value></data>
+  <data name="CommandHelpVIEW" xml:space="preserve"><value>標準ビューへアニメーションで切り替えます。</value></data>
+  <data name="CommandHelpDESELECT" xml:space="preserve"><value>現在の選択を解除します。</value></data>
+  <data name="CommandHelpFOCUS" xml:space="preserve"><value>選択した表示中の実体またはインスタンスにフォーカスします。</value></data>
+  <data name="CommandHelpISOLATE" xml:space="preserve"><value>選択した実体またはインスタンスだけを表示します。</value></data>
+  <data name="CommandHelpHIDE" xml:space="preserve"><value>選択した実体またはインスタンスを一時的に非表示にします。</value></data>
+  <data name="CommandHelpSHOWALL" xml:space="preserve"><value>一時的に非表示にした形状を表示に戻します。</value></data>
+  <data name="CommandHelpDISPLAY" xml:space="preserve"><value>ビューポートの表示モードを表示または変更します。</value></data>
+  <data name="CommandHelpGRID" xml:space="preserve"><value>現在のドキュメントのグリッドを表示または編集します。</value></data>
+  <data name="CommandHelpTOOL" xml:space="preserve"><value>ビューポートでマウスを使って立体を作成します。</value></data>
+  <data name="CommandHelpCANCEL" xml:space="preserve"><value>実行中のマウスによる作成を取り消します。</value></data>
+  <data name="CommandHelpBOX" xml:space="preserve"><value>選択した部品に直方体を作成します（寸法は mm）。</value></data>
+  <data name="CommandHelpCYLINDER" xml:space="preserve"><value>選択した部品に円柱を作成します（寸法は mm）。</value></data>
+  <data name="CommandHelpSPHERE" xml:space="preserve"><value>選択した部品に中心 x y z の球を作成します（寸法は mm）。</value></data>
+  <data name="CommandHelpCONE" xml:space="preserve"><value>選択した部品に +Z 方向の円錐または円錐台を作成します。どちらかの半径は 0 にできます。</value></data>
+  <data name="CommandHelpTORUS" xml:space="preserve"><value>選択した部品に +Z 軸まわりのトーラスを作成します（寸法は mm）。</value></data>
+  <data name="CommandHelpWEDGE" xml:space="preserve"><value>上面（奥行き位置）の幅を指定したくさびを作成します。0 にすると鋭い稜になります。</value></data>
 </root>

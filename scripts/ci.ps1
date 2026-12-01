@@ -14,7 +14,9 @@ try{
     $projects=@('Cadoryx.Tests.Unit','Cadoryx.Tests.UI','Cadoryx.Tests.Window')
     if(!$Quick){$projects+='Cadoryx.Tests.Integration'}
     foreach($project in $projects){
-        dotnet test $project -c $Configuration --no-build --nologo
+        # A test host that crashes in native code leaves a dump and the test it was running (an integration run on 2026-11-30 crashed
+        # in an OCCT Boolean, and an output filter that kept only the summary line made it look like a short pass).
+        dotnet test $project -c $Configuration --no-build --nologo --blame-crash --blame-crash-dump-type mini
         if($LASTEXITCODE -ne 0){throw "$project failed."}
     }
     Write-Output "PASS: $Configuration build and $($projects -join ', ')."

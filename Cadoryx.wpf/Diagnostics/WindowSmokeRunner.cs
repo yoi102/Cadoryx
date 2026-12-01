@@ -431,7 +431,7 @@ internal static class WindowSmokeRunner
                 CaptureLoss(host,doc);
                 if(cycle==0)
                 {
-                    NavigationGestures(viewport);
+                    NavigationGestures(host,viewport);
                     await ContextMenuGesture(host);
                     SelectionModifiers(viewport,doc);
                 }
@@ -1034,23 +1034,27 @@ internal static class WindowSmokeRunner
         finally{viewport.SelectionChanged-=Changed;ReleaseCapture();}
         void Changed(object? sender,IReadOnlyList<SceneItem> items)=>events++;
     }
-    private static void NavigationGestures(OcctViewport viewport)
+    private static void NavigationGestures(OcctViewportHost host,OcctViewport viewport)
     {
         var initial=viewport.CaptureCamera();
+        // From the middle of the view: a 60 px drag at (120, 120), off the model in a corner, turned the camera so little (0.016) that
+        // the larger view of the full-height side columns took it under the check (2026-12-01).
+        Check(GetClientRect(host.Handle,out var bounds)&&bounds.Right>300&&bounds.Bottom>200,"Navigation viewport bounds");
+        int x=bounds.Right/2,y=bounds.Bottom/2;
         try
         {
-            viewport.PointerPressed(1,120,120,0);
-            viewport.PointerMoved(180,145,2,0);
-            viewport.PointerReleased(1,180,145,0);
+            viewport.PointerPressed(1,x,y,0);
+            viewport.PointerMoved(x+60,y+25,2,0);
+            viewport.PointerReleased(1,x+60,y+25,0);
             var panned=viewport.CaptureCamera();
             Check((panned.Target-initial.Target).Length>0.01,"Middle drag pans the camera");
             Check(((panned.Eye-panned.Target)-(initial.Eye-initial.Target)).Length<1e-5&&
                 (panned.Up-initial.Up).Length<1e-5,"Middle drag preserves viewing direction");
 
             viewport.RestoreCamera(initial);
-            viewport.PointerPressed(2,120,120,0);
-            viewport.PointerMoved(180,145,4,0);
-            viewport.PointerReleased(2,180,145,0);
+            viewport.PointerPressed(2,x,y,0);
+            viewport.PointerMoved(x+120,y+50,4,0);
+            viewport.PointerReleased(2,x+120,y+50,0);
             var rotated=viewport.CaptureCamera();
             Check((rotated.Up-initial.Up).Length>0.01,
                 "Right drag changes camera orientation");

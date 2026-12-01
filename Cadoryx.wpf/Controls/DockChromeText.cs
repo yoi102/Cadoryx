@@ -28,6 +28,30 @@ public static class DockChromeText
     }
     public static void Register() { }
 
+    /// <summary>
+    /// Gives every side button its panel's current name, tooltip and icon. The dock copies them once, when it makes the button, so after a
+    /// language switch the buttons kept the old names; with the names shown on the strips (2026-12-01) that is visible.
+    /// </summary>
+    public static void RefreshSideButtons(DependencyObject root)
+    {
+        foreach (var button in Descendants(root).OfType<ToggleDockButton>().ToArray())
+        {
+            if (button.Anchorable is not { } anchorable) continue;
+            // The dock reads the tooltip from a value it set on the panel once; the panel's own text has the new language.
+            if (anchorable.Content is Cadoryx.ViewModels.Toolboxes.CadToolboxViewModelBase { ToolTipText: { Length: > 0 } tip }) ToggleDock.SetToolTip(anchorable, tip);
+            button.ClearValue(ToggleDockButton.AnchorableProperty); button.Anchorable = anchorable;
+        }
+    }
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            yield return child;
+            foreach (var descendant in Descendants(child)) yield return descendant;
+        }
+    }
+
     /// <summary>The interface language's word for one of the dock's English texts, or null for any other text.</summary>
     public static string? Translate(string text)
     {

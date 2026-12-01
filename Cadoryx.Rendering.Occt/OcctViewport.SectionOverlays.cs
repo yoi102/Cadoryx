@@ -64,9 +64,12 @@ public sealed partial class OcctViewport
         try
         {
             presentation=viewer.Display(shape);presentation.SetColor(color);presentation.SetTransparency(transparency);
-            // The grip is a ball, not the wireframe seam. The plane keeps its outline: filled, this overlay would tint the whole model.
-            if(ball)presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
-            presentation.SetOverlay(true);presentation.SetSelectionKind(unselectableKind);
+            presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
+            // The grip ball stays on top of everything. The plane is a translucent sheet drawn with the model, so what is in front of it hides
+            // it instead of being tinted (on top it tinted the whole model), and the section's own clipping, on which it lies, leaves it whole
+            // (it was cut away and never seen on a real desktop). Before 2026-12-01 it was only an outline.
+            if(ball)presentation.SetOverlay(true);else presentation.SetUnclipped();
+            presentation.SetSelectionKind(unselectableKind);
             if(transform is not null)presentation.SetTransform(transform);
             sectionOverlays.Add((shape,presentation));
         }

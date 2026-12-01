@@ -39,6 +39,9 @@ internal static class NotificationSmokeRunner
         try
         {
             notifications.SetAnchor(CadNotificationAnchor.ApplicationWindow);
+            // Cards of the earlier steps (5 s each, at most three in the stack) expiring or pushed out during the entrance check changed the
+            // host's size under it once (installer-20261201-002); the check starts from an empty stack.
+            await notifications.CloseAllAsync();await Idle();
             await VerifyMotionAsync(notifications,log,output);
             foreach(bool dark in new[]{true,false})
             {

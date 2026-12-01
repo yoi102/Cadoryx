@@ -17,7 +17,8 @@ namespace Cadoryx.Tests.Analysis;
 public sealed class StaticStudyEditorTests
 {
     private static readonly RigidTransform3d At=RigidTransform3d.Identity;
-    private static async Task Until(Func<bool> done){for(int i=0;i<600&&!done();i++)await Task.Delay(20);Assert.True(done());}
+    // The study reloads its faces on the kernel queue, which every test of a full run shares: 12 s was not always enough there (2026-12-01).
+    private static async Task Until(Func<bool> done){for(int i=0;i<6000&&!done();i++)await Task.Delay(20);Assert.True(done());}
     private static int Face(StudyBody b,double x,double y,double z,double d)=>b.Plane(x,y,z,d).FullTopologyIndex;
 
     [Fact]

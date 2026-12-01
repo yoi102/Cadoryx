@@ -260,9 +260,16 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     return 0;
                 case 0x7B:return 0; // Native WM_CONTEXTMENU must not duplicate the explicit mouse-up menu.
-                case 0x1F:case 8:
+                case 8:
+                    // Keyboard focus taken while a button is down (a text box of this window, or another of its windows) does not end the
+                    // press: the mouse is still captured here and its release still comes here. Losing the capture ends it (WM_CAPTURECHANGED).
+                    // A first click in the view after typing in the command box was once lost this way (2026-11-30).
+                    if(Native.GetCapture()==hwnd)break;
                     if(host.KeepRadialDuringAltTransition())return 0;
-                    host.CancelCapture();break; // WM_CANCELMODE / WM_KILLFOCUS
+                    host.CancelCapture();break; // WM_KILLFOCUS
+                case 0x1F:
+                    if(host.KeepRadialDuringAltTransition())return 0;
+                    host.CancelCapture();break; // WM_CANCELMODE
                 case 5:viewer.Resize();return 0;
                 case 15:viewer.Redraw();break;
                 case 20:return 1;

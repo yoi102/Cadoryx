@@ -5457,4 +5457,61 @@
   <data name="RotationXYZ" xml:space="preserve"><value>Rotation X, Y, Z (°)</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>The part stands on the clicked face, its axis along the face's normal; Insert places it there.</value></data>
   <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>; </value></data>
+  <data name="CommandHelpHISTORY" xml:space="preserve"><value>Edit exact feature chronology or the session-only rollback preview; dependencies and current cursor are guarded.</value></data>
+  <data name="CommandHelpDATUM" xml:space="preserve"><value>Create/edit exact planes, axes and points; bind/detach sketches and the workplane. JSON matches cad_datum author fields without documentId/stateId. mm/rad and part-local coordinates; source pages preserve original full-map indices.</value></data>
+  <data name="CommandHelpMODEL" xml:space="preserve"><value>Create/edit exact common modeling recipes. Read MODEL CONTRACT, RECIPES and SKETCH_GEOMETRY. Raw author JSON is parsed without geometry caches; mm/rad in part-local coordinates.</value></data>
+  <data name="CommandHelpDRAWING" xml:space="preserve"><value>Inspect and author exact complete engineering drawings. Read CONTRACT; use full selections from inspect_sources; cached strokes/measurements are never input.</value></data>
+  <data name="CommandHelpFILE" xml:space="preserve"><value>Write the exact author snapshot to an absolute path. Read FILE CONTRACT; replacement is explicit. Receipts contain actual bytes, SHA256, source state and diagnostics.</value></data>
+  <data name="CommandHelpMATERIAL" xml:space="preserve"><value>Inspect/create/edit/delete material appearances, assign exact bodies, or import bounded RGBA pixels. Read MATERIAL {"action":"contract"}. Captures document/state; no topology or image paths are inferred.</value></data>
+  <data name="CommandHelpWORKSPACE" xml:space="preserve"><value>List sessions or create, open and activate an exact document. Available without an active document; terminal captures workspace identity.</value></data>
+  <data name="CommandHelpSKETCH_REGION_SOURCES" xml:space="preserve"><value>Explicit complete whole-region source map: id=group GUID, sources=ordered arrays for all loops and slots. Retains only proved author roles and rejects retained region parameters. Uses captured document/state.</value></data>
+  <data name="CommandHelpSKETCH_OFFSET" xml:space="preserve"><value>Create an independent exact loop/region offset. Actions: offset_sketch_loop (one seed), offset_sketch_regions. Join: Miter (default), Round or Bevel; returned boundary IDs are new authors.</value></data>
+  <data name="CommandHelpSKETCH_FINITE_CONTACT" xml:space="preserve"><value>Set/delete contact at explicit author curve interior parameters and tangent direction. Query SKETCH_GEOMETRY for exact identities.</value></data>
+  <data name="CommandHelpSKETCH_RELATION" xml:space="preserve"><value>Set or delete a geometric sketch relation through an atomic sketch solve. Read SKETCH_GEOMETRY for exact entity IDs and the relation names.</value></data>
+  <data name="CommandHelpSKETCH_CURVATURE" xml:space="preserve"><value>Set or delete endpoint G2 through an atomic sketch solve. Read SKETCH_GEOMETRY for explicit curve IDs and signed curvature.</value></data>
+  <data name="CommandHelpSKETCH_CONTACT" xml:space="preserve"><value>Set or delete finite circular contact through an atomic sketch solve. Query SKETCH_GEOMETRY for exact identities and branches.</value></data>
+  <data name="CommandHelpPARAMETERS" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpBINDINGS" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpTARGETS" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpDATUMS" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpDATUM_BINDINGS" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpRECIPES" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpSKETCH_GEOMETRY" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpASSEMBLY_PATTERNS" xml:space="preserve"><value>Read a stable authoring page with exact IDs and mm/rad units.</value></data>
+  <data name="CommandHelpTIMELINE" xml:space="preserve"><value>Read chronological feature identities of one exact part and the session rollback cursor.</value></data>
+  <data name="CommandHelpPARAM" xml:space="preserve"><value>Edit named parameters and exact author fields through one atomic production recompute. Angles evaluate in rad, lengths in mm.</value></data>
+  <data name="CommandHelpHELP" xml:space="preserve"><value>List commands or show syntax.</value></data>
+  <data name="CommandHelpCLEAR" xml:space="preserve"><value>Clear terminal output.</value></data>
+  <data name="CommandHelpSTATUS" xml:space="preserve"><value>Show the active document and selection.</value></data>
+  <data name="CommandHelpSTATS" xml:space="preserve"><value>Show document definitions, instances, features and asset size.</value></data>
+  <data name="CommandHelpLIST" xml:space="preserve"><value>List the first 50 bodies in the active document.</value></data>
+  <data name="CommandHelpFIND" xml:space="preserve"><value>Find up to 30 matching body instances.</value></data>
+  <data name="CommandHelpSELECTION" xml:space="preserve"><value>List selected body instances.</value></data>
+  <data name="CommandHelpPARTS" xml:space="preserve"><value>List up to 50 part definitions.</value></data>
+  <data name="CommandHelpFEATURES" xml:space="preserve"><value>List up to 50 modeling features.</value></data>
+  <data name="CommandHelpLAYERS" xml:space="preserve"><value>List up to 50 document layers.</value></data>
+  <data name="CommandHelpMATERIALS" xml:space="preserve"><value>List up to 50 document materials.</value></data>
+  <data name="CommandHelpSKETCHES" xml:space="preserve"><value>List up to 50 sketches.</value></data>
+  <data name="CommandHelpDRAWINGS" xml:space="preserve"><value>List up to 50 drawing sheets.</value></data>
+  <data name="CommandHelpOCCURRENCES" xml:space="preserve"><value>List up to 50 assembly instances.</value></data>
+  <data name="CommandHelpSELECT" xml:space="preserve"><value>Select a uniquely named body instance; ambiguous names are rejected.</value></data>
+  <data name="CommandHelpUNDO" xml:space="preserve"><value>Undo the last document edit.</value></data>
+  <data name="CommandHelpREDO" xml:space="preserve"><value>Redo the last undone edit.</value></data>
+  <data name="CommandHelpFIT" xml:space="preserve"><value>Fit visible geometry to the viewport.</value></data>
+  <data name="CommandHelpVIEW" xml:space="preserve"><value>Animate to a standard view.</value></data>
+  <data name="CommandHelpDESELECT" xml:space="preserve"><value>Clear the current selection.</value></data>
+  <data name="CommandHelpFOCUS" xml:space="preserve"><value>Focus the selected visible body or instance.</value></data>
+  <data name="CommandHelpISOLATE" xml:space="preserve"><value>Show only the selected bodies or instance.</value></data>
+  <data name="CommandHelpHIDE" xml:space="preserve"><value>Temporarily hide the selected bodies or instance.</value></data>
+  <data name="CommandHelpSHOWALL" xml:space="preserve"><value>Restore temporarily hidden geometry.</value></data>
+  <data name="CommandHelpDISPLAY" xml:space="preserve"><value>Show or change viewport display mode.</value></data>
+  <data name="CommandHelpGRID" xml:space="preserve"><value>Show or edit the current document grid.</value></data>
+  <data name="CommandHelpTOOL" xml:space="preserve"><value>Start a mouse-driven solid construction in the viewport.</value></data>
+  <data name="CommandHelpCANCEL" xml:space="preserve"><value>Cancel the active mouse-driven construction.</value></data>
+  <data name="CommandHelpBOX" xml:space="preserve"><value>Create a box in the selected part, dimensions in mm.</value></data>
+  <data name="CommandHelpCYLINDER" xml:space="preserve"><value>Create a cylinder in the selected part, dimensions in mm.</value></data>
+  <data name="CommandHelpSPHERE" xml:space="preserve"><value>Create a sphere centred at x y z in the selected part, dimensions in mm.</value></data>
+  <data name="CommandHelpCONE" xml:space="preserve"><value>Create a cone or frustum along +Z in the selected part; one radius may be 0.</value></data>
+  <data name="CommandHelpTORUS" xml:space="preserve"><value>Create a torus around +Z in the selected part, dimensions in mm.</value></data>
+  <data name="CommandHelpWEDGE" xml:space="preserve"><value>Create a wedge whose top face (at depth) has the given width; 0 gives a sharp edge.</value></data>
 </root>

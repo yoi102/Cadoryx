@@ -15,6 +15,8 @@
                  xmlns:vmToolboxes="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
                  xmlns:svc="clr-namespace:Cadoryx.ViewModels.Services.Platform;assembly=Cadoryx.ViewModels.Services"
                  xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+                 xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
+                 xmlns:adtat="clr-namespace:AvalonDock.Themes.Arc.Themes;assembly=AvalonDock.Themes.Arc"
                  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
                  Icon="Cadoryx.ico"
                  mc:Ignorable="d"
@@ -177,6 +179,56 @@
             <avalonDock:ToggleDockingManager.Theme>
                 <avalonDockThemes:ArcDarkTheme />
             </avalonDock:ToggleDockingManager.Theme>
+            <avalonDock:ToggleDockingManager.Resources>
+                <dk:SideLabelTextConverter x:Key="SideLabelText" />
+                <dk:SideLabelTurnConverter x:Key="SideLabelTurn" />
+                <!-- The side buttons show the panel's name under its icon; they showed only the icon, the name only on hover (2026-12-01).
+                     The states and colours are the Arc theme's own, so a light or dark theme still applies. -->
+                <Style TargetType="avalonDock:ToggleDockButton">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="Padding" Value="3,5,3,6" />
+                    <Setter Property="Margin" Value="0,0,0,2" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="avalonDock:ToggleDockButton">
+                                <Border x:Name="Bd" CornerRadius="4" SnapsToDevicePixels="True" Padding="{TemplateBinding Padding}"
+                                        Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Image x:Name="PART_Icon" Source="{TemplateBinding IconSource}" Width="18" Height="18" Stretch="Uniform" Visibility="Collapsed" />
+                                        <ContentPresenter x:Name="PART_IconContent" Content="{TemplateBinding IconContent}" ContentTemplate="{TemplateBinding IconTemplate}"
+                                                          Width="18" Height="18" HorizontalAlignment="Center" />
+                                        <TextBlock x:Name="PART_Label" FontSize="11" LineHeight="13" Margin="0,4,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                                                   Text="{Binding Content,RelativeSource={RelativeSource TemplatedParent},Converter={StaticResource SideLabelText}}"
+                                                   LayoutTransform="{Binding Content,RelativeSource={RelativeSource TemplatedParent},Converter={StaticResource SideLabelTurn}}" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IconContent" Value="{x:Null}">
+                                        <Setter TargetName="PART_IconContent" Property="Visibility" Value="Collapsed" />
+                                        <Setter TargetName="PART_Icon" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type adtat:ResourceKeys}, ResourceId=AutoHideTabDefaultBackground}}" />
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type adtat:ResourceKeys}, ResourceId=AutoHideTabDefaultBorder}}" />
+                                        <Setter TargetName="Bd" Property="BorderThickness" Value="1" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type adtat:ResourceKeys}, ResourceId=AutoHideTabHoveredBackground}}" />
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type adtat:ResourceKeys}, ResourceId=AutoHideTabHoveredBorder}}" />
+                                        <Setter TargetName="Bd" Property="BorderThickness" Value="0,0,2,0" />
+                                        <Setter Property="Foreground" Value="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type adtat:ResourceKeys}, ResourceId=AutoHideTabHoveredText}}" />
+                                    </Trigger>
+                                    <Trigger Property="IsAnchorableFocused" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {ComponentResourceKey TypeInTargetAssembly={x:Type adtat:ResourceKeys}, ResourceId=ControlAccentBrushKey}}" />
+                                        <Setter Property="Foreground" Value="White" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </avalonDock:ToggleDockingManager.Resources>
             <avalonDock:LayoutRoot>
                 <avalonDock:LayoutPanel Orientation="Horizontal">
                     <avalonDock:LayoutDocumentPaneGroup>

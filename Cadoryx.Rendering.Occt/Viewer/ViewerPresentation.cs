@@ -86,6 +86,15 @@ public sealed class ViewerPresentation : IDisposable
         Viewer.Context.SetZLayer(Interactive, enabled ? NativeViewer.ZLayerTopmost : NativeViewer.ZLayerDefault);
     }
 
+    /// <summary>Draws the object whole whatever section planes the view clips with (an empty plane list that overrides the view's).</summary>
+    public void SetUnclipped()
+    {
+        Viewer.EnsurePresentation(this);
+        using var planes = Handle_Graphic3d_SequenceOfHClipPlane.Create();
+        planes.SetOverrideGlobal(true);
+        Interactive.SetClipPlanes(planes);
+    }
+
     /// <summary>Null activates whole-object selection; a kind activates Handle_AIS_Shape::SelectionMode(kind) only.</summary>
     public void SetSelectionKind(TopAbs_ShapeEnum? kind)
     {

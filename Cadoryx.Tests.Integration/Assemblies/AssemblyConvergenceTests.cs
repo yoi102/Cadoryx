@@ -13,6 +13,8 @@ using Cadoryx.Commands.Assemblies;
 
 namespace Cadoryx.Tests.Assemblies;
 
+/// <summary>The solver gives each block a 5 s wall-clock budget, so these run alone, not beside a full run's other tests (2026-12-01).</summary>
+[Collection("Performance")]
 public sealed class AssemblyConvergenceTests(ITestOutputHelper output)
 {
     [Fact] public void SingularDistanceAtCoincidentOriginsDoesNotInventAnAxisOrPublishAPose()

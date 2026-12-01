@@ -8,6 +8,8 @@ public sealed record CadCommandResult(bool Success, string Message, bool ClearOu
 {
     /// <summary>A refusal as a message the window shows in its own language; <see cref="Message"/> keeps the English text that agents and logs read.</summary>
     public CadMessage? Refusal { get; init; }
+    /// <summary>The commands a HELP answer describes, so that the window can show their descriptions in its own language; <see cref="Message"/> stays English.</summary>
+    public IReadOnlyList<CadCommandDescriptor>? Help { get; init; }
 }
 public sealed record CadGridState(bool Visible, double SpacingMm, bool Snap);
 
@@ -109,9 +111,9 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
         {
             if (args.Length > 1) return Refuse(UsageOf("HELP [command]"));
             if (args.Length == 1) return Task.FromResult(lookup.TryGetValue(args[0], out var index)
-                ? new CadCommandResult(true, Describe(commands[index].Descriptor))
+                ? new CadCommandResult(true, Describe(commands[index].Descriptor)) { Help = [commands[index].Descriptor] }
                 : Refused(new CadMessage("Commands.UnknownCommand", $"Unknown command: {args[0]}", args[0])));
-            return Done(true, string.Join(Environment.NewLine, Commands.Select(Describe)));
+            return Task.FromResult(new CadCommandResult(true, string.Join(Environment.NewLine, Commands.Select(Describe))) { Help = Commands });
         });
         Register("CLEAR", "CLS", "CLEAR", "Clear terminal output.", (args, _) =>
             Task.FromResult(args.Length == 0 ? new CadCommandResult(true, "", true) : Refused(UsageOf("CLEAR"))));

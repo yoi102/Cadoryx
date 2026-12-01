@@ -60,11 +60,9 @@ internal static class SketchExactEndpointSmokeRunner
                             var ends=SketchFixedCurveEndpoints.All(editor.Sketch).Single().Ends;var(a,b)=SketchFixedCurveEndpoints.Positions(editor.Sketch,id);
                             host.ToolPicker.SelectedValue="Line";await Idle();editor.Snap=true;host.Canvas.Fit();
                             // This is the same pointer-down path used by WPF, including endpoint snapping.
-                            foreach(var(p,q) in new[]{(b,new Point2d(b.X,-2)),(new Point2d(b.X,-2),new Point2d(a.X,-2)),(new Point2d(a.X,-2),a)})
-                            {
-                                host.Canvas.PointerPressed(host.Canvas.ToScreen(p),MouseButton.Left,ModifierKeys.None);await Idle();
-                                host.Canvas.PointerPressed(host.Canvas.ToScreen(q),MouseButton.Left,ModifierKeys.None);await Idle();
-                            }
+                            // Lines chain from the last end until one ends on an existing point (since 2026-11-21): four clicks make the three lines.
+                            foreach(var p in new[]{b,new Point2d(b.X,-2),new Point2d(a.X,-2),a})
+                            {host.Canvas.PointerPressed(host.Canvas.ToScreen(p),MouseButton.Left,ModifierKeys.None);await Idle();}
                             Check(editor.Sketch.Lines.Length==3,editor.Status);Check(editor.Sketch.Lines[0].Start==ends.End&&editor.Sketch.Lines[^1].End==ends.Start,"Canvas did not share exact endpoint IDs");
                             Check(SketchMixedLoops.Find(editor.Sketch).Length==1,"Finite mixed profile unavailable");host.Canvas.Fit();await Idle();Save(host,Path.Combine(output,$"endpoints-{kind}-{language}.png"));
                             await ClickButton(host.PreviewButton);if(editor.PreviewCommand.ExecutionTask is {} preview)await preview;Check(editor.CanConfirm,editor.Status);Check(ReferenceEquals(baseline,session.Snapshot),"Endpoint preview published");

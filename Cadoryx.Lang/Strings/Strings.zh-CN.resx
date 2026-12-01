@@ -5435,4 +5435,61 @@
   <data name="RotationXYZ" xml:space="preserve"><value>旋转 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>零件立在所点的平面上，轴线沿平面法向；点“插入”即放在该处。</value></data>
   <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>；</value></data>
+  <data name="CommandHelpHISTORY" xml:space="preserve"><value>编辑精确的特征先后顺序，或只在本次会话中的回滚预览；依赖关系和当前光标受保护。</value></data>
+  <data name="CommandHelpDATUM" xml:space="preserve"><value>创建或编辑精确的基准平面、基准轴和基准点；绑定或解除草图与工作平面。JSON 与 cad_datum 的作者字段相同，但不含 documentId/stateId。单位 mm/rad，零件局部坐标；来源页保留原始完整映射编号。</value></data>
+  <data name="CommandHelpMODEL" xml:space="preserve"><value>创建或编辑精确的常用建模配方。先读 MODEL CONTRACT、RECIPES 和 SKETCH_GEOMETRY。作者 JSON 直接解析，不用几何缓存；单位 mm/rad，零件局部坐标。</value></data>
+  <data name="CommandHelpDRAWING" xml:space="preserve"><value>检查和编写精确完整的工程图。先读 CONTRACT；使用 inspect_sources 给出的完整选择；缓存的线条和测量值从不作为输入。</value></data>
+  <data name="CommandHelpFILE" xml:space="preserve"><value>把精确的作者快照写到绝对路径。先读 FILE CONTRACT；覆盖须明确指定。回执包含实际字节数、SHA256、来源状态和诊断。</value></data>
+  <data name="CommandHelpMATERIAL" xml:space="preserve"><value>检查、创建、编辑、删除材质外观，分配给精确的实体，或导入有大小限制的 RGBA 像素。先读 MATERIAL {"action":"contract"}。记录文档和状态；不推断拓扑或图片路径。</value></data>
+  <data name="CommandHelpWORKSPACE" xml:space="preserve"><value>列出会话，或创建、打开并激活指定文档。没有活动文档时也可用；命令行记录工作区标识。</value></data>
+  <data name="CommandHelpSKETCH_REGION_SOURCES" xml:space="preserve"><value>明确给出整个区域的完整来源映射：id 为组 GUID，sources 为所有环和槽位的有序数组。只保留已证明的作者角色，拒绝保留的区域参数。使用记录的文档和状态。</value></data>
+  <data name="CommandHelpSKETCH_OFFSET" xml:space="preserve"><value>创建独立的精确环或区域偏移。动作：offset_sketch_loop（一个种子）、offset_sketch_regions。连接：Miter（默认）、Round 或 Bevel；返回的边界 ID 是新的作者。</value></data>
+  <data name="CommandHelpSKETCH_FINITE_CONTACT" xml:space="preserve"><value>在作者曲线明确的内部参数和切向上设置或删除接触。精确标识请查询 SKETCH_GEOMETRY。</value></data>
+  <data name="CommandHelpSKETCH_RELATION" xml:space="preserve"><value>通过一次原子草图求解设置或删除几何关系。精确的实体 ID 和关系名请读 SKETCH_GEOMETRY。</value></data>
+  <data name="CommandHelpSKETCH_CURVATURE" xml:space="preserve"><value>通过一次原子草图求解设置或删除端点 G2 连续。明确的曲线 ID 和带符号曲率请读 SKETCH_GEOMETRY。</value></data>
+  <data name="CommandHelpSKETCH_CONTACT" xml:space="preserve"><value>通过一次原子草图求解设置或删除有限圆接触。精确标识和分支请查询 SKETCH_GEOMETRY。</value></data>
+  <data name="CommandHelpPARAMETERS" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpBINDINGS" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpTARGETS" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpDATUMS" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpDATUM_BINDINGS" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpRECIPES" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpSKETCH_GEOMETRY" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpASSEMBLY_PATTERNS" xml:space="preserve"><value>读取带精确 ID 的稳定作者页，单位 mm/rad。</value></data>
+  <data name="CommandHelpTIMELINE" xml:space="preserve"><value>读取某个零件的特征先后标识和本次会话的回滚光标。</value></data>
+  <data name="CommandHelpPARAM" xml:space="preserve"><value>通过一次原子重算编辑命名参数和精确的作者字段。角度按 rad 计算，长度按 mm。</value></data>
+  <data name="CommandHelpHELP" xml:space="preserve"><value>列出命令，或显示某个命令的语法。</value></data>
+  <data name="CommandHelpCLEAR" xml:space="preserve"><value>清空命令行输出。</value></data>
+  <data name="CommandHelpSTATUS" xml:space="preserve"><value>显示活动文档和当前选择。</value></data>
+  <data name="CommandHelpSTATS" xml:space="preserve"><value>显示文档的定义、实例、特征数量和资源大小。</value></data>
+  <data name="CommandHelpLIST" xml:space="preserve"><value>列出活动文档中的前 50 个实体。</value></data>
+  <data name="CommandHelpFIND" xml:space="preserve"><value>查找最多 30 个名称匹配的实体实例。</value></data>
+  <data name="CommandHelpSELECTION" xml:space="preserve"><value>列出已选的实体实例。</value></data>
+  <data name="CommandHelpPARTS" xml:space="preserve"><value>列出最多 50 个零件定义。</value></data>
+  <data name="CommandHelpFEATURES" xml:space="preserve"><value>列出最多 50 个建模特征。</value></data>
+  <data name="CommandHelpLAYERS" xml:space="preserve"><value>列出最多 50 个文档图层。</value></data>
+  <data name="CommandHelpMATERIALS" xml:space="preserve"><value>列出最多 50 种文档材料。</value></data>
+  <data name="CommandHelpSKETCHES" xml:space="preserve"><value>列出最多 50 个草图。</value></data>
+  <data name="CommandHelpDRAWINGS" xml:space="preserve"><value>列出最多 50 张图纸。</value></data>
+  <data name="CommandHelpOCCURRENCES" xml:space="preserve"><value>列出最多 50 个装配实例。</value></data>
+  <data name="CommandHelpSELECT" xml:space="preserve"><value>选择名称唯一的实体实例；名称有歧义时拒绝。</value></data>
+  <data name="CommandHelpUNDO" xml:space="preserve"><value>撤销上一次文档编辑。</value></data>
+  <data name="CommandHelpREDO" xml:space="preserve"><value>重做上一次撤销的编辑。</value></data>
+  <data name="CommandHelpFIT" xml:space="preserve"><value>使可见几何体充满视口。</value></data>
+  <data name="CommandHelpVIEW" xml:space="preserve"><value>以动画转到标准视图。</value></data>
+  <data name="CommandHelpDESELECT" xml:space="preserve"><value>清除当前选择。</value></data>
+  <data name="CommandHelpFOCUS" xml:space="preserve"><value>聚焦所选的可见实体或实例。</value></data>
+  <data name="CommandHelpISOLATE" xml:space="preserve"><value>只显示所选的实体或实例。</value></data>
+  <data name="CommandHelpHIDE" xml:space="preserve"><value>暂时隐藏所选的实体或实例。</value></data>
+  <data name="CommandHelpSHOWALL" xml:space="preserve"><value>恢复暂时隐藏的几何体。</value></data>
+  <data name="CommandHelpDISPLAY" xml:space="preserve"><value>显示或更改视口显示模式。</value></data>
+  <data name="CommandHelpGRID" xml:space="preserve"><value>显示或编辑当前文档的栅格。</value></data>
+  <data name="CommandHelpTOOL" xml:space="preserve"><value>在视口中用鼠标创建实体。</value></data>
+  <data name="CommandHelpCANCEL" xml:space="preserve"><value>取消正在进行的鼠标创建。</value></data>
+  <data name="CommandHelpBOX" xml:space="preserve"><value>在所选零件中创建长方体，尺寸单位 mm。</value></data>
+  <data name="CommandHelpCYLINDER" xml:space="preserve"><value>在所选零件中创建圆柱，尺寸单位 mm。</value></data>
+  <data name="CommandHelpSPHERE" xml:space="preserve"><value>在所选零件中创建以 x y z 为球心的球，尺寸单位 mm。</value></data>
+  <data name="CommandHelpCONE" xml:space="preserve"><value>在所选零件中沿 +Z 创建圆锥或圆台；其中一个半径可以为 0。</value></data>
+  <data name="CommandHelpTORUS" xml:space="preserve"><value>在所选零件中创建绕 +Z 的圆环，尺寸单位 mm。</value></data>
+  <data name="CommandHelpWEDGE" xml:space="preserve"><value>创建楔形体，其顶面（位于深度处）宽度为给定值；为 0 时成尖棱。</value></data>
 </root>

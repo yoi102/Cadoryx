@@ -46,6 +46,9 @@ public partial class MainWindow
         _viewModel.InitializeWorkspaceTools();
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
+        // After the panels have taken the new language, the side buttons take their new names.
+        _viewModel.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(MainWindowViewModel.CurrentCultureLCID))
+            Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>Controls.DockChromeText.RefreshSideButtons(dockManager));};
         _toolboxLayoutPersistence = toolboxLayoutPersistence;
         DataContext = _viewModel;
 
