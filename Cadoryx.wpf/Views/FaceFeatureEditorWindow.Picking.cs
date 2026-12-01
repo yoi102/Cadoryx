@@ -16,7 +16,7 @@ public partial class FaceFeatureEditorWindow
     private void RefreshControlPoints()
     {
         if(Host.Viewport is not {} viewport)return;
-        if(!Editor.HasCandidate&&Editor.ControlPoints is {} grid)viewport.SetControlPoints(grid.Points,grid.VCount,Editor.ChosenControlPoint);
+        if(Editor.ControlPoints is {} grid)viewport.SetControlPoints(grid.Points,grid.VCount,Editor.ChosenControlPoint);
         else viewport.SetControlPoints([],0,null);
     }
     private void OnControlPointsClosing(object? sender,CancelEventArgs e)

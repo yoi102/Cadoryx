@@ -1,5 +1,6 @@
 using System.Globalization;
 using Cadoryx.Db;
+using Cadoryx.Db.Sketches;
 using Cadoryx.Lang.Strings;
 
 namespace Cadoryx.ViewModels;
@@ -18,6 +19,10 @@ public static class CadMessageText
     {
         CadMessage message=>Of(message),
         IEnumerable<CadMessage> list=>string.Join(Strings.CadListSeparator,list.Select(Of)),
+        // 3D sketch constraints are named as the weldment editor lists them, not by their English kinds (2026-12-01).
+        Sketch3DConstraintKind kind=>WeldmentEditorViewModel.KindLabel(kind),
+        Sketch3DConstraint constraint=>WeldmentEditorViewModel.Describe(constraint),
+        IEnumerable<Sketch3DConstraint> constraints=>string.Join(Strings.Sketch3DConstraintSeparator,constraints.Select(WeldmentEditorViewModel.Describe)),
         _=>value
     };
 }

@@ -106,10 +106,11 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     {Scene=SelectedSource is {} source?new(Snapshot.Id,Snapshot.StateId,[new(new OccurrencePath(Snapshot.Id,[]),source.Body,Snapshot.Features[source.Feature].Result,RigidTransform3d.Identity,0xFF94B8D8)]):new(Snapshot.Id,Snapshot.StateId,[]);SceneChanged?.Invoke(this,EventArgs.Empty);}
     public void RejectPick(string message)=>Status=message;
     public Task PickExactAsync(ExactTopologySelection pick)
-    {if(!CanEdit||HasCandidate)return Task.CompletedTask;return selectionTask=PickCoreAsync(pick);}
+    {if(!CanEdit)return Task.CompletedTask;return selectionTask=PickCoreAsync(pick);}
     private async Task PickCoreAsync(ExactTopologySelection pick)
     {
-        if(!CanEdit||HasCandidate)return;CancellationTokenSource? cancel=null;
+        // A pick after a preview changes the input, so the preview goes, as with any other change.
+        if(!CanEdit)return;if(HasCandidate)Invalidate();CancellationTokenSource? cancel=null;
         try
         {
             pick.Validate();var source=SelectedSource??throw new CadValidationException(Strings.FaceChooseSource);var geometry=Snapshot.Features[source.Feature].Result;
@@ -155,7 +156,8 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
             {
                 candidate.Snapshot.Validate();var result=editing is {} target?candidate.Snapshot.Features[target]:candidate.Snapshot.Features.Values.Single(f=>!Snapshot.Features.ContainsKey(f.Id));
                 if(result.IsStale)throw new CadValidationException(Strings.ReferenceStale);
-                Scene=new(Snapshot.Id,candidate.Snapshot.StateId,[new(new OccurrencePath(Snapshot.Id,[]),result.OutputBodyId,result.Result,RigidTransform3d.Identity,0xFF80CBAA)]);document.SetSketchPreview(candidate.Snapshot);
+                // The result is shown in the main view only; this editor's view keeps the source, where edges are picked (2026-12-01).
+                document.SetSketchPreview(candidate.Snapshot);
             }
             catch{candidate.Dispose();throw;}
             prepared=candidate;SceneChanged?.Invoke(this,EventArgs.Empty);Status=Strings.ParameterPreviewReady;

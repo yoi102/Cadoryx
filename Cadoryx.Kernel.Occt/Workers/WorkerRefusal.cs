@@ -5,7 +5,8 @@ namespace Cadoryx.Kernel.Occt.Workers;
 
 /// <summary>
 /// The message of a refusal raised inside a native worker, carried back in its response so that the host can show it in the language of the
-/// interface. Arguments travel as JSON values: numbers come back as <see cref="double"/>, enumerations as their names, nested messages as messages.
+/// interface. Arguments travel as JSON values: numbers come back as <see cref="double"/>, enumerations as their names, nested messages as messages,
+/// and any other value (a list of constraints, a vector) as its English text, which is what it would have read as anyway.
 /// </summary>
 internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Arguments)
 {
@@ -15,7 +16,9 @@ internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Argume
         CadMessage nested=>Carry(nested),
         IEnumerable<CadMessage> list=>list.Select(Carry).ToArray(),
         Enum value=>value.ToString(),
-        _=>argument
+        null or string or bool or sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal=>argument,
+        System.Collections.IEnumerable items=>string.Join("; ",items.Cast<object?>()),
+        _=>argument.ToString()
     }))]);
     /// <summary>The refusal the host raises for a worker's validation error: with its message when the worker carried one for that very text.</summary>
     internal static CadValidationException Failure(WorkerRefusal? carried,string text)=>

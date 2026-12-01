@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Cadoryx.Commands;
 using Cadoryx.Db;
+using Cadoryx.Db.History;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
@@ -30,6 +31,11 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     private CancellationTokenSource? cancellation;
     private Task? disposal;
     private bool disposed,loading,committing;
+    /// <summary>Cancelled when the editor closes: a pick still being looked up ends with it.</summary>
+    private readonly CancellationTokenSource closing=new();
+    /// <summary>The exact frame last shown in the origin and rotation inputs; the degree values shown are rounded, the frame is not.</summary>
+    private (RigidTransform3d Frame,(double,double,double,double,double,double) Inputs)? shownFrame;
+    private (double,double,double,double,double,double) FrameInputs=>(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
     public IReadOnlyList<HoleSourceChoice> Sources {get;}
     public IReadOnlyList<HoleFeatureChoice> Features {get;}
     public IReadOnlyList<HoleDatumChoice> Datums {get;private set;}=[new(null,Strings.HoleManualFrame)];
@@ -55,7 +61,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private bool through=true;
     [ObservableProperty] private double diameter=2,depth=6,headDiameter=4,headDepth=2,headAngle=90,u,v;
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
-    [ObservableProperty] private bool isWorking,isStale;
+    [ObservableProperty] private bool isWorking,isStale,isPicking;
     [ObservableProperty] private string status="";
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
@@ -127,7 +133,14 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         SelectedDatum=Datums.FirstOrDefault(d=>d.Datum==selected)??Datums[0];
     }
     private void SetFrame(RigidTransform3d frame)
-    {OriginX=frame.Translation.X;OriginY=frame.Translation.Y;OriginZ=frame.Translation.Z;var e=frame.Rotation.ToEulerDegrees();RotationX=e.X;RotationY=e.Y;RotationZ=e.Z;}
+    {
+        OriginX=PickedFrames.Shown(frame.Translation.X);OriginY=PickedFrames.Shown(frame.Translation.Y);OriginZ=PickedFrames.Shown(frame.Translation.Z);
+        var e=frame.Rotation.ToEulerDegrees();RotationX=PickedFrames.Shown(e.X);RotationY=PickedFrames.Shown(e.Y);RotationZ=PickedFrames.Shown(e.Z);
+        shownFrame=(frame,FrameInputs);
+    }
+    /// <summary>The frame of the origin and rotation inputs: the exact one they were set from while they are unchanged.</summary>
+    private RigidTransform3d ManualFrame()=>shownFrame is {} shown&&shown.Inputs==FrameInputs?shown.Frame:
+        new(new(OriginX,OriginY,OriginZ),Quaterniond.FromEulerDegrees(RotationX,RotationY,RotationZ));
     partial void OnSelectedDatumChanged(HoleDatumChoice? value)
     {if(!loading&&value?.Datum is {} id)SetFrame(baseline.Snapshot.Datums.Planes[id].Frame);}
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -148,7 +161,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     {
         foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseSource),nameof(CanSetFrame),nameof(CanSetDiameter),nameof(IsBlind),nameof(HasHead),nameof(IsCounterbore),nameof(IsCountersink),nameof(SourceDescription),
             nameof(CanUseStandard),nameof(CanUseThread),nameof(CanSetHead),nameof(CanSetThreadDepth),nameof(ThreadDescription),nameof(ThreadRepresentationHint)})OnPropertyChanged(name);
-        PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
+        PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickPositionCommand.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
     private void OnChanged(object? sender,DocumentChangeSet change){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
@@ -160,11 +173,51 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         var geometry=edit is null?source!.Geometry:doc.Features[edit.Inputs.Single()].Result;var part=edit?.PartId??source!.PartId;
         var datum=SelectedDatum?.Datum is {} did?doc.Datums.Planes[did]:null;
         if(datum is not null&&datum.PartId!=part)throw new CadValidationException(Strings.HoleSamePart);
-        var frame=datum?.Frame??new RigidTransform3d(new(OriginX,OriginY,OriginZ),Quaterniond.FromEulerDegrees(RotationX,RotationY,RotationZ));
+        var frame=datum?.Frame??ManualFrame();
         var recipe=new HoleRecipe(geometry,frame,new(U,V),Diameter,Through,Through?0:Depth,Head,HasHead?HeadDiameter:0,
             IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,UseStandard?new(Nominal,Fit):null,datum?.Id,datum?.Revision,
             UseThread?MetricThreadHoles.Create(ThreadNominal,ThreadHand,Through,Through?0:ThreadDepth,ThreadRepresentation):null);recipe.Validate();
         return edit is null?new AddHoleCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+    }
+    /// <summary>
+    /// Picks the hole position on a planar face of the body in the main view: the face becomes the entry plane (kept when the frame in
+    /// use already lies on it) and the clicked point its U/V; the hole is then previewed.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanEdit),AllowConcurrentExecutions=true)] private async Task PickPositionAsync()
+    {
+        Invalidate();IsPicking=true;Status=Strings.HolePickHint;
+        ModelPick? pick;
+        try{pick=await document.PickModelAsync(TopologyKind.Face,Strings.HolePickHint);}
+        finally{IsPicking=false;}
+        if(disposed)return;
+        if(pick is null){if(Status==Strings.HolePickHint)Status="";return;}
+        try
+        {
+            if(IsStale||document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
+            var doc=baseline.Snapshot;HoleSourceChoice? source=null;
+            bool drillable=SelectedFeature?.Feature is {} id?doc.Features[id].OutputBodyId==pick.Body:(source=Sources.FirstOrDefault(s=>s.Body==pick.Body)) is not null;
+            if(!drillable){Status=Strings.HolePickOtherBody;return;}
+            var geometry=await document.ResolveModelPickAsync(pick,closing.Token);
+            if(disposed||IsStale)return;
+            if(geometry.Kind!=PickedGeometryKind.Plane||pick.LocalPoint is not {} clicked){Status=Strings.HolePickPlanar;return;}
+            if(source is not null&&SelectedSource!=source)SelectedSource=source;
+            PlaceOn(geometry.Point,geometry.Direction,clicked);
+            await PreviewCommand.ExecuteAsync(null);
+        }
+        catch(Exception ex){if(!disposed)Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
+    }
+    /// <summary>Puts the hole entry at the clicked point of the plane: on the frame in use when that frame lies on the plane, else on a frame of the plane itself.</summary>
+    private void PlaceOn(Vector3d planePoint,Vector3d normal,Vector3d clicked)
+    {
+        normal=normal.Normalized();var point=clicked-normal*(clicked-planePoint).Dot(normal);
+        var frame=SelectedDatum?.Datum is {} id?baseline.Snapshot.Datums.Planes[id].Frame:ManualFrame();
+        if(!PickedFrames.IsOnPlane(frame,point,normal))
+        {
+            frame=PickedFrames.OnPlane(planePoint,normal);
+            if(SelectedDatum?.Datum is not null)SelectedDatum=Datums[0];
+            SetFrame(frame);
+        }
+        var local=frame.Inverse().Apply(point);U=PickedFrames.Clicked(local.X);V=PickedFrames.Clicked(local.Y);
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
@@ -192,7 +245,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();document.Session.Changed-=OnChanged;document.Detaching-=OnDetached;
-        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
+        disposed=true;if(IsPicking)document.CancelModelPick();closing.Cancel();Invalidate();document.Session.Changed-=OnChanged;document.Detaching-=OnDetached;
+        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickPositionCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();closing.Dispose();}
     }
 }

@@ -213,6 +213,7 @@
   <data name="Ui.PickedFaceChanged" xml:space="preserve">
     <value>所选的面已更改，请重新拾取。</value>
   </data>
+  <data name="Ui.PickedGeometryResolverUnavailable" xml:space="preserve"><value>当前几何内核无法解析点选的面和边。</value></data>
   <data name="Ui.PlanarSizeResolverUnavailable" xml:space="preserve">
     <value>原始的双面平面尺寸解析器不可用。</value>
   </data>

@@ -50,6 +50,8 @@
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleFrame}}"/>
     <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberPath="Label" Margin="0,4,0,12"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    <Button x:Name="PickPositionButton" Content="{I18N {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
+            ToolTip="{I18N {x:Static r:LangKeys.HolePickTip}}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
     <UniformGrid Columns="2">
      <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)"/><mah:NumericUpDown x:Name="UInput" Value="{Binding U}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)"/><mah:NumericUpDown x:Name="VInput" Value="{Binding V}" Minimum="-1000000" Maximum="1000000"/></StackPanel>

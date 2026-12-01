@@ -42,6 +42,14 @@
      <mah:NumericUpDown Value="{Binding PositionY,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
      <mah:NumericUpDown Value="{Binding PositionZ,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
     </UniformGrid>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.RotationXYZ}}"/>
+    <UniformGrid Columns="3" Margin="0,4,0,8">
+     <mah:NumericUpDown x:Name="RotationXInput" Value="{Binding RotationX,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600" HideUpDownButtons="True"/>
+     <mah:NumericUpDown x:Name="RotationYInput" Value="{Binding RotationY,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600" HideUpDownButtons="True"/>
+     <mah:NumericUpDown x:Name="RotationZInput" Value="{Binding RotationZ,UpdateSourceTrigger=PropertyChanged}" Minimum="-3600" Maximum="3600" HideUpDownButtons="True"/>
+    </UniformGrid>
+    <Button x:Name="PickPositionButton" Content="{I18N {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
+            ToolTip="{I18N {x:Static r:LangKeys.StandardPickTip}}" HorizontalAlignment="Left" Margin="0,0,0,8"/>
     <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Opacity="0.8"/>
    </StackPanel>
   </ScrollViewer>

@@ -184,7 +184,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(IsDetached)return;
         if(kind is not (TopologyKind.Face or TopologyKind.Edge))
             throw new ArgumentOutOfRangeException(nameof(kind));
-        CancelDrawingDatumPick();
+        CancelDrawingDatumPick();CancelModelPick();
         drawingDatumPickPending=true;drawingTopologyPick=exactTopology;OnPropertyChanged(nameof(CanChangeSelectionLevel));
         drawingPickCancellation=new();
         DrawingDatumPickRequested?.Invoke(this,kind);
@@ -990,7 +990,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void Detach()
     {
         if(IsDetached)return;IsDetached=true;
-        CancelDrawingDatumPick();
+        CancelDrawingDatumPick();CancelModelPick();
         // Release native views before the session leases, without waiting for a deferred WPF Unloaded event.
         foreach(var observer in Detaching?.GetInvocationList()??[])
             try{((EventHandler)observer)(this,EventArgs.Empty);}catch(Exception ex){Report(ex);}

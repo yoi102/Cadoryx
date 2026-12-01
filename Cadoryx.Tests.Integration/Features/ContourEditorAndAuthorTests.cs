@@ -29,6 +29,8 @@ public sealed partial class ContourLocalTests
         Assert.Equal(CadModelJson.Write<ContourRadiusLaw>(recipe.Programs[0].Radius!).GetRawText(),CadModelJson.Write<ContourRadiusLaw>(editor.BuildRecipe().Programs[0].Radius!).GetRawText());
         var before=f.Session.Snapshot;int count=f.Assets.Count;
         await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);Assert.Same(before,f.Session.Snapshot);
+        // The result is shown once, in the main view; the editor's own view keeps the source, where the edges are picked (2026-12-01).
+        Assert.NotEqual(f.Document.PreviewScene!.Items.Single().Geometry,Assert.Single(editor.Scene!.Items).Geometry);Assert.Equal(0xFF94B8D8u,editor.Scene.Items.Single().Argb);
         if(mode=="constant")row.Radius=.8;else if(mode=="linear")row.LastRadius=.8;else if(mode=="smooth")row.FirstDerivative=.3;
         else if(mode=="sampled")row.Samples[1].Radius=.8;else row.Poles[1].Radius=.8;
         Assert.False(editor.HasCandidate);Assert.Null(f.Document.PreviewScene);

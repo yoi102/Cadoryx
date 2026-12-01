@@ -479,6 +479,9 @@
   <data name="Kernel.PeriodicSegmentationChanged" xml:space="preserve"><value>原生周期分段改变了请求的有限区间或曲线类型。</value></data>
   <data name="Kernel.PickedFacesBoundBothSides" xml:space="preserve"><value>所选面两侧都有材料，无法作为一个特征移动。</value></data>
   <data name="Kernel.PickedFacesNotWholeFeature" xml:space="preserve"><value>所选面不是可以整体移除的完整型腔或凸台：{0}</value></data>
+  <data name="Kernel.PickedLineTooShort" xml:space="preserve"><value>所选直边太短，无法确定方向。</value></data>
+  <data name="Kernel.PickedLineUnbounded" xml:space="preserve"><value>所选直边没有有限的端点。</value></data>
+  <data name="Kernel.PickedSphereHasNoAxis" xml:space="preserve"><value>球面没有轴线或方向；请点选平面、带轴线的回转面或边。</value></data>
   <data name="Kernel.PickedTopologyNotFace" xml:space="preserve"><value>所选拓扑不是面。</value></data>
   <data name="Kernel.PipeNotFollowingPath" xml:space="preserve"><value>管道未能顺畅地沿路径生成（{0:0.###} 与 {1:0.###} mm³）；路径的弯曲比管道半径更紧。</value></data>
   <data name="Kernel.PipeNotOneSolid" xml:space="preserve"><value>管道不是一个实体。</value></data>

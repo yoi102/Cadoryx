@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.ComponentModel;
 using Cadoryx.Commands;
 using Cadoryx.Db;
+using Cadoryx.Db.History;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
@@ -30,10 +31,15 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     private CancellationTokenSource? cancellation;
     private Task? disposal;
     private bool disposed,loading,committing;
+    /// <summary>Cancelled when the editor closes: a pick still being looked up ends with it.</summary>
+    private readonly CancellationTokenSource closing=new();
     private ImmutableArray<Guid> copyIds=[];
     private RepetitionRecipe? loadedLayout;
     private (double X,double Y,double Z,double Rx,double Ry,double Rz) loadedFrameInputs;
     private double loadedStepInput;
+    /// <summary>The exact frame last picked in the view; the origin and degree values shown are rounded, the frame is not.</summary>
+    private (RigidTransform3d Frame,(double X,double Y,double Z,double Rx,double Ry,double Rz) Inputs)? pickedFrame;
+    private (double X,double Y,double Z,double Rx,double Ry,double Rz) FrameInputs=>(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
     public IReadOnlyList<RepetitionSourceChoice> Sources {get;}
     public IReadOnlyList<RepetitionFeatureChoice> Features {get;}
     public IReadOnlyList<RepetitionDatumChoice> Datums {get;}
@@ -57,7 +63,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private bool replayHole;
     [ObservableProperty] private bool replayExtrusion;
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
-    [ObservableProperty] private bool isWorking,isStale;
+    [ObservableProperty] private bool isWorking,isStale,isPicking;
     [ObservableProperty] private string status="";
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
@@ -90,6 +96,9 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     /// <summary>An array has at least two positions; a mirror may keep only the reflected copy.</summary>
     public int CountMinimum=>IsMirror?1:2;
     public string StepLabel=>IsCircular?Strings.RepetitionAngle:Strings.RepetitionSpacing;
+    /// <summary>What a pick in the view sets for this kind: the mirror plane, the linear direction or the circular axis.</summary>
+    public string PickLabel=>IsMirror?Strings.RepetitionPickMirror:IsCircular?Strings.RepetitionPickCircular:Strings.RepetitionPickLinear;
+    public string PickHint=>IsMirror?Strings.RepetitionPickMirrorHint:IsCircular?Strings.RepetitionPickCircularHint:Strings.RepetitionPickLinearHint;
     public string CountLabel=>IsMirror?Strings.RepetitionMirrorCount:Strings.RepetitionCount;
     public string IncludeSourceLabel=>ReplayHole||ReplayExtrusion?Strings.RepetitionIncludeSeed:Strings.RepetitionIncludeSource;
     public string SourceDescription=>SelectedFeature?.Feature is {} id?baseline.Snapshot.Features[baseline.Snapshot.Features[id].Inputs.Single()].Name:"";
@@ -150,10 +159,10 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     }
     private void Notify()
     {
-        foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChangeKind),nameof(CanSetIncludeSource),nameof(CanChooseSource),nameof(CanSetReplay),nameof(CanSetOutput),nameof(Hint),nameof(IsMirror),nameof(IsArray),nameof(IsCircular),nameof(CanSetStep),nameof(CanSetFrame),nameof(CanSetSecondDirection),nameof(CountMinimum),nameof(StepLabel),nameof(SourceDescription)})OnPropertyChanged(name);
+        foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChangeKind),nameof(CanSetIncludeSource),nameof(CanChooseSource),nameof(CanSetReplay),nameof(CanSetOutput),nameof(Hint),nameof(IsMirror),nameof(IsArray),nameof(IsCircular),nameof(CanSetStep),nameof(CanSetFrame),nameof(CanSetSecondDirection),nameof(CountMinimum),nameof(StepLabel),nameof(SourceDescription),nameof(PickLabel),nameof(PickHint)})OnPropertyChanged(name);
         OnPropertyChanged(nameof(CountLabel));OnPropertyChanged(nameof(IncludeSourceLabel));
         OnPropertyChanged(nameof(CanSetStylePolicy));OnPropertyChanged(nameof(PresentationSummary));
-        PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
+        PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickReferenceCommand.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
     private void OnChanged(object? sender,DocumentChangeSet change){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
@@ -167,9 +176,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         int actualCount=IsMirror?(IncludeSource?2:1):Count;
         if(actualCount<CountMinimum||actualCount>256)throw new CadValidationException(Strings.RepetitionCount);
         var identities=Enumerable.Range(0,actualCount).Select(i=>i<copyIds.Length?copyIds[i]:Guid.NewGuid()).ToImmutableArray();
-        var frame=datum is {} did?DatumConstructions.InputFrame(doc,part,did,!IsMirror):
-            loadedLayout is not null&&loadedFrameInputs==(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ)?loadedLayout.Frame:
-                new RigidTransform3d(new(OriginX,OriginY,OriginZ),Quaterniond.FromEulerDegrees(RotationX,RotationY,RotationZ));
+        var frame=datum is {} did?DatumConstructions.InputFrame(doc,part,did,!IsMirror):ManualFrame();
         double step=IsMirror||IsCircular&&FullCircle?0:loadedLayout is not null&&Step==loadedStepInput?loadedLayout.Step:IsCircular?Step*Math.PI/180:Step;
         var recipe=new RepetitionRecipe(geometry,Kind,frame,actualCount,step,
             identities,ReplayHole||ReplayExtrusion?RepetitionOutput.Fused:Output,IsMirror?IncludeSource:true,IsCircular&&FullCircle,datum,datum is {} d?DatumConstructions.Revision(doc.Datums,d):null,
@@ -208,6 +215,52 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         }
         return edit is null?new AddRepetitionCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
     }
+    /// <summary>The frame of the origin and rotation inputs: the exact loaded or picked one while they show it unchanged.</summary>
+    private RigidTransform3d ManualFrame()=>loadedLayout is not null&&loadedFrameInputs==FrameInputs?loadedLayout.Frame:
+        pickedFrame is {} picked&&picked.Inputs==FrameInputs?picked.Frame:new(new(OriginX,OriginY,OriginZ),Quaterniond.FromEulerDegrees(RotationX,RotationY,RotationZ));
+    private void SetFrame(RigidTransform3d frame)
+    {
+        OriginX=PickedFrames.Shown(frame.Translation.X);OriginY=PickedFrames.Shown(frame.Translation.Y);OriginZ=PickedFrames.Shown(frame.Translation.Z);
+        var e=frame.Rotation.ToEulerDegrees();RotationX=PickedFrames.Shown(e.X);RotationY=PickedFrames.Shown(e.Y);RotationZ=PickedFrames.Shown(e.Z);
+        pickedFrame=(frame,FrameInputs);
+    }
+    /// <summary>A mirror takes a plane; the edge pick is for the arrays.</summary>
+    private bool CanPickReference(string? pickOn)=>CanEdit&&(pickOn!="Edge"||!IsMirror);
+    /// <summary>
+    /// Takes the frame from a face or edge picked in the main view, then previews: a mirror the plane of a planar face; a linear repetition
+    /// the direction of a straight edge, the normal of a planar face or the axis of a round face or circular edge; a circular one the axis of
+    /// a round face, a circular edge or a straight edge.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanPickReference),AllowConcurrentExecutions=true)] private async Task PickReferenceAsync(string? pickOn)
+    {
+        var topology=pickOn=="Edge"?TopologyKind.Edge:TopologyKind.Face;
+        Invalidate();var hint=PickHint;IsPicking=true;Status=hint;
+        ModelPick? pick;
+        try{pick=await document.PickModelAsync(topology,hint);}
+        finally{IsPicking=false;}
+        if(disposed)return;
+        if(pick is null){if(Status==hint)Status="";return;}
+        try
+        {
+            if(IsStale||document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
+            var doc=baseline.Snapshot;
+            var part=SelectedFeature?.Feature is {} id?doc.Features[id].PartId:SelectedSource is {} source?doc.Bodies[source.Body].PartId:(DefinitionId?)null;
+            if(part is not {} owner||!doc.Bodies.TryGetValue(pick.Body,out var body)||body.PartId!=owner){Status=Strings.RepetitionPickOtherPart;return;}
+            var geometry=await document.ResolveModelPickAsync(pick,closing.Token);
+            if(disposed||IsStale)return;
+            RigidTransform3d? frame=Kind switch
+            {
+                RepetitionKind.Mirror=>geometry.Kind==PickedGeometryKind.Plane?PickedFrames.OnPlane(geometry.Point,geometry.Direction):null,
+                RepetitionKind.Circular=>geometry.Kind==PickedGeometryKind.Plane?null:PickedFrames.OnAxis(geometry.Point,geometry.Direction),
+                _=>(RigidTransform3d?)PickedFrames.Along(SelectedDatum?.Datum is {} did?DatumConstructions.InputFrame(doc,owner,did,true):ManualFrame(),geometry.Direction),
+            };
+            if(frame is not {} picked){Status=IsMirror?Strings.RepetitionPickNeedsPlane:Strings.RepetitionPickNeedsAxis;return;}
+            if(SelectedDatum?.Datum is not null)SelectedDatum=Datums[0];
+            SetFrame(picked);
+            await PreviewCommand.ExecuteAsync(null);
+        }
+        catch(Exception ex){if(!disposed)Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
+    }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
         Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
@@ -235,7 +288,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();document.Session.Changed-=OnChanged;document.Detaching-=OnDetached;
-        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
+        disposed=true;if(IsPicking)document.CancelModelPick();closing.Cancel();Invalidate();document.Session.Changed-=OnChanged;document.Detaching-=OnDetached;
+        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickReferenceCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();closing.Dispose();}
     }
 }

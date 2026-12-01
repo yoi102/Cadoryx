@@ -32,6 +32,8 @@ public sealed class FaceFeatureEditorTests
         else{editor.PickExact(f.Top);Assert.Single(editor.ClosingFaces);}
         await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);Assert.Same(before,f.Session.Snapshot);
         Assert.Equal(draft?1800-12*15*15*(Math.Tan(.05)+Math.Tan(.1))/2:680,f.Document.PreviewScene!.Items.Single().Geometry.VolumeMm3,4);
+        // The result is shown once, in the main view; the editor's own view keeps the source, where the faces are picked (2026-12-01).
+        var shown=Assert.Single(editor.Scene!.Items);Assert.Equal(before.Features[editor.SelectedSource!.Feature].Result,shown.Geometry);Assert.Equal(0xFF94B8D8u,shown.Argb);
         if(draft)editor.SelectedProgram!.PullZ=0;else editor.Thickness=6;
         Assert.False(editor.CanConfirm);Assert.Null(f.Document.PreviewScene);await editor.PreviewCommand.ExecuteAsync(null);Assert.False(editor.CanConfirm);
         if(draft)editor.SelectedProgram!.PullZ=1;else editor.Thickness=1;

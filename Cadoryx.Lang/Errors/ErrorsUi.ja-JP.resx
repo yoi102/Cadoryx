@@ -213,6 +213,7 @@
   <data name="Ui.PickedFaceChanged" xml:space="preserve">
     <value>選択した面が変更されました。もう一度選択してください。</value>
   </data>
+  <data name="Ui.PickedGeometryResolverUnavailable" xml:space="preserve"><value>現在の形状カーネルは選択した面とエッジを解決できません。</value></data>
   <data name="Ui.PlanarSizeResolverUnavailable" xml:space="preserve">
     <value>元の 2 面平面サイズ リゾルバーは使用できません。</value>
   </data>

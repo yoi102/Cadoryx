@@ -13,6 +13,8 @@ public static class EditorWindows
 {
     /// <summary>The space kept between the editor and the edge of the main window.</summary>
     public const double Margin=8;
+    /// <summary>The share of the main window's width an editor may cover, unless its least width needs more (2026-12-01).</summary>
+    public const double MainShare=0.5;
     /// <summary>The open editor window; there is at most one.</summary>
     public static Window? Current {get;private set;}
     /// <summary>Shows <paramref name="window"/> beside the viewport and completes when it has closed.</summary>
@@ -30,13 +32,15 @@ public static class EditorWindows
     }
     /// <summary>
     /// Docks the window beside the viewport: at the left edge of the main window, over the model tree (which waits while an editor is open),
-    /// centred on the main window's height, and kept inside the work area as <see cref="WindowFit"/> does.
+    /// centred on the main window's height, and kept inside the work area as <see cref="WindowFit"/> does. It covers at most half the main
+    /// window (<see cref="MainShare"/>) unless its least width needs more, so the view where the preview is drawn stays in sight beside it.
     /// </summary>
     public static void Place(Window window,Window? owner)
     {
         var area=SystemParameters.WorkArea;var frame=owner is null?area:Frame(owner);
         var (height,minHeight,_)=WindowFit.Fit(window.Height,window.MinHeight,double.NaN,area,false);
-        double width=Math.Min(double.IsNaN(window.Width)?window.MinWidth:window.Width,area.Width);
+        double widest=owner is null?area.Width:Math.Max(Math.Min(window.MinWidth,area.Width),frame.Width*MainShare);
+        double width=Math.Min(Math.Min(double.IsNaN(window.Width)?window.MinWidth:window.Width,widest),area.Width);
         window.MinHeight=minHeight;window.Height=height;window.MinWidth=Math.Min(window.MinWidth,width);window.Width=width;
         window.WindowStartupLocation=WindowStartupLocation.Manual;
         window.Left=Math.Clamp(frame.Left+Margin,area.Left,Math.Max(area.Left,area.Right-width));

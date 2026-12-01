@@ -22,7 +22,7 @@ public partial class CadDocumentViewModel
     /// <summary>Waits for a face pick and returns the new face datum plane, or null when cancelled.</summary>
     public Task<Guid?> PickSketchFaceAsync()
     {
-        CancelSketchFacePick();
+        CancelSketchFacePick();CancelModelPick();
         sketchFacePick=new(TaskCreationOptions.RunContinuationsAsynchronously);
         ToolStatus=Strings.ResourceManager.GetString("SketchOnFaceHint",Strings.Culture)??"Click a planar face to sketch on; Esc cancels.";
         SketchFacePickRequested?.Invoke(this,TopologyKind.Face);

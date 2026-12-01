@@ -78,7 +78,8 @@ public static class Sketch3DSolver
         string unmet=FormattableString.Invariant($"The 3D sketch constraints conflict or cannot be met (remaining error {remaining:g3}).");
         if(together.IsEmpty)throw CadMessage.Failure("Db.Sketch3DConstraintsUnmet",unmet,remaining);
         string group=string.Join("; ",together);
-        throw CadMessage.Failure("Db.Sketch3DConstraintsUnmetTogether",unmet+" Not met together from here: "+group,remaining,group);
+        // The constraints themselves are the argument, so that the interface can name them in its own language.
+        throw CadMessage.Failure("Db.Sketch3DConstraintsUnmetTogether",unmet+" Not met together from here: "+group,remaining,together);
     }
     /// <summary>
     /// A set of constraints that cannot be met together from the authored points, while any of them left out can. Empty when there are too many to

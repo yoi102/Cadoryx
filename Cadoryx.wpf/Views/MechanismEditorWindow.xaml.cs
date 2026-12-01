@@ -21,7 +21,7 @@ public sealed class MechanismEditorHost:IMechanismEditorHost
 }
 public partial class StandardPartWindow:MetroWindow
 {
-    public StandardPartWindow(StandardPartViewModel library){InitializeComponent();DataContext=library;library.CloseRequested+=(_,_)=>Close();}
+    public StandardPartWindow(StandardPartViewModel library){InitializeComponent();DataContext=library;library.CloseRequested+=(_,_)=>Close();Closed+=(_,_)=>library.EndPick();}
 }
 public sealed class StandardPartHost:IStandardPartHost
 {

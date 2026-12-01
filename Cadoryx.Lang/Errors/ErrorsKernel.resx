@@ -479,6 +479,9 @@
   <data name="Kernel.PeriodicSegmentationChanged" xml:space="preserve"><value>Native periodic segmentation changed the requested finite interval or curve family.</value></data>
   <data name="Kernel.PickedFacesBoundBothSides" xml:space="preserve"><value>The picked faces bound material on both sides and cannot be moved as one feature.</value></data>
   <data name="Kernel.PickedFacesNotWholeFeature" xml:space="preserve"><value>The picked faces are not a whole pocket or boss that can be taken out: {0}</value></data>
+  <data name="Kernel.PickedLineTooShort" xml:space="preserve"><value>The picked straight edge is too short to give a direction.</value></data>
+  <data name="Kernel.PickedLineUnbounded" xml:space="preserve"><value>The picked straight edge has no finite ends.</value></data>
+  <data name="Kernel.PickedSphereHasNoAxis" xml:space="preserve"><value>A spherical face has no axis or direction; pick a plane, a round face with an axis, or an edge.</value></data>
   <data name="Kernel.PickedTopologyNotFace" xml:space="preserve"><value>The picked topology is not a face.</value></data>
   <data name="Kernel.PipeNotFollowingPath" xml:space="preserve"><value>The pipe does not follow its path cleanly ({0:0.###} vs {1:0.###} mm³); the path bends more tightly than the pipe radius.</value></data>
   <data name="Kernel.PipeNotOneSolid" xml:space="preserve"><value>The pipe is not one solid.</value></data>

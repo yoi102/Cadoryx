@@ -5434,4 +5434,27 @@
   <data name="Sketch3DKindTangentZ" xml:space="preserve"><value>End tangent along Z</value></data>
   <data name="SheetMetalOutlinePoints" xml:space="preserve"><value>Base outline points (mm)</value></data>
   <data name="SheetMetalBulge" xml:space="preserve"><value>Bulge to next point</value></data>
+  <data name="PickPositionOnModel" xml:space="preserve"><value>Pick on the model</value></data>
+  <data name="HolePickTip" xml:space="preserve"><value>Click a planar face of the body in the main view: that face becomes the entry plane, the click gives U/V, and the hole is previewed.</value></data>
+  <data name="HolePickHint" xml:space="preserve"><value>Click the hole position on a planar face of the body in the main view; Esc in the main view cancels.</value></data>
+  <data name="HolePickPlanar" xml:space="preserve"><value>A hole is placed on a planar face; pick a planar face of the body.</value></data>
+  <data name="HolePickOtherBody" xml:space="preserve"><value>The picked face is not on a body this hole can drill; pick a planar face of the body to drill.</value></data>
+  <data name="StandardPickTip" xml:space="preserve"><value>Click a face of the model in the main view: the part goes to the clicked point, and on a planar face it stands on the face (a bolt's shank goes into it).</value></data>
+  <data name="StandardPickHint" xml:space="preserve"><value>Click a face of the model in the main view to place the part there; Esc in the main view cancels.</value></data>
+  <data name="StandardPicked" xml:space="preserve"><value>The position is the clicked point; Insert places the part there.</value></data>
+  <data name="ModelPickMissed" xml:space="preserve"><value>Nothing of the model was hit there; click a face or edge of the model, or press Esc.</value></data>
+  <data name="RepetitionPickMirror" xml:space="preserve"><value>Mirror plane from the model:</value></data>
+  <data name="RepetitionPickLinear" xml:space="preserve"><value>Direction from the model:</value></data>
+  <data name="RepetitionPickCircular" xml:space="preserve"><value>Axis from the model:</value></data>
+  <data name="PickEdge" xml:space="preserve"><value>Pick edge</value></data>
+  <data name="PickFace" xml:space="preserve"><value>Pick face</value></data>
+  <data name="RepetitionPickMirrorHint" xml:space="preserve"><value>Click a planar face in the main view; it becomes the mirror plane. Esc in the main view cancels.</value></data>
+  <data name="RepetitionPickLinearHint" xml:space="preserve"><value>Click a straight edge (its direction), a planar face (its normal), or a round face or circular edge (its axis) in the main view. Esc in the main view cancels.</value></data>
+  <data name="RepetitionPickCircularHint" xml:space="preserve"><value>Click a round face, a circular edge or a straight edge in the main view; its axis becomes the rotation axis. Esc in the main view cancels.</value></data>
+  <data name="RepetitionPickOtherPart" xml:space="preserve"><value>Pick a face or edge of the part being patterned.</value></data>
+  <data name="RepetitionPickNeedsPlane" xml:space="preserve"><value>A mirror needs a planar face; pick a planar face.</value></data>
+  <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>A circular pattern needs an axis; pick a round face, a circular edge or a straight edge.</value></data>
+  <data name="RotationXYZ" xml:space="preserve"><value>Rotation X, Y, Z (°)</value></data>
+  <data name="StandardPickedOnPlane" xml:space="preserve"><value>The part stands on the clicked face, its axis along the face's normal; Insert places it there.</value></data>
+  <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>; </value></data>
 </root>

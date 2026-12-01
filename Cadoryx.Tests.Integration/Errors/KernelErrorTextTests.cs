@@ -116,4 +116,20 @@ public sealed class KernelErrorTextTests
         // A text that is not the one carried keeps its English.
         Assert.Equal("Native thread validation failed.",In("zh-CN",WorkerRefusal.Failure(carried,"Native thread validation failed.")));
     }
+
+    /// <summary>
+    /// An argument that is neither a plain value nor a message (here the 3D sketch constraints that conflict) crosses the process as its English
+    /// text, so the message still comes back; in the process itself the interface names the constraints in its own language (2026-12-01).
+    /// </summary>
+    [Fact]
+    public void AWorkerCarriesOtherArgumentsAsTheirText()
+    {
+        ImmutableArray<Vector3d> points=[new(0,0,0),new(100,0,0),new(100,100,0)];
+        var raised=Assert.Throws<CadValidationException>(()=>Sketch3DSolver.Solve(points,false,[new(Sketch3DConstraintKind.Length,0,-1,100),new(Sketch3DConstraintKind.Length,0,-1,200)]));
+        Assert.EndsWith("段长度: 段 1 = 100 mm；段长度: 段 1 = 200 mm",In("zh-CN",raised));
+        var carried=JsonSerializer.Deserialize<WorkerRefusal>(JsonSerializer.Serialize(WorkerRefusal.Of(raised)));
+        var back=WorkerRefusal.Failure(carried,raised.Message);
+        Assert.Equal(raised.Message,back.Message);
+        Assert.EndsWith("无法同时满足：Length 1 100; Length 1 200",In("zh-CN",back));
+    }
 }

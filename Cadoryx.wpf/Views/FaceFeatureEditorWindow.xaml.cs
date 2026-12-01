@@ -23,7 +23,7 @@ public partial class FaceFeatureEditorWindow:MetroWindow
     private void OnReady(object? sender,EventArgs e)
     {Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
-    {if(Editor.HasCandidate||Editor.IsOffset)return;if(pick.Exact is {} face)await Editor.PickExactAsync(face);else Editor.RejectPick(Strings.AmbiguousSelection);}
+    {if(Editor.IsOffset)return;if(pick.Exact is {} face)await Editor.PickExactAsync(face);else Editor.RejectPick(Strings.AmbiguousSelection);}
     private void OnError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private object? fittedSource;
@@ -33,10 +33,10 @@ public partial class FaceFeatureEditorWindow:MetroWindow
         viewport.SetScene(scene);
         // A newly chosen source is shown whole: it used to keep the camera of the empty view, off to one side and small.
         if(!Equals(fittedSource,Editor.SelectedSource)){fittedSource=Editor.SelectedSource;viewport.FitAll();}
-        if(!Editor.IsOffset&&!Editor.HasCandidate&&Editor.SelectedSource is {} source)viewport.SetExactSelectionSource(Editor.Snapshot.Id,source.Feature);
+        if(!Editor.IsOffset&&Editor.SelectedSource is {} source)viewport.SetExactSelectionSource(Editor.Snapshot.Id,source.Feature);
         else viewport.ClearExactSelectionSource();
-        viewport.SetBoxSelection(null,Editor.HasCandidate||Editor.IsOffset?null:TopologyKind.Face);
-        viewport.HighlightExactSelections(Editor.HasCandidate?[]:Editor.Faces.Where(f=>f.Asset==Editor.Snapshot.Features[Editor.SelectedSource!.Feature].Result.AssetId));
+        viewport.SetBoxSelection(null,Editor.IsOffset?null:TopologyKind.Face);
+        viewport.HighlightExactSelections(Editor.Faces.Where(f=>f.Asset==Editor.Snapshot.Features[Editor.SelectedSource!.Feature].Result.AssetId));
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Host.Viewport?.FitAll();
     private void OnClose(object? sender,EventArgs e)=>Close();

@@ -111,7 +111,9 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
     {
         var editor=((WeldmentEditorWindow)window).Editor;editor.Path="0,0,0; 100,0,0; 100,50,0";editor.BendRadius=0;editor.Constraints="length 0 100; length 0 120";await HiddenDesktop.Settle();
         await Press(Find<Button>(window,"PreviewButton"));await Until(()=>!editor.IsWorking);await HiddenDesktop.Settle();
-        Assert.Contains(Tree(window).OfType<TextBlock>(),t=>t.IsVisible&&t.Text.Contains("Length 1 100; Length 1 120"));
+        // The conflicting constraints are named as the constraint list names them, in the language of the interface (2026-12-01).
+        var named=string.Join(Cadoryx.Lang.Strings.Strings.Sketch3DConstraintSeparator,new Sketch3DConstraint[]{new(Sketch3DConstraintKind.Length,0,-1,100),new(Sketch3DConstraintKind.Length,0,-1,120)}.Select(WeldmentEditorViewModel.Describe));
+        Assert.Contains(Tree(window).OfType<TextBlock>(),t=>t.IsVisible&&t.Text.Contains(named));Assert.DoesNotContain("Length 1 100",editor.Status);
         editor.Constraints="fix 0; length 0 120; planez 2 10";await HiddenDesktop.Settle();await Press(Find<Button>(window,"PreviewButton"));await Until(()=>editor.CanConfirm,()=>editor.Status);
         await Press(Find<Button>(window,"ConfirmButton"));await Until(()=>!window.IsLoaded);Assert.Single(document.Session.Snapshot.Bodies);
     });

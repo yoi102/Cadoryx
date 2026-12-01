@@ -259,7 +259,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             {
                 candidate.Snapshot.Validate();var result=editing is {} target?candidate.Snapshot.Features[target]:candidate.Snapshot.Features.Values.Single(f=>!Snapshot.Features.ContainsKey(f.Id));
                 if(result.IsStale)throw new CadValidationException(Strings.ReferenceStale);
-                Scene=new(Snapshot.Id,candidate.Snapshot.StateId,[new(new OccurrencePath(Snapshot.Id,[]),result.OutputBodyId,result.Result,RigidTransform3d.Identity,0xFF80CBAA)]);
+                // The result is shown in the main view only; this editor's view keeps the source, where faces are picked (2026-12-01).
                 document.SetSketchPreview(candidate.Snapshot);
             }
             catch{candidate.Dispose();throw;}

@@ -22,16 +22,16 @@ public partial class ContourLocalEditorWindow:MetroWindow
     }
     private void OnReady(object? sender,EventArgs e){Host.Viewport!.LocalTopologySelected+=OnPick;Refresh();Host.Viewport.FitAll();}
     private async void OnPick(object? sender,Cadoryx.Rendering.Occt.LocalTopologyPick pick)
-    {if(Editor.HasCandidate)return;if(pick.Exact is {} selected)await Editor.PickExactAsync(selected);else Editor.RejectPick(Strings.AmbiguousSelection);}
+    {if(pick.Exact is {} selected)await Editor.PickExactAsync(selected);else Editor.RejectPick(Strings.AmbiguousSelection);}
     private void OnError(object? sender,Exception e)=>Editor.RejectPick(Cadoryx.ViewModels.CadMessageText.Of(e));
     private void OnScene(object? sender,EventArgs e)=>Refresh();
     private void Refresh()
     {
         if(Host.Viewport is not {} viewport||Editor.Scene is not {} scene)return;viewport.SetScene(scene);if(!Equals(fittedSource,Editor.SelectedSource)){fittedSource=Editor.SelectedSource;viewport.FitAll();}
-        if(!Editor.HasCandidate&&Editor.SelectedSource is {} source)viewport.SetExactSelectionSource(Editor.Snapshot.Id,source.Feature);
+        if(Editor.SelectedSource is {} source)viewport.SetExactSelectionSource(Editor.Snapshot.Id,source.Feature);
         else viewport.ClearExactSelectionSource();
-        viewport.SetBoxSelection(null,Editor.HasCandidate?null:Editor.WantsSupportFace?TopologyKind.Face:TopologyKind.Edge);
-        viewport.HighlightExactSelections(Editor.HasCandidate?[]:Editor.Highlights);
+        viewport.SetBoxSelection(null,Editor.WantsSupportFace?TopologyKind.Face:TopologyKind.Edge);
+        viewport.HighlightExactSelections(Editor.Highlights);
     }
     private object? fittedSource;
     private void OnFit(object sender,RoutedEventArgs e)=>Host.Viewport?.FitAll();

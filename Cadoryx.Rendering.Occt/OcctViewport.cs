@@ -12,8 +12,9 @@ using Cadoryx.NativeOcct.Xde;
 namespace Cadoryx.Rendering.Occt;
 
 public sealed record LocalTopologyPick((BoxBoundary First,BoxBoundary? Second)? Box,ExactTopologySelection? Exact);
+/// <summary>An exact face or edge picked in the view; the clicked point is given in the view's (world) coordinates and in the body's own.</summary>
 public sealed record AssemblyDatumPick(OccurrencePath Path,BodyId Body,int FullTopologyIndex,
-    string Fingerprint,TopologyKind Kind);
+    string Fingerprint,TopologyKind Kind,Vector3d? WorldPoint=null,Vector3d? LocalPoint=null);
 public sealed record SceneSubmissionProfile(double ResourceMs,double DisplayMs,double TransformMs,double DisplayModeMs,double RedrawMs,double SourceMs=0);
 
 /// <summary>UI-thread-owned OCCT scene adapter. Its source geometry is independent of worker inputs.</summary>
@@ -1024,8 +1025,12 @@ public sealed partial class OcctViewport : ICadViewport
                     var expected=datumKind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
                     if(index>=0&&index<map.Topology.Count&&index<entry.Value.Geometry.BindingKinds.Length&&
                        map.Topology[index].Kind==expected&&entry.Value.Geometry.BindingKinds[index]==expected)
+                    {
+                        // The point on the face or edge under the click; the binding presentation carries only the instance transform.
+                        Vector3d? world=viewer.PointUnderCursor(x,y) is {} p?new Vector3d(p.X,p.Y,p.Z):null;SuppressHover();
                         AssemblyDatumSelected?.Invoke(this,new(entry.Key.Item1,entry.Key.Item2,index,
-                            entry.Value.Geometry.BindingFingerprint,datumKind));
+                            entry.Value.Geometry.BindingFingerprint,datumKind,world,world is {} w?entry.Value.Item.WorldTransform.Inverse().Apply(w):null));
+                    }
                     else AssemblyDatumPickRejected?.Invoke(this,
                         $"The picked subshape is not in this body's exact BRep map (index {index}, kind {picked[0].Shape.Kind}, picked X {picked[0].Shape.GetBoundingBox().Minimum.X:G4}, body X {binding.GetBoundingBox().Minimum.X:G4}, instance X {entry.Value.Item.WorldTransform.Translation.X:G4}).");
                 }

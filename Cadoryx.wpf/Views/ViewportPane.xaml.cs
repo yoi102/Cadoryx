@@ -106,6 +106,7 @@ public partial class ViewportPane
         vm.AssemblyConstraints.DatumPickRequested+=OnDatumPickRequested;
         vm.DrawingDatumPickRequested+=OnDatumPickRequested;
         vm.SketchFacePickRequested+=OnDatumPickRequested;
+        vm.ModelPickRequested+=OnDatumPickRequested;
         vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         HostPanel.Children.Add(host);
@@ -176,6 +177,7 @@ public partial class ViewportPane
             Retire(()=>vm.AssemblyConstraints.DatumPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.DrawingDatumPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.SketchFacePickRequested-=OnDatumPickRequested);
+            Retire(()=>vm.ModelPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
@@ -674,7 +676,8 @@ public partial class ViewportPane
         if(document is not {} vm)return;
         host?.Viewport?.SetAssemblyDatumSelection(null);
         Guard(RefreshOccurrenceHandles);
-        if(vm.IsSketchFacePickPending)
+        if(vm.IsModelPickPending)vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint));
+        else if(vm.IsSketchFacePickPending)
             await vm.ReceiveSketchFacePickAsync(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint);
         else if(vm.IsDrawingDatumPickPending)
             await vm.ReceiveDrawingDatumPickAsync(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint);
@@ -682,7 +685,8 @@ public partial class ViewportPane
     }
     private void OnAssemblyDatumPickRejected(object? sender,string message)
     {
-        if(document?.IsSketchFacePickPending==true)document.RejectSketchFacePick(message);
+        if(document?.IsModelPickPending==true)document.RejectModelPick();
+        else if(document?.IsSketchFacePickPending==true)document.RejectSketchFacePick(message);
         else if(document?.IsDrawingDatumPickPending==true)document.RejectDrawingDatumPick(message);
         else document?.AssemblyConstraints.ReportDatumPickFailure(message);
     }
@@ -1008,7 +1012,7 @@ public partial class ViewportPane
     {
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
         if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
-            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         // Enter with a calculated preview keeps it, as the Confirm button does; starting the tool again would throw it away.

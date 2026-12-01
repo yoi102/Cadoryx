@@ -5412,4 +5412,27 @@
   <data name="Sketch3DKindTangentZ" xml:space="preserve"><value>端の接線を Z 方向に</value></data>
   <data name="SheetMetalOutlinePoints" xml:space="preserve"><value>基本輪郭の点（mm）</value></data>
   <data name="SheetMetalBulge" xml:space="preserve"><value>次の点への膨らみ</value></data>
+  <data name="PickPositionOnModel" xml:space="preserve"><value>モデル上で位置を選択</value></data>
+  <data name="HolePickTip" xml:space="preserve"><value>メインビューで実体の平面をクリックします。その面が入口面になり、クリック位置から U/V が決まり、プレビューが計算されます。</value></data>
+  <data name="HolePickHint" xml:space="preserve"><value>メインビューで実体の平面上の穴の位置をクリックします。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="HolePickPlanar" xml:space="preserve"><value>穴は平面上に配置します。実体の平面を選択してください。</value></data>
+  <data name="HolePickOtherBody" xml:space="preserve"><value>選択した面はこの穴をあけられる実体にありません。穴をあける実体の平面を選択してください。</value></data>
+  <data name="StandardPickTip" xml:space="preserve"><value>メインビューでモデルの面をクリックすると、その点に部品を配置します。平面ならその面の上に立てます（ボルトの軸部は面の内側へ）。</value></data>
+  <data name="StandardPickHint" xml:space="preserve"><value>メインビューでモデルの面をクリックすると、その位置に部品を配置します。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="StandardPicked" xml:space="preserve"><value>位置はクリックした点です。「挿入」でそこに配置します。</value></data>
+  <data name="ModelPickMissed" xml:space="preserve"><value>そこではモデルに当たりませんでした。モデルの面またはエッジをクリックするか、Esc を押してください。</value></data>
+  <data name="RepetitionPickMirror" xml:space="preserve"><value>モデルから鏡像平面を選択：</value></data>
+  <data name="RepetitionPickLinear" xml:space="preserve"><value>モデルから方向を選択：</value></data>
+  <data name="RepetitionPickCircular" xml:space="preserve"><value>モデルから回転軸を選択：</value></data>
+  <data name="PickEdge" xml:space="preserve"><value>エッジを選択</value></data>
+  <data name="PickFace" xml:space="preserve"><value>面を選択</value></data>
+  <data name="RepetitionPickMirrorHint" xml:space="preserve"><value>メインビューで平面をクリックすると鏡像平面になります。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="RepetitionPickLinearHint" xml:space="preserve"><value>メインビューで直線エッジ（その方向）、平面（その法線）、円筒面や円形エッジ（その軸）をクリックします。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="RepetitionPickCircularHint" xml:space="preserve"><value>メインビューで円筒面、円形エッジまたは直線エッジをクリックすると、その軸が回転軸になります。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="RepetitionPickOtherPart" xml:space="preserve"><value>パターン化する部品の面またはエッジを選択してください。</value></data>
+  <data name="RepetitionPickNeedsPlane" xml:space="preserve"><value>鏡像には平面が必要です。平面を選択してください。</value></data>
+  <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>円形パターンには軸が必要です。円筒面、円形エッジまたは直線エッジを選択してください。</value></data>
+  <data name="RotationXYZ" xml:space="preserve"><value>回転 X、Y、Z（°）</value></data>
+  <data name="StandardPickedOnPlane" xml:space="preserve"><value>部品はクリックした平面上に立ち、軸は面の法線方向です。「挿入」でそこに配置します。</value></data>
+  <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>；</value></data>
 </root>

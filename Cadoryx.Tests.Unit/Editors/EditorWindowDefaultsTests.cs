@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Cadoryx.Db;
 using Cadoryx.Db.Sketches;
@@ -30,6 +31,24 @@ public sealed class EditorWindowDefaultsTests
             Assert.Equal("段长度: 段 1 = 120 mm",WeldmentEditorViewModel.Describe(new(Sketch3DConstraintKind.Length,0,-1,120)));
             Assert.Equal("两点重合: 点 1, 点 3",WeldmentEditorViewModel.Describe(new(Sketch3DConstraintKind.Coincident,0,2)));
             Assert.Equal("两段夹角: 段 1, 段 2 = 90°",WeldmentEditorViewModel.Describe(new(Sketch3DConstraintKind.Angle,0,1,90)));
+        }
+        finally{CultureInfo.CurrentUICulture=culture;}
+    }
+
+    /// <summary>A conflict of 3D sketch constraints names them as the editor lists them, not by their English kinds (2026-12-01); the English text stays.</summary>
+    [Fact]
+    public void A3DSketchConflictNamesItsConstraintsInChinese()
+    {
+        ImmutableArray<Vector3d> points=[new(0,0,0),new(100,0,0),new(100,100,0)];
+        var conflict=Assert.Throws<CadValidationException>(()=>Sketch3DSolver.Solve(points,false,[new(Sketch3DConstraintKind.Length,0,-1,100),new(Sketch3DConstraintKind.Length,0,-1,200)]));
+        var missing=Assert.Throws<CadValidationException>(()=>Sketch3DSolver.Solve(points,false,[new(Sketch3DConstraintKind.Length,5,-1,100)]));
+        Assert.EndsWith("Length 1 100; Length 1 200",conflict.Message);
+        var culture=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo("zh-CN");
+        try
+        {
+            var text=CadMessageText.Of(conflict);
+            Assert.EndsWith("：段长度: 段 1 = 100 mm；段长度: 段 1 = 200 mm",text);Assert.DoesNotContain("Length",text);
+            Assert.Equal("3D 草图约束 段长度 引用了不存在的段。",CadMessageText.Of(missing));
         }
         finally{CultureInfo.CurrentUICulture=culture;}
     }

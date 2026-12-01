@@ -100,7 +100,7 @@ public partial class WeldmentEditorViewModel
         if(SelectedConstraintRow is not {} row)return;
         Constraints=FormatConstraints(ConstraintRows.Where(r=>!ReferenceEquals(r,row)).Select(r=>r.Constraint).ToImmutableArray());
     }
-    private static string KindLabel(Sketch3DConstraintKind kind)=>L("Sketch3DKind"+kind,kind.ToString());
+    internal static string KindLabel(Sketch3DConstraintKind kind)=>L("Sketch3DKind"+kind,kind.ToString());
     /// <summary>"Segment length: segment 1 = 120 mm", with points and segments counted from 1 as the lists show them.</summary>
     public static string Describe(Sketch3DConstraint c)
     {

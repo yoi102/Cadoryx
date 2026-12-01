@@ -479,6 +479,9 @@
   <data name="Kernel.PeriodicSegmentationChanged" xml:space="preserve"><value>ネイティブの周期分割により、要求した有限区間または曲線の種類が変わりました。</value></data>
   <data name="Kernel.PickedFacesBoundBothSides" xml:space="preserve"><value>選択した面は両側に材料があるため、1 つのフィーチャーとして移動できません。</value></data>
   <data name="Kernel.PickedFacesNotWholeFeature" xml:space="preserve"><value>選択した面は、取り除ける完全なポケットまたはボスではありません：{0}</value></data>
+  <data name="Kernel.PickedLineTooShort" xml:space="preserve"><value>選択した直線エッジは短すぎて方向を決められません。</value></data>
+  <data name="Kernel.PickedLineUnbounded" xml:space="preserve"><value>選択した直線エッジに有限の端点がありません。</value></data>
+  <data name="Kernel.PickedSphereHasNoAxis" xml:space="preserve"><value>球面には軸も方向もありません。平面、軸のある回転面、またはエッジを選択してください。</value></data>
   <data name="Kernel.PickedTopologyNotFace" xml:space="preserve"><value>選択したトポロジは面ではありません。</value></data>
   <data name="Kernel.PipeNotFollowingPath" xml:space="preserve"><value>パイプがパスにきれいに沿っていません（{0:0.###} 対 {1:0.###} mm³）。パスの曲がりがパイプ半径よりきつくなっています。</value></data>
   <data name="Kernel.PipeNotOneSolid" xml:space="preserve"><value>パイプが 1 つのソリッドになっていません。</value></data>

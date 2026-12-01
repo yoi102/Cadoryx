@@ -5604,5 +5604,28 @@ namespace Cadoryx.Lang.Strings {
         public static string Sketch3DKindTangentZ => ResourceManager.GetString("Sketch3DKindTangentZ", resourceCulture)!;
         public static string SheetMetalOutlinePoints => ResourceManager.GetString("SheetMetalOutlinePoints", resourceCulture)!;
         public static string SheetMetalBulge => ResourceManager.GetString("SheetMetalBulge", resourceCulture)!;
+        public static string PickPositionOnModel => ResourceManager.GetString("PickPositionOnModel", resourceCulture)!;
+        public static string HolePickTip => ResourceManager.GetString("HolePickTip", resourceCulture)!;
+        public static string HolePickHint => ResourceManager.GetString("HolePickHint", resourceCulture)!;
+        public static string HolePickPlanar => ResourceManager.GetString("HolePickPlanar", resourceCulture)!;
+        public static string HolePickOtherBody => ResourceManager.GetString("HolePickOtherBody", resourceCulture)!;
+        public static string StandardPickTip => ResourceManager.GetString("StandardPickTip", resourceCulture)!;
+        public static string StandardPickHint => ResourceManager.GetString("StandardPickHint", resourceCulture)!;
+        public static string StandardPicked => ResourceManager.GetString("StandardPicked", resourceCulture)!;
+        public static string ModelPickMissed => ResourceManager.GetString("ModelPickMissed", resourceCulture)!;
+        public static string RepetitionPickMirror => ResourceManager.GetString("RepetitionPickMirror", resourceCulture)!;
+        public static string RepetitionPickLinear => ResourceManager.GetString("RepetitionPickLinear", resourceCulture)!;
+        public static string RepetitionPickCircular => ResourceManager.GetString("RepetitionPickCircular", resourceCulture)!;
+        public static string PickEdge => ResourceManager.GetString("PickEdge", resourceCulture)!;
+        public static string PickFace => ResourceManager.GetString("PickFace", resourceCulture)!;
+        public static string RepetitionPickMirrorHint => ResourceManager.GetString("RepetitionPickMirrorHint", resourceCulture)!;
+        public static string RepetitionPickLinearHint => ResourceManager.GetString("RepetitionPickLinearHint", resourceCulture)!;
+        public static string RepetitionPickCircularHint => ResourceManager.GetString("RepetitionPickCircularHint", resourceCulture)!;
+        public static string RepetitionPickOtherPart => ResourceManager.GetString("RepetitionPickOtherPart", resourceCulture)!;
+        public static string RepetitionPickNeedsPlane => ResourceManager.GetString("RepetitionPickNeedsPlane", resourceCulture)!;
+        public static string RepetitionPickNeedsAxis => ResourceManager.GetString("RepetitionPickNeedsAxis", resourceCulture)!;
+        public static string RotationXYZ => ResourceManager.GetString("RotationXYZ", resourceCulture)!;
+        public static string StandardPickedOnPlane => ResourceManager.GetString("StandardPickedOnPlane", resourceCulture)!;
+        public static string Sketch3DConstraintSeparator => ResourceManager.GetString("Sketch3DConstraintSeparator", resourceCulture)!;
     }
 }
