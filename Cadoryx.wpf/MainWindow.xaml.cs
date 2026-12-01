@@ -100,9 +100,11 @@ public partial class MainWindow
         if (!applicationThemeService.IsDarkTheme)
             dockManager.Theme = new ArcLightTheme();
 
-        _toolboxLayoutPersistence.Restore(
+        if (!_toolboxLayoutPersistence.Restore(
             dockManager,
-            _viewModel.LayoutService.Anchorables);
+            _viewModel.LayoutService.Anchorables))
+            // A first start (no saved layout) gets the sizes the layout reset gives: the model tree taller than the properties.
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => ToolboxLayoutDefaults.ApplyDefaultSizes(dockManager));
         _isToolboxLayoutPersistenceActive = true;
         if(_viewModel.Documents.Count==0)_viewModel.NewCommand.Execute(null);
     }

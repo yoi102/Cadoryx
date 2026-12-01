@@ -60,7 +60,12 @@ internal static class ToolboxLayoutDefaults
         EnsureSidesFullHeight(manager.Layout);
     }
 
-    /// <summary>Side columns at the default width, the bottom panel at the default height, a split column in equal parts.</summary>
+    /// <summary>
+    /// Side columns at the default width, the bottom panel at the default height, a split column three to two for the upper panel: the
+    /// model tree keeps room for its rows under the search and history above the properties (equal parts left the tree about 50 px
+    /// with both open in the installed smoke test, 2026-12-01).
+    /// </summary>
+    public static void ApplyDefaultSizes(ToggleDockingManager manager) => Resize(manager);
     private static void Resize(ToggleDockingManager manager)
     {
         var zones = Zones(manager);
@@ -72,7 +77,7 @@ internal static class ToolboxLayoutDefaults
             if (pane.Parent is LayoutAnchorablePaneGroup group)
             {
                 if (bottom) { group.DockHeight = new GridLength(manager.DefaultDockHeight); pane.DockWidth = new GridLength(1, GridUnitType.Star); }
-                else { group.DockWidth = new GridLength(manager.DefaultDockWidth); pane.DockHeight = new GridLength(1, GridUnitType.Star); }
+                else { group.DockWidth = new GridLength(manager.DefaultDockWidth); pane.DockHeight = new GridLength(z is DockZone.LeftBottom or DockZone.RightBottom ? 2 : 3, GridUnitType.Star); }
             }
             if (bottom) pane.DockHeight = new GridLength(manager.DefaultDockHeight);
             else pane.DockWidth = new GridLength(manager.DefaultDockWidth);

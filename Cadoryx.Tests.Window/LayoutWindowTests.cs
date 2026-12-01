@@ -56,6 +56,8 @@ public sealed partial class EditorWindowTests
             Hidden<MessagesToolboxView>();Hidden<ReviewToolboxView>();Hidden<AiAssistantToolboxView>();
             var t=At(tree);var p=At(properties);var m=At(modeling);var c=At(commands);
             Assert.True(t.Top<45&&t.Bottom<=p.Top+1&&p.Bottom>height-12&&Math.Abs(t.Left-p.Left)<2,$"Tree {t}, properties {p} in {height:0}."+Environment.NewLine+Where());
+            // Three to two for the tree, which has its search and history above and below its rows (2026-12-01).
+            Assert.True(t.Height>p.Height*1.3,$"Tree {t.Height:0} px, properties {p.Height:0} px."+Environment.NewLine+Where());
             FullHeight(modeling,"The modeling panel");
             Assert.True(c.Left>=t.Right-1&&c.Right<=m.Left+1&&c.Bottom>height-12,$"Commands {c} between tree {t} and modeling {m}."+Environment.NewLine+Where());
             Assert.InRange(c.Height,100,200);
@@ -63,6 +65,10 @@ public sealed partial class EditorWindowTests
             Assert.True(v.Height>height*0.55&&v.Left>=t.Right-1&&v.Right<=m.Left+1,$"The 3D view is {v} in {dock.ActualWidth:0}x{height:0}."+Environment.NewLine+Where());
         }
         Defaults();
+        // With the session history open the tree keeps room for its rows (the installed smoke test found 50 px with an equal split).
+        var treeView=Shown<ModelTreeToolboxView>();treeView.HistoryExpander.IsExpanded=true;await HiddenDesktop.Settle(300);
+        Assert.True(treeView.ModelTree.ActualHeight>=60,$"The tree has {treeView.ModelTree.ActualHeight:0} px of {treeView.ActualHeight:0} with the history open.");
+        treeView.HistoryExpander.IsExpanded=false;await HiddenDesktop.Settle(100);
 
         // The assistant takes the right column in turn with the modeling panel, at full height.
         main.ShowAiAssistantCommand.Execute(null);await HiddenDesktop.Settle(300);

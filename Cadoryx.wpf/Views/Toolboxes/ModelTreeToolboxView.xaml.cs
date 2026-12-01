@@ -16,7 +16,7 @@ public partial class ModelTreeToolboxView
     {
         InitializeComponent();
         // Keep room for the model tree when Ribbon/docking panes reduce the available height.
-        SizeChanged+=(_,_)=>HistoryScroll.MaxHeight=Math.Clamp(ActualHeight*.24,48,140);
+        SizeChanged+=(_,_)=>{HistoryScroll.MaxHeight=Math.Clamp(ActualHeight*.24,48,140);SearchResultsList.MaxHeight=Math.Clamp(ActualHeight*.2,48,150);};
         Loaded+=(_,_)=>Observe(DataContext as ModelTreeToolboxViewModel);
         Unloaded+=(_,_)=>Observe(null);
         DataContextChanged+=(_,_)=>Observe(IsLoaded?DataContext as ModelTreeToolboxViewModel:null);
