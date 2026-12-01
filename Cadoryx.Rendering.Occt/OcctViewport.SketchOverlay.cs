@@ -31,7 +31,7 @@ public sealed partial class OcctViewport
                     var at=points[0];
                     using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(at.X,at.Y,at.Z));
                     using var sphereMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(4/PixelsPerMillimeter(at),.02,100));
-                    AddSketchOverlay(sphereMaker.Shape(),global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID,transform);
+                    AddSketchOverlay(sphereMaker.Shape(),global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID,transform,true);
                     continue;
                 }
                 using var polygon=new global::OCCT.BRepBuilderAPI_MakePolygon();
@@ -49,12 +49,13 @@ public sealed partial class OcctViewport
         viewer.Redraw();
     }
 
-    private void AddSketchOverlay(Shape shape,global::OCCT.TopAbs_ShapeEnum unselectableKind,global::OCCT.gp_Trsf? transform=null)
+    private void AddSketchOverlay(Shape shape,global::OCCT.TopAbs_ShapeEnum unselectableKind,global::OCCT.gp_Trsf? transform=null,bool ball=false)
     {
         ViewerPresentation? presentation=null;
         try
         {
             presentation=viewer.Display(shape);presentation.SetColor(new(.15,.55,1));presentation.SetOverlay(true);
+            if(ball)presentation.SetDisplayMode(ViewerDisplayMode.Shaded); // A ball, not the wireframe seam.
             presentation.SetSelectionKind(unselectableKind);if(transform is not null)presentation.SetTransform(transform);
             sketchOverlays.Add((shape,presentation));
         }

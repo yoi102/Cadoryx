@@ -64,12 +64,12 @@ public sealed partial class OcctViewport
                     if(i==chosenControlPoint)continue;
                     plain.Add(Marker(controlPoints[i],5));
                 }
-                if(plain.Count>0)Add(Compound(plain),new(0.15,0.55,1));
+                if(plain.Count>0)Add(Compound(plain),new(0.15,0.55,1),true);
             }
             finally{foreach(var shape in plain)shape.Dispose();}
             if(chosenControlPoint is {} chosen)
             {
-                using var marker=Marker(controlPoints[chosen],7);Add(Compound([marker]),new(1,.55,0));
+                using var marker=Marker(controlPoints[chosen],7);Add(Compound([marker]),new(1,.55,0),true);
             }
             // The control net: each point joined to the next in its row and in its column.
             var lines=new List<Shape>();
@@ -80,7 +80,7 @@ public sealed partial class OcctViewport
                     if((i+1)%controlPointColumns!=0)Line(controlPoints[i],controlPoints[i+1]);
                     if(i+controlPointColumns<controlPoints.Length)Line(controlPoints[i],controlPoints[i+controlPointColumns]);
                 }
-                if(lines.Count>0)Add(Compound(lines),new(0.35,0.6,0.9));
+                if(lines.Count>0)Add(Compound(lines),new(0.35,0.6,0.9),false);
             }
             finally{foreach(var shape in lines)shape.Dispose();}
             void Line(Vector3d a,Vector3d b)
@@ -106,12 +106,14 @@ public sealed partial class OcctViewport
             using var builder=new global::OCCT.BRep_Builder();var compound=new global::OCCT.TopoDS_Compound();builder.MakeCompound(compound);
             foreach(var shape in shapes)builder.Add(compound,shape);return compound;
         }
-        void Add(Shape shape,ViewerColor color)
+        void Add(Shape shape,ViewerColor color,bool balls)
         {
             ViewerPresentation? presentation=null;
             try
             {
                 presentation=viewer.Display(shape);presentation.SetColor(color);presentation.SetOverlay(true);
+                // Balls are shaded; the wireframe default would draw only each sphere's seam.
+                if(balls)presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
                 // Markers are never model picks: a click near one is matched to its point on the screen.
                 presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
                 controlPointOverlays.Add((shape,presentation));

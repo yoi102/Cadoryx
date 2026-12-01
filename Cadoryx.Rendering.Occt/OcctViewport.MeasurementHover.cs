@@ -43,6 +43,7 @@ public sealed partial class OcctViewport
                 measurementHoverPresentation=viewer.Display(measurementHoverShape);
                 measurementHoverPresentation.SetColor(new(.1,1,.45));
                 measurementHoverPresentation.SetOverlay(true);
+                measurementHoverPresentation.SetDisplayMode(ViewerDisplayMode.Shaded); // A ball, not the wireframe seam.
                 // A simple sphere contains no CompSolid; overlay Z order alone does not disable picking.
                 measurementHoverPresentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             }

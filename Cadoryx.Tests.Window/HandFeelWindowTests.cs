@@ -357,4 +357,44 @@ public sealed partial class EditorWindowTests
         finally{host.Dispose();window.Close();}
         Assert.Null(error);
     });
+
+    /// <summary>
+    /// Every ball marker (measurement point, sketch point, control point, size ball) is drawn filled. Their presentations
+    /// used the wireframe default, which draws only a sphere's seam, a faint ring.
+    /// </summary>
+    [ViewportFact]
+    public Task BallMarkersAreDrawnFilled()=>desktop.Run(async ()=>
+    {
+        Assert.True(SoftwareOpenGl.Load());
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Markers"),new MemoryAssetStore(),Kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        var host=new OcctViewportHost(session.Assets);Exception? error=null;host.Error+=(_,e)=>error??=e;
+        var window=new System.Windows.Window{Width=640,Height=480,Content=host,ShowActivated=false};window.Show();
+        try
+        {
+            await Ready(window,host);var viewport=host.Viewport!;
+            var scene=CadScene.FromDocument(session.Snapshot);viewport.SetScene(scene);viewport.FitAll();await HiddenDesktop.Settle(50);
+            var top=new Vector3d(Block.X/2,Block.Y/2,Block.Z);
+            async Task<int> Covered(Action show,Action hide)
+            {
+                viewport.Redraw();await HiddenDesktop.Settle(50);var before=Picture(host).Pixels;
+                show();viewport.Redraw();await HiddenDesktop.Settle(50);var after=Picture(host).Pixels;
+                hide();viewport.Redraw();await HiddenDesktop.Settle(20);
+                return Different(before,after);
+            }
+            // A filled ball of radius r covers at least πr² pixels (shading and smoothing add a rim); a seam ring about 2πr.
+            double Disc(double radius)=>Math.PI*radius*radius*viewport.HandleScale*viewport.HandleScale;
+            var counts=new Dictionary<string,(int Pixels,double Least)>
+            {
+                ["measurement point"]=(await Covered(()=>viewport.SetMeasurementOverlay([top]),()=>viewport.SetMeasurementOverlay([])),Disc(6)),
+                ["sketch point"]=(await Covered(()=>viewport.SetSketchOverlay([[top]]),()=>viewport.SetSketchOverlay([])),Disc(4)),
+                ["chosen control point"]=(await Covered(()=>viewport.SetControlPoints([top],1,0),()=>viewport.SetControlPoints([],1,null)),Disc(7)),
+                ["size balls"]=(await Covered(()=>viewport.SetSolidHandles(Block,RigidTransform3d.Identity),()=>viewport.SetSolidHandles(null,RigidTransform3d.Identity)),3*Disc(8)),
+            };
+            foreach(var (name,(pixels,least)) in counts)
+                Assert.True(pixels>=least,$"The {name} covers {pixels} pixels, a filled one at least {least:0}.");
+        }
+        finally{host.Dispose();window.Close();}
+        Assert.Null(error);
+    });
 }

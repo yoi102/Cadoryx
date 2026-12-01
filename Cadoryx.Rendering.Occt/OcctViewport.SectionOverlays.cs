@@ -47,7 +47,7 @@ public sealed partial class OcctViewport
                 using var transform=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(origin.X,origin.Y,origin.Z));
                 using var sphereMaker=new global::OCCT.BRepPrimAPI_MakeSphere(Math.Clamp(8/PixelsPerMillimeter(origin),.05,100));
                 var sphere=sphereMaker.Shape();
-                AddSectionOverlay(sphere,new(1,.6,.05),0,global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID,transform);
+                AddSectionOverlay(sphere,new(1,.6,.05),0,global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID,transform,true);
             }
         }
         catch(Exception error)
@@ -58,12 +58,14 @@ public sealed partial class OcctViewport
             throw;
         }
     }
-    private void AddSectionOverlay(Shape shape,ViewerColor color,double transparency,global::OCCT.TopAbs_ShapeEnum unselectableKind,global::OCCT.gp_Trsf? transform=null)
+    private void AddSectionOverlay(Shape shape,ViewerColor color,double transparency,global::OCCT.TopAbs_ShapeEnum unselectableKind,global::OCCT.gp_Trsf? transform=null,bool ball=false)
     {
         ViewerPresentation? presentation=null;
         try
         {
             presentation=viewer.Display(shape);presentation.SetColor(color);presentation.SetTransparency(transparency);
+            // The grip is a ball, not the wireframe seam. The plane keeps its outline: filled, this overlay would tint the whole model.
+            if(ball)presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
             presentation.SetOverlay(true);presentation.SetSelectionKind(unselectableKind);
             if(transform is not null)presentation.SetTransform(transform);
             sectionOverlays.Add((shape,presentation));
