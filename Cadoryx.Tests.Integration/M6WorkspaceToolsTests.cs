@@ -386,6 +386,46 @@ public sealed class M6WorkspaceToolsTests
         finally{panel.Bind(null);vm.Detach();}
     }
 
+    /// <summary>
+    /// Two bodies selected (2026-12-03: the panel said "2 selected" and changed only the first). What the user changes goes
+    /// to both in one undo step, each keeps its other values and its name, and the name and feature are not offered.
+    /// </summary>
+    [Fact] public async Task PropertiesChangeEverySelectedBodyAndOnlyTheChangedValue()
+    {
+        var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Two"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"First"));
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Translate(20,0,0)),"Second"));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());var panel=new PropertiesToolboxViewModel(new Icons());
+        try
+        {
+            panel.Bind(vm);
+            var bodies=session.Snapshot.Bodies.Values.OrderBy(b=>b.Name).ToArray();
+            // Each body has its own colour and is not coloured by its layer; a change of "by layer" must leave the colours.
+            await session.ExecuteAsync(DocumentEdits.SetBodyProperties(bodies[0].Id,"First",new(0xFF445566),true,bodies[0].LayerId,null));
+            await session.ExecuteAsync(DocumentEdits.SetBodyProperties(bodies[1].Id,"Second",new(0xFF112233),true,bodies[1].LayerId,null));
+            vm.Selection.Replace([vm.Scene.Items.Single(i=>i.BodyId==bodies[0].Id) is var a?new SelectionTarget(a.Path,a.BodyId,a.Geometry.Revision):null!]);
+            Assert.False(panel.EditsSeveral);
+            vm.Selection.Replace(vm.Scene.Items.Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)).ToArray());
+            Assert.True(panel.EditsSeveral);
+            const uint firstColor=0xFF445566;
+            panel.ByLayer=true;await panel.PendingApply;
+            var now=session.Snapshot.Bodies;
+            Assert.All(bodies,b=>Assert.True(now[b.Id].Appearance.ByLayer));
+            Assert.Equal(0xFF112233u,now[bodies[1].Id].Appearance.Argb);Assert.Equal(firstColor,now[bodies[0].Id].Appearance.Argb);
+            Assert.Equal("First",now[bodies[0].Id].Name);Assert.Equal("Second",now[bodies[1].Id].Name);
+            await session.UndoAsync();
+            Assert.All(bodies,b=>Assert.False(session.Snapshot.Bodies[b.Id].Appearance.ByLayer));
+
+            Assert.True(panel.EditsSeveral);
+            panel.Argb=0xFF00C060;await panel.PendingApply;
+            Assert.All(bodies,b=>Assert.Equal(0xFF00C060u,session.Snapshot.Bodies[b.Id].Appearance.Argb));
+            await session.UndoAsync();
+            Assert.Equal(0xFF112233u,session.Snapshot.Bodies[bodies[1].Id].Appearance.Argb);Assert.Equal(firstColor,session.Snapshot.Bodies[bodies[0].Id].Appearance.Argb);
+        }
+        finally{panel.Bind(null);vm.Detach();}
+    }
+
     private static CadDocumentSession Session(DocumentSnapshot snapshot,IAssetStore assets)=>new(snapshot,assets,new OcctGeometryKernel(),new InlineSessionDispatcher());
     private static SelectionTarget[] Targets(DocumentSnapshot snapshot,CadBody body)=>snapshot.EnumerateOccurrences()
         .Where(o=>o.DefinitionId==body.PartId).Select(o=>new SelectionTarget(o.Path,body.Id,body.Geometry.Revision)).ToArray();

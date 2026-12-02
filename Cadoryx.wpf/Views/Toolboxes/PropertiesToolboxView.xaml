@@ -30,7 +30,12 @@
     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
      <DataTrigger Binding="{Binding HasSelection}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
     </Style.Triggers></Style></StackPanel.Style>
-    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.EntityName}}">
+    <!-- Several bodies: the fields below change all of them, so the name and the feature, which belong to one body, go
+         (2026-12-03: the panel said "2 selected" and changed only the first). -->
+    <TextBlock Text="{I18N {x:Static r:LangKeys.PropertiesApplyToSelected}}" Style="{StaticResource PanelHint}"
+               Visibility="{Binding EditsSeveral,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.EntityName}}"
+                            Visibility="{Binding EditsSeveral,Converter={x:Static cv:DefaultToVisibilityConverter.CollapsedInstance}}">
      <TextBox x:Name="NameInput" Text="{Binding ObjectName}" KeyDown="OnNameKeyDown"/>
     </HeaderedContentControl>
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Color}}">
@@ -50,7 +55,8 @@
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Layer}}">
      <ComboBox ItemsSource="{Binding Layers}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding SelectedLayer}"/>
     </HeaderedContentControl>
-    <Button Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{I18N {x:Static r:LangKeys.EditFeature}}" Command="{Binding EditFeatureCommand}"/>
+    <Button Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{I18N {x:Static r:LangKeys.EditFeature}}" Command="{Binding EditFeatureCommand}"
+            Visibility="{Binding EditsSeveral,Converter={x:Static cv:DefaultToVisibilityConverter.CollapsedInstance}}"/>
    </StackPanel>
    <Expander Header="{I18N {x:Static r:LangKeys.SelectionMeasurements}}" IsExpanded="True">
     <Expander.Style><Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}"><Style.Triggers>

@@ -7,8 +7,18 @@ public readonly record struct ViewerXyz(double X, double Y, double Z)
     internal bool IsFinite => double.IsFinite(X) && double.IsFinite(Y) && double.IsFinite(Z);
 }
 
+/// <summary>A linear RGB colour, as OCCT takes it; a colour picked on screen (sRGB) goes through <see cref="FromSrgb"/>.</summary>
 public readonly record struct ViewerColor(double Red, double Green, double Blue)
 {
+    /// <summary>
+    /// The linear colour that shows as the given screen (sRGB) colour. Colours written straight into a ViewerColor were
+    /// drawn lighter than written, the gizmo's red, green and blue as pink, pale green and pale blue (2026-12-03).
+    /// </summary>
+    public static ViewerColor FromSrgb(double red, double green, double blue)
+    {
+        static double Linear(double c) => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        return new(Linear(red), Linear(green), Linear(blue));
+    }
     internal void Validate()
     {
         if (!double.IsFinite(Red) || !double.IsFinite(Green) || !double.IsFinite(Blue)

@@ -23,6 +23,14 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     [ObservableProperty] private bool showSelectionHint=true;
     /// <summary>More than one body is measured, so the note on what the sums and the centre distance leave out applies.</summary>
     [ObservableProperty] private bool measuresSeveral;
+    /// <summary>
+    /// Several bodies are selected: colour, visibility, material and layer go to all of them, and the name and the feature,
+    /// which belong to one body, are not offered. Until 2026-12-03 the panel said "2 selected" and changed only the first.
+    /// </summary>
+    [ObservableProperty] private bool editsSeveral;
+    // The values the fields were loaded with, so that an edit to several bodies changes only the field the user changed.
+    private (string Name,uint Argb,bool ByLayer,bool Visible,MaterialId? Material,LayerId Layer)? loaded;
+    private BodyId[] selectedBodies=[];
     [ObservableProperty] private MaterialId? selectedMaterial;
     [ObservableProperty] private LayerId? selectedLayer;
     public InstancePlacementViewModel? Instance=>document?.Placement;
@@ -84,6 +92,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     private void RefreshCore()
     {
         target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();MeasuresSeveral=false;
+        selectedBodies=document?.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray()??[];EditsSeveral=selectedBodies.Length>1;loaded=null;
         HasSelection=target is not null&&document is not null;
         ShowSelectionHint=!HasSelection&&document?.Selection.Occurrence is null;
         if(!HasSelection)
@@ -96,6 +105,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         ObjectName=body.Name;Argb=body.Appearance.Argb;ByLayer=body.Appearance.ByLayer;IsBodyVisible=body.IsVisible;
         foreach(var m in snapshot.Materials.Values)Materials.Add(m);SelectedMaterial=body.MaterialId;
         foreach(var l in snapshot.Layers.Values)Layers.Add(l);SelectedLayer=body.LayerId;
+        loaded=(body.Name,body.Appearance.Argb,body.Appearance.ByLayer,body.IsVisible,body.MaterialId,body.LayerId);
         // 2026-12-02: only what the fields above and the measurements do not already show. The volume, bounds and layer were
         // repeated (the bounds as raw "Vector3d { X = … }"), and the instance path was a chain of ids no one can read.
         Properties.Add(new(Strings.Part,snapshot.Definitions[body.PartId].Name));
@@ -164,6 +174,16 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
             {
                 if(!doc.Session.Snapshot.Bodies.TryGetValue(selection.BodyId,out var body))return;
                 if(layer is null)throw new CadValidationException(Strings.SelectLayer);
+                if(EditsSeveral&&loaded is {} before)
+                {
+                    // Only what the user changed goes to every selected body; each keeps its own other values and its name.
+                    uint? newColor=color!=before.Argb?color:null;bool? newByLayer=byLayer!=before.ByLayer?byLayer:null;
+                    bool? newVisible=visible!=before.Visible?visible:null;LayerId? newLayer=layer!=before.Layer?layer:null;
+                    bool newMaterial=material!=before.Material;
+                    if(newColor is null&&newByLayer is null&&newVisible is null&&newLayer is null&&!newMaterial)return;
+                    await doc.Session.ExecuteAsync(DocumentEdits.SetBodiesProperties(selectedBodies,newColor,newByLayer,newVisible,newLayer,newMaterial,material));
+                    return;
+                }
                 var previous=body.Appearance;
                 bool sameAppearance=previous.Argb==color&&previous.ByLayer==byLayer;
                 // Nothing changed (for example the values were just loaded): no command, no empty undo step.

@@ -1218,6 +1218,15 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
+        ///   查找类似 Changes apply to every selected body. 的本地化字符串。
+        /// </summary>
+        public static string PropertiesApplyToSelected {
+            get {
+                return ResourceManager.GetString("PropertiesApplyToSelected", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 Edit feature parameters 的本地化字符串。
         /// </summary>
         public static string EditFeatureParameters {

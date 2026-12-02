@@ -187,6 +187,30 @@ public static class DocumentEdits
         if(material is {} m&&!doc.Materials.ContainsKey(m))throw new CadValidationException(Strings.SelectMaterial);
         return WithBody(doc,b with{Name=name,Appearance=appearance,IsVisible=visible,LayerId=layer,MaterialId=material});
     });
+    /// <summary>
+    /// One change made to several bodies at once, in one undo step: what is given replaces each body's own value, what is
+    /// null (and the material unless <paramref name="setMaterial"/>) stays as each body has it, and the names never change.
+    /// </summary>
+    public static ICadDocumentCommand SetBodiesProperties(IReadOnlyCollection<BodyId> ids,uint? argb,bool? byLayer,bool? visible,LayerId? layer,
+        bool setMaterial,MaterialId? material)=>new EditDocumentCommand(Strings.EditEntityProperties,doc=>
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if(layer is {} l)
+        {
+            if(!doc.Layers.TryGetValue(l,out var destination))throw new CadValidationException(Strings.SelectLayer);
+            if(destination.IsLocked)throw new CadValidationException(Strings.LayerLocked);
+        }
+        if(setMaterial&&material is {} m&&!doc.Materials.ContainsKey(m))throw new CadValidationException(Strings.SelectMaterial);
+        foreach(var id in ids.Distinct())
+        {
+            var b=EditableBody(doc,id);
+            // A colour set here replaces the imported source styles, as it does for one body.
+            var appearance=argb is null&&byLayer is null?b.Appearance:new CadAppearance(argb??b.Appearance.Argb,byLayer??b.Appearance.ByLayer);
+            doc=WithBody(doc,b with{Appearance=appearance,IsVisible=visible??b.IsVisible,LayerId=layer??b.LayerId,
+                MaterialId=setMaterial?material:b.MaterialId});
+        }
+        return doc;
+    });
     private static DocumentSnapshot WithBody(DocumentSnapshot doc,CadBody body)
     {
         if(doc.Bodies[body.Id]==body)return doc;

@@ -321,9 +321,9 @@ public sealed partial class OcctViewport : ICadViewport
                     {
                         DocumentOriginStyle.ColorAxes=>axis switch
                         {
-                            0=>new ViewerColor(0.95,0.18,0.16),
-                            1=>new ViewerColor(0.17,0.75,0.25),
-                            _=>new ViewerColor(0.16,0.42,0.96)
+                            0=>ViewerColor.FromSrgb(0.95,0.33,0.36),
+                            1=>ViewerColor.FromSrgb(0.20,0.75,0.45),
+                            _=>ViewerColor.FromSrgb(0.25,0.52,0.98)
                         },
                         DocumentOriginStyle.SubtleAxes=>new ViewerColor(0.68,0.75,0.82),
                         _=>new ViewerColor(0.90,0.72,0.22)

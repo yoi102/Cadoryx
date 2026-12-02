@@ -751,7 +751,7 @@ public partial class ViewportPane
         // opaque at rest: at 30 % the grid and the model showed through and blurred the labels (2026-12-02).
         bool words=culture.TwoLetterISOLanguageName is not ("zh" or "ja");
         return new(Label("Front"),Label("Back"),Label("Left"),Label("Right"),
-            Label("Top"),Label("Bottom"),font,words?12:16,0.08);
+            Label("Top"),Label("Bottom"),font,words?13:19,0.08);
     }
     private void OnNavigationStarted(object? sender,EventArgs e){ActivatePane();StopCameraAnimation();}
     private void StartCameraAnimation(CadProjection projection)

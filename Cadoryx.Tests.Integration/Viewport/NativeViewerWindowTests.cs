@@ -39,6 +39,31 @@ public sealed class NativeViewerWindowTests
         finally { DestroyWindow(hwnd); }
     }
 
+    /// <summary>
+    /// 2026-12-03 ("是没开抗锯齿吗？那么不清晰"): views were drawn without multisampling. The view is made with it, and the
+    /// shading profile every viewport applies next does not take it away.
+    /// </summary>
+    [Fact]
+    public void TheViewIsMultisampledFromTheStart()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateHiddenWindow();
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            Assert.Equal(NativeViewer.DefaultMsaaSamples, viewer.Rendering.GetProfile().MsaaSamples);
+            viewer.Rendering.SetProfile(new ViewerRenderProfile { Shading = ViewerShading.Phong });
+            Assert.Equal(NativeViewer.DefaultMsaaSamples, viewer.Rendering.GetProfile().MsaaSamples);
+            using var maker = new global::OCCT.BRepPrimAPI_MakeBox(10, 20, 30);
+            using var box = maker.Shape();
+            viewer.DisplayInMode(box, ViewerDisplayMode.Shaded);
+            viewer.FitAll();
+            viewer.Redraw();
+            Assert.Equal(ViewerRenderingHealth.Healthy, viewer.GetRenderingHealth());
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
     [Fact]
     public void WheelZoomKeepsThePointUnderTheCursorInPlace()
     {

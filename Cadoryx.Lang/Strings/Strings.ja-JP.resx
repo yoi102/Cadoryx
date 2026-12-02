@@ -306,6 +306,9 @@
   <data name="EditFeature" xml:space="preserve">
     <value>フィーチャを編集</value>
   </data>
+  <data name="PropertiesApplyToSelected" xml:space="preserve">
+    <value>変更は選択したすべてのボディに適用されます。</value>
+  </data>
   <data name="EditingFeatureStatus" xml:space="preserve">
     <value>フィーチャを編集中…</value>
   </data>

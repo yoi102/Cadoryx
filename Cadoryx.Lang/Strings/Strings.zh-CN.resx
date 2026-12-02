@@ -306,6 +306,9 @@
   <data name="EditFeature" xml:space="preserve">
     <value>编辑特征</value>
   </data>
+  <data name="PropertiesApplyToSelected" xml:space="preserve">
+    <value>修改会应用到所有选中的实体。</value>
+  </data>
   <data name="EditingFeatureStatus" xml:space="preserve">
     <value>正在编辑特征…</value>
   </data>

@@ -13,6 +13,8 @@ public sealed partial class NativeViewer : IDisposable
     internal const int ZLayerDefault = 0;
     internal const int ZLayerTopmost = -3;
     internal const int ZLayerTopOsd = -4;
+    /// <summary>Multisampling every view is made with; OCCT lowers it to what the driver supports.</summary>
+    public const int DefaultMsaaSamples = 4;
 
     private readonly int ownerThread = Environment.CurrentManagedThreadId;
     private readonly Handle_Aspect_DisplayConnection display;
@@ -38,6 +40,15 @@ public sealed partial class NativeViewer : IDisposable
             v3d = Handle_V3d_Viewer.Create(driver.AsGraphic3d_GraphicDriver());
             v3d.SetDefaultLights();
             v3d.SetLightOn();
+            // Smooth edges (2026-12-03, "是没开抗锯齿吗？那么不清晰"): every view was drawn without multisampling, so model
+            // edges, lines, the grid and the view cube were jagged. It is set on the viewer's defaults before the view is
+            // made, because a change through the view's ChangeRenderingParams() afterwards does not reach the view with
+            // this wrapper (see ViewerRendering). OCCT lowers it to what the driver supports.
+            using (var defaults = v3d.DefaultRenderingParams())
+            {
+                defaults.SetField_NbMsaaSamples(DefaultMsaaSamples);
+                v3d.SetDefaultRenderingParams(defaults);
+            }
             context = Handle_AIS_InteractiveContext.Create(v3d);
             view = v3d.CreateView();
             window = AttachNativeWindow(view, windowHandle);
@@ -265,7 +276,12 @@ public sealed partial class NativeViewer : IDisposable
         if (!double.IsFinite(scale) || scale <= 0 || scale > 1) throw new ArgumentOutOfRangeException(nameof(scale));
         EnsureThread();
         using var native = color.ToNative();
-        view.TriedronDisplay((Aspect_TypeOfTriedronPosition)(int)position, native, scale, V3d_TypeOfVisualization.V3d_WIREFRAME);
+        // Solid red, green and blue arrows (2026-12-03): the wire axes were one pixel wide and their letters hard to find.
+        using (var x = new Quantity_Color(0.95, 0.33, 0.36, Quantity_TypeOfColor.Quantity_TOC_sRGB))
+        using (var y = new Quantity_Color(0.20, 0.75, 0.45, Quantity_TypeOfColor.Quantity_TOC_sRGB))
+        using (var z = new Quantity_Color(0.25, 0.52, 0.98, Quantity_TypeOfColor.Quantity_TOC_sRGB))
+            view.ZBufferTriedronSetup(x, y, z, 0.8, 0.07, 16);
+        view.TriedronDisplay((Aspect_TypeOfTriedronPosition)(int)position, native, scale, V3d_TypeOfVisualization.V3d_ZBUFFER);
         view.Redraw();
     }
 

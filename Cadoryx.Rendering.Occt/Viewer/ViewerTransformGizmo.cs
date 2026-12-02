@@ -11,8 +11,10 @@ namespace Cadoryx.Rendering.Occt;
 /// </summary>
 public sealed class ViewerTransformGizmo : IDisposable
 {
-    private static readonly ViewerColor[] AxisColors = [new(0.95, 0.36, 0.47), new(0.58, 0.84, 0.29), new(0.38, 0.68, 0.96)];
-    private static readonly ViewerColor CenterColor = new(0.72, 0.74, 0.78);
+    // The red, green and blue of the axes in the corner and of the origin, as they show on screen (2026-12-03: written as
+    // linear values they showed as pink, pale green and pale blue).
+    private static readonly ViewerColor[] AxisColors = [ViewerColor.FromSrgb(0.95, 0.33, 0.36), ViewerColor.FromSrgb(0.20, 0.75, 0.45), ViewerColor.FromSrgb(0.25, 0.52, 0.98)];
+    private static readonly ViewerColor CenterColor = ViewerColor.FromSrgb(0.86, 0.88, 0.92);
     private const double LineWidth = 4.0;
 
     private readonly NativeViewer viewer;

@@ -328,6 +328,9 @@
   <data name="EditFeature" xml:space="preserve">
     <value>Edit feature</value>
   </data>
+  <data name="PropertiesApplyToSelected" xml:space="preserve">
+    <value>Changes apply to every selected body.</value>
+  </data>
   <data name="EditingFeatureStatus" xml:space="preserve">
     <value>Editing feature...</value>
   </data>

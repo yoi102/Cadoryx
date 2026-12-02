@@ -177,56 +177,136 @@ public sealed partial class NativeViewer
     }
 
     // 2026-12-02 ("ViewCube的太丑了"): the cube was 44 px of flat grey with grey labels (one face's label could not be read),
-    // and the roll arrows were short broken strokes. Now it is larger, its faces are light and evenly lit so every label
-    // reads, the edge and corner bands (each an oblique view to click) are a darker bevel, the part under the mouse lights
-    // up blue, and the roll arrows are smooth arcs round the cube's corner.
+    // and the roll arrows were short broken strokes; it became larger, evenly lit and rounded, with smooth roll arrows.
+    // 2026-12-03 ("样式年轻一点", then a picture of the cube wanted): its colours had been given as linear RGB, which OCCT
+    // shows lighter, so it looked washed out. Now, as in the picture: dark slate faces lit from the upper left by a light of
+    // the cube's own (the top lightest, the right darkest, whatever the scene's lights are), thin light outlines along the
+    // edges (still the bands that turn the view to an edge or corner), light labels, the part under the mouse in blue, and
+    // red, green and blue axes from the cube's lower corner with their letters.
     private const double CubeSize = 54.0;
     private const int CubeOffset = 92;
-    private static Quantity_Color Rgb(double r, double g, double b) => new(r, g, b, Quantity_TypeOfColor.Quantity_TOC_RGB);
+    private static Quantity_Color Rgb(double r, double g, double b) => new(r, g, b, Quantity_TypeOfColor.Quantity_TOC_sRGB);
+    private static Quantity_Color CubeFace() => Rgb(0.278, 0.337, 0.424);      // #47566C, the top face fully lit
+    private static Quantity_Color CubeOutline() => Rgb(0.471, 0.553, 0.659);   // #788DA8
+    private static Quantity_Color CubeLabel() => Rgb(0.863, 0.910, 0.980);     // #DCE8FA
+    private static Quantity_Color CubeHover() => Rgb(0.212, 0.498, 0.933);     // #367FEE
+    private int viewCubeLayer = int.MinValue;
 
-    private static Handle_AIS_ViewCube MakeViewCube()
+    // A layer of the cube's own, drawn over the model, with its own light: an even ambient part and a key light from the
+    // upper left, fixed to the camera, so that the three faces in view read as top (light), front and right (dark).
+    private int ViewCubeLayer()
+    {
+        if (viewCubeLayer != int.MinValue) return viewCubeLayer;
+        using var settings = new Graphic3d_ZLayerSettings();
+        settings.SetEnableDepthTest(true);
+        settings.SetEnableDepthWrite(true);
+        settings.SetClearDepth(true);
+        using var lights = Handle_Graphic3d_LightSet.Create();
+        using (var ambient = Handle_Graphic3d_CLight.Create(Graphic3d_TypeOfLightSource.Graphic3d_TypeOfLightSource_Ambient))
+        {
+            ambient.SetIntensity(1.0f);
+            lights.Add(ambient);
+        }
+        using (var key = Handle_Graphic3d_CLight.Create(Graphic3d_TypeOfLightSource.Graphic3d_TypeOfLightSource_Directional))
+        {
+            key.SetHeadlight(true);
+            using (var direction = new gp_Dir(0.45, -0.75, -0.48)) key.SetDirection(direction);
+            key.SetIntensity(1.0f);
+            lights.Add(key);
+        }
+        settings.SetLights(lights);
+        int id = ZLayerDefault;
+        v3d.InsertLayerAfter(ref id, settings, ZLayerTopmost);
+        viewCubeLayer = id;
+        return id;
+    }
+
+    private Handle_AIS_ViewCube MakeViewCube()
     {
         var cube = Handle_AIS_ViewCube.Create();
         try
         {
             cube.SetAutoStartAnimation(false);
             cube.SetSize(CubeSize);
-            // Wide enough bevels to aim at the 20 oblique views; rounded so the cube reads as an object, not a box outline.
-            cube.SetBoxFacetExtension(7.0);
+            // Narrow bands: they draw the outlines, and are still each an oblique view to click.
+            cube.SetBoxFacetExtension(3.0);
             cube.SetBoxEdgeGap(0.0);
-            cube.SetBoxEdgeMinSize(4.0);
-            cube.SetBoxCornerMinSize(4.0);
-            cube.SetRoundRadius(0.14);
-            using (var face = Rgb(0.93, 0.945, 0.965)) cube.SetBoxColor(face);
-            using (var inner = Rgb(0.46, 0.52, 0.60)) cube.SetInnerColor(inner);
-            // Unlit: the scene's light made the faces turned from it dark grey and their labels unreadable. The bevels
-            // (darker for the corners) give the cube its shape instead.
-            void Style(Handle_Prs3d_ShadingAspect aspect, Quantity_Color color)
+            cube.SetBoxEdgeMinSize(3.5);
+            cube.SetBoxCornerMinSize(3.5);
+            cube.SetRoundRadius(0.08);
+            using (var face = CubeFace()) cube.SetBoxColor(face);
+            using (var inner = Rgb(0.10, 0.12, 0.16)) cube.SetInnerColor(inner);
+            static void Flat(Handle_Prs3d_ShadingAspect aspect, Quantity_Color color)
             {
                 aspect.SetColor(color);
                 using var fill = aspect.Aspect();
                 fill.SetShadingModel(Graphic3d_TypeOfShadingModel.Graphic3d_TypeOfShadingModel_Unlit);
             }
-            using (var sides = cube.BoxSideStyle()) using (var color = Rgb(0.93, 0.945, 0.965)) Style(sides, color);
-            using (var edges = cube.BoxEdgeStyle()) using (var color = Rgb(0.72, 0.78, 0.86)) Style(edges, color);
-            using (var corners = cube.BoxCornerStyle()) using (var color = Rgb(0.62, 0.69, 0.78)) Style(corners, color);
+            // The faces take the layer's light: 39 % of their colour from the ambient part and up to 69 % from the key
+            // light, so the top face (lit at 0.89) shows the colour itself, the front about 60 % and the right 40 % of it.
+            using (var sides = cube.BoxSideStyle())
+            using (var color = CubeFace())
+            using (var material = new Graphic3d_MaterialAspect())
+            using (var ambient = new Quantity_Color(color.Red() * 0.39, color.Green() * 0.39, color.Blue() * 0.39, Quantity_TypeOfColor.Quantity_TOC_RGB))
+            using (var diffuse = new Quantity_Color(color.Red() * 0.685, color.Green() * 0.685, color.Blue() * 0.685, Quantity_TypeOfColor.Quantity_TOC_RGB))
+            using (var black = new Quantity_Color(0, 0, 0, Quantity_TypeOfColor.Quantity_TOC_RGB))
+            {
+                material.SetMaterialType(Graphic3d_TypeOfMaterial.Graphic3d_MATERIAL_PHYSIC);
+                material.SetAmbientColor(ambient);
+                material.SetDiffuseColor(diffuse);
+                material.SetSpecularColor(black);
+                material.SetEmissiveColor(black);
+                sides.SetMaterial(material);
+                using var fill = sides.Aspect();
+                fill.SetShadingModel(Graphic3d_TypeOfShadingModel.Graphic3d_TypeOfShadingModel_Phong);
+            }
+            using (var edges = cube.BoxEdgeStyle()) using (var color = CubeOutline()) Flat(edges, color);
+            using (var corners = cube.BoxCornerStyle()) using (var color = CubeOutline()) Flat(corners, color);
+            using (var drawer = cube.Attributes())
+            using (var text = drawer.TextAspect())
+            using (var aspect = text.Aspect())
+                aspect.SetTextFontAspect(Font_FontAspect.Font_FontAspect_Bold);
+            // Thin axes without heads from the cube's lower corner, along its edges and a little past them, with their
+            // letters; its own datum aspect, since without one the cube borrows the context's grey axes and yellow letters.
+            cube.SetDrawAxes(true);
+            cube.SetAxesPadding(2.0);
+            cube.SetAxesRadius(0.9);
+            cube.SetAxesConeRadius(0.9);
+            cube.SetAxesSphereRadius(1.6);
+            using (var drawer = cube.Attributes())
+            using (var datum = Handle_Prs3d_DatumAspect.Create())
+            {
+                drawer.SetDatumAspect(datum);
+                void Axis(Prs3d_DatumParts part, Quantity_Color color)
+                {
+                    using (var shading = datum.ShadingAspect(part)) Flat(shading, color);
+                    using var label = datum.TextAspect(part);
+                    label.SetColor(color);
+                    label.SetHeight(12);
+                    label.SetFont("Segoe UI");
+                    using var labelAspect = label.Aspect();
+                    labelAspect.SetTextFontAspect(Font_FontAspect.Font_FontAspect_Bold);
+                }
+                using (var red = Rgb(1.0, 0.424, 0.463)) Axis(Prs3d_DatumParts.Prs3d_DatumParts_XAxis, red);        // #FF6C76
+                using (var green = Rgb(0.282, 0.839, 0.627)) Axis(Prs3d_DatumParts.Prs3d_DatumParts_YAxis, green);  // #48D6A0
+                using (var blue = Rgb(0.404, 0.651, 1.0)) Axis(Prs3d_DatumParts.Prs3d_DatumParts_ZAxis, blue);      // #67A6FF
+                using (var origin = datum.ShadingAspect(Prs3d_DatumParts.Prs3d_DatumParts_Origin))
+                using (var color = CubeOutline()) Flat(origin, color);
+            }
             cube.SynchronizeAspects();
-            // No axes of its own: OCCT draws them grey with yellow letters and longer than the cube; the labels and the
-            // scene's origin axes already say which way is which.
-            cube.SetDrawAxes(false);
             // The cube draws its highlight with the style's shading aspect, so the style must have one (without it the
             // first hover crashed in AIS_ViewCube).
             using (var hover = Handle_Prs3d_Drawer.Create())
             using (var shading = Handle_Prs3d_ShadingAspect.Create())
-            using (var blue = Rgb(0.33, 0.62, 1.0))
+            using (var color = CubeHover())
             {
                 hover.SetMethod(Aspect_TypeOfHighlightMethod.Aspect_TOHM_COLOR);
-                hover.SetColor(blue);
-                shading.SetColor(blue);
-                using (var fill = shading.Aspect()) fill.SetShadingModel(Graphic3d_TypeOfShadingModel.Graphic3d_TypeOfShadingModel_Unlit);
+                hover.SetColor(color);
+                Flat(shading, color);
                 hover.SetShadingAspect(shading);
                 cube.SetDynamicHilightAttributes(hover);
             }
+            cube.SetZLayer(ViewCubeLayer());
             using var offset = new NCollection_Vec2_int_(CubeOffset, CubeOffset);
             using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_TriedronPers,
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
@@ -276,11 +356,11 @@ public sealed partial class NativeViewer
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
             arrow.SetTransformPersistence(persistence);
             arrow.SetZLayer(ZLayerTopOsd);
-            using (var color = Rgb(0.96, 0.97, 1.0)) arrow.SetColor(color);
-            arrow.SetWidth(2.5);
+            using (var color = Rgb(0.95, 0.96, 1.0)) arrow.SetColor(color);
+            arrow.SetWidth(3.0);
             using var hover = Handle_Prs3d_Drawer.Create();
             hover.SetMethod(Aspect_TypeOfHighlightMethod.Aspect_TOHM_COLOR);
-            using (var color = Rgb(0.33, 0.62, 1.0)) hover.SetColor(color);
+            using (var color = CubeHover()) hover.SetColor(color);
             hover.SetZLayer(ZLayerTopOsd);
             arrow.SetDynamicHilightAttributes(hover);
             return arrow;
@@ -296,12 +376,12 @@ public sealed partial class NativeViewer
         // These setters update the cube in place. Displaying it anew (as before) also took away OCCT's highlight of the
         // face, edge or corner under the mouse, so the first part pointed at never lit up.
         viewCube.SetBoxTransparency(transparency);
-        // Dark labels on the light faces, a touch lighter while the cube rests.
-        using (var text = viewCubeHovered ? Rgb(0.12, 0.17, 0.26) : Rgb(0.20, 0.26, 0.36))
+        // Light labels on the dark faces, hovered or not; the cube only turns more opaque.
+        using (var text = CubeLabel())
             viewCube.SetTextColor(text);
         foreach (var arrow in Arrows())
         {
-            using var color = viewCubeHovered ? Rgb(0.98, 0.99, 1.0) : Rgb(0.80, 0.85, 0.92);
+            using var color = viewCubeHovered ? Rgb(1.0, 1.0, 1.0) : Rgb(0.95, 0.96, 1.0);
             arrow.SetColor(color);
             arrow.SetTransparency(transparency);
         }
