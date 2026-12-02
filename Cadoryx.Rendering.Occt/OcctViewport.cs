@@ -521,9 +521,16 @@ public sealed partial class OcctViewport : ICadViewport
             viewer.SetProjection(ViewerProjection.Axonometric);
             viewer.ShowTrihedron(ViewerTrihedronPosition.LeftLower,new(0.9,0.9,0.9),0.08);
             viewer.Rendering.SetProfile(new ViewerRenderProfile{Shading=ViewerShading.Phong});
+            // The key light follows the camera and comes from the upper left of it, about 33° off the line of sight
+            // (2026-12-03). It came from the upper right and mostly from above, so in the usual axonometric view the
+            // front faces took 6 % of it and showed almost black. Now the top, front and right faces read light, middle
+            // and dark, as on the view cube, and a face seen straight on shows its own colour: a light closer to the line
+            // of sight lit such a face white with the default material's strong highlight.
+            // Measured on this pipeline: with Phong shading a directional light's Intensity is not used, only its
+            // colour, so the key light is dimmed by its colour; the ambient light's Intensity is used.
             viewer.Rendering.ReplaceLightRig([
-                new(ViewerLightKind.Ambient,new(1,1,1)){Intensity=0.25},
-                new(ViewerLightKind.Directional,new(1,1,1)){Direction=new(-1,-2,-3),Intensity=1,Headlight=true}]);
+                new(ViewerLightKind.Ambient,new(1,1,1)){Intensity=1.2},
+                new(ViewerLightKind.Directional,new(0.8,0.8,0.8)){Direction=new(0.2,-0.5,-0.843),Intensity=1,Headlight=true}]);
         }
         catch{viewer?.Dispose();throw;}
     }
