@@ -5,88 +5,110 @@
   <Setter Property="Visibility" Value="Collapsed"/>
   <Style.Triggers><DataTrigger Binding="{Binding HasOccurrence}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
  </Style></UserControl.Style>
- <UserControl.Resources><Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
-  <Setter Property="StringFormat" Value="0.######"/>
- </Style></UserControl.Resources>
- <Expander Header="{I18N {x:Static r:LangKeys.InstancePlacement}}" IsExpanded="True" Margin="0,0,0,12">
-  <StackPanel Margin="8,8,8,10">
-   <TextBlock Text="{Binding InstanceNameLabel}"/>
-   <TextBox x:Name="OccurrenceNameInput" Text="{Binding InstanceName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,5"/>
-   <Button x:Name="RenameOccurrenceButton" Content="{Binding RenameOccurrenceLabel}" Command="{Binding RenameOccurrenceCommand}"
-           IsEnabled="{Binding CanMove}" Margin="0,0,0,8"/>
-   <TextBlock Text="{Binding DefinitionNameLabel}"/>
-   <TextBox x:Name="DefinitionNameInput" Text="{Binding DefinitionName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,5"/>
-   <TextBlock Text="{Binding DefinitionScope}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,5"/>
-   <Button x:Name="RenameDefinitionButton" Content="{Binding RenameDefinitionLabel}" Command="{Binding RenameDefinitionCommand}"
-           IsEnabled="{Binding CanRenameDefinition}" Margin="0,0,0,8"/>
-   <TextBlock Text="{Binding Context}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,10"/>
+ <UserControl.Resources>
+  <Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
+   <Setter Property="StringFormat" Value="0.######"/>
+  </Style>
+  <!-- 2026-12-02: the actions of a section are outlined and as wide as their text, one beside the other where they fit. -->
+  <Style TargetType="Button" BasedOn="{StaticResource PanelSecondaryButton}">
+   <Setter Property="Margin" Value="0,3,6,3"/>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value="0.75"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,2"/>
+  </Style>
+ </UserControl.Resources>
+ <Expander Header="{I18N {x:Static r:LangKeys.InstancePlacement}}" IsExpanded="True" Margin="0,4,0,0">
+  <StackPanel Margin="0,2,0,4">
+   <!-- The names: the box and its rename button on one row; the names are long ("instance name (this placement)"), so above. -->
+   <TextBlock Text="{Binding InstanceNameLabel}" Style="{StaticResource Caption}"/>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBox x:Name="OccurrenceNameInput" Text="{Binding InstanceName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+    <Button x:Name="RenameOccurrenceButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding RenameOccurrenceLabel}" Command="{Binding RenameOccurrenceCommand}"
+            IsEnabled="{Binding CanMove}"/>
+   </Grid>
+   <TextBlock Text="{Binding DefinitionNameLabel}" Style="{StaticResource Caption}"/>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBox x:Name="DefinitionNameInput" Text="{Binding DefinitionName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+    <Button x:Name="RenameDefinitionButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding RenameDefinitionLabel}" Command="{Binding RenameDefinitionCommand}"
+            IsEnabled="{Binding CanRenameDefinition}"/>
+   </Grid>
+   <TextBlock Text="{Binding DefinitionScope}" Style="{StaticResource PanelHint}"/>
+   <TextBlock Text="{Binding Context}" Style="{StaticResource PanelHint}"/>
    <StackPanel IsEnabled="{Binding CanMove}">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.OccurrenceDragHint}}" TextWrapping="Wrap" Opacity="0.68" Margin="0,0,0,10"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.LocalTranslation}}"/>
-    <UniformGrid Columns="3" Margin="0,4,0,10">
-     <mah:NumericUpDown x:Name="XInput" Value="{Binding X,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="X"/>
-     <mah:NumericUpDown Value="{Binding Y,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Y"/>
-     <mah:NumericUpDown Value="{Binding Z,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Z"/>
-    </UniformGrid>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.RotationAxis}}"/>
-    <UniformGrid Columns="3" Margin="0,4,0,10">
-     <mah:NumericUpDown Value="{Binding AxisX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="X"/>
-     <mah:NumericUpDown Value="{Binding AxisY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Y"/>
-     <mah:NumericUpDown Value="{Binding AxisZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Z"/>
-    </UniformGrid>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.InstanceRotationAngle}}"/>
-    <mah:NumericUpDown x:Name="AngleInput" Value="{Binding AngleDegrees,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,10"/>
-    <Button Content="{I18N {x:Static r:LangKeys.ApplyPlacement}}" Command="{Binding ApplyCommand}"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.OccurrenceDragHint}}" Style="{StaticResource PanelHint}"/>
+    <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{I18N {x:Static r:LangKeys.LocalTranslation}}">
+     <UniformGrid Columns="3">
+      <mah:NumericUpDown x:Name="XInput" Value="{Binding X,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="X" Margin="0,0,3,0"/>
+      <mah:NumericUpDown Value="{Binding Y,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Y" Margin="3,0"/>
+      <mah:NumericUpDown Value="{Binding Z,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Z" Margin="3,0,0,0"/>
+     </UniformGrid>
+    </HeaderedContentControl>
+    <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{I18N {x:Static r:LangKeys.RotationAxis}}">
+     <UniformGrid Columns="3">
+      <mah:NumericUpDown Value="{Binding AxisX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="X" Margin="0,0,3,0"/>
+      <mah:NumericUpDown Value="{Binding AxisY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Y" Margin="3,0"/>
+      <mah:NumericUpDown Value="{Binding AxisZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" ToolTip="Z" Margin="3,0,0,0"/>
+     </UniformGrid>
+    </HeaderedContentControl>
+    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.InstanceRotationAngle}}">
+     <mah:NumericUpDown x:Name="AngleInput" Value="{Binding AngleDegrees,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+    </HeaderedContentControl>
+    <Button Content="{I18N {x:Static r:LangKeys.ApplyPlacement}}" Command="{Binding ApplyCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"
+            Style="{StaticResource MaterialDesignRaisedButton}" Height="30" Padding="12,0"/>
    </StackPanel>
-   <Expander Header="{I18N {x:Static r:LangKeys.InstanceStructureActions}}" Margin="0,14,0,8">
-    <StackPanel Margin="8,8,8,10">
-   <TextBlock Text="{Binding NewAssemblyNameLabel}"/>
-   <TextBox Text="{Binding NewAssemblyName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6"/>
-   <Button x:Name="CreateAssemblyButton" Content="{Binding CreateAssemblyLabel}" Command="{Binding CreateAssemblyCommand}"
-           IsEnabled="{Binding CanMove}" Margin="0,0,0,10"/>
-   <TextBlock Text="{Binding DefinitionLabel}"/>
-   <ComboBox ItemsSource="{Binding Definitions}" SelectedItem="{Binding SelectedDefinition}" DisplayMemberPath="Name" Margin="0,4,0,8"/>
-   <Button x:Name="IndependentButton" Content="{Binding MakeIndependentLabel}" Command="{Binding MakeIndependentCommand}"
-           IsEnabled="{Binding CanMakeIndependent}" Margin="0,0,0,6"/>
-   <Button x:Name="IndependentPartButton" Content="{Binding MakePartIndependentLabel}" Command="{Binding MakePartIndependentCommand}"
-           IsEnabled="{Binding CanMakePartIndependent}" Margin="0,0,0,6"/>
-   <Button x:Name="InsertButton" Content="{Binding InsertLabel}" Command="{Binding InsertCommand}"
-           IsEnabled="{Binding CanInsertChild}" Margin="0,0,0,6"/>
-   <UniformGrid Columns="2" Margin="0,0,0,8">
-    <Button Content="{Binding ReplaceLabel}" Command="{Binding ReplaceCommand}" IsEnabled="{Binding CanMove}" Margin="0,0,3,0"/>
-    <Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanMove}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <TextBlock Text="{Binding DestinationLabel}"/>
-   <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding SelectedParent}" DisplayMemberPath="Name" Margin="0,4,0,6"/>
-   <Button x:Name="ReparentButton" Content="{Binding ReparentLabel}" Command="{Binding ReparentCommand}" IsEnabled="{Binding CanMove}"/>
+   <Expander Header="{I18N {x:Static r:LangKeys.InstanceStructureActions}}" Margin="0,8,0,0">
+    <StackPanel Margin="0,2,0,4">
+     <TextBlock Text="{Binding NewAssemblyNameLabel}" Style="{StaticResource Caption}"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBox Text="{Binding NewAssemblyName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+      <Button x:Name="CreateAssemblyButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding CreateAssemblyLabel}" Command="{Binding CreateAssemblyCommand}"
+              IsEnabled="{Binding CanMove}"/>
+     </Grid>
+     <TextBlock Text="{Binding DefinitionLabel}" Style="{StaticResource Caption}"/>
+     <ComboBox ItemsSource="{Binding Definitions}" SelectedItem="{Binding SelectedDefinition}" DisplayMemberPath="Name"/>
+     <WrapPanel Margin="0,2,0,0">
+      <Button x:Name="IndependentButton" Content="{Binding MakeIndependentLabel}" Command="{Binding MakeIndependentCommand}" IsEnabled="{Binding CanMakeIndependent}"/>
+      <Button x:Name="IndependentPartButton" Content="{Binding MakePartIndependentLabel}" Command="{Binding MakePartIndependentCommand}" IsEnabled="{Binding CanMakePartIndependent}"/>
+      <Button x:Name="InsertButton" Content="{Binding InsertLabel}" Command="{Binding InsertCommand}" IsEnabled="{Binding CanInsertChild}"/>
+      <Button Content="{Binding ReplaceLabel}" Command="{Binding ReplaceCommand}" IsEnabled="{Binding CanMove}"/>
+      <Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanMove}"/>
+     </WrapPanel>
+     <TextBlock Text="{Binding DestinationLabel}" Style="{StaticResource Caption}"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding SelectedParent}" DisplayMemberPath="Name" VerticalAlignment="Center"/>
+      <Button x:Name="ReparentButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ReparentLabel}" Command="{Binding ReparentCommand}" IsEnabled="{Binding CanMove}"/>
+     </Grid>
     </StackPanel>
    </Expander>
-   <Expander Header="{I18N {x:Static r:LangKeys.ExternalPartActions}}" Margin="0,0,0,8">
-    <StackPanel Margin="8,8,8,10">
-   <TextBlock Text="{Binding ExternalSourceLabel}"/>
-   <TextBox x:Name="ExternalSourceInput" Text="{Binding ExternalSourcePath,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,6"/>
-   <UniformGrid Columns="2" Margin="0,0,0,6">
-    <Button Content="{Binding ExternalBrowseLabel}" Command="{Binding BrowseExternalCommand}" Margin="0,0,3,0"/>
-    <Button x:Name="InspectExternalButton" Content="{Binding ExternalInspectLabel}" Command="{Binding InspectExternalCommand}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <ComboBox ItemsSource="{Binding ExternalSourceParts}" SelectedItem="{Binding SelectedExternalPart}"
-             DisplayMemberPath="Name" Margin="0,0,0,6"/>
-   <Button x:Name="LinkExternalButton" Content="{Binding ExternalLinkLabel}" Command="{Binding LinkExternalCommand}"
-           IsEnabled="{Binding CanLinkExternal}" Margin="0,0,0,6"/>
-   <TextBlock Text="{Binding ExternalStatus}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,6"/>
-   <UniformGrid Columns="3" IsEnabled="{Binding HasExternalLink}">
-    <Button Content="{Binding ExternalCheckLabel}" Command="{Binding CheckExternalCommand}"/>
-    <Button x:Name="RefreshExternalButton" Content="{Binding ExternalRefreshLabel}" Command="{Binding RefreshExternalCommand}"/>
-    <Button Content="{Binding ExternalDetachLabel}" Command="{Binding DetachExternalCommand}"/>
-   </UniformGrid>
-   <UniformGrid Columns="2" Margin="0,6,0,4">
-    <Button Content="{Binding ExternalPreviewLabel}" Command="{Binding PreviewExternalCommand}" Margin="0,0,3,0"/>
-    <Button Content="{Binding ExternalRelocateLabel}" Command="{Binding RelocateExternalCommand}"
-            IsEnabled="{Binding HasExternalLink}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <ListBox ItemsSource="{Binding DependencyRows}" MaxHeight="110"/>
-   <Button x:Name="PruneUnusedButton" Content="{Binding PruneUnusedLabel}" Command="{Binding PruneUnusedCommand}"
-           IsEnabled="{Binding CanPruneUnused}" Margin="0,10,0,0"/>
+   <Expander Header="{I18N {x:Static r:LangKeys.ExternalPartActions}}">
+    <StackPanel Margin="0,2,0,4">
+     <TextBlock Text="{Binding ExternalSourceLabel}" Style="{StaticResource Caption}"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBox x:Name="ExternalSourceInput" Text="{Binding ExternalSourcePath,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Margin="6,0,0,0" Content="{Binding ExternalBrowseLabel}" Command="{Binding BrowseExternalCommand}"/>
+     </Grid>
+     <Grid Margin="0,4,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <ComboBox ItemsSource="{Binding ExternalSourceParts}" SelectedItem="{Binding SelectedExternalPart}" DisplayMemberPath="Name" VerticalAlignment="Center"/>
+      <Button x:Name="InspectExternalButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ExternalInspectLabel}" Command="{Binding InspectExternalCommand}"/>
+     </Grid>
+     <Button x:Name="LinkExternalButton" HorizontalAlignment="Left" Content="{Binding ExternalLinkLabel}" Command="{Binding LinkExternalCommand}" IsEnabled="{Binding CanLinkExternal}"/>
+     <TextBlock Text="{Binding ExternalStatus}" Style="{StaticResource PanelHint}"/>
+     <WrapPanel IsEnabled="{Binding HasExternalLink}">
+      <Button Content="{Binding ExternalCheckLabel}" Command="{Binding CheckExternalCommand}"/>
+      <Button x:Name="RefreshExternalButton" Content="{Binding ExternalRefreshLabel}" Command="{Binding RefreshExternalCommand}"/>
+      <Button Content="{Binding ExternalDetachLabel}" Command="{Binding DetachExternalCommand}"/>
+      <Button Content="{Binding ExternalRelocateLabel}" Command="{Binding RelocateExternalCommand}"/>
+     </WrapPanel>
+     <Button HorizontalAlignment="Left" Content="{Binding ExternalPreviewLabel}" Command="{Binding PreviewExternalCommand}"/>
+     <ListBox ItemsSource="{Binding DependencyRows}" MaxHeight="110"/>
+     <Button x:Name="PruneUnusedButton" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{Binding PruneUnusedLabel}" Command="{Binding PruneUnusedCommand}"
+             IsEnabled="{Binding CanPruneUnused}"/>
     </StackPanel>
    </Expander>
   </StackPanel>

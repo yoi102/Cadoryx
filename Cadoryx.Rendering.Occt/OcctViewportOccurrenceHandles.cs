@@ -55,7 +55,7 @@ public sealed partial class OcctViewport
     /// </summary>
     private bool UpdateHandleHover(int x,int y)
     {
-        if(dragOccurrence is not null||draggingSolidHandle is not null)return false;
+        if(HandlesPaused||dragOccurrence is not null||draggingSolidHandle is not null)return false;
         var (ball,part)=HandleAt(x,y);
         bool changed=SetSolidHandleHover(ball);
         if(transformGizmo is {} gizmo&&gizmo.Hovered!=part){gizmo.SetHovered(part);changed=true;}
@@ -77,18 +77,29 @@ public sealed partial class OcctViewport
 
     /// <param name="orientation">The gizmo's axes in world coordinates; when null, the focus presentation's world rotation.
     /// A body moved on its own keeps its turn in its recipe, so the caller passes that orientation.</param>
+    /// <remarks>
+    /// The old handles go and the new ones come in one frame (a frame without them made the gizmo blink on every refresh,
+    /// and a commit refreshes it several times), and a move gizmo for the same target is kept and only placed and turned
+    /// anew (2026-12-02).
+    /// </remarks>
     public void SetOccurrenceHandles(OccurrencePath? path,BodyId? focusBody=null,bool allowScale=false,bool bodyOnly=false,Quaterniond? orientation=null)
     {
         if(dragOccurrence is not null)FinishOccurrenceHandle(false);
-        ClearOccurrenceHandles();
+        var kept=transformGizmo is not null&&GizmoMode==OccurrenceGizmoMode.Move&&path is not null&&path.Equals(handleOccurrence)&&
+            focusBody==occurrenceFocusBody&&allowScale==occurrenceAllowScale&&bodyOnly==occurrenceBodyOnly&&transformGizmo.Scale==HandleScale?transformGizmo:null;
+        bool had=transformGizmo is not null||occurrenceManipulator is not null;
+        if(kept is not null)transformGizmo=null; // Not disposed with the rest; placed below or disposed if it has no target.
+        try{ClearOccurrenceHandles(redraw:false);}
+        catch{kept?.Dispose();throw;}
         occurrenceFocusBody=focusBody;occurrenceAllowScale=allowScale;occurrenceBodyOnly=bodyOnly;occurrenceOrientation=orientation;
         if(!allowScale&&GizmoMode==OccurrenceGizmoMode.Scale)GizmoMode=OccurrenceGizmoMode.Move;
-        if(path is null||constructing||assemblyDatumSelection is not null||selectionKind is not null)return;
+        void Gone(){kept?.Dispose();if(had)viewer.Redraw();}
+        if(path is null||constructing||assemblyDatumSelection is not null||selectionKind is not null){Gone();return;}
         var selected=entries.Values.Where(e=>bodyOnly?e.Item.Path.Equals(path)&&e.Item.BodyId==focusBody:
             OccurrenceDrag.Contains(path,e.Item.Path)).Select(e=>e.Item).ToArray();
-        if(selected.Length==0)return;
+        if(selected.Length==0){Gone();return;}
         var finite=selected.Where(i=>SceneEnvelope.PresentationBounds(i) is not null).ToArray();
-        if(finite.Length==0)return;
+        if(finite.Length==0){Gone();return;}
         var focus=finite.FirstOrDefault(i=>i.BodyId==focusBody)??
             finite.OrderByDescending(i=>{var b=SceneEnvelope.PresentationBounds(i)!.Value;return (b.Max-b.Min).Length;}).First();
         var bounds=SceneEnvelope.Measure([focus])!.Value;
@@ -97,8 +108,14 @@ public sealed partial class OcctViewport
         {
             occurrenceGizmoPresentation=entries[(focus.Path,focus.BodyId)].Presentation;
             // The gizmo takes the orientation of the occurrence it moves, so it stays on the part's own axes.
-            if(GizmoMode==OccurrenceGizmoMode.Move)
-                transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z),GizmoFrame.From(orientation??focus.WorldTransform.Rotation),HandleScale);
+            var frame=GizmoFrame.From(orientation??focus.WorldTransform.Rotation);
+            if(kept is not null)
+            {
+                transformGizmo=kept;kept=null;
+                transformGizmo.SetCenter(new(center.X,center.Y,center.Z));transformGizmo.SetFrame(frame);transformGizmo.SetHovered(null);
+            }
+            else if(GizmoMode==OccurrenceGizmoMode.Move)
+            {transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z),frame,HandleScale);TransformGizmosBuilt++;}
             else
             {
                 occurrenceManipulator=occurrenceGizmoPresentation.CreateManipulator(new()
@@ -118,10 +135,10 @@ public sealed partial class OcctViewport
             }
             handleOccurrence=path;viewer.Redraw();
         }
-        catch{ClearOccurrenceHandles();throw;}
+        catch{kept?.Dispose();ClearOccurrenceHandles();throw;}
     }
 
-    private void ClearOccurrenceHandles()
+    private void ClearOccurrenceHandles(bool redraw=true)
     {
         bool hadHandles=occurrenceManipulator is not null||transformGizmo is not null;
         Exception? failure=null;
@@ -130,7 +147,7 @@ public sealed partial class OcctViewport
         DisposeOwnedResource(occurrenceManipulator,ref failure);occurrenceManipulator=null;
         DisposeOwnedResource(transformGizmo,ref failure);transformGizmo=null;occurrenceGizmoPresentation=null;
         handleOccurrence=null;occurrenceFocusBody=null;occurrenceOrientation=null;
-        if(hadHandles&&!disposed)RunCleanup(viewer.Redraw,ref failure);
+        if(redraw&&hadHandles&&!disposed){HandleClearRedraws++;RunCleanup(viewer.Redraw,ref failure);}
         ThrowCleanupFailure(failure);
     }
 
@@ -144,7 +161,7 @@ public sealed partial class OcctViewport
 
     private bool TryStartOccurrenceHandle(int x,int y)
     {
-        if(handleOccurrence is not {} path)return false;
+        if(HandlesPaused||handleOccurrence is not {} path)return false;
         if(transformGizmo is {} transform)
         {
             if(transform.Hit(x,y) is not {} part)return false;

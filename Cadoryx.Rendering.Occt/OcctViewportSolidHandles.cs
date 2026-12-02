@@ -28,11 +28,16 @@ public sealed partial class OcctViewport
         (h.Shape.GetBoundingBox().Maximum.X-h.Shape.GetBoundingBox().Minimum.X)*
         PixelsPerMillimeter(h.Handle.WorldPoint)/2).ToArray();
 
+    /// <summary>
+    /// The size balls of the recipe. The old balls go and the new ones come in one frame: a frame without them between made
+    /// them blink on every refresh, and a commit refreshes them several times (2026-12-02).
+    /// </summary>
     public void SetSolidHandles(GeometryRecipe? recipe,RigidTransform3d occurrence)
     {
-        ClearSolidHandles();
+        bool had=solidHandles.Count>0;
+        ClearSolidHandles(redraw:false);
         solidHandleRecipe=recipe;solidHandleOccurrence=occurrence;
-        if(recipe is null)return;
+        if(recipe is null){if(had)viewer.Redraw();return;}
         var handles=SolidDimensionHandles.Describe(recipe,occurrence);
         try
         {
@@ -61,14 +66,23 @@ public sealed partial class OcctViewport
         catch{ClearSolidHandles();throw;}
     }
 
-    private void ClearSolidHandles()
+    private void ClearSolidHandles(bool redraw=true)
     {
-        Exception? failure=null;
+        Exception? failure=null;int solidHandleCount=solidHandles.Count;
         foreach(var (_,shape,presentation) in solidHandles){DisposeOwnedResource(presentation,ref failure);DisposeOwnedResource(shape,ref failure);}
         solidHandles.Clear();solidHandleRecipe=null;hoveredSolidHandle=-1;
-        if(!disposed)RunCleanup(viewer.Redraw,ref failure);
+        if(redraw&&!disposed){if(solidHandleCount>0)HandleClearRedraws++;RunCleanup(viewer.Redraw,ref failure);}
         ThrowCleanupFailure(failure);
     }
+    /// <summary>Frames drawn with the size balls or the gizmo just taken away; a refresh that keeps them draws none.</summary>
+    public int HandleClearRedraws {get;private set;}
+    /// <summary>How many move gizmos this view has made; a refresh for the same part keeps its gizmo.</summary>
+    public int TransformGizmosBuilt {get;private set;}
+    /// <summary>
+    /// While the view's own drag is being committed, the handles stay as they are and cannot be grabbed: the refreshes of
+    /// the commit (new scene, new selection) took them away and brought them back, and they blinked (2026-12-02).
+    /// </summary>
+    public bool HandlesPaused {get;set;}
     public void UpdateSolidHandlePositions(GeometryRecipe? recipe,RigidTransform3d occurrence)
     {
         if(recipe is null||solidHandles.Count==0)return;
@@ -138,6 +152,7 @@ public sealed partial class OcctViewport
 
     private bool TryStartSolidHandle(int x,int y,bool onBall)
     {
+        if(HandlesPaused)return false;
         int index=SolidHandleAt(x,y,onBall);
         if(index<0)return false;
         var handle=solidHandles[index].Handle;

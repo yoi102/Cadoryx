@@ -6,7 +6,7 @@ public sealed partial class NativeViewer
 {
     private Handle_AIS_ViewCube? viewCube;
     private Handle_AIS_Shape? viewCubeLeftArrow, viewCubeRightArrow;
-    private double viewCubeIdleTransparency = 0.3;
+    private double viewCubeIdleTransparency = 0.08;
     private bool viewCubeHovered;
 
     private static V3d_TypeOfOrientation ToOrientation(ViewerProjection projection) => projection switch
@@ -127,8 +127,16 @@ public sealed partial class NativeViewer
         EnsureThread();
         if (viewCubeHovered == hovered) return;
         viewCubeHovered = hovered;
+        // Leaving the cube takes its part's highlight away too (the detection above the model may not run again).
+        if (!hovered) context.ClearDetected(false);
         ApplyViewCubeHover();
     }
+
+    /// <summary>
+    /// Draws the highlight of the cube part under the mouse. <see cref="HitViewCubeControl"/> detects it without drawing,
+    /// and nothing drew it afterwards, so the cube never showed which face, edge or corner a click would take (2026-12-02).
+    /// </summary>
+    public void ShowViewCubeHighlight() { EnsureThread(); view.RedrawImmediate(); }
 
     public ViewerCubeOrientation? HitViewCube(int x, int y) => HitViewCubeControl(x, y)?.Orientation;
 
@@ -168,25 +176,58 @@ public sealed partial class NativeViewer
         if (viewCubeRightArrow is not null) yield return viewCubeRightArrow;
     }
 
+    // 2026-12-02 ("ViewCube的太丑了"): the cube was 44 px of flat grey with grey labels (one face's label could not be read),
+    // and the roll arrows were short broken strokes. Now it is larger, its faces are light and evenly lit so every label
+    // reads, the edge and corner bands (each an oblique view to click) are a darker bevel, the part under the mouse lights
+    // up blue, and the roll arrows are smooth arcs round the cube's corner.
+    private const double CubeSize = 54.0;
+    private const int CubeOffset = 92;
+    private static Quantity_Color Rgb(double r, double g, double b) => new(r, g, b, Quantity_TypeOfColor.Quantity_TOC_RGB);
+
     private static Handle_AIS_ViewCube MakeViewCube()
     {
         var cube = Handle_AIS_ViewCube.Create();
         try
         {
             cube.SetAutoStartAnimation(false);
-            cube.SetSize(44.0);
-            cube.SetDrawAxes(false);
-            // Flat, quiet cube: one face color, thin edge/corner bands instead of wide chamfers.
-            // Edges and corners stay drawn and selectable so the 20 oblique orientations remain clickable;
-            // the minimum sizes keep those bands wide enough to hit.
-            cube.SetBoxFacetExtension(3.0);
+            cube.SetSize(CubeSize);
+            // Wide enough bevels to aim at the 20 oblique views; rounded so the cube reads as an object, not a box outline.
+            cube.SetBoxFacetExtension(7.0);
             cube.SetBoxEdgeGap(0.0);
-            cube.SetBoxEdgeMinSize(3.0);
-            cube.SetBoxCornerMinSize(3.0);
-            cube.SetRoundRadius(0.06);
-            using (var face = new Quantity_Color(0.76, 0.80, 0.86, Quantity_TypeOfColor.Quantity_TOC_RGB)) cube.SetBoxColor(face);
-            using (var inner = new Quantity_Color(0.58, 0.62, 0.69, Quantity_TypeOfColor.Quantity_TOC_RGB)) cube.SetInnerColor(inner);
-            using var offset = new NCollection_Vec2_int_(82, 82);
+            cube.SetBoxEdgeMinSize(4.0);
+            cube.SetBoxCornerMinSize(4.0);
+            cube.SetRoundRadius(0.14);
+            using (var face = Rgb(0.93, 0.945, 0.965)) cube.SetBoxColor(face);
+            using (var inner = Rgb(0.46, 0.52, 0.60)) cube.SetInnerColor(inner);
+            // Unlit: the scene's light made the faces turned from it dark grey and their labels unreadable. The bevels
+            // (darker for the corners) give the cube its shape instead.
+            void Style(Handle_Prs3d_ShadingAspect aspect, Quantity_Color color)
+            {
+                aspect.SetColor(color);
+                using var fill = aspect.Aspect();
+                fill.SetShadingModel(Graphic3d_TypeOfShadingModel.Graphic3d_TypeOfShadingModel_Unlit);
+            }
+            using (var sides = cube.BoxSideStyle()) using (var color = Rgb(0.93, 0.945, 0.965)) Style(sides, color);
+            using (var edges = cube.BoxEdgeStyle()) using (var color = Rgb(0.72, 0.78, 0.86)) Style(edges, color);
+            using (var corners = cube.BoxCornerStyle()) using (var color = Rgb(0.62, 0.69, 0.78)) Style(corners, color);
+            cube.SynchronizeAspects();
+            // No axes of its own: OCCT draws them grey with yellow letters and longer than the cube; the labels and the
+            // scene's origin axes already say which way is which.
+            cube.SetDrawAxes(false);
+            // The cube draws its highlight with the style's shading aspect, so the style must have one (without it the
+            // first hover crashed in AIS_ViewCube).
+            using (var hover = Handle_Prs3d_Drawer.Create())
+            using (var shading = Handle_Prs3d_ShadingAspect.Create())
+            using (var blue = Rgb(0.33, 0.62, 1.0))
+            {
+                hover.SetMethod(Aspect_TypeOfHighlightMethod.Aspect_TOHM_COLOR);
+                hover.SetColor(blue);
+                shading.SetColor(blue);
+                using (var fill = shading.Aspect()) fill.SetShadingModel(Graphic3d_TypeOfShadingModel.Graphic3d_TypeOfShadingModel_Unlit);
+                hover.SetShadingAspect(shading);
+                cube.SetDynamicHilightAttributes(hover);
+            }
+            using var offset = new NCollection_Vec2_int_(CubeOffset, CubeOffset);
             using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_TriedronPers,
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
             cube.SetTransformPersistence(persistence);
@@ -195,45 +236,51 @@ public sealed partial class NativeViewer
         catch { cube?.Dispose(); throw; }
     }
 
+    // A smooth arc round the cube's upper right corner (centered on the cube, outside it), with its head at the far end:
+    // the left one turns the view counterclockwise from above the corner, the right one clockwise from beside it.
     private static Handle_AIS_Shape MakeViewCubeRollArrow(bool left)
     {
-        const double radius = 20.0;
-        double cx = left ? 12.0 : 35.0, cy = left ? 30.0 : 10.0;
-        double start = (left ? 30.0 : 65.0) * Math.PI / 180.0, sweep = (left ? 45.0 : -45.0) * Math.PI / 180.0;
-        (double X, double Y) Point(double angle) => (cx + radius * Math.Cos(angle), cy + radius * Math.Sin(angle));
+        double radius = CubeSize * 0.92;
+        double from = (left ? 52.0 : 38.0) * Math.PI / 180.0, to = (left ? 86.0 : 4.0) * Math.PI / 180.0;
         using var builder = new TopoDS_Builder();
         using var compound = new TopoDS_Compound();
         builder.MakeCompound(compound);
         using var root = new TopoDS_Shape(compound);
+        using (var origin = new gp_Pnt(0, 0, 0))
+        using (var normal = new gp_Dir(0, 0, 1))
+        using (var start = new gp_Dir(1, 0, 0))
+        using (var frame = new gp_Ax2(origin, normal, start))
+        using (var circle = new gp_Circ(frame, radius))
+        using (var arc = new BRepBuilderAPI_MakeEdge(circle, Math.Min(from, to), Math.Max(from, to)))
+        using (var edge = arc.Edge())
+            builder.Add(root, edge);
+        (double X, double Y) Point(double angle) => (radius * Math.Cos(angle), radius * Math.Sin(angle));
+        var tip = Point(to);
+        // The head points along the arc's direction of travel at its end.
+        double sign = to > from ? 1.0 : -1.0;
+        double tx = -Math.Sin(to) * sign, ty = Math.Cos(to) * sign, nx = -ty, ny = tx;
         void Edge((double X, double Y) a, (double X, double Y) b)
         {
-            using var from = new gp_Pnt(a.X, a.Y, 0); using var to = new gp_Pnt(b.X, b.Y, 0);
-            using var maker = new BRepBuilderAPI_MakeEdge(from, to);
+            using var p = new gp_Pnt(a.X, a.Y, 0); using var q = new gp_Pnt(b.X, b.Y, 0);
+            using var maker = new BRepBuilderAPI_MakeEdge(p, q);
             using var edge = maker.Edge();
             builder.Add(root, edge);
         }
-        for (int index = 0; index < 22; index++)
-            Edge(Point(start + sweep * index / 22.0), Point(start + sweep * (index + 1) / 22.0));
-        double end = start + sweep;
-        var tip = Point(end);
-        double sign = left ? 1.0 : -1.0;
-        double tx = -Math.Sin(end) * sign, ty = Math.Cos(end) * sign;
-        double nx = -ty, ny = tx;
-        Edge(tip, (tip.X - 8.0 * tx + 4.0 * nx, tip.Y - 8.0 * ty + 4.0 * ny));
-        Edge(tip, (tip.X - 8.0 * tx - 4.0 * nx, tip.Y - 8.0 * ty - 4.0 * ny));
+        Edge(tip, (tip.X - 9.0 * tx + 5.0 * nx, tip.Y - 9.0 * ty + 5.0 * ny));
+        Edge(tip, (tip.X - 9.0 * tx - 5.0 * nx, tip.Y - 9.0 * ty - 5.0 * ny));
         var arrow = Handle_AIS_Shape.Create(root);
         try
         {
-            using var offset = new NCollection_Vec2_int_(82, 82);
+            using var offset = new NCollection_Vec2_int_(CubeOffset, CubeOffset);
             using var persistence = Handle_Graphic3d_TransformPers.Create(Graphic3d_TransModeFlags.Graphic3d_TMF_2d,
                 Aspect_TypeOfTriedronPosition.Aspect_TOTP_RIGHT_UPPER, offset);
             arrow.SetTransformPersistence(persistence);
             arrow.SetZLayer(ZLayerTopOsd);
-            using (var color = new Quantity_Color(0.96, 0.97, 1.0, Quantity_TypeOfColor.Quantity_TOC_RGB)) arrow.SetColor(color);
-            arrow.SetWidth(3.0);
+            using (var color = Rgb(0.96, 0.97, 1.0)) arrow.SetColor(color);
+            arrow.SetWidth(2.5);
             using var hover = Handle_Prs3d_Drawer.Create();
             hover.SetMethod(Aspect_TypeOfHighlightMethod.Aspect_TOHM_COLOR);
-            using (var color = new Quantity_Color(1.0, 0.72, 0.12, Quantity_TypeOfColor.Quantity_TOC_RGB)) hover.SetColor(color);
+            using (var color = Rgb(0.33, 0.62, 1.0)) hover.SetColor(color);
             hover.SetZLayer(ZLayerTopOsd);
             arrow.SetDynamicHilightAttributes(hover);
             return arrow;
@@ -244,21 +291,22 @@ public sealed partial class NativeViewer
     private void ApplyViewCubeHover()
     {
         if (viewCube is null) return;
-        double transparency = viewCubeHovered ? 0.0 : viewCubeIdleTransparency;
+        // Never quite opaque: drawn opaque, the faces covered part of their own labels.
+        double transparency = viewCubeHovered ? 0.02 : Math.Max(0.02, viewCubeIdleTransparency);
+        // These setters update the cube in place. Displaying it anew (as before) also took away OCCT's highlight of the
+        // face, edge or corner under the mouse, so the first part pointed at never lit up.
         viewCube.SetBoxTransparency(transparency);
-        using (var text = viewCubeHovered ? new Quantity_Color(0.10, 0.16, 0.24, Quantity_TypeOfColor.Quantity_TOC_RGB)
-                   : new Quantity_Color(0.30, 0.35, 0.42, Quantity_TypeOfColor.Quantity_TOC_RGB))
+        // Dark labels on the light faces, a touch lighter while the cube rests.
+        using (var text = viewCubeHovered ? Rgb(0.12, 0.17, 0.26) : Rgb(0.20, 0.26, 0.36))
             viewCube.SetTextColor(text);
         foreach (var arrow in Arrows())
         {
-            using var color = viewCubeHovered ? new Quantity_Color(0.96, 0.97, 1.0, Quantity_TypeOfColor.Quantity_TOC_RGB)
-                : new Quantity_Color(0.63, 0.68, 0.75, Quantity_TypeOfColor.Quantity_TOC_RGB);
+            using var color = viewCubeHovered ? Rgb(0.98, 0.99, 1.0) : Rgb(0.80, 0.85, 0.92);
             arrow.SetColor(color);
             arrow.SetTransparency(transparency);
         }
         using var cube = viewCube.Share();
         if (!context.IsDisplayed(cube.AsAIS_InteractiveObject())) return;
-        context.Redisplay(cube.AsAIS_InteractiveObject(), false);
         foreach (var arrow in Arrows())
         {
             using var item = arrow.Share();

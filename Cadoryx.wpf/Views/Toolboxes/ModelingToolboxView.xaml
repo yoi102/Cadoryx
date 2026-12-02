@@ -5,42 +5,33 @@
              xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+             xmlns:c="clr-namespace:Cadoryx.wpf.Converters"
              xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ModelingToolboxViewModel}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <DataTemplate x:Key="HoleChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,1" /></DataTemplate>
+        <Style x:Key="HoleGroup" TargetType="TextBlock" BasedOn="{StaticResource PanelHint}"><Setter Property="Margin" Value="0,6,0,2" /></Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="12">
-            <!-- The dock header already names the panel ("Modeling parameters"); no second heading here. -->
+        <!-- 2026-12-02: one row per value (name left, field right, names one width), the actions in one row, every option group
+             a thin section. The dock header already names the panel ("Modeling parameters"); no second heading here. -->
+        <StackPanel Margin="10,8" Grid.IsSharedSizeScope="True">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Document}" Value="{x:Null}">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
 
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Document}" Value="{x:Null}">
-                                <Setter Property="IsEnabled" Value="False" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
-
-                <Expander Header="{I18N {x:Static r:LangKeys.CreationTarget}}" Margin="0,0,0,12">
-                    <StackPanel IsEnabled="{Binding Document.IsCreating}" Margin="8,8,8,10">
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.TargetPart}}"/>
-                        <ComboBox ItemsSource="{Binding Document.TargetParts}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedTargetPart,Mode=TwoWay}" Margin="0,4,0,8"/>
-                        <TextBlock Text="{Binding Document.TargetPartHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"/>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.Layer}}"/>
-                        <ComboBox ItemsSource="{Binding Document.CreationLayers}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedCreationLayer,Mode=TwoWay}" Margin="0,4,0,8"/>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.Material}}"/>
-                        <ComboBox ItemsSource="{Binding Document.CreationMaterials}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedCreationMaterial,Mode=TwoWay}" Margin="0,4,0,8"/>
-                        <Button Content="{I18N {x:Static r:LangKeys.NoMaterial}}" Command="{Binding Document.ClearCreationMaterialCommand}"/>
-                    </StackPanel>
-                </Expander>
-                <ComboBox x:Name="ModelingToolInput" SelectedValue="{Binding Document.ToolKind}"
-                          SelectedValuePath="Tag"
-                          Margin="0,0,0,8">
+            <!-- The tool and drawing it in the view: one row. -->
+            <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <ComboBox x:Name="ModelingToolInput" SelectedValue="{Binding Document.ToolKind}" SelectedValuePath="Tag" VerticalAlignment="Center">
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Box}}" Tag="Box" />
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Cylinder}}" Tag="Cylinder" />
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.Sphere}}" Tag="Sphere" />
@@ -50,208 +41,181 @@
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.PolygonExtrude}}" Tag="Extrude" />
                     <ComboBoxItem Content="{I18N {x:Static r:LangKeys.PolygonRevolve}}" Tag="Revolve" />
                 </ComboBox>
+                <Button x:Name="ModelingDrawButton" Grid.Column="1" Margin="8,0,0,0" Padding="12,0" Height="32"
+                        Content="{Binding Document.ViewportDrawingLabel}" Command="{Binding Document.BeginViewportConstructionCommand}" />
+            </Grid>
+            <TextBlock Text="{Binding Document.ViewportDrawingHint}" Style="{StaticResource PanelHint}" />
 
-                <Button Content="{Binding Document.ViewportDrawingLabel}" Command="{Binding Document.BeginViewportConstructionCommand}" Margin="0,0,0,8" />
-                <TextBlock Text="{Binding Document.ViewportDrawingHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8" />
-
-                <StackPanel>
-                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.IsProfileTool}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                    <StackPanel IsEnabled="{Binding Document.IsCreating}">
-                        <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
-                        <ComboBox x:Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" DisplayMemberPath="Label" SelectedValuePath="Key"
-                                  SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,0,0,8"/>
-                        <!-- Extrusion options: draft angle of the side faces and a thin wall instead of a solid. -->
-                        <Grid Margin="0,0,0,8">
-                            <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
-                                <DataTrigger Binding="{Binding Document.ToolKind}" Value="Extrude"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                            </Style.Triggers></Style></Grid.Style>
-                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{I18N {x:Static r:LangKeys.DraftAngleDegrees}}"/>
-                                <mah:NumericUpDown x:Name="ExtrusionDraftInput" Minimum="-89" Maximum="89" Interval="1" Value="{Binding Document.ExtrusionDraftDegrees}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="{I18N {x:Static r:LangKeys.ThinWallThickness}}"/>
-                                <mah:NumericUpDown x:Name="ExtrusionThinInput" Minimum="0" Maximum="10000" Interval="0.5" Value="{Binding Document.ExtrusionThinWall}"/>
-                            </StackPanel>
-                        </Grid>
-                        <CheckBox Content="{I18N {x:Static r:LangKeys.AssociateSketch}}" IsChecked="{Binding Document.UseLinkedSketch}" IsEnabled="{Binding Document.CanChangeSketchAssociation}" Margin="0,0,0,6"/>
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.SourceSketchLoop}}"/>
-                        <ComboBox x:Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}" DisplayMemberPath="Label" IsEnabled="{Binding Document.CanChooseSketchProfile}" Margin="0,4,0,8"/>
-                        <Expander x:Name="ProfileRegionsExpander" Header="{I18N {x:Static r:LangKeys.ProfileRegions}}" IsEnabled="{Binding Document.CanChooseSketchHoles}" Margin="0,0,0,10">
-                         <StackPanel Margin="8,8,8,10">
-                            <Button x:Name="AutoNestRegionsButton" Content="{I18N {x:Static r:LangKeys.AutoNestRegions}}"
-                                    Command="{Binding Document.AutoNestSketchRegionsCommand}" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding Document.AutoNestStatus}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchCircularHoles}}" Margin="0,0,0,4"/>
+            <!-- Extrude and revolve: where the profile comes from. -->
+            <StackPanel Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <StackPanel IsEnabled="{Binding Document.IsCreating}">
+                    <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
+                    <ComboBox x:Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2" />
+                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SourceSketchLoop}}">
+                        <ComboBox x:Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}" DisplayMemberPath="Label" IsEnabled="{Binding Document.CanChooseSketchProfile}" />
+                    </HeaderedContentControl>
+                    <CheckBox Content="{I18N {x:Static r:LangKeys.AssociateSketch}}" IsChecked="{Binding Document.UseLinkedSketch}" IsEnabled="{Binding Document.CanChangeSketchAssociation}" Margin="0,4,0,2" />
+                    <!-- Extrusion options: draft angle of the side faces and a thin wall instead of a solid. -->
+                    <StackPanel>
+                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
+                            <DataTrigger Binding="{Binding Document.ToolKind}" Value="Extrude"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers></Style></StackPanel.Style>
+                        <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.DraftAngleDegrees}}">
+                            <mah:NumericUpDown x:Name="ExtrusionDraftInput" Minimum="-89" Maximum="89" Interval="1" Value="{Binding Document.ExtrusionDraftDegrees}" />
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.ThinWallThickness}}">
+                            <mah:NumericUpDown x:Name="ExtrusionThinInput" Minimum="0" Maximum="10000" Interval="0.5" Value="{Binding Document.ExtrusionThinWall}" />
+                        </HeaderedContentControl>
+                    </StackPanel>
+                    <Expander x:Name="ProfileRegionsExpander" Header="{I18N {x:Static r:LangKeys.ProfileRegions}}" IsEnabled="{Binding Document.CanChooseSketchHoles}" Margin="0,6,0,0">
+                        <StackPanel Margin="0,2,0,4">
+                            <Button x:Name="AutoNestRegionsButton" Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left"
+                                    Content="{I18N {x:Static r:LangKeys.AutoNestRegions}}" Command="{Binding Document.AutoNestSketchRegionsCommand}" />
+                            <TextBlock Text="{Binding Document.AutoNestStatus}" Style="{StaticResource PanelHint}" />
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchCircularHoles}}" Style="{StaticResource HoleGroup}" />
                             <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Document.SketchHoleChoices}">
-                                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding Document.SketchHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
                             </ScrollViewer>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchPolygonHoles}}" Margin="0,8,0,4"/>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchPolygonHoles}}" Style="{StaticResource HoleGroup}" />
                             <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Document.SketchPolygonHoleChoices}">
-                                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding Document.SketchPolygonHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
                             </ScrollViewer>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.MixedCurveLoop}}" Margin="0,8,0,4"/>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.MixedCurveLoop}}" Style="{StaticResource HoleGroup}" />
                             <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Document.SketchMixedHoleChoices}">
-                                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding Document.SketchMixedHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
                             </ScrollViewer>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.SplineHoles}}" Margin="0,8,0,4"/>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.SplineHoles}}" Style="{StaticResource HoleGroup}" />
                             <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Document.SketchSplineHoleChoices}">
-                                    <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding Document.SketchSplineHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
                             </ScrollViewer>
-                            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchIslands}}" Margin="0,8,0,4"/>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.SketchIslands}}" Style="{StaticResource HoleGroup}" />
                             <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
                                 <StackPanel>
-                                    <ItemsControl ItemsSource="{Binding Document.SketchIslandCircleChoices}">
-                                        <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <ItemsControl ItemsSource="{Binding Document.SketchIslandPolygonChoices}">
-                                        <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <ItemsControl ItemsSource="{Binding Document.SketchIslandMixedChoices}">
-                                        <ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding Document.SketchIslandCircleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                                    <ItemsControl ItemsSource="{Binding Document.SketchIslandPolygonChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                                    <ItemsControl ItemsSource="{Binding Document.SketchIslandMixedChoices}" ItemTemplate="{StaticResource HoleChoice}" />
                                 </StackPanel>
                             </ScrollViewer>
-                         </StackPanel>
-                        </Expander>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Document.ProfileInputHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"/>
+                        </StackPanel>
+                    </Expander>
                 </StackPanel>
-                <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}" />
-                <TextBox x:Name="ModelingNameInput" Text="{Binding Document.ObjectName, UpdateSourceTrigger=PropertyChanged}"
-                         Margin="0,2,0,8" />
-
-                <StackPanel>
-                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeX}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                    <TextBlock Text="{Binding Document.SizeXLabel}" />
-                    <mah:NumericUpDown x:Name="ModelingSizeXInput" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Minimum="0.001" Margin="0,2,0,8" />
-                </StackPanel>
-                <StackPanel>
-                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeY}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                    <TextBlock Text="{Binding Document.SizeYLabel}" />
-                    <mah:NumericUpDown x:Name="ModelingSizeYInput" Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Minimum="{Binding Document.SizeYMinimum}" Margin="0,2,0,8" />
-                </StackPanel>
-                <StackPanel>
-                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeZ}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                    <TextBlock Text="{Binding Document.SizeZLabel}" />
-                    <mah:NumericUpDown x:Name="ModelingSizeZInput" Value="{Binding Document.SizeZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Minimum="0.001" Margin="0,2,0,8" />
-                </StackPanel>
-                <StackPanel>
-                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Document.HasSizeW}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-                    <TextBlock Text="{Binding Document.SizeWLabel}" />
-                    <mah:NumericUpDown x:Name="ModelingSizeWInput" Value="{Binding Document.SizeW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Minimum="0" Margin="0,2,0,8" />
-                </StackPanel>
-
-                <TextBlock Text="{I18N {x:Static r:LangKeys.PositionXYZ}}" />
-                <UniformGrid Columns="3" Margin="0,2,0,8" IsEnabled="{Binding Document.IsFrozenProfile}">
-                    <mah:NumericUpDown x:Name="ModelingPositionXInput" Value="{Binding Document.PositionX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       HideUpDownButtons="True" />
-                    <mah:NumericUpDown Value="{Binding Document.PositionY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       HideUpDownButtons="True" />
-                    <mah:NumericUpDown Value="{Binding Document.PositionZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       HideUpDownButtons="True" />
-                </UniformGrid>
-
-                <StackPanel Margin="0,2,0,8">
-                    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers><DataTrigger Binding="{Binding Document.IsRevolveTool}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
-                    </Style></StackPanel.Style>
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.RevolveAxis}}" />
-                    <ComboBox x:Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis}" DisplayMemberPath="Label" Margin="0,2,0,4" />
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.RevolveAxisHint}}" TextWrapping="Wrap" Margin="0,0,0,4" />
-                    <WrapPanel>
-                        <Button x:Name="UseLocalRevolveAxisButton" Content="{I18N {x:Static r:LangKeys.RevolveLocalAxis}}" Command="{Binding Document.UseLocalRevolveAxisCommand}" Margin="0,0,4,0" />
-                        <Button x:Name="DetachRevolveAxisButton" Content="{I18N {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}" IsEnabled="{Binding Document.CanDetachRevolveAxis}" />
-                    </WrapPanel>
-                    <!-- The angle belongs to the revolve only; the primitives have no such value. -->
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.RotationAngle}}" Margin="0,4,0,0" />
-                    <mah:NumericUpDown x:Name="RevolveAngleInput" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Minimum="0.01"
-                                       Maximum="360"
-                                       Margin="0,2,0,0" />
-                </StackPanel>
-
-                <Expander IsEnabled="{Binding Document.CanEditProfilePoints}" Header="{I18N {x:Static r:LangKeys.ExtrudeRevolveProfile}}"
-                          Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}}"
-                          Margin="0,0,0,8">
-                    <StackPanel Margin="8,8,8,10">
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.ProfileInstruction}}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,6" />
-                        <DataGrid ItemsSource="{Binding Document.ProfilePoints}"
-                                  AutoGenerateColumns="False"
-                                  CanUserAddRows="False"
-                                  Height="140">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisX}}"
-                                                    Binding="{Binding X, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="*" />
-                                <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisY}}"
-                                                    Binding="{Binding Y, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <WrapPanel>
-                            <Button Content="{I18N {x:Static r:LangKeys.AddPoint}}"
-                                    Command="{Binding Document.AddProfilePointCommand}" />
-                            <Button Content="{I18N {x:Static r:LangKeys.RemovePoint}}"
-                                    Command="{Binding Document.RemoveProfilePointCommand}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Expander>
-
-                <Button x:Name="ModelingPreviewButton" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}"
-                        Command="{Binding Document.PreviewCommand}"
-                        Margin="0,4" />
-                <UniformGrid Columns="2">
-                    <Button x:Name="ModelingConfirmButton" Content="{I18N {x:Static r:LangKeys.Confirm}}"
-                            Command="{Binding Document.ConfirmCommand}"
-                            IsEnabled="{Binding Document.HasPreview}"
-                            Margin="0,4,4,4" />
-                    <Button x:Name="ModelingCancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}"
-                            Command="{Binding Document.CancelCommand}"
-                            Margin="4,4,0,4" />
-                </UniformGrid>
-
-                <Expander Header="{I18N {x:Static r:LangKeys.BooleanOperations}}" Margin="0,10,0,8">
-                 <StackPanel Margin="8,8,8,10">
-                <TextBlock Text="{I18N {x:Static r:LangKeys.BooleanInstruction}}"
-                           TextWrapping="Wrap"
-                           Margin="0,0,0,10" />
-                <UniformGrid Columns="3">
-                    <Button Content="{I18N {x:Static r:LangKeys.Union}}"
-                            Command="{Binding Document.BooleanPreviewCommand}"
-                            CommandParameter="Fuse"
-                            Padding="4" />
-                    <Button Content="{I18N {x:Static r:LangKeys.Difference}}"
-                            Command="{Binding Document.BooleanPreviewCommand}"
-                            CommandParameter="Cut"
-                            Padding="4" />
-                    <Button Content="{I18N {x:Static r:LangKeys.Intersection}}"
-                            Command="{Binding Document.BooleanPreviewCommand}"
-                            CommandParameter="Common"
-                            Padding="4" />
-                </UniformGrid>
-                 </StackPanel>
-                </Expander>
-
-                <TextBlock x:Name="ModelingStatusText" Text="{Binding Document.ToolStatus}"
-                           TextWrapping="Wrap"
-                           Margin="0,12" />
+                <TextBlock Text="{Binding Document.ProfileInputHint}" Style="{StaticResource PanelHint}" />
             </StackPanel>
+
+            <!-- The values of the shape. -->
+            <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Name}}">
+                <TextBox x:Name="ModelingNameInput" Text="{Binding Document.ObjectName, UpdateSourceTrigger=PropertyChanged}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeXLabel}"
+                                    Visibility="{Binding Document.HasSizeX, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <mah:NumericUpDown x:Name="ModelingSizeXInput" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeYLabel}"
+                                    Visibility="{Binding Document.HasSizeY, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <mah:NumericUpDown x:Name="ModelingSizeYInput" Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="{Binding Document.SizeYMinimum}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeZLabel}"
+                                    Visibility="{Binding Document.HasSizeZ, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <mah:NumericUpDown x:Name="ModelingSizeZInput" Value="{Binding Document.SizeZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeWLabel}"
+                                    Visibility="{Binding Document.HasSizeW, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <mah:NumericUpDown x:Name="ModelingSizeWInput" Value="{Binding Document.SizeW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{I18N {x:Static r:LangKeys.PositionXYZ}}">
+                <UniformGrid Columns="3" IsEnabled="{Binding Document.IsFrozenProfile}">
+                    <mah:NumericUpDown x:Name="ModelingPositionXInput" Value="{Binding Document.PositionX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" Margin="0,0,3,0" />
+                    <mah:NumericUpDown Value="{Binding Document.PositionY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" Margin="3,0" />
+                    <mah:NumericUpDown Value="{Binding Document.PositionZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" Margin="3,0,0,0" />
+                </UniformGrid>
+            </HeaderedContentControl>
+
+            <!-- The revolve axis and angle belong to the revolve only; the primitives have no such values. -->
+            <StackPanel Visibility="{Binding Document.IsRevolveTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RevolveAxis}}">
+                    <ComboBox x:Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis}" DisplayMemberPath="Label" />
+                </HeaderedContentControl>
+                <WrapPanel Margin="0,2">
+                    <Button x:Name="UseLocalRevolveAxisButton" Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0"
+                            Content="{I18N {x:Static r:LangKeys.RevolveLocalAxis}}" Command="{Binding Document.UseLocalRevolveAxisCommand}" />
+                    <Button x:Name="DetachRevolveAxisButton" Style="{StaticResource PanelSecondaryButton}"
+                            Content="{I18N {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}" IsEnabled="{Binding Document.CanDetachRevolveAxis}" />
+                </WrapPanel>
+                <TextBlock Text="{I18N {x:Static r:LangKeys.RevolveAxisHint}}" Style="{StaticResource PanelHint}" />
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RotationAngle}}">
+                    <mah:NumericUpDown x:Name="RevolveAngleInput" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" Maximum="360" />
+                </HeaderedContentControl>
+            </StackPanel>
+
+            <Expander IsEnabled="{Binding Document.CanEditProfilePoints}" Header="{I18N {x:Static r:LangKeys.ExtrudeRevolveProfile}}"
+                      Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" Margin="0,6,0,0">
+                <StackPanel Margin="0,2,0,4">
+                    <TextBlock Text="{I18N {x:Static r:LangKeys.ProfileInstruction}}" Style="{StaticResource PanelHint}" />
+                    <DataGrid ItemsSource="{Binding Document.ProfilePoints}" AutoGenerateColumns="False" CanUserAddRows="False" Height="140">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisX}}" Binding="{Binding X, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                            <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.AxisY}}" Binding="{Binding Y, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Margin="0,4,0,0">
+                        <Button Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0" Content="{I18N {x:Static r:LangKeys.AddPoint}}" Command="{Binding Document.AddProfilePointCommand}" />
+                        <Button Style="{StaticResource PanelSecondaryButton}" Content="{I18N {x:Static r:LangKeys.RemovePoint}}" Command="{Binding Document.RemoveProfilePointCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Expander>
+
+            <!-- Where the new body goes: rarely changed, so folded. -->
+            <Expander Header="{I18N {x:Static r:LangKeys.CreationTarget}}" Margin="0,6,0,0">
+                <StackPanel IsEnabled="{Binding Document.IsCreating}" Margin="0,2,0,4">
+                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.TargetPart}}">
+                        <ComboBox ItemsSource="{Binding Document.TargetParts}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedTargetPart,Mode=TwoWay}" />
+                    </HeaderedContentControl>
+                    <TextBlock Text="{Binding Document.TargetPartHint}" Style="{StaticResource PanelHint}" />
+                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Layer}}">
+                        <ComboBox ItemsSource="{Binding Document.CreationLayers}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedCreationLayer,Mode=TwoWay}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Material}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding Document.CreationMaterials}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedCreationMaterial,Mode=TwoWay}" />
+                            <Button Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Margin="6,0,0,0"
+                                    Content="{I18N {x:Static r:LangKeys.NoMaterial}}" Command="{Binding Document.ClearCreationMaterialCommand}" />
+                        </Grid>
+                    </HeaderedContentControl>
+                </StackPanel>
+            </Expander>
+
+            <!-- Preview, confirm, cancel: one row; confirm is the main action once there is a preview. -->
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Button x:Name="ModelingPreviewButton" Style="{StaticResource PanelSecondaryButton}" Height="32" Padding="4,0"
+                        Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding Document.PreviewCommand}" />
+                <Button x:Name="ModelingConfirmButton" Grid.Column="2" Height="32" Padding="4,0"
+                        Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding Document.ConfirmCommand}" IsEnabled="{Binding Document.HasPreview}" />
+                <Button x:Name="ModelingCancelButton" Grid.Column="4" Style="{StaticResource PanelSecondaryButton}" Height="32" Padding="4,0"
+                        Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding Document.CancelCommand}" />
+            </Grid>
+            <!-- The status says only what the drawing hint above does not already say. -->
+            <TextBlock x:Name="ModelingStatusText" Text="{Binding Document.ToolStatus}" TextWrapping="Wrap" Margin="0,8,0,0">
+                <TextBlock.Visibility>
+                    <MultiBinding Converter="{x:Static c:NewTextVisibilityConverter.Instance}">
+                        <Binding Path="Document.ToolStatus" />
+                        <Binding Path="Document.ViewportDrawingHint" />
+                    </MultiBinding>
+                </TextBlock.Visibility>
+            </TextBlock>
+
+            <Expander Header="{I18N {x:Static r:LangKeys.BooleanOperations}}" Margin="0,10,0,0">
+                <StackPanel Margin="0,2,0,4">
+                    <TextBlock Text="{I18N {x:Static r:LangKeys.BooleanInstruction}}" Style="{StaticResource PanelHint}" />
+                    <UniformGrid Columns="3">
+                        <Button Style="{StaticResource PanelSecondaryButton}" Margin="0,0,3,0" Padding="4,0" Content="{I18N {x:Static r:LangKeys.Union}}" Command="{Binding Document.BooleanPreviewCommand}" CommandParameter="Fuse" />
+                        <Button Style="{StaticResource PanelSecondaryButton}" Margin="3,0" Padding="4,0" Content="{I18N {x:Static r:LangKeys.Difference}}" Command="{Binding Document.BooleanPreviewCommand}" CommandParameter="Cut" />
+                        <Button Style="{StaticResource PanelSecondaryButton}" Margin="3,0,0,0" Padding="4,0" Content="{I18N {x:Static r:LangKeys.Intersection}}" Command="{Binding Document.BooleanPreviewCommand}" CommandParameter="Common" />
+                    </UniformGrid>
+                </StackPanel>
+            </Expander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -57,6 +57,8 @@ public sealed class ViewerTransformGizmo : IDisposable
     {
         if (!center.IsFinite) throw new ArgumentOutOfRangeException(nameof(center));
         Ensure();
+        // A rotation keeps the anchor; setting the same one again re-made every part's transform persistence on each step.
+        if (center.X == Center.X && center.Y == Center.Y && center.Z == Center.Z) return;
         Center = center;
         foreach (var (_, shape, _) in parts) ApplyPersistence(shape);
     }

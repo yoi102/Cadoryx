@@ -531,7 +531,13 @@ public sealed partial class OcctViewport : ICadViewport
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         CancelSelectionRectangleGesture();
-        FinishOccurrenceHandle(false);ClearOccurrenceHandles();
+        FinishOccurrenceHandle(false);
+        // The move gizmo is an object of its own: it stays while its part is in the new scene, and the caller places it
+        // again. Taking it away here drew the new scene without it, and the gizmo blinked after every move (2026-12-02).
+        // The scaling manipulator belongs to the part's presentation, which the new scene may replace, so it goes.
+        bool keepGizmo=transformGizmo is not null&&occurrenceManipulator is null&&handleOccurrence is {} target&&
+            scene.Items.Any(i=>occurrenceBodyOnly?i.Path.Equals(target)&&i.BodyId==occurrenceFocusBody:OccurrenceDrag.Contains(target,i.Path));
+        if(keepGizmo)occurrenceGizmoPresentation=null;else ClearOccurrenceHandles(redraw:false);
         AbortProgressiveScene();
         var staged=new Dictionary<(OccurrencePath,BodyId),Entry>();
         var created=new List<ViewerPresentation>();
@@ -797,8 +803,8 @@ public sealed partial class OcctViewport : ICadViewport
     private void UpdateCubeHover(int x,int y)
     {
         bool hovered=viewer.HitViewCubeControl(x,y) is not null;
-        if(hovered==cubeHovered)return;
-        cubeHovered=hovered;viewer.SetViewCubeHovered(hovered);
+        if(hovered!=cubeHovered){cubeHovered=hovered;viewer.SetViewCubeHovered(hovered);}
+        if(hovered)viewer.ShowViewCubeHighlight();
     }
     public ViewerCubeOrientation? HitViewCube(int x,int y)=>viewer.HitViewCube(x,y);
     public ViewerCubeHit? HitViewCubeControl(int x,int y)=>viewer.HitViewCubeControl(x,y);
@@ -1152,8 +1158,8 @@ public sealed partial class OcctViewport : ICadViewport
         disposed=true;
         Exception? failure=null;
         RunCleanup(()=>{ClearSelectionRectangle();},ref failure);
-        RunCleanup(()=>FinishOccurrenceHandle(false),ref failure);RunCleanup(ClearOccurrenceHandles,ref failure);
-        RunCleanup(()=>FinishSolidHandle(false),ref failure);RunCleanup(ClearSolidHandles,ref failure);
+        RunCleanup(()=>FinishOccurrenceHandle(false),ref failure);RunCleanup(()=>ClearOccurrenceHandles(),ref failure);
+        RunCleanup(()=>FinishSolidHandle(false),ref failure);RunCleanup(()=>ClearSolidHandles(),ref failure);
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();

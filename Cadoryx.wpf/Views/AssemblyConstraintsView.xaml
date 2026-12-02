@@ -4,112 +4,115 @@
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang">
  <UserControl.Resources>
-  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <!-- 2026-12-02: the many actions of this section are outlined and as wide as their text, side by side where they fit;
+       a long label still wraps instead of being cut. -->
+  <Style TargetType="Button" BasedOn="{StaticResource PanelSecondaryButton}">
    <Setter Property="Height" Value="Auto"/>
-   <Setter Property="MinHeight" Value="32"/>
+   <Setter Property="MinHeight" Value="30"/>
+   <Setter Property="Margin" Value="0,3,6,3"/>
    <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
     <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/>
    </DataTemplate></Setter.Value></Setter>
   </Style>
-  <Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
-   <Setter Property="HeaderTemplate"><Setter.Value><DataTemplate>
-    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
-   </DataTemplate></Setter.Value></Setter>
+  <Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
+   <Setter Property="Minimum" Value="-1000000"/><Setter Property="Maximum" Value="1000000"/><Setter Property="HideUpDownButtons" Value="True"/>
   </Style>
  </UserControl.Resources>
- <Expander x:Name="RelationsExpander" Header="{Binding Title}" IsExpanded="False" Margin="0,0,0,16">
-  <StackPanel Margin="8,8,8,10">
-   <Button x:Name="FixButton" Content="{Binding FixLabel}" Command="{Binding AddFixedCommand}"
-           IsEnabled="{Binding CanCreate}" Margin="0,0,0,8"/>
-   <Expander Header="{I18N {x:Static r:LangKeys.AssemblyManualCoordinates}}" Margin="0,0,0,10">
-    <StackPanel Margin="8,8,8,10">
-   <TextBlock Text="{Binding ReferenceLabel}"/>
-   <ComboBox x:Name="ReferenceInput" ItemsSource="{Binding References}" SelectedItem="{Binding SelectedReference}"
-             DisplayMemberPath="Name" Margin="0,4,0,8"/>
-   <TextBlock Text="{Binding PrimaryPointLabel}"/>
-   <UniformGrid Columns="3" Margin="0,4,0,6">
-    <mah:NumericUpDown x:Name="PrimaryXInput" Value="{Binding PrimaryX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding PrimaryY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding PrimaryZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-   </UniformGrid>
-   <TextBlock Text="{Binding SecondaryPointLabel}"/>
-   <UniformGrid Columns="3" Margin="0,4,0,8">
-    <mah:NumericUpDown x:Name="SecondaryXInput" Value="{Binding SecondaryX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding SecondaryY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding SecondaryZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-   </UniformGrid>
-   <Button x:Name="CoincidentButton" Content="{Binding CoincidentLabel}" Command="{Binding AddCoincidentCommand}"
-           IsEnabled="{Binding CanCreate}" Margin="0,0,0,8"/>
-   <TextBlock Text="{Binding DistanceLabel}"/>
-   <mah:NumericUpDown x:Name="DistanceInput" Value="{Binding DistanceMm,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
-                      Minimum="0" Maximum="1000000" Margin="0,4,0,8"/>
-   <Button x:Name="AddDistanceButton" Content="{Binding AddDistanceLabel}" Command="{Binding AddDistanceCommand}"
-           IsEnabled="{Binding CanCreate}" Margin="0,0,0,8"/>
-   <TextBlock Text="{Binding PrimaryAxisLabel}"/>
-   <UniformGrid Columns="3" Margin="0,4,0,6">
-    <mah:NumericUpDown x:Name="PrimaryAxisXInput" Value="{Binding PrimaryAxisX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding PrimaryAxisY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding PrimaryAxisZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-   </UniformGrid>
-   <TextBlock Text="{Binding SecondaryAxisLabel}"/>
-   <UniformGrid Columns="3" Margin="0,4,0,8">
-    <mah:NumericUpDown x:Name="SecondaryAxisXInput" Value="{Binding SecondaryAxisX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown Value="{Binding SecondaryAxisY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-    <mah:NumericUpDown x:Name="SecondaryAxisZInput" Value="{Binding SecondaryAxisZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000"/>
-   </UniformGrid>
-   <UniformGrid Columns="2" IsEnabled="{Binding CanCreate}" Margin="0,0,0,8">
-    <Button x:Name="ParallelButton" Content="{Binding ParallelLabel}" Command="{Binding AddParallelCommand}" Margin="0,0,3,0"/>
-    <Button x:Name="CoaxialButton" Content="{Binding CoaxialLabel}" Command="{Binding AddCoaxialCommand}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <TextBlock Text="{Binding AngleLabel}"/>
-   <mah:NumericUpDown x:Name="AngleRelationInput" Value="{Binding AngleDegrees,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
-                      Minimum="0" Maximum="180" Margin="0,4,0,8"/>
-   <UniformGrid Columns="2" IsEnabled="{Binding CanCreate}" Margin="0,0,0,8">
-    <Button x:Name="AngleRelationButton" Content="{Binding AddAngleLabel}" Command="{Binding AddAngleCommand}" Margin="0,0,3,0"/>
-    <Button x:Name="PlaneRelationButton" Content="{Binding AddPlaneLabel}" Command="{Binding AddPlaneCommand}" Margin="3,0,0,0"/>
-   </UniformGrid>
+ <Expander x:Name="RelationsExpander" Header="{Binding Title}" IsExpanded="False" Margin="0,4,0,0">
+  <StackPanel Margin="0,2,0,4">
+   <Button x:Name="FixButton" HorizontalAlignment="Left" Content="{Binding FixLabel}" Command="{Binding AddFixedCommand}" IsEnabled="{Binding CanCreate}"/>
+   <Expander Header="{I18N {x:Static r:LangKeys.AssemblyManualCoordinates}}" Margin="0,4,0,0">
+    <StackPanel Margin="0,2,0,4">
+     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding ReferenceLabel}">
+      <ComboBox x:Name="ReferenceInput" ItemsSource="{Binding References}" SelectedItem="{Binding SelectedReference}" DisplayMemberPath="Name"/>
+     </HeaderedContentControl>
+     <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{Binding PrimaryPointLabel}">
+      <UniformGrid Columns="3">
+       <mah:NumericUpDown x:Name="PrimaryXInput" Value="{Binding PrimaryX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,3,0"/>
+       <mah:NumericUpDown Value="{Binding PrimaryY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0"/>
+       <mah:NumericUpDown Value="{Binding PrimaryZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0,0,0"/>
+      </UniformGrid>
+     </HeaderedContentControl>
+     <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{Binding SecondaryPointLabel}">
+      <UniformGrid Columns="3">
+       <mah:NumericUpDown x:Name="SecondaryXInput" Value="{Binding SecondaryX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,3,0"/>
+       <mah:NumericUpDown Value="{Binding SecondaryY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0"/>
+       <mah:NumericUpDown Value="{Binding SecondaryZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0,0,0"/>
+      </UniformGrid>
+     </HeaderedContentControl>
+     <Button x:Name="CoincidentButton" HorizontalAlignment="Left" Content="{Binding CoincidentLabel}" Command="{Binding AddCoincidentCommand}" IsEnabled="{Binding CanCreate}"/>
+     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding DistanceLabel}">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <mah:NumericUpDown x:Name="DistanceInput" Value="{Binding DistanceMm,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" HideUpDownButtons="False"/>
+       <Button x:Name="AddDistanceButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding AddDistanceLabel}" Command="{Binding AddDistanceCommand}" IsEnabled="{Binding CanCreate}"/>
+      </Grid>
+     </HeaderedContentControl>
+     <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{Binding PrimaryAxisLabel}">
+      <UniformGrid Columns="3">
+       <mah:NumericUpDown x:Name="PrimaryAxisXInput" Value="{Binding PrimaryAxisX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,3,0"/>
+       <mah:NumericUpDown Value="{Binding PrimaryAxisY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0"/>
+       <mah:NumericUpDown Value="{Binding PrimaryAxisZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0,0,0"/>
+      </UniformGrid>
+     </HeaderedContentControl>
+     <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{Binding SecondaryAxisLabel}">
+      <UniformGrid Columns="3">
+       <mah:NumericUpDown x:Name="SecondaryAxisXInput" Value="{Binding SecondaryAxisX,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,3,0"/>
+       <mah:NumericUpDown Value="{Binding SecondaryAxisY,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0"/>
+       <mah:NumericUpDown x:Name="SecondaryAxisZInput" Value="{Binding SecondaryAxisZ,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="3,0,0,0"/>
+      </UniformGrid>
+     </HeaderedContentControl>
+     <WrapPanel IsEnabled="{Binding CanCreate}">
+      <Button x:Name="ParallelButton" Content="{Binding ParallelLabel}" Command="{Binding AddParallelCommand}"/>
+      <Button x:Name="CoaxialButton" Content="{Binding CoaxialLabel}" Command="{Binding AddCoaxialCommand}"/>
+     </WrapPanel>
+     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding AngleLabel}">
+      <mah:NumericUpDown x:Name="AngleRelationInput" Value="{Binding AngleDegrees,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="180" HideUpDownButtons="False"/>
+     </HeaderedContentControl>
+     <WrapPanel IsEnabled="{Binding CanCreate}">
+      <Button x:Name="AngleRelationButton" Content="{Binding AddAngleLabel}" Command="{Binding AddAngleCommand}"/>
+      <Button x:Name="PlaneRelationButton" Content="{Binding AddPlaneLabel}" Command="{Binding AddPlaneCommand}"/>
+     </WrapPanel>
     </StackPanel>
    </Expander>
    <ListBox x:Name="RelationList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}"
-            DisplayMemberPath="Display" MinHeight="42" MaxHeight="180" Margin="0,0,0,6"/>
-   <TextBlock Text="{Binding SelectedConstraint.Explanation}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,8"/>
-   <UniformGrid Columns="2" IsEnabled="{Binding CanEditSelected}" Margin="0,0,0,8">
-    <Button x:Name="AdjustButton" Content="{Binding AdjustLabel}" Command="{Binding AdjustCommand}" Margin="0,0,3,0"/>
-    <Button Content="{Binding ApplyDistanceLabel}" Command="{Binding ApplyDistanceCommand}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <Button Content="{Binding ApplyAngleLabel}" Command="{Binding ApplyAngleCommand}"
-           IsEnabled="{Binding CanEditSelected}" Margin="0,0,0,8"/>
-   <Button x:Name="PreviewSolveButton" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}"
-           Margin="0,0,0,6"/>
-   <TextBlock Text="{Binding SolvePreviewSummary}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,6"/>
-   <UniformGrid Columns="2" Margin="0,0,0,8">
-    <Button x:Name="ConfirmSolveButton" Content="{Binding ConfirmSolveLabel}" Command="{Binding ConfirmSolveCommand}"
-            IsEnabled="{Binding HasSolvePreview}" Margin="0,0,3,0"/>
-    <Button x:Name="CancelSolveButton" Content="{Binding CancelSolveLabel}" Command="{Binding CancelSolvePreviewCommand}"
-            Margin="3,0,0,0"/>
-   </UniformGrid>
-   <Separator Margin="0,4,0,8"/>
-   <TextBlock Text="{Binding DatumSectionLabel}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-   <ComboBox x:Name="DatumKindInput" ItemsSource="{Binding DatumKinds}" SelectedItem="{Binding DatumPickKind}" Margin="0,0,0,6"/>
-   <Button x:Name="PickReferenceDatumButton" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}" Margin="0,0,0,4"/>
-   <TextBlock Text="{Binding ReferenceDatumLabel}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,6"/>
-   <Button x:Name="PickMovingDatumButton" Content="{Binding PickMovingDatumLabel}" Command="{Binding PickMovingDatumCommand}" Margin="0,0,0,4"/>
-   <TextBlock Text="{Binding MovingDatumLabel}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,6"/>
-   <ComboBox x:Name="DatumRelationInput" ItemsSource="{Binding DatumRelationKinds}" SelectedItem="{Binding DatumRelationKind}" Margin="0,0,0,6"/>
-   <Button x:Name="AddDatumRelationButton" Content="{Binding AddDatumRelationLabel}" Command="{Binding AddDatumRelationCommand}" Margin="0,0,0,8"/>
-   <Button Content="{Binding ReselectDatumRelationLabel}" Command="{Binding ReselectDatumRelationCommand}"
-           IsEnabled="{Binding CanEditSelected}" Margin="0,0,0,8"/>
-   <UniformGrid Columns="2" IsEnabled="{Binding CanEditSelected}" Margin="0,0,0,8">
-    <Button x:Name="ApplyAnchorsButton" Content="{Binding ApplyAnchorsLabel}" Command="{Binding ApplyAnchorsCommand}" Margin="0,0,3,0"/>
-    <Button x:Name="ApplyAxesButton" Content="{Binding ApplyAxesLabel}" Command="{Binding ApplyAxesCommand}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <Button Content="{Binding RetargetLabel}" Command="{Binding RetargetCommand}"
-           IsEnabled="{Binding CanEditSelected}" Margin="0,0,0,6"/>
-   <UniformGrid Columns="2" IsEnabled="{Binding CanEditSelected}">
-    <Button x:Name="ToggleButton" Content="{Binding ToggleLabel}" Command="{Binding ToggleCommand}" Margin="0,0,3,0"/>
-    <Button x:Name="RemoveButton" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" Margin="3,0,0,0"/>
-   </UniformGrid>
-   <TextBlock x:Name="SolveStatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            DisplayMemberPath="Display" MinHeight="42" MaxHeight="180" Margin="0,6,0,2"/>
+   <TextBlock Text="{Binding SelectedConstraint.Explanation}" Style="{StaticResource PanelHint}"/>
+   <WrapPanel IsEnabled="{Binding CanEditSelected}">
+    <Button x:Name="AdjustButton" Content="{Binding AdjustLabel}" Command="{Binding AdjustCommand}"/>
+    <Button Content="{Binding ApplyDistanceLabel}" Command="{Binding ApplyDistanceCommand}"/>
+    <Button Content="{Binding ApplyAngleLabel}" Command="{Binding ApplyAngleCommand}"/>
+    <Button Content="{Binding RetargetLabel}" Command="{Binding RetargetCommand}"/>
+    <Button x:Name="ToggleButton" Content="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
+    <Button x:Name="RemoveButton" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}"/>
+   </WrapPanel>
+   <!-- Solving: preview, then confirm or cancel, in one row. -->
+   <WrapPanel Margin="0,4,0,0">
+    <Button x:Name="PreviewSolveButton" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}"/>
+    <Button x:Name="ConfirmSolveButton" Content="{Binding ConfirmSolveLabel}" Command="{Binding ConfirmSolveCommand}" IsEnabled="{Binding HasSolvePreview}"/>
+    <Button x:Name="CancelSolveButton" Content="{Binding CancelSolveLabel}" Command="{Binding CancelSolvePreviewCommand}"/>
+   </WrapPanel>
+   <TextBlock Text="{Binding SolvePreviewSummary}" Style="{StaticResource PanelHint}"/>
+   <Expander Header="{Binding DatumSectionLabel}" IsExpanded="True" Margin="0,4,0,0">
+    <StackPanel Margin="0,2,0,4">
+     <ComboBox x:Name="DatumKindInput" ItemsSource="{Binding DatumKinds}" SelectedItem="{Binding DatumPickKind}" Margin="0,0,0,2"/>
+     <Button x:Name="PickReferenceDatumButton" HorizontalAlignment="Left" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}"/>
+     <TextBlock Text="{Binding ReferenceDatumLabel}" Style="{StaticResource PanelHint}"/>
+     <Button x:Name="PickMovingDatumButton" HorizontalAlignment="Left" Content="{Binding PickMovingDatumLabel}" Command="{Binding PickMovingDatumCommand}"/>
+     <TextBlock Text="{Binding MovingDatumLabel}" Style="{StaticResource PanelHint}"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <ComboBox x:Name="DatumRelationInput" ItemsSource="{Binding DatumRelationKinds}" SelectedItem="{Binding DatumRelationKind}" VerticalAlignment="Center"/>
+      <Button x:Name="AddDatumRelationButton" Grid.Column="1" Margin="6,3,0,3" Content="{Binding AddDatumRelationLabel}" Command="{Binding AddDatumRelationCommand}"/>
+     </Grid>
+     <WrapPanel IsEnabled="{Binding CanEditSelected}">
+      <Button Content="{Binding ReselectDatumRelationLabel}" Command="{Binding ReselectDatumRelationCommand}"/>
+      <Button x:Name="ApplyAnchorsButton" Content="{Binding ApplyAnchorsLabel}" Command="{Binding ApplyAnchorsCommand}"/>
+      <Button x:Name="ApplyAxesButton" Content="{Binding ApplyAxesLabel}" Command="{Binding ApplyAxesCommand}"/>
+     </WrapPanel>
+    </StackPanel>
+   </Expander>
+   <TextBlock x:Name="SolveStatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
   </StackPanel>
  </Expander>
 </UserControl>

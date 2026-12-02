@@ -77,13 +77,38 @@ public partial class ViewportPane
     public ViewportPane()
     {
         radialMenu.Wheel+=OnRadialWheel;
-        InitializeComponent();Loaded+=(_,_)=>Attach();Unloaded+=(_,_)=>Detach();
+        InitializeComponent();Loaded+=(_,_)=>OnPaneLoaded();Unloaded+=(_,_)=>OnPaneUnloaded();
         DataContextChanged+=(_,_)=>{if(IsLoaded){Detach();Attach();}};
     }
+    // The dock rebuilds its grids whenever a side panel opens: it takes the document pane out of the window and puts it back,
+    // which unloads and loads this pane again. Tearing the 3D view down on that and building a new one (a new native window,
+    // the whole scene sent again) made the view flash on every panel switch (2026-12-02). The teardown now waits until the
+    // dispatcher has finished the rebuild, and happens only when the pane has not come back; the native window waits meanwhile
+    // where WPF parks a removed HwndHost's window.
+    private int paneUnloads;
+    private void OnPaneLoaded()
+    {
+        paneUnloads++;
+        if(host is null){Attach();return;}
+        // A kept view is not made ready again, so the radial menu's hook on the window is checked here: the view may have
+        // become ready while the pane was out of the window, or the pane may now be in another window (a floated tab).
+        if(host.Viewport is not null&&!ReferenceEquals(PresentationSource.FromVisual(HostPanel),radialWindowSource))
+        {DetachRadialWindowHook();AttachRadialWindowHook();}
+    }
+    private void OnPaneUnloaded()
+    {
+        int unload=++paneUnloads;
+        if(host is null||document is not {} vm||vm.IsDetached||vm.Session.IsClosing){Detach();return;}
+        Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>{if(unload==paneUnloads&&!IsLoaded)Detach();});
+    }
+    /// <summary>How many native views this pane has built; a panel switch must not build another (see <see cref="OnPaneUnloaded"/>).</summary>
+    internal int HostsBuilt {get;private set;}
+    /// <summary>The radial menu's hook is on the window this pane is in (it routes the wheel sent to that window).</summary>
+    internal bool RadialWindowHooked=>radialWindowSource is not null&&ReferenceEquals(radialWindowSource,PresentationSource.FromVisual(HostPanel));
     private void Attach()
     {
         if(host is not null||DataContext is not CadDocumentViewModel vm||vm.IsDetached||vm.Session.IsClosing)return;
-        BeginGraphicsAttachment();document=vm;host=new(vm.Session.Assets);
+        BeginGraphicsAttachment();document=vm;host=new(vm.Session.Assets);HostsBuilt++;
         main=System.Windows.Application.Current.MainWindow?.DataContext as MainWindowViewModel;
         host.RadialMenuEnabled=main?.ApplicationSettings.RadialMenu.IsEnabled??false;
         if(main is not null)main.PropertyChanged+=OnApplicationSettingsChanged;
@@ -722,8 +747,11 @@ public partial class ViewportPane
         var culture=CultureInfo.GetCultureInfo(main?.CurrentCultureLCID??CultureInfo.CurrentUICulture.LCID);
         string Label(string side)=>Strings.ResourceManager.GetString("ViewCube"+side,culture)??side;
         string font=culture.TwoLetterISOLanguageName switch{"zh"=>"Microsoft YaHei","ja"=>"Yu Gothic UI",_=>"Segoe UI"};
+        // One character in Chinese and Japanese reads at 16 px; a whole English word ("BOTTOM") fits a face at 12 px. Nearly
+        // opaque at rest: at 30 % the grid and the model showed through and blurred the labels (2026-12-02).
+        bool words=culture.TwoLetterISOLanguageName is not ("zh" or "ja");
         return new(Label("Front"),Label("Back"),Label("Left"),Label("Right"),
-            Label("Top"),Label("Bottom"),font,13,0.3);
+            Label("Top"),Label("Bottom"),font,words?12:16,0.08);
     }
     private void OnNavigationStarted(object? sender,EventArgs e){ActivatePane();StopCameraAnimation();}
     private void StartCameraAnimation(CadProjection projection)
@@ -873,14 +901,14 @@ public partial class ViewportPane
     }
     private void RefreshSolidHandles()
     {
-        if(host?.Viewport is not {} viewport||document is not {} vm)return;
+        if(committingHandles||host?.Viewport is not {} viewport||document is not {} vm)return;
         // No drag handles on an exploded view: its positions are for display, a drag there would move the real part wrongly.
         var item=vm.Review.HasViewportReview||vm.ExplodeFactor>0||vm.Review.SelectionLevel!=CadSelectionLevel.Entity?null:SolidHandleItem();
         viewport.SetSolidHandles(item is null?null:vm.SolidHandleRecipe(),item?.WorldTransform??RigidTransform3d.Identity);
     }
     private void RefreshOccurrenceHandles()
     {
-        if(host?.Viewport is not {} viewport||document is not {} vm)return;
+        if(committingHandles||host?.Viewport is not {} viewport||document is not {} vm)return;
         occurrenceHandleState=null;occurrenceHandleBody=null;
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
@@ -935,6 +963,21 @@ public partial class ViewportPane
     {
         if(!result.Commit||document is not {} vm||host?.Viewport is not {} viewport)return;
         if(vm.RefuseEdit()){viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();return;}
+        // The handles stay where the drag left them, and cannot be grabbed, until the document has taken the move; the new
+        // scene and the new selection each took them away and brought them back, and the gizmo blinked after every drag
+        // (2026-12-02).
+        committingHandles=true;viewport.HandlesPaused=true;
+        try{await CommitOccurrenceGizmo(vm,viewport,result);}
+        finally
+        {
+            committingHandles=false;
+            if(ReferenceEquals(host?.Viewport,viewport)){viewport.HandlesPaused=false;Guard(()=>{RefreshSolidHandles();RefreshOccurrenceHandles();});}
+        }
+    }
+    private bool committingHandles;
+    private async Task CommitOccurrenceGizmo(CadDocumentViewModel vm,OcctViewport viewport,
+        (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
+    {
         try
         {
             var snapshot=vm.Session.Snapshot;
@@ -963,6 +1006,11 @@ public partial class ViewportPane
                     if(selected is null||result.FocusBody!=selectedBody)throw CadMessage.Failure("Ui.BodySelectionChangedDuringManipulation","Body selection changed during manipulation.");
                     await vm.Session.ExecuteAsync(new MovePrimitiveBodyCommand(result.Path,selectedBody,selected.GeometryRevision,delta,
                         vm.SnapToGrid&&result.Mode!=ViewerManipulatorMode.Rotation?vm.GridSpacingMm:null));
+                    // The moved body has new geometry, so the selection let it go and kept only its part: the gizmo then
+                    // changed to the whole part's axes after every move of a body (2026-12-02). The body stays selected.
+                    if(vm.Selection.Items.IsEmpty&&Equals(vm.Selection.Occurrence,result.Path)&&
+                       vm.Session.Snapshot.Bodies.TryGetValue(selectedBody,out var moved))
+                        vm.Selection.Replace([new(result.Path,selectedBody,moved.Geometry.Revision)]);
                     return;
                 }
                 var resolved=OccurrencePlacement.Resolve(snapshot,result.Path);

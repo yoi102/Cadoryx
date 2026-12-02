@@ -267,7 +267,8 @@ public sealed partial class EditorWindowTests
                         Assert.DoesNotContain(english,texts);
                     Assert.Contains("建模参数",texts);Assert.Contains("主页",texts);
                     // The revolve angle and the profile belong to the profile tools only; a box has neither.
-                    var angle=Tree(window).OfType<FrameworkElement>().Single(e=>e.Name=="RevolveAngleInput");
+                    // By name: the angle sits in a field row whose template is applied only once the row is shown (2026-12-02).
+                    var angle=(FrameworkElement)Tree(window).OfType<Cadoryx.wpf.Views.Toolboxes.ModelingToolboxView>().First().FindName("RevolveAngleInput");
                     main.ActiveDocument!.StartTool("Box");await HiddenDesktop.Settle(50);Assert.False(angle.IsVisible);
                     main.ActiveDocument.StartTool("Revolve");await HiddenDesktop.Settle(50);Assert.True(angle.IsVisible);
                     main.ActiveDocument.CancelViewportConstruction();

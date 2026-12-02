@@ -50,6 +50,73 @@
 
             <Style TargetType="ScrollBar"
                    BasedOn="{StaticResource MaterialDesignScrollBarMinimal}" />
+
+            <!-- A section of a panel or window (2026-12-02): a thin rule and a small semibold heading instead of Material Design's
+                 tall filled header. Every Expander takes it, also those whose own style is based on the Expander default. -->
+            <Style x:Key="PropertySection" TargetType="Expander" BasedOn="{StaticResource MaterialDesignExpander}">
+                <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Foreground}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.TextBox.OutlineBorder}" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+                <Setter Property="Padding" Value="0,4" />
+                <Setter Property="md:ExpanderAssist.HeaderBackground" Value="Transparent" />
+                <Setter Property="md:ExpanderAssist.HeaderFontSize" Value="12" />
+                <Setter Property="md:ExpanderAssist.HorizontalHeaderPadding" Value="0,3" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value><DataTemplate><TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap" /></DataTemplate></Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="Expander" BasedOn="{StaticResource PropertySection}" />
+
+            <!-- One value of a panel: its name on the left, the field on the right; the names of a panel share one width
+                 (Grid.IsSharedSizeScope on the panel). Half the height of a name above every field. -->
+            <Style x:Key="PanelField" TargetType="HeaderedContentControl">
+                <Setter Property="Margin" Value="0,2" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="100" FontSize="12" Opacity="0.75" /></DataTemplate></Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="HeaderedContentControl">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="PanelFieldName" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- A value that needs the whole width (three coordinates): its name above it. -->
+            <Style x:Key="PanelFieldStacked" TargetType="HeaderedContentControl" BasedOn="{StaticResource PanelField}">
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,0,0,2" /></DataTemplate></Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="HeaderedContentControl">
+                            <StackPanel>
+                                <ContentPresenter ContentSource="Header" />
+                                <ContentPresenter />
+                            </StackPanel>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- A short explanation under a field or button. -->
+            <Style x:Key="PanelHint" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="Opacity" Value="0.65" />
+                <Setter Property="Margin" Value="0,2,0,6" />
+            </Style>
+            <!-- A secondary action beside a field or next to the main button: outlined, not filled. -->
+            <Style x:Key="PanelSecondaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="Height" Value="30" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

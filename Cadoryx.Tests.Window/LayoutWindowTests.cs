@@ -102,6 +102,31 @@ public sealed partial class EditorWindowTests
     });
 
     /// <summary>
+    /// Opening a side panel makes the dock rebuild its grids, which takes the 3D view's pane out of the window and back. The
+    /// pane used to build a new native view each time (eight in a row of eight panel switches), and the view flashed on every
+    /// switch (2026-12-02). The same native view now stays through every switch, also when the right column closes and opens.
+    /// </summary>
+    [ViewportFact]
+    public Task SwitchingSidePanelsKeepsTheSameNativeView()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        window.Width=1366;window.Height=768;await HiddenDesktop.Settle(400);
+        var pane=Tree(window).OfType<Cadoryx.wpf.Views.ViewportPane>().Single(p=>p.IsVisible);
+        var host=Tree(pane).OfType<OcctViewportHost>().Single();var native=host.Handle;int built=pane.HostsBuilt;
+        Assert.NotEqual(0,native);
+        foreach(var show in new Action[]{()=>main.LayoutService.ShowAnchorable(main.Review),()=>main.LayoutService.ShowAnchorable(main.Modeling),
+            ()=>main.ShowAiAssistantCommand.Execute(null),()=>main.LayoutService.HideAnchorable(main.AiAssistant),()=>main.LayoutService.ShowAnchorable(main.Modeling),
+            ()=>main.LayoutService.HideAnchorable(main.Properties),()=>main.LayoutService.ShowAnchorable(main.Properties),
+            ()=>main.LayoutService.ShowAnchorable(main.Messages),()=>main.LayoutService.ShowAnchorable(main.CommandLine)})
+        {
+            show();await HiddenDesktop.Settle(250);
+            Assert.Same(host,Tree(pane).OfType<OcctViewportHost>().Single());
+            Assert.True(host.IsLoaded&&host.IsVisible&&host.Viewport is not null,"The 3D view is not shown after the switch.");
+            Assert.Equal(native,host.Handle);Assert.Equal(built,pane.HostsBuilt);
+            Assert.True(pane.RadialWindowHooked,"The radial menu lost its hook on the window.");
+        }
+    });
+
+    /// <summary>
     /// WPF draws Chinese and Japanese text by the element's Language: left at en-US, Chinese labels on a Japanese Windows
     /// came out in Japanese glyph forms and a mix of fonts (2026-12-01). The window, its text and a window opened after a
     /// language switch take the interface language.

@@ -21,6 +21,8 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     [ObservableProperty] private bool hasSelection;
     /// <summary>Nothing (neither a body nor an assembly instance) is selected, so the panel shows how to pick something.</summary>
     [ObservableProperty] private bool showSelectionHint=true;
+    /// <summary>More than one body is measured, so the note on what the sums and the centre distance leave out applies.</summary>
+    [ObservableProperty] private bool measuresSeveral;
     [ObservableProperty] private MaterialId? selectedMaterial;
     [ObservableProperty] private LayerId? selectedLayer;
     public InstancePlacementViewModel? Instance=>document?.Placement;
@@ -81,7 +83,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     }
     private void RefreshCore()
     {
-        target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();
+        target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();MeasuresSeveral=false;
         HasSelection=target is not null&&document is not null;
         ShowSelectionHint=!HasSelection&&document?.Selection.Occurrence is null;
         if(!HasSelection)
@@ -94,13 +96,10 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         ObjectName=body.Name;Argb=body.Appearance.Argb;ByLayer=body.Appearance.ByLayer;IsBodyVisible=body.IsVisible;
         foreach(var m in snapshot.Materials.Values)Materials.Add(m);SelectedMaterial=body.MaterialId;
         foreach(var l in snapshot.Layers.Values)Layers.Add(l);SelectedLayer=body.LayerId;
-        Properties.Add(new(Strings.SharedPartEditingHint,snapshot.Definitions[body.PartId].Name));
-        Properties.Add(new(Strings.Volume,body.Geometry.VolumeMm3.ToString("G8")));
-        if(body.MaterialId is {} material)Properties.Add(new(Strings.MassKg,(body.Geometry.VolumeMm3*snapshot.Materials[material].DensityKgPerMm3).ToString("G8")));
-        Properties.Add(new(Strings.BoundsMinimum,body.Geometry.Bounds.Min.ToString()));
-        Properties.Add(new(Strings.BoundsMaximum,body.Geometry.Bounds.Max.ToString()));
-        Properties.Add(new(Strings.Layer,snapshot.Layers[body.LayerId].Name));
-        Properties.Add(new(Strings.InstancePath,target.Path.ToString()));
+        // 2026-12-02: only what the fields above and the measurements do not already show. The volume, bounds and layer were
+        // repeated (the bounds as raw "Vector3d { X = … }"), and the instance path was a chain of ids no one can read.
+        Properties.Add(new(Strings.Part,snapshot.Definitions[body.PartId].Name));
+        if(body.MaterialId is {} material)Properties.Add(new(Strings.MassKg,(body.Geometry.VolumeMm3*snapshot.Materials[material].DensityKgPerMm3).ToString("G6")));
         _=AddMassPropertiesAsync(target,body,snapshot,++massRefresh);
     }
     private int massRefresh;
@@ -139,7 +138,9 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         string Number(double value){var text=value.ToString("F"+settings.DecimalPlaces);return text.StartsWith('-')&&double.Parse(text,System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.CurrentCulture)==0?text[1..]:text;}
             string Point(Vector3d p)=>$"({Number(p.X/factor)}, {Number(p.Y/factor)}, {Number(p.Z/factor)}) {unit}";
             string R(string key)=>Strings.ResourceManager.GetString(key,Strings.Culture)!;
-            Measurements.Add(new(R("MeasuredInstances"),m.BodyInstances.ToString()));
+            // One body: its count says nothing (2026-12-02, panel tidy-up).
+            MeasuresSeveral=m.BodyInstances>1;
+            if(MeasuresSeveral)Measurements.Add(new(R("MeasuredInstances"),m.BodyInstances.ToString()));
             Measurements.Add(new(R("WorldEnvelopeMin"),Point(m.WorldEnvelope.Min)));
             Measurements.Add(new(R("WorldEnvelopeMax"),Point(m.WorldEnvelope.Max)));
             Measurements.Add(new(R("WorldEnvelopeSize"),Point(m.WorldEnvelope.Max-m.WorldEnvelope.Min)));

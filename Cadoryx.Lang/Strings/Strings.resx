@@ -1952,22 +1952,22 @@
     <value>{0} nested sketch regions</value>
   </data>
   <data name="ViewCubeFront" xml:space="preserve">
-    <value>FR</value>
+    <value>FRONT</value>
   </data>
   <data name="ViewCubeBack" xml:space="preserve">
-    <value>BK</value>
+    <value>BACK</value>
   </data>
   <data name="ViewCubeLeft" xml:space="preserve">
-    <value>LT</value>
+    <value>LEFT</value>
   </data>
   <data name="ViewCubeRight" xml:space="preserve">
-    <value>RT</value>
+    <value>RIGHT</value>
   </data>
   <data name="ViewCubeTop" xml:space="preserve">
     <value>TOP</value>
   </data>
   <data name="ViewCubeBottom" xml:space="preserve">
-    <value>BTM</value>
+    <value>BOTTOM</value>
   </data>
   <data name="SolidHandleHint" xml:space="preserve">
     <value>Drag the orange handles to change dimensions, then confirm the preview.</value>

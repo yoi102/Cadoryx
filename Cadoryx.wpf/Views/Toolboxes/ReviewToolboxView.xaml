@@ -8,7 +8,7 @@
  mc:Ignorable="d"
  d:DataContext="{d:DesignInstance Type=vm:ReviewToolboxViewModel}">
  <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Margin="12">
+  <StackPanel Margin="10,8">
    <TextBlock Text="{I18N {x:Static r:LangKeys.ReviewNoDocument}}" TextWrapping="Wrap" Opacity="0.65">
     <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
      <DataTrigger Binding="{Binding HasDocument}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>

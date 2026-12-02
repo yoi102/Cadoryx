@@ -4,39 +4,63 @@
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels" xmlns:tb="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DocumentReviewViewModel}">
- <StackPanel>
-  <Expander Header="{I18N {x:Static r:LangKeys.ExactInspection}}" IsExpanded="True" Margin="0,0,0,12">
-   <StackPanel Margin="8,8,8,10">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.ExactSelectionHint}}" TextWrapping="Wrap" Opacity="0.65"/>
-    <WrapPanel Margin="0,8">
-     <Button x:Name="MeasureButton" Content="{I18N {x:Static r:LangKeys.ExactMeasure}}" Command="{Binding MeasureCommand}"/>
-     <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelMeasurementCommand}" IsEnabled="{Binding IsMeasuring}" Margin="6,0"/>
+ <UserControl.Resources>
+  <!-- 2026-12-02: the actions of a section are outlined and as wide as their text; the one that starts the section's work is filled. -->
+  <Style TargetType="Button" BasedOn="{StaticResource PanelSecondaryButton}">
+   <Setter Property="Margin" Value="0,3,6,3"/>
+  </Style>
+  <Style x:Key="MainAction" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+   <Setter Property="Height" Value="30"/><Setter Property="Padding" Value="12,0"/><Setter Property="Margin" Value="0,3,6,3"/>
+  </Style>
+  <Style x:Key="Caption" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value="0.75"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,2"/>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel Grid.IsSharedSizeScope="True">
+  <Expander Header="{I18N {x:Static r:LangKeys.ExactInspection}}" IsExpanded="True">
+   <StackPanel Margin="0,2,0,4">
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ExactSelectionHint}}" Style="{StaticResource PanelHint}"/>
+    <WrapPanel>
+     <Button x:Name="MeasureButton" Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.ExactMeasure}}" Command="{Binding MeasureCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelMeasurementCommand}" IsEnabled="{Binding IsMeasuring}"/>
     </WrapPanel>
     <TextBlock Text="{Binding MeasurementStatus}" TextWrapping="Wrap"/>
     <ItemsControl ItemsSource="{Binding Rows}">
-     <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type tb:PropertyRowViewModel}"><StackPanel Margin="0,4"><TextBlock Text="{Binding Name}" Opacity="0.6"/><TextBlock Text="{Binding Value}" TextWrapping="Wrap"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+     <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type tb:PropertyRowViewModel}">
+      <Grid Margin="0,2">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="ReviewRowName"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <TextBlock Text="{Binding Name}" TextWrapping="Wrap" MaxWidth="110" FontSize="12" Opacity="0.75" Margin="0,0,8,0"/>
+       <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
+      </Grid>
+     </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
    </StackPanel>
   </Expander>
-  <Expander Header="{I18N {x:Static r:LangKeys.InterferenceCheck}}" Margin="0,0,0,12">
-   <StackPanel Margin="8,8,8,10">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.InterferenceHint}}" TextWrapping="Wrap" Opacity="0.65"/>
-    <Button x:Name="CheckInterferenceButton" Content="{I18N {x:Static r:LangKeys.InterferenceCheck}}" Command="{Binding CheckInterferenceCommand}" Margin="0,8"/>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.BroadPhaseCheck}}" IsChecked="{Binding InterferenceBroadPhase}" Margin="0,4"/>
+  <Expander Header="{I18N {x:Static r:LangKeys.InterferenceCheck}}">
+   <StackPanel Margin="0,2,0,4">
+    <TextBlock Text="{I18N {x:Static r:LangKeys.InterferenceHint}}" Style="{StaticResource PanelHint}"/>
+    <CheckBox Content="{I18N {x:Static r:LangKeys.BroadPhaseCheck}}" IsChecked="{Binding InterferenceBroadPhase}" Margin="0,2"/>
+    <WrapPanel>
+     <Button x:Name="CheckInterferenceButton" Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.InterferenceCheck}}" Command="{Binding CheckInterferenceCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.LocateInterference}}" Command="{Binding LocateInterferenceCommand}"/>
+    </WrapPanel>
     <ListBox ItemsSource="{Binding InterferenceRows}" SelectedItem="{Binding SelectedInterference}" MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-     <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:InterferenceRow}"><StackPanel Margin="2,4"><TextBlock Text="{Binding Label}" TextWrapping="Wrap"/><TextBlock Text="{Binding Details}" TextWrapping="Wrap" Opacity="0.7"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+     <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:InterferenceRow}"><StackPanel Margin="2,2"><TextBlock Text="{Binding Label}" TextWrapping="Wrap"/><TextBlock Text="{Binding Details}" TextWrapping="Wrap" FontSize="11" Opacity="0.7"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
     </ListBox>
-    <Button Content="{I18N {x:Static r:LangKeys.LocateInterference}}" Command="{Binding LocateInterferenceCommand}" Margin="0,6"/>
    </StackPanel>
   </Expander>
-  <Expander x:Name="SectionExpander" Header="{I18N {x:Static r:LangKeys.SectionView}}" Margin="0,0,0,12">
-   <StackPanel Margin="8,8,8,10">
-    <Button Content="{I18N {x:Static r:LangKeys.SectionMode}}" Command="{Binding ToggleViewportSectionCommand}" Margin="0,0,0,8"/>
+  <Expander x:Name="SectionExpander" Header="{I18N {x:Static r:LangKeys.SectionView}}">
+   <StackPanel Margin="0,2,0,4">
+    <!-- Section planes in the view. -->
+    <WrapPanel>
+     <Button Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.SectionMode}}" Command="{Binding ToggleViewportSectionCommand}"/>
+    </WrapPanel>
     <StackPanel IsEnabled="{Binding IsViewportSection}">
      <WrapPanel>
-      <Button Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X" Margin="0,0,6,6"/>
-      <Button Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y" Margin="0,0,6,6"/>
-      <Button Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z" Margin="0,0,0,6"/>
+      <Button Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X"/>
+      <Button Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y"/>
+      <Button Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z"/>
+      <Button Content="{I18N {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}"/>
      </WrapPanel>
      <ListBox ItemsSource="{Binding SectionPlanes}" SelectedItem="{Binding ActiveSectionPlane}" MaxHeight="150" AutomationProperties.AutomationId="ViewportSectionPlanes">
       <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:ViewportSectionPlaneViewModel}"><StackPanel Orientation="Horizontal">
@@ -44,79 +68,102 @@
        <TextBlock Text="{Binding OffsetMm,StringFormat={}{0:F3} mm}" VerticalAlignment="Center"/>
       </StackPanel></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
-     <Button Content="{I18N {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}" Margin="0,6,0,8"/>
     </StackPanel>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.SectionHint}}" TextWrapping="Wrap" Opacity="0.65"/>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionEnabled}}" IsChecked="{Binding SectionEnabled}" Margin="0,8"/>
-    <TextBlock Text="{Binding SectionAxis}" FontWeight="Bold"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.SectionOffset}}" Margin="0,8,0,3"/>
-    <mah:NumericUpDown Value="{Binding SectionOffsetMm}" Minimum="-1000000000" Maximum="1000000000"/>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionReverse}}" IsChecked="{Binding SectionReverse}" Margin="0,8"/>
-    <StackPanel Margin="0,8">
+    <TextBlock Text="{I18N {x:Static r:LangKeys.SectionHint}}" Style="{StaticResource PanelHint}"/>
+    <WrapPanel Margin="0,2">
+     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionEnabled}}" IsChecked="{Binding SectionEnabled}" Margin="0,0,16,0"/>
+     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionReverse}}" IsChecked="{Binding SectionReverse}"/>
+    </WrapPanel>
+    <TextBlock Text="{Binding SectionAxis}" FontWeight="SemiBold" Margin="0,2"/>
+    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionOffset}}">
+     <mah:NumericUpDown Value="{Binding SectionOffsetMm}" Minimum="-1000000000" Maximum="1000000000"/>
+    </HeaderedContentControl>
+    <StackPanel>
      <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
       <DataTrigger Binding="{Binding ActiveSectionPlane}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
      </Style.Triggers></Style></StackPanel.Style>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFill}}"/>
-     <ComboBox ItemsSource="{Binding SectionFillChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Fill,Mode=TwoWay}" Margin="0,4,0,8"/>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFillColor}}"/>
-     <mah:ColorPicker SelectedColor="{Binding ActiveSectionPlane.CapArgb,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}" IsAlphaChannelVisible="False" Margin="0,4,0,8"/>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionHatchPattern}}"/>
-     <ComboBox ItemsSource="{Binding SectionHatchChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Hatch,Mode=TwoWay}" IsEnabled="{Binding ActiveSectionPlane.UsesHatch}" Margin="0,4,0,8"/>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionCapHint}}" TextWrapping="Wrap"/>
+     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionFill}}">
+      <ComboBox ItemsSource="{Binding SectionFillChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Fill,Mode=TwoWay}"/>
+     </HeaderedContentControl>
+     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionFillColor}}">
+      <mah:ColorPicker SelectedColor="{Binding ActiveSectionPlane.CapArgb,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}" IsAlphaChannelVisible="False"/>
+     </HeaderedContentControl>
+     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionHatchPattern}}">
+      <ComboBox ItemsSource="{Binding SectionHatchChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Hatch,Mode=TwoWay}" IsEnabled="{Binding ActiveSectionPlane.UsesHatch}"/>
+     </HeaderedContentControl>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionCapHint}}" Style="{StaticResource PanelHint}"/>
     </StackPanel>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionSlab}}" IsChecked="{Binding SlabEnabled}" Margin="0,0,0,8"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.SectionThickness}}"/>
-    <mah:NumericUpDown Value="{Binding SlabThicknessMm}" Minimum="0.001" Maximum="1000000000" IsEnabled="{Binding SlabEnabled}" Margin="0,3,0,8"/>
-    <WrapPanel><Button x:Name="ApplySectionButton" Content="{I18N {x:Static r:LangKeys.SectionApply}}" Command="{Binding ApplySectionCommand}"/>
-     <Button Content="{I18N {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" Margin="6,0"/></WrapPanel>
-    <Expander Header="{I18N {x:Static r:LangKeys.CreateSection}}" Margin="0,10,0,0">
-     <StackPanel Margin="8,8,8,10">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.SectionGeometryHint}}" TextWrapping="Wrap" Opacity="0.65"/>
-    <TextBox Text="{Binding SectionName,UpdateSourceTrigger=PropertyChanged}" Margin="0,6"/>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.AssociativeSection}}" IsChecked="{Binding AssociativeSection}" Margin="0,4"/>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionFaces}}" IsChecked="{Binding SectionFaces}" Margin="0,4"/>
-    <Button x:Name="CreateSectionButton" Content="{I18N {x:Static r:LangKeys.CreateSection}}" Command="{Binding CreateSectionCommand}"/>
-    <ListBox ItemsSource="{Binding AssociatedSectionRows}" SelectedItem="{Binding SelectedSection}" MaxHeight="160" Margin="0,8">
-     <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:AssociatedSectionRow}"><StackPanel><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.65"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
-    </ListBox>
-    <WrapPanel><Button Content="{I18N {x:Static r:LangKeys.UpdateSection}}" Command="{Binding RefreshAssociatedSectionCommand}"/>
-     <Button Content="{I18N {x:Static r:LangKeys.DetachSection}}" Command="{Binding DetachAssociatedSectionCommand}" Margin="6,0"/></WrapPanel>
+    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionSlab}}" IsChecked="{Binding SlabEnabled}" Margin="0,2"/>
+    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionThickness}}">
+     <mah:NumericUpDown Value="{Binding SlabThicknessMm}" Minimum="0.001" Maximum="1000000000" IsEnabled="{Binding SlabEnabled}"/>
+    </HeaderedContentControl>
+    <WrapPanel Margin="0,4,0,0">
+     <Button x:Name="ApplySectionButton" Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.SectionApply}}" Command="{Binding ApplySectionCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}"/>
+    </WrapPanel>
+    <Expander Header="{I18N {x:Static r:LangKeys.CreateSection}}" Margin="0,4,0,0">
+     <StackPanel Margin="0,2,0,4">
+      <TextBlock Text="{I18N {x:Static r:LangKeys.SectionGeometryHint}}" Style="{StaticResource PanelHint}"/>
+      <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Name}}">
+       <TextBox Text="{Binding SectionName,UpdateSourceTrigger=PropertyChanged}"/>
+      </HeaderedContentControl>
+      <CheckBox Content="{I18N {x:Static r:LangKeys.AssociativeSection}}" IsChecked="{Binding AssociativeSection}" Margin="0,2"/>
+      <CheckBox Content="{I18N {x:Static r:LangKeys.SectionFaces}}" IsChecked="{Binding SectionFaces}" Margin="0,2"/>
+      <Button x:Name="CreateSectionButton" HorizontalAlignment="Left" Content="{I18N {x:Static r:LangKeys.CreateSection}}" Command="{Binding CreateSectionCommand}"/>
+      <ListBox ItemsSource="{Binding AssociatedSectionRows}" SelectedItem="{Binding SelectedSection}" MaxHeight="160" Margin="0,4">
+       <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:AssociatedSectionRow}"><StackPanel><TextBlock Text="{Binding Name}"/><TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontSize="11" Opacity="0.65"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <WrapPanel>
+       <Button Content="{I18N {x:Static r:LangKeys.UpdateSection}}" Command="{Binding RefreshAssociatedSectionCommand}"/>
+       <Button Content="{I18N {x:Static r:LangKeys.DetachSection}}" Command="{Binding DetachAssociatedSectionCommand}"/>
+      </WrapPanel>
      </StackPanel>
     </Expander>
    </StackPanel>
   </Expander>
-  <Expander Header="{I18N {x:Static r:LangKeys.EngineeringDimension}}" Margin="0,0,0,12">
-   <StackPanel Margin="8,8,8,10">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.DimensionHint}}" TextWrapping="Wrap" Opacity="0.65"/>
-    <ListBox ItemsSource="{Binding DimensionRows}" SelectedItem="{Binding SelectedDimension}" DisplayMemberPath="Name" MaxHeight="160" Margin="0,8"/>
-    <WrapPanel><Button Content="{I18N {x:Static r:LangKeys.NewDimension}}" Command="{Binding NewDimensionCommand}"/>
-     <Button Content="{I18N {x:Static r:LangKeys.UseMeasuredDimension}}" Command="{Binding UseMeasuredDimensionCommand}" Margin="6,0"/></WrapPanel>
-    <TextBox Text="{Binding DimensionName,UpdateSourceTrigger=PropertyChanged}" Margin="0,6"/>
-    <CheckBox Content="{I18N {x:Static r:LangKeys.AngleDimension}}" IsChecked="{Binding AngleDimension}" Margin="0,4"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.DimensionPoints}}" TextWrapping="Wrap"/>
-    <TextBox Text="{Binding DimensionFirst,UpdateSourceTrigger=PropertyChanged}" Margin="0,3"/>
-    <TextBox Text="{Binding DimensionSecond,UpdateSourceTrigger=PropertyChanged}" Margin="0,3"/>
-    <TextBox Text="{Binding DimensionThird,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding AngleDimension}" Margin="0,3"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.DimensionFlyout}}" Margin="0,6,0,3"/>
-    <mah:NumericUpDown Value="{Binding DimensionFlyout}" Minimum="-1000000" Maximum="1000000"/>
-    <WrapPanel Margin="0,8"><Button Content="{I18N {x:Static r:LangKeys.SaveDimension}}" Command="{Binding SaveDimensionCommand}"/>
-     <Button Content="{I18N {x:Static r:LangKeys.ToggleDimension}}" Command="{Binding ToggleDimensionCommand}" Margin="6,0"/>
-     <Button Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteDimensionCommand}"/></WrapPanel>
+  <Expander Header="{I18N {x:Static r:LangKeys.EngineeringDimension}}">
+   <StackPanel Margin="0,2,0,4">
+    <TextBlock Text="{I18N {x:Static r:LangKeys.DimensionHint}}" Style="{StaticResource PanelHint}"/>
+    <ListBox ItemsSource="{Binding DimensionRows}" SelectedItem="{Binding SelectedDimension}" DisplayMemberPath="Name" MaxHeight="160"/>
+    <WrapPanel>
+     <Button Content="{I18N {x:Static r:LangKeys.NewDimension}}" Command="{Binding NewDimensionCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.UseMeasuredDimension}}" Command="{Binding UseMeasuredDimensionCommand}"/>
+    </WrapPanel>
+    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Name}}">
+     <TextBox Text="{Binding DimensionName,UpdateSourceTrigger=PropertyChanged}"/>
+    </HeaderedContentControl>
+    <CheckBox Content="{I18N {x:Static r:LangKeys.AngleDimension}}" IsChecked="{Binding AngleDimension}" Margin="0,2"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.DimensionPoints}}" Style="{StaticResource Caption}"/>
+    <TextBox Text="{Binding DimensionFirst,UpdateSourceTrigger=PropertyChanged}" Margin="0,1"/>
+    <TextBox Text="{Binding DimensionSecond,UpdateSourceTrigger=PropertyChanged}" Margin="0,1"/>
+    <TextBox Text="{Binding DimensionThird,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding AngleDimension}" Margin="0,1"/>
+    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.DimensionFlyout}}">
+     <mah:NumericUpDown Value="{Binding DimensionFlyout}" Minimum="-1000000" Maximum="1000000"/>
+    </HeaderedContentControl>
+    <WrapPanel Margin="0,4,0,0">
+     <Button Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.SaveDimension}}" Command="{Binding SaveDimensionCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.ToggleDimension}}" Command="{Binding ToggleDimensionCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteDimensionCommand}"/>
+    </WrapPanel>
    </StackPanel>
   </Expander>
-  <TextBlock Text="{Binding ReviewStatus}" TextWrapping="Wrap" Margin="0,4"/>
-  <Expander Header="{I18N {x:Static r:LangKeys.ReviewBookmark}}" Margin="0,0,0,12">
-   <StackPanel Margin="8,8,8,10">
-    <TextBox Text="{Binding BookmarkName,UpdateSourceTrigger=PropertyChanged}"/>
-    <Button Content="{I18N {x:Static r:LangKeys.SaveBookmark}}" Command="{Binding SaveBookmarkCommand}" Margin="0,6"/>
+  <Expander Header="{I18N {x:Static r:LangKeys.ReviewBookmark}}">
+   <StackPanel Margin="0,2,0,4">
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBox Text="{Binding BookmarkName,UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+     <Button Grid.Column="1" Margin="6,3,0,3" Content="{I18N {x:Static r:LangKeys.SaveBookmark}}" Command="{Binding SaveBookmarkCommand}"/>
+    </Grid>
     <ListBox ItemsSource="{Binding BookmarkRows}" SelectedItem="{Binding SelectedBookmark}" DisplayMemberPath="Name" MaxHeight="160"/>
-    <WrapPanel Margin="0,6"><Button Content="{I18N {x:Static r:LangKeys.RestoreBookmark}}" Command="{Binding RestoreBookmarkCommand}"/>
-     <Button Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteBookmarkCommand}" Margin="6,0"/></WrapPanel>
+    <WrapPanel>
+     <Button Content="{I18N {x:Static r:LangKeys.RestoreBookmark}}" Command="{Binding RestoreBookmarkCommand}"/>
+     <Button Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteBookmarkCommand}"/>
+    </WrapPanel>
    </StackPanel>
   </Expander>
+  <TextBlock Text="{Binding ReviewStatus}" TextWrapping="Wrap" Margin="0,6,0,0"/>
   <!-- Cancels a running interference, section or annotation calculation; shown only while one runs. -->
-        <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelReviewOperationCommand}" IsEnabled="{Binding IsReviewBusy}">
-            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsReviewBusy}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Button.Style>
-        </Button>
+  <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelReviewOperationCommand}" IsEnabled="{Binding IsReviewBusy}" HorizontalAlignment="Left"
+          Visibility="{Binding IsReviewBusy,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
  </StackPanel>
 </UserControl>
