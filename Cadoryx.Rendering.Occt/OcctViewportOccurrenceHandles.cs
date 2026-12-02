@@ -18,6 +18,8 @@ public sealed partial class OcctViewport
     private Vector3d dragGizmoCenter;
     private GizmoFrame dragGizmoFrame=GizmoFrame.Identity;
     private readonly Dictionary<ViewerPresentation,global::OCCT.gp_Trsf> occurrenceStartTransforms=[];
+    // Where the bodies of the last committed drag were before it, until the document has the move or the caller puts them back.
+    private readonly Dictionary<(OccurrencePath,BodyId),(ViewerPresentation Presentation,global::OCCT.gp_Trsf Original)> draggedPoses=[];
     private double[]? occurrenceWorldMatrix;
     private BodyId? occurrenceFocusBody;
     private bool occurrenceAllowScale;
@@ -275,9 +277,49 @@ public sealed partial class OcctViewport
                 presentation.SetTransform(original);
             viewer.Redraw();
         }
+        else
+        {
+            // The bodies stay where the drag left them while the document takes the move. A new scene replaces the ones it
+            // moved; the ones it did not move (the move was refused, failed, or the grid rounded it away) still have their
+            // old scene items, so the scene alone kept them at the dragged pose (2026-12-02). RestoreDraggedPoses puts them back.
+            foreach(var (key,entry) in entries)
+                if(occurrenceStartTransforms.Remove(entry.Presentation,out var original))
+                {
+                    if(draggedPoses.ContainsKey(key))original.Dispose(); // An earlier drag not yet settled has the older pose.
+                    else draggedPoses.Add(key,(entry.Presentation,original));
+                }
+        }
         foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
         occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
         occurrenceWorldMatrix=null;
         if(matrix is not null)OccurrenceGizmoFinished?.Invoke(this,(path,occurrenceFocusBody,mode,matrix,commit));
+    }
+
+    /// <summary>
+    /// Puts the bodies a committed drag moved, and that are still shown by the same presentations, back where they were
+    /// before the drag; the caller calls it once the document has answered the move, and <see cref="SetScene"/> before it
+    /// keeps a scene's unchanged items. Returns true when a body went back; the caller redraws.
+    /// </summary>
+    public bool RestoreDraggedPoses()
+    {
+        if(draggedPoses.Count==0)return false;
+        bool restored=false;Exception? failure=null;
+        foreach(var (key,(presentation,original)) in draggedPoses)
+        {
+            if(!disposed&&entries.TryGetValue(key,out var entry)&&ReferenceEquals(entry.Presentation,presentation))
+            {RunCleanup(()=>presentation.SetTransform(original),ref failure);restored=true;}
+            DisposeOwnedResource(original,ref failure);
+        }
+        draggedPoses.Clear();
+        ThrowCleanupFailure(failure);
+        return restored;
+    }
+    /// <summary>The 3×4 row-major placement the body is drawn with now, or null when it is not shown (for tests and diagnostics).</summary>
+    public double[]? DisplayedPlacement(OccurrencePath path,BodyId body)
+    {
+        if(!entries.TryGetValue((path,body),out var entry))return null;
+        using var t=entry.Presentation.GetTransform();
+        return [t.Value(1,1),t.Value(1,2),t.Value(1,3),t.Value(1,4),t.Value(2,1),t.Value(2,2),t.Value(2,3),t.Value(2,4),
+            t.Value(3,1),t.Value(3,2),t.Value(3,3),t.Value(3,4)];
     }
 }

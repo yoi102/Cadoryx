@@ -532,6 +532,8 @@ public sealed partial class OcctViewport : ICadViewport
         ObjectDisposedException.ThrowIf(disposed,this);
         CancelSelectionRectangleGesture();
         FinishOccurrenceHandle(false);
+        // A body a committed drag moved goes back before the scene keeps its unchanged item; one the scene moved is replaced below.
+        RestoreDraggedPoses();
         // The move gizmo is an object of its own: it stays while its part is in the new scene, and the caller places it
         // again. Taking it away here drew the new scene without it, and the gizmo blinked after every move (2026-12-02).
         // The scaling manipulator belongs to the part's presentation, which the new scene may replace, so it goes.
@@ -1159,6 +1161,7 @@ public sealed partial class OcctViewport : ICadViewport
         Exception? failure=null;
         RunCleanup(()=>{ClearSelectionRectangle();},ref failure);
         RunCleanup(()=>FinishOccurrenceHandle(false),ref failure);RunCleanup(()=>ClearOccurrenceHandles(),ref failure);
+        RunCleanup(()=>RestoreDraggedPoses(),ref failure);
         RunCleanup(()=>FinishSolidHandle(false),ref failure);RunCleanup(()=>ClearSolidHandles(),ref failure);
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;

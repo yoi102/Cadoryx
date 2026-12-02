@@ -792,7 +792,14 @@ public partial class ViewportPane
         cameraClock=null;cameraFrom=null;cameraTo=null;cameraViewport=null;
     }
     private void OnDisplay(object? sender,CadDisplayMode mode)=>Guard(()=>host?.Viewport?.SetDisplayMode(mode));
-    private void OnViewportSettings(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);}});
+    private void OnViewportSettings(object? sender,EventArgs e)=>Guard(()=>
+    {
+        if(document is not {} vm||host?.Viewport is not {} viewport)return;
+        viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);
+        // A grid or view setting is a new document state without a new scene: the gizmo shown before it refused the next drag
+        // with "document changed during manipulation" (2026-12-02), so it takes the new state.
+        if(occurrenceHandleState is {} shown&&shown!=vm.Session.Snapshot.StateId)RefreshOccurrenceHandles();
+    });
     private void OnDocumentProperty(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName is nameof(CadDocumentViewModel.EditingFeature) or nameof(CadDocumentViewModel.IsWorking) or nameof(CadDocumentViewModel.IsLockedByEditor))
@@ -962,20 +969,26 @@ public partial class ViewportPane
         (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
     {
         if(!result.Commit||document is not {} vm||host?.Viewport is not {} viewport)return;
-        if(vm.RefuseEdit()){viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();return;}
         // The handles stay where the drag left them, and cannot be grabbed, until the document has taken the move; the new
         // scene and the new selection each took them away and brought them back, and the gizmo blinked after every drag
         // (2026-12-02).
         committingHandles=true;viewport.HandlesPaused=true;
-        try{await CommitOccurrenceGizmo(vm,viewport,result);}
+        try{if(!vm.RefuseEdit())await CommitOccurrenceGizmo(vm,result);}
         finally
         {
             committingHandles=false;
-            if(ReferenceEquals(host?.Viewport,viewport)){viewport.HandlesPaused=false;Guard(()=>{RefreshSolidHandles();RefreshOccurrenceHandles();});}
+            if(ReferenceEquals(host?.Viewport,viewport))
+            {
+                viewport.HandlesPaused=false;
+                // A move the document did not take (refused, failed, or rounded away by the grid) leaves the bodies where
+                // the drag left them, since their scene items did not change; they go back here, in the same frame as the
+                // gizmo (2026-12-02). A move the document took has already replaced them with the new scene.
+                Guard(()=>{RefreshSolidHandles();bool back=viewport.RestoreDraggedPoses();RefreshOccurrenceHandles();if(back)viewport.Redraw();});
+            }
         }
     }
     private bool committingHandles;
-    private async Task CommitOccurrenceGizmo(CadDocumentViewModel vm,OcctViewport viewport,
+    private async Task CommitOccurrenceGizmo(CadDocumentViewModel vm,
         (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
     {
         try
@@ -993,7 +1006,7 @@ public partial class ViewportPane
                     !snapshot.Bodies.TryGetValue(bodyId,out var body)||body.Producer is not {} producer||
                     !snapshot.Features.TryGetValue(producer,out var feature))
                     throw CadMessage.Failure("Ui.ScalingNeedsBoxOrCylinder","Scaling requires one unique Box or Cylinder feature.");
-                if(Math.Abs(scale-1)<1e-5){viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();return;}
+                if(Math.Abs(scale-1)<1e-5)return;
                 GeometryRecipe next=OccurrenceGizmoMath.ScalePrimitive(feature.Recipe,scale);
                 await vm.Session.ExecuteAsync(new RecomputeCommand(producer,next));
             }
@@ -1025,10 +1038,9 @@ public partial class ViewportPane
                 }
                 if(next!=resolved.Slot.LocalTransform)
                     await vm.Session.ExecuteAsync(DocumentEdits.MoveOccurrence(result.Path,next));
-                else {viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();}
             }
         }
-        catch(Exception ex){vm.Report(ex);viewport.SetScene(vm.Review.Filter(vm.Scene));RefreshOccurrenceHandles();}
+        catch(Exception ex){vm.Report(ex);}
     }
     private void OnSolidHandleChanged(object? sender,(SolidDimension Dimension,double Value) change)
     {
