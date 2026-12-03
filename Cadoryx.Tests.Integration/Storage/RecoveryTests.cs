@@ -173,6 +173,37 @@ public sealed class RecoveryTests
         using var reader = new CadRecoveryStore(root, storage); Assert.Equal("Changed", Assert.Single((await reader.ScanAsync()).Entries).Name);
     }
 
+    /// <summary>
+    /// 2026-12-03 (user: discarded the snapshot, started again, the recovery window came back): every start opens a new empty document,
+    /// which counts as unsaved. 30 seconds later it was written for recovery, so each run that ended without closing it (a crash, a stopped
+    /// debugger, a killed process) left another empty "Untitled 1" that the next start offered.
+    /// </summary>
+    [Fact] public async Task ANewDocumentNobodyChangedIsNotKeptForRecovery()
+    {
+        using var files = new TestFiles(); var storage = new CadDocumentStorage(); var assets = new MemoryAssetStore(); string root = files.PathFor("recovery");
+        string[] Written() => Directory.Exists(root) ? Directory.GetFiles(root, "*.json", SearchOption.AllDirectories) : [];
+        CadWorkspace workspace;
+        using (var store = new CadRecoveryStore(root, storage))
+        {
+            var recovery = new DocumentRecoveryService(store);
+            workspace = new CadWorkspace(new OcctGeometryKernel(), assets, new InlineSessionDispatcher(), recovery);
+            var blank = workspace.Create("Untitled 1"); Assert.True(blank.IsDirty);
+            await recovery.CheckpointAllAsync(); Assert.Empty(Written());
+            await blank.ExecuteAsync(new EditDocumentCommand("name", d => d with { Name = "Drawn" })); await recovery.CheckpointAllAsync();
+            Assert.Single(Written());
+            await blank.UndoAsync(); await recovery.CheckpointAllAsync(); Assert.Empty(Written());
+            await blank.RedoAsync(); await recovery.CheckpointAllAsync(); Assert.Single(Written());
+            // An opened or recovered document has something to recover from the start; only New makes an empty one.
+            workspace.AttachRecovered(DocumentSnapshot.Create("Recovered"), null);
+            await recovery.CheckpointAllAsync(); Assert.Equal(2, Written().Length);
+            workspace.Create("Untitled 2"); await recovery.CheckpointAllAsync(); Assert.Equal(2, Written().Length);
+        }
+        // The run ends without closing its documents, as a crash does: the next start offers the two with content and not the empty one.
+        using (var restarted = new CadRecoveryStore(root, storage))
+            Assert.Equal(new[] { "Drawn", "Recovered" }, (await restarted.ScanAsync()).Entries.Select(e => e.Name).Order().ToArray());
+        await workspace.DisposeAsync();
+    }
+
     [Fact] public async Task SourceClaimPreventsConcurrentRecoveryAndRetirementFollowsDurableCopy()
     {
         using var files = new TestFiles(); var storage = new CadDocumentStorage(); var assets = new MemoryAssetStore(); string root = files.PathFor("recovery");
@@ -286,6 +317,39 @@ public sealed class RecoveryTests
         using var reader = new CadRecoveryStore(root, storage); var entry = Assert.Single((await reader.ScanAsync()).Entries);
         Assert.Equal("Newest", entry.Name); using var recovered = await reader.OpenAsync(entry.Key, assets);
         Assert.Equal("Newest", recovered.Document.Snapshot.Name);
+    }
+
+    /// <summary>
+    /// 2026-12-03: the user's recovery folder held 27 crashed runs, nearly all named "Untitled 1", and Discard removed the chosen one. Discard
+    /// all removes every listed document after one question; a document that cannot be removed keeps the window open with the reason.
+    /// </summary>
+    [Fact] public async Task DiscardAllLeavesNothingForTheNextStart()
+    {
+        using var files = new TestFiles(); var storage = new CadDocumentStorage(); var assets = new MemoryAssetStore(); string root = files.PathFor("recovery");
+        for (int i = 0; i < 4; i++)
+            using (var crashed = new CadRecoveryStore(root, storage)) await crashed.WriteAsync(Guid.NewGuid(), DocumentSnapshot.Create("Untitled 1"), assets, null);
+        using (var reader = new CadRecoveryStore(root, storage))
+        {
+            IReadOnlyList<RecoveryEntry> asked = []; bool answer = false; int emptied = 0;
+            var vm = new Cadoryx.ViewModels.RecoveryCenterViewModel(reader, _ => Task.FromResult(false), entries => { asked = entries; return answer; });
+            vm.Emptied += (_, _) => emptied++;
+            await vm.RefreshCommand.ExecuteAsync(null); Assert.Equal(4, vm.Entries.Count);
+            await vm.DiscardAllCommand.ExecuteAsync(null); Assert.Equal(4, asked.Count); Assert.Equal(4, vm.Entries.Count);
+            answer = true; var chosen = vm.Entries[2]; vm.SelectedEntry = chosen;
+            await vm.DiscardCommand.ExecuteAsync(null); Assert.Same(chosen, Assert.Single(asked));
+            Assert.Equal(3, vm.Entries.Count); Assert.DoesNotContain(chosen, vm.Entries); Assert.Equal(0, emptied);
+            // Another Cadoryx opens one of them meanwhile: the others go, and the window stays open with the reason.
+            using (var other = new CadRecoveryStore(root, storage))
+            using (var held = await other.OpenAsync(vm.Entries[0].Key, assets))
+            {
+                await vm.DiscardAllCommand.ExecuteAsync(null); Assert.Equal(3, asked.Count);
+                Assert.Empty(vm.Entries); Assert.Equal(0, emptied); Assert.NotEqual(Cadoryx.Lang.Strings.Strings.RecoveryEmpty, vm.Status);
+            }
+            await vm.RefreshCommand.ExecuteAsync(null); Assert.Single(vm.Entries);
+            await vm.DiscardAllCommand.ExecuteAsync(null); Assert.Empty(vm.Entries); Assert.Equal(1, emptied); Assert.False(vm.DiscardAllCommand.CanExecute(null));
+        }
+        using var restarted = new CadRecoveryStore(root, storage);
+        Assert.Empty((await restarted.ScanAsync()).Entries); Assert.Empty(Directory.EnumerateDirectories(root));
     }
 
     [Fact] public async Task RecoveryCenterKeepsFailedRestoresAndCanceledDiscardsAvailable()

@@ -15,6 +15,10 @@
              MinHeight="350"
              Background="{DynamicResource MaterialDesign.Brush.Background}"
              Foreground="{DynamicResource MaterialDesign.Brush.Foreground}">
+    <!-- The discard question is asked in this host, above the list. Shown in the main window's host it replaced the recovery window, which
+         then stayed closed, so the rows not discarded were seen again only at the next start. -->
+    <md:DialogHost x:Name="QuestionHost"
+                   DialogTheme="Inherit">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -75,19 +79,28 @@
         <StackPanel Grid.Row="3"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right">
-            <Button Content="{I18N {x:Static r:LangKeys.RecoveryRefresh}}"
+            <Button x:Name="RefreshButton"
+                    Content="{I18N {x:Static r:LangKeys.RecoveryRefresh}}"
                     Command="{Binding RefreshCommand}"
                     Margin="0,0,8,0" />
-            <Button Content="{I18N {x:Static r:LangKeys.RecoveryDiscard}}"
+            <Button x:Name="DiscardButton"
+                    Content="{I18N {x:Static r:LangKeys.RecoveryDiscard}}"
                     Command="{Binding DiscardCommand}"
                     Margin="0,0,8,0" />
-            <Button Content="{I18N {x:Static r:LangKeys.RecoveryLater}}"
+            <Button x:Name="DiscardAllButton"
+                    Content="{I18N {x:Static r:LangKeys.RecoveryDiscardAll}}"
+                    Command="{Binding DiscardAllCommand}"
+                    Margin="0,0,8,0" />
+            <Button x:Name="LaterButton"
+                    Content="{I18N {x:Static r:LangKeys.RecoveryLater}}"
                     IsCancel="True"
                     Command="{x:Static md:DialogHost.CloseDialogCommand}"
                     CommandParameter="{x:Static sys:Boolean.FalseString}"
                     Margin="0,0,8,0" />
-            <Button Content="{I18N {x:Static r:LangKeys.RecoveryRestore}}"
+            <Button x:Name="RestoreButton"
+                    Content="{I18N {x:Static r:LangKeys.RecoveryRestore}}"
                     Command="{Binding RestoreCommand}" />
         </StackPanel>
     </Grid>
+    </md:DialogHost>
 </UserControl>

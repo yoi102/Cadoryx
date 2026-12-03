@@ -14,16 +14,27 @@ public sealed class RecoveryDialogService(IRecoveryStore store,DialogService dia
         if (showing is { IsCompleted: false }) return Task.CompletedTask;
         var owner = System.Windows.Application.Current.MainWindow;
         var workspace = (MainWindowViewModel)owner.DataContext;
-        var model = new RecoveryCenterViewModel(store, workspace.RestoreRecoveryAsync, async entry =>
+        var recovery = new RecoveryDialog();
+        var model = new RecoveryCenterViewModel(store, workspace.RestoreRecoveryAsync, async entries =>
         {
-            var confirmation = new ConfirmationDialog(Strings.RecoveryTitle, string.Format(Strings.RecoveryDiscardQuestion, entry.Name), Strings.RecoveryDiscard);
-            var result = await dialogs.ShowDialogAsync(confirmation);
+            // Asked inside the recovery window, which stays open behind the question and afterwards lists what is left.
+            var confirmation = new ConfirmationDialog(Strings.RecoveryTitle, Question(entries),
+                entries.Count == 1 ? Strings.RecoveryDiscard : Strings.RecoveryDiscardAll);
+            var result = await dialogs.ShowDialogAsync(confirmation, recovery.QuestionIdentifier);
             return result is string value && value == ConfirmationDialogResult.Accept;
         });
-        var recovery = new RecoveryDialog { DataContext = model };
+        recovery.DataContext = model;
         showing = ShowCoreAsync(recovery);
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// One document is named with its snapshot time: every crashed run leaves its own row, and the rows are often all named like the startup
+    /// document ("Untitled 1").
+    /// </summary>
+    private static string Question(IReadOnlyList<RecoveryEntry> entries) => entries.Count == 1
+        ? string.Format(Strings.RecoveryDiscardQuestion, entries[0].Name, entries[0].CapturedAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss"))
+        : string.Format(Strings.RecoveryDiscardAllQuestion, entries.Count);
 
     private async Task ShowCoreAsync(RecoveryDialog dialog)
     {

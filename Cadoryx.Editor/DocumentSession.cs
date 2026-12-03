@@ -49,6 +49,11 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public IAssetStore Assets { get; }
     public Guid SessionId {get;}=Guid.NewGuid();
     public string? RecoveryOriginPath {get;internal set;}
+    /// <summary>
+    /// The state of a document that New made empty. A new document counts as unsaved from the start, but while it is still in this state it
+    /// holds nothing to recover: recovery keeps no snapshot of it, or every start after a crash would offer an empty document.
+    /// </summary>
+    public DocumentStateId? BlankState {get;internal set;}
     public int HistoryLimit { get; set; }=50;
     public long HistoryAssetBudgetBytes {get;private set;}=512L*1024*1024;
     public DocumentHistoryUsage HistoryUsage {get{lock(gate)return MeasureHistory();}}

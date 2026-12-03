@@ -649,7 +649,13 @@
     <value>丢弃快照</value>
   </data>
   <data name="RecoveryDiscardQuestion" xml:space="preserve">
-    <value>丢弃“{0}”的全部恢复快照？此操作无法撤销，原文件不会受影响。</value>
+    <value>丢弃“{0}”（快照时间 {1}）的恢复快照？此操作无法撤销，原文件不会受影响。</value>
+  </data>
+  <data name="RecoveryDiscardAll" xml:space="preserve">
+    <value>全部丢弃</value>
+  </data>
+  <data name="RecoveryDiscardAllQuestion" xml:space="preserve">
+    <value>丢弃全部 {0} 个文档的恢复快照？此操作无法撤销，原文件不会受影响。</value>
   </data>
   <data name="RecoveryLater" xml:space="preserve">
     <value>稍后处理</value>

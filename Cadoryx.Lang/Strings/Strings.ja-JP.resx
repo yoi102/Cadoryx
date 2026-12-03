@@ -649,7 +649,13 @@
     <value>スナップショットを破棄</value>
   </data>
   <data name="RecoveryDiscardQuestion" xml:space="preserve">
-    <value>「{0}」の復元用スナップショットをすべて破棄しますか？この操作は取り消せません。元のファイルは変更されません。</value>
+    <value>「{0}」（{1} のスナップショット）の復元用スナップショットを破棄しますか？この操作は取り消せません。元のファイルは変更されません。</value>
+  </data>
+  <data name="RecoveryDiscardAll" xml:space="preserve">
+    <value>すべて破棄</value>
+  </data>
+  <data name="RecoveryDiscardAllQuestion" xml:space="preserve">
+    <value>{0} 件の文書の復元用スナップショットをすべて破棄しますか？この操作は取り消せません。元のファイルは変更されません。</value>
   </data>
   <data name="RecoveryLater" xml:space="preserve">
     <value>後で</value>

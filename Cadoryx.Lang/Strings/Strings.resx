@@ -671,7 +671,13 @@
     <value>Discard snapshots</value>
   </data>
   <data name="RecoveryDiscardQuestion" xml:space="preserve">
-    <value>Discard all recovery snapshots for “{0}”? This cannot be undone. The original file is not affected.</value>
+    <value>Discard the recovery snapshots of “{0}” taken at {1}? This cannot be undone. The original file is not affected.</value>
+  </data>
+  <data name="RecoveryDiscardAll" xml:space="preserve">
+    <value>Discard all</value>
+  </data>
+  <data name="RecoveryDiscardAllQuestion" xml:space="preserve">
+    <value>Discard the recovery snapshots of all {0} documents? This cannot be undone. The original files are not affected.</value>
   </data>
   <data name="RecoveryLater" xml:space="preserve">
     <value>Later</value>

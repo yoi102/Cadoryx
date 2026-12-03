@@ -2685,11 +2685,29 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
-        ///   查找类似 Discard all recovery snapshots for “{0}”? This cannot be undone. The original file is not affected. 的本地化字符串。
+        ///   查找类似 Discard the recovery snapshots of “{0}” taken at {1}? This cannot be undone. The original file is not affected. 的本地化字符串。
         /// </summary>
         public static string RecoveryDiscardQuestion {
             get {
                 return ResourceManager.GetString("RecoveryDiscardQuestion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Discard all 的本地化字符串。
+        /// </summary>
+        public static string RecoveryDiscardAll {
+            get {
+                return ResourceManager.GetString("RecoveryDiscardAll", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Discard the recovery snapshots of all {0} documents? This cannot be undone. The original files are not affected. 的本地化字符串。
+        /// </summary>
+        public static string RecoveryDiscardAllQuestion {
+            get {
+                return ResourceManager.GetString("RecoveryDiscardAllQuestion", resourceCulture);
             }
         }
         

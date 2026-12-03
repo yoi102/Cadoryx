@@ -48,7 +48,8 @@ public sealed class DocumentRecoveryService(IRecoveryStore store)
         lock (gate) if (!tracked.ContainsKey(item.Session.SessionId)) return;
         if (item.Session.IsClosing) return;
         using var capture = item.Session.Capture();
-        if (!capture.IsDirty)
+        // A new document nobody has changed yet is unsaved but empty: nothing to offer after a crash (undoing back to it clears the snapshot).
+        if (!capture.IsDirty || capture.Snapshot.StateId == item.Session.BlankState)
         {
             if (item.State is not null)
             {
