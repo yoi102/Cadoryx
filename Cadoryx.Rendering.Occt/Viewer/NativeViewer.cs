@@ -121,24 +121,56 @@ public sealed partial class NativeViewer : IDisposable
         return Register(native, null, false, null);
     }
 
-    public ViewerPresentation DisplayInMode(TopoDS_Shape shape, ViewerDisplayMode mode)
+    public ViewerPresentation DisplayInMode(TopoDS_Shape shape, ViewerDisplayMode mode, ViewerEdgeStyle? edges = null)
     {
         EnsureThread();
         RequireShape(shape);
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
+        edges?.Validate();
         var native = Handle_AIS_ColoredShape.Create(shape);
-        native.SetDisplayMode((int)mode);
-        return Register(native, null, false, null);
+        try { native.SetDisplayMode((int)mode); }
+        catch { native?.Dispose(); throw; }
+        return Register(native, null, false, null, edges);
+    }
+
+    // The shape's edges drawn over its shaded faces (2026-12-03, "加上边线"). Set before the first display, so the
+    // presentation is computed once; subshape drawers (source face styles, picked faces) take it from this one.
+    // Edges between faces that join smoothly beyond tangency are left out: the seam of a cylinder or a sphere is
+    // not an edge the user sees, and was drawn as a line along every round body.
+    private void DrawFaceEdges(Handle_AIS_ColoredShape native, ViewerEdgeStyle edges)
+    {
+        using var drawer = native.Attributes();
+        using var color = edges.Color.ToNative();
+        using var line = Handle_Prs3d_LineAspect.Create(color, Aspect_TypeOfLine.Aspect_TOL_SOLID, edges.Width);
+        drawer.SetFaceBoundaryAspect(line);
+        drawer.SetFaceBoundaryUpperContinuity(GeomAbs_Shape.GeomAbs_G1);
+        drawer.SetFaceBoundaryDraw(true);
+        // The outline of a round face (the sides of a cylinder) is no edge; the renderer draws it from the closed shell's back faces,
+        // in the edges' colour and width. The fill aspect is this object's own copy of the one it would inherit (shared by every
+        // object): before its first display the drawer has no link yet, so that is the context's default drawer.
+        using var defaults = context.DefaultDrawer();
+        using var inherited = drawer.HasOwnShadingAspect() || drawer.HasLink() ? drawer.ShadingAspect() : defaults.ShadingAspect();
+        using var source = inherited.Aspect();
+        using var fill = Handle_Graphic3d_AspectFillArea3d.Create(source);
+        ViewerPresentation.DrawSilhouette(fill, edges);
+        using var shading = Handle_Prs3d_ShadingAspect.Create(fill);
+        drawer.SetShadingAspect(shading);
     }
 
     internal ViewerPresentation Register(Handle_AIS_ColoredShape native, ViewerSource? source, bool sourceInstance,
-        global::OCCT.gp_Trsf? location)
+        global::OCCT.gp_Trsf? location, ViewerEdgeStyle? edges = null)
     {
         ViewerPresentation? presentation = null;
         try
         {
             presentation = new ViewerPresentation(this, native, source, sourceInstance);
             presentations.Add(presentation);
+            if (edges is not null)
+            {
+                DrawFaceEdges(native, edges);
+                presentation.Edges = edges;
+                presentation.KeepEdgeColor();
+            }
             if (native is var interactive)
             {
                 context.Display(interactive.AsAIS_InteractiveObject(), false);
@@ -210,7 +242,8 @@ public sealed partial class NativeViewer : IDisposable
         catch { shape?.Dispose(); throw; }
     }
 
-    public ViewerPresentation DisplayInMode(ViewerSource source, global::OCCT.gp_Trsf transform, ViewerDisplayMode mode)
+    public ViewerPresentation DisplayInMode(ViewerSource source, global::OCCT.gp_Trsf transform, ViewerDisplayMode mode,
+        ViewerEdgeStyle? edges = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(transform);
@@ -218,6 +251,7 @@ public sealed partial class NativeViewer : IDisposable
         if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
         if (!ReferenceEquals(source.Viewer, this)) throw new ArgumentException("The source belongs to another viewer.", nameof(source));
         ObjectDisposedException.ThrowIf(source.IsRemoved, source);
+        edges?.Validate();
         var native = Handle_AIS_ColoredShape.Create(source.Shape);
         try
         {
@@ -225,7 +259,7 @@ public sealed partial class NativeViewer : IDisposable
             native.SetDisplayMode((int)mode);
         }
         catch { native?.Dispose(); throw; }
-        return Register(native, source, true, transform);
+        return Register(native, source, true, transform, edges);
     }
 
     internal void RemoveSource(ViewerSource source)

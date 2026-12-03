@@ -62,6 +62,43 @@ public sealed class ViewerPresentation : IDisposable
         using var native = color.ToNative();
         Viewer.Context.SetColor(Interactive, native, false);
         rootColor = color;
+        KeepEdgeColor();
+    }
+
+    /// <summary>The edges drawn over the shaded faces, or null when the presentation does not draw them.</summary>
+    internal ViewerEdgeStyle? Edges { get; set; }
+
+    // OCCT colours a drawer's face boundaries along with its faces (AIS_Shape::setColor, also for the drawers of
+    // coloured subshapes), which drew the edges in the body's colour; they get their own colour back after each.
+    // Subshape drawers made before the outline was set (source face styles) also outline their faces.
+    internal void KeepEdgeColor()
+    {
+        if (Edges is not { } edges) return;
+        using var color = edges.Color.ToNative();
+        using (var drawer = Native.Attributes())
+        using (var aspect = drawer.FaceBoundaryAspect())
+            aspect.SetColor(color);
+        using (var map = Native.CustomAspectsMap())
+        using (var keys = map.KeysSnapshot())
+            for (int i = 1; i <= keys.Length(); i++)
+                using (var shape = keys.Value(i))
+                using (var custom = map.Find(shape))
+                {
+                    if (custom.HasOwnFaceBoundaryAspect())
+                        using (var aspect = custom.FaceBoundaryAspect()) aspect.SetColor(color);
+                    if (custom.HasOwnShadingAspect())
+                        using (var shading = custom.ShadingAspect())
+                        using (var fill = shading.Aspect()) DrawSilhouette(fill, edges);
+                }
+        Native.SynchronizeAspects();
+    }
+
+    internal static void DrawSilhouette(Handle_Graphic3d_AspectFillArea3d fill, ViewerEdgeStyle edges)
+    {
+        using var color = edges.Color.ToNative();
+        fill.SetDrawSilhouette(true);
+        fill.SetEdgeColor(color);
+        fill.SetEdgeWidth(edges.Width);
     }
 
     public void SetTransparency(double transparency)
@@ -113,6 +150,7 @@ public sealed class ViewerPresentation : IDisposable
         using var native = color.ToNative();
         Native.SetCustomColor(subshape, native);
         Record(subshape).Color = color;
+        KeepEdgeColor();
         Viewer.Context.Redisplay(Interactive, false);
     }
 
@@ -183,6 +221,7 @@ public sealed class ViewerPresentation : IDisposable
             if (values.Transparency is { } subTransparency) Native.SetCustomTransparency(shape, subTransparency);
             if (values.Width is { } width) Native.SetCustomWidth(shape, width);
         }
+        KeepEdgeColor();
         Viewer.Context.Redisplay(Interactive, false);
     }
 

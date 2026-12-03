@@ -669,6 +669,8 @@ public sealed partial class OcctViewport : ICadViewport
         if(xdeContexts.TryGetValue(key,out var resource))return resource;
         resource=new(source,assets);xdeContexts.Add(key,resource);return resource;
     }
+    // Shaded bodies show their edges as thin dark lines (2026-12-03, "加上边线"), as most CAD programs draw them.
+    internal static readonly ViewerEdgeStyle BodyEdges=new(ViewerColor.FromSrgb(0.10,0.13,0.17),1.0);
     private ViewerPresentation CreatePresentation(SceneItem item,GeometryResource resource,bool selected)
     {
         bool binding=assemblyDatumSelection is not null||exactSelectionSource is not null||UsesMeasurementBinding;
@@ -688,8 +690,8 @@ public sealed partial class OcctViewport : ICadViewport
         var initialMode=mode==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded;
         if(progressiveScene is not null)progressiveModeTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-modeStart;
         long displayStart=System.Diagnostics.Stopwatch.GetTimestamp();
-        var presentation=sharedSource is not null?viewer.DisplayInMode(sharedSource,transform,initialMode):viewer.DisplayInMode(
-            binding?resource.GetBindingShape():resource.Shape,initialMode);
+        var presentation=sharedSource is not null?viewer.DisplayInMode(sharedSource,transform,initialMode,BodyEdges):viewer.DisplayInMode(
+            binding?resource.GetBindingShape():resource.Shape,initialMode,BodyEdges);
         long displayEnd=System.Diagnostics.Stopwatch.GetTimestamp();
         if(progressiveScene is not null)progressiveDisplayTicks+=displayEnd-displayStart;
         try

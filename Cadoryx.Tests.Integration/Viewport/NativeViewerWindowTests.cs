@@ -64,6 +64,81 @@ public sealed class NativeViewerWindowTests
         finally { DestroyWindow(hwnd); }
     }
 
+    /// <summary>
+    /// 2026-12-03 ("加上边线"): shaded bodies draw their edges as thin dark lines, without the seam of a round face.
+    /// Colouring the body or one of its faces coloured the edges with it (OCCT sets a drawer's face boundary colour
+    /// along with its face colour), so they showed in the body's colour.
+    /// </summary>
+    [Fact]
+    public void ShadedEdgesKeepTheirOwnColourWhenTheBodyOrAFaceIsColoured()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateHiddenWindow();
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            using var maker = new global::OCCT.BRepPrimAPI_MakeCylinder(5, 10);
+            using var cylinder = maker.Shape();
+            var edges = new ViewerEdgeStyle(new(0.01, 0.02, 0.03), 1.0);
+            var presentation = viewer.DisplayInMode(cylinder, ViewerDisplayMode.Shaded, edges);
+            var plain = viewer.DisplayInMode(cylinder, ViewerDisplayMode.Shaded);
+            presentation.SetColor(new(0.8, 0.5, 0.2));
+            var faces = cylinder.GetFaces();
+            try { presentation.SetSubshapeColor(faces[0], new(0.1, 0.9, 0.1)); }
+            finally { foreach (var face in faces) face.Dispose(); }
+            viewer.FitAll();
+            viewer.Redraw();
+
+            static void IsEdgeColour(global::OCCT.Handle_Prs3d_LineAspect aspect)
+            {
+                using var line = aspect.Aspect();
+                using var color = line.Color();
+                Assert.Equal(0.01, color.Red(), 3); Assert.Equal(0.02, color.Green(), 3); Assert.Equal(0.03, color.Blue(), 3);
+            }
+            // The outline of the round side ("再看看有什么不足的地方", same day): the fill draws its silhouette in the edges' colour.
+            static bool HasOutline(global::OCCT.Handle_Prs3d_Drawer drawer)
+            {
+                using var shading = drawer.ShadingAspect();
+                using var fill = shading.Aspect();
+                if (!fill.ToDrawSilhouette()) return false;
+                using var color = fill.EdgeColor();
+                Assert.Equal(0.01, color.Red(), 3); Assert.Equal(0.02, color.Green(), 3); Assert.Equal(0.03, color.Blue(), 3);
+                Assert.Equal(1.0, fill.EdgeWidth(), 3);
+                return true;
+            }
+            using (var drawer = presentation.Native.Attributes())
+            {
+                Assert.True(drawer.FaceBoundaryDraw());
+                Assert.Equal(global::OCCT.GeomAbs_Shape.GeomAbs_G1, drawer.FaceBoundaryUpperContinuity());
+                using var aspect = drawer.FaceBoundaryAspect();
+                IsEdgeColour(aspect);
+                using var line = aspect.Aspect();
+                Assert.Equal(1.0, line.Width(), 3);
+                Assert.True(drawer.HasOwnShadingAspect());
+                Assert.True(HasOutline(drawer), "Colouring the body must keep the outline of its round faces.");
+            }
+            int custom = 0;
+            using (var map = presentation.Native.CustomAspectsMap())
+            using (var keys = map.KeysSnapshot())
+                for (int i = 1; i <= keys.Length(); i++)
+                {
+                    using var key = keys.Value(i);
+                    using var drawer = map.Find(key);
+                    if (!drawer.HasOwnFaceBoundaryAspect()) continue;
+                    using var aspect = drawer.FaceBoundaryAspect();
+                    IsEdgeColour(aspect);
+                    using (var shared = drawer.Share().AsPrs3d_Drawer()) Assert.True(HasOutline(shared), "A coloured face keeps its outline.");
+                    custom++;
+                }
+            Assert.True(custom > 0, "The coloured face must have a drawer of its own whose edges were coloured with it.");
+            using (var drawer = plain.Native.Attributes()) { Assert.False(drawer.FaceBoundaryDraw()); Assert.False(HasOutline(drawer)); }
+            // The outline went on a copy: the context's default fill, which every other object shares, has none.
+            using (var defaults = viewer.Context.DefaultDrawer()) Assert.False(HasOutline(defaults));
+            Assert.Equal(ViewerRenderingHealth.Healthy, viewer.GetRenderingHealth());
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
     [Fact]
     public void WheelZoomKeepsThePointUnderTheCursorInPlace()
     {

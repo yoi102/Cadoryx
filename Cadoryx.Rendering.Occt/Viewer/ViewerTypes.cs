@@ -32,6 +32,17 @@ public readonly record struct ViewerColor(double Red, double Green, double Blue)
     }
 }
 
+/// <summary>The lines a shaded presentation draws along the boundaries of its faces (the shape's edges).</summary>
+public sealed record ViewerEdgeStyle(ViewerColor Color, double Width)
+{
+    internal void Validate()
+    {
+        Color.Validate();
+        if (!double.IsFinite(Width) || Width is < 0.5 or > 10)
+            throw new ArgumentOutOfRangeException(nameof(Width), "Edge width must be a finite value from 0.5 to 10 pixels.");
+    }
+}
+
 public sealed record ViewerCubeAppearance(
     string Front, string Back, string Left, string Right, string Top, string Bottom,
     string FontFamily = "Segoe UI", double FontHeight = 18, double IdleTransparency = 0.55);

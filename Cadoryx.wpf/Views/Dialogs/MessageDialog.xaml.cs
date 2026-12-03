@@ -76,7 +76,10 @@ public partial class MessageDialog : UserControl
             OkButton.IsCancel = false;
             OkButton.IsDefault = true;
             CancelButton.IsCancel = true;
-            OkButton.Style = (Style)FindResource("MaterialDesignFlatSecondaryButton");
+            // The default (OK) is the filled button and Cancel the flat one, as in the save and exit
+            // confirmations; this dialog had them the other way round (2026-12-03 review).
+            OkButton.ClearValue(StyleProperty); // The theme's button style; a null Style would drop it too.
+            CancelButton.Style = (Style)FindResource("MaterialDesignFlatSecondaryButton");
             OkButton.Margin = new Thickness(0, 0, 20, 0);
             CancelButton.Visibility = Visibility.Visible;
         }
@@ -86,7 +89,8 @@ public partial class MessageDialog : UserControl
             CancelButton.Visibility = Visibility.Collapsed;
             CancelButton.IsCancel = false;
             OkButton.IsCancel = true;
-            OkButton.Style = null;
+            OkButton.ClearValue(StyleProperty); // The theme's button style; a null Style would drop it too.
+            CancelButton.ClearValue(StyleProperty);
         }
     }
 }
