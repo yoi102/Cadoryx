@@ -611,3 +611,32 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - `docs/RECOVERY.md` 的“用户行为”同步了空白新文档不写快照、“全部丢弃”和在恢复窗口里确认。
 
 仍没有验证的：没有在真实界面里手动点过“丢弃快照”和“全部丢弃”（冒烟门用自动化调用，恢复冒烟只恢复、不丢弃；丢弃流程由隐藏桌面的窗口测试覆盖）。
+
+### 9.13 2026-12-04 全量集成的原生崩溃和挂起（上级会话：“查清……能修就修”）
+
+**结论：根因已查明，在 OCCT.CSharp.Wrapper（当前用 8.0.1-preview.5）的代理登记表，不在 Cadoryx；Cadoryx 这边修不了，这次没有修。** 包装生成的每个代理析构函数（`CSharp_OCCT_delete_<类型>`）按这个顺序执行：为要删除的代理压一个“调用结束时刷新所有者”的帧 → 释放代理本身的内存（`TDF_Label` 走 `Standard::Free`，句柄走 `operator delete`）→ 这时才把它从进程共用的登记表里删掉（`Untrack`）→ `OwnerCallScope::Complete()` 对这个已经删除的代理执行刷新：`IsTracked(地址)` 为真就按原类型读它（`TrackProxy<T>`）。同一线程上删除之后这个地址不可能再被登记；但并行时，另一个线程在“释放”和“刷新”之间恰好分到同一块内存（代理多是 8 字节，`TDF_Label`、`occ::handle<T>` 都是）并登记了自己的代理，删除线程就把那个对象当成被删除的类型去读：读成 `TDF_Label` 就把几何对象当标签节点解引用（访问冲突），读成 `HArray1<double>` 就按垃圾上下界循环（挂起）。按代码看，同一个顺序还有两个不一定立刻崩溃的后果（没有单独复现）：另一个线程如果在 `Untrack` 之前登记，它的登记会被删除线程的 `Untrack` 抹掉、它的所有者（文档）可能被提前释放；刷新读到别人的对象时还会对读出来的指针做 `occ::handle` 加引用、改写登记表。这些会悄悄损坏堆或登记表，之后可能在别的地方崩溃。每次崩溃的位置不同、单独重跑不复现，都和这个机制相符：它只取决于并行时两个线程的时机。
+
+证据（转储用商店版 WinDbg 的 `cdbX64.exe` 读，没有符号服务器；导入函数名对照 preview.5 包里 DLL 的导入表，用 VS 18 的 `dumpbin`）：
+- 12-03 第二次全量中断的 880 MB 转储：崩溃线程是测试线程上的 `XdeDocument.GetShape` → `TDF_Label.Dispose` → `CSharp_OCCT_delete_TDF_Label` → `OwnerCallScope::Complete` → 刷新 → `OcafOwnerPolicy::AddData`。故障指令是 `lock inc dword ptr [rax+8]`（给 `label.Data()` 返回的 `TDF_Data` 加引用），`label.Data()` 返回的是 1，写地址 9。被删除代理的地址此刻存的是一个指向 `Geom2d_BezierCurve` 的句柄（按虚表的 RTTI 读出类型名，引用计数 2）：别的线程（转储里同时有几个线程在做 Geom2d 运算）已经把这块内存复用为几何句柄代理并登记。preview.5 的 `CSharp_OCCT_delete_TDF_Label` 反汇编依次调用 `PushFrame` → `OwnerCallScope()` → `Standard::Free(代理)` → `Untrack(代理)` → `Complete()`；它的刷新函数是 `if (IsTracked(p)) TrackProxy<TDF_Label>(p)`。Foundation 里句柄的析构（`CSharp_OCCT_delete_Handle_NCollection_HArray1_double`）也是“先释放、后 `Untrack`、再 `Complete`”。
+- 12-03 草图区域一批“15 分钟挂起”的 514 MB 转储：17 个线程里只有一个在跑，已用 20 分钟 CPU，栈是 `ExactVolumeIntegrator` 释放 `Handle_NCollection_HArray1_double` → `CSharp_OCCT_delete_Handle_NCollection_HArray1_double` → `Complete` → 刷新 → 遍历 `NCollection_Array1<double>`；循环上界是 `0x3FE8000000000000`（double 0.75 的位模式），已经循环约 2.5×10¹² 次。这是同一条“删除后再刷新”的路径，刷新读到的不是数组；转储时这个代理地址里已经是 0（复用它的线程后来又释放了），看不到当时是谁的对象。
+- 12-03 第一次中断（草图偏移回调里释放 `Handle_NCollection_HSequence_double`）没有转储，只有托管栈，同样停在代理析构的原生调用里；11-30 的 `NativeBrep.Boolean` 释放 `NCollection_List_TopoDS_Shape`（9.8）和 9.11 记录的集成运行空转 15.6 小时也都符合这个机制，但都没有转储，不能确认是它。
+- 原始输出（cdb 各条命令的结果、导入表）在 `.local/evidence/native-registry-race-20261204/dump-analysis`；转储本身仍在 `.local/evidence/recovery-discard-20261203`。
+
+压力复现（修复前失败）：新增 `tools/OwnerRegistryRaceProbe`（控制台探针，不在解决方案里）。“标签”线程有自己的 `TDF_Data`，反复 `FindChild` 再 `Dispose`（每次都走 `TDF_Label` 的析构）；“几何”线程有自己的点和方向，反复 `Handle_Geom2d_Line.Create`（每次分配并登记一个 8 字节句柄代理），保留最新的 512 条、释放最老的。两组线程不共享任何 OCCT 对象，只共享包装的登记表和堆。每次运行在单独的子进程里，三种方式：serial（同样两种工作在一个线程里交替，对照）、one-core（1+1 个线程限定在 0 号 CPU，几何线程优先级高、每毫秒醒来做几条，在任意位置抢占标签线程）、concurrent（6+6 个线程用全部 CPU）。
+- 不带调试器：第一次试跑（2+2 个线程、不保留直线）one-core 第 52 秒出错，`TDF_Label.Dispose` 抛出 “Access violation - no RTTI data!”（刷新从别人的对象里读出一个假的 “TDF_Data”，给它加了引用，登记时 `dynamic_cast` 才发现不是对象）；之后 5 轮 × 3 种各 60 秒（证据 `probe-before`）和改进后的几次单独运行都没有再出现。Windows 的低碎片堆随机挑空闲块、并按 CPU 分块，同一块恰好在这几十纳秒的窗口里被另一个线程拿去并登记的机会很小；全量集成也是有时十几分钟就中断、有时整轮不出事。
+- `--under-cdb`（子进程在 cdb 下运行，Windows 因此给它调试堆：不用低碎片堆，刚释放的块交给下一个同尺寸的分配）：5 轮 × 3 种各 60 秒（证据 `probe-under-cdb`）。serial 对照 5 次全部跑满 60 秒正常结束（每次约 2170 万次标签释放加同样多的直线新建）；one-core 5 次全部在 0.9～1.8 秒崩溃，concurrent 5 次全部在 0.8 秒崩溃。10 次崩溃的栈都与 12-03 的转储逐帧相同：`TDF_Label.Dispose` → `CSharp_OCCT_delete_TDF_Label+0x94` → `OwnerCallScope::Complete+0x8f` → 刷新 → `TrackProxy` → `AddData` 的 `lock inc dword ptr [rax+8]`；其中 9 次被删除代理的地址此刻存的是几何线程登记的 `Geom2d_Line` 句柄（按 RTTI 读出类型名），另 1 次是另一个不是对象的指针。单线程做同样的工作、在同样的调试堆下从不出错，两个线程一起做就必然出错：只有另一个线程在“释放”和“刷新”之间登记了同一地址才会进到这里。
+- 重放：`dotnet build tools/OwnerRegistryRaceProbe/OwnerRegistryRaceProbe.csproj -c Release -o <暂存目录>`，然后 `<暂存目录>\OwnerRegistryRaceProbe.exe <新证据目录> 5 60 --under-cdb %LOCALAPPDATA%\Microsoft\WindowsApps\cdbX64.exe`（另有测试在跑时加 `--beside-tests`）。全部正常结束时退出码为 0，现在是 1。
+
+为什么现在修不了：
+- 缺陷在包装生成的析构代码和 Foundation.Native 的登记表里（包装源码 `native/common/BindingOwners.hxx` 的 `DeleteProxy` 先 `delete` 再 `Untrack`；`generator/occtwrap/ownership.py` 生成的指针参数类型映射对析构函数的 self 参数也压刷新帧，`generator/interfaces/common/AutoSafety.i` 的析构宏在删除后调用 `Complete()` 执行它）。Cadoryx 只消费 NuGet 包；`DeleteProxy` 和析构包装内联在每个模块的原生 DLL 里，不能只替换 Foundation.Native，而且 preview.5 当时的生成工作区已经不在（`G:\proCache\OCCT.CSharp.Wrapper` 里只有更新版本的工作区），无法按原 ABI 只重编一部分。
+- 包装当前源码和最新的 preview.16 生成代码（g75 工作区的 `OCAF_wrap.cxx`）还是同样的顺序，升级到现有的新版本也解决不了。
+- Cadoryx 侧能避开的唯一办法是让整个进程的 OCCT 包装调用串行（包括终结器线程上释放代理），不可接受。应用本身同样受影响：草图求解在线程池上、显示在界面线程上，没有 `Dispose` 的代理在终结器线程上释放，都会并发调用包装，只是比并行测试少得多。
+
+需要在包装仓库做（另开任务，按那边的规则升 preview 版本号，再把 Cadoryx 升级过去）：
+1. `DeleteProxy` 先把代理从登记表摘下（把它的所有者留到析构结束），再释放内存，消除“释放后、`Untrack` 前”的窗口。
+2. 析构包装不再刷新被删除的代理：不为析构函数的参数压刷新帧，或者删除时把本线程上这个代理的帧标为已刷新。只做第 1 条不够——释放之后另一个线程仍可能在 `Complete` 之前登记同一地址。
+3. 包装仓库加一个两线程的原生测试（现有 `tests/NativeOwnership` 没有多线程删除的用例）；Cadoryx 升级后用 `--under-cdb` 重跑本探针，one-core 和 concurrent 都要跑满不出错才算修好。
+
+验证：本节没有改产品和测试代码（源码 661f64b0）。集成测试项目编到会话暂存目录 0 警告 0 错误；全量集成一次整跑完成、没有中断：7461 = 7452 过、9 跳过、0 失败，49 分 6 秒（带 `--blame-crash`/`--blame-hang`，证据 `integration-full`）。这次没有崩不说明问题没了：它取决于并行时两个线程的时机，12-03 连续两次中断，这次一次也没有。探针 Release 编译 0 警告 0 错误；编译输出都在会话暂存目录，没有进 artifacts，也没有登记产物 run。
+
+没有做的：包装仓库的修复和新版本；Cadoryx 侧没有缓解措施（见上）；12-03 第一次中断、9.8 和 9.11 的旧问题没有转储，只能说与机制相符，没有逐一证明。
