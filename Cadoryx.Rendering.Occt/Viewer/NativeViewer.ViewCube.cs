@@ -198,6 +198,9 @@ public sealed partial class NativeViewer
     {
         if (viewCubeLayer != int.MinValue) return viewCubeLayer;
         using var settings = new Graphic3d_ZLayerSettings();
+        // An immediate layer, as OCCT's own top layers are: the highlight of the part under the mouse is drawn into it and is
+        // shown by an immediate redraw only. In an ordinary layer it never appeared (2026-12-03, "光标碰到要对应位置高亮").
+        settings.SetImmediate(true);
         settings.SetEnableDepthTest(true);
         settings.SetEnableDepthWrite(true);
         settings.SetClearDepth(true);
@@ -303,7 +306,12 @@ public sealed partial class NativeViewer
                 hover.SetMethod(Aspect_TypeOfHighlightMethod.Aspect_TOHM_COLOR);
                 hover.SetColor(color);
                 Flat(shading, color);
+                // A little see-through: drawn opaque, it came before the cube's faces (never quite opaque, so drawn after
+                // everything opaque) and they covered it; see-through, it is drawn over them and their labels still show.
+                shading.SetTransparency(0.3);
                 hover.SetShadingAspect(shading);
+                // In the cube's own layer, so the cube's depth hides the parts of an edge or corner behind it.
+                hover.SetZLayer(ViewCubeLayer());
                 cube.SetDynamicHilightAttributes(hover);
             }
             cube.SetZLayer(ViewCubeLayer());

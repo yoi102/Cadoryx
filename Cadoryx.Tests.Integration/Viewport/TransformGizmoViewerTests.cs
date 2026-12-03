@@ -112,6 +112,56 @@ public sealed class TransformGizmoViewerTests
         finally { DestroyWindow(hwnd); }
     }
 
+    /// <summary>
+    /// 2026-12-03 ("ViewCube 的光标碰到要对应位置高亮吧"): the face, edge or corner of the cube under the mouse was detected but
+    /// never drawn. Its highlight went into the cube's own layer, which an immediate redraw did not draw, and drawn opaque it came
+    /// before the cube's (never quite opaque) faces, which covered it. The top face under the mouse turns blue; nothing else does.
+    /// </summary>
+    [Fact]
+    public void TheCubeFaceUnderTheMouseTurnsBlue()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateWindowExW(0, "STATIC", "Cadoryx cube hover test", 0x80000000, 0, 0, 480, 360, 0, 0, 0, 0);
+        Assert.NotEqual(0, hwnd);
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            viewer.SetBackgroundGradient(new(0.32, 0.47, 0.66), new(0.80, 0.86, 0.93));
+            viewer.SetProjection(ViewerProjection.Axonometric);
+            viewer.SetViewCubeVisible(true);
+            viewer.Redraw();
+            var top = new List<(int X, int Y)>();
+            for (int x = 290; x < 480; x += 2)
+                for (int y = 0; y < 190; y += 2)
+                    if (viewer.HitViewCubeControl(x, y) is { Orientation: ViewerCubeOrientation.ZPositive }) top.Add((x, y));
+            Assert.True(top.Count > 50, $"top face points {top.Count}");
+            double cx = top.Average(p => p.X), cy = top.Average(p => p.Y);
+            var middle = top.MinBy(p => Math.Pow(p.X - cx, 2) + Math.Pow(p.Y - cy, 2));
+
+            // The share of the top face drawn blue (the label in its middle stays light).
+            double Blue(string name)
+            {
+                string file = Path.Combine(Path.GetTempPath(), "cadoryx-cube-hover-" + name + "-" + Guid.NewGuid().ToString("N") + ".bmp");
+                try
+                {
+                    viewer.Redraw(); viewer.SaveScreenshot(file);
+                    return top.Count(p => Pixel(file, p.X, p.Y) is var c && c.B > 150 && c.B > c.R + 80) / (double)top.Count;
+                }
+                finally { File.Delete(file); }
+            }
+            viewer.MoveTo(-1, -1);
+            double idle = Blue("idle");
+            Assert.Equal(ViewerCubeOrientation.ZPositive, viewer.HitViewCubeControl(middle.X, middle.Y)?.Orientation);
+            viewer.SetViewCubeHovered(true);
+            viewer.ShowViewCubeHighlight();
+            double hovered = Blue("hovered");
+            Assert.True(idle < 0.05, $"blue before the hover {idle:P0}");
+            Assert.True(hovered > 0.6, $"blue under the mouse {hovered:P0}");
+            Assert.Equal(ViewerRenderingHealth.Healthy, viewer.GetRenderingHealth());
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
     // Reads one pixel of an uncompressed 24- or 32-bit BMP (screen coordinates, origin top-left).
     private static (byte R, byte G, byte B) Pixel(string bmp, int x, int y)
     {
