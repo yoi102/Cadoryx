@@ -1,8 +1,13 @@
+using Cadoryx.Db;
 using Cadoryx.Rendering;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cadoryx.ViewModels;
 
+/// <summary>
+/// One section plane in the view, named by the axis it was added on. Its gizmo can turn it (2026-12-04), after which <see cref="Normal"/>
+/// holds its normal. The fill of the cut faces is one setting for all planes (<see cref="DocumentReviewViewModel.SectionCap"/>).
+/// </summary>
 public partial class ViewportSectionPlaneViewModel(SectionAxis axis,double offset):ObservableObject
 {
     public SectionAxis Axis {get;}=axis;
@@ -11,15 +16,12 @@ public partial class ViewportSectionPlaneViewModel(SectionAxis axis,double offse
     [ObservableProperty] private bool reverse;
     [ObservableProperty] private bool slab;
     [ObservableProperty] private double thicknessMm=10;
-    [ObservableProperty] private SectionFill fill=SectionFill.Solid;
-    [ObservableProperty] private SectionHatch hatch=SectionHatch.Diagonal45;
-    [ObservableProperty] private uint capArgb=0xFFFFC76B;
-    public bool UsesHatch=>Fill==SectionFill.Hatch;
-    partial void OnFillChanged(SectionFill value)=>OnPropertyChanged(nameof(UsesHatch));
-    partial void OnFillChanging(SectionFill value)=>new SectionCapAppearance(value,CapArgb,Hatch).Validate();
-    partial void OnHatchChanging(SectionHatch value)=>new SectionCapAppearance(Fill,CapArgb,value).Validate();
-    partial void OnCapArgbChanging(uint value)=>new SectionCapAppearance(Fill,value,Hatch).Validate();
-    public SectionView View=>new(Enabled,Axis,OffsetMm,Reverse,Slab?ThicknessMm:null,new(Fill,CapArgb,Hatch));
+    /// <summary>Null while the plane is still square to its axis.</summary>
+    [ObservableProperty] private Vector3d? normal;
+    public bool IsTilted=>Normal is {} n&&(n.Normalized()-SectionPlaneGeometry.BaseNormal(Axis)).Length>1e-9;
+    partial void OnNormalChanged(Vector3d? value)=>OnPropertyChanged(nameof(IsTilted));
+    public SectionView View=>new(Enabled,Axis,OffsetMm,Reverse,Slab?ThicknessMm:null,null,Normal);
     partial void OnOffsetMmChanging(double value)=>new SectionView(true,Axis,value).Validate();
     partial void OnThicknessMmChanging(double value)=>new SectionView(true,Axis,OffsetMm,SlabThicknessMm:value).Validate();
+    partial void OnNormalChanging(Vector3d? value)=>new SectionView(true,Axis,OffsetMm,Normal:value).Validate();
 }

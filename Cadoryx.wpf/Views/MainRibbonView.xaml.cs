@@ -37,4 +37,11 @@ public partial class MainRibbonView
             DataContext is not Cadoryx.ViewModels.MainWindowViewModel {ActiveDocument:not null})return;
         menu.PlacementTarget=button;menu.IsOpen=true;
     }
+
+    /// <summary>Opens the section plane options (fill, opacity, pattern of every plane's cut faces) of the active document.</summary>
+    private void OnSectionSettingsClicked(object sender,System.Windows.RoutedEventArgs e)
+    {
+        if(DataContext is not Cadoryx.ViewModels.MainWindowViewModel {ActiveDocument:{} document})return;
+        SectionSettingsWindow.Show(document.Review,Window.GetWindow(this));
+    }
 }

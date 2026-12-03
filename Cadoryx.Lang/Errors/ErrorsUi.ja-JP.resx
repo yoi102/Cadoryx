@@ -139,7 +139,7 @@
     <value>ハンドルの寸法が無効です。</value>
   </data>
   <data name="Ui.InvalidSectionCapColors" xml:space="preserve">
-    <value>断面の塗りつぶし、ハッチング、または不透明の色が無効です。</value>
+    <value>断面の塗りつぶし、パターン、またはパターンの色が無効です。</value>
   </data>
   <data name="Ui.InvalidSectionPlaneOrSlab" xml:space="preserve">
     <value>断面の平面またはスラブの厚さが無効です。</value>

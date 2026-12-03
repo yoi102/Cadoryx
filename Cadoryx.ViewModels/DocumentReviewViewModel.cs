@@ -66,7 +66,7 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     {
         try
         {
-            var next=new SectionView(SectionEnabled,SectionAxis,SectionOffsetMm,SectionReverse,SlabEnabled?SlabThicknessMm:null,ActiveSectionPlane?.View.Cap);
+            var next=new SectionView(SectionEnabled,SectionAxis,SectionOffsetMm,SectionReverse,SlabEnabled?SlabThicknessMm:null,SectionCap,ActiveSectionPlane?.Normal);
             next.Validate();Section=next;StoreActiveSectionPlane(next);SectionChanged?.Invoke(this,EventArgs.Empty);
         }
         catch(Exception ex){document.Report(ex);}
@@ -112,7 +112,7 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     {
         RefreshAnalysisLanguage();
         RefreshPointMeasurementResult();
-        OnPropertyChanged(nameof(SectionFillChoices));OnPropertyChanged(nameof(SectionHatchChoices));
+        OnPropertyChanged(nameof(SectionHatchChoices));
         if(Result is not {} result)return;
         Rows.Clear();var settings=document.Session.Snapshot.Settings;
         double factor=DocumentSettings.MillimetersPerUnit(settings.DisplayUnit);

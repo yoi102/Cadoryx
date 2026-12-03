@@ -143,7 +143,7 @@ public partial class ViewportPane
         if(!Guard(()=>{viewport.SetDisplayMode(vm.CurrentDisplayMode);if(IsSecondary&&SavedCamera is null)viewport.SetProjection(CadProjection.Top);if(SavedCamera is {} c)viewport.RestoreCamera(c);viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);viewport.SetConstructionMode(vm.IsViewportConstructing);viewport.SetSection(vm.Review.Section);viewport.SetViewCubeAppearance(ViewCubeAppearance());viewport.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);ApplyViewerSettings(viewport);if(!IsSecondary&&SavedCamera is null)ApplyDefaultProjection(viewport);ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene),SavedCamera is null);}))return;
         OnSelection(this,EventArgs.Empty);
         viewport.SelectionChanged+=OnNativeSelection;
-        viewport.SectionOffsetRequested+=OnSectionOffset;
+        viewport.SectionPlaneRequested+=OnSectionPlane;viewport.SectionPlanePicked+=OnSectionPlanePicked;
         viewport.GeometrySelectionChanged+=OnGeometrySelection;
         viewport.MeasurementPointPicked+=OnMeasurementPoint;
         viewport.MeasurementPointRejected+=OnMeasurementRejected;
@@ -223,7 +223,7 @@ public partial class ViewportPane
                 if(camera is not null)SavedCamera=camera;
             });
             Retire(()=>viewport.SelectionChanged-=OnNativeSelection);
-            Retire(()=>viewport.SectionOffsetRequested-=OnSectionOffset);
+            Retire(()=>viewport.SectionPlaneRequested-=OnSectionPlane);Retire(()=>viewport.SectionPlanePicked-=OnSectionPlanePicked);
             Retire(()=>viewport.GeometrySelectionChanged-=OnGeometrySelection);
             Retire(()=>viewport.MeasurementPointPicked-=OnMeasurementPoint);
             Retire(()=>viewport.MeasurementPointRejected-=OnMeasurementRejected);
@@ -321,7 +321,8 @@ public partial class ViewportPane
         viewport.SetReviewInteraction(vm.Review.IsViewportSection,vm.Review.IsViewportMeasurement);
         RefreshSolidHandles();RefreshOccurrenceHandles();
     });
-    private void OnSectionOffset(object? sender,double offset)=>document?.Review.MoveViewportSection(offset);
+    private void OnSectionPlane(object? sender,SectionPlaneRequest plane)=>document?.Review.MoveViewportSectionPlane(plane.Axis,plane.Normal,plane.OffsetMm);
+    private void OnSectionPlanePicked(object? sender,SectionAxis axis)=>document?.Review.SelectViewportSection(axis);
     private void OnMeasurementPoint(object? sender,ViewportMeasurementPick pick)=>document?.Review.AcceptViewportPoint(pick);
     private void OnMeasurementRejected(object? sender,string message)=>document?.Review.RejectViewportMeasurementPick(message);
     private void OnMeasurementOverlays(object? sender,EventArgs e)=>Guard(()=>

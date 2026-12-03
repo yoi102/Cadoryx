@@ -45,7 +45,8 @@ public partial class DocumentReviewViewModel
         try
         {
             var inputs=InspectionSelection.Resolve(document.Session.Snapshot,document.Selection.Items);
-            var normal=SectionAxis switch{SectionAxis.X=>new Vector3d(1,0,0),SectionAxis.Y=>new(0,1,0),_=>Vector3d.UnitZ};
+            // The active plane's own normal: since 2026-12-04 a plane can be turned by its gizmo.
+            var normal=ActiveSectionNormal;
             ReviewStatus=R("ReviewCalculating");
             await document.Session.ExecuteAsync(new CreateSectionCommand(inputs,new(normal,SectionOffsetMm),SectionName,AssociativeSection,
                 SectionFaces?SectionOutput.Faces:SectionOutput.Curves),cancel.Token);

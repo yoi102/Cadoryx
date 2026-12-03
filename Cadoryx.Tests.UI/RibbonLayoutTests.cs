@@ -28,7 +28,8 @@ public sealed class RibbonLayoutTests
     private static bool IsControl(XElement e)=>e.Name.LocalName is "Button" or "ToggleButton" or "CheckBox" or "RadioButton";
     private static string Style(XElement e)=>(string?)e.Attribute("Style")??"";
     private static bool IsLarge(XElement e)=>Style(e).Contains("RibbonLargeButton",StringComparison.Ordinal)||Style(e).Contains("RibbonModeToggle",StringComparison.Ordinal);
-    private static bool IsSmall(XElement e)=>Style(e).Contains("RibbonSmallButton",StringComparison.Ordinal);
+    // A small toggle (2026-12-04: the section fill switch) is a small button that stays down while on.
+    private static bool IsSmall(XElement e)=>Style(e).Contains("RibbonSmallButton",StringComparison.Ordinal)||Style(e).Contains("RibbonSmallToggle",StringComparison.Ordinal);
 
     /// <summary>The height an element takes in its panel, margins included; <paramref name="problems"/> gets the panels that cannot show all their buttons.</summary>
     private static double Height(XElement e,string header,List<string> problems)

@@ -139,7 +139,7 @@
     <value>Invalid handle dimension.</value>
   </data>
   <data name="Ui.InvalidSectionCapColors" xml:space="preserve">
-    <value>Invalid section fill, hatch or opaque color.</value>
+    <value>Invalid section fill, pattern or pattern color.</value>
   </data>
   <data name="Ui.InvalidSectionPlaneOrSlab" xml:space="preserve">
     <value>Invalid section plane or slab thickness.</value>

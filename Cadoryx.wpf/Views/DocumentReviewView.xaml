@@ -66,6 +66,8 @@
       <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:ViewportSectionPlaneViewModel}"><StackPanel Orientation="Horizontal">
        <CheckBox IsChecked="{Binding Enabled,Mode=TwoWay}" Content="{Binding Axis}" Margin="0,0,12,0"/>
        <TextBlock Text="{Binding OffsetMm,StringFormat={}{0:F3} mm}" VerticalAlignment="Center"/>
+       <!-- Turned by its gizmo: the offset is along its own normal, no longer along the axis. -->
+       <TextBlock Text=" ∠" VerticalAlignment="Center" Visibility="{Binding IsTilted,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
       </StackPanel></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
     </StackPanel>
@@ -78,21 +80,9 @@
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionOffset}}">
      <mah:NumericUpDown Value="{Binding SectionOffsetMm}" Minimum="-1000000000" Maximum="1000000000"/>
     </HeaderedContentControl>
-    <StackPanel>
-     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
-      <DataTrigger Binding="{Binding ActiveSectionPlane}" Value="{x:Null}"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
-     </Style.Triggers></Style></StackPanel.Style>
-     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionFill}}">
-      <ComboBox ItemsSource="{Binding SectionFillChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Fill,Mode=TwoWay}"/>
-     </HeaderedContentControl>
-     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionFillColor}}">
-      <mah:ColorPicker SelectedColor="{Binding ActiveSectionPlane.CapArgb,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}" IsAlphaChannelVisible="False"/>
-     </HeaderedContentControl>
-     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionHatchPattern}}">
-      <ComboBox ItemsSource="{Binding SectionHatchChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ActiveSectionPlane.Hatch,Mode=TwoWay}" IsEnabled="{Binding ActiveSectionPlane.UsesHatch}"/>
-     </HeaderedContentControl>
-     <TextBlock Text="{I18N {x:Static r:LangKeys.SectionCapHint}}" Style="{StaticResource PanelHint}"/>
-    </StackPanel>
+    <!-- 2026-12-04: the fill of the cut faces is one setting for every plane, in the section plane options. -->
+    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionFillEnabled}}" IsChecked="{Binding SectionFillEnabled}" Margin="0,2"/>
+    <Button x:Name="SectionSettingsButton" HorizontalAlignment="Left" Content="{I18N {x:Static r:LangKeys.SectionSettingsTitle}}" Click="OnSectionSettingsClicked" Margin="0,2"/>
     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionSlab}}" IsChecked="{Binding SlabEnabled}" Margin="0,2"/>
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionThickness}}">
      <mah:NumericUpDown Value="{Binding SlabThicknessMm}" Minimum="0.001" Maximum="1000000000" IsEnabled="{Binding SlabEnabled}"/>

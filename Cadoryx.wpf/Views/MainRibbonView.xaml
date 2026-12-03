@@ -153,6 +153,8 @@
         <!-- A toggle that looks like the large buttons beside it: a frame and a darker background while it is on. -->
         <Style x:Key="RibbonModeToggle"
                TargetType="CheckBox">
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Center" />
             <Setter Property="MinWidth"
                     Value="46" />
             <Setter Property="Height"
@@ -178,7 +180,7 @@
                                 Background="Transparent"
                                 BorderBrush="Transparent"
                                 BorderThickness="1">
-                            <ContentPresenter HorizontalAlignment="Center"
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                               Margin="{TemplateBinding Padding}" />
                         </Border>
@@ -220,6 +222,25 @@
                             Value="False" />
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+        <!-- A toggle the size of a small button (a 16 px icon beside its name), framed and darker while it is on, as the large toggle is. -->
+        <Style x:Key="RibbonSmallToggle"
+               TargetType="CheckBox"
+               BasedOn="{StaticResource RibbonModeToggle}">
+            <Setter Property="MinWidth"
+                    Value="0" />
+            <Setter Property="Height"
+                    Value="22" />
+            <Setter Property="Margin"
+                    Value="0" />
+            <Setter Property="Padding"
+                    Value="4,0,8,0" />
+            <Setter Property="HorizontalAlignment"
+                    Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Left" />
+            <Setter Property="VerticalContentAlignment"
+                    Value="Center" />
         </Style>
         <!-- Standard view icons: a cube with the face looked at filled; a face at the back is filled and dashed. -->
         <DataTemplate x:Key="FrontIcon">
@@ -1002,14 +1023,57 @@
                                 </CheckBox>
                             </StackPanel>
                         </HeaderedContentControl>
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.ExactInspection}}">
+                        <!-- 2026-12-04: the section planes have a group of their own (the user's reference: Show, Add by X/Y/Z axis, Clear planes, Fill,
+                             and a cutting plane options dialog). The section view is a toggle that shows the planes and their gizmo. -->
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.RibbonSectioning}}">
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.Review.ToggleViewportSectionCommand}"
-                                        AutomationProperties.AutomationId="ViewSectionButton"
-                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.SectionView}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportSectionHint}}">
+                                <CheckBox Style="{StaticResource RibbonModeToggle}" Command="{Binding ActiveDocument.Review.ToggleViewportSectionCommand}"
+                                          IsChecked="{Binding ActiveDocument.Review.IsViewportSection,Mode=OneWay,FallbackValue=False}"
+                                          AutomationProperties.AutomationId="ViewSectionButton"
+                                          AutomationProperties.Name="{I18N {x:Static r:LangKeys.SectionView}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportSectionHint}}">
                                     <StackPanel><md:PackIcon Kind="BoxCutter" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.SectionView}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
-                                </Button>
+                                </CheckBox>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.Review.AddViewportSectionCommand}" CommandParameter="X"
+                                            AutomationProperties.AutomationId="SectionAddXButton" ToolTip="{I18N {x:Static r:LangKeys.SectionAddHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AxisXArrow" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SectionAddX}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.Review.AddViewportSectionCommand}" CommandParameter="Y"
+                                            AutomationProperties.AutomationId="SectionAddYButton" ToolTip="{I18N {x:Static r:LangKeys.SectionAddHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AxisYArrow" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SectionAddY}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.Review.AddViewportSectionCommand}" CommandParameter="Z"
+                                            AutomationProperties.AutomationId="SectionAddZButton" ToolTip="{I18N {x:Static r:LangKeys.SectionAddHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AxisZArrow" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SectionAddZ}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.Review.ResetSectionCommand}"
+                                            AutomationProperties.AutomationId="SectionClearButton" ToolTip="{I18N {x:Static r:LangKeys.SectionClearHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="LayersRemove" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SectionClear}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" IsChecked="{Binding ActiveDocument.Review.SectionFillEnabled,Mode=TwoWay,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="SectionFillToggle" ToolTip="{I18N {x:Static r:LangKeys.SectionFillToggleHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="BucketOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFillToggle}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <!-- No Command, so the implicit style would disable it: it is enabled while a document is open and opens the options dialog. -->
+                                    <Button Style="{StaticResource RibbonSmallButton}" Click="OnSectionSettingsClicked"
+                                            IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
+                                            AutomationProperties.AutomationId="SectionSettingsButton" ToolTip="{I18N {x:Static r:LangKeys.SectionSettingsHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="TuneVariant" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SectionSettings}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.ExactInspection}}">
+                            <StackPanel Orientation="Horizontal">
                                 <!-- No Command, so the implicit style would disable it: it is enabled while a document is open and opens its menu on click. -->
                                 <Button Style="{StaticResource RibbonLargeButton}" Click="OnMeasureMenuClicked" IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
                                         AutomationProperties.AutomationId="ViewMeasureButton"

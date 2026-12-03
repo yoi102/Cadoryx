@@ -305,6 +305,33 @@ public sealed class ViewerRendering
         return texture;
     }
 
+    /// <summary>
+    /// A tiling texture for a section cap. OCCT gives the cap plane texture coordinates in world units along the plane, so the image is
+    /// scaled to repeat every <paramref name="periodMm"/>. The texture replaces the cap color (no modulation) and keeps its own alpha.
+    /// </summary>
+    internal Handle_Graphic3d_TextureMap CreateCappingTexture(ViewerPixelImage image, double periodMm)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        Range(periodMm, 1e-6, 1e9, "Invalid section pattern period.");
+        viewer.EnsureThread();
+        using var pixels = DecodeImage(image);
+        // A top-down image is flipped by a texture translation (t -> 1 - t). The cap plane's far vertices have w = 0, so that translation
+        // shears its projective texture coordinates (2026-12-04: rows of the tile came out as dense diagonals). The tile is symmetric enough
+        // to be read bottom-up instead.
+        pixels.SetTopDown(false);
+        using var texture = Handle_Graphic3d_Texture2D.Create(pixels);
+        texture.SetColorMap(true);
+        using (var parameters = texture.GetParams())
+        {
+            parameters.SetModulate(false); parameters.SetRepeat(true);
+            parameters.SetFilter(Graphic3d_TypeOfTextureFilter.Graphic3d_TOTF_NEAREST);
+            using var scale = new NCollection_Vec2_float_((float)(1 / periodMm), (float)(1 / periodMm));
+            parameters.SetScale(scale);
+        }
+        using var map = texture.Share();
+        return map.AsGraphic3d_TextureMap();
+    }
+
     internal void ReplaceTexture(ViewerTexture texture, ViewerPixelImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
