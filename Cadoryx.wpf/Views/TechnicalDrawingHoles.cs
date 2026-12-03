@@ -36,6 +36,7 @@ public partial class TechnicalDrawingWindow
     }
     private void HoleTableChanged(object sender,SelectionChangedEventArgs e)
     {
+        if(document is not null)UpdateActions();
         HoleRowList.ItemsSource=HoleTable?.Rows.ToArray()??[];
         if(HoleTable is not {} table)return;
         ViewList.SelectedItem=Sheet?.Views.SingleOrDefault(v=>v.Id==table.ViewId);
@@ -46,6 +47,7 @@ public partial class TechnicalDrawingWindow
     }
     private void HoleRowChanged(object sender,SelectionChangedEventArgs e)
     {
+        if(document is not null)UpdateActions();
         if(HoleRow is not {} row)return;holeSource=row.Evidence.Source;HoleNumber.Text=row.Number.ToString(CultureInfo.CurrentCulture);
         var head=row.Evidence.Head switch{HoleHead.Counterbore=>Strings.HoleCounterbore,HoleHead.Countersink=>Strings.HoleCountersink,_=>Strings.HolePlain};
         HoleEvidence.Text=row.StaleReason??$"{row.Evidence.DiameterMm:G6} mm · {row.Evidence.DepthMm:G6} mm · {head}";

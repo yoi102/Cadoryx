@@ -130,6 +130,15 @@ public partial class TechnicalDrawingWindow
         ApplyHatchButton.IsEnabled=View?.Kind==DrawingViewKind.Section;
         RemoveHatchRuleButton.IsEnabled=ApplyHatchButton.IsEnabled&&
             (HatchMaterialChoice.SelectedItem as HatchRuleChoice)?.Material is not null;
+        // Buttons for the chosen row do nothing without one (2026-12-03 review): off until a row is chosen.
+        DeleteSheetButton.IsEnabled=Sheet is not null;
+        ReselectViewSourceButton.IsEnabled=DeleteViewButton.IsEnabled=View is not null;
+        ApplyDimensionButton.IsEnabled=DeleteDimensionButton.IsEnabled=Dimension is not null;
+        var annotation=AnnotationList.SelectedItem as AnnotationRow;
+        MoveAnnotationButton.IsEnabled=DeleteAnnotationButton.IsEnabled=annotation is not null;
+        RenameAnnotationDatumButton.IsEnabled=annotation is {Kind:0};
+        ApplyHoleTableButton.IsEnabled=DeleteHoleTableButton.IsEnabled=HoleTable is not null;
+        DeleteHoleRowButton.IsEnabled=HoleRow is not null;
     }
     private void SheetChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -217,6 +226,7 @@ public partial class TechnicalDrawingWindow
     }
     private void DimensionChanged(object sender,SelectionChangedEventArgs e)
     {
+        if(document is not null)UpdateActions();
         if(Dimension is not {} dimension)return;
         if(DimensionList.IsKeyboardFocusWithin||DimensionList.IsMouseOver)InspectorTabs.SelectedIndex=2;
         first=dimension.First;second=dimension.Second;

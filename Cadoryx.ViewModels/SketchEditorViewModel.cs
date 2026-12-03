@@ -116,6 +116,10 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public bool CanChangePlane {get;}
     public bool CanEdit=>!IsWorking&&!IsStale&&!disposed;
     public bool CanConfirm=>CanEdit&&prepared is not null;
+    private bool CanEditSelectedConstraint=>CanEdit&&SelectedConstraint is not null;
+    private bool CanApplyDimension=>CanEdit&&Sketch.Constraints.Any(c=>c.Id==SelectedConstraint?.Id&&SketchConstraintEditing.Value(c) is not null);
+    private bool CanApplyContactBranch=>CanEdit&&Sketch.Constraints.Any(c=>c.Id==SelectedConstraint?.Id&&c is CircularContactConstraint);
+    private bool CanDeleteEntities=>CanEdit&&SelectedEntities.Count>0;
     public bool HasSelectedPoint=>SelectedEntities.Count==1&&Sketch.Points.Any(p=>p.Id==SelectedEntities[0]);
     public bool HasSelectedCircle=>SelectedEntities.Count==1&&Sketch.Circles.Any(c=>c.Id==SelectedEntities[0]);
     public SketchSolveReport? Report {get;private set;}
@@ -160,7 +164,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         originX=sketch.Plane.Translation.X;originY=sketch.Plane.Translation.Y;originZ=sketch.Plane.Translation.Z;
         newPartName=baseline.Snapshot.Definitions.ContainsKey(sketch.PartId)?null:Cadoryx.Lang.Strings.Strings.Part;
         document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
-        SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
+        SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DeleteEntitiesCommand.NotifyCanExecuteChanged();DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
     }
     partial void OnIsWorkingChanged(bool value)=>NotifyState();
     partial void OnIsStaleChanged(bool value)=>NotifyState();
@@ -176,7 +180,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     partial void OnCircleRadiusChanged(double value)=>CoordinateInputChanged();
     private void DimensionInputChanged(){if(!loadingInputs&&SelectedConstraint is not null){pendingDimension=true;Invalidate();}}
     private void CoordinateInputChanged(){if(!loadingInputs&&SelectedEntities.Count==1){pendingCoordinates=true;Invalidate();}}
-    private void NotifyState(){OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));OnPropertyChanged(nameof(CanEditExpressionDistance));ApplyExpressionDistanceCommand.NotifyCanExecuteChanged();PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();NotifyRegionSourceState();}
+    private void NotifyState(){OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));OnPropertyChanged(nameof(CanEditExpressionDistance));ApplyExpressionDistanceCommand.NotifyCanExecuteChanged();PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();NotifyRegionSourceState();NotifyConstraintCommands();DeleteEntitiesCommand.NotifyCanExecuteChanged();}
+    private void NotifyConstraintCommands(){DeleteConstraintCommand.NotifyCanExecuteChanged();ToggleConstraintCommand.NotifyCanExecuteChanged();ApplyDimensionCommand.NotifyCanExecuteChanged();ApplyContactBranchCommand.NotifyCanExecuteChanged();}
     private void OnDocumentChanged(object? sender,DocumentChangeSet e){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
     private void OnDetached(object? sender,EventArgs e){IsStale=true;Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}
     public void Select(SketchEntityId? id,bool extend=false)
@@ -188,7 +193,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     partial void OnSelectedConstraintChanged(SketchConstraintItem? value)
     {
         if(!refreshingSelection)LoadFiniteContactInputs();
-        OnPropertyChanged(nameof(ShowContactBranch));pendingContactBranch=false;
+        OnPropertyChanged(nameof(ShowContactBranch));pendingContactBranch=false;NotifyConstraintCommands();
         if(value is null||refreshingSelection)return;var constraint=Sketch.Constraints.FirstOrDefault(c=>c.Id==value.Id);if(constraint is null)return;
         loadingInputs=true;DimensionValue=SketchConstraintEditing.Value(constraint)??0;DimensionY=constraint is FixPointConstraint f?f.Position.Y:0;
         if(constraint is CircularContactConstraint contact)ContactBranch=contact.Branch;loadingInputs=false;pendingDimension=false;
@@ -410,7 +415,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         }
         catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=CadMessageText.Of(error);}
     }
-    [RelayCommand] private void DeleteEntities()=>Mutate(d=>d.RemoveEntities(SelectedEntities.ToArray()));
+    [RelayCommand(CanExecute=nameof(CanDeleteEntities))] private void DeleteEntities()=>Mutate(d=>d.RemoveEntities(SelectedEntities.ToArray()));
     [RelayCommand] private void ToggleConstruction()
     {
         var ids=SelectedEntities.ToArray();
@@ -420,10 +425,10 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             Sketch.Splines.Any(b=>b.Id==id&&b.IsConstruction)||Sketch.Ellipses.Any(e=>e.Id==id&&e.IsConstruction)||Sketch.Freeforms.Any(e=>e.Id==id&&e.IsConstruction)||Sketch.ExpressionCurves.Any(e=>e.Id==id&&e.IsConstruction));
         Mutate(d=>d.SetConstruction(ids,!allConstruction));
     }
-    [RelayCommand] private void DeleteConstraint()=>Mutate(d=>d.Change(s=>s with{Constraints=s.Constraints.Where(c=>c.Id!=SelectedConstraint?.Id).ToImmutableArray()}));
-    [RelayCommand] private void ToggleConstraint()=>Mutate(d=>d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id?c with{IsEnabled=!c.IsEnabled}:c).ToImmutableArray()}));
-    [RelayCommand] private void ApplyDimension()=>Mutate(ApplyDimensionCore);
-    [RelayCommand] private void ApplyContactBranch()=>Mutate(ApplyContactBranchCore);
+    [RelayCommand(CanExecute=nameof(CanEditSelectedConstraint))] private void DeleteConstraint()=>Mutate(d=>d.Change(s=>s with{Constraints=s.Constraints.Where(c=>c.Id!=SelectedConstraint?.Id).ToImmutableArray()}));
+    [RelayCommand(CanExecute=nameof(CanEditSelectedConstraint))] private void ToggleConstraint()=>Mutate(d=>d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id?c with{IsEnabled=!c.IsEnabled}:c).ToImmutableArray()}));
+    [RelayCommand(CanExecute=nameof(CanApplyDimension))] private void ApplyDimension()=>Mutate(ApplyDimensionCore);
+    [RelayCommand(CanExecute=nameof(CanApplyContactBranch))] private void ApplyContactBranch()=>Mutate(ApplyContactBranchCore);
     private void ApplyContactBranchCore(SketchDraft d)
     {d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id&&c is CircularContactConstraint contact?
         contact with{Branch=ContactBranch}:c).ToImmutableArray()});pendingContactBranch=false;}

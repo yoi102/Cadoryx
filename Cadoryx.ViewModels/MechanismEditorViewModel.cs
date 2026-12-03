@@ -157,9 +157,9 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
     public IReadOnlyList<ExtrusionChoice<MechanismRelationKind>> RelationKinds {get;}=
         [new(MechanismRelationKind.Gear,L("MechanismGear","Gear")),new(MechanismRelationKind.RackPinion,L("MechanismRack","Rack and pinion")),new(MechanismRelationKind.Cam,L("MechanismCam","Cam")),new(MechanismRelationKind.Belt,L("MechanismBelt","Belt"))];
     [ObservableProperty] private MechanismOccurrenceChoice? selectedOccurrence;
-    [ObservableProperty] private MechanismJointViewModel? selectedJoint;
-    [ObservableProperty] private MechanismRelationViewModel? selectedRelation;
-    [ObservableProperty] private MechanismLoopViewModel? selectedLoop;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveJointCommand))] private MechanismJointViewModel? selectedJoint;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveRelationCommand))] private MechanismRelationViewModel? selectedRelation;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveLoopCommand))] private MechanismLoopViewModel? selectedLoop;
     [ObservableProperty] private MechanismCoordinateViewModel? studyDriver;
     [ObservableProperty] private double studyFrom,studyTo=360;
     [ObservableProperty] private int studySteps=36;
@@ -185,8 +185,13 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
     {
         bool before=oldValue?.IsRotary??true;
         if(newValue is not null&&newValue.IsRotary!=before&&(StudyFrom,StudyTo)==StudyRange(before))(StudyFrom,StudyTo)=StudyRange(newValue.IsRotary);
-        OnPropertyChanged(nameof(StudyUnit));
+        OnPropertyChanged(nameof(StudyUnit));RunStudyCommand.NotifyCanExecuteChanged();
     }
+    partial void OnIsWorkingChanged(bool value)=>RunStudyCommand.NotifyCanExecuteChanged();
+    private bool CanRemoveJoint=>SelectedJoint is not null;
+    private bool CanRemoveRelation=>SelectedRelation is not null;
+    private bool CanRemoveLoop=>SelectedLoop is not null;
+    private bool CanRunStudy=>CanEdit&&StudyDriver is not null;
 
     public MechanismEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,IDialogService? dialogs=null)
     {
@@ -258,7 +263,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
         var joint=new MechanismJointViewModel{Path=occurrence.Path,Name=occurrence.Label,OriginX=world.X,OriginY=world.Y,OriginZ=world.Z};
         AttachJoint(joint);SelectedJoint=joint;StudyDriver??=joint.Coordinates[0];ClearStudy();
     }
-    [RelayCommand] private void RemoveJoint()
+    [RelayCommand(CanExecute=nameof(CanRemoveJoint))] private void RemoveJoint()
     {
         if(SelectedJoint is not {} joint)return;
         Joints.Remove(joint);ListCoordinates();SelectedJoint=Joints.FirstOrDefault();ClearStudy();
@@ -268,7 +273,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
         if(Joints.Count<2){Status=L("MechanismTwoJoints","A relation needs two joints.");return;}
         var relation=new MechanismRelationViewModel{Driver=Coordinates[0],Follower=Coordinates.FirstOrDefault(c=>c.Joint!=Coordinates[0].Joint)};Relations.Add(relation);SelectedRelation=relation;ClearStudy();
     }
-    [RelayCommand] private void RemoveRelation()
+    [RelayCommand(CanExecute=nameof(CanRemoveRelation))] private void RemoveRelation()
     {if(SelectedRelation is {} relation){Relations.Remove(relation);SelectedRelation=Relations.FirstOrDefault();ClearStudy();}}
 
     [RelayCommand] private void AddLoop()
@@ -278,7 +283,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
         var loop=new MechanismLoopViewModel{First=occurrence,OriginX=world.X,OriginY=world.Y,OriginZ=world.Z,Name=L("MechanismLoopName","Loop")+" "+(Loops.Count+1)};
         Loops.Add(loop);SelectedLoop=loop;ClearStudy();
     }
-    [RelayCommand] private void RemoveLoop()
+    [RelayCommand(CanExecute=nameof(CanRemoveLoop))] private void RemoveLoop()
     {if(SelectedLoop is {} loop){Loops.Remove(loop);SelectedLoop=Loops.FirstOrDefault();ClearStudy();}}
 
     [RelayCommand] private async Task SaveAsync()
@@ -289,7 +294,7 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
         finally{IsWorking=false;}
     }
 
-    [RelayCommand] private async Task RunStudyAsync()
+    [RelayCommand(CanExecute=nameof(CanRunStudy))] private async Task RunStudyAsync()
     {
         if(!CanEdit||StudyDriver is not {} driver)return;
         IsWorking=true;ClearStudy();var cancel=new CancellationTokenSource();cancellation=cancel;

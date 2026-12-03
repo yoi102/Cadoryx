@@ -58,9 +58,9 @@ public partial class ContourProgramViewModel:ObservableObject,IDisposable
     [ObservableProperty] private double radius=1,firstRadius=1,lastRadius=1,firstDerivative,lastDerivative,distance=1,secondDistance=1;
     [ObservableProperty] private int degree=2;
     [ObservableProperty] private bool useSecondDistance;
-    [ObservableProperty] private ContourSampleViewModel? selectedSample;
-    [ObservableProperty] private ContourPoleViewModel? selectedPole;
-    [ObservableProperty] private ContourKnotViewModel? selectedKnot;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveSampleCommand))] private ContourSampleViewModel? selectedSample;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemovePoleCommand),nameof(MovePoleUpCommand),nameof(MovePoleDownCommand))] private ContourPoleViewModel? selectedPole;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveKnotCommand))] private ContourKnotViewModel? selectedKnot;
     public ContourProgramViewModel(ContourLocalProgram value)
     {
         Id=value.Id;Seed=value.Seed;SupportFace=value.SupportFace;Chain=value.Chain;loading=true;
@@ -94,7 +94,7 @@ public partial class ContourProgramViewModel:ObservableObject,IDisposable
         if(!loading&&e.PropertyName is not (nameof(SelectedSample) or nameof(SelectedPole) or nameof(SelectedKnot)))Changed?.Invoke(this,EventArgs.Empty);
     }
     private void OnCollectionChanged(object? sender,System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    {ObserveRows();Changed?.Invoke(this,EventArgs.Empty);}
+    {ObserveRows();MovePoleUpCommand.NotifyCanExecuteChanged();MovePoleDownCommand.NotifyCanExecuteChanged();Changed?.Invoke(this,EventArgs.Empty);}
     private void ObserveRows()
     {
         foreach(var row in observed)row.PropertyChanged-=OnRowChanged;observed.Clear();
@@ -109,13 +109,18 @@ public partial class ContourProgramViewModel:ObservableObject,IDisposable
         var a=Samples[index];var b=Samples[index+1];var row=new ContourSampleViewModel(new(Guid.NewGuid(),(a.Parameter+b.Parameter)/2,(a.Radius+b.Radius)/2));
         Samples.Insert(index+1,row);SelectedSample=row;
     }
-    [RelayCommand] private void RemoveSample(){if(SelectedSample is {} row){Samples.Remove(row);SelectedSample=Samples.FirstOrDefault();}}
+    private bool CanRemoveSample=>SelectedSample is not null;
+    private bool CanRemovePole=>SelectedPole is not null;
+    private bool CanMovePoleUp=>SelectedPole is {} row&&Poles.IndexOf(row)>0;
+    private bool CanMovePoleDown=>SelectedPole is {} row&&Poles.IndexOf(row) is var i&&i>=0&&i<Poles.Count-1;
+    private bool CanRemoveKnot=>SelectedKnot is not null;
+    [RelayCommand(CanExecute=nameof(CanRemoveSample))] private void RemoveSample(){if(SelectedSample is {} row){Samples.Remove(row);SelectedSample=Samples.FirstOrDefault();}}
     [RelayCommand] private void AddPole(){if(Poles.Count>=256)return;var row=new ContourPoleViewModel(new(Guid.NewGuid(),SelectedPole?.Radius??1));var index=SelectedPole is {} p?Poles.IndexOf(p)+1:Poles.Count;Poles.Insert(index,row);SelectedPole=row;}
-    [RelayCommand] private void RemovePole(){if(SelectedPole is {} row){Poles.Remove(row);SelectedPole=Poles.FirstOrDefault();}}
-    [RelayCommand] private void MovePoleUp(){if(SelectedPole is {} row&&Poles.IndexOf(row)>0)Poles.Move(Poles.IndexOf(row),Poles.IndexOf(row)-1);}
-    [RelayCommand] private void MovePoleDown(){if(SelectedPole is {} row&&Poles.IndexOf(row)<Poles.Count-1)Poles.Move(Poles.IndexOf(row),Poles.IndexOf(row)+1);}
+    [RelayCommand(CanExecute=nameof(CanRemovePole))] private void RemovePole(){if(SelectedPole is {} row){Poles.Remove(row);SelectedPole=Poles.FirstOrDefault();}}
+    [RelayCommand(CanExecute=nameof(CanMovePoleUp))] private void MovePoleUp(){if(SelectedPole is {} row&&Poles.IndexOf(row)>0)Poles.Move(Poles.IndexOf(row),Poles.IndexOf(row)-1);}
+    [RelayCommand(CanExecute=nameof(CanMovePoleDown))] private void MovePoleDown(){if(SelectedPole is {} row&&Poles.IndexOf(row)<Poles.Count-1)Poles.Move(Poles.IndexOf(row),Poles.IndexOf(row)+1);}
     [RelayCommand] private void AddKnot(){if(Knots.Count>=256)return;int index=SelectedKnot is {} k?Knots.IndexOf(k):Knots.Count-2;index=Math.Clamp(index,0,Math.Max(0,Knots.Count-2));var row=new ContourKnotViewModel(Knots.Count>index+1?(Knots[index].Parameter+Knots[index+1].Parameter)/2:.5,1);Knots.Insert(Math.Min(index+1,Knots.Count),row);SelectedKnot=row;}
-    [RelayCommand] private void RemoveKnot(){if(SelectedKnot is {} row){Knots.Remove(row);SelectedKnot=Knots.FirstOrDefault();}}
+    [RelayCommand(CanExecute=nameof(CanRemoveKnot))] private void RemoveKnot(){if(SelectedKnot is {} row){Knots.Remove(row);SelectedKnot=Knots.FirstOrDefault();}}
     public ContourLocalProgram Value(LocalFeatureOperation operation)
     {
         ContourRadiusLaw? law=operation==LocalFeatureOperation.Chamfer?null:LawKind switch

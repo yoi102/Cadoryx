@@ -12,9 +12,9 @@ public partial class DocumentReviewViewModel
 {
     [ObservableProperty] private bool associativeSection=true;
     [ObservableProperty] private bool sectionFaces;
-    [ObservableProperty] private AssociatedSectionRow? selectedSection;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RefreshAssociatedSectionCommand),nameof(DetachAssociatedSectionCommand))] private AssociatedSectionRow? selectedSection;
     public ObservableCollection<AssociatedSectionRow> AssociatedSectionRows {get;}=[];
-    [ObservableProperty] private EngineeringDimension? selectedDimension;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(DeleteDimensionCommand),nameof(ToggleDimensionCommand))] private EngineeringDimension? selectedDimension;
     [ObservableProperty] private string dimensionName=R("EngineeringDimension");
     [ObservableProperty] private bool angleDimension;
     [ObservableProperty] private string dimensionFirst="0, 0, 0";
@@ -22,6 +22,8 @@ public partial class DocumentReviewViewModel
     [ObservableProperty] private string dimensionThird="10, 10, 0";
     [ObservableProperty] private double dimensionFlyout=10;
     public ObservableCollection<EngineeringDimension> DimensionRows {get;}=[];
+    private bool HasSelectedSection=>SelectedSection is not null;
+    private bool HasSelectedDimension=>SelectedDimension is not null;
     private void RefreshEngineeringReview()
     {
         RefreshBookmarks();
@@ -62,13 +64,13 @@ public partial class DocumentReviewViewModel
         catch(Exception ex){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}
         finally{analysisCancellation=null;IsReviewBusy=false;}
     }
-    [RelayCommand] private async Task RefreshAssociatedSectionAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedSection))] private async Task RefreshAssociatedSectionAsync()
     {
         if(SelectedSection is not {} row)return;
         var normal=SectionAxis switch{Rendering.SectionAxis.X=>new Vector3d(1,0,0),Rendering.SectionAxis.Y=>new(0,1,0),_=>Vector3d.UnitZ};
         await ReviewEditAsync(new EditAssociatedSectionCommand(row.Id,normal,SectionOffsetMm,SectionFaces?SectionOutput.Faces:SectionOutput.Curves));
     }
-    [RelayCommand] private async Task DetachAssociatedSectionAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedSection))] private async Task DetachAssociatedSectionAsync()
     {
         if(SelectedSection is not {} row)return;
         var s=document.Session.Snapshot.AssociatedSections[row.Id];
@@ -94,6 +96,6 @@ public partial class DocumentReviewViewModel
         }
         catch(Exception ex){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}
     }
-    [RelayCommand] private async Task DeleteDimensionAsync(){if(SelectedDimension is {} d)await ReviewEditAsync(new EditDimensionCommand(d,true));}
-    [RelayCommand] private async Task ToggleDimensionAsync(){if(SelectedDimension is {} d)await ReviewEditAsync(new EditDimensionCommand(d with{IsVisible=!d.IsVisible}));}
+    [RelayCommand(CanExecute=nameof(HasSelectedDimension))] private async Task DeleteDimensionAsync(){if(SelectedDimension is {} d)await ReviewEditAsync(new EditDimensionCommand(d,true));}
+    [RelayCommand(CanExecute=nameof(HasSelectedDimension))] private async Task ToggleDimensionAsync(){if(SelectedDimension is {} d)await ReviewEditAsync(new EditDimensionCommand(d with{IsVisible=!d.IsVisible}));}
 }

@@ -170,6 +170,18 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
     });
     [Fact]
     public Task Drawing()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new TechnicalDrawingWindow(d),d);});
+    // Buttons for the chosen sheet, view, dimension, annotation or hole table did nothing without one (2026-12-03 review).
+    [Fact]
+    public Task TheDrawingRowButtonsWaitForARow()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new TechnicalDrawingWindow(d),d);},async (window,_)=>
+    {
+        string[] rows=["DeleteSheetButton","ReselectViewSourceButton","DeleteViewButton","ApplyDimensionButton","DeleteDimensionButton","MoveAnnotationButton",
+            "RenameAnnotationDatumButton","DeleteAnnotationButton","ApplyHoleTableButton","DeleteHoleTableButton","DeleteHoleRowButton"];
+        Assert.Empty(Find<ListBox>(window,"SheetList").Items);
+        foreach(var name in rows)Assert.False(Find<Button>(window,name).IsEnabled,name+" is enabled without a row");
+        await Press(Find<Button>(window,"AddSheetButton"));await Until(()=>Find<ListBox>(window,"SheetList").SelectedItem is not null);
+        Assert.True(Find<Button>(window,"DeleteSheetButton").IsEnabled);
+        foreach(var name in rows.Skip(1))Assert.False(Find<Button>(window,name).IsEnabled,name+" is enabled without a row");
+    });
     [Fact]
     public async Task TheVaultIsFilledCheckedOutAndChecked()
     {

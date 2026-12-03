@@ -21,8 +21,9 @@ public partial class DocumentReviewViewModel
     [ObservableProperty] private bool interferenceBroadPhase=true;
     [ObservableProperty] private string reviewStatus="";
     [ObservableProperty] private string sectionName=R("SectionCurves");
-    [ObservableProperty] private InterferenceRow? selectedInterference;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(LocateInterferenceCommand))] private InterferenceRow? selectedInterference;
     public ObservableCollection<InterferenceRow> InterferenceRows {get;}=[];
+    private bool HasSelectedInterference=>SelectedInterference is not null;
     partial void OnSectionAxisChanged(SectionAxis value)
     {
         InvalidateOperations();
@@ -72,7 +73,7 @@ public partial class DocumentReviewViewModel
         catch(Exception ex){if(request==analysisSequence){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}}
         finally{analysisCancellation=null;IsReviewBusy=false;}
     }
-    [RelayCommand] private void LocateInterference()
+    [RelayCommand(CanExecute=nameof(HasSelectedInterference))] private void LocateInterference()
     {
         if(SelectedInterference is not {} row)return;
         try

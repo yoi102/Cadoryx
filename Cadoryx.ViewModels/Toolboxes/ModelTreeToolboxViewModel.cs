@@ -27,7 +27,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     [ObservableProperty] private string searchText="";
     [ObservableProperty] private string searchSummary="";
     [ObservableProperty] private bool showSearchResults;
-    [ObservableProperty] private ModelSearchHit? selectedSearchHit;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(LocateSearchResultCommand))] private ModelSearchHit? selectedSearchHit;
     public ObservableCollection<ModelSearchHit> SearchResults {get;}=[];
     public event EventHandler<ModelTreeItemViewModel>? RevealRequested;
     public SessionHistoryViewModel? History=>document?.History;
@@ -93,7 +93,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     public void RefreshLanguage(){Retitle(Strings.Model);RefreshSearchSummary();}
     private void RefreshSearchSummary()=>SearchSummary=searchState is null?"":string.Format(
         Strings.ResourceManager.GetString(searchTruncated?"ModelSearchLimitedFormat":"ModelSearchCountFormat",Strings.Culture)!,SearchResults.Count);
-    [RelayCommand] private void LocateSearchResult()
+    private bool CanLocateSearchResult=>document is not null&&SelectedSearchHit is not null;
+    [RelayCommand(CanExecute=nameof(CanLocateSearchResult))] private void LocateSearchResult()
     {
         if(document is null||SelectedSearchHit is not {} hit)return;
         if(searchState!=document.Session.Snapshot.StateId){InvalidateSearch();return;}

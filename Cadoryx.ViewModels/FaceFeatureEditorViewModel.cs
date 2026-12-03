@@ -88,9 +88,9 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public IReadOnlyList<GuidedChoice<FaceDraftPropagation>> Propagations {get;}=[new(FaceDraftPropagation.SelectedFaceOnly,Strings.FaceSelectedOnly),new(FaceDraftPropagation.TangentChain,Strings.FaceTangentChain)];
     public IEnumerable<ExactTopologySelection> Faces=>UsesFaceList?ClosingFaces.Concat(Walls.Select(w=>w.Face)):Programs.Select(p=>p.Face);
     [ObservableProperty] private FaceSourceChoice? selectedSource;
-    [ObservableProperty] private ExactTopologySelection? selectedClosingFace;
-    [ObservableProperty] private DraftProgramViewModel? selectedProgram;
-    [ObservableProperty] private GuidedChoice<Guid>? selectedDatum;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveFaceCommand))] private ExactTopologySelection? selectedClosingFace;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveFaceCommand),nameof(ReplaceFaceCommand),nameof(LinkDatumCommand),nameof(DetachDatumCommand))] private DraftProgramViewModel? selectedProgram;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(LinkDatumCommand))] private GuidedChoice<Guid>? selectedDatum;
     [ObservableProperty] private double thickness=1;
     [ObservableProperty] private double offsetDistance=1;
     [ObservableProperty] private double pushPullDistance=1;
@@ -217,21 +217,26 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         }
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveFace()
+    private bool CanRemoveFace=>CanEdit&&((UsesFaceList&&SelectedClosingFace is not null)||SelectedProgram is not null);
+    private bool CanClearFaces=>CanEdit&&(ClosingFaces.Count>0||Programs.Count>0||Walls.Count>0);
+    private bool CanReplaceFace=>CanEdit&&IsDraft&&SelectedProgram is not null;
+    private bool CanLinkDatum=>CanEdit&&SelectedProgram is not null&&SelectedDatum is not null;
+    private bool CanDetachDatum=>CanEdit&&SelectedProgram is not null;
+    [RelayCommand(CanExecute=nameof(CanRemoveFace))] private void RemoveFace()
     {
         if(UsesFaceList&&SelectedClosingFace is {} face){ClosingFaces.Remove(face);if(IsPushPull){normalFace=null;confirmedNormal=null;OnPropertyChanged(nameof(PlanarNormalLabel));}}
         else if(SelectedProgram is {} row){Unsubscribe(row);Programs.Remove(row);if(replacement==row)replacement=null;SelectedProgram=Programs.FirstOrDefault();}
         Edited();
     }
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ClearFaces(){ClearRows();replacement=null;Edited();Status=Hint;}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ReplaceFace()
+    [RelayCommand(CanExecute=nameof(CanClearFaces))] private void ClearFaces(){ClearRows();replacement=null;Edited();Status=Hint;}
+    [RelayCommand(CanExecute=nameof(CanReplaceFace))] private void ReplaceFace()
     {if(IsDraft&&SelectedProgram is {} row){replacement=row;Invalidate();Notify();Status=Strings.FaceReplaceHint;}}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void LinkDatum()
+    [RelayCommand(CanExecute=nameof(CanLinkDatum))] private void LinkDatum()
     {
         if(SelectedProgram is not {} row||SelectedDatum is not {} selected)return;var plane=Snapshot.Datums.Planes[selected.Value];
         row.Neutral.Load(plane.Frame);row.Datum=plane.Id;row.DatumRevision=plane.Revision;Edited();
     }
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void DetachDatum()
+    [RelayCommand(CanExecute=nameof(CanDetachDatum))] private void DetachDatum()
     {if(SelectedProgram is {} row){row.Datum=null;row.DatumRevision=null;Edited();}}
     public GeometryRecipe BuildRecipe()
     {

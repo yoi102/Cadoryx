@@ -243,27 +243,39 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
         var s=baseline.Snapshot.Sketches[id];var curve=new SketchPathReference(id,s.Revision,[new(edge.Entity)]).Resolve(baseline.Snapshot,s.PartId).Curves[0];
         var row=new GuidedPathEdgeViewModel(edge.Entity,curve,edge.Label);AddPathRow(row);SelectedPathEdge=row;
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveEdge()=>Edit(()=>{if(SelectedPathEdge is {} edge){edge.PropertyChanged-=OnRowChanged;PathEdges.Remove(edge);}});
+    // Selections and rows refresh these through Edited/Notify.
+    private bool CanRemoveEdge=>CanEdit&&SelectedPathEdge is not null;
+    private bool CanMoveEdge(int delta)=>CanEdit&&SelectedPathEdge is {} edge&&PathEdges.IndexOf(edge) is var i&&i>=0&&i+delta>=0&&i+delta<PathEdges.Count;
+    private bool CanMoveEdgeUp=>CanMoveEdge(-1);
+    private bool CanMoveEdgeDown=>CanMoveEdge(1);
+    private bool CanDetachPath=>CanEdit&&pathSource is not null;
+    private bool CanDetachSection=>CanEdit&&SelectedSweepProfile is not null;
+    [RelayCommand(CanExecute=nameof(CanRemoveEdge))] private void RemoveEdge()=>Edit(()=>{if(SelectedPathEdge is {} edge){edge.PropertyChanged-=OnRowChanged;PathEdges.Remove(edge);}});
     private void MoveEdge(int delta)=>Edit(()=>{if(SelectedPathEdge is not {} edge)return;int i=PathEdges.IndexOf(edge);if(i+delta>=0&&i+delta<PathEdges.Count)PathEdges.Move(i,i+delta);});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void MoveEdgeUp()=>MoveEdge(-1);
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void MoveEdgeDown()=>MoveEdge(1);
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void DetachPath()=>Edit(()=>{loading=true;try{pathSource=null;SelectedPathSketch=null;AvailableEdges.Clear();}finally{loading=false;}});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void DetachSection()=>Edit(()=>
+    [RelayCommand(CanExecute=nameof(CanMoveEdgeUp))] private void MoveEdgeUp()=>MoveEdge(-1);
+    [RelayCommand(CanExecute=nameof(CanMoveEdgeDown))] private void MoveEdgeDown()=>MoveEdge(1);
+    [RelayCommand(CanExecute=nameof(CanDetachPath))] private void DetachPath()=>Edit(()=>{loading=true;try{pathSource=null;SelectedPathSketch=null;AvailableEdges.Clear();}finally{loading=false;}});
+    [RelayCommand(CanExecute=nameof(CanDetachSection))] private void DetachSection()=>Edit(()=>
     {
         if(SelectedSweepProfile is not {} profile)return;
         var choice=profile with{Section=profile.Section with{Placement=SectionFrame.Value,Source=null},Label=Strings.GuidedFrozen};Profiles.Add(choice);SelectedSweepProfile=choice;
     });
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddStation()=>Edit(()=>{var row=new GuidedLoftStationViewModel(RigidTransform3d.Identity);AddStationRow(row);SelectedStation=row;});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveStation()=>Edit(()=>{if(SelectedStation is {} row){row.PropertyChanged-=OnRowChanged;Stations.Remove(row);SelectedStation=Stations.FirstOrDefault();}});
+    private bool CanUseSelectedStation=>CanEdit&&SelectedStation is not null;
+    private bool CanMoveStation(int delta)=>CanEdit&&SelectedStation is {} row&&Stations.IndexOf(row) is var i&&i>=0&&i+delta>=0&&i+delta<Stations.Count;
+    private bool CanMoveStationUp=>CanMoveStation(-1);
+    private bool CanMoveStationDown=>CanMoveStation(1);
+    private bool CanRemoveChannel=>CanEdit&&SelectedChannel is not null;
+    [RelayCommand(CanExecute=nameof(CanUseSelectedStation))] private void RemoveStation()=>Edit(()=>{if(SelectedStation is {} row){row.PropertyChanged-=OnRowChanged;Stations.Remove(row);SelectedStation=Stations.FirstOrDefault();}});
     private void MoveStation(int delta)=>Edit(()=>{if(SelectedStation is not {} row)return;int i=Stations.IndexOf(row);if(i+delta>=0&&i+delta<Stations.Count)Stations.Move(i,i+delta);});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void MoveStationUp()=>MoveStation(-1);
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void MoveStationDown()=>MoveStation(1);
+    [RelayCommand(CanExecute=nameof(CanMoveStationUp))] private void MoveStationUp()=>MoveStation(-1);
+    [RelayCommand(CanExecute=nameof(CanMoveStationDown))] private void MoveStationDown()=>MoveStation(1);
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddChild()=>Edit(()=>
     {
         if(SelectedChannel is not {} parent)throw new CadValidationException(Strings.GuidedChooseChannel);
         var id=Guid.NewGuid();var child=new GuidedLoftChannelViewModel(id,parent.Id,parent.Label+" / "+Strings.GuidedChild+" "+(Channels.Count));Channels.Add(child);SelectedChannel=child;
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveChannel()=>Edit(()=>
+    [RelayCommand(CanExecute=nameof(CanRemoveChannel))] private void RemoveChannel()=>Edit(()=>
     {
         if(SelectedChannel is not {} row)return;
         if(row.Parent is null||Channels.Any(c=>c.Parent==row.Id))throw new CadValidationException(Strings.GuidedRemoveLeaf);
@@ -279,7 +291,7 @@ public partial class GuidedEditorViewModel:ObservableObject,IAsyncDisposable
             throw new CadValidationException(Strings.GuidedSameStationPlane);
         station.Assignments[channel.Id]=profile.Section;station.Changed();
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void DetachStation()=>Edit(()=>
+    [RelayCommand(CanExecute=nameof(CanUseSelectedStation))] private void DetachStation()=>Edit(()=>
     {
         if(SelectedStation is not {} station)return;foreach(var key in station.Assignments.Keys.ToArray())station.Assignments[key]=station.Assignments[key] with{Placement=station.Frame.Value,Source=null};station.Changed();
     });

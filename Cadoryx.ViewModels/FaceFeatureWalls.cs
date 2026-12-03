@@ -22,7 +22,7 @@ public partial class FaceFeatureEditorViewModel
     /// <summary>The next faces picked get their own wall thickness instead of being opened.</summary>
     [ObservableProperty] private bool picksWalls;
     [ObservableProperty] private bool sharpCorners,hollow;
-    [ObservableProperty] private WallThicknessViewModel? selectedWall;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveWallCommand))] private WallThicknessViewModel? selectedWall;
     private void LoadOptions(GeometryRecipe recipe)
     {
         if(recipe is ShellRecipe shell){SharpCorners=shell.SharpCorners;foreach(var t in shell.FaceThicknesses)AddWall(new(t.Face,t.Thickness));}
@@ -35,7 +35,8 @@ public partial class FaceFeatureEditorViewModel
         var wall=new WallThicknessViewModel(face,Thickness);AddWall(wall);SelectedWall=wall;return true;
     }
     private void ClearWalls(){foreach(var wall in Walls)wall.PropertyChanged-=OnRowChanged;Walls.Clear();SelectedWall=null;}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveWall()
+    private bool CanRemoveWall=>CanEdit&&SelectedWall is not null;
+    [RelayCommand(CanExecute=nameof(CanRemoveWall))] private void RemoveWall()
     {
         if(SelectedWall is not {} wall)return;
         wall.PropertyChanged-=OnRowChanged;Walls.Remove(wall);SelectedWall=Walls.FirstOrDefault();Edited();

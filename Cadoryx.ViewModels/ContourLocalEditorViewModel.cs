@@ -50,7 +50,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     public IEnumerable<ExactTopologySelection> Highlights=>Programs.Where(p=>SelectedSource is {} s&&p.Seed.Revision==Snapshot.Features[s.Feature].Result.Revision)
         .SelectMany(p=>p.Chain.Members.Select(m=>p.Seed with{FullTopologyIndex=m.EdgeIndex}));
     [ObservableProperty] private FaceSourceChoice? selectedSource;
-    [ObservableProperty] private ContourProgramViewModel? selectedProgram;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveProgramCommand),nameof(ReselectProgramCommand),nameof(MoveProgramUpCommand),nameof(MoveProgramDownCommand))] private ContourProgramViewModel? selectedProgram;
     [ObservableProperty] private bool isWorking,isStale,wantsSupportFace;
     [ObservableProperty] private string objectName="",status="";
     public event EventHandler? SceneChanged,CloseRequested;
@@ -87,7 +87,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
         base.OnPropertyChanged(e);
         if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Highlights) or nameof(Hint) or nameof(SelectedProgram))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
-        if(e.PropertyName==nameof(WantsSupportFace)){OnPropertyChanged(nameof(Hint));SceneChanged?.Invoke(this,EventArgs.Empty);return;}
+        if(e.PropertyName==nameof(WantsSupportFace)){OnPropertyChanged(nameof(Hint));ClearProgramsCommand.NotifyCanExecuteChanged();SceneChanged?.Invoke(this,EventArgs.Empty);return;}
         Edited();
     }
     partial void OnSelectedSourceChanged(FaceSourceChoice? value)
@@ -132,12 +132,17 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{if(cancel is not null){IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}}
     }
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveProgram()
+    private bool CanUseSelectedProgram=>CanEdit&&SelectedProgram is not null;
+    // A pending chamfer seed is cleared too.
+    private bool CanClearPrograms=>CanEdit&&(Programs.Count>0||WantsSupportFace);
+    private bool CanMoveProgramUp=>CanEdit&&SelectedProgram is {} p&&Programs.IndexOf(p)>0;
+    private bool CanMoveProgramDown=>CanEdit&&SelectedProgram is {} p&&Programs.IndexOf(p) is var i&&i>=0&&i<Programs.Count-1;
+    [RelayCommand(CanExecute=nameof(CanUseSelectedProgram))] private void RemoveProgram()
     {if(SelectedProgram is {} row){row.Changed-=OnRowChanged;row.Dispose();Programs.Remove(row);if(replacement==row){replacement=null;pendingSeed=null;WantsSupportFace=false;}SelectedProgram=Programs.FirstOrDefault();Edited();}}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ClearPrograms(){ClearRows();replacement=null;pendingSeed=null;WantsSupportFace=false;Edited();}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ReselectProgram(){if(SelectedProgram is {} row){replacement=row;pendingSeed=null;WantsSupportFace=false;Invalidate();Notify();Status=Strings.ContourReselectHint;}}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void MoveProgramUp(){if(SelectedProgram is {} p&&Programs.IndexOf(p)>0){Programs.Move(Programs.IndexOf(p),Programs.IndexOf(p)-1);Edited();}}
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void MoveProgramDown(){if(SelectedProgram is {} p&&Programs.IndexOf(p)<Programs.Count-1){Programs.Move(Programs.IndexOf(p),Programs.IndexOf(p)+1);Edited();}}
+    [RelayCommand(CanExecute=nameof(CanClearPrograms))] private void ClearPrograms(){ClearRows();replacement=null;pendingSeed=null;WantsSupportFace=false;Edited();}
+    [RelayCommand(CanExecute=nameof(CanUseSelectedProgram))] private void ReselectProgram(){if(SelectedProgram is {} row){replacement=row;pendingSeed=null;WantsSupportFace=false;Invalidate();Notify();Status=Strings.ContourReselectHint;}}
+    [RelayCommand(CanExecute=nameof(CanMoveProgramUp))] private void MoveProgramUp(){if(SelectedProgram is {} p&&Programs.IndexOf(p)>0){Programs.Move(Programs.IndexOf(p),Programs.IndexOf(p)-1);Edited();}}
+    [RelayCommand(CanExecute=nameof(CanMoveProgramDown))] private void MoveProgramDown(){if(SelectedProgram is {} p&&Programs.IndexOf(p)<Programs.Count-1){Programs.Move(Programs.IndexOf(p),Programs.IndexOf(p)+1);Edited();}}
     public ContourLocalRecipe BuildRecipe()
     {
         if(pendingSeed is not null||replacement is not null)throw new CadValidationException(Strings.ContourCompletePick);

@@ -9,8 +9,9 @@ namespace Cadoryx.ViewModels;
 public partial class DocumentReviewViewModel
 {
     public ObservableCollection<ViewportSectionPlaneViewModel> SectionPlanes {get;}=[];
-    [ObservableProperty] private ViewportSectionPlaneViewModel? activeSectionPlane;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveViewportSectionCommand))] private ViewportSectionPlaneViewModel? activeSectionPlane;
     private bool synchronizingSectionPlanes;
+    private bool HasActiveSectionPlane=>ActiveSectionPlane is not null;
     public IReadOnlyList<SectionView> SectionSnapshots=>SectionPlanes.Count>0?SectionPlanes.Select(row=>row.View).ToArray():[Section];
     [RelayCommand] private void AddViewportSection(string? axis)
     {
@@ -26,7 +27,7 @@ public partial class DocumentReviewViewModel
         }
         ActiveSectionPlane=row;LoadActiveSectionPlane();
     }
-    [RelayCommand] private void RemoveViewportSection()
+    [RelayCommand(CanExecute=nameof(HasActiveSectionPlane))] private void RemoveViewportSection()
     {
         if(ActiveSectionPlane is not {} row)return;
         row.PropertyChanged-=OnSectionPlaneEdited;SectionPlanes.Remove(row);

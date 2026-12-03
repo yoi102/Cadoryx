@@ -37,11 +37,11 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     public IReadOnlyList<DatumPartChoice> Parts {get;}
     public IReadOnlyList<DatumKindChoice> Kinds {get;}=Enum.GetValues<DatumPlaneKind>().Select(k=>new DatumKindChoice(k,KindLabel(k))).ToArray();
     public IReadOnlyList<DatumHinge> Hinges {get;}=Enum.GetValues<DatumHinge>();
-    [ObservableProperty] private DatumPlaneRow? selectedPlane;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(DeletePlaneCommand),nameof(DetachPlaneCommand))] private DatumPlaneRow? selectedPlane;
     [ObservableProperty] private DatumPartChoice? part;
     [ObservableProperty] private DatumSourceChoice? primary;
     [ObservableProperty] private DatumSourceChoice? secondary;
-    [ObservableProperty] private DatumSketchChoice? sketch;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(DetachSketchCommand))] private DatumSketchChoice? sketch;
     [ObservableProperty] private DatumOccurrenceChoice? occurrence;
     [ObservableProperty] private DatumPlaneKind kind;
     [ObservableProperty] private DatumHinge hinge;
@@ -130,7 +130,11 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     partial void OnValueChanged(double value){if(!loading){originalPlaneValue=null;Invalidate();}}
     partial void OnIsWorkingChanged(bool value)=>Notify();
     partial void OnIsStaleChanged(bool value)=>Notify();
-    private void Notify(){OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));OnPropertyChanged(nameof(AssociationSummary));NotifyConstruction();PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();}
+    private void Notify()
+    {
+        OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));OnPropertyChanged(nameof(AssociationSummary));NotifyConstruction();PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
+        foreach(var c in new IRelayCommand[]{DeletePlaneCommand,DetachPlaneCommand,DetachSketchCommand,DeleteAxisCommand,DetachAxisCommand,DeletePointCommand,DetachPointCommand,UseAxisNormalCommand})c.NotifyCanExecuteChanged();
+    }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);Notify();}
     [RelayCommand] private void NewPlane(){if(!CanEdit)return;SelectedPlane=null;PlaneName=Strings.DatumPlanes+" "+(Planes.Count+1);Kind=DatumPlaneKind.Offset;Value=0;originalPlaneValue=null;AngularAxis=OptionalAxes[0];Invalidate();}
     [RelayCommand] private void ApplyPlane()
@@ -146,7 +150,9 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
-    [RelayCommand] private void DeletePlane(){if(!CanEdit||SelectedPlane is not {} p)return;Invalidate();Planes.Remove(p);SelectedPlane=null;PlaneName="";RefreshSources();Status=Strings.DatumHint;}
+    private bool CanUseSelectedPlane=>CanEdit&&SelectedPlane is not null;
+    private bool CanDetachSketch=>CanEdit&&Sketch is not null;
+    [RelayCommand(CanExecute=nameof(CanUseSelectedPlane))] private void DeletePlane(){if(!CanEdit||SelectedPlane is not {} p)return;Invalidate();Planes.Remove(p);SelectedPlane=null;PlaneName="";RefreshSources();Status=Strings.DatumHint;}
     [RelayCommand] private void BindSketch()
     {
         if(!CanEdit)return;
@@ -154,7 +160,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
             associations=associations with{SketchBindings=associations.SketchBindings.SetItem(Sketch.Id,new(Sketch.Id,SelectedPlane.Plane.Id,SelectedPlane.Plane.Revision))};Notify();}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
-    [RelayCommand] private void DetachSketch(){if(!CanEdit||Sketch is null)return;Invalidate();associations=associations with{SketchBindings=associations.SketchBindings.Remove(Sketch.Id)};Notify();}
+    [RelayCommand(CanExecute=nameof(CanDetachSketch))] private void DetachSketch(){if(!CanEdit||Sketch is null)return;Invalidate();associations=associations with{SketchBindings=associations.SketchBindings.Remove(Sketch.Id)};Notify();}
     [RelayCommand] private void BindWorkPlane()
     {
         if(!CanEdit)return;

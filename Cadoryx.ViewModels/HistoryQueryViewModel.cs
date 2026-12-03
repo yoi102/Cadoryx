@@ -69,15 +69,18 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
     public string DraftTargetLabel=>draftTarget is {} id?Targets.FirstOrDefault(t=>t.Id==id)?.Label??Labels.Missing:Labels.Missing;
     public bool CanEdit=>!disposed&&!session.IsClosing&&session.Snapshot.Extensions.IsDefaultOrEmpty;
 
-    [ObservableProperty] private HistoryQuery? selectedQuery;
-    [ObservableProperty] private TopologyChoice? selectedSource;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(DeleteCommand))] private HistoryQuery? selectedQuery;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ReselectSourceCommand))] private TopologyChoice? selectedSource;
     [ObservableProperty] private HistoryFeatureChoice? selectedTarget;
     [ObservableProperty] private string queryName="";
     [ObservableProperty] private string status="";
     [ObservableProperty] private string resultSummary="";
     [ObservableProperty] private bool isWorking;
     [ObservableProperty] private double radius=1;
-    [ObservableProperty] private HistoryFeatureChoice? selectedStaleConsumer;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RebindFilletCommand))] private HistoryFeatureChoice? selectedStaleConsumer;
+    private bool CanReselectSource=>CanEdit&&SelectedSource is not null;
+    private bool CanDeleteQuery=>CanEdit&&SelectedQuery is not null;
+    private bool HasStaleConsumer=>SelectedStaleConsumer is not null;
 
     public HistoryQueryViewModel(CadDocumentSession session,IGeometryKernel kernel)
     {
@@ -121,6 +124,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         else
         {draftSource=SelectedQuery.Source;draftTarget=SelectedQuery.TargetFeatureId;QueryName=SelectedQuery.Name;SelectedTarget=Targets.FirstOrDefault(t=>t.Id==draftTarget);}
         OnPropertyChanged(nameof(DraftSourceLabel));OnPropertyChanged(nameof(DraftTargetLabel));OnPropertyChanged(nameof(CanEdit));
+        ReselectSourceCommand.NotifyCanExecuteChanged();DeleteCommand.NotifyCanExecuteChanged();
     }
     private void CancelAnalysis()
     {
@@ -132,7 +136,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         SelectedQuery=null;draftSource=null;draftTarget=null;QueryName="";SelectedSource=null;SelectedTarget=null;
         OnPropertyChanged(nameof(DraftSourceLabel));OnPropertyChanged(nameof(DraftTargetLabel));Status=Labels.Ready;
     }
-    [RelayCommand] private void ReselectSource()
+    [RelayCommand(CanExecute=nameof(CanReselectSource))] private void ReselectSource()
     {
         if(!CanEdit||SelectedSource is null)return;
         draftSource=SelectedSource.Reference;
@@ -146,7 +150,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         try{await session.ExecuteAsync(new UpsertHistoryQueryCommand(query),lifetime.Token);SelectedQuery=Queries.FirstOrDefault(q=>q.Id==query.Id);Status=Labels.Ready;}
         catch(Exception ex) when(ex is not OperationCanceledException){Status=CadMessageText.Of(ex);}
     }
-    [RelayCommand] private async Task DeleteAsync()
+    [RelayCommand(CanExecute=nameof(CanDeleteQuery))] private async Task DeleteAsync()
     {
         if(!CanEdit||SelectedQuery is not {} query)return;
         try{await session.ExecuteAsync(new RemoveHistoryQueryCommand(query.Id),lifetime.Token);Status=Labels.Ready;}
@@ -196,7 +200,7 @@ public partial class HistoryQueryViewModel : ObservableObject,IAsyncDisposable
         try{await session.ExecuteAsync(new HistoryFilletCommand(query.Source,query.TargetFeatureId,Radius,target),lifetime.Token);Status=Labels.Ready;}
         catch(Exception ex) when(ex is not OperationCanceledException){Status=CadMessageText.Of(ex);}
     }
-    [RelayCommand] private async Task RebindFilletAsync()
+    [RelayCommand(CanExecute=nameof(HasStaleConsumer))] private async Task RebindFilletAsync()
     {
         if(!TryConfirmed(out var query,out var target)||SelectedStaleConsumer is not {} choice)return;
         var doc=session.Snapshot;

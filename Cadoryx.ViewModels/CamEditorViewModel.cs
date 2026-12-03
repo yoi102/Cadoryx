@@ -140,7 +140,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     public IReadOnlyList<ExtrusionChoice<CamHeightKind>> HeightKinds {get;}=[new(CamHeightKind.StockTop,Strings.CamHeightStockTop),new(CamHeightKind.StockBottom,Strings.CamHeightStockBottom),
         new(CamHeightKind.Geometry,Strings.CamHeightGeometry),new(CamHeightKind.Face,Strings.CamHeightFace),new(CamHeightKind.Value,Strings.CamHeightValue)];
     [ObservableProperty] private CamSetupRow? selectedSetup;
-    [ObservableProperty] private CamToolRow? selectedTool;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveToolCommand))] private CamToolRow? selectedTool;
     [ObservableProperty] private CamOperationRow? selectedOperation;
     // What was checked and what not is said once, under the status line of the window.
     [ObservableProperty] private string status="";
@@ -154,6 +154,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     public CamEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,Func<string,string?>? chooseProgram=null,IDialogService? dialogs=null)
     {
         this.document=document;this.kernel=kernel;this.chooseProgram=chooseProgram;this.dialogs=dialogs;
+        Holes.CollectionChanged+=(_,_)=>SelectMatchingHolesCommand.NotifyCanExecuteChanged();
         Reload(document.Session.Snapshot.Cam);document.Session.Changed+=OnDocumentChanged;
     }
     public string DialogIdentifier {get;set;}=ViewServiceIdentifiers.RootDialogHost;
@@ -166,7 +167,17 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         await SaveAsync();return !HasUnsavedChanges;
     });
     private static string L(string text,params object?[] values)=>string.Format(CultureInfo.CurrentCulture,text,values);
-    partial void OnIsWorkingChanged(bool value)=>OnPropertyChanged(nameof(CanEdit));
+    partial void OnIsWorkingChanged(bool value){OnPropertyChanged(nameof(CanEdit));NotifyCommands();}
+    private bool CanUseSetup=>CanEdit&&SelectedSetup is not null;
+    private bool CanUseOperation=>CanUseSetup&&SelectedOperation is not null;
+    private bool CanMoveUp=>CanEdit&&SelectedSetup is {} setup&&SelectedOperation is {} op&&setup.Operations.IndexOf(op)>0;
+    private bool CanRemoveTool=>CanEdit&&SelectedTool is not null;
+    private bool CanSelectMatchingHoles=>SelectedOperation is {IsDrilling:true,Tool:not null}&&Holes.Count>0;
+    private void NotifyCommands()
+    {
+        foreach(var c in new IRelayCommand[]{RemoveSetupCommand,RemoveToolCommand,AddContourCommand,AddPocketCommand,AddDrillingCommand,RemoveOperationCommand,MoveUpCommand,SelectMatchingHolesCommand,
+            PlaceOriginCommand,GenerateCommand,GenerateAllCommand,UpdateReferencesCommand,ExportCommand})c.NotifyCanExecuteChanged();
+    }
 
     private void Reload(CamBook book)
     {
@@ -252,7 +263,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     {
         if(oldValue is not null)oldValue.PropertyChanged-=OnSetupChanged;
         if(newValue is not null)newValue.PropertyChanged+=OnSetupChanged;
-        OnPropertyChanged(nameof(HasSetup));
+        OnPropertyChanged(nameof(HasSetup));NotifyCommands();
         if(loading)return;
         SelectedOperation=newValue?.Operations.FirstOrDefault();_=ReadBodyAsync();
     }
@@ -261,10 +272,14 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         if(!loading&&(e.PropertyName is nameof(CamSetupRow.Body) or nameof(CamSetupRow.OriginX) or nameof(CamSetupRow.OriginY) or nameof(CamSetupRow.OriginZ) or nameof(CamSetupRow.AngleX) or nameof(CamSetupRow.AngleY) or nameof(CamSetupRow.AngleZ)))
             _=ReadBodyAsync();
     }
-    partial void OnSelectedOperationChanged(CamOperationRow? value)
+    partial void OnSelectedOperationChanged(CamOperationRow? oldValue,CamOperationRow? newValue)
     {
-        OnPropertyChanged(nameof(HasOperation));ListHoles();ShowPath();
+        if(oldValue is not null)oldValue.PropertyChanged-=OnOperationChanged;
+        if(newValue is not null)newValue.PropertyChanged+=OnOperationChanged;
+        OnPropertyChanged(nameof(HasOperation));ListHoles();ShowPath();NotifyCommands();
     }
+    private void OnOperationChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+    {if(e.PropertyName==nameof(CamOperationRow.Tool))SelectMatchingHolesCommand.NotifyCanExecuteChanged();}
 
     /// <summary>Reads the faces and holes of the body in setup coordinates and fills the choices. References that are no longer current stay, marked as out of date.</summary>
     public async Task ReadBodyAsync()
@@ -335,12 +350,12 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         var setup=new CamSetupRow{Name=Strings.CamSetupName+" "+(Setups.Count+1),Body=body};
         Setups.Add(setup);SelectedSetup=setup;
     }
-    [RelayCommand] private void RemoveSetup(){if(CanEdit&&SelectedSetup is {} s){Setups.Remove(s);SelectedSetup=Setups.FirstOrDefault();}}
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private void RemoveSetup(){if(CanEdit&&SelectedSetup is {} s){Setups.Remove(s);SelectedSetup=Setups.FirstOrDefault();}}
     private int NextNumber()=>Enumerable.Range(1,999).First(n=>Tools.All(t=>t.Number!=n));
     [RelayCommand] private void AddMill(){if(CanEdit)AddTool(new(){Kind=CamToolKind.EndMill,Number=NextNumber(),Name=Strings.CamEndMill});}
     [RelayCommand] private void AddDrillTool(){if(CanEdit)AddTool(new(){Kind=CamToolKind.Drill,Number=NextNumber(),Name=Strings.CamDrill,TipAngle=118,FluteLength=60,Spindle=2000,Feed=150,PlungeFeed=120});}
     private void AddTool(CamToolRow tool){Tools.Add(tool);SelectedTool=tool;}
-    [RelayCommand] private void RemoveTool()
+    [RelayCommand(CanExecute=nameof(CanRemoveTool))] private void RemoveTool()
     {
         if(!CanEdit||SelectedTool is not {} tool)return;
         // An operation keeps its tool: a tool in use is not taken away, or nothing of the setup could be saved any more.
@@ -348,9 +363,9 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         if(users.Length>0){Status=L(Strings.CamToolInUseFormat,tool.Label,string.Join(Strings.CadListSeparator,users));return;}
         Tools.Remove(tool);SelectedTool=Tools.FirstOrDefault();
     }
-    [RelayCommand] private void AddContour()=>AddOperation(CamOperationKind.Contour);
-    [RelayCommand] private void AddPocket()=>AddOperation(CamOperationKind.Pocket);
-    [RelayCommand] private void AddDrilling()=>AddOperation(CamOperationKind.Drill);
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private void AddContour()=>AddOperation(CamOperationKind.Contour);
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private void AddPocket()=>AddOperation(CamOperationKind.Pocket);
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private void AddDrilling()=>AddOperation(CamOperationKind.Drill);
     private void AddOperation(CamOperationKind kind)
     {
         if(!CanEdit||SelectedSetup is not {} setup)return;
@@ -362,23 +377,24 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         setup.Operations.Add(op);SelectedOperation=op;
         if(op.Tool is null)Status=L(Strings.CamNoMatchingToolFormat,kind==CamOperationKind.Drill?Strings.CamDrill:Strings.CamEndMill,op.Name);
     }
-    [RelayCommand] private void RemoveOperation()
+    [RelayCommand(CanExecute=nameof(CanUseOperation))] private void RemoveOperation()
     {
         if(!CanEdit||SelectedSetup is not {} setup||SelectedOperation is not {} op)return;
         setup.Operations.Remove(op);SelectedOperation=setup.Operations.FirstOrDefault();
     }
-    [RelayCommand] private void MoveUp()
+    [RelayCommand(CanExecute=nameof(CanMoveUp))] private void MoveUp()
     {
         if(!CanEdit||SelectedSetup is not {} setup||SelectedOperation is not {} op)return;
         int at=setup.Operations.IndexOf(op);if(at>0)setup.Operations.Move(at,at-1);
+        MoveUpCommand.NotifyCanExecuteChanged();
     }
-    [RelayCommand] private void SelectMatchingHoles()
+    [RelayCommand(CanExecute=nameof(CanSelectMatchingHoles))] private void SelectMatchingHoles()
     {
         if(SelectedOperation is not {IsDrilling:true,Tool:{} tool})return;
         foreach(var h in Holes)h.IsSelected=Math.Abs(h.Diameter-tool.Diameter)<1e-6;
     }
     /// <summary>Moves the origin to the top of the stock, keeping the directions of the setup.</summary>
-    [RelayCommand] private async Task PlaceOriginAsync(string where)
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private async Task PlaceOriginAsync(string where)
     {
         if(!CanEdit||SelectedSetup is not {} setup)return;
         if(features is null)await ReadBodyAsync();
@@ -405,8 +421,8 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     }
     private (ICamKernel Kernel,IExactTopologyResolver References) Native()=>kernel is ICamKernel cam&&kernel is IExactTopologyResolver references?(cam,references):throw new NotSupportedException(Strings.CamKernelNoToolPaths);
     [RelayCommand] private Task SaveAsync()=>Work(async token=>{await Store(CheckedBook(),token);await ReadBodyAsync();Status=Strings.CamSaved;});
-    [RelayCommand] private Task GenerateAsync()=>SelectedOperation is {} op?GenerateAsync([op.Id]):Task.CompletedTask;
-    [RelayCommand] private Task GenerateAllAsync()=>SelectedSetup is {} s?GenerateAsync([..s.Operations.Where(o=>o.IsEnabled).Select(o=>o.Id)]):Task.CompletedTask;
+    [RelayCommand(CanExecute=nameof(CanUseOperation))] private Task GenerateAsync()=>SelectedOperation is {} op?GenerateAsync([op.Id]):Task.CompletedTask;
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private Task GenerateAllAsync()=>SelectedSetup is {} s?GenerateAsync([..s.Operations.Where(o=>o.IsEnabled).Select(o=>o.Id)]):Task.CompletedTask;
     private Task GenerateAsync(ImmutableArray<Guid> operations)=>Work(async token=>
     {
         if(SelectedSetup is not {} setup)return;
@@ -432,7 +448,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     });
     private static string Report(CamResult r)=>L(Strings.CamGeneratedFormat,r.Operation.Name,r.Generated.CutLengthMm,TimeSpan.FromSeconds(Math.Round(r.Generated.Seconds)),r.Path.Moves.Length,
         double.IsInfinity(r.Check.SmallestExcessMm)?"—":r.Check.SmallestExcessMm.ToString("0.####",CultureInfo.CurrentCulture),r.Check.MeshTriangles,r.Check.MeshDeflectionMm);
-    [RelayCommand] private Task UpdateReferencesAsync()=>Work(async token=>
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private Task UpdateReferencesAsync()=>Work(async token=>
     {
         if(SelectedSetup is not {} setup)return;
         var (cam,_)=Native();
@@ -441,7 +457,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         foreach(var u in refreshed.Unresolved)Messages.Add(u);
         Status=L(Strings.CamRefreshedFormat,refreshed.Updated,refreshed.Unresolved.Length);
     });
-    [RelayCommand] private Task ExportAsync()=>Work(async token=>
+    [RelayCommand(CanExecute=nameof(CanUseSetup))] private Task ExportAsync()=>Work(async token=>
     {
         if(SelectedSetup is not {} setup)return;
         var (cam,references)=Native();var book=CheckedBook();

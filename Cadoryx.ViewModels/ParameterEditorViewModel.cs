@@ -37,8 +37,8 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
     public ObservableCollection<ParameterBindingRow> Bindings {get;}=[];
     public IReadOnlyList<ParameterTargetChoice> Targets {get;}
     public IReadOnlyList<ParameterDimensionChoice> Dimensions {get;}=Enum.GetValues<ParameterDimension>().Select(d=>new ParameterDimensionChoice(d,DimensionLabel(d))).ToArray();
-    [ObservableProperty] private ParameterRow? selectedParameter;
-    [ObservableProperty] private ParameterBindingRow? selectedBinding;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(DeleteParameterCommand))] private ParameterRow? selectedParameter;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(DetachBindingCommand))] private ParameterBindingRow? selectedBinding;
     [ObservableProperty] private ParameterTargetChoice? referenceTarget;
     [ObservableProperty] private ParameterTargetChoice? drivingTarget;
     [ObservableProperty] private string parameterName="";
@@ -120,7 +120,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
     partial void OnDimensionChanged(ParameterDimension value){if(!loading)Invalidate();}
     partial void OnIsReferenceChanged(bool value){if(!loading)Invalidate();}
     partial void OnReferenceTargetChanged(ParameterTargetChoice? value){if(!loading){if(IsReference&&value is not null)Dimension=value.Dimension;Invalidate();}}
-    private void Notify(){OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();}
+    private void Notify(){OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanConfirm));PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();DeleteParameterCommand.NotifyCanExecuteChanged();DetachBindingCommand.NotifyCanExecuteChanged();}
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);foreach(var row in Parameters)row.Value="";Notify();}
     [RelayCommand] private void NewParameter(){SelectedParameter=null;ParameterName="parameter"+(Parameters.Count+1);Expression="20 mm";Dimension=ParameterDimension.Length;IsReference=false;ReferenceTarget=null;Invalidate();}
     [RelayCommand] private void ApplyParameter()
@@ -138,7 +138,9 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
-    [RelayCommand] private void DeleteParameter()
+    private bool CanDeleteParameter=>CanEdit&&SelectedParameter is not null;
+    private bool CanDetachBinding=>CanEdit&&SelectedBinding is not null;
+    [RelayCommand(CanExecute=nameof(CanDeleteParameter))] private void DeleteParameter()
     {
         if(!CanEdit||SelectedParameter is not {} row)return;Invalidate();
         foreach(var b in Bindings.Where(b=>b.Binding.Parameter==row.Parameter.Id).ToArray())Bindings.Remove(b);
@@ -157,7 +159,7 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
-    [RelayCommand] private void DetachBinding(){if(CanEdit&&SelectedBinding is {} row){Invalidate();Bindings.Remove(row);Status=Strings.ParameterDraftHint;}}
+    [RelayCommand(CanExecute=nameof(CanDetachBinding))] private void DetachBinding(){if(CanEdit&&SelectedBinding is {} row){Invalidate();Bindings.Remove(row);Status=Strings.ParameterDraftHint;}}
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
         Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}

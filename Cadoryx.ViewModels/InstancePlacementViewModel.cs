@@ -22,11 +22,11 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool canMakePartIndependent;
     [ObservableProperty] private bool canRenameDefinition;
     [ObservableProperty] private bool canPruneUnused;
-    [ObservableProperty] private bool canLinkExternal;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(LinkExternalCommand))] private bool canLinkExternal;
     [ObservableProperty] private bool hasExternalLink;
     [ObservableProperty] private string externalSourcePath="";
     [ObservableProperty] private string externalStatus="";
-    [ObservableProperty] private ExternalPartChoice? selectedExternalPart;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(LinkExternalCommand))] private ExternalPartChoice? selectedExternalPart;
     [ObservableProperty] private string newAssemblyName=Strings.Assembly;
     [ObservableProperty] private InstanceDefinitionChoice? selectedDefinition;
     [ObservableProperty] private AssemblyParentChoice? selectedParent;
@@ -41,7 +41,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double axisY;
     [ObservableProperty] private double axisZ=1;
     [ObservableProperty] private double angleDegrees;
-    [ObservableProperty] private bool isBusy;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(LinkExternalCommand))] private bool isBusy;
     public ObservableCollection<InstanceDefinitionChoice> Definitions {get;}=[];
     public ObservableCollection<AssemblyParentChoice> Parents {get;}=[];
     public ObservableCollection<ExternalPartChoice> ExternalSourceParts {get;}=[];
@@ -246,7 +246,8 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
         catch(Exception ex){ExternalStatus=CadMessageText.Of(ex);document.Report(ex);}
         finally{IsBusy=false;}
     }
-    [RelayCommand] private async Task LinkExternalAsync()
+    private bool CanLinkSelectedExternalPart=>CanLinkExternal&&!IsBusy&&SelectedExternalPart is not null;
+    [RelayCommand(CanExecute=nameof(CanLinkSelectedExternalPart))] private async Task LinkExternalAsync()
     {
         if(!CanLinkExternal||IsBusy||path is null||SelectedExternalPart is not {} source||
            document.ExternalPartStorage is not {} storage)return;

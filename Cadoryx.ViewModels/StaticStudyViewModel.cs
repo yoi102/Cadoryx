@@ -94,8 +94,8 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         [new(StaticStudyPlotKind.VonMises,L("StaticStudyVonMises","Von Mises stress")),new(StaticStudyPlotKind.Displacement,L("StaticStudyDisplacement","Displacement"))];
     [ObservableProperty] private StaticStudyChoice? selectedStudy;
     [ObservableProperty] private StaticStudyBodyChoice? selectedBody;
-    [ObservableProperty] private StaticFixtureViewModel? selectedFixture;
-    [ObservableProperty] private StaticLoadViewModel? selectedLoad;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ReselectFixtureCommand),nameof(RemoveFixtureCommand))] private StaticFixtureViewModel? selectedFixture;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ReselectLoadCommand),nameof(RemoveLoadCommand))] private StaticLoadViewModel? selectedLoad;
     [ObservableProperty] private string name="";
     [ObservableProperty] private double meshSize=5;
     [ObservableProperty] private StaticStudyPlotKind plotKind;
@@ -326,16 +326,18 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     private void Try(Action action){try{action();Refresh();}catch(CadValidationException e){Status=CadMessageText.Of(e);}}
 
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddFixture()=>Try(()=>{var f=new StaticFixtureViewModel(Guid.NewGuid(),Chosen());Fixtures.Add(f);SelectedFixture=f;Watch();});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ReselectFixture()=>Try(()=>{if(SelectedFixture is {} f)f.Replace(Chosen());});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveFixture(){if(SelectedFixture is {} f){Fixtures.Remove(f);SelectedFixture=Fixtures.FirstOrDefault();Refresh();}}
+    private bool CanUseFixture=>CanEdit&&SelectedFixture is not null;
+    private bool CanUseLoad=>CanEdit&&SelectedLoad is not null;
+    [RelayCommand(CanExecute=nameof(CanUseFixture))] private void ReselectFixture()=>Try(()=>{if(SelectedFixture is {} f)f.Replace(Chosen());});
+    [RelayCommand(CanExecute=nameof(CanUseFixture))] private void RemoveFixture(){if(SelectedFixture is {} f){Fixtures.Remove(f);SelectedFixture=Fixtures.FirstOrDefault();Refresh();}}
     [RelayCommand(CanExecute=nameof(CanEdit))] private void AddLoad(StudyLoadKind kind)=>Try(()=>
     {
         var l=new StaticLoadViewModel(Guid.NewGuid(),kind==StudyLoadKind.Gravity?[]:Chosen()){Kind=kind};
         if(kind==StudyLoadKind.Gravity)l.VectorZ=-9.80665;else if(kind==StudyLoadKind.Pressure)l.Pressure=1;else l.VectorZ=-100;
         Loads.Add(l);SelectedLoad=l;Watch();
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ReselectLoad()=>Try(()=>{if(SelectedLoad is {} l)l.Replace(Chosen());});
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveLoad(){if(SelectedLoad is {} l){Loads.Remove(l);SelectedLoad=Loads.FirstOrDefault();Refresh();}}
+    [RelayCommand(CanExecute=nameof(CanUseLoad))] private void ReselectLoad()=>Try(()=>{if(SelectedLoad is {} l)l.Replace(Chosen());});
+    [RelayCommand(CanExecute=nameof(CanUseLoad))] private void RemoveLoad(){if(SelectedLoad is {} l){Loads.Remove(l);SelectedLoad=Loads.FirstOrDefault();Refresh();}}
 
     // ---- study
 

@@ -13,7 +13,7 @@ namespace Cadoryx.ViewModels;
 public partial class SheetMetalEditorViewModel
 {
     public ObservableCollection<CoordinateRow> OutlinePoints {get;}=[];
-    [ObservableProperty] private CoordinateRow? selectedOutlinePoint;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveOutlinePointCommand),nameof(MoveOutlinePointUpCommand),nameof(MoveOutlinePointDownCommand))] private CoordinateRow? selectedOutlinePoint;
     private CoordinateTable? outlineTable;
     private CoordinateTable OutlineTable=>outlineTable??=new(OutlinePoints,
         text=>
@@ -33,12 +33,18 @@ public partial class SheetMetalEditorViewModel
         var row=before is null||after is null?new CoordinateRow():new CoordinateRow{X=(before.X+after.X)/2,Y=(before.Y+after.Y)/2};
         OutlineTable.Insert(at,row);SelectedOutlinePoint=row;
     }
+    /// <summary>The place of the selected point in the table; -1 without one.</summary>
+    private int SelectedOutlinePointIndex=>SelectedOutlinePoint is {} row?OutlinePoints.IndexOf(row):-1;
+    private bool CanRemoveOutlinePoint=>SelectedOutlinePointIndex>=0&&OutlinePoints.Count>3;
+    private bool CanMoveOutlinePointUp=>SelectedOutlinePointIndex>0;
+    private bool CanMoveOutlinePointDown=>SelectedOutlinePointIndex is var at&&at>=0&&at<OutlinePoints.Count-1;
+    private void NotifyOutlinePointCommands(){RemoveOutlinePointCommand.NotifyCanExecuteChanged();MoveOutlinePointUpCommand.NotifyCanExecuteChanged();MoveOutlinePointDownCommand.NotifyCanExecuteChanged();}
     /// <summary>Removes the selected point; an outline keeps at least three.</summary>
-    [RelayCommand] private void RemoveOutlinePoint()
+    [RelayCommand(CanExecute=nameof(CanRemoveOutlinePoint))] private void RemoveOutlinePoint()
     {
         if(SelectedOutlinePoint is not {} row||OutlinePoints.Count<=3)return;
         int at=OutlinePoints.IndexOf(row);OutlineTable.Remove(row);SelectedOutlinePoint=OutlinePoints[Math.Min(at,OutlinePoints.Count-1)];
     }
-    [RelayCommand] private void MoveOutlinePointUp(){if(SelectedOutlinePoint is {} row)OutlineTable.Move(row,-1);}
-    [RelayCommand] private void MoveOutlinePointDown(){if(SelectedOutlinePoint is {} row)OutlineTable.Move(row,1);}
+    [RelayCommand(CanExecute=nameof(CanMoveOutlinePointUp))] private void MoveOutlinePointUp(){if(SelectedOutlinePoint is {} row)OutlineTable.Move(row,-1);}
+    [RelayCommand(CanExecute=nameof(CanMoveOutlinePointDown))] private void MoveOutlinePointDown(){if(SelectedOutlinePoint is {} row)OutlineTable.Move(row,1);}
 }

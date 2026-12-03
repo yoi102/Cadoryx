@@ -121,7 +121,10 @@ public partial class GuidedEditorViewModel
         if(SelectedLoftGuideSketch is not {} sketch||LoftGuides.Any(g=>g.Sketch==sketch.Value))throw new CadValidationException(Strings.GuidedChoosePath);
         var row=new GuidedLoftGuideViewModel(sketch.Value,null,sketch.Label);LoftGuides.Add(row);SelectedLoftGuide=row;
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveLoftGuide()=>Edit(()=>{if(SelectedLoftGuide is {} row){LoftGuides.Remove(row);SelectedLoftGuide=LoftGuides.FirstOrDefault();}});
+    private bool CanRemoveLoftGuide=>CanEdit&&SelectedLoftGuide is not null;
+    private bool CanRemoveSweepStation=>CanEdit&&SelectedSweepStation is not null;
+    private bool CanClearGuide=>CanEdit&&(SelectedGuideSketch is not null||frozenGuide is not null||GuideScales);
+    [RelayCommand(CanExecute=nameof(CanRemoveLoftGuide))] private void RemoveLoftGuide()=>Edit(()=>{if(SelectedLoftGuide is {} row){LoftGuides.Remove(row);SelectedLoftGuide=LoftGuides.FirstOrDefault();}});
     partial void OnSelectedGuideSketchChanged(GuidedChoice<SketchId>? value){if(!loading)frozenGuide=null;}
     private void AddSweepStationRow(GuidedSweepStationViewModel row){row.PropertyChanged+=OnRowChanged;SweepStations.Add(row);}
     /// <summary>The chosen profile becomes a section at the end of the selected path edge (the last one when none is selected).</summary>
@@ -131,12 +134,12 @@ public partial class GuidedEditorViewModel
         int edge=SelectedPathEdge is {} selected?PathEdges.IndexOf(selected):PathEdges.Count-1;
         var row=new GuidedSweepStationViewModel(profile.Section,edge,profile.Label);AddSweepStationRow(row);SelectedSweepStation=row;
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveSweepStation()=>Edit(()=>
+    [RelayCommand(CanExecute=nameof(CanRemoveSweepStation))] private void RemoveSweepStation()=>Edit(()=>
     {
         if(SelectedSweepStation is not {} row)return;
         row.PropertyChanged-=OnRowChanged;SweepStations.Remove(row);SelectedSweepStation=SweepStations.FirstOrDefault();
     });
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void ClearGuide()=>Edit(()=>{SelectedGuideSketch=null;frozenGuide=null;GuideScales=false;});
+    [RelayCommand(CanExecute=nameof(CanClearGuide))] private void ClearGuide()=>Edit(()=>{SelectedGuideSketch=null;frozenGuide=null;GuideScales=false;});
 
     private SweepOptions? BuildSweepOptions(DefinitionId part,Vector3d near)
     {

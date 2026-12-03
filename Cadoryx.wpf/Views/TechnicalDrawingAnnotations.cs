@@ -73,6 +73,7 @@ public partial class TechnicalDrawingWindow
     }
     private void AnnotationChanged(object sender,SelectionChangedEventArgs e)
     {
+        if(document is not null)UpdateActions();
         if(AnnotationList.SelectedItem is not AnnotationRow row)return;AnnotationType.SelectedIndex=row.Kind;
         var (view,source,position)=row.Value switch
         {

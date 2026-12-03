@@ -47,7 +47,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private bool flat,closeCorners;
     /// <summary>Base cut-outs: polygons as x,y pairs separated by semicolons, or circles as x,y,r; cut-outs are separated by |.</summary>
     [ObservableProperty] private string cutouts="";
-    [ObservableProperty] private SheetMetalFlangeViewModel? selectedFlange;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveFlangeCommand))] private SheetMetalFlangeViewModel? selectedFlange;
     [ObservableProperty] private string objectName=L("SheetMetal","Sheet metal");
     [ObservableProperty] private string status=L("SheetMetalHint","Outline points are x,y pairs separated by semicolons; edge N runs from point N to point N+1.");
     [ObservableProperty] private string bendTable="";
@@ -73,7 +73,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
                 foreach(var f in recipe.Flanges)AddRow(new(){Edge=f.Edge,Length=f.Length,AngleDegrees=f.AngleDegrees,Direction=f.Direction,StartInset=f.StartInset,EndInset=f.EndInset,StartRadius=f.StartRadius,EndRadius=f.EndRadius});
             }
             else for(int i=0;i<4;i++)AddRow(new(){Edge=i});
-            Flanges.CollectionChanged+=(_,_)=>Edited();Flanges.CollectionChanged+=OnFlangesChanged;
+            Flanges.CollectionChanged+=(_,_)=>Edited();Flanges.CollectionChanged+=OnFlangesChanged;OutlinePoints.CollectionChanged+=(_,_)=>NotifyOutlinePointCommands();
             OutlineTable.Load(Outline);
             document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
             RefreshTable();
@@ -177,7 +177,8 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
         int edge=Enumerable.Range(0,int.MaxValue).First(i=>Flanges.All(f=>f.Edge!=i));
         var row=new SheetMetalFlangeViewModel{Edge=edge};AddRow(row);SelectedFlange=row;
     }
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void RemoveFlange()
+    private bool CanRemoveFlange=>CanEdit&&SelectedFlange is not null;
+    [RelayCommand(CanExecute=nameof(CanRemoveFlange))] private void RemoveFlange()
     {if(SelectedFlange is {} row){row.PropertyChanged-=OnRowChanged;Flanges.Remove(row);SelectedFlange=Flanges.FirstOrDefault();}}
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {

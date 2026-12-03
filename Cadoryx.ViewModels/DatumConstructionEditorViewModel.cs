@@ -48,8 +48,8 @@ public partial class DatumEditorViewModel
     public IReadOnlyList<GuidedChoice<DatumAxisKind>> AxisKinds {get;}=Enum.GetValues<DatumAxisKind>().Select(k=>new GuidedChoice<DatumAxisKind>(k,AxisLabel(k))).ToArray();
     public IReadOnlyList<GuidedChoice<DatumPointKind>> PointKinds {get;}=Enum.GetValues<DatumPointKind>().Select(k=>new GuidedChoice<DatumPointKind>(k,PointLabel(k))).ToArray();
     public IReadOnlyList<DatumBasisAxis> BasisAxes {get;}=Enum.GetValues<DatumBasisAxis>();
-    [ObservableProperty] private DatumAxisRow? selectedAxis;
-    [ObservableProperty] private DatumPointRow? selectedPoint;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(DeleteAxisCommand),nameof(DetachAxisCommand))] private DatumAxisRow? selectedAxis;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(DeletePointCommand),nameof(DetachPointCommand))] private DatumPointRow? selectedPoint;
     [ObservableProperty] private DatumNativeSource? nativeSource;
     [ObservableProperty] private int constructionTab;
     [ObservableProperty] private bool pickEdges;
@@ -149,6 +149,7 @@ public partial class DatumEditorViewModel
     partial void OnConstructionTabChanged(int value){NotifyConstruction();SceneChanged?.Invoke(this,EventArgs.Empty);}
     partial void OnAxisKindChanged(DatumAxisKind value){RefreshConstructionSources();}
     partial void OnPointKindChanged(DatumPointKind value){RefreshConstructionSources();}
+    partial void OnNormalAxisChanged(DatumReferenceChoice? value)=>UseAxisNormalCommand.NotifyCanExecuteChanged();
     partial void OnSelectedAxisChanged(DatumAxisRow? value)
     {
         if(value is null)return;var was=loading;loading=true;
@@ -202,20 +203,23 @@ public partial class DatumEditorViewModel
         try{var p=PointRecipe(SelectedPoint?.Point.Id??Guid.NewGuid());if(SelectedPoint is {} old){if(old.Point.PartId!=p.PartId)throw new CadValidationException(Strings.WrongReferenceContext);p=Authored(p,old.Point);Points.Remove(old);}Points.Add(new(p));RefreshConstructionSources();SelectedPoint=Points.Single(r=>r.Point.Id==p.Id);Status=Strings.DatumHint;Invalidate();}
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
-    [RelayCommand] private void DeleteAxis(){if(!CanEdit||SelectedAxis is not {} a)return;Axes.Remove(a);NewAxis();RefreshSources();}
-    [RelayCommand] private void DeletePoint(){if(!CanEdit||SelectedPoint is not {} p)return;Points.Remove(p);NewPoint();RefreshSources();}
-    [RelayCommand] private void DetachAxis()
+    private bool CanUseSelectedAxis=>CanEdit&&SelectedAxis is not null;
+    private bool CanUseSelectedPoint=>CanEdit&&SelectedPoint is not null;
+    private bool CanUseAxisNormal=>CanEdit&&NormalAxis?.Id is not null;
+    [RelayCommand(CanExecute=nameof(CanUseSelectedAxis))] private void DeleteAxis(){if(!CanEdit||SelectedAxis is not {} a)return;Axes.Remove(a);NewAxis();RefreshSources();}
+    [RelayCommand(CanExecute=nameof(CanUseSelectedPoint))] private void DeletePoint(){if(!CanEdit||SelectedPoint is not {} p)return;Points.Remove(p);NewPoint();RefreshSources();}
+    [RelayCommand(CanExecute=nameof(CanUseSelectedAxis))] private void DetachAxis()
     {if(!CanEdit||SelectedAxis is not {} a)return;AxisKind=DatumAxisKind.Independent;AxisX=a.Axis.Frame.Translation.X;AxisY=a.Axis.Frame.Translation.Y;AxisZ=a.Axis.Frame.Translation.Z;var d=a.Axis.Frame.Rotation.Rotate(Vector3d.UnitZ);AxisDx=d.X;AxisDy=d.Y;AxisDz=d.Z;AxisOffset=0;AxisReverse=false;axisExact=null;ApplyAxis();}
-    [RelayCommand] private void DetachPoint()
+    [RelayCommand(CanExecute=nameof(CanUseSelectedPoint))] private void DetachPoint()
     {if(!CanEdit||SelectedPoint is not {} p)return;PointKind=DatumPointKind.Independent;PointX=p.Point.Position.X;PointY=p.Point.Position.Y;PointZ=p.Point.Position.Z;pointExact=null;ApplyPoint();}
-    [RelayCommand] private void DetachPlane()
+    [RelayCommand(CanExecute=nameof(CanUseSelectedPlane))] private void DetachPlane()
     {if(!CanEdit||SelectedPlane is not {} p)return;PlaneSourceFrame.Load(p.Plane.Frame);Kind=DatumPlaneKind.Offset;Value=0;AngularAxis=OptionalAxes[0];SetPrimary(DatumPlaneSource.Independent(p.Plane.Frame));ApplyPlane();}
     private void SetPrimary(DatumPlaneSource source)
     {var choice=Sources.FirstOrDefault(c=>c.Source==source);if(choice is null){choice=new(source,Strings.DatumIndependent+" · "+(source.Exact is {} e?Evidence(e):source.Kind.ToString()));Sources.Add(choice);}Primary=choice;}
     [RelayCommand] private void UsePickedPlane()
     {if(!CanEdit||pickedPlane is null)return;try{SetPrimary(DatumPlaneSource.Face(pickedPlane,PlaneSourceFrame.Value));Invalidate();}catch(Exception e){Status=CadMessageText.Of(e);}}
     [RelayCommand] private void UseIndependentPlane(){if(CanEdit)SetPrimary(DatumPlaneSource.Independent(PlaneSourceFrame.Value));}
-    [RelayCommand] private void UseAxisNormal()
+    [RelayCommand(CanExecute=nameof(CanUseAxisNormal))] private void UseAxisNormal()
     {if(!CanEdit||NormalAxis?.Id is not {} id)return;SetPrimary(DatumPlaneSource.Normal(id,NormalPoint?.Id));}
     public Task PickExactAsync(ExactTopologySelection selection)=>pickTask=ResolvePickAsync(selection);
     private async Task ResolvePickAsync(ExactTopologySelection selection)

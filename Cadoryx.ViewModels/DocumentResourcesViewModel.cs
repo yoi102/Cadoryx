@@ -21,9 +21,9 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     public ObservableCollection<PartDefinition> Parts {get;}=[];
     public ObservableCollection<CadLayer> Layers {get;}=[];
     public ObservableCollection<CadMaterial> Materials {get;}=[];
-    [ObservableProperty] private PartDefinition? selectedPart;
-    [ObservableProperty] private CadLayer? selectedLayer;
-    [ObservableProperty] private CadMaterial? selectedMaterial;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RenamePartCommand),nameof(UsePartCommand))] private PartDefinition? selectedPart;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ApplyLayerCommand),nameof(DeleteLayerCommand))] private CadLayer? selectedLayer;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ApplyMaterialCommand),nameof(DeleteMaterialCommand))] private CadMaterial? selectedMaterial;
     /// <summary>The selected part's name, for Rename.</summary>
     [ObservableProperty] private string partName="";
     /// <summary>
@@ -38,13 +38,17 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string materialName="";
     [ObservableProperty] private double densityKgPerM3=7850;
     [ObservableProperty] private double? youngsModulus,poissonRatio,yieldStrength,tensileStrength,thermalExpansion,thermalConductivity,specificHeat;
-    [ObservableProperty] private MaterialLibrary.Entry? selectedLibraryEntry;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(FillFromLibraryCommand))] private MaterialLibrary.Entry? selectedLibraryEntry;
     public IReadOnlyList<MaterialLibrary.Entry> Library=>MaterialLibrary.Entries;
     [ObservableProperty] private string status="";
     [ObservableProperty] private bool isBusy;
     public bool CanEdit=>!disposed&&!IsBusy&&!document.IsDetached&&!document.IsReadOnly&&!document.IsClosingRequested&&!document.Session.IsClosing;
     public int LayerReferences=>SelectedLayer is {} layer?ResourceCommands.LayerReferences(document.Session.Snapshot,layer.Id):0;
     public int MaterialReferences=>SelectedMaterial is {} material?ResourceCommands.MaterialReferences(document.Session.Snapshot,material.Id):0;
+    private bool HasSelectedPart=>SelectedPart is not null;
+    private bool HasSelectedLayer=>SelectedLayer is not null;
+    private bool HasSelectedMaterial=>SelectedMaterial is not null;
+    private bool HasLibraryEntry=>SelectedLibraryEntry is not null;
     public DocumentResourcesViewModel(CadDocumentViewModel document,IMaterialTextureImportService? textureImports=null)
     {
         this.document=document;this.textureImports=textureImports;document.SceneChanged+=OnScene;document.PropertyChanged+=OnDocumentProperty;Refresh();
@@ -71,7 +75,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
         return value.IsEmpty?null:value;
     }
     /// <summary>Fills the fields with the typical values of the chosen library material; nothing is stored until it is added or applied.</summary>
-    [RelayCommand] private void FillFromLibrary()
+    [RelayCommand(CanExecute=nameof(HasLibraryEntry))] private void FillFromLibrary()
     {
         if(SelectedLibraryEntry is not {} entry)return;
         MaterialName=entry.Name;DensityKgPerM3=entry.DensityKgPerM3;LoadEngineering(entry.Engineering);
@@ -103,17 +107,17 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
         var id=DefinitionId.New();if(await RunAsync(ResourceCommands.AddPart(id,name)))
         {SelectedPart=Parts.First(p=>p.Id==id);document.SelectedTargetPart=id;NewPartName="";}
     }
-    [RelayCommand] private async Task RenamePartAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedPart))] private async Task RenamePartAsync()
     {if(SelectedPart is {} part)await RunAsync(ResourceCommands.RenamePart(part.Id,PartName.Trim()));}
-    [RelayCommand] private void UsePart(){if(SelectedPart is {} part)document.SelectedTargetPart=part.Id;}
+    [RelayCommand(CanExecute=nameof(HasSelectedPart))] private void UsePart(){if(SelectedPart is {} part)document.SelectedTargetPart=part.Id;}
     [RelayCommand] private async Task AddLayerAsync()
     {
         var value=new CadLayer(LayerId.New(),LayerName.Trim(),LayerArgb,LayerVisible,LayerLocked);
         if(await RunAsync(ResourceCommands.AddLayer(value)))SelectedLayer=Layers.First(l=>l.Id==value.Id);
     }
-    [RelayCommand] private async Task ApplyLayerAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedLayer))] private async Task ApplyLayerAsync()
     {if(SelectedLayer is {} layer)await RunAsync(ResourceCommands.UpdateLayer(new(layer.Id,LayerName.Trim(),LayerArgb,LayerVisible,LayerLocked)));}
-    [RelayCommand] private async Task DeleteLayerAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedLayer))] private async Task DeleteLayerAsync()
     {if(SelectedLayer is {} layer)await RunAsync(ResourceCommands.DeleteLayer(layer.Id));}
     [RelayCommand] private async Task AddMaterialAsync()
     {
@@ -126,7 +130,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
         }
         catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }
-    [RelayCommand] private async Task ApplyMaterialAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedMaterial))] private async Task ApplyMaterialAsync()
     {
         if(SelectedMaterial is not {} material)return;
         try
@@ -156,7 +160,7 @@ public partial class DocumentResourcesViewModel : ObservableObject, IDisposable
         finally{IsBusy=false;}
     }
     [RelayCommand] private void ClearMaterialTexture(){if(CanEdit)MaterialAppearance.ClearTexture();}
-    [RelayCommand] private async Task DeleteMaterialAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedMaterial))] private async Task DeleteMaterialAsync()
     {if(SelectedMaterial is {} material)await RunAsync(ResourceCommands.DeleteMaterial(material.Id));}
     public void Dispose(){if(disposed)return;disposed=true;lifetime.Cancel();lifetime.Dispose();document.SceneChanged-=OnScene;document.PropertyChanged-=OnDocumentProperty;OnPropertyChanged(nameof(CanEdit));}
 }

@@ -111,7 +111,7 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
                 FirstBody=Bodies.FirstOrDefault();SecondBody=Bodies.Skip(1).FirstOrDefault();SelectedPath=Paths.LastOrDefault();
                 if(Mode==WeldmentMode.Sketch3D){Path="0,0,0; 300,0,0; 300,200,0; 300,200,150";BendRadius=40;}
             }
-            PathTable.Load(Path);LoadConstraintRows(Constraints);RefreshConstraintChoices();
+            PathTable.Load(Path);LoadConstraintRows(Constraints);RefreshConstraintChoices();PathPoints.CollectionChanged+=(_,_)=>NotifyPathPointCommands();
             document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
         }
         catch{baseline.Dispose();throw;}

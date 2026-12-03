@@ -155,7 +155,7 @@
         </StackPanel>
        </Expander>
        <Button x:Name="ApplySheetButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplySheet" Margin="0,16,0,0"/>
-       <Button Content="{I18N {x:Static r:LangKeys.DrawingDeleteSheet}}" Click="DeleteSheet" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
+       <Button x:Name="DeleteSheetButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteSheet}}" Click="DeleteSheet" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
       </StackPanel>
      </ScrollViewer>
     </TabItem>
@@ -221,7 +221,7 @@
        <Button x:Name="EditViewButton" Content="{I18N {x:Static r:LangKeys.DrawingEditView}}" Click="EditView" Margin="0,14,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSelectSource}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,16,0,6"/>
        <Button x:Name="ReselectViewSourceButton" Content="{I18N {x:Static r:LangKeys.DrawingReselectSource}}" Click="ReselectView" Style="{StaticResource SecondaryAction}"/>
-       <Button Content="{I18N {x:Static r:LangKeys.DrawingDeleteView}}" Click="DeleteView" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
+       <Button x:Name="DeleteViewButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteView}}" Click="DeleteView" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
       </StackPanel>
      </ScrollViewer>
     </TabItem>
@@ -251,7 +251,7 @@
          </UniformGrid>
          <TextBlock Text="{I18N {x:Static r:LangKeys.Color}}" Style="{StaticResource FieldLabel}"/>
          <TextBox x:Name="DimensionColor" Text="#FF202020" ToolTip="ARGB"/>
-         <Button Content="{I18N {x:Static r:LangKeys.DrawingApplyDimension}}" Click="ApplyDimension" Style="{StaticResource SecondaryAction}" Margin="0,10,0,0"/>
+         <Button x:Name="ApplyDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingApplyDimension}}" Click="ApplyDimension" Style="{StaticResource SecondaryAction}" Margin="0,10,0,0"/>
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingTolerance}}" Style="{StaticResource FieldLabel}"/>
          <UniformGrid Columns="2">
           <TextBox x:Name="ToleranceUpper" Text="0" ToolTip="{I18N {x:Static r:LangKeys.DrawingToleranceUpper}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingToleranceUpper}}" Margin="0,0,4,0"/>
@@ -266,7 +266,7 @@
         </StackPanel>
        </Expander>
        <Button Content="{I18N {x:Static r:LangKeys.DrawingReselectDimension}}" Click="ReselectDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
-       <Button Content="{I18N {x:Static r:LangKeys.DrawingDeleteDimension}}" Click="DeleteDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
+       <Button x:Name="DeleteDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteDimension}}" Click="DeleteDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
       </StackPanel>
      </ScrollViewer>
     </TabItem>
@@ -323,7 +323,7 @@
        </Expander>
        <Button x:Name="AddAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingAddAnnotation}}" Click="AddAnnotation" Margin="0,12,0,0"/>
        <Button x:Name="ApplyAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingApplyAnnotation}}" Click="ApplyAnnotation" Style="{StaticResource SecondaryAction}"/>
-       <Button Content="{I18N {x:Static r:LangKeys.DrawingMoveAnnotation}}" Click="MoveAnnotation" Style="{StaticResource SecondaryAction}"/>
+       <Button x:Name="MoveAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingMoveAnnotation}}" Click="MoveAnnotation" Style="{StaticResource SecondaryAction}"/>
        <Button x:Name="RenameAnnotationDatumButton" Content="{I18N {x:Static r:LangKeys.DrawingRenameDatum}}" Click="RenameAnnotationDatum" Style="{StaticResource SecondaryAction}"/>
        <Button x:Name="DeleteAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteAnnotation}}" Click="DeleteAnnotation" Style="{StaticResource SecondaryAction}"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsTable}}" Style="{StaticResource FieldLabel}"/>

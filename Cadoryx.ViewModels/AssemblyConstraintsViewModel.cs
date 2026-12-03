@@ -148,24 +148,31 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         await ExecuteAsync(AssemblyConstraintCommands.AddFixed(AssemblyConstraintId.New(),
             Label("AssemblyFixedName","Fixed")+" "+(Constraints.Count+1),path));
     }
-    [RelayCommand] private async Task AddCoincidentAsync()
+    // A pair relation needs a reference instance besides the selected one.
+    private bool CanAddPair=>CanCreate&&!IsBusy&&SelectedReference is not null;
+    private void NotifyPairCommands()
+    {foreach(var command in new IRelayCommand[]{AddCoincidentCommand,AddDistanceCommand,AddParallelCommand,AddCoaxialCommand,AddAngleCommand,AddPlaneCommand})command.NotifyCanExecuteChanged();}
+    partial void OnSelectedReferenceChanged(AssemblyOccurrenceChoice? value)=>NotifyPairCommands();
+    partial void OnCanCreateChanged(bool value)=>NotifyPairCommands();
+    partial void OnIsBusyChanged(bool value)=>NotifyPairCommands();
+    [RelayCommand(CanExecute=nameof(CanAddPair))] private async Task AddCoincidentAsync()
     {
         if(!CanCreate||IsBusy||document.Selection.Occurrence is not {} path||SelectedReference is not {} reference)return;
         await ExecuteAsync(AssemblyConstraintCommands.AddPair(AssemblyConstraintId.New(),
             Label("AssemblyCoincidentName","Coincident")+" "+(Constraints.Count+1),AssemblyConstraintKind.Coincident,
             reference.Path,path,PrimaryPoint,SecondaryPoint,0));
     }
-    [RelayCommand] private async Task AddDistanceAsync()
+    [RelayCommand(CanExecute=nameof(CanAddPair))] private async Task AddDistanceAsync()
     {
         if(!CanCreate||IsBusy||document.Selection.Occurrence is not {} path||SelectedReference is not {} reference)return;
         await ExecuteAsync(AssemblyConstraintCommands.AddPair(AssemblyConstraintId.New(),
             Label("AssemblyDistanceName","Distance")+" "+(Constraints.Count+1),AssemblyConstraintKind.Distance,
             reference.Path,path,PrimaryPoint,SecondaryPoint,DistanceMm));
     }
-    [RelayCommand] private Task AddParallelAsync()=>AddAxisAsync(AssemblyConstraintKind.ParallelAxes);
-    [RelayCommand] private Task AddCoaxialAsync()=>AddAxisAsync(AssemblyConstraintKind.Coaxial);
-    [RelayCommand] private Task AddAngleAsync()=>AddAxisAsync(AssemblyConstraintKind.AngleAxes);
-    [RelayCommand] private Task AddPlaneAsync()=>AddAxisAsync(AssemblyConstraintKind.PlanarMate);
+    [RelayCommand(CanExecute=nameof(CanAddPair))] private Task AddParallelAsync()=>AddAxisAsync(AssemblyConstraintKind.ParallelAxes);
+    [RelayCommand(CanExecute=nameof(CanAddPair))] private Task AddCoaxialAsync()=>AddAxisAsync(AssemblyConstraintKind.Coaxial);
+    [RelayCommand(CanExecute=nameof(CanAddPair))] private Task AddAngleAsync()=>AddAxisAsync(AssemblyConstraintKind.AngleAxes);
+    [RelayCommand(CanExecute=nameof(CanAddPair))] private Task AddPlaneAsync()=>AddAxisAsync(AssemblyConstraintKind.PlanarMate);
     private Task AddAxisAsync(AssemblyConstraintKind kind)
     {
         if(!CanCreate||IsBusy||document.Selection.Occurrence is not {} path||SelectedReference is not {} reference)

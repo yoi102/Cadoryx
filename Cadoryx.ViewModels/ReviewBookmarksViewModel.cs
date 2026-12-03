@@ -11,8 +11,9 @@ public partial class DocumentReviewViewModel
     public event EventHandler? CaptureCamerasRequested;
     public event EventHandler? RestoreCamerasRequested;
     [ObservableProperty] private string bookmarkName=R("ReviewBookmark");
-    [ObservableProperty] private ReviewBookmark? selectedBookmark;
+    [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RestoreBookmarkCommand),nameof(DeleteBookmarkCommand))] private ReviewBookmark? selectedBookmark;
     public ObservableCollection<ReviewBookmark> BookmarkRows {get;}=[];
+    private bool HasSelectedBookmark=>SelectedBookmark is not null;
     private static ReviewCamera Persist(CadCamera c)=>new(c.Eye,c.Target,c.Up,c.Aspect,c.Scale,c.FieldOfViewY,c.NearPlane,c.FarPlane,c.Perspective,c.AutoFitDepth);
     private static CadCamera Camera(ReviewCamera c)=>new(c.Eye,c.Target,c.Up,c.Aspect,c.Scale,c.FieldOfViewY,c.NearPlane,c.FarPlane,c.Perspective,c.AutoFitDepth);
     private void RefreshBookmarks()
@@ -34,7 +35,7 @@ public partial class DocumentReviewViewModel
         }
         catch(Exception ex){ReviewStatus=CadMessageText.Of(ex);document.Report(ex);}
     }
-    [RelayCommand] private void RestoreBookmark()
+    [RelayCommand(CanExecute=nameof(HasSelectedBookmark))] private void RestoreBookmark()
     {
         if(SelectedBookmark is not {} b)return;
         document.Camera=Camera(b.Primary);SecondaryCamera=b.Secondary is {} c?Camera(c):null;SplitView=b.SplitView;
@@ -42,6 +43,6 @@ public partial class DocumentReviewViewModel
         SlabEnabled=b.SlabThicknessMm.HasValue;SlabThicknessMm=b.SlabThicknessMm??10;
         visibility.Restore(b);ApplySection();RestoreCamerasRequested?.Invoke(this,EventArgs.Empty);
     }
-    [RelayCommand] private async Task DeleteBookmarkAsync()
+    [RelayCommand(CanExecute=nameof(HasSelectedBookmark))] private async Task DeleteBookmarkAsync()
     {if(SelectedBookmark is {} b)await ReviewEditAsync(new EditDocumentCommand(R("Delete"),s=>s with{ReviewBookmarks=s.ReviewBookmarks.Remove(b.Id)}));}
 }
