@@ -731,7 +731,6 @@ public partial class ViewportPane
         if(main?.ApplicationSettings is not {} settings)return;
         viewport.SetTrihedronVisible(settings.Viewport.ShowAxes);
         viewport.SetNavigation(settings.Interaction.OrbitSensitivity,settings.Interaction.InvertOrbitVerticalAxis,settings.Interaction.InvertZoom);
-        viewport.ClickTogglesSelection=settings.Interaction.SelectionMode==CadoryxSelectionMode.Multiple;
     }
     // A new view starts in the default projection: axonometric, the front view, or axonometric seen in perspective.
     private void ApplyDefaultProjection(OcctViewport viewport)

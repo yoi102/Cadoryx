@@ -26,14 +26,19 @@ public sealed partial class MainWindowAttachmentFailureTests
         Assert.False(f.Main.ActiveDocument!.Review.HighlightWhileHover);
     }
 
-    [Fact]
-    public void TheSelectionModeChoiceOffersOnlyModesTheViewerCarriesOut()
+    /// <summary>
+    /// 2026-12-04: a plain click always selects one thing (Ctrl toggles, Shift adds, Alt removes). The "Multiple" mode, in which a plain
+    /// click toggled, is gone; settings files that saved it (or the older "Window") read as Single, and the choice is no longer offered.
+    /// </summary>
+    [Theory]
+    [InlineData(CadoryxSelectionMode.Multiple)]
+    [InlineData(CadoryxSelectionMode.Window)]
+    public void ASavedMultipleOrWindowSelectionModeReadsAsSingleAndIsNotOffered(CadoryxSelectionMode saved)
     {
-        var settings=new CadoryxApplicationSettings();settings.Interaction.SelectionMode=CadoryxSelectionMode.Window;
-        var model=new InteractionApplicationSettingsViewModel(settings.Interaction);
-        Assert.Equal([CadoryxSelectionMode.Single,CadoryxSelectionMode.Multiple],model.SelectionModeOptions.Select(o=>o.Mode));
-        Assert.Equal(CadoryxSelectionMode.Single,model.SelectedSelectionMode!.Mode);
+        var settings=new CadoryxApplicationSettings();settings.Interaction.SelectionMode=saved;
         settings.Normalize();Assert.Equal(CadoryxSelectionMode.Single,settings.Interaction.SelectionMode);
+        Assert.Null(typeof(InteractionApplicationSettingsViewModel).GetProperty("SelectionModeOptions"));
+        Assert.Null(typeof(InteractionApplicationSettingsViewModel).GetProperty("SelectedSelectionMode"));
     }
 
     [Fact]

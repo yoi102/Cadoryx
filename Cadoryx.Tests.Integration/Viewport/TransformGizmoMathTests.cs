@@ -21,14 +21,25 @@ public sealed class TransformGizmoMathTests
                 TransformGizmoMath.Hit(Project,Screen(direction*(TransformGizmoMath.ArrowLength-4))));
             Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.Translation,axis),
                 TransformGizmoMath.Hit(Project,Screen(direction*30)));
-            Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.TranslationPlane,axis),
-                TransformGizmoMath.Hit(Project,Screen(TransformGizmoMath.PlaneHandleCenter(axis))));
+            // Where the arcs meet an axis there is no square any more (2026-12-04): the axis arrow itself is there.
+            Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.Translation,axis),
+                TransformGizmoMath.Hit(Project,Screen(direction*TransformGizmoMath.ArcRadius)));
             Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.Rotation,axis),
                 TransformGizmoMath.Hit(Project,Screen(TransformGizmoMath.KnobCenter(axis))));
             Assert.Equal(new TransformGizmoPart(ViewerManipulatorMode.Rotation,axis),
                 TransformGizmoMath.Hit(Project,Screen(TransformGizmoMath.ArcPoint(axis,Math.PI/8))));
         }
         Assert.Null(TransformGizmoMath.Hit(Project,(200+150,200+150)));
+    }
+
+    [Fact]
+    public void NoPointOfTheGizmoMovesThePartInAPlaneOfOneAxis()
+    {
+        // The user asked to drop the squares where the arcs meet the axes; only the center ball moves in a plane (the view plane).
+        for(int x=0;x<=400;x+=2)
+            for(int y=0;y<=400;y+=2)
+                if(TransformGizmoMath.Hit(Project,(x,y)) is {Mode:ViewerManipulatorMode.TranslationPlane} part)
+                    Assert.True(part.IsFree,$"A plane handle of axis {part.Axis} is hit at ({x},{y}).");
     }
 
     [Fact]

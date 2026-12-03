@@ -40,15 +40,15 @@ public readonly record struct GizmoFrame(Vector3d X,Vector3d Y,Vector3d Z)
 /// <summary>
 /// Layout, screen-space hit testing and drag math of the combined move/rotate gizmo. The gizmo is drawn with
 /// zoom persistence, so its layout is in screen pixels around the anchor: axis arrows move along an axis, the
-/// quarter arcs and their round knobs rotate about the axis perpendicular to the arc, the small square on an axis
-/// moves in the plane perpendicular to that axis, and the center ball moves in the view plane.
+/// quarter arcs and their round knobs rotate about the axis perpendicular to the arc, and the center ball moves in the
+/// view plane. (Until 2026-12-04 a small square where the arcs met each axis moved in the plane perpendicular to it.)
 /// Everything here is pure so it can be tested without a viewer.
 /// </summary>
 public static class TransformGizmoMath
 {
     // Sizes in device-independent pixels (1/96 inch); the viewer multiplies them by the display scale.
     public const double ArrowLength=124,ShaftLength=98,ConeRadius=9;
-    public const double ArcRadius=76,KnobRadius=9,PlaneHandleHalf=7,CenterRadius=10;
+    public const double ArcRadius=76,KnobRadius=9,CenterRadius=10;
     /// <summary>Pixel tolerance for the thin parts (shafts and arcs).</summary>
     public const double LineTolerance=8;
     public const int ArcSamples=24;
@@ -63,7 +63,6 @@ public static class TransformGizmoMath
         return (Axis(from)*Math.Cos(angle)+Axis(to)*Math.Sin(angle))*ArcRadius;
     }
     public static Vector3d KnobCenter(int axis)=>ArcPoint(axis,Math.PI/4);
-    public static Vector3d PlaneHandleCenter(int axis)=>Axis(axis)*ArcRadius;
 
     /// <summary>
     /// Finds the part under the mouse. <paramref name="project"/> maps a gizmo-local offset (in pixels) to screen pixels.
@@ -85,7 +84,6 @@ public static class TransformGizmoMath
         Consider(TransformGizmoPart.Free,Distance(project(Vector3d.Zero),mouse),CenterRadius+2,0);
         for(int axis=0;axis<3;axis++)
         {
-            Consider(new(ViewerManipulatorMode.TranslationPlane,axis),Distance(project(PlaneHandleCenter(axis)),mouse),PlaneHandleHalf+3,0);
             Consider(new(ViewerManipulatorMode.Rotation,axis),Distance(project(KnobCenter(axis)),mouse),KnobRadius+2,0);
             // The cone is the widest part of the arrow; the shaft starts outside the center ball.
             Consider(new(ViewerManipulatorMode.Translation,axis),SegmentDistance(project(Axis(axis)*ShaftLength),project(Axis(axis)*ArrowLength),mouse),ConeRadius+2,0.5);
@@ -96,7 +94,9 @@ public static class TransformGizmoMath
                 var next=project(ArcPoint(axis,Math.PI/2*i/ArcSamples));
                 arc=Math.Min(arc,SegmentDistance(previous,next,mouse));previous=next;
             }
-            Consider(new(ViewerManipulatorMode.Rotation,axis),arc,LineTolerance,1);
+            // The arcs end on the axes. Where an arc end crosses a shaft the shaft wins (since the squares that covered the crossings went,
+            // 2026-12-04); an arc is still grabbed anywhere else along it and at its knob.
+            Consider(new(ViewerManipulatorMode.Rotation,axis),arc,LineTolerance,1.1);
         }
         return best;
     }
@@ -182,7 +182,6 @@ public static class TransformGizmoMath
     {
         {Mode:ViewerManipulatorMode.Translation} p=>TranslationMatrix(AxisTranslation(center,frame.Axis(p.Axis),start,current)),
         {Mode:ViewerManipulatorMode.TranslationPlane,IsFree:true}=>TranslationMatrix(PlaneTranslation(center,viewDirection,start,current)),
-        {Mode:ViewerManipulatorMode.TranslationPlane} p=>TranslationMatrix(PlaneTranslation(center,frame.Axis(p.Axis),start,current)),
         {Mode:ViewerManipulatorMode.Rotation} p=>RotationMatrix(center,frame.Axis(p.Axis),RotationAngle(center,frame.Axis(p.Axis),start,current)),
         _=>throw new ArgumentOutOfRangeException(nameof(part))
     };

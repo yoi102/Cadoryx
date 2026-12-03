@@ -319,9 +319,6 @@
   <data name="DefaultProjection" xml:space="preserve">
     <value>Default projection</value>
   </data>
-  <data name="DefaultSelectionMode" xml:space="preserve">
-    <value>Default selection mode</value>
-  </data>
   <data name="Difference" xml:space="preserve">
     <value>Difference</value>
   </data>
@@ -427,9 +424,6 @@
   <data name="ModelTreeInstruction" xml:space="preserve">
     <value>Select an object to inspect its properties.</value>
   </data>
-  <data name="MultipleSelection" xml:space="preserve">
-    <value>Multiple selection</value>
-  </data>
   <data name="NoSelection" xml:space="preserve">
     <value>No selection</value>
   </data>
@@ -513,9 +507,6 @@
   </data>
   <data name="ViewCubeRotationStep" xml:space="preserve">
     <value>View cube roll angle (degrees)</value>
-  </data>
-  <data name="SingleSelection" xml:space="preserve">
-    <value>Single selection</value>
   </data>
   <data name="SizeXRadius" xml:space="preserve">
     <value>Size X / radius (mm)</value>
@@ -3726,6 +3717,7 @@
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>Click one body for exact area and volume, then a second body for minimum surface distance. A third click starts a new measurement. Esc finishes.</value></data>
   <data name="MoveBody" xml:space="preserve"><value>Move body</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>Selection level</value></data>
+  <data name="SelectionClickHint" xml:space="preserve"><value>A click selects one item. Ctrl+click adds or removes it, Shift+click adds, Alt+click removes. Dragging over empty space selects with a window.</value></data>
   <data name="SelectionEntity" xml:space="preserve"><value>Entity</value></data>
   <data name="SelectionGeometry" xml:space="preserve"><value>Geometry</value></data>
   <data name="SelectionFace" xml:space="preserve"><value>Face</value></data>

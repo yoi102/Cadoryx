@@ -5,7 +5,8 @@ namespace Cadoryx.Rendering.Occt;
 
 /// <summary>
 /// Draws the combined move/rotate gizmo of <see cref="TransformGizmoMath"/>: three axis arrows, three quarter arcs
-/// with round knobs, three small plane squares and a center ball, kept at a fixed screen size around an anchor point.
+/// with round knobs and a center ball, kept at a fixed screen size around an anchor point (2026-12-04: the small squares
+/// where the arcs met the axes are gone, at the user's request).
 /// The parts are display-only (no AIS selection), so they never reach model picking; hit testing is done in screen
 /// space by <see cref="Hit"/>.
 /// </summary>
@@ -40,7 +41,6 @@ public sealed class ViewerTransformGizmo : IDisposable
             {
                 Add(new(ViewerManipulatorMode.Translation, axis), BuildArrow(axis, scale), AxisColors[axis]);
                 Add(new(ViewerManipulatorMode.Rotation, axis), BuildArc(axis, scale), AxisColors[axis]);
-                Add(new(ViewerManipulatorMode.TranslationPlane, axis), BuildPlaneHandle(axis, scale), AxisColors[axis]);
             }
             Add(TransformGizmoPart.Free, BuildSphere(Vector3d.Zero, TransformGizmoMath.CenterRadius * scale), CenterColor);
         }
@@ -187,15 +187,6 @@ public sealed class ViewerTransformGizmo : IDisposable
         using (var knob = BuildSphere(TransformGizmoMath.KnobCenter(axis) * scale, TransformGizmoMath.KnobRadius * scale))
             builder.Add(root, knob);
         return root;
-    }
-
-    private static TopoDS_Shape BuildPlaneHandle(int axis, double scale)
-    {
-        var center = TransformGizmoMath.PlaneHandleCenter(axis) * scale;
-        double half = TransformGizmoMath.PlaneHandleHalf * scale;
-        using var corner = new gp_Pnt(center.X - half, center.Y - half, center.Z - half);
-        using var box = new BRepPrimAPI_MakeBox(corner, 2 * half, 2 * half, 2 * half);
-        return box.Shape();
     }
 
     private static TopoDS_Shape BuildSphere(Vector3d center, double radius)

@@ -232,25 +232,16 @@ public partial class ViewportApplicationSettingsViewModel : ApplicationSettingsS
     }
 }
 
-public sealed record SelectionModeOption(CadoryxSelectionMode Mode, string DisplayName);
-
 public partial class InteractionApplicationSettingsViewModel : ApplicationSettingsSectionViewModel
 {
+    // There is no selection mode to choose (2026-12-04): a plain click selects one thing and the modifier keys add, toggle or remove,
+    // which the page states in a hint. A left drag over empty space selects with a window.
     public InteractionApplicationSettingsViewModel(CadoryxInteractionSettings settings)
         : base(Strings.Interaction)
     {
-        // Window selection is not offered: a left drag over empty space selects with a window in every mode.
-        SelectionModeOptions =
-        [
-            new(CadoryxSelectionMode.Single, Strings.SingleSelection),
-            new(CadoryxSelectionMode.Multiple, Strings.MultipleSelection)
-        ];
         Load(settings);
     }
 
-    public IReadOnlyList<SelectionModeOption> SelectionModeOptions { get; }
-
-    [ObservableProperty] public partial SelectionModeOption? SelectedSelectionMode { get; set; }
     [ObservableProperty] public partial bool EnablePreselection { get; set; }
     [ObservableProperty] public partial bool InvertOrbitVerticalAxis { get; set; }
     [ObservableProperty] public partial bool InvertZoom { get; set; }
@@ -258,13 +249,13 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
 
     internal override bool TryApplyTo(CadoryxApplicationSettings settings)
     {
-        if (SelectedSelectionMode is null ||
-            double.IsNaN(OrbitSensitivity) ||
+        if (double.IsNaN(OrbitSensitivity) ||
             double.IsInfinity(OrbitSensitivity) ||
             OrbitSensitivity is < 0.1 or > 5.0)
             return false;
 
-        settings.Interaction.SelectionMode = SelectedSelectionMode.Mode;
+        // Saving writes Single over a Multiple or Window an older version left in the file.
+        settings.Interaction.SelectionMode = CadoryxSelectionMode.Single;
         settings.Interaction.EnablePreselection = EnablePreselection;
         settings.Interaction.InvertOrbitVerticalAxis = InvertOrbitVerticalAxis;
         settings.Interaction.InvertZoom = InvertZoom;
@@ -276,7 +267,6 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
 
     private void Load(CadoryxInteractionSettings settings)
     {
-        SelectedSelectionMode = SelectionModeOptions.FirstOrDefault(option => option.Mode == settings.SelectionMode) ?? SelectionModeOptions[0];
         EnablePreselection = settings.EnablePreselection;
         InvertOrbitVerticalAxis = settings.InvertOrbitVerticalAxis;
         InvertZoom = settings.InvertZoom;

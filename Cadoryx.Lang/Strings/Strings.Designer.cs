@@ -92,6 +92,7 @@ namespace Cadoryx.Lang.Strings {
         public static string MoveBody => ResourceManager.GetString("MoveBody", resourceCulture)!;
 
         public static string SelectionLevel => ResourceManager.GetString("SelectionLevel", resourceCulture)!;
+        public static string SelectionClickHint => ResourceManager.GetString("SelectionClickHint", resourceCulture)!;
         public static string SelectionEntity => ResourceManager.GetString("SelectionEntity", resourceCulture)!;
         public static string SelectionGeometry => ResourceManager.GetString("SelectionGeometry", resourceCulture)!;
         public static string SelectionFace => ResourceManager.GetString("SelectionFace", resourceCulture)!;
@@ -703,15 +704,6 @@ namespace Cadoryx.Lang.Strings {
         public static string DefaultProjection {
             get {
                 return ResourceManager.GetString("DefaultProjection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Default selection mode 的本地化字符串。
-        /// </summary>
-        public static string DefaultSelectionMode {
-            get {
-                return ResourceManager.GetString("DefaultSelectionMode", resourceCulture);
             }
         }
         
@@ -2316,15 +2308,6 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
-        ///   查找类似 Multiple selection 的本地化字符串。
-        /// </summary>
-        public static string MultipleSelection {
-            get {
-                return ResourceManager.GetString("MultipleSelection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 Name 的本地化字符串。
         /// </summary>
         public static string Name {
@@ -3221,15 +3204,6 @@ namespace Cadoryx.Lang.Strings {
         public static string ShowViewCube {
             get {
                 return ResourceManager.GetString("ShowViewCube", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Single selection 的本地化字符串。
-        /// </summary>
-        public static string SingleSelection {
-            get {
-                return ResourceManager.GetString("SingleSelection", resourceCulture);
             }
         }
         

@@ -640,3 +640,17 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 验证：本节没有改产品和测试代码（源码 661f64b0）。集成测试项目编到会话暂存目录 0 警告 0 错误；全量集成一次整跑完成、没有中断：7461 = 7452 过、9 跳过、0 失败，49 分 6 秒（带 `--blame-crash`/`--blame-hang`，证据 `integration-full`）。这次没有崩不说明问题没了：它取决于并行时两个线程的时机，12-03 连续两次中断，这次一次也没有。探针 Release 编译 0 警告 0 错误；编译输出都在会话暂存目录，没有进 artifacts，也没有登记产物 run。
 
 没有做的：包装仓库的修复和新版本；Cadoryx 侧没有缓解措施（见上）；12-03 第一次中断、9.8 和 9.11 的旧问题没有转储，只能说与机制相符，没有逐一证明。
+
+### 9.14 2026-12-04 移动 gizmo 去掉方块、单击只选一个（用户：“移动部件的Gizmo，不要那些圆弧和轴相交的方块吧”“不去掉圆弧、去掉的是圆弧和轴相交的那个”；“没按ctrl 好像都能进行多选”）
+
+| 项目 | 查到的原因 | 处理 |
+|---|---|---|
+| gizmo 上圆弧和轴相交处的小方块 | 每根轴上距中心 76 px（圆弧半径）处有一个方块，拖动它在垂直于这根轴的平面内移动 | 去掉方块（绘制、命中、拖动分支）；圆弧、圆钮、箭头和中心球不变，gizmo 由 10 个部分变为 7 个。方块原来盖住圆弧端点和轴的交点，去掉后两者在交点处距离相同，命中改为轴优先（圆弧线的优先级 1→1.1），圆弧在其他位置和圆钮上照常可抓 |
+| 不按 Ctrl 单击也会多选 | 本机设置 `%APPDATA%\Cadoryx\application-settings.json` 里“默认选择模式”存的是“多选”（11-25 写入）。这项设置以前存了但没人读，11-27 起视口按它执行：多选模式下普通单击等于 Ctrl+单击（加选/取消），窗口拖动加选 | 去掉“多选”方式：普通单击只选一个，Ctrl+单击切换，Shift+单击加选，Alt+单击去掉，空白处拖动是窗口选择；旧设置里的“多选”“窗口”读入时一律按单选，保存时写回单选。设置的“交互”页去掉“默认选择模式”一项，改为一行说明上述按键（中日英）；视口的 `ClickTogglesSelection` 删除 |
+
+测试（都在修复前的代码上跑过并失败，修复后通过；修复前失败的日志在 `.local/evidence/ui-gizmo-selection-20261204/before-*.log`）：
+- 集成 `TransformGizmoMathTests.NoPointOfTheGizmoMovesThePartInAPlaneOfOneAxis`（扫描 400×400 屏幕点，除中心球外没有点命中“按轴的平面移动”）；`EveryHandleIsHitAtItsDrawnPosition` 改为圆弧与轴的交点命中轴；`TransformGizmoViewerTests.GizmoRendersHitsItsCenterAndFollowsItsAnchor`（真实查看器里沿 Z 轴往上依次是中心球、Z 箭头、离开）。
+- 单元 `ASavedMultipleOrWindowSelectionModeReadsAsSingleAndIsNotOffered`（多选、窗口两种旧值都读成单选，交互设置视图模型不再有选择方式）；UI `ShellXamlTests.TheSettingsOfferOnlyWhatTheViewerCarriesOut`（设置页不再有选择方式）。
+- 窗口 `TheMainWindowViewportCarriesOutTheSavedViewportAndInteractionSettings`：设置文件写“多选”，在隐藏桌面的主窗口里先后单击两个实体，第二次单击后选择只有第二个实体。修复前失败：“第二次普通单击后选择里有 2 个”，正是用户看到的现象。
+
+验证（Debug，四个测试项目编到会话暂存目录，各 0 警告 0 错误）：单元 1174、UI 311、窗口 98（全量，隐藏桌面）全过；集成只跑了 gizmo 和视口相关的 88 个（全过），没有再跑全量集成。没有在用户的真实界面里点过；用户本机设置文件没有改，新版本读入时按单选处理，在设置里保存一次就会写回单选。

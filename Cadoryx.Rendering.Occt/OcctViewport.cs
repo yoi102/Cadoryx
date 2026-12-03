@@ -803,8 +803,6 @@ public sealed partial class OcctViewport : ICadViewport
     public void SetNavigation(double orbitSensitivity,bool invertOrbitVertical,bool invertZoom)
     {viewer.Input.OrbitSensitivity=Math.Clamp(orbitSensitivity,0.1,5);viewer.Input.InvertOrbitVertical=invertOrbitVertical;viewer.Input.InvertZoom=invertZoom;}
     public (double OrbitSensitivity,bool InvertOrbitVertical,bool InvertZoom) Navigation=>(viewer.Input.OrbitSensitivity,viewer.Input.InvertOrbitVertical,viewer.Input.InvertZoom);
-    /// <summary>A plain click adds a body to the selection or takes it out again, as Ctrl+click does; Esc clears.</summary>
-    public bool ClickTogglesSelection {get;set;}
     public void PointerExited()
     {
         ResetMeasurementCapture();
@@ -1102,7 +1100,7 @@ public sealed partial class OcctViewport : ICadViewport
         }
         var hit=entries.Where(e=>selected.Contains(e.Value.Presentation)).Select(e=>e.Key).ToHashSet();
         var keys=new HashSet<(OccurrencePath,BodyId)>(highlighted);
-        if(ClickTogglesSelection&&modifiers==0)modifiers=rectangleSelection?1:2; // A window adds what it encloses.
+        // A plain click or window replaces the selection; Ctrl toggles, Alt removes and Shift adds (2026-12-04: no setting changes this).
         if((modifiers&2)!=0)keys.SymmetricExceptWith(hit);
         else if((modifiers&4)!=0)keys.ExceptWith(hit);
         else if((modifiers&1)!=0)keys.UnionWith(hit);

@@ -117,16 +117,18 @@ public sealed partial class EditorWindowTests
         var host=await Ready(window);var viewport=host.Viewport!;
         Assert.False(viewport.TrihedronVisible,"axes");
         Assert.True(viewport.CaptureCamera().Perspective);
-        Assert.Equal((2d,true,true),viewport.Navigation);Assert.True(viewport.ClickTogglesSelection);
+        Assert.Equal((2d,true,true),viewport.Navigation);
         Assert.False(main.ActiveDocument!.Review.HighlightWhileHover);Assert.False(viewport.HighlightWhileHover);
-        // A second click on another body adds it, as Ctrl+click does, in the Multiple selection mode.
+        // 2026-12-04: a settings file that still says "Multiple" no longer makes a plain click add; only Ctrl/Shift do.
         var document=main.ActiveDocument;
         await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
         await document.Session.ExecuteAsync(new AddBodyCommand(new Cadoryx.Db.Features.BoxRecipe(40,30,20,RigidTransform3d.Translate(80,0,0)),"Other"));
         await Until(()=>viewport.VisibleBodyCount==2);viewport.SetProjection(CadProjection.Top);viewport.FitAll();await HiddenDesktop.Settle(50);
         var a=viewport.WorldToScreen(new Vector3d(20,15,20));var b=viewport.WorldToScreen(new Vector3d(100,15,20));
         await Click(host,a.X,a.Y);await Until(()=>document.Selection.Items.Length==1,()=>"The first click selected nothing.");
-        await Click(host,b.X,b.Y);await Until(()=>document.Selection.Items.Length==2,()=>"The second click replaced the selection.");
+        var first=document.Selection.Items[0];
+        await Click(host,b.X,b.Y);await Until(()=>document.Selection.Items.Length==1&&document.Selection.Items[0]!=first,
+            ()=>$"A plain second click must replace the selection; it holds {document.Selection.Items.Length}.");
     });
 
     [ViewportFact]

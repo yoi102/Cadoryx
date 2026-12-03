@@ -151,13 +151,12 @@
                                            FontSize="18"
                                            FontWeight="SemiBold"
                                            Margin="0,0,0,16" />
-                                <TextBlock Text="{I18N {x:Static r:LangKeys.DefaultSelectionMode}}" Opacity="0.75" />
-                                <ComboBox ItemsSource="{Binding SelectionModeOptions}"
-                                          SelectedItem="{Binding SelectedSelectionMode}"
-                                          DisplayMemberPath="DisplayName"
-                                          Margin="0,4,0,14"
-                                          Width="220"
-                                          HorizontalAlignment="Left" />
+                                <TextBlock Text="{I18N {x:Static r:LangKeys.SelectionClickHint}}"
+                                           Opacity="0.75"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="460"
+                                           HorizontalAlignment="Left"
+                                           Margin="0,0,0,14" />
                                 <CheckBox Content="{I18N {x:Static r:LangKeys.EnablePreselection}}"
                                           IsChecked="{Binding EnablePreselection}"
                                           Margin="0,0,0,10" />
