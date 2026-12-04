@@ -612,3 +612,72 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - `docs/RECOVERY.md` 的“用户行为”同步了空白新文档不写快照、“全部丢弃”和在恢复窗口里确认。
 
 仍没有验证的：没有在真实界面里手动点过“丢弃快照”和“全部丢弃”（冒烟门用自动化调用，恢复冒烟只恢复、不丢弃；丢弃流程由隐藏桌面的窗口测试覆盖）。
+
+### 9.13 2026-12-04 全量集成的原生崩溃和挂起（上级会话：“查清……能修就修”）
+
+**结论：根因已查明，在 OCCT.CSharp.Wrapper（当前用 8.0.1-preview.5）的代理登记表，不在 Cadoryx；Cadoryx 这边修不了，这次没有修。** 包装生成的每个代理析构函数（`CSharp_OCCT_delete_<类型>`）按这个顺序执行：为要删除的代理压一个“调用结束时刷新所有者”的帧 → 释放代理本身的内存（`TDF_Label` 走 `Standard::Free`，句柄走 `operator delete`）→ 这时才把它从进程共用的登记表里删掉（`Untrack`）→ `OwnerCallScope::Complete()` 对这个已经删除的代理执行刷新：`IsTracked(地址)` 为真就按原类型读它（`TrackProxy<T>`）。同一线程上删除之后这个地址不可能再被登记；但并行时，另一个线程在“释放”和“刷新”之间恰好分到同一块内存（代理多是 8 字节，`TDF_Label`、`occ::handle<T>` 都是）并登记了自己的代理，删除线程就把那个对象当成被删除的类型去读：读成 `TDF_Label` 就把几何对象当标签节点解引用（访问冲突），读成 `HArray1<double>` 就按垃圾上下界循环（挂起）。按代码看，同一个顺序还有两个不一定立刻崩溃的后果（没有单独复现）：另一个线程如果在 `Untrack` 之前登记，它的登记会被删除线程的 `Untrack` 抹掉、它的所有者（文档）可能被提前释放；刷新读到别人的对象时还会对读出来的指针做 `occ::handle` 加引用、改写登记表。这些会悄悄损坏堆或登记表，之后可能在别的地方崩溃。每次崩溃的位置不同、单独重跑不复现，都和这个机制相符：它只取决于并行时两个线程的时机。
+
+证据（转储用商店版 WinDbg 的 `cdbX64.exe` 读，没有符号服务器；导入函数名对照 preview.5 包里 DLL 的导入表，用 VS 18 的 `dumpbin`）：
+- 12-03 第二次全量中断的 880 MB 转储：崩溃线程是测试线程上的 `XdeDocument.GetShape` → `TDF_Label.Dispose` → `CSharp_OCCT_delete_TDF_Label` → `OwnerCallScope::Complete` → 刷新 → `OcafOwnerPolicy::AddData`。故障指令是 `lock inc dword ptr [rax+8]`（给 `label.Data()` 返回的 `TDF_Data` 加引用），`label.Data()` 返回的是 1，写地址 9。被删除代理的地址此刻存的是一个指向 `Geom2d_BezierCurve` 的句柄（按虚表的 RTTI 读出类型名，引用计数 2）：别的线程（转储里同时有几个线程在做 Geom2d 运算）已经把这块内存复用为几何句柄代理并登记。preview.5 的 `CSharp_OCCT_delete_TDF_Label` 反汇编依次调用 `PushFrame` → `OwnerCallScope()` → `Standard::Free(代理)` → `Untrack(代理)` → `Complete()`；它的刷新函数是 `if (IsTracked(p)) TrackProxy<TDF_Label>(p)`。Foundation 里句柄的析构（`CSharp_OCCT_delete_Handle_NCollection_HArray1_double`）也是“先释放、后 `Untrack`、再 `Complete`”。
+- 12-03 草图区域一批“15 分钟挂起”的 514 MB 转储：17 个线程里只有一个在跑，已用 20 分钟 CPU，栈是 `ExactVolumeIntegrator` 释放 `Handle_NCollection_HArray1_double` → `CSharp_OCCT_delete_Handle_NCollection_HArray1_double` → `Complete` → 刷新 → 遍历 `NCollection_Array1<double>`；循环上界是 `0x3FE8000000000000`（double 0.75 的位模式），已经循环约 2.5×10¹² 次。这是同一条“删除后再刷新”的路径，刷新读到的不是数组；转储时这个代理地址里已经是 0（复用它的线程后来又释放了），看不到当时是谁的对象。
+- 12-03 第一次中断（草图偏移回调里释放 `Handle_NCollection_HSequence_double`）没有转储，只有托管栈，同样停在代理析构的原生调用里；11-30 的 `NativeBrep.Boolean` 释放 `NCollection_List_TopoDS_Shape`（9.8）和 9.11 记录的集成运行空转 15.6 小时也都符合这个机制，但都没有转储，不能确认是它。
+- 原始输出（cdb 各条命令的结果、导入表）在 `.local/evidence/native-registry-race-20261204/dump-analysis`；转储本身仍在 `.local/evidence/recovery-discard-20261203`。
+
+压力复现（修复前失败）：新增 `tools/OwnerRegistryRaceProbe`（控制台探针，不在解决方案里）。“标签”线程有自己的 `TDF_Data`，反复 `FindChild` 再 `Dispose`（每次都走 `TDF_Label` 的析构）；“几何”线程有自己的点和方向，反复 `Handle_Geom2d_Line.Create`（每次分配并登记一个 8 字节句柄代理），保留最新的 512 条、释放最老的。两组线程不共享任何 OCCT 对象，只共享包装的登记表和堆。每次运行在单独的子进程里，三种方式：serial（同样两种工作在一个线程里交替，对照）、one-core（1+1 个线程限定在 0 号 CPU，几何线程优先级高、每毫秒醒来做几条，在任意位置抢占标签线程）、concurrent（6+6 个线程用全部 CPU）。
+- 不带调试器：第一次试跑（2+2 个线程、不保留直线）one-core 第 52 秒出错，`TDF_Label.Dispose` 抛出 “Access violation - no RTTI data!”（刷新从别人的对象里读出一个假的 “TDF_Data”，给它加了引用，登记时 `dynamic_cast` 才发现不是对象）；之后 5 轮 × 3 种各 60 秒（证据 `probe-before`）和改进后的几次单独运行都没有再出现。Windows 的低碎片堆随机挑空闲块、并按 CPU 分块，同一块恰好在这几十纳秒的窗口里被另一个线程拿去并登记的机会很小；全量集成也是有时十几分钟就中断、有时整轮不出事。
+- `--under-cdb`（子进程在 cdb 下运行，Windows 因此给它调试堆：不用低碎片堆，刚释放的块交给下一个同尺寸的分配）：5 轮 × 3 种各 60 秒（证据 `probe-under-cdb`）。serial 对照 5 次全部跑满 60 秒正常结束（每次约 2170 万次标签释放加同样多的直线新建）；one-core 5 次全部在 0.9～1.8 秒崩溃，concurrent 5 次全部在 0.8 秒崩溃。10 次崩溃的栈都与 12-03 的转储逐帧相同：`TDF_Label.Dispose` → `CSharp_OCCT_delete_TDF_Label+0x94` → `OwnerCallScope::Complete+0x8f` → 刷新 → `TrackProxy` → `AddData` 的 `lock inc dword ptr [rax+8]`；其中 9 次被删除代理的地址此刻存的是几何线程登记的 `Geom2d_Line` 句柄（按 RTTI 读出类型名），另 1 次是另一个不是对象的指针。单线程做同样的工作、在同样的调试堆下从不出错，两个线程一起做就必然出错：只有另一个线程在“释放”和“刷新”之间登记了同一地址才会进到这里。
+- 重放：`dotnet build tools/OwnerRegistryRaceProbe/OwnerRegistryRaceProbe.csproj -c Release -o <暂存目录>`，然后 `<暂存目录>\OwnerRegistryRaceProbe.exe <新证据目录> 5 60 --under-cdb %LOCALAPPDATA%\Microsoft\WindowsApps\cdbX64.exe`（另有测试在跑时加 `--beside-tests`）。全部正常结束时退出码为 0，现在是 1。
+
+为什么现在修不了：
+- 缺陷在包装生成的析构代码和 Foundation.Native 的登记表里（包装源码 `native/common/BindingOwners.hxx` 的 `DeleteProxy` 先 `delete` 再 `Untrack`；`generator/occtwrap/ownership.py` 生成的指针参数类型映射对析构函数的 self 参数也压刷新帧，`generator/interfaces/common/AutoSafety.i` 的析构宏在删除后调用 `Complete()` 执行它）。Cadoryx 只消费 NuGet 包；`DeleteProxy` 和析构包装内联在每个模块的原生 DLL 里，不能只替换 Foundation.Native，而且 preview.5 当时的生成工作区已经不在（`G:\proCache\OCCT.CSharp.Wrapper` 里只有更新版本的工作区），无法按原 ABI 只重编一部分。
+- 包装当前源码和最新的 preview.16 生成代码（g75 工作区的 `OCAF_wrap.cxx`）还是同样的顺序，升级到现有的新版本也解决不了。
+- Cadoryx 侧能避开的唯一办法是让整个进程的 OCCT 包装调用串行（包括终结器线程上释放代理），不可接受。应用本身同样受影响：草图求解在线程池上、显示在界面线程上，没有 `Dispose` 的代理在终结器线程上释放，都会并发调用包装，只是比并行测试少得多。
+
+需要在包装仓库做（另开任务，按那边的规则升 preview 版本号，再把 Cadoryx 升级过去）：
+1. `DeleteProxy` 先把代理从登记表摘下（把它的所有者留到析构结束），再释放内存，消除“释放后、`Untrack` 前”的窗口。
+2. 析构包装不再刷新被删除的代理：不为析构函数的参数压刷新帧，或者删除时把本线程上这个代理的帧标为已刷新。只做第 1 条不够——释放之后另一个线程仍可能在 `Complete` 之前登记同一地址。
+3. 包装仓库加一个两线程的原生测试（现有 `tests/NativeOwnership` 没有多线程删除的用例）；Cadoryx 升级后用 `--under-cdb` 重跑本探针，one-core 和 concurrent 都要跑满不出错才算修好。
+
+验证：本节没有改产品和测试代码（源码 661f64b0）。集成测试项目编到会话暂存目录 0 警告 0 错误；全量集成一次整跑完成、没有中断：7461 = 7452 过、9 跳过、0 失败，49 分 6 秒（带 `--blame-crash`/`--blame-hang`，证据 `integration-full`）。这次没有崩不说明问题没了：它取决于并行时两个线程的时机，12-03 连续两次中断，这次一次也没有。探针 Release 编译 0 警告 0 错误；编译输出都在会话暂存目录，没有进 artifacts，也没有登记产物 run。
+
+没有做的：包装仓库的修复和新版本；Cadoryx 侧没有缓解措施（见上）；12-03 第一次中断、9.8 和 9.11 的旧问题没有转储，只能说与机制相符，没有逐一证明。
+
+### 9.14 2026-12-04 移动 gizmo 去掉方块、单击只选一个（用户：“移动部件的Gizmo，不要那些圆弧和轴相交的方块吧”“不去掉圆弧、去掉的是圆弧和轴相交的那个”；“没按ctrl 好像都能进行多选”）
+
+| 项目 | 查到的原因 | 处理 |
+|---|---|---|
+| gizmo 上圆弧和轴相交处的小方块 | 每根轴上距中心 76 px（圆弧半径）处有一个方块，拖动它在垂直于这根轴的平面内移动 | 去掉方块（绘制、命中、拖动分支）；圆弧、圆钮、箭头和中心球不变，gizmo 由 10 个部分变为 7 个。方块原来盖住圆弧端点和轴的交点，去掉后两者在交点处距离相同，命中改为轴优先（圆弧线的优先级 1→1.1），圆弧在其他位置和圆钮上照常可抓 |
+| 不按 Ctrl 单击也会多选 | 本机设置 `%APPDATA%\Cadoryx\application-settings.json` 里“默认选择模式”存的是“多选”（11-25 写入）。这项设置以前存了但没人读，11-27 起视口按它执行：多选模式下普通单击等于 Ctrl+单击（加选/取消），窗口拖动加选 | 去掉“多选”方式：普通单击只选一个，Ctrl+单击切换，Shift+单击加选，Alt+单击去掉，空白处拖动是窗口选择；旧设置里的“多选”“窗口”读入时一律按单选，保存时写回单选。设置的“交互”页去掉“默认选择模式”一项，改为一行说明上述按键（中日英）；视口的 `ClickTogglesSelection` 删除 |
+
+测试（都在修复前的代码上跑过并失败，修复后通过；修复前失败的日志在 `.local/evidence/ui-gizmo-selection-20261204/before-*.log`）：
+- 集成 `TransformGizmoMathTests.NoPointOfTheGizmoMovesThePartInAPlaneOfOneAxis`（扫描 400×400 屏幕点，除中心球外没有点命中“按轴的平面移动”）；`EveryHandleIsHitAtItsDrawnPosition` 改为圆弧与轴的交点命中轴；`TransformGizmoViewerTests.GizmoRendersHitsItsCenterAndFollowsItsAnchor`（真实查看器里沿 Z 轴往上依次是中心球、Z 箭头、离开）。
+- 单元 `ASavedMultipleOrWindowSelectionModeReadsAsSingleAndIsNotOffered`（多选、窗口两种旧值都读成单选，交互设置视图模型不再有选择方式）；UI `ShellXamlTests.TheSettingsOfferOnlyWhatTheViewerCarriesOut`（设置页不再有选择方式）。
+- 窗口 `TheMainWindowViewportCarriesOutTheSavedViewportAndInteractionSettings`：设置文件写“多选”，在隐藏桌面的主窗口里先后单击两个实体，第二次单击后选择只有第二个实体。修复前失败：“第二次普通单击后选择里有 2 个”，正是用户看到的现象。
+
+验证（Debug，四个测试项目编到会话暂存目录，各 0 警告 0 错误）：单元 1174、UI 311、窗口 98（全量，隐藏桌面）全过；集成只跑了 gizmo 和视口相关的 88 个（全过），没有再跑全量集成。没有在用户的真实界面里点过；用户本机设置文件没有改，新版本读入时按单选处理，在设置里保存一次就会写回单选。
+
+### 9.15 2026-12-04 剖切面：按 X/Y/Z 添加、选中后用 gizmo 平移和转动、剖切面设置（用户：“剖面图的能不能添加xyz的破面的？选中后有可以旋转和平移的gizmo的，剖面可以设置的”，附参考截图：Sectioning 组的 Show / Add by X/Y/Z axis / Clear planes / Fill，以及 Cutting plane options 对话框）
+
+用户没有回答“填充设置各面共用还是各自一套”，按推荐做成所有剖切面共用一套（与参考对话框一致）。
+
+| 项目 | 原来 | 现在 |
+|---|---|---|
+| 功能区 | “视图”页“精确检查”组里一个“剖切视图”大按钮；添加 X/Y/Z 只在审阅面板 | “视图”页新增“剖切”组：“剖切视图”大开关（显示当前状态），“按 X/Y/Z 轴添加”三个小按钮（自动进入剖切编辑），“清除”“填充”（小开关）“剖切设置”。为此新增小开关样式 `RibbonSmallToggle`（布局测试按小按钮计高）；英文“Clear”“Options”用短名，1280 px 下中日英三种语言都放得下 |
+| 剖切面方向 | 只能垂直于 X/Y/Z，`SectionView` 只有轴和偏移 | `SectionView` 加可选法向 `Normal`（平面 n·p = 偏移；为空时是轴向），`SectionPlaneGeometry` 计算平面内两轴（右手系，从轴向按最短旋转转过去，转动时连续）、模型沿法向的范围、gizmo 中心（平面上离模型中心最近的点）和绕轴转动。仍按添加时的轴区分，每轴最多一个 |
+| 拖动 | 当前剖切面中心一个橙色小球，只能沿法向拖 | 当前剖切面中心显示 gizmo（复用移动零件的 gizmo 类，只显示法向箭头、中心球和绕平面内两轴的两条圆弧）：箭头和小球沿法向移动，圆弧绕过中心的平面内轴转动；重建时复用 gizmo 不闪；悬停高亮；Esc 还原。视口发出“剖切面请求”（轴、法向、偏移），文档把偏移限制在模型沿新法向的范围内 |
+| 选中剖切面 | 只能在审阅面板列表里选 | 剖切编辑时点另一个剖切面的半透明平面就选中它（屏幕射线与各平面矩形求交，取最近的）；点当前剖切面的平面仍穿过去选模型 |
+| 切口填充 | 每个剖切面各自设置：关闭/实心/花纹三选一，一个不透明颜色，OCCT 内置花纹（屏幕像素尺寸固定） | 所有剖切面共用一套（`DocumentReviewViewModel.SectionCap`）：填充开关、填充颜色、不透明度 0–255、图案开关、7 种图案（新增棋盘格）、图案颜色；“剖切面设置”对话框（确定/关闭/应用）。图案用 16×16 的平铺贴图画在 OCCT 封口上：背景是填充色（不填充时透空并用 alpha 遮罩裁掉），图案是自己的颜色，周期约为模型对角线的 1/25（随模型缩放）；半透明填充用混合 |
+| 创建剖面 | 法向按轴 | 按当前剖切面的实际法向 |
+
+实现中查到并修掉的一个问题：贴图先按“从上到下”的图像解码，OCCT 用纹理平移（t → 1−t）把它翻过来；封口平面的远端顶点 w = 0，这个平移让射影纹理坐标发生剪切，图案的行变成细密的斜线（软件 OpenGL 和本机 NVIDIA 驱动都一样，用临时的硬件截图测试确认后删除）。改为把贴图图像按“从下到上”读，不再翻转。
+
+测试（新功能，修复前的代码上没有这些入口，未跑；只有贴图剪切那一条在修复前跑过并失败）：
+- 集成：`SectionPlaneGeometryTests`（三个轴的平面内两轴右手且转动时连续、倒置仍正确；范围和中心随法向；转动后中心仍在平面上；剖切 gizmo 只命中法向箭头、两条圆弧和中心球）；`SectionCapAppearanceTests`（非法法向/偏移不改平面；一套填充用于所有剖切面，功能区填充开关改全部，先前的快照不变，设置对话框只在“应用”时生效；gizmo 请求只改当前剖切面，转 30° 后法向、偏移、范围正确，超出范围被限制，点 X 面选中 X）；`NativeSectionClipTransactionTests` 改为 7 种图案的贴图都含两种颜色、半透明背景，不填充时背景透空；`M6ReviewAndDeliveryTests` 改用新的拖动入口。原 `SectionDragProjection` 随橙色小球一起删除。
+- 窗口（隐藏桌面、真实视口）：`TheSectionGizmoMovesAndTurnsTheChosenPlaneAndAPressOnAnotherSheetChoosesIt`（窗口消息拖动：箭头把 Z 面沿法向推高；X 轴圆弧上的圆钮把法向转离 Z 超过 3° 且仍垂直于 X、平面仍过 gizmo 中心；点 X 面的平面选中 X；转动后的平面和 gizmo 沿新法向）；`ASectionCapIsFilledTranslucentOrWithAPatternInItsOwnColor`（不透明填充、半透明填充只着色不盖色、填充加网格两种颜色、只有棋盘格图案时没有填充色、不填充时什么都没有；条纹图案的行或列必须是整条——修复贴图翻转前失败：“0 条完整的行或列”，日志 `.local/evidence/ui-gizmo-selection-20261204/before-section-stripes.log`）；`TheSectionGroupAddsPlanesSwitchesTheFillSetsTheOptionsAndClears`（主窗口功能区：按 X 轴添加进入剖切编辑且“剖切视图”开关显示为开，按 Z 轴添加，填充开关关/开，设置对话框改不透明度 128 和棋盘格、按“确定”后应用并关闭，清除后平面和 gizmo 消失）。
+- UI：功能区布局规则（小开关按小按钮计高）、新对话框的设计时 DataContext 和全部绑定路径、三语键一致。
+
+截图（隐藏桌面，`.local/evidence/ui-gizmo-selection-20261204/shots`）：倾斜的剖切面上的 gizmo、实心填充、填充加网格（3 mm 周期）；另有本机显卡上修复贴图翻转前后的对比（`hardware-before/after-flip-fix-*`）。
+
+验证（Debug，四个测试项目编到会话暂存目录，各 0 警告 0 错误；含 9.14 的改动）：单元 1174、UI 313、窗口 101（全量，隐藏桌面）全过；全量集成一次整跑完成、没有中断：7469 = 7460 过、9 跳过、0 失败，49 分 59 秒（证据 `final-*.log`、`integration-full`）。
+
+没有做的：审阅书签不保存转动后的法向（书签是带存储格式的文档数据，这次没改格式；保存的是轴、位置、反向和薄层，与原来一样，也仍只存当前一个剖切面）；每个轴最多一个剖切面（参考截图里同一轴可能可以加多个）；图案的横竖方向跟随 OCCT 给每个平面定的平面内坐标轴，不一定与屏幕横竖一致；没有在用户的真实界面里点过。

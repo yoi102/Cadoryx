@@ -41,11 +41,11 @@ public sealed class TransformGizmoViewerTests
             Assert.Equal(TransformGizmoPart.Free, gizmo.Hit(center.X, center.Y));
             Assert.Null(gizmo.Hit(center.X + 200, center.Y + 200));
             // The view is axonometric, so the Z axis points straight up on screen (foreshortened): walking up from the
-            // center passes the ball, the Z shaft, the Z plane square, the Z arrow again, and then leaves the gizmo.
+            // center passes the ball, the Z arrow all the way (no square where the arcs meet the axis), and then leaves the gizmo.
             var column = Enumerable.Range(0, 40).Select(i => gizmo.Hit(center.X, center.Y - i * 3)).ToArray();
             var sequence = column.Where((part, i) => i == 0 || part != column[i - 1]).ToArray();
             var z = new TransformGizmoPart(ViewerManipulatorMode.Translation, 2);
-            Assert.Equal([TransformGizmoPart.Free, z, new TransformGizmoPart(ViewerManipulatorMode.TranslationPlane, 2), z, null], sequence);
+            Assert.Equal([TransformGizmoPart.Free, z, null], sequence);
 
             gizmo.SetCenter(new(0, 0, 0));
             viewer.Redraw();

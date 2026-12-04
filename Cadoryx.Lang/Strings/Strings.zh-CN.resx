@@ -297,9 +297,6 @@
   <data name="DefaultProjection" xml:space="preserve">
     <value>默认投影</value>
   </data>
-  <data name="DefaultSelectionMode" xml:space="preserve">
-    <value>默认选择模式</value>
-  </data>
   <data name="Difference" xml:space="preserve">
     <value>差集</value>
   </data>
@@ -405,9 +402,6 @@
   <data name="ModelTreeInstruction" xml:space="preserve">
     <value>选择对象以查看其属性。</value>
   </data>
-  <data name="MultipleSelection" xml:space="preserve">
-    <value>多选</value>
-  </data>
   <data name="NoSelection" xml:space="preserve">
     <value>未选择</value>
   </data>
@@ -491,9 +485,6 @@
   </data>
   <data name="ViewCubeRotationStep" xml:space="preserve">
     <value>视图立方体旋转角度（°）</value>
-  </data>
-  <data name="SingleSelection" xml:space="preserve">
-    <value>单选</value>
   </data>
   <data name="SizeXRadius" xml:space="preserve">
     <value>尺寸 X / 半径（mm）</value>
@@ -3700,10 +3691,11 @@
   <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>保存所选并退出</value></data>
   <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>全部不保存并退出</value></data>
   <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>尚未保存到文件</value></data>
-  <data name="ViewportSectionHint" xml:space="preserve"><value>在审阅面板中添加、删除 X/Y/Z 剖面。选中剖面，拖动橙色中心抓手沿法向移动；Esc 结束操作，重置清除全部剖切。</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>在“视图”功能区或审阅面板添加 X/Y/Z 剖切面。拖动所选剖切面中心的箭头或小球沿法向移动，拖动圆弧转动它；点另一个剖切面可以切换。Esc 结束操作，“清除剖切”删除全部。</value></data>
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>点选一个实体测量精确面积、体积，再点另一个实体测量表面最短距离。第三次点选开始新测量；Esc 结束。</value></data>
   <data name="MoveBody" xml:space="preserve"><value>移动实体</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>选择层级</value></data>
+  <data name="SelectionClickHint" xml:space="preserve"><value>单击只选一个对象；Ctrl+单击加选或取消，Shift+单击加选，Alt+单击去掉。在空白处拖动用窗口选择。</value></data>
   <data name="SelectionEntity" xml:space="preserve"><value>实体</value></data>
   <data name="SelectionGeometry" xml:space="preserve"><value>几何</value></data>
   <data name="SelectionFace" xml:space="preserve"><value>面</value></data>
@@ -3729,9 +3721,6 @@
   <data name="SectionFillColor" xml:space="preserve"><value>截面颜色</value></data>
   <data name="SectionHatchPattern" xml:space="preserve"><value>花纹样式</value></data>
   <data name="SectionCapHint" xml:space="preserve"><value>闭合实体的原生显示封口；模型和导出保持完整。内置花纹大小固定。</value></data>
-  <data name="SectionFillNone" xml:space="preserve"><value>不填充</value></data>
-  <data name="SectionFillSolid" xml:space="preserve"><value>实心</value></data>
-  <data name="SectionFillHatch" xml:space="preserve"><value>花纹</value></data>
   <data name="SectionHatchDiagonal45" xml:space="preserve"><value>45° 斜线</value></data>
   <data name="SectionHatchDiagonal135" xml:space="preserve"><value>135° 斜线</value></data>
   <data name="SectionHatchCrossDiagonal" xml:space="preserve"><value>交叉斜线</value></data>
@@ -5501,4 +5490,25 @@
   <data name="CommandHelpCONE" xml:space="preserve"><value>在所选零件中沿 +Z 创建圆锥或圆台；其中一个半径可以为 0。</value></data>
   <data name="CommandHelpTORUS" xml:space="preserve"><value>在所选零件中创建绕 +Z 的圆环，尺寸单位 mm。</value></data>
   <data name="CommandHelpWEDGE" xml:space="preserve"><value>创建楔形体，其顶面（位于深度处）宽度为给定值；为 0 时成尖棱。</value></data>
+  <data name="RibbonSectioning" xml:space="preserve"><value>剖切</value></data>
+  <data name="SectionAddX" xml:space="preserve"><value>按 X 轴添加</value></data>
+  <data name="SectionAddY" xml:space="preserve"><value>按 Y 轴添加</value></data>
+  <data name="SectionAddZ" xml:space="preserve"><value>按 Z 轴添加</value></data>
+  <data name="SectionAddHint" xml:space="preserve"><value>添加一个垂直于该轴、穿过模型中间的剖切面；已有时选中它。</value></data>
+  <data name="SectionClearHint" xml:space="preserve"><value>删除全部剖切面。</value></data>
+  <data name="SectionFillToggle" xml:space="preserve"><value>填充</value></data>
+  <data name="SectionFillToggleHint" xml:space="preserve"><value>用填充颜色填满剖切面的切口。</value></data>
+  <data name="SectionSettings" xml:space="preserve"><value>剖切设置</value></data>
+  <data name="SectionSettingsHint" xml:space="preserve"><value>所有剖切面切口的填充颜色、不透明度和图案。</value></data>
+  <data name="SectionSettingsTitle" xml:space="preserve"><value>剖切面设置</value></data>
+  <data name="SectionFillGroup" xml:space="preserve"><value>切口填充</value></data>
+  <data name="SectionFillEnabled" xml:space="preserve"><value>填充切口</value></data>
+  <data name="SectionFillColorLabel" xml:space="preserve"><value>填充颜色</value></data>
+  <data name="SectionFillAlpha" xml:space="preserve"><value>不透明度（0–255）</value></data>
+  <data name="SectionPatternGroup" xml:space="preserve"><value>填充图案</value></data>
+  <data name="SectionPatternEnabled" xml:space="preserve"><value>绘制图案</value></data>
+  <data name="SectionPatternStyle" xml:space="preserve"><value>图案样式</value></data>
+  <data name="SectionPatternColor" xml:space="preserve"><value>图案颜色</value></data>
+  <data name="SectionHatchCheckerboard" xml:space="preserve"><value>棋盘格</value></data>
+  <data name="SectionClear" xml:space="preserve"><value>清除</value></data>
 </root>

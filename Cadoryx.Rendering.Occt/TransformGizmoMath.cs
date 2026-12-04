@@ -12,6 +12,18 @@ public readonly record struct TransformGizmoPart(ViewerManipulatorMode Mode,int 
 /// <summary>A pick ray in world coordinates.</summary>
 public readonly record struct GizmoRay(Vector3d Origin,Vector3d Direction);
 
+/// <summary>Which parts a gizmo shows and can be grabbed by.</summary>
+[Flags]
+public enum TransformGizmoParts
+{
+    None=0,ArrowX=1,ArrowY=2,ArrowZ=4,ArcX=8,ArcY=16,ArcZ=32,Center=64,
+    Arrows=ArrowX|ArrowY|ArrowZ,Arcs=ArcX|ArcY|ArcZ,
+    /// <summary>The move/rotate gizmo of a part.</summary>
+    All=Arrows|Arcs|Center,
+    /// <summary>A section plane (its normal is Z): moved along the normal by the arrow or the ball, turned about its two in-plane axes.</summary>
+    SectionPlane=ArrowZ|ArcX|ArcY|Center,
+}
+
 /// <summary>
 /// The gizmo's orientation: its X, Y and Z axes in world coordinates (orthonormal, right-handed). The gizmo follows the
 /// orientation of the occurrence it moves, so its arrows and rings stay on the part's own axes after a rotation.
@@ -40,15 +52,15 @@ public readonly record struct GizmoFrame(Vector3d X,Vector3d Y,Vector3d Z)
 /// <summary>
 /// Layout, screen-space hit testing and drag math of the combined move/rotate gizmo. The gizmo is drawn with
 /// zoom persistence, so its layout is in screen pixels around the anchor: axis arrows move along an axis, the
-/// quarter arcs and their round knobs rotate about the axis perpendicular to the arc, the small square on an axis
-/// moves in the plane perpendicular to that axis, and the center ball moves in the view plane.
+/// quarter arcs and their round knobs rotate about the axis perpendicular to the arc, and the center ball moves in the
+/// view plane. (Until 2026-12-04 a small square where the arcs met each axis moved in the plane perpendicular to it.)
 /// Everything here is pure so it can be tested without a viewer.
 /// </summary>
 public static class TransformGizmoMath
 {
     // Sizes in device-independent pixels (1/96 inch); the viewer multiplies them by the display scale.
     public const double ArrowLength=124,ShaftLength=98,ConeRadius=9;
-    public const double ArcRadius=76,KnobRadius=9,PlaneHandleHalf=7,CenterRadius=10;
+    public const double ArcRadius=76,KnobRadius=9,CenterRadius=10;
     /// <summary>Pixel tolerance for the thin parts (shafts and arcs).</summary>
     public const double LineTolerance=8;
     public const int ArcSamples=24;
@@ -63,14 +75,17 @@ public static class TransformGizmoMath
         return (Axis(from)*Math.Cos(angle)+Axis(to)*Math.Sin(angle))*ArcRadius;
     }
     public static Vector3d KnobCenter(int axis)=>ArcPoint(axis,Math.PI/4);
-    public static Vector3d PlaneHandleCenter(int axis)=>Axis(axis)*ArcRadius;
 
     /// <summary>
     /// Finds the part under the mouse. <paramref name="project"/> maps a gizmo-local offset (in pixels) to screen pixels.
     /// Round handles win over the thin shafts and arcs they sit on. <paramref name="scale"/> is the display scale the
     /// gizmo is drawn at (device pixels per device-independent pixel); it widens the tolerances to match.
     /// </summary>
-    public static TransformGizmoPart? Hit(Func<Vector3d,(double X,double Y)> project,(double X,double Y) mouse,double scale=1)
+    public static TransformGizmoPart? Hit(Func<Vector3d,(double X,double Y)> project,(double X,double Y) mouse,double scale=1)=>
+        Hit(project,mouse,scale,TransformGizmoParts.All);
+
+    /// <summary>As above, considering only the <paramref name="parts"/> the gizmo shows.</summary>
+    public static TransformGizmoPart? Hit(Func<Vector3d,(double X,double Y)> project,(double X,double Y) mouse,double scale,TransformGizmoParts parts)
     {
         ArgumentNullException.ThrowIfNull(project);
         if(!double.IsFinite(scale)||scale<=0)throw new ArgumentOutOfRangeException(nameof(scale));
@@ -82,24 +97,35 @@ public static class TransformGizmoMath
             double score=distance/tolerance+priority;
             if(score<bestScore){bestScore=score;best=part;}
         }
-        Consider(TransformGizmoPart.Free,Distance(project(Vector3d.Zero),mouse),CenterRadius+2,0);
+        if(parts.HasFlag(TransformGizmoParts.Center))Consider(TransformGizmoPart.Free,Distance(project(Vector3d.Zero),mouse),CenterRadius+2,0);
         for(int axis=0;axis<3;axis++)
         {
-            Consider(new(ViewerManipulatorMode.TranslationPlane,axis),Distance(project(PlaneHandleCenter(axis)),mouse),PlaneHandleHalf+3,0);
-            Consider(new(ViewerManipulatorMode.Rotation,axis),Distance(project(KnobCenter(axis)),mouse),KnobRadius+2,0);
-            // The cone is the widest part of the arrow; the shaft starts outside the center ball.
-            Consider(new(ViewerManipulatorMode.Translation,axis),SegmentDistance(project(Axis(axis)*ShaftLength),project(Axis(axis)*ArrowLength),mouse),ConeRadius+2,0.5);
-            Consider(new(ViewerManipulatorMode.Translation,axis),SegmentDistance(project(Axis(axis)*(CenterRadius+2)),project(Axis(axis)*ShaftLength),mouse),LineTolerance,1);
+            bool arrow=parts.HasFlag(Arrow(axis)),rotation=parts.HasFlag(Arc(axis));
+            if(rotation)Consider(new(ViewerManipulatorMode.Rotation,axis),Distance(project(KnobCenter(axis)),mouse),KnobRadius+2,0);
+            if(arrow)
+            {
+                // The cone is the widest part of the arrow; the shaft starts outside the center ball.
+                Consider(new(ViewerManipulatorMode.Translation,axis),SegmentDistance(project(Axis(axis)*ShaftLength),project(Axis(axis)*ArrowLength),mouse),ConeRadius+2,0.5);
+                Consider(new(ViewerManipulatorMode.Translation,axis),SegmentDistance(project(Axis(axis)*(CenterRadius+2)),project(Axis(axis)*ShaftLength),mouse),LineTolerance,1);
+            }
+            if(!rotation)continue;
             double arc=double.PositiveInfinity;var previous=project(ArcPoint(axis,0));
             for(int i=1;i<=ArcSamples;i++)
             {
                 var next=project(ArcPoint(axis,Math.PI/2*i/ArcSamples));
                 arc=Math.Min(arc,SegmentDistance(previous,next,mouse));previous=next;
             }
-            Consider(new(ViewerManipulatorMode.Rotation,axis),arc,LineTolerance,1);
+            // The arcs end on the axes. Where an arc end crosses a shaft the shaft wins (since the squares that covered the crossings went,
+            // 2026-12-04); an arc is still grabbed anywhere else along it and at its knob.
+            Consider(new(ViewerManipulatorMode.Rotation,axis),arc,LineTolerance,1.1);
         }
         return best;
     }
+
+    public static TransformGizmoParts Arrow(int axis)=>axis switch{0=>TransformGizmoParts.ArrowX,1=>TransformGizmoParts.ArrowY,2=>TransformGizmoParts.ArrowZ,
+        _=>throw new ArgumentOutOfRangeException(nameof(axis))};
+    public static TransformGizmoParts Arc(int axis)=>axis switch{0=>TransformGizmoParts.ArcX,1=>TransformGizmoParts.ArcY,2=>TransformGizmoParts.ArcZ,
+        _=>throw new ArgumentOutOfRangeException(nameof(axis))};
 
     private static double Distance((double X,double Y) a,(double X,double Y) b)=>Math.Sqrt((a.X-b.X)*(a.X-b.X)+(a.Y-b.Y)*(a.Y-b.Y));
     private static double SegmentDistance((double X,double Y) a,(double X,double Y) b,(double X,double Y) p)
@@ -182,8 +208,10 @@ public static class TransformGizmoMath
     {
         {Mode:ViewerManipulatorMode.Translation} p=>TranslationMatrix(AxisTranslation(center,frame.Axis(p.Axis),start,current)),
         {Mode:ViewerManipulatorMode.TranslationPlane,IsFree:true}=>TranslationMatrix(PlaneTranslation(center,viewDirection,start,current)),
-        {Mode:ViewerManipulatorMode.TranslationPlane} p=>TranslationMatrix(PlaneTranslation(center,frame.Axis(p.Axis),start,current)),
         {Mode:ViewerManipulatorMode.Rotation} p=>RotationMatrix(center,frame.Axis(p.Axis),RotationAngle(center,frame.Axis(p.Axis),start,current)),
         _=>throw new ArgumentOutOfRangeException(nameof(part))
     };
 }
+
+/// <summary>A section plane n·p = OffsetMm the viewport asks the document to take, named by the axis it was added on.</summary>
+public readonly record struct SectionPlaneRequest(Cadoryx.Rendering.SectionAxis Axis,Vector3d Normal,double OffsetMm);

@@ -28,22 +28,76 @@ public sealed class ReviewVisibility
 }
 
 public enum SectionAxis { X,Y,Z }
-/// <summary>A visual half-space or slab in world coordinates; does not alter BRep/export.</summary>
-public sealed record SectionView(bool Enabled=false,SectionAxis Axis=SectionAxis.Z,double OffsetMm=0,bool Reverse=false,double? SlabThicknessMm=null,SectionCapAppearance? Cap=null)
+/// <summary>
+/// A visual half-space or slab in world coordinates; does not alter BRep/export. The plane is n·p = OffsetMm, where n is
+/// <see cref="Normal"/> or, when that is null, the <see cref="Axis"/> the plane was added on. Since 2026-12-04 the plane can be turned with
+/// its gizmo, so the normal need not be an axis; Axis still names the plane ("X", "Y", "Z") and is where it started.
+/// </summary>
+public sealed record SectionView(bool Enabled=false,SectionAxis Axis=SectionAxis.Z,double OffsetMm=0,bool Reverse=false,double? SlabThicknessMm=null,
+    SectionCapAppearance? Cap=null,Vector3d? Normal=null)
 {
     public void Validate()
     {
         if(!Enum.IsDefined(Axis)||!double.IsFinite(OffsetMm)||Math.Abs(OffsetMm)>1e9||
-            SlabThicknessMm is {} t&&(!double.IsFinite(t)||t<=0||t>1e9))
+            SlabThicknessMm is {} t&&(!double.IsFinite(t)||t<=0||t>1e9)||
+            Normal is {} n&&(!double.IsFinite(n.X)||!double.IsFinite(n.Y)||!double.IsFinite(n.Z)||n.Length is <1e-9 or >1e9))
             throw CadMessage.Failure("Ui.InvalidSectionPlaneOrSlab","Invalid section plane or slab thickness.");
         Cap?.Validate();
     }
+    /// <summary>The plane's unit normal.</summary>
+    public Vector3d UnitNormal=>Normal is {} n?n.Normalized():SectionPlaneGeometry.BaseNormal(Axis);
     public IReadOnlyList<(Vector3d Normal,double D)> Planes()
     {
         Validate();if(!Enabled)return [];
-        var n=Axis switch{SectionAxis.X=>new Vector3d(1,0,0),SectionAxis.Y=>new(0,1,0),_=>Vector3d.UnitZ};
+        var n=UnitNormal;
         if(SlabThicknessMm is {} thickness)return [(n,-OffsetMm+thickness/2),(n*-1,OffsetMm+thickness/2)];
         double sign=Reverse?-1:1;return [(n*sign,-OffsetMm*sign)];
+    }
+}
+
+/// <summary>The geometry of a section plane n·p = d: its in-plane axes, its range over a box, its center, and turning it.</summary>
+public static class SectionPlaneGeometry
+{
+    public static Vector3d BaseNormal(SectionAxis axis)=>axis switch{SectionAxis.X=>new Vector3d(1,0,0),SectionAxis.Y=>new(0,1,0),_=>Vector3d.UnitZ};
+    // In-plane axes of an untilted plane, chosen so (U, V, N) is right-handed.
+    private static (Vector3d U,Vector3d V) BaseAxes(SectionAxis axis)=>axis switch
+    {SectionAxis.X=>(new(0,1,0),new(0,0,1)),SectionAxis.Y=>(new(0,0,1),new(1,0,0)),_=>(new(1,0,0),new(0,1,0))};
+
+    /// <summary>
+    /// The plane's right-handed frame (U, V, N): the axes of the untilted plane turned by the shortest rotation that takes the axis to the
+    /// normal. The gizmo only turns a plane about U and V, so the shortest rotation keeps the frame continuous while it is turned.
+    /// </summary>
+    public static (Vector3d U,Vector3d V,Vector3d N) Frame(SectionAxis axis,Vector3d normal)
+    {
+        var n=normal.Normalized();var b=BaseNormal(axis);var (u,v)=BaseAxes(axis);
+        double cos=Math.Clamp(b.Dot(n),-1,1);var cross=b.Cross(n);
+        Quaterniond turn=cross.Length<1e-12?cos>0?Quaterniond.Identity:Quaterniond.FromAxisAngle(u,Math.PI):
+            Quaterniond.FromAxisAngle(cross.Normalized(),Math.Acos(cos));
+        u=turn.Rotate(u);v=turn.Rotate(v);
+        // Remove rounding so the frame stays orthonormal and right-handed.
+        u=(u-n*n.Dot(u)).Normalized();return (u,n.Cross(u),n);
+    }
+
+    /// <summary>The smallest and largest n·p over the corners of the box.</summary>
+    public static (double Min,double Max) Range(Bounds3d bounds,Vector3d normal)
+    {
+        var n=normal.Normalized();double min=double.PositiveInfinity,max=double.NegativeInfinity;
+        foreach(var x in new[]{bounds.Min.X,bounds.Max.X})foreach(var y in new[]{bounds.Min.Y,bounds.Max.Y})foreach(var z in new[]{bounds.Min.Z,bounds.Max.Z})
+        {double d=n.Dot(new(x,y,z));min=Math.Min(min,d);max=Math.Max(max,d);}
+        return (min,max);
+    }
+
+    /// <summary>The point of the plane nearest to the center of the box: where its sheet and gizmo are drawn and about which it turns.</summary>
+    public static Vector3d Center(Bounds3d bounds,Vector3d normal,double offset)
+    {
+        var n=normal.Normalized();var c=(bounds.Min+bounds.Max)/2;return c-n*(n.Dot(c)-offset);
+    }
+
+    /// <summary>The plane turned by <paramref name="angle"/> radians about <paramref name="axis"/> through <paramref name="pivot"/>.</summary>
+    public static (Vector3d Normal,double Offset) Turn(Vector3d normal,Vector3d pivot,Vector3d axis,double angle)
+    {
+        var n=Quaterniond.FromAxisAngle(axis.Normalized(),angle).Rotate(normal.Normalized()).Normalized();
+        return (n,n.Dot(pivot));
     }
 }
 

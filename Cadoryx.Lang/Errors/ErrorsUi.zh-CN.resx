@@ -139,7 +139,7 @@
     <value>手柄尺寸无效。</value>
   </data>
   <data name="Ui.InvalidSectionCapColors" xml:space="preserve">
-    <value>剖面填充色、剖面线颜色或不透明颜色无效。</value>
+    <value>剖面填充、图案或图案颜色无效。</value>
   </data>
   <data name="Ui.InvalidSectionPlaneOrSlab" xml:space="preserve">
     <value>剖切平面或薄层厚度无效。</value>

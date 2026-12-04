@@ -319,9 +319,6 @@
   <data name="DefaultProjection" xml:space="preserve">
     <value>Default projection</value>
   </data>
-  <data name="DefaultSelectionMode" xml:space="preserve">
-    <value>Default selection mode</value>
-  </data>
   <data name="Difference" xml:space="preserve">
     <value>Difference</value>
   </data>
@@ -427,9 +424,6 @@
   <data name="ModelTreeInstruction" xml:space="preserve">
     <value>Select an object to inspect its properties.</value>
   </data>
-  <data name="MultipleSelection" xml:space="preserve">
-    <value>Multiple selection</value>
-  </data>
   <data name="NoSelection" xml:space="preserve">
     <value>No selection</value>
   </data>
@@ -513,9 +507,6 @@
   </data>
   <data name="ViewCubeRotationStep" xml:space="preserve">
     <value>View cube roll angle (degrees)</value>
-  </data>
-  <data name="SingleSelection" xml:space="preserve">
-    <value>Single selection</value>
   </data>
   <data name="SizeXRadius" xml:space="preserve">
     <value>Size X / radius (mm)</value>
@@ -3722,10 +3713,11 @@
   <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>Save selected and exit</value></data>
   <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>Discard all and exit</value></data>
   <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>Not saved yet</value></data>
-  <data name="ViewportSectionHint" xml:space="preserve"><value>Add or remove X/Y/Z planes in the Review panel. Select a plane and drag its orange center grip along the normal. Esc finishes editing; Reset removes all cuts.</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>Add X/Y/Z section planes on the View ribbon or in the Review panel. Drag the arrow or the ball at the chosen plane's center to move it along its normal, drag an arc to turn it; click another plane to choose it. Esc finishes editing; Clear section removes them all.</value></data>
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>Click one body for exact area and volume, then a second body for minimum surface distance. A third click starts a new measurement. Esc finishes.</value></data>
   <data name="MoveBody" xml:space="preserve"><value>Move body</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>Selection level</value></data>
+  <data name="SelectionClickHint" xml:space="preserve"><value>A click selects one item. Ctrl+click adds or removes it, Shift+click adds, Alt+click removes. Dragging over empty space selects with a window.</value></data>
   <data name="SelectionEntity" xml:space="preserve"><value>Entity</value></data>
   <data name="SelectionGeometry" xml:space="preserve"><value>Geometry</value></data>
   <data name="SelectionFace" xml:space="preserve"><value>Face</value></data>
@@ -3751,9 +3743,6 @@
   <data name="SectionFillColor" xml:space="preserve"><value>Cap color</value></data>
   <data name="SectionHatchPattern" xml:space="preserve"><value>Hatch pattern</value></data>
   <data name="SectionCapHint" xml:space="preserve"><value>Native visual capping of closed solids; the model and exports remain complete. Built-in hatch scale is fixed.</value></data>
-  <data name="SectionFillNone" xml:space="preserve"><value>None</value></data>
-  <data name="SectionFillSolid" xml:space="preserve"><value>Solid</value></data>
-  <data name="SectionFillHatch" xml:space="preserve"><value>Hatch</value></data>
   <data name="SectionHatchDiagonal45" xml:space="preserve"><value>Diagonal 45°</value></data>
   <data name="SectionHatchDiagonal135" xml:space="preserve"><value>Diagonal 135°</value></data>
   <data name="SectionHatchCrossDiagonal" xml:space="preserve"><value>Cross diagonal</value></data>
@@ -5523,4 +5512,25 @@
   <data name="CommandHelpCONE" xml:space="preserve"><value>Create a cone or frustum along +Z in the selected part; one radius may be 0.</value></data>
   <data name="CommandHelpTORUS" xml:space="preserve"><value>Create a torus around +Z in the selected part, dimensions in mm.</value></data>
   <data name="CommandHelpWEDGE" xml:space="preserve"><value>Create a wedge whose top face (at depth) has the given width; 0 gives a sharp edge.</value></data>
+  <data name="RibbonSectioning" xml:space="preserve"><value>Sectioning</value></data>
+  <data name="SectionAddX" xml:space="preserve"><value>Add on X</value></data>
+  <data name="SectionAddY" xml:space="preserve"><value>Add on Y</value></data>
+  <data name="SectionAddZ" xml:space="preserve"><value>Add on Z</value></data>
+  <data name="SectionAddHint" xml:space="preserve"><value>Adds a section plane square to this axis through the middle of the model, or chooses the one already there.</value></data>
+  <data name="SectionClearHint" xml:space="preserve"><value>Removes every section plane.</value></data>
+  <data name="SectionFillToggle" xml:space="preserve"><value>Fill</value></data>
+  <data name="SectionFillToggleHint" xml:space="preserve"><value>Fills the cut faces of the section planes with the fill color.</value></data>
+  <data name="SectionSettings" xml:space="preserve"><value>Options</value></data>
+  <data name="SectionSettingsHint" xml:space="preserve"><value>Fill color, opacity and pattern of the cut faces of every section plane.</value></data>
+  <data name="SectionSettingsTitle" xml:space="preserve"><value>Section plane options</value></data>
+  <data name="SectionFillGroup" xml:space="preserve"><value>Cut face fill</value></data>
+  <data name="SectionFillEnabled" xml:space="preserve"><value>Fill the cut faces</value></data>
+  <data name="SectionFillColorLabel" xml:space="preserve"><value>Fill color</value></data>
+  <data name="SectionFillAlpha" xml:space="preserve"><value>Opacity (0–255)</value></data>
+  <data name="SectionPatternGroup" xml:space="preserve"><value>Fill pattern</value></data>
+  <data name="SectionPatternEnabled" xml:space="preserve"><value>Draw a pattern</value></data>
+  <data name="SectionPatternStyle" xml:space="preserve"><value>Pattern style</value></data>
+  <data name="SectionPatternColor" xml:space="preserve"><value>Pattern color</value></data>
+  <data name="SectionHatchCheckerboard" xml:space="preserve"><value>Checkerboard</value></data>
+  <data name="SectionClear" xml:space="preserve"><value>Clear</value></data>
 </root>

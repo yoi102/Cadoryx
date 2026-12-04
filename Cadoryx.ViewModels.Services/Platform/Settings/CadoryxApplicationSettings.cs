@@ -147,7 +147,11 @@ public sealed class CadoryxViewportSettings
     }
 }
 
-/// <summary>Window is kept for settings files that have it; it reads as Single, since a window drag selects in every mode.</summary>
+/// <summary>
+/// Only Single is used: a plain click selects one thing, Ctrl+click toggles, Shift+click adds, Alt+click removes. Multiple (in which a
+/// plain click toggled) and Window are kept for settings files that have them and read as Single (2026-12-04: a saved Multiple made
+/// every plain click add to the selection, which the user took for a selection fault).
+/// </summary>
 public enum CadoryxSelectionMode
 {
     Single,
@@ -165,8 +169,7 @@ public sealed class CadoryxInteractionSettings
 
     internal void Normalize()
     {
-        if (SelectionMode is not CadoryxSelectionMode.Multiple)
-            SelectionMode = CadoryxSelectionMode.Single;
+        SelectionMode = CadoryxSelectionMode.Single;
         if (double.IsNaN(OrbitSensitivity) || double.IsInfinity(OrbitSensitivity))
             OrbitSensitivity = 1.0;
         OrbitSensitivity = Math.Clamp(OrbitSensitivity, 0.1, 5.0);

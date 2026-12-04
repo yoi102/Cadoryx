@@ -65,7 +65,9 @@ public sealed class ShellXamlTests
     {
         var text=File.ReadAllText(Source("Cadoryx.wpf/Views/Settings/ApplicationSettingsView.xaml"));
         Assert.DoesNotContain("{Binding ShowFramesPerSecond}",text);Assert.DoesNotContain("{Binding IsAntialiasingEnabled}",text);
-        foreach(var used in new[]{"SelectedProjection","ShowAxes","SelectedSelectionMode","EnablePreselection","InvertOrbitVerticalAxis","InvertZoom","OrbitSensitivity"})
+        // 2026-12-04: a plain click always selects one thing; the default selection mode is no longer a setting.
+        Assert.DoesNotContain("SelectionMode",text);
+        foreach(var used in new[]{"SelectedProjection","ShowAxes","EnablePreselection","InvertOrbitVerticalAxis","InvertZoom","OrbitSensitivity"})
             Assert.Contains("{Binding "+used+"}",text);
     }
 

@@ -28,8 +28,8 @@ public sealed class M6ReviewAndDeliveryTests
         {
             vm.Review.ToggleViewportSectionCommand.Execute(null);
             Assert.Equal(SectionAxis.Z,Assert.Single(vm.Review.SectionPlanes).Axis);
-            vm.Review.AddViewportSectionCommand.Execute("X");vm.Review.MoveViewportSection(2);
-            vm.Review.AddViewportSectionCommand.Execute("Y");vm.Review.MoveViewportSection(7);
+            vm.Review.AddViewportSectionCommand.Execute("X");vm.Review.MoveViewportSectionPlane(SectionAxis.X,new(1,0,0),2);
+            vm.Review.AddViewportSectionCommand.Execute("Y");vm.Review.MoveViewportSectionPlane(SectionAxis.Y,new(0,1,0),7);
             vm.Review.AddViewportSectionCommand.Execute("X");
             Assert.Equal(3,vm.Review.SectionPlanes.Count);Assert.Equal(2,vm.Review.SectionOffsetMm);
             Assert.Equal(3,vm.Review.SectionSnapshots.SelectMany(section=>section.Planes()).Count());
@@ -105,7 +105,7 @@ public sealed class M6ReviewAndDeliveryTests
             var original=session.Snapshot;
             vm.Review.ToggleViewportSectionCommand.Execute(null);
             Assert.True(vm.Review.IsViewportSection);Assert.True(vm.Review.Section.Enabled);Assert.Equal(315,vm.Review.SectionOffsetMm,5);
-            vm.Review.MoveViewportSection(1e20);Assert.Equal(vm.Review.SectionMaximum,vm.Review.Section.OffsetMm);
+            vm.Review.MoveViewportSectionPlane(SectionAxis.Z,Vector3d.UnitZ,1e20);Assert.Equal(vm.Review.SectionMaximum,vm.Review.Section.OffsetMm);
             vm.Review.SectionAxis=SectionAxis.X;Assert.Equal(SectionAxis.X,vm.Review.Section.Axis);
             vm.Review.SectionReverse=true;Assert.True(vm.Review.Section.Reverse);
             Assert.True(clipEvents>0);Assert.Equal(0,sceneEvents);Assert.Same(original,session.Snapshot);

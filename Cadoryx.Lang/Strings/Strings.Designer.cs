@@ -92,6 +92,28 @@ namespace Cadoryx.Lang.Strings {
         public static string MoveBody => ResourceManager.GetString("MoveBody", resourceCulture)!;
 
         public static string SelectionLevel => ResourceManager.GetString("SelectionLevel", resourceCulture)!;
+        public static string SelectionClickHint => ResourceManager.GetString("SelectionClickHint", resourceCulture)!;
+        public static string RibbonSectioning => ResourceManager.GetString("RibbonSectioning", resourceCulture)!;
+        public static string SectionAddX => ResourceManager.GetString("SectionAddX", resourceCulture)!;
+        public static string SectionAddY => ResourceManager.GetString("SectionAddY", resourceCulture)!;
+        public static string SectionAddZ => ResourceManager.GetString("SectionAddZ", resourceCulture)!;
+        public static string SectionAddHint => ResourceManager.GetString("SectionAddHint", resourceCulture)!;
+        public static string SectionClearHint => ResourceManager.GetString("SectionClearHint", resourceCulture)!;
+        public static string SectionClear => ResourceManager.GetString("SectionClear", resourceCulture)!;
+        public static string SectionFillToggle => ResourceManager.GetString("SectionFillToggle", resourceCulture)!;
+        public static string SectionFillToggleHint => ResourceManager.GetString("SectionFillToggleHint", resourceCulture)!;
+        public static string SectionSettings => ResourceManager.GetString("SectionSettings", resourceCulture)!;
+        public static string SectionSettingsHint => ResourceManager.GetString("SectionSettingsHint", resourceCulture)!;
+        public static string SectionSettingsTitle => ResourceManager.GetString("SectionSettingsTitle", resourceCulture)!;
+        public static string SectionFillGroup => ResourceManager.GetString("SectionFillGroup", resourceCulture)!;
+        public static string SectionFillEnabled => ResourceManager.GetString("SectionFillEnabled", resourceCulture)!;
+        public static string SectionFillColorLabel => ResourceManager.GetString("SectionFillColorLabel", resourceCulture)!;
+        public static string SectionFillAlpha => ResourceManager.GetString("SectionFillAlpha", resourceCulture)!;
+        public static string SectionPatternGroup => ResourceManager.GetString("SectionPatternGroup", resourceCulture)!;
+        public static string SectionPatternEnabled => ResourceManager.GetString("SectionPatternEnabled", resourceCulture)!;
+        public static string SectionPatternStyle => ResourceManager.GetString("SectionPatternStyle", resourceCulture)!;
+        public static string SectionPatternColor => ResourceManager.GetString("SectionPatternColor", resourceCulture)!;
+        public static string SectionHatchCheckerboard => ResourceManager.GetString("SectionHatchCheckerboard", resourceCulture)!;
         public static string SelectionEntity => ResourceManager.GetString("SelectionEntity", resourceCulture)!;
         public static string SelectionGeometry => ResourceManager.GetString("SelectionGeometry", resourceCulture)!;
         public static string SelectionFace => ResourceManager.GetString("SelectionFace", resourceCulture)!;
@@ -120,9 +142,6 @@ namespace Cadoryx.Lang.Strings {
         public static string SectionFillColor => ResourceManager.GetString("SectionFillColor", resourceCulture)!;
         public static string SectionHatchPattern => ResourceManager.GetString("SectionHatchPattern", resourceCulture)!;
         public static string SectionCapHint => ResourceManager.GetString("SectionCapHint", resourceCulture)!;
-        public static string SectionFillNone => ResourceManager.GetString("SectionFillNone", resourceCulture)!;
-        public static string SectionFillSolid => ResourceManager.GetString("SectionFillSolid", resourceCulture)!;
-        public static string SectionFillHatch => ResourceManager.GetString("SectionFillHatch", resourceCulture)!;
         public static string SectionHatchDiagonal45 => ResourceManager.GetString("SectionHatchDiagonal45", resourceCulture)!;
         public static string SectionHatchDiagonal135 => ResourceManager.GetString("SectionHatchDiagonal135", resourceCulture)!;
         public static string SectionHatchCrossDiagonal => ResourceManager.GetString("SectionHatchCrossDiagonal", resourceCulture)!;
@@ -703,15 +722,6 @@ namespace Cadoryx.Lang.Strings {
         public static string DefaultProjection {
             get {
                 return ResourceManager.GetString("DefaultProjection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Default selection mode 的本地化字符串。
-        /// </summary>
-        public static string DefaultSelectionMode {
-            get {
-                return ResourceManager.GetString("DefaultSelectionMode", resourceCulture);
             }
         }
         
@@ -2316,15 +2326,6 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
-        ///   查找类似 Multiple selection 的本地化字符串。
-        /// </summary>
-        public static string MultipleSelection {
-            get {
-                return ResourceManager.GetString("MultipleSelection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 Name 的本地化字符串。
         /// </summary>
         public static string Name {
@@ -3221,15 +3222,6 @@ namespace Cadoryx.Lang.Strings {
         public static string ShowViewCube {
             get {
                 return ResourceManager.GetString("ShowViewCube", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Single selection 的本地化字符串。
-        /// </summary>
-        public static string SingleSelection {
-            get {
-                return ResourceManager.GetString("SingleSelection", resourceCulture);
             }
         }
         

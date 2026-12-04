@@ -8,8 +8,12 @@ public sealed partial class OcctViewport
 {
     private SectionView currentSection=new();
     private bool reviewSectionInteraction,reviewMeasurementInteraction;
-    private SectionDragProjection? sectionDrag;
-    public event EventHandler<double>? SectionOffsetRequested;
+    private sealed record SectionGizmoDrag(TransformGizmoPart Part,GizmoRay Start,SectionPlaneRequest Initial,Vector3d Center,GizmoFrame Frame);
+    private SectionGizmoDrag? sectionDrag;
+    /// <summary>The active plane as its gizmo is dragged; on a cancelled drag, the plane it started from.</summary>
+    public event EventHandler<SectionPlaneRequest>? SectionPlaneRequested;
+    /// <summary>A press on the sheet of another section plane, which should become the active one.</summary>
+    public event EventHandler<SectionAxis>? SectionPlanePicked;
     private bool highlightWhileHover=true;
     private CadSelectionLevel reviewSelectionLevel;
     public bool HighlightWhileHover=>highlightWhileHover;
@@ -57,26 +61,50 @@ public sealed partial class OcctViewport
         if(wasBinding!=UsesMeasurementBinding)RefreshExactPresentations();
         ApplySelectionKinds();viewer.ClearSelection();
     }
+    private GizmoRay SectionRay(int x,int y)
+    {
+        var ray=viewer.GetPickRay(x,y);
+        return new(new(ray.Origin.X,ray.Origin.Y,ray.Origin.Z),new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z));
+    }
+    /// <summary>
+    /// A press on the active plane's gizmo starts moving or turning the plane; a press on another plane's sheet makes that plane active.
+    /// A press on the active plane's own sheet goes on to the model, so bodies can still be picked through it.
+    /// </summary>
     private bool TryStartReviewSection(int x,int y)
     {
-        if(!currentSection.Enabled||sectionGripPoint is not {} center)return false;
-        var grip=WorldToScreen(center);
-        if(Math.Pow(x-grip.X,2)+Math.Pow(y-grip.Y,2)>14*14)return false;
-        var normal=currentSection.Axis switch
-        {SectionAxis.X=>new Vector3d(1,0,0),SectionAxis.Y=>new(0,1,0),_=>Vector3d.UnitZ};
-        var origin=WorldToScreen(center);var tip=WorldToScreen(center+normal*10);
-        double dx=(tip.X-origin.X)/10.0,dy=(tip.Y-origin.Y)/10.0;
-        if(dx*dx+dy*dy<.04)
+        if(currentSection.Enabled&&sectionGizmo is {} gizmo&&gizmo.Hit(x,y) is {} part)
         {
-            // A plane viewed head-on has no projected normal. Vertical dragging uses
-            // the camera's world scale instead of an unstable division by zero.
-            var up=WorldToScreen(center+CaptureCamera().Up.Normalized()*10);
-            dx=0;dy=-Math.Max(.01,Math.Sqrt(Math.Pow(up.X-origin.X,2)+Math.Pow(up.Y-origin.Y,2))/10);
+            gizmo.SetHovered(part);viewer.Redraw();
+            var center=new Vector3d(gizmo.Center.X,gizmo.Center.Y,gizmo.Center.Z);
+            sectionDrag=new(part,SectionRay(x,y),new(currentSection.Axis,currentSection.UnitNormal,currentSection.OffsetMm),center,gizmo.Frame);
+            return true;
         }
-        sectionDrag=new(x,y,currentSection.OffsetMm,dx,dy);return true;
+        if(PickSectionSheet(x,y) is {} axis&&axis!=currentSection.Axis){SectionPlanePicked?.Invoke(this,axis);return true;}
+        return false;
     }
+    /// <summary>The arrow and the ball move the plane along its normal; an arc turns it about that in-plane axis through the gizmo's center.</summary>
     private void MoveReviewSection(int x,int y)
     {
-        if(sectionDrag is {} drag)SectionOffsetRequested?.Invoke(this,drag.OffsetAt(x,y));
+        if(sectionDrag is not {} drag)return;
+        var ray=SectionRay(x,y);
+        SectionPlaneRequest next;
+        if(drag.Part.Mode==ViewerManipulatorMode.Rotation)
+        {
+            var axis=drag.Frame.Axis(drag.Part.Axis);
+            var (normal,offset)=SectionPlaneGeometry.Turn(drag.Initial.Normal,drag.Center,axis,TransformGizmoMath.RotationAngle(drag.Center,axis,drag.Start,ray));
+            next=drag.Initial with{Normal=normal,OffsetMm=offset};
+        }
+        else
+        {
+            var n=drag.Initial.Normal;
+            next=drag.Initial with{OffsetMm=drag.Initial.OffsetMm+TransformGizmoMath.AxisTranslation(drag.Center,n,drag.Start,ray).Dot(n)};
+        }
+        SectionPlaneRequested?.Invoke(this,next);
+    }
+    private bool UpdateSectionGizmoHover(int x,int y)
+    {
+        if(sectionGizmo is not {} gizmo||sectionDrag is not null)return false;
+        var part=gizmo.Hit(x,y);if(gizmo.Hovered==part)return false;
+        gizmo.SetHovered(part);return true;
     }
 }

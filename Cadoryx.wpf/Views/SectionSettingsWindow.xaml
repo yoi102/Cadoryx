@@ -1,0 +1,43 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.SectionSettingsWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters" xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SectionCapSettingsViewModel}"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}"
+ Title="{I18N {x:Static r:LangKeys.SectionSettingsTitle}}"
+ Width="440" SizeToContent="Height" ResizeMode="NoResize"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+ AutomationProperties.AutomationId="SectionSettingsWindow">
+ <!-- 2026-12-04: one fill for the cut faces of every section plane, set apart from the planes (the user's reference: a cutting plane options dialog). -->
+ <StackPanel Margin="16">
+  <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFillGroup}}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+  <CheckBox x:Name="FillEnabledCheck" Content="{I18N {x:Static r:LangKeys.SectionFillEnabled}}" IsChecked="{Binding FillEnabled}" Margin="0,0,0,8"/>
+  <Grid IsEnabled="{Binding FillEnabled}" Margin="0,0,0,16">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <TextBlock Text="{I18N {x:Static r:LangKeys.SectionFillColorLabel}}" VerticalAlignment="Center" Margin="0,0,12,8"/>
+   <mah:ColorPicker Grid.Column="1" x:Name="FillColorPicker" IsAlphaChannelVisible="False" Margin="0,0,0,8"
+                    SelectedColor="{Binding FillColor,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
+   <TextBlock Grid.Row="1" Text="{I18N {x:Static r:LangKeys.SectionFillAlpha}}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+   <mah:NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="FillAlphaInput" Minimum="0" Maximum="255" Interval="5" StringFormat="0" Value="{Binding Alpha}"/>
+  </Grid>
+  <TextBlock Text="{I18N {x:Static r:LangKeys.SectionPatternGroup}}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+  <CheckBox x:Name="PatternEnabledCheck" Content="{I18N {x:Static r:LangKeys.SectionPatternEnabled}}" IsChecked="{Binding PatternEnabled}" Margin="0,0,0,8"/>
+  <Grid IsEnabled="{Binding PatternEnabled}" Margin="0,0,0,16">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <TextBlock Text="{I18N {x:Static r:LangKeys.SectionPatternStyle}}" VerticalAlignment="Center" Margin="0,0,12,8"/>
+   <ComboBox Grid.Column="1" x:Name="PatternStyleCombo" ItemsSource="{Binding PatternChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+             SelectedValue="{Binding Pattern,Mode=TwoWay}" Margin="0,0,0,8"/>
+   <TextBlock Grid.Row="1" Text="{I18N {x:Static r:LangKeys.SectionPatternColor}}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+   <mah:ColorPicker Grid.Row="1" Grid.Column="1" x:Name="PatternColorPicker" IsAlphaChannelVisible="False"
+                    SelectedColor="{Binding PatternColor,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
+  </Grid>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button x:Name="OkButton" Content="{I18N {x:Static r:LangKeys.Ok}}" IsDefault="True" Click="Ok_Click" MinWidth="80" Margin="0,0,8,0"/>
+   <Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Close}}" IsCancel="True" Click="Close_Click" MinWidth="80" Margin="0,0,8,0"/>
+   <Button x:Name="ApplyButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Command="{Binding ApplyCommand}" MinWidth="80"/>
+  </StackPanel>
+ </StackPanel>
+</mah:MetroWindow>

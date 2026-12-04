@@ -48,14 +48,4 @@ public sealed class BodyGizmoPlacementTests
         Assert.Equal(occurrence.WorldTransform,Assert.Single(loaded.Snapshot.EnumerateOccurrences()).WorldTransform);
         await Assert.ThrowsAsync<CadValidationException>(()=>session.ExecuteAsync(new MovePrimitiveBodyCommand(occurrence.Path,box.Id,box.Geometry.Revision,delta)));
     }
-
-    [Fact]
-    public void SectionDragUsesProjectedAxisAndIgnoresPerpendicularScreenMotion()
-    {
-        var drag=new SectionDragProjection(100,200,7,3,4);
-        Assert.Equal(17,drag.OffsetAt(130,240),9);
-        Assert.Equal(7,drag.OffsetAt(140,170),9);
-        Assert.Equal(7,new SectionDragProjection(0,0,7,0,0).OffsetAt(99,99));
-        Assert.Equal(12,new SectionDragProjection(0,0,7,0,-2).OffsetAt(0,-10));
-    }
 }

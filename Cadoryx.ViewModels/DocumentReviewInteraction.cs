@@ -19,11 +19,15 @@ public partial class DocumentReviewViewModel
     public string ViewportReviewHint=>IsViewportSection?R("ViewportSectionHint"):PointMeasurementHint();
     public double SectionMinimum=>SectionRange().Min;
     public double SectionMaximum=>SectionRange().Max;
-    private (double Min,double Max) SectionRange()
+    /// <summary>The active plane's unit normal: its axis until its gizmo turns it.</summary>
+    private Cadoryx.Db.Vector3d ActiveSectionNormal=>ActiveSectionPlane?.Normal is {} n?n.Normalized():SectionPlaneGeometry.BaseNormal(SectionAxis);
+    private (double Min,double Max) SectionRange()=>RangeAlong(ActiveSectionNormal);
+    private (double Min,double Max) AxisRange(SectionAxis axis)=>RangeAlong(SectionPlaneGeometry.BaseNormal(axis));
+    /// <summary>The offsets n·p of the model's box along the normal, with a 5% margin.</summary>
+    private (double Min,double Max) RangeAlong(Cadoryx.Db.Vector3d normal)
     {
         if(SceneEnvelope.Measure(Filter(document.Scene).Items) is not {} bounds)return (-100,100);
-        var (min,max)=SectionAxis switch
-        {SectionAxis.X=>(bounds.Min.X,bounds.Max.X),SectionAxis.Y=>(bounds.Min.Y,bounds.Max.Y),_=>(bounds.Min.Z,bounds.Max.Z)};
+        var (min,max)=SectionPlaneGeometry.Range(bounds,normal);
         double margin=Math.Max((max-min)*.05,.01);
         return (Math.Max(-1e9,min-margin),Math.Min(1e9,max+margin));
     }
@@ -64,11 +68,6 @@ public partial class DocumentReviewViewModel
     {
         OnPropertyChanged(nameof(SectionMinimum));OnPropertyChanged(nameof(SectionMaximum));
         if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();
-    }
-    public void MoveViewportSection(double offset)
-    {
-        if(!IsViewportSection||ActiveSectionPlane is null||!double.IsFinite(offset))return;
-        SectionOffsetMm=Math.Clamp(offset,SectionMinimum,SectionMaximum);
     }
     /// <summary>Ordinary viewport clicks select one body, then a second body for exact minimum distance.</summary>
     public async Task AcceptViewportMeasurementAsync(IReadOnlyList<SelectionTarget> picked)

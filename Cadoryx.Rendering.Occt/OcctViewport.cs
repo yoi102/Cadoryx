@@ -76,8 +76,9 @@ public sealed partial class OcctViewport : ICadViewport
         if(sections.Count>3||sections.Select(section=>section.Axis).Distinct().Count()!=sections.Count)
             throw CadMessage.Failure("Ui.OneSectionPlanePerAxis","Use at most one section plane per X/Y/Z axis.");
         active.Validate();
+        double modelSize=SceneEnvelope.Measure(entries.Values.Select(entry=>entry.Item)) is {} extent?(extent.Max-extent.Min).Length:100;
         var desired=sections.SelectMany(section=>section.Planes().Select(plane=>
-            (Equation:new ViewerPlaneEquation(plane.Normal.X,plane.Normal.Y,plane.Normal.Z,plane.D),Cap:SectionCapping(section)))).ToArray();
+            (Equation:new ViewerPlaneEquation(plane.Normal.X,plane.Normal.Y,plane.Normal.Z,plane.D),Cap:SectionCapping(section,modelSize)))).ToArray();
         // Allocate application state before any native mutation; publishing it is one reference assignment.
         var nextCaps=desired.Select(value=>value.Cap).ToList();
         var nextVisibleSections=sections.ToArray();
@@ -803,8 +804,6 @@ public sealed partial class OcctViewport : ICadViewport
     public void SetNavigation(double orbitSensitivity,bool invertOrbitVertical,bool invertZoom)
     {viewer.Input.OrbitSensitivity=Math.Clamp(orbitSensitivity,0.1,5);viewer.Input.InvertOrbitVertical=invertOrbitVertical;viewer.Input.InvertZoom=invertZoom;}
     public (double OrbitSensitivity,bool InvertOrbitVertical,bool InvertZoom) Navigation=>(viewer.Input.OrbitSensitivity,viewer.Input.InvertOrbitVertical,viewer.Input.InvertZoom);
-    /// <summary>A plain click adds a body to the selection or takes it out again, as Ctrl+click does; Esc clears.</summary>
-    public bool ClickTogglesSelection {get;set;}
     public void PointerExited()
     {
         ResetMeasurementCapture();
@@ -954,7 +953,7 @@ public sealed partial class OcctViewport : ICadViewport
         if(cubeClick){viewer.MoveTo(x,y);UpdateCubeHover(x,y);return;}
         if(constructing&&(buttons&6)==0){ConstructionPointer?.Invoke(this,(x,y,false));UpdateCubeHover(x,y);return;}
         if(Math.Abs(x-pressX)>2||Math.Abs(y-pressY)>2)selectionClick=false;
-        if(buttons==0&&UpdateHandleHover(x,y))viewer.Redraw();
+        if(buttons==0&&(UpdateHandleHover(x,y)|UpdateSectionGizmoHover(x,y)))viewer.Redraw();
         var navigationButtons=buttons&pressedButtons;
         if(highlightWhileHover||navigationButtons!=0)
             viewer.Input.PointerMoved(x,y,(ViewerPointerButtons)navigationButtons,(ViewerModifierKeys)modifiers);
@@ -1102,7 +1101,7 @@ public sealed partial class OcctViewport : ICadViewport
         }
         var hit=entries.Where(e=>selected.Contains(e.Value.Presentation)).Select(e=>e.Key).ToHashSet();
         var keys=new HashSet<(OccurrencePath,BodyId)>(highlighted);
-        if(ClickTogglesSelection&&modifiers==0)modifiers=rectangleSelection?1:2; // A window adds what it encloses.
+        // A plain click or window replaces the selection; Ctrl toggles, Alt removes and Shift adds (2026-12-04: no setting changes this).
         if((modifiers&2)!=0)keys.SymmetricExceptWith(hit);
         else if((modifiers&4)!=0)keys.ExceptWith(hit);
         else if((modifiers&1)!=0)keys.UnionWith(hit);
@@ -1113,7 +1112,7 @@ public sealed partial class OcctViewport : ICadViewport
     public void CancelInput()
     {
         ResetMeasurementCapture();
-        if(sectionDrag is {} drag){sectionDrag=null;SectionOffsetRequested?.Invoke(this,drag.InitialOffset);}
+        if(sectionDrag is {} drag){sectionDrag=null;SectionPlaneRequested?.Invoke(this,drag.Initial);}
         bool rectangleShown=ClearSelectionRectangle();
         FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
@@ -1175,7 +1174,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();
-        RunCleanup(ClearSectionOverlays,ref failure);
+        RunCleanup(ClearSectionOverlays,ref failure);RunCleanup(ClearSectionGizmo,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
         RunCleanup(ClearControlPointOverlays,ref failure);
         RunCleanup(ClearSketchOverlays,ref failure);

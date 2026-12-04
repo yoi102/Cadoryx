@@ -16,6 +16,8 @@ public partial class DocumentReviewView
     private void Detach(){if(review is not null)review.PropertyChanged-=OnReviewChanged;review=null;}
     private void OnReviewChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
     {if(e.PropertyName==nameof(Cadoryx.ViewModels.DocumentReviewViewModel.IsViewportSection))ShowSectionMode();}
+    private void OnSectionSettingsClicked(object sender,System.Windows.RoutedEventArgs e)
+    {if(review is {} current)SectionSettingsWindow.Show(current,System.Windows.Window.GetWindow(this));}
     private void ShowSectionMode()
     {
         if(review?.IsViewportSection!=true)return;
