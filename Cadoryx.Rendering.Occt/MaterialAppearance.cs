@@ -16,14 +16,17 @@ public sealed partial class OcctViewport
         {
             // A viewport-only override. SetAppearance also handles XDE subshape
             // drawers; it keeps source visibility and never edits document assets.
-            // Keep the translucent body readable against the viewport gradient.
             // Alpha is opacity: the previous .22 made most surfaces disappear.
-            var material=new ViewerReviewMaterial(selected ? new(1,.3,.03) : new(.32,.5,.66))
-                {Alpha=selected ? .82 : .6,Roughness=.75};
+            // Bodies and faces keep the colours they show when shaded, see-through (2026-12-04, "X 线的模式、怎么会统一一个
+            // 颜色了？不应该是原本的颜色吗"; every body was drawn in one blue): the body's or a source face style's colour, or
+            // an authored material's. A selected body is orange, as when shaded.
+            bool keep=!selected&&item.MaterialAppearance is null;
+            var color=selected?new ViewerColor(1,.3,.03):item.MaterialAppearance is {} authored?Material(authored.Front).Color:new ViewerColor(1,1,1);
+            var material=new ViewerReviewMaterial(color){Alpha=selected ? .82 : .6,Roughness=.75};
             viewer.Rendering.SetAppearance(presentation,new ViewerAppearanceProfile
             {
                 Front=material,Back=material,Shading=ViewerShading.Phong,
-                Culling=ViewerFaceCulling.DoubleSided,AlphaMode=ViewerAlphaMode.Blend
+                Culling=ViewerFaceCulling.DoubleSided,AlphaMode=ViewerAlphaMode.Blend,KeepColors=keep
             });
             return;
         }

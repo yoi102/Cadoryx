@@ -168,6 +168,11 @@ public sealed record ViewerAppearanceProfile
     public ViewerAlphaMode AlphaMode { get; init; } = ViewerAlphaMode.Opaque;
     public double AlphaCutoff { get; init; } = .5;
     public ViewerTextureMapping Mapping { get; init; } = new();
+    /// <summary>
+    /// Every drawer keeps the colour it showed before the override (the body's, a face's source style); the materials give only
+    /// alpha and finish. Without a texture and without distinct sides.
+    /// </summary>
+    public bool KeepColors { get; init; }
 }
 
 public sealed record ViewerAppearanceSnapshot(ViewerAppearanceProfile Profile, ViewerTexture? Texture);

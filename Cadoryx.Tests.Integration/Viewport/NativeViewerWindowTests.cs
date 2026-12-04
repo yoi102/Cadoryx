@@ -65,6 +65,80 @@ public sealed class NativeViewerWindowTests
     }
 
     /// <summary>
+    /// 2026-12-04 ("X 线的模式、怎么会统一一个颜色了？不应该是原本的颜色吗"): X-ray drew every body in one blue. A see-through
+    /// appearance that keeps colours leaves the body and a coloured face their own colours and gives only alpha and finish; going
+    /// through a one-colour appearance (a selected body's orange) and back still finds the colours they had before any override.
+    /// </summary>
+    [Fact]
+    public void ASeeThroughAppearanceKeepsTheBodyAndFaceColours()
+    {
+        _ = NativeRuntime.Info;
+        nint hwnd = CreateHiddenWindow();
+        try
+        {
+            using var viewer = NativeViewer.Create(hwnd);
+            using var maker = new global::OCCT.BRepPrimAPI_MakeBox(10, 10, 10);
+            using var box = maker.Shape();
+            var presentation = viewer.DisplayInMode(box, ViewerDisplayMode.Shaded, new ViewerEdgeStyle(new(0.01, 0.02, 0.03), 1.0));
+            presentation.SetColor(new(0.8, 0.2, 0.1));
+            var faces = box.GetFaces();
+            try { presentation.SetSubshapeColor(faces[0], new(0.1, 0.7, 0.2)); }
+            finally { foreach (var face in faces) face.Dispose(); }
+
+            static (double R, double G, double B, double Transparency) Fill(global::OCCT.Handle_Prs3d_Drawer drawer)
+            {
+                using var shading = drawer.ShadingAspect();
+                using var fill = shading.Aspect();
+                using var color = fill.InteriorColor();
+                using var material = fill.FrontMaterial();
+                return (color.Red(), color.Green(), color.Blue(), material.Transparency());
+            }
+            void Expect((double R, double G, double B) body, (double R, double G, double B) face, double transparency)
+            {
+                using (var root = presentation.Native.Attributes())
+                {
+                    var f = Fill(root);
+                    Assert.Equal(body.R, f.R, 3); Assert.Equal(body.G, f.G, 3); Assert.Equal(body.B, f.B, 3); Assert.Equal(transparency, f.Transparency, 3);
+                }
+                int coloured = 0;
+                using var map = presentation.Native.CustomAspectsMap();
+                using var keys = map.KeysSnapshot();
+                for (int i = 1; i <= keys.Length(); i++)
+                {
+                    using var key = keys.Value(i);
+                    using var custom = map.Find(key);
+                    if (!custom.HasOwnShadingAspect()) continue;
+                    using var drawer = custom.Share().AsPrs3d_Drawer();
+                    var f = Fill(drawer);
+                    Assert.Equal(face.R, f.R, 3); Assert.Equal(face.G, f.G, 3); Assert.Equal(face.B, f.B, 3); Assert.Equal(transparency, f.Transparency, 3);
+                    coloured++;
+                }
+                Assert.True(coloured > 0, "The coloured face must have a fill of its own.");
+            }
+
+            var glass = new ViewerReviewMaterial(new(1, 1, 1)) { Alpha = .6, Roughness = .75 };
+            var keep = new ViewerAppearanceProfile
+            {
+                Front = glass, Back = glass, Culling = ViewerFaceCulling.DoubleSided, AlphaMode = ViewerAlphaMode.Blend, KeepColors = true
+            };
+            viewer.Rendering.SetAppearance(presentation, keep);
+            viewer.Redraw();
+            Expect((0.8, 0.2, 0.1), (0.1, 0.7, 0.2), 0.4);
+
+            var orange = new ViewerReviewMaterial(new(1, .3, .03)) { Alpha = .82, Roughness = .75 };
+            viewer.Rendering.SetAppearance(presentation, keep with { Front = orange, Back = orange, KeepColors = false });
+            Expect((1, .3, .03), (1, .3, .03), 0.18);
+            viewer.Rendering.SetAppearance(presentation, keep);
+            Expect((0.8, 0.2, 0.1), (0.1, 0.7, 0.2), 0.4);
+            viewer.Rendering.ResetAppearance(presentation);
+            Expect((0.8, 0.2, 0.1), (0.1, 0.7, 0.2), 0);
+            Assert.Throws<ArgumentException>(() => viewer.Rendering.SetAppearance(presentation, keep with { DistinguishSides = true }));
+            Assert.Equal(ViewerRenderingHealth.Healthy, viewer.GetRenderingHealth());
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+
+    /// <summary>
     /// 2026-12-03 ("加上边线"): shaded bodies draw their edges as thin dark lines, without the seam of a round face.
     /// Colouring the body or one of its faces coloured the edges with it (OCCT sets a drawer's face boundary colour
     /// along with its face colour), so they showed in the body's colour.

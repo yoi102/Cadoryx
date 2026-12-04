@@ -420,6 +420,7 @@ public sealed class ViewerRendering
         Require(Enum.IsDefined(p.Culling), "Invalid face-culling policy.");
         Require(Enum.IsDefined(p.AlphaMode), "Invalid alpha interpretation.");
         Range(p.AlphaCutoff, 0, 1, "Invalid alpha cutoff.");
+        Require(!p.KeepColors || (texture is null && !p.DistinguishSides), "Kept colours take neither a texture nor distinct sides.");
         appearances.TryGetValue(presentation, out var previous);
         var aspects = previous?.Aspects ?? CaptureAspects(presentation);
         var set = texture is null ? null : MakeTextureSet(presentation, p.Mapping, texture.Native);
@@ -428,7 +429,15 @@ public sealed class ViewerRendering
         {
             using var front = Material(p.Front);
             using var back = Material(p.Back);
-            foreach (var a in aspects) overrides.Add(MakeOverride(a.Drawer, p, front, back, set));
+            foreach (var a in aspects)
+            {
+                if (!p.KeepColors) { overrides.Add(MakeOverride(a.Drawer, p, front, back, set)); continue; }
+                var color = KeptColor(aspects, a);
+                var kept = p with { Front = p.Front with { Color = color }, Back = p.Back with { Color = color } };
+                using var keptFront = Material(kept.Front);
+                using var keptBack = Material(kept.Back);
+                overrides.Add(MakeOverride(a.Drawer, kept, keptFront, keptBack, set));
+            }
         }
         catch { foreach (var o in overrides) o?.Dispose(); set?.Dispose(); throw; }
         var old = aspects.Select(a => a.Override).ToArray();
@@ -489,6 +498,22 @@ public sealed class ViewerRendering
             Add(colored.Share().AsPrs3d_Drawer());
         }
         return result;
+    }
+
+    // The colour a drawer showed before any override: its own captured fill, or the root drawer's, which a drawer without one
+    // inherits (the root comes first and has its own once the body is coloured).
+    private static ViewerColor KeptColor(List<AspectEntry> aspects, AspectEntry a)
+    {
+        if ((a.Original ?? aspects[0].Original) is { } original) return ColorOf(original);
+        using var current = a.Drawer.ShadingAspect();
+        return ColorOf(current);
+    }
+
+    private static ViewerColor ColorOf(Handle_Prs3d_ShadingAspect shading)
+    {
+        using var fill = shading.Aspect();
+        using var color = fill.InteriorColor();
+        return new(color.Red(), color.Green(), color.Blue());
     }
 
     private static Graphic3d_MaterialAspect Material(ViewerReviewMaterial m)
