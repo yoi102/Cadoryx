@@ -1,0 +1,21 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.TextPromptWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:TextPromptViewModel, IsDesignTimeCreatable=False}"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}"
+ Title="{Binding Title}"
+ Width="380" SizeToContent="Height" ResizeMode="NoResize"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+ AutomationProperties.AutomationId="TextPromptWindow">
+ <!-- 2026-12-04: the text of a markup note. Enter accepts (the button is the default one), Esc cancels. -->
+ <StackPanel Margin="16">
+  <TextBox x:Name="NoteInput" Text="{Binding Text,UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding MaximumLength}"
+           AutomationProperties.AutomationId="TextPromptInput" AutomationProperties.Name="{Binding Title}" Margin="0,0,0,16"/>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button x:Name="OkButton" Content="{I18N {x:Static r:LangKeys.Ok}}" IsDefault="True" IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="80" Margin="0,0,8,0"/>
+   <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" IsCancel="True" MinWidth="80"/>
+  </StackPanel>
+ </StackPanel>
+</mah:MetroWindow>

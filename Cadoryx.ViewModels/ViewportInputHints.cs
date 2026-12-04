@@ -20,6 +20,11 @@ public static class ViewportInputHints
         bool modal=true;
         // What the left button does, by the mode that takes it first in the view.
         if(document.IsZoomWindowPending){hints.Add(new(Strings.HintLeftDrag,Strings.HintZoomWindow));hints.Add(new("Esc",Strings.HintCancel));}
+        else if(document.Markup.Tool is {} markup)
+        {
+            hints.Add(markup==Cadoryx.Rendering.ViewMarkupKind.Text?new(left,Strings.HintPlaceNote):new(Strings.HintLeftDrag,Strings.HintDrawMark));
+            hints.Add(new("Esc",Strings.HintEnd));
+        }
         else if(document.IsModelPickPending||document.IsSketchFacePickPending||document.IsDrawingDatumPickPending)
         {hints.Add(new(left,Strings.HintPickFaceOrEdge));hints.Add(new("Esc",Strings.HintCancel));}
         else if(document.Review.IsViewportMeasurement){hints.Add(new(left,Strings.HintPickPoint));hints.Add(new("Esc",Strings.HintEnd));}

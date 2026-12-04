@@ -665,6 +665,8 @@ public sealed partial class NativeViewer : IDisposable
         clipPlanes.Clear();
         foreach (var dimension in dimensions) dimension.MarkRemoved();
         dimensions.Clear();
+        foreach (var text in texts) { text.IsRemoved = true; Run(text.Interactive.Dispose); Run(text.Native.Dispose); }
+        texts.Clear();
         foreach (var presentation in presentations) { presentation.MarkRemoved(); Run(presentation.Native.Dispose); }
         presentations.Clear();
         foreach (var source in sources) source.MarkRemoved();

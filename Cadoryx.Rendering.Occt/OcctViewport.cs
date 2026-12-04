@@ -964,6 +964,7 @@ public sealed partial class OcctViewport : ICadViewport
     {
         lastX=x;lastY=y;
         if(zoomWindowDrag){UpdateZoomRectangle(x,y);return;}
+        if(markupDrag){MoveMarkup(x,y);return;}
         if(sectionDrag is not null){MoveReviewSection(x,y);return;}
         if(dragOccurrence is not null){MoveOccurrenceHandle(x,y);return;}
         if(draggingSolidHandle is not null){MoveSolidHandle(x,y);return;}
@@ -985,13 +986,15 @@ public sealed partial class OcctViewport : ICadViewport
         NavigationStarted?.Invoke(this,EventArgs.Empty);
         if(ClearSelectionRectangle())viewer.Redraw();
         lastX=x;lastY=y;pressedButtons|=1<<button;
-        if(zoomWindowDrag)return; // Another button pressed while the zoom window is dragged does nothing.
+        if(zoomWindowDrag||markupDrag)return; // Another button pressed while the zoom window or a mark is dragged does nothing.
         selectionDragAllowed=button==0&&pressedButtons==1;
         if(button==0&&viewer.HitViewCubeControl(x,y) is not null)
         {cubeClick=true;pressX=x;pressY=y;selectionClick=true;return;}
         // An armed zoom window takes the left drag before the handles, the tools and the selection do.
         if(button==0&&zoomWindow&&pressedButtons==1)
         {zoomWindowDrag=true;pressX=x;pressY=y;selectionClick=false;return;}
+        // A markup tool draws with the left button, likewise before the handles, the tools and the selection.
+        if(button==0&&pressedButtons==1&&TryStartMarkup(x,y))return;
         if(button==0&&reviewSectionInteraction&&modifiers==0&&TryStartReviewSection(x,y))
         {selectionClick=false;return;}
         // A size ball under the mouse, then a gizmo part, then the ball's wider catch area (see HandleAt).
@@ -1020,6 +1023,7 @@ public sealed partial class OcctViewport : ICadViewport
             {zoomWindow=false;ZoomWindowCompleted?.Invoke(this,CaptureWindowTarget(pressX,pressY,x,y));}
             return;
         }
+        if(button==0&&markupDrag){FinishMarkup(x,y);return;}
         if(button==0&&sectionDrag is not null){MoveReviewSection(x,y);sectionDrag=null;return;}
         if(button==0&&dragOccurrence is not null)
         {MoveOccurrenceHandle(x,y);FinishOccurrenceHandle(true);return;}
@@ -1151,7 +1155,7 @@ public sealed partial class OcctViewport : ICadViewport
         FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
         var released=(pressedButtons&4)!=0?ViewerPointerButton.Right:ViewerPointerButton.Middle;
-        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;navigation=null;
+        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;navigation=null;CancelMarkupDrag();
         // preview.26 clears any pressed button on release. Neither navigation button selects.
         viewer.Input.PointerReleased(released,lastX,lastY);
         if(rectangleShown)viewer.Redraw();
@@ -1211,6 +1215,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(ClearMeasurementOverlays,ref failure);
         RunCleanup(ClearControlPointOverlays,ref failure);
         RunCleanup(ClearSketchOverlays,ref failure);
+        RunCleanup(()=>{ClearMarkups(markupPreview);ClearMarkups(markupLines);ClearMarkupTexts();},ref failure);
         RunCleanup(ResetMeasurementCapture,ref failure);
         DisposeOwnedResource(preview,ref failure);preview=null;DisposeOwnedResource(previewShape,ref failure);previewShape=null;
         DisposeOwnedResource(constructionGhost,ref failure);constructionGhost=null;DisposeOwnedResource(constructionShape,ref failure);constructionShape=null;

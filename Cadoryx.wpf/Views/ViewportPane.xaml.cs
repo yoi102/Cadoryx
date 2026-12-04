@@ -134,6 +134,7 @@ public partial class ViewportPane
         vm.ModelPickRequested+=OnDatumPickRequested;
         vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
+        vm.Markup.Changed+=OnMarkupChanged;vm.Markup.ToolRequested+=OnMarkupToolRequested;vm.Markup.SheetViewRequested+=OnMarkupSheetView;
         HostPanel.Children.Add(host);
     }
     private void OnReady(object? sender,EventArgs e)
@@ -155,6 +156,7 @@ public partial class ViewportPane
         viewport.ConstructionPressed+=OnConstructionPressed;
         viewport.NavigationStarted+=OnNavigationStarted;
         viewport.ZoomWindowCompleted+=OnZoomWindowCompleted;
+        viewport.MarkupDrawn+=OnMarkupDrawn;viewport.MarkupTextRequested+=OnMarkupTextRequested;Guard(ApplyMarkup);
         viewport.ViewCubeOrientationRequested+=OnCubeOrientation;
         viewport.ViewCubeTurnRequested+=OnCubeTurn;
         viewport.SolidHandleChanged+=OnSolidHandleChanged;
@@ -207,6 +209,7 @@ public partial class ViewportPane
             Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
+            Retire(()=>vm.Markup.Changed-=OnMarkupChanged);Retire(()=>vm.Markup.ToolRequested-=OnMarkupToolRequested);Retire(()=>vm.Markup.SheetViewRequested-=OnMarkupSheetView);
             Retire(()=>vm.SceneChanged-=OnScene);
             Retire(()=>vm.PreviewChanged-=OnPreview);
             Retire(()=>vm.FitRequested-=OnFit);Retire(()=>vm.RevealRequested-=OnReveal);
@@ -235,6 +238,7 @@ public partial class ViewportPane
             Retire(()=>viewport.ConstructionPressed-=OnConstructionPressed);
             Retire(()=>viewport.NavigationStarted-=OnNavigationStarted);
             Retire(()=>viewport.ZoomWindowCompleted-=OnZoomWindowCompleted);
+            Retire(()=>viewport.MarkupDrawn-=OnMarkupDrawn);Retire(()=>viewport.MarkupTextRequested-=OnMarkupTextRequested);
             Retire(()=>viewport.ViewCubeOrientationRequested-=OnCubeOrientation);
             Retire(()=>viewport.ViewCubeTurnRequested-=OnCubeTurn);
             Retire(()=>viewport.SolidHandleChanged-=OnSolidHandleChanged);
@@ -863,6 +867,44 @@ public partial class ViewportPane
         Guard(()=>StartCameraAnimation(target));
         document?.EndZoomWindow();
     }
+    // The red-line marks of the document's review (2026-12-04, after ODA Viewer's markups): every view shows them and draws with the
+    // tool; the view used last gives the sheet its camera and shows the sheet's view when asked.
+    private void OnMarkupChanged(object? sender,EventArgs e)=>Guard(ApplyMarkup);
+    private void ApplyMarkup()
+    {
+        if(document is not {} vm||host?.Viewport is not {} viewport)return;
+        var sheet=vm.Markup.Sheet;var frame=sheet?.Frame;
+        // A font that has the interface language's characters, as the view cube's labels use.
+        var culture=CultureInfo.GetCultureInfo(main?.CurrentCultureLCID??CultureInfo.CurrentUICulture.LCID);
+        viewport.MarkupFont=culture.TwoLetterISOLanguageName switch{"ja"=>"Yu Gothic UI",_=>"Microsoft YaHei"};
+        viewport.SetMarkups(frame,sheet is null?[]:sheet.Shapes);
+        viewport.SetMarkupTool(frame is null?null:vm.Markup.Tool,frame);
+    }
+    private void OnMarkupToolRequested(object? sender,ViewMarkupKind kind)
+    {if(IsActive&&document is {} vm&&host?.Viewport is {} viewport)Guard(()=>vm.Markup.Begin(kind,viewport.CaptureCamera()));}
+    private void OnMarkupSheetView(object? sender,EventArgs e)
+    {
+        if(!IsActive||document?.Markup.Sheet is not {} sheet||host?.Viewport is not {} viewport)return;
+        // The sheet's direction, centre and scale; this view keeps its own shape and projection.
+        Guard(()=>StartCameraAnimation(viewport.CaptureCamera() with{Eye=sheet.Camera.Eye,Target=sheet.Camera.Target,Up=sheet.Camera.Up,Scale=sheet.Camera.Scale}));
+    }
+    private void OnMarkupDrawn(object? sender,ViewMarkupShape shape)
+    {
+        if(document is not {} vm)return;
+        try{vm.Markup.Add(shape);}catch(Exception error){vm.Report(error);}
+    }
+    /// <summary>Asks for the text of a note over the main window; tests replace it. Null or blank places no note.</summary>
+    internal static Func<Window?,string?> AskMarkupText {get;set;}=owner=>TextPromptWindow.Ask(owner,Strings.MarkupTextPrompt);
+    private void OnMarkupTextRequested(object? sender,Cadoryx.Db.Features.Point2d at)
+    {
+        if(document is not {} vm)return;
+        // After the click's own messages: a window opened inside the mouse release would take the capture mid-message.
+        Dispatcher.BeginInvoke(()=>
+        {
+            if(!ReferenceEquals(document,vm)||vm.Markup.Tool!=ViewMarkupKind.Text)return;
+            try{vm.Markup.AddText(at,AskMarkupText(Window.GetWindow(this)));}catch(Exception error){vm.Report(error);}
+        });
+    }
     // The picture shows the model as it is drawn, without the view cube and without the highlight under the mouse.
     private void SaveViewPicture(OcctViewport viewport,string path)
     {
@@ -1167,6 +1209,8 @@ public partial class ViewportPane
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
         // Esc with the zoom window armed only ends that; the selection and the tool stay.
         if(shortcut.Key==27&&document?.EndZoomWindow()==true){Guard(()=>host?.Viewport?.CancelInput());if(main is not null)main.StatusText=Strings.ZoomWindowCanceled;return;}
+        // Esc with a markup tool on ends the tool; the marks stay.
+        if(shortcut.Key==27&&document?.Markup.Tool is not null){Guard(()=>host?.Viewport?.CancelInput());document.Markup.EndTool();if(main is not null)main.StatusText=Strings.Ready;return;}
         if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
             Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}

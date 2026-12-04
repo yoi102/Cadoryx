@@ -51,6 +51,7 @@ public sealed partial class EditorBindingTests
         {"MainStatusBarView",typeof(MainWindowViewModel)},
         {"DocumentReviewView",typeof(DocumentReviewViewModel)},
         {"SectionSettingsWindow",typeof(SectionCapSettingsViewModel)},
+        {"TextPromptWindow",typeof(TextPromptViewModel)},
         {"Toolboxes/PropertiesToolboxView",typeof(PropertiesToolboxViewModel)},
         {"Toolboxes/ReviewToolboxView",typeof(ReviewToolboxViewModel)},
         {"Toolboxes/MessagesToolboxView",typeof(MessagesToolboxViewModel)},

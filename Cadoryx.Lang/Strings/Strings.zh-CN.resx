@@ -5595,4 +5595,39 @@
   <data name="MeasuredKindTorus" xml:space="preserve"><value>圆环面</value></data>
   <data name="MeasuredKindSurface" xml:space="preserve"><value>曲面</value></data>
   <data name="MeasuredArea" xml:space="preserve"><value>面积</value></data>
+  <data name="RibbonMarkup" xml:space="preserve"><value>批注</value></data>
+  <data name="MarkupRectangle" xml:space="preserve"><value>矩形</value></data>
+  <data name="MarkupCircle" xml:space="preserve"><value>圆</value></data>
+  <data name="MarkupCloud" xml:space="preserve"><value>云线</value></data>
+  <data name="MarkupFreehand" xml:space="preserve"><value>手绘</value></data>
+  <data name="MarkupText" xml:space="preserve"><value>文字</value></data>
+  <data name="MarkupUndo" xml:space="preserve"><value>撤销上一个</value></data>
+  <data name="MarkupClear" xml:space="preserve"><value>清除批注</value></data>
+  <data name="MarkupSave" xml:space="preserve"><value>保存批注</value></data>
+  <data name="MarkupLoad" xml:space="preserve"><value>载入批注</value></data>
+  <data name="MarkupSheetView" xml:space="preserve"><value>批注视图</value></data>
+  <data name="MarkupRectangleHint" xml:space="preserve"><value>在视图上拖出一个红色矩形；Esc 结束</value></data>
+  <data name="MarkupCircleHint" xml:space="preserve"><value>从圆心拖到圆周，画一个红色的圆；Esc 结束</value></data>
+  <data name="MarkupCloudHint" xml:space="preserve"><value>在视图上拖出一个红色云线框；Esc 结束</value></data>
+  <data name="MarkupFreehandHint" xml:space="preserve"><value>按住左键手绘一条红线；Esc 结束</value></data>
+  <data name="MarkupTextHint" xml:space="preserve"><value>点一下文字开始的位置，再输入文字；Esc 结束</value></data>
+  <data name="MarkupUndoHint" xml:space="preserve"><value>去掉最后画的一个批注</value></data>
+  <data name="MarkupClearHint" xml:space="preserve"><value>去掉全部批注</value></data>
+  <data name="MarkupSaveHint" xml:space="preserve"><value>把批注和画批注时的视图保存到文件；批注不随文档保存</value></data>
+  <data name="MarkupLoadHint" xml:space="preserve"><value>从文件载入批注，并转到画批注时的视图</value></data>
+  <data name="MarkupSheetViewHint" xml:space="preserve"><value>转到画批注时的视图</value></data>
+  <data name="MarkupFileFilter" xml:space="preserve"><value>Cadoryx 批注 (*.cadmarkup)|*.cadmarkup|所有文件 (*.*)|*.*</value></data>
+  <data name="MarkupSavedFormat" xml:space="preserve"><value>批注已保存：{0}</value></data>
+  <data name="MarkupLoadedFormat" xml:space="preserve"><value>已载入 {0} 个批注。</value></data>
+  <data name="MarkupNoView" xml:space="preserve"><value>没有打开的三维视图可以批注。</value></data>
+  <data name="MarkupEmpty" xml:space="preserve"><value>没有批注。</value></data>
+  <data name="MarkupNothingToSave" xml:space="preserve"><value>没有批注可以保存。</value></data>
+  <data name="MarkupNotAFile" xml:space="preserve"><value>这不是 Cadoryx 批注文件。</value></data>
+  <data name="MarkupUnknownVersion" xml:space="preserve"><value>这个批注文件来自其他版本，无法读取。</value></data>
+  <data name="MarkupInvalid" xml:space="preserve"><value>批注文件已损坏，或含有无法绘制的批注。</value></data>
+  <data name="MarkupTooMany" xml:space="preserve"><value>批注数量已达上限（500 个）。</value></data>
+  <data name="MarkupTextPrompt" xml:space="preserve"><value>批注文字</value></data>
+  <data name="MarkupCleared" xml:space="preserve"><value>批注已清除。</value></data>
+  <data name="HintDrawMark" xml:space="preserve"><value>画批注</value></data>
+  <data name="HintPlaceNote" xml:space="preserve"><value>放置文字</value></data>
 </root>

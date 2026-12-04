@@ -18,4 +18,8 @@ public interface ICadFileDialogs
     string? SaveAnyFile(string title,string name)=>null;
     /// <summary>A PNG, JPEG or BMP file name to write a picture of the 3D view to (the dialog asks before replacing a file), or null when cancelled.</summary>
     string? SaveViewImage(string name)=>null;
+    /// <summary>A file name to write the review's marks to (the dialog asks before replacing a file), or null when cancelled.</summary>
+    string? SaveMarkup(string name)=>null;
+    /// <summary>An existing file of marks to load, or null when cancelled.</summary>
+    string? OpenMarkup()=>null;
 }

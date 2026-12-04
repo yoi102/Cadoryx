@@ -1205,6 +1205,76 @@
                                 </Button>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <!-- 2026-12-04 (ODA Viewer's Markups: rectangle, circle, handle, cloud, text, save, load): red-line marks drawn over the
+                             3D view on a sheet that faces the view they were made in. A tool is a toggle that stays down while it draws. The
+                             marks belong to the session; Save and Load keep them in a file of their own. -->
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.RibbonMarkup}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding MarkupToolCommand}" CommandParameter="Rectangle"
+                                              IsChecked="{Binding ActiveDocument.Markup.Tool,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Rectangle,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="MarkupRectangle" ToolTip="{I18N {x:Static r:LangKeys.MarkupRectangleHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="RectangleOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupRectangle}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding MarkupToolCommand}" CommandParameter="Circle"
+                                              IsChecked="{Binding ActiveDocument.Markup.Tool,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Circle,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="MarkupCircle" ToolTip="{I18N {x:Static r:LangKeys.MarkupCircleHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CheckboxBlankCircleOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupCircle}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding MarkupToolCommand}" CommandParameter="Cloud"
+                                              IsChecked="{Binding ActiveDocument.Markup.Tool,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Cloud,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="MarkupCloud" ToolTip="{I18N {x:Static r:LangKeys.MarkupCloudHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="WeatherCloudy" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupCloud}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding MarkupToolCommand}" CommandParameter="Freehand"
+                                              IsChecked="{Binding ActiveDocument.Markup.Tool,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Freehand,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="MarkupFreehand" ToolTip="{I18N {x:Static r:LangKeys.MarkupFreehandHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SignatureFreehand" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupFreehand}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding MarkupToolCommand}" CommandParameter="Text"
+                                              IsChecked="{Binding ActiveDocument.Markup.Tool,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Text,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="MarkupText" ToolTip="{I18N {x:Static r:LangKeys.MarkupTextHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FormatText" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupText}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding MarkupSheetViewCommand}"
+                                            AutomationProperties.AutomationId="MarkupSheetViewButton" ToolTip="{I18N {x:Static r:LangKeys.MarkupSheetViewHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CrosshairsGps" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupSheetView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding MarkupUndoCommand}"
+                                            AutomationProperties.AutomationId="MarkupUndoButton" ToolTip="{I18N {x:Static r:LangKeys.MarkupUndoHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="UndoVariant" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupUndo}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding MarkupClearCommand}"
+                                            AutomationProperties.AutomationId="MarkupClearButton" ToolTip="{I18N {x:Static r:LangKeys.MarkupClearHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="DeleteSweepOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupClear}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding MarkupSaveCommand}"
+                                            AutomationProperties.AutomationId="MarkupSaveButton" ToolTip="{I18N {x:Static r:LangKeys.MarkupSaveHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="TrayArrowDown" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupSave}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding MarkupLoadCommand}"
+                                            AutomationProperties.AutomationId="MarkupLoadButton" ToolTip="{I18N {x:Static r:LangKeys.MarkupLoadHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="TrayArrowUp" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MarkupLoad}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

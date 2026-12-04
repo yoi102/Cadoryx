@@ -5617,4 +5617,39 @@
   <data name="MeasuredKindTorus" xml:space="preserve"><value>Toroidal face</value></data>
   <data name="MeasuredKindSurface" xml:space="preserve"><value>Curved face</value></data>
   <data name="MeasuredArea" xml:space="preserve"><value>Area</value></data>
+  <data name="RibbonMarkup" xml:space="preserve"><value>Markup</value></data>
+  <data name="MarkupRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="MarkupCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="MarkupCloud" xml:space="preserve"><value>Cloud</value></data>
+  <data name="MarkupFreehand" xml:space="preserve"><value>Free hand</value></data>
+  <data name="MarkupText" xml:space="preserve"><value>Note</value></data>
+  <data name="MarkupUndo" xml:space="preserve"><value>Remove last</value></data>
+  <data name="MarkupClear" xml:space="preserve"><value>Clear marks</value></data>
+  <data name="MarkupSave" xml:space="preserve"><value>Save marks</value></data>
+  <data name="MarkupLoad" xml:space="preserve"><value>Load marks</value></data>
+  <data name="MarkupSheetView" xml:space="preserve"><value>Markup view</value></data>
+  <data name="MarkupRectangleHint" xml:space="preserve"><value>Drag a red rectangle over the view; Esc ends the tool</value></data>
+  <data name="MarkupCircleHint" xml:space="preserve"><value>Drag from the centre of a red circle to its edge; Esc ends the tool</value></data>
+  <data name="MarkupCloudHint" xml:space="preserve"><value>Drag a red revision cloud over the view; Esc ends the tool</value></data>
+  <data name="MarkupFreehandHint" xml:space="preserve"><value>Draw a red line by hand with the left button held; Esc ends the tool</value></data>
+  <data name="MarkupTextHint" xml:space="preserve"><value>Click where the note starts and type it; Esc ends the tool</value></data>
+  <data name="MarkupUndoHint" xml:space="preserve"><value>Remove the mark made last</value></data>
+  <data name="MarkupClearHint" xml:space="preserve"><value>Remove every mark</value></data>
+  <data name="MarkupSaveHint" xml:space="preserve"><value>Save the marks and the view they were made in to a file; they are not saved with the document</value></data>
+  <data name="MarkupLoadHint" xml:space="preserve"><value>Load marks from a file and show the view they were made in</value></data>
+  <data name="MarkupSheetViewHint" xml:space="preserve"><value>Show the view the marks were made in</value></data>
+  <data name="MarkupFileFilter" xml:space="preserve"><value>Cadoryx marks (*.cadmarkup)|*.cadmarkup|All files (*.*)|*.*</value></data>
+  <data name="MarkupSavedFormat" xml:space="preserve"><value>Marks saved: {0}</value></data>
+  <data name="MarkupLoadedFormat" xml:space="preserve"><value>{0} marks loaded.</value></data>
+  <data name="MarkupNoView" xml:space="preserve"><value>No 3D view is open to mark up.</value></data>
+  <data name="MarkupEmpty" xml:space="preserve"><value>There are no marks.</value></data>
+  <data name="MarkupNothingToSave" xml:space="preserve"><value>There are no marks to save.</value></data>
+  <data name="MarkupNotAFile" xml:space="preserve"><value>This is not a Cadoryx markup file.</value></data>
+  <data name="MarkupUnknownVersion" xml:space="preserve"><value>This markup file was written by another version and cannot be read.</value></data>
+  <data name="MarkupInvalid" xml:space="preserve"><value>The markup file is damaged or holds a mark that cannot be drawn.</value></data>
+  <data name="MarkupTooMany" xml:space="preserve"><value>The sheet holds the most marks it can (500).</value></data>
+  <data name="MarkupTextPrompt" xml:space="preserve"><value>Note text</value></data>
+  <data name="MarkupCleared" xml:space="preserve"><value>Marks removed.</value></data>
+  <data name="HintDrawMark" xml:space="preserve"><value>Draw the mark</value></data>
+  <data name="HintPlaceNote" xml:space="preserve"><value>Place the note</value></data>
 </root>

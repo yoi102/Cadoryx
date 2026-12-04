@@ -35,6 +35,16 @@ public sealed class CadFileDialogs:ICadFileDialogs
         var dialog=new SaveFileDialog{Title=Strings.SaveViewImage,FileName=SafeName(name),Filter=Strings.ViewImageFilter,DefaultExt=".png",AddExtension=true};
         return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
     }
+    public string? SaveMarkup(string name)
+    {
+        var dialog=new SaveFileDialog{Title=Strings.MarkupSave,FileName=SafeName(name),Filter=Strings.MarkupFileFilter,DefaultExt=".cadmarkup",AddExtension=true};
+        return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
+    }
+    public string? OpenMarkup()
+    {
+        var dialog=new OpenFileDialog{Title=Strings.MarkupLoad,Filter=Strings.MarkupFileFilter,CheckFileExists=true};
+        return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
+    }
     public string? SaveDocument(string name)
     {
         var dialog=new SaveFileDialog{Title=Strings.SaveCadoryxDocumentTitle,FileName=SafeName(name),Filter=Strings.CadoryxDocumentFilter,DefaultExt=".cadoryx",AddExtension=true};

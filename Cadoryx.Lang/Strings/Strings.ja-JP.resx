@@ -5595,4 +5595,39 @@
   <data name="MeasuredKindTorus" xml:space="preserve"><value>トーラス面</value></data>
   <data name="MeasuredKindSurface" xml:space="preserve"><value>曲面</value></data>
   <data name="MeasuredArea" xml:space="preserve"><value>面積</value></data>
+  <data name="RibbonMarkup" xml:space="preserve"><value>マークアップ</value></data>
+  <data name="MarkupRectangle" xml:space="preserve"><value>矩形</value></data>
+  <data name="MarkupCircle" xml:space="preserve"><value>円</value></data>
+  <data name="MarkupCloud" xml:space="preserve"><value>雲マーク</value></data>
+  <data name="MarkupFreehand" xml:space="preserve"><value>フリーハンド</value></data>
+  <data name="MarkupText" xml:space="preserve"><value>テキスト</value></data>
+  <data name="MarkupUndo" xml:space="preserve"><value>直前を取消</value></data>
+  <data name="MarkupClear" xml:space="preserve"><value>すべて消去</value></data>
+  <data name="MarkupSave" xml:space="preserve"><value>保存</value></data>
+  <data name="MarkupLoad" xml:space="preserve"><value>読み込み</value></data>
+  <data name="MarkupSheetView" xml:space="preserve"><value>マークアップビュー</value></data>
+  <data name="MarkupRectangleHint" xml:space="preserve"><value>ビュー上で赤い矩形をドラッグします。Esc で終了</value></data>
+  <data name="MarkupCircleHint" xml:space="preserve"><value>中心から円周までドラッグして赤い円を描きます。Esc で終了</value></data>
+  <data name="MarkupCloudHint" xml:space="preserve"><value>ビュー上で赤い雲マークをドラッグします。Esc で終了</value></data>
+  <data name="MarkupFreehandHint" xml:space="preserve"><value>左ボタンを押したまま赤い線を手描きします。Esc で終了</value></data>
+  <data name="MarkupTextHint" xml:space="preserve"><value>テキストの開始位置をクリックして入力します。Esc で終了</value></data>
+  <data name="MarkupUndoHint" xml:space="preserve"><value>最後に描いたマークを取り除きます</value></data>
+  <data name="MarkupClearHint" xml:space="preserve"><value>すべてのマークを取り除きます</value></data>
+  <data name="MarkupSaveHint" xml:space="preserve"><value>マークとその作成時のビューをファイルに保存します。マークはドキュメントには保存されません</value></data>
+  <data name="MarkupLoadHint" xml:space="preserve"><value>ファイルからマークを読み込み、作成時のビューを表示します</value></data>
+  <data name="MarkupSheetViewHint" xml:space="preserve"><value>マーク作成時のビューを表示します</value></data>
+  <data name="MarkupFileFilter" xml:space="preserve"><value>Cadoryx マークアップ (*.cadmarkup)|*.cadmarkup|すべてのファイル (*.*)|*.*</value></data>
+  <data name="MarkupSavedFormat" xml:space="preserve"><value>マークを保存しました：{0}</value></data>
+  <data name="MarkupLoadedFormat" xml:space="preserve"><value>{0} 個のマークを読み込みました。</value></data>
+  <data name="MarkupNoView" xml:space="preserve"><value>マークアップできる 3D ビューが開いていません。</value></data>
+  <data name="MarkupEmpty" xml:space="preserve"><value>マークはありません。</value></data>
+  <data name="MarkupNothingToSave" xml:space="preserve"><value>保存するマークがありません。</value></data>
+  <data name="MarkupNotAFile" xml:space="preserve"><value>Cadoryx のマークアップファイルではありません。</value></data>
+  <data name="MarkupUnknownVersion" xml:space="preserve"><value>このマークアップファイルは別のバージョンのもので、読み込めません。</value></data>
+  <data name="MarkupInvalid" xml:space="preserve"><value>マークアップファイルが壊れているか、描けないマークが含まれています。</value></data>
+  <data name="MarkupTooMany" xml:space="preserve"><value>マークの数が上限（500 個）に達しました。</value></data>
+  <data name="MarkupTextPrompt" xml:space="preserve"><value>テキスト</value></data>
+  <data name="MarkupCleared" xml:space="preserve"><value>マークを消去しました。</value></data>
+  <data name="HintDrawMark" xml:space="preserve"><value>マークを描く</value></data>
+  <data name="HintPlaceNote" xml:space="preserve"><value>テキストを置く</value></data>
 </root>

@@ -382,6 +382,51 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch(Exception ex){Report(ex);}
     }
+    /// <summary>
+    /// Starts a markup tool of the active document ("Rectangle", "Circle", "Cloud", "Freehand", "Text"): the left button then draws
+    /// red-line marks over the 3D view. The same tool again, or Esc, ends it. The marks are not part of the document.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void MarkupTool(string kind)
+    {
+        if(ActiveDocument is not {} doc||!Enum.TryParse<ViewMarkupKind>(kind,out var tool)||!Enum.IsDefined(tool))return;
+        if(doc.Markup.Tool==tool){doc.Markup.EndTool();StatusText=Strings.Ready;return;}
+        if(!doc.Markup.StartTool(tool)){StatusText=Strings.MarkupNoView;return;}
+        StatusText=tool switch
+        {
+            ViewMarkupKind.Circle=>Strings.MarkupCircleHint,ViewMarkupKind.Cloud=>Strings.MarkupCloudHint,ViewMarkupKind.Freehand=>Strings.MarkupFreehandHint,
+            ViewMarkupKind.Text=>Strings.MarkupTextHint,_=>Strings.MarkupRectangleHint
+        };
+    }
+    /// <summary>Removes the mark made last.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void MarkupUndo(){if(ActiveDocument is {} doc&&!doc.Markup.RemoveLast())StatusText=Strings.MarkupEmpty;}
+    /// <summary>Removes every mark of the active document.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void MarkupClear(){if(ActiveDocument is {} doc)StatusText=doc.Markup.Clear()?Strings.MarkupCleared:Strings.MarkupEmpty;}
+    /// <summary>Shows the view the marks were made in.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void MarkupSheetView(){if(ActiveDocument is {} doc){if(doc.Markup.Sheet is null)StatusText=Strings.MarkupEmpty;else doc.Markup.ShowSheetView();}}
+    /// <summary>Saves the marks and the camera of their view to a file the user chooses.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void MarkupSave()
+    {
+        if(ActiveDocument is not {} doc)return;
+        if(!doc.Markup.HasMarks){StatusText=Strings.MarkupNothingToSave;return;}
+        if(files.SaveMarkup(doc.Title) is not {} path)return;
+        try{System.IO.File.WriteAllText(path,doc.Markup.Save());StatusText=string.Format(Strings.MarkupSavedFormat,path);CommandLine.RecordAction(StatusText);}
+        catch(Exception ex){Report(ex);}
+    }
+    /// <summary>Loads marks from a file the user chooses, in place of the present ones, and shows their view.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void MarkupLoad()
+    {
+        if(ActiveDocument is not {} doc||files.OpenMarkup() is not {} path)return;
+        try{doc.Markup.Load(System.IO.File.ReadAllText(path));StatusText=string.Format(Strings.MarkupLoadedFormat,doc.Markup.Count);CommandLine.RecordAction(StatusText);}
+        // A file that is not one of marks, or a damaged one, is refused in words; the marks shown stay.
+        catch(Cadoryx.Db.CadValidationException refused){StatusText=Strings.ResourceManager.GetString(refused.Message,Strings.Culture)??refused.Message;}
+        catch(Exception ex){Report(ex);}
+    }
     /// <summary>Copies the active 3D view as it is drawn to the clipboard.</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
     private void CopyViewImage()
@@ -649,13 +694,13 @@ public partial class MainWindowViewModel : ObservableObject
             if(hintedDocument is {} old)
             {
                 old.PropertyChanged-=OnHintedDocumentChanged;old.Review.PropertyChanged-=OnHintedDocumentChanged;old.Selection.Changed-=OnHintedDocumentEvent;
-                old.ModelPickRequested-=OnHintedPick;old.SketchFacePickRequested-=OnHintedPick;old.DrawingDatumPickRequested-=OnHintedPick;
+                old.ModelPickRequested-=OnHintedPick;old.SketchFacePickRequested-=OnHintedPick;old.DrawingDatumPickRequested-=OnHintedPick;old.Markup.Changed-=OnHintedDocumentEvent;
             }
             hintedDocument=document;
             if(document is not null)
             {
                 document.PropertyChanged+=OnHintedDocumentChanged;document.Review.PropertyChanged+=OnHintedDocumentChanged;document.Selection.Changed+=OnHintedDocumentEvent;
-                document.ModelPickRequested+=OnHintedPick;document.SketchFacePickRequested+=OnHintedPick;document.DrawingDatumPickRequested+=OnHintedPick;
+                document.ModelPickRequested+=OnHintedPick;document.SketchFacePickRequested+=OnHintedPick;document.DrawingDatumPickRequested+=OnHintedPick;document.Markup.Changed+=OnHintedDocumentEvent;
             }
         }
         RefreshInputHints();
@@ -688,6 +733,7 @@ public partial class MainWindowViewModel : ObservableObject
         SaveAsCommand.NotifyCanExecuteChanged();ExportCommand.NotifyCanExecuteChanged();DeliveryCommand.NotifyCanExecuteChanged();OpenTechnicalDrawingCommand.NotifyCanExecuteChanged();UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();FitViewCommand.NotifyCanExecuteChanged();SetViewCommand.NotifyCanExecuteChanged();
         ZoomViewCommand.NotifyCanExecuteChanged();ZoomWindowCommand.NotifyCanExecuteChanged();TogglePerspectiveCommand.NotifyCanExecuteChanged();SaveViewImageCommand.NotifyCanExecuteChanged();CopyViewImageCommand.NotifyCanExecuteChanged();
+        MarkupToolCommand.NotifyCanExecuteChanged();MarkupUndoCommand.NotifyCanExecuteChanged();MarkupClearCommand.NotifyCanExecuteChanged();MarkupSheetViewCommand.NotifyCanExecuteChanged();MarkupSaveCommand.NotifyCanExecuteChanged();MarkupLoadCommand.NotifyCanExecuteChanged();
         SelectAllCommand.NotifyCanExecuteChanged();CopyBodiesCommand.NotifyCanExecuteChanged();PasteBodiesCommand.NotifyCanExecuteChanged();
         OpenDocumentSettingsCommand.NotifyCanExecuteChanged();
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();

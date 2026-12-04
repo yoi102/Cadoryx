@@ -141,6 +141,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public CadDocumentSession Session {get;}
     public SessionHistoryViewModel History {get;}
     public DocumentReviewViewModel Review {get;}
+    /// <summary>The red-line marks of this document's review: session data shown over the 3D views, not part of the document.</summary>
+    public ViewMarkupViewModel Markup {get;}=new();
     public IDocumentStorage? ExternalPartStorage {get;}
     public IDocumentFileService? FileService {get;}
     public ICadFileDialogs? ExternalPartFiles {get;}

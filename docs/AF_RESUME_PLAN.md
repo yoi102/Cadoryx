@@ -736,3 +736,13 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 |---|---|---|
 | 边或面的尺寸 | 测量只有两点距离、三点角度、两面夹角和实体属性 | “检查 → 测量 → 边或面的尺寸”（`ViewportMeasurementMode.Geometry`）：点一条边给长度，点一个面给面积；圆和圆弧另给半径、直径（圆弧再给圆弧角），圆柱面、球面给半径、直径，椭圆、圆环面给长短半径，圆锥面给半锥角。边和面同时可点，点在边上取边。数值取自精确的 BRep 曲线和曲面（`NativeGeometryDimensions.MeasureDimensions`），结果显示在审阅面板，再点一次量另一个 |
 
+| 红线批注 | 没有 | “检查”页“批注”组（ODA Viewer 的 Markups）：矩形、圆、云线、手绘、文字五个工具（开关，按下时左键画批注），撤销上一个、清除批注、批注视图、保存批注、载入批注。批注画在一张面向“开始画时的视图”的纸面上（过视图目标点、垂直于视线的平面），以毫米为单位记在纸面坐标里，显示为红色线条和文字，盖在模型上面，不参与点选。批注属于会话，不是文档的一部分：不随文档保存、不进撤销历史、不改模型；“保存批注”写成单独的 `.cadmarkup` 文件（JSON：`format`、`version` 1、相机和各批注），“载入批注”读回并转到当时的视图 |
+
+实现中查到并修掉的一个问题：批注文字交给查看器时按单字节读，一个汉字变成三个错字（截图里是乱码）。改为按多字节（UTF-8）传入。测试 `MarksAreDrawnWithTheMouseShownOverTheModelAndNeverPicked` 里“查看器持有的字符数等于文字本身的字符数”在修复前失败：5 个汉字读成 15（日志 `.local/evidence/viewer-reference-20261204/before-markup-text-encoding.log`）。
+
+测试（第三批；除上面一条外都是新功能，没有修复前的对照）：
+- 单元 `GeometryMeasurementTests`（各类边和面在审阅面板显示的名称、长度或面积、半径、直径等；非法的测量值被拒绝并保留上一个结果；换语言只换文字；离开测量后清空）；`ViewMarkupTests`（纸面与视图的对应和射线求交；矩形、圆、云线、手绘的轮廓，云线只向外凸并经过四个角；拖动成批注、单击不成；不合法的批注被拒绝；文档的批注对象开始工具、添加、撤销、清除；保存后读回与原来相同，不是批注文件、版本不对、内容损坏各有说明且不改现有批注；数量上限 500）；`MainWindowMarkupTests`（各命令、状态栏文字、取消对话框不写不读、文档状态不变）。
+- 窗口：`AClickOnAnEdgeOrAFaceMeasuresItsLengthOrAreaAndRadius`（真实视口点方块顶面 1200 mm²、圆柱侧面半径 8 和面积、圆盘面积、40 mm 和 20 mm 的边、整圆边半径 8 周长 2π·8；模型外不测并说明；两点距离和普通选择不受影响）；`TheMeasureMenuMeasuresAClickedEdgeOrFaceIntoTheReviewPanel`（主窗口从测量菜单到审阅面板的行）；`MarksAreDrawnWithTheMouseShownOverTheModelAndNeverPicked`（窗口消息拖出矩形、手绘、圆、云线，文字工具单击请求文字；显示后画面多出红色、批注不被点选、从上方看纸面成一条线、取走后画面与之前一致）；`TheMarkupGroupDrawsNotesRemovesAndReloadsTheMarksOfTheDocument`（主窗口的批注组：工具开关、状态栏提示、加文字、Esc 结束工具、撤销、回到批注视图、清除、保存后载入，文档状态不变）。
+
+验证（第三批，Debug，同一构建目录，各 0 警告 0 错误）：单元 1218、UI 349、窗口 111（全量）全过；集成跑了视口、命令行、gizmo、剖切、审阅、圆盘、设置、测量、检查相关的 1113 项（全过）。批注的截图看过（`.local/evidence/viewer-reference-20261204/shots/markups.png`：矩形、圆、云线、手绘线和“注意这个孔”）。没有在用户的真实界面里点过。
+
