@@ -82,14 +82,16 @@ public sealed partial class EditorWindowTests
             {
                 Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();
                 var culture=provider.GetRequiredService<IApplicationCultureService>();
-                var store=provider.GetRequiredService<IApplicationSettingsStore>();var saved=store.Load();configure(saved);store.Save(saved);
+                var store=provider.GetRequiredService<IApplicationSettingsStore>();var saved=store.Load();
+                // The tests work on the empty document the window opens with when the start page is off; a test of the start page turns it on.
+                saved.General.ShowStartPage=false;configure(saved);store.Save(saved);bool startPage=saved.General.ShowStartPage;
                 App.ApplySavedCulture(provider);
                 Exception? thrown=null;void Unhandled(object s,System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e){thrown??=e.Exception;e.Handled=true;}
                 Application.Current.DispatcherUnhandledException+=Unhandled;
                 var window=provider.GetRequiredService<MainWindow>();var main=(MainWindowViewModel)window.DataContext;
                 try
                 {
-                    Application.Current.MainWindow=window;window.ShowActivated=false;window.Width=1400;window.Height=900;window.Show();await Until(()=>main.ActiveDocument is not null);await HiddenDesktop.Settle(200);
+                    Application.Current.MainWindow=window;window.ShowActivated=false;window.Width=1400;window.Height=900;window.Show();if(!startPage)await Until(()=>main.ActiveDocument is not null);await HiddenDesktop.Settle(200);
                     await steps(window,main,provider);
                     foreach(var d in main.Documents.ToArray())await d.Session.SaveAsync(provider.GetRequiredService<Cadoryx.Kernel.Abstractions.IDocumentStorage>(),Path.Combine(root,Guid.NewGuid().ToString("N")+".cadoryx"));
                     Assert.True(await main.CloseAllAsync());

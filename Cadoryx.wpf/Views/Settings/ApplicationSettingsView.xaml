@@ -42,6 +42,9 @@
                                 <CheckBox Content="{I18N {x:Static r:LangKeys.UseDarkTheme}}"
                                           IsChecked="{Binding IsDarkTheme}"
                                           Margin="0,0,0,14" />
+                                <CheckBox Content="{I18N {x:Static r:LangKeys.ShowStartPage}}"
+                                          IsChecked="{Binding ShowStartPage}" ToolTip="{I18N {x:Static r:LangKeys.ShowStartPageHint}}"
+                                          Margin="0,0,0,14" AutomationProperties.AutomationId="ShowStartPage" />
                                 <TextBlock Text="{I18N {x:Static r:LangKeys.Language}}" Opacity="0.75" />
                                 <ComboBox ItemsSource="{Binding CultureOptions}"
                                           SelectedItem="{Binding SelectedCulture}"

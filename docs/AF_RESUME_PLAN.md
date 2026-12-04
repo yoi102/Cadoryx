@@ -783,3 +783,23 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口：`AFixedLightCastsTheModelsShadowOnTheGroundUnderIt`（真实视口，软件 OpenGL：地面的位置和大小；“适应全部”不受地面影响；地面在画面里、不被点到、点击不选中；固定光不开阴影时地面两处亮度相同，开阴影后阴影处比受光处暗，受光处亮度不变；光从另一侧来时该处变亮；光随视线时不投阴影且画面与只有地面时逐像素相同；线框、消隐、透视显示下没有地面，回到着色恢复；空场景没有地面；全部关闭后画面与最初逐像素相同）；`TheEffectsMenuOfTheRibbonChangesEveryViewAndIsSaved`（主窗口：启动时按保存的设置显示；菜单的文字和勾选；各项改动后的视口状态、状态栏文字和重新读出的设置文件；分屏的第二个视图同步；消隐显示下地面消失、着色恢复）。
 
 验证（第五批，Debug，同一构建目录，各 0 警告 0 错误）：单元 1222、UI 352、窗口 115（全量，含功能区三种语言 1280 px 宽度检查）全过。截图看过（`.local/evidence/viewer-reference-20261204/shots/`：`shadows-left.png`、`ground-headlight.png` 是裸视口，`main-window-shadows.png` 是主窗口视口，方块的阴影落在地面上，网格线在地面上可见，视图方块没有多余的阴影）。都是软件 OpenGL 下的结果；没有在用户的真实显卡和真实界面里看过，大模型下打开阴影后的帧率没有测。
+
+### 9.17 2026-12-04 启动时显示开始页（用户：“软件打开时候应该是开始导航的…而不是直接一个空的3d的document”）
+
+| 项目 | 原来 | 现在 |
+|---|---|---|
+| 启动 | 主窗口加载后直接新建一个空白文档 | 显示开始页（仿 FreeCAD 的开始页和 Blender 的启动画面）：新建文档（Ctrl+N）、打开文件（Ctrl+O；Cadoryx 文档、STEP、IGES、STL，也可拖进窗口）、最近的文件（文件名和所在文件夹，路径在提示里，点一下打开；文件已不存在时从列表去掉并在状态栏说明）、当前导航方式下鼠标的用法和去应用程序设置的入口、“启动时显示开始页”开关 |
+| 没有文档时 | 停靠区是空的 | 开始页占据文档和面板的位置（功能区和状态栏不变）。关闭最后一个文档后也回到开始页 |
+| 开关 | — | `CadoryxGeneralSettings.ShowStartPage`（默认开）。关闭后启动时仍像以前那样新建空白文档；没有文档时开始页照常出现。开始页底部和“应用程序设置 → 常规”各有一个同名开关，开始页上的改动立即保存 |
+| 诊断运行 | 带 `--…` 参数的诊断/冒烟运行在启动时的空白文档上操作 | 不变：第一个参数是选项（以 `--` 开头）时总是新建空白文档（`MainWindow.OpensWithDocument`） |
+
+实现：`MainWindowViewModel.IsStartPageVisible`（没有文档且不在退出过程中）、`ShowStartPage`、`StartNavigationHints`/`StartNavigationTitle`（`ViewportInputHints.Navigation` 从状态栏提示里拆出来共用）；视图 `Views/StartPageView.xaml` 放在主窗口停靠管理器所在的行、盖在它上面，没有文档时没有三维视图窗口，所以不存在原生窗口穿透的问题；`RecentFile.Folder`。
+
+实现中看截图发现并改掉的一处：“打开文件”按钮里的说明文字在按钮里被截断（横向排列的面板不换行）。改成能换行、按钮高度随文字增加；窗口测试里加了“两个按钮里的文字都在按钮范围内”的断言（没有留修复前的失败记录，依据是修复前的截图 `.local/evidence/start-page-20261204/shots/start-page.png`）。
+
+测试（都是新功能，没有修复前的对照）：
+- 单元 `MainWindowStartPageTests`：`TheStartPageStandsInForTheDocumentsWhileNoneIsOpen`（没有文档时可见、新建后消失、全部关闭后回来；开关只决定启动方式并立即保存、重复设置不重复保存；设置窗口带出并带回；导航提示和标题随导航方式变，并与打开视图后状态栏里的导航部分一致）；`ARecentFileShowsItsNameAndItsFolder`（文件名和文件夹；新安装和旧设置文件默认显示开始页，设置文件里关掉的读成关）。
+- UI `StartPageXamlTests`（主窗口里开始页的位置和显示条件；开始页的三个命令、最近文件列表、空列表文字、导航提示、开关；设置页的开关）；`EditorBindingTests` 的视图清单加了 `StartPageView`。
+- 窗口 `TheProgramOpensOnItsStartPageAndGoesToADocumentFromIt`（主窗口以开始页启动：没有文档、没有三维视图，开始页与停靠区同位置同大小；各段文字；按钮文字不被截断；“新建文档”后开始页消失、视图出现；保存后关闭全部文档回到开始页并列出该文件；点最近文件打开它；文件删掉后再点，从列表去掉并在状态栏说明；开关改动写进设置文件）。原有的主窗口测试在夹具里把开关关掉，仍然在启动时的空白文档上进行，等于同时覆盖了“关掉开关时照旧新建空白文档”。
+
+验证（Debug，构建目录 `start-page-20261204`，各 0 警告 0 错误）：单元 1224、UI 357、窗口 116（全量）全过（与 9.16 的全量集成分批同时运行）。截图看过（`.local/evidence/start-page-20261204/shots/`：`start-page.png` 是改换行之前，`start-page-1000.png` 是之后、窗口宽 1000）。没有在用户的真实界面里启动过；带 `--…` 参数的诊断和冒烟运行这次没有重新跑，只是按参数判断照旧新建空白文档。

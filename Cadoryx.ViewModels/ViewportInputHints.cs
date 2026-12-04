@@ -12,11 +12,25 @@ public sealed record InputHint(string Keys,string Action);
 /// </summary>
 public static class ViewportInputHints
 {
+    /// <summary>How the 3D view is turned, moved and zoomed in a navigation style: what the start page shows before a view is open.</summary>
+    public static IReadOnlyList<InputHint> Navigation(CadoryxNavigationStyle style)
+    {
+        string middle=Strings.HintMiddleButton,right=Strings.HintRightButton;
+        InputHint[] buttons=style switch
+        {
+            CadoryxNavigationStyle.Blender=>[new(middle,Strings.HintOrbit),new("Shift+"+middle,Strings.HintPan),new("Ctrl+"+middle,Strings.HintZoom)],
+            CadoryxNavigationStyle.SolidWorks=>[new(middle,Strings.HintOrbit),new("Ctrl+"+middle,Strings.HintPan),new("Shift+"+middle,Strings.HintZoom)],
+            CadoryxNavigationStyle.FreeCad=>[new(middle,Strings.HintPan),new("Shift+"+right,Strings.HintOrbit),new("Ctrl+"+right,Strings.HintZoom)],
+            _=>[new(middle,Strings.HintPan),new(right,Strings.HintOrbit)]
+        };
+        return [..buttons,new(Strings.HintWheel,Strings.HintZoom)];
+    }
+
     public static IReadOnlyList<InputHint> For(CadDocumentViewModel? document,CadoryxNavigationStyle style)
     {
         if(document is null)return [];
         var hints=new List<InputHint>();
-        string left=Strings.HintLeftButton,middle=Strings.HintMiddleButton,right=Strings.HintRightButton;
+        string left=Strings.HintLeftButton;
         bool modal=true;
         // A move or a turn steered from the keyboard has the keys and the mouse to itself; only the wheel still zooms.
         if(document.IsKeyedTransform)
@@ -38,18 +52,7 @@ public static class ViewportInputHints
         else if(document.Review.IsViewportSection){hints.Add(new(Strings.HintLeftDrag,Strings.HintMoveSection));hints.Add(new("Esc",Strings.HintEnd));}
         else{modal=false;hints.Add(new(left,Strings.HintSelect));}
         // The navigation, which goes on in every mode.
-        switch(style)
-        {
-            case CadoryxNavigationStyle.Blender:
-                hints.Add(new(middle,Strings.HintOrbit));hints.Add(new("Shift+"+middle,Strings.HintPan));hints.Add(new("Ctrl+"+middle,Strings.HintZoom));break;
-            case CadoryxNavigationStyle.SolidWorks:
-                hints.Add(new(middle,Strings.HintOrbit));hints.Add(new("Ctrl+"+middle,Strings.HintPan));hints.Add(new("Shift+"+middle,Strings.HintZoom));break;
-            case CadoryxNavigationStyle.FreeCad:
-                hints.Add(new(middle,Strings.HintPan));hints.Add(new("Shift+"+right,Strings.HintOrbit));hints.Add(new("Ctrl+"+right,Strings.HintZoom));break;
-            default:
-                hints.Add(new(middle,Strings.HintPan));hints.Add(new(right,Strings.HintOrbit));break;
-        }
-        hints.Add(new(Strings.HintWheel,Strings.HintZoom));
+        hints.AddRange(Navigation(style));
         // The menu and the keys of the plain view; a mode shows its own keys instead.
         if(!modal)
         {

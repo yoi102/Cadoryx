@@ -109,8 +109,11 @@ public partial class MainWindow
             // A first start (no saved layout) gets the sizes the layout reset gives: the model tree taller than the properties.
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => ToolboxLayoutDefaults.ApplyDefaultSizes(dockManager));
         _isToolboxLayoutPersistenceActive = true;
-        if(_viewModel.Documents.Count==0)_viewModel.NewCommand.Execute(null);
+        // The program opens on its start page (2026-12-04); with that turned off, or in a diagnostic run, on an empty document as before.
+        if(_viewModel.Documents.Count==0&&(OpensWithDocument||!_viewModel.ShowStartPage))_viewModel.NewCommand.Execute(null);
     }
+    /// <summary>Set before the window is shown: it opens with an empty document whatever the start page's setting is.</summary>
+    internal bool OpensWithDocument {get;set;}
 
     private void OnAnchorableStateChanged(object? sender, EventArgs e)
     {

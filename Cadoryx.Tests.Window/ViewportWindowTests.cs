@@ -206,7 +206,7 @@ public sealed partial class EditorWindowTests
                 Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();
                 Exception? thrown=null;void Unhandled(object s,System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e){thrown??=e.Exception;e.Handled=true;}
                 Application.Current.DispatcherUnhandledException+=Unhandled;
-                var window=provider.GetRequiredService<MainWindow>();var main=(MainWindowViewModel)window.DataContext;
+                var window=provider.GetRequiredService<MainWindow>();window.OpensWithDocument=true;var main=(MainWindowViewModel)window.DataContext;
                 try
                 {
                     Application.Current.MainWindow=window;window.ShowActivated=false;window.Width=1400;window.Height=900;window.Show();await Until(()=>main.ActiveDocument is not null);
@@ -257,7 +257,7 @@ public sealed partial class EditorWindowTests
                 culture.ChangeCulture(1033); // Windows in English, as on the machine where this was found.
                 var store=provider.GetRequiredService<IApplicationSettingsStore>();var saved=store.Load();saved.General.CultureLcid=2052;store.Save(saved);
                 App.ApplySavedCulture(provider);
-                var window=provider.GetRequiredService<MainWindow>();var main=(MainWindowViewModel)window.DataContext;
+                var window=provider.GetRequiredService<MainWindow>();window.OpensWithDocument=true;var main=(MainWindowViewModel)window.DataContext;
                 try
                 {
                     window.ShowActivated=false;window.Width=1400;window.Height=900;window.Show();await Until(()=>main.ActiveDocument is not null);await HiddenDesktop.Settle(200);

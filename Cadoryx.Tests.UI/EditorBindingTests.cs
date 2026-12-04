@@ -49,6 +49,7 @@ public sealed partial class EditorBindingTests
         {"HoleEditorWindow",typeof(HoleEditorViewModel)},
         {"MainRibbonView",typeof(MainWindowViewModel)},
         {"MainStatusBarView",typeof(MainWindowViewModel)},
+        {"StartPageView",typeof(MainWindowViewModel)},
         {"DocumentReviewView",typeof(DocumentReviewViewModel)},
         {"SectionSettingsWindow",typeof(SectionCapSettingsViewModel)},
         {"TextPromptWindow",typeof(TextPromptViewModel)},

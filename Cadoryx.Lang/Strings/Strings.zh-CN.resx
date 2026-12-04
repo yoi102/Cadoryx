@@ -5659,4 +5659,14 @@
   <data name="GroundOffStatus" xml:space="preserve"><value>已隐藏地面。</value></data>
   <data name="LightingStatusFormat" xml:space="preserve"><value>光照：{0}。</value></data>
   <data name="LightingNoShadowsStatusFormat" xml:space="preserve"><value>光照：{0}；阴影已关闭（这种光照不出可见的阴影）。</value></data>
+  <data name="StartPageTitle" xml:space="preserve"><value>开始</value></data>
+  <data name="StartPageNew" xml:space="preserve"><value>新建文档</value></data>
+  <data name="StartPageNewHint" xml:space="preserve"><value>空白文档，可以建零件和装配</value></data>
+  <data name="StartPageOpen" xml:space="preserve"><value>打开文件…</value></data>
+  <data name="StartPageOpenHint" xml:space="preserve"><value>Cadoryx 文档、STEP、IGES、STL；也可以把文件拖到窗口里</value></data>
+  <data name="StartPageNoRecent" xml:space="preserve"><value>还没有打开或保存过文件。</value></data>
+  <data name="StartPageNavigationFormat" xml:space="preserve"><value>三维视图里的鼠标（{0}）</value></data>
+  <data name="StartPageNavigationChange" xml:space="preserve"><value>导航方式在“应用程序设置 → 交互”里选择。</value></data>
+  <data name="ShowStartPage" xml:space="preserve"><value>启动时显示开始页</value></data>
+  <data name="ShowStartPageHint" xml:space="preserve"><value>关闭后启动时直接新建一个空白文档。没有打开任何文档时仍然显示开始页。</value></data>
 </root>

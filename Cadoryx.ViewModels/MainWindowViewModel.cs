@@ -127,6 +127,8 @@ public partial class MainWindowViewModel : ObservableObject
         ApplySettingsToServices(_applicationSettings);
         CurrentCultureLCID = _applicationSettings.General.CultureLcid;
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;
+        // The start page stands in for the documents while there is none.
+        Documents.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsStartPageVisible));
     }
 
     public IRootDock DockLayout => _dockLayoutService.Layout;
@@ -221,6 +223,7 @@ public partial class MainWindowViewModel : ObservableObject
         foreach(var name in new[]{nameof(HistoryQueryTitle),nameof(GridVisibleLabel),nameof(GridSpacingLabel),nameof(GridSnapLabel),nameof(GridDisplayHint),nameof(DocumentSettingsTitle)})
             OnPropertyChanged(name);
         foreach(var doc in Documents)doc.RefreshLanguage();
+        RaiseStartPage();
         ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
         Modeling.RefreshLanguage();Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
         RefreshInputHints();
@@ -856,7 +859,7 @@ public partial class MainWindowViewModel : ObservableObject
         // An open editor is closed first, as if its own Close was pressed: it may ask about its changes, and Cancel keeps everything open.
         if(!await CloseEditorAsync())return false;
         if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
-        IsShuttingDown=true;
+        IsShuttingDown=true;OnPropertyChanged(nameof(IsStartPageVisible));
         foreach(var doc in Documents)doc.IsClosingRequested=true;
         RefreshCommandState();
         try
@@ -884,7 +887,7 @@ public partial class MainWindowViewModel : ObservableObject
             return true;
         }
         catch(Exception ex){Report(ex);return false;}
-        finally{IsShuttingDown=false;foreach(var doc in Documents)doc.IsClosingRequested=false;RefreshCommandState();}
+        finally{IsShuttingDown=false;foreach(var doc in Documents)doc.IsClosingRequested=false;RefreshCommandState();OnPropertyChanged(nameof(IsStartPageVisible));}
     }
     private async Task RunAsync(Func<Task> action)
     {
@@ -1014,7 +1017,7 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var doc in Documents) doc.Review.HighlightWhileHover = _applicationSettings.Interaction.EnablePreselection;
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;
         OnPropertyChanged(nameof(ApplicationSettings));
-        RaiseVisualEffects();
+        RaiseVisualEffects();RaiseStartPage();
         // The navigation style may have changed: the status bar's hints say what the buttons do.
         RefreshInputHints();
         StatusText = Strings.ApplicationSettingsApplied;

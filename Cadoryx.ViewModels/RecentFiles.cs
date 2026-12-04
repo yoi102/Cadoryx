@@ -7,6 +7,8 @@ namespace Cadoryx.ViewModels;
 public sealed record RecentFile(string Path)
 {
     public string Name=>System.IO.Path.GetFileName(Path);
+    /// <summary>The folder the file is in, for the start page.</summary>
+    public string Folder=>System.IO.Path.GetDirectoryName(Path)??"";
 }
 
 /// <summary>

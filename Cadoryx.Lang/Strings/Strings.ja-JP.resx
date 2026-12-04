@@ -5659,4 +5659,14 @@
   <data name="GroundOffStatus" xml:space="preserve"><value>地面を非表示にしました。</value></data>
   <data name="LightingStatusFormat" xml:space="preserve"><value>照明：{0}。</value></data>
   <data name="LightingNoShadowsStatusFormat" xml:space="preserve"><value>照明：{0}。影は非表示にしました（この光では影が見えません）。</value></data>
+  <data name="StartPageTitle" xml:space="preserve"><value>スタート</value></data>
+  <data name="StartPageNew" xml:space="preserve"><value>新規ドキュメント</value></data>
+  <data name="StartPageNewHint" xml:space="preserve"><value>部品とアセンブリ用の空のドキュメント</value></data>
+  <data name="StartPageOpen" xml:space="preserve"><value>ファイルを開く…</value></data>
+  <data name="StartPageOpenHint" xml:space="preserve"><value>Cadoryx ドキュメント、STEP、IGES、STL。ファイルをウィンドウにドロップしても開けます</value></data>
+  <data name="StartPageNoRecent" xml:space="preserve"><value>まだ開いた、または保存したファイルはありません。</value></data>
+  <data name="StartPageNavigationFormat" xml:space="preserve"><value>3D ビューでのマウス（{0}）</value></data>
+  <data name="StartPageNavigationChange" xml:space="preserve"><value>ナビゲーションスタイルは「アプリケーション設定 → 操作」で選びます。</value></data>
+  <data name="ShowStartPage" xml:space="preserve"><value>起動時にスタートページを表示</value></data>
+  <data name="ShowStartPageHint" xml:space="preserve"><value>オフにすると空のドキュメントで起動します。開いているドキュメントがないときはスタートページが表示されます。</value></data>
 </root>

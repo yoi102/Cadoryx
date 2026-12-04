@@ -5681,4 +5681,14 @@
   <data name="GroundOffStatus" xml:space="preserve"><value>The ground is hidden.</value></data>
   <data name="LightingStatusFormat" xml:space="preserve"><value>Lighting: {0}.</value></data>
   <data name="LightingNoShadowsStatusFormat" xml:space="preserve"><value>Lighting: {0}; shadows are off (this light casts none that can be seen).</value></data>
+  <data name="StartPageTitle" xml:space="preserve"><value>Start</value></data>
+  <data name="StartPageNew" xml:space="preserve"><value>New document</value></data>
+  <data name="StartPageNewHint" xml:space="preserve"><value>An empty document for parts and assemblies</value></data>
+  <data name="StartPageOpen" xml:space="preserve"><value>Open a file…</value></data>
+  <data name="StartPageOpenHint" xml:space="preserve"><value>Cadoryx documents, STEP, IGES and STL; a file can also be dropped on the window</value></data>
+  <data name="StartPageNoRecent" xml:space="preserve"><value>No file has been opened or saved yet.</value></data>
+  <data name="StartPageNavigationFormat" xml:space="preserve"><value>Mouse in the 3D view ({0})</value></data>
+  <data name="StartPageNavigationChange" xml:space="preserve"><value>The navigation style is chosen in the application settings, under Interaction.</value></data>
+  <data name="ShowStartPage" xml:space="preserve"><value>Open on the start page</value></data>
+  <data name="ShowStartPageHint" xml:space="preserve"><value>Off: the program opens with an empty document. The start page still shows whenever no document is open.</value></data>
 </root>

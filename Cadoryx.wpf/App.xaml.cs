@@ -62,6 +62,8 @@ public partial class App : Application
         this.MainWindow = mainWindow;
         ((MainWindowViewModel)mainWindow.DataContext).VaultHost=new Views.PdmVaultHost();
 
+        // A diagnostic run (its first argument is an option) works on the empty document the window used to open with.
+        mainWindow.OpensWithDocument=e.Args.Length>0&&e.Args[0].StartsWith("--",StringComparison.Ordinal);
         mainWindow.Show();
         var recoveryHost=_serviceProvider.GetRequiredService<RecoveryHost>();
         recoveryHost.Start((MainWindowViewModel)mainWindow.DataContext);

@@ -111,6 +111,7 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
     [ObservableProperty] public partial NotificationAnchorOption? SelectedNotificationAnchor {get;set;}
 
     [ObservableProperty] public partial bool IsDarkTheme { get; set; }
+    [ObservableProperty] public partial bool ShowStartPage { get; set; }
     [ObservableProperty] public partial uint PrimaryColor { get; set; } = 0xFF3F51B5;
     [ObservableProperty] public partial uint SecondaryColor { get; set; } = 0xFF03A9F4;
     [ObservableProperty] public partial ApplicationCultureOption? SelectedCulture { get; set; }
@@ -150,6 +151,7 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
             return false;
 
         settings.General.IsDarkTheme = IsDarkTheme;
+        settings.General.ShowStartPage = ShowStartPage;
         settings.General.CultureLcid = SelectedCulture.Lcid;
         settings.General.PrimaryColor = PrimaryColor;
         settings.General.SecondaryColor = SecondaryColor;
@@ -167,6 +169,7 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
     private void Load(CadoryxGeneralSettings settings)
     {
         IsDarkTheme = settings.IsDarkTheme;
+        ShowStartPage = settings.ShowStartPage;
         EnableMcpServer = settings.EnableMcpServer;
         EnableMcpHttp = settings.EnableMcpHttp;
         McpHttpPort = settings.McpHttpPort;

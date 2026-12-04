@@ -240,6 +240,19 @@
             </avalonDock:LayoutRoot>
         </avalonDock:ToggleDockingManager>
 
+        <!-- The start page stands in place of the documents and their panels while no document is open (2026-12-04). There is no 3D
+             view then, so nothing of the dock shows through it. -->
+        <views:StartPageView x:Name="StartPage" Grid.Row="1" DataContext="{Binding}">
+            <views:StartPageView.Style>
+                <Style TargetType="views:StartPageView">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsStartPageVisible}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </views:StartPageView.Style>
+        </views:StartPageView>
+
         <views:MainStatusBarView Grid.Row="2" DataContext="{Binding}" />
 
         <Grid.Resources>

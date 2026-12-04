@@ -5794,5 +5794,15 @@ namespace Cadoryx.Lang.Strings {
         public static string GroundOffStatus => ResourceManager.GetString("GroundOffStatus", resourceCulture)!;
         public static string LightingStatusFormat => ResourceManager.GetString("LightingStatusFormat", resourceCulture)!;
         public static string LightingNoShadowsStatusFormat => ResourceManager.GetString("LightingNoShadowsStatusFormat", resourceCulture)!;
+        public static string StartPageTitle => ResourceManager.GetString("StartPageTitle", resourceCulture)!;
+        public static string StartPageNew => ResourceManager.GetString("StartPageNew", resourceCulture)!;
+        public static string StartPageNewHint => ResourceManager.GetString("StartPageNewHint", resourceCulture)!;
+        public static string StartPageOpen => ResourceManager.GetString("StartPageOpen", resourceCulture)!;
+        public static string StartPageOpenHint => ResourceManager.GetString("StartPageOpenHint", resourceCulture)!;
+        public static string StartPageNoRecent => ResourceManager.GetString("StartPageNoRecent", resourceCulture)!;
+        public static string StartPageNavigationFormat => ResourceManager.GetString("StartPageNavigationFormat", resourceCulture)!;
+        public static string StartPageNavigationChange => ResourceManager.GetString("StartPageNavigationChange", resourceCulture)!;
+        public static string ShowStartPage => ResourceManager.GetString("ShowStartPage", resourceCulture)!;
+        public static string ShowStartPageHint => ResourceManager.GetString("ShowStartPageHint", resourceCulture)!;
     }
 }

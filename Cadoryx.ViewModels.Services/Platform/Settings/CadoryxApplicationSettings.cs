@@ -45,6 +45,7 @@ public sealed class CadoryxApplicationSettings
             PrimaryColor = source.General.PrimaryColor,
             SecondaryColor = source.General.SecondaryColor,
             NotificationAnchor = source.General.NotificationAnchor,
+            ShowStartPage = source.General.ShowStartPage,
             EnableMcpServer = source.General.EnableMcpServer,
             EnableMcpHttp = source.General.EnableMcpHttp,
             McpHttpPort = source.General.McpHttpPort,
@@ -80,6 +81,11 @@ public sealed class CadoryxGeneralSettings
 {
     public CadNotificationAnchor NotificationAnchor { get; set; } = CadNotificationAnchor.ApplicationWindow;
     public bool IsDarkTheme { get; set; } = true;
+    /// <summary>
+    /// The program opens on its start page (new document, open, recent files) and shows it whenever no document is open
+    /// (2026-12-04, as FreeCAD's start page and Blender's splash screen). Off, it opens with an empty document, as it did before.
+    /// </summary>
+    public bool ShowStartPage { get; set; } = true;
     /// <summary>The interface language; a new installation starts in the system language when it is one of the three offered.</summary>
     public int CultureLcid { get; set; } = SystemCultureLcid();
     public uint PrimaryColor { get; set; } = 0xFF3F51B5;
