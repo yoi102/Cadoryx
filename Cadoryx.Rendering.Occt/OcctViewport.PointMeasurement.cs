@@ -76,6 +76,26 @@ public sealed partial class OcctViewport
         if(hit is null)throw new CadValidationException("MeasurePickOneFace");
         return new(hit.Value,face.Normal);
     }
+    /// <summary>An edge or a face was clicked while its dimensions are measured: its length or area and radii.</summary>
+    public event EventHandler<ViewportGeometryMeasurement>? MeasurementGeometryPicked;
+    private void PickMeasurementGeometry(IReadOnlyList<ViewerPresentation> selected)
+    {
+        var picked=viewer.GetSelectedItems();
+        try
+        {
+            var matches=entries.Values.Where(entry=>selected.Contains(entry.Presentation)).ToArray();
+            if(picked.Count!=1||matches.Length!=1)throw new CadValidationException("MeasurePickEdgeOrFace");
+            // The picked subshape is in the part's coordinates; a rigid placement changes none of its dimensions.
+            var size=picked[0].Shape.MeasureDimensions();
+            var measured=new ViewportGeometryMeasurement((MeasuredShapeKind)(int)size.Kind,size.IsEdge,size.Size,size.Radius,size.SecondRadius,size.AngleDegrees);
+            measured.Validate();
+            MeasurementGeometryPicked?.Invoke(this,measured);
+        }
+        catch(CadValidationException error){MeasurementPointRejected?.Invoke(this,error.Message);}
+        catch(Exception error) when(error is ArgumentException or NotSupportedException or GeometryInspectionException || error.Data["OCCT.Native.StandardFailure"] is true)
+        {MeasurementPointRejected?.Invoke(this,"MeasurePickEdgeOrFace");}
+        finally{foreach(var item in picked)item?.Dispose();}
+    }
     private void PickMeasurementPoint(IReadOnlyList<ViewerPresentation> selected,int x,int y)
     {
         var picked=viewer.GetSelectedItems();

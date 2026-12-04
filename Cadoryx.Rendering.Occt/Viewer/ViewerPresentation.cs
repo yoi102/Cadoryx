@@ -161,6 +161,21 @@ public sealed class ViewerPresentation : IDisposable
         Viewer.Context.Activate(Interactive, mode, true);
     }
 
+    /// <summary>
+    /// Activates the selection of several kinds of subshape at once, so that a click picks whichever is under it (an edge wins
+    /// over the face it bounds, as OCCT ranks them).
+    /// </summary>
+    public void SetSelectionKinds(IReadOnlyList<TopAbs_ShapeEnum> kinds)
+    {
+        ArgumentNullException.ThrowIfNull(kinds);
+        if (kinds.Count == 0) throw new ArgumentException("At least one kind of subshape is selected.", nameof(kinds));
+        foreach (var kind in kinds)
+            if (!Enum.IsDefined(kind) || kind == TopAbs_ShapeEnum.TopAbs_SHAPE) throw new ArgumentOutOfRangeException(nameof(kinds));
+        Viewer.EnsurePresentation(this);
+        Viewer.Context.Deactivate(Interactive);
+        foreach (var kind in kinds.Distinct()) Viewer.Context.Activate(Interactive, Handle_AIS_Shape.SelectionMode(kind), true);
+    }
+
     public void SetSubshapeColor(TopoDS_Shape subshape, ViewerColor color)
     {
         Viewer.EnsurePresentation(this);

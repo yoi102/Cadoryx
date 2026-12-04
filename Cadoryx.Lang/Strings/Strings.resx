@@ -5594,4 +5594,27 @@
   <data name="SelectOther" xml:space="preserve"><value>Select other</value></data>
   <data name="SelectOtherHint" xml:space="preserve"><value>The bodies under the pointer, from the nearest to the farthest</value></data>
   <data name="HintRightClick" xml:space="preserve"><value>RMB click</value></data>
+  <data name="MeasureGeometry" xml:space="preserve"><value>Edge or face size</value></data>
+  <data name="MeasureGeometryHint" xml:space="preserve"><value>Click an edge for its length, or a face for its area; a circle, an arc, a cylinder or a sphere also gives its radius and diameter. Esc ends.</value></data>
+  <data name="MeasurePickEdgeOrFace" xml:space="preserve"><value>Pick one visible edge or face of the model.</value></data>
+  <data name="MeasuredObject" xml:space="preserve"><value>Picked</value></data>
+  <data name="MeasuredLength" xml:space="preserve"><value>Length</value></data>
+  <data name="MeasuredRadius" xml:space="preserve"><value>Radius</value></data>
+  <data name="MeasuredDiameter" xml:space="preserve"><value>Diameter</value></data>
+  <data name="MeasuredMajorRadius" xml:space="preserve"><value>Major radius</value></data>
+  <data name="MeasuredMinorRadius" xml:space="preserve"><value>Minor radius</value></data>
+  <data name="MeasuredArcAngle" xml:space="preserve"><value>Arc angle</value></data>
+  <data name="MeasuredHalfAngle" xml:space="preserve"><value>Half angle</value></data>
+  <data name="MeasuredKindLine" xml:space="preserve"><value>Straight edge</value></data>
+  <data name="MeasuredKindCircle" xml:space="preserve"><value>Circle</value></data>
+  <data name="MeasuredKindCircleArc" xml:space="preserve"><value>Arc of a circle</value></data>
+  <data name="MeasuredKindEllipse" xml:space="preserve"><value>Ellipse edge</value></data>
+  <data name="MeasuredKindCurve" xml:space="preserve"><value>Curved edge</value></data>
+  <data name="MeasuredKindPlane" xml:space="preserve"><value>Flat face</value></data>
+  <data name="MeasuredKindCylinder" xml:space="preserve"><value>Cylindrical face</value></data>
+  <data name="MeasuredKindSphere" xml:space="preserve"><value>Spherical face</value></data>
+  <data name="MeasuredKindCone" xml:space="preserve"><value>Conical face</value></data>
+  <data name="MeasuredKindTorus" xml:space="preserve"><value>Toroidal face</value></data>
+  <data name="MeasuredKindSurface" xml:space="preserve"><value>Curved face</value></data>
+  <data name="MeasuredArea" xml:space="preserve"><value>Area</value></data>
 </root>

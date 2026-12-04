@@ -5707,5 +5707,28 @@ namespace Cadoryx.Lang.Strings {
         public static string SelectOther => ResourceManager.GetString("SelectOther", resourceCulture)!;
         public static string SelectOtherHint => ResourceManager.GetString("SelectOtherHint", resourceCulture)!;
         public static string HintRightClick => ResourceManager.GetString("HintRightClick", resourceCulture)!;
+        public static string MeasureGeometry => ResourceManager.GetString("MeasureGeometry", resourceCulture)!;
+        public static string MeasureGeometryHint => ResourceManager.GetString("MeasureGeometryHint", resourceCulture)!;
+        public static string MeasurePickEdgeOrFace => ResourceManager.GetString("MeasurePickEdgeOrFace", resourceCulture)!;
+        public static string MeasuredObject => ResourceManager.GetString("MeasuredObject", resourceCulture)!;
+        public static string MeasuredLength => ResourceManager.GetString("MeasuredLength", resourceCulture)!;
+        public static string MeasuredRadius => ResourceManager.GetString("MeasuredRadius", resourceCulture)!;
+        public static string MeasuredDiameter => ResourceManager.GetString("MeasuredDiameter", resourceCulture)!;
+        public static string MeasuredMajorRadius => ResourceManager.GetString("MeasuredMajorRadius", resourceCulture)!;
+        public static string MeasuredMinorRadius => ResourceManager.GetString("MeasuredMinorRadius", resourceCulture)!;
+        public static string MeasuredArcAngle => ResourceManager.GetString("MeasuredArcAngle", resourceCulture)!;
+        public static string MeasuredHalfAngle => ResourceManager.GetString("MeasuredHalfAngle", resourceCulture)!;
+        public static string MeasuredKindLine => ResourceManager.GetString("MeasuredKindLine", resourceCulture)!;
+        public static string MeasuredKindCircle => ResourceManager.GetString("MeasuredKindCircle", resourceCulture)!;
+        public static string MeasuredKindCircleArc => ResourceManager.GetString("MeasuredKindCircleArc", resourceCulture)!;
+        public static string MeasuredKindEllipse => ResourceManager.GetString("MeasuredKindEllipse", resourceCulture)!;
+        public static string MeasuredKindCurve => ResourceManager.GetString("MeasuredKindCurve", resourceCulture)!;
+        public static string MeasuredKindPlane => ResourceManager.GetString("MeasuredKindPlane", resourceCulture)!;
+        public static string MeasuredKindCylinder => ResourceManager.GetString("MeasuredKindCylinder", resourceCulture)!;
+        public static string MeasuredKindSphere => ResourceManager.GetString("MeasuredKindSphere", resourceCulture)!;
+        public static string MeasuredKindCone => ResourceManager.GetString("MeasuredKindCone", resourceCulture)!;
+        public static string MeasuredKindTorus => ResourceManager.GetString("MeasuredKindTorus", resourceCulture)!;
+        public static string MeasuredKindSurface => ResourceManager.GetString("MeasuredKindSurface", resourceCulture)!;
+        public static string MeasuredArea => ResourceManager.GetString("MeasuredArea", resourceCulture)!;
     }
 }

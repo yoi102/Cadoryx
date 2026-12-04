@@ -145,7 +145,7 @@ public partial class ViewportPane
         viewport.SelectionChanged+=OnNativeSelection;
         viewport.SectionPlaneRequested+=OnSectionPlane;viewport.SectionPlanePicked+=OnSectionPlanePicked;
         viewport.GeometrySelectionChanged+=OnGeometrySelection;
-        viewport.MeasurementPointPicked+=OnMeasurementPoint;
+        viewport.MeasurementPointPicked+=OnMeasurementPoint;viewport.MeasurementGeometryPicked+=OnMeasurementGeometry;
         viewport.MeasurementPointRejected+=OnMeasurementRejected;
         OnReviewSettingsChanged(this,new PropertyChangedEventArgs(null));
         OnReviewSection(this,EventArgs.Empty);
@@ -227,7 +227,7 @@ public partial class ViewportPane
             Retire(()=>viewport.SelectionChanged-=OnNativeSelection);
             Retire(()=>viewport.SectionPlaneRequested-=OnSectionPlane);Retire(()=>viewport.SectionPlanePicked-=OnSectionPlanePicked);
             Retire(()=>viewport.GeometrySelectionChanged-=OnGeometrySelection);
-            Retire(()=>viewport.MeasurementPointPicked-=OnMeasurementPoint);
+            Retire(()=>viewport.MeasurementPointPicked-=OnMeasurementPoint);Retire(()=>viewport.MeasurementGeometryPicked-=OnMeasurementGeometry);
             Retire(()=>viewport.MeasurementPointRejected-=OnMeasurementRejected);
             Retire(()=>viewport.AssemblyDatumSelected-=OnAssemblyDatumSelected);
             Retire(()=>viewport.AssemblyDatumPickRejected-=OnAssemblyDatumPickRejected);
@@ -328,6 +328,7 @@ public partial class ViewportPane
     private void OnSectionPlane(object? sender,SectionPlaneRequest plane)=>document?.Review.MoveViewportSectionPlane(plane.Axis,plane.Normal,plane.OffsetMm);
     private void OnSectionPlanePicked(object? sender,SectionAxis axis)=>document?.Review.SelectViewportSection(axis);
     private void OnMeasurementPoint(object? sender,ViewportMeasurementPick pick)=>document?.Review.AcceptViewportPoint(pick);
+    private void OnMeasurementGeometry(object? sender,ViewportGeometryMeasurement measured)=>document?.Review.AcceptViewportGeometry(measured);
     private void OnMeasurementRejected(object? sender,string message)=>document?.Review.RejectViewportMeasurementPick(message);
     private void OnMeasurementOverlays(object? sender,EventArgs e)=>Guard(()=>
         host?.Viewport?.SetMeasurementOverlay(document?.Review.MeasurementPicks.Select(pick=>pick.Point)??[]));

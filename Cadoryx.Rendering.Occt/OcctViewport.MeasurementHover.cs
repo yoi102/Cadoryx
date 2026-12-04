@@ -24,6 +24,14 @@ public sealed partial class OcctViewport
     }
     private void UpdateMeasurementHover(int x,int y)
     {
+        // Measuring an edge or a face shows the one under the mouse by the viewer's own highlight, also when ordinary hover
+        // highlighting is off; there is no point to snap to.
+        if(pointMeasurementMode==ViewportMeasurementMode.Geometry)
+        {
+            if(MeasurementHoverPoint is not null)ResetMeasurementCapture();
+            if(!highlightWhileHover){viewer.MoveTo(x,y);viewer.Redraw();}
+            return;
+        }
         ViewerDetectionItem? detected=null;
         try
         {

@@ -5572,4 +5572,27 @@
   <data name="SelectOther" xml:space="preserve"><value>他を選択</value></data>
   <data name="SelectOtherHint" xml:space="preserve"><value>ポインターの下にあるボディ（手前から奥へ）</value></data>
   <data name="HintRightClick" xml:space="preserve"><value>右クリック</value></data>
+  <data name="MeasureGeometry" xml:space="preserve"><value>エッジ・面の寸法</value></data>
+  <data name="MeasureGeometryHint" xml:space="preserve"><value>エッジをクリックすると長さ、面をクリックすると面積を測ります。円・円弧・円筒面・球面は半径と直径も表示します。Esc で終了。</value></data>
+  <data name="MeasurePickEdgeOrFace" xml:space="preserve"><value>モデルの表示されているエッジまたは面を 1 つ選んでください。</value></data>
+  <data name="MeasuredObject" xml:space="preserve"><value>対象</value></data>
+  <data name="MeasuredLength" xml:space="preserve"><value>長さ</value></data>
+  <data name="MeasuredRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="MeasuredDiameter" xml:space="preserve"><value>直径</value></data>
+  <data name="MeasuredMajorRadius" xml:space="preserve"><value>長半径</value></data>
+  <data name="MeasuredMinorRadius" xml:space="preserve"><value>短半径</value></data>
+  <data name="MeasuredArcAngle" xml:space="preserve"><value>円弧の角度</value></data>
+  <data name="MeasuredHalfAngle" xml:space="preserve"><value>半頂角</value></data>
+  <data name="MeasuredKindLine" xml:space="preserve"><value>直線エッジ</value></data>
+  <data name="MeasuredKindCircle" xml:space="preserve"><value>円</value></data>
+  <data name="MeasuredKindCircleArc" xml:space="preserve"><value>円弧</value></data>
+  <data name="MeasuredKindEllipse" xml:space="preserve"><value>楕円エッジ</value></data>
+  <data name="MeasuredKindCurve" xml:space="preserve"><value>曲線エッジ</value></data>
+  <data name="MeasuredKindPlane" xml:space="preserve"><value>平面</value></data>
+  <data name="MeasuredKindCylinder" xml:space="preserve"><value>円筒面</value></data>
+  <data name="MeasuredKindSphere" xml:space="preserve"><value>球面</value></data>
+  <data name="MeasuredKindCone" xml:space="preserve"><value>円錐面</value></data>
+  <data name="MeasuredKindTorus" xml:space="preserve"><value>トーラス面</value></data>
+  <data name="MeasuredKindSurface" xml:space="preserve"><value>曲面</value></data>
+  <data name="MeasuredArea" xml:space="preserve"><value>面積</value></data>
 </root>

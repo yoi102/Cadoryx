@@ -111,7 +111,7 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     public void RefreshLanguage()
     {
         RefreshAnalysisLanguage();
-        RefreshPointMeasurementResult();
+        RefreshPointMeasurementResult();RefreshGeometryMeasurementResult();
         OnPropertyChanged(nameof(SectionHatchChoices));
         if(Result is not {} result)return;
         Rows.Clear();var settings=document.Session.Snapshot.Settings;

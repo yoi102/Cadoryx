@@ -723,3 +723,16 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 状态栏提示 | 没有 | 消息和文档信息之间显示鼠标和按键现在的作用（`ViewportInputHints`）：当前模式的左键、当前导航方式的各键、右键菜单和 H；只占一行，放不下的不显示 |
 | 重叠的实体 | 只能选到最前面的 | 右键菜单“选择其他”：光标下由近到远的实体列表（`OcctViewport.BodiesAt`，用查看器检测到的全部对象） |
 
+测试（第二批）：
+- 单元 `NavigationStyleTests`（四种方式每个键和修饰键对应的手势；左键从不导航；拖动缩放向上放大、各步相乘）；`MainWindowInputHintTests`（状态栏提示随模式和导航方式变化、切换文档各自的模式、没有文档没有提示；导航方式的设置项、未知值按默认、设置副本保留）。
+- UI `ViewerReferenceXamlTests`（设置页的导航方式下拉和说明、状态栏提示的位置和单行裁剪、右键菜单的按键和“选择其他”）。
+- 窗口：`EachNavigationStyleOrbitsPansAndZoomsWithItsOwnButtons`（真实视口里四种方式的每种拖动实际做了旋转、平移、缩放还是什么都不做；视口没有关联输入法；第二个导航键不改变进行中的手势；快速连按后的第二次右键、中键按下能拖动；中键双击只在原地松开时报告）；`TheBodiesUnderAPointComeNearestFirst`（前后两个方块，从前、从后看顺序相反，从上看各自单独）；`TheMainWindowNavigatesInTheSavedStyleShowsItsHintsHidesWithHAndSelectsWhatLiesBehind`（主窗口按保存的 Blender 方式导航、状态栏提示的文字和位置、中键双击适应窗口、H／Shift+H／Alt+H、“选择其他”列出两个实体并选中后面的那个、画实体时不提供）。
+
+验证（第二批，Debug，同一构建目录，各 0 警告 0 错误）：单元 1208、UI 347、窗口 107（全量）全过；集成跑了视口、命令行、gizmo、剖切、审阅、圆盘、设置相关的 838 项（全过）。没有在用户的真实界面里点过；Shift、Ctrl、Alt 的按下状态无法用窗口消息模拟，带修饰键的拖动和按键是直接交给视口或视口面板测的。
+
+#### 第三批：测量和批注
+
+| 项目 | 原来 | 现在 |
+|---|---|---|
+| 边或面的尺寸 | 测量只有两点距离、三点角度、两面夹角和实体属性 | “检查 → 测量 → 边或面的尺寸”（`ViewportMeasurementMode.Geometry`）：点一条边给长度，点一个面给面积；圆和圆弧另给半径、直径（圆弧再给圆弧角），圆柱面、球面给半径、直径，椭圆、圆环面给长短半径，圆锥面给半锥角。边和面同时可点，点在边上取边。数值取自精确的 BRep 曲线和曲面（`NativeGeometryDimensions.MeasureDimensions`），结果显示在审阅面板，再点一次量另一个 |
+

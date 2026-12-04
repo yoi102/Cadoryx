@@ -50,7 +50,7 @@ public partial class DocumentReviewViewModel
     [RelayCommand] public void EndViewportReview()
     {
         viewportPickSequence++;pending?.Cancel();IsViewportMeasurement=false;IsViewportSection=false;
-        MeasurementPicks.Clear();PointMeasurementResult=null;MeasurementOverlayChanged?.Invoke(this,EventArgs.Empty);
+        MeasurementPicks.Clear();PointMeasurementResult=null;GeometryMeasurementResult=null;MeasurementOverlayChanged?.Invoke(this,EventArgs.Empty);
     }
     public async Task StopViewportReviewAsync()
     {

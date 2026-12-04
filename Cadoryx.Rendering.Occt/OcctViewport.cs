@@ -711,7 +711,7 @@ public sealed partial class OcctViewport : ICadViewport
             }
             ApplyDisplayAppearance(presentation,item,selected,mode);
 
-            if(EffectiveSelectionKind is {} kind)presentation.SetSelectionKind(kind);
+            if(MeasuresGeometry||EffectiveSelectionKind is not null)ApplySelectionKind(presentation);
             return presentation;
         }
         catch{presentation?.Dispose();throw;}
@@ -1048,6 +1048,7 @@ public sealed partial class OcctViewport : ICadViewport
         if(!rectangleSelection&&!reviewMeasurementInteraction&&TryPickControlPoint(x,y))return;
         if(reviewMeasurementInteraction)
         {
+            if(pointMeasurementMode==ViewportMeasurementMode.Geometry){PickMeasurementGeometry(selected);return;}
             if(pointMeasurementMode!=ViewportMeasurementMode.Body){PickMeasurementPoint(selected,x,y);return;}
             SelectionChanged?.Invoke(this,entries.Values.Where(entry=>selected.Contains(entry.Presentation)).Select(entry=>entry.Item).ToArray());
             return;

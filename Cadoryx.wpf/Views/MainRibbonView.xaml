@@ -1114,6 +1114,8 @@
                                         AutomationProperties.Name="{I18N {x:Static r:LangKeys.ExactMeasure}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
                                     <Button.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
+                                            <!-- 2026-12-04 (as FreeCAD's measure reads what is picked): one click on an edge or a face. -->
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureGeometry}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="Geometry"/>
                                             <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureDistance}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="Distance"/>
                                             <MenuItem Header="{I18N {x:Static r:LangKeys.MeasureVertexAngle}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="ThreePointAngle"/>
                                             <MenuItem Header="{I18N {x:Static r:LangKeys.MeasurePlaneAngle}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="PlaneAngle"/>

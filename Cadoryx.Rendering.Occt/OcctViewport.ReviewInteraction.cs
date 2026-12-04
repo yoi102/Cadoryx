@@ -35,10 +35,20 @@ public sealed partial class OcctViewport
         selectionKind is {} kind?kind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:
         reviewMeasurementInteraction?pointMeasurementMode==ViewportMeasurementMode.Body?null:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:reviewSelectionLevel switch
         {CadSelectionLevel.Face=>global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,CadSelectionLevel.Edge=>global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,_=>null};
+    // Measuring an edge or a face (2026-12-04) picks either: both kinds are selectable at once, unless a tool's own pick is on.
+    private bool MeasuresGeometry=>reviewMeasurementInteraction&&pointMeasurementMode==ViewportMeasurementMode.Geometry&&
+        assemblyDatumSelection is null&&selectionKind is null;
+    private static readonly global::OCCT.TopAbs_ShapeEnum[] FaceAndEdge=[global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE];
+    /// <summary>What a click on a presentation picks now: the whole body, one kind of subshape, or an edge or a face.</summary>
+    private void ApplySelectionKind(ViewerPresentation presentation)
+    {
+        if(MeasuresGeometry)presentation.SetSelectionKinds(FaceAndEdge);
+        else presentation.SetSelectionKind(EffectiveSelectionKind);
+    }
     private void ApplySelectionKinds()
     {
-        viewer.SetPixelTolerance(EffectiveSelectionKind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?8:2);
-        foreach(var entry in entries.Values)entry.Presentation.SetSelectionKind(EffectiveSelectionKind);
+        viewer.SetPixelTolerance(MeasuresGeometry?6:EffectiveSelectionKind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?8:2);
+        foreach(var entry in entries.Values)ApplySelectionKind(entry.Presentation);
     }
     public void SetReviewInteraction(bool section,bool measurement)
     {

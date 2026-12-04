@@ -5572,4 +5572,27 @@
   <data name="SelectOther" xml:space="preserve"><value>选择其他</value></data>
   <data name="SelectOtherHint" xml:space="preserve"><value>光标下由近到远的各个实体</value></data>
   <data name="HintRightClick" xml:space="preserve"><value>右键单击</value></data>
+  <data name="MeasureGeometry" xml:space="preserve"><value>边或面的尺寸</value></data>
+  <data name="MeasureGeometryHint" xml:space="preserve"><value>点一条边量长度，或点一个面量面积；圆、圆弧、圆柱面和球面另给出半径和直径。Esc 结束。</value></data>
+  <data name="MeasurePickEdgeOrFace" xml:space="preserve"><value>请拾取模型上一条可见的边或一个面。</value></data>
+  <data name="MeasuredObject" xml:space="preserve"><value>对象</value></data>
+  <data name="MeasuredLength" xml:space="preserve"><value>长度</value></data>
+  <data name="MeasuredRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="MeasuredDiameter" xml:space="preserve"><value>直径</value></data>
+  <data name="MeasuredMajorRadius" xml:space="preserve"><value>长半径</value></data>
+  <data name="MeasuredMinorRadius" xml:space="preserve"><value>短半径</value></data>
+  <data name="MeasuredArcAngle" xml:space="preserve"><value>圆弧角</value></data>
+  <data name="MeasuredHalfAngle" xml:space="preserve"><value>半锥角</value></data>
+  <data name="MeasuredKindLine" xml:space="preserve"><value>直线边</value></data>
+  <data name="MeasuredKindCircle" xml:space="preserve"><value>整圆</value></data>
+  <data name="MeasuredKindCircleArc" xml:space="preserve"><value>圆弧</value></data>
+  <data name="MeasuredKindEllipse" xml:space="preserve"><value>椭圆边</value></data>
+  <data name="MeasuredKindCurve" xml:space="preserve"><value>曲线边</value></data>
+  <data name="MeasuredKindPlane" xml:space="preserve"><value>平面</value></data>
+  <data name="MeasuredKindCylinder" xml:space="preserve"><value>圆柱面</value></data>
+  <data name="MeasuredKindSphere" xml:space="preserve"><value>球面</value></data>
+  <data name="MeasuredKindCone" xml:space="preserve"><value>圆锥面</value></data>
+  <data name="MeasuredKindTorus" xml:space="preserve"><value>圆环面</value></data>
+  <data name="MeasuredKindSurface" xml:space="preserve"><value>曲面</value></data>
+  <data name="MeasuredArea" xml:space="preserve"><value>面积</value></data>
 </root>
