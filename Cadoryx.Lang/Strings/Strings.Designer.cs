@@ -5820,5 +5820,11 @@ namespace Cadoryx.Lang.Strings {
         public static string AlignViewHint => ResourceManager.GetString("AlignViewHint", resourceCulture)!;
         public static string AlignViewDone => ResourceManager.GetString("AlignViewDone", resourceCulture)!;
         public static string AlignViewPlanarOnly => ResourceManager.GetString("AlignViewPlanarOnly", resourceCulture)!;
+        public static string KeyedMovePickAxis => ResourceManager.GetString("KeyedMovePickAxis", resourceCulture)!;
+        public static string KeyedPlaneStatusFormat => ResourceManager.GetString("KeyedPlaneStatusFormat", resourceCulture)!;
+        public static string KeyedFreeStatusFormat => ResourceManager.GetString("KeyedFreeStatusFormat", resourceCulture)!;
+        public static string DuplicateBodies => ResourceManager.GetString("DuplicateBodies", resourceCulture)!;
+        public static string DuplicateBodiesHint => ResourceManager.GetString("DuplicateBodiesHint", resourceCulture)!;
+        public static string DuplicatedBodiesFormat => ResourceManager.GetString("DuplicatedBodiesFormat", resourceCulture)!;
     }
 }

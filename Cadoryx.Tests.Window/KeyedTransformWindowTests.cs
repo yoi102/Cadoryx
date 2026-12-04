@@ -157,7 +157,7 @@ public sealed partial class EditorWindowTests
         // G: the status bar asks for the axis, and the hints are the keyed transform's own.
         await Key(G);
         Assert.Equal(KeyedTransformKind.Move,pane.KeyedTransform?.Kind);Assert.True(document.IsKeyedTransform);Assert.True(viewport.IsKeyedTransform);
-        Assert.Equal("移动：按 X、Y 或 Z 选轴（Esc 取消）。",main.StatusText);
+        Assert.Equal("移动：按 X、Y 或 Z 选轴；Shift+X、Y、Z 在平面内移动，C 自由移动（Esc 取消）。",main.StatusText);
         Assert.Equal("X Y Z 选轴 | 0–9 数值 | Ctrl 按步长 | Enter 确认 | Esc 取消 | 滚轮 缩放",Hints());
         // X, then 12.5 typed: the body is shown there, and the status bar says so.
         await Keys(X,0x31,0x62,Point,0x35);

@@ -1,3 +1,4 @@
+using Cadoryx.Db;
 using Cadoryx.Rendering;
 using Xunit;
 
@@ -64,5 +65,37 @@ public sealed class KeyedTransformInputTests
         Assert.Equal(14,far.Text.Length);Assert.Equal(KeyedTransformInput.Limit,far.Value);
         var dragged=new KeyedTransformInput(KeyedTransformKind.Move);dragged.Key(Z);dragged.Follow(-1e12);Assert.Equal(-KeyedTransformInput.Limit,dragged.Value);
         Assert.Throws<ArgumentOutOfRangeException>(()=>new KeyedTransformInput((KeyedTransformKind)7));
+    }
+
+    [Fact]
+    public void AMoveStaysInAPlaneOrFollowsTheMouseFreely()
+    {
+        const int C=0x43;
+        var input=new KeyedTransformInput(KeyedTransformKind.Move);
+        // Shift+Z: the plane across Z. The mouse alone says where to: digits and the minus sign are no amount there.
+        Assert.Equal(KeyedTransformStep.Changed,input.Key(Z,true));Assert.True(input.IsPlane);Assert.Equal(2,input.Axis);Assert.False(input.CanConfirm);
+        Assert.Equal(KeyedTransformStep.None,input.Key(Z,true));
+        Assert.Equal(KeyedTransformStep.None,input.Key(Digit(5)));Assert.Equal(KeyedTransformStep.None,input.Key(Minus));Assert.Equal("",input.Text);
+        Assert.False(input.Follow(3));Assert.Equal(KeyedTransformStep.Cancel,input.Key(Enter));
+        Assert.True(input.FollowPlane(new(4,-2,0)));Assert.False(input.FollowPlane(new(4,-2,0)));Assert.True(input.CanConfirm);
+        Assert.False(input.FollowPlane(new(double.NaN,0,0)));Assert.False(input.FollowPlane(new(2e6,0,0)));Assert.Equal(new Vector3d(4,-2,0),input.PlaneDelta);
+        Assert.Equal(KeyedTransformStep.Confirm,input.Key(Enter));Assert.Equal(KeyedTransformStep.Confirm,input.Key(0x20));
+        // Another plane starts from nothing.
+        Assert.Equal(KeyedTransformStep.Changed,input.Key(X,true));Assert.Equal(0,input.Axis);Assert.Equal(default,input.PlaneDelta);
+        // C lets go of the axis: the plane that faces the eye.
+        Assert.Equal(KeyedTransformStep.Changed,input.Key(C));Assert.True(input.IsPlane);Assert.Equal(-1,input.Axis);
+        Assert.Equal(KeyedTransformStep.None,input.Key(C));Assert.True(input.FollowPlane(new(1,1,1)));
+        // A plain axis key is the move along that axis again, from nothing, and an amount can be typed.
+        Assert.Equal(KeyedTransformStep.Changed,input.Key(Y));Assert.False(input.IsPlane);Assert.Equal(1,input.Axis);Assert.Equal(default,input.PlaneDelta);
+        Assert.False(input.CanConfirm);Assert.False(input.FollowPlane(new(1,0,0)));
+        input.Key(Digit(7));Assert.Equal(7,input.Value);
+        // A plane lets go of what was typed; the same letter without Shift leaves the plane.
+        Assert.Equal(KeyedTransformStep.Changed,input.Key(Y,true));Assert.Equal("",input.Text);Assert.Equal(0,input.Value);
+        Assert.Equal(KeyedTransformStep.Changed,input.Key(Y));Assert.False(input.IsPlane);
+        // Shift with another key is not one of its keys.
+        Assert.Equal(KeyedTransformStep.None,input.Key(Digit(1),true));Assert.Equal(KeyedTransformStep.None,input.Key(Enter,true));
+        // A turn has no plane and no free move.
+        var turn=new KeyedTransformInput(KeyedTransformKind.Turn);
+        Assert.Equal(KeyedTransformStep.None,turn.Key(X,true));Assert.Equal(KeyedTransformStep.None,turn.Key(C));Assert.False(turn.IsPlane);Assert.False(turn.FollowPlane(new(1,0,0)));
     }
 }

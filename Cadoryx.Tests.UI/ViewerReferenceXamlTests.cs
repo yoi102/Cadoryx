@@ -126,4 +126,15 @@ public sealed class ViewerReferenceXamlTests
         var binding=Assert.Single(window.Descendants(Presentation+"KeyBinding"),k=>(string?)k.Attribute("Command")=="{Binding InvertSelectionCommand}");
         Assert.Equal("I",(string?)binding.Attribute("Key"));Assert.Equal("Control",(string?)binding.Attribute("Modifiers"));
     }
+
+    /// <summary>The rest of the second look: the viewport's menu duplicates the selection, with Blender's key.</summary>
+    [Fact]
+    public void TheViewportMenuDuplicatesTheSelection()
+    {
+        var menu=Xaml(Path.Combine("Views","ViewportPane.xaml"));
+        var item=Assert.Single(menu.Descendants(Presentation+"MenuItem"),m=>Id(m)=="ViewportDuplicate");
+        Assert.Equal("{I18N {x:Static r:LangKeys.DuplicateBodies}}",(string?)item.Attribute("Header"));
+        Assert.Equal("Shift+D",(string?)item.Attribute("InputGestureText"));Assert.Equal("OnDuplicateClicked",(string?)item.Attribute("Click"));
+        Assert.Equal("DuplicateBodies",(string?)item.Attribute("Tag"));
+    }
 }

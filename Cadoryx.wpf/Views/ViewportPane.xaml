@@ -33,6 +33,9 @@
    <!-- A move along, or a turn about, one of the gizmo's axes steered from the keyboard (Blender's G and R). -->
    <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedMoveMenu}}" Tag="KeyedMove" InputGestureText="G" Click="OnKeyedMenuClicked"
              AutomationProperties.AutomationId="ViewportKeyedMove"/>
+   <!-- Shift+D: the selected bodies copied in place, the copies selected, and a move of the one copy started. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.DuplicateBodies}}" Tag="DuplicateBodies" InputGestureText="Shift+D" Click="OnDuplicateClicked"
+             ToolTip="{I18N {x:Static r:LangKeys.DuplicateBodiesHint}}" AutomationProperties.AutomationId="ViewportDuplicate"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedTurnMenu}}" Tag="KeyedTurn" InputGestureText="R" Click="OnKeyedMenuClicked"
              AutomationProperties.AutomationId="ViewportKeyedTurn"/>
    <Separator/>

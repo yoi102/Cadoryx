@@ -5685,4 +5685,10 @@
   <data name="AlignViewHint" xml:space="preserve"><value>平らな面をクリックすると、ビューがその面に正対します（Esc でキャンセル）。</value></data>
   <data name="AlignViewDone" xml:space="preserve"><value>ビューは面に正対しています。</value></data>
   <data name="AlignViewPlanarOnly" xml:space="preserve"><value>正対できるのは平らな面だけです。平らな面をクリックしてください。</value></data>
+  <data name="KeyedMovePickAxis" xml:space="preserve"><value>移動：X、Y、Z で軸を選択。Shift+X、Y、Z で平面内、C で自由に移動（Esc でキャンセル）。</value></data>
+  <data name="KeyedPlaneStatusFormat" xml:space="preserve"><value>{0}{1} 平面内で移動：{0} {2} mm、{1} {3} mm。マウスを動かし、Enter またはクリックで確定、Esc でキャンセル。</value></data>
+  <data name="KeyedFreeStatusFormat" xml:space="preserve"><value>自由移動：X {0}、Y {1}、Z {2} mm。マウスを動かし、Enter またはクリックで確定、Esc でキャンセル。</value></data>
+  <data name="DuplicateBodies" xml:space="preserve"><value>複製して移動</value></data>
+  <data name="DuplicateBodiesHint" xml:space="preserve"><value>選択したボディをその場で複製して選択します。1 つだけのときは続けて軸に沿って移動します</value></data>
+  <data name="DuplicatedBodiesFormat" xml:space="preserve"><value>{0} 個のボディを複製し、複製を選択しました。</value></data>
 </root>

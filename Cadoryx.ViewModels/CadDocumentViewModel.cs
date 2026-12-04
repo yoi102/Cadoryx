@@ -407,6 +407,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void PanView(double right,double up)=>ViewRequested?.Invoke(this,new CadViewRequest.Pan(right,up));
     /// <summary>Turns the active view to look straight at the plane through a point with a normal (see <see cref="DocumentReviewViewModel"/>'s facing of a clicked plane).</summary>
     public void AlignViewTo(Vector3d point,Vector3d normal)=>ViewRequested?.Invoke(this,new CadViewRequest.Align(point,normal));
+    /// <summary>Asks the active view to start a move along an axis of what its gizmo stands on, as its G key does.</summary>
+    public void RequestKeyedMove()=>ViewRequested?.Invoke(this,new CadViewRequest.StartKeyed(Cadoryx.Rendering.KeyedTransformKind.Move));
     private Cadoryx.Rendering.CadCamera? workingView;
     /// <summary>A view is remembered for <see cref="RecallWorkingView"/>.</summary>
     public bool HasWorkingView=>workingView is not null;

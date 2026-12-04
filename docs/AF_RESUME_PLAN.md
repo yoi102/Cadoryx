@@ -840,13 +840,11 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 
 | 候选 | 出处 | 没做的原因 |
 |---|---|---|
-| 复制并移动 | Blender `object.duplicate_move`（Shift+D）；FreeCAD `Std_DuplicateSelection` | 现有“复制/粘贴实体”可以达到，接到按键移动上要处理粘贴后的选择 |
 | 选择的包围盒和尺寸 | FreeCAD `Std_SelBoundingBox` | 要新增覆盖物和尺寸读数 |
 | 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 涉及停靠布局的保存和恢复 |
 | 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 第一批已记为没做，仍然没做 |
 | 命令搜索 | Blender `wm.search_menu`（F3） | 需要给全部命令建索引和一个搜索窗口 |
 | 显示、隐藏的更多命令 | FreeCAD `Std_ToggleVisibility`（空格）、`Std_ToggleObjects`、`Std_HideObjects`、`Std_SelectVisibleObjects`、`Std_ToggleTransparency`（V,T） | 空格在这里是“重复上一个命令”；已有隐藏、隔离、全部显示 |
-| 平面内移动、取消轴约束、进行中换成转动 | Blender 变换键位表 `PLANE_X/Y/Z`（Shift+轴）、`CONS_OFF`（C）、`ROTATE`（R） | 手柄只有轴向和绕轴两种拖动，没有平面拖动的预览 |
 | 二等轴测、三等轴测 | FreeCAD `Std_ViewDimetric`、`Std_ViewTrimetric` | 用得少 |
 | 转台展示、选择历史前进后退、框选元素、自定义快捷键 | FreeCAD `Std_DemoMode`、`Std_SelBack/SelForward`（S,B / S,F）、`Std_BoxElementSelection`（Shift+E）、`Std_DlgCustomize` | 各自是独立的一块功能 |
 | 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 与 CAD 的用法距离较远，或已有径向菜单 |
@@ -876,6 +874,24 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `AClickOnAFlatFaceTurnsTheViewToLookStraightAtIt`（主窗口真实模型：点圆柱侧面不接受，状态栏说明，视图不动；点方块顶面后视线沿 −Z、目标是点到的点且在视图中心、距离和缩放不变、画面与世界轴对齐；之后的单击照常选择；从右键菜单项开始、点前面后视线沿 +Y 且 Z 朝上；Esc 取消后视图不动）。
 
 验证（第七批，Debug，构建目录 `start-page-20261204`，各 0 警告 0 错误）：UI 358、单元 1228、窗口 118（全量）全过（与 9.16 的全量集成分批同时运行）。没有在用户的真实界面里点过；右键菜单项在窗口测试里是直接执行它的命令，没有经过真实的菜单弹出和点击。
+
+#### 第八批：复制并移动、平面内移动（用户：“没做的去做完”，同日）
+
+| 项目 | 出处（已核对） | 现在 |
+|---|---|---|
+| 复制并移动 | Blender `object.duplicate_move`（Shift+D）；FreeCAD `Std_DuplicateSelection` | 三维视图里 `Shift+D`，或视图右键菜单“复制并移动”：把选中的实体原地复制一份并选中副本；只复制了一个时接着开始按轴移动它（再按 X/Y/Z、输入数值、Enter）。复制了几个时只选中副本，不开始移动（手柄只在选中一个时出现）。Ctrl+C 复制的内容不受影响 |
+| 平面内移动 | Blender 变换键位表 `PLANE_X/Y/Z`（Shift+X/Y/Z） | 按键移动进行中按 `Shift+X`、`Shift+Y` 或 `Shift+Z`：在与该轴垂直的平面内跟着鼠标移动，状态栏显示另外两根轴上的数值。平面内不能输入数值；按住 Ctrl 时两根轴都按网格间距取整 |
+| 自由移动 | Blender 变换键位表 `CONS_OFF`（C） | 进行中按 `C`：放开轴，在正对视线的平面内跟着鼠标移动，状态栏显示手柄三根轴上的数值。再按 X/Y/Z 回到沿轴移动 |
+| 进行中切换移动和转动 | Blender 变换键位表 `TRANSLATE`（G）、`ROTATE`（R） | 移动进行中按 `R` 改成转动，转动进行中按 `G` 改成移动（当前的取消，重新选轴） |
+
+实现：`KeyedTransformInput` 加平面状态（`IsPlane`、`PlaneDelta`、`FollowPlane`，`Key` 带 Shift）；视口 `SetKeyedPlane`、`KeyedPlaneFollowed`、`KeyedTransformAxes`，平面内的位置用手柄原有的 `PlaneTranslation` 计算，确认时仍通过 `OccurrenceGizmoFinished` 报告；宿主把 `Shift+X/Y/Z`、`C`、`Shift+D` 转给面板；主窗口 `DuplicateBodiesCommand`，面板在新场景和手柄到位后开始移动（`CadViewRequest.StartKeyed`）。
+
+测试（第八批，都是新功能，没有修复前的对照）：
+- 单元 `KeyedTransformInputTests.AMoveStaysInAPlaneOrFollowsTheMouseFreely`（进入平面和自由移动、平面内数字不算数值、换平面从零开始、回到轴、转动没有平面）；`MainWindowViewTurnTests.DuplicatingNeedsADocumentAndASelection`（没有文档不可用、没有选择时的说明、开始移动的请求）。
+- UI `ViewerReferenceXamlTests.TheViewportMenuDuplicatesTheSelection`。
+- 窗口 `TheViewportMovesItsGizmoTargetInAPlane`（真实视口：平面外的分量被丢掉；实体和手柄的位置；鼠标给出的位置在平面内且在鼠标下；滚轮缩放后不跳变；正对视线的平面里位移垂直于视线；确认后按该位移报告；回到轴、转动时没有平面、零位移不报告）；`ShiftWithAnAxisMovesInAPlaneCMovesFreelyAndShiftDCopiesAndMoves`（主窗口：宿主转发这些键；平面内移动的状态栏文字和数值、Ctrl 步进、确认后实体的位置；自由移动和 Esc 取消；G/R 互换；Shift+D 后副本原地出现并被选中、移动自动开始、X 25 Enter 后副本移 25 mm 而原件不动；两个实体一起复制时不开始移动；右键菜单项）。
+
+验证（第八批，Debug，构建目录 `viewer-rest-20261204`，各 0 警告 0 错误）：单元 1230、UI 359 全过；窗口全量见 9.18 末尾的最终验证。带 Shift 的键在窗口测试里是直接交给视口面板的。
 
 #### 最终验证（9.17、9.18 合计）
 

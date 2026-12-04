@@ -15,6 +15,8 @@ public abstract record CadViewRequest
     public sealed record Roll(double Degrees):CadViewRequest;
     /// <summary>Move the camera sideways and up by parts of the height of what it shows.</summary>
     public sealed record Pan(double Right,double Up):CadViewRequest;
+    /// <summary>Start a move or a turn steered from the keyboard on what the view's gizmo stands on, if it stands on something.</summary>
+    public sealed record StartKeyed(Cadoryx.Rendering.KeyedTransformKind Kind):CadViewRequest;
     /// <summary>Look straight at the plane through a point with a normal; the point comes to the view's centre.</summary>
     public sealed record Align(Cadoryx.Db.Vector3d Point,Cadoryx.Db.Vector3d Normal):CadViewRequest;
     /// <summary>Tell the camera of the view used last; that view sets <see cref="Camera"/>.</summary>

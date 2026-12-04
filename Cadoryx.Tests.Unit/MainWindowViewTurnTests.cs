@@ -141,4 +141,19 @@ public sealed partial class MainWindowAttachmentFailureTests
         Assert.False(review.IsViewportMeasurement);Assert.Empty(requests);
         review.AcceptViewportPoint(new(new(1,2,3),new(0,0,1)));Assert.Empty(requests);
     }
+
+    /// <summary>Shift+D (Blender's "Duplicate"): without a selection it says what it needs; with bodies, the window test of the same day.</summary>
+    [Fact]
+    public async Task DuplicatingNeedsADocumentAndASelection()
+    {
+        await using var f=new Fixture();Assert.False(f.Main.DuplicateBodiesCommand.CanExecute(null));
+        await New(f.Main);var doc=f.Main.ActiveDocument!;
+        var requests=new List<CadViewRequest>();doc.ViewRequested+=(_,request)=>requests.Add(request);
+        Assert.True(f.Main.DuplicateBodiesCommand.CanExecute(null));
+        var state=doc.Session.Snapshot.StateId;
+        await f.Main.DuplicateBodiesCommand.ExecuteAsync(null);
+        Assert.Equal(Strings.StaticStudyNoBody,f.Main.StatusText);Assert.Equal(state,doc.Session.Snapshot.StateId);Assert.Empty(requests);
+        // The request a view answers by starting the move of what its gizmo stands on.
+        doc.RequestKeyedMove();Assert.Equal(new CadViewRequest.StartKeyed(KeyedTransformKind.Move),Assert.Single(requests));
+    }
 }

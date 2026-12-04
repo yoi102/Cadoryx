@@ -72,8 +72,12 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// The keys of a move or a turn steered from the keyboard (2026-12-04, as Blender's): G and R start one; X, Y and Z choose its
     /// axis; the digits, the point, the minus sign and Backspace type its amount. Outside one, the view gives the digits and the
     /// keypad their other meanings.
+    /// Shift with X, Y or Z keeps a move in the plane across that axis and C lets it follow the mouse freely; Shift+D duplicates the
+    /// selection and starts a move (Blender's keys).
     /// </summary>
-    internal static bool IsTransformKey(int key,int modifiers)=>modifiers==0&&key is 0x47 or 0x52 or 0x58 or 0x59 or 0x5A or (>=0x30 and <=0x39) or 0xBD or 0xBE or 0x08;
+    internal static bool IsTransformKey(int key,int modifiers)=>
+        modifiers==0&&key is 0x47 or 0x52 or 0x58 or 0x59 or 0x5A or 0x43 or (>=0x30 and <=0x39) or 0xBD or 0xBE or 0x08||
+        modifiers==1&&key is 0x58 or 0x59 or 0x5A or 0x44;
     /// <summary>H hides the selection, Shift+H shows only it and Alt+H shows everything again, as in Blender (2026-12-04).</summary>
     internal static bool IsVisibilityKey(int key,int modifiers)=>key==0x48&&modifiers is 0 or 1 or 4;
     // The keypad's 2, 4, 6, 8 (turn by a step) and plus and minus (zoom by a step).
