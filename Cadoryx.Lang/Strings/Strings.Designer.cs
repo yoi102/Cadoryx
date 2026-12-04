@@ -5844,5 +5844,19 @@ namespace Cadoryx.Lang.Strings {
         public static string ReviewSeeThrough => ResourceManager.GetString("ReviewSeeThrough", resourceCulture)!;
         public static string ReviewSeeThroughHint => ResourceManager.GetString("ReviewSeeThroughHint", resourceCulture)!;
         public static string ReviewClearSeeThrough => ResourceManager.GetString("ReviewClearSeeThrough", resourceCulture)!;
+        public static string ModelingEditTitleFormat => ResourceManager.GetString("ModelingEditTitleFormat", resourceCulture)!;
+        public static string HoverHighlightOnStatus => ResourceManager.GetString("HoverHighlightOnStatus", resourceCulture)!;
+        public static string HoverHighlightOffStatus => ResourceManager.GetString("HoverHighlightOffStatus", resourceCulture)!;
+        public static string MoveGizmoToggle => ResourceManager.GetString("MoveGizmoToggle", resourceCulture)!;
+        public static string MoveGizmoOnStatus => ResourceManager.GetString("MoveGizmoOnStatus", resourceCulture)!;
+        public static string MoveGizmoOffStatus => ResourceManager.GetString("MoveGizmoOffStatus", resourceCulture)!;
+        public static string BooleanPendingFormat => ResourceManager.GetString("BooleanPendingFormat", resourceCulture)!;
+        public static string BooleanNeedsBodies => ResourceManager.GetString("BooleanNeedsBodies", resourceCulture)!;
+        public static string GizmoWhySeveral => ResourceManager.GetString("GizmoWhySeveral", resourceCulture)!;
+        public static string GizmoWhyHeld => ResourceManager.GetString("GizmoWhyHeld", resourceCulture)!;
+        public static string GizmoWhyShared => ResourceManager.GetString("GizmoWhyShared", resourceCulture)!;
+        public static string GizmoWhyLocked => ResourceManager.GetString("GizmoWhyLocked", resourceCulture)!;
+        public static string GizmoWhySeveralInstances => ResourceManager.GetString("GizmoWhySeveralInstances", resourceCulture)!;
+        public static string GizmoWhyExternal => ResourceManager.GetString("GizmoWhyExternal", resourceCulture)!;
     }
 }

@@ -178,6 +178,24 @@
                     </RadioButton>
                 </StackPanel>
                 <Rectangle Style="{StaticResource StatusDivider}" />
+                <!-- 2026-12-04: what the mouse does to a body before and after it is picked. The body under the mouse lights up
+                     (this switch was in the 3D view's menu), and a selected body or instance gets the gizmo that moves it. Both
+                     are settings of the application. -->
+                <StackPanel x:Name="PointerToggles" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="HoverHighlightInput" Style="{StaticResource StatusToggle}"
+                                  ToolTip="{I18N {x:Static r:LangKeys.HighlightWhileHover}}"
+                                  AutomationProperties.AutomationId="StatusHoverHighlight"
+                                  IsChecked="{Binding HoverHighlight, Mode=OneWay}" Command="{Binding ToggleHoverHighlightCommand}">
+                        <md:PackIcon Kind="CursorDefaultOutline" Width="16" Height="16" />
+                    </ToggleButton>
+                    <ToggleButton x:Name="MoveGizmoInput" Style="{StaticResource StatusToggle}"
+                                  ToolTip="{I18N {x:Static r:LangKeys.MoveGizmoToggle}}"
+                                  AutomationProperties.AutomationId="StatusMoveGizmo"
+                                  IsChecked="{Binding ShowMoveGizmo, Mode=OneWay}" Command="{Binding ToggleMoveGizmoCommand}">
+                        <md:PackIcon Kind="AxisArrow" Width="16" Height="16" />
+                    </ToggleButton>
+                </StackPanel>
+                <Rectangle Style="{StaticResource StatusDivider}" />
                 <TextBlock x:Name="DisplayUnitText" Text="{Binding ActiveDocument.DisplayUnitSymbol}"
                            ToolTip="{I18N {x:Static r:LangKeys.DocumentDisplayUnit}}"
                            MinWidth="22" TextAlignment="Center" Style="{StaticResource StatusInfo}" />

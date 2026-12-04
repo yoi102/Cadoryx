@@ -43,8 +43,9 @@ internal static class FeatureTimelineSmokeRunner
             await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[source.OutputBodyId,tool.OutputBodyId]));var cut=session.Snapshot.Features.Values.Single(f=>f.Recipe is BooleanRecipe);
             source=session.Snapshot.Features[source.Id];tool=session.Snapshot.Features[tool.Id];var baseline=session.Snapshot;
             await session.SaveAsync(storage,Path.Combine(output,"baseline.cadoryx"));
-            main.LayoutService.HideAnchorable(main.Properties);main.LayoutService.HideAnchorable(main.Messages);
-            main.LayoutService.ShowAnchorable(main.Modeling);window.WindowState=WindowState.Maximized;await Idle();
+            // 2026-12-04: the modeling values are the top of the Properties panel, there while a tool is at work.
+            main.LayoutService.HideAnchorable(main.Messages);
+            main.LayoutService.ShowAnchorable(main.Properties);window.WindowState=WindowState.Maximized;await Idle();
             var tree=Find<ModelTreeToolboxView>(window)??throw new InvalidOperationException("Production model tree is not visible.");
             var modeling=Find<ModelingToolboxView>(window)??throw new InvalidOperationException("Production modeling pane is not visible.");
             ModelTreeItemViewModel Row(FeatureId id)=>Rows(main.ModelTree.Items).Single(r=>r.Feature==id);
@@ -87,13 +88,15 @@ internal static class FeatureTimelineSmokeRunner
                 using(var loaded=await storage.LoadAsync(path,session.Assets)){loaded.Snapshot.Validate();Check(((PartDefinition)loaded.Snapshot.Definitions[source.PartId]).Features.SequenceEqual(new[]{tool.Id,source.Id,cut.Id}),"Reopened order differs");}
                 await session.UndoAsync();Check(ReferenceEquals(baseline,session.Snapshot),"Reorder single undo");
                 await Invoke(source.Id,Strings.RollbackAfter);Progress(language+": modeling controls and insertion");
-                modeling.ModelingToolInput.SelectedValue="Cylinder";modeling.ModelingNameInput.Text="Inserted cylinder";
+                document.StartTool("Cylinder");await Idle();modeling.ModelingNameInput.Text="Inserted cylinder";
                 modeling.ModelingSizeXInput.Value=1;modeling.ModelingSizeZInput.Value=2;modeling.ModelingPositionXInput.Value=20;await Idle();
                 await ClickButton(modeling.ModelingPreviewButton);if(document.PreviewCommand.ExecutionTask is {} preview)await preview;
                 Check(document.HasPreview,document.ToolStatus);Check(ReferenceEquals(baseline,session.Snapshot),"Cursor preview committed");
                 document.CancelCommand.Execute(null);Check(session.IsRolledBack&&document.PreviewScene is null,"Cancel lost cursor or retained preview");
+                // Cancel ends the tool; the same values are previewed again from a tool started anew.
+                document.StartTool("Cylinder");await Idle();modeling.ModelingNameInput.Text="Inserted cylinder";
                 await ClickButton(modeling.ModelingPreviewButton);if(document.PreviewCommand.ExecutionTask is {} again)await again;
-                Check(document.HasPreview,document.ToolStatus);modeling.ModelingToolInput.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"insert-{language}.png"));
+                Check(document.HasPreview,document.ToolStatus);modeling.ModelingTitleText.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"insert-{language}.png"));
                 modeling.ModelingConfirmButton.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"confirm-{language}.png"));
                 viewport.FitAll();await Idle();viewport.SaveScreenshot(Path.Combine(output,$"native-insert-{language}.png"));
                 await ClickButton(modeling.ModelingConfirmButton);if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;

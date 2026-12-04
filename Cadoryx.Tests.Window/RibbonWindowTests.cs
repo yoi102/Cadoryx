@@ -1,4 +1,5 @@
 using System.Reflection;
+using AvalonDock.Core;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -53,15 +54,16 @@ public sealed partial class EditorWindowTests
 
     /// <summary>
     /// The difference on the ribbon (2026-12-01: the booleans were only at the foot of the modeling panel) subtracts the bodies selected after the
-    /// first from the first, and brings the modeling panel forward over the assistant, since the preview is confirmed there.
+    /// first from the first, and brings the Properties panel forward, since the preview is confirmed there (2026-12-04: in the
+    /// modeling panel before, which is gone).
     /// </summary>
     [ViewportFact]
-    public Task TheRibbonDifferenceKeepsTheFirstSelectedBodyAndShowsTheModelingPanel()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
+    public Task TheRibbonDifferenceKeepsTheFirstSelectedBodyAndIsConfirmedInThePropertiesPanel()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
     {
         var document=main.ActiveDocument!;
         await document.Session.ExecuteAsync(new Cadoryx.Commands.AddBodyCommand(Block,"Block"));
         await document.Session.ExecuteAsync(new Cadoryx.Commands.AddBodyCommand(new Cadoryx.Db.Features.BoxRecipe(10,10,40,RigidTransform3d.Translate(5,5,-10)),"Tool"));
-        main.ShowAiAssistantCommand.Execute(null);await HiddenDesktop.Settle(200);Assert.False(main.Modeling.IsOpen);
+        main.LayoutService.HideAnchorable(main.Properties);await HiddenDesktop.Settle(200);Assert.False(main.Properties.IsOpen);
         document.SelectAllBodies();
         Assert.Equal(new[]{"Block","Tool"},document.Selection.Items.Select(i=>document.Session.Snapshot.Bodies[i.BodyId].Name));
         var ribbon=Tree(window).OfType<MainRibbonView>().Single();ribbon.ModelingTab.IsSelected=true;await HiddenDesktop.Settle(100);
@@ -70,7 +72,11 @@ public sealed partial class EditorWindowTests
         ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(difference)
             .GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)).Invoke();
         await Until(()=>document.HasPreview&&!document.IsWorking,()=>document.ToolStatus);
-        Assert.True(main.Modeling.IsOpen);Assert.False(main.AiAssistant.IsOpen);
+        Assert.True(main.Properties.IsOpen);Assert.Equal(Cadoryx.ViewModels.CadModelingMode.Boolean,document.ModelingMode);await HiddenDesktop.Settle(200);
+        var properties=Tree(window).OfType<Cadoryx.wpf.Views.Toolboxes.PropertiesToolboxView>().Single(v=>v.IsVisible);
+        var pending=(FrameworkElement)properties.FindName("BooleanPending");var title=(TextBlock)properties.FindName("BooleanPendingTitle");
+        Assert.True(pending.IsVisible);Assert.Equal("差集：结果已预览，按“确认”生效。",title.Text);
+        Assert.False(((FrameworkElement)properties.FindName("ModelingParameters")).IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
         await document.ConfirmCommand.ExecuteAsync(null);
         await Until(()=>document.Session.Snapshot.Bodies.Count==1,()=>document.ToolStatus);
         var result=document.Session.Snapshot.Bodies.Values.Single();

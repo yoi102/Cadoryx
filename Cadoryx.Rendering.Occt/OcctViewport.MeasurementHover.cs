@@ -29,7 +29,7 @@ public sealed partial class OcctViewport
         if(pointMeasurementMode==ViewportMeasurementMode.Geometry)
         {
             if(MeasurementHoverPoint is not null)ResetMeasurementCapture();
-            if(!highlightWhileHover){viewer.MoveTo(x,y);viewer.Redraw();}
+            if(!highlightWhileHover){viewer.MoveTo(x,y,true);viewer.Redraw();}
             return;
         }
         ViewerDetectionItem? detected=null;

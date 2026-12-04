@@ -83,7 +83,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         // The document that is not active is refreshed too, not only the active one.
         Assert.Contains(nameof(CadDocumentViewModel.SizeXLabel),changed);Assert.Contains(nameof(CadDocumentViewModel.ViewportDrawingHint),changed);
         Assert.All(new[]{first,second},d=>{Assert.Equal("长方体",d.ObjectName);Assert.Equal("选择工具以开始。",d.ToolStatus);});
-        Assert.Equal("建模参数",f.Main.Modeling.Title);Assert.Equal("消息",f.Main.Messages.Title);Assert.Equal("命令",f.Main.CommandLine.Title);
+        Assert.Equal("属性",f.Main.Properties.Title);Assert.Equal("消息",f.Main.Messages.Title);Assert.Equal("命令",f.Main.CommandLine.Title);
         var assistant=f.Main.AiAssistant;Assert.Equal("AI 助手",assistant.Title);Assert.Equal("就绪",assistant.ConnectionStatus);
         var line=assistant.Messages[^1];Assert.Equal("系统",line.RoleLabel);Assert.Equal("System",line.Role);Assert.StartsWith("活动文档：",line.Content);
     }

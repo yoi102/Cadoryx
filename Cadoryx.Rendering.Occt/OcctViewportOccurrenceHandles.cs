@@ -48,7 +48,8 @@ public sealed partial class OcctViewport
     {
         if(transformGizmo is not null)return HandleAt(x,y).Part?.Mode??ViewerManipulatorMode.None;
         if(occurrenceManipulator is not {} manipulator||SolidHandleAt(x,y,true)>=0)return ViewerManipulatorMode.None;
-        viewer.MoveTo(x,y);return manipulator.State.ActiveMode;
+        // The manipulator learns which of its parts is under the pointer when that part is lit.
+        viewer.MoveTo(x,y,true);return manipulator.State.ActiveMode;
     }
 
     /// <summary>

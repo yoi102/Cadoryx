@@ -310,6 +310,16 @@ public partial class CadDocumentViewModel : ObservableDocument
     public ObservableCollection<ProfilePointViewModel> ProfilePoints {get;}=[new(0,0),new(30,0),new(30,20),new(0,20)];
     [ObservableProperty] private string toolKind="Box";
     [ObservableProperty] private bool isViewportConstructing;
+    /// <summary>
+    /// What the Properties panel shows the values of in place of the selection (2026-12-04, "平时不应该显示东西吧，进入绘制模式才
+    /// 显示吧，也应该显示在属性的那个View吧"): Tool from the start of a body tool, or of the editing of a feature in the panel, until it
+    /// is confirmed or cancelled; Boolean while the result of a union, difference or intersection waits to be confirmed.
+    /// </summary>
+    [ObservableProperty] private CadModelingMode modelingMode;
+    /// <summary>The union, difference or intersection whose preview waits to be confirmed, as the panel names it.</summary>
+    [ObservableProperty] private string pendingBooleanName="";
+    /// <summary>The name of the tool whose values the panel shows: "Box", or "Edit: Box" for a feature that is being edited.</summary>
+    public string ModelingTitle=>EditingFeature is null?ToolName(ToolKind):string.Format(Strings.ModelingEditTitleFormat,ToolName(ToolKind));
     [ObservableProperty] private string objectName=ToolName("Box");
     [ObservableProperty] private double sizeX=40;
     [ObservableProperty] private double sizeY=30;
@@ -475,6 +485,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
         else if(Selection.Occurrence is {} path&&Session.Snapshot.Definitions[OccurrencePlacement.Resolve(Session.Snapshot,path).Slot.DefinitionId] is PartDefinition part)SelectedTargetPart=part.Id;
         BeginViewportConstruction();
+        // A document that cannot be changed gets no tool; one whose history is rolled back takes a body typed in at the cursor.
+        ModelingMode=IsViewportConstructing||CanPreview()?CadModelingMode.Tool:CadModelingMode.None;
     }
     [RelayCommand] public void BeginViewportConstruction()
     {
@@ -581,7 +593,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void EditFeature(FeatureId id)
     {
         if(Session.IsRolledBack){ToolStatus=Strings.HistoryEditRequiresEnd;return;}
-        var feature=Session.Snapshot.Features[id];IsViewportConstructing=false;InvalidatePreview();EditingFeature=id;SelectedTargetPart=feature.PartId;ObjectName=feature.Name;
+        var feature=Session.Snapshot.Features[id];IsViewportConstructing=false;InvalidatePreview();ModelingMode=CadModelingMode.None;EditingFeature=id;SelectedTargetPart=feature.PartId;ObjectName=feature.Name;
         if(feature.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe){EditingFeature=null;RepetitionEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is HoleRecipe){EditingFeature=null;HoleEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SheetMetalRecipe){EditingFeature=null;SheetMetalEditRequested?.Invoke(this,id);return;}
@@ -613,6 +625,8 @@ public partial class CadDocumentViewModel : ObservableDocument
             case RevolveRecipe r:ToolKind="Revolve";originalRevolveAngle=r.AngleRadians;AngleDegrees=r.AngleRadians*180/Math.PI;SetPosition(r.Placement);LoadProfile(r.Profile);LoadRevolveAxis(r.Axis);break;
             default:EditingFeature=null;ToolStatus=Strings.UnsupportedFeatureEdit;return;
         }
+        // The values of the feature are edited in the Properties panel, as those of a body that is being made.
+        ModelingMode=CadModelingMode.Tool;
         ToolStatus=feature.Recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe
             ?Strings.EditingFeatureStatus+" "+(Strings.ResourceManager.GetString("SolidHandleHint",Strings.Culture)??"Drag the orange handles to change dimensions, then confirm the preview.")
             :Strings.EditingFeatureStatus;
@@ -726,7 +740,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
     partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
-    partial void OnToolKindChanged(string value){foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
+    partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(ModelingTitle));foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
         // A new tool for a new object (not while a feature is reopened with its own numbers): its default sizes, and its name unless the user typed one.
         if(EditingFeature is null)
         {
@@ -995,7 +1009,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             catch(CadValidationException) { }
         }
     }
-    partial void OnEditingFeatureChanged(FeatureId? value){OnPropertyChanged(nameof(IsCreating));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));OnPropertyChanged(nameof(CanChangeSketchAssociation));}
+    partial void OnEditingFeatureChanged(FeatureId? value){OnPropertyChanged(nameof(ModelingTitle));OnPropertyChanged(nameof(IsCreating));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));OnPropertyChanged(nameof(CanChangeSketchAssociation));}
     [RelayCommand] private void ClearCreationMaterial()=>SelectedCreationMaterial=null;
     private void RefreshTargets()
     {
@@ -1024,9 +1038,14 @@ public partial class CadDocumentViewModel : ObservableDocument
     [RelayCommand(CanExecute=nameof(CanPreview))] private async Task PreviewAsync()=>await PreparePreviewAsync(ToolCommand);
     [RelayCommand(CanExecute=nameof(CanPreview))] private async Task BooleanPreviewAsync(string operation)
     {
-        await PreparePreviewAsync(()=>new BooleanCommand(Enum.Parse<BooleanOperation>(operation),Selection.Items.Select(x=>x.BodyId)));
+        // A union, difference or intersection takes the place of a tool that was open; its preview is confirmed in the Properties panel.
+        CancelModeling();
+        var kind=Enum.Parse<BooleanOperation>(operation);
+        await PreparePreviewAsync(()=>new BooleanCommand(kind,Selection.Items.Select(x=>x.BodyId)),
+            kind switch{BooleanOperation.Fuse=>Strings.Union,BooleanOperation.Cut=>Strings.Difference,_=>Strings.Intersection});
     }
-    private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command)
+    // "boolean" names a union, difference or intersection: its preview takes the Properties panel in the same step as it appears.
+    private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command,string? boolean=null)
     {
         if(IsClosingRequested||RefuseEdit())return;
         InvalidatePreview();long request=previewSequence;var cancel=new CancellationTokenSource();previewCancellation=cancel;
@@ -1049,6 +1068,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             catch{candidate.Dispose();throw;}
             prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;
             PreviewGeometry=candidate.Snapshot.Bodies.Values.FirstOrDefault(b=>!capture.Snapshot.Bodies.TryGetValue(b.Id,out var old)||old.Geometry.Revision!=b.Geometry.Revision)?.Geometry;
+            if(boolean is not null){PendingBooleanName=boolean;ModelingMode=CadModelingMode.Boolean;}
             HasPreview=true;ToolStatus=PreviewGeometry is null?Strings.EmptyPreviewStatus:Strings.PreviewReadyStatus;
             PreviewChanged?.Invoke(this,EventArgs.Empty);
         }
@@ -1063,16 +1083,26 @@ public partial class CadDocumentViewModel : ObservableDocument
         try
         {
             await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,preparedCursor));
-            IsViewportConstructing=false;InvalidatePreview();ToolStatus=Strings.CommittedStatus;RevealResult();
+            // Confirmed: the tool, or the editing of the feature, is over and the panel shows the selection again.
+            IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;ToolStatus=Strings.CommittedStatus;RevealResult();
         }
         catch(Exception ex){Report(ex);InvalidatePreview();}
         finally{IsWorking=false;}
     }
-    [RelayCommand] private void Cancel()=>CancelViewportConstruction();
+    [RelayCommand] private void Cancel()=>CancelModeling();
+    /// <summary>
+    /// Ends the tool: the drawing, the preview and the editing of a feature in the panel (2026-12-04). Before, "Cancel" ended the
+    /// drawing only and a feature opened for editing stayed open until another tool was started: no body could be moved with
+    /// the gizmo or deleted meanwhile.
+    /// </summary>
+    public void CancelModeling(){CancelViewportConstruction();EditingFeature=null;ModelingMode=CadModelingMode.None;}
     public void InvalidatePreview()
     {
         previewSequence++;previewCancellation?.Cancel();prepared?.Dispose();prepared=null;preparedCursor=null;
-        PreviewGeometry=null;PreviewScene=null;HasPreview=false;IsWorking=false;PreviewChanged?.Invoke(this,EventArgs.Empty);
+        PreviewGeometry=null;PreviewScene=null;HasPreview=false;IsWorking=false;
+        // A union, difference or intersection is its preview: without it there is nothing left to confirm.
+        if(ModelingMode==CadModelingMode.Boolean)ModelingMode=CadModelingMode.None;
+        PreviewChanged?.Invoke(this,EventArgs.Empty);
     }
     public void SetSketchPreview(DocumentSnapshot? candidate)
     {

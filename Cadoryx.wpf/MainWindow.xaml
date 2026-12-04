@@ -269,9 +269,6 @@
             <DataTemplate DataType="{x:Type vmToolboxes:ReviewToolboxViewModel}">
                 <toolboxViews:ReviewToolboxView />
             </DataTemplate>
-            <DataTemplate DataType="{x:Type vmToolboxes:ModelingToolboxViewModel}">
-                <toolboxViews:ModelingToolboxView />
-            </DataTemplate>
             <DataTemplate DataType="{x:Type vmToolboxes:MessagesToolboxViewModel}">
                 <toolboxViews:MessagesToolboxView />
             </DataTemplate>

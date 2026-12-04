@@ -139,7 +139,7 @@ public sealed partial class EditorWindowTests
         var document=main.ActiveDocument!;var host=await Ready(window);
         int Count(string text)=>Tree(window).OfType<TextBlock>().Count(t=>t.IsVisible&&t.Text==text);
         // The dock header names the panel; the panel itself does not say it again.
-        Assert.Equal(1,Count("建模参数"));Assert.True(Count("消息")<=1);
+        Assert.Equal(1,Count("属性"));Assert.Equal(0,Count("建模参数"));Assert.True(Count("消息")<=1);
 
         // The measure button has no command; it was disabled for good by the ribbon button style.
         Tree(window).OfType<TabItem>().Single(t=>t.Name=="InspectTab").IsSelected=true;await HiddenDesktop.Settle(100);
@@ -167,12 +167,13 @@ public sealed partial class EditorWindowTests
         await Until(()=>scroll.ScrollableHeight>0&&scroll.VerticalOffset>=scroll.ScrollableHeight-1,()=>$"{scroll.VerticalOffset}/{scroll.ScrollableHeight}");
         Assert.Contains(Tree(window).OfType<TextBlock>(),t=>t.IsVisible&&t.Text=="警告");
 
-        // A language change reaches the modeling panel, the AI panel and the document that is not active.
+        // A language change reaches the values of a tool at work (in the Properties panel), the AI panel and the document that is not active.
         main.NewCommand.Execute(null);await Until(()=>main.Documents.Count==2);var other=main.ActiveDocument!;main.ActiveDocument=document;document.IsActive=true;await HiddenDesktop.Settle(100);
+        document.StartTool("Box");await HiddenDesktop.Settle(100);
         main.ChangeCultureCommand.Execute("1041");await HiddenDesktop.Settle(100);
         var japanese=CultureInfo.GetCultureInfo("ja-JP");string Ja(string key)=>Strings.ResourceManager.GetString(key,japanese)!;
         Assert.Contains(Tree(window).OfType<TextBlock>(),t=>t.IsVisible&&t.Text==Ja("PrimitiveWidth"));
-        Assert.Equal(Ja("Box"),other.ObjectName);Assert.Equal(Ja("AiAssistant"),main.AiAssistant.Title);Assert.Equal(Ja("ModelingParameters"),main.Modeling.Title);
+        Assert.Equal(Ja("Box"),other.ObjectName);Assert.Equal(Ja("AiAssistant"),main.AiAssistant.Title);Assert.Equal(Ja("Properties"),main.Properties.Title);
     });
 
     [Fact]

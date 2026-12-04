@@ -55,7 +55,7 @@ internal static class CurveRevolveSmokeRunner
                 document.SelectedTargetPart=part;document.SelectedSketchId=kind=="regions"?region.Value.Id:curve.Value.Id;document.StartSketchFeature("Revolve");
                 var view=new ModelingToolboxView{DataContext=new{Document=document}};
                 var host=new MetroWindow{Title=Cadoryx.Lang.Strings.Strings.PolygonRevolve,Width=760,Height=Math.Min(960,SystemParameters.WorkArea.Height),
-                    Owner=window,Content=view,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+                    Owner=window,Content=new System.Windows.Controls.ScrollViewer{VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,Padding=new System.Windows.Thickness(10,8,10,8),Content=view},WindowStartupLocation=WindowStartupLocation.CenterOwner};
                 try
                 {
                     host.Show();host.Activate();await Idle();var selector=(ComboBox)view.FindName("SketchProfileInput");

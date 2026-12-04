@@ -140,7 +140,7 @@ internal static class DatumEditorSmokeRunner
         {
             CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);I18NExtension.Culture=CultureInfo.CurrentUICulture;document.EditFeature(feature.Id);
             var view=new Views.Toolboxes.ModelingToolboxView{DataContext=new{Document=document}};
-            var host=new MahApps.Metro.Controls.MetroWindow{Title=Cadoryx.Lang.Strings.Strings.RevolveAxis,Width=760,Height=Math.Min(980,SystemParameters.WorkArea.Height),Content=view,Owner=Application.Current.MainWindow,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            var host=new MahApps.Metro.Controls.MetroWindow{Title=Cadoryx.Lang.Strings.Strings.RevolveAxis,Width=760,Height=Math.Min(980,SystemParameters.WorkArea.Height),Content=new System.Windows.Controls.ScrollViewer{VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,Padding=new System.Windows.Thickness(10,8,10,8),Content=view},Owner=Application.Current.MainWindow,WindowStartupLocation=WindowStartupLocation.CenterOwner};
             try
             {
                 host.Show();host.Activate();await Idle();var selector=(ComboBox)view.FindName("RevolveAxisInput");

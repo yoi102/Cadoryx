@@ -60,8 +60,8 @@ public sealed partial class EditorWindowTests
         Assert.Equal(Strings.EditorOpenBlocked,main.StatusText);Assert.Single(main.Documents);
         await main.EditDatumsCommand.ExecuteAsync(null);Assert.Same(editor,EditorWindows.Current);
 
-        // The modeling panel takes no input meanwhile.
-        var modeling=Tree(window).OfType<ModelingToolboxView>().First(v=>v.IsVisible);
+        // The Properties panel takes no input meanwhile.
+        var modeling=Tree(window).OfType<PropertiesToolboxView>().First(v=>v.IsVisible);
         var press=new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Left){RoutedEvent=UIElement.PreviewMouseDownEvent};
         main.StatusText="";Tree(modeling).OfType<FrameworkElement>().Last(e=>e.IsVisible).RaiseEvent(press);
         Assert.True(press.Handled);Assert.Equal(Strings.EditorOpenBlocked,main.StatusText);

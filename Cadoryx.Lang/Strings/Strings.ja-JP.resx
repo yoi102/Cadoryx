@@ -5348,9 +5348,9 @@
   <data name="RibbonDefeature" xml:space="preserve"><value>面の削除</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>展開</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>インスタンス配列</value></data>
-  <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。結果はプレビューされ、モデリング パラメーター パネルで確認します。</value></data>
-  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。結果はプレビューされ、モデリング パラメーター パネルで確認します。</value></data>
-  <data name="BooleanIntersectionTip" xml:space="preserve"><value>共通部分：選択した実体の共通部分だけを残します。結果はプレビューされ、モデリング パラメーター パネルで確認します。</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。結果はプレビューされ、プロパティ パネルで確認します。</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。結果はプレビューされ、プロパティ パネルで確認します。</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>共通部分：選択した実体の共通部分だけを残します。結果はプレビューされ、プロパティ パネルで確認します。</value></data>
   <data name="ContourFilletTip" xml:space="preserve"><value>輪郭フィレット：ビューでエッジをクリックすると、それに接して続くエッジ列全体を丸めます。</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>輪郭面取り：エッジをクリックし、方向を決める隣接面をクリックすると、そのエッジに接して続くエッジ列全体を面取りします。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>面にスケッチ：クリック後、ビューで平面をクリックすると、その面上に新しいスケッチを作成します（Esc でキャンセル）。</value></data>
@@ -5709,4 +5709,18 @@
   <data name="ReviewSeeThrough" xml:space="preserve"><value>透明の切り替え</value></data>
   <data name="ReviewSeeThroughHint" xml:space="preserve"><value>シェーディング表示で選択したボディを半透明にします。もう一度で元に戻します</value></data>
   <data name="ReviewClearSeeThrough" xml:space="preserve"><value>すべて不透明に戻す</value></data>
+  <data name="ModelingEditTitleFormat" xml:space="preserve"><value>編集：{0}</value></data>
+  <data name="HoverHighlightOnStatus" xml:space="preserve"><value>ホバー時のハイライトをオンにしました。</value></data>
+  <data name="HoverHighlightOffStatus" xml:space="preserve"><value>ホバー時のハイライトをオフにしました。</value></data>
+  <data name="MoveGizmoToggle" xml:space="preserve"><value>選択時に移動ギズモを表示</value></data>
+  <data name="MoveGizmoOnStatus" xml:space="preserve"><value>選択したボディやインスタンスに移動ギズモを表示します。</value></data>
+  <data name="MoveGizmoOffStatus" xml:space="preserve"><value>選択時に移動ギズモを表示しません。G で移動、R で回転はできます。</value></data>
+  <data name="BooleanPendingFormat" xml:space="preserve"><value>{0}：結果をプレビューしています。［確認］で適用します。</value></data>
+  <data name="BooleanNeedsBodies" xml:space="preserve"><value>先に 2 つ以上のボディを選択してください。</value></data>
+  <data name="GizmoWhySeveral" xml:space="preserve"><value>移動ギズモなし：複数のボディを選択しています。ギズモは 1 つのボディまたはインスタンスを移動します。</value></data>
+  <data name="GizmoWhyHeld" xml:space="preserve"><value>移動ギズモなし：このインスタンスは拘束またはパターンで位置が決まっています。</value></data>
+  <data name="GizmoWhyShared" xml:space="preserve"><value>移動ギズモなし：このインスタンスは複数の場所で使われるサブアセンブリに属しています。</value></data>
+  <data name="GizmoWhyLocked" xml:space="preserve"><value>移動ギズモなし：ボディのレイヤーがロックされています。</value></data>
+  <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>移動ギズモなし：このボディの部品は複数配置されており、ボディを動かすとすべての配置が変わります。</value></data>
+  <data name="GizmoWhyExternal" xml:space="preserve"><value>移動ギズモなし：このボディは外部部品に属しています。</value></data>
 </root>

@@ -95,7 +95,7 @@ public sealed partial class EditorWindowTests
             var stepwise=await Open(second);
             await Until(()=>timings.Count==1,()=>main.StatusText);
             Assert.Equal(2,timings[0].VisibleInstances);Assert.Equal(2,stepwise.VisibleBodyCount);Assert.Equal(2,stepwise.TessellatedShapeCount);
-            Assert.False(Tree(window).OfType<ViewportPane>().Any(pane=>pane.IsSceneLoading));
+            Assert.DoesNotContain(Tree(window).OfType<ViewportPane>(),pane=>pane.IsSceneLoading);
         }
         finally{ViewportPane.ProgressiveGeometryBytes=usual;ViewportPane.SceneLoadTimed-=Timed;}
     });

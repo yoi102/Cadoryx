@@ -5370,9 +5370,9 @@
   <data name="RibbonDefeature" xml:space="preserve"><value>Remove faces</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>Unfold</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>Instance arrays</value></data>
-  <data name="BooleanUnionTip" xml:space="preserve"><value>Union: join the selected bodies (two or more, in one part) into one body. The result is previewed; confirm it in the modeling panel.</value></data>
-  <data name="BooleanDifferenceTip" xml:space="preserve"><value>Difference: subtract the other selected bodies from the first one selected. Click the body to keep first, then Ctrl+click the bodies to remove. The result is previewed; confirm it in the modeling panel.</value></data>
-  <data name="BooleanIntersectionTip" xml:space="preserve"><value>Intersection: keep only what the selected bodies share. The result is previewed; confirm it in the modeling panel.</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>Union: join the selected bodies (two or more, in one part) into one body. The result is previewed; confirm it in the Properties panel.</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>Difference: subtract the other selected bodies from the first one selected. Click the body to keep first, then Ctrl+click the bodies to remove. The result is previewed; confirm it in the Properties panel.</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>Intersection: keep only what the selected bodies share. The result is previewed; confirm it in the Properties panel.</value></data>
   <data name="ContourFilletTip" xml:space="preserve"><value>Contour fillet: click an edge in the view; the whole chain of edges tangent to it is rounded.</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>Contour chamfer: click an edge, then an adjacent face for the direction; the whole chain of edges tangent to the edge is chamfered.</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>Sketch on face: click this, then a planar face in the view; the new sketch lies on that face (Esc cancels).</value></data>
@@ -5731,4 +5731,18 @@
   <data name="ReviewSeeThrough" xml:space="preserve"><value>Toggle see-through</value></data>
   <data name="ReviewSeeThroughHint" xml:space="preserve"><value>Draws the selected bodies see-through in the shaded display; again makes them solid</value></data>
   <data name="ReviewClearSeeThrough" xml:space="preserve"><value>Make all solid again</value></data>
+  <data name="ModelingEditTitleFormat" xml:space="preserve"><value>Edit: {0}</value></data>
+  <data name="HoverHighlightOnStatus" xml:space="preserve"><value>The body under the mouse lights up.</value></data>
+  <data name="HoverHighlightOffStatus" xml:space="preserve"><value>The body under the mouse no longer lights up.</value></data>
+  <data name="MoveGizmoToggle" xml:space="preserve"><value>Show the move gizmo on the selection</value></data>
+  <data name="MoveGizmoOnStatus" xml:space="preserve"><value>A selected body or instance gets the move gizmo.</value></data>
+  <data name="MoveGizmoOffStatus" xml:space="preserve"><value>The move gizmo is not shown on the selection; G still moves and R turns it.</value></data>
+  <data name="BooleanPendingFormat" xml:space="preserve"><value>{0}: the result is previewed. Confirm applies it.</value></data>
+  <data name="BooleanNeedsBodies" xml:space="preserve"><value>Select two or more bodies first.</value></data>
+  <data name="GizmoWhySeveral" xml:space="preserve"><value>No move gizmo: several bodies are selected, and the gizmo moves one body or one instance.</value></data>
+  <data name="GizmoWhyHeld" xml:space="preserve"><value>No move gizmo: this instance is held by an assembly relation or a pattern.</value></data>
+  <data name="GizmoWhyShared" xml:space="preserve"><value>No move gizmo: this instance belongs to a sub-assembly that is used in several places.</value></data>
+  <data name="GizmoWhyLocked" xml:space="preserve"><value>No move gizmo: the body's layer is locked.</value></data>
+  <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>No move gizmo: the body's part is placed several times, so moving the body would move it in every place.</value></data>
+  <data name="GizmoWhyExternal" xml:space="preserve"><value>No move gizmo: the body belongs to an external part.</value></data>
 </root>

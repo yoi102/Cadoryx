@@ -52,17 +52,18 @@ public sealed partial class EditorWindowTests
         }
         void Defaults()
         {
-            var tree=Shown<ModelTreeToolboxView>();var properties=Shown<PropertiesToolboxView>();var modeling=Shown<ModelingToolboxView>();var commands=Shown<CommandLineToolboxView>();
+            var tree=Shown<ModelTreeToolboxView>();var properties=Shown<PropertiesToolboxView>();var commands=Shown<CommandLineToolboxView>();
+            // 2026-12-04: no panel of modeling values takes the right column; they show in the Properties panel while a tool is at work.
+            Hidden<ModelingToolboxView>();
             Hidden<MessagesToolboxView>();Hidden<ReviewToolboxView>();Hidden<AiAssistantToolboxView>();
-            var t=At(tree);var p=At(properties);var m=At(modeling);var c=At(commands);
+            var t=At(tree);var p=At(properties);var c=At(commands);double right=dock.ActualWidth;
             Assert.True(t.Top<45&&t.Bottom<=p.Top+1&&p.Bottom>height-12&&Math.Abs(t.Left-p.Left)<2,$"Tree {t}, properties {p} in {height:0}."+Environment.NewLine+Where());
             // Three to two for the tree, which has its search and history above and below its rows (2026-12-01).
             Assert.True(t.Height>p.Height*1.3,$"Tree {t.Height:0} px, properties {p.Height:0} px."+Environment.NewLine+Where());
-            FullHeight(modeling,"The modeling panel");
-            Assert.True(c.Left>=t.Right-1&&c.Right<=m.Left+1&&c.Bottom>height-12,$"Commands {c} between tree {t} and modeling {m}."+Environment.NewLine+Where());
+            Assert.True(c.Left>=t.Right-1&&c.Right>right-60&&c.Bottom>height-12,$"Commands {c} from the tree {t} to the right edge {right:0}."+Environment.NewLine+Where());
             Assert.InRange(c.Height,100,200);
             var view=Tree(window).OfType<OcctViewportHost>().Single(v=>v.IsVisible);var v=At(view);
-            Assert.True(v.Height>height*0.55&&v.Left>=t.Right-1&&v.Right<=m.Left+1,$"The 3D view is {v} in {dock.ActualWidth:0}x{height:0}."+Environment.NewLine+Where());
+            Assert.True(v.Height>height*0.55&&v.Left>=t.Right-1&&v.Right>right-60,$"The 3D view is {v} in {dock.ActualWidth:0}x{height:0}."+Environment.NewLine+Where());
         }
         Defaults();
         // With the session history open the tree keeps room for its rows (the installed smoke test found 50 px with an equal split).
@@ -70,7 +71,7 @@ public sealed partial class EditorWindowTests
         Assert.True(treeView.ModelTree.ActualHeight>=60,$"The tree has {treeView.ModelTree.ActualHeight:0} px of {treeView.ActualHeight:0} with the history open.");
         treeView.HistoryExpander.IsExpanded=false;await HiddenDesktop.Settle(100);
 
-        // The assistant takes the right column in turn with the modeling panel, at full height.
+        // The assistant takes the right column, at full height.
         main.ShowAiAssistantCommand.Execute(null);await HiddenDesktop.Settle(300);
         FullHeight(Shown<AiAssistantToolboxView>(),"The assistant");Hidden<ModelingToolboxView>();
         Shown<PropertiesToolboxView>();
@@ -96,7 +97,7 @@ public sealed partial class EditorWindowTests
         Assert.Contains(dock.Layout.Hidden,a=>ReferenceEquals(a.Content,main.Messages));
         main.ResetWindowLayoutCommand.Execute(null);await HiddenDesktop.Settle(400);
         Defaults();
-        Assert.True(main.Properties.IsOpen&&main.Modeling.IsOpen&&main.CommandLine.IsOpen&&!main.AiAssistant.IsOpen&&!main.Messages.IsOpen&&!main.Review.IsOpen);
+        Assert.True(main.Properties.IsOpen&&main.CommandLine.IsOpen&&!main.AiAssistant.IsOpen&&!main.Messages.IsOpen&&!main.Review.IsOpen);
         Assert.DoesNotContain(dock.Layout.Hidden,a=>ReferenceEquals(a.Content,main.Messages));
         Assert.Single(Tree(window).OfType<AvalonDock.Controls.ToggleDockButton>(),b=>ReferenceEquals(b.Anchorable?.Content,main.Messages));
     });
@@ -113,8 +114,8 @@ public sealed partial class EditorWindowTests
         var pane=Tree(window).OfType<Cadoryx.wpf.Views.ViewportPane>().Single(p=>p.IsVisible);
         var host=Tree(pane).OfType<OcctViewportHost>().Single();var native=host.Handle;int built=pane.HostsBuilt;
         Assert.NotEqual(0,native);
-        foreach(var show in new Action[]{()=>main.LayoutService.ShowAnchorable(main.Review),()=>main.LayoutService.ShowAnchorable(main.Modeling),
-            ()=>main.ShowAiAssistantCommand.Execute(null),()=>main.LayoutService.HideAnchorable(main.AiAssistant),()=>main.LayoutService.ShowAnchorable(main.Modeling),
+        foreach(var show in new Action[]{()=>main.LayoutService.ShowAnchorable(main.Review),()=>main.LayoutService.HideAnchorable(main.Review),
+            ()=>main.ShowAiAssistantCommand.Execute(null),()=>main.LayoutService.HideAnchorable(main.AiAssistant),()=>main.LayoutService.ShowAnchorable(main.Review),
             ()=>main.LayoutService.HideAnchorable(main.Properties),()=>main.LayoutService.ShowAnchorable(main.Properties),
             ()=>main.LayoutService.ShowAnchorable(main.Messages),()=>main.LayoutService.ShowAnchorable(main.CommandLine)})
         {

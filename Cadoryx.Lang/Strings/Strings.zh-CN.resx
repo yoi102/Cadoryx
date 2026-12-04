@@ -5348,9 +5348,9 @@
   <data name="RibbonDefeature" xml:space="preserve"><value>删除面</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>展开</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>实例阵列</value></data>
-  <data name="BooleanUnionTip" xml:space="preserve"><value>并集：把选中的两个或多个实体（同一零件内）合并成一个实体。结果先预览，在建模参数面板中确认。</value></data>
-  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差集：从第一个选中的实体中减去其余选中的实体。先点选要保留的实体，再按住 Ctrl 点选要减去的实体。结果先预览，在建模参数面板中确认。</value></data>
-  <data name="BooleanIntersectionTip" xml:space="preserve"><value>交集：只保留选中实体的共同部分。结果先预览，在建模参数面板中确认。</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>并集：把选中的两个或多个实体（同一零件内）合并成一个实体。结果先预览，在属性面板中确认。</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差集：从第一个选中的实体中减去其余选中的实体。先点选要保留的实体，再按住 Ctrl 点选要减去的实体。结果先预览，在属性面板中确认。</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>交集：只保留选中实体的共同部分。结果先预览，在属性面板中确认。</value></data>
   <data name="ContourFilletTip" xml:space="preserve"><value>轮廓圆角：在视图中点选一条边，与它相切相连的整条边链都做圆角。</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>轮廓倒角：点选一条边，再点选一个相邻面确定方向，与该边相切相连的整条边链都做倒角。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>在面上建草图：点击后在视图中点选一个平面，新草图就建在这个面上（Esc 取消）。</value></data>
@@ -5709,4 +5709,18 @@
   <data name="ReviewSeeThrough" xml:space="preserve"><value>切换透明</value></data>
   <data name="ReviewSeeThroughHint" xml:space="preserve"><value>着色显示下把选中的实体画成半透明，再点一次恢复</value></data>
   <data name="ReviewClearSeeThrough" xml:space="preserve"><value>全部恢复不透明</value></data>
+  <data name="ModelingEditTitleFormat" xml:space="preserve"><value>编辑：{0}</value></data>
+  <data name="HoverHighlightOnStatus" xml:space="preserve"><value>悬停高亮已打开。</value></data>
+  <data name="HoverHighlightOffStatus" xml:space="preserve"><value>悬停高亮已关闭。</value></data>
+  <data name="MoveGizmoToggle" xml:space="preserve"><value>选中后显示移动手柄</value></data>
+  <data name="MoveGizmoOnStatus" xml:space="preserve"><value>选中实体或实例后显示移动手柄。</value></data>
+  <data name="MoveGizmoOffStatus" xml:space="preserve"><value>选中后不再显示移动手柄；仍可按 G 移动、按 R 转动。</value></data>
+  <data name="BooleanPendingFormat" xml:space="preserve"><value>{0}：结果已预览，按“确认”生效。</value></data>
+  <data name="BooleanNeedsBodies" xml:space="preserve"><value>请先选中两个或更多实体。</value></data>
+  <data name="GizmoWhySeveral" xml:space="preserve"><value>没有移动手柄：选中了多个实体，手柄一次只移动一个实体或一个实例。</value></data>
+  <data name="GizmoWhyHeld" xml:space="preserve"><value>没有移动手柄：这个实例受装配关系或阵列控制。</value></data>
+  <data name="GizmoWhyShared" xml:space="preserve"><value>没有移动手柄：这个实例属于被多处使用的子装配。</value></data>
+  <data name="GizmoWhyLocked" xml:space="preserve"><value>没有移动手柄：实体所在的图层已锁定。</value></data>
+  <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>没有移动手柄：实体所在的零件有多个实例，移动实体会同时改动每个实例。</value></data>
+  <data name="GizmoWhyExternal" xml:space="preserve"><value>没有移动手柄：实体属于外部零件。</value></data>
 </root>

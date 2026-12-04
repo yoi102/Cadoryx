@@ -72,6 +72,8 @@ public sealed partial class OcctViewport : ICadViewport
     public int RetriedFaceCount=>viewer.RetriedFaceCount;
     /// <summary>How many faces no mesher could mesh; they are not drawn.</summary>
     public int UnmeshedFaceCount=>viewer.UnmeshedFaceCount;
+    /// <summary>How often what was under the pointer was lit up; it stays as it is while the hover highlight is off.</summary>
+    public int HoverHighlightCount=>viewer.DetectedHighlightCount;
     public int NativeXdeContextCount=>xdeContexts.Count;
     public int NativeSourceCount=>geometry.Values.Count(resource=>resource.HasSharedSource);
     public void SetSection(SectionView section)=>SetSections([section],section,false);

@@ -6,6 +6,7 @@
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
  xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
  xmlns:views="clr-namespace:Cadoryx.wpf.Views"
+ xmlns:toolboxes="clr-namespace:Cadoryx.wpf.Views.Toolboxes"
  mc:Ignorable="d"
  d:DataContext="{d:DesignInstance Type=vm:PropertiesToolboxViewModel}">
  <UserControl.Resources>
@@ -21,9 +22,25 @@
  </UserControl.Resources>
  <ScrollViewer VerticalScrollBarVisibility="Auto">
   <StackPanel Margin="10,8" Grid.IsSharedSizeScope="True">
+   <!-- 2026-12-04: three things take this panel in turn. A tool that makes a body, or the editing of a feature, shows its
+        values here and nowhere else (they had a panel of their own that showed them at all times). The result of a union,
+        difference or intersection waits here to be confirmed. Otherwise the panel shows what is selected, and nothing when
+        nothing is selected. -->
+   <toolboxes:ModelingToolboxView x:Name="ModelingParameters" AutomationProperties.AutomationId="ModelingParameters"
+                                  Visibility="{Binding IsModeling,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+   <StackPanel x:Name="BooleanPending" AutomationProperties.AutomationId="BooleanPending"
+               Visibility="{Binding IsBooleanPending,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+    <TextBlock x:Name="BooleanPendingTitle" Text="{Binding BooleanPendingText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2"/>
+    <Grid Margin="0,8,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Button x:Name="BooleanConfirmButton" Height="32" Padding="4,0" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding Document.ConfirmCommand}"/>
+     <Button x:Name="BooleanCancelButton" Grid.Column="2" Style="{StaticResource PanelSecondaryButton}" Height="32" Padding="4,0"
+             Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding Document.CancelCommand}"/>
+    </Grid>
+   </StackPanel>
+   <StackPanel x:Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties"
+               Visibility="{Binding ShowsSelection,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
-   <TextBlock Text="{I18N {x:Static r:LangKeys.NoSelectionHint}}" Style="{StaticResource PanelHint}"
-              Visibility="{Binding ShowSelectionHint,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
    <!-- What can be changed comes first; the measurements, with what they leave out, follow (2026-12-01: with several
         bodies selected the long measurement note and summary pushed name, colour and material out of view). -->
    <StackPanel IsEnabled="{Binding HasSelection}" Margin="0,0,0,6">
@@ -72,6 +89,7 @@
    <ItemsControl ItemsSource="{Binding Properties}" ItemTemplate="{StaticResource PropertyRow}" Margin="0,4,0,6"/>
    <views:InstancePlacementView DataContext="{Binding Instance}"/>
    <views:AssemblyConstraintsView DataContext="{Binding AssemblyRelations}"/>
+   </StackPanel>
   </StackPanel>
  </ScrollViewer>
 </UserControl>

@@ -7,7 +7,8 @@
  mc:Ignorable="d"
  d:DataContext="{d:DesignInstance Type=vm:CadDocumentViewModel}">
  <UserControl.Resources>
-  <ContextMenu x:Key="ReviewContextMenu">
+  <!-- The menu's data context is the document's review (set when it opens). -->
+  <ContextMenu x:Key="ReviewContextMenu" d:DataContext="{d:DesignInstance Type=vm:DocumentReviewViewModel}">
    <MenuItem Header="{I18N {x:Static r:LangKeys.EditFeature}}" Tag="EditFeature" FontWeight="SemiBold" Click="OnEditFeatureClicked"
              AutomationProperties.AutomationId="ViewportEditFeature"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.Fit}}" InputGestureText="F" Click="OnFitClicked" AutomationProperties.AutomationId="ViewportFit"/>
@@ -30,8 +31,6 @@
      <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionEdge}}" Tag="SelectionEdge" IsCheckable="True" Click="OnSelectionLevelClicked"/>
     </MenuItem>
    </MenuItem>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.HighlightWhileHover}}" IsCheckable="True" IsChecked="{Binding HighlightWhileHover,Mode=TwoWay}"
-             AutomationProperties.AutomationId="ViewportHighlightWhileHover"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoMove}}" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoScale}}" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>
@@ -55,6 +54,16 @@
              AutomationProperties.AutomationId="ViewportSeeThrough"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewClearSeeThrough}}" Command="{Binding ClearSeeThroughCommand}" AutomationProperties.AutomationId="ViewportClearSeeThrough"/>
    <Separator/>
+   <!-- 2026-12-04 ("布尔运算的、应该选中多个后右键菜单点击按钮吧"): with two or more bodies selected, their union, difference or
+        intersection; the result is previewed and confirmed in the Properties panel. The ribbon has the same three. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.BooleanOperations}}" Tag="Boolean" AutomationProperties.AutomationId="ViewportBoolean">
+    <MenuItem Header="{I18N {x:Static r:LangKeys.Union}}" Tag="Boolean:Fuse" ToolTip="{I18N {x:Static r:LangKeys.BooleanUnionTip}}" Click="OnBooleanClicked"
+              AutomationProperties.AutomationId="ViewportBooleanUnion"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.Difference}}" Tag="Boolean:Cut" ToolTip="{I18N {x:Static r:LangKeys.BooleanDifferenceTip}}" Click="OnBooleanClicked"
+              AutomationProperties.AutomationId="ViewportBooleanDifference"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.Intersection}}" Tag="Boolean:Common" ToolTip="{I18N {x:Static r:LangKeys.BooleanIntersectionTip}}" Click="OnBooleanClicked"
+              AutomationProperties.AutomationId="ViewportBooleanIntersection"/>
+   </MenuItem>
    <MenuItem Header="{I18N {x:Static r:LangKeys.MoveCopyBody}}" Tag="BodyEdit:Move" Click="OnBodyEditClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ScaleBody}}" Tag="BodyEdit:Scale" Click="OnBodyEditClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.SplitBody}}" Tag="BodyEdit:Split" Click="OnBodyEditClicked"/>

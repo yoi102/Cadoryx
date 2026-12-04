@@ -74,7 +74,7 @@ public partial class CadDocumentViewModel
         var chosen=Enum.TryParse<ViewportSketchShape>(shape,true,out var parsed)?parsed:ViewportSketchShape.Line;
         if(!IsViewportSketching)
         {
-            InvalidatePreview();EditingFeature=null;ClearViewportSketch();constructionStage=0;
+            InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;ClearViewportSketch();constructionStage=0;
             if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
             var plane=WorkPlaneSettings;viewportSketchPlane=new RigidTransform3d(plane.Origin,plane.Rotation);
             ToolKind=ViewportSketchKind;IsViewportConstructing=true;

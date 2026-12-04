@@ -80,7 +80,7 @@ internal static class SketchExpressionConsumerSmokeRunner
                     await Preview(host.PreviewButton,()=>host.Editor.PreviewCommand.ExecutionTask);Check(host.Editor.CanConfirm,host.Editor.Status);await Confirm(host.ConfirmButton,()=>host.Editor.ConfirmCommand.ExecutionTask);
                 });await Accepted("extrude",language);
                 Progress(output,language+" revolve");document.SelectedSketchId=section.Sketch.Id;document.StartSketchFeature("Revolve");
-                var view=new ModelingToolboxView{DataContext=new{Document=document}};var model=new MetroWindow{Title=Cadoryx.Lang.Strings.Strings.PolygonRevolve,Width=760,Height=Math.Min(940,SystemParameters.WorkArea.Height-32),Content=view,Owner=window,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+                var view=new ModelingToolboxView{DataContext=new{Document=document}};var model=new MetroWindow{Title=Cadoryx.Lang.Strings.Strings.PolygonRevolve,Width=760,Height=Math.Min(940,SystemParameters.WorkArea.Height-32),Content=new System.Windows.Controls.ScrollViewer{VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,Padding=new System.Windows.Thickness(10,8,10,8),Content=view},Owner=window,WindowStartupLocation=WindowStartupLocation.CenterOwner};
                 try
                 {
                     model.Show();model.Activate();await Idle();view.SketchProfileInput.SelectedItem=document.SketchProfiles.Single(p=>p.Source.SketchId==section.Sketch.Id&&p.Source.MixedBoundaryIds.SequenceEqual(new[]{section.Curve}));view.RevolveAngleInput.Value=360;

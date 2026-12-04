@@ -19,8 +19,25 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     [ObservableProperty] private bool isBodyVisible;
     [ObservableProperty] private bool byLayer;
     [ObservableProperty] private bool hasSelection;
-    /// <summary>Nothing (neither a body nor an assembly instance) is selected, so the panel shows how to pick something.</summary>
-    [ObservableProperty] private bool showSelectionHint=true;
+    /// <summary>
+    /// The document whose tool the panel shows the values of (2026-12-04): what was the "Modeling parameters" panel is the top
+    /// of this one while a body is being made or a feature is being edited, and at no other time.
+    /// </summary>
+    public CadDocumentViewModel? Document=>document;
+    /// <summary>A body is being made with a tool, or a feature's values are being edited: the panel shows the tool's values.</summary>
+    public bool IsModeling=>document?.ModelingMode==CadModelingMode.Tool;
+    /// <summary>The result of a union, difference or intersection waits to be confirmed or cancelled.</summary>
+    public bool IsBooleanPending=>document?.ModelingMode==CadModelingMode.Boolean;
+    /// <summary>
+    /// Something is selected, a body or an instance of an assembly, and no tool has the panel: its properties are shown. With
+    /// nothing selected and no tool the panel is empty (2026-12-04, "没选择且不是绘制时候属性的View里面的内容也不应该显示吧").
+    /// </summary>
+    public bool ShowsSelection=>document is not null&&document.ModelingMode==CadModelingMode.None&&(HasSelection||document.Selection.Occurrence is not null);
+    /// <summary>"Union: the result is previewed. Confirm applies it."</summary>
+    public string BooleanPendingText=>document is null?"":string.Format(Strings.BooleanPendingFormat,document.PendingBooleanName);
+    private void RaiseShown(){OnPropertyChanged(nameof(IsModeling));OnPropertyChanged(nameof(IsBooleanPending));OnPropertyChanged(nameof(BooleanPendingText));OnPropertyChanged(nameof(ShowsSelection));}
+    private void OnDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.PendingBooleanName))RaiseShown();}
     /// <summary>More than one body is measured, so the note on what the sums and the centre distance leave out applies.</summary>
     [ObservableProperty] private bool measuresSeveral;
     /// <summary>
@@ -47,11 +64,12 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     }
     public void Bind(CadDocumentViewModel? value)
     {
-        if(document is not null){document.Selection.Changed-=Refresh;document.SceneChanged-=Refresh;}
+        if(document is not null){document.Selection.Changed-=Refresh;document.SceneChanged-=Refresh;document.PropertyChanged-=OnDocumentChanged;}
         document=value;
+        OnPropertyChanged(nameof(Document));
         OnPropertyChanged(nameof(Instance));
         OnPropertyChanged(nameof(AssemblyRelations));
-        if(document is not null){document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;}
+        if(document is not null){document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;document.PropertyChanged+=OnDocumentChanged;}
         Refresh(this,EventArgs.Empty);
     }
     // Edits apply as they are made. Colour picks are coalesced so dragging in the picker is one undo step.
@@ -87,14 +105,13 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     {
         refreshing=true;
         try{RefreshCore();}
-        finally{refreshing=false;}
+        finally{refreshing=false;RaiseShown();}
     }
     private void RefreshCore()
     {
         target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();MeasuresSeveral=false;
         selectedBodies=document?.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray()??[];EditsSeveral=selectedBodies.Length>1;loaded=null;
         HasSelection=target is not null&&document is not null;
-        ShowSelectionHint=!HasSelection&&document?.Selection.Occurrence is null;
         if(!HasSelection)
         {
             SelectionSummary=document?.Selection.Occurrence is {} path?OccurrencePlacement.Resolve(document.Session.Snapshot,path).Slot.Name:Strings.NoSelection;return;

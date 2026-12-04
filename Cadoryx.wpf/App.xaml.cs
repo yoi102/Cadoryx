@@ -310,7 +310,6 @@ public partial class App : Application
             // bottom: the command panel, or the messages instead.
             dock.AddToolbox<ModelTreeToolboxViewModel>();
             dock.AddToolbox<PropertiesToolboxViewModel>();
-            dock.AddToolbox<ModelingToolboxViewModel>();
             dock.AddToolbox<ReviewToolboxViewModel>();
             dock.AddToolbox<AiAssistantToolboxViewModel>();
             dock.AddToolbox<CommandLineToolboxViewModel>();

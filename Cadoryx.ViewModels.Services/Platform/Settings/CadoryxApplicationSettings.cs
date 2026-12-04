@@ -69,6 +69,7 @@ public sealed class CadoryxApplicationSettings
             NavigationStyle = source.Interaction.NavigationStyle,
             SelectionMode = source.Interaction.SelectionMode,
             EnablePreselection = source.Interaction.EnablePreselection,
+            ShowMoveGizmo = source.Interaction.ShowMoveGizmo,
             InvertOrbitVerticalAxis = source.Interaction.InvertOrbitVerticalAxis,
             InvertZoom = source.Interaction.InvertZoom,
             OrbitSensitivity = source.Interaction.OrbitSensitivity
@@ -210,6 +211,8 @@ public sealed class CadoryxInteractionSettings
     public CadoryxNavigationStyle NavigationStyle { get; set; } = CadoryxNavigationStyle.Cadoryx;
     public CadoryxSelectionMode SelectionMode { get; set; } = CadoryxSelectionMode.Single;
     public bool EnablePreselection { get; set; } = true;
+    /// <summary>A selected body or instance gets the gizmo that moves and turns it (2026-12-04; the status bar switches it).</summary>
+    public bool ShowMoveGizmo { get; set; } = true;
     public bool InvertOrbitVerticalAxis { get; set; }
     public bool InvertZoom { get; set; }
     public double OrbitSensitivity { get; set; } = 1.0;

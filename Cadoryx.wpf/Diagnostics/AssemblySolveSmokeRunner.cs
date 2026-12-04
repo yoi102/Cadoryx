@@ -41,7 +41,7 @@ internal static class AssemblySolveSmokeRunner
             var body=session.Snapshot.Bodies.Values.Single();var first=session.Snapshot.EnumerateOccurrences().Single().Path;
             var slot=ComponentSlotId.New();await session.ExecuteAsync(AssemblyOccurrenceCommands.Insert(new(session.Snapshot.Id,[]),body.PartId,slot,"Moving box",RigidTransform3d.Translate(30,0,0)));
             var second=new OccurrencePath(session.Snapshot.Id,[slot]);
-            main.LayoutService.HideAnchorable(main.Modeling);main.LayoutService.HideAnchorable(main.Messages);main.LayoutService.ShowAnchorable(main.Properties);
+            main.LayoutService.HideAnchorable(main.Messages);main.LayoutService.ShowAnchorable(main.Properties);
             main.LayoutService.HideAnchorable(main.AiAssistant);main.LayoutService.HideAnchorable(main.CommandLine);
             window.WindowState=WindowState.Maximized;await Idle();
             var view=Find<AssemblyConstraintsView>(window)??throw new InvalidOperationException("Production assembly pane is unavailable.");

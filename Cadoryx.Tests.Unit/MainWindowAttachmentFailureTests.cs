@@ -252,7 +252,6 @@ public sealed partial class MainWindowAttachmentFailureTests
                 [typeof(ModelTreeToolboxViewModel)] = new ModelTreeToolboxViewModel(icons),
                 [typeof(PropertiesToolboxViewModel)] = new PropertiesToolboxViewModel(icons),
                 [typeof(ReviewToolboxViewModel)] = new ReviewToolboxViewModel(icons),
-                [typeof(ModelingToolboxViewModel)] = new ModelingToolboxViewModel(icons),
                 [typeof(CommandLineToolboxViewModel)] = new CommandLineToolboxViewModel(commands, icons, Log),
                 [typeof(AiAssistantToolboxViewModel)] = assistant,
                 [typeof(MessagesToolboxViewModel)] = new MessagesToolboxViewModel(Log, icons),

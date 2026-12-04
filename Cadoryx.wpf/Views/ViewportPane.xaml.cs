@@ -74,6 +74,12 @@ public partial class ViewportPane
     internal static event Action<ProgressiveSceneTiming>? SceneLoadTimed;
     private DocumentStateId? occurrenceHandleState;
     private BodyId? occurrenceHandleBody;
+    // The gizmo stands on a body that is moved by a "Move body" feature: not a plain primitive, in a part of several bodies.
+    private bool occurrenceHandleByFeature;
+    // G, R or Shift+D asked for the gizmo while the status bar has it switched off: it shows for this selection.
+    private bool gizmoAsked;
+    // Why the selection has no gizmo, for the status bar; null when it has one or needs no telling.
+    private string? gizmoWhy;
     public ViewportPane()
     {
         radialMenu.Wheel+=OnRadialWheel;
@@ -495,6 +501,8 @@ public partial class ViewportPane
         }
         if(menu.Items.Count>=2)menu.Visibility=Visibility.Visible;else menu.Items.Clear();
     }
+    /// <summary>Opens the view's menu at a screen point, as a right click there does.</summary>
+    internal void OpenReviewMenu(Point screenPoint)=>OnContextMenu(host,screenPoint);
     private void OnContextMenu(object? sender,Point screenPoint)
     {
         if(document is null||host is null||!IsLoaded)return;
@@ -536,6 +544,9 @@ public partial class ViewportPane
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DeleteSelection") is {} delete)delete.IsEnabled=document.CanDeleteSelection;
         var oneBody=document.Selection.Items.Select(i=>i.BodyId).Distinct().Count()==1&&document.CanDeleteSelection;
         foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is string t&&t.StartsWith("BodyEdit:",StringComparison.Ordinal)))item.IsEnabled=oneBody;
+        // Union, difference and intersection take two or more selected bodies.
+        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "Boolean") is {} boolean)
+            boolean.IsEnabled=document.Selection.Items.Select(i=>i.BodyId).Distinct().Count()>=2&&!document.IsLockedByEditor&&document.BooleanPreviewCommand.CanExecute("Fuse");
         // "Edit feature" opens the feature that made the one selected body.
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "EditFeature") is {} edit)
             edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsLockedByEditor&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
@@ -614,6 +625,12 @@ public partial class ViewportPane
             await vm.Session.ExecuteAsync(Cadoryx.Commands.Features.BodyEditCommands.EditFeature(current,id,updated));
         }
         catch(Exception ex){vm.Report(ex);}
+    }
+    // The union, difference or intersection of the selected bodies: previewed, then confirmed in the Properties panel.
+    private void OnBooleanClicked(object sender,RoutedEventArgs e)
+    {
+        if(sender is not MenuItem {Tag:string tag}||main?.StartBooleanCommand is not {} command)return;
+        string operation=tag["Boolean:".Length..];if(command.CanExecute(operation))command.Execute(operation);
     }
     private void OnEditFeatureClicked(object sender,RoutedEventArgs e){if(document?.SelectedBodyFeature is {} feature)document.EditFeature(feature);}
     private void OnFitClicked(object sender,RoutedEventArgs e)=>document?.FitView();
@@ -801,7 +818,7 @@ public partial class ViewportPane
     private void OnApplicationSettingsChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(MainWindowViewModel.ApplicationSettings))
-            Guard(()=>{host?.Viewport?.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);if(host?.Viewport is {} viewport){ApplyViewerSettings(viewport);viewport.Redraw();}if(host is not null)host.RadialMenuEnabled=main?.ApplicationSettings.RadialMenu.IsEnabled??true;radialMenu.Close();});
+            Guard(()=>{host?.Viewport?.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);if(host?.Viewport is {} viewport){ApplyViewerSettings(viewport);RefreshOccurrenceHandles();viewport.Redraw();}if(host is not null)host.RadialMenuEnabled=main?.ApplicationSettings.RadialMenu.IsEnabled??true;radialMenu.Close();});
         else if(e.PropertyName==nameof(MainWindowViewModel.CurrentCultureLCID))
             Guard(()=>host?.Viewport?.SetViewCubeAppearance(ViewCubeAppearance()));
     }
@@ -942,6 +959,8 @@ public partial class ViewportPane
             case CadViewRequest.Pan pan when IsActive:StartCameraAnimation(CadCameraMoves.Pan(MoveBase(viewport),pan.Right,pan.Up));break;
             // After the document's new scene and selection have reached the view and its gizmo.
             case CadViewRequest.StartKeyed start when IsActive:
+                // Shift+D starts the move of the copy: with the gizmo switched off, the copy gets it for this move.
+                if(main?.ApplicationSettings.Interaction.ShowMoveGizmo==false){gizmoAsked=true;Guard(RefreshOccurrenceHandles);}
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,()=>{if(keyed is null&&host?.Viewport?.CanKeyTransform==true)StartKeyedTransform(start.Kind);});break;
             case CadViewRequest.Align align when IsActive:
                 StartCameraAnimation(CadCameraMoves.FaceOn(MoveBase(viewport),align.Point,align.Normal));ShowStatus(Strings.AlignViewDone);break;
@@ -1124,8 +1143,16 @@ public partial class ViewportPane
                 i.Path.Slots.Take(path.Slots.Length).SequenceEqual(path.Slots))
                 .Select(i=>(i.Path,i.BodyId));
         host?.Viewport?.Highlight(targets);
+        // A feature opened for editing that nothing was done to closes when something else is selected (2026-12-04): a double
+        // click on a body opens its feature, and until the panel's Cancel was pressed no body had a gizmo.
+        if(vm.EditingFeature is {} editing&&!vm.HasPreview&&!vm.IsWorking&&
+            vm.Selection.Items.All(item=>!vm.Session.Snapshot.Bodies.TryGetValue(item.BodyId,out var body)||body.Producer!=editing))
+            vm.CancelModeling();
+        gizmoAsked=false;
         RefreshSolidHandles();
         RefreshOccurrenceHandles();
+        // Only the view the user works in says why its selection has no gizmo.
+        if(IsActive&&vm.Selection.Items.Length<=1&&gizmoWhy is {} why&&main is not null)main.StatusText=why;
         TellSelectionBounds();
     });
     // With the box of the selection shown, the status bar tells its size along the model's axes (2026-12-04).
@@ -1153,39 +1180,62 @@ public partial class ViewportPane
     private void RefreshOccurrenceHandles()
     {
         if(committingHandles||host?.Viewport is not {} viewport||document is not {} vm)return;
-        occurrenceHandleState=null;occurrenceHandleBody=null;
+        occurrenceHandleState=null;occurrenceHandleBody=null;occurrenceHandleByFeature=false;gizmoWhy=null;
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
-        if(selected is not null&&!vm.IsLockedByEditor&&!vm.IsReadOnly&&!vm.IsClosingRequested&&!vm.Session.IsClosing&&
+        // The status bar switches the gizmo off (2026-12-04); a move or a turn asked for with G, R or Shift+D still gets it.
+        bool wanted=gizmoAsked||(main?.ApplicationSettings.Interaction.ShowMoveGizmo??true);
+        if(wanted&&selected is not null&&!vm.IsLockedByEditor&&!vm.IsReadOnly&&!vm.IsClosingRequested&&!vm.Session.IsClosing&&
             !vm.IsWorking&&!vm.IsViewportConstructing&&!vm.Review.HasViewportReview&&vm.ExplodeFactor<=0&&vm.Review.SelectionLevel==CadSelectionLevel.Entity&&vm.EditingFeature is null&&vm.PreviewScene is null&&
             vm.Selection.Items.All(i=>i.Path.Equals(selected)))
         {
             var snapshot=vm.Session.Snapshot;
             try
             {
-                if(OccurrenceDrag.CanMove(snapshot,selected)&&
-                   vm.Review.Filter(vm.Scene).Items.Any(i=>OccurrenceDrag.Contains(selected,i.Path)))
-                {path=selected;occurrenceHandleState=snapshot.StateId;}
+                if(!vm.Review.Filter(vm.Scene).Items.Any(i=>OccurrenceDrag.Contains(selected,i.Path))){}
+                else if(OccurrenceDrag.CanMove(snapshot,selected)){path=selected;occurrenceHandleState=snapshot.StateId;}
+                else gizmoWhy=OccurrencePlacement.Resolve(snapshot,selected).CanMoveIndependently?Strings.GizmoWhyHeld:Strings.GizmoWhyShared;
             }
             catch(CadValidationException){}
+            BodyId? only=vm.Selection.Items.FirstOrDefault(i=>i.Path.Equals(path))?.BodyId;
+            if(path is not null&&!vm.Selection.Items.IsEmpty)
+            {
+                if(vm.Selection.Items.Length!=1||only is not {} selectedBody){path=null;gizmoWhy=Strings.GizmoWhySeveral;}
+                else if(MovePrimitiveBodyCommand.CanMove(snapshot,path,selectedBody))
+                {occurrenceHandleBody=selectedBody;}
+                else if(snapshot.Definitions[snapshot.Bodies[selectedBody].PartId] is PartDefinition part&&part.Bodies.Length!=1)
+                {
+                    // One body of a part of several, and not a plain primitive (the result of a union or a cut, say): the gizmo
+                    // moves it with a "Move body" feature, as the menu's "Move or copy body" does (2026-12-04; such a body had no
+                    // gizmo). Never is such a pick taken for a move of the whole part.
+                    if(BodyMoveReason(snapshot,path,selectedBody) is {} reason){path=null;gizmoWhy=reason.Length==0?null:reason;}
+                    else{occurrenceHandleBody=selectedBody;occurrenceHandleByFeature=true;}
+                }
+            }
         }
         BodyId? focusBody=vm.Selection.Items.FirstOrDefault(i=>i.Path.Equals(path))?.BodyId;
-        bool bodyOnly=false;
-        if(!vm.Selection.Items.IsEmpty)
-        {
-            var snapshot=vm.Session.Snapshot;
-            if(path is null||vm.Selection.Items.Length!=1||focusBody is not {} selectedBody)
-                path=null;
-            else if(MovePrimitiveBodyCommand.CanMove(snapshot,path,selectedBody))
-            {bodyOnly=true;occurrenceHandleBody=selectedBody;}
-            else if(snapshot.Definitions[snapshot.Bodies[selectedBody].PartId] is PartDefinition part&&part.Bodies.Length!=1)
-                path=null; // Never reinterpret an unsupported body pick as a whole-part move.
-        }
+        bool bodyOnly=path is not null&&occurrenceHandleBody is not null;
+        // Bodies of several instances, selected together: the same reason as several bodies of one.
+        if(path is null&&gizmoWhy is null&&wanted&&vm.Selection.Items.Length>1)gizmoWhy=Strings.GizmoWhySeveral;
         bool canScale=focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
             vm.Session.Snapshot.Bodies.TryGetValue(bodyId,out var body)&&
             body.Producer is {} producer&&vm.Session.Snapshot.Features.TryGetValue(producer,out var feature)&&
             PrimitiveRecipes.IsPrimitive(feature.Recipe);
         viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly,GizmoOrientation(vm,path,focusBody,bodyOnly));
+    }
+
+    /// <summary>
+    /// Why a body cannot be moved by a "Move body" feature from the gizmo: a reason for the status bar, an empty text when it
+    /// needs no telling, null when it can be moved. The feature moves the body in its part, so in every place of the part.
+    /// </summary>
+    private static string? BodyMoveReason(DocumentSnapshot snapshot,OccurrencePath path,BodyId bodyId)
+    {
+        if(!snapshot.Bodies.TryGetValue(bodyId,out var body))return "";
+        if(snapshot.Layers[body.LayerId].IsLocked)return Strings.GizmoWhyLocked;
+        if(snapshot.ExternalParts.ContainsKey(body.PartId))return Strings.GizmoWhyExternal;
+        if(body.Producer is {} producer&&snapshot.Features.TryGetValue(producer,out var feature)&&feature.IsStale)return "";
+        var places=snapshot.EnumerateOccurrences().Where(item=>item.DefinitionId==body.PartId).ToArray();
+        return places.Length==1&&places[0].Path.Equals(path)?null:Strings.GizmoWhySeveralInstances;
     }
 
     // A primitive moved on its own keeps its turn in the recipe placement, not in the occurrence, so the gizmo
@@ -1256,6 +1306,28 @@ public partial class ViewportPane
                 {
                     var selected=vm.Selection.Items.SingleOrDefault(item=>item.Path.Equals(result.Path)&&item.BodyId==selectedBody);
                     if(selected is null||result.FocusBody!=selectedBody)throw CadMessage.Failure("Ui.BodySelectionChangedDuringManipulation","Body selection changed during manipulation.");
+                    if(occurrenceHandleByFeature)
+                    {
+                        // The gizmo moved the body in the world; the feature moves it in its part.
+                        var place=snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(result.Path)).WorldTransform;
+                        var local=place.Inverse()*delta*place;
+                        if(vm.SnapToGrid&&!exact&&result.Mode!=ViewerManipulatorMode.Rotation)
+                        {
+                            var t=local.Translation;double spacing=vm.GridSpacingMm;
+                            local=local with{Translation=new(Math.Round(t.X/spacing)*spacing,Math.Round(t.Y/spacing)*spacing,Math.Round(t.Z/spacing)*spacing)};
+                        }
+                        if(local==RigidTransform3d.Identity)return;
+                        var body=snapshot.Bodies[selectedBody];var before=snapshot.Bodies.Keys.ToHashSet();
+                        // A body that a "Move body" feature made is moved on by that feature: every drag does not add another one.
+                        if(body.Producer is {} moving&&snapshot.Features.TryGetValue(moving,out var made)&&made.Recipe is TransformRecipe earlier&&made.OutputBodyId==selectedBody)
+                            await vm.Session.ExecuteAsync(new RecomputeCommand(moving,earlier with{Transform=local*earlier.Transform}));
+                        else await vm.Session.ExecuteAsync(BodyEditCommands.Move(selectedBody,local,false));
+                        // The moved body is new, or has new geometry: it stays selected, so the gizmo stays on it.
+                        var after=vm.Session.Snapshot;
+                        var now=after.Bodies.TryGetValue(selectedBody,out var same)?same:after.Bodies.Values.FirstOrDefault(b=>!before.Contains(b.Id)&&b.PartId==body.PartId);
+                        if(now is not null)vm.Selection.Replace([new(result.Path,now.Id,now.Geometry.Revision)]);
+                        return;
+                    }
                     await vm.Session.ExecuteAsync(new MovePrimitiveBodyCommand(result.Path,selectedBody,selected.GeometryRevision,delta,
                         vm.SnapToGrid&&!exact&&result.Mode!=ViewerManipulatorMode.Rotation?vm.GridSpacingMm:null));
                     // The moved body has new geometry, so the selection let it go and kept only its part: the gizmo then
@@ -1320,7 +1392,7 @@ public partial class ViewportPane
         // Esc with a markup tool on ends the tool; the marks stay.
         if(shortcut.Key==27&&document?.Markup.Tool is not null){Guard(()=>host?.Viewport?.CancelInput());document.Markup.EndTool();if(main is not null)main.StatusText=Strings.Ready;return;}
         if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
-            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.Review.EndViewportReview();document?.CancelModeling();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         if(RunViewKey(shortcut))return;
@@ -1352,7 +1424,9 @@ public partial class ViewportPane
     internal bool StartKeyedTransform(KeyedTransformKind kind)
     {
         if(keyed is not null||document is not {} vm||host?.Viewport is not {} viewport)return false;
-        if(!viewport.CanKeyTransform){ShowStatus(Strings.KeyedTransformUnavailable);return false;}
+        // The status bar may have the gizmo switched off: a move or a turn that is asked for brings it for this selection.
+        if(!viewport.CanKeyTransform&&!gizmoAsked&&main?.ApplicationSettings.Interaction.ShowMoveGizmo==false){gizmoAsked=true;Guard(RefreshOccurrenceHandles);}
+        if(!viewport.CanKeyTransform){ShowStatus(gizmoWhy??Strings.KeyedTransformUnavailable);return false;}
         if(vm.RefuseEdit())return false;
         bool started=false;
         if(!Guard(()=>started=viewport.BeginKeyedTransform(kind==KeyedTransformKind.Turn?ViewerManipulatorMode.Rotation:ViewerManipulatorMode.Translation))||!started)return false;

@@ -147,9 +147,6 @@ public partial class MainWindowViewModel : ObservableObject
         _dockLayoutService.GetAnchorable<ReviewToolboxViewModel>()
         ?? throw new InvalidOperationException("The review toolbox is not registered.");
 
-    public ModelingToolboxViewModel Modeling =>
-        _dockLayoutService.GetAnchorable<ModelingToolboxViewModel>()
-        ?? throw new InvalidOperationException("The modeling toolbox is not registered.");
 
     public MessagesToolboxViewModel Messages =>
         _dockLayoutService.GetAnchorable<MessagesToolboxViewModel>()
@@ -225,7 +222,7 @@ public partial class MainWindowViewModel : ObservableObject
         foreach(var doc in Documents)doc.RefreshLanguage();
         RaiseStartPage();
         ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
-        Modeling.RefreshLanguage();Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
+        Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
         RefreshInputHints();
     }
 
@@ -421,6 +418,35 @@ public partial class MainWindowViewModel : ObservableObject
         StatusText=status;CommandLine.RecordAction(status);
     }
     // Also when nothing changed: a menu entry clicked while it was already the choice unchecks itself, and reads its state again.
+    /// <summary>
+    /// What the two toggles at the right of the status bar switch (2026-12-04, "悬停高亮也可以放在MainStatusBarView吧、而不是右键菜单",
+    /// "应该弄个可以开关选中后显示移动用的Gizmo吧"): whether the body under the mouse lights up, and whether a selected body or instance
+    /// gets the gizmo that moves it. Both are settings of the application, saved at once; every open document follows.
+    /// </summary>
+    public bool HoverHighlight=>_applicationSettings.Interaction.EnablePreselection;
+    public bool ShowMoveGizmo=>_applicationSettings.Interaction.ShowMoveGizmo;
+    [RelayCommand]
+    private void ToggleHoverHighlight()
+    {
+        var interaction=_applicationSettings.Interaction;interaction.EnablePreselection=!interaction.EnablePreselection;
+        foreach(var doc in Documents)doc.Review.HighlightWhileHover=interaction.EnablePreselection;
+        InteractionChanged(interaction.EnablePreselection?Strings.HoverHighlightOnStatus:Strings.HoverHighlightOffStatus);
+    }
+    [RelayCommand]
+    private void ToggleMoveGizmo()
+    {
+        var interaction=_applicationSettings.Interaction;interaction.ShowMoveGizmo=!interaction.ShowMoveGizmo;
+        InteractionChanged(interaction.ShowMoveGizmo?Strings.MoveGizmoOnStatus:Strings.MoveGizmoOffStatus);
+    }
+    private void InteractionChanged(string status)
+    {
+        _applicationSettingsStore.Save(_applicationSettings);
+        RaiseInteraction();
+        // The views read the application's settings anew.
+        OnPropertyChanged(nameof(ApplicationSettings));
+        StatusText=status;CommandLine.RecordAction(status);
+    }
+    private void RaiseInteraction(){OnPropertyChanged(nameof(HoverHighlight));OnPropertyChanged(nameof(ShowMoveGizmo));}
     private void RaiseVisualEffects(){OnPropertyChanged(nameof(ShowShadows));OnPropertyChanged(nameof(ShowGround));OnPropertyChanged(nameof(Lighting));OnPropertyChanged(nameof(ShowSelectionBounds));}
     /// <summary>Saves the active 3D view as it is drawn to a picture file the user chooses.</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
@@ -500,20 +526,21 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if(ActiveDocument is null)await NewAsync();
         ActiveDocument?.StartTool(kind);
-        // The tool's hint and sizes are in the modeling panel: bring it forward when another panel (the assistant, say) covers it (2026-11-30).
-        if(ActiveDocument?.IsViewportConstructing==true)_dockLayoutService.ShowAnchorable(Modeling);
+        // The tool's hint and sizes are at the top of the Properties panel (2026-12-04; a panel of their own before): bring it
+        // forward when another panel covers it.
+        if(ActiveDocument?.ModelingMode==CadModelingMode.Tool)_dockLayoutService.ShowAnchorable(Properties);
         if(ActiveDocument?.IsViewportConstructing==true)CommandLine.RecordAction(string.Format(Strings.TerminalToolActiveFormat,CadDocumentViewModel.ToolName(kind)));
         // A read-only document does not start drawing; say why instead of doing nothing.
         else if(ActiveDocument is {IsReadOnly:true} doc&&CadDocumentViewModel.IsDrawingKind(kind))StatusText=doc.ToolStatus;
     }
     /// <summary>
     /// Union, difference or intersection of the selected bodies from the ribbon (before 2026-12-01 only at the foot of the
-    /// modeling panel): the modeling panel comes forward, since the preview is confirmed there.
+    /// modeling panel), or from the 3D view's menu: the Properties panel comes forward, since the preview is confirmed there.
     /// </summary>
     [RelayCommand] private async Task StartBooleanAsync(string operation)
     {
         if(RefuseWhileEditing()||ActiveDocument is not {} doc)return;
-        _dockLayoutService.ShowAnchorable(Modeling);
+        _dockLayoutService.ShowAnchorable(Properties);
         if(doc.BooleanPreviewCommand.CanExecute(operation))await doc.BooleanPreviewCommand.ExecuteAsync(operation);
     }
     [RelayCommand] private void SetDisplay(string mode)
@@ -729,7 +756,7 @@ public partial class MainWindowViewModel : ObservableObject
             if(!ReferenceEquals(doc,value)){doc.IsActive=false;doc.InvalidatePreview();}
         }
         if(value is not null){value.IsActive=true;if(!ReferenceEquals(_dockLayoutService.ActiveDockable,value))_dockLayoutService.ActiveDockable=value;}
-        ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);Modeling.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
+        ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
         RefreshCommandState();
         FollowInputHints(value);
     }
@@ -1020,7 +1047,7 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var doc in Documents) doc.Review.HighlightWhileHover = _applicationSettings.Interaction.EnablePreselection;
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;
         OnPropertyChanged(nameof(ApplicationSettings));
-        RaiseVisualEffects();RaiseStartPage();
+        RaiseVisualEffects();RaiseStartPage();RaiseInteraction();
         // The navigation style may have changed: the status bar's hints say what the buttons do.
         RefreshInputHints();
         StatusText = Strings.ApplicationSettingsApplied;

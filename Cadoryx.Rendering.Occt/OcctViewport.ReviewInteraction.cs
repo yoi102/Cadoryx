@@ -21,7 +21,9 @@ public sealed partial class OcctViewport
     public event EventHandler<(CadSelectionLevel Level,int Count)>? GeometrySelectionChanged;
     public void SetHighlightWhileHover(bool enabled)
     {
-        highlightWhileHover=enabled;if(!enabled){viewer.MoveTo(-1,-1);viewer.Redraw();}
+        // What is lit goes out while the viewer still draws the highlight; from then on it finds without drawing.
+        if(!enabled){viewer.MoveTo(-1,-1,true);viewer.Redraw();}
+        highlightWhileHover=enabled;viewer.HighlightsDetected=enabled;
     }
     private void SuppressHover(){if(!highlightWhileHover)viewer.MoveTo(-1,-1);}
     public void SetReviewSelectionLevel(CadSelectionLevel level)

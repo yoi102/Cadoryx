@@ -12,7 +12,6 @@ public static class ServiceCollectionExtension
         services.AddTransient<ModelTreeToolboxViewModel>();
         services.AddTransient<PropertiesToolboxViewModel>();
         services.AddTransient<ReviewToolboxViewModel>();
-        services.AddTransient<ModelingToolboxViewModel>();
         services.AddTransient<MessagesToolboxViewModel>();
         services.AddTransient<CommandLineToolboxViewModel>();
         services.AddTransient<AiAssistantToolboxViewModel>();

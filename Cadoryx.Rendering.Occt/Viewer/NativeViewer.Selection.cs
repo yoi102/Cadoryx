@@ -13,19 +13,51 @@ public sealed partial class NativeViewer
         _ => throw new ArgumentOutOfRangeException(nameof(mode), "The viewer selection mode is outside the supported range.")
     };
 
-    /// <summary>Runs AIS dynamic detection at a client pixel and redraws its highlight.</summary>
-    public bool MoveTo(int x, int y)
+    /// <summary>
+    /// Whether what is under the pointer lights up. Off, finding what is under a pixel draws nothing (2026-12-04, "取消悬停高亮后、
+    /// 怎么鼠标松开时候碰到实体时会有悬停高亮的那种效果"): the view asks what is under the pointer on every press, release and turn
+    /// of the wheel, and with the hover highlight off it then took the pointer away again; in between the body was drawn lit.
+    /// </summary>
+    public bool HighlightsDetected { get; set; } = true;
+
+    /// <summary>How often a body or sub-shape under the pointer was lit up by <see cref="MoveTo(int,int)"/>.</summary>
+    public int DetectedHighlightCount { get; private set; }
+
+    /// <summary>Finds what is under a client pixel; lights it up and redraws when <see cref="HighlightsDetected"/> is on.</summary>
+    public bool MoveTo(int x, int y) => MoveTo(x, y, HighlightsDetected);
+
+    /// <summary>
+    /// Finds what is under a client pixel. With <paramref name="highlight"/> it is lit up and the view redrawn, whatever
+    /// <see cref="HighlightsDetected"/> says: a tool that shows what a click would take asks for that.
+    /// </summary>
+    public bool MoveTo(int x, int y, bool highlight)
     {
         EnsureThread();
-        context.MoveTo(x, y, view, true);
+        if (highlight)
+        {
+            context.MoveTo(x, y, view, true);
+            bool lit = context.HasDetected();
+            if (lit) DetectedHighlightCount++;
+            return lit;
+        }
+        Detect(x, y);
         return context.HasDetected();
+    }
+
+    // Detection without AIS drawing the detected owner: its automatic highlight is off for the one call.
+    private void Detect(int x, int y)
+    {
+        bool automatic = context.AutomaticHilight();
+        if (automatic) context.SetAutomaticHilight(false);
+        try { context.MoveTo(x, y, view, false); }
+        finally { if (automatic) context.SetAutomaticHilight(true); }
     }
 
     public IReadOnlyList<ViewerPresentation> SelectAt(int x, int y, ViewerSelectionMode mode = ViewerSelectionMode.Replace)
     {
         var scheme = ToScheme(mode);
         EnsureThread();
-        context.MoveTo(x, y, view, false);
+        if (HighlightsDetected) context.MoveTo(x, y, view, false); else Detect(x, y);
         context.SelectDetected(scheme);
         context.UpdateCurrentViewer();
         return GetSelection();
