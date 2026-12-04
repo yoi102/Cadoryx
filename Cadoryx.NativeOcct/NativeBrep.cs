@@ -46,8 +46,57 @@ public static partial class NativeBrep
     public static bool IsValid(TopoDS_Shape shape,bool geometryChecks=true,bool exact=false)
     {
         RequireUsable(shape);
-        using var analyzer=new BRepCheck_Analyzer(shape,geometryChecks,false,exact);
+        using var prepared=geometryChecks?WithPlaneCurves(shape):null;
+        using var analyzer=new BRepCheck_Analyzer(prepared??shape,geometryChecks,false,exact);
         return analyzer.IsValid();
+    }
+
+    /// <summary>From this many wires on, a flat face is checked with its edges' curves on the plane kept.</summary>
+    internal const int ManyWires=16;
+
+    /// <summary>How many shapes were checked on a copy that keeps the curves of its flat many-holed faces on their planes.</summary>
+    public static int PlaneCurveChecks=>Volatile.Read(ref planeCurveChecks);
+    private static int planeCurveChecks;
+
+    /// <summary>
+    /// A copy of the shape for the validity check, or null when the shape itself is checked. An edge of a flat face usually has no
+    /// curve on the plane stored: OCCT projects the edge on the plane each time the curve is asked for, and the check asks for it
+    /// again for every pair of wires of the face. A board with a thousand holes took 31 to 51 s of a 14 MB STEP import that way
+    /// (2026-12-04). The copy shares the geometry and stores, for the edges of flat faces with many wires, the very curve OCCT
+    /// would project (BRepLib::BuildPCurveForEdgeOnPlane), so the check reads the same curves and comes to the same verdict.
+    /// Only edges flagged same-parameter and same-range get a curve: for those the check compares a stored curve with the edge
+    /// exactly as it compares the projected one.
+    /// </summary>
+    private static TopoDS_Shape? WithPlaneCurves(TopoDS_Shape shape)
+    {
+        bool many=false;
+        using(var faces=new TopExp_Explorer(shape,TopAbs_ShapeEnum.TopAbs_FACE))
+            for(;faces.More()&&!many;faces.Next()){using var face=faces.Current();many=face.NbChildren()>=ManyWires;}
+        if(!many)return null;
+        using var maker=new BRepBuilderAPI_Copy(shape,false,false);
+        if(!maker.IsDone())return null;
+        var copy=maker.Shape();
+        try
+        {
+            using var faces=new TopExp_Explorer(copy,TopAbs_ShapeEnum.TopAbs_FACE);
+            for(;faces.More();faces.Next())
+            {
+                using var member=faces.Current();
+                if(member.NbChildren()<ManyWires)continue;
+                using var face=TopoDSFunctions.Face(member);
+                using var edges=new TopExp_Explorer(member,TopAbs_ShapeEnum.TopAbs_EDGE);
+                for(;edges.More();edges.Next())
+                {
+                    using var current=edges.Current();using var edge=TopoDSFunctions.Edge(current);
+                    // Does nothing for a face that is not flat and for an edge that has its curve on the face.
+                    if(BRep_Tool.SameParameter(edge)&&BRep_Tool.SameRange(edge))BRepLib.BuildPCurveForEdgeOnPlane(edge,face);
+                }
+            }
+            Interlocked.Increment(ref planeCurveChecks);
+            return copy;
+        }
+        // A curve that cannot be built leaves the check as it was: on the shape itself.
+        catch(Exception){copy?.Dispose();return null;}
     }
 
     public static (double MinX,double MinY,double MinZ,double MaxX,double MaxY,double MaxZ) Bounds(TopoDS_Shape shape)

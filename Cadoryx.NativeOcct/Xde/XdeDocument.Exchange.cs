@@ -56,10 +56,10 @@ public sealed partial class XdeDocument
         return path;
     }
 
-    public static XdeDocument ReadExchange(string filePath, XdeExchangeFormat? format = null) =>
+    public static XdeDocument ReadExchange(string filePath, XdeExchangeFormat? format = null, XdeStepReadOptions? step = null) =>
         ResolveExchangeFormat(filePath, format) switch
         {
-            XdeExchangeFormat.Step => ReadStep(filePath),
+            XdeExchangeFormat.Step => ReadStep(filePath, step ?? new XdeStepReadOptions()),
             XdeExchangeFormat.Iges => ReadIges(filePath),
             _ => throw new ArgumentOutOfRangeException(nameof(format))
         };
@@ -87,14 +87,27 @@ public sealed partial class XdeDocument
             using var inner = reader.ChangeReader();
             if (StepReadCompatibility.ReadFile(inner, path) != IFSelect_ReturnStatus.IFSelect_RetDone)
                 throw new InvalidOperationException("OCCT could not read STEP into the XDE document.");
-            using (new ExactStepOffsetReadScope(inner))
+            if (!options.FixNonAdjacentIntersections)
             {
-                if (options.ReadColors) PreTransferStepStyleTargets(inner);
-                if (!reader.Transfer(result.document))
-                    throw new InvalidOperationException("OCCT could not transfer STEP into the XDE document.");
+                // The step takes the edges of a wire pair by pair; a board's outline of some thousand edges kept the
+                // transfer of a 14 MB file at 37 s, and it takes 11 s without (2026-12-04).
+                using var healing = DESTEP_Parameters.GetDefaultShapeFixParameters();
+                healing.SetField_FixNonAdjacentIntersectingEdgesMode(DE_ShapeFixParameters_FixMode.NotFix);
+                inner.SetShapeFixParameters(healing);
             }
-            ExactStepOffsets.CompleteImportedPlanarOffsetPcurves(result.document);
-            if (options.ReadColors) RecoverStepPresentationStyles(inner, result.document);
+            var styled = options.ReadColors ? StyledTargets(inner) : [];
+            try
+            {
+                using (new ExactStepOffsetReadScope(inner))
+                {
+                    if (options.ReadColors) PreTransferStepStyleTargets(inner, styled);
+                    if (!reader.Transfer(result.document))
+                        throw new InvalidOperationException("OCCT could not transfer STEP into the XDE document.");
+                }
+                ExactStepOffsets.CompleteImportedPlanarOffsetPcurves(result.document);
+                if (options.ReadColors) RecoverStepPresentationStyles(inner, result.document, styled);
+            }
+            finally { foreach (var (style, target) in styled) { target.Dispose(); style.Dispose(); } }
             return result;
         }
         catch { result?.Dispose(); throw; }
@@ -540,37 +553,57 @@ public sealed partial class XdeDocument
         return (line, other);
     }
 
+    /// <summary>
+    /// The styled items of the read file with what each one styles, in the file's order. The file is gone through once for the
+    /// transfer of the styled targets and for the recovery of the styles (2026-12-04: twice, it was 280 000 entities each time).
+    /// The caller disposes both handles of every pair.
+    /// </summary>
+    private static List<(Handle_StepVisual_StyledItem Style, Handle_Standard_Transient Target)> StyledTargets(STEPControl_Reader reader)
+    {
+        var result = new List<(Handle_StepVisual_StyledItem, Handle_Standard_Transient)>();
+        using var session = reader.WS();
+        if (session.IsNull()) return result;
+        using var model = session.Model();
+        if (model.IsNull()) return result;
+        try
+        {
+            for (int index = 1; index <= model.NbEntities(); index++)
+            {
+                using var entity = model.Value(index);
+                var style = Handle_StepVisual_StyledItem.DownCast(entity);
+                if (style.IsNull()) { style.Dispose(); continue; }
+                using var item = style.ItemAP242();
+                if (item.IsNull()) { style.Dispose(); continue; }
+                result.Add((style, item.Value()));
+            }
+            return result;
+        }
+        catch { foreach (var (style, target) in result) { target.Dispose(); style.Dispose(); } throw; }
+    }
+
     /// <summary>Transfers product roots before isolated styled targets so their cached binders keep product geometry.</summary>
-    private static void PreTransferStepStyleTargets(STEPControl_Reader reader)
+    private static void PreTransferStepStyleTargets(STEPControl_Reader reader,
+        List<(Handle_StepVisual_StyledItem Style, Handle_Standard_Transient Target)> styled)
     {
         using var session = reader.WS();
         if (session.IsNull()) return;
         using var model = session.Model();
         if (model.IsNull()) return;
         reader.TransferRoots();
-        for (int index = 1; index <= model.NbEntities(); index++)
-        {
-            using var entity = model.Value(index);
-            var style = Handle_StepVisual_StyledItem.DownCast(entity);
-            if (style.IsNull()) continue;
-            using var target = style.ItemAP242();
-            if (target.IsNull()) continue;
-            using var value = target.Value();
-            reader.TransferEntity(value);
-        }
+        foreach (var (_, target) in styled) reader.TransferEntity(target);
         // TransferEntity appends recovery-only targets; keep their binders but let STEPCAF rebuild the list.
         reader.ClearShapes();
     }
 
+    // The style belongs to the list of styled targets; the shape is this record's own.
     private sealed record RecoveredStyle(Handle_StepVisual_StyledItem Style, TopoDS_Shape Shape);
 
     /// <summary>Applies styled-item colors and invisibility that STEPCAF did not bind to labels.</summary>
-    private static void RecoverStepPresentationStyles(STEPControl_Reader reader, Handle_TDocStd_Document document)
+    private static void RecoverStepPresentationStyles(STEPControl_Reader reader, Handle_TDocStd_Document document,
+        List<(Handle_StepVisual_StyledItem Style, Handle_Standard_Transient Target)> styled)
     {
         using var session = reader.WS();
         if (session.IsNull()) return;
-        using var model = session.Model();
-        if (model.IsNull()) return;
         using var transferReader = session.TransferReader();
         if (transferReader.IsNull()) return;
         using var transfer = transferReader.TransientProcess();
@@ -586,18 +619,13 @@ public sealed partial class XdeDocument
         var recovered = new List<RecoveredStyle>();
         try
         {
-            for (int index = 1; index <= model.NbEntities(); index++)
+            foreach (var (style, target) in styled)
             {
-                using var entity = model.Value(index);
-                var style = Handle_StepVisual_StyledItem.DownCast(entity);
-                using var item = style.IsNull() ? null : style.ItemAP242();
-                if (style.IsNull() || item is null || item.IsNull()) { style?.Dispose(); continue; }
-                using var target = item.Value();
                 int mapIndex = transfer.MapIndex(target);
-                if (mapIndex <= 0) { style?.Dispose(); continue; }
+                if (mapIndex <= 0) continue;
                 using var binder = transfer.MapItem(mapIndex);
                 var shape = TransferBRep.ShapeResult(binder);
-                if (shape.IsNull()) { shape?.Dispose(); style?.Dispose(); continue; }
+                if (shape.IsNull()) { shape?.Dispose(); continue; }
                 var representation = Handle_StepShape_ShapeRepresentation.DownCast(target);
                 if (representation.IsNull())
                 {
@@ -638,7 +666,7 @@ public sealed partial class XdeDocument
             using var styles = new STEPConstruct_Styles(session);
             var invisible = Handle_NCollection_HSequence_opencascade__handle_Standard_Transient.Create();
             styles.LoadInvisStyles(invisible);
-            List<(TDF_Label Part, TopoDS_Shape Shape)>? targets = null;
+            StyleTargets? targets = null;
             try
             {
                 foreach (var item in ordered)
@@ -654,12 +682,11 @@ public sealed partial class XdeDocument
                         }
                         if (!found)
                         {
-                            targets ??= CollectStyleTargets(shapeTool);
-                            using var tshape = item.Shape.TShape();
-                            var sameTShape = targets.Where(t => { using var other = t.Shape.TShape(); return other.IsSameHandle(tshape); }).ToArray();
+                            targets ??= new StyleTargets(shapeTool);
+                            var sameTShape = targets.Find(item.Shape);
                             var exact = sameTShape.Where(t => t.Shape.IsSame(item.Shape)).ToArray();
                             (TDF_Label Part, TopoDS_Shape Shape)? unique = exact.Length == 1 ? exact[0]
-                                : exact.Length == 0 && sameTShape.Length == 1 ? sameTShape[0] : null;
+                                : exact.Length == 0 && sameTShape.Count == 1 ? sameTShape[0] : null;
                             if (unique is { } chosen)
                             {
                                 using var partShape = Handle_XCAFDoc_ShapeTool.GetShape(chosen.Part);
@@ -696,33 +723,47 @@ public sealed partial class XdeDocument
                     finally { label?.Dispose(); }
                 }
             }
-            finally
-            {
-                if (targets is not null) foreach (var (part, shape) in targets) { part?.Dispose(); shape?.Dispose(); }
-            }
+            finally { targets?.Dispose(); }
         }
         finally
         {
-            foreach (var item in recovered) { item.Style.Dispose(); item.Shape.Dispose(); }
+            foreach (var item in recovered) item.Shape.Dispose();
         }
     }
 
-    private static List<(TDF_Label Part, TopoDS_Shape Shape)> CollectStyleTargets(Handle_XCAFDoc_ShapeTool shapeTool)
+    /// <summary>
+    /// The placed sub-shapes of the document's parts by what they are made of, whatever their place; asked for the styled shapes
+    /// the shape tool does not find (<see cref="PlacedSubShapes"/>, 2026-12-04).
+    /// </summary>
+    private sealed class StyleTargets : IDisposable
     {
-        var result = new List<(TDF_Label, TopoDS_Shape)>();
-        using var definitions = new NCollection_Sequence_TDF_Label();
-        shapeTool.GetShapes(definitions);
-        for (int index = 1; index <= definitions.Length(); index++)
+        private readonly List<(TDF_Label Part, PlacedSubShapes Members)> parts = [];
+
+        public StyleTargets(Handle_XCAFDoc_ShapeTool shapeTool)
         {
-            var part = definitions.Value(index);
-            if (Handle_XCAFDoc_ShapeTool.IsAssembly(part) || Handle_XCAFDoc_ShapeTool.IsReference(part)) { part?.Dispose(); continue; }
-            using var partShape = Handle_XCAFDoc_ShapeTool.GetShape(part);
-            if (partShape.IsNull()) { part?.Dispose(); continue; }
-            using var map = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-            TopExp.MapShapes(partShape, map);
-            for (int i = 1; i <= map.Extent(); i++) result.Add((new TDF_Label(part), map.FindKey(i)));
-            part?.Dispose();
+            using var definitions = new NCollection_Sequence_TDF_Label();
+            shapeTool.GetShapes(definitions);
+            for (int index = 1; index <= definitions.Length(); index++)
+            {
+                var part = definitions.Value(index);
+                if (Handle_XCAFDoc_ShapeTool.IsAssembly(part) || Handle_XCAFDoc_ShapeTool.IsReference(part)) { part?.Dispose(); continue; }
+                using var shape = Handle_XCAFDoc_ShapeTool.GetShape(part);
+                if (shape.IsNull()) { part?.Dispose(); continue; }
+                parts.Add((part, new PlacedSubShapes(shape)));
+            }
         }
-        return result;
+
+        /// <summary>The placed sub-shapes made of what the shape is made of, part after part in the order a part holds them.</summary>
+        public List<(TDF_Label Part, TopoDS_Shape Shape)> Find(TopoDS_Shape shape)
+        {
+            var result = new List<(TDF_Label, TopoDS_Shape)>();
+            foreach (var (part, members) in parts) foreach (var member in members.Find(shape)) result.Add((part, member));
+            return result;
+        }
+
+        public void Dispose()
+        {
+            foreach (var (part, members) in parts) { members.Dispose(); part?.Dispose(); }
+        }
     }
 }

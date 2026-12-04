@@ -372,13 +372,36 @@ public partial class ViewportPane
     {
         CancelSceneLoad();
         if(host?.Viewport is not {} viewport)return;
-        if(scene.Items.Length<300||viewport.VisibleBodyCount!=0)
+        if((scene.Items.Length<300&&!IsHeavy(scene))||viewport.VisibleBodyCount!=0)
         {viewport.SetScene(scene);if(fit)viewport.FitAll();return;}
         viewport.BeginProgressiveScene(scene);
         if(fit&&SceneEnvelope.Measure(scene.Items) is not null)
             viewport.RestoreCamera(SceneEnvelope.FitVisible(viewport.CaptureCamera(),scene.Items));
         int version=sceneLoadVersion;
         _=ContinueSceneLoadAsync(viewport,scene,version);
+    }
+    /// <summary>
+    /// From this much stored geometry on, a scene of a few bodies is shown body by body as a scene of hundreds is (2026-12-04,
+    /// "打开文件非常的慢"): the seven bodies of a 59 MB document were read, meshed and drawn in one call that held the window
+    /// for 14 s. Between two bodies the window paints, tells how far it is and takes input.
+    /// </summary>
+    internal static long ProgressiveGeometryBytes{get;set;}=4L<<20;
+    private bool IsHeavy(CadScene scene)
+    {
+        if(scene.Items.Length<2||document?.Session.Assets is not {} assets)return false;
+        try
+        {
+            long bytes=0;var seen=new HashSet<AssetId>();
+            foreach(var item in scene.Items)
+            {
+                if(!seen.Add(item.Geometry.AssetId))continue;
+                using var lease=assets.Acquire(item.Geometry.AssetId);
+                if((bytes+=lease.Length)>=ProgressiveGeometryBytes)return true;
+            }
+            return false;
+        }
+        // A scene whose geometry cannot be weighed is shown as before; showing it tells what is wrong with it.
+        catch(Exception error) when(error is KeyNotFoundException or InvalidOperationException or ObjectDisposedException){return false;}
     }
     internal bool IsSceneLoading=>sceneLoadStatus is not null;
     internal void ShowSceneForSmoke(CadScene scene)=>ShowScene(scene);

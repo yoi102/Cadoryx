@@ -38,6 +38,10 @@ public sealed partial class NativeViewer : IDisposable
         try
         {
             driver = Handle_OpenGl_GraphicDriver.Create(display);
+            // The faces of a shape are meshed for display on all processors (2026-12-04, "打开文件非常的慢"): a shape shown for the first
+            // time is meshed inside AIS, and OCCT did that on the one calling thread. A 59 MB document of seven bodies held the
+            // window for 55 s that way. The switch is OCCT's own default for every mesher that does not say otherwise.
+            if (!Handle_BRepMesh_IncrementalMesh.IsParallelDefault()) Handle_BRepMesh_IncrementalMesh.SetParallelDefault(true);
             v3d = Handle_V3d_Viewer.Create(driver.AsGraphic3d_GraphicDriver());
             v3d.SetDefaultLights();
             v3d.SetLightOn();
@@ -126,7 +130,80 @@ public sealed partial class NativeViewer : IDisposable
         return Register(native, null, false, null);
     }
 
-    public ViewerPresentation DisplayInMode(TopoDS_Shape shape, ViewerDisplayMode mode, ViewerEdgeStyle? edges = null)
+    /// <summary>
+    /// Meshes a shape for display, once and on all processors, with the deflection the viewer's presentations use (2026-12-04,
+    /// "打开文件非常的慢"). Left to AIS, a shape shown for the first time was meshed inside the display call: the presentation
+    /// meshed it, and where a face could not be meshed the selection meshed all of it once more with a mesher of its own that
+    /// runs on one thread. A 59 MB document of seven bodies held the window for 55 s that way. The caller shows the shape with
+    /// "tessellated" set, which stops AIS from meshing it again. Returns false when the shape was meshed already.
+    /// <para>
+    /// The faces are triangulated with OCCT's Delabella algorithm. With the standard one (Watson) two flat faces of 52 740
+    /// triangles each kept two threads busy for 7.5 s while the other processors had nothing left to do; Delabella meshes that
+    /// body in 1.3 s to the same number of triangles and the same area. On the two models it was tried on it left three faces
+    /// of 22 000 and one of 5 000 without a mesh that the standard algorithm can mesh, once without saying so in its status;
+    /// so the faces that have no mesh afterwards are given to the standard algorithm, alone (a second pass over the whole
+    /// shape took as long as the first). Faces neither can mesh stay without, as they did.
+    /// </para>
+    /// </summary>
+    public bool Tessellate(TopoDS_Shape shape)
+    {
+        EnsureThread();
+        RequireShape(shape);
+        // A drawer of its own with the context's settings: asking a drawer for a deflection writes the answer into it.
+        using var defaults = context.DefaultDrawer();
+        using var drawer = Handle_Prs3d_Drawer.Create();
+        drawer.SetDeviationCoefficient(defaults.DeviationCoefficient());
+        drawer.SetDeviationAngle(defaults.DeviationAngle());
+        if (StdPrs_ToolTriangulatedShape.IsTessellated(shape, drawer)) return false;
+        using var parameters = new IMeshTools_Parameters();
+        parameters.SetField_Deflection(StdPrs_ToolTriangulatedShape.GetDeflection(shape, drawer));
+        parameters.SetField_Angle(drawer.DeviationAngle());
+        parameters.SetField_Relative(false);
+        parameters.SetField_InParallel(true);
+        parameters.SetField_MeshAlgo(IMeshTools_MeshAlgoType.IMeshTools_MeshAlgoType_Delabella);
+        using (Handle_BRepMesh_IncrementalMesh.Create(shape, parameters)) { }
+        using var bare = BareFaces(shape);
+        if (bare is not null)
+        {
+            parameters.SetField_MeshAlgo(IMeshTools_MeshAlgoType.IMeshTools_MeshAlgoType_DEFAULT);
+            using (Handle_BRepMesh_IncrementalMesh.Create(bare, parameters)) { }
+            using var still = BareFaces(shape);
+            RetriedFaceCount += bare.NbChildren();
+            UnmeshedFaceCount += still?.NbChildren() ?? 0;
+        }
+        TessellationCount++;
+        return true;
+    }
+    /// <summary>How many shapes this viewer meshed itself.</summary>
+    public int TessellationCount { get; private set; }
+    /// <summary>How many faces the first algorithm left without a mesh and the standard one was asked for.</summary>
+    public int RetriedFaceCount { get; private set; }
+    /// <summary>How many faces neither algorithm could mesh; they are not drawn.</summary>
+    public int UnmeshedFaceCount { get; private set; }
+
+    // The faces of the shape that have no mesh, as one compound; null when every face has one.
+    private static TopoDS_Compound? BareFaces(TopoDS_Shape shape)
+    {
+        TopoDS_Compound? bare = null; BRep_Builder? builder = null;
+        try
+        {
+            using var explorer = new TopExp_Explorer(shape, TopAbs_ShapeEnum.TopAbs_FACE);
+            for (; explorer.More(); explorer.Next())
+            {
+                using var member = explorer.Current(); using var face = TopoDSFunctions.Face(member); using var place = new TopLoc_Location();
+                using var triangulation = BRep_Tool.Triangulation(face, place);
+                if (!triangulation.IsNull()) continue;
+                if (bare is null) { builder = new BRep_Builder(); bare = new TopoDS_Compound(); builder.MakeCompound(bare); }
+                builder!.Add(bare, member);
+            }
+            return bare;
+        }
+        catch { bare?.Dispose(); throw; }
+        finally { builder?.Dispose(); }
+    }
+
+    /// <param name="tessellated">The shape was meshed with <see cref="Tessellate"/>: the presentation and its selection do not mesh it again.</param>
+    public ViewerPresentation DisplayInMode(TopoDS_Shape shape, ViewerDisplayMode mode, ViewerEdgeStyle? edges = null, bool tessellated = false)
     {
         EnsureThread();
         RequireShape(shape);
@@ -135,7 +212,7 @@ public sealed partial class NativeViewer : IDisposable
         var native = Handle_AIS_ColoredShape.Create(shape);
         try { native.SetDisplayMode((int)mode); }
         catch { native?.Dispose(); throw; }
-        return Register(native, null, false, null, edges);
+        return Register(native, null, false, null, edges, tessellated);
     }
 
     // The shape's edges drawn over its shaded faces (2026-12-03, "加上边线"). Set before the first display, so the
@@ -163,12 +240,14 @@ public sealed partial class NativeViewer : IDisposable
     }
 
     internal ViewerPresentation Register(Handle_AIS_ColoredShape native, ViewerSource? source, bool sourceInstance,
-        global::OCCT.gp_Trsf? location, ViewerEdgeStyle? edges = null)
+        global::OCCT.gp_Trsf? location, ViewerEdgeStyle? edges = null, bool tessellated = false)
     {
         ViewerPresentation? presentation = null;
         try
         {
             presentation = new ViewerPresentation(this, native, source, sourceInstance);
+            // A shape meshed beforehand is not meshed by AIS: its selection would mesh it once more, on one thread (see Tessellate).
+            if (tessellated) { using var own = native.Attributes(); own.SetAutoTriangulation(false); }
             presentations.Add(presentation);
             if (edges is not null)
             {
@@ -247,8 +326,9 @@ public sealed partial class NativeViewer : IDisposable
         catch { shape?.Dispose(); throw; }
     }
 
+    /// <param name="tessellated">The source's shape was meshed with <see cref="Tessellate"/>.</param>
     public ViewerPresentation DisplayInMode(ViewerSource source, global::OCCT.gp_Trsf transform, ViewerDisplayMode mode,
-        ViewerEdgeStyle? edges = null)
+        ViewerEdgeStyle? edges = null, bool tessellated = false)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(transform);
@@ -264,7 +344,7 @@ public sealed partial class NativeViewer : IDisposable
             native.SetDisplayMode((int)mode);
         }
         catch { native?.Dispose(); throw; }
-        return Register(native, source, true, transform, edges);
+        return Register(native, source, true, transform, edges, tessellated);
     }
 
     internal void RemoveSource(ViewerSource source)

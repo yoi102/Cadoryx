@@ -257,8 +257,22 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
     public Task<LoadedDocument> ImportAsync(string path,IAssetStore assets,CancellationToken cancellationToken=default)=>Run(()=>
     {
         if(Path.GetExtension(path).Equals(".stl",StringComparison.OrdinalIgnoreCase))return ImportStl(path,assets,cancellationToken);
+        // A STEP file is first read without the healing step that compares every edge of a wire with every other edge of it
+        // (2026-12-04: 26 of the 37 s the transfer of a 14 MB board took). Every part is checked for validity below anyway; if
+        // one is not valid, the file is read again with the step, as it always was, and that reading decides.
+        if(Path.GetExtension(path).ToUpperInvariant() is ".STEP" or ".STP")
+            try{return ImportExchange(path,assets,quickHealing:true,cancellationToken);}
+            catch(FullHealingNeeded){Interlocked.Increment(ref fullHealingImports);}
+        return ImportExchange(path,assets,quickHealing:false,cancellationToken);
+    },cancellationToken);
+    /// <summary>How many STEP imports were read a second time with the full healing because a part of the first reading was not valid.</summary>
+    public static int FullHealingImports=>Volatile.Read(ref fullHealingImports);
+    private static int fullHealingImports;
+    private sealed class FullHealingNeeded:Exception;
+    private static LoadedDocument ImportExchange(string path,IAssetStore assets,bool quickHealing,CancellationToken cancellationToken)
+    {
         var clock=Stopwatch.StartNew();
-        using var native=XdeDocument.ReadExchange(Path.GetFullPath(path));
+        using var native=XdeDocument.ReadExchange(Path.GetFullPath(path),step:new XdeStepReadOptions(FixNonAdjacentIntersections:!quickHealing));
         double nativeReadMs=clock.Elapsed.TotalMilliseconds;clock.Restart();
         using var files=new KernelFiles();
         var contextPath=files.PathFor("import.xbf");native.Save(contextPath);
@@ -315,6 +329,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                     }
                     catch(CadValidationException error)
                     {
+                        if(quickHealing)throw new FullHealingNeeded();
                         throw CadMessage.Failure("Kernel.ExchangePartInvalidBRep",$"Exchange part '{name}' ({label.Entry}) failed exact BRep validation: {error.Message}",name,label.Entry,error.Data[CadMessage.DataKey] as CadMessage??(object)error.Message);
                     }
                     results.Add(stored);
@@ -345,7 +360,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             foreach(var id in doc.ReferencedAssets())leases.Add(assets.Acquire(id));
             double validateAndLeaseMs=clock.Elapsed.TotalMilliseconds;
             if(Environment.GetEnvironmentVariable("CADORYX_IMPORT_PROFILE") is {Length:>0} profilePath)
-                try{File.AppendAllText(profilePath,JsonSerializer.Serialize(new{path=Path.GetFullPath(path),nativeReadMs,
+                try{File.AppendAllText(profilePath,JsonSerializer.Serialize(new{path=Path.GetFullPath(path),quickHealing,nativeReadMs,
                     contextSaveMs,contextStageMs,transferMs,shapeStoreMs,colorMs,partCount,
                     topologyMs,validityMs,boundsMs,volumeMs,writeMs,stageMs,
                     validateAndLeaseMs,utc=DateTimeOffset.UtcNow})+Environment.NewLine);}
@@ -355,7 +370,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             leases.Clear();return loaded;
         }
         finally{foreach(var result in results)result?.Dispose();foreach(var lease in leases)lease?.Dispose();}
-    },cancellationToken);
+    }
     private static XdeColor? OverallColor(XdeLabel label)
     {
         if((label.Color??label.VisualMaterial?.BaseColor) is {} direct)return direct;

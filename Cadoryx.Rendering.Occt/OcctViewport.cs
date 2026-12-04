@@ -66,6 +66,12 @@ public sealed partial class OcctViewport : ICadViewport
     public int SectionPlaneCount=>clipPlanes.Count;
     public int VisibleBodyCount=>entries.Count;
     public int NativeGeometryCount=>geometry.Count;
+    /// <summary>How many shapes this view meshed for display itself (2026-12-04): a body is meshed once, however often it is shown.</summary>
+    public int TessellatedShapeCount=>viewer.TessellationCount;
+    /// <summary>How many faces the first mesher left without a mesh and the standard one was asked for.</summary>
+    public int RetriedFaceCount=>viewer.RetriedFaceCount;
+    /// <summary>How many faces no mesher could mesh; they are not drawn.</summary>
+    public int UnmeshedFaceCount=>viewer.UnmeshedFaceCount;
     public int NativeXdeContextCount=>xdeContexts.Count;
     public int NativeSourceCount=>geometry.Values.Count(resource=>resource.HasSharedSource);
     public void SetSection(SectionView section)=>SetSections([section],section,false);
@@ -687,8 +693,10 @@ public sealed partial class OcctViewport : ICadViewport
         var initialMode=mode==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded;
         if(progressiveScene is not null)progressiveModeTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-modeStart;
         long displayStart=System.Diagnostics.Stopwatch.GetTimestamp();
-        var presentation=sharedSource is not null?viewer.DisplayInMode(sharedSource,transform,initialMode,BodyEdges):viewer.DisplayInMode(
-            binding?resource.GetBindingShape():resource.Shape,initialMode,BodyEdges);
+        // The body's own shape is meshed here, once; the shape used for binding (measuring, datum picks) is left to the viewer.
+        if(!binding)resource.EnsureTessellated(viewer,sharedSource);
+        var presentation=sharedSource is not null?viewer.DisplayInMode(sharedSource,transform,initialMode,BodyEdges,tessellated:true):viewer.DisplayInMode(
+            binding?resource.GetBindingShape():resource.Shape,initialMode,BodyEdges,tessellated:!binding);
         long displayEnd=System.Diagnostics.Stopwatch.GetTimestamp();
         if(progressiveScene is not null)progressiveDisplayTicks+=displayEnd-displayStart;
         try
@@ -1286,6 +1294,14 @@ public sealed partial class OcctViewport : ICadViewport
         }
         // The cache includes declared member/occurrence descriptors as well as immutable
         // BRep/XDE assets; resource ownership retains every boundary asset until pruning.
+        // Meshed once for display, on all processors, before the first presentation of the body is made (2026-12-04, see
+        // NativeViewer.Tessellate). The shape of a presentation made from a shared source is the source's own.
+        private bool tessellated,sourceTessellated;
+        public void EnsureTessellated(NativeViewer owner,ViewerSource? source)
+        {
+            if(source is not null){if(!sourceTessellated){owner.Tessellate(source.Shape);sourceTessellated=true;}}
+            else if(!tessellated){owner.Tessellate(Shape);tessellated=true;}
+        }
         public ViewerSource GetSharedSource(NativeViewer owner)
             =>sharedSource??=Label is {} label?owner.CreateSource(label):owner.CreateSource(Shape);
         public void RestoreSharedSourceStyles()

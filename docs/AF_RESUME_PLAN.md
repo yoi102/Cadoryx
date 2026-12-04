@@ -935,3 +935,43 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 单元 1228、UI 358、窗口 118（全量）全过；集成“代理”593 项和“其余”774 项（767 通过，7 项跳过）全过。
 - 全量集成没有在这个提交上跑，是在 04167daf 上跑的（见 9.16 的最终验证）；04167daf 之后的改动是开始页、第六批和第七批。
 - 没有做的验证：没有在用户的真实界面里操作过；带 `--…` 参数的诊断和冒烟运行没有重新跑。
+
+### 9.19 2026-12-04 打开文件慢（用户：“打开文件非常的慢呀、能调查下优化下吗”）
+
+用用户最近打开的两个文件测（`%APPDATA%\Cadoryx\recent-files.json`）：`C-Cube_IT_PCU_v111_z.cadoryx`（59.4 MB，7 个实体）和 `ArduinoUnoRev3PCB (6).step`（14.2 MB，101 个实例、38 个零件）。测法：临时探针测试在隐藏桌面的主窗口里执行“打开”命令（Debug 构建、软件 OpenGL），记录总时间和窗口线程最长一次不响应的时间；慢在哪里用 `cdbX64 -pv` 给测试进程和导入进程的线程栈采样。探针 `Cadoryx.Tests.Window/OpenTimingProbe.cs` 是临时的，没有提交。
+
+| 文件 | 改之前 | 改之后 |
+|---|---|---|
+| 59 MB 的 `.cadoryx` | 56～60 s，其中窗口整段不响应 55 s | 12.7 s，最长一次不响应 3.9 s，其间状态栏显示“正在显示模型 n/7…” |
+| 14 MB 的 STEP | 77.7 s（导入进程里的内核导入 73.5 s） | 34.6 s（内核导入 31.3 s），最长一次不响应 0.8 s |
+
+数字是这台机器、这个测试环境里的；用户的显卡上画面部分会更快，Release 构建的导入更快（见下）。没有在用户的真实界面里量过。
+
+**原生文档慢在显示时的网格化，全部在界面线程上：**
+1. 读文件本身只要 0.66 s。55 s 都在 `AIS_InteractiveContext::Display` 里：呈现对象第一次显示时由 AIS 调 `BRepMesh_IncrementalMesh` 给形状剖分三角形，单线程；有面剖分失败的形状，选择（`StdSelect_BRepSelectionTool::Load`）还会用自己的单线程网格器把整个形状再剖一遍。
+2. 改成视口自己剖、每个几何资源只剖一次（`NativeViewer.Tessellate`，`GeometryResource.EnsureTessellated`），并行，然后以 `SetAutoTriangulation(false)` 显示，AIS 不再剖。56 s → 20.7 s。
+3. 剩下的时间里只有两个线程在忙：两个各 52 740 个三角形的大平面（多孔板的两面）卡在标准算法（Watson）里。换成 OCCT 的 Delabella 算法，这个实体 7.5 s → 1.3 s，三角形数和网格面积都相同。在这两个模型上 Delabella 有 4 个面（约 27 000 个面里）没剖出来而标准算法可以，其中一次状态里没有报失败；所以剖完后把没有网格的面单独交给标准算法再剖一次（只给这些面，耗时 0～5 ms；对整个形状再跑一遍要和第一遍一样久）。两种算法都剖不出来的面（这个文档里有 154 个）和以前一样不画，数量在 `OcctViewport.UnmeshedFaceCount`。20.7 s → 14.4 s。
+4. 几个实体的场景原来在一次调用里读完、剖完、画完。现在场景里不重复的几何数据达到 4 MB（`ViewportPane.ProgressiveGeometryBytes`）就和几百个实例的大场景一样逐个实体显示，两个实体之间窗口可以重画、显示进度、接受输入。总时间 12.7 s，最长一次不响应 3.9 s（最大的那个实体）。
+
+**STEP 慢在导入进程里的四处（改之前单独运行导入进程约 125 s，各段：STEP 转几何 39 s、样式恢复 28 s、逐零件有效性检查 31～51 s、体积 21 s）：**
+1. 样式恢复（`XdeDocument.RecoverStepPresentationStyles`）：形状工具找不到的带样式形状（这个文件 160 个），原来每一个都和文档全部零件的全部子形状（73 361 个）逐个比较“是不是同一个 TShape”，每次比较是几次包装调用，21 s；先把这些子形状列出来又是 5.6 s。现在用 `PlacedSubShapes`：每个零件用一次原生调用（`TopTools_ShapeSet`，它按“不带位置的形状”编号）得到“由什么构成”的索引，只对被问到的零件和形状类型读取带位置的子形状。28 s → 1 s，结果与原来逐项相同（临时把两种做法并排跑过一遍，160 项全部一致）。另外带样式的条目原来在 28 万个实体里找两遍，现在找一遍。
+2. STEP 转几何：OCCT 的形状修复里有一步把线框的每条边和其它所有边两两比较（`FixNonAdjacentIntersectingEdges`，`ShapeFix_IntersectionTool::FixSelfIntersectWire`），电路板几千条边的外轮廓在这里花了 26 s。内核导入现在先不带这一步读（`XdeStepReadOptions.FixNonAdjacentIntersections=false`）；导入本来就逐零件做有效性检查，只要有零件无效，就按原来的方式（带这一步）把文件重读一遍，以重读的结果为准（`OcctGeometryKernel.FullHealingImports` 记次数）。37 s → 11 s。其它调用 `XdeDocument.ReadStep` 的地方默认不变。
+3. 有效性检查（`NativeBrep.IsValid`）：平面上的边通常不存“边在平面上的曲线”，OCCT 每次要用时现投影一次，而 `BRepCheck_Face::IntersectWires` 对面上每一对线框都要一遍；一千个孔的板面就是几十万次投影。现在形状里只要有线框数达到 16 的面，就在一个共享几何的副本上先给这些面的边存好这条曲线（`BRepLib::BuildPCurveForEdgeOnPlane`，存的就是 OCCT 会现算的那一条；只给标了 same-parameter 和 same-range 的边存，这种边存与不存检查的方式相同），在副本上检查；原形状不动，建副本或存曲线出错就照旧检查原形状。31～51 s → 8 s。这条对所有调用 `IsValid` 的地方生效（含建模操作之后的检查）。
+4. 体积：这个文件的零件有带节点断点的面，走的是项目自己的托管精确积分（`ExactVolumeIntegrator`），Debug 构建 20 s，Release 构建 5.3 s。没有改。
+
+单独运行导入进程：改之前约 125 s，改之后 Debug 50 s、Release 约 38 s（第一次运行新编出来的 Release 文件是 45 s）。
+
+实现：`Cadoryx.Rendering.Occt/Viewer/NativeViewer.cs`（`Tessellate`、`BareFaces`、计数）、`OcctViewport.cs`（`EnsureTessellated`、三个计数属性）、`Cadoryx.wpf/Views/ViewportPane.xaml.cs`（`IsHeavy`）、`Cadoryx.NativeOcct/Topology/PlacedSubShapes.cs`（新）、`Xde/XdeDocument.Exchange.cs`、`Xde/XdeStepOptions.cs`、`NativeBrep.cs`（`WithPlaneCurves`）、`Cadoryx.Kernel.Occt/OcctGeometryKernel.cs`（`ImportExchange`、回退）。
+
+测试：
+- 集成 `ImportSpeedTests`（8 项）：`PlacedSubShapes` 对一个嵌套、带位置的复合体里的实体、面、边、顶点、复合体的查找与逐个比较的结果逐项相同；20 个孔的板在副本上检查（计数增加），结论与直接用 `BRepCheck_Analyzer` 相同，两个孔相交的板判为无效，检查后原形状上“没存曲线的边”数量不变；从 STEP 读回来的板确实没有这些曲线（168 条）；不带两两比较读两个样例 STEP，零件的拓扑数量、名称、有效性、包围盒与完整读取相同；导入多孔板不触发重读、体积 3360 mm³；轮廓自相交的面不带这一步读出来无效，导入时重读一遍（计数增加），结果以完整读取为准。
+- 窗口 `ABodyIsMeshedOnceByTheViewAndAHoledPlateIsDrawnWithItsHoles`（方块只剖一次，选中、取消、切线框再切回都不重剖；第二个实体第二次；导入的 20 孔板每个面都有网格，俯视时孔的位置和孔之间的位置颜色不同）、`ASceneOfAFewBodiesWithMuchGeometryIsShownBodyByBody`（两个小方块的文档按原样一次显示；把阈值降到 1 字节后同一个文件逐个显示并报告完成）。
+- 第一次运行的记录：`.local/evidence/viewer-rest-20261204/import-speed-first-run.log`（8 项一次通过）、`open-speed-window-first-run.log`（逐个显示那一项第一次失败是测试自己的问题：会话保存过的路径再“打开”不会新开文档，改为打开副本）。探针输出 `open-probe-*.txt`。
+
+没有做的：
+- 网格化仍在界面线程上，最大的实体仍会让窗口停几秒。挪到后台线程要让 OCCT 包装在两个线程上同时工作，9.13 记录的包装登记表竞争会因此多一个出现的机会，这次没有做。
+- 网格没有存盘，每次打开都重新剖分。
+- STEP 转几何剩下的 11 s（`ShapeFix_Face::FixOrientation` 等）和有效性检查剩下的 8 s 没有再查；Debug 构建下托管的体积积分慢，没有改。
+- Delabella 只在这两个模型和测试里的形状上核对过（三角形数、面积、没有网格的面数）；别的模型上如果有面画错（不是缺失），现有的检查发现不了。
+
+验证（Debug，四个测试项目和 `Cadoryx.wpf` Release 各 0 警告 0 错误；产物登记 `viewer-rest-20261204`）：单元 1234、UI 364、窗口 124（全量，不含临时的探针和截图巡检）全过；集成的交换、原生、视口、存储四个命名空间 407 过、4 跳过（加新测试之前的构建），新加的 `ImportSpeedTests` 8 项全过。全量集成在这次提交之后分批运行，结果记在本节后面。没有在用户的真实界面里操作过。

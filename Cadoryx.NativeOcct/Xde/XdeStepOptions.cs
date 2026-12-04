@@ -1,6 +1,11 @@
 namespace Cadoryx.NativeOcct.Xde;
 
-/// <summary>Common STEPCAF metadata switches applied before importing an XDE document.</summary>
+/// <summary>
+/// Common STEPCAF metadata switches applied before importing an XDE document. <paramref name="FixNonAdjacentIntersections"/> is
+/// OCCT's shape healing step that compares every edge of a wire with every other edge of it (FixNonAdjacentIntersectingEdges,
+/// on by default in OCCT); false leaves it out, which is right only for a caller that checks the result and reads again with it
+/// when the result is not valid.
+/// </summary>
 public sealed record XdeStepReadOptions(
     bool ReadNames = true,
     bool ReadColors = true,
@@ -8,7 +13,8 @@ public sealed record XdeStepReadOptions(
     bool ReadValidationProperties = true,
     bool ReadMaterials = true,
     bool ReadGdt = true,
-    bool ReadSavedViews = true);
+    bool ReadSavedViews = true,
+    bool FixNonAdjacentIntersections = true);
 
 /// <summary>Common STEPCAF metadata switches and shape representation applied during export.</summary>
 public sealed record XdeStepWriteOptions(
