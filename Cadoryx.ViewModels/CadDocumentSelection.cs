@@ -27,14 +27,15 @@ public partial class CadDocumentViewModel
         var selected=Selection.Items.Select(item=>(item.Path,item.BodyId)).ToHashSet();
         Selection.Replace(VisibleBodyTargets().Where(target=>!selected.Contains((target.Path,target.BodyId))));
     }
-    // Every visible body in every instance of the document.
+    // Every visible body in every instance of the document: visible in the document and not hidden in the views (2026-12-04,
+    // FreeCAD's "Select visible objects"; "Select all" selected the bodies the views hide too).
     private IEnumerable<SelectionTarget> VisibleBodyTargets()
     {
         var snapshot=Session.Snapshot;
         return snapshot.EnumerateOccurrences()
             .Where(o=>snapshot.Definitions[o.DefinitionId] is PartDefinition)
             .SelectMany(o=>((PartDefinition)snapshot.Definitions[o.DefinitionId]).Bodies
-                .Select(id=>snapshot.Bodies[id]).Where(b=>b.IsVisible)
+                .Select(id=>snapshot.Bodies[id]).Where(b=>b.IsVisible&&Review.Shows(o.Path,b.Id))
                 .Select(b=>new SelectionTarget(o.Path,b.Id,b.Geometry.Revision)));
     }
 }

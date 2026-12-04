@@ -124,7 +124,7 @@ public partial class ViewportPane
         vm.SceneChanged+=OnScene;vm.PreviewChanged+=OnPreview;vm.FitRequested+=OnFit;vm.RevealRequested+=OnReveal;
         vm.ProjectionRequested+=OnProjection;vm.DisplayModeRequested+=OnDisplay;vm.ViewRequested+=OnViewRequested;vm.Selection.Changed+=OnSelection;
         vm.ViewportSettingsChanged+=OnViewportSettings;vm.PropertyChanged+=OnDocumentProperty;
-        vm.Detaching+=OnDocumentDetaching;vm.Review.ViewChanged+=OnReview;vm.Review.FocusRequested+=OnFocus;
+        vm.Detaching+=OnDocumentDetaching;vm.Review.ViewChanged+=OnReview;vm.Review.SeeThroughChanged+=OnSeeThroughChanged;vm.Review.FocusRequested+=OnFocus;
         vm.Review.SectionChanged+=OnReviewSection;
         vm.Review.PropertyChanged+=OnReviewSettingsChanged;
         vm.Review.MeasurementOverlayChanged+=OnMeasurementOverlays;
@@ -157,6 +157,7 @@ public partial class ViewportPane
         viewport.NavigationStarted+=OnNavigationStarted;
         viewport.ZoomWindowCompleted+=OnZoomWindowCompleted;
         viewport.MarkupDrawn+=OnMarkupDrawn;viewport.MarkupTextRequested+=OnMarkupTextRequested;Guard(ApplyMarkup);
+        Guard(ApplySeeThrough);
         viewport.ViewCubeOrientationRequested+=OnCubeOrientation;
         viewport.ViewCubeTurnRequested+=OnCubeTurn;
         viewport.SolidHandleChanged+=OnSolidHandleChanged;
@@ -200,6 +201,7 @@ public partial class ViewportPane
         {
             Retire(()=>vm.Detaching-=OnDocumentDetaching);
             Retire(()=>vm.Review.ViewChanged-=OnReview);
+            Retire(()=>vm.Review.SeeThroughChanged-=OnSeeThroughChanged);
             Retire(()=>vm.Review.SectionChanged-=OnReviewSection);
             Retire(()=>vm.Review.PropertyChanged-=OnReviewSettingsChanged);
             Retire(()=>vm.Review.MeasurementOverlayChanged-=OnMeasurementOverlays);
@@ -889,7 +891,16 @@ public partial class ViewportPane
         if(cameraTimer is {} timer){timer.Stop();timer.Tick-=OnCameraFrame;cameraTimer=null;}
         cameraClock=null;cameraFrom=null;cameraTo=null;cameraViewport=null;
     }
-    private void OnDisplay(object? sender,CadDisplayMode mode)=>Guard(()=>host?.Viewport?.SetDisplayMode(mode));
+    // A change of the display can make presentations anew (the see-through bodies'): what stands on one is refreshed.
+    private void OnDisplay(object? sender,CadDisplayMode mode)=>Guard(()=>{host?.Viewport?.SetDisplayMode(mode);RefreshSolidHandles();RefreshOccurrenceHandles();});
+    // The bodies drawn see-through one by one (2026-12-04, FreeCAD's "Toggle transparency"), in every view of the document.
+    private void OnSeeThroughChanged(object? sender,EventArgs e)=>Guard(ApplySeeThrough);
+    private void ApplySeeThrough()
+    {
+        if(document is not {} vm||host?.Viewport is not {} viewport)return;
+        viewport.SetSeeThroughBodies(vm.Review.SeeThrough.Select(key=>(key.Path,key.BodyId)));
+        RefreshSolidHandles();RefreshOccurrenceHandles();
+    }
     // The view commands of 2026-12-04 (reference: ODA Viewer, FreeCAD, Blender). The projection and the zoom window go to both
     // views of a split document; zoom, turn and the pictures to the view used last.
     private void OnViewRequested(object? sender,CadViewRequest request)=>Guard(()=>

@@ -52,10 +52,25 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
             i.Path.Slots.Take(path.Slots.Length).SequenceEqual(path.Slots)).Select(i=>new InstanceBodyKey(i.Path,i.BodyId));
     }
     private bool HasSelection()=>!disposed&&SelectedKeys().Any();
-    private void Changed(){OnPropertyChanged(nameof(IsFiltered));ShowAllCommand.NotifyCanExecuteChanged();ViewChanged?.Invoke(this,EventArgs.Empty);}
+    private void Changed(){OnPropertyChanged(nameof(IsFiltered));ShowAllCommand.NotifyCanExecuteChanged();HideAllCommand.NotifyCanExecuteChanged();InvertVisibilityCommand.NotifyCanExecuteChanged();ViewChanged?.Invoke(this,EventArgs.Empty);}
     [RelayCommand(CanExecute=nameof(HasSelection))] private void Isolate(){visibility.Isolate(SelectedKeys());Changed();}
     [RelayCommand(CanExecute=nameof(HasSelection))] private void Hide(){visibility.Hide(SelectedKeys());Changed();}
     [RelayCommand(CanExecute=nameof(IsFiltered))] public void ShowAll(){visibility.Reset();Changed();}
+    // 2026-12-04, after FreeCAD's "Hide all objects", "Toggle all objects" and "Toggle transparency".
+    private IEnumerable<InstanceBodyKey> AllKeys()=>document.Scene.Items.Select(i=>new InstanceBodyKey(i.Path,i.BodyId));
+    private bool HasShown()=>!disposed&&AllKeys().Any(visibility.Shows);
+    private bool HasBodies()=>!disposed&&document.Scene.Items.Length>0;
+    /// <summary>The body is shown in the views: not hidden and not left out by an isolation.</summary>
+    public bool Shows(Cadoryx.Db.OccurrencePath path,Cadoryx.Db.BodyId body)=>visibility.Shows(new(path,body));
+    [RelayCommand(CanExecute=nameof(HasShown))] private void HideAll(){visibility.HideAll(AllKeys());Changed();}
+    [RelayCommand(CanExecute=nameof(HasBodies))] private void InvertVisibility(){visibility.Invert(AllKeys());Changed();}
+    /// <summary>The bodies the views draw see-through.</summary>
+    public IReadOnlyCollection<InstanceBodyKey> SeeThrough=>visibility.SeeThrough;
+    public bool HasSeeThrough=>visibility.SeeThrough.Count>0;
+    public event EventHandler? SeeThroughChanged;
+    private void SeeThroughWasChanged(){OnPropertyChanged(nameof(HasSeeThrough));ClearSeeThroughCommand.NotifyCanExecuteChanged();SeeThroughChanged?.Invoke(this,EventArgs.Empty);}
+    [RelayCommand(CanExecute=nameof(HasSelection))] private void ToggleSeeThrough(){if(visibility.ToggleSeeThrough(SelectedKeys()))SeeThroughWasChanged();}
+    [RelayCommand(CanExecute=nameof(HasSeeThrough))] private void ClearSeeThrough(){if(visibility.ClearSeeThrough())SeeThroughWasChanged();}
     [RelayCommand(CanExecute=nameof(HasSelection))] private void Focus()
     {
         var keys=SelectedKeys().ToHashSet();
@@ -82,6 +97,7 @@ public partial class DocumentReviewViewModel : ObservableObject,IDisposable
     {
         if(ReferenceEquals(sender,document)){EndViewportReview();UpdateInteractiveSection();}
         FocusCommand.NotifyCanExecuteChanged();IsolateCommand.NotifyCanExecuteChanged();HideCommand.NotifyCanExecuteChanged();
+        ToggleSeeThroughCommand.NotifyCanExecuteChanged();HideAllCommand.NotifyCanExecuteChanged();InvertVisibilityCommand.NotifyCanExecuteChanged();
         sequence++;pending?.Cancel();Result=null;Rows.Clear();MeasurementStatus="";
         InvalidateOperations();
         RefreshEngineeringReview();

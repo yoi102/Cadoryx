@@ -5839,5 +5839,10 @@ namespace Cadoryx.Lang.Strings {
         public static string SelectionForward => ResourceManager.GetString("SelectionForward", resourceCulture)!;
         public static string SelectionBackNone => ResourceManager.GetString("SelectionBackNone", resourceCulture)!;
         public static string SelectionForwardNone => ResourceManager.GetString("SelectionForwardNone", resourceCulture)!;
+        public static string ReviewHideAll => ResourceManager.GetString("ReviewHideAll", resourceCulture)!;
+        public static string ReviewInvertVisibility => ResourceManager.GetString("ReviewInvertVisibility", resourceCulture)!;
+        public static string ReviewSeeThrough => ResourceManager.GetString("ReviewSeeThrough", resourceCulture)!;
+        public static string ReviewSeeThroughHint => ResourceManager.GetString("ReviewSeeThroughHint", resourceCulture)!;
+        public static string ReviewClearSeeThrough => ResourceManager.GetString("ReviewClearSeeThrough", resourceCulture)!;
     }
 }

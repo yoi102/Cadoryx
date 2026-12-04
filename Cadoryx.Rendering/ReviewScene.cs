@@ -23,6 +23,28 @@ public sealed class ReviewVisibility
         var set=keys.ToHashSet();if(set.Count==0)return;isolated=set;hidden.ExceptWith(set);
     }
     public void Reset(){hidden.Clear();isolated=null;}
+    /// <summary>The body is shown: not hidden, and one of the isolated ones when some are.</summary>
+    public bool Shows(InstanceBodyKey key)=>!hidden.Contains(key)&&(isolated is null||isolated.Contains(key));
+    /// <summary>Hides every body given (2026-12-04, FreeCAD's "Hide all objects").</summary>
+    public void HideAll(IEnumerable<InstanceBodyKey> all){hidden.Clear();hidden.UnionWith(all);isolated=null;}
+    /// <summary>Of the bodies given, hides those that are shown and shows those that are not (FreeCAD's "Toggle all objects").</summary>
+    public void Invert(IEnumerable<InstanceBodyKey> all)
+    {
+        var shown=all.Where(Shows).ToHashSet();
+        hidden.Clear();hidden.UnionWith(shown);isolated=null;
+    }
+    private readonly HashSet<InstanceBodyKey> seeThrough=[];
+    /// <summary>The bodies drawn see-through while the view is shaded (FreeCAD's "Toggle transparency"); a matter of the view, as hiding is.</summary>
+    public IReadOnlyCollection<InstanceBodyKey> SeeThrough=>seeThrough;
+    /// <summary>Makes the bodies given see-through, or solid again when all of them are see-through already. True when something changed.</summary>
+    public bool ToggleSeeThrough(IEnumerable<InstanceBodyKey> keys)
+    {
+        var set=keys.ToHashSet();if(set.Count==0)return false;
+        if(set.IsSubsetOf(seeThrough))seeThrough.ExceptWith(set);else seeThrough.UnionWith(set);
+        return true;
+    }
+    /// <summary>Makes every body solid again. True when one was see-through.</summary>
+    public bool ClearSeeThrough(){bool any=seeThrough.Count>0;seeThrough.Clear();return any;}
     public CadScene Apply(CadScene scene)=>scene with{Items=scene.Items.Where(i=>
         !hidden.Contains(new(i.Path,i.BodyId))&&(isolated is null||isolated.Contains(new(i.Path,i.BodyId)))).ToImmutableArray()};
 }

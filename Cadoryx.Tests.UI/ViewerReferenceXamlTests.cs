@@ -158,4 +158,14 @@ public sealed class ViewerReferenceXamlTests
         Assert.Equal("Left",(string?)left.Attribute("Key"));Assert.Equal("Alt",(string?)left.Attribute("Modifiers"));
         Assert.Equal("Right",(string?)right.Attribute("Key"));Assert.Equal("Alt",(string?)right.Attribute("Modifiers"));
     }
+
+    /// <summary>FreeCAD's "Hide all objects", "Toggle all objects" and "Toggle transparency" in the viewport's menu, by the review's commands.</summary>
+    [Theory][InlineData("ViewportHideAll","HideAllCommand","ReviewHideAll")][InlineData("ViewportInvertVisibility","InvertVisibilityCommand","ReviewInvertVisibility")]
+    [InlineData("ViewportSeeThrough","ToggleSeeThroughCommand","ReviewSeeThrough")][InlineData("ViewportClearSeeThrough","ClearSeeThroughCommand","ReviewClearSeeThrough")]
+    public void TheViewportMenuHidesAllSwapsAndTogglesSeeThrough(string id,string command,string text)
+    {
+        var item=Assert.Single(Xaml(Path.Combine("Views","ViewportPane.xaml")).Descendants(Presentation+"MenuItem"),m=>Id(m)==id);
+        Assert.Equal("{Binding "+command+"}",(string?)item.Attribute("Command"));
+        Assert.Equal("{I18N {x:Static r:LangKeys."+text+"}}",(string?)item.Attribute("Header"));
+    }
 }

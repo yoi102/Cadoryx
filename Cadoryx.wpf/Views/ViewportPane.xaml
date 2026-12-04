@@ -48,6 +48,12 @@
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHide}}" InputGestureText="H" Command="{Binding HideCommand}"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewShowAll}}" InputGestureText="Alt+H" Command="{Binding ShowAllCommand}"/>
+   <!-- 2026-12-04, FreeCAD's "Hide all objects", "Toggle all objects" and "Toggle transparency". -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHideAll}}" Command="{Binding HideAllCommand}" AutomationProperties.AutomationId="ViewportHideAll"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewInvertVisibility}}" Command="{Binding InvertVisibilityCommand}" AutomationProperties.AutomationId="ViewportInvertVisibility"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewSeeThrough}}" Command="{Binding ToggleSeeThroughCommand}" ToolTip="{I18N {x:Static r:LangKeys.ReviewSeeThroughHint}}"
+             AutomationProperties.AutomationId="ViewportSeeThrough"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewClearSeeThrough}}" Command="{Binding ClearSeeThroughCommand}" AutomationProperties.AutomationId="ViewportClearSeeThrough"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.MoveCopyBody}}" Tag="BodyEdit:Move" Click="OnBodyEditClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ScaleBody}}" Tag="BodyEdit:Scale" Click="OnBodyEditClicked"/>

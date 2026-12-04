@@ -843,7 +843,6 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 涉及停靠布局的保存和恢复 |
 | 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 第一批已记为没做，仍然没做 |
 | 命令搜索 | Blender `wm.search_menu`（F3） | 需要给全部命令建索引和一个搜索窗口 |
-| 显示、隐藏的更多命令 | FreeCAD `Std_ToggleVisibility`（空格）、`Std_ToggleObjects`、`Std_HideObjects`、`Std_SelectVisibleObjects`、`Std_ToggleTransparency`（V,T） | 空格在这里是“重复上一个命令”；已有隐藏、隔离、全部显示 |
 | 自定义快捷键 | FreeCAD `Std_DlgCustomize` | 独立的一块功能 |
 | 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 与 CAD 的用法距离较远，或已有径向菜单 |
 
@@ -909,6 +908,25 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `TheViewHasDimetricAndTrimetricViewsABoundingBoxATurntableAndASelectionHistory`（主窗口真实视口：两个视图的视线；包围盒的尺寸 40×30×20、画面里出现橙色、状态栏文字、两个实体一起的包围盒、取消选择后消失、设置文件；选择的前后在三次选择间来回、往后到头的说明、回退后新选择丢掉后面的、删掉的实体被略过；转台 0.7 秒内绕竖直方向转了 5°–60° 而目标、高度、距离不变，Esc 和鼠标键都能停；面级别拖窗口选中 3 个以上的面）。
 
 验证（第九批，Debug，各 0 警告 0 错误）：单元 1232、UI 360 全过；窗口全量见 9.18 末尾的最终验证。
+
+#### 第十批：全部隐藏、显示隐藏互换、切换透明
+
+| 项目 | 出处（已核对） | 现在 |
+|---|---|---|
+| 全部隐藏 | FreeCAD `Std_HideObjects`“Hides all objects in the document” | 视图右键菜单“全部隐藏”。和原有的隐藏一样只影响视图，“全部显示”（Alt+H）恢复 |
+| 显示和隐藏互换 | FreeCAD `Std_ToggleObjects`“Toggles the visibility of all objects” | 右键菜单“显示和隐藏互换”：显示着的隐藏，隐藏着的（或被隔离排除的）显示 |
+| 切换透明 | FreeCAD `Std_ToggleTransparency`（V,T） | 右键菜单“切换透明”：着色显示下把选中的实体画成半透明（和透视显示里的画法相同），再点一次恢复；“全部恢复不透明”一次恢复全部。只影响视图，不改文档，不保存 |
+| 选中可见的 | FreeCAD `Std_SelectVisibleObjects` | “全选”（Ctrl+A）和“反选”（Ctrl+I）现在只选视图里显示着的实体；原来会把视图里隐藏的也选上 |
+| 切换选中对象的显示 | FreeCAD `Std_ToggleVisibility`（空格） | 没有照做：空格在这里是“重复上一个命令”，隐藏着的实体在视图里也选不到。隐藏用 H，恢复用 Alt+H 或“显示和隐藏互换” |
+
+实现：`ReviewVisibility.HideAll/Invert/Shows/ToggleSeeThrough/ClearSeeThrough`；审阅视图模型的四个命令和 `SeeThroughChanged`；视口 `OcctViewport.SeeThrough.cs`（透明的实体在着色显示下按透视显示的外观重建呈现对象，切换显示模式后重新应用）。
+
+测试（第十批，都是新功能，没有修复前的对照）：
+- 单元 `ReviewVisibilityTests`（全部隐藏、互换（含隔离的情形）、透明的切换规则、全部显示不影响透明）。
+- UI `ViewerReferenceXamlTests.TheViewportMenuHidesAllSwapsAndTogglesSeeThrough`。
+- 窗口 `BodiesAreHiddenAllAtOnceSwappedAndDrawnSeeThroughOneByOne`（主窗口真实视口：大方块变透明后，它后面有小方块的那一点颜色改变；仍然被选中、手柄还在；切到线框或消隐再回着色，画面与之前逐像素相同；再切一次恢复、两个一起切换、全部恢复后画面与最初逐像素相同；全部隐藏、互换、隐藏一个后互换；全选和反选只选显示着的）。
+
+验证（第十批，Debug，各 0 警告 0 错误）：单元 1234、UI 364 全过；窗口全量见 9.18 末尾的最终验证。
 
 #### 最终验证（9.17、9.18 合计）
 

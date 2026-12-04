@@ -5704,4 +5704,9 @@
   <data name="SelectionForward" xml:space="preserve"><value>次の選択</value></data>
   <data name="SelectionBackNone" xml:space="preserve"><value>これより前の選択はありません。</value></data>
   <data name="SelectionForwardNone" xml:space="preserve"><value>これより後の選択はありません。</value></data>
+  <data name="ReviewHideAll" xml:space="preserve"><value>すべて隠す</value></data>
+  <data name="ReviewInvertVisibility" xml:space="preserve"><value>表示と非表示を入れ替え</value></data>
+  <data name="ReviewSeeThrough" xml:space="preserve"><value>透明の切り替え</value></data>
+  <data name="ReviewSeeThroughHint" xml:space="preserve"><value>シェーディング表示で選択したボディを半透明にします。もう一度で元に戻します</value></data>
+  <data name="ReviewClearSeeThrough" xml:space="preserve"><value>すべて不透明に戻す</value></data>
 </root>

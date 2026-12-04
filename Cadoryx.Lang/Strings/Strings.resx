@@ -5726,4 +5726,9 @@
   <data name="SelectionForward" xml:space="preserve"><value>Next selection</value></data>
   <data name="SelectionBackNone" xml:space="preserve"><value>There is no earlier selection.</value></data>
   <data name="SelectionForwardNone" xml:space="preserve"><value>There is no later selection.</value></data>
+  <data name="ReviewHideAll" xml:space="preserve"><value>Hide all</value></data>
+  <data name="ReviewInvertVisibility" xml:space="preserve"><value>Swap shown and hidden</value></data>
+  <data name="ReviewSeeThrough" xml:space="preserve"><value>Toggle see-through</value></data>
+  <data name="ReviewSeeThroughHint" xml:space="preserve"><value>Draws the selected bodies see-through in the shaded display; again makes them solid</value></data>
+  <data name="ReviewClearSeeThrough" xml:space="preserve"><value>Make all solid again</value></data>
 </root>

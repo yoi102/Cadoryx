@@ -126,4 +126,72 @@ public sealed partial class EditorWindowTests
         Assert.True(faces>=3,$"The window selected {faces} faces.");
         document.Review.SelectionLevel=CadSelectionLevel.Entity;await HiddenDesktop.Settle(100);
     });
+
+    /// <summary>
+    /// FreeCAD's "Hide all objects", "Toggle all objects" and "Toggle transparency" in the main window: all bodies hidden, the shown
+    /// and the hidden swapped, and single bodies drawn see-through so that what is behind them shows.
+    /// </summary>
+    [ViewportFact]
+    public Task BodiesAreHiddenAllAtOnceSwappedAndDrawnSeeThroughOneByOne()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
+    {
+        var (document,item,viewport)=await ToolBox(window,main);
+        var host=Tree(window).OfType<OcctViewportHost>().Single(h=>h.IsVisible);var pane=Tree(window).OfType<ViewportPane>().First();var review=document.Review;
+        async Task Still(){await HiddenDesktop.Settle(60);await Until(()=>!pane.IsCameraAnimationActive,()=>"The camera is still moving.");await HiddenDesktop.Settle(30);}
+        static string? Id(DependencyObject element)=>System.Windows.Automation.AutomationProperties.GetAutomationId(element);
+        // A small red block stands behind the big one, seen from the front.
+        await document.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Translate(15,60,5)),"Behind"));
+        await Until(()=>viewport.VisibleBodyCount==2);
+        var behind=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Behind").Id;
+        SelectionTarget Target(BodyId body)=>document.Scene.Items.Where(i=>i.BodyId==body).Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)).Single();
+        main.SetViewCommand.Execute("Front");await Still();document.FitView();await Still();
+        var menu=pane.ReviewMenu;menu.DataContext=review;await HiddenDesktop.Settle(30);
+        MenuItem Entry(string id)=>menu.Items.OfType<MenuItem>().Single(m=>Id(m)==id);
+        Assert.Equal(new object[]{"全部隐藏","显示和隐藏互换","切换透明","全部恢复不透明"},
+            new[]{"ViewportHideAll","ViewportInvertVisibility","ViewportSeeThrough","ViewportClearSeeThrough"}.Select(id=>Entry(id).Header));
+
+        // See-through: nothing selected, nothing to toggle. The big block selected and toggled: the point where the small one stands
+        // behind it changes its colour, and the big block is still there (the point is not the background's).
+        Assert.False(Entry("ViewportSeeThrough").Command.CanExecute(null));Assert.False(Entry("ViewportClearSeeThrough").Command.CanExecute(null));
+        var through=viewport.WorldToScreen(new(20,0,10));await Move(host,3,3);
+        var solid=Picture(host);
+        document.Selection.Replace([Target(item.BodyId)]);await HiddenDesktop.Settle(200);
+        Assert.True(Entry("ViewportSeeThrough").Command.CanExecute(null));
+        Entry("ViewportSeeThrough").Command.Execute(null);await HiddenDesktop.Settle(200);
+        Assert.True(review.HasSeeThrough);Assert.Equal(item.BodyId,Assert.Single(viewport.SeeThroughBodies).Body);
+        // Still selected and with its gizmo: the presentation made anew took the selection and the handles with it.
+        Assert.Equal(item.BodyId,Assert.Single(document.Selection.Items).BodyId);Assert.NotNull(viewport.OccurrenceGizmoState);
+        document.Selection.Replace([]);await HiddenDesktop.Settle(200);await Move(host,3,3);
+        var seen=Picture(host);
+        Assert.True(Brightness(seen,through)!=Brightness(solid,through),"The see-through block looks as the solid one did.");
+        Assert.Equal(2,viewport.VisibleBodyCount);
+        // The other displays and back: it is see-through again in the shaded one.
+        main.SetDisplayCommand.Execute("Wireframe");await HiddenDesktop.Settle(150);main.SetDisplayCommand.Execute("Shaded");await HiddenDesktop.Settle(200);await Move(host,3,3);
+        Assert.Equal(0,Different(seen.Pixels,Picture(host).Pixels));
+        main.SetDisplayCommand.Execute("HiddenLine");await HiddenDesktop.Settle(150);main.SetDisplayCommand.Execute("Shaded");await HiddenDesktop.Settle(200);await Move(host,3,3);
+        Assert.Equal(0,Different(seen.Pixels,Picture(host).Pixels));
+        // Toggled again while selected it is solid; "make all solid" does the same for every body at once.
+        document.Selection.Replace([Target(item.BodyId)]);await HiddenDesktop.Settle(150);
+        Entry("ViewportSeeThrough").Command.Execute(null);await HiddenDesktop.Settle(200);Assert.False(review.HasSeeThrough);Assert.Empty(viewport.SeeThroughBodies);
+        document.Selection.Replace([Target(item.BodyId),Target(behind)]);await HiddenDesktop.Settle(150);
+        Entry("ViewportSeeThrough").Command.Execute(null);await HiddenDesktop.Settle(200);Assert.Equal(2,viewport.SeeThroughBodies.Count);
+        Assert.True(Entry("ViewportClearSeeThrough").Command.CanExecute(null));
+        Entry("ViewportClearSeeThrough").Command.Execute(null);await HiddenDesktop.Settle(200);Assert.Empty(viewport.SeeThroughBodies);
+        document.Selection.Replace([]);await HiddenDesktop.Settle(200);await Move(host,3,3);
+        Assert.Equal(0,Different(solid.Pixels,Picture(host).Pixels));
+
+        // Hide all, then swap: everything is back. Hide one and swap: only that one is shown.
+        Entry("ViewportHideAll").Command.Execute(null);await Until(()=>viewport.VisibleBodyCount==0,()=>"Hide all left a body shown.");
+        Assert.False(Entry("ViewportHideAll").Command.CanExecute(null));Assert.True(review.IsFiltered);
+        Entry("ViewportInvertVisibility").Command.Execute(null);await Until(()=>viewport.VisibleBodyCount==2,()=>"Swapping did not show the hidden bodies.");
+        document.Selection.Replace([Target(behind)]);await HiddenDesktop.Settle(150);
+        review.HideCommand.Execute(null);await Until(()=>viewport.VisibleBodyCount==1);
+        Entry("ViewportInvertVisibility").Command.Execute(null);await Until(()=>viewport.VisibleBodyCount==1,()=>"Swapping changed the number of bodies shown.");
+        Assert.Equal(behind,Assert.Single(review.Filter(document.Scene).Items).BodyId);
+        // "Select all" and "Invert" select what the views show, not what they hide.
+        document.Selection.Replace([]);main.SelectAllCommand.Execute(null);
+        Assert.Equal(behind,Assert.Single(document.Selection.Items).BodyId);
+        main.InvertSelectionCommand.Execute(null);Assert.Empty(document.Selection.Items);
+        review.ShowAllCommand.Execute(null);await Until(()=>viewport.VisibleBodyCount==2);
+        main.SelectAllCommand.Execute(null);Assert.Equal(2,document.Selection.Items.Length);
+    });
 }

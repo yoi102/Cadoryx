@@ -5704,4 +5704,9 @@
   <data name="SelectionForward" xml:space="preserve"><value>下一个选择</value></data>
   <data name="SelectionBackNone" xml:space="preserve"><value>没有更早的选择。</value></data>
   <data name="SelectionForwardNone" xml:space="preserve"><value>没有更新的选择。</value></data>
+  <data name="ReviewHideAll" xml:space="preserve"><value>全部隐藏</value></data>
+  <data name="ReviewInvertVisibility" xml:space="preserve"><value>显示和隐藏互换</value></data>
+  <data name="ReviewSeeThrough" xml:space="preserve"><value>切换透明</value></data>
+  <data name="ReviewSeeThroughHint" xml:space="preserve"><value>着色显示下把选中的实体画成半透明，再点一次恢复</value></data>
+  <data name="ReviewClearSeeThrough" xml:space="preserve"><value>全部恢复不透明</value></data>
 </root>

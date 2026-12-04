@@ -701,7 +701,7 @@ public sealed partial class OcctViewport : ICadViewport
                 var color=OcctGeometryBridge.ToXdeColor(selected?0xFFFF6B0Au:item.Argb);
                 presentation.SetColor(new(color.Red,color.Green,color.Blue));presentation.SetTransparency(1-color.Alpha);
             }
-            ApplyDisplayAppearance(presentation,item,selected,mode);
+            ApplyDisplayAppearance(presentation,item,selected,ModeFor(item,mode));
 
             if(MeasuresGeometry||EffectiveSelectionKind is not null)ApplySelectionKind(presentation);
             return presentation;
@@ -864,6 +864,8 @@ public sealed partial class OcctViewport : ICadViewport
                 foreach(var resource in entries.Values.Select(e=>e.Geometry).Distinct())
                     resource.RestoreSharedSourceStyles();
             viewer.Redraw();mode=displayMode;
+            // See-through bodies take their own appearance again in the shaded display (the styles restored above are the solid ones).
+            if(displayMode==CadDisplayMode.Shaded&&seeThrough.Count>0){RemakePresentations(seeThrough);viewer.Redraw();}
             // The ground belongs to the shaded display.
             if(visualEffects.Ground){RebuildGround();viewer.Redraw();}
         }
