@@ -192,7 +192,7 @@ public partial class ViewportPane
         Retire(EndGraphicsAttachment);
         if(viewport is not null)Retire(()=>
             disposedOwner=viewport.TryObserveRecoverableGraphicsFault(out var observation)&&observation.OwnerDisposed);
-        Retire(CancelSceneLoad);Retire(DetachRadialWindowHook);
+        Retire(CancelSceneLoad);Retire(DetachRadialWindowHook);Retire(StopTurntable);
         Retire(CloseReviewMenu);Retire(radialMenu.Close);
         Retire(()=>{if(reviewMenu is {} menu)menu.DataContext=null;});Retire(StopCameraAnimation);
         if(main is {} previousMain){main=null;Retire(()=>previousMain.PropertyChanged-=OnApplicationSettingsChanged);}
@@ -796,6 +796,7 @@ public partial class ViewportPane
         {
             CadoryxLighting.SunLeft=>CadLighting.SunLeft,CadoryxLighting.SunRight=>CadLighting.SunRight,CadoryxLighting.SunTop=>CadLighting.SunTop,_=>CadLighting.Headlight
         },settings.Viewport.ShowShadows,settings.Viewport.ShowGround));
+        viewport.SetSelectionBoundsVisible(settings.Viewport.ShowSelectionBounds);
     }
     // A double click with the middle button fits all, in every navigation style (as SolidWorks and FreeCAD do).
     private void OnMiddleDoubleClicked(object? sender,EventArgs e)
@@ -825,7 +826,32 @@ public partial class ViewportPane
         return new(Label("Front"),Label("Back"),Label("Left"),Label("Right"),
             Label("Top"),Label("Bottom"),font,words?13:19,0.08);
     }
-    private void OnNavigationStarted(object? sender,EventArgs e){ActivatePane();StopCameraAnimation();}
+    // A button pressed or the wheel turned in the view ends the turntable, as it ends a move of the camera under way.
+    private void OnNavigationStarted(object? sender,EventArgs e){ActivatePane();StopCameraAnimation();if(turntableTimer is not null)document?.SetTurntable(false);}
+    /// <summary>The turntable turns the view by this angle every second (a whole turn in twelve).</summary>
+    internal const double TurntableDegreesPerSecond=30;
+    private DispatcherTimer? turntableTimer;
+    private Stopwatch? turntableClock;
+    internal bool IsTurntableRunning=>turntableTimer is not null;
+    private void StartTurntable()
+    {
+        if(turntableTimer is not null||host?.Viewport is null)return;
+        StopCameraAnimation();
+        turntableClock=Stopwatch.StartNew();
+        turntableTimer=new DispatcherTimer(DispatcherPriority.Render,Dispatcher){Interval=TimeSpan.FromMilliseconds(16)};
+        turntableTimer.Tick+=OnTurntableFrame;turntableTimer.Start();
+    }
+    private void StopTurntable()
+    {
+        if(turntableTimer is {} timer){timer.Stop();timer.Tick-=OnTurntableFrame;turntableTimer=null;}
+        turntableClock=null;
+    }
+    private void OnTurntableFrame(object? sender,EventArgs e)
+    {
+        if(host?.Viewport is not {} viewport||turntableClock is not {} clock){StopTurntable();document?.SetTurntable(false);return;}
+        double degrees=clock.Elapsed.TotalSeconds*TurntableDegreesPerSecond;clock.Restart();
+        if(!Guard(()=>{viewport.RestoreCamera(CadCameraMoves.Orbit(viewport.CaptureCamera(),degrees,0));viewport.Redraw();})){StopTurntable();document?.SetTurntable(false);}
+    }
     private void StartCameraAnimation(CadProjection projection)
     {
         if(host?.Viewport is not {} viewport)return;
@@ -877,6 +903,7 @@ public partial class ViewportPane
                 break;
             case CadViewRequest.Zoom zoom when IsActive:StartCameraAnimation(CadCameraMoves.Zoom(MoveBase(viewport),zoom.Factor));break;
             case CadViewRequest.Orbit orbit when IsActive:StartCameraAnimation(CadCameraMoves.Orbit(MoveBase(viewport),orbit.YawDegrees,orbit.PitchDegrees));break;
+            case CadViewRequest.Turntable turn:if(turn.Turning&&IsActive)StartTurntable();else StopTurntable();break;
             case CadViewRequest.Roll roll when IsActive:StartCameraAnimation(CadCameraMoves.Roll(MoveBase(viewport),roll.Degrees));break;
             case CadViewRequest.Pan pan when IsActive:StartCameraAnimation(CadCameraMoves.Pan(MoveBase(viewport),pan.Right,pan.Up));break;
             // After the document's new scene and selection have reached the view and its gizmo.
@@ -1065,7 +1092,16 @@ public partial class ViewportPane
         host?.Viewport?.Highlight(targets);
         RefreshSolidHandles();
         RefreshOccurrenceHandles();
+        TellSelectionBounds();
     });
+    // With the box of the selection shown, the status bar tells its size along the model's axes (2026-12-04).
+    private void TellSelectionBounds()
+    {
+        if(main?.ShowSelectionBounds!=true||host?.Viewport?.SelectionBounds is not {} bounds)return;
+        var size=bounds.Max-bounds.Min;
+        string Number(double value)=>value.ToString("0.###",CultureInfo.CurrentCulture);
+        ShowStatus(string.Format(CultureInfo.CurrentCulture,Strings.SelectionBoundsFormat,Number(size.X),Number(size.Y),Number(size.Z)));
+    }
     private SceneItem? SolidHandleItem()
     {
         if(document is not {} vm||vm.EditingFeature is not {} id||
@@ -1242,6 +1278,8 @@ public partial class ViewportPane
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
         if(HandleKeyedKey(shortcut))return;
+        // Esc stops the turntable and does nothing else.
+        if(shortcut.Key==27&&document is {IsTurntable:true} turning){turning.SetTurntable(false);if(main is not null)main.StatusText=Strings.TurntableOffStatus;return;}
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
         // Esc with the zoom window armed only ends that; the selection and the tool stay.
         if(shortcut.Key==27&&document?.EndZoomWindow()==true){Guard(()=>host?.Viewport?.CancelInput());if(main is not null)main.StatusText=Strings.ZoomWindowCanceled;return;}
@@ -1374,6 +1412,12 @@ public partial class ViewportPane
         if(keyed is null)return;
         keyed=null;document?.ReportKeyedTransform(false);
         if(!finishingKeyed)ShowStatus(Strings.KeyedTransformCanceled);
+    }
+    private void OnSelectionHistoryClicked(object sender,RoutedEventArgs e)
+    {
+        if(sender is not MenuItem {Tag:string tag}||main is null)return;
+        var command=tag=="SelectionForward"?main.SelectionForwardCommand:main.SelectionBackCommand;
+        if(command.CanExecute(null))command.Execute(null);
     }
     private void OnDuplicateClicked(object sender,RoutedEventArgs e)
     {

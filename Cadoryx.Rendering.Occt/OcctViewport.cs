@@ -573,7 +573,7 @@ public sealed partial class OcctViewport : ICadViewport
         }
         foreach(var (key,entry) in entries)if(!staged.TryGetValue(key,out var replacement)||!ReferenceEquals(entry,replacement))entry.Presentation.Dispose();
         entries.Clear();foreach(var pair in staged)entries.Add(pair.Key,pair.Value);
-        SetMaterialSceneProfile(scene);PruneGeometry();SetDimensions(scene);RebuildGround();viewer.Redraw();CacheGraphicsState();
+        SetMaterialSceneProfile(scene);PruneGeometry();SetDimensions(scene);RebuildGround();RebuildSelectionBounds();viewer.Redraw();CacheGraphicsState();
     }
     /// <summary>Starts an initial large scene on the owning UI thread. Later batches may yield to input and paint.</summary>
     public void BeginProgressiveScene(CadScene scene)
@@ -622,7 +622,7 @@ public sealed partial class OcctViewport : ICadViewport
         ObjectDisposedException.ThrowIf(disposed,this);
         if(progressiveScene is not {} scene||progressiveCount!=scene.Items.Length)
             throw new InvalidOperationException("The progressive scene is incomplete.");
-        try{SetDimensions(scene);RebuildGround();viewer.Redraw();CacheGraphicsState();progressiveScene=null;progressiveCount=0;progressiveOriginalMaterialProfile=null;}
+        try{SetDimensions(scene);RebuildGround();RebuildSelectionBounds();viewer.Redraw();CacheGraphicsState();progressiveScene=null;progressiveCount=0;progressiveOriginalMaterialProfile=null;}
         catch(Exception failure){AbortAfterFailure(failure);throw;}
     }
     public void AbortProgressiveScene()
@@ -721,7 +721,7 @@ public sealed partial class OcctViewport : ICadViewport
         catch{foreach(var entry in replacements.Values)entry.Presentation.Dispose();throw;}
         // Rebuild only changed highlights. Clearing XCAFPrs custom aspects also erases source face styles.
         foreach(var (key,entry) in replacements){entries[key].Presentation.Dispose();entries[key]=entry;}
-        highlighted=keys;
+        highlighted=keys;RebuildSelectionBounds();
         viewer.Redraw();
     }
     public void SetPreview(GeometryAssetRef? reference)
@@ -762,6 +762,8 @@ public sealed partial class OcctViewport : ICadViewport
     public void SetProjection(CadProjection projection)
     {
         CancelSelectionRectangleGesture();
+        // The dimetric and trimetric views are camera rotations of their own.
+        if(CadStandardViews.Rotation(projection) is {} rotation){RestoreCamera(CadStandardViews.Look(CaptureCamera(),rotation));RefreshHandlesForCamera();CacheGraphicsState();return;}
         if(AxonometricCorner(projection) is {} corner)viewer.SetCubeOrientation(corner);else viewer.SetProjection(ToViewerProjection(projection));
         RefreshHandlesForCamera();CacheGraphicsState();
     }
@@ -776,6 +778,7 @@ public sealed partial class OcctViewport : ICadViewport
     public CadCamera CaptureProjectionTarget(CadProjection projection)
     {
         var current=CaptureCamera();
+        if(CadStandardViews.Rotation(projection) is {} rotation)return CadStandardViews.Look(current,rotation);
         var target=AxonometricCorner(projection) is {} corner?viewer.GetCubeTargetCamera(corner):viewer.GetProjectionTargetCamera(ToViewerProjection(projection));
         return current with {Eye=new(target.Eye.X,target.Eye.Y,target.Eye.Z),
             Target=new(target.Target.X,target.Target.Y,target.Target.Z),Up=new(target.Up.X,target.Up.Y,target.Up.Z)};
@@ -1213,7 +1216,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();
-        RunCleanup(ClearGround,ref failure);
+        RunCleanup(ClearGround,ref failure);RunCleanup(ClearSelectionBounds,ref failure);
         RunCleanup(ClearSectionOverlays,ref failure);RunCleanup(ClearSectionGizmo,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
         RunCleanup(ClearControlPointOverlays,ref failure);

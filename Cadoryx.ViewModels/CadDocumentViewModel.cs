@@ -337,6 +337,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         Session=session;History=new(this);observedSnapshot=session.Snapshot;scaleReport=DocumentScaleReport.Measure(session.Snapshot,session.Assets);
         this.kernel=kernel;this.log=log;
+        Selection.Changed+=RecordSelection;
         Review=new(this,kernel);Review.PropertyChanged+=OnReviewPropertyChanged;
         ExternalPartStorage=externalPartStorage;ExternalPartFiles=externalPartFiles;
         FileService=fileService;
@@ -409,6 +410,15 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void AlignViewTo(Vector3d point,Vector3d normal)=>ViewRequested?.Invoke(this,new CadViewRequest.Align(point,normal));
     /// <summary>Asks the active view to start a move along an axis of what its gizmo stands on, as its G key does.</summary>
     public void RequestKeyedMove()=>ViewRequested?.Invoke(this,new CadViewRequest.StartKeyed(Cadoryx.Rendering.KeyedTransformKind.Move));
+    /// <summary>The active view turns about the vertical by itself (2026-12-04, FreeCAD's "Turntable").</summary>
+    public bool IsTurntable {get;private set;}
+    /// <summary>Starts or stops the turning of the active view; a view that stops it by itself (Esc, a mouse button) says so here too.</summary>
+    public void SetTurntable(bool turning)
+    {
+        if(IsTurntable==turning)return;
+        IsTurntable=turning;OnPropertyChanged(nameof(IsTurntable));
+        ViewRequested?.Invoke(this,new CadViewRequest.Turntable(turning));
+    }
     private Cadoryx.Rendering.CadCamera? workingView;
     /// <summary>A view is remembered for <see cref="RecallWorkingView"/>.</summary>
     public bool HasWorkingView=>workingView is not null;

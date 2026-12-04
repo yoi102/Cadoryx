@@ -127,8 +127,8 @@ public sealed partial class EditorWindowTests
         Assert.True(button.IsEnabled);
         var menu=button.ContextMenu!;menu.DataContext=main;await HiddenDesktop.Settle(30);
         var entries=menu.Items.OfType<MenuItem>().ToList();
-        Assert.Equal(new object[]{"阴影","地面","光随视线","左前上方的光","右前上方的光","正上方的光"},entries.Select(e=>e.Header));
-        bool[] Checked()=>entries.Select(e=>e.IsChecked).ToArray();
+        Assert.Equal(new object[]{"阴影","地面","光随视线","左前上方的光","右前上方的光","正上方的光","选择的包围盒"},entries.Select(e=>e.Header));
+        bool[] Checked()=>entries.Take(6).Select(e=>e.IsChecked).ToArray();
         Assert.Equal(new[]{true,true,false,false,true,false},Checked());
         async Task Choose(int index){Assert.True(entries[index].Command.CanExecute(entries[index].CommandParameter));entries[index].Command.Execute(entries[index].CommandParameter);await HiddenDesktop.Settle(120);}
 

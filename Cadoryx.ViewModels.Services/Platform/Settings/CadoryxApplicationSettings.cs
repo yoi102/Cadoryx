@@ -61,7 +61,8 @@ public sealed class CadoryxApplicationSettings
             IsAntialiasingEnabled = source.Viewport.IsAntialiasingEnabled,
             Lighting = source.Viewport.Lighting,
             ShowShadows = source.Viewport.ShowShadows,
-            ShowGround = source.Viewport.ShowGround
+            ShowGround = source.Viewport.ShowGround,
+            ShowSelectionBounds = source.Viewport.ShowSelectionBounds
         };
         Interaction = new CadoryxInteractionSettings
         {
@@ -165,6 +166,8 @@ public sealed class CadoryxViewportSettings
     public bool ShowShadows { get; set; }
     /// <summary>A ground under the model, which takes the shadows.</summary>
     public bool ShowGround { get; set; }
+    /// <summary>A box is drawn around what is selected, and its size is told (2026-12-04).</summary>
+    public bool ShowSelectionBounds { get; set; }
 
     internal void Normalize()
     {

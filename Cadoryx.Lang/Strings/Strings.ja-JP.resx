@@ -5691,4 +5691,17 @@
   <data name="DuplicateBodies" xml:space="preserve"><value>複製して移動</value></data>
   <data name="DuplicateBodiesHint" xml:space="preserve"><value>選択したボディをその場で複製して選択します。1 つだけのときは続けて軸に沿って移動します</value></data>
   <data name="DuplicatedBodiesFormat" xml:space="preserve"><value>{0} 個のボディを複製し、複製を選択しました。</value></data>
+  <data name="Dimetric" xml:space="preserve"><value>二等角投影</value></data>
+  <data name="Trimetric" xml:space="preserve"><value>不等角投影</value></data>
+  <data name="ShowSelectionBounds" xml:space="preserve"><value>選択の境界ボックス</value></data>
+  <data name="SelectionBoundsOnStatus" xml:space="preserve"><value>選択したものの境界ボックスとその寸法を表示します。</value></data>
+  <data name="SelectionBoundsOffStatus" xml:space="preserve"><value>選択の境界ボックスを表示しません。</value></data>
+  <data name="SelectionBoundsFormat" xml:space="preserve"><value>境界ボックス：{0} × {1} × {2} mm（X × Y × Z）</value></data>
+  <data name="Turntable" xml:space="preserve"><value>ターンテーブル</value></data>
+  <data name="TurntableOnStatus" xml:space="preserve"><value>ターンテーブル：ビューが垂直軸まわりに回ります。Esc またはマウスボタンで止まります。</value></data>
+  <data name="TurntableOffStatus" xml:space="preserve"><value>ターンテーブルを止めました。</value></data>
+  <data name="SelectionBack" xml:space="preserve"><value>前の選択</value></data>
+  <data name="SelectionForward" xml:space="preserve"><value>次の選択</value></data>
+  <data name="SelectionBackNone" xml:space="preserve"><value>これより前の選択はありません。</value></data>
+  <data name="SelectionForwardNone" xml:space="preserve"><value>これより後の選択はありません。</value></data>
 </root>

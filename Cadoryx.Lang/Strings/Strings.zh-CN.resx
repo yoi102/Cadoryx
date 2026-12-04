@@ -5691,4 +5691,17 @@
   <data name="DuplicateBodies" xml:space="preserve"><value>复制并移动</value></data>
   <data name="DuplicateBodiesHint" xml:space="preserve"><value>把选中的实体原地复制一份并选中副本；只复制了一个时接着按轴移动它</value></data>
   <data name="DuplicatedBodiesFormat" xml:space="preserve"><value>已复制 {0} 个实体，副本已选中。</value></data>
+  <data name="Dimetric" xml:space="preserve"><value>二等轴测</value></data>
+  <data name="Trimetric" xml:space="preserve"><value>三等轴测</value></data>
+  <data name="ShowSelectionBounds" xml:space="preserve"><value>选择的包围盒</value></data>
+  <data name="SelectionBoundsOnStatus" xml:space="preserve"><value>选中实体时显示它们的包围盒和尺寸。</value></data>
+  <data name="SelectionBoundsOffStatus" xml:space="preserve"><value>不再显示选择的包围盒。</value></data>
+  <data name="SelectionBoundsFormat" xml:space="preserve"><value>包围盒：{0} × {1} × {2} mm（X × Y × Z）</value></data>
+  <data name="Turntable" xml:space="preserve"><value>转台展示</value></data>
+  <data name="TurntableOnStatus" xml:space="preserve"><value>转台展示：视图绕竖直方向转动，Esc 或按下鼠标停止。</value></data>
+  <data name="TurntableOffStatus" xml:space="preserve"><value>转台展示已停止。</value></data>
+  <data name="SelectionBack" xml:space="preserve"><value>上一个选择</value></data>
+  <data name="SelectionForward" xml:space="preserve"><value>下一个选择</value></data>
+  <data name="SelectionBackNone" xml:space="preserve"><value>没有更早的选择。</value></data>
+  <data name="SelectionForwardNone" xml:space="preserve"><value>没有更新的选择。</value></data>
 </root>

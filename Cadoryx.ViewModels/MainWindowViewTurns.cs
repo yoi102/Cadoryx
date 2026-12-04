@@ -62,4 +62,36 @@ public partial class MainWindowViewModel
     /// <summary>Selects every visible body that is not selected and lets go of those that are (Blender's Ctrl+I).</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
     private void InvertSelection()=>ActiveDocument?.InvertBodySelection();
+
+    /// <summary>
+    /// The active view turns about the vertical by itself until the command is given again, Esc is pressed or a mouse button goes
+    /// down in the view (FreeCAD's "Turntable").
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void ToggleTurntable()
+    {
+        if(ActiveDocument is not {} doc)return;
+        doc.SetTurntable(!doc.IsTurntable);
+        StatusText=doc.IsTurntable?Strings.TurntableOnStatus:Strings.TurntableOffStatus;
+    }
+
+    /// <summary>Selects what was selected before (FreeCAD's "Selection back"); Alt+Left.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void SelectionBack(){if(ActiveDocument is {} doc&&!doc.SelectionBack())StatusText=Strings.SelectionBackNone;}
+
+    /// <summary>Selects what was selected after the selection gone back to (FreeCAD's "Selection forward"); Alt+Right.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void SelectionForward(){if(ActiveDocument is {} doc&&!doc.SelectionForward())StatusText=Strings.SelectionForwardNone;}
+
+    /// <summary>
+    /// A box is drawn around what is selected and its size is told in the status bar (FreeCAD's "Bounding box" of the selection).
+    /// A setting of the application, saved at once, for every view.
+    /// </summary>
+    public bool ShowSelectionBounds=>_applicationSettings.Viewport.ShowSelectionBounds;
+    [RelayCommand]
+    private void ToggleSelectionBounds()
+    {
+        _applicationSettings.Viewport.ShowSelectionBounds=!_applicationSettings.Viewport.ShowSelectionBounds;
+        VisualEffectsChanged(_applicationSettings.Viewport.ShowSelectionBounds?Strings.SelectionBoundsOnStatus:Strings.SelectionBoundsOffStatus);
+    }
 }

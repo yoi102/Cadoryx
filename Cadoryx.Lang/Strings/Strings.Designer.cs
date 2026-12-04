@@ -5826,5 +5826,18 @@ namespace Cadoryx.Lang.Strings {
         public static string DuplicateBodies => ResourceManager.GetString("DuplicateBodies", resourceCulture)!;
         public static string DuplicateBodiesHint => ResourceManager.GetString("DuplicateBodiesHint", resourceCulture)!;
         public static string DuplicatedBodiesFormat => ResourceManager.GetString("DuplicatedBodiesFormat", resourceCulture)!;
+        public static string Dimetric => ResourceManager.GetString("Dimetric", resourceCulture)!;
+        public static string Trimetric => ResourceManager.GetString("Trimetric", resourceCulture)!;
+        public static string ShowSelectionBounds => ResourceManager.GetString("ShowSelectionBounds", resourceCulture)!;
+        public static string SelectionBoundsOnStatus => ResourceManager.GetString("SelectionBoundsOnStatus", resourceCulture)!;
+        public static string SelectionBoundsOffStatus => ResourceManager.GetString("SelectionBoundsOffStatus", resourceCulture)!;
+        public static string SelectionBoundsFormat => ResourceManager.GetString("SelectionBoundsFormat", resourceCulture)!;
+        public static string Turntable => ResourceManager.GetString("Turntable", resourceCulture)!;
+        public static string TurntableOnStatus => ResourceManager.GetString("TurntableOnStatus", resourceCulture)!;
+        public static string TurntableOffStatus => ResourceManager.GetString("TurntableOffStatus", resourceCulture)!;
+        public static string SelectionBack => ResourceManager.GetString("SelectionBack", resourceCulture)!;
+        public static string SelectionForward => ResourceManager.GetString("SelectionForward", resourceCulture)!;
+        public static string SelectionBackNone => ResourceManager.GetString("SelectionBackNone", resourceCulture)!;
+        public static string SelectionForwardNone => ResourceManager.GetString("SelectionForwardNone", resourceCulture)!;
     }
 }

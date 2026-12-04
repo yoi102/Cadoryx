@@ -84,7 +84,10 @@ public sealed class ViewerReferenceXamlTests
         Assert.Null(button.Attribute("Command"));Assert.Equal("OnMeasureMenuClicked",(string?)button.Attribute("Click"));
         Assert.Equal("{I18N {x:Static r:LangKeys.VisualEffectsHint}}",(string?)button.Attribute("ToolTip"));
         Assert.Contains(button.ElementsBeforeSelf(Presentation+"CheckBox"),c=>Id(c)=="DisplayXRay");
-        var items=button.Descendants(Presentation+"MenuItem").ToList();
+        var all=button.Descendants(Presentation+"MenuItem").ToList();var items=all.Take(6).ToList();
+        // After the lights: the bounding box of the selection, a switch like the first two.
+        Assert.Equal(7,all.Count);Assert.Equal("VisualEffectsSelectionBounds",Id(all[6]));Assert.Equal("{Binding ToggleSelectionBoundsCommand}",(string?)all[6].Attribute("Command"));
+        Assert.Equal("{Binding ShowSelectionBounds,Mode=OneWay}",(string?)all[6].Attribute("IsChecked"));
         Assert.Equal(new[]{"{Binding ToggleShadowsCommand}","{Binding ToggleGroundCommand}","{Binding SetLightingCommand}","{Binding SetLightingCommand}",
             "{Binding SetLightingCommand}","{Binding SetLightingCommand}"},items.Select(i=>(string?)i.Attribute("Command")));
         Assert.Equal(new[]{"ShowShadows","ShowGround","LightingHeadlight","LightingSunLeft","LightingSunRight","LightingSunTop"},
@@ -106,11 +109,13 @@ public sealed class ViewerReferenceXamlTests
         var ribbon=Xaml(Path.Combine("Views","MainRibbonView.xaml"));
         var more=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="AxonometricMenuButton");
         var items=more.Descendants(Presentation+"MenuItem").ToList();
-        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","AlignViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand"},
+        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","AlignViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand","ToggleTurntableCommand"},
             items.Select(i=>((string?)i.Attribute("Command"))!.Replace("{Binding ","").TrimEnd('}')));
-        Assert.Equal(new[]{null,"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(4).Select(i=>(string?)i.Attribute("InputGestureText")));
+        Assert.Equal(new[]{null,"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(6).Take(6).Select(i=>(string?)i.Attribute("InputGestureText")));
+        Assert.Equal(new[]{"Dimetric","Trimetric"},items.Skip(4).Take(2).Select(i=>(string?)i.Attribute("CommandParameter")));
+        Assert.Equal("{Binding ActiveDocument.IsTurntable,Mode=OneWay,FallbackValue=False}",(string?)items[^1].Attribute("IsChecked"));
         Assert.Equal(new[]{"Left","Right"},items.Where(i=>(string?)i.Attribute("Command")=="{Binding RollViewCommand}").Select(i=>(string?)i.Attribute("CommandParameter")));
-        Assert.Equal(new[]{"AlignView","ViewOpposite","ViewRollLeft","ViewRollRight","WorkingViewStore","WorkingViewRecall"},
+        Assert.Equal(new[]{"Dimetric","Trimetric","AlignView","ViewOpposite","ViewRollLeft","ViewRollRight","WorkingViewStore","WorkingViewRecall","Turntable"},
             items.Skip(4).Select(i=>((string?)i.Attribute("Header"))!.Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}')));
 
         // Facing a plane is in the viewport's own menu too, by the review's picking command.
@@ -136,5 +141,21 @@ public sealed class ViewerReferenceXamlTests
         Assert.Equal("{I18N {x:Static r:LangKeys.DuplicateBodies}}",(string?)item.Attribute("Header"));
         Assert.Equal("Shift+D",(string?)item.Attribute("InputGestureText"));Assert.Equal("OnDuplicateClicked",(string?)item.Attribute("Click"));
         Assert.Equal("DuplicateBodies",(string?)item.Attribute("Tag"));
+    }
+
+    /// <summary>The selection before and after: in the viewport's menu, and Alt+Left and Alt+Right in the window.</summary>
+    [Fact]
+    public void TheSelectionBeforeAndAfterHaveTheirMenuEntriesAndKeys()
+    {
+        var menu=Xaml(Path.Combine("Views","ViewportPane.xaml")).Descendants(Presentation+"MenuItem").ToList();
+        var back=Assert.Single(menu,m=>Id(m)=="ViewportSelectionBack");var forward=Assert.Single(menu,m=>Id(m)=="ViewportSelectionForward");
+        Assert.Equal("Alt+←",(string?)back.Attribute("InputGestureText"));Assert.Equal("Alt+→",(string?)forward.Attribute("InputGestureText"));
+        Assert.Equal("SelectionBack",(string?)back.Attribute("Tag"));Assert.Equal("SelectionForward",(string?)forward.Attribute("Tag"));
+        Assert.All(new[]{back,forward},m=>Assert.Equal("OnSelectionHistoryClicked",(string?)m.Attribute("Click")));
+        var bindings=Xaml("MainWindow.xaml").Descendants(Presentation+"KeyBinding").ToList();
+        var left=Assert.Single(bindings,k=>(string?)k.Attribute("Command")=="{Binding SelectionBackCommand}");
+        var right=Assert.Single(bindings,k=>(string?)k.Attribute("Command")=="{Binding SelectionForwardCommand}");
+        Assert.Equal("Left",(string?)left.Attribute("Key"));Assert.Equal("Alt",(string?)left.Attribute("Modifiers"));
+        Assert.Equal("Right",(string?)right.Attribute("Key"));Assert.Equal("Alt",(string?)right.Attribute("Modifiers"));
     }
 }

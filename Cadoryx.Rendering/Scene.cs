@@ -37,7 +37,7 @@ public sealed record CadScene(DocumentId DocumentId,DocumentStateId StateId,Immu
 /// The axonometric views look down on the model from one of its four upper corners: <see cref="Axonometric"/> from the front right,
 /// the others from the front left, the back right and the back left.
 /// </summary>
-public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom, AxonometricFrontLeft, AxonometricBackRight, AxonometricBackLeft }
+public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom, AxonometricFrontLeft, AxonometricBackRight, AxonometricBackLeft, Dimetric, Trimetric }
 /// <summary>
 /// <see cref="HiddenLine"/> draws only the edges and outlines: the faces take the background's colour and hide what is behind them.
 /// </summary>

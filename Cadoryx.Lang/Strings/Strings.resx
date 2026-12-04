@@ -5713,4 +5713,17 @@
   <data name="DuplicateBodies" xml:space="preserve"><value>Duplicate and move</value></data>
   <data name="DuplicateBodiesHint" xml:space="preserve"><value>Copies the selected bodies in place and selects the copies; a single copy is then moved along an axis</value></data>
   <data name="DuplicatedBodiesFormat" xml:space="preserve"><value>{0} bodies duplicated; the copies are selected.</value></data>
+  <data name="Dimetric" xml:space="preserve"><value>Dimetric</value></data>
+  <data name="Trimetric" xml:space="preserve"><value>Trimetric</value></data>
+  <data name="ShowSelectionBounds" xml:space="preserve"><value>Bounding box of the selection</value></data>
+  <data name="SelectionBoundsOnStatus" xml:space="preserve"><value>The bounding box of what is selected is shown, with its size.</value></data>
+  <data name="SelectionBoundsOffStatus" xml:space="preserve"><value>The bounding box of the selection is no longer shown.</value></data>
+  <data name="SelectionBoundsFormat" xml:space="preserve"><value>Bounding box: {0} × {1} × {2} mm (X × Y × Z)</value></data>
+  <data name="Turntable" xml:space="preserve"><value>Turntable</value></data>
+  <data name="TurntableOnStatus" xml:space="preserve"><value>Turntable: the view turns about the vertical; Esc or a mouse button stops it.</value></data>
+  <data name="TurntableOffStatus" xml:space="preserve"><value>The turntable has stopped.</value></data>
+  <data name="SelectionBack" xml:space="preserve"><value>Previous selection</value></data>
+  <data name="SelectionForward" xml:space="preserve"><value>Next selection</value></data>
+  <data name="SelectionBackNone" xml:space="preserve"><value>There is no earlier selection.</value></data>
+  <data name="SelectionForwardNone" xml:space="preserve"><value>There is no later selection.</value></data>
 </root>

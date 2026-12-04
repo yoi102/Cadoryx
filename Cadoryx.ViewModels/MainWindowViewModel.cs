@@ -341,7 +341,8 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if(ActiveDocument is not {} doc)return;
         doc.SetView(viewName switch{"Front"=>CadProjection.Front,"Top"=>CadProjection.Top,"Right"=>CadProjection.Right,"Back"=>CadProjection.Back,"Bottom"=>CadProjection.Bottom,"Left"=>CadProjection.Left,
-            "AxonometricFrontLeft"=>CadProjection.AxonometricFrontLeft,"AxonometricBackRight"=>CadProjection.AxonometricBackRight,"AxonometricBackLeft"=>CadProjection.AxonometricBackLeft,_=>CadProjection.Axonometric});
+            "AxonometricFrontLeft"=>CadProjection.AxonometricFrontLeft,"AxonometricBackRight"=>CadProjection.AxonometricBackRight,"AxonometricBackLeft"=>CadProjection.AxonometricBackLeft,
+            "Dimetric"=>CadProjection.Dimetric,"Trimetric"=>CadProjection.Trimetric,_=>CadProjection.Axonometric});
         string view=Strings.ResourceManager.GetString(viewName is "Back" or "Bottom" or "Left"?"View"+viewName:viewName,Strings.Culture)??viewName;
         CommandLine.RecordAction(string.Format(Strings.TerminalViewFormat,view));
     }
@@ -420,7 +421,7 @@ public partial class MainWindowViewModel : ObservableObject
         StatusText=status;CommandLine.RecordAction(status);
     }
     // Also when nothing changed: a menu entry clicked while it was already the choice unchecks itself, and reads its state again.
-    private void RaiseVisualEffects(){OnPropertyChanged(nameof(ShowShadows));OnPropertyChanged(nameof(ShowGround));OnPropertyChanged(nameof(Lighting));}
+    private void RaiseVisualEffects(){OnPropertyChanged(nameof(ShowShadows));OnPropertyChanged(nameof(ShowGround));OnPropertyChanged(nameof(Lighting));OnPropertyChanged(nameof(ShowSelectionBounds));}
     /// <summary>Saves the active 3D view as it is drawn to a picture file the user chooses.</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
     private void SaveViewImage()
@@ -787,6 +788,7 @@ public partial class MainWindowViewModel : ObservableObject
         ZoomViewCommand.NotifyCanExecuteChanged();ZoomWindowCommand.NotifyCanExecuteChanged();TogglePerspectiveCommand.NotifyCanExecuteChanged();SaveViewImageCommand.NotifyCanExecuteChanged();CopyViewImageCommand.NotifyCanExecuteChanged();
         MarkupToolCommand.NotifyCanExecuteChanged();MarkupUndoCommand.NotifyCanExecuteChanged();MarkupClearCommand.NotifyCanExecuteChanged();MarkupSheetViewCommand.NotifyCanExecuteChanged();MarkupSaveCommand.NotifyCanExecuteChanged();MarkupLoadCommand.NotifyCanExecuteChanged();
         SelectAllCommand.NotifyCanExecuteChanged();InvertSelectionCommand.NotifyCanExecuteChanged();CopyBodiesCommand.NotifyCanExecuteChanged();PasteBodiesCommand.NotifyCanExecuteChanged();DuplicateBodiesCommand.NotifyCanExecuteChanged();
+        ToggleTurntableCommand.NotifyCanExecuteChanged();SelectionBackCommand.NotifyCanExecuteChanged();SelectionForwardCommand.NotifyCanExecuteChanged();
         AlignViewCommand.NotifyCanExecuteChanged();RollViewCommand.NotifyCanExecuteChanged();OppositeViewCommand.NotifyCanExecuteChanged();StoreViewCommand.NotifyCanExecuteChanged();RecallViewCommand.NotifyCanExecuteChanged();
         OpenDocumentSettingsCommand.NotifyCanExecuteChanged();
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();

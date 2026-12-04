@@ -79,12 +79,12 @@ public sealed partial class EditorWindowTests
         var more=Tree(ribbon).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="AxonometricMenuButton");
         more.ContextMenu!.DataContext=main;await HiddenDesktop.Settle(30);
         var entries=more.ContextMenu.Items.OfType<MenuItem>().ToList();
-        Assert.Equal(new object[]{"正视于面…","对面视图","视图向左转 90°","视图向右转 90°","记住当前视图","回到记住的视图"},entries.Skip(4).Select(e=>e.Header));
-        Assert.Equal(new[]{"Num 9","Shift+←","Shift+→","Shift+End","End"},entries.Skip(5).Select(e=>e.InputGestureText));
+        Assert.Equal(new object[]{"正视于面…","对面视图","视图向左转 90°","视图向右转 90°","记住当前视图","回到记住的视图"},entries.Skip(6).Take(6).Select(e=>e.Header));
+        Assert.Equal(new[]{"Num 9","Shift+←","Shift+→","Shift+End","End"},entries.Skip(7).Take(5).Select(e=>e.InputGestureText));
         Assert.All(entries,e=>Assert.True(e.Command.CanExecute(e.CommandParameter)));
         main.SetViewCommand.Execute("Front");await Still();
-        entries[6].Command.Execute(entries[6].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(1,0,0)));
-        entries[7].Command.Execute(entries[7].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(0,0,1)));
+        entries[8].Command.Execute(entries[8].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(1,0,0)));
+        entries[9].Command.Execute(entries[9].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(0,0,1)));
 
         // Ctrl+I is the window's key for "Invert": with a second body, nothing selected selects both, one selected leaves the other.
         var binding=ViewportPane.MatchingBinding(window.InputBindings,System.Windows.Input.Key.I,ModifierKeys.Control);

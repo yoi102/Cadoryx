@@ -11,6 +11,8 @@ public abstract record CadViewRequest
     public sealed record Zoom(double Factor):CadViewRequest;
     /// <summary>Turn about the target by a step (degrees about the vertical, then about the view's horizontal).</summary>
     public sealed record Orbit(double YawDegrees,double PitchDegrees):CadViewRequest;
+    /// <summary>Start (true) or stop (false) turning the view about the vertical by itself.</summary>
+    public sealed record Turntable(bool Turning):CadViewRequest;
     /// <summary>Turn the picture about the line of sight; a positive angle turns it counter-clockwise.</summary>
     public sealed record Roll(double Degrees):CadViewRequest;
     /// <summary>Move the camera sideways and up by parts of the height of what it shows.</summary>

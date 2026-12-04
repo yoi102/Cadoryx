@@ -1035,6 +1035,9 @@
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricFrontLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricFrontLeft"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackRight}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackRight"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackLeft"/>
+                                                <!-- FreeCAD's dimetric and trimetric views. -->
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.Dimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Dimetric"/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.Trimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Trimetric"/>
                                                 <!-- 2026-12-04, read from the installed FreeCAD and Blender: the opposite side (Blender's keypad 9), the picture turned
                                                      by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
                                                 <Separator/>
@@ -1045,6 +1048,10 @@
                                                 <Separator/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewStore}}" InputGestureText="Shift+End" Command="{Binding StoreViewCommand}"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewRecall}}" InputGestureText="End" Command="{Binding RecallViewCommand}"/>
+                                                <Separator/>
+                                                <!-- FreeCAD's turntable: the view turns by itself until it is stopped. -->
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.Turntable}}" IsCheckable="True" Command="{Binding ToggleTurntableCommand}"
+                                                          IsChecked="{Binding ActiveDocument.IsTurntable,Mode=OneWay,FallbackValue=False}"/>
                                             </ContextMenu>
                                         </Button.ContextMenu>
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="RotateOrbit" Style="{StaticResource RibbonSmallIcon}" />
@@ -1111,6 +1118,10 @@
                                                       IsChecked="{Binding Lighting,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=SunRight}"/>
                                             <MenuItem Header="{I18N {x:Static r:LangKeys.LightingSunTop}}" IsCheckable="True" Command="{Binding SetLightingCommand}" CommandParameter="SunTop"
                                                       IsChecked="{Binding Lighting,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=SunTop}"/>
+                                            <!-- FreeCAD's bounding box of the selection: a box around what is selected, its size in the status bar. -->
+                                            <Separator/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ShowSelectionBounds}}" IsCheckable="True" IsChecked="{Binding ShowSelectionBounds,Mode=OneWay}"
+                                                      Command="{Binding ToggleSelectionBoundsCommand}" AutomationProperties.AutomationId="VisualEffectsSelectionBounds"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
                                     <StackPanel><md:PackIcon Kind="WeatherSunny" Style="{StaticResource RibbonLargeIcon}" />

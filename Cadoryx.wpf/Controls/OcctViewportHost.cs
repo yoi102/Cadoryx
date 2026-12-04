@@ -78,6 +78,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     internal static bool IsTransformKey(int key,int modifiers)=>
         modifiers==0&&key is 0x47 or 0x52 or 0x58 or 0x59 or 0x5A or 0x43 or (>=0x30 and <=0x39) or 0xBD or 0xBE or 0x08||
         modifiers==1&&key is 0x58 or 0x59 or 0x5A or 0x44;
+    /// <summary>Alt+Left selects what was selected before, Alt+Right what was selected after it (2026-12-04, FreeCAD's selection back and forward).</summary>
+    internal static bool IsSelectionHistoryKey(int key,int modifiers)=>modifiers==4&&key is 0x25 or 0x27;
     /// <summary>H hides the selection, Shift+H shows only it and Alt+H shows everything again, as in Blender (2026-12-04).</summary>
     internal static bool IsVisibilityKey(int key,int modifiers)=>key==0x48&&modifiers is 0 or 1 or 4;
     // The keypad's 2, 4, 6, 8 (turn by a step) and plus and minus (zoom by a step).
@@ -288,7 +290,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                         return 0;
                     }
                     // Alt arrives as a system key: only Alt+H (show all) is the view's; every other one stays the system's (Alt+F4, the window menu).
-                    if(message==0x104&&IsVisibilityKey((int)w,modifiers))
+                    // Alt+Left and Alt+Right (the selection before and after) are the view's too.
+                    if(message==0x104&&(IsVisibilityKey((int)w,modifiers)||IsSelectionHistoryKey((int)w,modifiers)))
                     {
                         if(((long)l&0x40000000)==0){var shown=new ViewportShortcut((int)w,modifiers);host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,shown));}
                         return 0;

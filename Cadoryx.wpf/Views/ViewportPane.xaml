@@ -15,6 +15,11 @@
    <MenuItem Header="{I18N {x:Static r:LangKeys.AlignView}}" Command="{Binding StartViewportMeasurementCommand}" CommandParameter="AlignView"
              ToolTip="{I18N {x:Static r:LangKeys.AlignViewHint}}" AutomationProperties.AutomationId="ViewportAlignView"/>
    <!-- The bodies under the pointer, nearest first; shown when there is more than one (filled when the menu opens). -->
+   <!-- What was selected before, and after it (FreeCAD's selection back and forward). -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionBack}}" Tag="SelectionBack" InputGestureText="Alt+←" Click="OnSelectionHistoryClicked"
+             AutomationProperties.AutomationId="ViewportSelectionBack"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionForward}}" Tag="SelectionForward" InputGestureText="Alt+→" Click="OnSelectionHistoryClicked"
+             AutomationProperties.AutomationId="ViewportSelectionForward"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectOther}}" Tag="SelectOther" ToolTip="{I18N {x:Static r:LangKeys.SelectOtherHint}}"
              AutomationProperties.AutomationId="ViewportSelectOther"/>
    <Separator/>

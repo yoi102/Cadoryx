@@ -840,13 +840,11 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 
 | 候选 | 出处 | 没做的原因 |
 |---|---|---|
-| 选择的包围盒和尺寸 | FreeCAD `Std_SelBoundingBox` | 要新增覆盖物和尺寸读数 |
 | 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 涉及停靠布局的保存和恢复 |
 | 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 第一批已记为没做，仍然没做 |
 | 命令搜索 | Blender `wm.search_menu`（F3） | 需要给全部命令建索引和一个搜索窗口 |
 | 显示、隐藏的更多命令 | FreeCAD `Std_ToggleVisibility`（空格）、`Std_ToggleObjects`、`Std_HideObjects`、`Std_SelectVisibleObjects`、`Std_ToggleTransparency`（V,T） | 空格在这里是“重复上一个命令”；已有隐藏、隔离、全部显示 |
-| 二等轴测、三等轴测 | FreeCAD `Std_ViewDimetric`、`Std_ViewTrimetric` | 用得少 |
-| 转台展示、选择历史前进后退、框选元素、自定义快捷键 | FreeCAD `Std_DemoMode`、`Std_SelBack/SelForward`（S,B / S,F）、`Std_BoxElementSelection`（Shift+E）、`Std_DlgCustomize` | 各自是独立的一块功能 |
+| 自定义快捷键 | FreeCAD `Std_DlgCustomize` | 独立的一块功能 |
 | 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 与 CAD 的用法距离较远，或已有径向菜单 |
 
 实现：`CadCameraMoves.Roll/Pan`、`CadViewRequest.Roll/Pan/Capture/Restore`、`CadDocumentViewModel.RollView/PanView/StoreWorkingView/RecallWorkingView/InvertBodySelection`、主窗口命令 `RollView`、`OppositeView`、`StoreView`、`RecallView`、`InvertSelection`（`MainWindowViewTurns.cs`）；视口宿主把 `Shift+←/→`、`End`、`Shift+End` 转给面板（`IsViewTurnKey`）；`KeyedTransformFollowed` 事件带上修饰键。
@@ -892,6 +890,25 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `TheViewportMovesItsGizmoTargetInAPlane`（真实视口：平面外的分量被丢掉；实体和手柄的位置；鼠标给出的位置在平面内且在鼠标下；滚轮缩放后不跳变；正对视线的平面里位移垂直于视线；确认后按该位移报告；回到轴、转动时没有平面、零位移不报告）；`ShiftWithAnAxisMovesInAPlaneCMovesFreelyAndShiftDCopiesAndMoves`（主窗口：宿主转发这些键；平面内移动的状态栏文字和数值、Ctrl 步进、确认后实体的位置；自由移动和 Esc 取消；G/R 互换；Shift+D 后副本原地出现并被选中、移动自动开始、X 25 Enter 后副本移 25 mm 而原件不动；两个实体一起复制时不开始移动；右键菜单项）。
 
 验证（第八批，Debug，构建目录 `viewer-rest-20261204`，各 0 警告 0 错误）：单元 1230、UI 359 全过；窗口全量见 9.18 末尾的最终验证。带 Shift 的键在窗口测试里是直接交给视口面板的。
+
+#### 第九批：二等和三等轴测、选择的包围盒、转台展示、选择的前后
+
+| 项目 | 出处（已核对） | 现在 |
+|---|---|---|
+| 二等轴测、三等轴测 | FreeCAD `Std_ViewDimetric`、`Std_ViewTrimetric`。相机朝向用 FreeCAD 的两个旋转四元数 (0.567952, 0.103751, 0.146726, 0.803205) 和 (0.446015, 0.119509, 0.229575, 0.856787)：这十二个数（连同等轴测的四个）在本机 `FreeCADGui.dll` 的常量区里逐个找到；按四个一组是凭对其源码的记忆，三组各自的模长都是 1 | “视图 → 更多视图”里四个轴测角之后的“二等轴测”“三等轴测”。和其他标准视图一样带动画，目标点、距离、缩放不变 |
+| 选择的包围盒 | FreeCAD `Std_SelBoundingBox`“Shows selection bounding box” | “视图 → 显示 → 视觉效果”菜单最后一项“选择的包围盒”（应用程序设置，立即保存）：选中实体后在它们外面画一个沿模型坐标轴的橙色线框，状态栏给出 X × Y × Z 三个尺寸（mm）。线框盖在模型上面，不能被选中 |
+| 转台展示 | FreeCAD `Std_DemoMode`“View Turntable” | “视图 → 更多视图 → 转台展示”：视图绕竖直方向自己转（每秒 30°），再点一次、按 Esc、或在视图里按下鼠标键或滚动滚轮时停下 |
+| 选择的前后 | FreeCAD `Std_SelBack`、`Std_SelForward`（它的键是 S,B 和 S,F） | `Alt+←` 选回上一次选中的实体，`Alt+→` 再往后；视图右键菜单里也有。只记实体的选择（不记“什么都没选”），每个文档最多 30 次，不保存；已经删掉的实体自动略过 |
+| 框选面和边 | FreeCAD `Std_BoxElementSelection` | 原来就有：选择级别切到面或边后拖出窗口，窗口里的面或边都被选中。这次只加了测试确认 |
+
+实现：`CadStandardViews`（两个旋转和 `Look`）、`CadProjection.Dimetric/Trimetric`；视口 `OcctViewport.SelectionBounds.cs`（高亮和场景变化时重画线框）、设置 `ShowSelectionBounds`；`CadDocumentViewModel.IsTurntable/SetTurntable` 和面板里的定时器；`CadDocumentSelectionHistory.cs`；主窗口命令 `ToggleTurntable`、`SelectionBack`、`SelectionForward`、`ToggleSelectionBounds`；宿主把 `Alt+←/→` 转给面板。
+
+测试（第九批，都是新功能，没有修复前的对照）：
+- 单元 `MainWindowViewTurnTests`：`TheDimetricAndTrimetricViewsLookFromTheFrontRightAbove`（两个旋转是单位四元数；眼睛在前、右、上方，Z 朝上；二等轴测的视线是 (−1/3, 0.8819, −1/3)；三等轴测三个方向的缩短各不相同）；`TheTurntableTheBoundingBoxAndTheSelectionHistoryAreAskedForFromTheMainWindow`（各命令的请求、状态栏文字、设置的保存和通知）。
+- UI `ViewerReferenceXamlTests`（更多视图菜单十三项、效果菜单第七项、选择前后的菜单项和 Alt+←/→ 绑定）。
+- 窗口 `TheViewHasDimetricAndTrimetricViewsABoundingBoxATurntableAndASelectionHistory`（主窗口真实视口：两个视图的视线；包围盒的尺寸 40×30×20、画面里出现橙色、状态栏文字、两个实体一起的包围盒、取消选择后消失、设置文件；选择的前后在三次选择间来回、往后到头的说明、回退后新选择丢掉后面的、删掉的实体被略过；转台 0.7 秒内绕竖直方向转了 5°–60° 而目标、高度、距离不变，Esc 和鼠标键都能停；面级别拖窗口选中 3 个以上的面）。
+
+验证（第九批，Debug，各 0 警告 0 错误）：单元 1232、UI 360 全过；窗口全量见 9.18 末尾的最终验证。
 
 #### 最终验证（9.17、9.18 合计）
 

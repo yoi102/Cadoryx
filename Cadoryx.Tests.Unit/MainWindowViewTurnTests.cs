@@ -156,4 +156,60 @@ public sealed partial class MainWindowAttachmentFailureTests
         // The request a view answers by starting the move of what its gizmo stands on.
         doc.RequestKeyedMove();Assert.Equal(new CadViewRequest.StartKeyed(KeyedTransformKind.Move),Assert.Single(requests));
     }
+
+    /// <summary>FreeCAD's dimetric and trimetric views: where their rotations put the camera.</summary>
+    [Fact]
+    public void TheDimetricAndTrimetricViewsLookFromTheFrontRightAbove()
+    {
+        Assert.Null(CadStandardViews.Rotation(CadProjection.Axonometric));Assert.Null(CadStandardViews.Rotation(CadProjection.Top));
+        var camera=Looking(new(0,-300,0),new(0,0,1));
+        foreach(var projection in new[]{CadProjection.Dimetric,CadProjection.Trimetric})
+        {
+            var rotation=CadStandardViews.Rotation(projection)!.Value;rotation.Validate();
+            var view=CadStandardViews.Look(camera,rotation);var back=view.Eye-view.Target;
+            // The target, the distance and the scale stay; the eye is in front of the model, to its right and above it, and Z is up in the picture.
+            Assert.Equal(camera.Target,view.Target);Assert.Equal(300,back.Length,9);Assert.Equal(camera.Scale,view.Scale);
+            Assert.True(back.X>0&&back.Y<0&&back.Z>0,$"{projection} looks from {back}.");
+            Assert.Equal(1,view.Up.Length,12);Assert.True(Math.Abs(view.Up.Dot(back))<1e-9&&view.Up.Z>0.5,$"{projection} has up {view.Up}.");
+        }
+        // The dimetric view looks along (-1/3, 0.8819, -1/3): X and Z are foreshortened alike, as the name says.
+        var dimetric=CadStandardViews.Look(camera,CadStandardViews.Rotation(CadProjection.Dimetric)!.Value);
+        var sight=(dimetric.Target-dimetric.Eye).Normalized();
+        Assert.True((sight-new Vector3d(-0.333333,0.881917,-0.333333)).Length<2e-5,$"The dimetric view looks along {sight}.");
+        // The trimetric one foreshortens all three differently, and neither is the axonometric view.
+        var trimetric=(CadStandardViews.Look(camera,CadStandardViews.Rotation(CadProjection.Trimetric)!.Value).Eye).Normalized();
+        Assert.True(Math.Abs(Math.Abs(trimetric.X)-Math.Abs(trimetric.Z))>0.05&&Math.Abs(Math.Abs(trimetric.X)-Math.Abs(trimetric.Y))>0.05);
+        Assert.True((sight*-1-new Vector3d(1,-1,1).Normalized()).Length>0.2);
+    }
+
+    [Fact]
+    public async Task TheTurntableTheBoundingBoxAndTheSelectionHistoryAreAskedForFromTheMainWindow()
+    {
+        await using var f=new Fixture();
+        Assert.False(f.Main.ToggleTurntableCommand.CanExecute(null));Assert.False(f.Main.SelectionBackCommand.CanExecute(null));
+        await New(f.Main);var doc=f.Main.ActiveDocument!;
+        var requests=new List<CadViewRequest>();doc.ViewRequested+=(_,request)=>requests.Add(request);
+        var views=new List<CadProjection>();doc.ProjectionRequested+=(_,projection)=>views.Add(projection);
+        // The two views go to the views as every standard view does.
+        f.Main.SetViewCommand.Execute("Dimetric");f.Main.SetViewCommand.Execute("Trimetric");
+        Assert.Equal(new[]{CadProjection.Dimetric,CadProjection.Trimetric},views);
+        // The turntable: on and off, told to the views and in the status bar; a view that stopped by itself says so through the document.
+        f.Main.ToggleTurntableCommand.Execute(null);
+        Assert.True(doc.IsTurntable);Assert.Equal(Strings.TurntableOnStatus,f.Main.StatusText);
+        f.Main.ToggleTurntableCommand.Execute(null);
+        Assert.False(doc.IsTurntable);Assert.Equal(Strings.TurntableOffStatus,f.Main.StatusText);
+        Assert.Equal(new CadViewRequest[]{new CadViewRequest.Turntable(true),new CadViewRequest.Turntable(false)},requests);
+        doc.SetTurntable(false);Assert.Equal(2,requests.Count);
+        // Nothing was selected yet: there is no earlier and no later selection, and the status bar says so.
+        f.Main.SelectionBackCommand.Execute(null);Assert.Equal(Strings.SelectionBackNone,f.Main.StatusText);
+        f.Main.SelectionForwardCommand.Execute(null);Assert.Equal(Strings.SelectionForwardNone,f.Main.StatusText);
+        // The bounding box of the selection is a setting of the application, saved at once and told to the views.
+        var changed=new List<string>();f.Main.PropertyChanged+=(_,e)=>changed.Add(e.PropertyName!);int saves=f.SettingsSaves;
+        Assert.False(f.Main.ShowSelectionBounds);
+        f.Main.ToggleSelectionBoundsCommand.Execute(null);
+        Assert.True(f.Main.ShowSelectionBounds);Assert.True(f.Main.ApplicationSettings.Viewport.ShowSelectionBounds);Assert.Equal(saves+1,f.SettingsSaves);
+        Assert.Contains(nameof(f.Main.ShowSelectionBounds),changed);Assert.Contains(nameof(f.Main.ApplicationSettings),changed);
+        Assert.Equal(Strings.SelectionBoundsOnStatus,f.Main.StatusText);
+        f.Main.ToggleSelectionBoundsCommand.Execute(null);Assert.False(f.Main.ShowSelectionBounds);Assert.Equal(Strings.SelectionBoundsOffStatus,f.Main.StatusText);
+    }
 }
