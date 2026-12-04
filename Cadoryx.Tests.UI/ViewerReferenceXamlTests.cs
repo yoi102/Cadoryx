@@ -95,4 +95,30 @@ public sealed class ViewerReferenceXamlTests
         Assert.Equal("{Binding ShowShadows,Mode=OneWay}",(string?)items[0].Attribute("IsChecked"));Assert.Equal("{Binding ShowGround,Mode=OneWay}",(string?)items[1].Attribute("IsChecked"));
         Assert.All(items.Skip(2),i=>Assert.EndsWith("ConverterParameter="+(string?)i.Attribute("CommandParameter")+"}",(string?)i.Attribute("IsChecked")));
     }
+
+    /// <summary>
+    /// The second look at FreeCAD and Blender: the "more views" menu also shows the opposite side, turns the picture by a quarter and
+    /// remembers a view, each with the key the viewport answers; "Invert" stands beside "Select all" with the window's Ctrl+I.
+    /// </summary>
+    [Fact]
+    public void TheMoreViewsMenuAndTheInvertButtonNameTheirKeys()
+    {
+        var ribbon=Xaml(Path.Combine("Views","MainRibbonView.xaml"));
+        var more=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="AxonometricMenuButton");
+        var items=more.Descendants(Presentation+"MenuItem").ToList();
+        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand"},
+            items.Select(i=>((string?)i.Attribute("Command"))!.Replace("{Binding ","").TrimEnd('}')));
+        Assert.Equal(new[]{"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(4).Select(i=>(string?)i.Attribute("InputGestureText")));
+        Assert.Equal(new[]{"Left","Right"},items.Where(i=>(string?)i.Attribute("Command")=="{Binding RollViewCommand}").Select(i=>(string?)i.Attribute("CommandParameter")));
+        Assert.Equal(new[]{"ViewOpposite","ViewRollLeft","ViewRollRight","WorkingViewStore","WorkingViewRecall"},
+            items.Skip(4).Select(i=>((string?)i.Attribute("Header"))!.Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}')));
+
+        var invert=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="InvertSelection");
+        Assert.Equal("{Binding InvertSelectionCommand}",(string?)invert.Attribute("Command"));
+        Assert.Equal("Ctrl+I",(string?)invert.Attributes().Single(a=>a.Name.LocalName=="ShortcutHint.Gesture"));
+        Assert.Contains(invert.ElementsBeforeSelf(Presentation+"Button"),b=>Id(b)=="SelectAllBodies");
+        var window=Xaml("MainWindow.xaml");
+        var binding=Assert.Single(window.Descendants(Presentation+"KeyBinding"),k=>(string?)k.Attribute("Command")=="{Binding InvertSelectionCommand}");
+        Assert.Equal("I",(string?)binding.Attribute("Key"));Assert.Equal("Control",(string?)binding.Attribute("Modifiers"));
+    }
 }

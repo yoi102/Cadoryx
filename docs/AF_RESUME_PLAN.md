@@ -803,3 +803,51 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `TheProgramOpensOnItsStartPageAndGoesToADocumentFromIt`（主窗口以开始页启动：没有文档、没有三维视图，开始页与停靠区同位置同大小；各段文字；按钮文字不被截断；“新建文档”后开始页消失、视图出现；保存后关闭全部文档回到开始页并列出该文件；点最近文件打开它；文件删掉后再点，从列表去掉并在状态栏说明；开关改动写进设置文件）。原有的主窗口测试在夹具里把开关关掉，仍然在启动时的空白文档上进行，等于同时覆盖了“关掉开关时照旧新建空白文档”。
 
 验证（Debug，构建目录 `start-page-20261204`，各 0 警告 0 错误）：单元 1224、UI 357、窗口 116（全量）全过（与 9.16 的全量集成分批同时运行）。截图看过（`.local/evidence/start-page-20261204/shots/`：`start-page.png` 是改换行之前，`start-page-1000.png` 是之后、窗口宽 1000）。没有在用户的真实界面里启动过；带 `--…` 参数的诊断和冒烟运行这次没有重新跑，只是按参数判断照旧新建空白文档。
+
+### 9.18 2026-12-04 第二轮对照 FreeCAD 和 Blender（用户：“之后去看很多的功能和操作手感能否参考FreeCad和Blender的下”）
+
+这一轮以本机安装的程序文件为依据，不再按记忆写：
+- Blender 5.2.1：`5.2/scripts/presets/keyconfig/keymap_data/blender_default.py`（三维视图、物体模式、窗口和变换操作的键位表）。
+- FreeCAD 1.1.3：`bin/FreeCADGui.dll` 里的标准命令表（命令名、菜单文字、说明和快捷键是程序里的字符串，例如 `Std_ViewRotateLeft`“Rotates the view by 90 counter-clockwise”`Shift+Left`）。
+两个程序都没有启动，也没有操作它们的界面。
+
+#### 这一轮做了的（第六批）
+
+| 项目 | 出处（已在上述文件里核对） | 现在 |
+|---|---|---|
+| 对面视图 | Blender `view3d.view_orbit` 角度 π，小键盘 9 | 小键盘 `9`：绕竖直方向转半圈。“视图 → 更多视图”菜单里也有 |
+| 视图转 90° | FreeCAD `Std_ViewRotateLeft/Right`，`Shift+Left`/`Shift+Right` | `Shift+←` 画面逆时针转 90°，`Shift+→` 顺时针。菜单里也有 |
+| 按键平移视图 | Blender `view3d.view_pan`，Ctrl+小键盘 4/6/8/2 | `Ctrl+小键盘 4/6/8/2` 把视图向左、右、上、下移动所显示高度的八分之一，按住连续移动 |
+| 记住一个视图 | FreeCAD `Std_StoreWorkingView`（`Shift+End`）、`Std_RecallWorkingView` | `Shift+End` 记住当前视图，`End` 回到它（带动画）。每个文档一个，关闭文档就没有了，不随文档保存。菜单里也有 |
+| 反选 | Blender `object.select_all` 的 Invert，`Ctrl+I` | “主页 → 剪贴板”组“反选”，`Ctrl+I`：选中没选中的可见实体，放开已选中的 |
+| 按键变换：空格确认 | Blender 变换键位表 `CONFIRM`：左键、Enter、小键盘 Enter、空格 | 按键移动/转动进行中，空格和 Enter 一样确认 |
+| 按键变换：Ctrl 步进 | Blender 变换键位表 `SNAP_INV_ON`（Ctrl） | 进行中按住 Ctrl 移动鼠标，数值按步长取整：移动取文档的网格间距，转动取 5°。状态栏按键提示里多了“Ctrl 按步长” |
+
+“视图”页原来的“其他轴测”按钮改名为“更多视图”，菜单里在四个轴测角之后加了上面几项。
+
+#### 核对过、这一轮没有做的
+
+按价值从高到低，供下一步选择：
+
+| 候选 | 出处 | 没做的原因 |
+|---|---|---|
+| 正视于所选面（视图对齐到选中的面） | FreeCAD `Std_AlignToSelection`；Blender Shift+小键盘 1/3/7（align_active） | 要从点到的面取法向并新增一种点选模式，量比这一批的其他项大；CAD 里最常用，建议下一步先做 |
+| 复制并移动 | Blender `object.duplicate_move`（Shift+D）；FreeCAD `Std_DuplicateSelection` | 现有“复制/粘贴实体”可以达到，接到按键移动上要处理粘贴后的选择 |
+| 选择的包围盒和尺寸 | FreeCAD `Std_SelBoundingBox` | 要新增覆盖物和尺寸读数 |
+| 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 涉及停靠布局的保存和恢复 |
+| 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 第一批已记为没做，仍然没做 |
+| 命令搜索 | Blender `wm.search_menu`（F3） | 需要给全部命令建索引和一个搜索窗口 |
+| 显示、隐藏的更多命令 | FreeCAD `Std_ToggleVisibility`（空格）、`Std_ToggleObjects`、`Std_HideObjects`、`Std_SelectVisibleObjects`、`Std_ToggleTransparency`（V,T） | 空格在这里是“重复上一个命令”；已有隐藏、隔离、全部显示 |
+| 平面内移动、取消轴约束、进行中换成转动 | Blender 变换键位表 `PLANE_X/Y/Z`（Shift+轴）、`CONS_OFF`（C）、`ROTATE`（R） | 手柄只有轴向和绕轴两种拖动，没有平面拖动的预览 |
+| 二等轴测、三等轴测 | FreeCAD `Std_ViewDimetric`、`Std_ViewTrimetric` | 用得少 |
+| 转台展示、选择历史前进后退、框选元素、自定义快捷键 | FreeCAD `Std_DemoMode`、`Std_SelBack/SelForward`（S,B / S,F）、`Std_BoxElementSelection`（Shift+E）、`Std_DlgCustomize` | 各自是独立的一块功能 |
+| 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 与 CAD 的用法距离较远，或已有径向菜单 |
+
+实现：`CadCameraMoves.Roll/Pan`、`CadViewRequest.Roll/Pan/Capture/Restore`、`CadDocumentViewModel.RollView/PanView/StoreWorkingView/RecallWorkingView/InvertBodySelection`、主窗口命令 `RollView`、`OppositeView`、`StoreView`、`RecallView`、`InvertSelection`（`MainWindowViewTurns.cs`）；视口宿主把 `Shift+←/→`、`End`、`Shift+End` 转给面板（`IsViewTurnKey`）；`KeyedTransformFollowed` 事件带上修饰键。
+
+测试（第六批，都是新功能，没有修复前的对照）：
+- 单元 `MainWindowViewTurnTests`：`TheCameraRollsAboutItsLineOfSightAndMovesByPartsOfWhatItShows`（转 90° 后相机的上方向、四次回到原处、平移的方向和距离、透视下按目标处的高度、已转过的视图沿自己的右方向移动）；`TheViewIsTurnedByAQuarterSeenFromTheOppositeSideRememberedAndTheSelectionInverted`（各命令发给视图的请求；没有记住视图、没有视图能报告相机时的说明；记住和回到；另一个文档各自独立）；`KeyedTransformInputTests` 加空格确认；`MainWindowInputHintTests` 加“Ctrl 按步长”。
+- UI `ViewerReferenceXamlTests.TheMoreViewsMenuAndTheInvertButtonNameTheirKeys`（菜单九项的命令、参数、文字、按键；反选按钮和主窗口的 Ctrl+I 绑定）。
+- 窗口 `TheViewIsSeenFromTheOppositeSideTurnedAQuarterMovedByStepsAndRemembered`（主窗口真实视口：小键盘 9 和 End 走窗口消息，带 Shift/Ctrl 的键直接交给面板；对面视图的相机；转 90° 后原来在中心上方的点到了左边；平移后相机目标和画面位移与八分之一视图高度一致；没记住时 End 的说明、记住后从别的视图回来相机一致；菜单各项的文字和按键、执行后的效果；Ctrl+I 的窗口绑定在两个实体上反选）；`GAndRWithAnAxisAndATypedAmountMoveAndTurnTheSelectedBodyExactly` 加了按住 Ctrl 的步进（移动是 5 mm 网格的倍数、转动是 5° 的倍数）和空格确认。
+
+验证（第六批，Debug，构建目录 `start-page-20261204`，各 0 警告 0 错误）：单元 1226、UI 358、窗口 117（全量）全过（与 9.16 的全量集成分批同时运行）。没有在用户的真实界面里按过这些键。带 Shift 或 Ctrl 的键在窗口测试里是直接交给视口面板的（窗口消息带不上修饰键的按下状态），宿主是否把它们转给面板只由 `IsViewKey` 的断言覆盖，没有经过真实键盘。

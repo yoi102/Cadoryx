@@ -406,6 +406,12 @@
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SelectAll" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonSelectAllShort}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
+                                    <!-- 2026-12-04: Blender's Ctrl+I. -->
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding InvertSelectionCommand}" dk:ShortcutHint.Gesture="Ctrl+I"
+                                            AutomationProperties.AutomationId="InvertSelection" ToolTip="{I18N {x:Static r:LangKeys.InvertSelectionHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SelectInverse" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.InvertSelection}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -1029,6 +1035,15 @@
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricFrontLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricFrontLeft"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackRight}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackRight"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackLeft"/>
+                                                <!-- 2026-12-04, read from the installed FreeCAD and Blender: the opposite side (Blender's keypad 9), the picture turned
+                                                     by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
+                                                <Separator/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.ViewOpposite}}" InputGestureText="Num 9" Command="{Binding OppositeViewCommand}"/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollLeft}}" InputGestureText="Shift+←" Command="{Binding RollViewCommand}" CommandParameter="Left"/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollRight}}" InputGestureText="Shift+→" Command="{Binding RollViewCommand}" CommandParameter="Right"/>
+                                                <Separator/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewStore}}" InputGestureText="Shift+End" Command="{Binding StoreViewCommand}"/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewRecall}}" InputGestureText="End" Command="{Binding RecallViewCommand}"/>
                                             </ContextMenu>
                                         </Button.ContextMenu>
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="RotateOrbit" Style="{StaticResource RibbonSmallIcon}" />

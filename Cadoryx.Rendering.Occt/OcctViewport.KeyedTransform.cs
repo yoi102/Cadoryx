@@ -27,10 +27,11 @@ public sealed partial class OcctViewport
     public bool CanKeyTransform=>!disposed&&transformGizmo is not null&&handleOccurrence is not null&&!HandlesPaused&&dragOccurrence is null&&
         draggingSolidHandle is null&&pressedButtons==0&&!constructing&&!zoomWindow&&markupTool is null&&!reviewMeasurementInteraction;
     /// <summary>
-    /// While a keyed transform has an axis, the mouse moved to this amount along it (mm) or about it (degrees). The owner decides
+    /// While a keyed transform has an axis, the mouse moved to this amount along it (mm) or about it (degrees), with these modifier
+    /// keys held (1 Shift, 2 Ctrl, 4 Alt; Ctrl asks for steps, as in Blender). The owner decides
     /// whether it is the amount in force (it is not once an amount is typed) and sets it.
     /// </summary>
-    public event EventHandler<double>? KeyedTransformFollowed;
+    public event EventHandler<(double Amount,int Modifiers)>? KeyedTransformFollowed;
     /// <summary>The left button was pressed during a keyed transform: the owner confirms it.</summary>
     public event EventHandler? KeyedTransformClicked;
     /// <summary>A keyed transform ended, confirmed or not, by its owner or by something else (a new scene, a lost mouse).</summary>
@@ -115,7 +116,7 @@ public sealed partial class OcctViewport
     }
 
     // The mouse along the chosen axis: the amount it stands at, measured from where it was when the axis was chosen.
-    private void FollowKeyedTransform(int x,int y)
+    private void FollowKeyedTransform(int x,int y,int modifiers)
     {
         if(!IsKeyedTransform||keyedAxis<0)return;
         var ray=viewer.GetPickRay(x,y);
@@ -124,6 +125,6 @@ public sealed partial class OcctViewport
         double amount=dragManipulatorMode==ViewerManipulatorMode.Rotation
             ?TransformGizmoMath.RotationAngle(dragGizmoCenter,direction,keyedFollowRay,current)*180/Math.PI
             :TransformGizmoMath.AxisTranslation(dragGizmoCenter,direction,keyedFollowRay,current).Dot(direction);
-        if(double.IsFinite(amount))KeyedTransformFollowed?.Invoke(this,Math.Clamp(keyedFollowBase+amount,-KeyedTransformInput.Limit,KeyedTransformInput.Limit));
+        if(double.IsFinite(amount))KeyedTransformFollowed?.Invoke(this,(Math.Clamp(keyedFollowBase+amount,-KeyedTransformInput.Limit,KeyedTransformInput.Limit),modifiers));
     }
 }

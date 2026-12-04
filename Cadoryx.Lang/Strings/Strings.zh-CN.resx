@@ -5520,8 +5520,8 @@
   <data name="ZoomWindowCanceled" xml:space="preserve"><value>已取消框选缩放。</value></data>
   <data name="PerspectiveView" xml:space="preserve"><value>透视</value></data>
   <data name="PerspectiveViewHint" xml:space="preserve"><value>在平行投影和透视投影之间切换</value></data>
-  <data name="AxonometricMore" xml:space="preserve"><value>其他轴测</value></data>
-  <data name="AxonometricMoreHint" xml:space="preserve"><value>从四个上方角点看的轴测视图</value></data>
+  <data name="AxonometricMore" xml:space="preserve"><value>更多视图</value></data>
+  <data name="AxonometricMoreHint" xml:space="preserve"><value>四个上方角点的轴测视图、对面视图、视图转 90°、记住和回到一个视图</value></data>
   <data name="AxonometricFrontRight" xml:space="preserve"><value>前右上轴测</value></data>
   <data name="AxonometricFrontLeft" xml:space="preserve"><value>前左上轴测</value></data>
   <data name="AxonometricBackRight" xml:space="preserve"><value>后右上轴测</value></data>
@@ -5669,4 +5669,16 @@
   <data name="StartPageNavigationChange" xml:space="preserve"><value>导航方式在“应用程序设置 → 交互”里选择。</value></data>
   <data name="ShowStartPage" xml:space="preserve"><value>启动时显示开始页</value></data>
   <data name="ShowStartPageHint" xml:space="preserve"><value>关闭后启动时直接新建一个空白文档。没有打开任何文档时仍然显示开始页。</value></data>
+  <data name="ViewOpposite" xml:space="preserve"><value>对面视图</value></data>
+  <data name="ViewRollLeft" xml:space="preserve"><value>视图向左转 90°</value></data>
+  <data name="ViewRollRight" xml:space="preserve"><value>视图向右转 90°</value></data>
+  <data name="WorkingViewStore" xml:space="preserve"><value>记住当前视图</value></data>
+  <data name="WorkingViewRecall" xml:space="preserve"><value>回到记住的视图</value></data>
+  <data name="WorkingViewStored" xml:space="preserve"><value>已记住当前视图，按 End 回到这里。</value></data>
+  <data name="WorkingViewRecalled" xml:space="preserve"><value>已回到记住的视图。</value></data>
+  <data name="WorkingViewNone" xml:space="preserve"><value>还没有记住视图，按 Shift+End 记住当前视图。</value></data>
+  <data name="WorkingViewNoView" xml:space="preserve"><value>没有可以记住的三维视图。</value></data>
+  <data name="InvertSelection" xml:space="preserve"><value>反选</value></data>
+  <data name="InvertSelectionHint" xml:space="preserve"><value>选中没有选中的可见实体，放开已选中的</value></data>
+  <data name="HintSteps" xml:space="preserve"><value>按步长</value></data>
 </root>

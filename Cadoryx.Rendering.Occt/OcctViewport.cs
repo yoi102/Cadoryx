@@ -960,7 +960,7 @@ public sealed partial class OcctViewport : ICadViewport
         lastX=x;lastY=y;
         if(zoomWindowDrag){UpdateZoomRectangle(x,y);return;}
         if(markupDrag){MoveMarkup(x,y);return;}
-        if(IsKeyedTransform){FollowKeyedTransform(x,y);return;}
+        if(IsKeyedTransform){FollowKeyedTransform(x,y,modifiers);return;}
         if(sectionDrag is not null){MoveReviewSection(x,y);return;}
         if(dragOccurrence is not null){MoveOccurrenceHandle(x,y);return;}
         if(draggingSolidHandle is not null){MoveSolidHandle(x,y);return;}

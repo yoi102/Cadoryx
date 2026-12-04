@@ -40,7 +40,7 @@ public sealed partial class EditorWindowTests
             int ended=0,clicked=0,selections=0;var followed=new List<double>();
             (ViewerManipulatorMode Mode,double[] Matrix,bool Commit)? finished=null;
             viewport.KeyedTransformEnded+=(_,_)=>ended++;viewport.KeyedTransformClicked+=(_,_)=>clicked++;
-            viewport.KeyedTransformFollowed+=(_,amount)=>followed.Add(amount);
+            viewport.KeyedTransformFollowed+=(_,e)=>followed.Add(e.Amount);
             viewport.OccurrenceGizmoFinished+=(_,r)=>finished=(r.Mode,r.WorldMatrix,r.Commit);
             viewport.SelectionChanged+=(_,_)=>selections++;
 
@@ -158,7 +158,7 @@ public sealed partial class EditorWindowTests
         await Key(G);
         Assert.Equal(KeyedTransformKind.Move,pane.KeyedTransform?.Kind);Assert.True(document.IsKeyedTransform);Assert.True(viewport.IsKeyedTransform);
         Assert.Equal("移动：按 X、Y 或 Z 选轴（Esc 取消）。",main.StatusText);
-        Assert.Equal("X Y Z 选轴 | 0–9 数值 | Enter 确认 | Esc 取消 | 滚轮 缩放",Hints());
+        Assert.Equal("X Y Z 选轴 | 0–9 数值 | Ctrl 按步长 | Enter 确认 | Esc 取消 | 滚轮 缩放",Hints());
         // X, then 12.5 typed: the body is shown there, and the status bar says so.
         await Keys(X,0x31,0x62,Point,0x35);
         Assert.Equal("沿 X 移动：12.5 mm。输入数值或移动鼠标；Enter 或单击确认，Esc 取消。",main.StatusText);
@@ -224,6 +224,28 @@ public sealed partial class EditorWindowTests
         Assert.Null(pane.KeyedTransform);
         Assert.True((Placement().Translation-(from.Translation+axis*amount)).Length<1e-6,$"The body went {Placement().Translation-from.Translation}, not {amount:G6} along {axis}.");
         Assert.Equal(item.BodyId,Assert.Single(document.Selection.Items).BodyId);
+
+        // With Ctrl held the mouse gives the amount in steps (Blender's Ctrl): the grid's spacing along an axis, 5 degrees about one.
+        // Space confirms as Enter does.
+        await document.SetGridAsync(spacingMm:5,snap:false);await HiddenDesktop.Settle(300);
+        state=document.Session.Snapshot.StateId;from=Placement();
+        origin=V(viewport.OccurrenceGizmoState!.Position.Origin);axis=V(viewport.OccurrenceGizmoState!.Position.XDirection);
+        a=viewport.WorldToScreen(origin);b=viewport.WorldToScreen(origin+axis*10);
+        await Move(host,w/2,h/2);await Keys(G,X);
+        viewport.PointerMoved(w/2+(b.X-a.X)*2+3,h/2+(b.Y-a.Y)*2+1,0,2);await HiddenDesktop.Settle(60);
+        double stepped=viewport.KeyedTransformValue;
+        Assert.True(Math.Abs(stepped)>=5&&Math.Abs(stepped/5-Math.Round(stepped/5))<1e-9,$"With Ctrl the mouse gave {stepped:G9} mm, not a multiple of the 5 mm grid.");
+        // Without Ctrl the same place gives what the mouse stands at.
+        viewport.PointerMoved(w/2+(b.X-a.X)*2+3,h/2+(b.Y-a.Y)*2+1,0,0);await HiddenDesktop.Settle(60);
+        Assert.True(Math.Abs(viewport.KeyedTransformValue-stepped)<=2.5&&viewport.KeyedTransformValue!=stepped,$"Without Ctrl the amount is {viewport.KeyedTransformValue:G9}, with it {stepped:G9}.");
+        viewport.PointerMoved(w/2+(b.X-a.X)*2+3,h/2+(b.Y-a.Y)*2+1,0,2);await HiddenDesktop.Settle(60);Assert.Equal(stepped,viewport.KeyedTransformValue,9);
+        await Key(0x20);await Taken(state);await HiddenDesktop.Settle(300);
+        Assert.Null(pane.KeyedTransform);
+        Assert.True((Placement().Translation-(from.Translation+axis*stepped)).Length<1e-6,$"The body went {Placement().Translation-from.Translation}, not {stepped:G6} along {axis}.");
+        await Keys(R,Z);viewport.PointerMoved(w/2+70,h/2-50,0,2);await HiddenDesktop.Settle(60);
+        double quarter=viewport.KeyedTransformValue/ViewportPane.KeyedTurnStepDegrees;
+        Assert.True(Math.Abs(quarter-Math.Round(quarter))<1e-9,$"With Ctrl the mouse turned {viewport.KeyedTransformValue:G9} degrees, not a multiple of 5.");
+        await Key(Esc);Assert.Null(pane.KeyedTransform);
 
         // The menu's entries start the same thing, and are there only while something can be moved.
         var entry=menu.Items.OfType<MenuItem>().Single(m=>m.Tag is "KeyedTurn");Assert.Equal("R",entry.InputGestureText);

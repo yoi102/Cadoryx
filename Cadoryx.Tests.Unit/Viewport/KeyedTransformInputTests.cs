@@ -39,7 +39,9 @@ public sealed class KeyedTransformInputTests
         Assert.Equal(KeyedTransformStep.Cancel,input.Key(Enter));
         Assert.Equal(KeyedTransformStep.Cancel,input.Key(Esc));
         // Other keys are not its keys.
-        Assert.Equal(KeyedTransformStep.None,input.Key(0x41));Assert.Equal(KeyedTransformStep.None,input.Key(0x20));
+        Assert.Equal(KeyedTransformStep.None,input.Key(0x41));Assert.Equal(KeyedTransformStep.None,input.Key(0x09));
+        // Space confirms as Enter does (Blender), and cancels as Enter does when there is nothing to confirm.
+        Assert.Equal(KeyedTransformStep.Cancel,input.Key(0x20));input.Key(Digit(3));Assert.Equal(KeyedTransformStep.Confirm,input.Key(0x20));
     }
 
     [Fact]

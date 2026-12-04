@@ -5520,8 +5520,8 @@
   <data name="ZoomWindowCanceled" xml:space="preserve"><value>窓ズームをキャンセルしました。</value></data>
   <data name="PerspectiveView" xml:space="preserve"><value>透視</value></data>
   <data name="PerspectiveViewHint" xml:space="preserve"><value>平行投影と透視投影を切り替えます</value></data>
-  <data name="AxonometricMore" xml:space="preserve"><value>他の等角</value></data>
-  <data name="AxonometricMoreHint" xml:space="preserve"><value>上側の 4 つの角から見た等角ビュー</value></data>
+  <data name="AxonometricMore" xml:space="preserve"><value>他のビュー</value></data>
+  <data name="AxonometricMoreHint" xml:space="preserve"><value>上側の 4 つの角から見た等角ビュー、反対側、90° 回したビュー、覚えておくビュー</value></data>
   <data name="AxonometricFrontRight" xml:space="preserve"><value>前右上の等角</value></data>
   <data name="AxonometricFrontLeft" xml:space="preserve"><value>前左上の等角</value></data>
   <data name="AxonometricBackRight" xml:space="preserve"><value>後右上の等角</value></data>
@@ -5669,4 +5669,16 @@
   <data name="StartPageNavigationChange" xml:space="preserve"><value>ナビゲーションスタイルは「アプリケーション設定 → 操作」で選びます。</value></data>
   <data name="ShowStartPage" xml:space="preserve"><value>起動時にスタートページを表示</value></data>
   <data name="ShowStartPageHint" xml:space="preserve"><value>オフにすると空のドキュメントで起動します。開いているドキュメントがないときはスタートページが表示されます。</value></data>
+  <data name="ViewOpposite" xml:space="preserve"><value>反対側から見る</value></data>
+  <data name="ViewRollLeft" xml:space="preserve"><value>ビューを左に 90° 回す</value></data>
+  <data name="ViewRollRight" xml:space="preserve"><value>ビューを右に 90° 回す</value></data>
+  <data name="WorkingViewStore" xml:space="preserve"><value>このビューを覚える</value></data>
+  <data name="WorkingViewRecall" xml:space="preserve"><value>覚えたビューに戻る</value></data>
+  <data name="WorkingViewStored" xml:space="preserve"><value>このビューを覚えました。End で戻ります。</value></data>
+  <data name="WorkingViewRecalled" xml:space="preserve"><value>覚えたビューに戻りました。</value></data>
+  <data name="WorkingViewNone" xml:space="preserve"><value>まだビューを覚えていません。Shift+End でこのビューを覚えます。</value></data>
+  <data name="WorkingViewNoView" xml:space="preserve"><value>覚えられる 3D ビューがありません。</value></data>
+  <data name="InvertSelection" xml:space="preserve"><value>選択を反転</value></data>
+  <data name="InvertSelectionHint" xml:space="preserve"><value>選択されていない表示中のボディを選択し、選択中のものを解除します</value></data>
+  <data name="HintSteps" xml:space="preserve"><value>ステップ</value></data>
 </root>

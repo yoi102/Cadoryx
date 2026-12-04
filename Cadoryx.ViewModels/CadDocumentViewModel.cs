@@ -401,6 +401,29 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     /// <summary>Turns the active view about its target by a step, in degrees about the vertical and about the view's horizontal.</summary>
     public void OrbitView(double yawDegrees,double pitchDegrees)=>ViewRequested?.Invoke(this,new CadViewRequest.Orbit(yawDegrees,pitchDegrees));
+    /// <summary>Turns the picture of the active view about its line of sight; a positive angle turns it counter-clockwise.</summary>
+    public void RollView(double degrees)=>ViewRequested?.Invoke(this,new CadViewRequest.Roll(degrees));
+    /// <summary>Moves the camera of the active view sideways and up by parts of the height of what it shows.</summary>
+    public void PanView(double right,double up)=>ViewRequested?.Invoke(this,new CadViewRequest.Pan(right,up));
+    private Cadoryx.Rendering.CadCamera? workingView;
+    /// <summary>A view is remembered for <see cref="RecallWorkingView"/>.</summary>
+    public bool HasWorkingView=>workingView is not null;
+    /// <summary>
+    /// Remembers the active view as it is now (2026-12-04, FreeCAD's "Store working view"): one view a document, kept until the
+    /// document is closed and not saved with it. False when no view could tell its camera.
+    /// </summary>
+    public bool StoreWorkingView()
+    {
+        var capture=new CadViewRequest.Capture();ViewRequested?.Invoke(this,capture);
+        if(capture.Camera is null)return false;
+        workingView=capture.Camera;OnPropertyChanged(nameof(HasWorkingView));return true;
+    }
+    /// <summary>Takes the active view back to the remembered one. False when none is remembered.</summary>
+    public bool RecallWorkingView()
+    {
+        if(workingView is null)return false;
+        ViewRequested?.Invoke(this,new CadViewRequest.Restore(workingView));return true;
+    }
     /// <summary>Arms the zoom window in every view; the first window dragged, or <see cref="EndZoomWindow"/>, ends it.</summary>
     public void BeginZoomWindow()
     {

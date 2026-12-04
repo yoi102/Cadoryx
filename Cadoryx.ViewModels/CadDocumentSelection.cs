@@ -17,14 +17,25 @@ public partial class CadDocumentViewModel
     }
 
     /// <summary>Ctrl+A: selects every visible body in every instance of the document.</summary>
-    public void SelectAllBodies()
+    public void SelectAllBodies()=>Selection.Replace(VisibleBodyTargets());
+    /// <summary>
+    /// Ctrl+I (2026-12-04, Blender's "Invert"): selects every visible body that is not selected and lets go of those that are.
+    /// With nothing selected it selects all; with all selected, nothing.
+    /// </summary>
+    public void InvertBodySelection()
+    {
+        var selected=Selection.Items.Select(item=>(item.Path,item.BodyId)).ToHashSet();
+        Selection.Replace(VisibleBodyTargets().Where(target=>!selected.Contains((target.Path,target.BodyId))));
+    }
+    // Every visible body in every instance of the document.
+    private IEnumerable<SelectionTarget> VisibleBodyTargets()
     {
         var snapshot=Session.Snapshot;
-        Selection.Replace(snapshot.EnumerateOccurrences()
+        return snapshot.EnumerateOccurrences()
             .Where(o=>snapshot.Definitions[o.DefinitionId] is PartDefinition)
             .SelectMany(o=>((PartDefinition)snapshot.Definitions[o.DefinitionId]).Bodies
                 .Select(id=>snapshot.Bodies[id]).Where(b=>b.IsVisible)
-                .Select(b=>new SelectionTarget(o.Path,b.Id,b.Geometry.Revision))));
+                .Select(b=>new SelectionTarget(o.Path,b.Id,b.Geometry.Revision)));
     }
 }
 

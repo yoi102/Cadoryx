@@ -67,6 +67,37 @@ public static class CadCameraMoves
         return camera with{Eye=camera.Target+back,Up=up.Normalized()};
     }
 
+    /// <summary>
+    /// Turns the picture about the line of sight (2026-12-04, FreeCAD's "Rotate left" and "Rotate right"): a positive angle
+    /// turns what is seen counter-clockwise. The eye, the target and the scale stay.
+    /// </summary>
+    public static CadCamera Roll(CadCamera camera,double degrees)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if(!double.IsFinite(degrees))throw new ArgumentOutOfRangeException(nameof(degrees));
+        var back=camera.Eye-camera.Target;
+        if(back.Length<=0||degrees==0)return camera;
+        // The picture turns one way when the camera's own up turns the other way about the axis that points at the eye.
+        return camera with{Up=Rotate(camera.Up,back.Normalized(),-degrees).Normalized()};
+    }
+
+    /// <summary>
+    /// Moves the camera sideways and up by parts of the height of what it shows (2026-12-04, Blender's Ctrl+keypad 4, 6, 8, 2):
+    /// (0.5, 0) brings what was at the right-hand edge of a square view to its centre. The direction of sight and the scale stay.
+    /// </summary>
+    public static CadCamera Pan(CadCamera camera,double right,double up)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if(!double.IsFinite(right)||!double.IsFinite(up))throw new ArgumentOutOfRangeException(nameof(right));
+        var back=camera.Eye-camera.Target;double distance=back.Length;
+        if(distance<=0||right==0&&up==0)return camera;
+        var sideways=camera.Up.Cross(back);
+        if(sideways.Length<=0)return camera;
+        double height=camera.Perspective?2*distance*Math.Tan(camera.FieldOfViewY*Math.PI/360):camera.Scale;
+        var shift=sideways.Normalized()*(right*height)+camera.Up.Normalized()*(up*height);
+        return camera with{Eye=camera.Eye+shift,Target=camera.Target+shift};
+    }
+
     // Rodrigues' rotation of a vector about a unit axis.
     private static Vector3d Rotate(Vector3d vector,Vector3d axis,double degrees)
     {

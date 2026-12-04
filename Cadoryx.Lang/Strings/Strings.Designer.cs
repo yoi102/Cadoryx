@@ -5804,5 +5804,17 @@ namespace Cadoryx.Lang.Strings {
         public static string StartPageNavigationChange => ResourceManager.GetString("StartPageNavigationChange", resourceCulture)!;
         public static string ShowStartPage => ResourceManager.GetString("ShowStartPage", resourceCulture)!;
         public static string ShowStartPageHint => ResourceManager.GetString("ShowStartPageHint", resourceCulture)!;
+        public static string ViewOpposite => ResourceManager.GetString("ViewOpposite", resourceCulture)!;
+        public static string ViewRollLeft => ResourceManager.GetString("ViewRollLeft", resourceCulture)!;
+        public static string ViewRollRight => ResourceManager.GetString("ViewRollRight", resourceCulture)!;
+        public static string WorkingViewStore => ResourceManager.GetString("WorkingViewStore", resourceCulture)!;
+        public static string WorkingViewRecall => ResourceManager.GetString("WorkingViewRecall", resourceCulture)!;
+        public static string WorkingViewStored => ResourceManager.GetString("WorkingViewStored", resourceCulture)!;
+        public static string WorkingViewRecalled => ResourceManager.GetString("WorkingViewRecalled", resourceCulture)!;
+        public static string WorkingViewNone => ResourceManager.GetString("WorkingViewNone", resourceCulture)!;
+        public static string WorkingViewNoView => ResourceManager.GetString("WorkingViewNoView", resourceCulture)!;
+        public static string InvertSelection => ResourceManager.GetString("InvertSelection", resourceCulture)!;
+        public static string InvertSelectionHint => ResourceManager.GetString("InvertSelectionHint", resourceCulture)!;
+        public static string HintSteps => ResourceManager.GetString("HintSteps", resourceCulture)!;
     }
 }

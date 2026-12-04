@@ -41,7 +41,7 @@ public sealed partial class MainWindowAttachmentFailureTests
 
         // A move or a turn steered from the keyboard has the keys and the buttons to itself: its own keys, and the wheel.
         int before=changes;doc.ReportKeyedTransform(true);Assert.True(doc.IsKeyedTransform);Assert.Equal(before+1,changes);
-        Assert.Equal(Shown([new("X Y Z",Strings.HintChooseAxis),new("0–9",Strings.HintTypeAmount),new("Enter",Strings.HintConfirm),new("Esc",Strings.HintCancel),
+        Assert.Equal(Shown([new("X Y Z",Strings.HintChooseAxis),new("0–9",Strings.HintTypeAmount),new("Ctrl",Strings.HintSteps),new("Enter",Strings.HintConfirm),new("Esc",Strings.HintCancel),
             new(Strings.HintWheel,Strings.HintZoom)]),Shown(f.Main.InputHints));
         doc.ReportKeyedTransform(true);Assert.Equal(before+1,changes);
         doc.ReportKeyedTransform(false);Assert.Equal(before+2,changes);Assert.Equal(new InputHint(left,Strings.HintSelect),f.Main.InputHints[0]);

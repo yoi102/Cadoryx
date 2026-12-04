@@ -63,7 +63,8 @@ public sealed class KeyedTransformInput(KeyedTransformKind kind)
             case 0x08:
                 if(Text.Length==0)return KeyedTransformStep.None;
                 Text=Text[..^1];return KeyedTransformStep.Changed;
-            case 0x0D:return CanConfirm?KeyedTransformStep.Confirm:KeyedTransformStep.Cancel;
+            // Enter, and Space as in Blender.
+            case 0x0D or 0x20:return CanConfirm?KeyedTransformStep.Confirm:KeyedTransformStep.Cancel;
             case 0x1B:return KeyedTransformStep.Cancel;
             default:return KeyedTransformStep.None;
         }

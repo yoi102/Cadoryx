@@ -46,6 +46,7 @@
         <KeyBinding Key="Oem3" Modifiers="Control" Command="{Binding ShowCommandLineCommand}" />
         <KeyBinding Key="A" Modifiers="Control+Shift" Command="{Binding ShowAiAssistantCommand}" />
         <KeyBinding Key="A" Modifiers="Control" Command="{Binding SelectAllCommand}" />
+        <KeyBinding Key="I" Modifiers="Control" Command="{Binding InvertSelectionCommand}" />
         <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyBodiesCommand}" />
         <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteBodiesCommand}" />
         <!-- Standard views, numbered as in SolidWorks; Fit all is F in the viewport. -->

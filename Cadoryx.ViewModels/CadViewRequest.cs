@@ -11,6 +11,14 @@ public abstract record CadViewRequest
     public sealed record Zoom(double Factor):CadViewRequest;
     /// <summary>Turn about the target by a step (degrees about the vertical, then about the view's horizontal).</summary>
     public sealed record Orbit(double YawDegrees,double PitchDegrees):CadViewRequest;
+    /// <summary>Turn the picture about the line of sight; a positive angle turns it counter-clockwise.</summary>
+    public sealed record Roll(double Degrees):CadViewRequest;
+    /// <summary>Move the camera sideways and up by parts of the height of what it shows.</summary>
+    public sealed record Pan(double Right,double Up):CadViewRequest;
+    /// <summary>Tell the camera of the view used last; that view sets <see cref="Camera"/>.</summary>
+    public sealed record Capture:CadViewRequest {public Cadoryx.Rendering.CadCamera? Camera {get;set;}}
+    /// <summary>Go to a camera told before.</summary>
+    public sealed record Restore(Cadoryx.Rendering.CadCamera Camera):CadViewRequest;
     /// <summary>Arm (true) or end (false) the zoom window: the next left drag frames what it surrounds.</summary>
     public sealed record ZoomWindow(bool Armed):CadViewRequest;
     /// <summary>Parallel (false) or perspective (true) projection.</summary>

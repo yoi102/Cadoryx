@@ -61,7 +61,13 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// keypad's keys reach the view as every Ctrl combination does.
     /// </summary>
     internal static bool IsViewKey(int key,int modifiers)=>
-        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34)||IsVisibilityKey(key,modifiers)||IsTransformKey(key,modifiers);
+        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34)||IsVisibilityKey(key,modifiers)||IsTransformKey(key,modifiers)||
+        IsViewTurnKey(key,modifiers);
+    /// <summary>
+    /// Shift+Left and Shift+Right turn the picture by a quarter, End goes back to the remembered view and Shift+End remembers it, as in
+    /// FreeCAD (2026-12-04).
+    /// </summary>
+    internal static bool IsViewTurnKey(int key,int modifiers)=>modifiers==1&&key is 0x25 or 0x27 or 0x23||modifiers==0&&key==0x23;
     /// <summary>
     /// The keys of a move or a turn steered from the keyboard (2026-12-04, as Blender's): G and R start one; X, Y and Z choose its
     /// axis; the digits, the point, the minus sign and Backspace type its amount. Outside one, the view gives the digits and the

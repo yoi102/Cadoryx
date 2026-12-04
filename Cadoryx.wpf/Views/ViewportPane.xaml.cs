@@ -867,6 +867,11 @@ public partial class ViewportPane
                 break;
             case CadViewRequest.Zoom zoom when IsActive:StartCameraAnimation(CadCameraMoves.Zoom(MoveBase(viewport),zoom.Factor));break;
             case CadViewRequest.Orbit orbit when IsActive:StartCameraAnimation(CadCameraMoves.Orbit(MoveBase(viewport),orbit.YawDegrees,orbit.PitchDegrees));break;
+            case CadViewRequest.Roll roll when IsActive:StartCameraAnimation(CadCameraMoves.Roll(MoveBase(viewport),roll.Degrees));break;
+            case CadViewRequest.Pan pan when IsActive:StartCameraAnimation(CadCameraMoves.Pan(MoveBase(viewport),pan.Right,pan.Up));break;
+            // The view as it will stand once a move in progress has ended.
+            case CadViewRequest.Capture capture when IsActive&&capture.Camera is null:capture.Camera=MoveBase(viewport);break;
+            case CadViewRequest.Restore restore when IsActive:StartCameraAnimation(restore.Camera);break;
             case CadViewRequest.SaveImage save when IsActive&&!save.Done:SaveViewPicture(viewport,save.Path);save.Done=true;break;
             case CadViewRequest.CopyImage copy when IsActive&&!copy.Done:CopyViewPicture(viewport);copy.Done=true;break;
         }
@@ -1302,10 +1307,20 @@ public partial class ViewportPane
             if(keyed is not null){keyed=null;document?.ReportKeyedTransform(false);} // The viewport failed or is gone.
         }
     }
-    // The mouse gives the amount, to a thousandth of a mm or of a degree (what the status bar shows), until one is typed.
-    private void OnKeyedTransformFollowed(object? sender,double amount)
+    /// <summary>With Ctrl held the mouse turns a keyed transform by steps of this angle (degrees), as Blender's does.</summary>
+    internal const double KeyedTurnStepDegrees=5;
+    // The mouse gives the amount until one is typed: to a thousandth of a mm or of a degree (what the status bar shows), or, with
+    // Ctrl held, in steps (2026-12-04, as Blender's Ctrl): the document's grid spacing along an axis, 5 degrees about one.
+    private void OnKeyedTransformFollowed(object? sender,(double Amount,int Modifiers) followed)
     {
-        if(keyed is {} input&&input.Follow(Math.Round(amount,3)))ApplyKeyed(input);
+        if(keyed is not {} input)return;
+        double amount=followed.Amount;
+        if((followed.Modifiers&2)!=0)
+        {
+            double step=input.Kind==KeyedTransformKind.Turn?KeyedTurnStepDegrees:document?.GridSpacingMm??1;
+            amount=Math.Round(amount/step)*step;
+        }
+        if(input.Follow(Math.Round(amount,3)))ApplyKeyed(input);
     }
     private void OnKeyedTransformClicked(object? sender,EventArgs e)=>FinishKeyed(true);
     // Ended by its keys or its click, or by something else: a new scene, another selection, the keyboard gone to another window.
@@ -1324,6 +1339,8 @@ public partial class ViewportPane
     }
     /// <summary>One press of the numeric keypad's 4, 6, 8 or 2 turns the view by this angle (degrees), as Blender's does.</summary>
     internal const double OrbitStepDegrees=15;
+    /// <summary>One press of Ctrl with the keypad's 4, 6, 8 or 2 moves the view by this part of its height.</summary>
+    internal const double PanStep=0.125;
     /// <summary>
     /// The view keys of the 3D view (2026-12-04, as Blender's numeric keypad and FreeCAD's draw style keys): keypad 1, 3, 7
     /// front, right and top, with Ctrl the opposite side; 0 axonometric; 5 parallel or perspective; 4, 6, 8, 2 turn by a step;
@@ -1347,12 +1364,28 @@ public partial class ViewportPane
             }
         // G moves and R turns what the move gizmo stands on, steered from the keyboard (Blender's keys).
         if(plain&&shortcut.Key is 0x47 or 0x52){StartKeyedTransform(shortcut.Key==0x47?KeyedTransformKind.Move:KeyedTransformKind.Turn);return true;}
+        // Shift+Left and Shift+Right turn the picture by a quarter and Shift+End remembers the view (FreeCAD's keys).
+        if(shortcut.Modifiers==1)
+            switch(shortcut.Key)
+            {
+                case 0x25:return Run(main.RollViewCommand,"Left");
+                case 0x27:return Run(main.RollViewCommand,"Right");
+                case 0x23:return Run(main.StoreViewCommand);
+            }
         if(!plain&&!control)return false;
         switch(shortcut.Key)
         {
             case 0x61:return Run(main.SetViewCommand,control?"Back":"Front");
             case 0x63:return Run(main.SetViewCommand,control?"Left":"Right");
             case 0x67:return Run(main.SetViewCommand,control?"Bottom":"Top");
+            // The keypad's 9 looks from the opposite side; Ctrl with 4, 6, 8, 2 moves the view by a step (Blender's keys).
+            case 0x69 when plain:return Run(main.OppositeViewCommand);
+            case 0x64 when control:vm.PanView(-PanStep,0);return true;
+            case 0x66 when control:vm.PanView(PanStep,0);return true;
+            case 0x68 when control:vm.PanView(0,PanStep);return true;
+            case 0x62 when control:vm.PanView(0,-PanStep);return true;
+            // End goes back to the remembered view (FreeCAD's key).
+            case 0x23 when plain:return Run(main.RecallViewCommand);
         }
         if(!plain)return false;
         switch(shortcut.Key)

@@ -272,12 +272,15 @@ public sealed class RibbonLayoutTests
         Assert.Equal("{Binding ActiveDocument.IsPerspective,Mode=OneWay,FallbackValue=False}",(string?)toggle.Attribute("IsChecked"));
     }
 
-    /// <summary>The axonometric menu offers the four upper corners, each by the view command with its direction.</summary>
+    /// <summary>
+    /// The axonometric menu offers the four upper corners first, each by the view command with its direction (its later entries, the
+    /// opposite side, the quarter turns and the remembered view, are checked in ViewerReferenceXamlTests).
+    /// </summary>
     [Fact]
     public void TheAxonometricMenuOffersTheFourUpperCorners()
     {
         var button=Assert.Single(Ribbon().Descendants(Presentation+"Button"),b=>(string?)b.Attribute(XName.Get("AutomationProperties.AutomationId"))=="AxonometricMenuButton");
-        var items=button.Descendants(Presentation+"MenuItem").Select(i=>((string?)i.Attribute("Command"),(string?)i.Attribute("CommandParameter"),(string?)i.Attribute("Header"))).ToList();
+        var items=button.Descendants(Presentation+"MenuItem").Take(4).Select(i=>((string?)i.Attribute("Command"),(string?)i.Attribute("CommandParameter"),(string?)i.Attribute("Header"))).ToList();
         Assert.Equal(new[]{"Axonometric","AxonometricFrontLeft","AxonometricBackRight","AxonometricBackLeft"},items.Select(i=>i.Item2));
         Assert.All(items,i=>Assert.Equal("{Binding SetViewCommand}",i.Item1));
         Assert.Equal(new[]{"AxonometricFrontRight","AxonometricFrontLeft","AxonometricBackRight","AxonometricBackLeft"}.Select(k=>"{I18N {x:Static r:LangKeys."+k+"}}"),items.Select(i=>i.Item3));
