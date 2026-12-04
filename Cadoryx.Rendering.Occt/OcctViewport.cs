@@ -197,6 +197,7 @@ public sealed partial class OcctViewport : ICadViewport
         if((bottomArgb&0xFF000000u)!=0xFF000000u)throw new ArgumentOutOfRangeException(nameof(bottomArgb));
         backgroundTop=ToViewerColor(topArgb);backgroundBottom=ToViewerColor(bottomArgb);
         viewer.SetBackgroundGradient(backgroundTop,backgroundBottom);
+        if(ground is not null)RebuildGround(); // The ground's colour follows the background.
         // The hidden line display paints the faces in the background's colour: they follow it.
         if(mode==CadDisplayMode.HiddenLine)
             foreach(var (key,e) in entries)ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),mode);
@@ -526,16 +527,7 @@ public sealed partial class OcctViewport : ICadViewport
             viewer.SetProjection(ViewerProjection.Axonometric);
             viewer.ShowTrihedron(ViewerTrihedronPosition.LeftLower,new(0.9,0.9,0.9),0.08);
             viewer.Rendering.SetProfile(new ViewerRenderProfile{Shading=ViewerShading.Phong});
-            // The key light follows the camera and comes from the upper left of it, about 33° off the line of sight
-            // (2026-12-03). It came from the upper right and mostly from above, so in the usual axonometric view the
-            // front faces took 6 % of it and showed almost black. Now the top, front and right faces read light, middle
-            // and dark, as on the view cube, and a face seen straight on shows its own colour: a light closer to the line
-            // of sight lit such a face white with the default material's strong highlight.
-            // Measured on this pipeline: with Phong shading a directional light's Intensity is not used, only its
-            // colour, so the key light is dimmed by its colour; the ambient light's Intensity is used.
-            viewer.Rendering.ReplaceLightRig([
-                new(ViewerLightKind.Ambient,new(1,1,1)){Intensity=1.2},
-                new(ViewerLightKind.Directional,new(0.8,0.8,0.8)){Direction=new(0.2,-0.5,-0.843),Intensity=1,Headlight=true}]);
+            ApplyLightRig();
         }
         catch{viewer?.Dispose();throw;}
     }
@@ -581,7 +573,7 @@ public sealed partial class OcctViewport : ICadViewport
         }
         foreach(var (key,entry) in entries)if(!staged.TryGetValue(key,out var replacement)||!ReferenceEquals(entry,replacement))entry.Presentation.Dispose();
         entries.Clear();foreach(var pair in staged)entries.Add(pair.Key,pair.Value);
-        SetMaterialSceneProfile(scene);PruneGeometry();SetDimensions(scene);viewer.Redraw();CacheGraphicsState();
+        SetMaterialSceneProfile(scene);PruneGeometry();SetDimensions(scene);RebuildGround();viewer.Redraw();CacheGraphicsState();
     }
     /// <summary>Starts an initial large scene on the owning UI thread. Later batches may yield to input and paint.</summary>
     public void BeginProgressiveScene(CadScene scene)
@@ -630,7 +622,7 @@ public sealed partial class OcctViewport : ICadViewport
         ObjectDisposedException.ThrowIf(disposed,this);
         if(progressiveScene is not {} scene||progressiveCount!=scene.Items.Length)
             throw new InvalidOperationException("The progressive scene is incomplete.");
-        try{SetDimensions(scene);viewer.Redraw();CacheGraphicsState();progressiveScene=null;progressiveCount=0;progressiveOriginalMaterialProfile=null;}
+        try{SetDimensions(scene);RebuildGround();viewer.Redraw();CacheGraphicsState();progressiveScene=null;progressiveCount=0;progressiveOriginalMaterialProfile=null;}
         catch(Exception failure){AbortAfterFailure(failure);throw;}
     }
     public void AbortProgressiveScene()
@@ -640,7 +632,7 @@ public sealed partial class OcctViewport : ICadViewport
         Exception? failure=null;
         foreach(var entry in entries.Values)DisposeOwnedResource(entry.Presentation,ref failure);
         entries.Clear();
-        RunCleanup(PruneGeometry,ref failure);RunCleanup(ClearDimensions,ref failure);
+        RunCleanup(PruneGeometry,ref failure);RunCleanup(ClearDimensions,ref failure);RunCleanup(ClearGround,ref failure);
         var materialProfile=progressiveOriginalMaterialProfile;progressiveOriginalMaterialProfile=null;
         if(!disposed)
         {
@@ -752,6 +744,7 @@ public sealed partial class OcctViewport : ICadViewport
     {
         CancelSelectionRectangleGesture();
         workGrid?.Dispose();workGrid=null;
+        ClearGround(); // Fitting all fits the model, not the ground under it.
         foreach(var presentation in originPresentations)presentation?.Dispose();originPresentations.Clear();
         constructionGhost?.Dispose();constructionGhost=null;
         var visible=entries.Values.Select(e=>e.Item).ToArray();
@@ -762,7 +755,7 @@ public sealed partial class OcctViewport : ICadViewport
                 RestoreCamera(SceneEnvelope.FitVisible(CaptureCamera(),visible));
         }
         else viewer.FitAll();
-        ShowWorkGrid();ShowOriginAxes();RefreshWorkGridScale();
+        ShowWorkGrid();ShowOriginAxes();RefreshWorkGridScale();RebuildGround();if(ground is not null)viewer.Redraw();
         if(hasUnbounded)viewer.Redraw();
         RefreshHandlesForCamera();CacheGraphicsState();
     }
@@ -868,6 +861,8 @@ public sealed partial class OcctViewport : ICadViewport
                 foreach(var resource in entries.Values.Select(e=>e.Geometry).Distinct())
                     resource.RestoreSharedSourceStyles();
             viewer.Redraw();mode=displayMode;
+            // The ground belongs to the shaded display.
+            if(visualEffects.Ground){RebuildGround();viewer.Redraw();}
         }
         catch(Exception failure)
         {
@@ -1218,6 +1213,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(AbortProgressiveScene,ref failure);RunCleanup(ClearDimensions,ref failure);
         progressiveOriginalMaterialProfile=null;
         foreach(var plane in clipPlanes)DisposeOwnedResource(plane,ref failure);clipPlanes.Clear();appliedSectionCaps.Clear();
+        RunCleanup(ClearGround,ref failure);
         RunCleanup(ClearSectionOverlays,ref failure);RunCleanup(ClearSectionGizmo,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
         RunCleanup(ClearControlPointOverlays,ref failure);

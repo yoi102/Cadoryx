@@ -781,6 +781,11 @@ public partial class ViewportPane
             CadoryxNavigationStyle.Blender=>CadNavigationStyle.Blender,CadoryxNavigationStyle.SolidWorks=>CadNavigationStyle.SolidWorks,
             CadoryxNavigationStyle.FreeCad=>CadNavigationStyle.FreeCad,_=>CadNavigationStyle.Cadoryx
         };
+        // The key light, its shadows and the ground (2026-12-04): the same in every view.
+        viewport.SetVisualEffects(new(settings.Viewport.Lighting switch
+        {
+            CadoryxLighting.SunLeft=>CadLighting.SunLeft,CadoryxLighting.SunRight=>CadLighting.SunRight,CadoryxLighting.SunTop=>CadLighting.SunTop,_=>CadLighting.Headlight
+        },settings.Viewport.ShowShadows,settings.Viewport.ShowGround));
     }
     // A double click with the middle button fits all, in every navigation style (as SolidWorks and FreeCAD do).
     private void OnMiddleDoubleClicked(object? sender,EventArgs e)

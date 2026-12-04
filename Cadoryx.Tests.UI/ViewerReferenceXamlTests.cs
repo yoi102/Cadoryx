@@ -73,4 +73,26 @@ public sealed class ViewerReferenceXamlTests
         Assert.Equal("OnKeyedMenuClicked",(string?)item.Attribute("Click"));
         Assert.True(items.IndexOf(item)>items.FindIndex(m=>(string?)m.Attribute("Tag")=="GizmoScale"));
     }
+
+    /// <summary>Fifth batch: the display group opens the menu of the visual effects, two switches and the four lights.</summary>
+    [Fact]
+    public void TheDisplayGroupOffersShadowsTheGroundAndTheLights()
+    {
+        var ribbon=Xaml(Path.Combine("Views","MainRibbonView.xaml"));
+        var button=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="VisualEffectsMenuButton");
+        // It opens its menu and runs no command of its own; it sits in the display group, after the X-ray display.
+        Assert.Null(button.Attribute("Command"));Assert.Equal("OnMeasureMenuClicked",(string?)button.Attribute("Click"));
+        Assert.Equal("{I18N {x:Static r:LangKeys.VisualEffectsHint}}",(string?)button.Attribute("ToolTip"));
+        Assert.Contains(button.ElementsBeforeSelf(Presentation+"CheckBox"),c=>Id(c)=="DisplayXRay");
+        var items=button.Descendants(Presentation+"MenuItem").ToList();
+        Assert.Equal(new[]{"{Binding ToggleShadowsCommand}","{Binding ToggleGroundCommand}","{Binding SetLightingCommand}","{Binding SetLightingCommand}",
+            "{Binding SetLightingCommand}","{Binding SetLightingCommand}"},items.Select(i=>(string?)i.Attribute("Command")));
+        Assert.Equal(new[]{"ShowShadows","ShowGround","LightingHeadlight","LightingSunLeft","LightingSunRight","LightingSunTop"},
+            items.Select(i=>((string?)i.Attribute("Header"))!.Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}')));
+        Assert.Equal(new[]{"Headlight","SunLeft","SunRight","SunTop"},items.Skip(2).Select(i=>(string?)i.Attribute("CommandParameter")));
+        // Every entry shows its state and only reads it: the commands change the settings.
+        Assert.All(items,i=>{Assert.Equal("True",(string?)i.Attribute("IsCheckable"));Assert.Contains("Mode=OneWay",(string?)i.Attribute("IsChecked"));});
+        Assert.Equal("{Binding ShowShadows,Mode=OneWay}",(string?)items[0].Attribute("IsChecked"));Assert.Equal("{Binding ShowGround,Mode=OneWay}",(string?)items[1].Attribute("IsChecked"));
+        Assert.All(items.Skip(2),i=>Assert.EndsWith("ConverterParameter="+(string?)i.Attribute("CommandParameter")+"}",(string?)i.Attribute("IsChecked")));
+    }
 }

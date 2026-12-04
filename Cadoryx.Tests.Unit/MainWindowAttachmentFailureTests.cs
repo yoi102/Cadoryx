@@ -231,6 +231,8 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal Func<string?> MarkupOpenPath=()=>null;
         internal CadoryxApplicationSettings? SettingsOffered;
         internal Action<CadoryxApplicationSettings>? SettingsApply;
+        /// <summary>How often the application's settings were written.</summary>
+        internal int SettingsSaves;
         internal string PathFor(string name)=>files.PathFor(name);
         private object? activeDockable;
         private readonly TestFiles files = new();
@@ -311,7 +313,7 @@ public sealed partial class MainWindowAttachmentFailureTests
             });
             Main = new(dock, null!,
                 Proxy<IApplicationCultureService>((_, _) => null), Proxy<IApplicationThemeService>((_, _) => null),
-                Proxy<IApplicationSettingsStore>((m, _) => m.Name == "Load" ? settings ?? new CadoryxApplicationSettings() : null),
+                Proxy<IApplicationSettingsStore>((m, _) => { if (m.Name == "Save") SettingsSaves++; return m.Name == "Load" ? settings ?? new CadoryxApplicationSettings() : null; }),
                 dialogs, Workspace, Kernel, Assets, importer, storage, fileDialogs, Log, notifications,
                 new DocumentRecoveryService(Unused<IRecoveryStore>()), Unused<IRecoveryStore>(), Unused<IRecoveryDialogService>(),
                 Unused<IDocumentResourcesDialogService>(), Unused<ISketchEditorHost>(), null!, Unused<ILocalFeatureHost>(),

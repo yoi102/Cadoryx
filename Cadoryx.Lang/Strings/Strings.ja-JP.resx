@@ -5644,4 +5644,19 @@
   <data name="HintConfirm" xml:space="preserve"><value>確定</value></data>
   <data name="HintMove" xml:space="preserve"><value>移動</value></data>
   <data name="HintTurn" xml:space="preserve"><value>回転</value></data>
+  <data name="VisualEffects" xml:space="preserve"><value>視覚効果</value></data>
+  <data name="VisualEffectsHint" xml:space="preserve"><value>影、モデルの下の地面、光の向き</value></data>
+  <data name="ShowShadows" xml:space="preserve"><value>影</value></data>
+  <data name="ShowGround" xml:space="preserve"><value>地面</value></data>
+  <data name="LightingHeadlight" xml:space="preserve"><value>視線に合わせた光</value></data>
+  <data name="LightingSunLeft" xml:space="preserve"><value>左前上からの光</value></data>
+  <data name="LightingSunRight" xml:space="preserve"><value>右前上からの光</value></data>
+  <data name="LightingSunTop" xml:space="preserve"><value>真上からの光</value></data>
+  <data name="ShadowsOnStatus" xml:space="preserve"><value>影を表示しました。</value></data>
+  <data name="ShadowsOnWithSunStatus" xml:space="preserve"><value>影を表示しました。光は左前上からに変更しました（視線に合わせた光では影が見えません）。</value></data>
+  <data name="ShadowsOffStatus" xml:space="preserve"><value>影を非表示にしました。</value></data>
+  <data name="GroundOnStatus" xml:space="preserve"><value>地面を表示しました（シェーディング表示のみ）。</value></data>
+  <data name="GroundOffStatus" xml:space="preserve"><value>地面を非表示にしました。</value></data>
+  <data name="LightingStatusFormat" xml:space="preserve"><value>照明：{0}。</value></data>
+  <data name="LightingNoShadowsStatusFormat" xml:space="preserve"><value>照明：{0}。影は非表示にしました（この光では影が見えません）。</value></data>
 </root>

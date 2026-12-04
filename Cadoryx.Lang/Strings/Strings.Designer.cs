@@ -5779,5 +5779,20 @@ namespace Cadoryx.Lang.Strings {
         public static string HintConfirm => ResourceManager.GetString("HintConfirm", resourceCulture)!;
         public static string HintMove => ResourceManager.GetString("HintMove", resourceCulture)!;
         public static string HintTurn => ResourceManager.GetString("HintTurn", resourceCulture)!;
+        public static string VisualEffects => ResourceManager.GetString("VisualEffects", resourceCulture)!;
+        public static string VisualEffectsHint => ResourceManager.GetString("VisualEffectsHint", resourceCulture)!;
+        public static string ShowShadows => ResourceManager.GetString("ShowShadows", resourceCulture)!;
+        public static string ShowGround => ResourceManager.GetString("ShowGround", resourceCulture)!;
+        public static string LightingHeadlight => ResourceManager.GetString("LightingHeadlight", resourceCulture)!;
+        public static string LightingSunLeft => ResourceManager.GetString("LightingSunLeft", resourceCulture)!;
+        public static string LightingSunRight => ResourceManager.GetString("LightingSunRight", resourceCulture)!;
+        public static string LightingSunTop => ResourceManager.GetString("LightingSunTop", resourceCulture)!;
+        public static string ShadowsOnStatus => ResourceManager.GetString("ShadowsOnStatus", resourceCulture)!;
+        public static string ShadowsOnWithSunStatus => ResourceManager.GetString("ShadowsOnWithSunStatus", resourceCulture)!;
+        public static string ShadowsOffStatus => ResourceManager.GetString("ShadowsOffStatus", resourceCulture)!;
+        public static string GroundOnStatus => ResourceManager.GetString("GroundOnStatus", resourceCulture)!;
+        public static string GroundOffStatus => ResourceManager.GetString("GroundOffStatus", resourceCulture)!;
+        public static string LightingStatusFormat => ResourceManager.GetString("LightingStatusFormat", resourceCulture)!;
+        public static string LightingNoShadowsStatusFormat => ResourceManager.GetString("LightingNoShadowsStatusFormat", resourceCulture)!;
     }
 }

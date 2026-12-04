@@ -5666,4 +5666,19 @@
   <data name="HintConfirm" xml:space="preserve"><value>Confirm</value></data>
   <data name="HintMove" xml:space="preserve"><value>Move</value></data>
   <data name="HintTurn" xml:space="preserve"><value>Turn</value></data>
+  <data name="VisualEffects" xml:space="preserve"><value>Effects</value></data>
+  <data name="VisualEffectsHint" xml:space="preserve"><value>Shadows, a ground under the model, and where the light comes from</value></data>
+  <data name="ShowShadows" xml:space="preserve"><value>Shadows</value></data>
+  <data name="ShowGround" xml:space="preserve"><value>Ground</value></data>
+  <data name="LightingHeadlight" xml:space="preserve"><value>Light with the view</value></data>
+  <data name="LightingSunLeft" xml:space="preserve"><value>Light from the left front</value></data>
+  <data name="LightingSunRight" xml:space="preserve"><value>Light from the right front</value></data>
+  <data name="LightingSunTop" xml:space="preserve"><value>Light from above</value></data>
+  <data name="ShadowsOnStatus" xml:space="preserve"><value>Shadows are on.</value></data>
+  <data name="ShadowsOnWithSunStatus" xml:space="preserve"><value>Shadows are on; the light now comes from the left front (a light that follows the view casts no shadow that can be seen).</value></data>
+  <data name="ShadowsOffStatus" xml:space="preserve"><value>Shadows are off.</value></data>
+  <data name="GroundOnStatus" xml:space="preserve"><value>The ground is shown (in the shaded display).</value></data>
+  <data name="GroundOffStatus" xml:space="preserve"><value>The ground is hidden.</value></data>
+  <data name="LightingStatusFormat" xml:space="preserve"><value>Lighting: {0}.</value></data>
+  <data name="LightingNoShadowsStatusFormat" xml:space="preserve"><value>Lighting: {0}; shadows are off (this light casts none that can be seen).</value></data>
 </root>

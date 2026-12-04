@@ -764,3 +764,22 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口：`TheViewportMovesAndTurnsItsGizmoTargetByAnAxisAndAnAmount`（真实视口：没有手柄不能开始；沿 X 25 mm 后实体和手柄的位置；鼠标沿轴移动给出的数值与屏幕位置一致；滚轮缩放后不跳变；进行中右键拖动不改变相机；左键只报告、不选择；确认后按手柄拖动的方式报告；转 90° 后的姿态、取消后复原；数值为 0 不报告；取消输入和撤走手柄都会结束它，鼠标捕获结束不会）；`GAndRWithAnAxisAndATypedAmountMoveAndTurnTheSelectedBodyExactly`（主窗口，按键经窗口消息送入：没有选中时的说明；网格吸附 100 mm 时输入 12.5 仍然移动 12.5 mm；`R` `Z` `90` 后实体的 X 轴指向 Y；Esc 取消后文档不变、选择保留；中键不结束；右键取消且不弹菜单；鼠标给数值、单击确认后的位置与状态栏数值一致且选择不变；菜单项开始同样的操作；换选择会结束它）。
 
 验证（第四批，Debug，同一构建目录，各 0 警告 0 错误）：单元 1220、UI 351、窗口 113（全量）全过；集成跑了手柄、视口、实例、设置、移动相关的 432 项（431 项通过，1 项是原有的跳过：FreeCAD CAM 对照）。没有在用户的真实界面里按过键：键盘焦点从右键菜单回到三维视图这一步（菜单项开始后接着按 X）只有代码，窗口测试里是直接触发菜单项，没有经过真实的菜单关闭过程。
+
+#### 第五批：视觉效果
+
+| 项目 | 原来 | 现在 |
+|---|---|---|
+| 阴影 | 没有 | “视图 → 显示 → 视觉效果”菜单的“阴影”：固定方向的主光投出阴影（OCCT 的阴影贴图，只支持平行光；贴图 2048，在创建视图前设进查看器的默认渲染参数），落在模型自己和地面上 |
+| 地面 | 没有 | 同一菜单的“地面”：模型正下方、紧贴最低点的水平矩形，比模型宽出“模型高度”和“较长边的四分之三”中较大的一圈（这几种光的阴影不会比模型高度更长），颜色比背景下方的颜色略浅。不能被选中，不被剖切面切，“适应全部”不把它算进去；只在着色显示下画 |
+| 光照方向 | 只有随视线的主光（2026-12-03 调过方向） | 同一菜单四选一：光随视线（默认，不变）、左前上方、右前上方、正上方。后三种的主光固定在模型空间，另有一盏弱的随视线的光给背光面补形状 |
+| 相互关系 | — | 光随视线时阴影落在物体背后看不到，所以此时打开阴影会把光照改成左前上方，选回光随视线会关掉阴影，状态栏都有说明 |
+| 保存在哪里 | — | 应用程序设置（`CadoryxViewportSettings.Lighting/ShowShadows/ShowGround`），对所有文档和视图生效，每次改动立即保存。设置窗口不显示这三项，打开再确定不会改它们 |
+
+实现：纯类型 `CadVisualEffects`（光照、阴影、地面；固定光的方向；地面的位置和大小）在 `Cadoryx.Rendering`；视口 `OcctViewport.VisualEffects.cs` 按它换灯光（`ViewerLightDefinition.CastShadows`）、建地面，场景、显示模式、背景变化和“适应全部”之后重新摆地面；主窗口 `ToggleShadowsCommand`、`ToggleGroundCommand`、`SetLightingCommand` 改设置并保存，视口面板在设置变化时应用。
+
+测试（第五批，都是新功能，没有修复前的对照）：
+- 单元 `MainWindowVisualEffectsTests`：`ShadowsTheGroundAndTheLightAreSettingsChangedFromTheRibbonAndSavedAtOnce`（三个命令改设置、保存次数、通知视图、状态栏文字；光照和阴影的相互关系；不认识的名字不改不写；同一选择再点一次仍然通知；设置窗口原样带回；设置文件里不认识的光照读成光随视线）；`TheGroundLiesUnderTheModelAndTheFixedLightsShineDownFromTheirSides`（固定光的方向是单位向量、向下、从前方来；阴影不比模型高；地面的中心、间隙和大小；非法包围盒没有地面）。
+- UI `ViewerReferenceXamlTests.TheDisplayGroupOffersShadowsTheGroundAndTheLights`（菜单按钮的位置、六个菜单项的命令、参数、文字和只读的勾选绑定）。
+- 窗口：`AFixedLightCastsTheModelsShadowOnTheGroundUnderIt`（真实视口，软件 OpenGL：地面的位置和大小；“适应全部”不受地面影响；地面在画面里、不被点到、点击不选中；固定光不开阴影时地面两处亮度相同，开阴影后阴影处比受光处暗，受光处亮度不变；光从另一侧来时该处变亮；光随视线时不投阴影且画面与只有地面时逐像素相同；线框、消隐、透视显示下没有地面，回到着色恢复；空场景没有地面；全部关闭后画面与最初逐像素相同）；`TheEffectsMenuOfTheRibbonChangesEveryViewAndIsSaved`（主窗口：启动时按保存的设置显示；菜单的文字和勾选；各项改动后的视口状态、状态栏文字和重新读出的设置文件；分屏的第二个视图同步；消隐显示下地面消失、着色恢复）。
+
+验证（第五批，Debug，同一构建目录，各 0 警告 0 错误）：单元 1222、UI 352、窗口 115（全量，含功能区三种语言 1280 px 宽度检查）全过。截图看过（`.local/evidence/viewer-reference-20261204/shots/`：`shadows-left.png`、`ground-headlight.png` 是裸视口，`main-window-shadows.png` 是主窗口视口，方块的阴影落在地面上，网格线在地面上可见，视图方块没有多余的阴影）。都是软件 OpenGL 下的结果；没有在用户的真实显卡和真实界面里看过，大模型下打开阴影后的帧率没有测。

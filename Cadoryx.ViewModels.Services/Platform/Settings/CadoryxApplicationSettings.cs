@@ -57,7 +57,10 @@ public sealed class CadoryxApplicationSettings
             ShowViewCube = source.Viewport.ShowViewCube,
             ViewCubeRotationDegrees = source.Viewport.ViewCubeRotationDegrees,
             ShowFramesPerSecond = source.Viewport.ShowFramesPerSecond,
-            IsAntialiasingEnabled = source.Viewport.IsAntialiasingEnabled
+            IsAntialiasingEnabled = source.Viewport.IsAntialiasingEnabled,
+            Lighting = source.Viewport.Lighting,
+            ShowShadows = source.Viewport.ShowShadows,
+            ShowGround = source.Viewport.ShowGround
         };
         Interaction = new CadoryxInteractionSettings
         {
@@ -130,6 +133,18 @@ public enum CadoryxProjection
     Perspective
 }
 
+/// <summary>
+/// The key light of the 3D view (2026-12-04): Headlight comes with the eye (every face seen is lit; the default), the others
+/// are fixed in the model's space as the sun is, from the left front, the right front or almost straight above.
+/// </summary>
+public enum CadoryxLighting
+{
+    Headlight,
+    SunLeft,
+    SunRight,
+    SunTop
+}
+
 public sealed class CadoryxViewportSettings
 {
     public CadoryxProjection Projection { get; set; } = CadoryxProjection.Isometric;
@@ -138,11 +153,19 @@ public sealed class CadoryxViewportSettings
     public int ViewCubeRotationDegrees { get; set; } = 45;
     public bool ShowFramesPerSecond { get; set; }
     public bool IsAntialiasingEnabled { get; set; } = true;
+    /// <summary>Where the key light of the 3D view comes from (2026-12-04): with the eye, or from a fixed side.</summary>
+    public CadoryxLighting Lighting { get; set; } = CadoryxLighting.Headlight;
+    /// <summary>A fixed light casts shadows. A light that comes with the eye casts none that can be seen.</summary>
+    public bool ShowShadows { get; set; }
+    /// <summary>A ground under the model, which takes the shadows.</summary>
+    public bool ShowGround { get; set; }
 
     internal void Normalize()
     {
         if (!Enum.IsDefined(Projection))
             Projection = CadoryxProjection.Isometric;
+        if (!Enum.IsDefined(Lighting))
+            Lighting = CadoryxLighting.Headlight;
         if (ViewCubeRotationDegrees is < 1 or > 180)
             ViewCubeRotationDegrees = 45;
     }

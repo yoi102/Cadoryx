@@ -15,6 +15,7 @@ public sealed partial class NativeViewer : IDisposable
     internal const int ZLayerTopOsd = -4;
     /// <summary>Multisampling every view is made with; OCCT lowers it to what the driver supports.</summary>
     public const int DefaultMsaaSamples = 4;
+    public const int ShadowMapResolution = 2048;
 
     private readonly int ownerThread = Environment.CurrentManagedThreadId;
     private readonly Handle_Aspect_DisplayConnection display;
@@ -47,6 +48,10 @@ public sealed partial class NativeViewer : IDisposable
             using (var defaults = v3d.DefaultRenderingParams())
             {
                 defaults.SetField_NbMsaaSamples(DefaultMsaaSamples);
+                // Shadows (2026-12-04) are on in OCCT's parameters and are cast only by a light told to; the map is finer than
+                // OCCT's 1024, since it is spread over the model, its ground and the work grid together.
+                defaults.SetField_IsShadowEnabled(true);
+                defaults.SetField_ShadowMapResolution(ShadowMapResolution);
                 v3d.SetDefaultRenderingParams(defaults);
             }
             context = Handle_AIS_InteractiveContext.Create(v3d);

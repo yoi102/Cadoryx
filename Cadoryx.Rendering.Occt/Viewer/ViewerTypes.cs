@@ -125,6 +125,8 @@ public sealed record ViewerLightDefinition(ViewerLightKind Kind, ViewerColor Col
     public double Intensity { get; init; } = 1;
     public bool Active { get; init; } = true;
     public bool Headlight { get; init; }
+    /// <summary>The light casts shadows. Only a directional light that is not a headlight can.</summary>
+    public bool CastShadows { get; init; }
     public ViewerXyz Position { get; init; }
     public ViewerXyz Direction { get; init; } = new(0, 0, -1);
     public double ConstantAttenuation { get; init; } = 1;

@@ -1074,6 +1074,32 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.XRay}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </CheckBox>
+                                <!-- 2026-12-04 (Blender's viewport shading, ODA Viewer's lights): shadows, a ground under the model and where the light
+                                     comes from. They are settings of the application, the same in every view. No Command: it opens its menu. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Click="OnMeasureMenuClicked"
+                                        IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
+                                        AutomationProperties.AutomationId="VisualEffectsMenuButton"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.VisualEffects}}" ToolTip="{I18N {x:Static r:LangKeys.VisualEffectsHint}}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ShowShadows}}" IsCheckable="True" IsChecked="{Binding ShowShadows,Mode=OneWay}"
+                                                      Command="{Binding ToggleShadowsCommand}" AutomationProperties.AutomationId="VisualEffectsShadows"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ShowGround}}" IsCheckable="True" IsChecked="{Binding ShowGround,Mode=OneWay}"
+                                                      Command="{Binding ToggleGroundCommand}" AutomationProperties.AutomationId="VisualEffectsGround"/>
+                                            <Separator/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.LightingHeadlight}}" IsCheckable="True" Command="{Binding SetLightingCommand}" CommandParameter="Headlight"
+                                                      IsChecked="{Binding Lighting,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Headlight}"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.LightingSunLeft}}" IsCheckable="True" Command="{Binding SetLightingCommand}" CommandParameter="SunLeft"
+                                                      IsChecked="{Binding Lighting,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=SunLeft}"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.LightingSunRight}}" IsCheckable="True" Command="{Binding SetLightingCommand}" CommandParameter="SunRight"
+                                                      IsChecked="{Binding Lighting,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=SunRight}"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.LightingSunTop}}" IsCheckable="True" Command="{Binding SetLightingCommand}" CommandParameter="SunTop"
+                                                      IsChecked="{Binding Lighting,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=SunTop}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <StackPanel><md:PackIcon Kind="WeatherSunny" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.VisualEffects}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"

@@ -195,6 +195,12 @@ public sealed class ViewerRendering
                 native.SetAttenuation((float)input.ConstantAttenuation, (float)input.LinearAttenuation);
                 native.SetRange((float)input.Range);
             }
+            if (input.CastShadows)
+            {
+                // The shadows of a light that comes with the eye fall behind what casts them; OCCT casts them from directional lights.
+                Require(input.Kind == ViewerLightKind.Directional && !input.Headlight, "Only a directional light that is not a headlight casts shadows.");
+                native.SetCastShadows(true);
+            }
             if (input.Kind == ViewerLightKind.Spot)
             {
                 Range(input.SpotAngle, .000001, 3.141592, "Spot cone angle must be between zero and pi radians.");

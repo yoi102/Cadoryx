@@ -370,6 +370,54 @@ public partial class MainWindowViewModel : ObservableObject
         doc.SetPerspective(!doc.IsPerspective);
         CommandLine.RecordAction(string.Format(Strings.TerminalProjectionFormat,doc.IsPerspective?Strings.PerspectiveView:Strings.ParallelProjection));
     }
+    /// <summary>
+    /// The visual effects of the 3D views (2026-12-04, after Blender's viewport shading and the lights of ODA Viewer): shadows, a
+    /// ground under the model and where the key light comes from. They are settings of the application, changed from the ribbon
+    /// and saved at once; every open view follows.
+    /// </summary>
+    public bool ShowShadows=>_applicationSettings.Viewport.ShowShadows;
+    public bool ShowGround=>_applicationSettings.Viewport.ShowGround;
+    public CadoryxLighting Lighting=>_applicationSettings.Viewport.Lighting;
+    [RelayCommand]
+    private void ToggleShadows()
+    {
+        var viewport=_applicationSettings.Viewport;
+        viewport.ShowShadows=!viewport.ShowShadows;
+        // Shadows are cast by a light fixed in the model's space: the shadows of a light that comes with the eye fall where the eye cannot see them.
+        bool moved=viewport.ShowShadows&&viewport.Lighting==CadoryxLighting.Headlight;
+        if(moved)viewport.Lighting=CadoryxLighting.SunLeft;
+        VisualEffectsChanged(!viewport.ShowShadows?Strings.ShadowsOffStatus:moved?Strings.ShadowsOnWithSunStatus:Strings.ShadowsOnStatus);
+    }
+    [RelayCommand]
+    private void ToggleGround()
+    {
+        var viewport=_applicationSettings.Viewport;
+        viewport.ShowGround=!viewport.ShowGround;
+        VisualEffectsChanged(viewport.ShowGround?Strings.GroundOnStatus:Strings.GroundOffStatus);
+    }
+    /// <summary>Chooses where the key light comes from: "Headlight", "SunLeft", "SunRight" or "SunTop".</summary>
+    [RelayCommand]
+    private void SetLighting(string name)
+    {
+        if(!Enum.TryParse<CadoryxLighting>(name,out var lighting)||!Enum.IsDefined(lighting))return;
+        var viewport=_applicationSettings.Viewport;
+        viewport.Lighting=lighting;
+        // The light that comes with the eye casts no shadow that can be seen: the shadows go off with it.
+        bool dropped=lighting==CadoryxLighting.Headlight&&viewport.ShowShadows;
+        if(dropped)viewport.ShowShadows=false;
+        string text=Strings.ResourceManager.GetString("Lighting"+lighting,Strings.Culture)??lighting.ToString();
+        VisualEffectsChanged(string.Format(dropped?Strings.LightingNoShadowsStatusFormat:Strings.LightingStatusFormat,text));
+    }
+    private void VisualEffectsChanged(string status)
+    {
+        _applicationSettingsStore.Save(_applicationSettings);
+        RaiseVisualEffects();
+        // The views read the application's settings anew.
+        OnPropertyChanged(nameof(ApplicationSettings));
+        StatusText=status;CommandLine.RecordAction(status);
+    }
+    // Also when nothing changed: a menu entry clicked while it was already the choice unchecks itself, and reads its state again.
+    private void RaiseVisualEffects(){OnPropertyChanged(nameof(ShowShadows));OnPropertyChanged(nameof(ShowGround));OnPropertyChanged(nameof(Lighting));}
     /// <summary>Saves the active 3D view as it is drawn to a picture file the user chooses.</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
     private void SaveViewImage()
@@ -966,6 +1014,7 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var doc in Documents) doc.Review.HighlightWhileHover = _applicationSettings.Interaction.EnablePreselection;
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;
         OnPropertyChanged(nameof(ApplicationSettings));
+        RaiseVisualEffects();
         // The navigation style may have changed: the status bar's hints say what the buttons do.
         RefreshInputHints();
         StatusText = Strings.ApplicationSettingsApplied;
