@@ -60,4 +60,17 @@ public sealed class ViewerReferenceXamlTests
         Assert.Equal("{I18N {x:Static r:LangKeys.SelectOther}}",(string?)item.Attribute("Header"));
         Assert.Equal("ViewportSelectOther",Id(item));
     }
+
+    /// <summary>Fourth batch: the move and the turn steered from the keyboard are in the menu too, with their keys, after the gizmo's modes.</summary>
+    [Theory][InlineData("KeyedMove","KeyedMoveMenu","G","ViewportKeyedMove")][InlineData("KeyedTurn","KeyedTurnMenu","R","ViewportKeyedTurn")]
+    public void TheViewportMenuOffersTheKeyedMoveAndTurnWithTheirKeys(string tag,string text,string gesture,string id)
+    {
+        var menu=Xaml(Path.Combine("Views","ViewportPane.xaml"));
+        var items=menu.Descendants(Presentation+"MenuItem").ToList();
+        var item=Assert.Single(items,m=>(string?)m.Attribute("Tag")==tag);
+        Assert.Equal("{I18N {x:Static r:LangKeys."+text+"}}",(string?)item.Attribute("Header"));
+        Assert.Equal(gesture,(string?)item.Attribute("InputGestureText"));Assert.Equal(id,Id(item));
+        Assert.Equal("OnKeyedMenuClicked",(string?)item.Attribute("Click"));
+        Assert.True(items.IndexOf(item)>items.FindIndex(m=>(string?)m.Attribute("Tag")=="GizmoScale"));
+    }
 }

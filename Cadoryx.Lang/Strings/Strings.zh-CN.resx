@@ -5630,4 +5630,18 @@
   <data name="MarkupCleared" xml:space="preserve"><value>批注已清除。</value></data>
   <data name="HintDrawMark" xml:space="preserve"><value>画批注</value></data>
   <data name="HintPlaceNote" xml:space="preserve"><value>放置文字</value></data>
+  <data name="KeyedMove" xml:space="preserve"><value>移动</value></data>
+  <data name="KeyedTurn" xml:space="preserve"><value>转动</value></data>
+  <data name="KeyedMoveMenu" xml:space="preserve"><value>沿轴移动</value></data>
+  <data name="KeyedTurnMenu" xml:space="preserve"><value>绕轴转动</value></data>
+  <data name="KeyedTransformPickAxisFormat" xml:space="preserve"><value>{0}：按 X、Y 或 Z 选轴（Esc 取消）。</value></data>
+  <data name="KeyedMoveStatusFormat" xml:space="preserve"><value>沿 {0} 移动：{1} mm。输入数值或移动鼠标；Enter 或单击确认，Esc 取消。</value></data>
+  <data name="KeyedTurnStatusFormat" xml:space="preserve"><value>绕 {0} 转动：{1}°。输入角度或移动鼠标；Enter 或单击确认，Esc 取消。</value></data>
+  <data name="KeyedTransformUnavailable" xml:space="preserve"><value>请先选中一个可以移动的实体或实例。</value></data>
+  <data name="KeyedTransformCanceled" xml:space="preserve"><value>已取消，没有移动。</value></data>
+  <data name="HintChooseAxis" xml:space="preserve"><value>选轴</value></data>
+  <data name="HintTypeAmount" xml:space="preserve"><value>数值</value></data>
+  <data name="HintConfirm" xml:space="preserve"><value>确认</value></data>
+  <data name="HintMove" xml:space="preserve"><value>移动</value></data>
+  <data name="HintTurn" xml:space="preserve"><value>转动</value></data>
 </root>

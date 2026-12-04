@@ -5652,4 +5652,18 @@
   <data name="MarkupCleared" xml:space="preserve"><value>Marks removed.</value></data>
   <data name="HintDrawMark" xml:space="preserve"><value>Draw the mark</value></data>
   <data name="HintPlaceNote" xml:space="preserve"><value>Place the note</value></data>
+  <data name="KeyedMove" xml:space="preserve"><value>Move</value></data>
+  <data name="KeyedTurn" xml:space="preserve"><value>Turn</value></data>
+  <data name="KeyedMoveMenu" xml:space="preserve"><value>Move along an axis</value></data>
+  <data name="KeyedTurnMenu" xml:space="preserve"><value>Turn about an axis</value></data>
+  <data name="KeyedTransformPickAxisFormat" xml:space="preserve"><value>{0}: press X, Y or Z for the axis (Esc cancels).</value></data>
+  <data name="KeyedMoveStatusFormat" xml:space="preserve"><value>Move along {0}: {1} mm. Type an amount or move the mouse; Enter or a click confirms, Esc cancels.</value></data>
+  <data name="KeyedTurnStatusFormat" xml:space="preserve"><value>Turn about {0}: {1}°. Type an angle or move the mouse; Enter or a click confirms, Esc cancels.</value></data>
+  <data name="KeyedTransformUnavailable" xml:space="preserve"><value>Select one body or instance that can be moved first.</value></data>
+  <data name="KeyedTransformCanceled" xml:space="preserve"><value>Canceled; nothing was moved.</value></data>
+  <data name="HintChooseAxis" xml:space="preserve"><value>Axis</value></data>
+  <data name="HintTypeAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="HintConfirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="HintMove" xml:space="preserve"><value>Move</value></data>
+  <data name="HintTurn" xml:space="preserve"><value>Turn</value></data>
 </root>

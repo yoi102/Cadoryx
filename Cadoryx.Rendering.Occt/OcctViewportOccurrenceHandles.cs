@@ -258,6 +258,13 @@ public sealed partial class OcctViewport
     private void FinishOccurrenceHandle(bool commit)
     {
         if(dragOccurrence is not {} path)return;
+        // A keyed transform that has no axis yet moved nothing and has no gizmo part to end by.
+        if(keyedTransform&&dragGizmoPart is null)
+        {
+            AbandonOccurrenceDrag();EndKeyedTransform();
+            if(!disposed)viewer.Redraw();
+            return;
+        }
         var mode=dragManipulatorMode;
         var matrix=occurrenceWorldMatrix;
         if(dragGizmoPart is not null&&transformGizmo is {} transform)
@@ -292,6 +299,8 @@ public sealed partial class OcctViewport
         foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
         occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
         occurrenceWorldMatrix=null;
+        // A keyed transform is over before its result is reported, so its owner is free when the document takes the move.
+        EndKeyedTransform();
         if(matrix is not null)OccurrenceGizmoFinished?.Invoke(this,(path,occurrenceFocusBody,mode,matrix,commit));
     }
 

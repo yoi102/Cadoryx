@@ -48,6 +48,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     {suspended=value;foreach(var (h,host) in Hosts){if(value)host.CancelCapture();Native.ShowWindow(h,value?0:5);}}
     private void CancelCapture()
     {contextClick=false;inputSequence++;CancelRadial();Viewport?.CancelInput();if(Native.GetCapture()==hwnd)Native.ReleaseCapture();}
+    /// <summary>Gives the 3D view the keyboard, as a click in it does (a menu that started a keyed move took it away).</summary>
+    public void FocusView(){if(hwnd!=0&&Native.GetFocus()!=hwnd)Native.SetFocus(hwnd);}
     private void CancelRadial()
     {if(!radialActive)return;radialActive=false;RadialCancelled?.Invoke(this,EventArgs.Empty);}
     private RadialPointerEventArgs RadialPoint(int x,int y,int modifiers)
@@ -59,11 +61,18 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// keypad's keys reach the view as every Ctrl combination does.
     /// </summary>
     internal static bool IsViewKey(int key,int modifiers)=>
-        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34)||IsVisibilityKey(key,modifiers);
+        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34)||IsVisibilityKey(key,modifiers)||IsTransformKey(key,modifiers);
+    /// <summary>
+    /// The keys of a move or a turn steered from the keyboard (2026-12-04, as Blender's): G and R start one; X, Y and Z choose its
+    /// axis; the digits, the point, the minus sign and Backspace type its amount. Outside one, the view gives the digits and the
+    /// keypad their other meanings.
+    /// </summary>
+    internal static bool IsTransformKey(int key,int modifiers)=>modifiers==0&&key is 0x47 or 0x52 or 0x58 or 0x59 or 0x5A or (>=0x30 and <=0x39) or 0xBD or 0xBE or 0x08;
     /// <summary>H hides the selection, Shift+H shows only it and Alt+H shows everything again, as in Blender (2026-12-04).</summary>
     internal static bool IsVisibilityKey(int key,int modifiers)=>key==0x48&&modifiers is 0 or 1 or 4;
     // The keypad's 2, 4, 6, 8 (turn by a step) and plus and minus (zoom by a step).
-    private static bool RepeatsWhileHeld(int key)=>key is 0x62 or 0x64 or 0x66 or 0x68 or 0x6B or 0x6D;
+    // And Backspace, which takes a typed amount back character by character.
+    private static bool RepeatsWhileHeld(int key)=>key is 0x62 or 0x64 or 0x66 or 0x68 or 0x6B or 0x6D or 0x08;
     internal static bool IsRadialTrigger(int key,nint keyData)
     {
         // The key below Escape has scan code 0x29 on the supported PC layouts.
@@ -284,7 +293,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     if(((long)l&0x40000000)!=0&&IsViewKey(key,modifiers)&&!RepeatsWhileHeld(key))return 0;
                     if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key))||IsViewKey(key,modifiers))
                     {
-                        if(key==27)host.CancelCapture();
+                        // Esc during a keyed move or turn only ends that, through the pane that owns it.
+                        if(key==27&&!viewer.IsKeyedTransform)host.CancelCapture();
                         var shortcut=new ViewportShortcut(key,modifiers);
                         host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,shortcut));return 0;
                     }
@@ -293,7 +303,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     if(l!=hwnd)
                     {
                         if(host.KeepRadialDuringAltTransition())return 0;
-                        host.contextClick=false;host.inputSequence++;host.CancelRadial();viewer.CancelInput();
+                        // The capture ends with every release of a button; a keyed move or turn holds none and goes on.
+                        host.contextClick=false;host.inputSequence++;host.CancelRadial();viewer.CancelInput(keepKeyedTransform:true);
                     }
                     return 0;
                 case 0x7B:return 0; // Native WM_CONTEXTMENU must not duplicate the explicit mouse-up menu.

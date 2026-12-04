@@ -162,6 +162,7 @@ public partial class ViewportPane
         viewport.SolidHandleChanged+=OnSolidHandleChanged;
         viewport.SolidHandleFinished+=OnSolidHandleFinished;
         viewport.OccurrenceGizmoFinished+=OnOccurrenceGizmoFinished;
+        viewport.KeyedTransformFollowed+=OnKeyedTransformFollowed;viewport.KeyedTransformClicked+=OnKeyedTransformClicked;viewport.KeyedTransformEnded+=OnKeyedTransformEnded;
         RefreshSolidHandles();
         RefreshOccurrenceHandles();CompleteGraphicsRecovery(viewport);
     }
@@ -244,6 +245,8 @@ public partial class ViewportPane
             Retire(()=>viewport.SolidHandleChanged-=OnSolidHandleChanged);
             Retire(()=>viewport.SolidHandleFinished-=OnSolidHandleFinished);
             Retire(()=>viewport.OccurrenceGizmoFinished-=OnOccurrenceGizmoFinished);
+            Retire(()=>viewport.KeyedTransformFollowed-=OnKeyedTransformFollowed);Retire(()=>viewport.KeyedTransformClicked-=OnKeyedTransformClicked);
+            Retire(()=>viewport.KeyedTransformEnded-=OnKeyedTransformEnded);Retire(()=>OnKeyedTransformEnded(this,EventArgs.Empty));
         }
         if(closing is not null)
         {
@@ -462,6 +465,8 @@ public partial class ViewportPane
     private void OnContextMenu(object? sender,Point screenPoint)
     {
         if(document is null||host is null||!IsLoaded)return;
+        // The right button during a keyed move or turn cancels it, as in Blender; no menu opens.
+        if(keyed is not null){FinishKeyed(false);return;}
         ActivatePane();
         var point=HostPanel.PointFromScreen(screenPoint);
         ReviewMenu.DataContext=document.Review;
@@ -492,6 +497,7 @@ public partial class ViewportPane
             });
             menu.IsEnabled=key!="GizmoScale"||host.Viewport?.CanScaleOccurrence==true;
         }
+        foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is "KeyedMove" or "KeyedTurn"))item.IsEnabled=host.Viewport?.CanKeyTransform==true;
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DeleteSelection") is {} delete)delete.IsEnabled=document.CanDeleteSelection;
         var oneBody=document.Selection.Items.Select(i=>i.BodyId).Distinct().Count()==1&&document.CanDeleteSelection;
         foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is string t&&t.StartsWith("BodyEdit:",StringComparison.Ordinal)))item.IsEnabled=oneBody;
@@ -1104,12 +1110,14 @@ public partial class ViewportPane
     private async void OnOccurrenceGizmoFinished(object? sender,
         (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
     {
+        // A typed amount is taken as typed; a dragged one is rounded to the grid when the grid snaps.
+        bool exact=keyedExact;keyedExact=false;
         if(!result.Commit||document is not {} vm||host?.Viewport is not {} viewport)return;
         // The handles stay where the drag left them, and cannot be grabbed, until the document has taken the move; the new
         // scene and the new selection each took them away and brought them back, and the gizmo blinked after every drag
         // (2026-12-02).
         committingHandles=true;viewport.HandlesPaused=true;
-        try{if(!vm.RefuseEdit())await CommitOccurrenceGizmo(vm,result);}
+        try{if(!vm.RefuseEdit())await CommitOccurrenceGizmo(vm,result,exact);}
         finally
         {
             committingHandles=false;
@@ -1125,7 +1133,7 @@ public partial class ViewportPane
     }
     private bool committingHandles;
     private async Task CommitOccurrenceGizmo(CadDocumentViewModel vm,
-        (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result)
+        (OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit) result,bool exact=false)
     {
         try
         {
@@ -1154,7 +1162,7 @@ public partial class ViewportPane
                     var selected=vm.Selection.Items.SingleOrDefault(item=>item.Path.Equals(result.Path)&&item.BodyId==selectedBody);
                     if(selected is null||result.FocusBody!=selectedBody)throw CadMessage.Failure("Ui.BodySelectionChangedDuringManipulation","Body selection changed during manipulation.");
                     await vm.Session.ExecuteAsync(new MovePrimitiveBodyCommand(result.Path,selectedBody,selected.GeometryRevision,delta,
-                        vm.SnapToGrid&&result.Mode!=ViewerManipulatorMode.Rotation?vm.GridSpacingMm:null));
+                        vm.SnapToGrid&&!exact&&result.Mode!=ViewerManipulatorMode.Rotation?vm.GridSpacingMm:null));
                     // The moved body has new geometry, so the selection let it go and kept only its part: the gizmo then
                     // changed to the whole part's axes after every move of a body (2026-12-02). The body stays selected.
                     if(vm.Selection.Items.IsEmpty&&Equals(vm.Selection.Occurrence,result.Path)&&
@@ -1166,7 +1174,7 @@ public partial class ViewportPane
                 var occurrence=snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(result.Path));
                 var parentWorld=occurrence.WorldTransform*resolved.Slot.LocalTransform.Inverse();
                 var next=parentWorld.Inverse()*(delta*occurrence.WorldTransform);
-                if(vm.SnapToGrid&&result.Mode!=ViewerManipulatorMode.Rotation)
+                if(vm.SnapToGrid&&!exact&&result.Mode!=ViewerManipulatorMode.Rotation)
                 {
                     var t=next.Translation;double spacing=vm.GridSpacingMm;
                     next=next with{Translation=new(Math.Round(t.X/spacing)*spacing,
@@ -1206,6 +1214,7 @@ public partial class ViewportPane
     private void OnError(object? sender,Exception ex)=>ReportViewportFailure(ex,sender as OcctViewportHost,(sender as OcctViewportHost)?.Viewport);
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
+        if(HandleKeyedKey(shortcut))return;
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
         // Esc with the zoom window armed only ends that; the selection and the tool stay.
         if(shortcut.Key==27&&document?.EndZoomWindow()==true){Guard(()=>host?.Viewport?.CancelInput());if(main is not null)main.StatusText=Strings.ZoomWindowCanceled;return;}
@@ -1216,6 +1225,8 @@ public partial class ViewportPane
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         if(RunViewKey(shortcut))return;
+        // The keys of a keyed move or turn do nothing outside one.
+        if(OcctViewportHost.IsTransformKey(shortcut.Key,shortcut.Modifiers))return;
         // Enter with a calculated preview keeps it, as the Confirm button does; starting the tool again would throw it away.
         if(shortcut.Key==0x0D&&shortcut.Modifiers==0&&document is {HasPreview:true} previewed)
         {if(previewed.ConfirmCommand.CanExecute(null))_=previewed.ConfirmCommand.ExecuteAsync(null);return;}
@@ -1225,6 +1236,86 @@ public partial class ViewportPane
         if(System.Windows.Application.Current.MainWindow is not {} window||
            MatchingBinding(window.InputBindings,KeyInterop.KeyFromVirtualKey(shortcut.Key),ToModifierKeys(shortcut.Modifiers)) is not {} binding)return;
         if(binding.Command.CanExecute(binding.CommandParameter))binding.Command.Execute(binding.CommandParameter);
+    }
+    // A move or a turn steered from the keyboard (2026-12-04, as Blender's G and R): G or R starts it on what the move gizmo
+    // stands on, X, Y or Z chooses one of the gizmo's axes, the mouse or typed digits give the amount, Enter or a click
+    // confirms and Esc or the right button cancels. Until it ends every key that reaches the view is its own, and the
+    // status bar shows its axis and its amount. The document takes the result as it takes a drag of the gizmo.
+    private KeyedTransformInput? keyed;
+    // The amount of the keyed transform being confirmed was typed: the document takes it as typed, not rounded to the grid.
+    private bool keyedExact;
+    // The keyed transform is being ended by its own keys or click, not by something else.
+    private bool finishingKeyed;
+    /// <summary>The keyed move or turn in progress, or null.</summary>
+    internal KeyedTransformInput? KeyedTransform=>keyed;
+    private void ShowStatus(string text){if(main is not null)main.StatusText=text;}
+    /// <summary>Starts a keyed move or turn of what the move gizmo stands on. False, with the reason in the status bar, when nothing can be moved now.</summary>
+    internal bool StartKeyedTransform(KeyedTransformKind kind)
+    {
+        if(keyed is not null||document is not {} vm||host?.Viewport is not {} viewport)return false;
+        if(!viewport.CanKeyTransform){ShowStatus(Strings.KeyedTransformUnavailable);return false;}
+        if(vm.RefuseEdit())return false;
+        bool started=false;
+        if(!Guard(()=>started=viewport.BeginKeyedTransform(kind==KeyedTransformKind.Turn?ViewerManipulatorMode.Rotation:ViewerManipulatorMode.Translation))||!started)return false;
+        keyed=new(kind);vm.ReportKeyedTransform(true);
+        ShowStatus(string.Format(CultureInfo.CurrentCulture,Strings.KeyedTransformPickAxisFormat,kind==KeyedTransformKind.Turn?Strings.KeyedTurn:Strings.KeyedMove));
+        return true;
+    }
+    // The keys of a keyed transform. True while one is in progress: no key does anything else until it is over.
+    private bool HandleKeyedKey(ViewportShortcut shortcut)
+    {
+        if(keyed is not {} input)return false;
+        if(shortcut.Modifiers!=0)return true;
+        switch(input.Key(shortcut.Key))
+        {
+            case KeyedTransformStep.Changed:ApplyKeyed(input);break;
+            case KeyedTransformStep.Confirm:FinishKeyed(true);break;
+            case KeyedTransformStep.Cancel:FinishKeyed(false);break;
+        }
+        return true;
+    }
+    // Shows the amount in force on the chosen axis, in the view and in the status bar.
+    private void ApplyKeyed(KeyedTransformInput input)
+    {
+        if(input.Axis<0)return;
+        Guard(()=>host?.Viewport?.SetKeyedTransform(input.Axis,input.Value));
+        string amount=input.IsTyped?input.Text:input.Value.ToString("0.###",CultureInfo.CurrentCulture);
+        ShowStatus(string.Format(CultureInfo.CurrentCulture,input.Kind==KeyedTransformKind.Turn?Strings.KeyedTurnStatusFormat:Strings.KeyedMoveStatusFormat,
+            "XYZ"[input.Axis],amount));
+    }
+    private void FinishKeyed(bool commit)
+    {
+        if(keyed is not {} input)return;
+        commit&=input.CanConfirm;
+        keyedExact=commit&&input.IsTyped;finishingKeyed=true;
+        ShowStatus(commit?Strings.Ready:Strings.KeyedTransformCanceled);
+        // The viewport reports the end (OnKeyedTransformEnded) and then, when confirmed, the move as a finished drag of the gizmo.
+        try{Guard(()=>host?.Viewport?.FinishKeyedTransform(commit));}
+        finally
+        {
+            finishingKeyed=false;keyedExact=false;
+            if(keyed is not null){keyed=null;document?.ReportKeyedTransform(false);} // The viewport failed or is gone.
+        }
+    }
+    // The mouse gives the amount, to a thousandth of a mm or of a degree (what the status bar shows), until one is typed.
+    private void OnKeyedTransformFollowed(object? sender,double amount)
+    {
+        if(keyed is {} input&&input.Follow(Math.Round(amount,3)))ApplyKeyed(input);
+    }
+    private void OnKeyedTransformClicked(object? sender,EventArgs e)=>FinishKeyed(true);
+    // Ended by its keys or its click, or by something else: a new scene, another selection, the keyboard gone to another window.
+    private void OnKeyedTransformEnded(object? sender,EventArgs e)
+    {
+        if(keyed is null)return;
+        keyed=null;document?.ReportKeyedTransform(false);
+        if(!finishingKeyed)ShowStatus(Strings.KeyedTransformCanceled);
+    }
+    private void OnKeyedMenuClicked(object sender,RoutedEventArgs e)
+    {
+        if(sender is not MenuItem {Tag:string tag})return;
+        var kind=tag=="KeyedTurn"?KeyedTransformKind.Turn:KeyedTransformKind.Move;
+        // After the menu has gone and given the keyboard back: the keys of the move go to the 3D view, as after a click in it.
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,()=>{host?.FocusView();StartKeyedTransform(kind);});
     }
     /// <summary>One press of the numeric keypad's 4, 6, 8 or 2 turns the view by this angle (degrees), as Blender's does.</summary>
     internal const double OrbitStepDegrees=15;
@@ -1249,6 +1340,8 @@ public partial class ViewportPane
                 case 4:return Run(vm.Review.ShowAllCommand);
                 default:return false;
             }
+        // G moves and R turns what the move gizmo stands on, steered from the keyboard (Blender's keys).
+        if(plain&&shortcut.Key is 0x47 or 0x52){StartKeyedTransform(shortcut.Key==0x47?KeyedTransformKind.Move:KeyedTransformKind.Turn);return true;}
         if(!plain&&!control)return false;
         switch(shortcut.Key)
         {

@@ -18,6 +18,10 @@ public static class ViewportInputHints
         var hints=new List<InputHint>();
         string left=Strings.HintLeftButton,middle=Strings.HintMiddleButton,right=Strings.HintRightButton;
         bool modal=true;
+        // A move or a turn steered from the keyboard has the keys and the mouse to itself; only the wheel still zooms.
+        if(document.IsKeyedTransform)
+            return [new("X Y Z",Strings.HintChooseAxis),new("0–9",Strings.HintTypeAmount),new("Enter",Strings.HintConfirm),new("Esc",Strings.HintCancel),
+                new(Strings.HintWheel,Strings.HintZoom)];
         // What the left button does, by the mode that takes it first in the view.
         if(document.IsZoomWindowPending){hints.Add(new(Strings.HintLeftDrag,Strings.HintZoomWindow));hints.Add(new("Esc",Strings.HintCancel));}
         else if(document.Markup.Tool is {} markup)
@@ -50,7 +54,8 @@ public static class ViewportInputHints
         if(!modal)
         {
             hints.Add(new(Strings.HintRightClick,Strings.HintMenu));
-            if(document.Selection.Items.Any())hints.Add(new("H",Strings.HintHide));
+            // What is selected can be hidden, and moved or turned from the keyboard.
+            if(document.Selection.Items.Any()){hints.Add(new("H",Strings.HintHide));hints.Add(new("G",Strings.HintMove));hints.Add(new("R",Strings.HintTurn));}
         }
         return hints;
     }

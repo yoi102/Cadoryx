@@ -27,6 +27,11 @@
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoMove}}" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoScale}}" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>
+   <!-- A move along, or a turn about, one of the gizmo's axes steered from the keyboard (Blender's G and R). -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedMoveMenu}}" Tag="KeyedMove" InputGestureText="G" Click="OnKeyedMenuClicked"
+             AutomationProperties.AutomationId="ViewportKeyedMove"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedTurnMenu}}" Tag="KeyedTurn" InputGestureText="R" Click="OnKeyedMenuClicked"
+             AutomationProperties.AutomationId="ViewportKeyedTurn"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewIsolate}}" InputGestureText="Shift+H" Command="{Binding IsolateCommand}"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHide}}" InputGestureText="H" Command="{Binding HideCommand}"/>

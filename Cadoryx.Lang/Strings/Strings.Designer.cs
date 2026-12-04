@@ -5765,5 +5765,19 @@ namespace Cadoryx.Lang.Strings {
         public static string MarkupCleared => ResourceManager.GetString("MarkupCleared", resourceCulture)!;
         public static string HintDrawMark => ResourceManager.GetString("HintDrawMark", resourceCulture)!;
         public static string HintPlaceNote => ResourceManager.GetString("HintPlaceNote", resourceCulture)!;
+        public static string KeyedMove => ResourceManager.GetString("KeyedMove", resourceCulture)!;
+        public static string KeyedTurn => ResourceManager.GetString("KeyedTurn", resourceCulture)!;
+        public static string KeyedMoveMenu => ResourceManager.GetString("KeyedMoveMenu", resourceCulture)!;
+        public static string KeyedTurnMenu => ResourceManager.GetString("KeyedTurnMenu", resourceCulture)!;
+        public static string KeyedTransformPickAxisFormat => ResourceManager.GetString("KeyedTransformPickAxisFormat", resourceCulture)!;
+        public static string KeyedMoveStatusFormat => ResourceManager.GetString("KeyedMoveStatusFormat", resourceCulture)!;
+        public static string KeyedTurnStatusFormat => ResourceManager.GetString("KeyedTurnStatusFormat", resourceCulture)!;
+        public static string KeyedTransformUnavailable => ResourceManager.GetString("KeyedTransformUnavailable", resourceCulture)!;
+        public static string KeyedTransformCanceled => ResourceManager.GetString("KeyedTransformCanceled", resourceCulture)!;
+        public static string HintChooseAxis => ResourceManager.GetString("HintChooseAxis", resourceCulture)!;
+        public static string HintTypeAmount => ResourceManager.GetString("HintTypeAmount", resourceCulture)!;
+        public static string HintConfirm => ResourceManager.GetString("HintConfirm", resourceCulture)!;
+        public static string HintMove => ResourceManager.GetString("HintMove", resourceCulture)!;
+        public static string HintTurn => ResourceManager.GetString("HintTurn", resourceCulture)!;
     }
 }

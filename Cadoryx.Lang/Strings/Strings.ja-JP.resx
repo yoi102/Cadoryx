@@ -5630,4 +5630,18 @@
   <data name="MarkupCleared" xml:space="preserve"><value>マークを消去しました。</value></data>
   <data name="HintDrawMark" xml:space="preserve"><value>マークを描く</value></data>
   <data name="HintPlaceNote" xml:space="preserve"><value>テキストを置く</value></data>
+  <data name="KeyedMove" xml:space="preserve"><value>移動</value></data>
+  <data name="KeyedTurn" xml:space="preserve"><value>回転</value></data>
+  <data name="KeyedMoveMenu" xml:space="preserve"><value>軸に沿って移動</value></data>
+  <data name="KeyedTurnMenu" xml:space="preserve"><value>軸まわりに回転</value></data>
+  <data name="KeyedTransformPickAxisFormat" xml:space="preserve"><value>{0}：X、Y、Z で軸を選びます（Esc でキャンセル）。</value></data>
+  <data name="KeyedMoveStatusFormat" xml:space="preserve"><value>{0} に沿って移動：{1} mm。数値を入力するかマウスを動かします。Enter またはクリックで確定、Esc でキャンセル。</value></data>
+  <data name="KeyedTurnStatusFormat" xml:space="preserve"><value>{0} まわりに回転：{1}°。角度を入力するかマウスを動かします。Enter またはクリックで確定、Esc でキャンセル。</value></data>
+  <data name="KeyedTransformUnavailable" xml:space="preserve"><value>先に、移動できるボディまたはインスタンスを 1 つ選択してください。</value></data>
+  <data name="KeyedTransformCanceled" xml:space="preserve"><value>キャンセルしました。移動していません。</value></data>
+  <data name="HintChooseAxis" xml:space="preserve"><value>軸</value></data>
+  <data name="HintTypeAmount" xml:space="preserve"><value>数値</value></data>
+  <data name="HintConfirm" xml:space="preserve"><value>確定</value></data>
+  <data name="HintMove" xml:space="preserve"><value>移動</value></data>
+  <data name="HintTurn" xml:space="preserve"><value>回転</value></data>
 </root>

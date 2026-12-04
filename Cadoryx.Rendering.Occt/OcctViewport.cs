@@ -965,6 +965,7 @@ public sealed partial class OcctViewport : ICadViewport
         lastX=x;lastY=y;
         if(zoomWindowDrag){UpdateZoomRectangle(x,y);return;}
         if(markupDrag){MoveMarkup(x,y);return;}
+        if(IsKeyedTransform){FollowKeyedTransform(x,y);return;}
         if(sectionDrag is not null){MoveReviewSection(x,y);return;}
         if(dragOccurrence is not null){MoveOccurrenceHandle(x,y);return;}
         if(draggingSolidHandle is not null){MoveSolidHandle(x,y);return;}
@@ -987,6 +988,8 @@ public sealed partial class OcctViewport : ICadViewport
         if(ClearSelectionRectangle())viewer.Redraw();
         lastX=x;lastY=y;pressedButtons|=1<<button;
         if(zoomWindowDrag||markupDrag)return; // Another button pressed while the zoom window or a mark is dragged does nothing.
+        // During a keyed move or turn the left button confirms it; the buttons do nothing else until it is over.
+        if(IsKeyedTransform){keyedButtons|=1<<button;if(button==0)KeyedTransformClicked?.Invoke(this,EventArgs.Empty);return;}
         selectionDragAllowed=button==0&&pressedButtons==1;
         if(button==0&&viewer.HitViewCubeControl(x,y) is not null)
         {cubeClick=true;pressX=x;pressY=y;selectionClick=true;return;}
@@ -1024,6 +1027,8 @@ public sealed partial class OcctViewport : ICadViewport
             return;
         }
         if(button==0&&markupDrag){FinishMarkup(x,y);return;}
+        // The release of a button pressed during a keyed transform ends nothing and selects nothing, also when the press ended it.
+        if((keyedButtons&(1<<button))!=0){keyedButtons&=~(1<<button);return;}
         if(button==0&&sectionDrag is not null){MoveReviewSection(x,y);sectionDrag=null;return;}
         if(button==0&&dragOccurrence is not null)
         {MoveOccurrenceHandle(x,y);FinishOccurrenceHandle(true);return;}
@@ -1147,15 +1152,16 @@ public sealed partial class OcctViewport : ICadViewport
         var items=entries.Where(e=>keys.Contains(e.Key)).Select(e=>e.Value.Item).ToArray();
         SelectionChanged?.Invoke(this,items);
     }
-    public void CancelInput()
+    /// <param name="keepKeyedTransform">A keyed move or turn goes on: it holds no button, so the mouse capture ending is not its end.</param>
+    public void CancelInput(bool keepKeyedTransform=false)
     {
         ResetMeasurementCapture();
         if(sectionDrag is {} drag){sectionDrag=null;SectionPlaneRequested?.Invoke(this,drag.Initial);}
         bool rectangleShown=ClearSelectionRectangle();
-        FinishOccurrenceHandle(false);
+        if(!(keepKeyedTransform&&IsKeyedTransform))FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
         var released=(pressedButtons&4)!=0?ViewerPointerButton.Right:ViewerPointerButton.Middle;
-        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;navigation=null;CancelMarkupDrag();
+        pressedButtons=0;keyedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;navigation=null;CancelMarkupDrag();
         // preview.26 clears any pressed button on release. Neither navigation button selects.
         viewer.Input.PointerReleased(released,lastX,lastY);
         if(rectangleShown)viewer.Redraw();
@@ -1169,6 +1175,7 @@ public sealed partial class OcctViewport : ICadViewport
         SuppressHover();
         RefreshWorkGridScale();
         RefreshHandlesForCamera();CacheGraphicsState();
+        RebaseKeyedFollow();
     }
     public CadCamera CaptureCamera()
     {

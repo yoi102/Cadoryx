@@ -175,7 +175,7 @@ public sealed partial class EditorWindowTests
         var near=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Near");var far=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Far");
         SelectionTarget Target(BodyId body)=>document.Scene.Items.Where(i=>i.BodyId==body).Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)).Single();
         Assert.DoesNotContain("H 隐藏",Hints());
-        document.Selection.Replace([Target(near.Id)]);await HiddenDesktop.Settle(80);Assert.EndsWith("H 隐藏",Hints());
+        document.Selection.Replace([Target(near.Id)]);await HiddenDesktop.Settle(80);Assert.EndsWith("H 隐藏 | G 移动 | R 转动",Hints());
         await Key(0x48);await Until(()=>viewport.VisibleBodyCount==1,()=>"H did not hide the selected body.");
         Assert.True(pane.RunViewKey(new(0x48,4)));await Until(()=>viewport.VisibleBodyCount==2,()=>"Alt+H did not show everything.");
         document.Selection.Replace([Target(far.Id)]);await HiddenDesktop.Settle(80);

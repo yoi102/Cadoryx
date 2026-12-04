@@ -372,6 +372,14 @@ public partial class CadDocumentViewModel : ObservableDocument
     public event EventHandler<CadViewRequest>? ViewRequested;
     /// <summary>The views draw in perspective; otherwise parallel. A new view starts as the application settings say and reports it here.</summary>
     public bool IsPerspective {get;private set;}
+    /// <summary>A move or a turn steered from the keyboard is in progress in a view (2026-12-04); the status bar shows its keys.</summary>
+    public bool IsKeyedTransform {get;private set;}
+    /// <summary>A view says that its keyed move or turn began or ended.</summary>
+    public void ReportKeyedTransform(bool active)
+    {
+        if(IsKeyedTransform==active)return;
+        IsKeyedTransform=active;OnPropertyChanged(nameof(IsKeyedTransform));
+    }
     /// <summary>The next left drag in a view zooms to the dragged window instead of selecting.</summary>
     public bool IsZoomWindowPending {get;private set;}
     /// <summary>Switches every view of this document between parallel and perspective projection; the camera keeps its place.</summary>
