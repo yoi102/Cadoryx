@@ -5681,4 +5681,8 @@
   <data name="InvertSelection" xml:space="preserve"><value>反选</value></data>
   <data name="InvertSelectionHint" xml:space="preserve"><value>选中没有选中的可见实体，放开已选中的</value></data>
   <data name="HintSteps" xml:space="preserve"><value>按步长</value></data>
+  <data name="AlignView" xml:space="preserve"><value>正视于面…</value></data>
+  <data name="AlignViewHint" xml:space="preserve"><value>点一个平面，视图转到正对它（Esc 取消）。</value></data>
+  <data name="AlignViewDone" xml:space="preserve"><value>视图已正对所选的面。</value></data>
+  <data name="AlignViewPlanarOnly" xml:space="preserve"><value>只能正对平面，请点一个平面。</value></data>
 </root>

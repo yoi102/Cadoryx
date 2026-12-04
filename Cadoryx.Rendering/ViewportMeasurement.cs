@@ -5,8 +5,10 @@ namespace Cadoryx.Rendering;
 /// <summary>
 /// <see cref="Geometry"/> (2026-12-04, as FreeCAD's measure tool reads what is picked): one click on an edge gives its length, on
 /// a face its area, each with the radius and diameter of a circle, cylinder or sphere.
+/// <see cref="AlignView"/> (2026-12-04, FreeCAD's "Align to selection", the "Normal to" of other CAD programs): one click on a flat
+/// face turns the view to look straight at it; nothing is measured.
 /// </summary>
-public enum ViewportMeasurementMode { Body, Distance, ThreePointAngle, PlaneAngle, Geometry }
+public enum ViewportMeasurementMode { Body, Distance, ThreePointAngle, PlaneAngle, Geometry, AlignView }
 public sealed record ViewportMeasurementPick(Vector3d Point,Vector3d? PlaneNormal=null);
 /// <summary>The exact curve of a measured edge or surface of a measured face, as far as its dimensions go.</summary>
 public enum MeasuredShapeKind { Line, Circle, Ellipse, Curve, Plane, Cylinder, Sphere, Cone, Torus, Surface }
@@ -33,7 +35,7 @@ public sealed record ViewportMeasurementResult(double Value,bool IsAngle,IReadOn
 public static class ViewportMeasurement
 {
     public static int RequiredPicks(ViewportMeasurementMode mode)=>mode switch
-    {ViewportMeasurementMode.Distance or ViewportMeasurementMode.PlaneAngle=>2,ViewportMeasurementMode.ThreePointAngle=>3,ViewportMeasurementMode.Geometry=>1,_=>throw CadMessage.Failure("Ui.ChoosePointOrPlaneMeasurement","Choose a point or plane measurement.")};
+    {ViewportMeasurementMode.Distance or ViewportMeasurementMode.PlaneAngle=>2,ViewportMeasurementMode.ThreePointAngle=>3,ViewportMeasurementMode.Geometry or ViewportMeasurementMode.AlignView=>1,_=>throw CadMessage.Failure("Ui.ChoosePointOrPlaneMeasurement","Choose a point or plane measurement.")};
     public static ViewportMeasurementResult Evaluate(ViewportMeasurementMode mode,IReadOnlyList<ViewportMeasurementPick> picks)
     {
         if(picks.Count!=RequiredPicks(mode))throw CadMessage.Failure("Ui.MeasurementNeedsAllPicks","Measurement needs the complete ordered pick sequence.");

@@ -5681,4 +5681,8 @@
   <data name="InvertSelection" xml:space="preserve"><value>選択を反転</value></data>
   <data name="InvertSelectionHint" xml:space="preserve"><value>選択されていない表示中のボディを選択し、選択中のものを解除します</value></data>
   <data name="HintSteps" xml:space="preserve"><value>ステップ</value></data>
+  <data name="AlignView" xml:space="preserve"><value>面に正対…</value></data>
+  <data name="AlignViewHint" xml:space="preserve"><value>平らな面をクリックすると、ビューがその面に正対します（Esc でキャンセル）。</value></data>
+  <data name="AlignViewDone" xml:space="preserve"><value>ビューは面に正対しています。</value></data>
+  <data name="AlignViewPlanarOnly" xml:space="preserve"><value>正対できるのは平らな面だけです。平らな面をクリックしてください。</value></data>
 </root>

@@ -59,6 +59,7 @@ public sealed partial class OcctViewport
     private ViewportMeasurementPick ResolveMeasurementPoint(Entry entry,Shape picked,int x,int y)
     {
         var face=PrepareMeasurementFace(entry,picked);
+        if(pointMeasurementMode==ViewportMeasurementMode.AlignView&&face.Normal is null)throw new CadValidationException("AlignViewPlanarOnly");
         if(pointMeasurementMode==ViewportMeasurementMode.PlaneAngle&&face.Normal is null)
             throw new CadValidationException("MeasurePlanarFacesOnly");
         Vector3d? snapped=null;double best=12*12;

@@ -405,6 +405,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void RollView(double degrees)=>ViewRequested?.Invoke(this,new CadViewRequest.Roll(degrees));
     /// <summary>Moves the camera of the active view sideways and up by parts of the height of what it shows.</summary>
     public void PanView(double right,double up)=>ViewRequested?.Invoke(this,new CadViewRequest.Pan(right,up));
+    /// <summary>Turns the active view to look straight at the plane through a point with a normal (see <see cref="DocumentReviewViewModel"/>'s facing of a clicked plane).</summary>
+    public void AlignViewTo(Vector3d point,Vector3d normal)=>ViewRequested?.Invoke(this,new CadViewRequest.Align(point,normal));
     private Cadoryx.Rendering.CadCamera? workingView;
     /// <summary>A view is remembered for <see cref="RecallWorkingView"/>.</summary>
     public bool HasWorkingView=>workingView is not null;

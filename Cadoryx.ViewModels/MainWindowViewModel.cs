@@ -787,7 +787,7 @@ public partial class MainWindowViewModel : ObservableObject
         ZoomViewCommand.NotifyCanExecuteChanged();ZoomWindowCommand.NotifyCanExecuteChanged();TogglePerspectiveCommand.NotifyCanExecuteChanged();SaveViewImageCommand.NotifyCanExecuteChanged();CopyViewImageCommand.NotifyCanExecuteChanged();
         MarkupToolCommand.NotifyCanExecuteChanged();MarkupUndoCommand.NotifyCanExecuteChanged();MarkupClearCommand.NotifyCanExecuteChanged();MarkupSheetViewCommand.NotifyCanExecuteChanged();MarkupSaveCommand.NotifyCanExecuteChanged();MarkupLoadCommand.NotifyCanExecuteChanged();
         SelectAllCommand.NotifyCanExecuteChanged();InvertSelectionCommand.NotifyCanExecuteChanged();CopyBodiesCommand.NotifyCanExecuteChanged();PasteBodiesCommand.NotifyCanExecuteChanged();
-        RollViewCommand.NotifyCanExecuteChanged();OppositeViewCommand.NotifyCanExecuteChanged();StoreViewCommand.NotifyCanExecuteChanged();RecallViewCommand.NotifyCanExecuteChanged();
+        AlignViewCommand.NotifyCanExecuteChanged();RollViewCommand.NotifyCanExecuteChanged();OppositeViewCommand.NotifyCanExecuteChanged();StoreViewCommand.NotifyCanExecuteChanged();RecallViewCommand.NotifyCanExecuteChanged();
         OpenDocumentSettingsCommand.NotifyCanExecuteChanged();
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();
         OpenRecoveryCommand.NotifyCanExecuteChanged();OpenVaultCommand.NotifyCanExecuteChanged();

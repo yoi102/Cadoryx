@@ -98,6 +98,35 @@ public static class CadCameraMoves
         return camera with{Eye=camera.Eye+shift,Target=camera.Target+shift};
     }
 
+    /// <summary>
+    /// Looks straight at a plane (2026-12-04, FreeCAD's "Align to selection", the "Normal to" of other CAD programs): the point
+    /// comes to the view's centre and the eye onto the plane's normal through it, on the side it is on now and as far away as
+    /// it was. The picture stands upright by the world's axes: of X, Y, Z and their opposites laid on the plane, the one nearest
+    /// to the picture's present upright is up (Z before Y before X when two are equally near), so a face of an axis-aligned part
+    /// is seen square and not turned by the angle the view happened to have. The scale stays.
+    /// </summary>
+    public static CadCamera FaceOn(CadCamera camera,Vector3d point,Vector3d normal)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if(!double.IsFinite(point.X+point.Y+point.Z)||!double.IsFinite(normal.X+normal.Y+normal.Z)||normal.Length<=1e-12)throw new ArgumentOutOfRangeException(nameof(normal));
+        var back=camera.Eye-camera.Target;double distance=back.Length;
+        if(distance<=0)return camera;
+        var toward=normal.Normalized();
+        // The side of the plane the eye is on now: the face clicked is seen from there.
+        if(toward.Dot(back)<0)toward=toward*-1;
+        Vector3d Flat(Vector3d vector)=>vector-toward*vector.Dot(toward);
+        var present=Flat(camera.Up);Vector3d? up=null;double nearest=double.NegativeInfinity;
+        foreach(var axis in new[]{Vector3d.UnitZ,new Vector3d(0,1,0),new Vector3d(1,0,0),new Vector3d(0,0,-1),new Vector3d(0,-1,0),new Vector3d(-1,0,0)})
+        {
+            var laid=Flat(axis);
+            if(laid.Length<1e-6)continue;
+            laid=laid.Normalized();
+            double fit=present.Length<1e-6?0:laid.Dot(present.Normalized());
+            if(fit>nearest+1e-6){nearest=fit;up=laid;}
+        }
+        return camera with{Target=point,Eye=point+toward*distance,Up=up!.Value};
+    }
+
     // Rodrigues' rotation of a vector about a unit axis.
     private static Vector3d Rotate(Vector3d vector,Vector3d axis,double degrees)
     {

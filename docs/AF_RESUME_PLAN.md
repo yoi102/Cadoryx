@@ -831,7 +831,6 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 
 | 候选 | 出处 | 没做的原因 |
 |---|---|---|
-| 正视于所选面（视图对齐到选中的面） | FreeCAD `Std_AlignToSelection`；Blender Shift+小键盘 1/3/7（align_active） | 要从点到的面取法向并新增一种点选模式，量比这一批的其他项大；CAD 里最常用，建议下一步先做 |
 | 复制并移动 | Blender `object.duplicate_move`（Shift+D）；FreeCAD `Std_DuplicateSelection` | 现有“复制/粘贴实体”可以达到，接到按键移动上要处理粘贴后的选择 |
 | 选择的包围盒和尺寸 | FreeCAD `Std_SelBoundingBox` | 要新增覆盖物和尺寸读数 |
 | 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 涉及停靠布局的保存和恢复 |
@@ -851,3 +850,20 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `TheViewIsSeenFromTheOppositeSideTurnedAQuarterMovedByStepsAndRemembered`（主窗口真实视口：小键盘 9 和 End 走窗口消息，带 Shift/Ctrl 的键直接交给面板；对面视图的相机；转 90° 后原来在中心上方的点到了左边；平移后相机目标和画面位移与八分之一视图高度一致；没记住时 End 的说明、记住后从别的视图回来相机一致；菜单各项的文字和按键、执行后的效果；Ctrl+I 的窗口绑定在两个实体上反选）；`GAndRWithAnAxisAndATypedAmountMoveAndTurnTheSelectedBodyExactly` 加了按住 Ctrl 的步进（移动是 5 mm 网格的倍数、转动是 5° 的倍数）和空格确认。
 
 验证（第六批，Debug，构建目录 `start-page-20261204`，各 0 警告 0 错误）：单元 1226、UI 358、窗口 117（全量）全过（与 9.16 的全量集成分批同时运行）。没有在用户的真实界面里按过这些键。带 Shift 或 Ctrl 的键在窗口测试里是直接交给视口面板的（窗口消息带不上修饰键的按下状态），宿主是否把它们转给面板只由 `IsViewKey` 的断言覆盖，没有经过真实键盘。
+
+#### 第七批：正视于面（上表里原来排第一的候选，同日做了）
+
+| 项目 | 出处（已核对） | 现在 |
+|---|---|---|
+| 正视于面 | FreeCAD `Std_AlignToSelection`“Aligns the camera view to the selected elements”；Blender Shift+小键盘 1/3/7 的 `align_active`；其他 CAD 的“正视于” | “视图 → 更多视图 → 正视于面…”或视图右键菜单“正视于面…”：点一个平面，视图转到正对它（带动画）。点到的点到视图中心，眼睛留在原来所在的一侧、距离不变、缩放不变；画面按世界坐标轴摆正（X、Y、Z 及其反向落在该平面上的方向里，取最接近当前画面上方的一个，同样接近时先 Z 后 Y 后 X）。点到曲面不接受并说明，继续等待；Esc 取消。不测量任何东西，点完就结束 |
+
+实现：新的点选模式 `ViewportMeasurementMode.AlignView`，复用测量里“点一个面并解析平面法向”的代码（`ResolveMeasurementPoint`）；审阅视图模型收到平面的点和法向后结束点选并发出 `CadViewRequest.Align`；视口面板用 `CadCameraMoves.FaceOn` 算出目标相机并播放动画；主窗口命令 `AlignViewCommand`。开始时会像其他点选测量一样清空当前选择。
+
+实现中由测试查到并改掉的一个问题：最初的做法沿用原来相机的上方向（只把它投到平面上），从轴测视图正对方块的前面时画面歪了约 27°。窗口测试 `AClickOnAFlatFaceTurnsTheViewToLookStraightAtIt` 里“前面正对后 Z 朝上”在改之前失败（日志 `.local/evidence/start-page-20261204/before-face-on-upright.log`：上方向是 (−0.447, 0, 0.894)）。改为按世界坐标轴摆正。
+
+测试（第七批）：
+- 单元 `MainWindowViewTurnTests`：`TheCameraLooksStraightAtAPlaneFromTheSideItIsOn`（眼睛到平面法线上、留在原来一侧、距离和缩放不变；法向的正负不影响结果；从轴测视图正对方块的前面和右面都是 Z 朝上，正对顶面是 Y 朝上，斜面上是世界 Z 落在平面上的方向；非法的点和法向被拒绝）；`FacingAPlaneWaitsForAClickOnAFlatFaceAndTurnsTheView`（命令开始点选并提示；曲面不接受、继续等待并说明；平面发出对齐请求并结束点选、不留测量结果；不点就结束时不转）。
+- UI `ViewerReferenceXamlTests.TheMoreViewsMenuAndTheInvertButtonNameTheirKeys`（菜单第五项和视口右键菜单项的命令、参数、文字）。
+- 窗口 `AClickOnAFlatFaceTurnsTheViewToLookStraightAtIt`（主窗口真实模型：点圆柱侧面不接受，状态栏说明，视图不动；点方块顶面后视线沿 −Z、目标是点到的点且在视图中心、距离和缩放不变、画面与世界轴对齐；之后的单击照常选择；从右键菜单项开始、点前面后视线沿 +Y 且 Z 朝上；Esc 取消后视图不动）。
+
+验证（第七批，Debug，构建目录 `start-page-20261204`，各 0 警告 0 错误）：UI 358、单元 1228、窗口 118（全量）全过（与 9.16 的全量集成分批同时运行）。没有在用户的真实界面里点过；右键菜单项在窗口测试里是直接执行它的命令，没有经过真实的菜单弹出和点击。

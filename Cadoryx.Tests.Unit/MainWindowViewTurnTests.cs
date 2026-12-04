@@ -80,4 +80,65 @@ public sealed partial class MainWindowAttachmentFailureTests
         // Inverting the selection of a document without bodies selects nothing (with bodies: the window test of the same day).
         Assert.True(f.Main.InvertSelectionCommand.CanExecute(null));f.Main.InvertSelectionCommand.Execute(null);Assert.Empty(doc.Selection.Items);
     }
+
+    /// <summary>Facing a plane (FreeCAD's "Align to selection"): where the camera goes, and what the command and a click do.</summary>
+    [Fact]
+    public void TheCameraLooksStraightAtAPlaneFromTheSideItIsOn()
+    {
+        // From the front and above: facing the top (normal +Z) through (5,6,20) puts the eye above that point, as far as it was.
+        var camera=Looking(new(0,-200,150),new(0,0.6,0.8));double distance=camera.Eye.Length;
+        var top=CadCameraMoves.FaceOn(camera,new(5,6,20),new(0,0,1));
+        Assert.Equal(new Vector3d(5,6,20),top.Target);Assert.True((top.Eye-new Vector3d(5,6,20+distance)).Length<1e-9,$"The eye is at {top.Eye}.");
+        Assert.Equal(camera.Scale,top.Scale);
+        // The picture stands upright by the world's axes: what was up (towards +Y and +Z) is +Y on the plane.
+        Assert.True((top.Up-new Vector3d(0,1,0)).Length<1e-9,$"Up is {top.Up}.");
+        // The normal's own sign does not matter: the eye stays on the side it is on.
+        Assert.Equal(top,CadCameraMoves.FaceOn(camera,new(5,6,20),new(0,0,-3)));
+        var below=CadCameraMoves.FaceOn(Looking(new(0,-200,-150),new(0,0,1)),new(0,0,0),new(0,0,1));
+        Assert.True(below.Eye.Z<0);
+        // Facing the front (normal -Y) from there keeps Z up.
+        var front=CadCameraMoves.FaceOn(camera,new(0,0,10),new(0,-1,0));
+        Assert.True((front.Eye-new Vector3d(0,-distance,10)).Length<1e-9&&(front.Up-new Vector3d(0,0,1)).Length<1e-9,$"Eye {front.Eye}, up {front.Up}.");
+        // From an axonometric view the picture's upright is tilted on every face of a box; each face is still seen square, with Z up on
+        // the sides. (Before this was so, the front of a box came out turned by 27 degrees.)
+        var corner=Looking(new(200,-200,200),new Vector3d(-1,1,2).Normalized());
+        Assert.True((CadCameraMoves.FaceOn(corner,new(0,0,0),new(0,-1,0)).Up-new Vector3d(0,0,1)).Length<1e-12);
+        Assert.True((CadCameraMoves.FaceOn(corner,new(0,0,0),new(1,0,0)).Up-new Vector3d(0,0,1)).Length<1e-12);
+        // On the top +Y and -X are equally near the present upright: Y is up, as in the top view.
+        Assert.True((CadCameraMoves.FaceOn(corner,new(0,0,0),new(0,0,1)).Up-new Vector3d(0,1,0)).Length<1e-12);
+        // On a slanted plane the world's Z, laid on the plane, is up.
+        Assert.True((CadCameraMoves.FaceOn(corner,new(0,0,0),new(1,0,1)).Up-new Vector3d(-1,0,1).Normalized()).Length<1e-12);
+        // Seen along the old upright, the world's Z is up; when that is the normal too, the world's Y.
+        var edgeOn=CadCameraMoves.FaceOn(Looking(new(0,-200,0),new(1,0,0)),new(0,0,0),new(1,0,0.001));
+        Assert.True(Math.Abs(edgeOn.Up.Z)>0.99,$"Up is {edgeOn.Up}.");
+        var straightDown=CadCameraMoves.FaceOn(Looking(new(0,-200,1),new(0,0,1)),new(0,0,0),new(0,0,1));
+        Assert.True(Math.Abs(straightDown.Up.Dot(new Vector3d(0,0,1)))<1e-9&&Math.Abs(straightDown.Up.Length-1)<1e-12);
+        Assert.Throws<ArgumentOutOfRangeException>(()=>CadCameraMoves.FaceOn(camera,new(0,0,0),new(0,0,0)));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>CadCameraMoves.FaceOn(camera,new(double.NaN,0,0),new(0,0,1)));
+    }
+
+    [Fact]
+    public async Task FacingAPlaneWaitsForAClickOnAFlatFaceAndTurnsTheView()
+    {
+        await using var f=new Fixture();Assert.False(f.Main.AlignViewCommand.CanExecute(null));
+        await New(f.Main);var doc=f.Main.ActiveDocument!;var review=doc.Review;
+        var requests=new List<CadViewRequest>();doc.ViewRequested+=(_,request)=>requests.Add(request);
+        // The command starts the picking and says what to click; the status bar's hints say what the click does.
+        f.Main.AlignViewCommand.Execute(null);
+        Assert.True(review.IsViewportMeasurement);Assert.Equal(ViewportMeasurementMode.AlignView,review.ViewportMeasurementMode);
+        Assert.Equal(Strings.AlignViewHint,f.Main.StatusText);Assert.Equal(Strings.AlignViewHint,review.MeasurementStatus);
+        Assert.Equal(new InputHint(Strings.HintLeftButton,Strings.HintPickPoint),f.Main.InputHints[0]);
+        // A face that is not flat is not taken: the picking goes on and says why.
+        review.AcceptViewportPoint(new(new(1,2,3)));
+        Assert.True(review.IsViewportMeasurement);Assert.Equal(Strings.AlignViewPlanarOnly,review.MeasurementStatus);Assert.Empty(requests);
+        review.RejectViewportMeasurementPick("AlignViewPlanarOnly");Assert.Equal(Strings.AlignViewPlanarOnly,review.MeasurementStatus);
+        // A flat one turns the view to it and ends the picking; nothing is measured and no pick is kept.
+        review.AcceptViewportPoint(new(new(1,2,3),new(0,0,1)));
+        Assert.Equal(new CadViewRequest.Align(new(1,2,3),new(0,0,1)),Assert.Single(requests));
+        Assert.False(review.IsViewportMeasurement);Assert.Empty(review.MeasurementPicks);Assert.Null(review.PointMeasurementResult);
+        // Ending it without a click turns nothing.
+        requests.Clear();f.Main.AlignViewCommand.Execute(null);review.EndViewportReviewCommand.Execute(null);
+        Assert.False(review.IsViewportMeasurement);Assert.Empty(requests);
+        review.AcceptViewportPoint(new(new(1,2,3),new(0,0,1)));Assert.Empty(requests);
+    }
 }

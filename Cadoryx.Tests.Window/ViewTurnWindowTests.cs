@@ -79,12 +79,12 @@ public sealed partial class EditorWindowTests
         var more=Tree(ribbon).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="AxonometricMenuButton");
         more.ContextMenu!.DataContext=main;await HiddenDesktop.Settle(30);
         var entries=more.ContextMenu.Items.OfType<MenuItem>().ToList();
-        Assert.Equal(new object[]{"对面视图","视图向左转 90°","视图向右转 90°","记住当前视图","回到记住的视图"},entries.Skip(4).Select(e=>e.Header));
-        Assert.Equal(new[]{"Num 9","Shift+←","Shift+→","Shift+End","End"},entries.Skip(4).Select(e=>e.InputGestureText));
+        Assert.Equal(new object[]{"正视于面…","对面视图","视图向左转 90°","视图向右转 90°","记住当前视图","回到记住的视图"},entries.Skip(4).Select(e=>e.Header));
+        Assert.Equal(new[]{"Num 9","Shift+←","Shift+→","Shift+End","End"},entries.Skip(5).Select(e=>e.InputGestureText));
         Assert.All(entries,e=>Assert.True(e.Command.CanExecute(e.CommandParameter)));
         main.SetViewCommand.Execute("Front");await Still();
-        entries[5].Command.Execute(entries[5].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(1,0,0)));
-        entries[6].Command.Execute(entries[6].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(0,0,1)));
+        entries[6].Command.Execute(entries[6].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(1,0,0)));
+        entries[7].Command.Execute(entries[7].CommandParameter);await Still();Assert.True(Same(viewport.CaptureCamera().Up,new(0,0,1)));
 
         // Ctrl+I is the window's key for "Invert": with a second body, nothing selected selects both, one selected leaves the other.
         var binding=ViewportPane.MatchingBinding(window.InputBindings,System.Windows.Input.Key.I,ModifierKeys.Control);
@@ -99,5 +99,65 @@ public sealed partial class EditorWindowTests
         document.Selection.Replace(document.Scene.Items.Where(i=>i.BodyId==second).Select(i=>new Cadoryx.Editor.SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)));await HiddenDesktop.Settle(80);
         binding.Command.Execute(null);await HiddenDesktop.Settle(120);
         Assert.Equal(item.BodyId,Assert.Single(document.Selection.Items).BodyId);
+    });
+
+    /// <summary>
+    /// Facing a plane (FreeCAD's "Align to selection", the "Normal to" of other CAD programs) in the main window: the command, a click
+    /// on a round face, which is not taken, and clicks on flat faces of the real model, which turn the view to look straight at them.
+    /// </summary>
+    [ViewportFact]
+    public Task AClickOnAFlatFaceTurnsTheViewToLookStraightAtIt()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
+    {
+        var host=await Ready(window);var viewport=host.Viewport!;var document=main.ActiveDocument!;var review=document.Review;
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));await document.Session.ExecuteAsync(new AddBodyCommand(Post,"Post"));
+        await Until(()=>viewport.VisibleBodyCount==2);
+        var pane=Tree(window).OfType<ViewportPane>().First();
+        async Task Still(){await HiddenDesktop.Settle(60);await Until(()=>!pane.IsCameraAnimationActive,()=>"The camera is still moving.");await HiddenDesktop.Settle(30);}
+        async Task ClickAt(Vector3d at){var pixel=viewport.WorldToScreen(at);await Click(host,pixel.X,pixel.Y);await Still();}
+        static bool Same(Vector3d a,Vector3d b,double tolerance=1e-6)=>(a-b).Length<=tolerance;
+        document.FitView();await Still();
+        var start=viewport.CaptureCamera();double distance=(start.Eye-start.Target).Length;var (w,h)=Size(host);
+
+        // The command says what to click; the status bar's hints say what the click does.
+        Assert.True(main.AlignViewCommand.CanExecute(null));main.AlignViewCommand.Execute(null);await HiddenDesktop.Settle(80);
+        Assert.Equal("点一个平面，视图转到正对它（Esc 取消）。",main.StatusText);
+        Assert.True(review.IsViewportMeasurement);Assert.Equal(ViewportMeasurementMode.AlignView,review.ViewportMeasurementMode);
+        Assert.Equal(new InputHint("左键","拾取"),main.InputHints[0]);
+        // The side of the post is round: not taken, the view stays and the picking goes on.
+        await ClickAt(PostSide(15));
+        Assert.Equal("只能正对平面，请点一个平面。",main.StatusText);Assert.True(review.IsViewportMeasurement);
+        Assert.True(Same(viewport.CaptureCamera().Eye,start.Eye));
+
+        // The top of the block: the eye goes above the clicked point, as far as it was, and the point is in the middle of the view.
+        await ClickAt(new(20,15,20));
+        var top=viewport.CaptureCamera();var back=top.Eye-top.Target;
+        Assert.True(Same(back.Normalized(),new(0,0,1)),$"The view looks from {back}.");
+        Assert.True((top.Target-new Vector3d(20,15,20)).Length<1.5,$"The view looks at {top.Target}.");Assert.Equal(20,top.Target.Z,6);
+        Assert.Equal(distance,back.Length,6);Assert.Equal(start.Scale,top.Scale,6);
+        // Square to the world: one of its axes is up in the picture, not the slant the view had before.
+        Assert.True(Math.Abs(top.Up.Z)<1e-9&&Math.Abs(Math.Abs(top.Up.X)+Math.Abs(top.Up.Y)-1)<1e-9,$"Up is {top.Up}.");
+        var centre=viewport.WorldToScreen(top.Target);Assert.True(Math.Abs(centre.X-w/2)<=2&&Math.Abs(centre.Y-h/2)<=2,$"The clicked point is at {centre} of {w}×{h}.");
+        Assert.Equal("视图已正对所选的面。",main.StatusText);
+        // The picking is over: nothing was measured, and a click selects again.
+        Assert.False(review.IsViewportMeasurement);Assert.Empty(review.MeasurementPicks);Assert.Empty(review.Rows);
+        await ClickAt(new(20,15,20));await Until(()=>document.Selection.Items.Any(),()=>"The click after facing the plane selected nothing.");
+        document.Selection.Replace([]);await HiddenDesktop.Settle(80);
+
+        // From the viewport's menu, the front of the block: the eye goes in front of it and Z stays up.
+        main.SetViewCommand.Execute("Axonometric");await Still();
+        var entry=pane.ReviewMenu.Items.OfType<MenuItem>().Single(m=>System.Windows.Automation.AutomationProperties.GetAutomationId(m)=="ViewportAlignView");
+        pane.ReviewMenu.DataContext=review;await HiddenDesktop.Settle(30);
+        Assert.Equal("正视于面…",entry.Header);Assert.True(entry.Command.CanExecute(entry.CommandParameter));
+        entry.Command.Execute(entry.CommandParameter);await HiddenDesktop.Settle(80);
+        Assert.True(review.IsViewportMeasurement);
+        await ClickAt(new(20,0,10));
+        var front=viewport.CaptureCamera();
+        Assert.True(Same((front.Eye-front.Target).Normalized(),new(0,-1,0))&&Same(front.Up,new(0,0,1)),$"The view looks from {front.Eye-front.Target} with up {front.Up}.");
+        Assert.True((front.Target-new Vector3d(20,0,10)).Length<1.5);Assert.False(review.IsViewportMeasurement);
+
+        // Esc gives the picking up: the view stays.
+        main.AlignViewCommand.Execute(null);await HiddenDesktop.Settle(80);Assert.True(review.IsViewportMeasurement);
+        SendMessageW(host.Handle,0x100,27,0);SendMessageW(host.Handle,0x101,27,0);await Still();
+        Assert.False(review.IsViewportMeasurement);Assert.True(Same(viewport.CaptureCamera().Eye,front.Eye));
     });
 }

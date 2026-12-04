@@ -336,7 +336,13 @@ public partial class ViewportPane
     private void OnSectionPlanePicked(object? sender,SectionAxis axis)=>document?.Review.SelectViewportSection(axis);
     private void OnMeasurementPoint(object? sender,ViewportMeasurementPick pick)=>document?.Review.AcceptViewportPoint(pick);
     private void OnMeasurementGeometry(object? sender,ViewportGeometryMeasurement measured)=>document?.Review.AcceptViewportGeometry(measured);
-    private void OnMeasurementRejected(object? sender,string message)=>document?.Review.RejectViewportMeasurementPick(message);
+    private void OnMeasurementRejected(object? sender,string message)
+    {
+        if(document is not {} vm)return;
+        vm.Review.RejectViewportMeasurementPick(message);
+        // Facing a plane has no panel of its own: the status bar says why the click was not taken.
+        if(vm.Review.ViewportMeasurementMode==ViewportMeasurementMode.AlignView)ShowStatus(vm.Review.MeasurementStatus);
+    }
     private void OnMeasurementOverlays(object? sender,EventArgs e)=>Guard(()=>
         host?.Viewport?.SetMeasurementOverlay(document?.Review.MeasurementPicks.Select(pick=>pick.Point)??[]));
     private void OnReviewSettingsChanged(object? sender,PropertyChangedEventArgs e)
@@ -869,6 +875,8 @@ public partial class ViewportPane
             case CadViewRequest.Orbit orbit when IsActive:StartCameraAnimation(CadCameraMoves.Orbit(MoveBase(viewport),orbit.YawDegrees,orbit.PitchDegrees));break;
             case CadViewRequest.Roll roll when IsActive:StartCameraAnimation(CadCameraMoves.Roll(MoveBase(viewport),roll.Degrees));break;
             case CadViewRequest.Pan pan when IsActive:StartCameraAnimation(CadCameraMoves.Pan(MoveBase(viewport),pan.Right,pan.Up));break;
+            case CadViewRequest.Align align when IsActive:
+                StartCameraAnimation(CadCameraMoves.FaceOn(MoveBase(viewport),align.Point,align.Normal));ShowStatus(Strings.AlignViewDone);break;
             // The view as it will stand once a move in progress has ended.
             case CadViewRequest.Capture capture when IsActive&&capture.Camera is null:capture.Camera=MoveBase(viewport);break;
             case CadViewRequest.Restore restore when IsActive:StartCameraAnimation(restore.Camera);break;

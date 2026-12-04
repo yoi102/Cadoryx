@@ -47,6 +47,18 @@ public partial class MainWindowViewModel
         StatusText=doc.RecallWorkingView()?Strings.WorkingViewRecalled:Strings.WorkingViewNone;
     }
 
+    /// <summary>
+    /// The next click on a flat face turns the active view to look straight at it (FreeCAD's "Align to selection", the "Normal to"
+    /// of other CAD programs). Esc gives the picking up.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void AlignView()
+    {
+        if(ActiveDocument is not {} doc)return;
+        doc.Review.StartViewportMeasurementCommand.Execute(nameof(Cadoryx.Rendering.ViewportMeasurementMode.AlignView));
+        if(doc.Review is {IsViewportMeasurement:true,ViewportMeasurementMode:Cadoryx.Rendering.ViewportMeasurementMode.AlignView})StatusText=Strings.AlignViewHint;
+    }
+
     /// <summary>Selects every visible body that is not selected and lets go of those that are (Blender's Ctrl+I).</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
     private void InvertSelection()=>ActiveDocument?.InvertBodySelection();

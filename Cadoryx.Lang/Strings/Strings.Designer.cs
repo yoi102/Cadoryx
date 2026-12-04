@@ -5816,5 +5816,9 @@ namespace Cadoryx.Lang.Strings {
         public static string InvertSelection => ResourceManager.GetString("InvertSelection", resourceCulture)!;
         public static string InvertSelectionHint => ResourceManager.GetString("InvertSelectionHint", resourceCulture)!;
         public static string HintSteps => ResourceManager.GetString("HintSteps", resourceCulture)!;
+        public static string AlignView => ResourceManager.GetString("AlignView", resourceCulture)!;
+        public static string AlignViewHint => ResourceManager.GetString("AlignViewHint", resourceCulture)!;
+        public static string AlignViewDone => ResourceManager.GetString("AlignViewDone", resourceCulture)!;
+        public static string AlignViewPlanarOnly => ResourceManager.GetString("AlignViewPlanarOnly", resourceCulture)!;
     }
 }

@@ -1038,6 +1038,7 @@
                                                 <!-- 2026-12-04, read from the installed FreeCAD and Blender: the opposite side (Blender's keypad 9), the picture turned
                                                      by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
                                                 <Separator/>
+                                                <MenuItem Header="{I18N {x:Static r:LangKeys.AlignView}}" Command="{Binding AlignViewCommand}" ToolTip="{I18N {x:Static r:LangKeys.AlignViewHint}}"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.ViewOpposite}}" InputGestureText="Num 9" Command="{Binding OppositeViewCommand}"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollLeft}}" InputGestureText="Shift+←" Command="{Binding RollViewCommand}" CommandParameter="Left"/>
                                                 <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollRight}}" InputGestureText="Shift+→" Command="{Binding RollViewCommand}" CommandParameter="Right"/>

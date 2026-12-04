@@ -5703,4 +5703,8 @@
   <data name="InvertSelection" xml:space="preserve"><value>Invert</value></data>
   <data name="InvertSelectionHint" xml:space="preserve"><value>Select every visible body that is not selected, and let go of those that are</value></data>
   <data name="HintSteps" xml:space="preserve"><value>Steps</value></data>
+  <data name="AlignView" xml:space="preserve"><value>Face a plane…</value></data>
+  <data name="AlignViewHint" xml:space="preserve"><value>Click a flat face: the view turns to look straight at it (Esc cancels).</value></data>
+  <data name="AlignViewDone" xml:space="preserve"><value>The view looks straight at the face.</value></data>
+  <data name="AlignViewPlanarOnly" xml:space="preserve"><value>Only a flat face can be faced; click a flat face.</value></data>
 </root>

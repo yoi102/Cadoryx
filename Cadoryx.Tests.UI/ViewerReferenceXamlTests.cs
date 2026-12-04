@@ -106,12 +106,17 @@ public sealed class ViewerReferenceXamlTests
         var ribbon=Xaml(Path.Combine("Views","MainRibbonView.xaml"));
         var more=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="AxonometricMenuButton");
         var items=more.Descendants(Presentation+"MenuItem").ToList();
-        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand"},
+        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","AlignViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand"},
             items.Select(i=>((string?)i.Attribute("Command"))!.Replace("{Binding ","").TrimEnd('}')));
-        Assert.Equal(new[]{"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(4).Select(i=>(string?)i.Attribute("InputGestureText")));
+        Assert.Equal(new[]{null,"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(4).Select(i=>(string?)i.Attribute("InputGestureText")));
         Assert.Equal(new[]{"Left","Right"},items.Where(i=>(string?)i.Attribute("Command")=="{Binding RollViewCommand}").Select(i=>(string?)i.Attribute("CommandParameter")));
-        Assert.Equal(new[]{"ViewOpposite","ViewRollLeft","ViewRollRight","WorkingViewStore","WorkingViewRecall"},
+        Assert.Equal(new[]{"AlignView","ViewOpposite","ViewRollLeft","ViewRollRight","WorkingViewStore","WorkingViewRecall"},
             items.Skip(4).Select(i=>((string?)i.Attribute("Header"))!.Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}')));
+
+        // Facing a plane is in the viewport's own menu too, by the review's picking command.
+        var face=Assert.Single(Xaml(Path.Combine("Views","ViewportPane.xaml")).Descendants(Presentation+"MenuItem"),m=>Id(m)=="ViewportAlignView");
+        Assert.Equal("{Binding StartViewportMeasurementCommand}",(string?)face.Attribute("Command"));Assert.Equal("AlignView",(string?)face.Attribute("CommandParameter"));
+        Assert.Equal("{I18N {x:Static r:LangKeys.AlignView}}",(string?)face.Attribute("Header"));
 
         var invert=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="InvertSelection");
         Assert.Equal("{Binding InvertSelectionCommand}",(string?)invert.Attribute("Command"));

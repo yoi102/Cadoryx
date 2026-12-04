@@ -20,7 +20,7 @@ public partial class DocumentReviewViewModel
     }
     private string PointMeasurementHint()=>R(ViewportMeasurementMode switch
     {ViewportMeasurementMode.Distance=>"MeasureDistanceHint",ViewportMeasurementMode.ThreePointAngle=>"MeasureVertexAngleHint",ViewportMeasurementMode.PlaneAngle=>"MeasurePlaneAngleHint",
-     ViewportMeasurementMode.Geometry=>"MeasureGeometryHint",_=>"ViewportMeasurementHint"});
+     ViewportMeasurementMode.Geometry=>"MeasureGeometryHint",ViewportMeasurementMode.AlignView=>"AlignViewHint",_=>"ViewportMeasurementHint"});
     /// <summary>The edge or face measured last while <see cref="ViewportMeasurementMode.Geometry"/> is on.</summary>
     public ViewportGeometryMeasurement? GeometryMeasurementResult {get;private set;}
     /// <summary>
@@ -66,6 +66,12 @@ public partial class DocumentReviewViewModel
         try
         {
             pick.Point.Validate();pick.PlaneNormal?.Validate();
+            // Facing a plane measures nothing: the first flat face clicked turns the view, and the picking is over.
+            if(ViewportMeasurementMode==ViewportMeasurementMode.AlignView)
+            {
+                if(pick.PlaneNormal is not {} facing)throw new Cadoryx.Db.CadValidationException(R("AlignViewPlanarOnly"));
+                EndViewportReview();document.AlignViewTo(pick.Point,facing);return;
+            }
             if(ViewportMeasurementMode==ViewportMeasurementMode.PlaneAngle&&pick.PlaneNormal is null)
                 throw new Cadoryx.Db.CadValidationException(R("MeasurePlanarFacesOnly"));
             if(PointMeasurementResult is not null){MeasurementPicks.Clear();PointMeasurementResult=null;Rows.Clear();}
