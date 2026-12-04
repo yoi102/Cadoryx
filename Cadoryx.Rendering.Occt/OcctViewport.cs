@@ -195,7 +195,11 @@ public sealed partial class OcctViewport : ICadViewport
     {
         if((topArgb&0xFF000000u)!=0xFF000000u)throw new ArgumentOutOfRangeException(nameof(topArgb));
         if((bottomArgb&0xFF000000u)!=0xFF000000u)throw new ArgumentOutOfRangeException(nameof(bottomArgb));
-        viewer.SetBackgroundGradient(ToViewerColor(topArgb),ToViewerColor(bottomArgb));
+        backgroundTop=ToViewerColor(topArgb);backgroundBottom=ToViewerColor(bottomArgb);
+        viewer.SetBackgroundGradient(backgroundTop,backgroundBottom);
+        // The hidden line display paints the faces in the background's colour: they follow it.
+        if(mode==CadDisplayMode.HiddenLine)
+            foreach(var (key,e) in entries)ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),mode);
         viewer.Redraw();
     }
     private static ViewerColor ToViewerColor(uint argb)=>new(
@@ -763,11 +767,23 @@ public sealed partial class OcctViewport : ICadViewport
         RefreshHandlesForCamera();CacheGraphicsState();
     }
     public void SetProjection(CadProjection projection)
-    {CancelSelectionRectangleGesture();viewer.SetProjection(ToViewerProjection(projection));RefreshHandlesForCamera();CacheGraphicsState();}
+    {
+        CancelSelectionRectangleGesture();
+        if(AxonometricCorner(projection) is {} corner)viewer.SetCubeOrientation(corner);else viewer.SetProjection(ToViewerProjection(projection));
+        RefreshHandlesForCamera();CacheGraphicsState();
+    }
+    // The three other upper corners of the view cube; the front right one is the viewer's own axonometric projection.
+    private static ViewerCubeOrientation? AxonometricCorner(CadProjection projection)=>projection switch
+    {
+        CadProjection.AxonometricFrontLeft=>ViewerCubeOrientation.XNegativeYNegativeZPositive,
+        CadProjection.AxonometricBackRight=>ViewerCubeOrientation.XPositiveYPositiveZPositive,
+        CadProjection.AxonometricBackLeft=>ViewerCubeOrientation.XNegativeYPositiveZPositive,
+        _=>null
+    };
     public CadCamera CaptureProjectionTarget(CadProjection projection)
     {
         var current=CaptureCamera();
-        var target=viewer.GetProjectionTargetCamera(ToViewerProjection(projection));
+        var target=AxonometricCorner(projection) is {} corner?viewer.GetCubeTargetCamera(corner):viewer.GetProjectionTargetCamera(ToViewerProjection(projection));
         return current with {Eye=new(target.Eye.X,target.Eye.Y,target.Eye.Z),
             Target=new(target.Target.X,target.Target.Y,target.Target.Z),Up=new(target.Up.X,target.Up.Y,target.Up.Z)};
     }
@@ -842,13 +858,13 @@ public sealed partial class OcctViewport : ICadViewport
             foreach(var (key,e) in entries)
             {
                 e.Presentation.SetDisplayMode(displayMode==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded);
-                if(displayMode==CadDisplayMode.XRay||previous==CadDisplayMode.XRay)
+                if(OverridesAppearance(displayMode)||OverridesAppearance(previous))
                     ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),displayMode);
             }
             // Appearance overrides detach native source instances. Restore the
-            // shared presentations as well as their colors when leaving X-Ray.
+            // shared presentations as well as their colors when leaving X-Ray or the hidden line display.
             // RefreshStyles retains exact selection owners and review overrides.
-            if(previous==CadDisplayMode.XRay&&displayMode!=CadDisplayMode.XRay)
+            if(OverridesAppearance(previous)&&!OverridesAppearance(displayMode))
                 foreach(var resource in entries.Values.Select(e=>e.Geometry).Distinct())
                     resource.RestoreSharedSourceStyles();
             viewer.Redraw();mode=displayMode;
@@ -861,7 +877,7 @@ public sealed partial class OcctViewport : ICadViewport
                 RunCleanup(()=>
                 {
                     e.Presentation.SetDisplayMode(previous==CadDisplayMode.Wireframe?ViewerDisplayMode.Wireframe:ViewerDisplayMode.Shaded);
-                    if(displayMode==CadDisplayMode.XRay||previous==CadDisplayMode.XRay)
+                    if(OverridesAppearance(displayMode)||OverridesAppearance(previous))
                         ApplyDisplayAppearance(e.Presentation,e.Item,highlighted.Contains(key),previous);
                 },ref retained);
             RunCleanup(viewer.Redraw,ref retained);throw;
@@ -947,6 +963,7 @@ public sealed partial class OcctViewport : ICadViewport
     public void PointerMoved(int x,int y,int buttons,int modifiers)
     {
         lastX=x;lastY=y;
+        if(zoomWindowDrag){UpdateZoomRectangle(x,y);return;}
         if(sectionDrag is not null){MoveReviewSection(x,y);return;}
         if(dragOccurrence is not null){MoveOccurrenceHandle(x,y);return;}
         if(draggingSolidHandle is not null){MoveSolidHandle(x,y);return;}
@@ -968,9 +985,13 @@ public sealed partial class OcctViewport : ICadViewport
         NavigationStarted?.Invoke(this,EventArgs.Empty);
         if(ClearSelectionRectangle())viewer.Redraw();
         lastX=x;lastY=y;pressedButtons|=1<<button;
+        if(zoomWindowDrag)return; // Another button pressed while the zoom window is dragged does nothing.
         selectionDragAllowed=button==0&&pressedButtons==1;
         if(button==0&&viewer.HitViewCubeControl(x,y) is not null)
         {cubeClick=true;pressX=x;pressY=y;selectionClick=true;return;}
+        // An armed zoom window takes the left drag before the handles, the tools and the selection do.
+        if(button==0&&zoomWindow&&pressedButtons==1)
+        {zoomWindowDrag=true;pressX=x;pressY=y;selectionClick=false;return;}
         if(button==0&&reviewSectionInteraction&&modifiers==0&&TryStartReviewSection(x,y))
         {selectionClick=false;return;}
         // A size ball under the mouse, then a gizmo part, then the ball's wider catch area (see HandleAt).
@@ -989,6 +1010,14 @@ public sealed partial class OcctViewport : ICadViewport
         if(button==0)selectionDragAllowed=false;
         if(ClearSelectionRectangle())viewer.Redraw();
         pressedButtons&=~(1<<button);lastX=x;lastY=y;
+        if(button==0&&zoomWindowDrag)
+        {
+            zoomWindowDrag=false;
+            // A click, or a sliver, is not a window: the zoom stays armed for the next drag.
+            if(Math.Abs(x-pressX)>4&&Math.Abs(y-pressY)>4)
+            {zoomWindow=false;ZoomWindowCompleted?.Invoke(this,CaptureWindowTarget(pressX,pressY,x,y));}
+            return;
+        }
         if(button==0&&sectionDrag is not null){MoveReviewSection(x,y);sectionDrag=null;return;}
         if(button==0&&dragOccurrence is not null)
         {MoveOccurrenceHandle(x,y);FinishOccurrenceHandle(true);return;}
@@ -1117,7 +1146,7 @@ public sealed partial class OcctViewport : ICadViewport
         FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
         var released=(pressedButtons&4)!=0?ViewerPointerButton.Right:ViewerPointerButton.Middle;
-        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;
+        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;
         // preview.26 clears any pressed button on release. Neither navigation button selects.
         viewer.Input.PointerReleased(released,lastX,lastY);
         if(rectangleShown)viewer.Redraw();

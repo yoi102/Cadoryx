@@ -30,6 +30,11 @@ public sealed class CadFileDialogs:ICadFileDialogs
         var dialog=new SaveFileDialog{Title=title,FileName=SafeName(name),DefaultExt=System.IO.Path.GetExtension(name),AddExtension=true,OverwritePrompt=false};
         return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
     }
+    public string? SaveViewImage(string name)
+    {
+        var dialog=new SaveFileDialog{Title=Strings.SaveViewImage,FileName=SafeName(name),Filter=Strings.ViewImageFilter,DefaultExt=".png",AddExtension=true};
+        return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
+    }
     public string? SaveDocument(string name)
     {
         var dialog=new SaveFileDialog{Title=Strings.SaveCadoryxDocumentTitle,FileName=SafeName(name),Filter=Strings.CadoryxDocumentFilter,DefaultExt=".cadoryx",AddExtension=true};

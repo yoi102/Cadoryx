@@ -173,7 +173,7 @@ public sealed class RibbonLayoutTests
     [InlineData("StartSketchFeatureCommand","Extrude")][InlineData("StartSketchFeatureCommand","Revolve")][InlineData("EditDatumsCommand",null)]
     [InlineData("MechanismCommand",null)][InlineData("StaticStudyCommand",null)][InlineData("CamCommand",null)][InlineData("PasteBodiesCommand",null)]
     [InlineData("EditParametersCommand",null)][InlineData("ConfigurationsCommand",null)]
-    [InlineData("SetDisplayCommand","Shaded")][InlineData("SetDisplayCommand","Wireframe")][InlineData("SetDisplayCommand","XRay")]
+    [InlineData("SetDisplayCommand","Shaded")][InlineData("SetDisplayCommand","Wireframe")][InlineData("SetDisplayCommand","HiddenLine")][InlineData("SetDisplayCommand","XRay")]
     public void TheMostUsedCommandsShowTheirName(string command,string? parameter)
     {
         var control=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>Key(c)==Bound(command,parameter));
@@ -208,6 +208,10 @@ public sealed class RibbonLayoutTests
     [InlineData("SketchTab","NewSketchCommand")][InlineData("SketchTab","StartSketchFeatureCommand")]
     [InlineData("AnalysisTab","MechanismCommand")][InlineData("AnalysisTab","StaticStudyCommand")][InlineData("AnalysisTab","CamCommand")]
     [InlineData("ViewTab","SetDisplayCommand")][InlineData("ViewTab","SetViewCommand")]
+    [InlineData("ViewTab","ZoomViewCommand")][InlineData("ViewTab","ZoomWindowCommand")][InlineData("ViewTab","TogglePerspectiveCommand")]
+    [InlineData("InspectTab","SaveViewImageCommand")][InlineData("InspectTab","CopyViewImageCommand")]
+    [InlineData("InspectTab","ShowReviewCommand")][InlineData("InspectTab","ActiveDocument.Review.ToggleViewportSectionCommand")]
+    [InlineData("InspectTab","ActiveDocument.Review.AddViewportSectionCommand")][InlineData("InspectTab","ActiveDocument.Review.ResetSectionCommand")]
     public void EachTabHoldsItsCommands(string tab,string command)
     {
         var controls=Ribbon().Descendants().Where(c=>IsControl(c)&&(string?)c.Attribute("Command")=="{Binding "+command+"}").ToList();
@@ -216,7 +220,7 @@ public sealed class RibbonLayoutTests
     }
 
     /// <summary>The display modes are toggles: the one of the active document's mode is checked, and a click sets its mode.</summary>
-    [Theory][InlineData("Shaded")][InlineData("Wireframe")][InlineData("XRay")]
+    [Theory][InlineData("Shaded")][InlineData("Wireframe")][InlineData("HiddenLine")][InlineData("XRay")]
     public void EachDisplayModeIsAToggleThatShowsTheCurrentMode(string mode)
     {
         var ribbon=Ribbon();
@@ -226,5 +230,56 @@ public sealed class RibbonLayoutTests
         var isChecked=(string?)toggle.Attribute("IsChecked")??"";
         Assert.StartsWith("{Binding ActiveDocument.CurrentDisplayMode,Mode=OneWay,",isChecked);
         Assert.Contains("EnumToBooleanConverter",isChecked);Assert.Contains("ConverterParameter="+mode+",",isChecked);
+    }
+
+    private static readonly XNamespace Controls="clr-namespace:Cadoryx.wpf.Controls";
+
+    /// <summary>
+    /// The view commands of 2026-12-04 (after ODA Viewer's Navigation group): zoom to a window, in and out, and the projection switch are
+    /// in the navigation group beside focus and fit; the pictures of the view have their own group. Each names the key that runs it.
+    /// </summary>
+    [Theory]
+    [InlineData("ZoomWindowCommand",null,"Ctrl+B")][InlineData("ZoomViewCommand","In","Num +")][InlineData("ZoomViewCommand","Out","Num -")]
+    [InlineData("TogglePerspectiveCommand",null,"Num 5")][InlineData("FitViewCommand",null,"F")]
+    [InlineData("SetDisplayCommand","Shaded","1")][InlineData("SetDisplayCommand","Wireframe","2")][InlineData("SetDisplayCommand","HiddenLine","3")][InlineData("SetDisplayCommand","XRay","4")]
+    public void TheViewCommandsNameTheirKeys(string command,string? parameter,string gesture)
+    {
+        var control=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>Key(c)==Bound(command,parameter));
+        Assert.Equal(gesture,(string?)control.Attribute(Controls+"ShortcutHint.Gesture"));
+        Assert.Equal("ViewTab",(string?)control.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+    }
+
+    /// <summary>
+    /// Measuring, the section planes, the exploded view and the pictures of the view are on the inspect tab (2026-12-04: with the zoom,
+    /// projection and hidden line commands the view tab no longer fitted in 1280 px, in English by almost 300 px).
+    /// </summary>
+    [Theory][InlineData("ViewMeasureButton")][InlineData("ViewSectionButton")][InlineData("SectionSettingsButton")][InlineData("SectionFillToggle")]
+    [InlineData("SaveViewImageButton")][InlineData("CopyViewImageButton")]
+    public void TheInspectTabHoldsMeasuringSectionsAndPictures(string automationId)
+    {
+        var control=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>(string?)c.Attribute(XName.Get("AutomationProperties.AutomationId"))==automationId);
+        Assert.Equal("InspectTab",(string?)control.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+        var slider=Assert.Single(Ribbon().Descendants(Presentation+"Slider"),s=>(string?)s.Attribute(Xaml+"Name")=="ExplodeSlider");
+        Assert.Equal("InspectTab",(string?)slider.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+    }
+
+    /// <summary>The projection switch shows the active document's projection, as the display mode toggles show its mode.</summary>
+    [Fact]
+    public void TheProjectionSwitchShowsTheActiveDocumentsProjection()
+    {
+        var toggle=Assert.Single(Ribbon().Descendants(Presentation+"CheckBox"),c=>Key(c)==Bound("TogglePerspectiveCommand",null));
+        Assert.Contains("RibbonSmallToggle",Style(toggle));
+        Assert.Equal("{Binding ActiveDocument.IsPerspective,Mode=OneWay,FallbackValue=False}",(string?)toggle.Attribute("IsChecked"));
+    }
+
+    /// <summary>The axonometric menu offers the four upper corners, each by the view command with its direction.</summary>
+    [Fact]
+    public void TheAxonometricMenuOffersTheFourUpperCorners()
+    {
+        var button=Assert.Single(Ribbon().Descendants(Presentation+"Button"),b=>(string?)b.Attribute(XName.Get("AutomationProperties.AutomationId"))=="AxonometricMenuButton");
+        var items=button.Descendants(Presentation+"MenuItem").Select(i=>((string?)i.Attribute("Command"),(string?)i.Attribute("CommandParameter"),(string?)i.Attribute("Header"))).ToList();
+        Assert.Equal(new[]{"Axonometric","AxonometricFrontLeft","AxonometricBackRight","AxonometricBackLeft"},items.Select(i=>i.Item2));
+        Assert.All(items,i=>Assert.Equal("{Binding SetViewCommand}",i.Item1));
+        Assert.Equal(new[]{"AxonometricFrontRight","AxonometricFrontLeft","AxonometricBackRight","AxonometricBackLeft"}.Select(k=>"{I18N {x:Static r:LangKeys."+k+"}}"),items.Select(i=>i.Item3));
     }
 }

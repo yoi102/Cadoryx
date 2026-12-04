@@ -336,9 +336,62 @@ public partial class MainWindowViewModel : ObservableObject
     private void SetView(string viewName)
     {
         if(ActiveDocument is not {} doc)return;
-        doc.SetView(viewName switch{"Front"=>CadProjection.Front,"Top"=>CadProjection.Top,"Right"=>CadProjection.Right,"Back"=>CadProjection.Back,"Bottom"=>CadProjection.Bottom,"Left"=>CadProjection.Left,_=>CadProjection.Axonometric});
+        doc.SetView(viewName switch{"Front"=>CadProjection.Front,"Top"=>CadProjection.Top,"Right"=>CadProjection.Right,"Back"=>CadProjection.Back,"Bottom"=>CadProjection.Bottom,"Left"=>CadProjection.Left,
+            "AxonometricFrontLeft"=>CadProjection.AxonometricFrontLeft,"AxonometricBackRight"=>CadProjection.AxonometricBackRight,"AxonometricBackLeft"=>CadProjection.AxonometricBackLeft,_=>CadProjection.Axonometric});
         string view=Strings.ResourceManager.GetString(viewName is "Back" or "Bottom" or "Left"?"View"+viewName:viewName,Strings.Culture)??viewName;
         CommandLine.RecordAction(string.Format(Strings.TerminalViewFormat,view));
+    }
+    /// <summary>One step of the zoom buttons and keys: a quarter closer, or the same back.</summary>
+    public const double ViewZoomStep=1.25;
+    /// <summary>Zooms the active view about its centre by one step: "In" closer, "Out" farther.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void ZoomView(string direction)
+    {
+        if(ActiveDocument is not {} doc)return;
+        bool closer=direction!="Out";
+        doc.ZoomView(closer?ViewZoomStep:1/ViewZoomStep);
+        CommandLine.RecordAction(string.Format(Strings.TerminalZoomFormat,closer?Strings.ZoomIn:Strings.ZoomOut));
+    }
+    /// <summary>Arms the zoom window: the next left drag in a view fills the view with the dragged rectangle. A second call, or Esc, cancels it.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void ZoomWindow()
+    {
+        if(ActiveDocument is not {} doc)return;
+        if(doc.EndZoomWindow()){StatusText=Strings.ZoomWindowCanceled;return;}
+        doc.BeginZoomWindow();StatusText=Strings.ZoomWindowHint;
+        CommandLine.RecordAction(string.Format(Strings.TerminalZoomFormat,Strings.ZoomWindow));
+    }
+    /// <summary>Switches the active document's views between parallel and perspective projection.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void TogglePerspective()
+    {
+        if(ActiveDocument is not {} doc)return;
+        doc.SetPerspective(!doc.IsPerspective);
+        CommandLine.RecordAction(string.Format(Strings.TerminalProjectionFormat,doc.IsPerspective?Strings.PerspectiveView:Strings.ParallelProjection));
+    }
+    /// <summary>Saves the active 3D view as it is drawn to a picture file the user chooses.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void SaveViewImage()
+    {
+        if(ActiveDocument is not {} doc||files.SaveViewImage(doc.Title) is not {} path)return;
+        try
+        {
+            if(!doc.SaveViewImage(path)){StatusText=Strings.ViewImageUnavailable;return;}
+            StatusText=string.Format(Strings.ViewImageSavedFormat,path);CommandLine.RecordAction(StatusText);
+        }
+        catch(Exception ex){Report(ex);}
+    }
+    /// <summary>Copies the active 3D view as it is drawn to the clipboard.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseDocument))]
+    private void CopyViewImage()
+    {
+        if(ActiveDocument is not {} doc)return;
+        try
+        {
+            if(!doc.CopyViewImage()){StatusText=Strings.ViewImageUnavailable;return;}
+            StatusText=Strings.ViewImageCopied;CommandLine.RecordAction(StatusText);
+        }
+        catch(Exception ex){Report(ex);}
     }
     [RelayCommand] private async Task StartToolAsync(string kind)
     {
@@ -594,7 +647,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         NewCommand.NotifyCanExecuteChanged();OpenFileCommand.NotifyCanExecuteChanged();OpenRecentCommand.NotifyCanExecuteChanged();SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();ExportCommand.NotifyCanExecuteChanged();DeliveryCommand.NotifyCanExecuteChanged();OpenTechnicalDrawingCommand.NotifyCanExecuteChanged();UndoCommand.NotifyCanExecuteChanged();
-        RedoCommand.NotifyCanExecuteChanged();FitViewCommand.NotifyCanExecuteChanged();SetViewCommand.NotifyCanExecuteChanged();SelectAllCommand.NotifyCanExecuteChanged();CopyBodiesCommand.NotifyCanExecuteChanged();PasteBodiesCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();FitViewCommand.NotifyCanExecuteChanged();SetViewCommand.NotifyCanExecuteChanged();
+        ZoomViewCommand.NotifyCanExecuteChanged();ZoomWindowCommand.NotifyCanExecuteChanged();TogglePerspectiveCommand.NotifyCanExecuteChanged();SaveViewImageCommand.NotifyCanExecuteChanged();CopyViewImageCommand.NotifyCanExecuteChanged();
+        SelectAllCommand.NotifyCanExecuteChanged();CopyBodiesCommand.NotifyCanExecuteChanged();PasteBodiesCommand.NotifyCanExecuteChanged();
         OpenDocumentSettingsCommand.NotifyCanExecuteChanged();
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();
         OpenRecoveryCommand.NotifyCanExecuteChanged();OpenVaultCommand.NotifyCanExecuteChanged();
@@ -606,6 +661,8 @@ public partial class MainWindowViewModel : ObservableObject
         var previousActive=ActiveDocument;
         var doc=new CadDocumentViewModel(session,kernel,log,storage,files,documentFiles);
         doc.Review.HighlightWhileHover=_applicationSettings.Interaction.EnablePreselection;
+        // What its first view will show; the view reports again once it exists.
+        doc.ReportPerspective(_applicationSettings.Viewport.Projection==CadoryxProjection.Perspective);
         doc.IsLockedByEditor=IsEditorOpen;doc.EditRefused+=OnEditRefused;
         doc.Activated+=OnDocumentActivated;doc.CloseRequested+=OnDocumentCloseRequested;doc.LocalFeatureEditRequested+=OnLocalFeatureEditRequested;doc.RepetitionEditRequested+=OnRepetitionEditRequested;doc.AssemblyRepetitionEditRequested+=OnAssemblyRepetitionEditRequested;doc.HoleEditRequested+=OnHoleEditRequested;doc.ExtrusionEditRequested+=OnExtrusionEditRequested;doc.GuidedEditRequested+=OnGuidedEditRequested;doc.FaceFeatureEditRequested+=OnFaceFeatureEditRequested;doc.SheetMetalEditRequested+=OnSheetMetalEditRequested;doc.WeldmentEditRequested+=OnWeldmentEditRequested;doc.ContourLocalEditRequested+=OnContourLocalEditRequested;
         session.StatusChanged+=OnDocumentStatus;

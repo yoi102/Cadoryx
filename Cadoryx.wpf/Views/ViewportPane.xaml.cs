@@ -122,7 +122,7 @@ public partial class ViewportPane
         host.RadialCompleted+=OnRadialCompleted;host.RadialCancelled+=OnRadialCancelled;
         host.RadialWheel+=OnRadialWheel;
         vm.SceneChanged+=OnScene;vm.PreviewChanged+=OnPreview;vm.FitRequested+=OnFit;vm.RevealRequested+=OnReveal;
-        vm.ProjectionRequested+=OnProjection;vm.DisplayModeRequested+=OnDisplay;vm.Selection.Changed+=OnSelection;
+        vm.ProjectionRequested+=OnProjection;vm.DisplayModeRequested+=OnDisplay;vm.ViewRequested+=OnViewRequested;vm.Selection.Changed+=OnSelection;
         vm.ViewportSettingsChanged+=OnViewportSettings;vm.PropertyChanged+=OnDocumentProperty;
         vm.Detaching+=OnDocumentDetaching;vm.Review.ViewChanged+=OnReview;vm.Review.FocusRequested+=OnFocus;
         vm.Review.SectionChanged+=OnReviewSection;
@@ -140,7 +140,7 @@ public partial class ViewportPane
     {
         if(!ReferenceEquals(sender,host)||host?.Viewport is not {} viewport||document is not {} vm)return;
         AttachRadialWindowHook();
-        if(!Guard(()=>{viewport.SetDisplayMode(vm.CurrentDisplayMode);if(IsSecondary&&SavedCamera is null)viewport.SetProjection(CadProjection.Top);if(SavedCamera is {} c)viewport.RestoreCamera(c);viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);viewport.SetConstructionMode(vm.IsViewportConstructing);viewport.SetSection(vm.Review.Section);viewport.SetViewCubeAppearance(ViewCubeAppearance());viewport.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);ApplyViewerSettings(viewport);if(!IsSecondary&&SavedCamera is null)ApplyDefaultProjection(viewport);ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene),SavedCamera is null);}))return;
+        if(!Guard(()=>{viewport.SetDisplayMode(vm.CurrentDisplayMode);if(IsSecondary&&SavedCamera is null)viewport.SetProjection(CadProjection.Top);if(SavedCamera is {} c)viewport.RestoreCamera(c);viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.SetWorkGrid(vm.GridVisible,vm.GridSpacingMm,vm.WorkPlaneSettings);viewport.SetOriginAxes(vm.OriginSettings);viewport.SetConstructionMode(vm.IsViewportConstructing);viewport.SetSection(vm.Review.Section);viewport.SetViewCubeAppearance(ViewCubeAppearance());viewport.SetViewCubeVisible(main?.ApplicationSettings.Viewport.ShowViewCube??true);ApplyViewerSettings(viewport);if(!IsSecondary&&SavedCamera is null)ApplyDefaultProjection(viewport);viewport.SetPerspective(vm.IsPerspective);if(vm.IsZoomWindowPending)viewport.BeginZoomWindow();ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene),SavedCamera is null);}))return;
         OnSelection(this,EventArgs.Empty);
         viewport.SelectionChanged+=OnNativeSelection;
         viewport.SectionPlaneRequested+=OnSectionPlane;viewport.SectionPlanePicked+=OnSectionPlanePicked;
@@ -154,6 +154,7 @@ public partial class ViewportPane
         viewport.ConstructionPointer+=OnConstructionPointer;
         viewport.ConstructionPressed+=OnConstructionPressed;
         viewport.NavigationStarted+=OnNavigationStarted;
+        viewport.ZoomWindowCompleted+=OnZoomWindowCompleted;
         viewport.ViewCubeOrientationRequested+=OnCubeOrientation;
         viewport.ViewCubeTurnRequested+=OnCubeTurn;
         viewport.SolidHandleChanged+=OnSolidHandleChanged;
@@ -211,6 +212,7 @@ public partial class ViewportPane
             Retire(()=>vm.FitRequested-=OnFit);Retire(()=>vm.RevealRequested-=OnReveal);
             Retire(()=>vm.ProjectionRequested-=OnProjection);
             Retire(()=>vm.DisplayModeRequested-=OnDisplay);
+            Retire(()=>vm.ViewRequested-=OnViewRequested);
             Retire(()=>vm.Selection.Changed-=OnSelection);
             Retire(()=>vm.ViewportSettingsChanged-=OnViewportSettings);
             Retire(()=>vm.PropertyChanged-=OnDocumentProperty);
@@ -232,6 +234,7 @@ public partial class ViewportPane
             Retire(()=>viewport.ConstructionPointer-=OnConstructionPointer);
             Retire(()=>viewport.ConstructionPressed-=OnConstructionPressed);
             Retire(()=>viewport.NavigationStarted-=OnNavigationStarted);
+            Retire(()=>viewport.ZoomWindowCompleted-=OnZoomWindowCompleted);
             Retire(()=>viewport.ViewCubeOrientationRequested-=OnCubeOrientation);
             Retire(()=>viewport.ViewCubeTurnRequested-=OnCubeTurn);
             Retire(()=>viewport.SolidHandleChanged-=OnSolidHandleChanged);
@@ -283,7 +286,7 @@ public partial class ViewportPane
     }
     private void OnDocumentDetaching(object? sender,EventArgs e)=>Detach();
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
-    private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();}});
+    private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();if(!IsSecondary)document?.ReportPerspective(c.Perspective);}});
     private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();StopGhostTimer();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
     private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){RememberScene(vm.Scene);ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
@@ -792,6 +795,53 @@ public partial class ViewportPane
         cameraClock=null;cameraFrom=null;cameraTo=null;cameraViewport=null;
     }
     private void OnDisplay(object? sender,CadDisplayMode mode)=>Guard(()=>host?.Viewport?.SetDisplayMode(mode));
+    // The view commands of 2026-12-04 (reference: ODA Viewer, FreeCAD, Blender). The projection and the zoom window go to both
+    // views of a split document; zoom, turn and the pictures to the view used last.
+    private void OnViewRequested(object? sender,CadViewRequest request)=>Guard(()=>
+    {
+        if(host?.Viewport is not {} viewport)return;
+        switch(request)
+        {
+            case CadViewRequest.Projection projection:viewport.SetPerspective(projection.Perspective);viewport.Redraw();break;
+            case CadViewRequest.ZoomWindow window:
+                if(window.Armed)viewport.BeginZoomWindow();else if(viewport.CancelZoomWindow())viewport.Redraw();
+                break;
+            case CadViewRequest.Zoom zoom when IsActive:StartCameraAnimation(CadCameraMoves.Zoom(MoveBase(viewport),zoom.Factor));break;
+            case CadViewRequest.Orbit orbit when IsActive:StartCameraAnimation(CadCameraMoves.Orbit(MoveBase(viewport),orbit.YawDegrees,orbit.PitchDegrees));break;
+            case CadViewRequest.SaveImage save when IsActive&&!save.Done:SaveViewPicture(viewport,save.Path);save.Done=true;break;
+            case CadViewRequest.CopyImage copy when IsActive&&!copy.Done:CopyViewPicture(viewport);copy.Done=true;break;
+        }
+    });
+    // A step repeated while the view still moves starts from where that move ends, so three presses zoom three steps.
+    private CadCamera MoveBase(OcctViewport viewport)=>cameraTo is {} pending&&ReferenceEquals(cameraViewport,viewport)?pending:viewport.CaptureCamera();
+    private void OnZoomWindowCompleted(object? sender,CadCamera target)
+    {
+        Guard(()=>StartCameraAnimation(target));
+        document?.EndZoomWindow();
+    }
+    // The picture shows the model as it is drawn, without the view cube and without the highlight under the mouse.
+    private void SaveViewPicture(OcctViewport viewport,string path)
+    {
+        bool cube=main?.ApplicationSettings.Viewport.ShowViewCube??true;
+        viewport.PointerExited();
+        if(cube)viewport.SetViewCubeVisible(false);
+        try{viewport.Redraw();viewport.SaveScreenshot(path);}
+        finally{if(cube)viewport.SetViewCubeVisible(true);viewport.Redraw();}
+    }
+    /// <summary>Puts a picture on the clipboard; tests replace it so that they leave the user's clipboard alone.</summary>
+    internal static Action<System.Windows.Media.Imaging.BitmapSource> SetClipboardImage {get;set;}=image=>Clipboard.SetImage(image);
+    private void CopyViewPicture(OcctViewport viewport)
+    {
+        string temporary=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"cadoryx-view-"+Guid.NewGuid().ToString("N")+".png");
+        try
+        {
+            SaveViewPicture(viewport,temporary);
+            var image=new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit();image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;image.UriSource=new Uri(temporary);image.EndInit();image.Freeze();
+            SetClipboardImage(image);
+        }
+        finally{try{System.IO.File.Delete(temporary);}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}}
+    }
     private void OnViewportSettings(object? sender,EventArgs e)=>Guard(()=>
     {
         if(document is not {} vm||host?.Viewport is not {} viewport)return;
@@ -1071,10 +1121,13 @@ public partial class ViewportPane
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
+        // Esc with the zoom window armed only ends that; the selection and the tool stay.
+        if(shortcut.Key==27&&document?.EndZoomWindow()==true){Guard(()=>host?.Viewport?.CancelInput());if(main is not null)main.StatusText=Strings.ZoomWindowCanceled;return;}
         if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
             Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.Review.EndViewportReview();document?.CancelViewportConstruction();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
+        if(RunViewKey(shortcut))return;
         // Enter with a calculated preview keeps it, as the Confirm button does; starting the tool again would throw it away.
         if(shortcut.Key==0x0D&&shortcut.Modifiers==0&&document is {HasPreview:true} previewed)
         {if(previewed.ConfirmCommand.CanExecute(null))_=previewed.ConfirmCommand.ExecuteAsync(null);return;}
@@ -1084,6 +1137,46 @@ public partial class ViewportPane
         if(System.Windows.Application.Current.MainWindow is not {} window||
            MatchingBinding(window.InputBindings,KeyInterop.KeyFromVirtualKey(shortcut.Key),ToModifierKeys(shortcut.Modifiers)) is not {} binding)return;
         if(binding.Command.CanExecute(binding.CommandParameter))binding.Command.Execute(binding.CommandParameter);
+    }
+    /// <summary>One press of the numeric keypad's 4, 6, 8 or 2 turns the view by this angle (degrees), as Blender's does.</summary>
+    internal const double OrbitStepDegrees=15;
+    /// <summary>
+    /// The view keys of the 3D view (2026-12-04, as Blender's numeric keypad and FreeCAD's draw style keys): keypad 1, 3, 7
+    /// front, right and top, with Ctrl the opposite side; 0 axonometric; 5 parallel or perspective; 4, 6, 8, 2 turn by a step;
+    /// + and − zoom; the keypad's point focuses the selection and Home fits all; 1 to 4 on the main row choose the display mode.
+    /// They run the window's commands, so the command record and the ribbon's switches follow.
+    /// </summary>
+    internal bool RunViewKey(ViewportShortcut shortcut)
+    {
+        if(main is null||document is not {} vm||!ReferenceEquals(main.ActiveDocument,vm))return false;
+        static bool Run(ICommand command,object? parameter=null){if(command.CanExecute(parameter))command.Execute(parameter);return true;}
+        bool plain=shortcut.Modifiers==0,control=shortcut.Modifiers==2;
+        if(!plain&&!control)return false;
+        switch(shortcut.Key)
+        {
+            case 0x61:return Run(main.SetViewCommand,control?"Back":"Front");
+            case 0x63:return Run(main.SetViewCommand,control?"Left":"Right");
+            case 0x67:return Run(main.SetViewCommand,control?"Bottom":"Top");
+        }
+        if(!plain)return false;
+        switch(shortcut.Key)
+        {
+            case 0x60:return Run(main.SetViewCommand,"Axonometric");
+            case 0x65:return Run(main.TogglePerspectiveCommand);
+            case 0x64:vm.OrbitView(-OrbitStepDegrees,0);return true;
+            case 0x66:vm.OrbitView(OrbitStepDegrees,0);return true;
+            case 0x68:vm.OrbitView(0,OrbitStepDegrees);return true;
+            case 0x62:vm.OrbitView(0,-OrbitStepDegrees);return true;
+            case 0x6B:return Run(main.ZoomViewCommand,"In");
+            case 0x6D:return Run(main.ZoomViewCommand,"Out");
+            case 0x6E:return Run(vm.Review.FocusCommand);
+            case 0x24:return Run(main.FitViewCommand);
+            case 0x31:return Run(main.SetDisplayCommand,"Shaded");
+            case 0x32:return Run(main.SetDisplayCommand,"Wireframe");
+            case 0x33:return Run(main.SetDisplayCommand,"HiddenLine");
+            case 0x34:return Run(main.SetDisplayCommand,"XRay");
+        }
+        return false;
     }
     internal static KeyBinding? MatchingBinding(InputBindingCollection bindings,Key key,ModifierKeys modifiers)=>
         bindings.OfType<KeyBinding>().FirstOrDefault(b=>b.Command is not null&&b.Key==key&&b.Modifiers==modifiers);

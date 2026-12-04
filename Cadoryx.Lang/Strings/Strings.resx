@@ -5496,7 +5496,7 @@
   <data name="CommandHelpUNDO" xml:space="preserve"><value>Undo the last document edit.</value></data>
   <data name="CommandHelpREDO" xml:space="preserve"><value>Redo the last undone edit.</value></data>
   <data name="CommandHelpFIT" xml:space="preserve"><value>Fit visible geometry to the viewport.</value></data>
-  <data name="CommandHelpVIEW" xml:space="preserve"><value>Animate to a standard view.</value></data>
+  <data name="CommandHelpVIEW" xml:space="preserve"><value>Animate to a standard view (ISO looks from the front right; ISOFL, ISOBR and ISOBL from the front left, back right and back left).</value></data>
   <data name="CommandHelpDESELECT" xml:space="preserve"><value>Clear the current selection.</value></data>
   <data name="CommandHelpFOCUS" xml:space="preserve"><value>Focus the selected visible body or instance.</value></data>
   <data name="CommandHelpISOLATE" xml:space="preserve"><value>Show only the selected bodies or instance.</value></data>
@@ -5533,4 +5533,32 @@
   <data name="SectionPatternColor" xml:space="preserve"><value>Pattern color</value></data>
   <data name="SectionHatchCheckerboard" xml:space="preserve"><value>Checkerboard</value></data>
   <data name="SectionClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="HiddenLine" xml:space="preserve"><value>Hidden line</value></data>
+  <data name="HiddenLineHint" xml:space="preserve"><value>Draw only the edges and outlines; faces hide the lines behind them</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ZoomWindow" xml:space="preserve"><value>Zoom window</value></data>
+  <data name="ZoomWindowHint" xml:space="preserve"><value>Drag a rectangle in the view to fill the view with it; Esc cancels.</value></data>
+  <data name="ZoomWindowCanceled" xml:space="preserve"><value>Zoom window canceled.</value></data>
+  <data name="PerspectiveView" xml:space="preserve"><value>Perspective</value></data>
+  <data name="PerspectiveViewHint" xml:space="preserve"><value>Switch between parallel and perspective projection</value></data>
+  <data name="AxonometricMore" xml:space="preserve"><value>Other corners</value></data>
+  <data name="AxonometricMoreHint" xml:space="preserve"><value>Axonometric views from the four upper corners</value></data>
+  <data name="AxonometricFrontRight" xml:space="preserve"><value>Front right</value></data>
+  <data name="AxonometricFrontLeft" xml:space="preserve"><value>Front left</value></data>
+  <data name="AxonometricBackRight" xml:space="preserve"><value>Back right</value></data>
+  <data name="AxonometricBackLeft" xml:space="preserve"><value>Back left</value></data>
+  <data name="RibbonViewImage" xml:space="preserve"><value>Picture</value></data>
+  <data name="SaveViewImage" xml:space="preserve"><value>Save picture</value></data>
+  <data name="SaveViewImageHint" xml:space="preserve"><value>Save the 3D view as it is drawn to a PNG, JPEG or BMP file</value></data>
+  <data name="CopyViewImage" xml:space="preserve"><value>Copy picture</value></data>
+  <data name="CopyViewImageHint" xml:space="preserve"><value>Copy the 3D view as it is drawn to the clipboard</value></data>
+  <data name="ViewImageFilter" xml:space="preserve"><value>PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg|BMP image (*.bmp)|*.bmp</value></data>
+  <data name="ViewImageSavedFormat" xml:space="preserve"><value>View picture saved: {0}</value></data>
+  <data name="ViewImageCopied" xml:space="preserve"><value>View picture copied to the clipboard.</value></data>
+  <data name="ViewImageUnavailable" xml:space="preserve"><value>No 3D view is open to take a picture of.</value></data>
+  <data name="TerminalZoomFormat" xml:space="preserve"><value>Zoom: {0}</value></data>
+  <data name="TerminalProjectionFormat" xml:space="preserve"><value>Projection: {0}</value></data>
+  <data name="ParallelProjection" xml:space="preserve"><value>Parallel</value></data>
+  <data name="RibbonInspect" xml:space="preserve"><value>Inspect</value></data>
 </root>

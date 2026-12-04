@@ -17,10 +17,10 @@
 | `SKETCHES`、`DRAWINGS`、`OCCURRENCES` | 列出草图、图纸和装配实例；各列表最多 50 项 |
 | `SELECT exact-name` | 选择名称唯一的实体实例；装配中重名时拒绝猜测 |
 | `UNDO`、`REDO` | 通过活动文档会话撤销/重做 |
-| `FIT`、`VIEW TOP/FRONT/RIGHT/BACK/LEFT/BOTTOM/ISO` | 使用现有视口导航和动画 |
+| `FIT`、`VIEW TOP/FRONT/RIGHT/BACK/LEFT/BOTTOM/ISO/ISOFL/ISOBR/ISOBL` | 使用现有视口导航和动画；`ISO` 从前右上方看，`ISOFL`、`ISOBR`、`ISOBL` 从前左、后右、后左上方看（2026-12-04） |
 | `DESELECT` | 清除当前实体选择 |
 | `FOCUS`、`ISOLATE`、`HIDE`、`SHOWALL` | 聚焦、隔离、临时隐藏当前选择或恢复全部显示；无选择/无过滤时明确拒绝 |
-| `DISPLAY [SHADED\|WIREFRAME]` | 查询或切换当前视口显示模式 |
+| `DISPLAY [SHADED\|WIREFRAME\|HIDDENLINE\|XRAY]` | 查询或切换当前视口显示模式（消隐 `HIDDENLINE` 于 2026-12-04 加入） |
 | `GRID [ON\|OFF\|SPACING mm\|SNAP ON\|OFF]` | 查询或修改当前文档网格；格距限定 0.1–1000 mm，修改可撤销 |
 | `TOOL BOX`、`TOOL CYLINDER`、`CANCEL` | 进入鼠标定尺寸的立体建模模式，或取消当前交互 |
 | `BOX name width depth height [x y z]` | 在当前建模目标零件中创建长方体；尺寸与位置均为毫米 |

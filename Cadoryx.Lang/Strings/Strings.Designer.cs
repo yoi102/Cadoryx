@@ -5646,5 +5646,33 @@ namespace Cadoryx.Lang.Strings {
         public static string RotationXYZ => ResourceManager.GetString("RotationXYZ", resourceCulture)!;
         public static string StandardPickedOnPlane => ResourceManager.GetString("StandardPickedOnPlane", resourceCulture)!;
         public static string Sketch3DConstraintSeparator => ResourceManager.GetString("Sketch3DConstraintSeparator", resourceCulture)!;
+        public static string HiddenLine => ResourceManager.GetString("HiddenLine", resourceCulture)!;
+        public static string HiddenLineHint => ResourceManager.GetString("HiddenLineHint", resourceCulture)!;
+        public static string ZoomIn => ResourceManager.GetString("ZoomIn", resourceCulture)!;
+        public static string ZoomOut => ResourceManager.GetString("ZoomOut", resourceCulture)!;
+        public static string ZoomWindow => ResourceManager.GetString("ZoomWindow", resourceCulture)!;
+        public static string ZoomWindowHint => ResourceManager.GetString("ZoomWindowHint", resourceCulture)!;
+        public static string ZoomWindowCanceled => ResourceManager.GetString("ZoomWindowCanceled", resourceCulture)!;
+        public static string PerspectiveView => ResourceManager.GetString("PerspectiveView", resourceCulture)!;
+        public static string PerspectiveViewHint => ResourceManager.GetString("PerspectiveViewHint", resourceCulture)!;
+        public static string AxonometricMore => ResourceManager.GetString("AxonometricMore", resourceCulture)!;
+        public static string AxonometricMoreHint => ResourceManager.GetString("AxonometricMoreHint", resourceCulture)!;
+        public static string AxonometricFrontRight => ResourceManager.GetString("AxonometricFrontRight", resourceCulture)!;
+        public static string AxonometricFrontLeft => ResourceManager.GetString("AxonometricFrontLeft", resourceCulture)!;
+        public static string AxonometricBackRight => ResourceManager.GetString("AxonometricBackRight", resourceCulture)!;
+        public static string AxonometricBackLeft => ResourceManager.GetString("AxonometricBackLeft", resourceCulture)!;
+        public static string RibbonViewImage => ResourceManager.GetString("RibbonViewImage", resourceCulture)!;
+        public static string SaveViewImage => ResourceManager.GetString("SaveViewImage", resourceCulture)!;
+        public static string SaveViewImageHint => ResourceManager.GetString("SaveViewImageHint", resourceCulture)!;
+        public static string CopyViewImage => ResourceManager.GetString("CopyViewImage", resourceCulture)!;
+        public static string CopyViewImageHint => ResourceManager.GetString("CopyViewImageHint", resourceCulture)!;
+        public static string ViewImageFilter => ResourceManager.GetString("ViewImageFilter", resourceCulture)!;
+        public static string ViewImageSavedFormat => ResourceManager.GetString("ViewImageSavedFormat", resourceCulture)!;
+        public static string ViewImageCopied => ResourceManager.GetString("ViewImageCopied", resourceCulture)!;
+        public static string ViewImageUnavailable => ResourceManager.GetString("ViewImageUnavailable", resourceCulture)!;
+        public static string TerminalZoomFormat => ResourceManager.GetString("TerminalZoomFormat", resourceCulture)!;
+        public static string TerminalProjectionFormat => ResourceManager.GetString("TerminalProjectionFormat", resourceCulture)!;
+        public static string ParallelProjection => ResourceManager.GetString("ParallelProjection", resourceCulture)!;
+        public static string RibbonInspect => ResourceManager.GetString("RibbonInspect", resourceCulture)!;
     }
 }

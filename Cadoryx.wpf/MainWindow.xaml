@@ -56,6 +56,8 @@
         <KeyBinding Key="D5" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Top" />
         <KeyBinding Key="D6" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Bottom" />
         <KeyBinding Key="D7" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Axonometric" />
+        <!-- Zoom to a dragged window, as FreeCAD's box zoom. -->
+        <KeyBinding Key="B" Modifiers="Control" Command="{Binding ZoomWindowCommand}" />
     </mah:MetroWindow.InputBindings>
 
     <mah:MetroWindow.LeftWindowCommands>

@@ -140,7 +140,7 @@ public sealed partial class EditorWindowTests
         Assert.Equal(1,Count("建模参数"));Assert.True(Count("消息")<=1);
 
         // The measure button has no command; it was disabled for good by the ribbon button style.
-        Tree(window).OfType<TabItem>().Single(t=>t.Name=="ViewTab").IsSelected=true;await HiddenDesktop.Settle(100);
+        Tree(window).OfType<TabItem>().Single(t=>t.Name=="InspectTab").IsSelected=true;await HiddenDesktop.Settle(100);
         var measure=Tree(window).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="ViewMeasureButton");
         Assert.True(measure.IsEnabled);((IInvokeProvider)new ButtonAutomationPeer(measure).GetPattern(PatternInterface.Invoke)!).Invoke();await HiddenDesktop.Settle(50);
         Assert.True(measure.ContextMenu!.IsOpen);measure.ContextMenu.IsOpen=false;

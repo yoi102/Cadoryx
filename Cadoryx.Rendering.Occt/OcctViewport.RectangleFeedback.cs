@@ -39,22 +39,33 @@ public sealed partial class OcctViewport
             if(ClearSelectionRectangle())viewer.Redraw();
             return;
         }
+        // Blue: dragged left to right, selects what lies wholly inside. Green: right to left, also what it crosses.
+        ShowScreenRectangle(x,y,x<pressX?new(.15,.8,.3):new(.05,.65,.95));
+    }
+
+    /// <summary>The point of the plane through the camera's target that faces the eye, seen at a pixel of the view.</summary>
+    private Vector3d PointOnTargetPlane(CadCamera camera,int sx,int sy)
+    {
+        var normal=(camera.Eye-camera.Target).Normalized();
+        var ray=viewer.GetPickRay(sx,sy);
+        var origin=new Vector3d(ray.Origin.X,ray.Origin.Y,ray.Origin.Z);
+        var direction=new Vector3d(ray.Direction.X,ray.Direction.Y,ray.Direction.Z);
+        double denominator=normal.Dot(direction);
+        if(denominator==0)throw new InvalidOperationException("Selection outline ray is parallel to the camera plane.");
+        double distance=normal.Dot(camera.Target-origin)/denominator;
+        if(!double.IsFinite(distance)||distance<0)throw new InvalidOperationException("Selection outline is outside the camera plane.");
+        return origin+direction*distance;
+    }
+
+    /// <summary>Draws the outline of the rectangle dragged from the press point to (x, y) over the scene, in one colour.</summary>
+    private void ShowScreenRectangle(int x,int y,ViewerColor color)
+    {
         if(selectionRectangleEnd==(x,y))return;
-        var camera=CaptureCamera();var normal=(camera.Eye-camera.Target).Normalized();
-        Vector3d At(int sx,int sy)
-        {
-            // OCCT's integer pick coordinates address pixel boundaries; wire
-            // rasterization uses pixel centers. Align the visible stroke with
-            // the pointer rectangle, including the first/last client pixels.
-            var ray=viewer.GetPickRay(sx+1,sy-1);
-            var origin=new Vector3d(ray.Origin.X,ray.Origin.Y,ray.Origin.Z);
-            var direction=new Vector3d(ray.Direction.X,ray.Direction.Y,ray.Direction.Z);
-            double denominator=normal.Dot(direction);
-            if(denominator==0)throw new InvalidOperationException("Selection outline ray is parallel to the camera plane.");
-            double distance=normal.Dot(camera.Target-origin)/denominator;
-            if(!double.IsFinite(distance)||distance<0)throw new InvalidOperationException("Selection outline is outside the camera plane.");
-            return origin+direction*distance;
-        }
+        var camera=CaptureCamera();
+        // OCCT's integer pick coordinates address pixel boundaries; wire
+        // rasterization uses pixel centers. Align the visible stroke with
+        // the pointer rectangle, including the first/last client pixels.
+        Vector3d At(int sx,int sy)=>PointOnTargetPlane(camera,sx+1,sy-1);
         Vector3d[] points=[At(pressX,pressY),At(x,pressY),At(x,y),At(pressX,y)];
         var edges=new List<Shape>();Shape? shape=null;ViewerPresentation? presentation=null;
         try
@@ -82,8 +93,7 @@ public sealed partial class OcctViewport
             construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
             presentation=viewer.Display(shape);
             presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);
-            // Blue: dragged left to right, selects what lies wholly inside. Green: right to left, also what it crosses.
-            presentation.SetColor(x<pressX?new(.15,.8,.3):new(.05,.65,.95));
+            presentation.SetColor(color);
             presentation.SetOverlay(true);
             // The compound contains edges only. Face selection creates no
             // sensitive entities, so the outline cannot become a model pick.

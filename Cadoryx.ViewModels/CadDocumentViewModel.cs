@@ -366,6 +366,59 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(!Enum.IsDefined(mode))throw new ArgumentOutOfRangeException(nameof(mode));
         CurrentDisplayMode=mode;OnPropertyChanged(nameof(CurrentDisplayMode));DisplayModeRequested?.Invoke(this,mode);
     }
+    /// <summary>A view command the 3D views carry out (zoom, zoom window, turn, projection, picture of the view).</summary>
+    public event EventHandler<CadViewRequest>? ViewRequested;
+    /// <summary>The views draw in perspective; otherwise parallel. A new view starts as the application settings say and reports it here.</summary>
+    public bool IsPerspective {get;private set;}
+    /// <summary>The next left drag in a view zooms to the dragged window instead of selecting.</summary>
+    public bool IsZoomWindowPending {get;private set;}
+    /// <summary>Switches every view of this document between parallel and perspective projection; the camera keeps its place.</summary>
+    public void SetPerspective(bool perspective)
+    {
+        ReportPerspective(perspective);ViewRequested?.Invoke(this,new CadViewRequest.Projection(perspective));
+    }
+    /// <summary>What a view shows after it set its own projection (a new view's default, a restored camera): the ribbon's switch follows.</summary>
+    public void ReportPerspective(bool perspective)
+    {
+        if(IsPerspective==perspective)return;
+        IsPerspective=perspective;OnPropertyChanged(nameof(IsPerspective));
+    }
+    /// <summary>Zooms the active view about its centre; a factor above 1 comes closer.</summary>
+    public void ZoomView(double factor)
+    {
+        if(!double.IsFinite(factor)||factor<=0)throw new ArgumentOutOfRangeException(nameof(factor));
+        ViewRequested?.Invoke(this,new CadViewRequest.Zoom(factor));
+    }
+    /// <summary>Turns the active view about its target by a step, in degrees about the vertical and about the view's horizontal.</summary>
+    public void OrbitView(double yawDegrees,double pitchDegrees)=>ViewRequested?.Invoke(this,new CadViewRequest.Orbit(yawDegrees,pitchDegrees));
+    /// <summary>Arms the zoom window in every view; the first window dragged, or <see cref="EndZoomWindow"/>, ends it.</summary>
+    public void BeginZoomWindow()
+    {
+        IsZoomWindowPending=true;OnPropertyChanged(nameof(IsZoomWindowPending));
+        ViewRequested?.Invoke(this,new CadViewRequest.ZoomWindow(true));
+    }
+    /// <summary>Ends an armed zoom window (it was dragged in a view, or cancelled). True when one was armed.</summary>
+    public bool EndZoomWindow()
+    {
+        if(!IsZoomWindowPending)return false;
+        IsZoomWindowPending=false;OnPropertyChanged(nameof(IsZoomWindowPending));
+        ViewRequested?.Invoke(this,new CadViewRequest.ZoomWindow(false));
+        return true;
+    }
+    /// <summary>
+    /// Writes the active view as it is drawn to a PNG, JPEG or BMP file. Returns false when no view took the request (the
+    /// document has none open).
+    /// </summary>
+    public bool SaveViewImage(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var request=new CadViewRequest.SaveImage(path);ViewRequested?.Invoke(this,request);return request.Done;
+    }
+    /// <summary>Puts the active view as it is drawn on the clipboard. Returns false when no view took the request.</summary>
+    public bool CopyViewImage()
+    {
+        var request=new CadViewRequest.CopyImage();ViewRequested?.Invoke(this,request);return request.Done;
+    }
     public void StartTool(string kind)
     {
         if(RefuseEdit())return;

@@ -5474,7 +5474,7 @@
   <data name="CommandHelpUNDO" xml:space="preserve"><value>直前のドキュメント編集を元に戻します。</value></data>
   <data name="CommandHelpREDO" xml:space="preserve"><value>元に戻した編集をやり直します。</value></data>
   <data name="CommandHelpFIT" xml:space="preserve"><value>表示中の形状をビューポートに合わせます。</value></data>
-  <data name="CommandHelpVIEW" xml:space="preserve"><value>標準ビューへアニメーションで切り替えます。</value></data>
+  <data name="CommandHelpVIEW" xml:space="preserve"><value>標準ビューへアニメーションで切り替えます（ISO は前右上から、ISOFL・ISOBR・ISOBL はそれぞれ前左・後右・後左の上から見ます）。</value></data>
   <data name="CommandHelpDESELECT" xml:space="preserve"><value>現在の選択を解除します。</value></data>
   <data name="CommandHelpFOCUS" xml:space="preserve"><value>選択した表示中の実体またはインスタンスにフォーカスします。</value></data>
   <data name="CommandHelpISOLATE" xml:space="preserve"><value>選択した実体またはインスタンスだけを表示します。</value></data>
@@ -5511,4 +5511,32 @@
   <data name="SectionPatternColor" xml:space="preserve"><value>パターンの色</value></data>
   <data name="SectionHatchCheckerboard" xml:space="preserve"><value>チェッカーボード</value></data>
   <data name="SectionClear" xml:space="preserve"><value>クリア</value></data>
+  <data name="HiddenLine" xml:space="preserve"><value>隠線</value></data>
+  <data name="HiddenLineHint" xml:space="preserve"><value>エッジと輪郭だけを描き、面が後ろの線を隠します</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>拡大</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>縮小</value></data>
+  <data name="ZoomWindow" xml:space="preserve"><value>窓ズーム</value></data>
+  <data name="ZoomWindowHint" xml:space="preserve"><value>ビュー内で矩形をドラッグすると、その範囲がビュー全体に拡大されます。Esc でキャンセル。</value></data>
+  <data name="ZoomWindowCanceled" xml:space="preserve"><value>窓ズームをキャンセルしました。</value></data>
+  <data name="PerspectiveView" xml:space="preserve"><value>透視</value></data>
+  <data name="PerspectiveViewHint" xml:space="preserve"><value>平行投影と透視投影を切り替えます</value></data>
+  <data name="AxonometricMore" xml:space="preserve"><value>他の等角</value></data>
+  <data name="AxonometricMoreHint" xml:space="preserve"><value>上側の 4 つの角から見た等角ビュー</value></data>
+  <data name="AxonometricFrontRight" xml:space="preserve"><value>前右上の等角</value></data>
+  <data name="AxonometricFrontLeft" xml:space="preserve"><value>前左上の等角</value></data>
+  <data name="AxonometricBackRight" xml:space="preserve"><value>後右上の等角</value></data>
+  <data name="AxonometricBackLeft" xml:space="preserve"><value>後左上の等角</value></data>
+  <data name="RibbonViewImage" xml:space="preserve"><value>画像</value></data>
+  <data name="SaveViewImage" xml:space="preserve"><value>画像を保存</value></data>
+  <data name="SaveViewImageHint" xml:space="preserve"><value>現在の 3D ビューを PNG、JPEG または BMP 画像として保存します</value></data>
+  <data name="CopyViewImage" xml:space="preserve"><value>画像をコピー</value></data>
+  <data name="CopyViewImageHint" xml:space="preserve"><value>現在の 3D ビューをクリップボードにコピーします</value></data>
+  <data name="ViewImageFilter" xml:space="preserve"><value>PNG 画像 (*.png)|*.png|JPEG 画像 (*.jpg)|*.jpg|BMP 画像 (*.bmp)|*.bmp</value></data>
+  <data name="ViewImageSavedFormat" xml:space="preserve"><value>ビューの画像を保存しました：{0}</value></data>
+  <data name="ViewImageCopied" xml:space="preserve"><value>ビューの画像をクリップボードにコピーしました。</value></data>
+  <data name="ViewImageUnavailable" xml:space="preserve"><value>画像にできる 3D ビューが開いていません。</value></data>
+  <data name="TerminalZoomFormat" xml:space="preserve"><value>ズーム：{0}</value></data>
+  <data name="TerminalProjectionFormat" xml:space="preserve"><value>投影：{0}</value></data>
+  <data name="ParallelProjection" xml:space="preserve"><value>平行</value></data>
+  <data name="RibbonInspect" xml:space="preserve"><value>検査</value></data>
 </root>

@@ -160,10 +160,10 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
             if (args.Length != 0) return Refuse(UsageOf("FIT"));
             context!.Fit(); return Done(true, "View fitted.");
         });
-        Register("VIEW", "V", "VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO", "Animate to a standard view.", (args, context) =>
+        Register("VIEW", "V", "VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO|ISOFL|ISOBR|ISOBL", "Animate to a standard view (ISO looks from the front right; ISOFL, ISOBR and ISOBL from the front left, back right and back left).", (args, context) =>
         {
             if (args.Length != 1 || !Views.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Refuse(UsageOf("VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO"));
+                return Refuse(UsageOf("VIEW TOP|FRONT|RIGHT|BACK|LEFT|BOTTOM|ISO|ISOFL|ISOBR|ISOBL"));
             context!.SetView(args[0]); return Done(true, $"View: {args[0].ToUpperInvariant()}");
         });
         Register("DESELECT", "DS", "DESELECT", "Clear the current selection.", (args, context) =>
@@ -179,11 +179,11 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
             args.Length == 0 ? Task.FromResult(context!.HideSelection()) : Refuse(UsageOf("HIDE")));
         Register("SHOWALL", "UNHIDE", "SHOWALL", "Restore temporarily hidden geometry.", (args, context) =>
             args.Length == 0 ? Task.FromResult(context!.ShowAll()) : Refuse(UsageOf("SHOWALL")));
-        Register("DISPLAY", "", "DISPLAY [SHADED|WIREFRAME|XRAY]", "Show or change viewport display mode.", (args, context) =>
+        Register("DISPLAY", "", "DISPLAY [SHADED|WIREFRAME|HIDDENLINE|XRAY]", "Show or change viewport display mode.", (args, context) =>
         {
             if (args.Length == 0) return Done(true, $"Display: {context!.DisplayMode}");
-            if (args.Length != 1 || !new[] { "SHADED", "WIREFRAME", "XRAY" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
-                return Refuse(UsageOf("DISPLAY [SHADED|WIREFRAME|XRAY]"));
+            if (args.Length != 1 || !new[] { "SHADED", "WIREFRAME", "HIDDENLINE", "XRAY" }.Contains(args[0], StringComparer.OrdinalIgnoreCase))
+                return Refuse(UsageOf("DISPLAY [SHADED|WIREFRAME|HIDDENLINE|XRAY]"));
             context!.SetDisplayMode(args[0]);
             return Done(true, $"Display: {context.DisplayMode}");
         });
@@ -255,7 +255,7 @@ public sealed partial class CadCommandLineService : ICadCommandLineService
         });
     }
 
-    private static readonly string[] Views = ["TOP", "FRONT", "RIGHT", "BACK", "LEFT", "BOTTOM", "ISO"];
+    private static readonly string[] Views = ["TOP", "FRONT", "RIGHT", "BACK", "LEFT", "BOTTOM", "ISO", "ISOFL", "ISOBR", "ISOBL"];
     private static bool TryOnOff(string input, out bool value)
     {
         value = input.Equals("ON", StringComparison.OrdinalIgnoreCase);

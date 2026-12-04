@@ -341,6 +341,12 @@ public sealed partial class NativeViewer : IDisposable
 
     public void Pan(int deltaX, int deltaY) { EnsureThread(); view.Pan(deltaX, deltaY, 1.0, true); }
 
+    /// <summary>The view's size in device pixels.</summary>
+    public (int Width, int Height) ViewSize
+    {
+        get { EnsureThread(); int width = 0, height = 0; window.Size(ref width, ref height); return (width, height); }
+    }
+
     // Orbit pivot: the model point under the cursor when the drag started, as in other CAD viewers.
     private ViewerXyz? rotationPivot;
     private int rotationStartX, rotationStartY;

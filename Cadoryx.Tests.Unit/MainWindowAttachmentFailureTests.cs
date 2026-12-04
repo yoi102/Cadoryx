@@ -226,6 +226,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal IReadOnlyList<UnsavedDocument>? LastBatch;
         internal Func<IReadOnlyList<UnsavedDocument>,Task<IReadOnlyList<SaveDecision>?>> BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>(null);
         internal Func<string,string?> SavePath=_=>null;
+        internal Func<string,string?> ViewImagePath=_=>null;
         internal string PathFor(string name)=>files.PathFor(name);
         private object? activeDockable;
         private readonly TestFiles files = new();
@@ -290,6 +291,7 @@ public sealed partial class MainWindowAttachmentFailureTests
                 if(method.Name=="ConfirmSaveDocumentsAsync")
                 {BatchCalls++;LastBatch=(IReadOnlyList<UnsavedDocument>)args![0]!;return BatchReply(LastBatch);}
                 if(method.Name=="SaveDocument"){SavePathCalls++;return SavePath((string)args![0]!);}
+                if(method.Name=="SaveViewImage")return ViewImagePath((string)args![0]!);
                 throw new InvalidOperationException("Unexpected file dialog: "+method.Name);
             });
             var importer = Proxy<IExchangeImportService>((method, args) =>

@@ -10,8 +10,41 @@ public sealed partial class OcctViewport
     private readonly Dictionary<CadTextureRef, MaterialTextureResource> materialTextures = [];
     private ViewerRenderProfile? progressiveOriginalMaterialProfile;
     public int NativeMaterialTextureCount => materialTextures.Count;
+    // The background last set, in the viewer's linear colours: the hidden line display paints the faces with it.
+    private ViewerColor backgroundTop=new(0,0,0),backgroundBottom=new(0,0,0);
+    private static bool OverridesAppearance(CadDisplayMode displayMode)=>displayMode is CadDisplayMode.XRay or CadDisplayMode.HiddenLine;
+    /// <summary>
+    /// The hidden line display's colours: the faces take the background's (the mean of its gradient), unlit, so they only hide
+    /// what is behind them; the edges and outlines are light on a dark background and dark on a light one. A selected body's
+    /// lines are orange, as its faces are when shaded, and its faces carry a little of that orange.
+    /// </summary>
+    internal (ViewerColor Face,ViewerEdgeStyle Edges) HiddenLineColors(bool selected)
+    {
+        var face=new ViewerColor((backgroundTop.Red+backgroundBottom.Red)/2,(backgroundTop.Green+backgroundBottom.Green)/2,(backgroundTop.Blue+backgroundBottom.Blue)/2);
+        // Relative luminance of the linear colour; 0.18 is middle grey.
+        bool dark=0.2126*face.Red+0.7152*face.Green+0.0722*face.Blue<0.18;
+        var selection=ViewerColor.FromSrgb(1,0.42,0.04);
+        if(selected)face=new(face.Red*.92+selection.Red*.08,face.Green*.92+selection.Green*.08,face.Blue*.92+selection.Blue*.08);
+        var line=selected?selection:dark?ViewerColor.FromSrgb(0.90,0.93,0.96):BodyEdges.Color;
+        return (face,new(line,BodyEdges.Width));
+    }
     private void ApplyDisplayAppearance(ViewerPresentation presentation,SceneItem item,bool selected,CadDisplayMode displayMode)
     {
+        if(displayMode==CadDisplayMode.HiddenLine)
+        {
+            // A viewport-only override, as X-Ray is: every drawer's faces in one unlit colour, opaque, both sides.
+            var (face,edges)=HiddenLineColors(selected);
+            var paint=new ViewerReviewMaterial(face){Roughness=1};
+            viewer.Rendering.SetAppearance(presentation,new ViewerAppearanceProfile
+            {
+                Front=paint,Back=paint,Shading=ViewerShading.Unlit,
+                Culling=ViewerFaceCulling.DoubleSided,AlphaMode=ViewerAlphaMode.Opaque
+            });
+            presentation.SetEdgeStyle(edges);
+            return;
+        }
+        // The edges go back to their usual colour after the hidden line display.
+        if(presentation.Edges is {} drawn&&drawn!=BodyEdges)presentation.SetEdgeStyle(BodyEdges);
         if(displayMode==CadDisplayMode.XRay)
         {
             // A viewport-only override. SetAppearance also handles XDE subshape

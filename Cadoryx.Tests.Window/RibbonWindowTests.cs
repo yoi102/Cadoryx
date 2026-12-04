@@ -84,7 +84,7 @@ public sealed partial class EditorWindowTests
     {
         var ribbon=Tree(window).OfType<MainRibbonView>().Single();ribbon.ViewTab.IsSelected=true;await HiddenDesktop.Settle(50);
         CheckBox Toggle(string id)=>Tree(ribbon).OfType<CheckBox>().Single(c=>AutomationProperties.GetAutomationId(c)==id);
-        var (shaded,wireframe,xray)=(Toggle("DisplayShaded"),Toggle("DisplayWireframe"),Toggle("DisplayXRay"));
+        var (shaded,wireframe,xray,hiddenLine)=(Toggle("DisplayShaded"),Toggle("DisplayWireframe"),Toggle("DisplayXRay"),Toggle("DisplayHiddenLine"));
         string Checked()=>string.Concat(new[]{shaded,wireframe,xray}.Select(c=>c.IsChecked==true?"1":"0"));
         // A click as the mouse gives it: the toggle changes and the button runs its command.
         var click=typeof(ButtonBase).GetMethod("OnClick",BindingFlags.NonPublic|BindingFlags.Instance)!;
@@ -96,7 +96,10 @@ public sealed partial class EditorWindowTests
         // Clicking the mode that is on leaves it on.
         await Click(wireframe);Assert.Equal(CadDisplayMode.Wireframe,document.CurrentDisplayMode);Assert.Equal("010",Checked());
         // The mode set elsewhere (DISPLAY XRAY on the command line) shows too.
-        document.SetDisplay(CadDisplayMode.XRay);await HiddenDesktop.Settle(50);Assert.Equal("001",Checked());
+        document.SetDisplay(CadDisplayMode.XRay);await HiddenDesktop.Settle(50);Assert.Equal("001",Checked());Assert.False(hiddenLine.IsChecked);
+        // The hidden line display (2026-12-04) is the fourth toggle: on, the three others are off.
+        await Click(hiddenLine);Assert.Equal(CadDisplayMode.HiddenLine,document.CurrentDisplayMode);Assert.Equal("000",Checked());Assert.True(hiddenLine.IsChecked);
+        await Click(xray);Assert.Equal("001",Checked());Assert.False(hiddenLine.IsChecked);
         // Each document has its own mode.
         main.NewCommand.Execute(null);await Until(()=>main.Documents.Count==2&&main.ActiveDocument!=document);await HiddenDesktop.Settle(50);
         Assert.Equal("100",Checked());

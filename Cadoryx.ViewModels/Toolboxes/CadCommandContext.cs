@@ -147,6 +147,7 @@ internal sealed partial class CadCommandContext(CadDocumentViewModel document, D
         "TOP" => CadProjection.Top, "FRONT" => CadProjection.Front,
         "RIGHT" => CadProjection.Right, "BACK" => CadProjection.Back,
         "LEFT" => CadProjection.Left, "BOTTOM" => CadProjection.Bottom,
+        "ISOFL" => CadProjection.AxonometricFrontLeft, "ISOBR" => CadProjection.AxonometricBackRight, "ISOBL" => CadProjection.AxonometricBackLeft,
         _ => CadProjection.Axonometric
     });
     public void ClearSelection() => document.Selection.Replace([]);

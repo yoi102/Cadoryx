@@ -16,4 +16,6 @@ public interface ICadFileDialogs
     string? OpenAnyFile(string title)=>null;
     /// <summary>A file name to write to. The caller decides whether an existing file may be replaced.</summary>
     string? SaveAnyFile(string title,string name)=>null;
+    /// <summary>A PNG, JPEG or BMP file name to write a picture of the 3D view to (the dialog asks before replacing a file), or null when cancelled.</summary>
+    string? SaveViewImage(string name)=>null;
 }

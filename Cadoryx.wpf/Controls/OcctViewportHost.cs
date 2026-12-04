@@ -50,6 +50,14 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     private RadialPointerEventArgs RadialPoint(int x,int y,int modifiers)
     {var point=new Point{x=x,y=y};Native.ClientToScreen(hwnd,ref point);return new(new(point.x,point.y),modifiers);}
     private static bool IsModifierKey(int key)=>key is 0x10 or 0x11 or 0x12 or >=0xA0 and <=0xA5 or 0x5B or 0x5C;
+    /// <summary>
+    /// A key the 3D view answers itself while it has the keyboard, without a modifier: the numeric keypad's digits, point, plus
+    /// and minus (the views, the turns, the zoom), Home (fit all) and 1 to 4 on the main row (the display modes). With Ctrl the
+    /// keypad's keys reach the view as every Ctrl combination does.
+    /// </summary>
+    internal static bool IsViewKey(int key,int modifiers)=>modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34);
+    // The keypad's 2, 4, 6, 8 (turn by a step) and plus and minus (zoom by a step).
+    private static bool RepeatsWhileHeld(int key)=>key is 0x62 or 0x64 or 0x66 or 0x68 or 0x6B or 0x6D;
     internal static bool IsRadialTrigger(int key,nint keyData)
     {
         // The key below Escape has scan code 0x29 on the supported PC layouts.
@@ -245,7 +253,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     // (the radial menu key without Ctrl was handled above).
                     // Bit 30 of lParam marks auto-repeat: holding Delete, Space or Enter acts once, not once per repeat.
                     if(((long)l&0x40000000)!=0&&key is 0x2E or 0x20 or 0x0D)return 0;
-                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key)))
+                    // A held view key acts once too, except the keys that turn and zoom by steps.
+                    if(((long)l&0x40000000)!=0&&IsViewKey(key,modifiers)&&!RepeatsWhileHeld(key))return 0;
+                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key))||IsViewKey(key,modifiers))
                     {
                         if(key==27)host.CancelCapture();
                         var shortcut=new ViewportShortcut(key,modifiers);

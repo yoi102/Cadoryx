@@ -33,8 +33,15 @@ public sealed record CadScene(DocumentId DocumentId,DocumentStateId StateId,Immu
             DimensionDecimalPlaces=document.Settings.DecimalPlaces};
     }
 }
-public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom }
-public enum CadDisplayMode { Shaded, Wireframe, XRay }
+/// <summary>
+/// The axonometric views look down on the model from one of its four upper corners: <see cref="Axonometric"/> from the front right,
+/// the others from the front left, the back right and the back left.
+/// </summary>
+public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom, AxonometricFrontLeft, AxonometricBackRight, AxonometricBackLeft }
+/// <summary>
+/// <see cref="HiddenLine"/> draws only the edges and outlines: the faces take the background's colour and hide what is behind them.
+/// </summary>
+public enum CadDisplayMode { Shaded, Wireframe, XRay, HiddenLine }
 public enum CadSelectionLevel { Entity, Face, Edge }
 public sealed record ViewportCapabilities(bool WpfOverlay,bool SubshapeSelection,bool SnapshotCapture);
 public interface ICadViewport : IDisposable

@@ -93,6 +93,24 @@ public sealed class ViewerPresentation : IDisposable
         Native.SynchronizeAspects();
     }
 
+    /// <summary>
+    /// Another colour for the edges and outlines drawn over the faces (the hidden line display draws them light on a dark
+    /// background). Nothing for a presentation that draws no edges. The width stays the one the presentation was made with.
+    /// </summary>
+    internal void SetEdgeStyle(ViewerEdgeStyle edges)
+    {
+        ArgumentNullException.ThrowIfNull(edges);
+        if (Edges is not { } current) return;
+        Viewer.EnsurePresentation(this);
+        Edges = edges with { Width = current.Width };
+        // The body's own fill draws the outline of its round faces; the subshape drawers' fills are handled with their edges.
+        using (var drawer = Native.Attributes())
+            if (drawer.HasOwnShadingAspect())
+                using (var shading = drawer.ShadingAspect())
+                using (var fill = shading.Aspect()) DrawSilhouette(fill, Edges);
+        KeepEdgeColor();
+    }
+
     internal static void DrawSilhouette(Handle_Graphic3d_AspectFillArea3d fill, ViewerEdgeStyle edges)
     {
         using var color = edges.Color.ToNative();

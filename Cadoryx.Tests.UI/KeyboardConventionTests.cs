@@ -73,10 +73,13 @@ public sealed class KeyboardConventionTests
             (string?)b.Attribute("Command")=="{Binding SetViewCommand}"&&(string?)b.Attribute("CommandParameter")==view);
     }
 
-    // Ribbon tooltips name the same shortcut the window binds; F (fit all) is answered by the viewport itself.
+    // Ribbon tooltips name the same shortcut the window binds; F (fit all) and the numeric keypad's plus and minus (zoom, 2026-12-04) are
+    // answered by the viewport itself (ViewportPane.RunViewKey), as the keys the display mode and projection toggles name are.
     [Fact]
     public void RibbonTooltipShortcutsAreTheOnesTheWindowBinds()
     {
+        var viewport=new Dictionary<string,(string Command,string? Parameter)>
+        {["F"]=("{Binding FitViewCommand}",null),["Num +"]=("{Binding ZoomViewCommand}","In"),["Num -"]=("{Binding ZoomViewCommand}","Out")};
         var hint=XNamespace.Get("clr-namespace:Cadoryx.wpf.Controls")+"ShortcutHint.Gesture";
         var bound=XDocument.Load(WpfPath("MainWindow.xaml")).Descendants(Presentation+"KeyBinding")
             .Select(b=>((string)b.Attribute("Command")!,(string?)b.Attribute("CommandParameter"),Gesture((string)b.Attribute("Modifiers")!,(string)b.Attribute("Key")!)))
@@ -87,7 +90,7 @@ public sealed class KeyboardConventionTests
         foreach(var button in hinted)
         {
             var gesture=(string)button.Attribute(hint)!;var command=(string)button.Attribute("Command")!;
-            if(gesture=="F"){Assert.Equal("{Binding FitViewCommand}",command);continue;}
+            if(viewport.TryGetValue(gesture,out var own)){Assert.Equal(own,(command,(string?)button.Attribute("CommandParameter")));continue;}
             Assert.Contains((command,(string?)button.Attribute("CommandParameter"),gesture.Replace("Ctrl+1","Ctrl+D1").Replace("Ctrl+2","Ctrl+D2")
                 .Replace("Ctrl+3","Ctrl+D3").Replace("Ctrl+4","Ctrl+D4").Replace("Ctrl+5","Ctrl+D5").Replace("Ctrl+6","Ctrl+D6").Replace("Ctrl+7","Ctrl+D7")),bound);
         }
