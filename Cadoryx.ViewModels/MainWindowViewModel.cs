@@ -223,6 +223,7 @@ public partial class MainWindowViewModel : ObservableObject
         foreach(var doc in Documents)doc.RefreshLanguage();
         ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
         Modeling.RefreshLanguage();Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
+        RefreshInputHints();
     }
 
     [RelayCommand]
@@ -633,6 +634,44 @@ public partial class MainWindowViewModel : ObservableObject
         if(value is not null){value.IsActive=true;if(!ReferenceEquals(_dockLayoutService.ActiveDockable,value))_dockLayoutService.ActiveDockable=value;}
         ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);Modeling.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
         RefreshCommandState();
+        FollowInputHints(value);
+    }
+    /// <summary>
+    /// What the mouse and the keys do in the active document's 3D view now, for the status bar (2026-12-04, as Blender's status
+    /// bar): the current mode's click, then the navigation of the chosen navigation style.
+    /// </summary>
+    public IReadOnlyList<InputHint> InputHints {get;private set;}=[];
+    private CadDocumentViewModel? hintedDocument;
+    private void FollowInputHints(CadDocumentViewModel? document)
+    {
+        if(!ReferenceEquals(hintedDocument,document))
+        {
+            if(hintedDocument is {} old)
+            {
+                old.PropertyChanged-=OnHintedDocumentChanged;old.Review.PropertyChanged-=OnHintedDocumentChanged;old.Selection.Changed-=OnHintedDocumentEvent;
+                old.ModelPickRequested-=OnHintedPick;old.SketchFacePickRequested-=OnHintedPick;old.DrawingDatumPickRequested-=OnHintedPick;
+            }
+            hintedDocument=document;
+            if(document is not null)
+            {
+                document.PropertyChanged+=OnHintedDocumentChanged;document.Review.PropertyChanged+=OnHintedDocumentChanged;document.Selection.Changed+=OnHintedDocumentEvent;
+                document.ModelPickRequested+=OnHintedPick;document.SketchFacePickRequested+=OnHintedPick;document.DrawingDatumPickRequested+=OnHintedPick;
+            }
+        }
+        RefreshInputHints();
+    }
+    private void OnHintedDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName is null or nameof(CadDocumentViewModel.IsZoomWindowPending) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)
+           or nameof(DocumentReviewViewModel.IsViewportMeasurement) or nameof(DocumentReviewViewModel.IsViewportSection))RefreshInputHints();
+    }
+    private void OnHintedDocumentEvent(object? sender,EventArgs e)=>RefreshInputHints();
+    private void OnHintedPick(object? sender,Cadoryx.Db.History.TopologyKind? kind)=>RefreshInputHints();
+    private void RefreshInputHints()
+    {
+        var hints=ViewportInputHints.For(hintedDocument is {IsDetached:false}?hintedDocument:null,_applicationSettings.Interaction.NavigationStyle);
+        if(hints.SequenceEqual(InputHints))return;
+        InputHints=hints;OnPropertyChanged(nameof(InputHints));
     }
     private bool CanStartOperation()=>!IsBusy&&!IsShuttingDown;
     private bool CanOpenFile()=>CanStartOperation()&&!IsOpening;
@@ -880,6 +919,8 @@ public partial class MainWindowViewModel : ObservableObject
             foreach (var doc in Documents) doc.Review.HighlightWhileHover = _applicationSettings.Interaction.EnablePreselection;
         IsDarkTheme = _applicationSettings.General.IsDarkTheme;
         OnPropertyChanged(nameof(ApplicationSettings));
+        // The navigation style may have changed: the status bar's hints say what the buttons do.
+        RefreshInputHints();
         StatusText = Strings.ApplicationSettingsApplied;
     }
 

@@ -51,6 +51,24 @@ public sealed partial class NativeViewer
         return GetSelection();
     }
 
+    /// <summary>
+    /// Every registered presentation detected under a client pixel, the nearest first and each once: what lies behind the one a
+    /// click would select. The detection replaces the hover's; nothing is redrawn.
+    /// </summary>
+    public IReadOnlyList<ViewerPresentation> DetectAllAt(int x, int y)
+    {
+        EnsureThread();
+        context.MoveTo(x, y, view, false);
+        var result = new List<ViewerPresentation>();
+        for (context.InitDetected(); context.MoreDetected(); context.NextDetected())
+        {
+            using var interactive = context.DetectedCurrentObject();
+            if (interactive is null || interactive.IsNull()) continue;
+            if (FindPresentation(interactive) is { } presentation && !result.Contains(presentation)) result.Add(presentation);
+        }
+        return result.AsReadOnly();
+    }
+
     public void ClearSelection()
     {
         EnsureThread();

@@ -67,7 +67,7 @@ public sealed class ShellXamlTests
         Assert.DoesNotContain("{Binding ShowFramesPerSecond}",text);Assert.DoesNotContain("{Binding IsAntialiasingEnabled}",text);
         // 2026-12-04: a plain click always selects one thing; the default selection mode is no longer a setting.
         Assert.DoesNotContain("SelectionMode",text);
-        foreach(var used in new[]{"SelectedProjection","ShowAxes","EnablePreselection","InvertOrbitVerticalAxis","InvertZoom","OrbitSensitivity"})
+        foreach(var used in new[]{"SelectedProjection","ShowAxes","EnablePreselection","InvertOrbitVerticalAxis","InvertZoom","OrbitSensitivity","SelectedNavigationStyle"})
             Assert.Contains("{Binding "+used+"}",text);
     }
 

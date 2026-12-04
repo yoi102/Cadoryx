@@ -61,6 +61,7 @@ public sealed class CadoryxApplicationSettings
         };
         Interaction = new CadoryxInteractionSettings
         {
+            NavigationStyle = source.Interaction.NavigationStyle,
             SelectionMode = source.Interaction.SelectionMode,
             EnablePreselection = source.Interaction.EnablePreselection,
             InvertOrbitVerticalAxis = source.Interaction.InvertOrbitVerticalAxis,
@@ -159,8 +160,22 @@ public enum CadoryxSelectionMode
     Window
 }
 
+/// <summary>
+/// Which mouse buttons orbit, pan and zoom the 3D view (2026-12-04, after FreeCAD's navigation styles). Cadoryx is the mapping the
+/// program has always had: middle drag pans, right drag orbits. Blender and SolidWorks orbit with the middle button and pan or zoom
+/// with Shift or Ctrl; FreeCad pans with the middle button and orbits with Shift and the right button.
+/// </summary>
+public enum CadoryxNavigationStyle
+{
+    Cadoryx,
+    Blender,
+    SolidWorks,
+    FreeCad
+}
+
 public sealed class CadoryxInteractionSettings
 {
+    public CadoryxNavigationStyle NavigationStyle { get; set; } = CadoryxNavigationStyle.Cadoryx;
     public CadoryxSelectionMode SelectionMode { get; set; } = CadoryxSelectionMode.Single;
     public bool EnablePreselection { get; set; } = true;
     public bool InvertOrbitVerticalAxis { get; set; }
@@ -170,6 +185,8 @@ public sealed class CadoryxInteractionSettings
     internal void Normalize()
     {
         SelectionMode = CadoryxSelectionMode.Single;
+        if (!Enum.IsDefined(NavigationStyle))
+            NavigationStyle = CadoryxNavigationStyle.Cadoryx;
         if (double.IsNaN(OrbitSensitivity) || double.IsInfinity(OrbitSensitivity))
             OrbitSensitivity = 1.0;
         OrbitSensitivity = Math.Clamp(OrbitSensitivity, 0.1, 5.0);

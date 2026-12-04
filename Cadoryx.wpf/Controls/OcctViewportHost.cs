@@ -24,6 +24,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     // The second press of a left double-click (WM_LBUTTONDBLCLK): its release reports DoubleClicked.
     private bool doubleClick;
     private int doubleClickX,doubleClickY;
+    // The second press of a middle double-click (WM_MBUTTONDBLCLK): its release where it was pressed reports MiddleDoubleClicked.
+    private bool middleDouble;
+    private int middleDoubleX,middleDoubleY;
     private bool mouseTracking;
     private int contextX,contextY;
     private long inputSequence;
@@ -55,7 +58,10 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// and minus (the views, the turns, the zoom), Home (fit all) and 1 to 4 on the main row (the display modes). With Ctrl the
     /// keypad's keys reach the view as every Ctrl combination does.
     /// </summary>
-    internal static bool IsViewKey(int key,int modifiers)=>modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34);
+    internal static bool IsViewKey(int key,int modifiers)=>
+        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34)||IsVisibilityKey(key,modifiers);
+    /// <summary>H hides the selection, Shift+H shows only it and Alt+H shows everything again, as in Blender (2026-12-04).</summary>
+    internal static bool IsVisibilityKey(int key,int modifiers)=>key==0x48&&modifiers is 0 or 1 or 4;
     // The keypad's 2, 4, 6, 8 (turn by a step) and plus and minus (zoom by a step).
     private static bool RepeatsWhileHeld(int key)=>key is 0x62 or 0x64 or 0x66 or 0x68 or 0x6B or 0x6D;
     internal static bool IsRadialTrigger(int key,nint keyData)
@@ -161,6 +167,16 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
         });
         return true;
     }
+    /// <summary>Whether an input method is attached to the view's window; it is detached when the window is made.</summary>
+    internal bool HasInputMethod
+    {
+        get
+        {
+            if(hwnd==0)return false;
+            var context=Native.ImmGetContext(hwnd);if(context==0)return false;
+            Native.ImmReleaseContext(hwnd,context);return true;
+        }
+    }
     public OcctViewport? Viewport {get;private set;}
     public event EventHandler? Ready;
     public event EventHandler? Destroying;
@@ -170,6 +186,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     public event EventHandler<System.Windows.Point>? ContextMenuRequested;
     /// <summary>A left double-click without dragging, at client coordinates; the clicks have already selected as usual.</summary>
     public event EventHandler<System.Windows.Point>? DoubleClicked;
+    /// <summary>A double click with the middle button without dragging: fit all, as other CAD programs do.</summary>
+    public event EventHandler? MiddleDoubleClicked;
     private bool WithinContextSlop(int x,int y)
     {
         var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(this);
@@ -182,6 +200,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
         hwnd=Native.CreateWindowEx(0,ClassName,"",0x40000000|0x10000000|0x04000000|0x02000000,0,0,1,1,parent.Handle,0,Native.GetModuleHandle(null),0);
         if(hwnd==0)throw new Win32Exception(Marshal.GetLastPInvokeError());
         Hosts.Add(hwnd,this);
+        // The view takes no text. With an input method attached, letter and digit keys (F, H, 1 to 4) went to its composition
+        // instead of the view while Chinese or Japanese input was on (2026-12-04); without one they arrive as plain key messages.
+        Native.ImmAssociateContext(hwnd,0);
         try{Viewport=new(hwnd,assets);Viewport.HandleScale=System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX;Viewport.Resize();}
         catch{Hosts.Remove(hwnd);Native.DestroyWindow(hwnd);hwnd=0;throw;}
         if(suspended)Native.ShowWindow(hwnd,0);
@@ -247,6 +268,12 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                         host.NotifyRadialKey(message,(int)w);
                         return 0;
                     }
+                    // Alt arrives as a system key: only Alt+H (show all) is the view's; every other one stays the system's (Alt+F4, the window menu).
+                    if(message==0x104&&IsVisibilityKey((int)w,modifiers))
+                    {
+                        if(((long)l&0x40000000)==0){var shown=new ViewportShortcut((int)w,modifiers);host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,shown));}
+                        return 0;
+                    }
                     if(message is 0x101 or 0x104 or 0x105 or 0x290 or 0x291)break;
                     int key=(int)w;
                     // The native viewer reads no keys, so Esc, Delete, F (fit all), Space/Enter (repeat) and Ctrl combinations go to the window's shortcuts
@@ -299,22 +326,38 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     viewer.PointerMoved(x,y,buttons,modifiers);return 0;
                 case 0x2A3:host.mouseTracking=false;viewer.PointerExited();return 0;
-                case 0x201:case 0x203:case 0x207:case 0x204:
+                // The second press of a quick double press arrives as a double-click message (the window class has CS_DBLCLKS). For the
+                // middle and right buttons it was not handled (before 2026-12-04), so a drag begun with it did not navigate; the middle
+                // one, released where it was pressed, also fits the view, as in SolidWorks and FreeCAD.
+                case 0x201:case 0x203:case 0x207:case 0x209:case 0x204:case 0x206:
                     host.CancelRadial();
                     host.inputSequence++;
-                    host.doubleClick=message==0x203;host.doubleClickX=x;host.doubleClickY=y;
+                    host.doubleClick=message==0x203;
+                    if(message is 0x201 or 0x203){host.doubleClickX=x;host.doubleClickY=y;}
+                    host.middleDouble=message==0x209;
+                    if(message==0x209){host.middleDoubleX=x;host.middleDoubleY=y;}
                     host.contextClick=message==0x204&&!viewer.HasPointerCapture&&modifiers==0;
                     host.contextX=x;host.contextY=y;
                     if(Native.GetFocus()!=hwnd)Native.SetFocus(hwnd);
                     if(Native.GetCapture()!=hwnd)Native.SetCapture(hwnd);
-                    viewer.PointerPressed(message is 0x201 or 0x203?0:message==0x207?1:2,x,y,modifiers);return 0;
+                    viewer.PointerPressed(message is 0x201 or 0x203?0:message is 0x207 or 0x209?1:2,x,y,modifiers);return 0;
                 case 0x202:case 0x208:case 0x205:
                     bool showMenu=message==0x205&&host.contextClick&&host.WithinContextSlop(x,y)&&modifiers==0;
                     bool doubleClicked=message==0x202&&host.doubleClick&&Math.Abs(x-host.doubleClickX)<=4&&Math.Abs(y-host.doubleClickY)<=4;
-                    host.doubleClick=false;
+                    bool middleDoubleClicked=message==0x208&&host.middleDouble&&Math.Abs(x-host.middleDoubleX)<=4&&Math.Abs(y-host.middleDoubleY)<=4;
+                    host.doubleClick=false;host.middleDouble=false;
                     host.contextClick=false;
                     try{viewer.PointerReleased(message==0x202?0:message==0x208?1:2,x,y,modifiers);}
                     finally{if(!viewer.HasPointerCapture&&Native.GetCapture()==hwnd)Native.ReleaseCapture();}
+                    if(middleDoubleClicked)
+                    {
+                        long sequence=host.inputSequence;
+                        host.Dispatcher.BeginInvoke(()=>
+                        {
+                            if(host.hwnd==hwnd&&host.Viewport is not null&&!suspended&&sequence==host.inputSequence)
+                                host.MiddleDoubleClicked?.Invoke(host,EventArgs.Empty);
+                        });
+                    }
                     if(doubleClicked)
                     {
                         long sequence=host.inputSequence;
@@ -387,6 +430,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
         [DllImport("user32.dll")][return:MarshalAs(UnmanagedType.Bool)]internal static extern bool GetCursorPos(out Point point);
         [DllImport("user32.dll")][return:MarshalAs(UnmanagedType.Bool)]internal static extern bool GetClipCursor(out Rect rect);
         [DllImport("user32.dll")]internal static extern uint GetDpiForWindow(nint hwnd);
+        [DllImport("imm32.dll")]internal static extern nint ImmAssociateContext(nint hwnd,nint context);
+        [DllImport("imm32.dll")]internal static extern nint ImmGetContext(nint hwnd);
+        [DllImport("imm32.dll")][return:MarshalAs(UnmanagedType.Bool)]internal static extern bool ImmReleaseContext(nint hwnd,nint context);
         [DllImport("user32.dll")][return:MarshalAs(UnmanagedType.Bool)]internal static extern bool ShowWindow(nint hwnd,int command);
     }
 }

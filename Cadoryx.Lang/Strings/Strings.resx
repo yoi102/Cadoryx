@@ -5561,4 +5561,37 @@
   <data name="TerminalProjectionFormat" xml:space="preserve"><value>Projection: {0}</value></data>
   <data name="ParallelProjection" xml:space="preserve"><value>Parallel</value></data>
   <data name="RibbonInspect" xml:space="preserve"><value>Inspect</value></data>
+  <data name="NavigationStyle" xml:space="preserve"><value>Navigation style</value></data>
+  <data name="NavigationStyleCadoryx" xml:space="preserve"><value>Cadoryx (default)</value></data>
+  <data name="NavigationStyleBlender" xml:space="preserve"><value>Blender</value></data>
+  <data name="NavigationStyleSolidWorks" xml:space="preserve"><value>SolidWorks</value></data>
+  <data name="NavigationStyleFreeCad" xml:space="preserve"><value>FreeCAD (CAD)</value></data>
+  <data name="NavigationStyleCadoryxHint" xml:space="preserve"><value>Drag with the middle button to pan and with the right button to orbit.</value></data>
+  <data name="NavigationStyleBlenderHint" xml:space="preserve"><value>Drag with the middle button to orbit; with Shift to pan; with Ctrl to zoom.</value></data>
+  <data name="NavigationStyleSolidWorksHint" xml:space="preserve"><value>Drag with the middle button to orbit; with Ctrl to pan; with Shift to zoom.</value></data>
+  <data name="NavigationStyleFreeCadHint" xml:space="preserve"><value>Drag with the middle button to pan; Shift and the right button to orbit; Ctrl and the right button to zoom.</value></data>
+  <data name="NavigationCommonHint" xml:space="preserve"><value>In every style the wheel zooms about the pointer, a double click with the middle button fits all, a right click opens the menu and the left button selects.</value></data>
+  <data name="HintLeftButton" xml:space="preserve"><value>LMB</value></data>
+  <data name="HintMiddleButton" xml:space="preserve"><value>MMB</value></data>
+  <data name="HintRightButton" xml:space="preserve"><value>RMB</value></data>
+  <data name="HintWheel" xml:space="preserve"><value>Wheel</value></data>
+  <data name="HintLeftDrag" xml:space="preserve"><value>LMB drag</value></data>
+  <data name="HintSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="HintOrbit" xml:space="preserve"><value>Orbit</value></data>
+  <data name="HintPan" xml:space="preserve"><value>Pan</value></data>
+  <data name="HintZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="HintMenu" xml:space="preserve"><value>Menu</value></data>
+  <data name="HintCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="HintFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="HintEnd" xml:space="preserve"><value>End</value></data>
+  <data name="HintZoomWindow" xml:space="preserve"><value>Frame the area to zoom to</value></data>
+  <data name="HintPickPoint" xml:space="preserve"><value>Pick</value></data>
+  <data name="HintPlacePoint" xml:space="preserve"><value>Place a point</value></data>
+  <data name="HintPickFaceOrEdge" xml:space="preserve"><value>Pick a face or an edge</value></data>
+  <data name="HintMoveSection" xml:space="preserve"><value>Move or turn the section plane</value></data>
+  <data name="HintHide" xml:space="preserve"><value>Hide</value></data>
+  <data name="InputHints" xml:space="preserve"><value>What the mouse and the keys do now</value></data>
+  <data name="SelectOther" xml:space="preserve"><value>Select other</value></data>
+  <data name="SelectOtherHint" xml:space="preserve"><value>The bodies under the pointer, from the nearest to the farthest</value></data>
+  <data name="HintRightClick" xml:space="preserve"><value>RMB click</value></data>
 </root>

@@ -971,10 +971,10 @@ public sealed partial class OcctViewport : ICadViewport
         if(constructing&&(buttons&6)==0){ConstructionPointer?.Invoke(this,(x,y,false));UpdateCubeHover(x,y);return;}
         if(Math.Abs(x-pressX)>2||Math.Abs(y-pressY)>2)selectionClick=false;
         if(buttons==0&&(UpdateHandleHover(x,y)|UpdateSectionGizmoHover(x,y)))viewer.Redraw();
-        var navigationButtons=buttons&pressedButtons;
-        if(highlightWhileHover||navigationButtons!=0)
-            viewer.Input.PointerMoved(x,y,(ViewerPointerButtons)navigationButtons,(ViewerModifierKeys)modifiers);
-        if(navigationButtons!=0){RefreshHandlesForCamera();CacheGraphicsState();}
+        var (navigationButtons,zoomed)=NavigationButtons(buttons&pressedButtons,y);
+        if(!zoomed&&(highlightWhileHover||navigationButtons!=0))
+            viewer.Input.PointerMoved(x,y,navigationButtons,(ViewerModifierKeys)modifiers);
+        if(navigationButtons!=0||zoomed){RefreshHandlesForCamera();CacheGraphicsState();}
         UpdateSelectionRectangle(x,y,buttons);
         UpdateCubeHover(x,y);
         if(UsesMeasurementBinding&&buttons==0&&!cubeHovered)UpdateMeasurementHover(x,y);
@@ -1000,7 +1000,9 @@ public sealed partial class OcctViewport : ICadViewport
         {selectionClick=false;return;}
         if(constructing&&button==0){ConstructionPressed?.Invoke(this,(x,y));return;}
         pressX=x;pressY=y;selectionClick=button==0;
-        viewer.Input.PointerPressed(Button(button),x,y,(ViewerModifierKeys)modifiers);SuppressHover();CacheGraphicsState();
+        if(button==0)viewer.Input.PointerPressed(ViewerPointerButton.Left,x,y,(ViewerModifierKeys)modifiers);
+        else StartNavigation(button,x,y,modifiers);
+        SuppressHover();CacheGraphicsState();
     }
     public void PointerReleased(int button,int x,int y,int modifiers)
     {
@@ -1034,7 +1036,9 @@ public sealed partial class OcctViewport : ICadViewport
             selectionClick=false;return;
         }
         if(constructing&&button==0){ConstructionPointer?.Invoke(this,(x,y,true));return;}
-        var selected=viewer.Input.PointerReleased(Button(button),x,y);
+        IReadOnlyList<ViewerPresentation> selected=[];
+        if(button==0)selected=viewer.Input.PointerReleased(ViewerPointerButton.Left,x,y);
+        else EndNavigation(button,x,y);
         if(rectangleSelection)selected=viewer.SelectRectangle(pressX,pressY,x,y);
         SuppressHover();
         RefreshWorkGridScale();
@@ -1146,7 +1150,7 @@ public sealed partial class OcctViewport : ICadViewport
         FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
         var released=(pressedButtons&4)!=0?ViewerPointerButton.Right:ViewerPointerButton.Middle;
-        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;
+        pressedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;navigation=null;
         // preview.26 clears any pressed button on release. Neither navigation button selects.
         viewer.Input.PointerReleased(released,lastX,lastY);
         if(rectangleShown)viewer.Redraw();
@@ -1161,7 +1165,6 @@ public sealed partial class OcctViewport : ICadViewport
         RefreshWorkGridScale();
         RefreshHandlesForCamera();CacheGraphicsState();
     }
-    private static ViewerPointerButton Button(int button)=>button switch{0=>ViewerPointerButton.Left,1=>ViewerPointerButton.Middle,_=>ViewerPointerButton.Right};
     public CadCamera CaptureCamera()
     {
         var c=viewer.Rendering.GetCamera();return LastKnownCamera=new(new(c.Eye.X,c.Eye.Y,c.Eye.Z),new(c.Target.X,c.Target.Y,c.Target.Z),new(c.Up.X,c.Up.Y,c.Up.Z),

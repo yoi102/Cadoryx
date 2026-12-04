@@ -232,6 +232,9 @@ public partial class ViewportApplicationSettingsViewModel : ApplicationSettingsS
     }
 }
 
+/// <summary>A navigation style with its name and the sentence that says what its buttons do.</summary>
+public sealed record NavigationStyleOption(CadoryxNavigationStyle Style, string DisplayName, string Hint);
+
 public partial class InteractionApplicationSettingsViewModel : ApplicationSettingsSectionViewModel
 {
     // There is no selection mode to choose (2026-12-04): a plain click selects one thing and the modifier keys add, toggle or remove,
@@ -239,9 +242,19 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
     public InteractionApplicationSettingsViewModel(CadoryxInteractionSettings settings)
         : base(Strings.Interaction)
     {
+        NavigationStyleOptions =
+        [
+            new(CadoryxNavigationStyle.Cadoryx, Strings.NavigationStyleCadoryx, Strings.NavigationStyleCadoryxHint),
+            new(CadoryxNavigationStyle.Blender, Strings.NavigationStyleBlender, Strings.NavigationStyleBlenderHint),
+            new(CadoryxNavigationStyle.SolidWorks, Strings.NavigationStyleSolidWorks, Strings.NavigationStyleSolidWorksHint),
+            new(CadoryxNavigationStyle.FreeCad, Strings.NavigationStyleFreeCad, Strings.NavigationStyleFreeCadHint)
+        ];
         Load(settings);
     }
 
+    /// <summary>The navigation styles (2026-12-04): each says which button orbits, pans and zooms.</summary>
+    public IReadOnlyList<NavigationStyleOption> NavigationStyleOptions { get; }
+    [ObservableProperty] public partial NavigationStyleOption? SelectedNavigationStyle { get; set; }
     [ObservableProperty] public partial bool EnablePreselection { get; set; }
     [ObservableProperty] public partial bool InvertOrbitVerticalAxis { get; set; }
     [ObservableProperty] public partial bool InvertZoom { get; set; }
@@ -251,9 +264,11 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
     {
         if (double.IsNaN(OrbitSensitivity) ||
             double.IsInfinity(OrbitSensitivity) ||
-            OrbitSensitivity is < 0.1 or > 5.0)
+            OrbitSensitivity is < 0.1 or > 5.0 ||
+            SelectedNavigationStyle is null)
             return false;
 
+        settings.Interaction.NavigationStyle = SelectedNavigationStyle.Style;
         // Saving writes Single over a Multiple or Window an older version left in the file.
         settings.Interaction.SelectionMode = CadoryxSelectionMode.Single;
         settings.Interaction.EnablePreselection = EnablePreselection;
@@ -267,6 +282,7 @@ public partial class InteractionApplicationSettingsViewModel : ApplicationSettin
 
     private void Load(CadoryxInteractionSettings settings)
     {
+        SelectedNavigationStyle = NavigationStyleOptions.FirstOrDefault(option => option.Style == settings.NavigationStyle) ?? NavigationStyleOptions[0];
         EnablePreselection = settings.EnablePreselection;
         InvertOrbitVerticalAxis = settings.InvertOrbitVerticalAxis;
         InvertZoom = settings.InvertZoom;

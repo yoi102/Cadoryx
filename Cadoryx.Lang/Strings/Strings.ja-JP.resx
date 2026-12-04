@@ -5539,4 +5539,37 @@
   <data name="TerminalProjectionFormat" xml:space="preserve"><value>投影：{0}</value></data>
   <data name="ParallelProjection" xml:space="preserve"><value>平行</value></data>
   <data name="RibbonInspect" xml:space="preserve"><value>検査</value></data>
+  <data name="NavigationStyle" xml:space="preserve"><value>ナビゲーション方式</value></data>
+  <data name="NavigationStyleCadoryx" xml:space="preserve"><value>Cadoryx（既定）</value></data>
+  <data name="NavigationStyleBlender" xml:space="preserve"><value>Blender</value></data>
+  <data name="NavigationStyleSolidWorks" xml:space="preserve"><value>SolidWorks</value></data>
+  <data name="NavigationStyleFreeCad" xml:space="preserve"><value>FreeCAD（CAD）</value></data>
+  <data name="NavigationStyleCadoryxHint" xml:space="preserve"><value>中ボタンのドラッグでパン、右ボタンのドラッグで回転します。</value></data>
+  <data name="NavigationStyleBlenderHint" xml:space="preserve"><value>中ボタンのドラッグで回転、Shift+中ボタンでパン、Ctrl+中ボタンでズームします。</value></data>
+  <data name="NavigationStyleSolidWorksHint" xml:space="preserve"><value>中ボタンのドラッグで回転、Ctrl+中ボタンでパン、Shift+中ボタンでズームします。</value></data>
+  <data name="NavigationStyleFreeCadHint" xml:space="preserve"><value>中ボタンのドラッグでパン、Shift+右ボタンで回転、Ctrl+右ボタンでズームします。</value></data>
+  <data name="NavigationCommonHint" xml:space="preserve"><value>どの方式でも、ホイールはポインター位置を中心にズームし、中ボタンのダブルクリックで全体表示、右クリックでメニュー、左ボタンで選択します。</value></data>
+  <data name="HintLeftButton" xml:space="preserve"><value>左ボタン</value></data>
+  <data name="HintMiddleButton" xml:space="preserve"><value>中ボタン</value></data>
+  <data name="HintRightButton" xml:space="preserve"><value>右ボタン</value></data>
+  <data name="HintWheel" xml:space="preserve"><value>ホイール</value></data>
+  <data name="HintLeftDrag" xml:space="preserve"><value>左ドラッグ</value></data>
+  <data name="HintSelect" xml:space="preserve"><value>選択</value></data>
+  <data name="HintOrbit" xml:space="preserve"><value>回転</value></data>
+  <data name="HintPan" xml:space="preserve"><value>パン</value></data>
+  <data name="HintZoom" xml:space="preserve"><value>ズーム</value></data>
+  <data name="HintMenu" xml:space="preserve"><value>メニュー</value></data>
+  <data name="HintCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="HintFinish" xml:space="preserve"><value>完了</value></data>
+  <data name="HintEnd" xml:space="preserve"><value>終了</value></data>
+  <data name="HintZoomWindow" xml:space="preserve"><value>ズーム範囲を囲む</value></data>
+  <data name="HintPickPoint" xml:space="preserve"><value>ピック</value></data>
+  <data name="HintPlacePoint" xml:space="preserve"><value>点を置く</value></data>
+  <data name="HintPickFaceOrEdge" xml:space="preserve"><value>面またはエッジをピック</value></data>
+  <data name="HintMoveSection" xml:space="preserve"><value>断面を移動または回転</value></data>
+  <data name="HintHide" xml:space="preserve"><value>非表示</value></data>
+  <data name="InputHints" xml:space="preserve"><value>マウスとキーの現在の操作</value></data>
+  <data name="SelectOther" xml:space="preserve"><value>他を選択</value></data>
+  <data name="SelectOtherHint" xml:space="preserve"><value>ポインターの下にあるボディ（手前から奥へ）</value></data>
+  <data name="HintRightClick" xml:space="preserve"><value>右クリック</value></data>
 </root>

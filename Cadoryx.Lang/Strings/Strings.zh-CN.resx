@@ -5539,4 +5539,37 @@
   <data name="TerminalProjectionFormat" xml:space="preserve"><value>投影：{0}</value></data>
   <data name="ParallelProjection" xml:space="preserve"><value>平行</value></data>
   <data name="RibbonInspect" xml:space="preserve"><value>检查</value></data>
+  <data name="NavigationStyle" xml:space="preserve"><value>导航方式</value></data>
+  <data name="NavigationStyleCadoryx" xml:space="preserve"><value>Cadoryx（默认）</value></data>
+  <data name="NavigationStyleBlender" xml:space="preserve"><value>Blender</value></data>
+  <data name="NavigationStyleSolidWorks" xml:space="preserve"><value>SolidWorks</value></data>
+  <data name="NavigationStyleFreeCad" xml:space="preserve"><value>FreeCAD（CAD）</value></data>
+  <data name="NavigationStyleCadoryxHint" xml:space="preserve"><value>中键拖动平移，右键拖动旋转。</value></data>
+  <data name="NavigationStyleBlenderHint" xml:space="preserve"><value>中键拖动旋转，Shift+中键平移，Ctrl+中键拖动缩放。</value></data>
+  <data name="NavigationStyleSolidWorksHint" xml:space="preserve"><value>中键拖动旋转，Ctrl+中键平移，Shift+中键拖动缩放。</value></data>
+  <data name="NavigationStyleFreeCadHint" xml:space="preserve"><value>中键拖动平移，Shift+右键拖动旋转，Ctrl+右键拖动缩放。</value></data>
+  <data name="NavigationCommonHint" xml:space="preserve"><value>各种方式下：滚轮以光标为中心缩放，双击中键适应窗口，右键单击打开菜单，左键选择。</value></data>
+  <data name="HintLeftButton" xml:space="preserve"><value>左键</value></data>
+  <data name="HintMiddleButton" xml:space="preserve"><value>中键</value></data>
+  <data name="HintRightButton" xml:space="preserve"><value>右键</value></data>
+  <data name="HintWheel" xml:space="preserve"><value>滚轮</value></data>
+  <data name="HintLeftDrag" xml:space="preserve"><value>左键拖动</value></data>
+  <data name="HintSelect" xml:space="preserve"><value>选择</value></data>
+  <data name="HintOrbit" xml:space="preserve"><value>旋转</value></data>
+  <data name="HintPan" xml:space="preserve"><value>平移</value></data>
+  <data name="HintZoom" xml:space="preserve"><value>缩放</value></data>
+  <data name="HintMenu" xml:space="preserve"><value>菜单</value></data>
+  <data name="HintCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="HintFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="HintEnd" xml:space="preserve"><value>结束</value></data>
+  <data name="HintZoomWindow" xml:space="preserve"><value>框出放大范围</value></data>
+  <data name="HintPickPoint" xml:space="preserve"><value>拾取</value></data>
+  <data name="HintPlacePoint" xml:space="preserve"><value>定点</value></data>
+  <data name="HintPickFaceOrEdge" xml:space="preserve"><value>拾取面或边</value></data>
+  <data name="HintMoveSection" xml:space="preserve"><value>移动或转动剖切面</value></data>
+  <data name="HintHide" xml:space="preserve"><value>隐藏</value></data>
+  <data name="InputHints" xml:space="preserve"><value>鼠标和按键现在的作用</value></data>
+  <data name="SelectOther" xml:space="preserve"><value>选择其他</value></data>
+  <data name="SelectOtherHint" xml:space="preserve"><value>光标下由近到远的各个实体</value></data>
+  <data name="HintRightClick" xml:space="preserve"><value>右键单击</value></data>
 </root>

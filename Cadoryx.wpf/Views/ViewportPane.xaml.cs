@@ -116,7 +116,7 @@ public partial class ViewportPane
         host.Destroying+=OnHostDestroying;
         host.ShortcutPressed+=OnShortcut;
         host.ContextMenuRequested+=OnContextMenu;
-        host.DoubleClicked+=OnDoubleClicked;
+        host.DoubleClicked+=OnDoubleClicked;host.MiddleDoubleClicked+=OnMiddleDoubleClicked;
         host.RadialStarted+=OnRadialStarted;host.RadialMoved+=OnRadialMoved;
         host.RadialModifiersChanged+=OnRadialModifiersChanged;
         host.RadialCompleted+=OnRadialCompleted;host.RadialCancelled+=OnRadialCancelled;
@@ -250,6 +250,7 @@ public partial class ViewportPane
             Retire(()=>closing.ShortcutPressed-=OnShortcut);
             Retire(()=>closing.ContextMenuRequested-=OnContextMenu);
             Retire(()=>closing.DoubleClicked-=OnDoubleClicked);
+            Retire(()=>closing.MiddleDoubleClicked-=OnMiddleDoubleClicked);
             Retire(()=>closing.RadialStarted-=OnRadialStarted);
             Retire(()=>closing.RadialMoved-=OnRadialMoved);
             Retire(()=>closing.RadialModifiersChanged-=OnRadialModifiersChanged);
@@ -425,6 +426,34 @@ public partial class ViewportPane
     /// </summary>
     internal bool ReviewMenuCreated=>reviewMenu is not null;
     private void CloseReviewMenu(){if(reviewMenu is {} menu)menu.IsOpen=false;}
+    /// <summary>
+    /// "Select other" (2026-12-04): the bodies under the right click, nearest first, each by its name and, in an assembly, its
+    /// instance; the one that is selected is checked. Hidden unless bodies lie behind one another there, and while the view picks
+    /// faces, edges, measuring points or a tool's points, where a click means something else.
+    /// </summary>
+    internal void FillSelectOther(MenuItem menu,Point screenPoint)
+    {
+        menu.Items.Clear();menu.Visibility=Visibility.Collapsed;
+        if(document is not {} vm||host?.Viewport is not {} viewport||vm.PreviewScene is not null||vm.IsViewportConstructing||vm.Review.IsViewportMeasurement||
+           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending)return;
+        var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(host);var client=host.PointFromScreen(screenPoint);
+        IReadOnlyList<SceneItem> bodies=[];
+        if(!Guard(()=>bodies=viewport.BodiesAt((int)Math.Round(client.X*dpi.DpiScaleX),(int)Math.Round(client.Y*dpi.DpiScaleY)))||bodies.Count<2)return;
+        var snapshot=vm.Session.Snapshot;
+        var instances=snapshot.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.Name);
+        // Bodies of one part show their names alone; when they belong to several instances each says which.
+        bool several=bodies.Select(b=>b.Path).Distinct().Count()>1;
+        foreach(var body in bodies)
+        {
+            if(!snapshot.Bodies.TryGetValue(body.BodyId,out var record))continue;
+            string name=several&&instances.TryGetValue(body.Path,out var instance)?instance+" / "+record.Name:record.Name;
+            var item=new MenuItem{Header=name,IsCheckable=true,StaysOpenOnClick=false,
+                IsChecked=vm.Selection.Items.Any(s=>s.Path.Equals(body.Path)&&s.BodyId==body.BodyId)};
+            var chosen=body;item.Click+=(_,_)=>OnNativeSelection(this,[chosen]);
+            menu.Items.Add(item);
+        }
+        if(menu.Items.Count>=2)menu.Visibility=Visibility.Visible;else menu.Items.Clear();
+    }
     private void OnContextMenu(object? sender,Point screenPoint)
     {
         if(document is null||host is null||!IsLoaded)return;
@@ -464,6 +493,7 @@ public partial class ViewportPane
         // "Edit feature" opens the feature that made the one selected body.
         if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "EditFeature") is {} edit)
             edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsLockedByEditor&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
+        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "SelectOther") is {} other)FillSelectOther(other,screenPoint);
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
     }
@@ -735,6 +765,19 @@ public partial class ViewportPane
         if(main?.ApplicationSettings is not {} settings)return;
         viewport.SetTrihedronVisible(settings.Viewport.ShowAxes);
         viewport.SetNavigation(settings.Interaction.OrbitSensitivity,settings.Interaction.InvertOrbitVerticalAxis,settings.Interaction.InvertZoom);
+        viewport.NavigationStyle=settings.Interaction.NavigationStyle switch
+        {
+            CadoryxNavigationStyle.Blender=>CadNavigationStyle.Blender,CadoryxNavigationStyle.SolidWorks=>CadNavigationStyle.SolidWorks,
+            CadoryxNavigationStyle.FreeCad=>CadNavigationStyle.FreeCad,_=>CadNavigationStyle.Cadoryx
+        };
+    }
+    // A double click with the middle button fits all, in every navigation style (as SolidWorks and FreeCAD do).
+    private void OnMiddleDoubleClicked(object? sender,EventArgs e)
+    {
+        if(document is not {} vm)return;
+        ActivatePane();
+        if(main is not null&&ReferenceEquals(main.ActiveDocument,vm)&&main.FitViewCommand.CanExecute(null))main.FitViewCommand.Execute(null);
+        else vm.FitView();
     }
     // A new view starts in the default projection: axonometric, the front view, or axonometric seen in perspective.
     private void ApplyDefaultProjection(OcctViewport viewport)
@@ -1151,6 +1194,16 @@ public partial class ViewportPane
         if(main is null||document is not {} vm||!ReferenceEquals(main.ActiveDocument,vm))return false;
         static bool Run(ICommand command,object? parameter=null){if(command.CanExecute(parameter))command.Execute(parameter);return true;}
         bool plain=shortcut.Modifiers==0,control=shortcut.Modifiers==2;
+        // H hides the selection, Shift+H shows only it, Alt+H shows everything again (Blender's keys). Each does nothing when there is
+        // nothing to hide or to show, as its menu entry is disabled then.
+        if(shortcut.Key==0x48)
+            switch(shortcut.Modifiers)
+            {
+                case 0:return Run(vm.Review.HideCommand);
+                case 1:return Run(vm.Review.IsolateCommand);
+                case 4:return Run(vm.Review.ShowAllCommand);
+                default:return false;
+            }
         if(!plain&&!control)return false;
         switch(shortcut.Key)
         {

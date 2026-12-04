@@ -704,3 +704,22 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 
 相机的目标位置（缩放、框出的范围、转一步）是纯计算 `CadCameraMoves`，视图命令经 `CadDocumentViewModel.ViewRequested` 发给视口面板：投影和框选缩放发给文档的两个视口，缩放、转动和图片发给最后操作的那个。
 
+测试（都是新功能，改动前的代码上没有这些入口，没有“修复前失败”的对照）：
+- 单元 `ViewCommandTests`（缩放改比例或移动视点并有上下限；框出的范围移到视图中心；转一步保持距离、24 步转回原处；文档发出的视图请求不改文档；`DISPLAY HIDDENLINE` 和 `VIEW ISOFL/ISOBR/ISOBL`）；`MainWindowViewCommandTests`（各命令向当前文档发出的请求、状态栏文字、取消文件对话框不截图、没有视口时如实说明、新文档按默认投影）。
+- UI `RibbonLayoutTests`（消隐是第四个大开关；各视图命令标出自己的按键；透视开关显示当前文档的投影；轴测菜单四项；测量、剖切、图片在“检查”页）；`KeyboardConventionTests` 认识视口自己响应的按键。
+- 窗口（隐藏桌面、真实视口）：`TheHiddenLineDisplayShowsOnlyTheEdgesInFrontAndGoesBackToShaded`（面与背景同色、近处的边有线、被挡住的边没有线、选中后线是橙色、浅色背景上是深色线、经 X 射线再回到着色后画面与最初一致）；`AZoomWindowFramesWhatWasDraggedAndTheStepsZoomTurnAndLookFromTheCorners`（窗口消息拖动：等待时单击不缩放也不选择，拖出四分之一大小的矩形得到四倍、以矩形中点为中心的目标相机，取消后拖动照常框选；四个轴测方向；投影切换不动相机）；`TheViewTabAndTheViewKeysZoomTurnSwitchTheProjectionAndTakeAPicture`（主窗口：按钮和小键盘按键逐个到相机停下后核对，连按两次缩放两步，Esc 只取消框选缩放，图片大小等于视口并且之后 ViewCube 还在，复制图片交给测试替身，不动用户的剪贴板）。三语 1280 px 功能区不滚动的原有测试继续通过。
+
+验证（Debug，四个测试项目编到登记的 `G:\proCache\Cadoryx\runs\viewer-reference-20261204\build`，各 0 警告 0 错误）：单元 1184、UI 341、窗口 104（全量，隐藏桌面）全过；集成只跑了视口、命令行、gizmo、剖切、审阅、圆盘相关的 824 项（全过）。消隐的截图看过（`.local/evidence/viewer-reference-20261204/shots/hidden-line.png`，深色背景上浅色边线，被挡住的边不画）。没有在用户的真实界面里点过。
+
+#### 第二批：操作手感
+
+| 项目 | 原来 | 现在 |
+|---|---|---|
+| 导航方式 | 固定为中键平移、右键旋转，只能调灵敏度和反向 | 应用设置“交互”页“导航方式”：Cadoryx（默认，与原来相同）、Blender、SolidWorks、FreeCAD（CAD）。`CadNavigation.Gesture` 按方式、按键和修饰键给出旋转、平移或缩放；视口把拖动按手势交给查看器原有的旋转/平移输入，拖动缩放自己做（以按下的点为中心，向上放大） |
+| 双击中键 | 没有反应 | 适应窗口 |
+| 快速连按后拖动 | 第二次按下的中键、右键是双击消息（窗口类带 CS_DBLCLKS），没有处理，接着拖动不导航 | 当作一次按下处理 |
+| 隐藏和显示的按键 | 只在右键菜单和命令行 | H 隐藏所选、Shift+H 只显示所选、Alt+H 全部显示；右键菜单标出按键 |
+| 视口里的输入法 | 中文、日文输入法打开时，字母和数字键先进入组字，视口收不到（F 键也是） | 视口窗口建立时不关联输入法（`ImmAssociateContext`） |
+| 状态栏提示 | 没有 | 消息和文档信息之间显示鼠标和按键现在的作用（`ViewportInputHints`）：当前模式的左键、当前导航方式的各键、右键菜单和 H；只占一行，放不下的不显示 |
+| 重叠的实体 | 只能选到最前面的 | 右键菜单“选择其他”：光标下由近到远的实体列表（`OcctViewport.BodiesAt`，用查看器检测到的全部对象） |
+

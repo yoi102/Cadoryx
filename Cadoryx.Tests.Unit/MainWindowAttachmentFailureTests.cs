@@ -227,6 +227,8 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal Func<IReadOnlyList<UnsavedDocument>,Task<IReadOnlyList<SaveDecision>?>> BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>(null);
         internal Func<string,string?> SavePath=_=>null;
         internal Func<string,string?> ViewImagePath=_=>null;
+        internal CadoryxApplicationSettings? SettingsOffered;
+        internal Action<CadoryxApplicationSettings>? SettingsApply;
         internal string PathFor(string name)=>files.PathFor(name);
         private object? activeDockable;
         private readonly TestFiles files = new();
@@ -284,6 +286,9 @@ public sealed partial class MainWindowAttachmentFailureTests
             {
                 if(method.Name=="RunWithProgressAsync")return ((Func<CancellationToken,Task>)args![0]!)(default);
                 if(method.Name=="ShowExitConfirmation"){ExitCalls++;return Task.FromResult(ExitReply);}
+                // The settings dialog: the test changes the copy it was given and applies it as the dialog's Apply does.
+                if(method.Name=="ShowApplicationSettingsDialog")
+                {SettingsOffered=(CadoryxApplicationSettings)args![0]!;SettingsApply=(Action<CadoryxApplicationSettings>)args[1]!;return null;}
                 throw new InvalidOperationException("Unexpected dialog operation");
             });
             var fileDialogs=Proxy<ICadFileDialogs>((method,args)=>

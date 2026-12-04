@@ -157,6 +157,28 @@
                                            MaxWidth="460"
                                            HorizontalAlignment="Left"
                                            Margin="0,0,0,14" />
+                                <!-- 2026-12-04: which buttons orbit, pan and zoom, for people who come from Blender, SolidWorks or FreeCAD. -->
+                                <TextBlock Text="{I18N {x:Static r:LangKeys.NavigationStyle}}" Opacity="0.75" />
+                                <ComboBox x:Name="NavigationStyleCombo"
+                                          ItemsSource="{Binding NavigationStyleOptions}"
+                                          SelectedItem="{Binding SelectedNavigationStyle}"
+                                          DisplayMemberPath="DisplayName"
+                                          AutomationProperties.AutomationId="NavigationStyleCombo"
+                                          Margin="0,4,0,6"
+                                          Width="220"
+                                          HorizontalAlignment="Left" />
+                                <TextBlock Text="{Binding SelectedNavigationStyle.Hint}"
+                                           AutomationProperties.AutomationId="NavigationStyleHint"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="460"
+                                           HorizontalAlignment="Left"
+                                           Margin="0,0,0,4" />
+                                <TextBlock Text="{I18N {x:Static r:LangKeys.NavigationCommonHint}}"
+                                           Opacity="0.75"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="460"
+                                           HorizontalAlignment="Left"
+                                           Margin="0,0,0,14" />
                                 <CheckBox Content="{I18N {x:Static r:LangKeys.EnablePreselection}}"
                                           IsChecked="{Binding EnablePreselection}"
                                           Margin="0,0,0,10" />

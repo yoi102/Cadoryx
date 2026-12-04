@@ -71,7 +71,8 @@
             Height="30">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" MinWidth="120" />
+                <ColumnDefinition Width="2*" MinWidth="120" />
+                <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
@@ -84,8 +85,30 @@
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DockPanel>
 
+            <!-- What the mouse and the keys do in the 3D view now (2026-12-04, as Blender's status bar): the current mode's click first,
+                 then the navigation. One row: the hints that do not fit wrap below the bar's edge and are not shown, the least needed last. -->
+            <ItemsControl x:Name="InputHints" Grid.Column="1" ItemsSource="{Binding InputHints}" Height="20" Margin="10,0,0,0"
+                          VerticalAlignment="Center" ClipToBounds="True" Focusable="False" IsTabStop="False"
+                          AutomationProperties.AutomationId="InputHints" AutomationProperties.Name="{I18N {x:Static r:LangKeys.InputHints}}"
+                          ToolTip="{I18N {x:Static r:LangKeys.InputHints}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" ItemHeight="20" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:InputHint}">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Border CornerRadius="3" BorderThickness="1" Padding="4,0" VerticalAlignment="Center"
+                                    BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
+                                <TextBlock Text="{Binding Keys}" FontSize="11" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding Action}" FontSize="12" Margin="5,0,0,0" Opacity="0.75" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
             <!-- Active document: shown only while a document is open, so no empty fields or dangling separators remain. -->
-            <StackPanel x:Name="DocumentStatus" Grid.Column="1" Orientation="Horizontal">
+            <StackPanel x:Name="DocumentStatus" Grid.Column="2" Orientation="Horizontal">
                 <StackPanel.Style>
                     <Style TargetType="StackPanel">
                         <Style.Triggers>
