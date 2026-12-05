@@ -19,7 +19,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         // The panel knows the document, and with nothing selected and no tool it shows nothing.
         Assert.Same(document,properties.Document);
         Assert.Equal(CadModelingMode.None,document.ModelingMode);
-        Assert.False(properties.IsModeling);Assert.False(properties.IsBooleanPending);Assert.False(properties.ShowsSelection);
+        Assert.False(properties.IsModeling);Assert.False(properties.ShowsSelection);
         var changed=new List<string>();properties.PropertyChanged+=(_,e)=>changed.Add(e.PropertyName!);
 
         // A tool from the ribbon: the panel is told, and names the tool.
@@ -80,5 +80,26 @@ public sealed partial class MainWindowAttachmentFailureTests
         Assert.False(f.Main.ShowMoveGizmo);Assert.False(f.Main.HoverHighlight);Assert.All(f.Main.Documents,d=>Assert.False(d.Review.HighlightWhileHover));
         f.Main.ToggleMoveGizmoCommand.Execute(null);
         Assert.True(f.Main.ShowMoveGizmo);Assert.Equal(Strings.MoveGizmoOnStatus,f.Main.StatusText);
+    }
+
+    /// <summary>
+    /// 2026-12-05 (user: "不要这些吧、都没用的"): the tool's values have no status line of their own; what the tool at work says is
+    /// told in the status bar, for the document that is active.
+    /// </summary>
+    [Fact]
+    public async Task WhatTheToolAtWorkSaysIsToldInTheStatusBar()
+    {
+        await using var f=new Fixture();await New(f.Main);
+        var first=f.Main.ActiveDocument!;
+        first.ToolStatus="Preview ready";Assert.Equal("Preview ready",f.Main.StatusText);
+        // A status taken away leaves the status bar as it is.
+        first.ToolStatus="";Assert.Equal("Preview ready",f.Main.StatusText);
+        // Only the active document speaks.
+        await New(f.Main);var second=f.Main.ActiveDocument!;Assert.NotSame(first,second);
+        f.Main.StatusText="kept";first.ToolStatus="from the document behind";Assert.Equal("kept",f.Main.StatusText);
+        second.ToolStatus="from the active one";Assert.Equal("from the active one",f.Main.StatusText);
+        // Back on the first document, it speaks again.
+        f.Main.ActiveDocument=first;first.ToolStatus="again";Assert.Equal("again",f.Main.StatusText);
+        second.ToolStatus="silent now";Assert.Equal("again",f.Main.StatusText);
     }
 }

@@ -35,7 +35,7 @@
             <!-- Which tool, or which feature, these values belong to. -->
             <TextBlock x:Name="ModelingTitleText" Text="{Binding Document.ModelingTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2"
                        AutomationProperties.AutomationId="ModelingTitle" />
-            <TextBlock Text="{Binding Document.ViewportDrawingHint}" Style="{StaticResource PanelHint}" />
+            <TextBlock x:Name="ModelingHintText" Text="{Binding Document.ModelingHint}" Style="{StaticResource PanelHint}" />
 
             <!-- Extrude and revolve: where the profile comes from. -->
             <StackPanel Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
@@ -177,24 +177,8 @@
                 </StackPanel>
             </Expander>
 
-            <!-- Preview, confirm, cancel: one row; confirm is the main action once there is a preview. -->
-            <Grid Margin="0,10,0,0">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /><ColumnDefinition Width="6" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <Button x:Name="ModelingPreviewButton" Style="{StaticResource PanelSecondaryButton}" Height="32" Padding="4,0"
-                        Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding Document.PreviewCommand}" />
-                <Button x:Name="ModelingConfirmButton" Grid.Column="2" Height="32" Padding="4,0"
-                        Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding Document.ConfirmCommand}" IsEnabled="{Binding Document.HasPreview}" />
-                <Button x:Name="ModelingCancelButton" Grid.Column="4" Style="{StaticResource PanelSecondaryButton}" Height="32" Padding="4,0"
-                        Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding Document.CancelCommand}" />
-            </Grid>
-            <!-- The status says only what the drawing hint above does not already say. -->
-            <TextBlock x:Name="ModelingStatusText" Text="{Binding Document.ToolStatus}" TextWrapping="Wrap" Margin="0,8,0,0">
-                <TextBlock.Visibility>
-                    <MultiBinding Converter="{x:Static c:NewTextVisibilityConverter.Instance}">
-                        <Binding Path="Document.ToolStatus" />
-                        <Binding Path="Document.ViewportDrawingHint" />
-                    </MultiBinding>
-                </TextBlock.Visibility>
-            </TextBlock>
+            <!-- 2026-12-05 (user: "不要这些吧、都没用的"): no Calculate preview, Confirm and Cancel buttons and no status line here.
+                 A changed value is previewed by itself; Enter keeps the result and Esc gives it up, here and in the 3D view; what
+                 the tool says is in the status bar. -->
         </StackPanel>
 </UserControl>

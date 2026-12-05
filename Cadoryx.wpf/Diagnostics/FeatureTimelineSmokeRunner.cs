@@ -80,7 +80,7 @@ internal static class FeatureTimelineSmokeRunner
                 Progress(language+": rejected and legal order");
                 await Invoke(cut.Id,Strings.MoveFeatureEarlier);Check(ReferenceEquals(baseline,session.Snapshot),"Invalid dependency reorder published");
                 Check(document.ToolStatus.Contains("Cut")||document.ToolStatus.Contains(cut.Name),"Invalid order did not identify the dependent feature");
-                modeling.ModelingStatusText.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"refused-order-{language}.png"));
+                modeling.ModelingTitleText.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"refused-order-{language}.png"));
                 await Invoke(tool.Id,Strings.MoveFeatureEarlier);var reordered=session.Snapshot;
                 Check(((PartDefinition)reordered.Definitions[source.PartId]).Features.SequenceEqual(new[]{tool.Id,source.Id,cut.Id}),"Independent feature menu move did not publish");
                 Check(reordered.Features[cut.Id]==cut,"Chronology move rewrote Boolean operands/history");
@@ -90,16 +90,16 @@ internal static class FeatureTimelineSmokeRunner
                 await Invoke(source.Id,Strings.RollbackAfter);Progress(language+": modeling controls and insertion");
                 document.StartTool("Cylinder");await Idle();modeling.ModelingNameInput.Text="Inserted cylinder";
                 modeling.ModelingSizeXInput.Value=1;modeling.ModelingSizeZInput.Value=2;modeling.ModelingPositionXInput.Value=20;await Idle();
-                await ClickButton(modeling.ModelingPreviewButton);if(document.PreviewCommand.ExecutionTask is {} preview)await preview;
+                _=document.PreviewCommand.ExecuteAsync(null);if(document.PreviewCommand.ExecutionTask is {} preview)await preview;
                 Check(document.HasPreview,document.ToolStatus);Check(ReferenceEquals(baseline,session.Snapshot),"Cursor preview committed");
                 document.CancelCommand.Execute(null);Check(session.IsRolledBack&&document.PreviewScene is null,"Cancel lost cursor or retained preview");
                 // Cancel ends the tool; the same values are previewed again from a tool started anew.
                 document.StartTool("Cylinder");await Idle();modeling.ModelingNameInput.Text="Inserted cylinder";
-                await ClickButton(modeling.ModelingPreviewButton);if(document.PreviewCommand.ExecutionTask is {} again)await again;
+                _=document.PreviewCommand.ExecuteAsync(null);if(document.PreviewCommand.ExecutionTask is {} again)await again;
                 Check(document.HasPreview,document.ToolStatus);modeling.ModelingTitleText.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"insert-{language}.png"));
-                modeling.ModelingConfirmButton.BringIntoView();await Idle();Save(modeling,Path.Combine(output,$"confirm-{language}.png"));
+                await Idle();Save(modeling,Path.Combine(output,$"confirm-{language}.png"));
                 viewport.FitAll();await Idle();viewport.SaveScreenshot(Path.Combine(output,$"native-insert-{language}.png"));
-                await ClickButton(modeling.ModelingConfirmButton);if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
+                _=document.ConfirmCommand.ExecuteAsync(null);if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
                 var after=session.Snapshot;after.Validate();Check(!session.IsRolledBack,"Insertion did not return to complete graph");
                 var added=after.Features.Values.Single(f=>f.Name=="Inserted cylinder");
                 Check(((PartDefinition)after.Definitions[source.PartId]).Features[1]==added.Id&&after.Features[cut.Id]==cut,"Insertion did not preserve exact downstream branch");

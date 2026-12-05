@@ -52,7 +52,9 @@ public sealed partial class EditorWindowTests
                 await document.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,20,20,RigidTransform3d.Translate(30,10,5)),"Second"));
                 await Until(()=>document.Scene.Items.Length==2);await HiddenDesktop.Settle(200);
                 document.SelectAllBodies();await HiddenDesktop.Settle(200);
-                await main.StartBooleanCommand.ExecuteAsync("Fuse");await Until(()=>document.HasPreview&&!document.IsWorking,()=>document.ToolStatus);await HiddenDesktop.Settle(200);
+                // A union, done at once, and taken back.
+                await main.StartBooleanCommand.ExecuteAsync("Fuse");await Until(()=>document.Scene.Items.Length==1&&!document.IsWorking,()=>document.ToolStatus);await HiddenDesktop.Settle(200);
+                main.UndoCommand.Execute(null);await Until(()=>document.Scene.Items.Length==2);await HiddenDesktop.Settle(200);
                 document.CancelCommand.Execute(null);await HiddenDesktop.Settle(150);
                 // The view's menu, opened as a right click opens it.
                 var pane=Tree(window).OfType<ViewportPane>().First();var host=Tree(window).OfType<OcctViewportHost>().Single(h=>h.IsVisible);

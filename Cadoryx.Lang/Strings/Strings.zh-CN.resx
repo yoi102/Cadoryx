@@ -439,7 +439,7 @@
     <value>位置 X、Y、Z（mm）</value>
   </data>
   <data name="PreviewReadyStatus" xml:space="preserve">
-    <value>预览就绪。</value>
+    <value>预览就绪：按 Enter 确认，Esc 取消。</value>
   </data>
   <data name="ProfileInstruction" xml:space="preserve">
     <value>为所选操作定义剖面。</value>
@@ -1948,7 +1948,7 @@
     <value>底</value>
   </data>
   <data name="SolidHandleHint" xml:space="preserve">
-    <value>拖动橙色手柄调整尺寸，然后确认预览。</value>
+    <value>拖动橙色手柄调整尺寸，松手即生效。</value>
   </data>
   <data name="OccurrenceDragHint" xml:space="preserve">
     <value>拖动视口中的红、绿、蓝手柄可移动无约束实例。Esc 取消，松开鼠标后提交一次可撤销操作。</value>
@@ -5240,7 +5240,7 @@
     <value>此文档为只读，不能在其中绘制新实体。</value>
   </data>
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
-    <value>历史已回退：请在面板中设置尺寸并用“计算预览”插入到此处，或返回历史末端后在视口中绘制。</value>
+    <value>历史已回退：请在面板中设置尺寸，按 Enter 插入到此处，或返回历史末端后在视口中绘制。</value>
   </data>
   <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
   <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>分析与制造</value></data>
@@ -5777,4 +5777,6 @@
   <data name="ShortcutInvalid" xml:space="preserve"><value>不是有效的组合键</value></data>
   <data name="ShortcutNotAllowed" xml:space="preserve"><value>需要带 Ctrl 或 Alt，或者是功能键</value></data>
   <data name="ShortcutDuplicate" xml:space="preserve"><value>与另一个命令的按键重复</value></data>
+  <data name="ModelingEditHint" xml:space="preserve"><value>修改数值后按 Enter 确认；拖动橙色手柄松手即生效。Esc 结束编辑。</value></data>
+  <data name="ModelingValuesHint" xml:space="preserve"><value>输入数值，预览会自动更新。Enter 生成实体，Esc 取消。</value></data>
 </root>

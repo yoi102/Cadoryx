@@ -26,18 +26,14 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     public CadDocumentViewModel? Document=>document;
     /// <summary>A body is being made with a tool, or a feature's values are being edited: the panel shows the tool's values.</summary>
     public bool IsModeling=>document?.ModelingMode==CadModelingMode.Tool;
-    /// <summary>The result of a union, difference or intersection waits to be confirmed or cancelled.</summary>
-    public bool IsBooleanPending=>document?.ModelingMode==CadModelingMode.Boolean;
     /// <summary>
     /// Something is selected, a body or an instance of an assembly, and no tool has the panel: its properties are shown. With
     /// nothing selected and no tool the panel is empty (2026-12-04, "没选择且不是绘制时候属性的View里面的内容也不应该显示吧").
     /// </summary>
     public bool ShowsSelection=>document is not null&&document.ModelingMode==CadModelingMode.None&&(HasSelection||document.Selection.Occurrence is not null);
-    /// <summary>"Union: the result is previewed. Confirm applies it."</summary>
-    public string BooleanPendingText=>document is null?"":string.Format(Strings.BooleanPendingFormat,document.PendingBooleanName);
-    private void RaiseShown(){OnPropertyChanged(nameof(IsModeling));OnPropertyChanged(nameof(IsBooleanPending));OnPropertyChanged(nameof(BooleanPendingText));OnPropertyChanged(nameof(ShowsSelection));}
+    private void RaiseShown(){OnPropertyChanged(nameof(IsModeling));OnPropertyChanged(nameof(ShowsSelection));}
     private void OnDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
-    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.PendingBooleanName))RaiseShown();}
+    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode))RaiseShown();}
     /// <summary>More than one body is measured, so the note on what the sums and the centre distance leave out applies.</summary>
     [ObservableProperty] private bool measuresSeveral;
     /// <summary>

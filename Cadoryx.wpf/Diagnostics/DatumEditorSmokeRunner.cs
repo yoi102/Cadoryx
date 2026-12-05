@@ -145,12 +145,12 @@ internal static class DatumEditorSmokeRunner
             {
                 host.Show();host.Activate();await Idle();var selector=(ComboBox)view.FindName("RevolveAxisInput");
                 Check(((RevolveAxisChoice)selector.SelectedItem).Id==axis.Id,"Production axis selection retains stable identity");
-                async Task PreviewModel(){var button=(Button)view.FindName("ModelingPreviewButton");button.BringIntoView();await Idle();await ClickButton(button);if(document.PreviewCommand.ExecutionTask is {} task)await task;await Idle();Check(document.HasPreview,document.ToolStatus);}
+                async Task PreviewModel(){_=document.PreviewCommand.ExecuteAsync(null);if(document.PreviewCommand.ExecutionTask is {} task)await task;await Idle();Check(document.HasPreview,document.ToolStatus);}
                 await PreviewModel();Check(Math.Abs(document.PreviewGeometry!.VolumeMm3-6*Math.PI*Math.PI)<1e-5,"Directed native half-ring preview");
                 selector.BringIntoView();await Idle();Save(host,Path.Combine(output,$"revolve-axis-{language}.png"));
                 var detach=(Button)view.FindName("DetachRevolveAxisButton");await ClickButton(detach);Check(!document.HasPreview&&!document.CanDetachRevolveAxis,"Actual detach invalidates preview");
-                await PreviewModel();await ClickButton((Button)view.FindName("ModelingCancelButton"));Check(ReferenceEquals(baseline,document.Session.Snapshot),"Actual cancel keeps committed axis recipe");
-                selector.SelectedItem=document.RevolveAxes.Single(a=>a.Id==axis.Id);await PreviewModel();await ClickButton((Button)view.FindName("ModelingConfirmButton"));if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
+                await PreviewModel();document.CancelCommand.Execute(null);await Idle();Check(ReferenceEquals(baseline,document.Session.Snapshot),"Actual cancel keeps committed axis recipe");
+                selector.SelectedItem=document.RevolveAxes.Single(a=>a.Id==axis.Id);await PreviewModel();_=document.ConfirmCommand.ExecuteAsync(null);if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
                 Check(((RevolveRecipe)document.Session.Snapshot.Features[feature.Id].Recipe).Axis!.Datum==axis.Id,"Actual confirm retains datum");
                 await document.Session.UndoAsync();Check(ReferenceEquals(baseline,document.Session.Snapshot),"Single native rotation undo");
             }

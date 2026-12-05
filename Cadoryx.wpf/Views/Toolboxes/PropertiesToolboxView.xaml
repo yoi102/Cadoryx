@@ -22,22 +22,12 @@
  </UserControl.Resources>
  <ScrollViewer VerticalScrollBarVisibility="Auto">
   <StackPanel Margin="10,8" Grid.IsSharedSizeScope="True">
-   <!-- 2026-12-04: three things take this panel in turn. A tool that makes a body, or the editing of a feature, shows its
-        values here and nowhere else (they had a panel of their own that showed them at all times). The result of a union,
-        difference or intersection waits here to be confirmed. Otherwise the panel shows what is selected, and nothing when
-        nothing is selected. -->
+   <!-- 2026-12-04: two things take this panel in turn. A tool that makes a body, or the editing of a feature, shows its
+        values here and nowhere else (they had a panel of their own that showed them at all times). Otherwise the panel
+        shows what is selected, and nothing when nothing is selected. (Until 2026-12-05 the result of a union, difference or
+        intersection waited here to be confirmed; it is done at once now.) -->
    <toolboxes:ModelingToolboxView x:Name="ModelingParameters" AutomationProperties.AutomationId="ModelingParameters"
                                   Visibility="{Binding IsModeling,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
-   <StackPanel x:Name="BooleanPending" AutomationProperties.AutomationId="BooleanPending"
-               Visibility="{Binding IsBooleanPending,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
-    <TextBlock x:Name="BooleanPendingTitle" Text="{Binding BooleanPendingText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2"/>
-    <Grid Margin="0,8,0,0">
-     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-     <Button x:Name="BooleanConfirmButton" Height="32" Padding="4,0" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding Document.ConfirmCommand}"/>
-     <Button x:Name="BooleanCancelButton" Grid.Column="2" Style="{StaticResource PanelSecondaryButton}" Height="32" Padding="4,0"
-             Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding Document.CancelCommand}"/>
-    </Grid>
-   </StackPanel>
    <StackPanel x:Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties"
                Visibility="{Binding ShowsSelection,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>

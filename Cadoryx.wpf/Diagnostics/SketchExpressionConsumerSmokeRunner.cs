@@ -84,10 +84,10 @@ internal static class SketchExpressionConsumerSmokeRunner
                 try
                 {
                     model.Show();model.Activate();await Idle();view.SketchProfileInput.SelectedItem=document.SketchProfiles.Single(p=>p.Source.SketchId==section.Sketch.Id&&p.Source.MixedBoundaryIds.SequenceEqual(new[]{section.Curve}));view.RevolveAngleInput.Value=360;
-                    await Preview(view.ModelingPreviewButton,()=>document.PreviewCommand.ExecutionTask);Check(document.HasPreview,document.ToolStatus);Volume(document,revolve);view.SketchProfileInput.BringIntoView();await Idle();Save(model,Path.Combine(output,$"revolve-{language}.png"));
-                    view.ModelingConfirmButton.BringIntoView();await Idle();Save(model,Path.Combine(output,$"revolve-actions-{language}.png"));
-                    await ClickButton(view.ModelingCancelButton);Check(ReferenceEquals(baseline,session.Snapshot)&&document.PreviewScene is null,"Revolve cancel");
-                    await Preview(view.ModelingPreviewButton,()=>document.PreviewCommand.ExecutionTask);Check(document.HasPreview,document.ToolStatus);await Confirm(view.ModelingConfirmButton,()=>document.ConfirmCommand.ExecutionTask);await Accepted("revolve",language);
+                    await document.PreviewCommand.ExecuteAsync(null);await Idle();Check(document.HasPreview,document.ToolStatus);Volume(document,revolve);view.SketchProfileInput.BringIntoView();await Idle();Save(model,Path.Combine(output,$"revolve-{language}.png"));
+                    await Idle();Save(model,Path.Combine(output,$"revolve-actions-{language}.png"));
+                    document.CancelCommand.Execute(null);await Idle();Check(ReferenceEquals(baseline,session.Snapshot)&&document.PreviewScene is null,"Revolve cancel");
+                    await document.PreviewCommand.ExecuteAsync(null);await Idle();Check(document.HasPreview,document.ToolStatus);await document.ConfirmCommand.ExecuteAsync(null);await Idle();await Accepted("revolve",language);
                 }
                 finally{document.CancelCommand.Execute(null);model.Close();}
                 Progress(output,language+" sweep");

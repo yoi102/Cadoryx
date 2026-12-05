@@ -31,20 +31,23 @@ public sealed class PanelXamlTests
 
         var properties=Xaml(System.IO.Path.Combine("Views","Toolboxes","PropertiesToolboxView.xaml"));
         var panel=Assert.Single(properties.Root!.Descendants(Presentation+"ScrollViewer")).Elements(Presentation+"StackPanel").Single();
-        // Three things take the panel in turn, in this order from the top, each shown by one switch of the view model.
+        // Two things take the panel in turn, in this order from the top, each shown by one switch of the view model.
         var parts=panel.Elements().ToList();
-        Assert.Equal(new[]{"ModelingParameters","BooleanPending","SelectionProperties"},parts.Select(Name));
+        Assert.Equal(new[]{"ModelingParameters","SelectionProperties"},parts.Select(Name));
         Assert.Equal(Toolboxes+"ModelingToolboxView",parts[0].Name);
-        Assert.Equal(new[]{"IsModeling","IsBooleanPending","ShowsSelection"},
+        Assert.Equal(new[]{"IsModeling","ShowsSelection"},
             parts.Select(p=>((string)p.Attribute("Visibility")!).Split(',')[0]["{Binding ".Length..]));
         Assert.All(parts,p=>Assert.Contains("NotCollapsedInstance",(string)p.Attribute("Visibility")!));
         // Everything the selection shows is inside its part: nothing of it is left when nothing is selected.
-        Assert.Equal(2,parts[2].Descendants().Count(e=>e.Name.LocalName is "InstancePlacementView" or "AssemblyConstraintsView"));
-        Assert.DoesNotContain("NoSelectionHint",File.ReadAllText(Path(System.IO.Path.Combine("Views","Toolboxes","PropertiesToolboxView.xaml"))));
-        // The pending union, difference or intersection: what it is, and the two buttons.
-        Assert.Equal("{Binding BooleanPendingText}",(string?)parts[1].Elements(Presentation+"TextBlock").Single().Attribute("Text"));
-        var buttons=parts[1].Descendants(Presentation+"Button").ToList();
-        Assert.Equal(new[]{"{Binding Document.ConfirmCommand}","{Binding Document.CancelCommand}"},buttons.Select(b=>(string?)b.Attribute("Command")));
+        Assert.Equal(2,parts[1].Descendants().Count(e=>e.Name.LocalName is "InstancePlacementView" or "AssemblyConstraintsView"));
+        string panelText=File.ReadAllText(Path(System.IO.Path.Combine("Views","Toolboxes","PropertiesToolboxView.xaml")));
+        Assert.DoesNotContain("NoSelectionHint",panelText);
+        // 2026-12-05 (user: "布尔运算的、也不需要这个确认吧"): a union, difference or intersection is done at once. The panel has no
+        // part where its preview waits, and nothing in it confirms or cancels.
+        Assert.DoesNotContain(properties.Descendants(),e=>Name(e) is "BooleanPending" or "BooleanPendingTitle" or "BooleanConfirmButton" or "BooleanCancelButton");
+        Assert.DoesNotContain("ConfirmCommand",panelText);Assert.DoesNotContain("CancelCommand",panelText);Assert.DoesNotContain("BooleanPending",panelText.Replace("intersection waited here","",StringComparison.Ordinal));
+        Assert.DoesNotContain("Boolean,",File.ReadAllText(Path(System.IO.Path.Combine("..","Cadoryx.ViewModels","CadModelingMode.cs"))));
+        Assert.Contains("doc.CombineBodiesCommand.ExecuteAsync(operation)",File.ReadAllText(Path(System.IO.Path.Combine("..","Cadoryx.ViewModels","MainWindowViewModel.cs"))));
 
         var modeling=Xaml(System.IO.Path.Combine("Views","Toolboxes","ModelingToolboxView.xaml"));
         Assert.Contains("PropertiesToolboxViewModel",(string)modeling.Root!.Attribute(Design+"DataContext")!);
@@ -57,8 +60,15 @@ public sealed class PanelXamlTests
         Assert.DoesNotContain(modeling.Descendants(),e=>Name(e) is "ModelingToolInput" or "ModelingDrawButton");
         string text=File.ReadAllText(Path(System.IO.Path.Combine("Views","Toolboxes","ModelingToolboxView.xaml")));
         Assert.DoesNotContain("BooleanPreviewCommand",text);Assert.DoesNotContain("LangKeys.BooleanOperations",text);
-        Assert.Equal(new[]{"ModelingPreviewButton","ModelingConfirmButton","ModelingCancelButton"},
-            modeling.Descendants(Presentation+"Button").Select(Name).Where(n=>n is not null&&n.StartsWith("Modeling",StringComparison.Ordinal)));
+        // 2026-12-05 (user, of the three buttons and the line under them: "不要这些吧、都没用的"): no Calculate preview, Confirm and
+        // Cancel buttons and no status line. Nothing in the form runs these commands; its code previews a changed value by itself
+        // and gives Enter and Esc their meaning.
+        Assert.DoesNotContain(modeling.Descendants(),e=>Name(e) is "ModelingPreviewButton" or "ModelingConfirmButton" or "ModelingCancelButton" or "ModelingStatusText");
+        Assert.DoesNotContain("Document.PreviewCommand",text);Assert.DoesNotContain("Document.ConfirmCommand",text);Assert.DoesNotContain("Document.CancelCommand",text);
+        Assert.DoesNotContain("Document.ToolStatus",text);Assert.DoesNotContain("LangKeys.CalculatePreview",text);
+        string code=File.ReadAllText(Path(System.IO.Path.Combine("Views","Toolboxes","ModelingToolboxView.xaml.cs")));
+        Assert.Contains("document.PreviewChangedValuesAsync()",code);Assert.Contains("document.ApplyToolCommand.Execute(null)",code);Assert.Contains("document.CancelCommand.Execute(null)",code);
+
     }
 
     [Fact]

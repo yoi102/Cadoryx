@@ -40,6 +40,8 @@ public static class ViewportInputHints
         if(document.IsWalking)
             return [new("W A S D",Strings.HintWalkMove),new("Q E",Strings.HintWalkUpDown),new(Strings.HintMouse,Strings.HintWalkTurn),new("Shift",Strings.HintWalkFaster),
                 new(Strings.HintWheel,Strings.HintWalkSpeed),new("Enter",Strings.HintWalkKeep),new("Esc",Strings.HintCancel)];
+        // A preview waits (2026-12-05: the form has no Confirm and Cancel buttons): the two keys come first.
+        if(document.HasPreview){hints.Add(new("Enter",Strings.HintConfirm));hints.Add(new("Esc",Strings.HintCancel));}
         // What the left button does, by the mode that takes it first in the view.
         if(document.IsZoomWindowPending){hints.Add(new(Strings.HintLeftDrag,Strings.HintZoomWindow));hints.Add(new("Esc",Strings.HintCancel));}
         // The lasso and the circle (2026-12-05): the left drag selects with them; the circle also has Ctrl and the wheel.

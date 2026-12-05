@@ -142,11 +142,16 @@ public sealed class RevolveAxisTests
                 vm.EditFeature(feature.Id);Assert.Equal(axis.Id,vm.SelectedRevolveAxis?.Id);Assert.False(vm.CanEditProfilePoints);Assert.True(vm.CanDetachRevolveAxis);
                 await vm.PreviewCommand.ExecuteAsync(null);Assert.True(vm.HasPreview,vm.ToolStatus);vm.DetachRevolveAxisCommand.Execute(null);Assert.False(vm.HasPreview);Assert.Null(vm.SelectedRevolveAxis?.Id);
                 await vm.PreviewCommand.ExecuteAsync(null);Assert.True(vm.HasPreview,vm.ToolStatus);vm.CancelCommand.Execute(null);Assert.Same(baseline,session.Snapshot);
+                // Cancel ends the edit (2026-12-04; before, the feature stayed open with the axis detached): nothing was changed, and the
+                // feature is opened and its axis detached again to go on.
+                Assert.Null(vm.EditingFeature);Assert.False(vm.HasPreview);
+                vm.EditFeature(feature.Id);Assert.Equal(axis.Id,vm.SelectedRevolveAxis?.Id);vm.DetachRevolveAxisCommand.Execute(null);Assert.Null(vm.SelectedRevolveAxis?.Id);
                 await vm.PreviewCommand.ExecuteAsync(null);await vm.ConfirmCommand.ExecuteAsync(null);var after=session.Snapshot;
                 var detached=(RevolveRecipe)after.Features[feature.Id].Recipe;Assert.Null(detached.Axis!.Datum);Assert.Equal(recipe.Axis!.Direction,detached.Axis.Direction);Assert.Equal(recipe.Profile.Circle,detached.Profile.Circle);Assert.Equal(feature.Result.VolumeMm3,after.Features[feature.Id].Result.VolumeMm3,5);
                 await session.UndoAsync();Assert.Same(baseline,session.Snapshot);await session.RedoAsync();vm.EditFeature(feature.Id);
                 await vm.PreviewCommand.ExecuteAsync(null);Assert.True(vm.HasPreview,vm.ToolStatus);Assert.Equal(detached.Axis,((RevolveRecipe)vm.SolidHandleRecipe()!).Axis);
-                vm.CancelCommand.Execute(null);vm.UseLocalRevolveAxisCommand.Execute(null);await vm.PreviewCommand.ExecuteAsync(null);Assert.False(vm.HasPreview);Assert.Same(after,session.Snapshot);
+                vm.CancelCommand.Execute(null);Assert.Null(vm.EditingFeature);vm.EditFeature(feature.Id);
+                vm.UseLocalRevolveAxisCommand.Execute(null);await vm.PreviewCommand.ExecuteAsync(null);Assert.False(vm.HasPreview);Assert.Same(after,session.Snapshot);
                 vm.StartTool("Revolve");Assert.Null(vm.SelectedRevolveAxis?.Id);Assert.True(vm.CanEditProfilePoints);await vm.PreviewCommand.ExecuteAsync(null);Assert.True(vm.HasPreview,vm.ToolStatus);vm.CancelCommand.Execute(null);
             }
             finally{vm.Detach();}

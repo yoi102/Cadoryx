@@ -106,7 +106,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void RefreshLanguage()
     {
         RefreshScaleSummaryLanguage();
-        foreach(var name in new[]{nameof(ViewportDrawingLabel),nameof(ViewportDrawingHint),nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(ProfileInputHint),nameof(TargetPartHint)})
+        foreach(var name in new[]{nameof(ViewportDrawingLabel),nameof(ViewportDrawingHint),nameof(ModelingHint),nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(ProfileInputHint),nameof(TargetPartHint)})
             OnPropertyChanged(name);
         // Renaming drops a pending preview, so a name waiting in one keeps the language it was made in.
         if(EditingFeature is null&&!IsWorking&&!HasPreview&&HasAutomaticObjectName)SetAutomaticObjectName();
@@ -119,6 +119,11 @@ public partial class CadDocumentViewModel : ObservableDocument
     public bool HasSizeZ=>SizeZLabel is not null;
     public bool HasSizeW=>SizeWLabel is not null;
     public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":ToolKind is "Sphere" or "Torus"?"ViewportSingleStageDrawingHint":"ViewportDrawingHint",Strings.Culture)??"Click to set the dimensions.";
+    /// <summary>
+    /// What the form says under the tool's name (2026-12-05: it has no buttons, so it says which keys keep and give up): how to
+    /// draw while the tool is drawn in the view, else how values typed for a new body or changed in a feature are kept.
+    /// </summary>
+    public string ModelingHint=>EditingFeature is not null?Strings.ModelingEditHint:IsViewportConstructing?ViewportDrawingHint:Strings.ModelingValuesHint;
     public event EventHandler? ViewportSettingsChanged;
     public async Task SetGridAsync(bool? visible=null,double? spacingMm=null,bool? snap=null,
         CancellationToken cancellationToken=default,DocumentCommandExpectation? expectation=null)
@@ -282,7 +287,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public CadCamera? Camera {get;set;}
     public CadDisplayMode CurrentDisplayMode {get;private set;}
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand),nameof(BooleanPreviewCommand),nameof(ConfirmCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand),nameof(BooleanPreviewCommand),nameof(CombineBodiesCommand),nameof(ConfirmCommand))]
     private bool isClosingRequested;
     public event EventHandler? Activated;
     public event EventHandler<FeatureId>? LocalFeatureEditRequested;
@@ -313,11 +318,9 @@ public partial class CadDocumentViewModel : ObservableDocument
     /// <summary>
     /// What the Properties panel shows the values of in place of the selection (2026-12-04, "平时不应该显示东西吧，进入绘制模式才
     /// 显示吧，也应该显示在属性的那个View吧"): Tool from the start of a body tool, or of the editing of a feature in the panel, until it
-    /// is confirmed or cancelled; Boolean while the result of a union, difference or intersection waits to be confirmed.
+    /// is confirmed or cancelled. (A union, difference or intersection is done at once since 2026-12-05 and has no mode.)
     /// </summary>
     [ObservableProperty] private CadModelingMode modelingMode;
-    /// <summary>The union, difference or intersection whose preview waits to be confirmed, as the panel names it.</summary>
-    [ObservableProperty] private string pendingBooleanName="";
     /// <summary>The name of the tool whose values the panel shows: "Box", or "Edit: Box" for a feature that is being edited.</summary>
     public string ModelingTitle=>EditingFeature is null?ToolName(ToolKind):string.Format(Strings.ModelingEditTitleFormat,ToolName(ToolKind));
     [ObservableProperty] private string objectName=ToolName("Box");
@@ -332,7 +335,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     [ObservableProperty] private double positionZ;
     [ObservableProperty] private double angleDegrees=360;
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PreviewCommand),nameof(BooleanPreviewCommand),nameof(ConfirmCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PreviewCommand),nameof(BooleanPreviewCommand),nameof(CombineBodiesCommand),nameof(ConfirmCommand))]
     private bool isWorking;
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
@@ -556,6 +559,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         BeginViewportConstruction();
         // A document that cannot be changed gets no tool; one whose history is rolled back takes a body typed in at the cursor.
         ModelingMode=IsViewportConstructing||CanPreview()?CadModelingMode.Tool:CadModelingMode.None;
+        IsPreviewWanted=false;
     }
     [RelayCommand] public void BeginViewportConstruction()
     {
@@ -704,6 +708,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.SketchSource is {} linked&&SelectedSketchProfile is null){var choice=new SketchProfileChoice(Session.Snapshot.Sketches[linked.SketchId].Name,linked);SketchProfiles.Add(choice);SelectedSketchProfile=choice;}
         if(feature.SketchSource is {Regions.IsEmpty:false} nested)
         {autoNestedSource=nested;AutoNestStatus=$"{nested.Regions.Length} nested root regions";}
+        // The values just loaded are the feature's own: nothing is to be previewed until the user changes one.
+        IsPreviewWanted=false;
     }
     public void StartSketchFeature(string kind)
     {
@@ -1105,19 +1111,33 @@ public partial class CadDocumentViewModel : ObservableDocument
         Session.Snapshot.Extensions.IsDefaultOrEmpty&&Session.FeatureCursor is {} cursor&&EditingFeature is null&&SelectedTargetPart==cursor.Part);
     private bool CanConfirm()=>CanPreview()&&HasPreview;
     [RelayCommand(CanExecute=nameof(CanPreview))] private async Task PreviewAsync()=>await PreparePreviewAsync(ToolCommand);
+    /// <summary>
+    /// Calculates a union, difference or intersection of the selected bodies and shows it as a preview, without keeping it
+    /// (<see cref="CombineBodiesCommand"/> keeps it at once; this is for what looks at the result first).
+    /// </summary>
     [RelayCommand(CanExecute=nameof(CanPreview))] private async Task BooleanPreviewAsync(string operation)
     {
-        // A union, difference or intersection takes the place of a tool that was open; its preview is confirmed in the Properties panel.
+        // A union, difference or intersection takes the place of a tool that was open.
         CancelModeling();
         var kind=Enum.Parse<BooleanOperation>(operation);
-        await PreparePreviewAsync(()=>new BooleanCommand(kind,Selection.Items.Select(x=>x.BodyId)),
-            kind switch{BooleanOperation.Fuse=>Strings.Union,BooleanOperation.Cut=>Strings.Difference,_=>Strings.Intersection});
+        await PreparePreviewAsync(()=>new BooleanCommand(kind,Selection.Items.Select(x=>x.BodyId)));
     }
-    // "boolean" names a union, difference or intersection: its preview takes the Properties panel in the same step as it appears.
-    private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command,string? boolean=null)
+    /// <summary>
+    /// A union, difference or intersection of the selected bodies, done at once (2026-12-05, user: "布尔运算的、也不需要这个确认吧";
+    /// before, its preview waited in the Properties panel for Confirm or Cancel). Undo takes it back. A result that cannot be
+    /// made is reported and nothing is changed.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanPreview))] private async Task CombineBodiesAsync(string operation)
+    {
+        await BooleanPreviewAsync(operation);
+        if(HasPreview&&CanConfirm())await ConfirmAsync();
+    }
+
+    // "quiet" is the preview the form asks for by itself: values that cannot be previewed are told in the status and not logged as an error.
+    private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command,bool quiet=false)
     {
         if(IsClosingRequested||RefuseEdit())return;
-        InvalidatePreview();long request=previewSequence;var cancel=new CancellationTokenSource();previewCancellation=cancel;
+        InvalidatePreview();IsPreviewWanted=false;long request=previewSequence;var cancel=new CancellationTokenSource();previewCancellation=cancel;
         IsWorking=true;ToolStatus=Strings.CalculatingPreview;
         try
         {
@@ -1137,12 +1157,12 @@ public partial class CadDocumentViewModel : ObservableDocument
             catch{candidate.Dispose();throw;}
             prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;
             PreviewGeometry=candidate.Snapshot.Bodies.Values.FirstOrDefault(b=>!capture.Snapshot.Bodies.TryGetValue(b.Id,out var old)||old.Geometry.Revision!=b.Geometry.Revision)?.Geometry;
-            if(boolean is not null){PendingBooleanName=boolean;ModelingMode=CadModelingMode.Boolean;}
+
             HasPreview=true;ToolStatus=PreviewGeometry is null?Strings.EmptyPreviewStatus:Strings.PreviewReadyStatus;
             PreviewChanged?.Invoke(this,EventArgs.Empty);
         }
         catch(OperationCanceledException){if(request==previewSequence)ToolStatus=Strings.CanceledStatus;}
-        catch(Exception ex){if(request==previewSequence)Report(ex);}
+        catch(Exception ex){if(request==previewSequence){if(quiet)ToolStatus=MessageOf(ex);else Report(ex);}}
         finally{if(request==previewSequence)IsWorking=false;cancel.Dispose();if(ReferenceEquals(previewCancellation,cancel))previewCancellation=null;}
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
@@ -1153,10 +1173,40 @@ public partial class CadDocumentViewModel : ObservableDocument
         {
             await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,preparedCursor));
             // Confirmed: the tool, or the editing of the feature, is over and the panel shows the selection again.
-            IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;ToolStatus=Strings.CommittedStatus;RevealResult();
+            IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;IsPreviewWanted=false;ToolStatus=Strings.CommittedStatus;RevealResult();
         }
         catch(Exception ex){Report(ex);InvalidatePreview();}
         finally{IsWorking=false;}
+    }
+    /// <summary>
+    /// A value of the tool at work was changed since its last preview (2026-12-05: the form has no "Calculate preview" button;
+    /// it asks for the preview by itself, see <see cref="PreviewChangedValuesAsync"/>). Not set by the values a tool starts with
+    /// or a feature is opened with: an edit the user has not touched has no preview.
+    /// </summary>
+    public bool IsPreviewWanted {get;private set;}
+    /// <summary>
+    /// The preview the form asks for by itself after a value was changed. Nothing happens when none was changed since the last
+    /// preview, while the tool is being drawn in the view, or while a preview is being calculated. Values that cannot be
+    /// previewed are told in the status; they are not logged as an error, the user being still at it.
+    /// </summary>
+    public async Task PreviewChangedValuesAsync()
+    {
+        if(!IsPreviewWanted||ModelingMode!=CadModelingMode.Tool||IsViewportConstructing||!CanPreview())return;
+        await PreparePreviewAsync(ToolCommand,quiet:true);
+    }
+    /// <summary>
+    /// Enter (2026-12-05: the form has no "Confirm" button): keeps what the tool at work has made. A preview that is there is
+    /// confirmed; changed values not yet previewed are previewed first; a feature opened and left as it was is closed again.
+    /// </summary>
+    [RelayCommand] private async Task ApplyToolAsync()
+    {
+        if(IsWorking||IsClosingRequested)return;
+        if(HasPreview){if(CanConfirm())await ConfirmAsync();return;}
+        if(ModelingMode!=CadModelingMode.Tool||IsViewportConstructing)return;
+        if(EditingFeature is not null&&!IsPreviewWanted){CancelModeling();return;}
+        if(!CanPreview())return;
+        await PreparePreviewAsync(ToolCommand);
+        if(HasPreview&&CanConfirm())await ConfirmAsync();
     }
     [RelayCommand] private void Cancel()=>CancelModeling();
     /// <summary>
@@ -1164,13 +1214,13 @@ public partial class CadDocumentViewModel : ObservableDocument
     /// drawing only and a feature opened for editing stayed open until another tool was started: no body could be moved with
     /// the gizmo or deleted meanwhile.
     /// </summary>
-    public void CancelModeling(){CancelViewportConstruction();EditingFeature=null;ModelingMode=CadModelingMode.None;}
+    public void CancelModeling(){CancelViewportConstruction();EditingFeature=null;ModelingMode=CadModelingMode.None;IsPreviewWanted=false;}
     public void InvalidatePreview()
     {
         previewSequence++;previewCancellation?.Cancel();prepared?.Dispose();prepared=null;preparedCursor=null;
         PreviewGeometry=null;PreviewScene=null;HasPreview=false;IsWorking=false;
-        // A union, difference or intersection is its preview: without it there is nothing left to confirm.
-        if(ModelingMode==CadModelingMode.Boolean)ModelingMode=CadModelingMode.None;
+        // A value of the tool at work was changed (or its preview dropped): the form calculates the preview again by itself.
+        if(ModelingMode==CadModelingMode.Tool&&!IsViewportConstructing)IsPreviewWanted=true;
         PreviewChanged?.Invoke(this,EventArgs.Empty);
     }
     public void SetSketchPreview(DocumentSnapshot? candidate)
@@ -1183,7 +1233,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         await Review.StopViewportReviewAsync();
         InvalidatePreview();
-        var tasks=new[]{PreviewCommand.ExecutionTask,BooleanPreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>().ToArray();
+        var tasks=new[]{PreviewCommand.ExecutionTask,BooleanPreviewCommand.ExecutionTask,CombineBodiesCommand.ExecutionTask,ApplyToolCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>().ToArray();
         try{await Task.WhenAll(tasks);}catch(OperationCanceledException){}
     }
     public void Detach()
@@ -1198,11 +1248,11 @@ public partial class CadDocumentViewModel : ObservableDocument
         PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
         Placement.Dispose();AssemblyConstraints.Dispose();History.Dispose();Review.Dispose();
     }
+    private static string MessageOf(Exception error)=>error.Data[FeatureTimelineFailure.ResourceKey] is string key&&Strings.ResourceManager.GetString(key,Strings.Culture) is {} format?
+        string.Format(format,error.Data[FeatureTimelineFailure.ArgumentsKey] as object[]??[]):CadMessageText.Of(error);
     public void Report(Exception error)
     {
-        string message=error.Data[FeatureTimelineFailure.ResourceKey] is string key&&Strings.ResourceManager.GetString(key,Strings.Culture) is {} format?
-            string.Format(format,error.Data[FeatureTimelineFailure.ArgumentsKey] as object[]??[]):CadMessageText.Of(error);
-        ToolStatus=message;log.Add(message,CadMessageLevel.Error,"Document");
+        string message=MessageOf(error);ToolStatus=message;log.Add(message,CadMessageLevel.Error,"Document");
     }
     private void OnObserverFailed(object? sender,Exception error)=>Report(error);
     private void OnDocumentChanged(object? sender,DocumentChangeSet change)
@@ -1243,7 +1293,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             SceneChanged?.Invoke(this,EventArgs.Empty);
         }
         UpdateTitle();OnPropertyChanged(nameof(IsReadOnly));
-        PreviewCommand.NotifyCanExecuteChanged();BooleanPreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
+        PreviewCommand.NotifyCanExecuteChanged();BooleanPreviewCommand.NotifyCanExecuteChanged();CombineBodiesCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
     }
     private void UpdateTitle(){Title=Session.Snapshot.Name+(Session.IsDirty?" *":"");IsModified=Session.IsDirty;}
     private void OnProfilePointChanged(object? sender,PropertyChangedEventArgs e)=>InvalidatePreview();
@@ -1251,6 +1301,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         if(e.PropertyName==nameof(IsActive)&&IsActive)Activated?.Invoke(this,EventArgs.Empty);
         if(e.PropertyName is nameof(IsViewportConstructing) or nameof(EditingFeature))OnPropertyChanged(nameof(CanChangeSelectionLevel));
+        if(e.PropertyName is nameof(IsViewportConstructing) or nameof(EditingFeature) or nameof(ToolKind))OnPropertyChanged(nameof(ModelingHint));
         if(e.PropertyName is nameof(ToolKind) or nameof(ObjectName) or nameof(SizeX) or nameof(SizeY) or nameof(SizeZ) or nameof(SizeW) or nameof(PositionX) or nameof(PositionY) or nameof(PositionZ) or nameof(AngleDegrees))
             InvalidatePreview();
         if(!refreshingTargets&&e.PropertyName is nameof(SelectedTargetPart) or nameof(SelectedCreationLayer) or nameof(SelectedCreationMaterial))InvalidatePreview();

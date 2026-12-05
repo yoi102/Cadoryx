@@ -219,7 +219,8 @@ public partial class MainWindowViewModel : ObservableObject
     {
         foreach(var name in new[]{nameof(HistoryQueryTitle),nameof(GridVisibleLabel),nameof(GridSpacingLabel),nameof(GridSnapLabel),nameof(GridDisplayHint),nameof(DocumentSettingsTitle)})
             OnPropertyChanged(name);
-        foreach(var doc in Documents)doc.RefreshLanguage();
+        // A status the documents only put into the new language is not news for the status bar.
+        retranslating=true;try{foreach(var doc in Documents)doc.RefreshLanguage();}finally{retranslating=false;}
         RaiseStartPage();
         ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
         Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
@@ -535,13 +536,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
     /// <summary>
     /// Union, difference or intersection of the selected bodies from the ribbon (before 2026-12-01 only at the foot of the
-    /// modeling panel), or from the 3D view's menu: the Properties panel comes forward, since the preview is confirmed there.
+    /// modeling panel), or from the 3D view's menu. It is done at once (2026-12-05, user: "布尔运算的、也不需要这个确认吧"; before, its
+    /// preview waited in the Properties panel to be confirmed); Undo takes it back.
     /// </summary>
     [RelayCommand] private async Task StartBooleanAsync(string operation)
     {
         if(RefuseWhileEditing()||ActiveDocument is not {} doc)return;
-        _dockLayoutService.ShowAnchorable(Properties);
-        if(doc.BooleanPreviewCommand.CanExecute(operation))await doc.BooleanPreviewCommand.ExecuteAsync(operation);
+        if(doc.CombineBodiesCommand.CanExecute(operation))await doc.CombineBodiesCommand.ExecuteAsync(operation);
     }
     [RelayCommand] private void SetDisplay(string mode)
     {
@@ -784,9 +785,14 @@ public partial class MainWindowViewModel : ObservableObject
         }
         RefreshInputHints();
     }
+    private bool retranslating;
     private void OnHintedDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if(e.PropertyName is null or nameof(CadDocumentViewModel.IsZoomWindowPending) or nameof(CadDocumentViewModel.SelectionShape) or nameof(CadDocumentViewModel.IsWalking) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)
+        // What the tool at work says (its hint, "preview ready", why values cannot be previewed) is told in the status bar: the form in
+        // the Properties panel no longer has a line for it (2026-12-05).
+        // Not the idle "select a tool", and not a status that was only put into another language.
+        if(e.PropertyName==nameof(CadDocumentViewModel.ToolStatus)&&!retranslating&&sender is CadDocumentViewModel {ToolStatus:{Length:>0} told} telling&&ReferenceEquals(telling,ActiveDocument)&&told!=Strings.ToolStatusHint)StatusText=told;
+        if(e.PropertyName is null or nameof(CadDocumentViewModel.IsZoomWindowPending) or nameof(CadDocumentViewModel.SelectionShape) or nameof(CadDocumentViewModel.IsWalking) or nameof(CadDocumentViewModel.HasPreview) or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)
            or nameof(CadDocumentViewModel.IsKeyedTransform)
            or nameof(DocumentReviewViewModel.IsViewportMeasurement) or nameof(DocumentReviewViewModel.IsViewportSection))RefreshInputHints();
     }

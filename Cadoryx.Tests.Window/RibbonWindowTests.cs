@@ -58,7 +58,7 @@ public sealed partial class EditorWindowTests
     /// modeling panel before, which is gone).
     /// </summary>
     [ViewportFact]
-    public Task TheRibbonDifferenceKeepsTheFirstSelectedBodyAndIsConfirmedInThePropertiesPanel()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
+    public Task TheRibbonDifferenceKeepsTheFirstSelectedBodyAndIsDoneAtOnce()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,_)=>
     {
         var document=main.ActiveDocument!;
         await document.Session.ExecuteAsync(new Cadoryx.Commands.AddBodyCommand(Block,"Block"));
@@ -71,14 +71,9 @@ public sealed partial class EditorWindowTests
         Assert.Equal("差集",AutomationProperties.GetName(difference));
         ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(difference)
             .GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)).Invoke();
-        await Until(()=>document.HasPreview&&!document.IsWorking,()=>document.ToolStatus);
-        Assert.True(main.Properties.IsOpen);Assert.Equal(Cadoryx.ViewModels.CadModelingMode.Boolean,document.ModelingMode);await HiddenDesktop.Settle(200);
-        var properties=Tree(window).OfType<Cadoryx.wpf.Views.Toolboxes.PropertiesToolboxView>().Single(v=>v.IsVisible);
-        var pending=(FrameworkElement)properties.FindName("BooleanPending");var title=(TextBlock)properties.FindName("BooleanPendingTitle");
-        Assert.True(pending.IsVisible);Assert.Equal("差集：结果已预览，按“确认”生效。",title.Text);
-        Assert.False(((FrameworkElement)properties.FindName("ModelingParameters")).IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
-        await document.ConfirmCommand.ExecuteAsync(null);
-        await Until(()=>document.Session.Snapshot.Bodies.Count==1,()=>document.ToolStatus);
+        // Done at once (2026-12-05; before, the Properties panel came forward with the preview to confirm): the panel stays put away.
+        await Until(()=>document.Session.Snapshot.Bodies.Count==1&&!document.IsWorking,()=>document.ToolStatus);await HiddenDesktop.Settle(200);
+        Assert.False(main.Properties.IsOpen);Assert.False(document.HasPreview);Assert.Equal(Cadoryx.ViewModels.CadModelingMode.None,document.ModelingMode);
         var result=document.Session.Snapshot.Bodies.Values.Single();
         var mass=await document.MeasureMassAsync(result);
         // 40 x 30 x 20 less the 10 x 10 x 20 the tool cuts through it.

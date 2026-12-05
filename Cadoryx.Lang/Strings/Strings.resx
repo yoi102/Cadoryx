@@ -461,7 +461,7 @@
     <value>Position X, Y, Z (mm)</value>
   </data>
   <data name="PreviewReadyStatus" xml:space="preserve">
-    <value>Preview ready.</value>
+    <value>Preview ready: Enter keeps it, Esc cancels.</value>
   </data>
   <data name="ProfileInstruction" xml:space="preserve">
     <value>Define a profile for the selected operation.</value>
@@ -1970,7 +1970,7 @@
     <value>BOTTOM</value>
   </data>
   <data name="SolidHandleHint" xml:space="preserve">
-    <value>Drag the orange handles to change dimensions, then confirm the preview.</value>
+    <value>Drag the orange handles to change dimensions; a drag is kept when the handle is released.</value>
   </data>
   <data name="OccurrenceDragHint" xml:space="preserve">
     <value>Drag the red, green, or blue viewport handle to move an unconstrained instance. Esc cancels; release commits one undoable move.</value>
@@ -5262,7 +5262,7 @@
     <value>This document is read-only: new bodies cannot be drawn in it.</value>
   </data>
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
-    <value>The history is rolled back: set the sizes in the panel and use Calculate preview to insert here, or return to the end to draw in the viewport.</value>
+    <value>The history is rolled back: set the sizes in the panel and press Enter to insert here, or return to the end to draw in the viewport.</value>
   </data>
   <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
   <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>Analysis &amp; Manufacturing</value></data>
@@ -5799,4 +5799,6 @@
   <data name="ShortcutInvalid" xml:space="preserve"><value>Not a key combination</value></data>
   <data name="ShortcutNotAllowed" xml:space="preserve"><value>Needs Ctrl or Alt, or a function key</value></data>
   <data name="ShortcutDuplicate" xml:space="preserve"><value>Another command has these keys</value></data>
+  <data name="ModelingEditHint" xml:space="preserve"><value>Change a value and press Enter to keep it; a size dragged with an orange handle is kept when the handle is released. Esc ends the editing.</value></data>
+  <data name="ModelingValuesHint" xml:space="preserve"><value>Type the values; the preview follows by itself. Enter makes the body, Esc gives it up.</value></data>
 </root>

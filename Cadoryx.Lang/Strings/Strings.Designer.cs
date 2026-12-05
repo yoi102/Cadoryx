@@ -5912,5 +5912,7 @@ namespace Cadoryx.Lang.Strings {
         public static string ShortcutInvalid => ResourceManager.GetString("ShortcutInvalid", resourceCulture)!;
         public static string ShortcutNotAllowed => ResourceManager.GetString("ShortcutNotAllowed", resourceCulture)!;
         public static string ShortcutDuplicate => ResourceManager.GetString("ShortcutDuplicate", resourceCulture)!;
+        public static string ModelingEditHint => ResourceManager.GetString("ModelingEditHint", resourceCulture)!;
+        public static string ModelingValuesHint => ResourceManager.GetString("ModelingValuesHint", resourceCulture)!;
     }
 }

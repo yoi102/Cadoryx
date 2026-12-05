@@ -80,7 +80,7 @@ internal static class CurveRevolveSmokeRunner
                     }
                     async Task Preview()
                     {
-                        await ClickButton((Button)view.FindName("ModelingPreviewButton"));if(document.PreviewCommand.ExecutionTask is {} task)await task;
+                        _=document.PreviewCommand.ExecuteAsync(null);if(document.PreviewCommand.ExecutionTask is {} task)await task;
                         await Idle();Check(document.HasPreview,document.ToolStatus);Check(ReferenceEquals(baseline,document.Session.Snapshot),"Preview mutated document");
                     }
                     await Preview();double expected=kind switch{"bezier"=>80*Math.PI/3,"spline"=>40*Math.PI,_=>192.5*Math.PI*Math.PI};
@@ -89,9 +89,9 @@ internal static class CurveRevolveSmokeRunner
                     selector.BringIntoView();await Idle();Save(host,Path.Combine(output,$"revolve-{kind}-{language}.png"));
                     var viewport=WindowSmokeRunner.Host(document).Viewport!;viewport.SetProjection(CadProjection.Axonometric);viewport.FitAll();await Idle();
                     viewport.SaveScreenshot(Path.Combine(output,$"native-{kind}-{language}.png"));
-                    await ClickButton((Button)view.FindName("ModelingCancelButton"));Check(!document.HasPreview&&ReferenceEquals(baseline,document.Session.Snapshot),"Actual cancel changed committed state");
+                    document.CancelCommand.Execute(null);await Idle();Check(!document.HasPreview&&ReferenceEquals(baseline,document.Session.Snapshot),"Actual cancel changed committed state");
                     // Cancel retains the selected recipe controls; confirm a fresh preview through the same controls.
-                    await Preview();await ClickButton((Button)view.FindName("ModelingConfirmButton"));if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
+                    await Preview();_=document.ConfirmCommand.ExecuteAsync(null);if(document.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
                     var feature=document.Session.Snapshot.Features.Values.Single(f=>!baseline.Features.ContainsKey(f.Id));
                     Check(feature.SketchSource is not null&&Math.Abs(feature.Result.VolumeMm3-expected)<.002,"Actual confirm lost profile source/volume");
                     var saved=Path.Combine(output,$"accepted-{kind}-{language}.cadoryx");await document.Session.SaveAsync(storage,saved);

@@ -1498,7 +1498,15 @@ public partial class ViewportPane
         {
             viewport.SetConstructionGhost(null);
             if(!result.Commit){vm.SetSolidHandleValue(result.Dimension,result.Initial);return;}
-            if(vm.SolidHandleRecipe() is not null)await vm.PreviewCommand.ExecuteAsync(null);
+            if(vm.SolidHandleRecipe() is null)return;
+            var editing=vm.EditingFeature;
+            await vm.PreviewCommand.ExecuteAsync(null);
+            // 2026-12-05 (user: "要去改"): the size dragged with a handle of a feature is kept when the handle is released, as a move
+            // with the gizmo is; before, its preview waited for Enter. The feature stays open, so that another handle can be dragged
+            // or a value typed; Undo takes one drag back. A body that is still being made keeps its preview until it is kept.
+            if(editing is not {} feature||!vm.HasPreview||!ReferenceEquals(document,vm))return;
+            await vm.ConfirmCommand.ExecuteAsync(null);
+            if(ReferenceEquals(document,vm)&&vm.EditingFeature is null&&!vm.HasPreview&&vm.Session.Snapshot.Features.ContainsKey(feature))vm.EditFeature(feature);
         }
         catch(Exception ex){vm.Report(ex);}
     }
@@ -1526,9 +1534,12 @@ public partial class ViewportPane
         if(RunViewKey(shortcut))return;
         // The keys of a keyed move or turn do nothing outside one.
         if(OcctViewportHost.IsTransformKey(shortcut.Key,shortcut.Modifiers))return;
-        // Enter with a calculated preview keeps it, as the Confirm button does; starting the tool again would throw it away.
-        if(shortcut.Key==0x0D&&shortcut.Modifiers==0&&document is {HasPreview:true} previewed)
-        {if(previewed.ConfirmCommand.CanExecute(null))_=previewed.ConfirmCommand.ExecuteAsync(null);return;}
+        // Enter keeps what the tool at work has made, as it does in the panel (2026-12-05: there is no Confirm button): a preview that
+        // is there, values changed in the panel and not previewed yet, and it closes a feature that was opened and left as it was.
+        // Starting the last tool again instead would throw the result away.
+        if(shortcut.Key==0x0D&&shortcut.Modifiers==0&&document is {} applying&&
+           (applying.HasPreview||applying is {ModelingMode:CadModelingMode.Tool,IsViewportConstructing:false}&&(applying.IsPreviewWanted||applying.EditingFeature is not null)))
+        {if(applying.ApplyToolCommand.CanExecute(null))_=applying.ApplyToolCommand.ExecuteAsync(null);return;}
         // Space or Enter repeats the last ribbon tool (SolidWorks uses Enter).
         if(shortcut.Key is 0x20 or 0x0D&&shortcut.Modifiers==0){if(main?.RepeatLastCommandCommand.CanExecute(null)==true)main.RepeatLastCommandCommand.Execute(null);return;}
         // Run the main window's own key binding, so the viewport answers exactly the shortcuts the window and its menu show.

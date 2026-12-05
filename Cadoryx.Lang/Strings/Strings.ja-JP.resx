@@ -439,7 +439,7 @@
     <value>位置 X、Y、Z (mm)</value>
   </data>
   <data name="PreviewReadyStatus" xml:space="preserve">
-    <value>プレビュー準備完了。</value>
+    <value>プレビュー準備完了: Enter で確定、Esc でキャンセル。</value>
   </data>
   <data name="ProfileInstruction" xml:space="preserve">
     <value>選択した操作のプロファイルを定義してください。</value>
@@ -1948,7 +1948,7 @@
     <value>下</value>
   </data>
   <data name="SolidHandleHint" xml:space="preserve">
-    <value>オレンジ色のハンドルをドラッグして寸法を変更し、プレビューを確定してください。</value>
+    <value>オレンジ色のハンドルをドラッグして寸法を変更します。離すと確定します。</value>
   </data>
   <data name="OccurrenceDragHint" xml:space="preserve">
     <value>赤・緑・青のビューポートハンドルで拘束のないインスタンスを移動できます。Esc で取消、マウスを放すと取り消し可能な操作を一度だけ確定します。</value>
@@ -5240,7 +5240,7 @@
     <value>このドキュメントは読み取り専用のため、新しいボディを描けません。</value>
   </data>
   <data name="ViewportDrawingRolledBack" xml:space="preserve">
-    <value>履歴が戻されています。パネルで寸法を設定し「プレビューを計算」でここに挿入するか、末尾に戻ってからビューポートで描いてください。</value>
+    <value>履歴が戻されています。パネルで寸法を設定し Enter でここに挿入するか、末尾に戻ってからビューポートで描いてください。</value>
   </data>
   <!-- Ribbon regrouping 2026-11-27: tab, group and button labels. -->
   <data name="RibbonAnalysisManufacturing" xml:space="preserve"><value>解析と製造</value></data>
@@ -5777,4 +5777,6 @@
   <data name="ShortcutInvalid" xml:space="preserve"><value>キーの組み合わせではありません</value></data>
   <data name="ShortcutNotAllowed" xml:space="preserve"><value>Ctrl または Alt、あるいはファンクションキーが必要です</value></data>
   <data name="ShortcutDuplicate" xml:space="preserve"><value>別のコマンドが同じキーを使っています</value></data>
+  <data name="ModelingEditHint" xml:space="preserve"><value>値を変更して Enter で確定します。オレンジ色のハンドルはドラッグして離すと確定します。Esc で編集を終了します。</value></data>
+  <data name="ModelingValuesHint" xml:space="preserve"><value>値を入力するとプレビューが自動的に更新されます。Enter で作成、Esc でキャンセル。</value></data>
 </root>

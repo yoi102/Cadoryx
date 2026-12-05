@@ -43,7 +43,7 @@ public sealed partial class EditorWindowTests
 
         // Nothing selected and no tool: the panel is empty, and no panel of modeling values is anywhere in the window.
         Assert.Equal(CadModelingMode.None,document.ModelingMode);
-        Assert.False(modeling.IsVisible);Assert.False(Part("BooleanPending").IsVisible);Assert.False(Part("SelectionProperties").IsVisible);
+        Assert.False(modeling.IsVisible);Assert.Null(properties.FindName("BooleanPending"));Assert.False(Part("SelectionProperties").IsVisible);
         Assert.Empty(Shown());
         Assert.Single(Tree(window).OfType<ModelingToolboxView>());
         Assert.DoesNotContain(((ToggleDockingManager)window.FindName("dockManager")).Layout.Descendents().OfType<LayoutAnchorable>(),a=>a.ContentId=="toolbox.modeling");
@@ -80,9 +80,12 @@ public sealed partial class EditorWindowTests
         Assert.Equal(CadModelingMode.Tool,document.ModelingMode);Assert.NotNull(document.EditingFeature);
         Assert.True(modeling.IsVisible);Assert.False(Part("SelectionProperties").IsVisible);Assert.Equal("编辑：长方体",modeling.ModelingTitleText.Text);
         Assert.Null(viewport.OccurrenceGizmoState);
-        // Cancel closes the feature. Before, it ended the drawing only: the feature stayed open until another tool was started,
+        // Esc closes the feature (2026-12-05: in the form, which has no Cancel button any more; the Cancel command as before). Before
+        // 2026-12-04 Cancel ended the drawing only: the feature stayed open until another tool was started,
         // and no body could be moved with the gizmo or deleted meanwhile.
-        ((Button)modeling.FindName("ModelingCancelButton")).Command.Execute(null);await HiddenDesktop.Settle(300);
+        Assert.Null(modeling.FindName("ModelingCancelButton"));
+        modeling.ModelingSizeXInput.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,PresentationSource.FromVisual(modeling)!,0,System.Windows.Input.Key.Escape){RoutedEvent=System.Windows.Input.Keyboard.KeyDownEvent});
+        await HiddenDesktop.Settle(300);
         Assert.Null(document.EditingFeature);Assert.Equal(CadModelingMode.None,document.ModelingMode);
         Assert.True(Part("SelectionProperties").IsVisible);Assert.NotNull(viewport.OccurrenceGizmoState);Assert.True(document.CanDeleteSelection);
 
@@ -98,7 +101,7 @@ public sealed partial class EditorWindowTests
     });
 
     [ViewportFact]
-    public Task SeveralSelectedBodiesAreUnitedFromTheViewsMenuAndConfirmedInThePropertiesPanel()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,provider)=>
+    public Task SeveralSelectedBodiesAreUnitedFromTheViewsMenuAtOnceAndUndoTakesItBack()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (window,main,provider)=>
     {
         var (document,item,viewport)=await ToolBox(window,main);
         var pane=Tree(window).OfType<ViewportPane>().First();var host=Tree(window).OfType<OcctViewportHost>().Single(h=>h.IsVisible);
@@ -124,31 +127,27 @@ public sealed partial class EditorWindowTests
         document.Selection.Replace([Pick(document,item.BodyId)]);await HiddenDesktop.Settle(100);
         Assert.False((await Menu()).IsEnabled);
 
-        // Two bodies: the union is previewed and waits in the Properties panel.
+        // Two bodies: the union is done at once (2026-12-05, user: "布尔运算的、也不需要这个确认吧"; before, its preview waited in the
+        // Properties panel for Confirm or Cancel). One body of both volumes less what they share (the second box lies
+        // 10 × 20 × 15 inside the first); nothing waits, and the panel has no part for it.
         document.Selection.Replace([Pick(document,item.BodyId),Pick(document,second)]);await HiddenDesktop.Settle(150);
         boolean=await Menu();Assert.True(boolean.IsEnabled);
         var union=boolean.Items.OfType<MenuItem>().Single(m=>Id(m)=="ViewportBooleanUnion");
+        var twoBodies=document.Session.Snapshot;
         pane.ReviewMenu.IsOpen=false;union.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        await Until(()=>document.HasPreview&&!document.IsWorking,()=>document.ToolStatus);await HiddenDesktop.Settle(200);
-        Assert.Equal(CadModelingMode.Boolean,document.ModelingMode);Assert.Equal(2,document.Session.Snapshot.Bodies.Count);
-        var pending=(FrameworkElement)properties.FindName("BooleanPending");
-        Assert.True(pending.IsVisible);Assert.Equal("并集：结果已预览，按“确认”生效。",((TextBlock)properties.FindName("BooleanPendingTitle")).Text);
-        Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);Assert.False(((FrameworkElement)properties.FindName("ModelingParameters")).IsVisible);
-
-        // Cancel: nothing changed, and the selection's properties are back.
-        ((Button)properties.FindName("BooleanCancelButton")).Command.Execute(null);await HiddenDesktop.Settle(200);
-        Assert.Equal(CadModelingMode.None,document.ModelingMode);Assert.False(document.HasPreview);Assert.False(pending.IsVisible);
-        Assert.Equal(2,document.Session.Snapshot.Bodies.Count);Assert.True(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
-
-        // Again, and confirmed: one body of both volumes less what they share (the second box lies 10 × 20 × 15 inside the first).
-        union.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        await Until(()=>document.HasPreview&&!document.IsWorking,()=>document.ToolStatus);
-        var confirm=(Button)properties.FindName("BooleanConfirmButton");Assert.True(confirm.Command.CanExecute(null));
-        confirm.Command.Execute(null);
-        await Until(()=>document.Session.Snapshot.Bodies.Count==1,()=>document.ToolStatus);await HiddenDesktop.Settle(200);
-        Assert.Equal(CadModelingMode.None,document.ModelingMode);Assert.False(pending.IsVisible);
+        await Until(()=>document.Session.Snapshot.Bodies.Count==1&&!document.IsWorking,()=>document.ToolStatus);await HiddenDesktop.Settle(200);
+        Assert.False(document.HasPreview);Assert.Equal(CadModelingMode.None,document.ModelingMode);
+        foreach(var name in new[]{"BooleanPending","BooleanPendingTitle","BooleanConfirmButton","BooleanCancelButton"})Assert.Null(properties.FindName(name));
+        Assert.False(((FrameworkElement)properties.FindName("ModelingParameters")).IsVisible);
+        Assert.DoesNotContain(Tree(properties).OfType<Button>().Where(b=>b.IsVisible),b=>b.Content as string is "确认" or "取消");
         var mass=await document.MeasureMassAsync(document.Session.Snapshot.Bodies.Values.Single());
         Assert.Equal(40*30*20+20*20*20-10*20*15,mass!.VolumeMm3,3);
+        // The status bar says it is done, and no Enter or Esc is asked for.
+        Assert.Equal(Cadoryx.Lang.Strings.Strings.CommittedStatus,main.StatusText);Assert.DoesNotContain(main.InputHints,hint=>hint.Keys=="Enter");
+        // Undo takes it back in one step: the two bodies as they were.
+        Assert.True(main.UndoCommand.CanExecute(null));main.UndoCommand.Execute(null);
+        await Until(()=>document.Session.Snapshot.Bodies.Count==2,()=>"Undo did not bring the two bodies back.");
+        Assert.True(twoBodies.Bodies.Keys.ToHashSet().SetEquals(document.Session.Snapshot.Bodies.Keys));
     });
 
     [ViewportFact]
