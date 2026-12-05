@@ -3,6 +3,10 @@
   <PropertyGroup><TargetFramework>net11.0-windows</TargetFramework><UseWPF>true</UseWPF><PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>false</SelfContained><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath></PropertyGroup>
   <ItemGroup><Using Include="System.IO" /></ItemGroup>
   <Import Project="../Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />
+  <!-- The static binding check of the views whose data context is a type of the application itself (a dialog that is its own
+       model, the notification): Cadoryx.Tests.UI does not load the application, this project does. -->
+  <PropertyGroup><DefineConstants>$(DefineConstants);CADORYX_APP_TESTS</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Include="../Cadoryx.Tests.UI/EditorBindingTests.cs" Link="Linked/EditorBindingTests.cs" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.wpf/Cadoryx.wpf.csproj" />
     <ProjectReference Include="../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />

@@ -60,7 +60,7 @@
             <Setter Property="ToolTipService.ShowOnDisabled"
                     Value="True" />
             <Setter Property="AutomationProperties.Name"
-                    Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}" />
+                    Value="{Binding ToolTip,RelativeSource={RelativeSource Self},TargetNullValue=''}" />
             <Style.Triggers>
                 <Trigger Property="Command"
                          Value="{x:Null}">
@@ -171,7 +171,7 @@
             <Setter Property="ToolTipService.ShowOnDisabled"
                     Value="True" />
             <Setter Property="AutomationProperties.Name"
-                    Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}" />
+                    Value="{Binding ToolTip,RelativeSource={RelativeSource Self},TargetNullValue=''}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">

@@ -6,6 +6,9 @@
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
  Style="{StaticResource Cadoryx.DialogWindowStyle}"
  Title="{I18N {x:Static r:LangKeys.AiSettings}}" Width="560" Height="420" MinWidth="480" MinHeight="380"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:AiAssistantToolboxViewModel}"
  WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.AutomationId="AiAssistantSettingsWindow">
  <Grid Margin="22,16">
   <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

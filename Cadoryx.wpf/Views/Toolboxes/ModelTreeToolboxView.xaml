@@ -3,7 +3,7 @@
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
- xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels" xmlns:hist="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels" xmlns:hist="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels" xmlns:ed="clr-namespace:Cadoryx.Editor;assembly=Cadoryx.Editor"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
  mc:Ignorable="d"
@@ -52,7 +52,7 @@
     <StackPanel Margin="8,8,8,10">
    <ListBox x:Name="SearchResultsList" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchHit}" MaxHeight="150"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-    <ListBox.ItemTemplate><DataTemplate><StackPanel Margin="4,5"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Breadcrumb}" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+    <ListBox.ItemTemplate><DataTemplate DataType="{x:Type ed:ModelSearchHit}"><StackPanel Margin="4,5"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Breadcrumb}" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
    </ListBox>
    <Button x:Name="LocateResultButton" Content="{I18N {x:Static r:LangKeys.LocateSearchResult}}" Command="{Binding LocateSearchResultCommand}" Margin="0,8,0,0"/>
     </StackPanel>

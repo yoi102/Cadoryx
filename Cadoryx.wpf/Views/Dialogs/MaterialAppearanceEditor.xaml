@@ -1,9 +1,12 @@
 <UserControl x:Class="Cadoryx.wpf.Views.Dialogs.MaterialAppearanceEditor"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
- xmlns:cv="clr-namespace:Cadoryx.wpf.Converters">
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DocumentResourcesViewModel}">
  <UserControl.Resources>
-  <DataTemplate x:Key="SurfaceEditor">
+  <DataTemplate x:Key="SurfaceEditor" DataType="{x:Type vm:RenderMaterialEditorViewModel}">
    <StackPanel>
     <TextBlock Text="{I18N {x:Static r:LangKeys.Color}}"/>
     <mah:ColorPicker SelectedColor="{Binding ColorArgb,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}" IsAlphaChannelVisible="False" Margin="0,6,0,12"/>

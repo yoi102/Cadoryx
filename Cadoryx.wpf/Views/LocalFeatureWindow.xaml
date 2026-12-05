@@ -3,6 +3,9 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:LocalFeatureViewModel}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.LocalFeatureTitle}}"
  Width="1120" Height="740" MinWidth="920" MinHeight="600" WindowStartupLocation="CenterOwner">
  <Grid Margin="12">
@@ -50,7 +53,7 @@
    </CheckBox>
    <TextBlock Text="{Binding EdgeListLabel}" Margin="0,0,0,4"/>
    <ScrollViewer Height="124" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanPickAdditionalEdges}">
-    <ItemsControl ItemsSource="{Binding EdgeChoices}"><ItemsControl.ItemTemplate><DataTemplate>
+    <ItemsControl ItemsSource="{Binding EdgeChoices}"><ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:LocalEdgeChoice}">
      <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,2">
       <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsPrimary}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
      </CheckBox>

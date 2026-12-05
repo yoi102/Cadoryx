@@ -10,6 +10,7 @@
              xmlns:local="clr-namespace:Cadoryx.wpf.Views.Dialogs"
              mc:Ignorable="d"
              d:DesignHeight="450"
+             d:DataContext="{d:DesignInstance Type=local:ProgressDialog}"
              d:DesignWidth="800">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanVisibility" />

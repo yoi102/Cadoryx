@@ -6,6 +6,8 @@
     xmlns:controls="clr-namespace:Cadoryx.wpf.Controls"
     xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SketchEditorViewModel}"
     Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.SketchEditorTitle}}"
     Width="1160" Height="790" MinWidth="900" MinHeight="600" WindowStartupLocation="CenterOwner">
     <mah:MetroWindow.Resources>
@@ -128,7 +130,7 @@
                     <!-- Constraints and dimensions first, the advanced geometry below (2026-12-01: six expanders came before them). -->
                     <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6"/>
                     <ListBox x:Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+                        <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchConstraintItem}"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
                     </ListBox>
                     <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4"/>
                     <UniformGrid Columns="2"><mah:NumericUpDown x:Name="DimensionInput" Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/><mah:NumericUpDown Value="{Binding DimensionY}"/></UniformGrid>
@@ -268,7 +270,7 @@
                     <Expander x:Name="CornerProfilesSection" Header="{I18N {x:Static r:LangKeys.UpdateCornerProfiles}}" Margin="0,8,0,4">
                         <StackPanel Margin="0,6,0,4">
                             <TextBlock Text="{I18N {x:Static r:LangKeys.CornerProfileHint}}" TextWrapping="Wrap"/>
-                            <ItemsControl x:Name="CornerProfileList" ItemsSource="{Binding FeatureProfileUpdates}"><ItemsControl.ItemTemplate><DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,4"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                            <ItemsControl x:Name="CornerProfileList" ItemsSource="{Binding FeatureProfileUpdates}"><ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchFeatureUpdateChoice}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,4"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                             <TextBlock Text="{Binding CornerSelectionSummary}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Expander>

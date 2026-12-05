@@ -7,11 +7,12 @@
              xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
              xmlns:c="clr-namespace:Cadoryx.wpf.Converters"
              xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
+             xmlns:doc="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:PropertiesToolboxViewModel}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
-        <DataTemplate x:Key="HoleChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,1" /></DataTemplate>
+        <DataTemplate x:Key="HoleChoice" DataType="{x:Type doc:ISketchLoopChoice}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected,Mode=TwoWay}" Margin="0,1" /></DataTemplate>
         <Style x:Key="HoleGroup" TargetType="TextBlock" BasedOn="{StaticResource PanelHint}"><Setter Property="Margin" Value="0,6,0,2" /></Style>
     </UserControl.Resources>
     <!-- 2026-12-04: the values of the body that is being made, or of the feature that is being edited. This was the "Modeling

@@ -5,7 +5,10 @@
              xmlns:dd="urn:gong-wpf-dragdrop"
              xmlns:controls="clr-namespace:Cadoryx.wpf.Controls"
              xmlns:local="clr-namespace:Cadoryx.wpf.Views.Settings"
-             xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang">
+             xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Cadoryx.ViewModels.Settings;assembly=Cadoryx.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:RadialMenuApplicationSettingsViewModel}">
     <UserControl.Resources>
         <SolidColorBrush x:Key="RadialOutline" Color="#7E8790" />
         <local:RadialSlotPositionConverter x:Key="SlotPosition" />
@@ -43,7 +46,7 @@
                             </Style>
                         </ItemsControl.ItemContainerStyle>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate>
+                            <DataTemplate DataType="{x:Type vm:RadialSlotViewModel}">
                                 <Border Width="54" Height="54" Padding="9" CornerRadius="27"
                                         Background="{DynamicResource MaterialDesignPaper}"
                                         BorderBrush="{StaticResource RadialOutline}"
@@ -75,7 +78,7 @@
                             <Setter Property="ToolTip" Value="{Binding Name}"/>
                         </Style>
                     </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate><DataTemplate><controls:CadoryxRadialActionIcon Action="{Binding Action}" /></DataTemplate></ListBox.ItemTemplate>
+                    <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:RadialActionOption}"><controls:CadoryxRadialActionIcon Action="{Binding Action}" /></DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
             </StackPanel>
         </Grid>

@@ -6,6 +6,9 @@
  xmlns:cv="clr-namespace:Cadoryx.wpf.Converters" xmlns:local="clr-namespace:Cadoryx.wpf.Views.Dialogs"
  Width="920" Height="620" MinWidth="820" MinHeight="580"
  Background="{DynamicResource MaterialDesign.Brush.Background}"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DocumentResourcesViewModel}"
  Foreground="{DynamicResource MaterialDesign.Brush.Foreground}">
  <Grid Margin="20">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

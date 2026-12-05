@@ -5,6 +5,9 @@
  xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:local="clr-namespace:Cadoryx.wpf.Views.Toasts"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:NotificationModel}"
  Width="360" DeferEntranceAnimation="True" OpeningAnimationDuration="0:0:0.34"
  ClosingAnimationDuration="0:0:0.26" AnimationDistance="24"
  Foreground="{DynamicResource MaterialDesign.Brush.Foreground}">

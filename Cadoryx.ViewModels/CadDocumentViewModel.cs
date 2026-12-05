@@ -1188,13 +1188,22 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
 }
 public sealed record SketchProfileChoice(string Label,SketchProfileReference Source);
-public partial class SketchHoleChoice(SketchEntityId id,string label,bool selected) : ObservableObject
+/// <summary>
+/// A loop of a sketch offered as a hole or an island of a profile: its name and whether it is taken. The panel shows every kind
+/// of loop with one check box template, which names this as its data type.
+/// </summary>
+public interface ISketchLoopChoice
+{
+    string Label {get;}
+    bool IsSelected {get;set;}
+}
+public partial class SketchHoleChoice(SketchEntityId id,string label,bool selected) : ObservableObject,ISketchLoopChoice
 {
     public SketchEntityId Id {get;}=id;
     public string Label {get;}=label;
     [ObservableProperty] private bool isSelected=selected;
 }
-public partial class SketchPolygonHoleChoice(ImmutableArray<SketchEntityId> lines,string label,bool selected) : ObservableObject
+public partial class SketchPolygonHoleChoice(ImmutableArray<SketchEntityId> lines,string label,bool selected) : ObservableObject,ISketchLoopChoice
 {
     public ImmutableArray<SketchEntityId> Lines {get;}=lines;
     public string Label {get;}=label;

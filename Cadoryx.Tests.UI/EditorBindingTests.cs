@@ -29,6 +29,10 @@ public sealed partial class EditorBindingTests
     private static string XamlPath(string view,[CallerFilePath] string source="")=>
         Path.Combine(Path.GetDirectoryName(source)!,"..","Cadoryx.wpf","Views",view+".xaml");
 
+    /// <summary>
+    /// Every view under Cadoryx.wpf/Views whose data context is a view model (2026-12-05: every one, not only the editor windows;
+    /// "绑定错误的要修正，都要设置好 d:DataContext"). <see cref="EveryViewIsListed"/> fails when a new view is in neither list.
+    /// </summary>
     public static TheoryData<string,Type> Views=>new()
     {
         {"SurfaceEditorWindow",typeof(SurfaceEditorViewModel)},
@@ -46,20 +50,81 @@ public sealed partial class EditorBindingTests
         {"RepetitionEditorWindow",typeof(RepetitionEditorViewModel)},
         {"AssemblyRepetitionEditorWindow",typeof(AssemblyRepetitionEditorViewModel)},
         {"DatumEditorWindow",typeof(DatumEditorViewModel)},
+        {"DatumAxisEditorPanel",typeof(DatumEditorViewModel)},
+        {"DatumPointEditorPanel",typeof(DatumEditorViewModel)},
         {"HoleEditorWindow",typeof(HoleEditorViewModel)},
+        {"ContourLocalEditorWindow",typeof(ContourLocalEditorViewModel)},
+        {"LocalFeatureWindow",typeof(LocalFeatureViewModel)},
+        {"ParameterEditorWindow",typeof(ParameterEditorViewModel)},
+        {"HistoryQueryWindow",typeof(HistoryQueryViewModel)},
+        {"DeliveryWindow",typeof(DeliveryViewModel)},
+        {"SketchEditorWindow",typeof(SketchEditorViewModel)},
+        {"SketchNativeProjectionWindow",typeof(SketchNativeProjectionPickerViewModel)},
+        {"SketchRegionSourceSelectionWindow",typeof(SketchRegionSourceSelectionViewModel)},
+        {"TechnicalDrawingWindow",typeof(CadDocumentViewModel)},
         {"MainRibbonView",typeof(MainWindowViewModel)},
         {"MainStatusBarView",typeof(MainWindowViewModel)},
         {"StartPageView",typeof(MainWindowViewModel)},
+        {"ViewportView",typeof(CadDocumentViewModel)},
+        {"ViewportPane",typeof(CadDocumentViewModel)},
         {"DocumentReviewView",typeof(DocumentReviewViewModel)},
+        {"InstancePlacementView",typeof(InstancePlacementViewModel)},
+        {"AssemblyConstraintsView",typeof(AssemblyConstraintsViewModel)},
         {"SectionSettingsWindow",typeof(SectionCapSettingsViewModel)},
         {"TextPromptWindow",typeof(TextPromptViewModel)},
+        {"Toolboxes/ModelTreeToolboxView",typeof(ModelTreeToolboxViewModel)},
         {"Toolboxes/PropertiesToolboxView",typeof(PropertiesToolboxViewModel)},
+        {"Toolboxes/ModelingToolboxView",typeof(PropertiesToolboxViewModel)},
         {"Toolboxes/ReviewToolboxView",typeof(ReviewToolboxViewModel)},
         {"Toolboxes/MessagesToolboxView",typeof(MessagesToolboxViewModel)},
         {"Toolboxes/CommandLineToolboxView",typeof(CommandLineToolboxViewModel)},
         {"Toolboxes/AiAssistantToolboxView",typeof(AiAssistantToolboxViewModel)},
+        {"Toolboxes/AiAssistantSettingsWindow",typeof(AiAssistantToolboxViewModel)},
         {"Settings/ApplicationSettingsView",typeof(Cadoryx.ViewModels.Settings.ApplicationSettingsViewModel)},
+        {"Settings/ApplicationSettingsWindow",typeof(Cadoryx.ViewModels.Settings.ApplicationSettingsViewModel)},
+        {"Settings/DocumentSettingsWindow",typeof(Cadoryx.ViewModels.Settings.DocumentSettingsViewModel)},
+        {"Settings/RadialMenuSettingsView",typeof(Cadoryx.ViewModels.Settings.RadialMenuApplicationSettingsViewModel)},
+        {"Dialogs/DocumentResourcesDialog",typeof(DocumentResourcesViewModel)},
+        {"Dialogs/MaterialAppearanceEditor",typeof(DocumentResourcesViewModel)},
+        {"Dialogs/RecoveryDialog",typeof(RecoveryCenterViewModel)},
     };
+
+    /// <summary>
+    /// The views whose data context is a type of the application itself: a dialog that is its own model, the notification. This
+    /// project does not load the application (it is an exe with the native viewer), so here they are checked by name, and their
+    /// binding paths are resolved where the application is loaded: this file is compiled into Cadoryx.Tests.Window too.
+    /// </summary>
+    public static TheoryData<string,string> AppViews=>new()
+    {
+        {"Dialogs/ConfirmationDialog","Cadoryx.wpf.Views.Dialogs.ConfirmationDialog"},
+        {"Dialogs/ExitConfirmationDialog","Cadoryx.wpf.Views.Dialogs.ExitConfirmationDialog"},
+        {"Dialogs/ExportOptionsDialog","Cadoryx.wpf.Views.Dialogs.ExportOptionsDialog"},
+        {"Dialogs/MessageDialog","Cadoryx.wpf.Views.Dialogs.MessageDialog"},
+        {"Dialogs/ProgressDialog","Cadoryx.wpf.Views.Dialogs.ProgressDialog"},
+        {"Dialogs/UnsavedDocumentsDialog","Cadoryx.wpf.Views.Dialogs.UnsavedDocumentsDialog"},
+        {"Notifications/CadNotification","Cadoryx.wpf.Views.Toasts.NotificationModel"},
+    };
+
+    private const string Application="Cadoryx.wpf";
+    private static void DeclaresDesignContext(XElement root)
+    {
+        Assert.Contains("d",root.Attribute(XNamespace.Get("http://schemas.openxmlformats.org/markup-compatibility/2006")+"Ignorable")?.Value??"");
+        // Templates that bind to their DataContext need a DataType for the designer; keyed visual templates (icons) only bind to their control.
+        static bool UsesDataContext(XElement template)=>template.Descendants().SelectMany(e=>e.Attributes()).Any(a=>a.Value.TrimStart().StartsWith("{Binding",StringComparison.Ordinal)&&
+            !a.Value.Contains("RelativeSource",StringComparison.Ordinal)&&!a.Value.Contains("ElementName",StringComparison.Ordinal));
+        Assert.All(root.Descendants(Presentation+"DataTemplate").Where(UsesDataContext),t=>Assert.NotNull(t.Attribute("DataType")));
+    }
+
+#if !CADORYX_APP_TESTS
+    [Fact]
+    public void EveryViewIsListed()
+    {
+        string views=Path.GetDirectoryName(XamlPath("x"))!;
+        var files=Directory.EnumerateFiles(views,"*.xaml",SearchOption.AllDirectories)
+            .Select(f=>Path.GetRelativePath(views,f).Replace('\\','/')[..^".xaml".Length]).Order(StringComparer.Ordinal).ToArray();
+        var listed=Views.Select(row=>(string)row[0]).Concat(AppViews.Select(row=>(string)row[0])).Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(files,listed);
+    }
 
     [Theory][MemberData(nameof(Views))]
     public void TheViewDeclaresItsDesignTimeDataContext(string view,Type model)
@@ -68,34 +133,60 @@ public sealed partial class EditorBindingTests
         var declared=root.Attribute(Design+"DataContext")?.Value;
         Assert.NotNull(declared);
         Assert.Equal(model,ResolveType(root,DesignInstance().Match(declared!).Groups["type"].Value));
-        Assert.Contains("d",root.Attribute(XNamespace.Get("http://schemas.openxmlformats.org/markup-compatibility/2006")+"Ignorable")?.Value??"");
-        // Templates that bind to their DataContext need a DataType for the designer; keyed visual templates (icons) only bind to their control.
-        static bool UsesDataContext(XElement template)=>template.Descendants().SelectMany(e=>e.Attributes()).Any(a=>a.Value.TrimStart().StartsWith("{Binding",StringComparison.Ordinal)&&
-            !a.Value.Contains("RelativeSource",StringComparison.Ordinal)&&!a.Value.Contains("ElementName",StringComparison.Ordinal));
-        Assert.All(root.Descendants(Presentation+"DataTemplate").Where(UsesDataContext),t=>Assert.NotNull(t.Attribute("DataType")));
+        DeclaresDesignContext(root);
+    }
+
+    [Theory][MemberData(nameof(AppViews))]
+    public void TheApplicationsOwnViewDeclaresItsDesignTimeDataContext(string view,string model)
+    {
+        var root=XDocument.Load(XamlPath(view)).Root!;
+        var declared=root.Attribute(Design+"DataContext")?.Value;
+        Assert.NotNull(declared);
+        Assert.Equal(model,QualifiedName(root,DesignInstance().Match(declared!).Groups["type"].Value).Name);
+        DeclaresDesignContext(root);
     }
 
     [Theory][MemberData(nameof(Views))]
     public void EveryBindingPathResolvesOnItsDataContext(string view,Type model)
+    {var errors=BindingErrors(view,model);Assert.True(errors.Count==0,string.Join(Environment.NewLine,errors));}
+#else
+    [Theory][MemberData(nameof(AppViews))]
+    public void EveryBindingPathOfTheApplicationsOwnViewResolves(string view,string model)
+    {
+        var type=Assembly.Load(Application).GetType(model,throwOnError:true)!;
+        var root=XDocument.Load(XamlPath(view)).Root!;
+        Assert.Equal(type,ResolveType(root,DesignInstance().Match(root.Attribute(Design+"DataContext")!.Value).Groups["type"].Value));
+        var errors=BindingErrors(view,type);Assert.True(errors.Count==0,string.Join(Environment.NewLine,errors));
+    }
+#endif
+
+    /// <summary>The binding paths of a view that do not exist on the type that is their data context there.</summary>
+    private static List<string> BindingErrors(string view,Type model)
     {
         var root=XDocument.Load(XamlPath(view)).Root!;
         var errors=new List<string>();int checkedPaths=0;
+        // The data context of each element's content, as found on the way down: a binding to an ancestor's data context reads it.
+        var contexts=new Dictionary<XElement,Type?>();
         void Visit(XElement element,Type? context)
         {
             if(element.Attribute(Design+"DataContext")?.Value is {} design)context=ResolveType(root,DesignInstance().Match(design).Groups["type"].Value);
-            if(element.Name==Presentation+"DataTemplate")
+            if(element.Name==Presentation+"DataTemplate"||element.Name==Presentation+"HierarchicalDataTemplate")
                 context=element.Attribute("DataType")?.Value is {} dataType?ResolveType(root,TypeMarkup().Match(dataType).Groups["type"].Value):RowType(element,context);
             else if(element.Parent?.Name.LocalName.EndsWith(".Columns",StringComparison.Ordinal)==true)context=RowType(element,context);
-            foreach(var attribute in element.Attributes())
-            {
-                if(BindingMarkup().Match(attribute.Value.Trim()) is not {Success:true} binding)continue;
-                checkedPaths++;Check(element,attribute.Name.LocalName,binding.Groups["args"].Value,context);
-            }
-            if(element.Name==Presentation+"Binding"&&element.Attribute("Path")?.Value is {} path){checkedPaths++;Check(element,"Binding",path,context);}
-            // DataContext="{Binding X}" is resolved against the outer context and becomes the context of the element's content.
+            // The style of an item's container is applied to the container, whose data context is the item.
+            else if(element.Parent?.Name.LocalName.EndsWith(".ItemContainerStyle",StringComparison.Ordinal)==true)context=RowType(element,context);
+            // DataContext="{Binding X}" is resolved against the outer context; the element's other bindings and its content use X.
+            var outer=context;
             if(element.Attribute("DataContext")?.Value is {} dataContext&&BindingMarkup().Match(dataContext.Trim()) is {Success:true} switched&&
                 !switched.Groups["args"].Value.Contains("RelativeSource",StringComparison.Ordinal)&&!switched.Groups["args"].Value.Contains("ElementName",StringComparison.Ordinal))
                 context=ResolvePath(PathOf(switched.Groups["args"].Value),context,out _);
+            contexts[element]=context;
+            foreach(var attribute in element.Attributes())
+            {
+                if(BindingMarkup().Match(attribute.Value.Trim()) is not {Success:true} binding)continue;
+                checkedPaths++;Check(element,attribute.Name.LocalName,binding.Groups["args"].Value,attribute.Name.LocalName=="DataContext"?outer:context);
+            }
+            if(element.Name==Presentation+"Binding"&&element.Attribute("Path")?.Value is {} path){checkedPaths++;Check(element,"Binding",path,context);}
             // ItemsSource-backed display paths are plain strings, so check them against the item type too.
             if(element.Attribute("ItemsSource")?.Value is {} items&&BindingMarkup().Match(items.Trim()) is {Success:true} source&&
                 ElementType(ResolvePath(PathOf(source.Groups["args"].Value),context,out _)) is {} item)
@@ -113,30 +204,28 @@ public sealed partial class EditorBindingTests
             if(parts.FirstOrDefault(p=>p.StartsWith("RelativeSource=",StringComparison.Ordinal)) is {} relative)
             {
                 var ancestor=Regex.Match(relative,@"AncestorType=(?:\{x:Type\s+)?(?<name>[\w:.]+)").Groups["name"].Value;
-                if(ancestor.Length==0||!path.StartsWith("DataContext.",StringComparison.Ordinal))return;
-                var owner=element.Ancestors().FirstOrDefault(a=>a.Name.LocalName==ancestor.Split(':').Last());
+                if(ancestor.Length==0)return;
+                // An ancestor that is a framework control is found in the tree at run time (a template's parent, an item's container),
+                // not among the XAML's elements: only what such a binding reads of the ancestor's data context is looked at.
+                if(!ancestor.Contains(':')&&!path.StartsWith("DataContext.",StringComparison.Ordinal))return;
+                // The root element is written as its base class; it is the ancestor when its x:Class is the type asked for.
+                string wanted=ancestor.Split(':').Last();
+                var owner=element.Ancestors().FirstOrDefault(a=>a.Name.LocalName==wanted||a==root&&((string?)a.Attribute(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml")+"Class"))?.EndsWith("."+wanted,StringComparison.Ordinal)==true);
                 if(owner is null){errors.Add($"{element.Name.LocalName}.{attribute}: no ancestor {ancestor}");return;}
-                context=ContextOf(owner,root,model);path=path["DataContext.".Length..];
+                if(path.StartsWith("DataContext.",StringComparison.Ordinal)){context=contexts.GetValueOrDefault(owner,model);path=path["DataContext.".Length..];}
+                // A property of the ancestor itself: checked when the ancestor is a type of ours (a dialog that binds its own parts
+                // to its own properties); a framework control's properties are not this test's business.
+                else if(ancestor.Contains(':')&&path!="DataContext"){if(TryResolveType(root,ancestor) is {} own)context=own;else return;}
+                else return;
             }
             if(context is null)return;
             ResolvePath(path,context,out var missing);
             if(missing is not null)errors.Add($"{element.Name.LocalName}.{attribute}=\"{path}\": {missing}");
         }
         Visit(root,model);
-        Assert.True(checkedPaths>0);
-        Assert.Empty(errors);
-    }
-
-    /// <summary>The DataContext type at <paramref name="target"/>: the nearest template or design-time context above it.</summary>
-    private static Type? ContextOf(XElement target,XElement root,Type model)
-    {
-        Type? context=model;
-        foreach(var element in target.AncestorsAndSelf().Reverse())
-        {
-            if(element.Attribute(Design+"DataContext")?.Value is {} design)context=ResolveType(root,DesignInstance().Match(design).Groups["type"].Value);
-            if(element.Name==Presentation+"DataTemplate"&&element.Attribute("DataType")?.Value is {} dataType)context=ResolveType(root,TypeMarkup().Match(dataType).Groups["type"].Value);
-        }
-        return context;
+        // A view without a single binding has nothing to resolve; any other must have had its paths looked at.
+        if(root.DescendantsAndSelf().SelectMany(e=>e.Attributes()).Any(a=>a.Value.TrimStart().StartsWith("{Binding",StringComparison.Ordinal)))Assert.True(checkedPaths>0);
+        return errors;
     }
 
     /// <summary>Row type of the nearest items control above a DataTemplate or DataGrid column.</summary>
@@ -199,17 +288,33 @@ public sealed partial class EditorBindingTests
             type.GetInterfaces().FirstOrDefault(i=>i.IsGenericType&&i.GetGenericTypeDefinition()==typeof(IEnumerable<>)))?.GetGenericArguments()[0];
     }
 
-    /// <summary>Resolves "prefix:Name" through the root element's clr-namespace declarations.</summary>
-    private static Type ResolveType(XElement root,string qualified)
+    /// <summary>The full type name and the assembly that "prefix:Name" stands for, through the root element's clr-namespace declarations.</summary>
+    private static (string Name,string Assembly) QualifiedName(XElement root,string qualified)
     {
         var split=qualified.Split(':');Assert.Equal(2,split.Length);
         var ns=root.Attributes().Single(a=>a.IsNamespaceDeclaration&&a.Name.LocalName==split[0]).Value;
         var match=Regex.Match(ns,@"^clr-namespace:(?<ns>[\w.]+)(;assembly=(?<asm>[\w.]+))?$");
         Assert.True(match.Success,$"{split[0]} is not a clr-namespace");
-        var assembly=Assembly.Load(match.Groups["asm"].Value);
-        return assembly.GetType(match.Groups["ns"].Value+"."+split[1],throwOnError:true)!;
+        // A namespace without an assembly is one of the application, whose XAML this is.
+        return (match.Groups["ns"].Value+"."+split[1],match.Groups["asm"].Success?match.Groups["asm"].Value:Application);
     }
 
+    /// <summary>As <see cref="ResolveType"/>; null for a type of the application where the application is not loaded (this project's own run).</summary>
+    private static Type? TryResolveType(XElement root,string qualified)
+    {
+        var (name,assembly)=QualifiedName(root,qualified);
+        try{return Assembly.Load(assembly).GetType(name,throwOnError:true)!;}
+        catch(FileNotFoundException) when(assembly==Application){return null;}
+    }
+
+    /// <summary>Resolves "prefix:Name" through the root element's clr-namespace declarations.</summary>
+    private static Type ResolveType(XElement root,string qualified)
+    {
+        var (name,assembly)=QualifiedName(root,qualified);
+        return Assembly.Load(assembly).GetType(name,throwOnError:true)!;
+    }
+
+#if !CADORYX_APP_TESTS
     [Fact]
     public void NewEditorControlsAreBound()
     {
@@ -223,4 +328,5 @@ public sealed partial class EditorBindingTests
         var extrusion=File.ReadAllText(XamlPath("ExtrusionEditorWindow"));
         Assert.Contains("SelectedValue=\"{Binding BackwardTermination}\"",extrusion);Assert.Contains("{Binding BackwardZ}",extrusion);
     }
+#endif
 }

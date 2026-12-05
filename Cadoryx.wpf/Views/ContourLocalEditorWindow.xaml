@@ -3,13 +3,16 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels" xmlns:sys="clr-namespace:System;assembly=mscorlib"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ContourLocalEditorViewModel}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
  Width="1320" Height="850" MinWidth="1000" MinHeight="650" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources>
   <BooleanToVisibilityConverter x:Key="VisibleIf"/>
   <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,6,4"/></Style>
   <Style x:Key="Number" TargetType="mah:NumericUpDown"><Setter Property="Margin" Value="0,4,0,8"/><Setter Property="StringFormat" Value="0.######"/></Style>
-  <Style x:Key="ChainHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="70"/></DataTemplate></Setter.Value></Setter></Style>
+  <Style x:Key="ChainHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate DataType="{x:Type sys:String}"><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="70"/></DataTemplate></Setter.Value></Setter></Style>
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

@@ -39,7 +39,8 @@ public partial class TechnicalDrawingWindow
     private sealed record CaptionChoiceItem(DrawingCaptionLanguage Language,string Name);
     public TechnicalDrawingWindow(CadDocumentViewModel document)
     {
-        InitializeComponent();this.document=document;
+        // The window is driven from its code; the document it works on is its data context, as the designer is told.
+        InitializeComponent();this.document=document;DataContext=document;
         PaperHost.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
         var strings=Cadoryx.Lang.Strings.Strings.ResourceManager;
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,

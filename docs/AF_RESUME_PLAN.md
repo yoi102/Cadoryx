@@ -1019,3 +1019,20 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 没有在用户的真实界面里操作过。
 
 验证（Debug，各 0 警告 0 错误）：单元 1236、UI 366 全过；窗口的 4 项新测试和 3 项改过的旧测试通过。提交时窗口全量第二次运行的结果：还在运行，没有结果。全量集成、Release 构建没有在这次改动上跑。
+
+### 9.21 2026-12-05 绑定错误和 d:DataContext（用户：“Xaml的要注意绑定错误啊！绑定错误的要修正，都要设置好 `d:DataContext`”）
+
+**每个视图都有设计时数据上下文了。** `Cadoryx.wpf/Views` 下 59 个 XAML 里原来有 25 个没有 `d:DataContext`（各种对话框、通知、草图编辑器、工程图窗口、实例位置、装配关系、径向菜单设置等），现在全部补上，类型按代码里实际赋给 `DataContext` 的类型定：多数是视图模型；自己当自己模型的对话框（确认、退出、导出选项、消息、进度、未保存文档）写的是对话框自己的类型；通知是 `NotificationModel`。在代码里另设上下文的元素单独标注（视图右键菜单是 `DocumentReviewViewModel`）。绑定到数据上下文的模板都写了 `DataType`（共 20 处新加）。为此改了三处代码：未保存文档对话框的行类型从嵌套类改成顶层的 `UnsavedDocumentRow`（XAML 不能写嵌套类型）；孔和岛的两种选项类实现同一个接口 `ISketchLoopChoice`（它们共用一个勾选框模板）；工程图窗口把它操作的文档设为 `DataContext`（原来没有设，窗口全靠代码驱动，行为不变）。
+
+**静态检查覆盖全部视图。** `EditorBindingTests` 原来只列了 28 个视图，现在 59 个全在：数据上下文是视图模型的 52 个在 `Cadoryx.Tests.UI` 里逐条解析绑定路径；上下文是应用自身类型的 7 个，这个测试项目不加载应用（它是带原生视图的 exe），所以同一个测试文件也编进 `Cadoryx.Tests.Window`，在那里解析。新增 `EveryViewIsListed`：以后加了视图而没登记，测试会失败。检查器原来不认识的三种写法这次补上了，并用故意写错的路径确认它们会被查出来（`binding-check-mutation.log`）：条目容器样式里的绑定（上下文是条目）、`HierarchicalDataTemplate`、同一个元素上既换 `DataContext` 又绑定别的属性（别的属性用的是新上下文）；绑定到祖先的数据上下文时按实际走到那一层的上下文解析；绑定到自己类型的祖先的属性（对话框绑自己的属性）也解析。
+
+结果：**静态检查在 59 个视图里没有查出写错的绑定路径**（第一次运行的 9 项失败都是缺 `DataType` 或检查器不认识的写法，见 `binding-check-first-run.log`）。全应用没有 `ElementName` 绑定。
+
+**运行时查到并修掉 121 条绑定错误（10 种，同一个原因）。** 新的窗口测试 `TheMainWindowReportsNoBindingErrorInAnyOfItsStates` 在主窗口创建之前就监听 WPF 的数据绑定跟踪，然后让主窗口走一遍：每个功能区选项卡、八种造体工具、预览和确认、选中、编辑特征、布尔预览、视图右键菜单及其子菜单、功能区的各个下拉菜单、每个侧边面板、选中实例、关闭全部文档后的开始页。第一次运行报了 121 条：功能区按钮、模式开关和状态栏开关的样式把 `AutomationProperties.Name` 绑定到自身的 `ToolTip`，提示文字还没有（或者根本没有）时值是 null，而这个属性不接受 null（“Value produced by BindingExpression is not valid for target property”）。三处样式的绑定加了 `TargetNullValue=''`，再跑为 0 条（`binding-runtime-first-run.log`、`binding-runtime-second-run.log`）。有提示文字的按钮，辅助名称仍然是提示文字。
+
+没有做的：
+- 运行时检查只走了主窗口；各个编辑窗口在各自的窗口测试里原来就监听绑定错误（`Show` 辅助方法），这次没有新增；用 `DialogHost` 弹出的对话框（文档资源、设置、未保存文档等）没有在运行时监听过，只有静态检查。
+- 检查器仍然不看：绑定到框架控件祖先自身属性的路径（如 `AncestorType=Button` 的 `Foreground`）、`MultiBinding` 以外的转换器是否合适、`x:Static` 和资源键。
+- 被中断的子代理留下的工作区 `.claude/worktrees/agent-a818f13ca3ef5b06f`（分支 `worktree-agent-a818f13ca3ef5b06f`，13 个文件未提交）没有删，它的改动已经取到主分支里。
+
+验证（Debug，四个测试项目各 0 警告 0 错误）：单元 1236、UI 422（原 366，多出的是新登记的视图）、窗口 136（全量，含编进来的 7 项绑定检查和新的运行时检查）全过。集成和 Release 构建没有在这次改动上跑。9.19 那次提交（b1d56267）的全量集成分批结果：7478 项里 7468 过、9 跳过、1 失败——`AssemblyMirrorTests.ExactMirror…(nested: True)` 在清理临时目录时报“文件被另一个进程占用”，单独重跑三次（各 15 项）都通过，没有查明是谁占用；“草图区域”一批第一次运行时测试进程崩溃（访问冲突，栈在 `NCollection_List_BRepCheck_Status` 代理的释放里，9.13 记录的包装缺陷），重试通过。
