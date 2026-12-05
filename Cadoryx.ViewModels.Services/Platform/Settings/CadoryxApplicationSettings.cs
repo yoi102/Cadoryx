@@ -9,6 +9,11 @@ public sealed class CadoryxApplicationSettings
     public CadoryxViewportSettings Viewport { get; set; } = new();
     public CadoryxInteractionSettings Interaction { get; set; } = new();
     public CadoryxRadialMenuSettings RadialMenu { get; set; } = new();
+    /// <summary>
+    /// The keys the user gave to shortcuts of the main window (2026-12-05): the shortcut's id (see <see cref="WindowShortcuts"/>)
+    /// and the combination as text; empty text takes the keys away. A shortcut that is not here has its default keys.
+    /// </summary>
+    public Dictionary<string, string> Shortcuts { get; set; } = new();
 
     public static CadoryxApplicationSettings CreateDefault() => new();
 
@@ -23,6 +28,10 @@ public sealed class CadoryxApplicationSettings
         Viewport.Normalize();
         Interaction.Normalize();
         RadialMenu.Normalize();
+        // Kept: the shortcuts that exist, with keys taken away or with a combination the window may use.
+        Shortcuts = (Shortcuts ?? new()).Where(pair => WindowShortcuts.All.Any(shortcut => shortcut.Id == pair.Key) && pair.Value is not null &&
+                (pair.Value.Length == 0 || ShortcutText.TryParse(pair.Value, out var keys) && ShortcutText.IsAllowed(keys)))
+            .ToDictionary(pair => pair.Key, pair => pair.Value.Length == 0 ? "" : ShortcutText.TryParse(pair.Value, out var keys) ? keys.ToString() : pair.Value);
     }
 
     public CadoryxApplicationSettings Clone()
@@ -75,6 +84,7 @@ public sealed class CadoryxApplicationSettings
             OrbitSensitivity = source.Interaction.OrbitSensitivity
         };
         RadialMenu = source.RadialMenu.Clone();
+        Shortcuts = new(source.Shortcuts);
         Normalize();
     }
 }

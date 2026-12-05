@@ -413,6 +413,24 @@
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.InvertSelection}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
                                 </StackPanel>
+                                <!-- 2026-12-05 (Blender's lasso and circle select): the next selection in the 3D view is drawn with a free outline,
+                                     or with a circle that selects what it is dragged over. Each stays down while it is armed. -->
+                                <StackPanel x:Name="SelectShapeColumn">
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding SelectWithShapeCommand}" CommandParameter="Lasso" dk:ShortcutHint.Gesture="L"
+                                              IsChecked="{Binding ActiveDocument.SelectionShape,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Lasso,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="LassoSelectToggle"
+                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.LassoSelect}}" ToolTip="{I18N {x:Static r:LangKeys.LassoSelectHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Lasso" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.LassoSelect}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding SelectWithShapeCommand}" CommandParameter="Circle" dk:ShortcutHint.Gesture="C"
+                                              IsChecked="{Binding ActiveDocument.SelectionShape,Mode=OneWay,Converter={x:Static cv:EnumToBooleanConverter.Instance},ConverterParameter=Circle,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="CircleSelectToggle"
+                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.CircleSelect}}" ToolTip="{I18N {x:Static r:LangKeys.CircleSelectHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SelectionEllipse" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.CircleSelect}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
@@ -977,6 +995,16 @@
                                               AutomationProperties.AutomationId="PerspectiveToggle" dk:ShortcutHint.Gesture="Num 5" ToolTip="{I18N {x:Static r:LangKeys.PerspectiveViewHint}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="PerspectiveMore" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.PerspectiveView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                                <!-- 2026-12-05 (Blender's walk navigation): through the model with W A S D and the mouse. Down while it lasts. -->
+                                <StackPanel x:Name="WalkColumn">
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding WalkViewCommand}" dk:ShortcutHint.Gesture="Shift+F"
+                                              IsChecked="{Binding ActiveDocument.IsWalking,Mode=OneWay,FallbackValue=False}"
+                                              AutomationProperties.AutomationId="WalkViewToggle"
+                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.WalkView}}" ToolTip="{I18N {x:Static r:LangKeys.WalkViewHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Walk" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.WalkView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </CheckBox>
                                 </StackPanel>
                             </StackPanel>

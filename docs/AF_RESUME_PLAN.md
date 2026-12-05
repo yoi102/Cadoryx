@@ -843,8 +843,8 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 已做（2026-12-05，见 9.22） |
 | 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 已做（2026-12-05，见 9.22）；打印预览没有做 |
 | 命令搜索 | Blender `wm.search_menu`（F3） | 已做（2026-12-05，见 9.22：原有的搜索窗口加了 F3、菜单里的命令和快捷键） |
-| 自定义快捷键 | FreeCAD `Std_DlgCustomize` | 独立的一块功能 |
-| 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 与 CAD 的用法距离较远，或已有径向菜单 |
+| 自定义快捷键 | FreeCAD `Std_DlgCustomize` | 已做（2026-12-05，见 9.24：主窗口的快捷键；三维视图自己的键不能改） |
+| 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 已做（2026-12-05，见 9.23） |
 
 实现：`CadCameraMoves.Roll/Pan`、`CadViewRequest.Roll/Pan/Capture/Restore`、`CadDocumentViewModel.RollView/PanView/StoreWorkingView/RecallWorkingView/InvertBodySelection`、主窗口命令 `RollView`、`OppositeView`、`StoreView`、`RecallView`、`InvertSelection`（`MainWindowViewTurns.cs`）；视口宿主把 `Shift+←/→`、`End`、`Shift+End` 转给面板（`IsViewTurnKey`）；`KeyedTransformFollowed` 事件带上修饰键。
 
@@ -1074,3 +1074,64 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口（隐藏桌面，真实主窗口）：`TheViewTakesTheWholeWindowAndThePanelsComeBackAsTheyWere`（F11 经视图面板进入：功能区不可见、打开的面板为零、六个侧边按钮都不可见、视图宽度到窗口内容宽度差 12 px 以内、高度明显变大；布局文件内容不变；期间开始长方体工具属性面板出现；Ctrl+Space 恢复后打开的面板集合和视图尺寸与之前相同；状态栏按钮同样可进出；最大化时重置布局先恢复）；`TheWindowTakesTheWholeScreenAndGoesBackToWhatItWas`（Alt+F11 后窗口尺寸不小于主屏幕、四个标题栏属性为假；与 F11 叠加和分别退出；从最大化窗口进出全屏后仍是最大化且有标题栏）；`F3SearchesTheCommandsOfTheRibbonItsMenusTheFileMenuAndTheStatusBar`（宿主转发的键的判定；列表里每条命令唯一；新建 Ctrl+N、最大化视图 F11、全屏 Alt+F11；阴影/地面/顶部光源在列；文件菜单的“应用程序设置”和状态栏的悬停高亮在列；窗口键 Ctrl+B、Ctrl+1；F3 打开后输入“显示地面”只剩一条，Enter 执行并关闭，地面开关确实变了；功能区按钮打开同一个窗口，F3 把它关掉）；`TheViewTabAndTheViewKeysZoomTurnSwitchTheProjectionAndTakeAPicture` 补了一段（导出的 PDF 一页 A4 横向、图片宽高等于视口像素；交给打印的图片左上角是白色而普通截图不是；作业名是文档名；取消、打印机抛异常、PDF 路径是文件夹时视口都还在；之后再截图背景与之前相同、视图立方体回来；打印页上图片在可打印区域内等比最大且居中，打印机不报可打印区域时留边）。
 
 验证（Debug，构建目录 `viewer-rest-20261204`，三个测试项目各 0 警告 0 错误）：单元 1249、UI 438 全过；窗口全量 139 全过是在加打印/PDF 之前的构建上跑的（`window-full-screen-modes.log`），加了之后只重跑了受影响的 9 项（视图命令、功能区、绑定检查），全过。集成测试和 Release 构建没有在这一提交上跑。没有在用户的真实界面里试过：全屏在真实多显示器、任务栏自动隐藏下的表现没有看；系统打印对话框和真实打印机没有走过（测试里换成了替身），PDF 只核对了结构，没有用阅读器打开看。
+
+### 9.23 2026-12-05 套索和圆形选择、径向菜单切换显示模式、行走导航（用户：“没做的去做完”，9.18 表里的最后一项）
+
+| 项目 | 出处 | 现在 |
+|---|---|---|
+| 套索选择 | Blender `view3d.select_lasso` | L 键或“开始”选项卡“套索选择”：按住左键画一圈，松开后完全在圈内的实体被选中；Shift 加选、Ctrl 切换、Alt 减选（与单击和框选相同）。画完一次即结束；只点一下不算，继续待命；Esc 或 Enter 取消。 |
+| 圆形选择 | Blender `view3d.select_circle`（C） | C 键或“圆形选择”：一个圆圈跟着鼠标，按住左键拖动，圈碰到的实体立即加入选择，按住 Ctrl 拖动则从选择里去掉；滚轮改圆圈大小（6–240 px），Ctrl+滚轮照常缩放；一直有效，Esc、Enter 或再按一次 C 结束。 |
+| 径向菜单切换显示模式 | Blender Z 饼形菜单 | 径向菜单多了四个动作：着色、线框、消隐、透视（X 光）；按住 Alt 的那一页默认前四格就是它们。设置里四页都可以选这四个动作。 |
+| 行走导航 | Blender `view3d.walk`（旧版飞行键 Shift+F） | Shift+F 或“视图”选项卡“行走导航”：视图转为透视，W A S D 沿视线前后和左右移动，Q、E 下降和上升，鼠标或方向键转向，Shift 三倍速，滚轮调速度；Enter 或单击保留当前视图，Esc 或右键回到开始前的视图。 |
+
+**套索和圆形选择**是文档的一个状态（`CadDocumentViewModel.SelectionShape`，`CadSelectionShape` None/Lasso/Circle），像缩放窗口一样通知分屏的两个视图（`CadViewRequest.SelectShape`）；与缩放窗口互斥，开始绘制类工具时自动结束，工具绘制期间不能开始。视口端在 `OcctViewport.ShapedSelection.cs`：
+- 套索用 OCCT 的多边形选择（`NativeViewer.SelectPolygon` → `AIS_InteractiveContext::SelectPolygon`）。**实测了两件事并按实测写**：轮廓的 y 直接用客户区像素（y 取负时什么都选不到，测试里先失败过一次）；“相交也算”对不含模型顶点的小轮廓不可靠（半径 16 px 的圆压在长方体一条边上，八个位置全部选到 0 个）。所以套索只做“完全在内”。
+- 圆形选择因此不用多边形，而是把圆切成 3–9 条横向矩形（`CircleRows`），逐条用已有的“从右向左框选”相交拾取（`SelectRectangle`），结果在托管侧累加：一笔之内碰到过的实体集合并到（或 Ctrl 时减出）这一笔开始时的选择，集合有变化才通知文档，所以拖动过程中就能看到选中。面/边级别时用查看器自己的加选/减选，松开时统计。
+- 轮廓和圆圈的显示沿用框选矩形的那套（相机目标平面上的线框叠加层，`ShowScreenOutline`）。
+- 选择结果仍走 `PointerReleased` 原来的收尾（修饰键、面/边级别、测量等），只是把“这次手势选到了什么”换成轮廓选到的。
+- 测量、选基准、为工具选面/边这些“单击即拾取”的模式下，待命的套索/圆圈不接管左键（否则单击会被吞掉）；套索拖动时每移动 3 px 才记一个点，长笔画不会越画越慢。
+
+**径向菜单**：`CadoryxRadialAction` 末尾追加 `Shaded/Wireframe/HiddenLine/XRay`（追加在最后，已保存的数值含义不变）；Alt 页默认值改为这四个加隔离、隐藏、全部显示、适应窗口。**已保存的设置里 Alt 页如果和旧默认值一模一样，会跟随新默认值**（`CadoryxRadialMenuSettings.FormerAlt`，在 `Normalize` 里判断）；改过任何一格的页保持原样。旧的 Alt 页内容（保存、新建草图、长方体、圆柱等）在其它页都有。
+
+**行走导航**：相机数学在 `CadCameraMoves.Walk/Look`（纯函数）：前进沿视线方向（含上下分量），左右沿地面，上下沿世界 Z；转向绕眼睛，俯仰限制在 ±89°，画面保持水平；从正上方俯视开始时以画面“上”所指的方向为前。视口端 `OcctViewport.Walk.cs`：行走期间鼠标移动只转向（从行走开始后第一次看到鼠标的位置算起），滚轮只调速度，左键/右键只表示保留/放弃，不选择也不拖动。面板端用 16 ms 定时器按当前按下的键移动（`ViewportPane.WalkStep`，速度 = 开始时眼睛到目标距离的 0.4 倍每秒）；行走期间发到面板的其它按键一律不执行（否则 Shift+D 会复制、H 会隐藏）。宿主在鼠标离开视图中间一半区域时把光标放回中心（`KeepWalkCursorInside`；放回后仍在路上的、来自旧位置的移动不算转向），视图失去键盘焦点时行走就地结束；开始绘制类工具时也结束；用右键放弃行走时松开右键不再弹出右键菜单。保留时如果开始前是平行投影，文档和功能区的投影开关改为透视。
+
+没有做的 / 已知限制：
+- 套索不能自相交（OCCT 的限制，画成 8 字形结果不可预期）；没有“相交也选”的套索。
+- 圆形选择是矩形条近似，圆的上下边缘处比真圆略窄或略宽 1–2 px；每次鼠标移动做 3–9 次拾取，很大的装配里是否卡顿没有测。
+- 面/边级别下的套索和圆形选择只按代码路径写了，**没有测试**。
+- 行走没有碰撞和重力，可以穿过模型；光标放回中心、失去焦点时结束这两条在隐藏桌面里测不到（没有可用的光标和焦点切换），**没有测试**；真实键盘下的手感（速度、灵敏度 0.2°/px）没有人试过。
+- 径向菜单的四个新动作只通过 `ExecuteRadialAction` 测了执行，没有用按住 Alt + ` 的真实手势测。
+
+测试（新功能，没有修复前的对照；写明了两处先失败后按实测改的地方）：
+- 集成 `ShapedSelectionOutlineTests` 11 项（不需要查看器的纯函数：圆的轮廓点、圆的横带覆盖和宽度、套索抽稀以及“点一下、细条、直线不算轮廓”）。
+- 单元：`TheLassoAndTheCircleAreArmedOneAtATimeAndEndedByTheSameCommandATheZoomWindowOrATool`（命令、文档状态、发给视图的请求、状态栏文字、输入提示，包括圆形选择时滚轮提示变为“圆圈大小”和 Ctrl+滚轮缩放）；`TheAltPageChoosesTheDisplayModeAndSavedFormerDefaultsFollow`、`EveryActionHasANameOfItsOwnInEveryLanguage`（三种语言）；`TheWalkMovesAlongTheLineOfSightSidewaysOnTheGroundAndUp`、`LookingTurnsAboutTheEyeToTheRightAndUpAndNoSteeperThanTheLimit`（方向、距离、四个 90° 回到原处、俯仰上限、俯视起步、倾斜相机被摆正）、`AWalkIsBegunInAViewEndedKeptOrGivenUpAndNotBegunWhileAToolDraws`。
+- UI：`ScreenXamlTests` 新增 `TheHomeTabHasTheLassoAndTheCircleSelection`、`TheSelectionHintsNameTheirKeys`、`TheViewTabHasTheWalk`；`RibbonLayoutTests` 登记两个命令。
+- 窗口（隐藏桌面，真实视口）：`TheLassoSelectsWhatLiesInsideItAndTheCircleWhatItIsDraggedOver`（俯视三个实体；L 待命、点一下不算、绕屏幕上方的实体画一圈只选中它、只圈住一半不选、Shift 加选、无修饰键替换、Esc 结束；C 待命、圆圈跟随、滚轮改大小到上下限且不缩放、Ctrl+滚轮缩放；从空白处拖到长方体边上，没松开就已加选；一笔横穿两个实体两个都选中；Ctrl 拖过则减选；Enter 结束后滚轮恢复缩放；与缩放窗口互斥；开始长方体工具时结束且工具期间不能开始）；`TheRadialMenuChoosesTheDisplayMode`（Alt 页前四格、四个动作各自改文档显示模式和功能区开关、图标各不相同且不是空格的圆圈）；`ShiftFWalksThroughTheModelAndTheViewIsKeptOrPutBack`（Shift+F 进入并转透视；W/S/A/D/Q/E 各自的方向和按时间的距离、Shift 三倍、相反键抵消；滚轮调速到下限且不缩放；鼠标右移 100 px 转 20°、上移 50 px 抬 10°；方向键转向；光标被放回中心后来自旧位置的一次移动不转向、之后从中心算起；行走中 Shift+D、H、F、C、G、Delete 都不执行；Esc 回到开始前的相机和平行投影；Enter 保留并把文档改成透视；左键保留且不选中、右键放弃；定时器自己走、结束后不再动；开始工具时结束）。
+
+验证（Debug，构建目录 `viewer-rest-20261204`）：这一节的代码上窗口全量 142 全过（`window-full-select-walk.log`，9 分 11 秒）；与 9.24 一起的最终验证见 9.24 末尾。
+
+### 9.24 2026-12-05 自定义快捷键（用户：“没做的去做完”，9.18 表里的“自定义快捷键”）
+
+出处：FreeCAD `Std_DlgCustomize` 的键盘页。现在：设置里多了“快捷键”一页，列出主窗口的 29 个快捷键（新建、打开、保存、撤销/重做、命令行、AI 助手、全选/反选、上一个/下一个选择、复制/粘贴实体、七个标准视图、框选缩放、最大化视图、全屏、打印视图、搜索命令；有两组按键的命令占两行），每行可以改按键、恢复默认或去掉按键。应用后立即生效并保存，下次启动沿用。
+
+- **表是唯一的清单**：`WindowShortcuts.All`（`Cadoryx.ViewModels.Services/Platform/Settings/WindowShortcuts.cs`）有每个快捷键的标识、命令名和参数、名称的资源键、默认按键。主窗口 XAML 里的 `KeyBinding` 仍然留着作为默认值的可读写法，UI 测试 `TheTableOfTheShortcutsHasTheKeysTheWindowsXamlBinds` 保证两边逐条相同；运行时窗口的键绑定由表加用户设置生成（`WindowShortcutBindings.Apply`，启动时和每次应用设置时），XAML 里声明的那批在第一次生成时被替换。
+- **保存的内容**：`CadoryxApplicationSettings.Shortcuts`（标识 → 按键文本；空文本表示去掉按键；与默认相同的不保存）。读入时丢掉不存在的标识、不是组合键的文本和窗口不能用的组合。
+- **窗口能用的组合键**（`ShortcutText.IsAllowed`）：必须带 Ctrl 或 Alt，或者是功能键。单独的字母、数字和带 Shift 的字母是打字和三维视图自己的键，不接受；F1、F10、Alt+F4、Alt+字母/数字（菜单）、Ctrl+Alt+字母（部分键盘用来输入字符）不接受。两个快捷键不能用同一组键：两行同时标红，不应用。
+- **设置页**（`ShortcutsSettingsView`）：在输入框里直接按键就填入该组合（Delete/Backspace 去掉按键；Tab、Esc、Enter 保持对话框原有作用；单独的字母留给文本框打字），也可以手打 `Ctrl+Shift+K`。
+- **三维视图里同样有效**：窗口每次生成绑定后把这些键告诉视口宿主（`OcctViewportHost.WindowKeys`），宿主把它们转给窗口；功能键按住只触发一次，Ctrl+Z 这类按住仍然重复。
+- **显示跟着变**：功能区按钮提示里的按键、“文件”菜单的按键文字、命令搜索里的按键都按当前绑定重写（`WindowShortcutBindings.ShowKeys`）；去掉按键的命令不再显示按键。三维视图自己的键（如“行走导航 Shift+F”“套索 L”）的提示不动。
+- 停靠库给面板加的键（命令行面板的 Ctrl+`）是它自己加到窗口上的绑定，重绑时不动（第一次实现把窗口上所有键绑定都删了，窗口测试数出多一条才发现，已改成只替换自己生成的）。
+
+没有做的 / 已知限制：
+- 三维视图自己的按键（小键盘视图、G/R/H、1–4 显示模式、C/L、Shift+F 等）和径向菜单的触发键不能改；它们写在视口面板和宿主里，不在表里。
+- 没有检查与这些视图按键、与停靠库面板键的冲突（因为允许的组合都带 Ctrl/Alt 或是功能键，和视图的单键不会重；Ctrl+小键盘 4/6/8/2 是视图的，表里选不到小键盘键）。
+- 能用的键名只有字母、数字、F1–F12 和 14 个命名键（空格、回车、方向键等）；标点键里只有 `` ` ``。
+- 提示文字里写死按键的地方没有跟着改：状态栏提示（如“按 F11 恢复功能区和面板”）、各命令的长提示（“（Ctrl+P）”）仍是默认按键。
+- 没有导入/导出快捷键方案，没有按键方案预设。
+
+测试：
+- 单元 `WindowShortcutsTests` 53 项：组合键文本的读写（顺序、大小写、规范写法）、13 种不是组合键的文本、26 个允许/不允许的例子、表的自洽（标识唯一、默认键可解析且互不重复、第二组与第一组同命令、三种语言都有名称和本页文字）、用户设置的解析与三类问题（无效、不允许、重复，含“去掉一个就不冲突”）、设置读入时的清理与复制/序列化、设置页视图模型（行的名称/当前键/默认键、冲突时两行同时报错且不应用并切到本页、恢复、去掉、应用后只保存与默认不同的、全部重置）。
+- UI `ShortcutXamlTests` 2 项（表与 XAML 逐条相同且窗口按表绑定；设置页的结构、数据上下文、输入框、按钮和提示）；新视图已登记进 `EditorBindingTests`（绑定路径全部解析）。
+- 窗口 `TheUsersShortcutsAreBoundPassedOnByTheViewAndShown`（真实主窗口，启动前已保存三条设置）：启动时的绑定（用户的键替换默认、去掉按键的没有绑定、同命令第二组不变、文本安全手势还在）；视图转发 F6 和 Ctrl+Shift+W、F11 不再起作用、按住功能键只触发一次的判定；功能区提示、文件菜单、命令搜索里的按键；打开真实的设置对话框进入“快捷键”页，29 行都画出来；按键填入、冲突时两行出现错误文字且不能应用；去掉“新建”的键、恢复框选缩放后应用：窗口重绑、视图转发集合更新、提示更新、Ctrl+N 不再新建文档、设置里保存的正是这三条。
+
+验证（9.23 和 9.24 一起，Debug，构建目录 `viewer-rest-20261204`，各测试项目 0 警告 0 错误；Release 构建 `Cadoryx.wpf` 0 警告 0 错误）：单元 1310、UI 448 全过；窗口全量 143 全过（`window-full-shortcuts.log`，8 分 16 秒），之后又改了四处小的（套索抽点、行走光标放回后的旧移动、拾取模式下不接管单击、右键放弃行走不弹菜单），只重跑了受影响的 4 项窗口测试，全过；集成的 11 项轮廓测试通过，分批全量集成在提交之后运行，结果见 9.25。没有在用户的真实界面里试过任何一项：套索/圆形选择的手感、行走的速度和灵敏度、设置页里真实按键的填入（测试里是直接把按键交给同一个函数）都没有人用过。

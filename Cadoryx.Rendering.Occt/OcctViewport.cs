@@ -973,7 +973,9 @@ public sealed partial class OcctViewport : ICadViewport
     public void PointerMoved(int x,int y,int buttons,int modifiers)
     {
         lastX=x;lastY=y;
+        if(walking){WalkPointerMoved(x,y);return;}
         if(zoomWindowDrag){UpdateZoomRectangle(x,y);return;}
+        if(shapeDrag){MoveShapedSelection(x,y);return;}
         if(markupDrag){MoveMarkup(x,y);return;}
         if(IsKeyedTransform){FollowKeyedTransform(x,y,modifiers);return;}
         if(sectionDrag is not null){MoveReviewSection(x,y);return;}
@@ -987,17 +989,22 @@ public sealed partial class OcctViewport : ICadViewport
         if(!zoomed&&(highlightWhileHover||navigationButtons!=0))
             viewer.Input.PointerMoved(x,y,navigationButtons,(ViewerModifierKeys)modifiers);
         if(navigationButtons!=0||zoomed){RefreshHandlesForCamera();CacheGraphicsState();}
-        UpdateSelectionRectangle(x,y,buttons);
+        // The selection circle follows the mouse while no button is down, in place of the rectangle.
+        if(selectionShape!=CadSelectionShape.Circle)UpdateSelectionRectangle(x,y,buttons);
+        else if(buttons==0)ShowScreenOutline(CircleOutline(x,y,circleRadius),CircleColor);
+        else if(ClearSelectionRectangle())viewer.Redraw();
         UpdateCubeHover(x,y);
         if(UsesMeasurementBinding&&buttons==0&&!cubeHovered)UpdateMeasurementHover(x,y);
         else if(MeasurementHoverPoint is not null){ClearMeasurementHover();viewer.Redraw();}
     }
     public void PointerPressed(int button,int x,int y,int modifiers)
     {
+        // During a walk the left button keeps the view and the right one gives it up; nothing is pressed, selected or dragged.
+        if(walking){lastX=x;lastY=y;if(button==0)WalkFinished?.Invoke(this,true);else if(button==2)WalkFinished?.Invoke(this,false);return;}
         NavigationStarted?.Invoke(this,EventArgs.Empty);
         if(ClearSelectionRectangle())viewer.Redraw();
         lastX=x;lastY=y;pressedButtons|=1<<button;
-        if(zoomWindowDrag||markupDrag)return; // Another button pressed while the zoom window or a mark is dragged does nothing.
+        if(zoomWindowDrag||markupDrag||shapeDrag)return; // Another button pressed while the zoom window, a mark, a lasso or the circle is dragged does nothing.
         // During a keyed move or turn the left button confirms it; the buttons do nothing else until it is over.
         if(IsKeyedTransform){keyedButtons|=1<<button;if(button==0)KeyedTransformClicked?.Invoke(this,EventArgs.Empty);return;}
         selectionDragAllowed=button==0&&pressedButtons==1;
@@ -1006,6 +1013,10 @@ public sealed partial class OcctViewport : ICadViewport
         // An armed zoom window takes the left drag before the handles, the tools and the selection do.
         if(button==0&&zoomWindow&&pressedButtons==1)
         {zoomWindowDrag=true;pressX=x;pressY=y;selectionClick=false;return;}
+        // An armed lasso or circle takes the left drag likewise, but not from a mode that picks with the click (measuring, a datum, a
+        // face or an edge for a tool): there the click is that mode's.
+        if(button==0&&selectionShape!=CadSelectionShape.None&&pressedButtons==1&&!constructing&&!reviewMeasurementInteraction&&assemblyDatumSelection is null&&selectionKind is null)
+        {StartShapedSelection(x,y,modifiers);return;}
         // A markup tool draws with the left button, likewise before the handles, the tools and the selection.
         if(button==0&&pressedButtons==1&&TryStartMarkup(x,y))return;
         if(button==0&&reviewSectionInteraction&&modifiers==0&&TryStartReviewSection(x,y))
@@ -1023,7 +1034,7 @@ public sealed partial class OcctViewport : ICadViewport
     public void PointerReleased(int button,int x,int y,int modifiers)
     {
         if((pressedButtons&(1<<button))==0)return; // Late release after capture loss must not clear model selection.
-        bool rectangleSelection=button==0&&selectionDragAllowed&&pressedButtons==1&&!constructing&&!cubeClick&&!selectionClick&&
+        bool rectangleSelection=button==0&&selectionDragAllowed&&pressedButtons==1&&!constructing&&!cubeClick&&!selectionClick&&!shapeDrag&&
             Math.Abs(x-pressX)>2&&Math.Abs(y-pressY)>2;
         if(button==0)selectionDragAllowed=false;
         if(ClearSelectionRectangle())viewer.Redraw();
@@ -1055,16 +1066,25 @@ public sealed partial class OcctViewport : ICadViewport
             selectionClick=false;return;
         }
         if(constructing&&button==0){ConstructionPointer?.Invoke(this,(x,y,true));return;}
-        IReadOnlyList<ViewerPresentation> selected=[];
-        if(button==0)selected=viewer.Input.PointerReleased(ViewerPointerButton.Left,x,y);
-        else EndNavigation(button,x,y);
-        if(rectangleSelection)selected=viewer.SelectRectangle(pressX,pressY,x,y);
+        IReadOnlyList<ViewerPresentation> selected=[];bool shaped=false;
+        // A lasso or a circle stroke ends: what it surrounds or touches is the selection of this gesture.
+        if(button==0&&shapeDrag)
+        {
+            if(FinishShapedSelection(x,y,ref modifiers) is not {} outlined){SuppressHover();return;}
+            selected=outlined;shaped=true;
+        }
+        else
+        {
+            if(button==0)selected=viewer.Input.PointerReleased(ViewerPointerButton.Left,x,y);
+            else EndNavigation(button,x,y);
+            if(rectangleSelection)selected=viewer.SelectRectangle(pressX,pressY,x,y);
+        }
         SuppressHover();
         RefreshWorkGridScale();
         RefreshHandlesForCamera();CacheGraphicsState();
-        bool selectionGesture=button==0&&(selectionClick||rectangleSelection);selectionClick=false;
+        bool selectionGesture=button==0&&(selectionClick||rectangleSelection||shaped);selectionClick=false;
         if(!selectionGesture)return;
-        if(!rectangleSelection&&!reviewMeasurementInteraction&&TryPickControlPoint(x,y))return;
+        if(!rectangleSelection&&!shaped&&!reviewMeasurementInteraction&&TryPickControlPoint(x,y))return;
         if(reviewMeasurementInteraction)
         {
             if(pointMeasurementMode==ViewportMeasurementMode.Geometry){PickMeasurementGeometry(selected);return;}
@@ -1171,7 +1191,7 @@ public sealed partial class OcctViewport : ICadViewport
         if(!(keepKeyedTransform&&IsKeyedTransform))FinishOccurrenceHandle(false);
         FinishSolidHandle(false);
         var released=(pressedButtons&4)!=0?ViewerPointerButton.Right:ViewerPointerButton.Middle;
-        pressedButtons=0;keyedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;navigation=null;CancelMarkupDrag();
+        pressedButtons=0;keyedButtons=0;selectionClick=false;selectionDragAllowed=false;cubeClick=false;zoomWindowDrag=false;shapeDrag=false;lasso.Clear();strokeHit.Clear();navigation=null;CancelMarkupDrag();
         // preview.26 clears any pressed button on release. Neither navigation button selects.
         viewer.Input.PointerReleased(released,lastX,lastY);
         if(rectangleShown)viewer.Redraw();
@@ -1179,6 +1199,10 @@ public sealed partial class OcctViewport : ICadViewport
     public void ClearSelection()=>viewer.ClearSelection();
     public void MouseWheel(int delta,int x,int y,int modifiers)
     {
+        // During a walk the wheel sets its speed.
+        if(walking){WalkSpeedFactor=Math.Clamp(WalkSpeedFactor*Math.Pow(1.25,Math.Sign(delta)),MinWalkSpeedFactor,MaxWalkSpeedFactor);return;}
+        // With the selection circle armed the wheel alone changes its size (Blender's circle select); with a modifier key it zooms as ever.
+        if(selectionShape==CadSelectionShape.Circle&&modifiers==0&&!shapeDrag){lastX=x;lastY=y;ResizeSelectionCircle(Math.Sign(delta));return;}
         NavigationStarted?.Invoke(this,EventArgs.Empty);
         CancelSelectionRectangleGesture();
         viewer.Input.MouseWheel(delta,x,y,(ViewerModifierKeys)modifiers);

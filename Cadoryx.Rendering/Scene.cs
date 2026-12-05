@@ -43,6 +43,8 @@ public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom, 
 /// </summary>
 public enum CadDisplayMode { Shaded, Wireframe, XRay, HiddenLine }
 public enum CadSelectionLevel { Entity, Face, Edge }
+/// <summary>The outline the next selection is drawn with (2026-12-05, as Blender's lasso and circle select): none is the click and the dragged rectangle.</summary>
+public enum CadSelectionShape { None, Lasso, Circle }
 public sealed record ViewportCapabilities(bool WpfOverlay,bool SubshapeSelection,bool SnapshotCapture);
 public interface ICadViewport : IDisposable
 {

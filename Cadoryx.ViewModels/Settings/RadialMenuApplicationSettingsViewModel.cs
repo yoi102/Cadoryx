@@ -65,6 +65,10 @@ public partial class RadialMenuApplicationSettingsViewModel : ApplicationSetting
             CadoryxRadialAction.NewSketch => "NewSketch",
             CadoryxRadialAction.Box => "Box",
             CadoryxRadialAction.Cylinder => "Cylinder",
+            CadoryxRadialAction.Shaded => "Shaded",
+            CadoryxRadialAction.Wireframe => "Wireframe",
+            CadoryxRadialAction.HiddenLine => "HiddenLine",
+            CadoryxRadialAction.XRay => "XRay",
             _ => "RadialEmpty"
         };
         return Strings.ResourceManager.GetString(key, System.Globalization.CultureInfo.CurrentUICulture) ?? action.ToString();

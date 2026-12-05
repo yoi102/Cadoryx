@@ -98,6 +98,61 @@ public static class CadCameraMoves
         return camera with{Eye=camera.Eye+shift,Target=camera.Target+shift};
     }
 
+    /// <summary>The steepest the line of sight may be while walking, in degrees from level.</summary>
+    public const double WalkPitchLimit=89;
+
+    // The direction the camera faces along the ground (unit, in the world's XY plane), and how steeply it looks up, in degrees.
+    // Looking straight down or up the picture's upright gives the facing: what is "up" on the screen is ahead on the ground.
+    private static (Vector3d Heading,double Elevation) Facing(CadCamera camera)
+    {
+        var sight=(camera.Target-camera.Eye).Normalized();
+        var heading=new Vector3d(sight.X,sight.Y,0);
+        if(heading.Length<1e-6)
+        {
+            var up=new Vector3d(camera.Up.X,camera.Up.Y,0);
+            heading=up.Length<1e-9?new Vector3d(0,1,0):sight.Z<0?up:up*-1;
+        }
+        return(heading.Normalized(),Math.Asin(Math.Clamp(sight.Z,-1,1))*180/Math.PI);
+    }
+
+    /// <summary>
+    /// Turns the line of sight about the eye (2026-12-05, Blender's walk navigation): <paramref name="yawDegrees"/> to the
+    /// right about the vertical (world Z) and <paramref name="pitchDegrees"/> upwards, no steeper than
+    /// <see cref="WalkPitchLimit"/>. The eye stays, the target keeps its distance, and the picture stands level.
+    /// </summary>
+    public static CadCamera Look(CadCamera camera,double yawDegrees,double pitchDegrees)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if(!double.IsFinite(yawDegrees)||!double.IsFinite(pitchDegrees))throw new ArgumentOutOfRangeException(nameof(yawDegrees));
+        double distance=(camera.Target-camera.Eye).Length;
+        if(distance<=0)return camera;
+        var (heading,elevation)=Facing(camera);
+        // To the right is clockwise seen from above.
+        heading=Rotate(heading,Vector3d.UnitZ,-yawDegrees).Normalized();
+        elevation=Math.Clamp(elevation+pitchDegrees,-WalkPitchLimit,WalkPitchLimit);
+        double radians=elevation*Math.PI/180;
+        var sight=heading*Math.Cos(radians)+Vector3d.UnitZ*Math.Sin(radians);
+        var right=sight.Cross(Vector3d.UnitZ).Normalized();
+        return camera with{Target=camera.Eye+sight*distance,Up=right.Cross(sight).Normalized()};
+    }
+
+    /// <summary>
+    /// Moves the eye and the target together (Blender's walk navigation): <paramref name="forward"/> along the line of
+    /// sight, <paramref name="right"/> sideways along the ground and <paramref name="up"/> along the world's Z, in millimetres.
+    /// The direction of sight stays.
+    /// </summary>
+    public static CadCamera Walk(CadCamera camera,double forward,double right,double up)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        if(!double.IsFinite(forward)||!double.IsFinite(right)||!double.IsFinite(up))throw new ArgumentOutOfRangeException(nameof(forward));
+        var sight=camera.Target-camera.Eye;
+        if(sight.Length<=0||forward==0&&right==0&&up==0)return camera;
+        var (heading,_)=Facing(camera);
+        var sideways=heading.Cross(Vector3d.UnitZ).Normalized();
+        var shift=sight.Normalized()*forward+sideways*right+Vector3d.UnitZ*up;
+        return camera with{Eye=camera.Eye+shift,Target=camera.Target+shift};
+    }
+
     /// <summary>
     /// Looks straight at a plane (2026-12-04, FreeCAD's "Align to selection", the "Normal to" of other CAD programs): the point
     /// comes to the view's centre and the eye onto the plane's normal through it, on the side it is on now and as far away as

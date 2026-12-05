@@ -47,7 +47,10 @@ public sealed class CadoryxRadialActionIcon : ContentControl
             CadoryxRadialAction.Save => "ContentSaveOutline", CadoryxRadialAction.Isolate => "EyeOutline",
             CadoryxRadialAction.Hide => "EyeOffOutline", CadoryxRadialAction.ShowAll => "EyeCheckOutline",
             CadoryxRadialAction.NewSketch => "PencilOutline", CadoryxRadialAction.Box => "Cube",
-            CadoryxRadialAction.Cylinder => "Cylinder", _ => "CircleOutline"
+            CadoryxRadialAction.Cylinder => "Cylinder",
+            // The display modes have the ribbon's icons; hidden line gets one of its own here, the ribbon's being the axonometric view's.
+            CadoryxRadialAction.Shaded => "BoxShadow", CadoryxRadialAction.Wireframe => "CubeUnfolded",
+            CadoryxRadialAction.HiddenLine => "VectorSquare", CadoryxRadialAction.XRay => "CubeScan", _ => "CircleOutline"
         };
         return Enum.TryParse<PackIconKind>(name, out var kind) ? kind : PackIconKind.CircleOutline;
     }

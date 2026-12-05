@@ -90,8 +90,8 @@ public sealed class KeyboardConventionTests
         foreach(var button in hinted)
         {
             var gesture=(string)button.Attribute(hint)!;
-            // The search of the commands is the window's own: its button has no command, and its key is bound in the window's code (2026-12-05).
-            if(button.Attribute("Command") is null){Assert.Equal("F3",gesture);Assert.Contains("Key.F3,System.Windows.Input.ModifierKeys.None",File.ReadAllText(WpfPath("MainWindow.xaml.cs")));continue;}
+            // The search of the commands is the window's own: its button has no command, and its key is in the table of the shortcuts (2026-12-05).
+            if(button.Attribute("Command") is null){Assert.Equal("F3",gesture);Assert.Contains(Cadoryx.ViewModels.Services.Platform.Settings.WindowShortcuts.All,s=>s.Command=="SearchCommands"&&s.DefaultKeys=="F3");continue;}
             var command=(string)button.Attribute("Command")!;
             if(viewport.TryGetValue(gesture,out var own)){Assert.Equal(own,(command,(string?)button.Attribute("CommandParameter")));continue;}
             Assert.Contains((command,(string?)button.Attribute("CommandParameter"),gesture.Replace("Ctrl+1","Ctrl+D1").Replace("Ctrl+2","Ctrl+D2")

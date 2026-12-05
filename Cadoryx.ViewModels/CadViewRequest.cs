@@ -43,4 +43,11 @@ public abstract record CadViewRequest
     /// the printer the page went to; null when the user gave up in the printer dialog.
     /// </summary>
     public sealed record Print(string Title):CadViewRequest {public bool Done {get;set;} public string? Printer {get;set;} public Exception? Error {get;set;}}
+    /// <summary>Arm the lasso or the circle for the next selection in every view, or (None) end it (2026-12-05).</summary>
+    public sealed record SelectShape(Cadoryx.Rendering.CadSelectionShape Shape):CadViewRequest;
+    /// <summary>
+    /// Begin a walk through the model in the view used last, or end it: kept where it is, or given up and the view put back
+    /// (2026-12-05). The view that began it sets <see cref="Done"/>.
+    /// </summary>
+    public sealed record Walk(bool Active,bool Keep):CadViewRequest {public bool Done {get;set;}}
 }

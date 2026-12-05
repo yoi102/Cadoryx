@@ -24,7 +24,8 @@ public partial class ApplicationSettingsViewModel : ObservableObject
         Viewport = new ViewportApplicationSettingsViewModel(workingCopy.Viewport);
         Interaction = new InteractionApplicationSettingsViewModel(workingCopy.Interaction);
         RadialMenu = new RadialMenuApplicationSettingsViewModel(workingCopy.RadialMenu);
-        Sections = [General, Viewport, Interaction, RadialMenu];
+        Shortcuts = new ShortcutsApplicationSettingsViewModel(workingCopy.Shortcuts);
+        Sections = [General, Viewport, Interaction, RadialMenu, Shortcuts];
         SelectedSection = Sections[0];
     }
 
@@ -32,6 +33,7 @@ public partial class ApplicationSettingsViewModel : ObservableObject
     public ViewportApplicationSettingsViewModel Viewport { get; }
     public InteractionApplicationSettingsViewModel Interaction { get; }
     public RadialMenuApplicationSettingsViewModel RadialMenu { get; }
+    public ShortcutsApplicationSettingsViewModel Shortcuts { get; }
     public IReadOnlyList<ApplicationSettingsSectionViewModel> Sections { get; }
 
     [ObservableProperty]

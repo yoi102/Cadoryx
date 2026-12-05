@@ -77,7 +77,7 @@ public partial class CadDocumentViewModel
             InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;ClearViewportSketch();constructionStage=0;
             if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
             var plane=WorkPlaneSettings;viewportSketchPlane=new RigidTransform3d(plane.Origin,plane.Rotation);
-            ToolKind=ViewportSketchKind;IsViewportConstructing=true;
+            ToolKind=ViewportSketchKind;EndSelectionShape();EndWalk(true);IsViewportConstructing=true;
         }
         string? dropped=CommitPendingSpline();
         viewportSketchPending.Clear();viewportSketchSplineTangent=false;viewportSketchShape=chosen;

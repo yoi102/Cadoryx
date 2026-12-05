@@ -5741,4 +5741,40 @@
   <data name="ViewPdfSavedFormat" xml:space="preserve"><value>视图已保存为 PDF：{0}</value></data>
   <data name="ViewPrintedFormat" xml:space="preserve"><value>视图已发送到打印机：{0}</value></data>
   <data name="ViewPrintCanceled" xml:space="preserve"><value>已取消打印。</value></data>
+  <data name="LassoSelect" xml:space="preserve"><value>套索选择</value></data>
+  <data name="LassoSelectHint" xml:space="preserve"><value>按住左键画一圈：完全在圈内的被选中。Shift 加选、Ctrl 切换、Alt 减选；Esc 取消（L）</value></data>
+  <data name="CircleSelect" xml:space="preserve"><value>圆形选择</value></data>
+  <data name="CircleSelectHint" xml:space="preserve"><value>按住左键拖动圆圈：碰到的都被选中，按住 Ctrl 则从选择中去掉。滚轮改变圆圈大小；Esc 或 Enter 结束（C）</value></data>
+  <data name="LassoSelectStatus" xml:space="preserve"><value>套索选择：按住左键画一圈。Esc 取消。</value></data>
+  <data name="CircleSelectStatus" xml:space="preserve"><value>圆形选择：按住左键拖动，Ctrl 减选，滚轮改大小。Esc 或 Enter 结束。</value></data>
+  <data name="ShapeSelectEnded" xml:space="preserve"><value>已结束套索/圆形选择。</value></data>
+  <data name="ShapeSelectUnavailable" xml:space="preserve"><value>请先结束当前工具，再用套索或圆形选择。</value></data>
+  <data name="HintLassoSelect" xml:space="preserve"><value>套索</value></data>
+  <data name="HintCircleSelect" xml:space="preserve"><value>选择</value></data>
+  <data name="HintCircleRemove" xml:space="preserve"><value>减选</value></data>
+  <data name="HintCircleSize" xml:space="preserve"><value>圆圈大小</value></data>
+  <data name="WalkView" xml:space="preserve"><value>行走导航</value></data>
+  <data name="WalkViewHint" xml:space="preserve"><value>在模型里走动：W A S D 移动，Q、E 下降和上升，鼠标或方向键转向，Shift 加速，滚轮调速度。Enter 或单击保留视图，Esc 或右键回到原来的视图（Shift+F）</value></data>
+  <data name="WalkViewStatus" xml:space="preserve"><value>行走导航：W A S D 移动，Q/E 下降/上升，鼠标转向，Shift 加速，滚轮调速度。Enter 保留，Esc 返回。</value></data>
+  <data name="WalkViewKept" xml:space="preserve"><value>已结束行走导航，视图保留在当前位置。</value></data>
+  <data name="WalkViewCanceled" xml:space="preserve"><value>已取消行走导航，视图回到原来的位置。</value></data>
+  <data name="WalkViewUnavailable" xml:space="preserve"><value>请先结束当前工具，再使用行走导航。</value></data>
+  <data name="HintWalkMove" xml:space="preserve"><value>移动</value></data>
+  <data name="HintWalkUpDown" xml:space="preserve"><value>下降/上升</value></data>
+  <data name="HintWalkTurn" xml:space="preserve"><value>转向</value></data>
+  <data name="HintWalkFaster" xml:space="preserve"><value>加速</value></data>
+  <data name="HintWalkSpeed" xml:space="preserve"><value>速度</value></data>
+  <data name="HintWalkKeep" xml:space="preserve"><value>保留视图</value></data>
+  <data name="HintMouse" xml:space="preserve"><value>鼠标</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>快捷键</value></data>
+  <data name="ShortcutsHint" xml:space="preserve"><value>点一下输入框后直接按键，或输入组合键（例如 Ctrl+Shift+K）。组合键需要带 Ctrl 或 Alt，或者是功能键。按 Delete 或 Backspace 去掉快捷键。三维视图自己的按键（小键盘、G、R、H 等）不在此列，不能修改。</value></data>
+  <data name="ShortcutCommand" xml:space="preserve"><value>命令</value></data>
+  <data name="ShortcutKeys" xml:space="preserve"><value>按键</value></data>
+  <data name="ShortcutDefault" xml:space="preserve"><value>默认</value></data>
+  <data name="ShortcutReset" xml:space="preserve"><value>恢复默认按键</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>去掉快捷键</value></data>
+  <data name="ShortcutSecond" xml:space="preserve"><value>（第二组）</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>不是有效的组合键</value></data>
+  <data name="ShortcutNotAllowed" xml:space="preserve"><value>需要带 Ctrl 或 Alt，或者是功能键</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>与另一个命令的按键重复</value></data>
 </root>

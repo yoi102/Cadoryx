@@ -84,6 +84,7 @@ public sealed partial class EditorBindingTests
         {"Settings/ApplicationSettingsWindow",typeof(Cadoryx.ViewModels.Settings.ApplicationSettingsViewModel)},
         {"Settings/DocumentSettingsWindow",typeof(Cadoryx.ViewModels.Settings.DocumentSettingsViewModel)},
         {"Settings/RadialMenuSettingsView",typeof(Cadoryx.ViewModels.Settings.RadialMenuApplicationSettingsViewModel)},
+        {"Settings/ShortcutsSettingsView",typeof(Cadoryx.ViewModels.Settings.ShortcutsApplicationSettingsViewModel)},
         {"Dialogs/DocumentResourcesDialog",typeof(DocumentResourcesViewModel)},
         {"Dialogs/MaterialAppearanceEditor",typeof(DocumentResourcesViewModel)},
         {"Dialogs/RecoveryDialog",typeof(RecoveryCenterViewModel)},

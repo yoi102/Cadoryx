@@ -84,6 +84,29 @@ public sealed partial class NativeViewer
     }
 
     /// <summary>
+    /// Selection by a closed outline of client pixels (2026-12-05, for the lasso): what lies wholly inside is selected. The
+    /// outline must not cross itself. The pixels are given as they are, y downwards (measured: an outline with y negated, as
+    /// OCCT's own view controller is said to pass it, selects nothing here).
+    /// </summary>
+    public IReadOnlyList<ViewerPresentation> SelectPolygon(IReadOnlyList<(int X, int Y)> outline,
+        ViewerSelectionMode mode = ViewerSelectionMode.Replace)
+    {
+        ArgumentNullException.ThrowIfNull(outline);
+        if (outline.Count < 3) throw new ArgumentException("A selection outline needs at least three points.", nameof(outline));
+        var scheme = ToScheme(mode);
+        EnsureThread();
+        using var points = new NCollection_Array1_gp_Pnt2d(1, outline.Count);
+        for (int index = 0; index < outline.Count; index++)
+        {
+            using var point = new gp_Pnt2d(outline[index].X, outline[index].Y);
+            points.SetValue(index + 1, point);
+        }
+        context.SelectPolygon(points, view, scheme);
+        context.UpdateCurrentViewer();
+        return GetSelection();
+    }
+
+    /// <summary>
     /// Every registered presentation detected under a client pixel, the nearest first and each once: what lies behind the one a
     /// click would select. The detection replaces the hover's; nothing is redrawn.
     /// </summary>

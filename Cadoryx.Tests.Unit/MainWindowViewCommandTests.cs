@@ -117,6 +117,58 @@ public sealed partial class MainWindowAttachmentFailureTests
         Assert.Throws<IOException>(()=>doc.SaveViewPdf(path));Assert.Throws<IOException>(()=>doc.PrintView());
     }
 
+    /// <summary>2026-12-05 (Blender's lasso and circle select): the outline the next selection is drawn with is the document's state; the views are asked to arm it.</summary>
+    [Fact]
+    public async Task TheLassoAndTheCircleAreArmedOneAtATimeAndEndedByTheSameCommandATheZoomWindowOrATool()
+    {
+        await using var f=new Fixture();
+        Assert.False(f.Main.SelectWithShapeCommand.CanExecute("Lasso"));
+        await New(f.Main);var doc=f.Main.ActiveDocument!;
+        Assert.True(f.Main.SelectWithShapeCommand.CanExecute("Lasso"));Assert.Equal(CadSelectionShape.None,doc.SelectionShape);
+        var asked=new List<CadSelectionShape>();var changed=new List<string>();
+        doc.ViewRequested+=(_,request)=>{if(request is CadViewRequest.SelectShape shape)asked.Add(shape.Shape);};
+        doc.PropertyChanged+=(_,e)=>changed.Add(e.PropertyName!);
+        string Left(IEnumerable<InputHint> hints)=>hints.First().Action;
+
+        // The lasso: armed in the views, told in the status bar, and the first hint says what the left drag does now.
+        f.Main.SelectWithShapeCommand.Execute("Lasso");
+        Assert.Equal(CadSelectionShape.Lasso,doc.SelectionShape);Assert.Equal(new[]{CadSelectionShape.Lasso},asked);
+        Assert.Equal(Strings.LassoSelectStatus,f.Main.StatusText);Assert.Contains(nameof(doc.SelectionShape),changed);
+        Assert.Equal(Strings.HintLassoSelect,Left(f.Main.InputHints));Assert.Contains(f.Main.InputHints,h=>h.Keys=="Esc"&&h.Action==Strings.HintCancel);
+        // The circle takes its place; its hints name Ctrl and the wheel, and the wheel alone no longer zooms.
+        f.Main.SelectWithShapeCommand.Execute("Circle");
+        Assert.Equal(CadSelectionShape.Circle,doc.SelectionShape);Assert.Equal(CadSelectionShape.Circle,asked[^1]);Assert.Equal(Strings.CircleSelectStatus,f.Main.StatusText);
+        Assert.Equal(Strings.HintCircleSelect,Left(f.Main.InputHints));
+        Assert.Contains(f.Main.InputHints,h=>h.Keys==Strings.HintWheel&&h.Action==Strings.HintCircleSize);
+        Assert.Contains(f.Main.InputHints,h=>h.Keys=="Ctrl+"+Strings.HintWheel&&h.Action==Strings.HintZoom);
+        Assert.DoesNotContain(f.Main.InputHints,h=>h.Keys==Strings.HintWheel&&h.Action==Strings.HintZoom);
+        // The same command again ends it.
+        f.Main.SelectWithShapeCommand.Execute("Circle");
+        Assert.Equal(CadSelectionShape.None,doc.SelectionShape);Assert.Equal(CadSelectionShape.None,asked[^1]);Assert.Equal(Strings.ShapeSelectEnded,f.Main.StatusText);
+        Assert.Equal(Strings.HintSelect,Left(f.Main.InputHints));
+        Assert.False(doc.EndSelectionShape());
+        // A name that is no outline does nothing.
+        int requests=asked.Count;f.Main.SelectWithShapeCommand.Execute("None");f.Main.SelectWithShapeCommand.Execute("Square");
+        Assert.Equal(requests,asked.Count);Assert.Equal(CadSelectionShape.None,doc.SelectionShape);
+
+        // The zoom window and an outline do not go together: each ends the other.
+        f.Main.SelectWithShapeCommand.Execute("Lasso");f.Main.ZoomWindowCommand.Execute(null);
+        Assert.True(doc.IsZoomWindowPending);Assert.Equal(CadSelectionShape.None,doc.SelectionShape);
+        f.Main.SelectWithShapeCommand.Execute("Circle");
+        Assert.False(doc.IsZoomWindowPending);Assert.Equal(CadSelectionShape.Circle,doc.SelectionShape);
+
+        // A tool that draws in the view has the left button: the outline ends, and none is armed while it draws.
+        await f.Main.StartToolCommand.ExecuteAsync("Box");
+        Assert.True(doc.IsViewportConstructing);Assert.Equal(CadSelectionShape.None,doc.SelectionShape);Assert.Equal(CadSelectionShape.None,asked[^1]);
+        requests=asked.Count;f.Main.SelectWithShapeCommand.Execute("Lasso");
+        Assert.Equal(CadSelectionShape.None,doc.SelectionShape);Assert.Equal(requests,asked.Count);Assert.Equal(Strings.ShapeSelectUnavailable,f.Main.StatusText);
+        doc.CancelCommand.Execute(null);
+        f.Main.SelectWithShapeCommand.Execute("Lasso");Assert.Equal(CadSelectionShape.Lasso,doc.SelectionShape);
+
+        // Each document has its own: a second document starts without one.
+        await New(f.Main);Assert.Equal(CadSelectionShape.None,f.Main.ActiveDocument!.SelectionShape);Assert.Equal(CadSelectionShape.Lasso,doc.SelectionShape);
+    }
+
     /// <summary>A new document's views start in the projection of the application settings, and the ribbon's switch shows it.</summary>
     [Theory][InlineData(CadoryxProjection.Isometric,false)][InlineData(CadoryxProjection.Orthographic,false)][InlineData(CadoryxProjection.Perspective,true)]
     public async Task ANewDocumentStartsInTheDefaultProjection(CadoryxProjection projection,bool perspective)

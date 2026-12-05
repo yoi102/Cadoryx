@@ -29,9 +29,9 @@ public sealed class ScreenXamlTests
         Assert.Contains(("Alt","F11","{Binding ToggleFullScreenCommand}"),keys);
         // No key is given twice.
         Assert.Equal(keys.Count,keys.Select(k=>(k.Item1,k.Item2)).Distinct().Count());
-        // F3 and Ctrl+Shift+P open the search; they are added in code, the search being the window's own.
-        string code=File.ReadAllText(Path("MainWindow.xaml.cs"));
-        Assert.Contains("Key.F3,System.Windows.Input.ModifierKeys.None",code);Assert.Contains("Key.P,System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift",code);
+        // F3 and Ctrl+Shift+P open the search; they are in the table of the shortcuts only, the search being the window's own command.
+        var search=Cadoryx.ViewModels.Services.Platform.Settings.WindowShortcuts.All.Where(s=>s.Command=="SearchCommands").Select(s=>s.DefaultKeys);
+        Assert.Equal(new[]{"F3","Ctrl+Shift+P"},search);
         // The status bar has a name: the search lists its commands too.
         Assert.Equal("MainStatusBar",Name(Assert.Single(window.Descendants(),e=>e.Name.LocalName=="MainStatusBarView")));
     }
@@ -76,6 +76,64 @@ public sealed class ScreenXamlTests
         {
             var data=XDocument.Load(Path(System.IO.Path.Combine("..","Cadoryx.Lang","Strings",file))).Root!.Elements("data").Single(d=>(string?)d.Attribute("name")==key);
             Assert.Contains(keys,(string)data.Element("value")!);
+        }
+    }
+
+    /// <summary>2026-12-05 (Blender's lasso and circle select): two switches beside Select all and Invert, each down while its outline is armed.</summary>
+    [Fact]
+    public void TheHomeTabHasTheLassoAndTheCircleSelection()
+    {
+        var ribbon=Xaml(System.IO.Path.Combine("Views","MainRibbonView.xaml"));
+        var column=Assert.Single(ribbon.Descendants(Presentation+"StackPanel"),p=>Name(p)=="SelectShapeColumn").Elements(Presentation+"CheckBox").ToList();
+        Assert.Equal(new[]{"LassoSelectToggle","CircleSelectToggle"},column.Select(Id));
+        Assert.All(column,c=>Assert.Equal("{Binding SelectWithShapeCommand}",(string?)c.Attribute("Command")));
+        Assert.Equal(new[]{"Lasso","Circle"},column.Select(c=>(string?)c.Attribute("CommandParameter")));
+        Assert.Equal(new[]{"L","C"},column.Select(Gesture));
+        // The switch shows the document's state and does not set it: the command does.
+        Assert.All(column,c=>
+        {
+            string check=(string)c.Attribute("IsChecked")!;
+            Assert.StartsWith("{Binding ActiveDocument.SelectionShape,Mode=OneWay,",check);Assert.Contains("ConverterParameter="+(string)c.Attribute("CommandParameter")!,check);Assert.Contains("FallbackValue=False",check);
+        });
+        Assert.Equal(new[]{"LassoSelect","CircleSelect"},column.Select(c=>((string)c.Attribute(XName.Get("AutomationProperties.Name"))!).Split('.')[^1].TrimEnd('}')));
+        Assert.Equal(new[]{"LassoSelectHint","CircleSelectHint"},column.Select(c=>((string)c.Attribute("ToolTip")!).Split('.')[^1].TrimEnd('}')));
+        // In the group of the selection commands, on the first tab.
+        Assert.Equal("HomeTab",Name(column[0].Ancestors(Presentation+"TabItem").Single()));
+        Assert.Contains(column[0].Ancestors(Presentation+"HeaderedContentControl").First().Descendants(),e=>Id(e)=="InvertSelection");
+        // The 3D view passes C and L on, and the pane runs the same command.
+        string host=File.ReadAllText(Path(System.IO.Path.Combine("Controls","OcctViewportHost.cs")));Assert.Contains("or 0x43 or 0x4C",host);
+        string pane=File.ReadAllText(Path(System.IO.Path.Combine("Views","ViewportPane.xaml.cs")));
+        Assert.Contains("case 0x43:return Run(main.SelectWithShapeCommand,\"Circle\");",pane);Assert.Contains("case 0x4C:return Run(main.SelectWithShapeCommand,\"Lasso\");",pane);
+    }
+
+    [Theory]
+    [InlineData("LassoSelectHint","（L）")][InlineData("CircleSelectHint","（C）")]
+    public void TheSelectionHintsNameTheirKeys(string key,string keys)
+    {
+        var data=XDocument.Load(Path(System.IO.Path.Combine("..","Cadoryx.Lang","Strings","Strings.zh-CN.resx"))).Root!.Elements("data").Single(d=>(string?)d.Attribute("name")==key);
+        Assert.Contains(keys,(string)data.Element("value")!);
+    }
+
+    /// <summary>2026-12-05 (Blender's walk navigation): a switch on the view tab, down while the walk lasts; Shift+F in the 3D view.</summary>
+    [Fact]
+    public void TheViewTabHasTheWalk()
+    {
+        var ribbon=Xaml(System.IO.Path.Combine("Views","MainRibbonView.xaml"));
+        var walk=Assert.Single(Assert.Single(ribbon.Descendants(Presentation+"StackPanel"),p=>Name(p)=="WalkColumn").Elements(Presentation+"CheckBox"));
+        Assert.Equal("WalkViewToggle",Id(walk));Assert.Equal("{Binding WalkViewCommand}",(string?)walk.Attribute("Command"));Assert.Equal("Shift+F",Gesture(walk));
+        Assert.Equal("{Binding ActiveDocument.IsWalking,Mode=OneWay,FallbackValue=False}",(string?)walk.Attribute("IsChecked"));
+        Assert.EndsWith("LangKeys.WalkView}}",(string)walk.Attribute(XName.Get("AutomationProperties.Name"))!);Assert.EndsWith("LangKeys.WalkViewHint}}",(string)walk.Attribute("ToolTip")!);
+        Assert.Equal("ViewTab",Name(walk.Ancestors(Presentation+"TabItem").Single()));
+        // Beside the zoom and the projection, which are about how the view is looked at too.
+        Assert.Contains(walk.Ancestors(Presentation+"HeaderedContentControl").First().Descendants(),e=>Id(e)=="PerspectiveToggle");
+        string host=File.ReadAllText(Path(System.IO.Path.Combine("Controls","OcctViewportHost.cs")));Assert.Contains("IsWalkKey(int key,int modifiers)=>modifiers==1&&key==0x46",host);
+        string pane=File.ReadAllText(Path(System.IO.Path.Combine("Views","ViewportPane.xaml.cs")));Assert.Contains("case 0x46:return Run(main.WalkViewCommand);",pane);
+        foreach(var file in new[]{"Strings.resx","Strings.zh-CN.resx","Strings.ja-JP.resx"})
+        {
+            var texts=XDocument.Load(Path(System.IO.Path.Combine("..","Cadoryx.Lang","Strings",file))).Root!.Elements("data").ToDictionary(d=>(string)d.Attribute("name")!,d=>(string)d.Element("value")!);
+            // The tooltip and the status bar name the keys of the walk.
+            foreach(var keys in new[]{"W A S D","Shift+F","Enter","Esc"})Assert.Contains(keys,texts["WalkViewHint"]);
+            foreach(var keys in new[]{"W A S D","Q/E","Enter","Esc"})Assert.Contains(keys,texts["WalkViewStatus"]);
         }
     }
 }

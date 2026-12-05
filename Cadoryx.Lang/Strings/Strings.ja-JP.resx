@@ -5741,4 +5741,40 @@
   <data name="ViewPdfSavedFormat" xml:space="preserve"><value>ビューを PDF に保存しました: {0}</value></data>
   <data name="ViewPrintedFormat" xml:space="preserve"><value>ビューをプリンターに送信しました: {0}</value></data>
   <data name="ViewPrintCanceled" xml:space="preserve"><value>印刷をキャンセルしました。</value></data>
+  <data name="LassoSelect" xml:space="preserve"><value>投げ縄選択</value></data>
+  <data name="LassoSelectHint" xml:space="preserve"><value>左ボタンで自由に囲むと、完全に内側にあるものが選択されます。Shift で追加、Ctrl で切り替え、Alt で除外、Esc でキャンセル（L）</value></data>
+  <data name="CircleSelect" xml:space="preserve"><value>サークル選択</value></data>
+  <data name="CircleSelectHint" xml:space="preserve"><value>左ボタンで円をドラッグすると、触れたものがすべて選択されます。Ctrl を押すと選択から外します。ホイールで円の大きさを変更、Esc または Enter で終了（C）</value></data>
+  <data name="LassoSelectStatus" xml:space="preserve"><value>投げ縄選択: 左ボタンで囲みます。Esc でキャンセル。</value></data>
+  <data name="CircleSelectStatus" xml:space="preserve"><value>サークル選択: 左ボタンでドラッグ、Ctrl で除外、ホイールで大きさ。Esc または Enter で終了。</value></data>
+  <data name="ShapeSelectEnded" xml:space="preserve"><value>囲み選択を終了しました。</value></data>
+  <data name="ShapeSelectUnavailable" xml:space="preserve"><value>現在のツールを終了してから囲み選択を使ってください。</value></data>
+  <data name="HintLassoSelect" xml:space="preserve"><value>投げ縄</value></data>
+  <data name="HintCircleSelect" xml:space="preserve"><value>選択</value></data>
+  <data name="HintCircleRemove" xml:space="preserve"><value>除外</value></data>
+  <data name="HintCircleSize" xml:space="preserve"><value>円の大きさ</value></data>
+  <data name="WalkView" xml:space="preserve"><value>ウォーク</value></data>
+  <data name="WalkViewHint" xml:space="preserve"><value>モデルの中を移動します: W A S D で移動、Q と E で下降・上昇、マウスまたは矢印キーで向きを変え、Shift で加速、ホイールで速度。Enter またはクリックでビューを保持、Esc または右ボタンで元に戻ります（Shift+F）</value></data>
+  <data name="WalkViewStatus" xml:space="preserve"><value>ウォーク: W A S D で移動、Q/E で下降/上昇、マウスで向き、Shift で加速、ホイールで速度。Enter で保持、Esc で戻る。</value></data>
+  <data name="WalkViewKept" xml:space="preserve"><value>ウォークを終了し、現在のビューを保持しました。</value></data>
+  <data name="WalkViewCanceled" xml:space="preserve"><value>ウォークをキャンセルし、ビューを元に戻しました。</value></data>
+  <data name="WalkViewUnavailable" xml:space="preserve"><value>現在のツールを終了してからウォークを使ってください。</value></data>
+  <data name="HintWalkMove" xml:space="preserve"><value>移動</value></data>
+  <data name="HintWalkUpDown" xml:space="preserve"><value>下降/上昇</value></data>
+  <data name="HintWalkTurn" xml:space="preserve"><value>向き</value></data>
+  <data name="HintWalkFaster" xml:space="preserve"><value>加速</value></data>
+  <data name="HintWalkSpeed" xml:space="preserve"><value>速度</value></data>
+  <data name="HintWalkKeep" xml:space="preserve"><value>ビューを保持</value></data>
+  <data name="HintMouse" xml:space="preserve"><value>マウス</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>ショートカット</value></data>
+  <data name="ShortcutsHint" xml:space="preserve"><value>入力欄をクリックしてキーを押すか、組み合わせを入力します（例: Ctrl+Shift+K）。Ctrl または Alt を含むか、ファンクションキーである必要があります。Delete または Backspace でキーを外します。3D ビュー自体のキー（テンキー、G、R、H など）はここにはなく、変更できません。</value></data>
+  <data name="ShortcutCommand" xml:space="preserve"><value>コマンド</value></data>
+  <data name="ShortcutKeys" xml:space="preserve"><value>キー</value></data>
+  <data name="ShortcutDefault" xml:space="preserve"><value>既定</value></data>
+  <data name="ShortcutReset" xml:space="preserve"><value>既定のキーに戻す</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>キーを外す</value></data>
+  <data name="ShortcutSecond" xml:space="preserve"><value>（2 つ目）</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>キーの組み合わせではありません</value></data>
+  <data name="ShortcutNotAllowed" xml:space="preserve"><value>Ctrl または Alt、あるいはファンクションキーが必要です</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>別のコマンドが同じキーを使っています</value></data>
 </root>

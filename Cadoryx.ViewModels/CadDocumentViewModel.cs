@@ -451,6 +451,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     /// <summary>Arms the zoom window in every view; the first window dragged, or <see cref="EndZoomWindow"/>, ends it.</summary>
     public void BeginZoomWindow()
     {
+        EndSelectionShape();
         IsZoomWindowPending=true;OnPropertyChanged(nameof(IsZoomWindowPending));
         ViewRequested?.Invoke(this,new CadViewRequest.ZoomWindow(true));
     }
@@ -460,6 +461,53 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(!IsZoomWindowPending)return false;
         IsZoomWindowPending=false;OnPropertyChanged(nameof(IsZoomWindowPending));
         ViewRequested?.Invoke(this,new CadViewRequest.ZoomWindow(false));
+        return true;
+    }
+    /// <summary>A walk through the model is going on in one of the views (2026-12-05).</summary>
+    public bool IsWalking {get;private set;}
+    /// <summary>
+    /// Begins a walk in the view used last. False, and no walk, while a tool draws in the view or a move is steered from the
+    /// keyboard, or when no view took it. <see cref="EndWalk"/> ends it.
+    /// </summary>
+    public bool BeginWalk()
+    {
+        if(IsWalking)return true;
+        if(IsViewportConstructing||IsViewportSketching||IsKeyedTransform)return false;
+        EndZoomWindow();EndSelectionShape();
+        var request=new CadViewRequest.Walk(true,true);ViewRequested?.Invoke(this,request);
+        if(!request.Done)return false;
+        IsWalking=true;OnPropertyChanged(nameof(IsWalking));
+        return true;
+    }
+    /// <summary>Ends the walk: the view stays where it is, or goes back to where the walk began. True when one was going on.</summary>
+    public bool EndWalk(bool keep)
+    {
+        if(!IsWalking)return false;
+        IsWalking=false;OnPropertyChanged(nameof(IsWalking));
+        ViewRequested?.Invoke(this,new CadViewRequest.Walk(false,keep));
+        return true;
+    }
+    /// <summary>The outline the next selection in the views is drawn with: a lasso, the circle, or none (2026-12-05).</summary>
+    public Cadoryx.Rendering.CadSelectionShape SelectionShape {get;private set;}
+    /// <summary>
+    /// Arms the lasso or the circle in every view. False, and nothing armed, while a tool draws in the view or a sketch is drawn:
+    /// the left button is theirs. A drawn lasso, or <see cref="EndSelectionShape"/>, ends it.
+    /// </summary>
+    public bool BeginSelectionShape(Cadoryx.Rendering.CadSelectionShape shape)
+    {
+        if(shape==Cadoryx.Rendering.CadSelectionShape.None){EndSelectionShape();return true;}
+        if(IsViewportConstructing||IsViewportSketching||IsKeyedTransform)return false;
+        EndZoomWindow();
+        SelectionShape=shape;OnPropertyChanged(nameof(SelectionShape));
+        ViewRequested?.Invoke(this,new CadViewRequest.SelectShape(shape));
+        return true;
+    }
+    /// <summary>Ends an armed lasso or circle. True when one was armed.</summary>
+    public bool EndSelectionShape()
+    {
+        if(SelectionShape==Cadoryx.Rendering.CadSelectionShape.None)return false;
+        SelectionShape=Cadoryx.Rendering.CadSelectionShape.None;OnPropertyChanged(nameof(SelectionShape));
+        ViewRequested?.Invoke(this,new CadViewRequest.SelectShape(Cadoryx.Rendering.CadSelectionShape.None));
         return true;
     }
     /// <summary>
@@ -515,7 +563,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(IsReadOnly&&IsDrawingKind(ToolKind))
         {ToolStatus=Strings.ResourceManager.GetString(Session.Snapshot.Extensions.IsDefaultOrEmpty?"ViewportDrawingRolledBack":"ViewportDrawingReadOnly",Strings.Culture)!;return;}
         if(IsReadOnly||EditingFeature is not null||!IsDrawingKind(ToolKind))return;
-        InvalidatePreview();constructionStage=0;IsViewportConstructing=true;
+        InvalidatePreview();constructionStage=0;EndSelectionShape();EndWalk(true);IsViewportConstructing=true;
         ToolStatus=ViewportDrawingHint;
     }
     public void CancelViewportConstruction()

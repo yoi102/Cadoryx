@@ -5763,4 +5763,40 @@
   <data name="ViewPdfSavedFormat" xml:space="preserve"><value>View saved as PDF: {0}</value></data>
   <data name="ViewPrintedFormat" xml:space="preserve"><value>View sent to the printer: {0}</value></data>
   <data name="ViewPrintCanceled" xml:space="preserve"><value>Printing canceled.</value></data>
+  <data name="LassoSelect" xml:space="preserve"><value>Lasso select</value></data>
+  <data name="LassoSelectHint" xml:space="preserve"><value>Draw a free outline with the left button: what lies wholly inside is selected. Shift adds, Ctrl toggles, Alt removes; Esc cancels (L)</value></data>
+  <data name="CircleSelect" xml:space="preserve"><value>Circle select</value></data>
+  <data name="CircleSelectHint" xml:space="preserve"><value>Drag the circle with the left button: everything it touches is selected, with Ctrl taken out of the selection. The wheel changes its size; Esc or Enter ends (C)</value></data>
+  <data name="LassoSelectStatus" xml:space="preserve"><value>Lasso select: draw an outline with the left button. Esc cancels.</value></data>
+  <data name="CircleSelectStatus" xml:space="preserve"><value>Circle select: drag with the left button, Ctrl to take out, wheel for the size. Esc or Enter ends.</value></data>
+  <data name="ShapeSelectEnded" xml:space="preserve"><value>Selection with an outline ended.</value></data>
+  <data name="ShapeSelectUnavailable" xml:space="preserve"><value>Finish the current tool before selecting with an outline.</value></data>
+  <data name="HintLassoSelect" xml:space="preserve"><value>Lasso</value></data>
+  <data name="HintCircleSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="HintCircleRemove" xml:space="preserve"><value>Take out</value></data>
+  <data name="HintCircleSize" xml:space="preserve"><value>Circle size</value></data>
+  <data name="WalkView" xml:space="preserve"><value>Walk</value></data>
+  <data name="WalkViewHint" xml:space="preserve"><value>Move through the model: W A S D move, Q and E go down and up, the mouse or the arrow keys turn, Shift is faster, the wheel sets the speed. Enter or a click keeps the view, Esc or the right button goes back (Shift+F)</value></data>
+  <data name="WalkViewStatus" xml:space="preserve"><value>Walk: W A S D move, Q/E down/up, mouse turns, Shift faster, wheel speed. Enter keeps, Esc goes back.</value></data>
+  <data name="WalkViewKept" xml:space="preserve"><value>Walk ended; the view stays where you are.</value></data>
+  <data name="WalkViewCanceled" xml:space="preserve"><value>Walk canceled; the view is as it was.</value></data>
+  <data name="WalkViewUnavailable" xml:space="preserve"><value>Finish the current tool before walking through the model.</value></data>
+  <data name="HintWalkMove" xml:space="preserve"><value>Move</value></data>
+  <data name="HintWalkUpDown" xml:space="preserve"><value>Down / up</value></data>
+  <data name="HintWalkTurn" xml:space="preserve"><value>Turn</value></data>
+  <data name="HintWalkFaster" xml:space="preserve"><value>Faster</value></data>
+  <data name="HintWalkSpeed" xml:space="preserve"><value>Speed</value></data>
+  <data name="HintWalkKeep" xml:space="preserve"><value>Keep the view</value></data>
+  <data name="HintMouse" xml:space="preserve"><value>Mouse</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="ShortcutsHint" xml:space="preserve"><value>Click a field and press the keys, or type them (for example Ctrl+Shift+K). A combination needs Ctrl or Alt, or is a function key. Delete or Backspace takes the keys away. The keys of the 3D view itself (numeric keypad, G, R, H and the like) are not listed and cannot be changed.</value></data>
+  <data name="ShortcutCommand" xml:space="preserve"><value>Command</value></data>
+  <data name="ShortcutKeys" xml:space="preserve"><value>Keys</value></data>
+  <data name="ShortcutDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="ShortcutReset" xml:space="preserve"><value>Back to the default keys</value></data>
+  <data name="ShortcutClear" xml:space="preserve"><value>Take the keys away</value></data>
+  <data name="ShortcutSecond" xml:space="preserve"><value>(second)</value></data>
+  <data name="ShortcutInvalid" xml:space="preserve"><value>Not a key combination</value></data>
+  <data name="ShortcutNotAllowed" xml:space="preserve"><value>Needs Ctrl or Alt, or a function key</value></data>
+  <data name="ShortcutDuplicate" xml:space="preserve"><value>Another command has these keys</value></data>
 </root>

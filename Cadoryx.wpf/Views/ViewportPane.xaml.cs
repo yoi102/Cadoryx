@@ -124,6 +124,7 @@ public partial class ViewportPane
         host.ContextMenuRequested+=OnContextMenu;
         host.DoubleClicked+=OnDoubleClicked;host.MiddleDoubleClicked+=OnMiddleDoubleClicked;
         host.RadialStarted+=OnRadialStarted;host.RadialMoved+=OnRadialMoved;
+        host.FocusLost+=OnHostFocusLost;
         host.RadialModifiersChanged+=OnRadialModifiersChanged;
         host.RadialCompleted+=OnRadialCompleted;host.RadialCancelled+=OnRadialCancelled;
         host.RadialWheel+=OnRadialWheel;
@@ -162,6 +163,8 @@ public partial class ViewportPane
         viewport.ConstructionPressed+=OnConstructionPressed;
         viewport.NavigationStarted+=OnNavigationStarted;
         viewport.ZoomWindowCompleted+=OnZoomWindowCompleted;
+        viewport.ShapedSelectionCompleted+=OnShapedSelectionCompleted;
+        viewport.WalkFinished+=OnWalkFinished;
         viewport.MarkupDrawn+=OnMarkupDrawn;viewport.MarkupTextRequested+=OnMarkupTextRequested;Guard(ApplyMarkup);
         Guard(ApplySeeThrough);
         viewport.ViewCubeOrientationRequested+=OnCubeOrientation;
@@ -248,6 +251,8 @@ public partial class ViewportPane
             Retire(()=>viewport.ConstructionPressed-=OnConstructionPressed);
             Retire(()=>viewport.NavigationStarted-=OnNavigationStarted);
             Retire(()=>viewport.ZoomWindowCompleted-=OnZoomWindowCompleted);
+            Retire(()=>viewport.ShapedSelectionCompleted-=OnShapedSelectionCompleted);
+            Retire(()=>viewport.WalkFinished-=OnWalkFinished);
             Retire(()=>viewport.MarkupDrawn-=OnMarkupDrawn);Retire(()=>viewport.MarkupTextRequested-=OnMarkupTextRequested);
             Retire(()=>viewport.ViewCubeOrientationRequested-=OnCubeOrientation);
             Retire(()=>viewport.ViewCubeTurnRequested-=OnCubeTurn);
@@ -269,6 +274,7 @@ public partial class ViewportPane
             Retire(()=>closing.DoubleClicked-=OnDoubleClicked);
             Retire(()=>closing.MiddleDoubleClicked-=OnMiddleDoubleClicked);
             Retire(()=>closing.RadialStarted-=OnRadialStarted);
+            Retire(()=>closing.FocusLost-=OnHostFocusLost);
             Retire(()=>closing.RadialMoved-=OnRadialMoved);
             Retire(()=>closing.RadialModifiersChanged-=OnRadialModifiersChanged);
             Retire(()=>closing.RadialCompleted-=OnRadialCompleted);
@@ -766,7 +772,7 @@ public partial class ViewportPane
         Dispatcher.BeginInvoke(()=>{if(host is not null&&ReferenceEquals(document,currentDocument))ExecuteRadialAction(action);});
     }
     private void OnRadialCancelled(object? sender,EventArgs e)=>radialMenu.Close();
-    private void ExecuteRadialAction(CadoryxRadialAction action)
+    internal void ExecuteRadialAction(CadoryxRadialAction action)
     {
         if(main is null||document is null||!ReferenceEquals(main.ActiveDocument,document))return;
         LastRadialExecutedAction=action;
@@ -788,6 +794,10 @@ public partial class ViewportPane
             case CadoryxRadialAction.NewSketch: Run(main.NewSketchCommand);break;
             case CadoryxRadialAction.Box: Run(main.StartToolCommand,"Box");break;
             case CadoryxRadialAction.Cylinder: Run(main.StartToolCommand,"Cylinder");break;
+            case CadoryxRadialAction.Shaded: Run(main.SetDisplayCommand,"Shaded");break;
+            case CadoryxRadialAction.Wireframe: Run(main.SetDisplayCommand,"Wireframe");break;
+            case CadoryxRadialAction.HiddenLine: Run(main.SetDisplayCommand,"HiddenLine");break;
+            case CadoryxRadialAction.XRay: Run(main.SetDisplayCommand,"XRay");break;
         }
     }
     private void OnProjection(object? sender,CadProjection p){if(IsActive)Guard(()=>StartCameraAnimation(p));}
@@ -952,6 +962,14 @@ public partial class ViewportPane
             case CadViewRequest.ZoomWindow window:
                 if(window.Armed)viewport.BeginZoomWindow();else if(viewport.CancelZoomWindow())viewport.Redraw();
                 break;
+            // The lasso and the circle are armed in both views of a split document, as the zoom window is.
+            // A walk begins in the view used last; its end reaches the view that walks whichever is in use by then.
+            case CadViewRequest.Walk walk:
+                if(!walk.Active)StopWalk(walk.Keep);else if(IsActive&&!walk.Done){StartWalk(viewport);walk.Done=true;}
+                break;
+            case CadViewRequest.SelectShape shape:
+                if(shape.Shape==CadSelectionShape.None)viewport.CancelShapedSelection();else viewport.BeginShapedSelection(shape.Shape);
+                break;
             case CadViewRequest.Zoom zoom when IsActive:StartCameraAnimation(CadCameraMoves.Zoom(MoveBase(viewport),zoom.Factor));break;
             case CadViewRequest.Orbit orbit when IsActive:StartCameraAnimation(CadCameraMoves.Orbit(MoveBase(viewport),orbit.YawDegrees,orbit.PitchDegrees));break;
             case CadViewRequest.Turntable turn:if(turn.Turning&&IsActive)StartTurntable();else StopTurntable();break;
@@ -975,6 +993,82 @@ public partial class ViewportPane
     });
     // A step repeated while the view still moves starts from where that move ends, so three presses zoom three steps.
     private CadCamera MoveBase(OcctViewport viewport)=>cameraTo is {} pending&&ReferenceEquals(cameraViewport,viewport)?pending:viewport.CaptureCamera();
+    // Walking through the model (2026-12-05, as Blender's walk navigation). The view turns to perspective for it. A timer moves
+    // the camera by the keys that are held: W A S D along the line of sight and sideways, Q and E down and up, the arrow keys
+    // turn (the mouse turns too, in the viewport), Shift is three times as fast. Kept, the view stays; given up, it goes back.
+    private System.Windows.Threading.DispatcherTimer? walkTimer;
+    private CadCamera? walkStart;
+    private long walkTick;
+    private double walkSpeed;
+    internal bool IsWalking=>walkStart is not null;
+    /// <summary>The arrow keys turn the walk's line of sight by this many degrees a second.</summary>
+    internal const double WalkTurnDegreesPerSecond=60;
+    /// <summary>Whether a key is down now; tests replace it, as they have no keyboard.</summary>
+    internal static Func<int,bool> IsKeyDown {get;set;}=key=>(GetAsyncKeyState(key)&0x8000)!=0;
+    [System.Runtime.InteropServices.DllImport("user32.dll")]private static extern short GetAsyncKeyState(int key);
+
+    private void StartWalk(OcctViewport viewport)
+    {
+        if(walkStart is not null)return;
+        StopCameraAnimation();
+        var camera=viewport.CaptureCamera();
+        walkStart=camera;
+        if(!camera.Perspective)viewport.SetPerspective(true);
+        // Each second, without Shift and before the wheel is turned: two fifths of the way to what the view looks at.
+        walkSpeed=Math.Max(1,(camera.Eye-camera.Target).Length*0.4);
+        viewport.BeginWalk();
+        walkTick=System.Diagnostics.Stopwatch.GetTimestamp();
+        walkTimer=new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Input){Interval=TimeSpan.FromMilliseconds(16)};
+        walkTimer.Tick+=OnWalkTick;walkTimer.Start();
+    }
+    private void OnWalkTick(object? sender,EventArgs e)
+    {
+        long now=System.Diagnostics.Stopwatch.GetTimestamp();
+        // A frame that came late does not become a leap.
+        double seconds=Math.Min(0.1,System.Diagnostics.Stopwatch.GetElapsedTime(walkTick,now).TotalSeconds);walkTick=now;
+        WalkStep(seconds);
+    }
+    /// <summary>One step of the walk: the keys that are down now move and turn the camera for this long.</summary>
+    internal void WalkStep(double seconds)
+    {
+        if(walkStart is null)return;
+        // The document left the pane: nothing is left to walk in.
+        if(document is null){StopWalk(true);return;}
+        // The pane is no longer the one in use, or its view is gone: the walk ends where it is.
+        if(!IsActive||host?.Viewport is not {} viewport){EndWalk(true);return;}
+        Guard(()=>
+        {
+            double step=walkSpeed*viewport.WalkSpeedFactor*(IsKeyDown(0x10)?3:1)*seconds;
+            static int Axis(int plus,int minus)=>(IsKeyDown(plus)?1:0)-(IsKeyDown(minus)?1:0);
+            viewport.WalkBy(Axis(0x57,0x53)*step,Axis(0x44,0x41)*step,Axis(0x45,0x51)*step);
+            viewport.WalkLook(Axis(0x27,0x25)*WalkTurnDegreesPerSecond*seconds,Axis(0x26,0x28)*WalkTurnDegreesPerSecond*seconds);
+        });
+    }
+    private void StopWalk(bool keep)
+    {
+        if(walkStart is not {} start)return;
+        walkTimer?.Stop();walkTimer=null;walkStart=null;
+        if(host?.Viewport is not {} viewport)return;
+        Guard(()=>
+        {
+            viewport.EndWalk();
+            if(!keep)viewport.RestoreCamera(start);
+            // The view stays in perspective: the document and the ribbon's switch are told.
+            else if(!start.Perspective)document?.ReportPerspective(true);
+        });
+    }
+    /// <summary>Ends the document's walk and says in the status bar how it ended. True when one was going on.</summary>
+    private bool EndWalk(bool keep)
+    {
+        if(document?.EndWalk(keep)!=true)return false;
+        if(main is not null)main.StatusText=keep?Strings.WalkViewKept:Strings.WalkViewCanceled;
+        return true;
+    }
+    private void OnWalkFinished(object? sender,bool keep)=>EndWalk(keep);
+    private void OnHostFocusLost(object? sender,EventArgs e)=>EndWalk(true);
+
+    // A lasso was drawn: it has selected, and the next drag is the usual rectangle again.
+    private void OnShapedSelectionCompleted(object? sender,EventArgs e)=>document?.EndSelectionShape();
     private void OnZoomWindowCompleted(object? sender,CadCamera target)
     {
         Guard(()=>StartCameraAnimation(target));
@@ -1413,12 +1507,16 @@ public partial class ViewportPane
     internal void Shortcut(ViewportShortcut shortcut)=>OnShortcut(host,shortcut);
     private void OnShortcut(object? sender,ViewportShortcut shortcut)
     {
+        // During a walk the keys move the camera (read by its timer); only Esc, which gives it up, and Enter, which keeps it, are commands.
+        if(IsWalking){if(shortcut.Key==27)EndWalk(false);else if(shortcut.Key==0x0D&&shortcut.Modifiers==0)EndWalk(true);return;}
         if(HandleKeyedKey(shortcut))return;
         // Esc stops the turntable and does nothing else.
         if(shortcut.Key==27&&document is {IsTurntable:true} turning){turning.SetTurntable(false);if(main is not null)main.StatusText=Strings.TurntableOffStatus;return;}
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}
         // Esc with the zoom window armed only ends that; the selection and the tool stay.
         if(shortcut.Key==27&&document?.EndZoomWindow()==true){Guard(()=>host?.Viewport?.CancelInput());if(main is not null)main.StatusText=Strings.ZoomWindowCanceled;return;}
+        // Esc with the lasso or the circle armed only ends that, and so does Enter; what was selected with it stays.
+        if(shortcut.Key is 27 or 0x0D&&shortcut.Modifiers==0&&document?.EndSelectionShape()==true){Guard(()=>host?.Viewport?.CancelInput());if(main is not null)main.StatusText=Strings.ShapeSelectEnded;return;}
         // Esc with a markup tool on ends the tool; the marks stay.
         if(shortcut.Key==27&&document?.Markup.Tool is not null){Guard(()=>host?.Viewport?.CancelInput());document.Markup.EndTool();if(main is not null)main.StatusText=Strings.Ready;return;}
         if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
@@ -1606,6 +1704,8 @@ public partial class ViewportPane
                 case 0x23:return Run(main.StoreViewCommand);
                 // Shift+D copies the selection in place and starts a move of the copy (Blender's key).
                 case 0x44:return Run(main.DuplicateBodiesCommand);
+                // Shift+F walks through the model (the key of Blender's fly and walk navigation).
+                case 0x46:return Run(main.WalkViewCommand);
             }
         if(!plain&&!control)return false;
         switch(shortcut.Key)
@@ -1627,6 +1727,9 @@ public partial class ViewportPane
         {
             case 0x60:return Run(main.SetViewCommand,"Axonometric");
             case 0x65:return Run(main.TogglePerspectiveCommand);
+            // C selects with the circle (Blender's key), L with the lasso.
+            case 0x43:return Run(main.SelectWithShapeCommand,"Circle");
+            case 0x4C:return Run(main.SelectWithShapeCommand,"Lasso");
             case 0x64:vm.OrbitView(-OrbitStepDegrees,0);return true;
             case 0x66:vm.OrbitView(OrbitStepDegrees,0);return true;
             case 0x68:vm.OrbitView(0,OrbitStepDegrees);return true;

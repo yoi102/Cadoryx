@@ -147,6 +147,12 @@
                         </ScrollViewer>
                     </DataTemplate>
 
+                    <DataTemplate DataType="{x:Type vm:ShortcutsApplicationSettingsViewModel}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <local:ShortcutsSettingsView />
+                        </ScrollViewer>
+                    </DataTemplate>
+
                     <DataTemplate DataType="{x:Type vm:InteractionApplicationSettingsViewModel}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>

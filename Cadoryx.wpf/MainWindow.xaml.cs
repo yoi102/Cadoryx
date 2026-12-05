@@ -38,12 +38,10 @@ public partial class MainWindow
         Controls.DockChromeText.Register();
         InitializeComponent();
         Controls.TextSafeKeyGesture.Apply(this);
-        // Ctrl+Shift+P searches the ribbon's commands by name; F3 too, as in Blender (2026-12-05).
-        var search=new CommunityToolkit.Mvvm.Input.RelayCommand(SearchCommands);
-        InputBindings.Add(new System.Windows.Input.KeyBinding(search,System.Windows.Input.Key.P,System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift));
-        InputBindings.Add(new System.Windows.Input.KeyBinding(search,System.Windows.Input.Key.F3,System.Windows.Input.ModifierKeys.None));
+        // The key bindings are made from the table of the shortcuts and the keys the user gave them (2026-12-05); the XAML lists the defaults.
         _viewModel = viewModel;
         _viewModel.PropertyChanged+=OnScreenModeChanged;
+        ApplyShortcuts();
         _viewModel.InitializeWorkspaceTools();
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
@@ -259,6 +257,8 @@ public partial class MainWindow
     private void OnScreenModeChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainWindowViewModel.IsViewMaximized)) ApplyViewMaximized(_viewModel.IsViewMaximized);
+        // The settings were applied: the shortcuts may be others now.
+        else if (e.PropertyName == nameof(MainWindowViewModel.ApplicationSettings)) ApplyShortcuts();
         else if (e.PropertyName == nameof(MainWindowViewModel.IsFullScreen)) ApplyFullScreen(_viewModel.IsFullScreen);
     }
 
@@ -270,6 +270,22 @@ public partial class MainWindow
         Controls.CommandPalette.Show(this, SearchRoots, Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands", Cadoryx.Lang.Strings.Strings.Culture) ?? "Search commands", KeysOf);
     internal IEnumerable<DependencyObject> SearchRoots => LeftWindowCommands is { } menu ? [Ribbon, menu, MainStatusBar] : [Ribbon, MainStatusBar];
 
+
+    private System.Windows.Input.ICommand? _searchCommand;
+    /// <summary>
+    /// Binds the window's keys from the table of its shortcuts and the user's choices (at start, and whenever the settings are
+    /// applied), tells the 3D views which keys to pass on, and writes the keys into the tooltips and the File menu.
+    /// </summary>
+    internal void ApplyShortcuts()
+    {
+        _searchCommand ??= new CommunityToolkit.Mvvm.Input.RelayCommand(SearchCommands);
+        var bound = Controls.WindowShortcutBindings.Apply(this, _viewModel, _viewModel.ApplicationSettings.Shortcuts, _searchCommand);
+        Controls.OcctViewportHost.WindowKeys = [.. InputBindings.OfType<System.Windows.Input.KeyBinding>().Where(Controls.WindowShortcutBindings.IsFromTable).Select(binding =>
+            (System.Windows.Input.KeyInterop.VirtualKeyFromKey(binding.Key),
+             ((binding.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0 ? 1 : 0) | ((binding.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0 ? 2 : 0) |
+             ((binding.Modifiers & System.Windows.Input.ModifierKeys.Alt) != 0 ? 4 : 0)))];
+        Controls.WindowShortcutBindings.ShowKeys(SearchRoots, bound);
+    }
     /// <summary>The window's keys for a command, as "Ctrl+B"; null when it has none.</summary>
     internal string? KeysOf(System.Windows.Input.ICommand command, object? parameter) =>
         InputBindings.OfType<System.Windows.Input.KeyBinding>().FirstOrDefault(binding => ReferenceEquals(binding.Command, command) && Equals(binding.CommandParameter, parameter))

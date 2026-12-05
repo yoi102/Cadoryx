@@ -786,7 +786,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private void OnHintedDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if(e.PropertyName is null or nameof(CadDocumentViewModel.IsZoomWindowPending) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)
+        if(e.PropertyName is null or nameof(CadDocumentViewModel.IsZoomWindowPending) or nameof(CadDocumentViewModel.SelectionShape) or nameof(CadDocumentViewModel.IsWalking) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)
            or nameof(CadDocumentViewModel.IsKeyedTransform)
            or nameof(DocumentReviewViewModel.IsViewportMeasurement) or nameof(DocumentReviewViewModel.IsViewportSection))RefreshInputHints();
     }
@@ -812,7 +812,7 @@ public partial class MainWindowViewModel : ObservableObject
         NewCommand.NotifyCanExecuteChanged();OpenFileCommand.NotifyCanExecuteChanged();OpenRecentCommand.NotifyCanExecuteChanged();SaveCommand.NotifyCanExecuteChanged();
         SaveAsCommand.NotifyCanExecuteChanged();ExportCommand.NotifyCanExecuteChanged();DeliveryCommand.NotifyCanExecuteChanged();OpenTechnicalDrawingCommand.NotifyCanExecuteChanged();UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();FitViewCommand.NotifyCanExecuteChanged();SetViewCommand.NotifyCanExecuteChanged();
-        ZoomViewCommand.NotifyCanExecuteChanged();ZoomWindowCommand.NotifyCanExecuteChanged();TogglePerspectiveCommand.NotifyCanExecuteChanged();SaveViewImageCommand.NotifyCanExecuteChanged();ExportViewPdfCommand.NotifyCanExecuteChanged();PrintViewCommand.NotifyCanExecuteChanged();CopyViewImageCommand.NotifyCanExecuteChanged();
+        ZoomViewCommand.NotifyCanExecuteChanged();ZoomWindowCommand.NotifyCanExecuteChanged();TogglePerspectiveCommand.NotifyCanExecuteChanged();SaveViewImageCommand.NotifyCanExecuteChanged();ExportViewPdfCommand.NotifyCanExecuteChanged();PrintViewCommand.NotifyCanExecuteChanged();SelectWithShapeCommand.NotifyCanExecuteChanged();WalkViewCommand.NotifyCanExecuteChanged();CopyViewImageCommand.NotifyCanExecuteChanged();
         MarkupToolCommand.NotifyCanExecuteChanged();MarkupUndoCommand.NotifyCanExecuteChanged();MarkupClearCommand.NotifyCanExecuteChanged();MarkupSheetViewCommand.NotifyCanExecuteChanged();MarkupSaveCommand.NotifyCanExecuteChanged();MarkupLoadCommand.NotifyCanExecuteChanged();
         SelectAllCommand.NotifyCanExecuteChanged();InvertSelectionCommand.NotifyCanExecuteChanged();CopyBodiesCommand.NotifyCanExecuteChanged();PasteBodiesCommand.NotifyCanExecuteChanged();DuplicateBodiesCommand.NotifyCanExecuteChanged();
         ToggleTurntableCommand.NotifyCanExecuteChanged();SelectionBackCommand.NotifyCanExecuteChanged();SelectionForwardCommand.NotifyCanExecuteChanged();

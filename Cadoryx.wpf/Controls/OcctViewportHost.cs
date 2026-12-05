@@ -61,8 +61,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// keypad's keys reach the view as every Ctrl combination does.
     /// </summary>
     internal static bool IsViewKey(int key,int modifiers)=>
-        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34)||IsVisibilityKey(key,modifiers)||IsTransformKey(key,modifiers)||
-        IsViewTurnKey(key,modifiers);
+        modifiers==0&&key is (>=0x60 and <=0x69) or 0x6E or 0x6B or 0x6D or 0x24 or (>=0x31 and <=0x34) or 0x43 or 0x4C||IsVisibilityKey(key,modifiers)||IsTransformKey(key,modifiers)||
+        IsViewTurnKey(key,modifiers)||IsWalkKey(key,modifiers);
     /// <summary>
     /// Shift+Left and Shift+Right turn the picture by a quarter, End goes back to the remembered view and Shift+End remembers it, as in
     /// FreeCAD (2026-12-04).
@@ -72,6 +72,17 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// window's keys; the 3D view passes them on while it has the keyboard (2026-12-05).
     /// </summary>
     internal static bool IsWindowKey(int key,int modifiers)=>modifiers==0&&key is 0x72 or 0x7A||modifiers==4&&key==0x7A;
+    /// <summary>
+    /// The keys of the main window's shortcuts as they are now (virtual key and modifiers), set by the window whenever it binds them
+    /// (2026-12-05: the user can change them). The 3D view passes them on too.
+    /// </summary>
+    internal static HashSet<(int Key,int Modifiers)> WindowKeys {get;set;}=[];
+    /// <summary>A key the 3D view passes on to the window: one of its fixed keys or one of its shortcuts as they are now.</summary>
+    internal static bool IsPassedToWindow(int key,int modifiers)=>IsWindowKey(key,modifiers)||WindowKeys.Contains((key,modifiers));
+    /// <summary>A held key of the window that acts once and does not repeat: the fixed keys and every function key (a held Ctrl+Z still repeats).</summary>
+    internal static bool ActsOnceWhileHeld(int key,int modifiers)=>IsWindowKey(key,modifiers)||key is >=0x70 and <=0x7B&&WindowKeys.Contains((key,modifiers));
+    /// <summary>Shift+F walks through the model (2026-12-05; the key of Blender's fly and walk navigation).</summary>
+    internal static bool IsWalkKey(int key,int modifiers)=>modifiers==1&&key==0x46;
     internal static bool IsViewTurnKey(int key,int modifiers)=>modifiers==1&&key is 0x25 or 0x27 or 0x23||modifiers==0&&key==0x23;
     /// <summary>
     /// The keys of a move or a turn steered from the keyboard (2026-12-04, as Blender's): G and R start one; X, Y and Z choose its
@@ -209,6 +220,19 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     public event EventHandler<Exception>? Error;
     /// <summary>Esc, or a Ctrl key combination, pressed while the native viewport has focus. Modifiers: 1 Shift, 2 Ctrl, 4 Alt.</summary>
     public event EventHandler<ViewportShortcut>? ShortcutPressed;
+    /// <summary>The 3D view lost the keyboard (2026-12-05: a walk through the model ends then).</summary>
+    public event EventHandler? FocusLost;
+    // While walking the mouse turns the view without end: outside the middle half of the view it is put back in the middle,
+    // and the walk counts its next movement from there. Where the mouse cannot be put (no input desktop) nothing changes.
+    private void KeepWalkCursorInside(OcctViewport viewport,int x,int y)
+    {
+        if(!Native.GetClientRect(hwnd,out var bounds)||bounds.Right<=40||bounds.Bottom<=40)return;
+        int width=bounds.Right,height=bounds.Bottom;
+        if(x>=width/4&&x<=width*3/4&&y>=height/4&&y<=height*3/4)return;
+        var screen=new Point{x=width/2,y=height/2};Native.ClientToScreen(hwnd,ref screen);
+        if(!Native.SetCursorPos(screen.x,screen.y)||!Native.GetCursorPos(out var actual)||actual.x!=screen.x||actual.y!=screen.y)return;
+        viewport.RebaseWalk(width/2,height/2);
+    }
     public event EventHandler<System.Windows.Point>? ContextMenuRequested;
     /// <summary>A left double-click without dragging, at client coordinates; the clicks have already selected as usual.</summary>
     public event EventHandler<System.Windows.Point>? DoubleClicked;
@@ -296,7 +320,7 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     // Alt arrives as a system key: only Alt+H (show all) is the view's; every other one stays the system's (Alt+F4, the window menu).
                     // Alt+Left and Alt+Right (the selection before and after) are the view's too.
-                    if(message==0x104&&(IsVisibilityKey((int)w,modifiers)||IsSelectionHistoryKey((int)w,modifiers)||IsWindowKey((int)w,modifiers)))
+                    if(message==0x104&&(IsVisibilityKey((int)w,modifiers)||IsSelectionHistoryKey((int)w,modifiers)||IsPassedToWindow((int)w,modifiers)))
                     {
                         if(((long)l&0x40000000)==0){var shown=new ViewportShortcut((int)w,modifiers);host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,shown));}
                         return 0;
@@ -310,8 +334,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     // A held view key acts once too, except the keys that turn and zoom by steps.
                     if(((long)l&0x40000000)!=0&&IsViewKey(key,modifiers)&&!RepeatsWhileHeld(key))return 0;
                     // A held F3 or F11 acts once: the search opens once, the view is not maximized and restored in turns.
-                    if(((long)l&0x40000000)!=0&&IsWindowKey(key,modifiers))return 0;
-                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key))||IsViewKey(key,modifiers)||IsWindowKey(key,modifiers))
+                    if(((long)l&0x40000000)!=0&&ActsOnceWhileHeld(key,modifiers))return 0;
+                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key))||IsViewKey(key,modifiers)||IsPassedToWindow(key,modifiers))
                     {
                         // Esc during a keyed move or turn only ends that, through the pane that owns it.
                         if(key==27&&!viewer.IsKeyedTransform)host.CancelCapture();
@@ -329,6 +353,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     return 0;
                 case 0x7B:return 0; // Native WM_CONTEXTMENU must not duplicate the explicit mouse-up menu.
                 case 8:
+                    // The keys of a walk are read while it lasts: it ends when the view no longer has the keyboard.
+                    host.FocusLost?.Invoke(host,EventArgs.Empty);
                     // Keyboard focus taken while a button is down (a text box of this window, or another of its windows) does not end the
                     // press: the mouse is still captured here and its release still comes here. Losing the capture ends it (WM_CAPTURECHANGED).
                     // A first click in the view after typing in the command box was once lost this way (2026-11-30).
@@ -355,7 +381,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                         if(buttons==4&&modifiers==0&&host.WithinContextSlop(x,y))return 0;
                         host.contextClick=false; // Moving back to the origin is still a drag.
                     }
-                    viewer.PointerMoved(x,y,buttons,modifiers);return 0;
+                    viewer.PointerMoved(x,y,buttons,modifiers);
+                    if(viewer.IsWalking)host.KeepWalkCursorInside(viewer,x,y);
+                    return 0;
                 case 0x2A3:host.mouseTracking=false;viewer.PointerExited();return 0;
                 // The second press of a quick double press arrives as a double-click message (the window class has CS_DBLCLKS). For the
                 // middle and right buttons it was not handled (before 2026-12-04), so a drag begun with it did not navigate; the middle
@@ -367,7 +395,8 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     if(message is 0x201 or 0x203){host.doubleClickX=x;host.doubleClickY=y;}
                     host.middleDouble=message==0x209;
                     if(message==0x209){host.middleDoubleX=x;host.middleDoubleY=y;}
-                    host.contextClick=message==0x204&&!viewer.HasPointerCapture&&modifiers==0;
+                    // The right button that gives up a walk through the model does not also open the menu when it comes up.
+                    host.contextClick=message==0x204&&!viewer.HasPointerCapture&&modifiers==0&&!viewer.IsWalking;
                     host.contextX=x;host.contextY=y;
                     if(Native.GetFocus()!=hwnd)Native.SetFocus(hwnd);
                     if(Native.GetCapture()!=hwnd)Native.SetCapture(hwnd);

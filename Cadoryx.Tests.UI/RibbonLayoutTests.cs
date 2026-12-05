@@ -212,6 +212,7 @@ public sealed class RibbonLayoutTests
     [InlineData("InspectTab","SaveViewImageCommand")][InlineData("InspectTab","CopyViewImageCommand")]
     [InlineData("InspectTab","ExportViewPdfCommand")][InlineData("InspectTab","PrintViewCommand")]
     [InlineData("ViewTab","ToggleViewMaximizedCommand")][InlineData("ViewTab","ToggleFullScreenCommand")]
+    [InlineData("HomeTab","SelectWithShapeCommand")][InlineData("ViewTab","WalkViewCommand")]
     [InlineData("InspectTab","ShowReviewCommand")][InlineData("InspectTab","ActiveDocument.Review.ToggleViewportSectionCommand")]
     [InlineData("InspectTab","ActiveDocument.Review.AddViewportSectionCommand")][InlineData("InspectTab","ActiveDocument.Review.ResetSectionCommand")]
     public void EachTabHoldsItsCommands(string tab,string command)
