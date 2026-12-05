@@ -69,6 +69,11 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         OnSelection(this,EventArgs.Empty);
     }
     partial void OnSearchTextChanged(string value)=>InvalidateSearch();
+    /// <summary>
+    /// Whether the text in the box has been searched for, or is being searched for now: the search that follows the typing
+    /// (2026-12-06) is not run a second time after Enter has already run it.
+    /// </summary>
+    public bool HasCurrentSearch=>searchState is not null||searchCancellation is not null;
     private void InvalidateSearch()
     {
         searchCancellation?.Cancel();searchState=null;SearchResults.Clear();SelectedSearchHit=null;SearchSummary="";ShowSearchResults=false;
@@ -96,9 +101,18 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     private bool CanLocateSearchResult=>document is not null&&SelectedSearchHit is not null;
     [RelayCommand(CanExecute=nameof(CanLocateSearchResult))] private void LocateSearchResult()
     {
-        if(document is null||SelectedSearchHit is not {} hit)return;
+        if(SelectedSearchHit is {} hit)Locate(hit,keepList:false);
+    }
+    /// <summary>
+    /// A hit that is clicked is shown and selected at once, and the list stays open for the next one (2026-12-06: before, a
+    /// click only marked the row, and a button under the list, "Locate result", showed it).
+    /// </summary>
+    partial void OnSelectedSearchHitChanged(ModelSearchHit? value){if(value is not null)Locate(value,keepList:true);}
+    private void Locate(ModelSearchHit hit,bool keepList)
+    {
+        if(document is null)return;
         if(searchState!=document.Session.Snapshot.StateId){InvalidateSearch();return;}
-        ShowSearchResults=false;
+        if(!keepList)ShowSearchResults=false;
         Reveal(hit.Path,hit.Body);
         if(hit.Body is {} body)document.Selection.Replace([body]);else document.Selection.SelectOccurrence(hit.Path);
     }

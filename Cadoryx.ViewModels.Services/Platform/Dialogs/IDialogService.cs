@@ -27,9 +27,6 @@ public interface IDialogService
     Task RunWithProgressAsync(Func<CancellationToken, Task> operation, bool canCancel = false,
         string? message = null, string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);
 
-    Task<bool> ShowExitConfirmation(
-        string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);
-
     /// <summary>Asks whether the changes of an editor are saved before it closes: Save, Discard (close without them) or Cancel (stay open).</summary>
     Task<SaveDecision> ConfirmSaveChangesAsync(string message,
         string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);

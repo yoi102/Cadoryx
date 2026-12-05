@@ -625,7 +625,7 @@
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
-                        <!-- The booleans act on the selected bodies; the result is previewed and confirmed in the modeling panel. -->
+                        <!-- The booleans act on the selected bodies and are done at once (2026-12-05); Undo takes them back. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.BooleanOperations}}">
                             <StackPanel>
@@ -1218,7 +1218,7 @@
                                 <!-- No Command, so the implicit style would disable it: it is enabled while a document is open and opens its menu on click. -->
                                 <Button Style="{StaticResource RibbonLargeButton}" Click="OnMeasureMenuClicked" IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
                                         AutomationProperties.AutomationId="ViewMeasureButton"
-                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.ExactMeasure}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.RibbonMeasure}}" ToolTip="{I18N {x:Static r:LangKeys.ViewportMeasurementHint}}">
                                     <Button.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
                                             <!-- 2026-12-04 (as FreeCAD's measure reads what is picked): one click on an edge or a face. -->
@@ -1231,7 +1231,7 @@
                                         </ContextMenu>
                                     </Button.ContextMenu>
                                     <StackPanel><md:PackIcon Kind="Ruler" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ExactMeasure}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonMeasure}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ShowReviewCommand}"
                                         AutomationProperties.AutomationId="ViewReviewPanelButton"

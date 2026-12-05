@@ -98,7 +98,6 @@ public sealed partial class EditorBindingTests
     public static TheoryData<string,string> AppViews=>new()
     {
         {"Dialogs/ConfirmationDialog","Cadoryx.wpf.Views.Dialogs.ConfirmationDialog"},
-        {"Dialogs/ExitConfirmationDialog","Cadoryx.wpf.Views.Dialogs.ExitConfirmationDialog"},
         {"Dialogs/ExportOptionsDialog","Cadoryx.wpf.Views.Dialogs.ExportOptionsDialog"},
         {"Dialogs/MessageDialog","Cadoryx.wpf.Views.Dialogs.MessageDialog"},
         {"Dialogs/ProgressDialog","Cadoryx.wpf.Views.Dialogs.ProgressDialog"},

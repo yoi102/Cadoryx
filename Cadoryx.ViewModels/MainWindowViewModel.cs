@@ -737,10 +737,23 @@ public partial class MainWindowViewModel : ObservableObject
         if(ActiveDocument is not {} doc||RefuseWhileEditing())return;
         await RunEditorAsync(async()=>{await using var editor=new HistoryQueryViewModel(doc.Session,kernel);await historyQueryHost.ShowAsync(editor);});
     }
+    /// <summary>
+    /// The sketch that Edit sketch opens: the chosen one (clicked in the model tree, or the one just drawn or edited), or the only
+    /// sketch of the document, which needs no choosing (2026-12-06: before, "Select a sketch in the model tree first" was the
+    /// answer even then). None when there are several and none is chosen.
+    /// </summary>
+    internal static SketchId? SketchToEdit(SketchId? selected,IEnumerable<SketchId> sketches)
+    {
+        if(selected is not null)return selected;
+        SketchId? only=null;
+        foreach(var id in sketches){if(only is not null)return null;only=id;}
+        return only;
+    }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task EditSketchAsync()
     {
         if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
-        if(doc.SelectedSketchId is not {} id||!doc.Session.Snapshot.Sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
+        var sketches=doc.Session.Snapshot.Sketches;
+        if(SketchToEdit(doc.SelectedSketchId,sketches.Keys) is not {} id||!sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
         await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,false);await sketchEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task DeleteSketchAsync()
@@ -889,7 +902,7 @@ public partial class MainWindowViewModel : ObservableObject
         if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=Documents.LastOrDefault();
         if(ActiveDocument is {} next)next.IsActive=true;
     }
-    public async Task<bool> CloseAllAsync(bool confirmExit=false)
+    public async Task<bool> CloseAllAsync()
     {
         if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
         // An open editor is closed first, as if its own Close was pressed: it may ask about its changes, and Cancel keeps everything open.
@@ -918,7 +931,8 @@ public partial class MainWindowViewModel : ObservableObject
                 for(int i=0;i<modified.Length;i++)
                     if(decisions[i]==SaveDecision.Save&&modified[i].Session.IsDirty)return false;
             }
-            else if(confirmExit&&!await _dialogService.ShowExitConfirmation())return false;
+            // Nothing is unsaved: the window closes without a question (2026-12-06; before, "Are you sure you want to exit?"
+            // was asked although nothing could be lost).
             foreach(var doc in documents)await CloseDocumentAsync(doc);
             return true;
         }

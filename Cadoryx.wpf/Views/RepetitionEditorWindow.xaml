@@ -8,6 +8,7 @@
  d:DataContext="{d:DesignInstance Type=vm:RepetitionEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Repetition}}"
  Width="820" Height="800" MinWidth="700" MinHeight="650" WindowStartupLocation="CenterOwner">
+ <mah:MetroWindow.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></mah:MetroWindow.Resources>
  <Grid Margin="18">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,0,0,12"/>
@@ -30,20 +31,23 @@
       <ComboBox x:Name="OutputPicker" ItemsSource="{Binding Outputs}" SelectedValuePath="Value" SelectedValue="{Binding Output}" DisplayMemberPath="Label" IsEnabled="{Binding CanSetOutput}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionStylePolicy}}"/>
-    <ComboBox x:Name="StylePolicyPicker" ItemsSource="{Binding StylePolicies}" SelectedValuePath="Value" SelectedValue="{Binding StylePolicy}" DisplayMemberPath="Label" IsEnabled="{Binding CanSetStylePolicy}" Margin="0,4,0,8"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionStyleHint}}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+    <!-- What the chosen kind does not use is not shown (2026-12-06: before, a mirror showed the count, the spacing and the second direction greyed out). -->
+    <StackPanel x:Name="StylePolicyFields" Visibility="{Binding CanSetStylePolicy,Converter={StaticResource VisibleIf}}" ToolTip="{I18N {x:Static r:LangKeys.RepetitionStyleHint}}">
+     <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionStylePolicy}}"/>
+     <ComboBox x:Name="StylePolicyPicker" ItemsSource="{Binding StylePolicies}" SelectedValuePath="Value" SelectedValue="{Binding StylePolicy}" DisplayMemberPath="Label" Margin="0,4,0,8"/>
+    </StackPanel>
     <TextBlock Text="{Binding PresentationSummary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
     <UniformGrid Columns="2">
-     <StackPanel Margin="0,0,12,10"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap"/>
-      <mah:NumericUpDown x:Name="CountInput" Value="{Binding Count}" Minimum="{Binding CountMinimum}" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding IsArray}" Margin="0,4,0,0"/>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsArray,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap"/>
+      <mah:NumericUpDown x:Name="CountInput" Value="{Binding Count}" Minimum="{Binding CountMinimum}" Maximum="256" Interval="1" NumericInputMode="Numbers" Margin="0,4,0,0"/>
      </StackPanel>
-     <StackPanel Margin="0,0,0,10"><TextBlock Text="{Binding StepLabel}"/>
-      <mah:NumericUpDown x:Name="StepInput" Value="{Binding Step}" IsEnabled="{Binding CanSetStep}" Margin="0,4,0,0"/>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding CanSetStep,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding StepLabel}"/>
+      <mah:NumericUpDown x:Name="StepInput" Value="{Binding Step}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
     <!-- Linear grid: a second direction at right angles (count 1 = a single row). -->
-    <UniformGrid Columns="2" Margin="0,0,0,8">
+    <UniformGrid x:Name="SecondDirectionFields" Columns="2" Margin="0,0,0,8">
+     <UniformGrid.Style><Style TargetType="UniformGrid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Kind}" Value="Linear"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></UniformGrid.Style>
      <StackPanel Margin="0,0,10,0"><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondCount}}"/>
       <mah:NumericUpDown x:Name="SecondCountInput" Value="{Binding SecondCount}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
      </StackPanel>
@@ -51,7 +55,7 @@
       <mah:NumericUpDown x:Name="SecondStepInput" Value="{Binding SecondStep}" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
-    <CheckBox x:Name="IncludeSourceInput" Content="{Binding IncludeSourceLabel}" IsChecked="{Binding IncludeSource}" IsEnabled="{Binding CanSetIncludeSource}" Margin="0,0,0,8"/>
+    <CheckBox x:Name="IncludeSourceInput" Content="{Binding IncludeSourceLabel}" IsChecked="{Binding IncludeSource}" IsEnabled="{Binding CanSetIncludeSource}" Visibility="{Binding IsMirror,Converter={StaticResource VisibleIf}}" Margin="0,0,0,8"/>
     <CheckBox x:Name="FullCircleInput" Content="{I18N {x:Static r:LangKeys.RepetitionFullCircle}}" IsChecked="{Binding FullCircle}" IsEnabled="{Binding IsCircular}" Margin="0,0,0,12">
      <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsCircular}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
     </CheckBox>
@@ -63,7 +67,7 @@
      <Button x:Name="PickEdgeButton" Content="{I18N {x:Static r:LangKeys.PickEdge}}" Command="{Binding PickReferenceCommand}" CommandParameter="Edge" Margin="0,0,8,0"/>
      <Button x:Name="PickFaceButton" Content="{I18N {x:Static r:LangKeys.PickFace}}" Command="{Binding PickReferenceCommand}" CommandParameter="Face"/>
     </StackPanel>
-    <UniformGrid Columns="3" IsEnabled="{Binding CanSetFrame}">
+    <UniformGrid Columns="3" Visibility="{Binding CanSetFrame,Converter={StaticResource VisibleIf}}">
      <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown x:Name="OriginXInput" Value="{Binding OriginX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding OriginY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)"/><mah:NumericUpDown Value="{Binding OriginZ}" Minimum="-1000000" Maximum="1000000"/></StackPanel>

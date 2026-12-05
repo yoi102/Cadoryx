@@ -55,13 +55,15 @@
     <WrapPanel>
      <Button Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.SectionMode}}" Command="{Binding ToggleViewportSectionCommand}"/>
     </WrapPanel>
+    <!-- Adding a plane starts the section mode itself, as the ribbon's same buttons do (2026-12-06: here they were greyed
+         out until the mode was switched on first). -->
+    <WrapPanel x:Name="AddSectionPlaneButtons">
+     <Button Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X"/>
+     <Button Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y"/>
+     <Button Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z"/>
+     <Button Content="{I18N {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}" IsEnabled="{Binding IsViewportSection}"/>
+    </WrapPanel>
     <StackPanel IsEnabled="{Binding IsViewportSection}">
-     <WrapPanel>
-      <Button Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X"/>
-      <Button Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y"/>
-      <Button Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z"/>
-      <Button Content="{I18N {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}"/>
-     </WrapPanel>
      <ListBox ItemsSource="{Binding SectionPlanes}" SelectedItem="{Binding ActiveSectionPlane}" MaxHeight="150" AutomationProperties.AutomationId="ViewportSectionPlanes">
       <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:ViewportSectionPlaneViewModel}"><StackPanel Orientation="Horizontal">
        <CheckBox IsChecked="{Binding Enabled,Mode=TwoWay}" Content="{Binding Axis}" Margin="0,0,12,0"/>

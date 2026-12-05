@@ -88,8 +88,17 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         Sources=baseline.Snapshot.Bodies.Values.Where(b=>b.Producer is {} p&&!baseline.Snapshot.Features[p].IsStale&&!baseline.Snapshot.Features[p].IsSuppressed)
             .Select(b=>new HoleSourceChoice(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
         Features=[new(null,Strings.HoleNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is HoleRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new HoleFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
-        SelectedSource=Sources.FirstOrDefault();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
+        SelectedSource=DefaultSource();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
         document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;
+    }
+    /// <summary>
+    /// The source a new feature is offered for: the body selected in the main view if it can be one, else the first of the list
+    /// (2026-12-06: before, always the first, whatever was selected).
+    /// </summary>
+    private HoleSourceChoice? DefaultSource()
+    {
+        var chosen=document.Selection.Items.Select(item=>item.BodyId).ToHashSet();
+        return Sources.FirstOrDefault(s=>chosen.Contains(s.Body))??Sources.FirstOrDefault();
     }
     partial void OnSelectedFeatureChanged(HoleFeatureChoice? value)
     {
@@ -106,7 +115,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
                 ThreadDepth=r.Thread is {Through:false} thread?thread.DepthMm:5;
                 SetFrame(r.Frame);
             }
-            else{ObjectName=Strings.Hole;SelectedSource=Sources.FirstOrDefault();}
+            else{ObjectName=Strings.Hole;SelectedSource=DefaultSource();}
         }
         finally{loading=false;Invalidate();Notify();}
     }

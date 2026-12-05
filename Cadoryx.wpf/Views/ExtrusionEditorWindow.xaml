@@ -6,6 +6,7 @@
  d:DataContext="{d:DesignInstance Type=vm:ExtrusionEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}"
  Width="760" Height="850" MinWidth="620" MinHeight="450" WindowStartupLocation="CenterOwner">
+ <mah:MetroWindow.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></mah:MetroWindow.Resources>
  <DockPanel Margin="18">
   <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,10"/>
@@ -36,12 +37,13 @@
      </StackPanel>
      <StackPanel Margin="0,0,12,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionDirection}}"/><ComboBox x:Name="DirectionPicker" ItemsSource="{Binding Directions}" SelectedValue="{Binding Side}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
      <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionTermination}}"/><ComboBox x:Name="TerminationPicker" ItemsSource="{Binding Terminations}" SelectedValue="{Binding Termination}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionDistance}}"/><mah:NumericUpDown x:Name="DistanceInput" Value="{Binding Distance}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetDistance}" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,0,12"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackward}}"/><mah:NumericUpDown x:Name="BackwardInput" Value="{Binding Backward}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetBackward}" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,12" IsEnabled="{Binding IsTwoSided}"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackwardTermination}}"/><ComboBox x:Name="BackwardTerminationPicker" ItemsSource="{Binding BackwardTerminations}" SelectedValue="{Binding BackwardTermination}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,12" Visibility="{Binding CanSetDistance,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionDistance}}"/><mah:NumericUpDown x:Name="DistanceInput" Value="{Binding Distance}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,12" Visibility="{Binding CanSetBackward,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackward}}"/><mah:NumericUpDown x:Name="BackwardInput" Value="{Binding Backward}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,12" Visibility="{Binding IsTwoSided,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionBackwardTermination}}"/><ComboBox x:Name="BackwardTerminationPicker" ItemsSource="{Binding BackwardTerminations}" SelectedValue="{Binding BackwardTermination}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
     </UniformGrid>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionStartFrame}}" Margin="0,0,0,4"/>
-    <UniformGrid Columns="3" IsEnabled="{Binding CanSetStart}">
+    <!-- What the chosen direction and end do not use is not shown (2026-12-06: before, it stood greyed out). -->
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionStartFrame}}" Margin="0,0,0,4" Visibility="{Binding CanSetStart,Converter={StaticResource VisibleIf}}"/>
+    <UniformGrid Columns="3" Visibility="{Binding CanSetStart,Converter={StaticResource VisibleIf}}">
      <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown Value="{Binding StartX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding StartY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)"/><mah:NumericUpDown x:Name="StartZInput" Value="{Binding StartZ}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
@@ -53,7 +55,7 @@
      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Termination}" Value="{x:Static db:ExtrusionTermination.Plane}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
     <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionLimitFrame}}"/>
     <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberPath="Label" Margin="0,4,0,12"/>
-    <UniformGrid Columns="3" IsEnabled="{Binding CanSetLimit}">
+    <UniformGrid Columns="3" Visibility="{Binding CanSetLimit,Converter={StaticResource VisibleIf}}">
      <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown Value="{Binding LimitX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding LimitY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)"/><mah:NumericUpDown x:Name="LimitZInput" Value="{Binding LimitZ}" Minimum="-1000000" Maximum="1000000"/></StackPanel>

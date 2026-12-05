@@ -59,6 +59,8 @@ public sealed class CadFileDialogs:ICadFileDialogs
     {
         var dialog=new SaveFileDialog{Title=Strings.ExportModelTitle,FileName=SafeName(name),Filter=Strings.StepModelFilter+"|"+Strings.IgesModelFilter+"|"+Strings.StlModelFilter+"|"+(Strings.ResourceManager.GetString("ObjModelFilter",Strings.Culture)??"OBJ mesh (*.obj)|*.obj")+"|"+(Strings.ResourceManager.GetString("ThreeMfModelFilter",Strings.Culture)??"3MF (*.3mf)|*.3mf"),DefaultExt=".step",AddExtension=true};
         if(dialog.ShowDialog(Owner)!=true)return null;
+        // An exact format (STEP, IGES) has nothing more to ask and is written at once; a mesh asks how fine it is to be.
+        if(!ExportOptionsDialog.AsksFor(dialog.FileName))return ExportOptionsDialog.Direct(dialog.FileName);
         var options=new ExportOptionsDialog(dialog.FileName);
         var result=await dialogs.ShowDialogAsync(options);
         return result is string value&&value==bool.TrueString?options.Request:null;

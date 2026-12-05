@@ -289,6 +289,37 @@ public sealed class ViewportSketchTests
         finally{vm.Detach();}
     }
 
+    /// <summary>
+    /// 2026-12-06: the sketch just drawn in the view is the one the sketch commands act on next. Before, it was added and not
+    /// chosen: "Extrude sketch" took the first sketch of the document, and "Edit sketch" asked for one to be clicked in the tree.
+    /// </summary>
+    [Fact]
+    public async Task TheSketchJustDrawnIsTheOneTheSketchCommandsUse()
+    {
+        var (initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            async Task<SketchId> Draw(double at)
+            {
+                vm.StartViewportSketch("Line");
+                foreach(var p in new Vector3d[]{new(at,0,0),new(at+30,0,0),new(at+30,20,0),new(at,0,0)})vm.ViewportSketchPointer(p,true);
+                Assert.True(await vm.FinishViewportSketchAsync());
+                return session.Snapshot.Sketches.Keys.Single(id=>id==vm.SelectedSketchId);
+            }
+            Assert.Null(vm.SelectedSketchId);
+            var first=await Draw(0);Assert.Equal(part,vm.SelectedTargetPart);
+            var second=await Draw(100);
+            Assert.NotEqual(first,second);Assert.Equal(2,session.Snapshot.Sketches.Count);Assert.Equal(second,vm.SelectedSketchId);
+            // The second of two sketches: the extrusion starts from it, not from the first of the document.
+            vm.StartSketchFeature("Extrude");
+            Assert.Equal(second,vm.SelectedSketchProfile?.Source.SketchId);
+            vm.CancelCommand.Execute(null);
+        }
+        finally{vm.Detach();}
+    }
+
     [Fact]
     public async Task PressingNearAControlPointDragsItAndReleasingOffThePlaneEndsTheDrag()
     {

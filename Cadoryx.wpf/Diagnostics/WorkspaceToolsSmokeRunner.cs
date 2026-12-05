@@ -43,7 +43,7 @@ internal static class WorkspaceToolsSmokeRunner
         await tree.SearchCommand.ExecuteAsync(null);await Idle();
         if(tree.SearchResults.Count!=1||view.SearchResultsList.Items.Count!=1)throw new InvalidOperationException("Search UI failed.");
         view.SearchResultsList.SelectedIndex=0;await Idle();
-        view.LocateResultButton.Command.Execute(null);await Idle();
+        if(view.FindName("LocateResultButton") is not null)throw new InvalidOperationException("The Locate result button is back: a clicked hit is shown at once.");
         if(document.Selection.Occurrence?.Slots.Last()!=slot)throw new InvalidOperationException("Search locate failed.");
         var targets=document.Session.Snapshot.EnumerateOccurrences().Where(o=>o.DefinitionId==body.PartId)
             .Select(o=>new SelectionTarget(o.Path,body.Id,body.Geometry.Revision)).TakeLast(2).ToArray();

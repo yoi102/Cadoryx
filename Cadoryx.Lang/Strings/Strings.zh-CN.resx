@@ -256,7 +256,7 @@
     <value>二进制 STL</value>
   </data>
   <data name="BooleanInstruction" xml:space="preserve">
-    <value>选择两个或多个实体，再选择运算。差集从第一个选中的实体中减去其余选中的实体。结果先预览，按“确认”生效。</value>
+    <value>选择两个或多个实体，再选择运算。差集从第一个选中的实体中减去其余选中的实体。立即完成，Ctrl+Z 撤销。</value>
   </data>
   <data name="BoundsMaximum" xml:space="preserve">
     <value>最大边界</value>
@@ -2788,7 +2788,7 @@
     <value>融合实体</value>
   </data>
   <data name="RepetitionHint" xml:space="preserve">
-    <value>预览精确实体副本后确认。阵列数量包含原件；组合副本保留相交体，融合输出计算并集。</value>
+    <value>阵列数量包含原件；组合副本保留相交体，融合输出计算并集。</value>
   </data>
   <data name="RepetitionNew" xml:space="preserve">
     <value>新建镜像或阵列</value>
@@ -2839,7 +2839,7 @@
     <value>孔工具</value>
   </data>
   <data name="HoleHint" xml:space="preserve">
-    <value>沿基准局部 Z 负方向钻削单一精确实体，预览后确认。</value>
+    <value>在模型上点选孔的位置（或输入坐标），孔从该面垂直钻入。</value>
   </data>
   <data name="HolePlain" xml:space="preserve">
     <value>普通孔</value>
@@ -2920,7 +2920,7 @@
     <value>高级拉伸</value>
   </data>
   <data name="ExtrusionHint" xml:space="preserve">
-    <value>选择轮廓、方向和操作，预览后确认。</value>
+    <value>选择轮廓、方向和操作。</value>
   </data>
   <data name="ExtrusionNew" xml:space="preserve">
     <value>新建拉伸</value>
@@ -3691,7 +3691,7 @@
   <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>保存所选并退出</value></data>
   <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>全部不保存并退出</value></data>
   <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>尚未保存到文件</value></data>
-  <data name="ViewportSectionHint" xml:space="preserve"><value>在“视图”功能区或审阅面板添加 X/Y/Z 剖切面。拖动所选剖切面中心的箭头或小球沿法向移动，拖动圆弧转动它；点另一个剖切面可以切换。Esc 结束操作，“清除剖切”删除全部。</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>在“检查”功能区或审阅面板添加 X/Y/Z 剖切面。拖动所选剖切面中心的箭头或小球沿法向移动，拖动圆弧转动它；点另一个剖切面可以切换。Esc 结束操作，“清除剖切”删除全部。</value></data>
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>点选一个实体测量精确面积、体积，再点另一个实体测量表面最短距离。第三次点选开始新测量；Esc 结束。</value></data>
   <data name="MoveBody" xml:space="preserve"><value>移动实体</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>选择层级</value></data>
@@ -5348,9 +5348,9 @@
   <data name="RibbonDefeature" xml:space="preserve"><value>删除面</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>展开</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>实例阵列</value></data>
-  <data name="BooleanUnionTip" xml:space="preserve"><value>并集：把选中的两个或多个实体（同一零件内）合并成一个实体。结果先预览，在属性面板中确认。</value></data>
-  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差集：从第一个选中的实体中减去其余选中的实体。先点选要保留的实体，再按住 Ctrl 点选要减去的实体。结果先预览，在属性面板中确认。</value></data>
-  <data name="BooleanIntersectionTip" xml:space="preserve"><value>交集：只保留选中实体的共同部分。结果先预览，在属性面板中确认。</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>并集：把选中的两个或多个实体（同一零件内）合并成一个实体。点一下立即完成，Ctrl+Z 撤销。</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差集：从第一个选中的实体中减去其余选中的实体。先点选要保留的实体，再按住 Ctrl 点选要减去的实体。点一下立即完成，Ctrl+Z 撤销。</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>交集：只保留选中实体的共同部分。点一下立即完成，Ctrl+Z 撤销。</value></data>
   <data name="ContourFilletTip" xml:space="preserve"><value>轮廓圆角：在视图中点选一条边，与它相切相连的整条边链都做圆角。</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>轮廓倒角：点选一条边，再点选一个相邻面确定方向，与该边相切相连的整条边链都做倒角。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>在面上建草图：点击后在视图中点选一个平面，新草图就建在这个面上（Esc 取消）。</value></data>
@@ -5780,4 +5780,5 @@
   <data name="ModelingEditHint" xml:space="preserve"><value>修改数值后按 Enter 确认；拖动橙色手柄松手即生效。Esc 结束编辑。</value></data>
   <data name="ModelingValuesHint" xml:space="preserve"><value>输入数值，预览会自动更新。Enter 生成实体，Esc 取消。</value></data>
   <data name="EditorKeysHint" xml:space="preserve"><value>改动后自动预览 · Enter 确认 · Esc 取消</value></data>
+  <data name="RibbonMeasure" xml:space="preserve"><value>测量</value></data>
 </root>

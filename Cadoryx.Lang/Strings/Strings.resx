@@ -278,7 +278,7 @@
     <value>Binary STL</value>
   </data>
   <data name="BooleanInstruction" xml:space="preserve">
-    <value>Select two or more bodies, then choose an operation. Difference subtracts the other selected bodies from the first one selected. The result is previewed; Confirm applies it.</value>
+    <value>Select two or more bodies, then choose an operation. Difference subtracts the other selected bodies from the first one selected. It is done at once; Ctrl+Z takes it back.</value>
   </data>
   <data name="BoundsMaximum" xml:space="preserve">
     <value>Maximum bounds</value>
@@ -2810,7 +2810,7 @@
     <value>Fused union</value>
   </data>
   <data name="RepetitionHint" xml:space="preserve">
-    <value>Preview exact body copies, then confirm. Array count includes the source. Compound copies preserve overlaps; fused output computes their union.</value>
+    <value>The count of an array includes the original. Compound copies keep overlaps; fused output unites them.</value>
   </data>
   <data name="RepetitionNew" xml:space="preserve">
     <value>New repetition feature</value>
@@ -2861,7 +2861,7 @@
     <value>Hole tools</value>
   </data>
   <data name="HoleHint" xml:space="preserve">
-    <value>Drill one exact solid along negative frame Z. Preview before confirming.</value>
+    <value>Click the model to place the hole, or enter its position; it is drilled straight into the face.</value>
   </data>
   <data name="HolePlain" xml:space="preserve">
     <value>Plain hole</value>
@@ -2942,7 +2942,7 @@
     <value>Advanced extrusion</value>
   </data>
   <data name="ExtrusionHint" xml:space="preserve">
-    <value>Choose a profile, direction and operation; preview before confirming.</value>
+    <value>Choose a profile, a direction and what the solid does to the body.</value>
   </data>
   <data name="ExtrusionNew" xml:space="preserve">
     <value>New extrusion</value>
@@ -3713,7 +3713,7 @@
   <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>Save selected and exit</value></data>
   <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>Discard all and exit</value></data>
   <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>Not saved yet</value></data>
-  <data name="ViewportSectionHint" xml:space="preserve"><value>Add X/Y/Z section planes on the View ribbon or in the Review panel. Drag the arrow or the ball at the chosen plane's center to move it along its normal, drag an arc to turn it; click another plane to choose it. Esc finishes editing; Clear section removes them all.</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>Add X/Y/Z section planes on the Inspect ribbon or in the Review panel. Drag the arrow or the ball at the chosen plane's center to move it along its normal, drag an arc to turn it; click another plane to choose it. Esc finishes editing; Clear section removes them all.</value></data>
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>Click one body for exact area and volume, then a second body for minimum surface distance. A third click starts a new measurement. Esc finishes.</value></data>
   <data name="MoveBody" xml:space="preserve"><value>Move body</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>Selection level</value></data>
@@ -5370,9 +5370,9 @@
   <data name="RibbonDefeature" xml:space="preserve"><value>Remove faces</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>Unfold</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>Instance arrays</value></data>
-  <data name="BooleanUnionTip" xml:space="preserve"><value>Union: join the selected bodies (two or more, in one part) into one body. The result is previewed; confirm it in the Properties panel.</value></data>
-  <data name="BooleanDifferenceTip" xml:space="preserve"><value>Difference: subtract the other selected bodies from the first one selected. Click the body to keep first, then Ctrl+click the bodies to remove. The result is previewed; confirm it in the Properties panel.</value></data>
-  <data name="BooleanIntersectionTip" xml:space="preserve"><value>Intersection: keep only what the selected bodies share. The result is previewed; confirm it in the Properties panel.</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>Union: join the selected bodies (two or more, in one part) into one body. It is done at once; Ctrl+Z takes it back.</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>Difference: subtract the other selected bodies from the first one selected. Click the body to keep first, then Ctrl+click the bodies to remove. It is done at once; Ctrl+Z takes it back.</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>Intersection: keep only what the selected bodies share. It is done at once; Ctrl+Z takes it back.</value></data>
   <data name="ContourFilletTip" xml:space="preserve"><value>Contour fillet: click an edge in the view; the whole chain of edges tangent to it is rounded.</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>Contour chamfer: click an edge, then an adjacent face for the direction; the whole chain of edges tangent to the edge is chamfered.</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>Sketch on face: click this, then a planar face in the view; the new sketch lies on that face (Esc cancels).</value></data>
@@ -5802,4 +5802,5 @@
   <data name="ModelingEditHint" xml:space="preserve"><value>Change a value and press Enter to keep it; a size dragged with an orange handle is kept when the handle is released. Esc ends the editing.</value></data>
   <data name="ModelingValuesHint" xml:space="preserve"><value>Type the values; the preview follows by itself. Enter makes the body, Esc gives it up.</value></data>
   <data name="EditorKeysHint" xml:space="preserve"><value>A change is previewed by itself · Enter keeps · Esc cancels</value></data>
+  <data name="RibbonMeasure" xml:space="preserve"><value>Measure</value></data>
 </root>

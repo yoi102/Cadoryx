@@ -20,7 +20,8 @@
    <Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value="0.75"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,2"/>
   </Style>
  </UserControl.Resources>
- <Expander Header="{I18N {x:Static r:LangKeys.InstancePlacement}}" IsExpanded="True" Margin="0,4,0,0">
+ <!-- Closed until it is asked for (2026-12-06: it stood open under every selected body, fifteen controls a part with one instance rarely needs). -->
+ <Expander x:Name="PlacementExpander" Header="{I18N {x:Static r:LangKeys.InstancePlacement}}" IsExpanded="False" Margin="0,4,0,0">
   <StackPanel Margin="0,2,0,4">
    <!-- The names: the box and its rename button on one row; the names are long ("instance name (this placement)"), so above. -->
    <TextBlock Text="{Binding InstanceNameLabel}" Style="{StaticResource Caption}"/>

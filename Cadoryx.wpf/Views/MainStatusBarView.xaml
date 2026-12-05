@@ -119,10 +119,8 @@
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <Rectangle Style="{StaticResource StatusDivider}" />
-                <TextBlock x:Name="ScaleSummaryText" Text="{Binding ActiveDocument.ScaleSummary}"
-                           ToolTip="{Binding ActiveDocument.ScaleSummary}"
-                           MaxWidth="340" Style="{StaticResource StatusInfo}" />
+                <!-- 2026-12-06: the counts of definitions, instances and assets ("2 definitions · 1 instance · 1 unique asset
+                     (0.0 MiB)") stood here all the time and took the room of the key hints; they are the unit's tooltip now. -->
                 <Rectangle Style="{StaticResource StatusDivider}" />
                 <StackPanel x:Name="GridControls" Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel.Style>
@@ -198,8 +196,14 @@
                 </StackPanel>
                 <Rectangle Style="{StaticResource StatusDivider}" />
                 <TextBlock x:Name="DisplayUnitText" Text="{Binding ActiveDocument.DisplayUnitSymbol}"
-                           ToolTip="{I18N {x:Static r:LangKeys.DocumentDisplayUnit}}"
-                           MinWidth="22" TextAlignment="Center" Style="{StaticResource StatusInfo}" />
+                           MinWidth="22" TextAlignment="Center" Style="{StaticResource StatusInfo}">
+                    <TextBlock.ToolTip>
+                        <StackPanel>
+                            <TextBlock Text="{I18N {x:Static r:LangKeys.DocumentDisplayUnit}}" />
+                            <TextBlock x:Name="ScaleSummaryText" Text="{Binding ActiveDocument.ScaleSummary}" Opacity="0.75" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </TextBlock.ToolTip>
+                </TextBlock>
             </StackPanel>
 
             <!-- 2026-12-05: the 3D view takes the whole window (the ribbon and the panels are put away), the window takes the whole

@@ -629,6 +629,9 @@ public partial class CadDocumentViewModel
             }
             KeepCoincident(draft);
             await Session.ExecuteAsync(new UpsertSketchCommand(draft.Value,new Cadoryx.Sketching.ManagedSketchConstraintSolver()));
+            // The sketch just drawn is the one the sketch commands act on next (Edit sketch, Extrude sketch), as one kept in the
+            // sketch editor is: before 2026-12-06 it had to be found and clicked in the model tree first.
+            SelectedSketchId=draft.Value.Id;SelectedTargetPart=part;
             CancelViewportSketch();
             ToolStatus=SketchText("ViewportSketchDone","Sketch added. Open it in the sketch editor to add constraints and dimensions.");
             return true;

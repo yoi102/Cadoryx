@@ -26,7 +26,7 @@
    </StackPanel>
    <Grid Margin="0,0,0,6">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-   <TextBox x:Name="SearchInput" Grid.Column="0" Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}"
+   <TextBox x:Name="SearchInput" Grid.Column="0" Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}" TextChanged="OnSearchTextChanged"
             md:HintAssist.Hint="{I18N {x:Static r:LangKeys.ModelSearchPlaceholder}}"
             ToolTip="{I18N {x:Static r:LangKeys.ModelSearchHint}}"
             AutomationProperties.Name="{I18N {x:Static r:LangKeys.ModelSearchHint}}" VerticalContentAlignment="Center" Margin="0,0,4,0">
@@ -50,11 +50,11 @@
      <DataTrigger Binding="{Binding SearchSummary}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
     </Style.Triggers></Style></Expander.Style>
     <StackPanel Margin="8,8,8,10">
+   <!-- A hit that is clicked is shown at once (2026-12-06: the "Locate result" button under the list is gone). -->
    <ListBox x:Name="SearchResultsList" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchHit}" MaxHeight="150"
             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
     <ListBox.ItemTemplate><DataTemplate DataType="{x:Type ed:ModelSearchHit}"><StackPanel Margin="4,5"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Breadcrumb}" FontSize="11" Opacity="0.65" TextWrapping="Wrap"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
    </ListBox>
-   <Button x:Name="LocateResultButton" Content="{I18N {x:Static r:LangKeys.LocateSearchResult}}" Command="{Binding LocateSearchResultCommand}" Margin="0,8,0,0"/>
     </StackPanel>
    </Expander>
   </StackPanel>

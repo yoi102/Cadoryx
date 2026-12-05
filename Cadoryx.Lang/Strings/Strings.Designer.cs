@@ -5915,5 +5915,6 @@ namespace Cadoryx.Lang.Strings {
         public static string ModelingEditHint => ResourceManager.GetString("ModelingEditHint", resourceCulture)!;
         public static string ModelingValuesHint => ResourceManager.GetString("ModelingValuesHint", resourceCulture)!;
         public static string EditorKeysHint => ResourceManager.GetString("EditorKeysHint", resourceCulture)!;
+        public static string RibbonMeasure => ResourceManager.GetString("RibbonMeasure", resourceCulture)!;
     }
 }

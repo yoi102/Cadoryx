@@ -12,9 +12,17 @@ public partial class ModelTreeToolboxView
 {
     private ModelTreeToolboxViewModel? observed;
     private long revealRequest;
+    /// <summary>How long after the last key in the search box the tree is searched.</summary>
+    internal static readonly TimeSpan SearchDelay=TimeSpan.FromMilliseconds(300);
+    private readonly DispatcherTimer searchTimer;
     public ModelTreeToolboxView()
     {
         InitializeComponent();
+        // The tree is searched while the name is typed, when the typing rests (2026-12-06: before, only on Enter or the
+        // magnifier; typing just emptied the list of hits).
+        searchTimer=new DispatcherTimer(DispatcherPriority.Background,Dispatcher){Interval=SearchDelay};
+        searchTimer.Tick+=(_,_)=>SearchTypedText();
+        Unloaded+=(_,_)=>searchTimer.Stop();
         // Keep room for the model tree when Ribbon/docking panes reduce the available height.
         SizeChanged+=(_,_)=>{HistoryScroll.MaxHeight=Math.Clamp(ActualHeight*.24,48,140);SearchResultsList.MaxHeight=Math.Clamp(ActualHeight*.2,48,150);};
         Loaded+=(_,_)=>Observe(DataContext as ModelTreeToolboxViewModel);
@@ -25,6 +33,14 @@ public partial class ModelTreeToolboxView
             if(e.HeightChanged&&observed is not null&&ModelTree.SelectedItem is ModelTreeItemViewModel row)
                 OnReveal(observed,row);
         };
+    }
+    private void OnSearchTextChanged(object sender,TextChangedEventArgs e){searchTimer.Stop();searchTimer.Start();}
+    /// <summary>Searches for what stands in the box now. Also what the timer does when the typing has rested.</summary>
+    internal void SearchTypedText()
+    {
+        searchTimer.Stop();
+        // Enter may have searched for this text already; searching again would empty the list under a hit being clicked.
+        if(DataContext is ModelTreeToolboxViewModel {HasCurrentSearch:false,SearchCommand:var search}&&search.CanExecute(null))search.Execute(null);
     }
     private void Observe(ModelTreeToolboxViewModel? vm)
     {

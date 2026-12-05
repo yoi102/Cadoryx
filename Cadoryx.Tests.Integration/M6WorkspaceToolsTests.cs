@@ -104,7 +104,11 @@ public sealed class M6WorkspaceToolsTests
         {
             tree.Bind(vm);tree.SearchText="needle";await tree.SearchCommand.ExecuteAsync(null);
             Assert.All(tree.Items,n=>Assert.False(n.IsExpanded));Assert.Equal(2,tree.SearchResults.Count);
-            var hit=tree.SearchResults[1];tree.SelectedSearchHit=hit;tree.LocateSearchResultCommand.Execute(null);
+            // 2026-12-06: a hit that is chosen in the list (a click) is shown and selected at once, and the list stays open.
+            var hit=tree.SearchResults[1];Assert.True(tree.HasCurrentSearch);tree.SelectedSearchHit=hit;
+            Assert.True(tree.ShowSearchResults);Assert.True(tree.Items[1].IsExpanded);Assert.Equal(hit.Body,Assert.Single(vm.Selection.Items));
+            // The command still shows the chosen hit and closes the list.
+            tree.LocateSearchResultCommand.Execute(null);Assert.False(tree.ShowSearchResults);
             Assert.False(tree.Items[0].IsExpanded);Assert.True(tree.Items[1].IsExpanded);
             Assert.Equal(hit.Body,Assert.Single(vm.Selection.Items));
             var row=tree.Items[1].Children.Single().Children.Single();Assert.True(row.IsSelected);Assert.Equal(body.Id,row.Target!.BodyId);

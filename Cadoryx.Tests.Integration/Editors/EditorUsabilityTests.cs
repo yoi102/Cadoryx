@@ -43,6 +43,25 @@ public sealed class EditorUsabilityTests
             .SetItem(root.Id,root with{Children=[new(ComponentSlotId.New(),a,"A",RigidTransform3d.Identity),new(ComponentSlotId.New(),b,"B",RigidTransform3d.Translate(100,0,0))]})},a,b);
     }
 
+    /// <summary>
+    /// 2026-12-06: a new hole or pattern is offered for the body selected in the main view. Before, its source was always the
+    /// first of the list, whatever was selected, and had to be found again in a list of "part · body" names.
+    /// </summary>
+    [Fact]
+    public async Task ANewHoleOrPatternIsOfferedForTheBodySelectedInTheView()
+    {
+        await using var s=new Scene();
+        await s.Run(new AddBodyCommand(Block,"First"));await s.Run(new AddBodyCommand(Block,"Second"));await s.Run(new AddBodyCommand(Block,"Third"));
+        var doc=s.Session.Snapshot;BodyId offered;
+        // Nothing selected: the first of the list, as before.
+        await using(var hole=new HoleEditorViewModel(s.Document,s.Kernel)){Assert.Equal(3,hole.Sources.Count);Assert.Same(hole.Sources[0],hole.SelectedSource);offered=hole.Sources[0].Body;}
+        var body=doc.Bodies.Values.Last(b=>b.Id!=offered);
+        var path=doc.EnumerateOccurrences().Single(o=>o.DefinitionId==body.PartId).Path;
+        s.Document.Selection.Replace([new SelectionTarget(path,body.Id,body.Geometry.Revision)]);
+        await using(var hole=new HoleEditorViewModel(s.Document,s.Kernel)){Assert.Equal(body.Id,hole.SelectedSource!.Body);Assert.True(hole.IsNew);}
+        await using(var pattern=new RepetitionEditorViewModel(s.Document,s.Kernel)){Assert.Equal(body.Id,pattern.SelectedSource!.Body);Assert.True(pattern.IsNew);}
+    }
+
     [Fact]
     public async Task TheParameterTableShowsDegreesDriveTargetsInChineseAndAsksToApplyFirst()
     {

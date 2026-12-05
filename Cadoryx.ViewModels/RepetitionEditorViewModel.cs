@@ -111,8 +111,17 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         Features=[new(null,Strings.RepetitionNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new RepetitionFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
         Datums=[new(null,Strings.RepetitionManualFrame),..baseline.Snapshot.Datums.Planes.Values.Where(p=>!p.IsStale).Select(p=>new RepetitionDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name)),
             ..baseline.Snapshot.Datums.Axes.Values.Where(p=>!p.IsStale).Select(p=>new RepetitionDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name))];
-        SelectedSource=Sources.FirstOrDefault();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
+        SelectedSource=DefaultSource();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
         document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;
+    }
+    /// <summary>
+    /// The source a new feature is offered for: the body selected in the main view if it can be one, else the first of the list
+    /// (2026-12-06: before, always the first, whatever was selected).
+    /// </summary>
+    private RepetitionSourceChoice? DefaultSource()
+    {
+        var chosen=document.Selection.Items.Select(item=>item.BodyId).ToHashSet();
+        return Sources.FirstOrDefault(s=>chosen.Contains(s.Body))??Sources.FirstOrDefault();
     }
     partial void OnSelectedFeatureChanged(RepetitionFeatureChoice? value)
     {
@@ -129,7 +138,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 loadedFrameInputs=(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
                 (SecondCount,SecondStep)=SecondDirection(f)??(1,SecondStep);
             }
-            else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=Sources.FirstOrDefault();}
+            else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();}
         }
         finally{loading=false;Invalidate();Notify();}
     }

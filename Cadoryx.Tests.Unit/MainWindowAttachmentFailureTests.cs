@@ -32,8 +32,8 @@ public sealed partial class MainWindowAttachmentFailureTests
         await using var f=new Fixture();
         for(int i=0;i<count;i++)await New(f.Main);
         var documents=f.Main.Documents.ToArray();
-        Assert.False(await f.Main.CloseAllAsync(confirmExit:true));
-        Assert.Equal(1,f.BatchCalls);Assert.Equal(0,f.ExitCalls);
+        Assert.False(await f.Main.CloseAllAsync());
+        Assert.Equal(1,f.BatchCalls);
         Assert.Equal(count,f.LastBatch!.Count);Assert.All(f.LastBatch,d=>Assert.Null(d.FilePath));
         Assert.Equal(documents,f.Main.Documents.ToArray());
         Assert.All(documents,d=>{Assert.True(d.Session.IsDirty);Assert.False(d.IsClosingRequested);Assert.False(d.IsDetached);});
@@ -64,8 +64,8 @@ public sealed partial class MainWindowAttachmentFailureTests
         foreach(var doc in new[]{first,second})await doc.Session.ExecuteAsync(new Cadoryx.Commands.EditDocumentCommand("rename",d=>d with{Name="Same name"}));
         f.BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>([SaveDecision.Discard,SaveDecision.Save]);
         var path=f.PathFor("selected.cadoryx");f.SavePath=_=>path;
-        Assert.True(await f.Main.CloseAllAsync(confirmExit:true));
-        Assert.Equal(1,f.BatchCalls);Assert.Equal(0,f.ExitCalls);Assert.Equal(1,f.SavePathCalls);
+        Assert.True(await f.Main.CloseAllAsync());
+        Assert.Equal(1,f.BatchCalls);Assert.Equal(1,f.SavePathCalls);
         Assert.Equal(new[]{"Same name","Same name"},f.LastBatch!.Select(d=>d.Name));
         Assert.Null(first.Session.FilePath);Assert.Equal(path,second.Session.FilePath);
         Assert.True(File.Exists(path));Assert.Empty(f.Main.Documents);Assert.Empty(f.Workspace.Documents);
@@ -82,7 +82,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         f.BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>([SaveDecision.Save,SaveDecision.Discard,SaveDecision.Save]);
         var good=f.PathFor("first.cadoryx");var blocker=f.PathFor("blocker");File.WriteAllText(blocker,"not a directory");
         f.SavePath=_=>f.SavePathCalls==1?good:fail?Path.Combine(blocker,"fail.cadoryx"):null;
-        Assert.False(await f.Main.CloseAllAsync(confirmExit:true));
+        Assert.False(await f.Main.CloseAllAsync());
         Assert.Equal(1,f.BatchCalls);Assert.Equal(2,f.SavePathCalls);Assert.Equal(documents,f.Main.Documents.ToArray());
         Assert.True(File.Exists(good));Assert.False(documents[0].Session.IsDirty);
         Assert.True(documents[1].Session.IsDirty);Assert.True(documents[2].Session.IsDirty);
@@ -95,22 +95,22 @@ public sealed partial class MainWindowAttachmentFailureTests
     {
         await using var f=new Fixture();await New(f.Main);await New(f.Main);
         f.BatchReply=rows=>Task.FromResult<IReadOnlyList<SaveDecision>?>(rows.Select(_=>SaveDecision.Discard).ToArray());
-        Assert.True(await f.Main.CloseAllAsync(confirmExit:true));
-        Assert.Equal(1,f.BatchCalls);Assert.Equal(0,f.ExitCalls);Assert.Equal(0,f.SavePathCalls);
+        Assert.True(await f.Main.CloseAllAsync());
+        Assert.Equal(1,f.BatchCalls);Assert.Equal(0,f.SavePathCalls);
         Assert.Empty(f.Main.Documents);Assert.Empty(f.Workspace.Documents);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task CleanWorkspaceUsesOnlyExitConfirmationWhenRequested(bool confirmExit)
+    /// <summary>
+    /// 2026-12-06: with nothing unsaved the window closes without a question. Before, "Are you sure you want to exit?" was
+    /// asked then, although nothing could be lost; any other dialog here fails the test (the fixture refuses unknown dialogs).
+    /// </summary>
+    [Fact]
+    public async Task ACleanWorkspaceClosesWithoutAQuestion()
     {
         await using var f=new Fixture();await New(f.Main);
         await f.Main.ActiveDocument!.Session.SaveAsync(new CadDocumentStorage(),f.PathFor("clean.cadoryx"));
-        f.ExitReply=false;
-        Assert.Equal(!confirmExit,await f.Main.CloseAllAsync(confirmExit));
-        Assert.Equal(confirmExit?1:0,f.ExitCalls);Assert.Equal(0,f.BatchCalls);
-        if(confirmExit)Assert.Single(f.Main.Documents);else Assert.Empty(f.Main.Documents);
+        Assert.True(await f.Main.CloseAllAsync());
+        Assert.Equal(0,f.BatchCalls);Assert.Empty(f.Main.Documents);
     }
 
     [Fact]
@@ -118,8 +118,8 @@ public sealed partial class MainWindowAttachmentFailureTests
     {
         await using var f=new Fixture();await New(f.Main);
         var reply=new TaskCompletionSource<IReadOnlyList<SaveDecision>?>();f.BatchReply=_=>reply.Task;
-        var first=f.Main.CloseAllAsync(confirmExit:true);
-        Assert.True(f.Main.IsShuttingDown);Assert.False(await f.Main.CloseAllAsync(confirmExit:true));
+        var first=f.Main.CloseAllAsync();
+        Assert.True(f.Main.IsShuttingDown);Assert.False(await f.Main.CloseAllAsync());
         Assert.Equal(1,f.BatchCalls);reply.SetResult(null);Assert.False(await first);
         Assert.False(f.Main.IsShuttingDown);Assert.Single(f.Main.Documents);
     }
@@ -221,8 +221,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal MainWindowViewModel Main { get; }
         internal string? FailNext;
         internal int ClosedCandidates, ImportCalls;
-        internal int BatchCalls,ExitCalls,SavePathCalls;
-        internal bool ExitReply=true;
+        internal int BatchCalls,SavePathCalls;
         internal IReadOnlyList<UnsavedDocument>? LastBatch;
         internal Func<IReadOnlyList<UnsavedDocument>,Task<IReadOnlyList<SaveDecision>?>> BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>(null);
         internal Func<string,string?> SavePath=_=>null;
@@ -289,7 +288,6 @@ public sealed partial class MainWindowAttachmentFailureTests
             var dialogs = Proxy<IDialogService>((method, args) =>
             {
                 if(method.Name=="RunWithProgressAsync")return ((Func<CancellationToken,Task>)args![0]!)(default);
-                if(method.Name=="ShowExitConfirmation"){ExitCalls++;return Task.FromResult(ExitReply);}
                 // The settings dialog: the test changes the copy it was given and applies it as the dialog's Apply does.
                 if(method.Name=="ShowApplicationSettingsDialog")
                 {SettingsOffered=(CadoryxApplicationSettings)args![0]!;SettingsApply=(Action<CadoryxApplicationSettings>)args[1]!;return null;}

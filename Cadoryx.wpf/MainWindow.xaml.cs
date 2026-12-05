@@ -172,7 +172,7 @@ public partial class MainWindow
     {
         try
         {
-            if(!await _viewModel.CloseAllAsync(confirmExit:true))return;
+            if(!await _viewModel.CloseAllAsync())return;
             await ((App)System.Windows.Application.Current).StopRecoveryAsync();
 
             _allowWindowClose = true;

@@ -96,15 +96,6 @@ public sealed class DialogService : IDialogService, IApplicationSettingsDialogSe
         return ShowReplacingCurrentAsync(() => content, dialogIdentifier);
     }
 
-    public async Task<bool> ShowExitConfirmation(
-        string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost)
-    {
-        var result = await ShowReplacingCurrentAsync(
-            () => new ExitConfirmationDialog(),
-            dialogIdentifier);
-        return result is string value && value == bool.TrueString;
-    }
-
     public async Task<SaveDecision> ConfirmSaveChangesAsync(string message,
         string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost)
     {

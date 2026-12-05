@@ -43,7 +43,9 @@
                     <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
                     <ComboBox x:Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" DisplayMemberPath="Label" SelectedValuePath="Key"
                               SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2" />
-                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SourceSketchLoop}}">
+                    <!-- The sketch's outline only while the shape follows a sketch (2026-12-06: it stood here greyed out for a shape drawn in the view). -->
+                    <HeaderedContentControl x:Name="SketchProfileRow" Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SourceSketchLoop}}"
+                                            Visibility="{Binding Document.UseLinkedSketch, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                         <ComboBox x:Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}" DisplayMemberPath="Label" IsEnabled="{Binding Document.CanChooseSketchProfile}" />
                     </HeaderedContentControl>
                     <CheckBox Content="{I18N {x:Static r:LangKeys.AssociateSketch}}" IsChecked="{Binding Document.UseLinkedSketch}" IsEnabled="{Binding Document.CanChangeSketchAssociation}" Margin="0,4,0,2" />
@@ -59,7 +61,8 @@
                             <mah:NumericUpDown x:Name="ExtrusionThinInput" Minimum="0" Maximum="10000" Interval="0.5" Value="{Binding Document.ExtrusionThinWall}" />
                         </HeaderedContentControl>
                     </StackPanel>
-                    <Expander x:Name="ProfileRegionsExpander" Header="{I18N {x:Static r:LangKeys.ProfileRegions}}" IsEnabled="{Binding Document.CanChooseSketchHoles}" Margin="0,6,0,0">
+                    <Expander x:Name="ProfileRegionsExpander" Header="{I18N {x:Static r:LangKeys.ProfileRegions}}" Margin="0,6,0,0"
+                              Visibility="{Binding Document.CanChooseSketchHoles, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                         <StackPanel Margin="0,2,0,4">
                             <Button x:Name="AutoNestRegionsButton" Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left"
                                     Content="{I18N {x:Static r:LangKeys.AutoNestRegions}}" Command="{Binding Document.AutoNestSketchRegionsCommand}" />
@@ -124,16 +127,16 @@
 
             <!-- The revolve axis and angle belong to the revolve only; the primitives have no such values. -->
             <StackPanel Visibility="{Binding Document.IsRevolveTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RevolveAxis}}">
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RevolveAxis}}" ToolTip="{I18N {x:Static r:LangKeys.RevolveAxisHint}}">
                     <ComboBox x:Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis}" DisplayMemberPath="Label" />
                 </HeaderedContentControl>
                 <WrapPanel Margin="0,2">
                     <Button x:Name="UseLocalRevolveAxisButton" Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0"
                             Content="{I18N {x:Static r:LangKeys.RevolveLocalAxis}}" Command="{Binding Document.UseLocalRevolveAxisCommand}" />
                     <Button x:Name="DetachRevolveAxisButton" Style="{StaticResource PanelSecondaryButton}"
-                            Content="{I18N {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}" IsEnabled="{Binding Document.CanDetachRevolveAxis}" />
+                            Content="{I18N {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}"
+                            Visibility="{Binding Document.CanDetachRevolveAxis, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                 </WrapPanel>
-                <TextBlock Text="{I18N {x:Static r:LangKeys.RevolveAxisHint}}" Style="{StaticResource PanelHint}" />
                 <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RotationAngle}}">
                     <mah:NumericUpDown x:Name="RevolveAngleInput" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" Maximum="360" />
                 </HeaderedContentControl>

@@ -256,7 +256,7 @@
     <value>バイナリ STL</value>
   </data>
   <data name="BooleanInstruction" xml:space="preserve">
-    <value>2 つ以上の実体を選択してから演算を選びます。差分は最初に選んだ実体からほかの選択実体を差し引きます。結果はプレビューされ、「確認」で適用されます。</value>
+    <value>2 つ以上の実体を選択してから演算を選びます。差分は最初に選んだ実体からほかの選択実体を差し引きます。すぐに実行され、Ctrl+Z で元に戻せます。</value>
   </data>
   <data name="BoundsMaximum" xml:space="preserve">
     <value>最大境界</value>
@@ -2788,7 +2788,7 @@
     <value>融合結果</value>
   </data>
   <data name="RepetitionHint" xml:space="preserve">
-    <value>正確なボディコピーをプレビューして確定します。配列数には元のボディを含みます。複合コピーは重なりを保持し、融合結果は和集合を計算します。</value>
+    <value>配列数には元のボディを含みます。複合コピーは重なりを保持し、融合結果は和集合を計算します。</value>
   </data>
   <data name="RepetitionNew" xml:space="preserve">
     <value>新しいコピーフィーチャー</value>
@@ -2839,7 +2839,7 @@
     <value>穴ツール</value>
   </data>
   <data name="HoleHint" xml:space="preserve">
-    <value>基準の局所 Z 負方向に単一ソリッドを加工します。プレビュー後に確定してください。</value>
+    <value>モデルをクリックして穴の位置を決めます（座標の入力も可）。穴はその面に垂直にあけられます。</value>
   </data>
   <data name="HolePlain" xml:space="preserve">
     <value>通常穴</value>
@@ -2920,7 +2920,7 @@
     <value>高度な押し出し</value>
   </data>
   <data name="ExtrusionHint" xml:space="preserve">
-    <value>輪郭、方向、操作を選び、プレビューして確定してください。</value>
+    <value>輪郭、方向、操作を選びます。</value>
   </data>
   <data name="ExtrusionNew" xml:space="preserve">
     <value>新しい押し出し</value>
@@ -3691,7 +3691,7 @@
   <data name="UnsavedDocumentsSaveSelected" xml:space="preserve"><value>選択を保存して終了</value></data>
   <data name="UnsavedDocumentsDiscardAll" xml:space="preserve"><value>すべて破棄して終了</value></data>
   <data name="UnsavedDocumentNoPath" xml:space="preserve"><value>未保存</value></data>
-  <data name="ViewportSectionHint" xml:space="preserve"><value>表示リボンまたはレビュー パネルで X/Y/Z の断面を追加します。選んだ断面の中央の矢印か球をドラッグすると法線方向に移動、円弧をドラッグすると回転します。別の断面をクリックすると選択します。Esc で操作終了、「断面を解除」ですべて削除します。</value></data>
+  <data name="ViewportSectionHint" xml:space="preserve"><value>検査リボンまたはレビュー パネルで X/Y/Z の断面を追加します。選んだ断面の中央の矢印か球をドラッグすると法線方向に移動、円弧をドラッグすると回転します。別の断面をクリックすると選択します。Esc で操作終了、「断面を解除」ですべて削除します。</value></data>
   <data name="ViewportMeasurementHint" xml:space="preserve"><value>実体をクリックして正確な面積と体積を測定し、次の実体で表面間の最短距離を測定します。3 回目は新しい測定です。Esc で終了します。</value></data>
   <data name="MoveBody" xml:space="preserve"><value>実体を移動</value></data>
   <data name="SelectionLevel" xml:space="preserve"><value>選択レベル</value></data>
@@ -5348,9 +5348,9 @@
   <data name="RibbonDefeature" xml:space="preserve"><value>面の削除</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>展開</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>インスタンス配列</value></data>
-  <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。結果はプレビューされ、プロパティ パネルで確認します。</value></data>
-  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。結果はプレビューされ、プロパティ パネルで確認します。</value></data>
-  <data name="BooleanIntersectionTip" xml:space="preserve"><value>共通部分：選択した実体の共通部分だけを残します。結果はプレビューされ、プロパティ パネルで確認します。</value></data>
+  <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
+  <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
+  <data name="BooleanIntersectionTip" xml:space="preserve"><value>共通部分：選択した実体の共通部分だけを残します。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
   <data name="ContourFilletTip" xml:space="preserve"><value>輪郭フィレット：ビューでエッジをクリックすると、それに接して続くエッジ列全体を丸めます。</value></data>
   <data name="ContourChamferTip" xml:space="preserve"><value>輪郭面取り：エッジをクリックし、方向を決める隣接面をクリックすると、そのエッジに接して続くエッジ列全体を面取りします。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>面にスケッチ：クリック後、ビューで平面をクリックすると、その面上に新しいスケッチを作成します（Esc でキャンセル）。</value></data>
@@ -5780,4 +5780,5 @@
   <data name="ModelingEditHint" xml:space="preserve"><value>値を変更して Enter で確定します。オレンジ色のハンドルはドラッグして離すと確定します。Esc で編集を終了します。</value></data>
   <data name="ModelingValuesHint" xml:space="preserve"><value>値を入力するとプレビューが自動的に更新されます。Enter で作成、Esc でキャンセル。</value></data>
   <data name="EditorKeysHint" xml:space="preserve"><value>変更は自動でプレビュー · Enter で確定 · Esc でキャンセル</value></data>
+  <data name="RibbonMeasure" xml:space="preserve"><value>計測</value></data>
 </root>
