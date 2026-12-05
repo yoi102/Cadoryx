@@ -11,7 +11,7 @@
    <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"/>
    <ContentControl x:Name="SecondPane" Grid.Column="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
    <Border Grid.Row="1" Grid.ColumnSpan="3" Padding="12,8" Background="{DynamicResource MaterialDesign.Brush.Background}"
-           BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
+           BorderThickness="0,1,0,0" BorderBrush="{DynamicResource MaterialDesignDivider}">
     <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/>
      <Style.Triggers><DataTrigger Binding="{Binding Review.HasViewportReview}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
     </Style></Border.Style>

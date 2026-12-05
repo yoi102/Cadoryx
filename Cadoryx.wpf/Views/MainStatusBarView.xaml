@@ -16,7 +16,7 @@
         <Style x:Key="StatusDivider" TargetType="Rectangle">
             <Setter Property="Width" Value="1" />
             <Setter Property="Margin" Value="10,5" />
-            <Setter Property="Fill" Value="{DynamicResource MaterialDesign.Brush.Divider}" />
+            <Setter Property="Fill" Value="{DynamicResource MaterialDesignDivider}" />
             <Setter Property="SnapsToDevicePixels" Value="True" />
         </Style>
         <Style x:Key="StatusInfo" TargetType="TextBlock">
@@ -46,7 +46,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Divider}" />
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
@@ -65,7 +65,7 @@
         </Style>
     </UserControl.Resources>
     <Border Background="{DynamicResource MaterialDesign.Brush.Background}"
-            BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}"
+            BorderBrush="{DynamicResource MaterialDesignDivider}"
             BorderThickness="0,1,0,0"
             Padding="8,0"
             Height="30">
@@ -99,7 +99,7 @@
                     <DataTemplate DataType="{x:Type vm:InputHint}">
                         <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
                             <Border CornerRadius="3" BorderThickness="1" Padding="4,0" VerticalAlignment="Center"
-                                    BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
+                                    BorderBrush="{DynamicResource MaterialDesignDivider}">
                                 <TextBlock Text="{Binding Keys}" FontSize="11" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="{Binding Action}" FontSize="12" Margin="5,0,0,0" Opacity="0.75" VerticalAlignment="Center" />

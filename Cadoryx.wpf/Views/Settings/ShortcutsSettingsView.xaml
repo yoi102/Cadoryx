@@ -48,7 +48,7 @@
                             </Button>
                         </StackPanel>
                         <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="11"
-                                   Foreground="{DynamicResource MaterialDesign.Brush.Error}"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}"
                                    Visibility="{Binding HasError, Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}" />
                     </Grid>
                 </DataTemplate>

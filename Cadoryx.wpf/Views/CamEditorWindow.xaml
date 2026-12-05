@@ -133,7 +133,7 @@
   <Grid Grid.Column="4">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <TextBlock Text="{I18N {x:Static r:LangKeys.CamPreview}}" FontWeight="SemiBold"/>
-   <Border Grid.Row="1" BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}" BorderThickness="1" Margin="0,4,0,8">
+   <Border Grid.Row="1" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" Margin="0,4,0,8">
     <Viewbox Stretch="Uniform">
      <Canvas x:Name="PreviewCanvas" Width="560" Height="400" ClipToBounds="True">
       <Path x:Name="StockPath" Data="{Binding StockData}" Stroke="{DynamicResource MahApps.Brushes.Gray}" StrokeThickness="1" StrokeDashArray="6 3"/>

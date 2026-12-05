@@ -21,7 +21,7 @@
             <ItemsControl x:Name="MessagesList" ItemsSource="{Binding Messages}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type notificationVm:CadMessageEntry}">
-                        <Border BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}"
+                        <Border BorderBrush="{DynamicResource MaterialDesignDivider}"
                                 BorderThickness="0,0,0,1"
                                 Padding="2,5">
                             <Grid>

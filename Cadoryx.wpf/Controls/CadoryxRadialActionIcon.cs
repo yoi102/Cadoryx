@@ -41,16 +41,17 @@ public sealed class CadoryxRadialActionIcon : ContentControl
         var name = action switch
         {
             CadoryxRadialAction.Fit => "FitToScreen", CadoryxRadialAction.FocusSelection => "Target",
-            CadoryxRadialAction.Top => "ArrowUpBoldBoxOutline", CadoryxRadialAction.Front => "ViewFront",
+            CadoryxRadialAction.Top => "ArrowUpBoldBoxOutline", CadoryxRadialAction.Front => "CircleBoxOutline", // "ViewFront" was no icon: the front view showed the empty slot's circle (seen 2026-12-05).
             CadoryxRadialAction.Right => "ArrowRightBoldBoxOutline", CadoryxRadialAction.Axonometric => "CubeOutline",
             CadoryxRadialAction.Undo => "Undo", CadoryxRadialAction.Redo => "Redo",
             CadoryxRadialAction.Save => "ContentSaveOutline", CadoryxRadialAction.Isolate => "EyeOutline",
             CadoryxRadialAction.Hide => "EyeOffOutline", CadoryxRadialAction.ShowAll => "EyeCheckOutline",
             CadoryxRadialAction.NewSketch => "PencilOutline", CadoryxRadialAction.Box => "Cube",
             CadoryxRadialAction.Cylinder => "Cylinder",
-            // The display modes have the ribbon's icons; hidden line gets one of its own here, the ribbon's being the axonometric view's.
-            CadoryxRadialAction.Shaded => "BoxShadow", CadoryxRadialAction.Wireframe => "CubeUnfolded",
-            CadoryxRadialAction.HiddenLine => "VectorSquare", CadoryxRadialAction.XRay => "CubeScan", _ => "CircleOutline"
+            // The display modes: the ribbon's icon where the set has it; the wire frame as corners and edges, hidden line as a cube's outline
+            // (the ribbon's cube is the axonometric view's here).
+            CadoryxRadialAction.Shaded => "BoxShadow", CadoryxRadialAction.Wireframe => "VectorSquare",
+            CadoryxRadialAction.HiddenLine => "HexagonOutline", CadoryxRadialAction.XRay => "CubeScan", _ => "CircleOutline"
         };
         return Enum.TryParse<PackIconKind>(name, out var kind) ? kind : PackIconKind.CircleOutline;
     }

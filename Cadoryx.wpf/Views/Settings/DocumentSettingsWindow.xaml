@@ -20,7 +20,7 @@
       <TextBlock Text="{Binding Labels.Display}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>
       <TextBlock Text="{Binding Labels.Background}" Margin="0,0,0,8"/>
       <Border Height="105" Margin="0,0,0,18" CornerRadius="4"
-              BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}" BorderThickness="1">
+              BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
        <Border.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
          <GradientStop Offset="0" Color="{Binding BackgroundTopArgb, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
@@ -172,7 +172,7 @@
      </DataTemplate>
     </ListBox.ItemTemplate>
    </ListBox>
-   <Border Grid.Column="1" Background="{DynamicResource MaterialDesign.Brush.Divider}"/>
+   <Border Grid.Column="1" Background="{DynamicResource MaterialDesignDivider}"/>
    <ContentControl Grid.Column="2" Margin="16,0,0,0"
                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                    Content="{Binding}">
@@ -195,7 +195,7 @@
    </ContentControl>
   </Grid>
   <TextBlock Grid.Row="1" Text="{Binding ValidationError}" Margin="4,8,4,0"
-             Foreground="{DynamicResource MaterialDesign.Brush.Error}" TextWrapping="Wrap"/>
+             Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}" TextWrapping="Wrap"/>
   <Grid Grid.Row="2" Margin="0,14,0,0">
    <Button Content="{Binding Labels.Reset}" AutomationProperties.AutomationId="ResetDocumentSettingsButton"
            HorizontalAlignment="Left" MinWidth="88" Click="Reset_Click"/>

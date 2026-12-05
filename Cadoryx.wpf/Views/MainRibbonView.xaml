@@ -26,7 +26,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="HeaderedContentControl">
-                        <Border BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}"
+                        <Border BorderBrush="{DynamicResource MaterialDesignDivider}"
                                 BorderThickness="0,0,1,0"
                                 Padding="0,0,8,0">
                             <Grid>
@@ -311,7 +311,7 @@
         </DataTemplate>
     </UserControl.Resources>
     <Border Background="{DynamicResource MaterialDesign.Brush.Background}"
-            BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}"
+            BorderBrush="{DynamicResource MaterialDesignDivider}"
             BorderThickness="0,0,0,1"
             Padding="12,4">
         <TabControl x:Name="RibbonTabs"

@@ -40,7 +40,7 @@
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding Attachments}" Margin="0,0,0,5"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-    <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:CadChatAttachment}"><Border Margin="0,0,5,3" Padding="5" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}">
+    <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:CadChatAttachment}"><Border Margin="0,0,5,3" Padding="5" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource MaterialDesignDivider}">
      <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}" MaxWidth="135" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
       <Button Content="×" Width="22" Height="22" Padding="0" Style="{StaticResource MaterialDesignFlatButton}"
        ToolTip="{I18N {x:Static r:LangKeys.AiRemoveAttachment}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.AiRemoveAttachment}}"

@@ -26,7 +26,7 @@
                  Style="{StaticResource MaterialDesignNavigationListBox}" />
 
         <Border Grid.Column="1"
-                BorderBrush="{DynamicResource MaterialDesign.Brush.Divider}"
+                BorderBrush="{DynamicResource MaterialDesignDivider}"
                 BorderThickness="1"
                 CornerRadius="3"
                 Padding="16,10">
