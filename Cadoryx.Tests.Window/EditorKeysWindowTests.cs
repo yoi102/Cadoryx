@@ -62,5 +62,66 @@ public sealed partial class EditorWindowTests
         Assert.Empty(document.Session.Snapshot.Features);
     });
 
+    /// <summary>
+    /// In every editor the three buttons are not shown and the line that names the keys is: wholly inside the window, not cut
+    /// off by its row, and not on top of a button that is shown. (Twelve of the fourteen editors; the assembly pattern and the
+    /// choice of a sketch region's source need a document of their own kind and are checked in the XAML only.)
+    /// </summary>
+    [Theory]
+    [InlineData("Extrusion")][InlineData("Sweep")][InlineData("Loft")][InlineData("Parameters")][InlineData("Repetition")][InlineData("Hole")]
+    [InlineData("Surface")][InlineData("SheetMetal")][InlineData("Weldment")][InlineData("Shell")][InlineData("LocalFeatures")][InlineData("Datums")][InlineData("ContourFillet")]
+    public Task EveryEditorShowsTheLineOfKeysWhollyInsideItsWindow(string editor)=>Show(async ()=>
+    {
+        var d=editor is "SheetMetal" or "Weldment"?await Document():await Document((Block,"Block"));
+        Window window=editor switch
+        {
+            "Extrusion"=>new ExtrusionEditorWindow(new(d,Kernel)),
+            "Sweep"=>new GuidedEditorWindow(new(d,Kernel,Cadoryx.ViewModels.GuidedEditorKind.Sweep)),
+            "Loft"=>new GuidedEditorWindow(new(d,Kernel,Cadoryx.ViewModels.GuidedEditorKind.Loft)),
+            "Parameters"=>new ParameterEditorWindow(new(d,Kernel)),
+            "Repetition"=>new RepetitionEditorWindow(new(d,Kernel)),
+            "Hole"=>new HoleEditorWindow(new(d,Kernel)),
+            "Surface"=>new SurfaceEditorWindow(new(d,Kernel)),
+            "SheetMetal"=>new SheetMetalEditorWindow(new(d,Kernel)),
+            "Weldment"=>new WeldmentEditorWindow(new(d,Kernel,Cadoryx.ViewModels.WeldmentMode.Sketch3D)),
+            "Shell"=>new FaceFeatureEditorWindow(new(d,Kernel,Cadoryx.ViewModels.FaceFeatureKind.Shell)),
+            "LocalFeatures"=>new LocalFeatureWindow(new(d.Session,Kernel)),
+            "Datums"=>new DatumEditorWindow(new(d,Kernel)),
+            _=>new ContourLocalEditorWindow(new(d,Kernel,Cadoryx.Db.Features.LocalFeatureOperation.Fillet)),
+        };
+        return(window,d);
+    },async (window,_)=>
+    {
+        await HiddenDesktop.Settle(300);
+        var content=(FrameworkElement)window.Content;
+        // Places in the window: the title bar's buttons are not inside the content.
+        Rect Box(FrameworkElement element)=>element.TransformToAncestor(window).TransformBounds(new Rect(0,0,element.ActualWidth,element.ActualHeight));
+        var inside=Box(content);
+        // None of the three is shown, by whatever name the window gives them.
+        var hidden=Tree(window).OfType<Button>().Where(b=>DialogKeys.GetEnterAction(b)!=DialogEnterAction.None||b.IsCancel).ToArray();
+        Assert.Equal(3,hidden.Length);Assert.All(hidden,b=>Assert.False(b.IsVisible,(b.Content as string)+" is shown."));
+        Assert.DoesNotContain(Tree(window).OfType<Button>().Where(b=>b.IsVisible),b=>b.Content as string==Strings.CalculatePreview||b.Content as string==Strings.Confirm||b.Content as string==Strings.Cancel);
+        // The line that names the keys: shown, all of its text, inside the window.
+        var hint=Assert.Single(Tree(window).OfType<TextBlock>(),t=>System.Windows.Automation.AutomationProperties.GetAutomationId(t)=="EditorKeysHint");
+        Assert.True(hint.IsVisible&&hint.ActualWidth>40&&hint.ActualHeight>8,$"The line is {hint.ActualWidth:0}x{hint.ActualHeight:0}.");
+        Assert.Equal(Strings.EditorKeysHint,hint.Text);
+        var box=Box(hint);
+        Assert.True(box.Left>=inside.Left-0.5&&box.Top>=inside.Top-0.5&&box.Right<=inside.Right+0.5&&box.Bottom<=inside.Bottom+0.5,
+            $"The line lies at {box}; the window's content is {inside}.");
+        // Not cut off by the row it is in: every ancestor up to the window gives it its place whole.
+        for(var parent=System.Windows.Media.VisualTreeHelper.GetParent(hint) as FrameworkElement;parent is not null&&!ReferenceEquals(parent,content);parent=System.Windows.Media.VisualTreeHelper.GetParent(parent) as FrameworkElement)
+        {
+            var within=hint.TransformToAncestor(parent).TransformBounds(new Rect(0,0,hint.ActualWidth,hint.ActualHeight));
+            if(parent.ClipToBounds||parent is ScrollViewer or ScrollContentPresenter)
+                Assert.True(within.Left>=-0.5&&within.Right<=parent.ActualWidth+0.5&&within.Bottom<=parent.ActualHeight+0.5,$"{parent.GetType().Name} cuts the line: {within} in {parent.ActualWidth:0}x{parent.ActualHeight:0}.");
+        }
+        // The text is not squeezed: it has the width it asks for on one line, or it wraps (then it is taller than one line).
+        hint.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));double oneLine=hint.DesiredSize.Width-hint.Margin.Left-hint.Margin.Right;hint.InvalidateMeasure();window.UpdateLayout();
+        Assert.True(hint.ActualWidth>=oneLine-1||hint.ActualHeight>hint.FontSize*2,$"The line is {hint.ActualWidth:0} px wide and needs {oneLine:0}.");
+        // Not on top of a button that is shown.
+        foreach(var button in Tree(window).OfType<Button>().Where(b=>b.IsVisible&&b.ActualWidth>0))
+        {var other=Box(button);other.Intersect(box);Assert.True(other.IsEmpty||other.Width<1||other.Height<1,$"The line overlaps the button '{button.Content}'.");}
+    });
+
     private static DependencyObject? VisualTreeHelperParent(DependencyObject element)=>System.Windows.Media.VisualTreeHelper.GetParent(element);
 }

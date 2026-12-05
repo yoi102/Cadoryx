@@ -1205,4 +1205,6 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `AnEditorShowsNoPreviewConfirmAndCancelButtonsAndOneEnterPreviewsAndKeeps`（真实钣金编辑器：三个按钮不可见、适应视图可见、提示行可见且在原按钮所在的面板里；改值后一次 Enter 预览并确认、窗口关闭、特征按改后的值提交）、`EscCancelsAnEditorAndEnterDoesNotKeepWhatCannotBePreviewed`（输入框里的文本在 Enter 执行前到达编辑器；轮廓无效时不提交、窗口留着、状态行可见；Esc 关闭且不提交）。原有通过隐藏按钮触发命令的编辑窗口测试没有改写，仍然通过。
 - 只有钣金编辑器走了真实窗口的按键；其余 13 个窗口共用同一段代码，只在 UI 测试里核对了 XAML。
 
-验证（Debug，`viewer-rest-20261204`，各 0 警告 0 错误）：单元 1311、UI 454 全过；窗口全量 147 全过（`final-window-5.log`，8 分 4 秒）。分批全量集成没有在 9.26、9.27 的改动上跑（只跑了 `ToolWithoutButtonsTests` 5 项和相关 29 项）；Release 构建没有重做。十四个编辑窗口在隐藏桌面上截了图（`shots-20261205-editors`，20 张），**截图还没有看**，提示行在各窗口里的排版没有人确认过。没有在真实界面里试过。
+验证（Debug，`viewer-rest-20261204`，各 0 警告 0 错误）：单元 1311、UI 454 全过；窗口全量 147 全过（`final-window-5.log`，8 分 4 秒）。分批全量集成没有在 9.26、9.27 的改动上跑（只跑了 `ToolWithoutButtonsTests` 5 项和相关 29 项）；Release 构建没有重做。十四个编辑窗口在隐藏桌面上截了图（`shots-20261205-editors`，20 张），看了其中五张：截图工具会裁掉窗口内容的右边和下边（提示行正好在右下角，图里被切掉一截），带滚动区的窗口只截了滚动内容，所以从图上判断不了提示行。改为用窗口测试直接量：`EveryEditorShowsTheLineOfKeysWhollyInsideItsWindow` 对 12 个编辑窗口（13 个用例；装配阵列和草图区域来源选择需要专门的文档，没有包括）核对三个按钮不可见、提示行可见、整行在窗口内容范围内、没有被所在行裁掉或挤窄、不压住可见按钮，全过。没有在真实界面里试过。
+
+2026-12-06：问了草图编辑窗口的“确认 / 取消”要不要也去掉，用户答“没必要去去掉”，保留不动。
