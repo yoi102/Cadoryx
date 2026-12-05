@@ -5801,4 +5801,5 @@
   <data name="ShortcutDuplicate" xml:space="preserve"><value>Another command has these keys</value></data>
   <data name="ModelingEditHint" xml:space="preserve"><value>Change a value and press Enter to keep it; a size dragged with an orange handle is kept when the handle is released. Esc ends the editing.</value></data>
   <data name="ModelingValuesHint" xml:space="preserve"><value>Type the values; the preview follows by itself. Enter makes the body, Esc gives it up.</value></data>
+  <data name="EditorKeysHint" xml:space="preserve"><value>A change is previewed by itself · Enter keeps · Esc cancels</value></data>
 </root>

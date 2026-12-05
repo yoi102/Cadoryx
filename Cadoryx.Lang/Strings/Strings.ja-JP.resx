@@ -5779,4 +5779,5 @@
   <data name="ShortcutDuplicate" xml:space="preserve"><value>別のコマンドが同じキーを使っています</value></data>
   <data name="ModelingEditHint" xml:space="preserve"><value>値を変更して Enter で確定します。オレンジ色のハンドルはドラッグして離すと確定します。Esc で編集を終了します。</value></data>
   <data name="ModelingValuesHint" xml:space="preserve"><value>値を入力するとプレビューが自動的に更新されます。Enter で作成、Esc でキャンセル。</value></data>
+  <data name="EditorKeysHint" xml:space="preserve"><value>変更は自動でプレビュー · Enter で確定 · Esc でキャンセル</value></data>
 </root>

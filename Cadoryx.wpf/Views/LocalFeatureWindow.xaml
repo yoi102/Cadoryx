@@ -69,9 +69,9 @@
   </StackPanel>
   <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MinHeight="32"/>
   <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
-   <Button dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,10,0"/>
-   <Button dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,10,0"/>
-   <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True"/>
+   <Button dk:DialogKeys.EnterAction="Preview" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,10,0"/>
+   <Button dk:DialogKeys.EnterAction="Confirm" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,10,0"/>
+   <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Visibility="Collapsed"/>
   </StackPanel>
  </Grid>
 </mah:MetroWindow>

@@ -13,10 +13,13 @@ namespace Cadoryx.wpf.Controls;
 public enum DialogEnterAction { None, Preview, Confirm }
 
 /// <summary>
-/// Enter in an editor window confirms it, or, while confirming still needs a preview, calculates the preview first
-/// (so Enter, Enter previews and confirms). The value being typed is committed before either runs. Enter keeps its
-/// usual meaning in a multi-line box, an open drop-down, a data grid and on a focused button.
-/// Mark the buttons with <c>DialogKeys.EnterAction="Confirm"</c> / <c>"Preview"</c>.
+/// Enter in an editor window keeps what the editor has made: it confirms, or, while confirming still needs a preview,
+/// calculates the preview first and confirms when it is there. Esc cancels. The value being typed is committed before either
+/// runs. Enter and Esc keep their usual meaning in a multi-line box, an open drop-down, a data grid and on a focused button.
+/// A value the user changes is previewed by itself a moment later (<see cref="LivePreview"/>).
+/// Mark the buttons with <c>DialogKeys.EnterAction="Confirm"</c> / <c>"Preview"</c>; the button with IsCancel cancels.
+/// Since 2026-12-05 (user, of the editors' Calculate preview, Confirm and Cancel buttons: "要去改") these buttons are not shown:
+/// they are collapsed in the XAML and only say which commands the keys run; a line of text in their place names the keys.
 /// </summary>
 public static class DialogKeys
 {
@@ -44,6 +47,9 @@ public static class DialogKeys
         if(Window.GetWindow(button) is not {} window||(bool)window.GetValue(HookedProperty))return;
         window.SetValue(HookedProperty,true);
         window.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.None&&!e.Handled&&Handle(window,Keyboard.FocusedElement as DependencyObject))e.Handled=true;};
+        // Esc cancels. A Cancel button that is shown does it itself (IsCancel); one that is not shown is not asked by WPF.
+        window.KeyDown+=(_,e)=>{if(e.Key==Key.Escape&&Keyboard.Modifiers==ModifierKeys.None&&!e.Handled&&Cancel(window))e.Handled=true;};
+        ShowKeysHint(window);
         var live=new LivePreview(window,LivePreview.DefaultDelay);
         // Only the user's own input arms the live preview, so a failed preview is not retried in a loop.
         window.PreviewKeyUp+=(_,e)=>{if(e.Key is not (Key.Enter or Key.Escape or Key.Tab))live.Arm();};
@@ -102,34 +108,93 @@ public static class DialogKeys
             timer.Stop();
             if(!armed||stopped)return;
             armed=false;
-            var buttons=Descendants(root).OfType<ButtonBase>().Where(b=>Shown(b)).ToArray();
-            if(buttons.Any(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&b.IsEnabled))return;
-            if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&b.IsEnabled) is not {} preview)return;
-            if(UIElementAutomationPeer.CreatePeerForElement(preview)?.GetPattern(PatternInterface.Invoke) is IInvokeProvider invoke)
-            {invoke.Invoke();Runs++;}
+            var buttons=Carriers(root);
+            if(buttons.Any(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&CanRun(b)))return;
+            if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&CanRun(b)) is not {} preview)return;
+            Run(preview);Runs++;
         }
     }
 
-    /// <summary>Runs Enter for the buttons under <paramref name="root"/>; false when Enter belongs to the focused control or nothing can run.</summary>
+    /// <summary>
+    /// Runs Enter for the buttons under <paramref name="root"/>: Confirm when it can run; else Preview, and Confirm once the
+    /// preview is there (one Enter keeps a changed value). False when Enter belongs to the focused control or nothing can run.
+    /// </summary>
     internal static bool Handle(DependencyObject root,DependencyObject? focused)
     {
-        if(focused is ButtonBase||focused is TextBox {AcceptsReturn:true}||Ancestor<ComboBox>(focused) is {IsDropDownOpen:true}||
-           Ancestor<DataGrid>(focused) is not null)
-            return false;
-        var buttons=Descendants(root).OfType<ButtonBase>().Where(b=>GetEnterAction(b)!=DialogEnterAction.None&&Shown(b)).ToArray();
+        if(KeepsKey(focused))return false;
+        var buttons=Carriers(root);
         if(buttons.Length==0)return false;
-        // Move focus off the field so its text reaches the view model (bindings and numeric boxes commit on lost focus).
-        if(focused is IInputElement element&&Descendants(root).OfType<ButtonBase>().FirstOrDefault(b=>b.IsEnabled&&b.Focusable&&Shown(b)) is {} sink)
+        CommitFocused(focused);
+        var confirm=buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Confirm);
+        if(confirm is not null&&CanRun(confirm)){Run(confirm);return true;}
+        if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&CanRun(b)) is not {} preview)return false;
+        Run(preview);
+        if(confirm is null)return true;
+        void Keep(){if(CanRun(confirm))Run(confirm);}
+        // A preview that is calculated in the background is kept when it has come.
+        if(preview.Command is CommunityToolkit.Mvvm.Input.IAsyncRelayCommand {ExecutionTask:{IsCompleted:false} running})
         {
-            sink.Focus();
-            element.Focus();
+            var dispatcher=preview.Dispatcher;
+            _=running.ContinueWith(_=>dispatcher.BeginInvoke(DispatcherPriority.Background,Keep),System.Threading.Tasks.TaskScheduler.Default);
         }
-        var target=buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&b.IsEnabled)??
-                   buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&b.IsEnabled);
-        if(target is null)return false;
-        if(UIElementAutomationPeer.CreatePeerForElement(target)?.GetPattern(PatternInterface.Invoke) is IInvokeProvider invoke)invoke.Invoke();
+        else Keep();
         return true;
     }
+
+    /// <summary>Runs Esc for the Cancel button under <paramref name="root"/> that is not shown; false when there is none to run.</summary>
+    internal static bool Cancel(DependencyObject root)
+    {
+        if(Ancestor<ComboBox>(Keyboard.FocusedElement as DependencyObject) is {IsDropDownOpen:true})return false;
+        if(Descendants(root).OfType<Button>().FirstOrDefault(b=>b.IsCancel&&b.Visibility!=Visibility.Visible&&HostShown(b)&&CanRun(b)) is not {} cancel)return false;
+        Run(cancel);return true;
+    }
+
+    /// <summary>Whether Enter belongs to the control that has the focus.</summary>
+    internal static bool KeepsKey(DependencyObject? focused)=>
+        focused is ButtonBase||focused is TextBox {AcceptsReturn:true}||Ancestor<ComboBox>(focused) is {IsDropDownOpen:true}||Ancestor<DataGrid>(focused) is not null;
+
+    /// <summary>
+    /// Tells the view model the value that is being typed: a text box tells when it is left, and so do some number boxes. The
+    /// focus is taken from the field and given back, without needing another control to take it.
+    /// </summary>
+    internal static void CommitFocused(DependencyObject? focused)
+    {
+        if(focused is TextBox box)box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        if(focused is not IInputElement element)return;
+        if(FocusManager.GetFocusScope(focused) is {} scope)FocusManager.SetFocusedElement(scope,null);
+        Keyboard.ClearFocus();
+        element.Focus();
+    }
+
+    // The buttons that say which commands Enter runs. They are found whether they are shown or not (since 2026-12-05 they are
+    // collapsed in the editors' XAML), but not inside something that is put away (a page of a tab, a collapsed section).
+    private static ButtonBase[] Carriers(DependencyObject root)=>
+        [..Descendants(root).OfType<ButtonBase>().Where(b=>GetEnterAction(b)!=DialogEnterAction.None&&HostShown(b))];
+    private static bool CanRun(ButtonBase button)=>button.IsEnabled&&(button.Command?.CanExecute(button.CommandParameter)??true);
+    private static void Run(ButtonBase button)
+    {
+        if(button.Command is {} command)command.Execute(button.CommandParameter);
+        else button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+    }
+    private static bool HostShown(UIElement element)=>VisualTreeHelper.GetParent(element) is not UIElement host||Shown(host);
+
+    /// <summary>
+    /// In the place of the buttons that are not shown: a line that names the keys. Put before the first of them in their
+    /// panel, once the window is loaded.
+    /// </summary>
+    internal static void ShowKeysHint(DependencyObject root)
+    {
+        var hidden=Descendants(root).OfType<ButtonBase>().Where(b=>b.Visibility!=Visibility.Visible&&(GetEnterAction(b)!=DialogEnterAction.None||b is Button {IsCancel:true})).ToArray();
+        if(hidden.FirstOrDefault() is not {} first||VisualTreeHelper.GetParent(first) is not Panel panel||panel.Children.OfType<TextBlock>().Any(t=>ReferenceEquals(t.Tag,KeysHintTag)))return;
+        var hint=new TextBlock
+        {
+            Text=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("EditorKeysHint",Cadoryx.Lang.Strings.Strings.Culture)??"Changes are previewed by themselves · Enter keeps · Esc cancels",
+            Tag=KeysHintTag,Opacity=0.7,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(8,0,0,0),TextWrapping=TextWrapping.Wrap,
+        };
+        System.Windows.Automation.AutomationProperties.SetAutomationId(hint,"EditorKeysHint");
+        panel.Children.Insert(panel.Children.IndexOf(first),hint);
+    }
+    internal static readonly object KeysHintTag=new();
 
     // Visibility rather than IsVisible, which is false until the window is on screen.
     private static bool Shown(UIElement element)

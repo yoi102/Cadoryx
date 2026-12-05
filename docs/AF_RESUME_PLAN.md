@@ -1181,3 +1181,28 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 窗口 `ASizeDraggedWithAHandleIsKeptWhenTheHandleIsReleased`（真实拖动宽度手柄 30 mm：松手后宽度已提交、没有等待的预览、特征仍打开且手柄和数值都在；再拖高度手柄是第二步；撤销两次回到原状；Esc 结束编辑）。
 
 验证（到这一提交为止，Debug，`viewer-rest-20261204`，各 0 警告 0 错误）：单元 1311、UI 448 全过；窗口全量 144 全过（`final-window-4.log`，11 分 26 秒，在加面板提示文字和手柄松手提交之前的构建上），之后只重跑了受影响的 3 项窗口测试，全过；集成只跑了 `ToolWithoutButtonsTests` 5 项和相关的 29 项，分批全量集成留到各编辑窗口也改完之后一起跑。没有在真实界面里试过。
+
+### 9.27 2026-12-05 各编辑窗口去掉“计算预览 / 确认 / 取消”（用户看了 9.26 的“没动的”两条后：“要去改”）
+
+9.26 末尾列了两条没动的：尺寸手柄拖动后仍等 Enter（已改，见 9.26）；孔、阵列、钣金、焊件等编辑窗口还有自己的三个按钮。这一节是后者。
+
+十四个带“计算预览 / 确认 / 取消”的编辑窗口现在都不显示这三个按钮：装配阵列、轮廓圆角/倒角、基准、拉伸、面特征（抽壳等）、扫掠/放样、孔、局部特征、参数、阵列、钣金、草图区域来源选择、曲面、焊件。原位置是一行字：“改动后自动预览 · Enter 确认 · Esc 取消”。窗口里其它按钮（适应视图、增删行等）照旧。
+
+- **改动后自动预览**原来就有（`DialogKeys.LivePreview`，用户改了值 0.5 秒后算一次），所以“计算预览”按钮本来就是多余的一步。
+- **Enter**：能确认就确认；还没有预览就先算，算出来后自动确认（原来要按两次 Enter）。预览在后台算的，等它算完再确认；算不出来就不确认，窗口留着，状态行说原因。
+- **Esc**：取消并关闭（原来靠“取消”按钮的 `IsCancel`，按钮不显示后 WPF 不再替它响应，由 `DialogKeys` 接手）。点窗口的关闭按钮和原来一样。
+- Enter/Esc 不抢多行文本框、展开的下拉列表、表格和有焦点的按钮的键；正在输入的值先交给视图模型再执行（不再需要借一个可见按钮转移焦点）。
+- 三个按钮仍然写在各窗口的 XAML 里，标了 `Visibility="Collapsed"`：它们只用来说明 Enter 和 Esc 执行哪条命令，测试和 34 个诊断冒烟运行器也还通过它们触发命令。没有把它们删掉改成别的声明方式，是因为那要改 150 多处只编译不运行的诊断代码。
+- 编辑窗口里的状态行（“预览就绪”、错误原因）保留：它在独立窗口里，离主窗口的状态栏远。
+
+没有改的，和原因：
+- **草图编辑窗口**的“求解并预览 / 确认 / 取消”没有动。那里 Enter 用来结束折线、Esc 用来退出当前绘图工具，按同样的规则改会让 Esc 直接丢掉整张草图；需要另想结束草图的方式，没有擅自定。
+- CAM、机构、静力学、配置、标准件、交付等窗口没有“计算预览”这一套，它们的确定/取消按钮没有动。
+- 关闭窗口时不会询问是否保留未确认的改动（原来就不问）。
+
+测试：
+- UI `DialogKeysTests`：`ButtonsThatAreNotShownAreRunByTheKeysAndOneEnterPreviewsAndKeeps`（不显示的按钮照样被按键执行；一次 Enter 先预览再确认；Esc 执行不显示的取消按钮，显示着的留给 WPF，不可用的不执行；收起的区域里的按钮不执行；提示行只加一次、位置在第一个隐藏按钮之前）、`APreviewCalculatedInTheBackgroundIsKeptWhenItHasCome`、`TheValueBeingTypedIsToldBeforeEnterRuns`；`EditorWindowsMarkTheirPreviewAndConfirmButtonsForEnter` 对 14 个窗口逐个核对三个按钮都是 `Collapsed` 且没有另外的同名可见按钮；提示文字三种语言都有 Enter 和 Esc。
+- 窗口 `AnEditorShowsNoPreviewConfirmAndCancelButtonsAndOneEnterPreviewsAndKeeps`（真实钣金编辑器：三个按钮不可见、适应视图可见、提示行可见且在原按钮所在的面板里；改值后一次 Enter 预览并确认、窗口关闭、特征按改后的值提交）、`EscCancelsAnEditorAndEnterDoesNotKeepWhatCannotBePreviewed`（输入框里的文本在 Enter 执行前到达编辑器；轮廓无效时不提交、窗口留着、状态行可见；Esc 关闭且不提交）。原有通过隐藏按钮触发命令的编辑窗口测试没有改写，仍然通过。
+- 只有钣金编辑器走了真实窗口的按键；其余 13 个窗口共用同一段代码，只在 UI 测试里核对了 XAML。
+
+验证（Debug，`viewer-rest-20261204`，各 0 警告 0 错误）：单元 1311、UI 454 全过；窗口全量 147 全过（`final-window-5.log`，8 分 4 秒）。分批全量集成没有在 9.26、9.27 的改动上跑（只跑了 `ToolWithoutButtonsTests` 5 项和相关 29 项）；Release 构建没有重做。十四个编辑窗口在隐藏桌面上截了图（`shots-20261205-editors`，20 张），**截图还没有看**，提示行在各窗口里的排版没有人确认过。没有在真实界面里试过。

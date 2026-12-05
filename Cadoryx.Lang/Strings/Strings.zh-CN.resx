@@ -5779,4 +5779,5 @@
   <data name="ShortcutDuplicate" xml:space="preserve"><value>与另一个命令的按键重复</value></data>
   <data name="ModelingEditHint" xml:space="preserve"><value>修改数值后按 Enter 确认；拖动橙色手柄松手即生效。Esc 结束编辑。</value></data>
   <data name="ModelingValuesHint" xml:space="preserve"><value>输入数值，预览会自动更新。Enter 生成实体，Esc 取消。</value></data>
+  <data name="EditorKeysHint" xml:space="preserve"><value>改动后自动预览 · Enter 确认 · Esc 取消</value></data>
 </root>

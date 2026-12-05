@@ -57,8 +57,8 @@ public partial class ModelingToolboxView
         if(Keyboard.Modifiers!=ModifierKeys.None||e.Key is not (Key.Enter or Key.Escape)||Document is not {} document)return;
         if(TakesKey(e.OriginalSource as DependencyObject))return;
         if(e.Key==Key.Escape){previewTimer.Stop();document.CancelCommand.Execute(null);e.Handled=true;return;}
-        // A text box tells its value when it is left: Enter tells it now. A number box has told it already.
-        if(e.OriginalSource is TextBox box)box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        // The value being typed is told first (a text box tells it when it is left), as in the editor windows.
+        Cadoryx.wpf.Controls.DialogKeys.CommitFocused(Keyboard.FocusedElement as DependencyObject??e.OriginalSource as DependencyObject);
         previewTimer.Stop();e.Handled=true;
         // After the box has finished with the key (a number box commits its text on Enter).
         Dispatcher.BeginInvoke(DispatcherPriority.Input,()=>{if(document.ApplyToolCommand.CanExecute(null))document.ApplyToolCommand.Execute(null);});

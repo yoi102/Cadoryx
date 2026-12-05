@@ -10,9 +10,9 @@
   <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,10"/>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-    <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Margin="0,0,8,0"/>
-    <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Margin="0,0,8,0"/>
-    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" MinWidth="100"/>
+    <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Margin="0,0,8,0"/>
+    <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Margin="0,0,8,0"/>
+    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Visibility="Collapsed" MinWidth="100"/>
    </StackPanel>
   </StackPanel>
   <ScrollViewer VerticalScrollBarVisibility="Auto">

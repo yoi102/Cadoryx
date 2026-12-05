@@ -17,7 +17,9 @@ public sealed partial class EditorWindowTests
     {
         var editor=((WeldmentEditorWindow)window).Editor;
         Assert.Equal(4,editor.PathPoints.Count);Assert.Equal(new[]{1,2,3,4},editor.PathPoints.Select(p=>p.Number));
-        var confirm=Find<Button>(window,"ConfirmButton");Assert.False(confirm.IsEnabled);Assert.StartsWith("先点“计算预览”",confirm.ToolTip as string);
+        // Confirm cannot run before a preview; the button is not shown any more (2026-12-05), a line names the keys instead.
+        var confirm=Find<Button>(window,"ConfirmButton");Assert.False(confirm.IsEnabled);Assert.False(confirm.IsVisible);
+        Assert.Contains(Tree(window).OfType<TextBlock>(),hint=>hint.IsVisible&&hint.Text==Cadoryx.Lang.Strings.Strings.EditorKeysHint);
         // A point after the second, 100 mm along X from it; an edit in the table reaches the text.
         editor.SelectedPathPoint=editor.PathPoints[1];editor.AddPathPointCommand.Execute(null);
         Assert.Equal("0,0,0; 300,0,0; 400,0,0; 300,200,0; 300,200,150",editor.Path);
