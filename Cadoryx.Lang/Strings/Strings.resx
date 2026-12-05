@@ -5745,4 +5745,22 @@
   <data name="GizmoWhyLocked" xml:space="preserve"><value>No move gizmo: the body's layer is locked.</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>No move gizmo: the body's part is placed several times, so moving the body would move it in every place.</value></data>
   <data name="GizmoWhyExternal" xml:space="preserve"><value>No move gizmo: the body belongs to an external part.</value></data>
+  <data name="MaximizeView" xml:space="preserve"><value>Maximize view</value></data>
+  <data name="MaximizeViewHint" xml:space="preserve"><value>Puts the ribbon and the side panels away so that the 3D view has the whole window; again brings them back (F11 or Ctrl+Space)</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="FullScreenHint" xml:space="preserve"><value>The window covers the whole screen, without its title bar; again brings it back (Alt+F11)</value></data>
+  <data name="ViewMaximizedStatus" xml:space="preserve"><value>The 3D view has the whole window. F11 brings the ribbon and the panels back.</value></data>
+  <data name="ViewRestoredStatus" xml:space="preserve"><value>The ribbon and the panels are back.</value></data>
+  <data name="FullScreenOnStatus" xml:space="preserve"><value>Full screen. Alt+F11 brings the window back.</value></data>
+  <data name="FullScreenOffStatus" xml:space="preserve"><value>The window is back.</value></data>
+  <data name="SearchCommandsButton" xml:space="preserve"><value>Search commands</value></data>
+  <data name="SearchCommandsHint" xml:space="preserve"><value>Type part of a command's name and press Enter to run it (F3 or Ctrl+Shift+P)</value></data>
+  <data name="PrintView" xml:space="preserve"><value>Print view</value></data>
+  <data name="PrintViewHint" xml:space="preserve"><value>Print the 3D view as it is drawn, on white and fitted to the paper (Ctrl+P)</value></data>
+  <data name="ExportViewPdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="ExportViewPdfHint" xml:space="preserve"><value>Save the 3D view as it is drawn, on white, as a one-page PDF</value></data>
+  <data name="ViewPdfFilter" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
+  <data name="ViewPdfSavedFormat" xml:space="preserve"><value>View saved as PDF: {0}</value></data>
+  <data name="ViewPrintedFormat" xml:space="preserve"><value>View sent to the printer: {0}</value></data>
+  <data name="ViewPrintCanceled" xml:space="preserve"><value>Printing canceled.</value></data>
 </root>

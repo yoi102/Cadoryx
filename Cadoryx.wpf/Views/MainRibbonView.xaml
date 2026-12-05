@@ -1147,6 +1147,32 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.ReviewSplit}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </CheckBox>
+                                <!-- 2026-12-05 (FreeCAD's "Fullscreen view" F11 and "Fullscreen" Alt+F11, Blender's Ctrl+Space and F3): the 3D view
+                                     takes the window, the window takes the screen, and the search of the commands. The first two are on the
+                                     status bar too, which stays when the ribbon is put away. -->
+                                <StackPanel x:Name="ScreenColumn">
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding ToggleViewMaximizedCommand}"
+                                              IsChecked="{Binding IsViewMaximized,Mode=OneWay}"
+                                              AutomationProperties.AutomationId="MaximizeViewToggle" dk:ShortcutHint.Gesture="F11"
+                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.MaximizeView}}" ToolTip="{I18N {x:Static r:LangKeys.MaximizeViewHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="WindowMaximize" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MaximizeView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding ToggleFullScreenCommand}"
+                                              IsChecked="{Binding IsFullScreen,Mode=OneWay}"
+                                              AutomationProperties.AutomationId="FullScreenToggle" dk:ShortcutHint.Gesture="Alt+F11"
+                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.FullScreen}}" ToolTip="{I18N {x:Static r:LangKeys.FullScreenHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Fullscreen" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.FullScreen}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </CheckBox>
+                                    <!-- No Command: the search is the window's, and does not list itself. -->
+                                    <Button Style="{StaticResource RibbonSmallButton}" Click="OnSearchCommandsClicked" IsEnabled="True"
+                                            AutomationProperties.AutomationId="SearchCommandsButton" dk:ShortcutHint.Gesture="F3"
+                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.SearchCommandsButton}}" ToolTip="{I18N {x:Static r:LangKeys.SearchCommandsHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Magnify" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SearchCommandsButton}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                     </StackPanel>
@@ -1245,17 +1271,34 @@
                         </HeaderedContentControl>
                         <!-- 2026-12-04: a picture of the 3D view as it is drawn, to a file or to the clipboard. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.RibbonViewImage}}">
-                            <StackPanel>
-                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SaveViewImageCommand}"
-                                        AutomationProperties.AutomationId="SaveViewImageButton" ToolTip="{I18N {x:Static r:LangKeys.SaveViewImageHint}}">
-                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CameraOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.SaveViewImage}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                </Button>
-                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding CopyViewImageCommand}"
-                                        AutomationProperties.AutomationId="CopyViewImageButton" ToolTip="{I18N {x:Static r:LangKeys.CopyViewImageHint}}">
-                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ImageMultipleOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.CopyViewImage}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                </Button>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SaveViewImageCommand}"
+                                            AutomationProperties.AutomationId="SaveViewImageButton" ToolTip="{I18N {x:Static r:LangKeys.SaveViewImageHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CameraOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SaveViewImage}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding CopyViewImageCommand}"
+                                            AutomationProperties.AutomationId="CopyViewImageButton" ToolTip="{I18N {x:Static r:LangKeys.CopyViewImageHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ImageMultipleOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.CopyViewImage}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <!-- 2026-12-05 (FreeCAD's "Export PDF" and "Print"): the view on paper, on white. Both are in the File menu too. -->
+                                <StackPanel x:Name="ViewPaperColumn">
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ExportViewPdfCommand}"
+                                            AutomationProperties.AutomationId="ExportViewPdfButton"
+                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.ExportViewPdf}}" ToolTip="{I18N {x:Static r:LangKeys.ExportViewPdfHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FilePdfBox" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ExportViewPdf}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding PrintViewCommand}" dk:ShortcutHint.Gesture="Ctrl+P"
+                                            AutomationProperties.AutomationId="PrintViewButton"
+                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.PrintView}}" ToolTip="{I18N {x:Static r:LangKeys.PrintViewHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="PrinterOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.PrintView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                         <!-- 2026-12-04 (ODA Viewer's Markups: rectangle, circle, handle, cloud, text, save, load): red-line marks drawn over the

@@ -67,6 +67,11 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
     /// Shift+Left and Shift+Right turn the picture by a quarter, End goes back to the remembered view and Shift+End remembers it, as in
     /// FreeCAD (2026-12-04).
     /// </summary>
+    /// <summary>
+    /// F3 (the command search), F11 (the 3D view takes the whole window) and Alt+F11 (the window takes the whole screen) are the
+    /// window's keys; the 3D view passes them on while it has the keyboard (2026-12-05).
+    /// </summary>
+    internal static bool IsWindowKey(int key,int modifiers)=>modifiers==0&&key is 0x72 or 0x7A||modifiers==4&&key==0x7A;
     internal static bool IsViewTurnKey(int key,int modifiers)=>modifiers==1&&key is 0x25 or 0x27 or 0x23||modifiers==0&&key==0x23;
     /// <summary>
     /// The keys of a move or a turn steered from the keyboard (2026-12-04, as Blender's): G and R start one; X, Y and Z choose its
@@ -291,7 +296,7 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     }
                     // Alt arrives as a system key: only Alt+H (show all) is the view's; every other one stays the system's (Alt+F4, the window menu).
                     // Alt+Left and Alt+Right (the selection before and after) are the view's too.
-                    if(message==0x104&&(IsVisibilityKey((int)w,modifiers)||IsSelectionHistoryKey((int)w,modifiers)))
+                    if(message==0x104&&(IsVisibilityKey((int)w,modifiers)||IsSelectionHistoryKey((int)w,modifiers)||IsWindowKey((int)w,modifiers)))
                     {
                         if(((long)l&0x40000000)==0){var shown=new ViewportShortcut((int)w,modifiers);host.Dispatcher.BeginInvoke(()=>host.ShortcutPressed?.Invoke(host,shown));}
                         return 0;
@@ -304,7 +309,9 @@ public sealed class OcctViewportHost(IAssetStore assets) : HwndHost
                     if(((long)l&0x40000000)!=0&&key is 0x2E or 0x20 or 0x0D)return 0;
                     // A held view key acts once too, except the keys that turn and zoom by steps.
                     if(((long)l&0x40000000)!=0&&IsViewKey(key,modifiers)&&!RepeatsWhileHeld(key))return 0;
-                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key))||IsViewKey(key,modifiers))
+                    // A held F3 or F11 acts once: the search opens once, the view is not maximized and restored in turns.
+                    if(((long)l&0x40000000)!=0&&IsWindowKey(key,modifiers))return 0;
+                    if(key==27||(key is 0x2E or 0x46 or 0x20 or 0x0D)&&modifiers==0||((modifiers&2)!=0&&!IsModifierKey(key))||IsViewKey(key,modifiers)||IsWindowKey(key,modifiers))
                     {
                         // Esc during a keyed move or turn only ends that, through the pane that owns it.
                         if(key==27&&!viewer.IsKeyedTransform)host.CancelCapture();

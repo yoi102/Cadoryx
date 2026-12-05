@@ -5723,4 +5723,22 @@
   <data name="GizmoWhyLocked" xml:space="preserve"><value>没有移动手柄：实体所在的图层已锁定。</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>没有移动手柄：实体所在的零件有多个实例，移动实体会同时改动每个实例。</value></data>
   <data name="GizmoWhyExternal" xml:space="preserve"><value>没有移动手柄：实体属于外部零件。</value></data>
+  <data name="MaximizeView" xml:space="preserve"><value>最大化视图</value></data>
+  <data name="MaximizeViewHint" xml:space="preserve"><value>收起功能区和侧边面板，让三维视图占满窗口；再按一次恢复（F11 或 Ctrl+Space）</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>全屏</value></data>
+  <data name="FullScreenHint" xml:space="preserve"><value>窗口占满整个屏幕，不显示标题栏；再按一次恢复（Alt+F11）</value></data>
+  <data name="ViewMaximizedStatus" xml:space="preserve"><value>三维视图已占满窗口。按 F11 恢复功能区和面板。</value></data>
+  <data name="ViewRestoredStatus" xml:space="preserve"><value>功能区和面板已恢复。</value></data>
+  <data name="FullScreenOnStatus" xml:space="preserve"><value>已全屏。按 Alt+F11 恢复窗口。</value></data>
+  <data name="FullScreenOffStatus" xml:space="preserve"><value>已退出全屏。</value></data>
+  <data name="SearchCommandsButton" xml:space="preserve"><value>搜索命令</value></data>
+  <data name="SearchCommandsHint" xml:space="preserve"><value>输入命令名称的一部分，按 Enter 执行（F3 或 Ctrl+Shift+P）</value></data>
+  <data name="PrintView" xml:space="preserve"><value>打印视图</value></data>
+  <data name="PrintViewHint" xml:space="preserve"><value>把当前三维视图按白色背景、适应纸张大小打印（Ctrl+P）</value></data>
+  <data name="ExportViewPdf" xml:space="preserve"><value>导出 PDF</value></data>
+  <data name="ExportViewPdfHint" xml:space="preserve"><value>把当前三维视图按白色背景保存为单页 PDF</value></data>
+  <data name="ViewPdfFilter" xml:space="preserve"><value>PDF 文档 (*.pdf)|*.pdf</value></data>
+  <data name="ViewPdfSavedFormat" xml:space="preserve"><value>视图已保存为 PDF：{0}</value></data>
+  <data name="ViewPrintedFormat" xml:space="preserve"><value>视图已发送到打印机：{0}</value></data>
+  <data name="ViewPrintCanceled" xml:space="preserve"><value>已取消打印。</value></data>
 </root>

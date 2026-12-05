@@ -969,6 +969,8 @@ public partial class ViewportPane
             case CadViewRequest.Restore restore when IsActive:StartCameraAnimation(restore.Camera);break;
             case CadViewRequest.SaveImage save when IsActive&&!save.Done:SaveViewPicture(viewport,save.Path);save.Done=true;break;
             case CadViewRequest.CopyImage copy when IsActive&&!copy.Done:CopyViewPicture(viewport);copy.Done=true;break;
+            case CadViewRequest.SavePdf pdf when IsActive&&!pdf.Done:pdf.Error=SaveViewPdf(viewport,pdf.Path,pdf.Title);pdf.Done=true;break;
+            case CadViewRequest.Print print when IsActive&&!print.Done:(print.Printer,print.Error)=PrintViewPicture(viewport,print.Title);print.Done=true;break;
         }
     });
     // A step repeated while the view still moves starts from where that move ends, so three presses zoom three steps.
@@ -1039,6 +1041,34 @@ public partial class ViewportPane
         }
         finally{try{System.IO.File.Delete(temporary);}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}}
     }
+    // A picture for paper (2026-12-05, for printing and for the PDF): the model as it is drawn, on white as the page is. The
+    // view's own background is back afterwards. What is done with the picture may fail (a file that cannot be written, a
+    // printer); that is not the view's failure and goes back to the one who asked.
+    private (T? Result,Exception? Error) WithPaperPicture<T>(OcctViewport viewport,Func<string,T> use)
+    {
+        string temporary=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"cadoryx-view-"+Guid.NewGuid().ToString("N")+".png");
+        try
+        {
+            viewport.SetBackgroundGradient(0xFFFFFFFFu,0xFFFFFFFFu);
+            try{SaveViewPicture(viewport,temporary);}
+            finally{if(document is {} vm)viewport.SetBackgroundGradient(vm.BackgroundTopArgb,vm.BackgroundBottomArgb);viewport.Redraw();}
+            try{return(use(temporary),null);}catch(Exception error){return(default,error);}
+        }
+        finally{try{System.IO.File.Delete(temporary);}catch(System.IO.IOException){}catch(UnauthorizedAccessException){}}
+    }
+    private Exception? SaveViewPdf(OcctViewport viewport,string path,string title)=>
+        WithPaperPicture(viewport,picture=>{Cadoryx.IO.Views.ViewPicturePdf.Write(picture,path,title);return true;}).Error;
+    /// <summary>
+    /// Prints a picture as a job of the given name and returns the printer's name, null when the user gave up. Tests replace
+    /// it so that no printer dialog opens and nothing is printed.
+    /// </summary>
+    internal static Func<Window?,System.Windows.Media.Imaging.BitmapSource,string,string?> PrintPicture {get;set;}=Cadoryx.wpf.Controls.ViewPrintDocument.Print;
+    private (string? Printer,Exception? Error) PrintViewPicture(OcctViewport viewport,string title)=>WithPaperPicture(viewport,picture=>
+    {
+        var image=new System.Windows.Media.Imaging.BitmapImage();
+        image.BeginInit();image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;image.UriSource=new Uri(picture);image.EndInit();image.Freeze();
+        return PrintPicture(Window.GetWindow(this),image,title);
+    });
     private void OnViewportSettings(object? sender,EventArgs e)=>Guard(()=>
     {
         if(document is not {} vm||host?.Viewport is not {} viewport)return;

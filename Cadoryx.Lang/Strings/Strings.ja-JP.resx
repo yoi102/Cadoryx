@@ -5723,4 +5723,22 @@
   <data name="GizmoWhyLocked" xml:space="preserve"><value>移動ギズモなし：ボディのレイヤーがロックされています。</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>移動ギズモなし：このボディの部品は複数配置されており、ボディを動かすとすべての配置が変わります。</value></data>
   <data name="GizmoWhyExternal" xml:space="preserve"><value>移動ギズモなし：このボディは外部部品に属しています。</value></data>
+  <data name="MaximizeView" xml:space="preserve"><value>ビューを最大化</value></data>
+  <data name="MaximizeViewHint" xml:space="preserve"><value>リボンとサイドパネルをしまい、3D ビューをウィンドウいっぱいに表示します。もう一度で元に戻します（F11 または Ctrl+Space）</value></data>
+  <data name="FullScreen" xml:space="preserve"><value>全画面</value></data>
+  <data name="FullScreenHint" xml:space="preserve"><value>ウィンドウを画面全体に表示し、タイトルバーを隠します。もう一度で元に戻します（Alt+F11）</value></data>
+  <data name="ViewMaximizedStatus" xml:space="preserve"><value>3D ビューをウィンドウいっぱいに表示しました。F11 でリボンとパネルを戻します。</value></data>
+  <data name="ViewRestoredStatus" xml:space="preserve"><value>リボンとパネルを戻しました。</value></data>
+  <data name="FullScreenOnStatus" xml:space="preserve"><value>全画面にしました。Alt+F11 でウィンドウに戻します。</value></data>
+  <data name="FullScreenOffStatus" xml:space="preserve"><value>全画面を終了しました。</value></data>
+  <data name="SearchCommandsButton" xml:space="preserve"><value>コマンドを検索</value></data>
+  <data name="SearchCommandsHint" xml:space="preserve"><value>コマンド名の一部を入力して Enter で実行します（F3 または Ctrl+Shift+P）</value></data>
+  <data name="PrintView" xml:space="preserve"><value>ビューを印刷</value></data>
+  <data name="PrintViewHint" xml:space="preserve"><value>現在の 3D ビューを白い背景で用紙に合わせて印刷します（Ctrl+P）</value></data>
+  <data name="ExportViewPdf" xml:space="preserve"><value>PDF に書き出し</value></data>
+  <data name="ExportViewPdfHint" xml:space="preserve"><value>現在の 3D ビューを白い背景で 1 ページの PDF として保存します</value></data>
+  <data name="ViewPdfFilter" xml:space="preserve"><value>PDF ドキュメント (*.pdf)|*.pdf</value></data>
+  <data name="ViewPdfSavedFormat" xml:space="preserve"><value>ビューを PDF に保存しました: {0}</value></data>
+  <data name="ViewPrintedFormat" xml:space="preserve"><value>ビューをプリンターに送信しました: {0}</value></data>
+  <data name="ViewPrintCanceled" xml:space="preserve"><value>印刷をキャンセルしました。</value></data>
 </root>

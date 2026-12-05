@@ -261,5 +261,78 @@ public sealed partial class EditorWindowTests
         try{Assert.True(document.CopyViewImage());}
         finally{ViewportPane.SetClipboardImage=clipboard;}
         Assert.NotNull(copied);Assert.Equal((w,h),(copied!.PixelWidth,copied.PixelHeight));
+
+        // On paper (2026-12-05, FreeCAD's "Export PDF" and "Print"): the view as it is drawn but on white, as the page is.
+        string folder=Directory.CreateTempSubdirectory("cadoryx-paper-").FullName;
+        var printing=ViewportPane.PrintPicture;
+        try
+        {
+            // How the view looks before: its own background at the top left corner, which is not white.
+            (byte R,byte G,byte B) Corner(System.Windows.Media.Imaging.BitmapSource image)
+            {
+                var pixel=new byte[4];new System.Windows.Media.Imaging.FormatConvertedBitmap(image,System.Windows.Media.PixelFormats.Bgra32,null,0).CopyPixels(new Int32Rect(2,2,1,1),pixel,4,0);
+                return(pixel[2],pixel[1],pixel[0]);
+            }
+            System.Windows.Media.Imaging.BitmapSource Load(string file)
+            {
+                using var stream=File.OpenRead(file);
+                return System.Windows.Media.Imaging.BitmapFrame.Create(stream,System.Windows.Media.Imaging.BitmapCreateOptions.None,System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            }
+            string plain=Path.Combine(folder,"before.png");Assert.True(document.SaveViewImage(plain));
+            var own=Corner(Load(plain));Assert.NotEqual(((byte)255,(byte)255,(byte)255),own);
+
+            // The PDF: one A4 page lying as the view does, with the picture in the view's size.
+            string pdfPath=Path.Combine(folder,"view.pdf");
+            Assert.True(document.SaveViewPdf(pdfPath));
+            using(var pdf=PdfSharp.Pdf.IO.PdfReader.Open(pdfPath,PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import))
+            {
+                var page=Assert.Single(pdf.Pages.Cast<PdfSharp.Pdf.PdfPage>());
+                Assert.Equal(w>h?(297d,210d):(210d,297d),(Math.Round(page.Width.Millimeter),Math.Round(page.Height.Millimeter)));
+                Assert.Equal(document.Title,pdf.Info.Title);
+            }
+            string content=System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(pdfPath));
+            Assert.Matches($@"/Width\s+{w}\b",content);Assert.Matches($@"/Height\s+{h}\b",content);
+            // The picture taken for it is not left in the temporary folder's place of the PDF.
+            Assert.Equal(new[]{"before.png","view.pdf"},Directory.GetFiles(folder).Select(Path.GetFileName).Order());
+
+            // Printing: the picture handed to the printer is the view's size, on white, without the view cube; the job has the document's name.
+            System.Windows.Media.Imaging.BitmapSource? sent=null;string? job=null;Window? owner=null;
+            ViewportPane.PrintPicture=(window,image,title)=>{owner=window;sent=image;job=title;return "Test printer";};
+            Assert.Equal((true,"Test printer"),document.PrintView());
+            Assert.NotNull(sent);Assert.Equal((w,h),(sent!.PixelWidth,sent.PixelHeight));Assert.Equal(document.Title,job);Assert.Same(Window.GetWindow(pane),owner);
+            Assert.Equal(((byte)255,(byte)255,(byte)255),Corner(sent));
+            // Given up in the printer dialog: nothing printed, and it is said so.
+            ViewportPane.PrintPicture=(_,_,_)=>null;
+            main.PrintViewCommand.Execute(null);Assert.Equal(Strings.ViewPrintCanceled,main.StatusText);
+            // A printer that fails is the printer's failure: reported, and the view goes on.
+            ViewportPane.PrintPicture=(_,_,_)=>throw new InvalidOperationException("The printer is offline.");
+            Assert.Throws<InvalidOperationException>(()=>document.PrintView());
+            // A PDF that cannot be written (the path is a folder): thrown to the one who asked, the view goes on.
+            Assert.ThrowsAny<Exception>(()=>document.SaveViewPdf(folder));
+            Assert.NotNull(host.Viewport);
+
+            // Afterwards the view has its own background again, and the view cube.
+            await Still();
+            string after=Path.Combine(folder,"after.png");Assert.True(document.SaveViewImage(after));
+            Assert.Equal(own,Corner(Load(after)));
+            Assert.Contains(Enumerable.Range(0,19).SelectMany(i=>Enumerable.Range(0,19).Select(j=>(X:w-190+i*10,Y:j*10))),p=>viewport.HitViewCubeControl(p.X,p.Y) is not null);
+
+            // The page that goes to the printer: the picture as large as the printable area lets it be, in the middle, on white.
+            var paper=new Size(1122.5,793.7);var printable=new Rect(20,20,1082.5,753.7);
+            var printed=Cadoryx.wpf.Controls.ViewPrintDocument.Create(sent,paper,printable);
+            var fixedPage=Assert.Single(printed.Pages).GetPageRoot(false);
+            Assert.Equal((paper.Width,paper.Height),(fixedPage.Width,fixedPage.Height));Assert.Same(System.Windows.Media.Brushes.White,fixedPage.Background);
+            var shown=Assert.IsType<System.Windows.Controls.Image>(Assert.Single(fixedPage.Children));
+            Assert.Same(sent,shown.Source);
+            double left=System.Windows.Documents.FixedPage.GetLeft(shown),top=System.Windows.Documents.FixedPage.GetTop(shown);
+            Assert.Equal((double)w/h,shown.Width/shown.Height,6);
+            Assert.True(left>=printable.Left-1e-6&&top>=printable.Top-1e-6&&left+shown.Width<=printable.Right+1e-6&&top+shown.Height<=printable.Bottom+1e-6);
+            Assert.True(Math.Abs(shown.Width-printable.Width)<1e-6||Math.Abs(shown.Height-printable.Height)<1e-6);
+            Assert.Equal(printable.Left+printable.Width/2,left+shown.Width/2,6);Assert.Equal(printable.Top+printable.Height/2,top+shown.Height/2,6);
+            // A printer that does not say where it prints: a margin is kept.
+            var unknown=Assert.IsType<System.Windows.Controls.Image>(Assert.Single(Assert.Single(Cadoryx.wpf.Controls.ViewPrintDocument.Create(sent,paper,Rect.Empty).Pages).GetPageRoot(false).Children));
+            Assert.True(System.Windows.Documents.FixedPage.GetLeft(unknown)>=37&&System.Windows.Documents.FixedPage.GetTop(unknown)>=37);
+        }
+        finally{ViewportPane.PrintPicture=printing;try{Directory.Delete(folder,true);}catch(IOException){}}
     });
 }

@@ -33,4 +33,14 @@ public abstract record CadViewRequest
     public sealed record SaveImage(string Path):CadViewRequest {public bool Done {get;set;}}
     /// <summary>Put the view on the clipboard; the view that did it sets <see cref="Done"/>.</summary>
     public sealed record CopyImage:CadViewRequest {public bool Done {get;set;}}
+    /// <summary>
+    /// Write the view, on white as paper is, to a one-page PDF (2026-12-05, FreeCAD's "Export PDF"). The view that did it sets
+    /// <see cref="Done"/>; <see cref="Error"/> is why the file could not be written.
+    /// </summary>
+    public sealed record SavePdf(string Path,string Title):CadViewRequest {public bool Done {get;set;} public Exception? Error {get;set;}}
+    /// <summary>
+    /// Print the view, on white (FreeCAD's "Print"). The view that took it sets <see cref="Done"/>, and <see cref="Printer"/> to
+    /// the printer the page went to; null when the user gave up in the printer dialog.
+    /// </summary>
+    public sealed record Print(string Title):CadViewRequest {public bool Done {get;set;} public string? Printer {get;set;} public Exception? Error {get;set;}}
 }

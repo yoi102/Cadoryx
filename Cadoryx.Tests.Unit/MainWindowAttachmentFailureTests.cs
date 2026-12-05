@@ -227,6 +227,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal Func<IReadOnlyList<UnsavedDocument>,Task<IReadOnlyList<SaveDecision>?>> BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>(null);
         internal Func<string,string?> SavePath=_=>null;
         internal Func<string,string?> ViewImagePath=_=>null;
+        internal Func<string,string?> ViewPdfPath=_=>null;
         internal Func<string,string?> MarkupSavePath=_=>null;
         internal Func<string?> MarkupOpenPath=()=>null;
         internal CadoryxApplicationSettings? SettingsOffered;
@@ -300,6 +301,7 @@ public sealed partial class MainWindowAttachmentFailureTests
                 {BatchCalls++;LastBatch=(IReadOnlyList<UnsavedDocument>)args![0]!;return BatchReply(LastBatch);}
                 if(method.Name=="SaveDocument"){SavePathCalls++;return SavePath((string)args![0]!);}
                 if(method.Name=="SaveViewImage")return ViewImagePath((string)args![0]!);
+                if(method.Name=="SaveViewPdf")return ViewPdfPath((string)args![0]!);
                 if(method.Name=="SaveMarkup")return MarkupSavePath((string)args![0]!);
                 if(method.Name=="OpenMarkup")return MarkupOpenPath();
                 throw new InvalidOperationException("Unexpected file dialog: "+method.Name);

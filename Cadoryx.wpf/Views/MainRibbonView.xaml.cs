@@ -38,6 +38,9 @@ public partial class MainRibbonView
         menu.PlacementTarget=button;menu.IsOpen=true;
     }
 
+    /// <summary>Opens the search of the commands (F3); it is the window's, which knows the menus and the keys.</summary>
+    private void OnSearchCommandsClicked(object sender,RoutedEventArgs e)=>(Window.GetWindow(this) as MainWindow)?.SearchCommands();
+
     /// <summary>Opens the section plane options (fill, opacity, pattern of every plane's cut faces) of the active document.</summary>
     private void OnSectionSettingsClicked(object sender,System.Windows.RoutedEventArgs e)
     {

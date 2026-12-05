@@ -38,11 +38,12 @@ public partial class MainWindow
         Controls.DockChromeText.Register();
         InitializeComponent();
         Controls.TextSafeKeyGesture.Apply(this);
-        // Ctrl+Shift+P searches the ribbon's commands by name.
-        InputBindings.Add(new System.Windows.Input.KeyBinding(new CommunityToolkit.Mvvm.Input.RelayCommand(()=>
-            Controls.CommandPalette.Show(this,Ribbon,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands",Cadoryx.Lang.Strings.Strings.Culture)??"Search commands")),
-            System.Windows.Input.Key.P,System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift));
+        // Ctrl+Shift+P searches the ribbon's commands by name; F3 too, as in Blender (2026-12-05).
+        var search=new CommunityToolkit.Mvvm.Input.RelayCommand(SearchCommands);
+        InputBindings.Add(new System.Windows.Input.KeyBinding(search,System.Windows.Input.Key.P,System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift));
+        InputBindings.Add(new System.Windows.Input.KeyBinding(search,System.Windows.Input.Key.F3,System.Windows.Input.ModifierKeys.None));
         _viewModel = viewModel;
+        _viewModel.PropertyChanged+=OnScreenModeChanged;
         _viewModel.InitializeWorkspaceTools();
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
@@ -132,6 +133,8 @@ public partial class MainWindow
 
     private void OnWindowLayoutResetRequested(object? sender, EventArgs e)
     {
+        // The default layout is that of the panels in view: they come back first.
+        if (_viewModel.IsViewMaximized) _viewModel.ToggleViewMaximizedCommand.Execute(null);
         ToolboxLayoutDefaults.Reset(dockManager, _viewModel.LayoutService.Anchorables);
         ScheduleToolboxLayoutSave();
     }
@@ -187,9 +190,90 @@ public partial class MainWindow
 
     private void PersistToolboxLayout()
     {
-        if (IsLoaded)
+        // While the 3D view has the whole window the panels are only put away: the layout that is kept is the one before.
+        if (IsLoaded && _beforeViewMaximized is null)
             _toolboxLayoutPersistence.Save(dockManager, _viewModel.LayoutService.Anchorables);
     }
+
+    // The panels that were open and the strips of the side buttons, kept while the 3D view has the whole window.
+    private (AvalonDock.Core.IDockable[] Open, FrameworkElement[] Strips)? _beforeViewMaximized;
+
+    /// <summary>
+    /// Gives the 3D view the whole window (2026-12-05; FreeCAD's "Fullscreen view", Blender's "Toggle Maximize Area"): the ribbon,
+    /// the open side panels and the strips of their buttons are put away, and come back as they were. The status bar stays.
+    /// A panel that a command opens meanwhile (the values of a tool, the command line) is shown, and stays open afterwards.
+    /// </summary>
+    private void ApplyViewMaximized(bool maximized)
+    {
+        if (maximized == (_beforeViewMaximized is not null)) return;
+        var layout = _viewModel.LayoutService;
+        if (maximized)
+        {
+            // The layout as it is now is the one that is kept: a change of the last moments may not have been written yet.
+            _toolboxLayoutSaveTimer.Stop();
+            if (_isToolboxLayoutPersistenceActive && !_allowWindowClose) PersistToolboxLayout();
+            var open = layout.Anchorables.Where(panel => AvalonDock.Core.DockLayoutServiceExtensions.IsAnchorableOpen(layout, panel)).ToArray();
+            var strips = Controls.DockChromeText.SideStrips(dockManager);
+            _beforeViewMaximized = (open, strips);
+            foreach (var panel in open) AvalonDock.Core.DockLayoutServiceExtensions.HideAnchorable(layout, panel);
+            foreach (var strip in strips) strip.Visibility = Visibility.Collapsed;
+            Ribbon.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            var (open, strips) = _beforeViewMaximized!.Value;
+            Ribbon.Visibility = Visibility.Visible;
+            foreach (var strip in strips) strip.Visibility = Visibility.Visible;
+            foreach (var panel in open) AvalonDock.Core.DockLayoutServiceExtensions.ShowAnchorable(layout, panel);
+            _beforeViewMaximized = null;
+        }
+    }
+
+    // What the window was before it took the whole screen.
+    private (WindowState State, bool TitleBar, bool Close, bool Min, bool Max, bool IgnoreTaskbar)? _beforeFullScreen;
+
+    /// <summary>The window covers the screen, taskbar included, without its title bar (FreeCAD's "Fullscreen"), and goes back to what it was.</summary>
+    private void ApplyFullScreen(bool fullScreen)
+    {
+        if (fullScreen == (_beforeFullScreen is not null)) return;
+        if (fullScreen)
+        {
+            _beforeFullScreen = (WindowState, ShowTitleBar, ShowCloseButton, ShowMinButton, ShowMaxRestoreButton, IgnoreTaskbarOnMaximize);
+            // A window that is maximized already keeps the work area's size: it is restored first, then maximized over the taskbar.
+            WindowState = WindowState.Normal;
+            ShowTitleBar = false; ShowCloseButton = false; ShowMinButton = false; ShowMaxRestoreButton = false;
+            IgnoreTaskbarOnMaximize = true;
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            var before = _beforeFullScreen!.Value;
+            _beforeFullScreen = null;
+            WindowState = WindowState.Normal;
+            ShowTitleBar = before.TitleBar; ShowCloseButton = before.Close; ShowMinButton = before.Min; ShowMaxRestoreButton = before.Max;
+            IgnoreTaskbarOnMaximize = before.IgnoreTaskbar;
+            WindowState = before.State;
+        }
+    }
+
+    private void OnScreenModeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.IsViewMaximized)) ApplyViewMaximized(_viewModel.IsViewMaximized);
+        else if (e.PropertyName == nameof(MainWindowViewModel.IsFullScreen)) ApplyFullScreen(_viewModel.IsFullScreen);
+    }
+
+    /// <summary>
+    /// Opens the search of the commands (Ctrl+Shift+P, and F3 as in Blender): those of the ribbon and of its buttons' menus, of the
+    /// window's File menu and of the status bar, each with its keys.
+    /// </summary>
+    internal void SearchCommands() =>
+        Controls.CommandPalette.Show(this, SearchRoots, Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands", Cadoryx.Lang.Strings.Strings.Culture) ?? "Search commands", KeysOf);
+    internal IEnumerable<DependencyObject> SearchRoots => LeftWindowCommands is { } menu ? [Ribbon, menu, MainStatusBar] : [Ribbon, MainStatusBar];
+
+    /// <summary>The window's keys for a command, as "Ctrl+B"; null when it has none.</summary>
+    internal string? KeysOf(System.Windows.Input.ICommand command, object? parameter) =>
+        InputBindings.OfType<System.Windows.Input.KeyBinding>().FirstOrDefault(binding => ReferenceEquals(binding.Command, command) && Equals(binding.CommandParameter, parameter))
+            is { Gesture: System.Windows.Input.KeyGesture gesture } ? gesture.GetDisplayStringForCulture(System.Globalization.CultureInfo.InvariantCulture) : null;
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {

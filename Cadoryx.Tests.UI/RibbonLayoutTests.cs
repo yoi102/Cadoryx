@@ -210,6 +210,8 @@ public sealed class RibbonLayoutTests
     [InlineData("ViewTab","SetDisplayCommand")][InlineData("ViewTab","SetViewCommand")]
     [InlineData("ViewTab","ZoomViewCommand")][InlineData("ViewTab","ZoomWindowCommand")][InlineData("ViewTab","TogglePerspectiveCommand")]
     [InlineData("InspectTab","SaveViewImageCommand")][InlineData("InspectTab","CopyViewImageCommand")]
+    [InlineData("InspectTab","ExportViewPdfCommand")][InlineData("InspectTab","PrintViewCommand")]
+    [InlineData("ViewTab","ToggleViewMaximizedCommand")][InlineData("ViewTab","ToggleFullScreenCommand")]
     [InlineData("InspectTab","ShowReviewCommand")][InlineData("InspectTab","ActiveDocument.Review.ToggleViewportSectionCommand")]
     [InlineData("InspectTab","ActiveDocument.Review.AddViewportSectionCommand")][InlineData("InspectTab","ActiveDocument.Review.ResetSectionCommand")]
     public void EachTabHoldsItsCommands(string tab,string command)
@@ -254,7 +256,7 @@ public sealed class RibbonLayoutTests
     /// projection and hidden line commands the view tab no longer fitted in 1280 px, in English by almost 300 px).
     /// </summary>
     [Theory][InlineData("ViewMeasureButton")][InlineData("ViewSectionButton")][InlineData("SectionSettingsButton")][InlineData("SectionFillToggle")]
-    [InlineData("SaveViewImageButton")][InlineData("CopyViewImageButton")]
+    [InlineData("SaveViewImageButton")][InlineData("CopyViewImageButton")][InlineData("ExportViewPdfButton")][InlineData("PrintViewButton")]
     public void TheInspectTabHoldsMeasuringSectionsAndPictures(string automationId)
     {
         var control=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>(string?)c.Attribute(XName.Get("AutomationProperties.AutomationId"))==automationId);

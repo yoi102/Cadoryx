@@ -74,6 +74,7 @@
                 <ColumnDefinition Width="2*" MinWidth="120" />
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!-- Latest status message: takes the free width and trims instead of pushing the document controls away. -->
@@ -199,6 +200,23 @@
                 <TextBlock x:Name="DisplayUnitText" Text="{Binding ActiveDocument.DisplayUnitSymbol}"
                            ToolTip="{I18N {x:Static r:LangKeys.DocumentDisplayUnit}}"
                            MinWidth="22" TextAlignment="Center" Style="{StaticResource StatusInfo}" />
+            </StackPanel>
+
+            <!-- 2026-12-05: the 3D view takes the whole window (the ribbon and the panels are put away), the window takes the whole
+                 screen. Here, where they stay in reach when the ribbon is not shown; with or without a document. -->
+            <StackPanel x:Name="ScreenToggles" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                <ToggleButton x:Name="ViewMaximizedInput" Style="{StaticResource StatusToggle}"
+                              ToolTip="{I18N {x:Static r:LangKeys.MaximizeViewHint}}"
+                              AutomationProperties.AutomationId="StatusMaximizeView"
+                              IsChecked="{Binding IsViewMaximized, Mode=OneWay}" Command="{Binding ToggleViewMaximizedCommand}">
+                    <md:PackIcon Kind="WindowMaximize" Width="16" Height="16" />
+                </ToggleButton>
+                <ToggleButton x:Name="FullScreenInput" Style="{StaticResource StatusToggle}"
+                              ToolTip="{I18N {x:Static r:LangKeys.FullScreenHint}}"
+                              AutomationProperties.AutomationId="StatusFullScreen"
+                              IsChecked="{Binding IsFullScreen, Mode=OneWay}" Command="{Binding ToggleFullScreenCommand}">
+                    <md:PackIcon Kind="Fullscreen" Width="16" Height="16" />
+                </ToggleButton>
             </StackPanel>
         </Grid>
     </Border>

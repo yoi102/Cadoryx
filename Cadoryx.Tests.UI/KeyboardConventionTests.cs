@@ -57,7 +57,7 @@ public sealed class KeyboardConventionTests
     {
         var window=XDocument.Load(WpfPath("MainWindow.xaml"));
         var bound=window.Descendants(Presentation+"KeyBinding")
-            .Select(b=>((string)b.Attribute("Command")!,Gesture((string)b.Attribute("Modifiers")!,(string)b.Attribute("Key")!))).ToHashSet();
+            .Select(b=>((string)b.Attribute("Command")!,Gesture((string?)b.Attribute("Modifiers"),(string)b.Attribute("Key")!))).ToHashSet();
         var shown=window.Descendants(Presentation+"MenuItem").Where(m=>m.Attribute("InputGestureText") is not null).ToList();
         Assert.NotEmpty(shown);
         Assert.All(shown,m=>Assert.Contains(((string)m.Attribute("Command")!,(string)m.Attribute("InputGestureText")!),bound));
@@ -82,19 +82,23 @@ public sealed class KeyboardConventionTests
         {["F"]=("{Binding FitViewCommand}",null),["Num +"]=("{Binding ZoomViewCommand}","In"),["Num -"]=("{Binding ZoomViewCommand}","Out")};
         var hint=XNamespace.Get("clr-namespace:Cadoryx.wpf.Controls")+"ShortcutHint.Gesture";
         var bound=XDocument.Load(WpfPath("MainWindow.xaml")).Descendants(Presentation+"KeyBinding")
-            .Select(b=>((string)b.Attribute("Command")!,(string?)b.Attribute("CommandParameter"),Gesture((string)b.Attribute("Modifiers")!,(string)b.Attribute("Key")!)))
+            .Select(b=>((string)b.Attribute("Command")!,(string?)b.Attribute("CommandParameter"),Gesture((string?)b.Attribute("Modifiers"),(string)b.Attribute("Key")!)))
             .ToHashSet();
         var hinted=XDocument.Load(WpfPath(Path.Combine("Views","MainRibbonView.xaml"))).Descendants(Presentation+"Button")
             .Where(b=>b.Attribute(hint) is not null).ToList();
         Assert.True(hinted.Count>=14);
         foreach(var button in hinted)
         {
-            var gesture=(string)button.Attribute(hint)!;var command=(string)button.Attribute("Command")!;
+            var gesture=(string)button.Attribute(hint)!;
+            // The search of the commands is the window's own: its button has no command, and its key is bound in the window's code (2026-12-05).
+            if(button.Attribute("Command") is null){Assert.Equal("F3",gesture);Assert.Contains("Key.F3,System.Windows.Input.ModifierKeys.None",File.ReadAllText(WpfPath("MainWindow.xaml.cs")));continue;}
+            var command=(string)button.Attribute("Command")!;
             if(viewport.TryGetValue(gesture,out var own)){Assert.Equal(own,(command,(string?)button.Attribute("CommandParameter")));continue;}
             Assert.Contains((command,(string?)button.Attribute("CommandParameter"),gesture.Replace("Ctrl+1","Ctrl+D1").Replace("Ctrl+2","Ctrl+D2")
                 .Replace("Ctrl+3","Ctrl+D3").Replace("Ctrl+4","Ctrl+D4").Replace("Ctrl+5","Ctrl+D5").Replace("Ctrl+6","Ctrl+D6").Replace("Ctrl+7","Ctrl+D7")),bound);
         }
     }
 
-    private static string Gesture(string modifiers,string key)=>modifiers.Replace("Control","Ctrl",StringComparison.Ordinal)+"+"+key;
+    // A key without modifiers (F11) is bound and shown as the key alone.
+    private static string Gesture(string? modifiers,string key)=>modifiers is null?key:modifiers.Replace("Control","Ctrl",StringComparison.Ordinal)+"+"+key;
 }

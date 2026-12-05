@@ -476,6 +476,27 @@ public partial class CadDocumentViewModel : ObservableDocument
     {
         var request=new CadViewRequest.CopyImage();ViewRequested?.Invoke(this,request);return request.Done;
     }
+    /// <summary>
+    /// Writes the active view, on white, to a one-page PDF. Returns false when no view took the request; a file that could not
+    /// be written is thrown.
+    /// </summary>
+    public bool SaveViewPdf(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var request=new CadViewRequest.SavePdf(path,Title);ViewRequested?.Invoke(this,request);
+        if(request.Error is {} error)System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+        return request.Done;
+    }
+    /// <summary>
+    /// Prints the active view, on white. Done is false when no view took the request; Printer is the printer the page went to,
+    /// null when the user gave up in the printer dialog. A printer's failure is thrown.
+    /// </summary>
+    public (bool Done,string? Printer) PrintView()
+    {
+        var request=new CadViewRequest.Print(Title);ViewRequested?.Invoke(this,request);
+        if(request.Error is {} error)System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
+        return(request.Done,request.Printer);
+    }
     public void StartTool(string kind)
     {
         if(RefuseEdit())return;

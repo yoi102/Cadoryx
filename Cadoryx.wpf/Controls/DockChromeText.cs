@@ -42,6 +42,24 @@ public static class DockChromeText
             button.ClearValue(ToggleDockButton.AnchorableProperty); button.Anchorable = anchorable;
         }
     }
+    /// <summary>
+    /// The strips of the panels' buttons at the sides of <paramref name="dock"/> (2026-12-05, to put them away while the 3D view has
+    /// the whole window): for every side button, the outermost thing around it that is not around the dock's panels and documents too.
+    /// </summary>
+    public static FrameworkElement[] SideStrips(AvalonDock.DockingManager dock)
+    {
+        var aroundContent = new HashSet<DependencyObject>();
+        for (DependencyObject? element = dock.LayoutRootPanel; element is not null; element = System.Windows.Media.VisualTreeHelper.GetParent(element)) aroundContent.Add(element);
+        var strips = new List<FrameworkElement>();
+        if (aroundContent.Count == 0) return [];
+        foreach (var button in Descendants(dock).OfType<ToggleDockButton>())
+        {
+            DependencyObject strip = button;
+            while (System.Windows.Media.VisualTreeHelper.GetParent(strip) is { } parent && !aroundContent.Contains(parent)) strip = parent;
+            if (strip is FrameworkElement found && !ReferenceEquals(strip, button) && !strips.Contains(found)) strips.Add(found);
+        }
+        return [.. strips];
+    }
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)

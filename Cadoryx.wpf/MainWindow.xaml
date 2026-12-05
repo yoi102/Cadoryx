@@ -61,6 +61,12 @@
         <KeyBinding Key="D7" Modifiers="Control" Command="{Binding SetViewCommand}" CommandParameter="Axonometric" />
         <!-- Zoom to a dragged window, as FreeCAD's box zoom. -->
         <KeyBinding Key="B" Modifiers="Control" Command="{Binding ZoomWindowCommand}" />
+        <!-- The 3D view takes the whole window (FreeCAD's F11, Blender's Ctrl+Space); the window takes the whole screen (FreeCAD's Alt+F11). -->
+        <KeyBinding Key="F11" Command="{Binding ToggleViewMaximizedCommand}" />
+        <KeyBinding Key="Space" Modifiers="Control" Command="{Binding ToggleViewMaximizedCommand}" />
+        <KeyBinding Key="F11" Modifiers="Alt" Command="{Binding ToggleFullScreenCommand}" />
+        <!-- Prints the 3D view (FreeCAD's Ctrl+P). -->
+        <KeyBinding Key="P" Modifiers="Control" Command="{Binding PrintViewCommand}" />
     </mah:MetroWindow.InputBindings>
 
     <mah:MetroWindow.LeftWindowCommands>
@@ -106,6 +112,15 @@
                     <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFormats}}"
                               Command="{Binding ExportCommand}"
                               Icon="{md:PackIcon Kind=FileExportOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.ExportViewPdf}}"
+                              Command="{Binding ExportViewPdfCommand}"
+                              AutomationProperties.AutomationId="FileExportViewPdf"
+                              Icon="{md:PackIcon Kind=FilePdfBox}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.PrintView}}"
+                              Command="{Binding PrintViewCommand}"
+                              InputGestureText="Ctrl+P"
+                              AutomationProperties.AutomationId="FilePrintView"
+                              Icon="{md:PackIcon Kind=PrinterOutline}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.Vault}}"
                               Command="{Binding OpenVaultCommand}"
                               AutomationProperties.AutomationId="OpenVault"
@@ -256,7 +271,7 @@
             </views:StartPageView.Style>
         </views:StartPageView>
 
-        <views:MainStatusBarView Grid.Row="2" DataContext="{Binding}" />
+        <views:MainStatusBarView x:Name="MainStatusBar" Grid.Row="2" DataContext="{Binding}" />
 
         <Grid.Resources>
             <DataTemplate DataType="{x:Type vm:CadDocumentViewModel}"><views:ViewportView /></DataTemplate>

@@ -5858,5 +5858,23 @@ namespace Cadoryx.Lang.Strings {
         public static string GizmoWhyLocked => ResourceManager.GetString("GizmoWhyLocked", resourceCulture)!;
         public static string GizmoWhySeveralInstances => ResourceManager.GetString("GizmoWhySeveralInstances", resourceCulture)!;
         public static string GizmoWhyExternal => ResourceManager.GetString("GizmoWhyExternal", resourceCulture)!;
+        public static string MaximizeView => ResourceManager.GetString("MaximizeView", resourceCulture)!;
+        public static string MaximizeViewHint => ResourceManager.GetString("MaximizeViewHint", resourceCulture)!;
+        public static string FullScreen => ResourceManager.GetString("FullScreen", resourceCulture)!;
+        public static string FullScreenHint => ResourceManager.GetString("FullScreenHint", resourceCulture)!;
+        public static string ViewMaximizedStatus => ResourceManager.GetString("ViewMaximizedStatus", resourceCulture)!;
+        public static string ViewRestoredStatus => ResourceManager.GetString("ViewRestoredStatus", resourceCulture)!;
+        public static string FullScreenOnStatus => ResourceManager.GetString("FullScreenOnStatus", resourceCulture)!;
+        public static string FullScreenOffStatus => ResourceManager.GetString("FullScreenOffStatus", resourceCulture)!;
+        public static string SearchCommandsButton => ResourceManager.GetString("SearchCommandsButton", resourceCulture)!;
+        public static string SearchCommandsHint => ResourceManager.GetString("SearchCommandsHint", resourceCulture)!;
+        public static string PrintView => ResourceManager.GetString("PrintView", resourceCulture)!;
+        public static string PrintViewHint => ResourceManager.GetString("PrintViewHint", resourceCulture)!;
+        public static string ExportViewPdf => ResourceManager.GetString("ExportViewPdf", resourceCulture)!;
+        public static string ExportViewPdfHint => ResourceManager.GetString("ExportViewPdfHint", resourceCulture)!;
+        public static string ViewPdfFilter => ResourceManager.GetString("ViewPdfFilter", resourceCulture)!;
+        public static string ViewPdfSavedFormat => ResourceManager.GetString("ViewPdfSavedFormat", resourceCulture)!;
+        public static string ViewPrintedFormat => ResourceManager.GetString("ViewPrintedFormat", resourceCulture)!;
+        public static string ViewPrintCanceled => ResourceManager.GetString("ViewPrintCanceled", resourceCulture)!;
     }
 }

@@ -840,9 +840,9 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 
 | 候选 | 出处 | 没做的原因 |
 |---|---|---|
-| 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 涉及停靠布局的保存和恢复 |
-| 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 第一批已记为没做，仍然没做 |
-| 命令搜索 | Blender `wm.search_menu`（F3） | 需要给全部命令建索引和一个搜索窗口 |
+| 全屏和最大化视图 | FreeCAD `Std_ViewFullscreen`、`Std_MainFullscreen`（Alt+F11）；Blender Ctrl+Space | 已做（2026-12-05，见 9.22） |
+| 打印视图、导出 PDF | FreeCAD `Std_Print`、`Std_PrintPdf`、`Std_PrintPreview` | 已做（2026-12-05，见 9.22）；打印预览没有做 |
+| 命令搜索 | Blender `wm.search_menu`（F3） | 已做（2026-12-05，见 9.22：原有的搜索窗口加了 F3、菜单里的命令和快捷键） |
 | 自定义快捷键 | FreeCAD `Std_DlgCustomize` | 独立的一块功能 |
 | 飞行/行走导航、饼形菜单切换着色、圆形和套索选择 | Blender `view3d.navigate`、Z 饼形菜单、`view3d.select_circle/lasso` | 与 CAD 的用法距离较远，或已有径向菜单 |
 
@@ -1036,3 +1036,41 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 被中断的子代理留下的工作区 `.claude/worktrees/agent-a818f13ca3ef5b06f`（分支 `worktree-agent-a818f13ca3ef5b06f`，13 个文件未提交）没有删，它的改动已经取到主分支里。
 
 验证（Debug，四个测试项目各 0 警告 0 错误）：单元 1236、UI 422（原 366，多出的是新登记的视图）、窗口 136（全量，含编进来的 7 项绑定检查和新的运行时检查）全过。集成和 Release 构建没有在这次改动上跑。9.19 那次提交（b1d56267）的全量集成分批结果：7478 项里 7468 过、9 跳过、1 失败——`AssemblyMirrorTests.ExactMirror…(nested: True)` 在清理临时目录时报“文件被另一个进程占用”，单独重跑三次（各 15 项）都通过，没有查明是谁占用；“草图区域”一批第一次运行时测试进程崩溃（访问冲突，栈在 `NCollection_List_BRepCheck_Status` 代理的释放里，9.13 记录的包装缺陷），重试通过。
+
+### 9.22 2026-12-05 最大化视图、全屏、命令搜索 F3、打印视图和导出 PDF（用户：“没做的去做完”，9.18 表里的前三项）
+
+| 项目 | 出处 | 现在 |
+|---|---|---|
+| 最大化视图 | FreeCAD `Std_ViewFullscreen`（F11）、Blender Ctrl+Space | F11 或 Ctrl+Space：功能区、打开着的侧边面板和两侧按钮条收起，三维视图占满窗口；再按一次原样恢复。状态栏和文档标签留着。 |
+| 全屏 | FreeCAD `Std_MainFullscreen`（Alt+F11） | Alt+F11：窗口盖住整个屏幕（含任务栏），不显示标题栏和它的按钮；再按一次回到原来的状态（原来最大化的回到最大化）。 |
+| 命令搜索 | Blender `wm.search_menu`（F3） | 原有的 Ctrl+Shift+P 搜索窗口加了 F3；现在也列出功能区按钮弹出菜单里的命令（阴影、地面、光源等）、标题栏“文件”菜单和状态栏的命令，每条右侧显示快捷键。 |
+| 导出 PDF | FreeCAD `Std_PrintPdf` | “检查”选项卡“视图图片”组和“文件”菜单：把当前三维视图按白色背景存成单页 A4 PDF，纸张方向随画面，图片四周留 10 mm、居中。 |
+| 打印视图 | FreeCAD `Std_Print`（Ctrl+P） | 同上两处和 Ctrl+P：弹出系统打印对话框（横向画面默认横向纸），图片按打印机可打印区域等比放到最大、居中。 |
+
+**最大化视图和全屏是两个独立的状态**（`MainWindowViewModel.IsViewMaximized`、`IsFullScreen`，`MainWindowScreen.cs`），都不保存，程序启动时总是普通窗口。窗口一侧（`MainWindow.ApplyViewMaximized`、`ApplyFullScreen`）：
+- 进入最大化视图前先把当前布局写盘，之后只要视图还占着窗口就不再写（`PersistToolboxLayout` 里判断），所以保存下来的始终是收起之前的布局；此时关闭程序，下次启动面板照旧。
+- 侧边按钮条用 `DockChromeText.SideStrips` 找：每个侧边按钮往上走到“不同时包着面板和文档区”的最外层元素。`ToggleDockingManager.ButtonSize=0` 没有试，直接隐藏这些元素。
+- 期间命令需要面板时照常打开（开始一个工具，属性面板出来显示它的数值），恢复时它留着。
+- 在命令搜索里执行“重置布局”会先退出最大化视图，再重置。
+- 全屏用 MahApps 3.0 的 `ShowTitleBar`、`ShowCloseButton`、`ShowMinButton`、`ShowMaxRestoreButton`、`IgnoreTaskbarOnMaximize`（这一版没有 `UseNoneWindowStyle`）；已最大化的窗口先还原再最大化，才会盖住任务栏。
+- 三个键在三维视图里也有效：视口宿主把 F3、F11、Alt+F11 转给窗口（`OcctViewportHost.IsWindowKey`，按住不重复）；Ctrl+Space 原来就按 Ctrl 组合键转发。
+
+入口：功能区“视图”选项卡“布局”组多了一列三个小按钮（最大化视图、全屏、搜索命令，提示里带按键）；状态栏最右侧多了两个开关（最大化视图、全屏），功能区收起后靠它们和状态栏文字里写的按键回来。
+
+**命令搜索**（`CommandPalette`）：`Collect` 现在接受多个根和一个“查窗口快捷键”的函数；遇到带 `ContextMenu` 的控件就进菜单（没打开过的菜单先给它 `PlacementTarget`，否则菜单项的命令还没绑定上）；`MenuItem` 也算命令；同一命令（命令对象 + 参数）只列一次。快捷键先取控件自己的（功能区的 `ShortcutHint.Gesture`、菜单的 `InputGestureText`），没有再查窗口的 `InputBindings`。搜索窗口打开时再按 F3 关闭，不会叠开第二个。功能区的“搜索命令”按钮没有命令（搜索是窗口自己的），所以不会把自己列进去。
+
+**打印和 PDF**：视图端（`ViewportPane.WithPaperPicture`）先把背景临时换成白色、去掉视图立方体截一张 PNG，再恢复文档自己的背景；之后写 PDF（`Cadoryx.IO/Views/ViewPicturePdf.cs`，PDFsharp，先写到旁边的临时文件再替换）或交给打印（`Cadoryx.wpf/Controls/ViewPrintDocument.cs`，`PrintDialog` + 单页 `FixedDocument`）。写文件或打印失败不算视口故障：异常经 `CadViewRequest.SavePdf.Error`/`Print.Error` 带回，由主窗口按一般错误报告。在打印对话框里取消，状态栏显示“已取消打印”。
+
+没有做的：
+- 打印预览（FreeCAD `Std_PrintPreview`）没有做；纸张、方向和打印机在系统打印对话框里选。
+- PDF 和打印的内容是视图的位图（视口当前像素大小），不是矢量；PDF 固定 A4，没有纸张和边距的选项。
+- 网格、原点坐标轴、剖切面等按视图当前的样子进入图片，没有“打印时隐藏网格”之类的开关。
+- 最大化视图时文档标签栏还在；分屏的第二个视图、浮动出去的面板不受影响（浮动面板没有测）。
+- 命令搜索仍然只列“现在能执行”的命令；三维视图右键菜单里的命令没有列进去（它们的数据上下文是文档的审阅模型，菜单在视图里）。
+
+测试（都是新功能，没有修复前的对照；检查器的变异只做了下面写明的一处）：
+- 单元：`TheViewAndTheWindowAreMaximizedAndRestoredEachOnItsOwn`（两个状态互不影响、状态栏文字带按键、不进设置文件）；`TheViewIsSavedAsPdfWhereTheUserChoosesOrPrinted`（无文档不可用、取消对话框不动视图、没有视图时如实说、文件名和标题、打印机名、取消打印、写失败和打印失败按错误报告）；`ViewPicturePdfTests` 11 项（纸张方向、等比放置、手写 PNG 写成 PDF 后用 PDFsharp 读回：一页 A4、标题、图片宽高在文件里、覆盖旧文件、读不了的图片不动旧文件、不留临时文件）；`ViewCommandTests` 里补了文档层的两个请求。
+- UI：`ScreenXamlTests` 8 项（三个按键绑定且没有重复的键、功能区一列三个控件的命令/状态/按键/名称/提示、状态栏两个开关及其位置、三种语言的提示和状态文字都写了按键）；`CommandPaletteTests` 新增 2 项（按钮菜单和菜单里的命令、去重、三种来源的快捷键；列表行模板显示名称和按键）；`KeyboardConventionTests` 现在认没有修饰键的绑定，并对没有命令的 F3 按钮核对代码里的绑定；`RibbonLayoutTests` 登记了四个新命令和两个新按钮。第一次运行时这些已有测试查出三处问题并已改：没有命令的功能区按钮必须写 `IsEnabled`（否则样式把它禁用）、最大化视图的图标与“实体偏移”重复（改用 `WindowMaximize`）、`KeyboardConventionTests` 对无修饰键的绑定空引用。
+- 窗口（隐藏桌面，真实主窗口）：`TheViewTakesTheWholeWindowAndThePanelsComeBackAsTheyWere`（F11 经视图面板进入：功能区不可见、打开的面板为零、六个侧边按钮都不可见、视图宽度到窗口内容宽度差 12 px 以内、高度明显变大；布局文件内容不变；期间开始长方体工具属性面板出现；Ctrl+Space 恢复后打开的面板集合和视图尺寸与之前相同；状态栏按钮同样可进出；最大化时重置布局先恢复）；`TheWindowTakesTheWholeScreenAndGoesBackToWhatItWas`（Alt+F11 后窗口尺寸不小于主屏幕、四个标题栏属性为假；与 F11 叠加和分别退出；从最大化窗口进出全屏后仍是最大化且有标题栏）；`F3SearchesTheCommandsOfTheRibbonItsMenusTheFileMenuAndTheStatusBar`（宿主转发的键的判定；列表里每条命令唯一；新建 Ctrl+N、最大化视图 F11、全屏 Alt+F11；阴影/地面/顶部光源在列；文件菜单的“应用程序设置”和状态栏的悬停高亮在列；窗口键 Ctrl+B、Ctrl+1；F3 打开后输入“显示地面”只剩一条，Enter 执行并关闭，地面开关确实变了；功能区按钮打开同一个窗口，F3 把它关掉）；`TheViewTabAndTheViewKeysZoomTurnSwitchTheProjectionAndTakeAPicture` 补了一段（导出的 PDF 一页 A4 横向、图片宽高等于视口像素；交给打印的图片左上角是白色而普通截图不是；作业名是文档名；取消、打印机抛异常、PDF 路径是文件夹时视口都还在；之后再截图背景与之前相同、视图立方体回来；打印页上图片在可打印区域内等比最大且居中，打印机不报可打印区域时留边）。
+
+验证（Debug，构建目录 `viewer-rest-20261204`，三个测试项目各 0 警告 0 错误）：单元 1249、UI 438 全过；窗口全量 139 全过是在加打印/PDF 之前的构建上跑的（`window-full-screen-modes.log`），加了之后只重跑了受影响的 9 项（视图命令、功能区、绑定检查），全过。集成测试和 Release 构建没有在这一提交上跑。没有在用户的真实界面里试过：全屏在真实多显示器、任务栏自动隐藏下的表现没有看；系统打印对话框和真实打印机没有走过（测试里换成了替身），PDF 只核对了结构，没有用阅读器打开看。

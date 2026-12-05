@@ -110,6 +110,11 @@ public sealed class ViewCommandTests
             document.ViewRequested+=(_,request)=>{if(request is CadViewRequest.SaveImage save)save.Done=true;if(request is CadViewRequest.CopyImage copy)copy.Done=true;};
             Assert.True(document.SaveViewImage(Path.Combine(Path.GetTempPath(),"cadoryx-no-view.png")));Assert.True(document.CopyViewImage());
             Assert.Throws<ArgumentException>(()=>document.SaveViewImage(" "));
+            // The same of the view on paper (2026-12-05): no view, nothing written or printed; a view that does says so and names the printer.
+            Assert.False(document.SaveViewPdf(Path.Combine(Path.GetTempPath(),"cadoryx-no-view.pdf")));Assert.Equal((false,(string?)null),document.PrintView());
+            document.ViewRequested+=(_,request)=>{if(request is CadViewRequest.SavePdf pdf){Assert.Equal(document.Title,pdf.Title);pdf.Done=true;}if(request is CadViewRequest.Print print){Assert.Equal(document.Title,print.Title);print.Printer="Office";print.Done=true;}};
+            Assert.True(document.SaveViewPdf(Path.Combine(Path.GetTempPath(),"cadoryx-no-view.pdf")));Assert.Equal((true,"Office"),document.PrintView());
+            Assert.Throws<ArgumentException>(()=>document.SaveViewPdf(" "));
 
             Assert.Same(before,session.Snapshot);Assert.False(session.CanUndo);Assert.Equal(0,assets.Count);
         }
