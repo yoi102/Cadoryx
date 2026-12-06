@@ -1,0 +1,94 @@
+<!-- The radial menu page of the application settings (Cadoryx.wpf/Views/Settings/RadialMenuSettingsView): one page per mouse button and
+     modifier, eight slots around a centre. An action is dragged from the palette onto a slot; a slot is dragged onto another slot to copy
+     it, or onto the centre to empty it. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:local="using:Cadoryx.Ava.Views.Settings"
+             xmlns:vm="using:Cadoryx.ViewModels.Settings"
+             x:Class="Cadoryx.Ava.Views.Settings.RadialMenuSettingsView"
+             x:DataType="vm:RadialMenuApplicationSettingsViewModel">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="RadialOutline" Color="#7E8790" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Border.RadialTarget">
+            <Setter Property="BorderBrush" Value="{StaticResource RadialOutline}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.RadialTarget.DropHighlight">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="ListBox#ActionPalette ListBoxItem">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="Margin" Value="2" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel>
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.RadialMenu}}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+        <CheckBox Content="{l:Tr {x:Static r:LangKeys.RadialEnabled}}" IsChecked="{Binding IsEnabled}" Margin="0,0,0,8"
+                  AutomationProperties.AutomationId="RadialEnabled" />
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.RadialHint}}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,12" />
+        <Grid ColumnDefinitions="132,*" IsEnabled="{Binding IsEnabled}">
+            <ListBox Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Margin="0,0,12,0" MinHeight="348"
+                     AutomationProperties.AutomationId="RadialPages">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RadialPageViewModel"><TextBlock Text="{Binding Title}" /></DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Column="1">
+                <Canvas Name="RadialCanvas" Width="348" Height="348" HorizontalAlignment="Left" Background="Transparent" DragDrop.AllowDrop="True"
+                        AutomationProperties.AutomationId="RadialPreview">
+                    <Ellipse Width="312" Height="312" Canvas.Left="18" Canvas.Top="18" Fill="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                             Stroke="{StaticResource RadialOutline}" StrokeThickness="1" />
+                    <Line StartPoint="174,174" EndPoint="174,18" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="284,64" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="330,174" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="284,284" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="174,330" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="64,284" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="18,174" Stroke="{StaticResource RadialOutline}" />
+                    <Line StartPoint="174,174" EndPoint="64,64" Stroke="{StaticResource RadialOutline}" />
+                    <!-- Each slot's badge places itself by its margin in the canvas of the slots. -->
+                    <ItemsControl Name="SlotItems" ItemsSource="{Binding SelectedPage.Slots}" Width="348" Height="348">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RadialSlotViewModel">
+                                <Border Width="54" Height="54" Padding="9" CornerRadius="27" Classes="RadialTarget RadialSlot" DragDrop.AllowDrop="True"
+                                        Margin="{Binding Index, Converter={x:Static local:RadialSlotPositionConverter.Instance}, ConverterParameter=Margin}"
+                                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                                        ToolTip.Tip="{Binding SelectedAction.Name}" AutomationProperties.Name="{Binding SelectedAction.Name}">
+                                    <local:RadialActionIcon Action="{Binding SelectedAction.Action}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Name="DeleteTarget" Width="92" Height="92" Canvas.Left="128" Canvas.Top="128" CornerRadius="46" DragDrop.AllowDrop="True"
+                            Background="{DynamicResource SystemControlBackgroundAltHighBrush}" Classes="RadialTarget"
+                            Tag="CadoryxRadialDeleteTarget" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RadialClear}}" AutomationProperties.AutomationId="RadialClear">
+                        <mi:MaterialIcon Kind="DeleteOutline" Width="28" Height="28" Opacity="0.65" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         IsHitTestVisible="False" />
+                    </Border>
+                </Canvas>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.RadialPaletteHint}}" Opacity="0.7" Margin="0,8,0,4" />
+                <ListBox Name="ActionPalette" ItemsSource="{Binding ActionOptions}" Height="150" Width="348" HorizontalAlignment="Left"
+                         BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         AutomationProperties.AutomationId="RadialPalette">
+                    <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RadialActionOption">
+                            <local:RadialActionIcon Action="{Binding Action}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,235 @@
+<!-- The version vault (Cadoryx.wpf/Views/PdmVaultWindow): its items, check-outs, versions, relations, history and problems, and the
+     operations on the chosen item and version. An editor window beside the 3D view; its questions are asked in its own dialog host. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:local="using:Cadoryx.Ava.Views"
+        xmlns:dlg="using:Cadoryx.Ava.Views.Dialogs"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.PdmVaultWindow"
+        x:DataType="vm:PdmVaultViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.Vault}}"
+        Width="1180" Height="760" MinWidth="900" MinHeight="560"
+        AutomationProperties.AutomationId="PdmVaultWindow">
+    <Window.Styles>
+        <Style Selector="Button.EditorButton">
+            <Setter Property="Margin" Value="0,4,8,4" />
+        </Style>
+        <Style Selector="TextBlock.FieldLabel">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style Selector="TextBlock.Cell">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="DataGrid">
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="CanUserReorderColumns" Value="False" />
+        </Style>
+    </Window.Styles>
+    <Window.Resources>
+        <DataTemplate x:Key="ChoiceItem" x:DataType="x:Object">
+            <TextBlock Text="{Binding Converter={x:Static dlg:ChoiceConverter.Name}}" />
+        </DataTemplate>
+    </Window.Resources>
+    <Grid Margin="12" RowDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+        <DockPanel Margin="0,0,0,4">
+            <WrapPanel DockPanel.Dock="Right">
+                <Button Name="OpenVaultButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultOpen}}" Command="{Binding OpenVaultCommand}" />
+                <Button Name="CreateVaultButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultCreate}}" Command="{Binding CreateVaultCommand}" />
+                <Button Name="RefreshVaultButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultRefresh}}" Command="{Binding RefreshCommand}" />
+                <Button Name="VerifyVaultButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultVerify}}" Command="{Binding VerifyCommand}" />
+            </WrapPanel>
+            <TextBlock Name="VaultPathText" Text="{Binding VaultPath}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding VaultPath}" />
+        </DockPanel>
+        <Grid Grid.Row="1" Margin="0,0,0,8" ColumnDefinitions="Auto,200,Auto,*">
+            <TextBlock Classes="FieldLabel" Text="{l:Tr {x:Static r:LangKeys.VaultAuthor}}" />
+            <TextBox Name="VaultAuthorBox" Grid.Column="1" Text="{Binding Author}" MaxLength="128" Margin="0,0,16,0" />
+            <TextBlock Grid.Column="2" Classes="FieldLabel" Text="{l:Tr {x:Static r:LangKeys.VaultComment}}" />
+            <TextBox Name="VaultCommentBox" Grid.Column="3" Text="{Binding Comment}" MaxLength="4000" />
+        </Grid>
+        <Grid Grid.Row="2" IsEnabled="{Binding CanUse}" ColumnDefinitions="2*,Auto,3*">
+            <TabControl Name="ItemTabs">
+                <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultItems}}">
+                    <DataGrid Name="VaultItemGrid" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.ItemName}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Name}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultVersion}}" CustomSortComparer="{x:Static local:VaultColumns.ItemLatest}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Latest}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultState}}" CustomSortComparer="{x:Static local:VaultColumns.ItemState}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding State}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" MinWidth="80" Header="{l:Tr {x:Static r:LangKeys.VaultHolder}}" CustomSortComparer="{x:Static local:VaultColumns.ItemHolder}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Holder}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+                <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultLocks}}">
+                    <DataGrid Name="VaultLockGrid" ItemsSource="{Binding Locks}" SelectedItem="{Binding SelectedLock}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.ItemName}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Name}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultHolder}}" CustomSortComparer="{x:Static local:VaultColumns.ItemHolder}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Holder}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultTime}}" CustomSortComparer="{x:Static local:VaultColumns.ItemSince}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Since, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+            </TabControl>
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" ResizeDirection="Columns" />
+            <TabControl Grid.Column="2" Name="VersionTabs">
+                <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultVersions}}">
+                    <DataGrid Name="VaultVersionGrid" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultVersion}}" CustomSortComparer="{x:Static local:VaultColumns.VersionNumber}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Number}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultState}}" CustomSortComparer="{x:Static local:VaultColumns.VersionState}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding State}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultTime}}" CustomSortComparer="{x:Static local:VaultColumns.VersionTime}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Time, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultAuthor}}" CustomSortComparer="{x:Static local:VaultColumns.VersionAuthor}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Author}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.VaultComment}}" CustomSortComparer="{x:Static local:VaultColumns.VersionComment}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Comment}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <!-- The size with its unit; the column sorts by the length in bytes. -->
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultSize}}" CustomSortComparer="{x:Static local:VaultColumns.VersionLength}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Size, Mode=OneWay}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultWriter}}" CustomSortComparer="{x:Static local:VaultColumns.VersionWriter}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Writer}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="120" Header="SHA-256" CustomSortComparer="{x:Static local:VaultColumns.VersionSha256}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Sha256}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+                <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultRelations}}">
+                    <Grid Margin="0,8,0,0" RowDefinitions="Auto,*,Auto,*,Auto">
+                        <DockPanel Margin="0,0,0,4">
+                            <CheckBox Name="VaultRecursiveCheck" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.VaultRecursive}}" IsChecked="{Binding Recursive}" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.VaultContains}}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DataGrid Name="VaultContainsGrid" Grid.Row="1" ItemsSource="{Binding ContainsLinks}" SelectedItem="{Binding SelectedLink}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultDepth}}" CustomSortComparer="{x:Static local:VaultColumns.LinkDepth}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Depth}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultKind}}" CustomSortComparer="{x:Static local:VaultColumns.LinkKind}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Kind}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.LinkTarget}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Target}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultOrigin}}" CustomSortComparer="{x:Static local:VaultColumns.LinkOrigin}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Origin}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultMatch}}" CustomSortComparer="{x:Static local:VaultColumns.LinkStatus}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Status}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Grid.Row="2" Text="{l:Tr {x:Static r:LangKeys.VaultWhereUsed}}" Margin="0,8,0,4" />
+                        <DataGrid Name="VaultWhereUsedGrid" Grid.Row="3" ItemsSource="{Binding WhereUsedLinks}">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultDepth}}" CustomSortComparer="{x:Static local:VaultColumns.LinkDepth}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Depth}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultKind}}" CustomSortComparer="{x:Static local:VaultColumns.LinkKind}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Kind}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.LinkTarget}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Target}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultOrigin}}" CustomSortComparer="{x:Static local:VaultColumns.LinkOrigin}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Origin}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultMatch}}" CustomSortComparer="{x:Static local:VaultColumns.LinkStatus}">
+                                    <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmLinkRow"><TextBlock Classes="Cell" Text="{Binding Status}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="4" Margin="0,8,0,0">
+                            <ComboBox Name="VaultRelationKindBox" ItemsSource="{Binding RelationKinds}" ItemTemplate="{StaticResource ChoiceItem}"
+                                      SelectedValue="{Binding RelationKind, Mode=TwoWay}" SelectedValueBinding="{Binding Converter={x:Static dlg:ChoiceConverter.Value}}"
+                                      Width="140" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <ComboBox Name="VaultRelationItemBox" ItemsSource="{Binding Items}" SelectedItem="{Binding RelationItem}" Width="200" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ComboBox Name="VaultRelationVersionBox" ItemsSource="{Binding RelationVersions}" SelectedItem="{Binding RelationVersion}" Width="80" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Text="{Binding Number}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Name="AddRelationButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultRelationAdd}}" Command="{Binding AddRelationCommand}" />
+                            <Button Name="RemoveRelationButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultRelationRemove}}" Command="{Binding RemoveRelationCommand}" />
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultHistory}}">
+                    <DataGrid Name="VaultHistoryGrid" ItemsSource="{Binding History}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultTime}}" CustomSortComparer="{x:Static local:VaultColumns.HistoryTime}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmHistoryRow"><TextBlock Classes="Cell" Text="{Binding Time, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultAuthor}}" CustomSortComparer="{x:Static local:VaultColumns.HistoryAuthor}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmHistoryRow"><TextBlock Classes="Cell" Text="{Binding Author}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultAction}}" CustomSortComparer="{x:Static local:VaultColumns.HistoryAction}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmHistoryRow"><TextBlock Classes="Cell" Text="{Binding Action}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultVersion}}" CustomSortComparer="{x:Static local:VaultColumns.HistoryVersion}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmHistoryRow"><TextBlock Classes="Cell" Text="{Binding Version}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.VaultComment}}" CustomSortComparer="{x:Static local:VaultColumns.HistoryText}">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmHistoryRow"><TextBlock Classes="Cell" Text="{Binding Text}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+                <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultProblems}}">
+                    <ListBox Name="VaultProblemList" ItemsSource="{Binding Problems}">
+                        <ListBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate></ListBox.ItemTemplate>
+                    </ListBox>
+                </TabItem>
+            </TabControl>
+        </Grid>
+        <Grid Grid.Row="3" Margin="0,8,0,0" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+            <TextBlock Classes="FieldLabel" Text="{l:Tr {x:Static r:LangKeys.VaultWorkingFile}}" />
+            <TextBox Name="VaultWorkingPathBox" Grid.Column="1" Text="{Binding WorkingPath}" Margin="0,0,8,0" />
+            <Button Name="BrowseWorkingFileButton" Grid.Column="2" Classes="EditorButton" Content="…" Command="{Binding BrowseWorkingFileCommand}" />
+            <Button Name="OpenWorkingFileButton" Grid.Column="3" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultOpenFile}}" Command="{Binding OpenWorkingFileCommand}" />
+            <CheckBox Name="VaultOverwriteCheck" Grid.Column="4" Content="{l:Tr {x:Static r:LangKeys.VaultOverwrite}}" IsChecked="{Binding AllowOverwrite}" VerticalAlignment="Center" />
+        </Grid>
+        <TextBlock Grid.Row="4" Name="VaultStatusText" Text="{Binding Status}" TextWrapping="Wrap" MaxHeight="90" Margin="0,8,0,8" />
+        <WrapPanel Grid.Row="5" HorizontalAlignment="Right">
+            <Button Name="AddVaultFileButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultAdd}}" Command="{Binding AddFileCommand}" />
+            <Button Name="CheckOutButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultCheckOut}}" Command="{Binding CheckOutCommand}" />
+            <Button Name="CheckInButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultCheckIn}}" Command="{Binding CheckInCommand}" />
+            <Button Name="CancelCheckOutButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultCancelCheckOut}}" Command="{Binding CancelCheckOutCommand}" />
+            <Button Name="GetVersionButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultGet}}" Command="{Binding GetVersionCommand}" />
+            <Button Name="ReleaseVersionButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultRelease}}" Command="{Binding ReleaseCommand}" />
+            <Button Name="ObsoleteVersionButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultMakeObsolete}}" Command="{Binding MakeObsoleteCommand}" />
+            <Button Name="ReleaseLockButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultReleaseLock}}" Command="{Binding ReleaseLockCommand}"
+                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.VaultReleaseLockHint}}" />
+            <Button Name="CloseVaultButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" />
+        </WrapPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,88 @@
+<!-- The engineering delivery of a document (Cadoryx.wpf/Views/DeliveryWindow): the bill of materials, and what is written (a package of
+     exchange files, the list as CSV or HTML, or the exchange measurement). A modal window; Export asks where, then the main window writes it. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:local="using:Cadoryx.Ava.Views"
+        xmlns:dlg="using:Cadoryx.Ava.Views.Dialogs"
+        xmlns:dba="using:Cadoryx.Db.Assemblies"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.DeliveryWindow"
+        x:DataType="vm:DeliveryViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.EngineeringDelivery}}"
+        Width="1040" Height="680" MinWidth="850" MinHeight="540"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        AutomationProperties.AutomationId="DeliveryWindow">
+    <Grid Margin="20" RowDefinitions="Auto,*,Auto">
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Name="SummaryText" Text="{Binding Summary}" FontSize="20" Margin="0,0,0,12" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DeliveryHint}}" TextWrapping="Wrap" Opacity="0.8" />
+            <CheckBox Name="VisibleOnlyCheck" Content="{l:Tr {x:Static r:LangKeys.DeliveryVisibleOnly}}" IsChecked="{Binding VisibleOnly}" Margin="0,12,0,0" />
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,250">
+            <DataGrid Name="BomGrid" ItemsSource="{Binding Bom.Parts}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                      CanUserReorderColumns="False" Margin="0,0,20,0" AutomationProperties.AutomationId="DeliveryBom">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:DeliveryColumns.Name}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="dba:BomPart"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="Auto" MinWidth="90" Header="{l:Tr {x:Static r:LangKeys.BomQuantity}}" CustomSortComparer="{x:Static local:DeliveryColumns.Quantity}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="dba:BomPart"><TextBlock Text="{Binding Quantity}" VerticalAlignment="Center" Margin="4,0" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="105" Header="{l:Tr {x:Static r:LangKeys.BomMass}}" CustomSortComparer="{x:Static local:DeliveryColumns.Mass}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="dba:BomPart">
+                                <TextBlock Text="{Binding TotalMassKg, StringFormat='{}{0:G6}', TargetNullValue='—'}" VerticalAlignment="Center" Margin="4,0" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DeliveryOutput}}" Margin="0,0,0,8" />
+                    <ComboBox Name="OutputChoice" SelectedIndex="{Binding OutputIndex}" Margin="0,0,0,16" HorizontalAlignment="Stretch"
+                              AutomationProperties.AutomationId="DeliveryOutput">
+                        <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.DeliveryPackage}}" />
+                        <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.DeliveryCsv}}" />
+                        <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.DeliveryHtml}}" />
+                        <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.ExchangeMeasurement}}" />
+                    </ComboBox>
+                    <!-- The formats and the mesh accuracy for a package and for the exchange measurement. -->
+                    <StackPanel Name="PackageOptions" IsVisible="{Binding OutputIndex, Converter={x:Static dlg:IndexInConverter.Instance}, ConverterParameter='0,3'}">
+                        <TextBlock Name="MeasurementHint" Text="{l:Tr {x:Static r:LangKeys.ExchangeMeasurementHint}}" TextWrapping="Wrap" Margin="0,0,0,12"
+                                   IsVisible="{Binding OutputIndex, Converter={x:Static dlg:IndexInConverter.Instance}, ConverterParameter='3'}" />
+                        <TextBlock Name="FormatsHint" Text="{l:Tr {x:Static r:LangKeys.DeliveryFormats}}" TextWrapping="Wrap"
+                                   IsVisible="{Binding OutputIndex, Converter={x:Static dlg:IndexInConverter.Instance}, ConverterParameter='0'}" />
+                        <CheckBox Name="StepCheck" Content="STEP" IsChecked="{Binding IncludeStep}" Margin="0,8" />
+                        <CheckBox Name="IgesCheck" Content="IGES" IsChecked="{Binding IncludeIges}" Margin="0,8" />
+                        <CheckBox Name="StlCheck" Content="STL" IsChecked="{Binding IncludeStl}" Margin="0,8" />
+                        <!-- The mesh accuracy applies to STL and to the exchange measurement only (2026-12-01: it stayed editable with STL off). -->
+                        <StackPanel Name="MeshAccuracyInputs" IsEnabled="{Binding UsesMesh}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DeliveryLinear}}" Margin="0,12,0,6" />
+                            <NumericUpDown Name="LinearInput" Value="{Binding LinearDeflectionMm, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Maximum="1000"
+                                           Increment="0.1" AutomationProperties.AutomationId="DeliveryLinear" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DeliveryAngle}}" Margin="0,12,0,6" />
+                            <NumericUpDown Name="AngleInput" Value="{Binding AngularDeflectionDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.01" Maximum="180"
+                                           Increment="5" FormatString="0.##" AutomationProperties.AutomationId="DeliveryAngle" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <Grid Grid.Row="2" Margin="0,16,0,0" ColumnDefinitions="*,Auto">
+            <TextBlock Name="ErrorText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource SystemControlHighlightAccentBrush}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,12,0" />
+                <Button Name="WriteButton" Content="{l:Tr {x:Static r:LangKeys.Export}}" Click="WriteClicked" IsDefault="True" Classes="accent"
+                        AutomationProperties.AutomationId="DeliveryExport" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

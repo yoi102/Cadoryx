@@ -1,0 +1,107 @@
+<!-- The appearance of a material in the document resources (Cadoryx.wpf/Views/Dialogs/MaterialAppearanceEditor): shading, front and back
+     surfaces, culling, transparency, the texture and its mapping. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:local="using:Cadoryx.Ava.Views.Dialogs"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.Dialogs.MaterialAppearanceEditor"
+             x:DataType="vm:DocumentResourcesViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="SurfaceEditor" x:DataType="vm:RenderMaterialEditorViewModel">
+            <StackPanel>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Color}}" />
+                <ColorPicker Color="{Binding ColorArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" IsAlphaEnabled="False" IsAlphaVisible="False"
+                             Margin="0,6,0,12" HorizontalAlignment="Left" />
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,6,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialOpacity}}" />
+                        <NumericUpDown Value="{Binding Alpha, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.05" /></StackPanel>
+                    <StackPanel Margin="6,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialMetallic}}" />
+                        <NumericUpDown Value="{Binding Metallic, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.05" /></StackPanel>
+                    <StackPanel Margin="0,0,6,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialRoughness}}" />
+                        <NumericUpDown Value="{Binding Roughness, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.05" /></StackPanel>
+                    <StackPanel Margin="6,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialRefraction}}" />
+                        <NumericUpDown Value="{Binding IndexOfRefraction, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1" Maximum="3" Increment="0.05" /></StackPanel>
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialEmission}}" />
+                <NumericUpDown Value="{Binding Emission, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100" Increment="0.1" Margin="0,4,0,12" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- A choice of the view model (value and name) in a combo box. -->
+        <DataTemplate x:Key="ChoiceItem" x:DataType="x:Object">
+            <TextBlock Text="{Binding Converter={x:Static local:ChoiceConverter.Name}}" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel>
+        <CheckBox Name="AppearanceEnabledCheck" Content="{l:Tr {x:Static r:LangKeys.MaterialEnableAppearance}}" IsChecked="{Binding MaterialAppearance.Enabled}" Margin="0,10,0,8" />
+        <StackPanel Name="AppearanceFields" DataContext="{Binding MaterialAppearance}" x:DataType="vm:MaterialAppearanceEditorViewModel" IsEnabled="{Binding Enabled}">
+            <CheckBox Content="{l:Tr {x:Static r:LangKeys.MaterialOverrideSource}}" IsChecked="{Binding OverrideSourceStyles}" Margin="0,0,0,6" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialSourceStylesHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialShading}}" />
+            <ComboBox Name="ShadingBox" ItemsSource="{Binding ShadingChoices}" SelectedValue="{Binding Shading, Mode=TwoWay}"
+                      SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
+                      HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+            <ContentControl Name="FrontSurface" Content="{Binding Front}" ContentTemplate="{StaticResource SurfaceEditor}" />
+            <CheckBox Content="{l:Tr {x:Static r:LangKeys.MaterialSeparateBack}}" IsChecked="{Binding DistinguishSides}" Margin="0,0,0,8" />
+            <Expander Header="{l:Tr {x:Static r:LangKeys.MaterialBackFace}}" IsEnabled="{Binding DistinguishSides}" Margin="0,0,0,12" HorizontalAlignment="Stretch">
+                <ContentControl Name="BackSurface" Content="{Binding Back}" ContentTemplate="{StaticResource SurfaceEditor}" Margin="0,8,0,0" />
+            </Expander>
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialCulling}}" />
+            <ComboBox Name="CullingBox" ItemsSource="{Binding CullingChoices}" SelectedValue="{Binding Culling, Mode=TwoWay}"
+                      SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
+                      HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTransparency}}" />
+            <ComboBox Name="AlphaModeBox" ItemsSource="{Binding AlphaModeChoices}" SelectedValue="{Binding AlphaMode, Mode=TwoWay}"
+                      SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
+                      HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialAlphaCutoff}}" />
+            <NumericUpDown Value="{Binding AlphaCutoff, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.05" Margin="0,4,0,12" />
+        </StackPanel>
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTexture}}" />
+        <TextBlock Name="TextureSummaryText" Text="{Binding MaterialAppearance.TextureSummary}" Margin="0,4,0,6" />
+        <UniformGrid Columns="2" Margin="0,0,0,12">
+            <Button Name="ImportTextureButton" Content="{l:Tr {x:Static r:LangKeys.MaterialImportTexture}}" Command="{Binding ImportMaterialTextureCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
+            <Button Name="ClearTextureButton" Content="{l:Tr {x:Static r:LangKeys.MaterialClearTexture}}" Command="{Binding ClearMaterialTextureCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
+        </UniformGrid>
+        <Expander Header="{l:Tr {x:Static r:LangKeys.MaterialTextureMapping}}" DataContext="{Binding MaterialAppearance}" x:DataType="vm:MaterialAppearanceEditorViewModel"
+                  IsEnabled="{Binding Enabled}" Margin="0,0,0,12" HorizontalAlignment="Stretch">
+            <StackPanel Margin="0,8,0,0">
+                <CheckBox Content="{l:Tr {x:Static r:LangKeys.MaterialPlanarMapping}}" IsChecked="{Binding Planar}" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialMappingPlanesHint}}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <UniformGrid Columns="2" IsEnabled="{Binding Planar}">
+                    <StackPanel Margin="0,0,6,8"><TextBlock Text="S · X" /><NumericUpDown Value="{Binding PlaneSA, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="6,0,0,8"><TextBlock Text="T · X" /><NumericUpDown Value="{Binding PlaneTA, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="0,0,6,8"><TextBlock Text="S · Y" /><NumericUpDown Value="{Binding PlaneSB, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="6,0,0,8"><TextBlock Text="T · Y" /><NumericUpDown Value="{Binding PlaneTB, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="0,0,6,8"><TextBlock Text="S · Z" /><NumericUpDown Value="{Binding PlaneSC, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="6,0,0,8"><TextBlock Text="T · Z" /><NumericUpDown Value="{Binding PlaneTC, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="0,0,6,8"><TextBlock Text="S · D" /><NumericUpDown Value="{Binding PlaneSD, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="6,0,0,8"><TextBlock Text="T · D" /><NumericUpDown Value="{Binding PlaneTD, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                </UniformGrid>
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,6,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialScaleS}}" />
+                        <NumericUpDown Value="{Binding ScaleS, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="6,0,0,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialScaleT}}" />
+                        <NumericUpDown Value="{Binding ScaleT, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="0,0,6,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTranslationS}}" />
+                        <NumericUpDown Value="{Binding TranslationS, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                    <StackPanel Margin="6,0,0,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTranslationT}}" />
+                        <NumericUpDown Value="{Binding TranslationT, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialRotation}}" />
+                <NumericUpDown Value="{Binding RotationDegrees, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="0,4,0,12" />
+                <CheckBox Content="{l:Tr {x:Static r:LangKeys.MaterialRepeat}}" IsChecked="{Binding Repeat}" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialSampling}}" />
+                <ComboBox Name="FilterBox" ItemsSource="{Binding FilterChoices}" SelectedValue="{Binding Filter, Mode=TwoWay}"
+                          SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
+                          HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialAnisotropy}}" />
+                <ComboBox Name="AnisotropyBox" ItemsSource="{Binding AnisotropyChoices}" SelectedValue="{Binding Anisotropy, Mode=TwoWay}"
+                          SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
+                          HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>
