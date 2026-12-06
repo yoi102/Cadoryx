@@ -134,6 +134,51 @@ public sealed class DocumentResourcesTests
         finally{properties.Bind(null);}
     }
 
+    /// <summary>
+    /// 2026-12-06 (user: "做材料库"): the material list of the Properties panel offers the library after the document's
+    /// materials. A library material chosen there is added to the document and given to the selected bodies, as one undo step;
+    /// before, a new document had none to choose, and the resources dialog took eight steps.
+    /// </summary>
+    [Fact] public async Task AMaterialOfTheLibraryChosenInThePropertiesPanelIsAddedAndGivenAsOneStep()
+    {
+        await using var f=new Fixture();var body=await f.AddBox();var second=await f.AddBox(RigidTransform3d.Translate(100,0,0));
+        var properties=new PropertiesToolboxViewModel(new Icons());properties.Bind(f.Vm);
+        try
+        {
+            var items=f.Vm.Scene.Items;var before=f.Session.Snapshot;
+            Assert.Empty(before.Materials);
+            f.Vm.Selection.Replace(items.Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)));await properties.PendingApply;
+            // Nothing in the document: the whole library, named as such, and nothing chosen.
+            Assert.Equal(MaterialLibrary.Entries.Length,properties.MaterialChoices.Count);Assert.Null(properties.SelectedMaterialChoice);
+            Assert.All(properties.MaterialChoices,c=>{Assert.Null(c.Id);Assert.NotNull(c.Library);Assert.Equal(string.Format(Cadoryx.Lang.Strings.Strings.MaterialFromLibraryFormat,c.Library!.Name),c.Label);});
+            Assert.Same(before,f.Session.Snapshot);
+            // Chosen: added with the library's values and given to both selected bodies.
+            properties.SelectedMaterialChoice=properties.MaterialChoices.Single(c=>c.Library!.Name=="EN AW-6061 T6");await properties.PendingApply;
+            var material=Assert.Single(f.Session.Snapshot.Materials.Values);
+            Assert.Equal("EN AW-6061 T6",material.Name);Assert.Equal(2.7e-6,material.DensityKgPerMm3,12);Assert.Equal(69000,material.Engineering!.YoungsModulusMPa);
+            Assert.All(new[]{body.Id,second.Id},id=>Assert.Equal(material.Id,f.Session.Snapshot.Bodies[id].MaterialId));
+            Assert.Contains("EN AW-6061 T6",f.Vm.ToolStatus);
+            // The list shows it as the document's now, chosen, and no longer among the library's.
+            Assert.Equal(material.Id,properties.SelectedMaterialChoice?.Id);Assert.Equal("EN AW-6061 T6",properties.MaterialChoices[0].Label);
+            Assert.DoesNotContain(properties.MaterialChoices,c=>c.Library?.Name=="EN AW-6061 T6");
+            Assert.Equal(MaterialLibrary.Entries.Length,properties.MaterialChoices.Count);
+            // One undo takes the material and its use back together.
+            await f.Session.UndoAsync();Assert.Same(before,f.Session.Snapshot);
+            // A material of the document chosen in the list is given as before.
+            f.Vm.Selection.Replace([new SelectionTarget(items[0].Path,items[0].BodyId,items[0].Geometry.Revision)]);await properties.PendingApply;
+            properties.SelectedMaterialChoice=properties.MaterialChoices.Single(c=>c.Library!.Name=="S235JR");await properties.PendingApply;
+            var steel=Assert.Single(f.Session.Snapshot.Materials.Values).Id;
+            Assert.Equal(steel,f.Session.Snapshot.Bodies[items[0].BodyId].MaterialId);Assert.Null(f.Session.Snapshot.Bodies[items[1].BodyId].MaterialId);
+            f.Vm.Selection.Replace([new SelectionTarget(items[1].Path,items[1].BodyId,items[1].Geometry.Revision)]);await properties.PendingApply;
+            properties.SelectedMaterialChoice=properties.MaterialChoices.Single(c=>c.Id==steel);await properties.PendingApply;
+            Assert.Equal(steel,f.Session.Snapshot.Bodies[items[1].BodyId].MaterialId);Assert.Single(f.Session.Snapshot.Materials);
+            // "No material" clears it, and the list shows nothing chosen.
+            properties.ClearMaterialCommand.Execute(null);await properties.PendingApply;
+            Assert.Null(f.Session.Snapshot.Bodies[items[1].BodyId].MaterialId);Assert.Null(properties.SelectedMaterialChoice);
+        }
+        finally{properties.Bind(null);}
+    }
+
     [Fact] public async Task PropertyReassignmentUpdatesRetainedMetadataAndClearingMaterialEnablesDeletion()
     {
         await using var f=new Fixture();var body=await f.AddBox();var material=new CadMaterial(MaterialId.New(),"Steel",7.85e-6);

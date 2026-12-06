@@ -5779,4 +5779,7 @@
   <data name="ExitDropsUnkeptWork" xml:space="preserve"><value>まだ確定していない結果があります（Enter 待ちのプレビュー、またはビューで描画中のスケッチ）。プログラムを閉じると失われます。</value></data>
   <data name="ExitAnyway" xml:space="preserve"><value>このまま閉じる</value></data>
   <data name="RibbonMate" xml:space="preserve"><value>合致</value></data>
+  <data name="MaterialFromLibraryFormat" xml:space="preserve"><value>{0}（ライブラリ）</value></data>
+  <data name="MaterialFromLibraryGivenFormat" xml:space="preserve"><value>{0} をライブラリから追加し、{1} 個のボディに設定しました。</value></data>
+  <data name="MaterialListHint" xml:space="preserve"><value>文書の材料、次にライブラリの材料。ライブラリから選ぶと文書に追加され、選択したボディに設定されます。</value></data>
 </root>

@@ -5779,4 +5779,7 @@
   <data name="ExitDropsUnkeptWork" xml:space="preserve"><value>还有没有保留的结果（等待按 Enter 的预览，或正在视图中绘制的草图）。关闭程序会丢掉它。</value></data>
   <data name="ExitAnyway" xml:space="preserve"><value>仍然关闭</value></data>
   <data name="RibbonMate" xml:space="preserve"><value>配合</value></data>
+  <data name="MaterialFromLibraryFormat" xml:space="preserve"><value>{0}（材料库）</value></data>
+  <data name="MaterialFromLibraryGivenFormat" xml:space="preserve"><value>已从材料库加入 {0}，并指定给 {1} 个实体。</value></data>
+  <data name="MaterialListHint" xml:space="preserve"><value>先列文档里的材料，再列材料库：选材料库里的一项，会加入文档并指定给选中的实体。</value></data>
 </root>

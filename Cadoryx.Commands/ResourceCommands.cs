@@ -43,6 +43,28 @@ public static class ResourceCommands
         Unique(value.Name, doc.Materials.Values.Select(m => m.Name)); CadGuard.Positive(value.DensityKgPerMm3); value.Appearance?.Validate(); value.Engineering?.Validate();
         return doc with { Materials = doc.Materials.Add(value.Id, value) };
     });
+    /// <summary>
+    /// A material of the library added to the document and given to <paramref name="bodies"/>, as one edit and one undo step
+    /// (2026-12-06: a new document has no materials, and giving a body one took eight steps through the resources dialog).
+    /// </summary>
+    public static ICadDocumentCommand AddLibraryMaterial(MaterialLibrary.Entry entry, IReadOnlyCollection<BodyId> bodies) =>
+        new AddMaterialToBodiesCommand(new CadMaterial(MaterialId.New(), entry.Name, entry.DensityKgPerM3 / 1e9) { Engineering = entry.Engineering }, bodies);
+    private sealed class AddMaterialToBodiesCommand(CadMaterial value, IReadOnlyCollection<BodyId> bodies) : ICadDocumentCommand
+    {
+        public string Name => Strings.AddMaterial;
+        public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context, CancellationToken cancellationToken)
+        {
+            if (bodies.Count == 0) throw new CadValidationException(Strings.SelectMaterial);
+            var added = await AddMaterial(value).PrepareAsync(context, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var given = await DocumentEdits.SetBodiesProperties(bodies, null, null, null, null, true, value.Id)
+                    .PrepareAsync(context with { Snapshot = added.Snapshot }, cancellationToken).ConfigureAwait(false);
+                return PreparedDocumentEdit.Combine(given.Snapshot, [added, given]);
+            }
+            catch { added.Dispose(); throw; }
+        }
+    }
     public static ICadDocumentCommand UpdateMaterial(CadMaterial value) => new MaterialResourceCommand(Strings.EditMaterial, doc =>
     {
         var previous = doc.Materials[value.Id]; Unique(value.Name, doc.Materials.Values.Where(m => m.Id != value.Id).Select(m => m.Name));

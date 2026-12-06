@@ -5898,5 +5898,8 @@ namespace Cadoryx.Lang.Strings {
         public static string ExitDropsUnkeptWork => ResourceManager.GetString("ExitDropsUnkeptWork", resourceCulture)!;
         public static string ExitAnyway => ResourceManager.GetString("ExitAnyway", resourceCulture)!;
         public static string RibbonMate => ResourceManager.GetString("RibbonMate", resourceCulture)!;
+        public static string MaterialFromLibraryFormat => ResourceManager.GetString("MaterialFromLibraryFormat", resourceCulture)!;
+        public static string MaterialFromLibraryGivenFormat => ResourceManager.GetString("MaterialFromLibraryGivenFormat", resourceCulture)!;
+        public static string MaterialListHint => ResourceManager.GetString("MaterialListHint", resourceCulture)!;
     }
 }

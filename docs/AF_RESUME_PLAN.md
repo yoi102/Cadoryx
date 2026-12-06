@@ -1392,3 +1392,21 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 没有测试的：打孔点选后焦点回到编辑窗口（隐藏桌面没有键盘焦点，没法测）；导出有隐藏实体时弹对话框（只改了判断，没有走真实的保存对话框）；冒烟运行器没有重跑。
 
 验证（Debug，各 0 警告 0 错误）：单元 1312（`final-unit-4.log`）、UI 489（`final-ui-5.log`）、窗口全量 167（`final-window-9.log`，7 分 45 秒）全过；集成跑了改到的 14 个类共 158 项（`review-fixes-integration.log`），全过。分批全量集成跑的是 `f719f2c9`，不含 9.30–9.32；Release 构建没有在这一节上重做。
+
+### 9.33 2026-12-06 属性面板的材料下拉直接列出材料库（用户：“做材料库”）
+
+9.32 走查发现：新文档没有材料，属性面板的材料下拉是空的；给实体指定一种材料要“文档资源 → 材料页 → 从材料库选 → 填入 → 添加 → 关闭 → 选实体 → 选材料”八步。
+
+- 属性面板的材料下拉（`PropertiesToolboxViewModel.MaterialChoices`）先列文档里的材料，再列材料库里文档还没有的材料，后者标“（材料库）”（`MaterialFromLibraryFormat`）。材料库就是资源对话框原有的那份典型值表（`MaterialLibrary.Entries`，29 种钢、不锈钢、铸铁、铝、铜、钛、镁和塑料）。
+- 选材料库里的一项：这种材料以库里的名称、密度和工程参数加入文档，并指定给所有选中的实体——一条命令、一步撤销（`ResourceCommands.AddLibraryMaterial`）。状态栏说“已从材料库加入 …，并指定给 N 个实体”，后面接资源对话框原有的那句“典型值，请以实际材料证书为准”。之后它出现在列表前面，作为文档材料被选中，材料库那一项不再列出。
+- 选文档里的材料、“无材料”按钮、多选时只改材料，和原来一样。
+- 从三步：选实体 → 打开下拉 → 选一项。原来资源对话框里的材料库和“添加材料”仍在，需要改名称、外观或数值时还用它。
+- 从材料库加入的材料没有外观（颜色仍按实体或图层）；资源对话框“从材料库填入”时用的是表单里的外观，这里没有表单，所以不带。
+
+测试：
+- 集成 `DocumentResourcesTests.AMaterialOfTheLibraryChosenInThePropertiesPanelIsAddedAndGivenAsOneStep`（两个实体都选中时列出整个材料库、没有选中项；选 EN AW-6061 T6 后文档里有这一种材料，密度 2.7e-6 kg/mm³、弹性模量 69000 MPa，两个实体都用它，状态栏提到它，列表把它列为文档材料并选中、材料库里不再有它；一步撤销回到原样；选文档里已有的材料、“无材料”照常）。
+- 窗口 `AMaterialOfTheLibraryIsChosenInThePropertiesPanel`（真实主窗口、中文：属性面板的下拉里有“S235JR（材料库）”；在下拉里选它后文档和实体都有这种材料，下拉显示“S235JR”，状态栏提到它）。
+- 主窗口绑定错误那项（打开属性面板的各种状态）通过。
+- 没有在真实桌面上点开下拉看过（隐藏桌面上只设了 `SelectedItem`）；29 项加文档材料的下拉在小屏上的样子没有截图看。
+
+验证（Debug，各 0 警告 0 错误）：单元 1312（`final-unit-5.log`）、UI 489（`final-ui-6.log`）、窗口全量 168（`final-window-10.log`，10 分 56 秒）全过；集成 `DocumentResourcesTests` 和 `MaterialEngineeringTests` 25 项全过（`material-library-integration.log`）。分批全量集成在这一节提交之后跑，结果记在最终回归一节。

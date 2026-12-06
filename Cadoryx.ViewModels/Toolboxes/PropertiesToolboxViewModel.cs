@@ -49,6 +49,35 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     public InstancePlacementViewModel? Instance=>document?.Placement;
     public AssemblyConstraintsViewModel? AssemblyRelations=>document?.AssemblyConstraints;
     public ObservableCollection<CadMaterial> Materials {get;}=[];
+    /// <summary>
+    /// What the material list offers (2026-12-06, user: "做材料库"): the document's materials, then the library's that the document
+    /// does not have yet. A library material that is chosen is added to the document and given to the selected bodies at once, as
+    /// one undo step. Before, a new document had no material to choose: the resources dialog had to be opened, the material taken
+    /// from the library there, added and the dialog closed, eight steps in all.
+    /// </summary>
+    public ObservableCollection<MaterialChoice> MaterialChoices {get;}=[];
+    [ObservableProperty] private MaterialChoice? selectedMaterialChoice;
+    partial void OnSelectedMaterialChoiceChanged(MaterialChoice? value)
+    {
+        if(refreshing||value is null)return;
+        if(value.Id is {} id){SelectedMaterial=id;return;}
+        if(value.Library is {} entry)PendingApply=AddLibraryMaterialAsync(entry);
+    }
+    private async Task AddLibraryMaterialAsync(MaterialLibrary.Entry entry)
+    {
+        if(document is not {} doc||selectedBodies.Length==0)return;
+        await applyGate.WaitAsync();
+        try
+        {
+            await doc.Session.ExecuteAsync(ResourceCommands.AddLibraryMaterial(entry,selectedBodies));
+            // The values are a catalogue's: said where it is seen, as the resources dialog says it.
+            doc.ToolStatus=string.Format(Strings.MaterialFromLibraryGivenFormat,entry.Name,selectedBodies.Length)+" "+(Strings.ResourceManager.GetString("MaterialLibraryTypical",Strings.Culture)??"");
+        }
+        catch(Exception ex){doc.Report(ex);}
+        finally{applyGate.Release();}
+        // The document's new material is chosen in the list now (the scene's change refreshes the panel; a refused one shows the old value).
+        if(ReferenceEquals(document,doc))Refresh(this,EventArgs.Empty);
+    }
     public ObservableCollection<CadLayer> Layers {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Properties {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Measurements {get;}=[];
@@ -78,7 +107,12 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     partial void OnObjectNameChanged(string value)=>QueueApply(TimeSpan.Zero);
     partial void OnIsBodyVisibleChanged(bool value)=>QueueApply(TimeSpan.Zero);
     partial void OnByLayerChanged(bool value)=>QueueApply(TimeSpan.Zero);
-    partial void OnSelectedMaterialChanged(MaterialId? value)=>QueueApply(TimeSpan.Zero);
+    partial void OnSelectedMaterialChanged(MaterialId? value)
+    {
+        // "No material" and a material chosen in code show in the list too.
+        if(SelectedMaterialChoice?.Id!=value)SelectedMaterialChoice=MaterialChoices.FirstOrDefault(c=>c.Id is {} id&&id==value);
+        QueueApply(TimeSpan.Zero);
+    }
     partial void OnSelectedLayerChanged(LayerId? value)=>QueueApply(TimeSpan.Zero);
     partial void OnArgbChanged(uint value)=>QueueApply(ColorSettleDelay);
     private void QueueApply(TimeSpan delay)
@@ -105,7 +139,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     }
     private void RefreshCore()
     {
-        target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();Layers.Clear();MeasuresSeveral=false;
+        target=document?.Selection.Items.FirstOrDefault();Properties.Clear();Measurements.Clear();Materials.Clear();MaterialChoices.Clear();Layers.Clear();MeasuresSeveral=false;
         selectedBodies=document?.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray()??[];EditsSeveral=selectedBodies.Length>1;loaded=null;
         HasSelection=target is not null&&document is not null;
         if(!HasSelection)
@@ -116,7 +150,13 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         RefreshMeasurements(snapshot);
         SelectionSummary=string.Format(Strings.SelectionSummaryFormat,document.Selection.Items.Length,BodyKindText(body.Geometry.Kind));
         ObjectName=body.Name;Argb=body.Appearance.Argb;ByLayer=body.Appearance.ByLayer;IsBodyVisible=body.IsVisible;
-        foreach(var m in snapshot.Materials.Values)Materials.Add(m);SelectedMaterial=body.MaterialId;
+        foreach(var m in snapshot.Materials.Values)Materials.Add(m);
+        MaterialChoices.Clear();
+        foreach(var m in snapshot.Materials.Values.OrderBy(m=>m.Name))MaterialChoices.Add(new(m.Name,m.Id,null));
+        var named=snapshot.Materials.Values.Select(m=>m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach(var entry in MaterialLibrary.Entries.Where(e=>!named.Contains(e.Name)))
+            MaterialChoices.Add(new(string.Format(Strings.MaterialFromLibraryFormat,entry.Name),null,entry));
+        SelectedMaterial=body.MaterialId;SelectedMaterialChoice=MaterialChoices.FirstOrDefault(c=>c.Id is {} id&&id==body.MaterialId);
         foreach(var l in snapshot.Layers.Values)Layers.Add(l);SelectedLayer=body.LayerId;
         loaded=(body.Name,body.Appearance.Argb,body.Appearance.ByLayer,body.IsVisible,body.MaterialId,body.LayerId);
         // 2026-12-02: only what the fields above and the measurements do not already show. The volume, bounds and layer were
@@ -228,3 +268,8 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     };
 }
 public sealed record PropertyRowViewModel(string Name,string Value);
+/// <summary>A row of the material list: a material of the document (<see cref="Id"/>), or one of the library that the document does not have yet (<see cref="Library"/>).</summary>
+public sealed record MaterialChoice(string Label,MaterialId? Id,MaterialLibrary.Entry? Library)
+{
+    public override string ToString()=>Label;
+}

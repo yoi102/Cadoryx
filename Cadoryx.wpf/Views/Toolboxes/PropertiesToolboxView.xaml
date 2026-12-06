@@ -55,7 +55,9 @@
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Material}}">
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <ComboBox ItemsSource="{Binding Materials}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding SelectedMaterial}"/>
+      <!-- 2026-12-06: the document's materials, then the library's; one from the library is added and given at once. -->
+      <ComboBox x:Name="MaterialInput" ItemsSource="{Binding MaterialChoices}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedMaterialChoice}"
+                ToolTip="{I18N {x:Static r:LangKeys.MaterialListHint}}" MaxDropDownHeight="360"/>
       <Button Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Margin="6,0,0,0" Content="{I18N {x:Static r:LangKeys.NoMaterial}}" Command="{Binding ClearMaterialCommand}"/>
      </Grid>
     </HeaderedContentControl>

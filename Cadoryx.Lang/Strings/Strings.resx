@@ -5799,4 +5799,7 @@
   <data name="ExitDropsUnkeptWork" xml:space="preserve"><value>A result is not kept yet (a preview that waits for Enter, or a sketch being drawn in the view). Closing the program drops it.</value></data>
   <data name="ExitAnyway" xml:space="preserve"><value>Close anyway</value></data>
   <data name="RibbonMate" xml:space="preserve"><value>Mate</value></data>
+  <data name="MaterialFromLibraryFormat" xml:space="preserve"><value>{0} (library)</value></data>
+  <data name="MaterialFromLibraryGivenFormat" xml:space="preserve"><value>{0} was added from the library and given to {1} body(ies).</value></data>
+  <data name="MaterialListHint" xml:space="preserve"><value>The document's materials first, then the library's: one chosen from the library is added to the document and given to the selected bodies.</value></data>
 </root>
