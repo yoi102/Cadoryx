@@ -1,0 +1,134 @@
+<!-- The parts, layers and materials of the document (Cadoryx.wpf/Views/Dialogs/DocumentResourcesDialog), in the main window's dialog host.
+     Every change is an explicit step of the document that can be undone. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:local="using:Cadoryx.Ava.Views.Dialogs"
+             xmlns:db="using:Cadoryx.Db"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.Dialogs.DocumentResourcesDialog"
+             x:DataType="vm:DocumentResourcesViewModel"
+             Width="920" Height="620" MinWidth="820" MinHeight="580"
+             Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+             AutomationProperties.AutomationId="DocumentResourcesDialog">
+    <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto,Auto">
+        <TextBlock Name="DocumentNameText" Text="{Binding DocumentName}" FontSize="20" Margin="0,0,0,8" />
+        <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.ResourceWindowHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <TabControl Name="ResourceTabs" Grid.Row="2" IsEnabled="{Binding CanEdit}">
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.Parts}}">
+                <Grid Margin="0,12" ColumnDefinitions="*,340">
+                    <!-- Adding has its own name box under the list; the form on the right renames the selected part. -->
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <Button Name="AddPartButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.AddPart}}" Command="{Binding AddPartCommand}" Margin="8,0,0,0" />
+                            <TextBox Name="NewPartNameInput" Text="{Binding NewPartName}" PlaceholderText="{l:Tr {x:Static r:LangKeys.NewPartNameHint}}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ListBox Name="PartList" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="db:PartDefinition"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.PartDefinitionName}}" />
+                        <TextBox Name="PartNameInput" Text="{Binding PartName}" Margin="0,6,0,12" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SharedPartEditingHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <Button Name="RenamePartButton" Content="{l:Tr {x:Static r:LangKeys.Rename}}" Command="{Binding RenamePartCommand}" Margin="0,0,0,8" />
+                        <Button Name="UsePartButton" Content="{l:Tr {x:Static r:LangKeys.UseAsTargetPart}}" Command="{Binding UsePartCommand}" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.Layers}}">
+                <Grid Margin="0,12" ColumnDefinitions="*,340">
+                    <ListBox Name="LayerList" ItemsSource="{Binding Layers}" SelectedItem="{Binding SelectedLayer}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="db:CadLayer"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                        <TextBox Name="LayerNameInput" Text="{Binding LayerName}" Margin="0,6,0,12" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Color}}" />
+                        <ColorPicker Name="LayerColorPicker" Color="{Binding LayerArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                     IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,6,0,12" HorizontalAlignment="Left" />
+                        <WrapPanel Margin="0,0,0,12">
+                            <CheckBox Name="LayerVisibleCheck" Content="{l:Tr {x:Static r:LangKeys.Visible}}" IsChecked="{Binding LayerVisible}" Margin="0,0,20,0" />
+                            <CheckBox Name="LayerLockedCheck" Content="{l:Tr {x:Static r:LangKeys.Locked}}" IsChecked="{Binding LayerLocked}" />
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ReferenceCount}}" />
+                            <TextBlock Name="LayerReferencesText" Text="{Binding LayerReferences}" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <Button Name="AddLayerButton" Content="{l:Tr {x:Static r:LangKeys.AddLayer}}" Command="{Binding AddLayerCommand}" Margin="0,0,0,8" />
+                        <UniformGrid Columns="2">
+                            <Button Name="ApplyLayerButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Command="{Binding ApplyLayerCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
+                            <Button Name="DeleteLayerButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteLayerCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.Materials}}">
+                <Grid Margin="0,12" ColumnDefinitions="*,340">
+                    <ListBox Name="MaterialList" ItemsSource="{Binding Materials}" SelectedItem="{Binding SelectedMaterial}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="db:CadMaterial"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="20,0,12,0">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                            <TextBox Name="MaterialNameInput" Text="{Binding MaterialName}" Margin="0,6,0,12" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DensityKgPerM3}}" />
+                            <NumericUpDown Name="DensityInput" FormatString="G15" Minimum="0.000001" Margin="0,6,0,12"
+                                           Value="{Binding DensityKgPerM3, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialDensityHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <Expander Header="{l:Tr {x:Static r:LangKeys.MaterialEngineeringProperties}}" Margin="0,0,0,12" HorizontalAlignment="Stretch">
+                                <StackPanel Margin="0,8,0,0">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <Button DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.MaterialLibraryFill}}" Command="{Binding FillFromLibraryCommand}" Margin="8,0,0,0" />
+                                        <ComboBox Name="MaterialLibraryPicker" ItemsSource="{Binding Library}" SelectedItem="{Binding SelectedLibraryEntry}" HorizontalAlignment="Stretch">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="db:MaterialLibrary+Entry"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </DockPanel>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialYoungsModulus}}" />
+                                            <NumericUpDown Name="YoungsModulusInput" FormatString="G15" Value="{Binding YoungsModulus, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialPoissonRatio}}" />
+                                            <NumericUpDown Name="PoissonRatioInput" FormatString="G15" Value="{Binding PoissonRatio, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialYieldStrength}}" />
+                                            <NumericUpDown Name="YieldStrengthInput" FormatString="G15" Value="{Binding YieldStrength, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTensileStrength}}" />
+                                            <NumericUpDown Name="TensileStrengthInput" FormatString="G15" Value="{Binding TensileStrength, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialThermalExpansion}}" />
+                                            <NumericUpDown Name="ThermalExpansionInput" FormatString="G15" Value="{Binding ThermalExpansion, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialThermalConductivity}}" />
+                                            <NumericUpDown Name="ThermalConductivityInput" FormatString="G15" Value="{Binding ThermalConductivity, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,8,8"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialSpecificHeat}}" />
+                                            <NumericUpDown Name="SpecificHeatInput" FormatString="G15" Value="{Binding SpecificHeat, Mode=TwoWay, Converter={x:Static local:NullableNumberConverter.Instance}}" /></StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Expander>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ReferenceCount}}" />
+                                <TextBlock Name="MaterialReferencesText" Text="{Binding MaterialReferences}" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <local:MaterialAppearanceEditor Name="AppearanceEditor" />
+                            <Button Name="AddMaterialButton" Content="{l:Tr {x:Static r:LangKeys.AddMaterial}}" Command="{Binding AddMaterialCommand}" Margin="0,0,0,8" />
+                            <UniformGrid Columns="2">
+                                <Button Name="ApplyMaterialButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Command="{Binding ApplyMaterialCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
+                                <Button Name="DeleteMaterialButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteMaterialCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="3" Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MaxHeight="60" />
+        <Button Grid.Row="4" Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" IsCancel="True" Click="CloseClicked" HorizontalAlignment="Right" MinWidth="90"
+                AutomationProperties.AutomationId="DocumentResourcesClose" />
+    </Grid>
+</UserControl>

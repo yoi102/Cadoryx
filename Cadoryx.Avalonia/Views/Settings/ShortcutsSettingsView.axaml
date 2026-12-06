@@ -1,0 +1,52 @@
+<!-- 2026-12-05 (FreeCAD's Customize, Keyboard): the main window's shortcuts, each with the keys the user gives it. A field takes the keys
+     that are pressed in it; a combination that cannot be used is marked and the settings are not applied
+     (Cadoryx.wpf/Views/Settings/ShortcutsSettingsView). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:vm="using:Cadoryx.ViewModels.Settings"
+             x:Class="Cadoryx.Ava.Views.Settings.ShortcutsSettingsView"
+             x:DataType="vm:ShortcutsApplicationSettingsViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.Tool">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel>
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Shortcuts}}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+        <TextBlock Name="ShortcutsHintText" Text="{l:Tr {x:Static r:LangKeys.ShortcutsHint}}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,12" />
+        <Grid ColumnDefinitions="*,170,110,72" Margin="0,0,0,4">
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ShortcutCommand}}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="{l:Tr {x:Static r:LangKeys.ShortcutKeys}}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="{l:Tr {x:Static r:LangKeys.ShortcutDefault}}" FontWeight="SemiBold" Margin="12,0,0,0" />
+        </Grid>
+        <ItemsControl Name="ShortcutRows" ItemsSource="{Binding Rows}" Focusable="False" AutomationProperties.AutomationId="ShortcutRows">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ShortcutRowViewModel">
+                    <Grid ColumnDefinitions="*,170,110,72" RowDefinitions="Auto,Auto" Margin="0,2">
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" MinWidth="160" />
+                        <!-- The keys pressed in the field become its text (see the code); typing the text works as well. -->
+                        <TextBox Grid.Column="1" Classes="ShortcutKeys" Text="{Binding Keys}" VerticalAlignment="Center" Padding="4,2"
+                                 AutomationProperties.Name="{Binding Name}" PlaceholderText="{l:Tr {x:Static r:LangKeys.ShortcutKeys}}" />
+                        <TextBlock Grid.Column="2" Text="{Binding DefaultKeys}" VerticalAlignment="Center" Opacity="0.7" Margin="12,0,0,0" />
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Classes="Tool" Command="{Binding ResetCommand}" Width="30" Height="26" Padding="0" Margin="2,0" IsEnabled="{Binding IsChanged}"
+                                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ShortcutReset}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ShortcutReset}}">
+                                <mi:MaterialIcon Kind="Restore" Width="16" Height="16" />
+                            </Button>
+                            <Button Classes="Tool" Command="{Binding ClearCommand}" Width="30" Height="26" Padding="0" Margin="2,0"
+                                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ShortcutClear}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ShortcutClear}}">
+                                <mi:MaterialIcon Kind="KeyboardOffOutline" Width="16" Height="16" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Error}" TextWrapping="Wrap" FontSize="11"
+                                   Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" IsVisible="{Binding HasError}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

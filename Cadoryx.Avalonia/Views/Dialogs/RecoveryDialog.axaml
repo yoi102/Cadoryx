@@ -1,0 +1,66 @@
+<!-- The documents an earlier run left unsaved (Cadoryx.wpf/Views/Dialogs/RecoveryDialog). The discard question is asked in this window's own
+     host, above the list. Shown in the main window's host it replaced the recovery window, which then stayed closed, so the rows not
+     discarded were seen again only at the next start. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:c="using:Cadoryx.Ava.Controls"
+             xmlns:local="using:Cadoryx.Ava.Views.Dialogs"
+             xmlns:ka="using:Cadoryx.Kernel.Abstractions"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.Dialogs.RecoveryDialog"
+             x:DataType="vm:RecoveryCenterViewModel"
+             Width="900" Height="450" MinWidth="650" MinHeight="350"
+             Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+             AutomationProperties.AutomationId="RecoveryDialog">
+    <c:DialogHost Name="QuestionHost" SuspendsNativeViews="False">
+        <c:DialogHost.HostedContent>
+            <Grid Margin="24" RowDefinitions="Auto,*,Auto,Auto">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.RecoveryDescription}}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                <DataGrid Grid.Row="1" Name="EntriesGrid" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" IsReadOnly="True"
+                          AutoGenerateColumns="False" SelectionMode="Single" HeadersVisibility="Column" CanUserReorderColumns="False"
+                          AutomationProperties.AutomationId="RecoveryEntries">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="180" Header="{l:Tr {x:Static r:LangKeys.RecoveryName}}" CustomSortComparer="{x:Static local:RecoveryColumns.Name}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="ka:RecoveryEntry">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" Margin="4,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.RecoveryOriginalPath}}" CustomSortComparer="{x:Static local:RecoveryColumns.OriginalPath}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="ka:RecoveryEntry">
+                                    <TextBlock Text="{Binding OriginalPath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding OriginalPath}" VerticalAlignment="Center" Margin="4,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="165" Header="{l:Tr {x:Static r:LangKeys.RecoverySnapshotTime}}" CustomSortComparer="{x:Static local:RecoveryColumns.CapturedAt}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="ka:RecoveryEntry">
+                                    <TextBlock Text="{Binding CapturedAt.LocalDateTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" VerticalAlignment="Center" Margin="4,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="Auto" MinWidth="75" Header="{l:Tr {x:Static r:LangKeys.RecoverySnapshotCount}}" CustomSortComparer="{x:Static local:RecoveryColumns.SnapshotCount}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="ka:RecoveryEntry">
+                                    <TextBlock Text="{Binding SnapshotCount}" VerticalAlignment="Center" Margin="4,0" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Grid.Row="2" Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MaxHeight="70" />
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Name="RefreshButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryRefresh}}" Command="{Binding RefreshCommand}" Margin="0,0,8,0" />
+                    <Button Name="DiscardButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryDiscard}}" Command="{Binding DiscardCommand}" Margin="0,0,8,0" />
+                    <Button Name="DiscardAllButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryDiscardAll}}" Command="{Binding DiscardAllCommand}" Margin="0,0,8,0" />
+                    <Button Name="LaterButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryLater}}" IsCancel="True" Click="LaterClicked" Margin="0,0,8,0" />
+                    <Button Name="RestoreButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryRestore}}" Command="{Binding RestoreCommand}" Classes="accent" />
+                </StackPanel>
+            </Grid>
+        </c:DialogHost.HostedContent>
+    </c:DialogHost>
+</UserControl>

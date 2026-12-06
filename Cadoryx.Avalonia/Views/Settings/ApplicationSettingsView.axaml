@@ -1,0 +1,162 @@
+<!-- The pages of the application settings (Cadoryx.wpf/Views/Settings/ApplicationSettingsView): General, Viewport, Interaction, Radial
+     menu and Shortcuts, chosen in the list on the left. The frame-rate counter and anti-aliasing are not offered: the viewer cannot
+     switch them (see ViewerRendering). There is no selection mode to choose (2026-12-04). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:local="using:Cadoryx.Ava.Views.Settings"
+             xmlns:vm="using:Cadoryx.ViewModels.Settings"
+             x:Class="Cadoryx.Ava.Views.Settings.ApplicationSettingsView"
+             x:DataType="vm:ApplicationSettingsViewModel">
+    <Grid ColumnDefinitions="150,*">
+        <ListBox Name="SectionList" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+                 BorderThickness="0" Background="Transparent" Margin="0,0,12,0" AutomationProperties.AutomationId="ApplicationSettingsSections">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ApplicationSettingsSectionViewModel">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Border Grid.Column="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}" BorderThickness="1" CornerRadius="3" Padding="16,10">
+            <ContentControl Name="SectionContent" Content="{Binding SelectedSection}">
+                <ContentControl.DataTemplates>
+                    <DataTemplate DataType="vm:GeneralApplicationSettingsViewModel" x:DataType="vm:GeneralApplicationSettingsViewModel">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.General}}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.UseDarkTheme}}" IsChecked="{Binding IsDarkTheme}" Margin="0,0,0,14"
+                                          AutomationProperties.AutomationId="UseDarkTheme" />
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.ShowStartPage}}" IsChecked="{Binding ShowStartPage}"
+                                          ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ShowStartPageHint}}"
+                                          Margin="0,0,0,14" AutomationProperties.AutomationId="ShowStartPage" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Language}}" Opacity="0.75" />
+                                <ComboBox ItemsSource="{Binding CultureOptions}" SelectedItem="{Binding SelectedCulture}" Margin="0,4,0,14" Width="220"
+                                          HorizontalAlignment="Left" AutomationProperties.AutomationId="LanguageCombo">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ApplicationCultureOption"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.PrimaryColor}}" Opacity="0.75" />
+                                <ColorPicker Color="{Binding PrimaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                             IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,4,0,14" Width="220" HorizontalAlignment="Left"
+                                             AutomationProperties.AutomationId="PrimaryColor" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SecondaryColor}}" Opacity="0.75" />
+                                <ColorPicker Color="{Binding SecondaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                             IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,4,0,14" Width="220" HorizontalAlignment="Left"
+                                             AutomationProperties.AutomationId="SecondaryColor" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.NotificationPosition}}" Opacity="0.75" />
+                                <ComboBox ItemsSource="{Binding NotificationAnchorOptions}" SelectedItem="{Binding SelectedNotificationAnchor}"
+                                          Width="260" HorizontalAlignment="Left" Margin="0,4,0,14" AutomationProperties.AutomationId="NotificationAnchor">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:NotificationAnchorOption"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <CheckBox Content="{Binding EnableMcpServerLabel}" IsChecked="{Binding EnableMcpServer}"
+                                          AutomationProperties.AutomationId="EnableMcpServer" Margin="0,4,0,6" />
+                                <TextBlock Text="{Binding McpServerHint}" Opacity="0.75" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <StackPanel IsEnabled="{Binding EnableMcpServer}" Margin="0,0,0,14">
+                                    <TextBlock Text="stdio" Opacity="0.75" FontWeight="SemiBold" />
+                                    <TextBox Text="{Binding McpStdioRegisterCommand, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap"
+                                             Margin="0,2,0,4" AutomationProperties.AutomationId="McpStdioRegisterCommand" />
+                                    <Button Content="{Binding CopyCommandLabel}" Tag="{Binding McpStdioRegisterCommand}" HorizontalAlignment="Left"
+                                            Margin="0,0,0,10" AutomationProperties.AutomationId="CopyMcpStdioRegisterCommand" />
+                                    <CheckBox Content="{Binding EnableMcpHttpLabel}" IsChecked="{Binding EnableMcpHttp}"
+                                              AutomationProperties.AutomationId="EnableMcpHttp" Margin="0,0,0,6" />
+                                    <StackPanel IsEnabled="{Binding EnableMcpHttp}">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding McpHttpPortLabel}" VerticalAlignment="Center" Opacity="0.75" Margin="0,0,8,0" />
+                                            <NumericUpDown Value="{Binding McpHttpPort, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1024" Maximum="65535"
+                                                           Increment="1" FormatString="0" Width="110" AutomationProperties.AutomationId="McpHttpPort" />
+                                            <Button Content="{Binding RegenerateMcpTokenLabel}" Command="{Binding RegenerateMcpTokenCommand}" Margin="12,0,0,0"
+                                                    AutomationProperties.AutomationId="RegenerateMcpToken" />
+                                        </StackPanel>
+                                        <TextBox Text="{Binding McpHttpRegisterCommandShown, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap"
+                                                 AutomationProperties.AutomationId="McpHttpRegisterCommand" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                            <!-- Copies the full command, access token included, which the box hides. -->
+                                            <Button Content="{Binding CopyCommandLabel}" Tag="{Binding McpHttpRegisterCommand}"
+                                                    AutomationProperties.AutomationId="CopyMcpHttpRegisterCommand" />
+                                            <CheckBox Content="{Binding ShowMcpTokenLabel}" IsChecked="{Binding ShowMcpToken}" VerticalAlignment="Center"
+                                                      Margin="12,0,0,0" AutomationProperties.AutomationId="ShowMcpToken" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                                <!-- 2026-12-06: "Settings saved." stood here all the time, although nothing is saved before OK or Apply. -->
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <DataTemplate DataType="vm:ViewportApplicationSettingsViewModel" x:DataType="vm:ViewportApplicationSettingsViewModel">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Viewport}}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DefaultProjection}}" Opacity="0.75" />
+                                <ComboBox ItemsSource="{Binding ProjectionOptions}" SelectedItem="{Binding SelectedProjection}" Margin="0,4,0,14" Width="220"
+                                          HorizontalAlignment="Left" AutomationProperties.AutomationId="DefaultProjection">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ProjectionOption"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.ShowAxes}}" IsChecked="{Binding ShowAxes}" Margin="0,0,0,10"
+                                          AutomationProperties.AutomationId="ShowAxes" />
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.ShowViewCube}}" IsChecked="{Binding ShowViewCube}" Margin="0,0,0,10"
+                                          AutomationProperties.AutomationId="ShowViewCube" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ViewCubeRotationStep}}" Opacity="0.75" />
+                                <NumericUpDown Value="{Binding ViewCubeRotationDegrees, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
+                                               Minimum="1" Maximum="180" Increment="1" FormatString="0" Margin="0,4,0,14" Width="220" HorizontalAlignment="Left"
+                                               AutomationProperties.AutomationId="ViewCubeRotationStep" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <DataTemplate DataType="vm:RadialMenuApplicationSettingsViewModel" x:DataType="vm:RadialMenuApplicationSettingsViewModel">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <local:RadialMenuSettingsView />
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <DataTemplate DataType="vm:ShortcutsApplicationSettingsViewModel" x:DataType="vm:ShortcutsApplicationSettingsViewModel">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <local:ShortcutsSettingsView />
+                        </ScrollViewer>
+                    </DataTemplate>
+
+                    <DataTemplate DataType="vm:InteractionApplicationSettingsViewModel" x:DataType="vm:InteractionApplicationSettingsViewModel">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Interaction}}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SelectionClickHint}}" Opacity="0.75" TextWrapping="Wrap" MaxWidth="460"
+                                           HorizontalAlignment="Left" Margin="0,0,0,14" />
+                                <!-- 2026-12-04: which buttons orbit, pan and zoom, for people who come from Blender, SolidWorks or FreeCAD. -->
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.NavigationStyle}}" Opacity="0.75" />
+                                <ComboBox Name="NavigationStyleCombo" ItemsSource="{Binding NavigationStyleOptions}" SelectedItem="{Binding SelectedNavigationStyle}"
+                                          AutomationProperties.AutomationId="NavigationStyleCombo" Margin="0,4,0,6" Width="220" HorizontalAlignment="Left">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:NavigationStyleOption"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="{Binding SelectedNavigationStyle.Hint}" AutomationProperties.AutomationId="NavigationStyleHint" TextWrapping="Wrap"
+                                           MaxWidth="460" HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.NavigationCommonHint}}" Opacity="0.75" TextWrapping="Wrap" MaxWidth="460"
+                                           HorizontalAlignment="Left" Margin="0,0,0,14" />
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.EnablePreselection}}" IsChecked="{Binding EnablePreselection}" Margin="0,0,0,10"
+                                          AutomationProperties.AutomationId="EnablePreselection" />
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.InvertOrbitVerticalAxis}}" IsChecked="{Binding InvertOrbitVerticalAxis}" Margin="0,0,0,10"
+                                          AutomationProperties.AutomationId="InvertOrbitVerticalAxis" />
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.InvertZoom}}" IsChecked="{Binding InvertZoom}" Margin="0,0,0,14"
+                                          AutomationProperties.AutomationId="InvertZoom" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.OrbitSensitivity}}" Opacity="0.75" />
+                                <NumericUpDown Value="{Binding OrbitSensitivity, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="5"
+                                               Increment="0.1" FormatString="0.##" Margin="0,4,0,0" Width="220" HorizontalAlignment="Left"
+                                               AutomationProperties.AutomationId="OrbitSensitivity" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </Border>
+    </Grid>
+</UserControl>
