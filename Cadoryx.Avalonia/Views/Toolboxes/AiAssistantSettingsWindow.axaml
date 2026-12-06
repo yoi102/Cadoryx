@@ -1,0 +1,44 @@
+<!-- The assistant's connection (Cadoryx.wpf/Views/Toolboxes/AiAssistantSettingsWindow): LM Studio's address and model, or Codex's program,
+     model and reasoning; the CAD tools. Save keeps them, Cancel and closing the window put the earlier ones back. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:p="using:Cadoryx.Ava.Views.Panels"
+        xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+        x:Class="Cadoryx.Ava.Views.Toolboxes.AiAssistantSettingsWindow"
+        x:DataType="vm:AiAssistantToolboxViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.AiSettings}}" Width="560" Height="420" MinWidth="480" MinHeight="380"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanMinimize="False"
+        AutomationProperties.AutomationId="AiAssistantSettingsWindow">
+    <Grid Margin="22,16" RowDefinitions="*,Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,8,0">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiSettings}}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiProvider}}" />
+                <ComboBox Name="ProviderInput" ItemsSource="{Binding Providers}" SelectedItem="{Binding Provider}" HorizontalAlignment="Stretch" Margin="0,4,0,14" />
+                <StackPanel Name="LmStudioSettings" IsVisible="{Binding Provider, Converter={x:Static p:CodexProviderConverter.IsNotCodex}}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiEndpoint}}" />
+                    <TextBox Name="EndpointInput" Text="{Binding Endpoint}" Margin="0,4,0,12" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiModel}}" />
+                    <ComboBox Name="ModelInput" ItemsSource="{Binding Models}" IsEditable="True" Text="{Binding Model}" HorizontalAlignment="Stretch" Margin="0,4,0,6" />
+                </StackPanel>
+                <StackPanel Name="CodexSettings" IsVisible="{Binding Provider, Converter={x:Static p:CodexProviderConverter.IsCodex}}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiCodexExecutable}}" />
+                    <TextBox Text="{Binding CodexExecutablePath}" Margin="0,4,0,12" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiCodexModel}}" />
+                    <ComboBox ItemsSource="{Binding Models}" IsEditable="True" Text="{Binding CodexModel}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiReasoning}}" />
+                    <ComboBox ItemsSource="{Binding ReasoningEffortOptions}" SelectedItem="{Binding ReasoningEffort, Mode=TwoWay}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                </StackPanel>
+                <Button Content="{l:Tr {x:Static r:LangKeys.AiLoadModels}}" Command="{Binding LoadModelsCommand}" HorizontalAlignment="Left" Margin="0,3,0,14" />
+                <CheckBox Content="{l:Tr {x:Static r:LangKeys.AiEnableCadTools}}" IsChecked="{Binding EnableCadTools}" />
+                <TextBlock Text="{Binding ConnectionStatus}" Margin="0,12,0,0" TextWrapping="Wrap" Opacity="0.7" />
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" MinWidth="84" Margin="0,0,8,0" Click="OnCancelClick" />
+            <Button Name="SaveButton" Content="{l:Tr {x:Static r:LangKeys.Save}}" Classes="accent" MinWidth="84" Click="OnSaveClick" />
+        </StackPanel>
+    </Grid>
+</Window>

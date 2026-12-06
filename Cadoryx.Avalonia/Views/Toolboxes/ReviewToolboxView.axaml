@@ -1,0 +1,22 @@
+<!-- The review panel (Cadoryx.wpf/Views/Toolboxes/ReviewToolboxView): the document-wide review tools of the active document, or a line saying
+     that there is no document. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:views="using:Cadoryx.Ava.Views"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.ReviewToolboxView"
+             x:DataType="vm:ReviewToolboxViewModel"
+             AutomationProperties.AutomationId="ReviewPanel">
+    <ScrollViewer Name="ReviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="10,8">
+            <TextBlock Name="NoDocumentText" Text="{l:Tr {x:Static r:LangKeys.ReviewNoDocument}}" TextWrapping="Wrap" Opacity="0.65" IsVisible="{Binding !HasDocument}" />
+            <Panel IsVisible="{Binding HasDocument}">
+                <Panel DataContext="{Binding Review}">
+                    <views:DocumentReviewView Name="DocumentReview" />
+                </Panel>
+            </Panel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

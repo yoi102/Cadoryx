@@ -1,0 +1,174 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using Cadoryx.Ava.Views;
+using Cadoryx.Ava.Views.Toolboxes;
+using Cadoryx.Db.Features;
+using Cadoryx.ViewModels;
+using Xunit;
+
+namespace Cadoryx.Tests.Ava.Panels;
+
+/// <summary>
+/// The Properties panel in the real main window (Cadoryx.wpf PropertiesToolboxView and ModelingToolboxView; WPF tests:
+/// PropertiesAndGizmoWindowTests, ToolWithoutButtonsWindowTests, TypedToolValuesWindowTests, MaterialLibraryWindowTests,
+/// InstancePlacementWindowTests): the selection's properties, the name applied on Enter, the tool's values only while a tool is at work, Enter
+/// and Esc in the tool's form, the closed material list, and the instance's placement applied on Enter.
+/// </summary>
+public sealed class PropertiesPanelTests
+{
+    [AvaloniaFact]
+    public async Task TheSelectedBodysPropertiesShowAndItsNameAppliesOnEnterAndComesBackOnEsc()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.AddBoxAsync("Block");
+        var view=session.View<PropertiesToolboxView>();
+        var properties=session.Main.Properties;
+        Assert.Same(properties,view.DataContext);
+        var selection=PanelSession.Named<StackPanel>(view,"SelectionProperties");
+        var modeling=PanelSession.Named<ModelingToolboxView>(view,"ModelingParameters");
+        // Nothing selected and no tool: the panel is empty.
+        Assert.False(selection.IsVisible);Assert.False(modeling.IsVisible);
+
+        session.Document.Selection.Replace([session.Target("Block")]);
+        await PanelSession.Until(()=>properties.ShowsSelection,"the selection's properties");
+        await PanelSession.Settle();
+        Assert.True(selection.IsEffectivelyVisible);Assert.False(modeling.IsVisible);
+        var name=PanelSession.Named<TextBox>(view,"NameInput");
+        Assert.Equal("Block",name.Text);
+        Assert.Contains(PanelSession.Named<ItemsControl>(view,"PropertyList").Items.OfType<Cadoryx.ViewModels.Toolboxes.PropertyRowViewModel>(),r=>r.Name==Cadoryx.Lang.Strings.Strings.Part);
+        Assert.NotEmpty(PanelSession.Named<ItemsControl>(view,"MeasurementList").Items);
+        // The layer list shows the body's layer (chosen by its id).
+        Assert.Equal(session.Body("Block").LayerId,Assert.IsType<Cadoryx.Db.CadLayer>(PanelSession.Named<ComboBox>(view,"LayerInput").SelectedItem).Id);
+        // The relations' lists of labelled choices show the view model's values.
+        var relations=PanelSession.Named<AssemblyConstraintsView>(view,"AssemblyConstraints");
+        PanelSession.Named<Expander>(relations,"RelationsExpander").IsExpanded=true;
+        PanelSession.Named<Expander>(relations,"StepByStepExpander").IsExpanded=true;
+        await PanelSession.Settle();
+        var kind=Assert.IsType<LabeledChoice<Cadoryx.Db.History.TopologyKind>>(PanelSession.Named<ComboBox>(relations,"DatumKindInput").SelectedItem);
+        Assert.Equal(session.Document.AssemblyConstraints.DatumPickKind,kind.Value);
+        var relation=Assert.IsType<LabeledChoice<Cadoryx.Db.Assemblies.AssemblyConstraintKind>>(PanelSession.Named<ComboBox>(relations,"DatumRelationInput").SelectedItem);
+        Assert.Equal(session.Document.AssemblyConstraints.DatumRelationKind,relation.Value);
+        Assert.Contains(relations.GetVisualDescendants().OfType<TextBlock>(),t=>t.Text==kind.Label);
+
+        // Typing does not rename yet; Enter does.
+        name.Focus();name.Text="Bracket";
+        await PanelSession.Settle();
+        Assert.True(session.HasBody("Block"));
+        await session.PressAsync(name,Key.Enter);
+        await properties.PendingApply;
+        await PanelSession.Until(()=>session.HasBody("Bracket"),"the body to be renamed");
+
+        // Esc puts the current name back.
+        name.Text="Something else";
+        await session.PressAsync(name,Key.Escape);
+        Assert.Equal("Bracket",name.Text);
+        Assert.False(session.HasBody("Something else"));
+    }
+
+    [AvaloniaFact]
+    public async Task TheToolsValuesShowOnlyWhileAToolIsAtWorkAndEscGivesItUp()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        var view=session.View<PropertiesToolboxView>();
+        var modeling=PanelSession.Named<ModelingToolboxView>(view,"ModelingParameters");
+        Assert.False(modeling.IsVisible);
+        session.Document.StartTool("Box");
+        await PanelSession.Until(()=>session.Main.Properties.IsModeling,"the tool's values");
+        await PanelSession.Settle();
+        Assert.True(modeling.IsEffectivelyVisible);
+        Assert.False(PanelSession.Named<StackPanel>(view,"SelectionProperties").IsVisible);
+        Assert.Equal(session.Document.ModelingTitle,PanelSession.Named<TextBlock>(modeling,"ModelingTitleText").Text);
+        Assert.Equal(session.Document.ModelingHint,PanelSession.Named<TextBlock>(modeling,"ModelingHintText").Text);
+        Assert.True(PanelSession.Shown(PanelSession.Named<NumericUpDown>(modeling,"ModelingSizeXInput")));
+        // The revolve's angle belongs to the revolve only.
+        Assert.False(PanelSession.Shown(PanelSession.Named<NumericUpDown>(modeling,"RevolveAngleInput")));
+        // No preview, confirm or cancel buttons: Enter and Esc.
+        Assert.DoesNotContain(modeling.GetVisualDescendants().OfType<Button>(),b=>b.IsEffectivelyVisible&&b.Content is string text&&(text==Cadoryx.Lang.Strings.Strings.Cancel));
+
+        await session.PressAsync(PanelSession.Named<TextBox>(modeling,"ModelingNameInput"),Key.Escape);
+        await PanelSession.Until(()=>!session.Main.Properties.IsModeling,"Esc to give the tool up");
+        Assert.False(modeling.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task SizesTypedWhileTheToolWaitsMakeTheBodyOnEnter()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        var view=session.View<PropertiesToolboxView>();
+        var modeling=PanelSession.Named<ModelingToolboxView>(view,"ModelingParameters");
+        session.Document.StartTool("Box");
+        await PanelSession.Until(()=>session.Main.Properties.IsModeling,"the tool's values");
+        await PanelSession.Settle();
+        var x=PanelSession.Named<NumericUpDown>(modeling,"ModelingSizeXInput");
+        x.Value=120;
+        PanelSession.Named<NumericUpDown>(modeling,"ModelingSizeYInput").Value=60;
+        PanelSession.Named<NumericUpDown>(modeling,"ModelingSizeZInput").Value=15;
+        Assert.Equal(120,session.Document.SizeX);
+        await session.PressAsync(x,Key.Enter);
+        await PanelSession.Until(()=>session.Document.Session.Snapshot.Bodies.Count==1&&!session.Document.IsWorking,"Enter to make the box");
+        var feature=Assert.Single(session.Document.Session.Snapshot.Features.Values);
+        var box=Assert.IsType<BoxRecipe>(feature.Recipe);
+        Assert.Equal((120d,60d,15d),(box.X,box.Y,box.Z));
+        Assert.False(session.Document.IsViewportConstructing);
+    }
+
+    [AvaloniaFact]
+    public async Task TheArrowsOpenTheClosedMaterialListWithoutChoosing()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.AddBoxAsync("Block");
+        var view=session.View<PropertiesToolboxView>();
+        session.Document.Selection.Replace([session.Target("Block")]);
+        await PanelSession.Until(()=>session.Main.Properties.ShowsSelection,"the selection's properties");
+        await PanelSession.Settle();
+        var materials=session.Document.Session.Snapshot.Materials.Count;
+        var list=PanelSession.Named<ComboBox>(view,"MaterialInput");
+        Assert.False(list.IsTextSearchEnabled);
+        Assert.Contains(session.Main.Properties.MaterialChoices,c=>c.Library is not null);
+        await session.PressAsync(list,Key.Down);
+        Assert.True(list.IsDropDownOpen);
+        Assert.Null(session.Main.Properties.SelectedMaterialChoice);
+        Assert.Equal(materials,session.Document.Session.Snapshot.Materials.Count);
+        // In the open list the arrows move only the highlight.
+        await session.PressAsync(list,Key.Down);
+        Assert.Null(session.Main.Properties.SelectedMaterialChoice);
+        Assert.Equal(materials,session.Document.Session.Snapshot.Materials.Count);
+        list.IsDropDownOpen=false;
+        await PanelSession.Settle();
+    }
+
+    [AvaloniaFact]
+    public async Task EnterInTheInstancePlacementPlacesTheInstanceWithoutAButton()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.AddBoxAsync("Block");
+        var view=session.View<PropertiesToolboxView>();
+        session.Document.Selection.Replace([session.Target("Block")]);
+        await PanelSession.Until(()=>session.Document.Placement.HasOccurrence,"the instance's placement");
+        await PanelSession.Settle();
+        var placement=PanelSession.Named<InstancePlacementView>(view,"InstancePlacement");
+        Assert.True(placement.IsEffectivelyVisible);
+        var expander=PanelSession.Named<Expander>(placement,"PlacementExpander");
+        Assert.False(expander.IsExpanded);
+        Assert.True(PanelSession.Named<TextBlock>(placement,"EnterHint").IsVisible);
+        expander.IsExpanded=true;
+        await PanelSession.Settle();
+        var vm=session.Document.Placement;
+        Assert.True(vm.CanMove);
+        int steps=session.Document.Session.UndoNames.Count;
+        var x=PanelSession.Named<NumericUpDown>(placement,"XInput");
+        x.Value=25;
+        await PanelSession.Settle();
+        // A value alone moves nothing.
+        Assert.True(vm.HasPlacementChanges);
+        Assert.Equal(steps,session.Document.Session.UndoNames.Count);
+        Assert.Same(vm.ApplyCommand,placement.CommandFor(x));
+        Assert.Null(placement.CommandFor(expander));
+        await session.PressAsync(x,Key.Enter);
+        await PanelSession.Until(()=>session.Document.Session.UndoNames.Count==steps+1,"Enter to place the instance");
+        await PanelSession.Until(()=>!vm.HasPlacementChanges,"the placement to be the instance's");
+        Assert.Equal(25,vm.X,6);
+    }
+}

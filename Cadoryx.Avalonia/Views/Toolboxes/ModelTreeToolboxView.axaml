@@ -1,0 +1,235 @@
+<!-- The model tree (Cadoryx.wpf/Views/Toolboxes/ModelTreeToolboxView): the history cursor, the search, the instances, bodies, features and
+     sketches of the document with their eyes, menus, renaming in place and dragging, and the session history under them. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:p="using:Cadoryx.Ava.Views.Panels"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:hist="using:Cadoryx.ViewModels"
+             xmlns:ed="using:Cadoryx.Editor"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.ModelTreeToolboxView"
+             x:DataType="vm:ModelTreeToolboxViewModel"
+             AutomationProperties.AutomationId="ModelTreePanel">
+    <UserControl.Styles>
+        <Style Selector="Button.TreeSearchAction">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="MinWidth" Value="34" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+        </Style>
+        <Style Selector="Button.Flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <!-- Undo list: the steps that can be redone are dimmed. -->
+        <Style Selector="TextBlock.redo">
+            <Setter Property="Opacity" Value="0.45" />
+            <Setter Property="FontStyle" Value="Italic" />
+        </Style>
+
+        <!-- A row of the tree. Bodies added with Ctrl+click are highlighted like the selected row, with the same marker. -->
+        <Style Selector="Panel.TreeRow">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Panel.TreeRow.checked">
+            <Setter Property="Background" Value="#1F808080" />
+        </Style>
+        <Style Selector="Panel.TreeRow > Border.RowMarker">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Panel.TreeRow.checked > Border.RowMarker">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="TreeViewItem:selected Panel.TreeRow > Border.RowMarker">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <!-- The eye of a body row; other rows keep its place empty so the names stay aligned. -->
+        <Style Selector="ToggleButton.Eye">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="ToggleButton.Eye:checked">
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+        <Style Selector="ToggleButton.Eye:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.Eye /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ToggleButton.Eye:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ToggleButton.Eye:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ToggleButton.Eye.none">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <!-- The name: dimmed when suppressed (and italic), after the rollback bar, or hidden; the rollback bar in the accent colour. -->
+        <Style Selector="TextBlock.suppressed">
+            <Setter Property="Opacity" Value="0.55" />
+            <Setter Property="FontStyle" Value="Italic" />
+        </Style>
+        <Style Selector="TextBlock.after">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="TextBlock.shownOff">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="TextBlock.bar">
+            <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="SizeNorthSouth" />
+        </Style>
+        <Style Selector="TextBlock.renaming">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="10,8">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Panel DataContext="{Binding History}">
+                <StackPanel x:DataType="hist:SessionHistoryViewModel">
+                    <TextBlock Text="{Binding CursorSummary}" TextWrapping="Wrap" />
+                    <Button Name="ReturnHistoryEndButton" Content="{l:Tr {x:Static r:LangKeys.ReturnHistoryEnd}}" Command="{Binding ReturnToEndCommand}"
+                            IsVisible="{Binding IsRolledBack, FallbackValue=False}" Margin="0,4,0,6" />
+                </StackPanel>
+            </Panel>
+            <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,6">
+                <!-- The tree is searched while the name is typed, when the typing rests, and at once on Enter. -->
+                <TextBox Name="SearchInput" Grid.Column="0" Text="{Binding SearchText}" TextChanged="OnSearchTextChanged"
+                         PlaceholderText="{l:Tr {x:Static r:LangKeys.ModelSearchPlaceholder}}"
+                         ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ModelSearchHint}}"
+                         AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ModelSearchHint}}" VerticalContentAlignment="Center" Margin="0,0,4,0">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button Name="SearchButton" Grid.Column="1" Classes="TreeSearchAction" Command="{Binding SearchCommand}"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ModelSearch}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ModelSearch}}" Margin="0,0,2,0">
+                    <mi:MaterialIcon Kind="Magnify" Width="19" Height="19" />
+                </Button>
+                <Button Name="LocateSelectionButton" Grid.Column="2" Classes="TreeSearchAction" Command="{Binding LocateSelectionCommand}"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.LocateSelection}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.LocateSelection}}">
+                    <mi:MaterialIcon Kind="Target" Width="19" Height="19" />
+                </Button>
+            </Grid>
+            <Expander Name="SearchResultsExpander" Header="{Binding SearchSummary}" IsExpanded="{Binding ShowSearchResults, Mode=TwoWay}"
+                      IsVisible="{Binding SearchSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Margin="8,8,8,10">
+                    <!-- A hit that is clicked is shown at once (2026-12-06: the "Locate result" button under the list is gone). -->
+                    <ListBox Name="SearchResultsList" ItemsSource="{Binding SearchResults}" SelectedItem="{Binding SelectedSearchHit}" MaxHeight="150"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="ed:ModelSearchHit">
+                                <StackPanel Margin="4,5">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Breadcrumb}" FontSize="11" Opacity="0.65" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+
+        <Expander Name="HistoryExpander" DockPanel.Dock="Bottom" Header="{l:Tr {x:Static r:LangKeys.SessionHistory}}" Margin="0,8,0,0">
+            <ScrollViewer Name="HistoryScroll" MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Panel DataContext="{Binding History}">
+                    <StackPanel x:DataType="hist:SessionHistoryViewModel" Margin="8,8,8,10">
+                        <!-- Undo list: redoable steps (dimmed) above the undoable ones, newest first; clicking one goes back or forward to it. -->
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.UndoList}}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <ItemsControl Name="UndoList" ItemsSource="{Binding Steps}" Margin="0,0,0,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="hist:HistoryStep">
+                                    <Button Classes="Flat" Command="{Binding $parent[ItemsControl].((hist:SessionHistoryViewModel)DataContext).GoToCommand}"
+                                            CommandParameter="{Binding}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="6,2" Height="24">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Classes.redo="{Binding IsRedo}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <Button Content="{l:Tr {x:Static r:LangKeys.ClearSessionHistory}}" Command="{Binding ClearCommand}" Margin="0,0,0,6" />
+                        <!-- The limits are settings, not history: folded away under their own heading (2026-12-01). -->
+                        <Expander Name="HistoryLimitsExpander" Header="{l:Tr {x:Static r:LangKeys.HistoryLimits}}">
+                            <StackPanel Margin="8,8,8,10">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.HistoryBudgetHint}}" TextWrapping="Wrap" FontSize="11" Opacity="0.65" Margin="0,0,0,10" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.HistoryEntryLimit}}" Margin="0,0,0,4" />
+                                <NumericUpDown Minimum="1" Maximum="5000" Increment="1" FormatString="F0" Margin="0,0,0,10"
+                                               Value="{Binding EntryLimit, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.HistoryAssetBudget}}" Margin="0,0,0,4" />
+                                <NumericUpDown Name="HistoryBudgetInput" Minimum="0" Maximum="32768" Increment="64" Margin="0,0,0,10"
+                                               Value="{Binding AssetBudgetMiB, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <Button Name="ApplyHistoryButton" Content="{l:Tr {x:Static r:LangKeys.ApplyHistoryBudget}}" Command="{Binding ApplyCommand}" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Panel>
+            </ScrollViewer>
+        </Expander>
+
+        <!-- Drag a feature to reorder it, or the rollback bar to roll history back or forward. -->
+        <TreeView Name="ModelTree" ItemsSource="{Binding Items}" BorderThickness="0" DragDrop.AllowDrop="True"
+                  AutomationProperties.AutomationId="ModelTree">
+            <TreeView.Styles>
+                <Style Selector="TreeViewItem" x:DataType="vm:ModelTreeItemViewModel">
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                    <Setter Property="MinHeight" Value="32" />
+                </Style>
+                <!-- A row's line runs the panel's width, so that the whole line takes its clicks and its menu. -->
+                <Style Selector="TreeViewItem /template/ ContentPresenter#PART_HeaderPresenter">
+                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+                <TreeDataTemplate x:DataType="vm:ModelTreeItemViewModel" ItemsSource="{Binding Children}">
+                    <!-- Every row has its own menu from the start, filled when it opens (see the code). -->
+                    <Panel Name="Row" Classes="TreeRow" Classes.checked="{Binding IsChecked}" Height="32">
+                        <Panel.ContextMenu>
+                            <ContextMenu />
+                        </Panel.ContextMenu>
+                        <Border Classes="RowMarker" Width="3" Height="26" HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="2"
+                                Background="{DynamicResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" />
+                        <DockPanel LastChildFill="True">
+                            <!-- A body row's eye shows or hides the body (undoable). Ctrl+click adds a body row to the selection or takes it out. -->
+                            <ToggleButton DockPanel.Dock="Left" Classes="Eye" Classes.none="{Binding !CanCheck}" IsChecked="{Binding IsShown}" Focusable="False"
+                                          Width="22" Height="22" VerticalAlignment="Center" Margin="3,0,6,0"
+                                          AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Visible}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Visible}}">
+                                <Panel>
+                                    <mi:MaterialIcon Kind="EyeOutline" Width="16" Height="16" IsVisible="{Binding IsShown}" />
+                                    <mi:MaterialIcon Kind="EyeOffOutline" Width="16" Height="16" IsVisible="{Binding !IsShown}" />
+                                </Panel>
+                            </ToggleButton>
+                            <mi:MaterialIcon DockPanel.Dock="Left" Kind="{Binding Icon, Converter={x:Static p:TreeIconConverter.Instance}}" IsVisible="{Binding HasIcon}"
+                                             Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.7" ToolTip.Tip="{Binding Kind}" />
+                            <Panel>
+                                <TextBlock Name="RowName" Text="{Binding Name}" ToolTip.Tip="{Binding Kind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"
+                                           Classes.suppressed="{Binding IsSuppressed}" Classes.after="{Binding IsAfterCursor}" Classes.shownOff="{Binding !IsShown}"
+                                           Classes.bar="{Binding IsRollbackBar}" Classes.renaming="{Binding IsRenaming}" />
+                                <Border Height="3" VerticalAlignment="Bottom" Margin="0,0,6,2" CornerRadius="1" IsHitTestVisible="False"
+                                        Background="{DynamicResource AccentFillColorDefaultBrush}" IsVisible="{Binding IsRollbackBar}" />
+                                <!-- In-place rename (F2): Enter or leaving the box applies, Esc cancels. -->
+                                <TextBox Name="RenameInput" Classes="RenameInput" Text="{Binding EditName}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                         IsVisible="{Binding IsRenaming}" />
+                            </Panel>
+                        </DockPanel>
+                    </Panel>
+                </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </DockPanel>
+</UserControl>

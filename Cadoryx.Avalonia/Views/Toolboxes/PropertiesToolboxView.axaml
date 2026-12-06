@@ -1,0 +1,91 @@
+<!-- The Properties panel (Cadoryx.wpf/Views/Toolboxes/PropertiesToolboxView). 2026-12-04: two things take this panel in turn. A tool that makes
+     a body, or the editing of a feature, shows its values here and nowhere else. Otherwise the panel shows what is selected, and nothing when
+     nothing is selected. (Until 2026-12-05 the result of a union, difference or intersection waited here to be confirmed; it is done at once now.) -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:db="using:Cadoryx.Db"
+             xmlns:views="using:Cadoryx.Ava.Views"
+             xmlns:toolboxes="using:Cadoryx.Ava.Views.Toolboxes"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.PropertiesToolboxView"
+             x:DataType="vm:PropertiesToolboxViewModel"
+             AutomationProperties.AutomationId="PropertiesPanel">
+    <UserControl.Resources>
+        <!-- A read-only value: its name beside it, in the same column as the names of the fields (2026-12-02: a name above every value made a
+             single body's properties three screens long). -->
+        <DataTemplate x:Key="PropertyRow" x:DataType="vm:PropertyRowViewModel">
+            <Grid Margin="0,2">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="PropertyName" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" MaxWidth="110" FontSize="12" Opacity="0.75" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="10,8" Grid.IsSharedSizeScope="True">
+            <toolboxes:ModelingToolboxView Name="ModelingParameters" AutomationProperties.AutomationId="ModelingParameters" IsVisible="{Binding IsModeling}" />
+            <StackPanel Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties" IsVisible="{Binding ShowsSelection}">
+                <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <!-- What can be changed comes first; the measurements, with what they leave out, follow (2026-12-01). -->
+                <StackPanel IsEnabled="{Binding HasSelection}" IsVisible="{Binding HasSelection}" Margin="0,0,0,6">
+                    <!-- Several bodies: the fields below change all of them, so the name and the feature, which belong to one body, go
+                         (2026-12-03: the panel said "2 selected" and changed only the first). -->
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.PropertiesApplyToSelected}}" Classes="PanelHint" IsVisible="{Binding EditsSeveral}" />
+                    <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.EntityName}}" IsVisible="{Binding !EditsSeveral}">
+                        <!-- The name applies when the box is left or on Enter; Esc puts the current name back. -->
+                        <TextBox Name="NameInput" Text="{Binding ObjectName, UpdateSourceTrigger=LostFocus}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Color}}">
+                        <ColorPicker Name="ColorInput" HorizontalAlignment="Left" IsAlphaEnabled="False" IsAlphaVisible="False"
+                                     Color="{Binding Argb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                    </HeaderedContentControl>
+                    <WrapPanel Margin="0,2">
+                        <CheckBox Content="{l:Tr {x:Static r:LangKeys.ByLayer}}" IsChecked="{Binding ByLayer}" Margin="0,0,16,0" />
+                        <CheckBox Name="VisibleInput" Content="{l:Tr {x:Static r:LangKeys.Visible}}" IsChecked="{Binding IsBodyVisible}" />
+                    </WrapPanel>
+                    <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Material}}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <!-- 2026-12-06: the document's materials, then the library's; one from the library is added and given at once. -->
+                            <ComboBox Name="MaterialInput" ItemsSource="{Binding MaterialChoices}" SelectedItem="{Binding SelectedMaterialChoice}" IsTextSearchEnabled="False"
+                                      HorizontalAlignment="Stretch" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MaterialListHint}}" MaxDropDownHeight="360">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MaterialChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="1" Classes="PanelSecondary" Margin="6,0,0,0" Content="{l:Tr {x:Static r:LangKeys.NoMaterial}}" Command="{Binding ClearMaterialCommand}" />
+                        </Grid>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Layer}}">
+                        <ComboBox Name="LayerInput" ItemsSource="{Binding Layers}" HorizontalAlignment="Stretch"
+                                  SelectedValueBinding="{Binding Id, DataType=db:CadLayer}" SelectedValue="{Binding SelectedLayer}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="db:CadLayer"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </HeaderedContentControl>
+                    <Button Classes="PanelSecondary" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{l:Tr {x:Static r:LangKeys.EditFeature}}"
+                            Command="{Binding EditFeatureCommand}" IsVisible="{Binding !EditsSeveral}" />
+                </StackPanel>
+                <Expander Header="{l:Tr {x:Static r:LangKeys.SelectionMeasurements}}" IsExpanded="True" IsVisible="{Binding HasSelection}">
+                    <StackPanel Margin="0,2,0,4">
+                        <!-- What the sums and the centre distance leave out matters once several bodies are measured; for one it is the tooltip. -->
+                        <ItemsControl Name="MeasurementList" ItemsSource="{Binding Measurements}" ItemTemplate="{StaticResource PropertyRow}"
+                                      ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SelectionMeasurementHint}}" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SelectionMeasurementHint}}" Classes="PanelHint" IsVisible="{Binding MeasuresSeveral}" />
+                    </StackPanel>
+                </Expander>
+                <ItemsControl Name="PropertyList" ItemsSource="{Binding Properties}" ItemTemplate="{StaticResource PropertyRow}" Margin="0,4,0,6" />
+                <!-- The instance's names and placement, and the assembly's relations (each closed until asked for). -->
+                <Panel DataContext="{Binding Instance}">
+                    <views:InstancePlacementView Name="InstancePlacement" />
+                </Panel>
+                <Panel DataContext="{Binding AssemblyRelations}">
+                    <views:AssemblyConstraintsView Name="AssemblyConstraints" />
+                </Panel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
