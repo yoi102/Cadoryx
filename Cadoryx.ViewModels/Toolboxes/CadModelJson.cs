@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -21,7 +22,6 @@ internal static class CadModelJson
     private static readonly object MissingFieldsKey=new();
     internal sealed record MissingAuthorFields(Type RootType,Type ObjectType,string ObjectPointer,ImmutableArray<string> Names);
     internal static MissingAuthorFields? MissingFields(Exception error)=>error.Data[MissingFieldsKey] as MissingAuthorFields;
-    internal static readonly JsonSerializerOptions Options=CadJsonMetadata.Choose(CreateOptions,CreateGeneratedOptions);
     internal static JsonSerializerOptions CreateOptions()
     {
         var resolver=new DefaultJsonTypeInfoResolver();
@@ -62,21 +62,38 @@ internal static class CadModelJson
     /// <summary>The author properties as reflection finds them (the JIT): settable, not ignored, required when the widest constructor has no default.</summary>
     internal static AuthorProperty[] ReflectedProperties(Type type)
     {
-        var constructor=type.GetConstructors().OrderByDescending(c=>c.GetParameters().Length).FirstOrDefault();
-        var required=constructor?.GetParameters().Where(p=>!p.HasDefaultValue).Select(p=>p.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase)??[];
+        var required=ConstructorRequired(type);
         return type.GetProperties().Where(p=>p.SetMethod is not null&&p.GetCustomAttribute<JsonIgnoreAttribute>() is null)
             .Select(p=>new AuthorProperty(JsonNamingPolicy.CamelCase.ConvertName(p.Name),p.PropertyType,required.Contains(p.Name),
                 new NullabilityInfoContext().Create(p).ReadState)).ToArray();
     }
+    private static HashSet<string> ConstructorRequired(Type type)
+    {
+        var constructor=type.GetConstructors().OrderByDescending(c=>c.GetParameters().Length).FirstOrDefault();
+        return constructor?.GetParameters().Where(p=>!p.HasDefaultValue).Select(p=>p.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase)??[];
+    }
     /// <summary>
     /// The same author properties from source-generated metadata (NativeAOT has neither the members to reflect on nor nullability
     /// information): the settable properties the modifier keeps, their constructor parameters and their compile-time nullability.
+    /// A value type is created from its default constructor, so its metadata has no constructor parameters: its widest constructor
+    /// (kept for NativeAOT by <see cref="ValueAuthorTypes"/>) tells which fields are required, as by reflection.
     /// </summary>
-    internal static AuthorProperty[] GeneratedProperties(Type type,JsonSerializerOptions options)=>options.GetTypeInfo(type).Properties
-        .Select(p=>(Property:p,Member:p.AttributeProvider as MemberInfo))
-        .Where(p=>p.Member?.GetCustomAttribute<JsonIgnoreAttribute>() is null)
-        .Select(p=>new AuthorProperty(JsonNamingPolicy.CamelCase.ConvertName(p.Member?.Name??p.Property.Name),p.Property.PropertyType,
-            p.Property.AssociatedParameter is {HasDefaultValue:false},p.Property.IsGetNullable?NullabilityState.Nullable:NullabilityState.NotNull)).ToArray();
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors,typeof(Point2d))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors,typeof(Vector3d))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors,typeof(SketchEllipseGeometry))]
+    [UnconditionalSuppressMessage("Trimming","IL2070",Justification="Constructors are read only for the value authors of ValueAuthorTypes, kept above.")]
+    internal static AuthorProperty[] GeneratedProperties(Type type,JsonSerializerOptions options)
+    {
+        var valueRequired=type.IsValueType?ConstructorRequired(type):null;
+        return options.GetTypeInfo(type).Properties
+            .Select(p=>(Property:p,Member:p.AttributeProvider as MemberInfo))
+            .Where(p=>p.Member?.GetCustomAttribute<JsonIgnoreAttribute>() is null)
+            .Select(p=>new AuthorProperty(JsonNamingPolicy.CamelCase.ConvertName(p.Member?.Name??p.Property.Name),p.Property.PropertyType,
+                valueRequired?.Contains(p.Member?.Name??p.Property.Name)??p.Property.AssociatedParameter is {HasDefaultValue:false},
+                p.Property.IsGetNullable?NullabilityState.Nullable:NullabilityState.NotNull)).ToArray();
+    }
+    /// <summary>The value-type author objects; a test keeps this list complete.</summary>
+    internal static readonly Type[] ValueAuthorTypes=[typeof(Point2d),typeof(Vector3d),typeof(SketchEllipseGeometry)];
     private static void Validate(JsonElement value,Type type,int depth,string pointer,Type rootType)
     {
         if(depth>24)throw new ArgumentException("Author region nesting exceeds its budget.");
@@ -234,6 +251,8 @@ internal static class CadModelJson
         new JsonStringEnumConverter<SketchCurveExpressionKind>(allowIntegerValues:false),new JsonStringEnumConverter<SketchFreeformKind>(allowIntegerValues:false),
         new JsonStringEnumConverter<SketchPointOrigin>(allowIntegerValues:false)
     ];
+    // After the converter tables the generated options take: static fields are initialized in this order.
+    internal static readonly JsonSerializerOptions Options=CadJsonMetadata.Choose(CreateOptions,CreateGeneratedOptions);
     internal sealed record MaxLengthSchema(string type,int maxLength);
     internal sealed record UnsignedSchema(string type,long minimum,long maximum);
     internal sealed record BoundedArraySchema(string type,object items,int maxItems);
