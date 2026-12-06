@@ -48,9 +48,9 @@ public sealed partial class EditorWindowTests
         Assert.True(host.ActualWidth>=grid.ActualWidth-12,$"view {host.ActualWidth:0} of {grid.ActualWidth:0} px");
         Assert.True(host.ActualWidth>before.Width+100&&host.ActualHeight>before.Height+100,$"{before.Width:0}x{before.Height:0} -> {host.ActualWidth:0}x{host.ActualHeight:0}");
         Assert.True(host.ActualHeight>=grid.ActualHeight-bar.ActualHeight-48,$"view {host.ActualHeight:0} of {grid.ActualHeight:0} px");
-        // The status bar's switch shows it, and so does the one on the ribbon.
+        // The status bar's switch shows it (2026-12-06: the ribbon has no second one).
         Assert.True(((ToggleButton)bar.FindName("ViewMaximizedInput")).IsChecked);
-        Assert.True(Logical(ribbon).OfType<CheckBox>().Single(c=>System.Windows.Automation.AutomationProperties.GetAutomationId(c)=="MaximizeViewToggle").IsChecked);
+        Assert.DoesNotContain(Logical(ribbon).OfType<CheckBox>(),c=>System.Windows.Automation.AutomationProperties.GetAutomationId(c)=="MaximizeViewToggle");
         // The layout that is kept is the one before: nothing is written while the panels are put away.
         await HiddenDesktop.Settle(900);
         Assert.Equal(saved,File.ReadAllText(LayoutFile()));
@@ -136,7 +136,7 @@ public sealed partial class EditorWindowTests
         var commands=CommandPalette.Collect(window.SearchRoots,window.KeysOf);
         string? Keys(string name)=>Assert.Single(commands,c=>c.Name==name).Gesture;
         Assert.Equal(commands.Count,commands.Select(c=>(c.Command,c.Parameter)).Distinct().Count());
-        // Of the ribbon, with the keys its tooltip shows.
+        // Of the File menu and of the status bar (2026-12-06: New and the two screen modes were on the ribbon as well), with their keys.
         Assert.Equal("Ctrl+N",Keys(Strings.New));Assert.Equal("F11",Keys(Strings.MaximizeView));Assert.Equal("Alt+F11",Keys(Strings.FullScreen));
         // Of a menu a ribbon button opens, which no button has (2026-12-05: they were not found before).
         Assert.Null(Keys(Strings.ShowShadows));Assert.Null(Keys(Strings.ShowGround));Assert.Contains(commands,c=>c.Name==Strings.LightingSunTop);

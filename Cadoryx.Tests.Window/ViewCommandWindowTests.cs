@@ -184,14 +184,15 @@ public sealed partial class EditorWindowTests
         async Task Key(int key){SendMessageW(host.Handle,0x100,key,0);SendMessageW(host.Handle,0x101,key,0);await Still();}
         Vector3d Back(){var c=viewport.CaptureCamera();return (c.Eye-c.Target).Normalized();}
 
-        // Zoom in and out by the buttons and by the keypad's plus and minus.
+        // Zoom in and out by the command and by the keypad's plus and minus (2026-12-06: the ribbon has no buttons for it any more).
         double scale=viewport.CaptureCamera().Scale;
-        await Press("ZoomInButton");Assert.Equal(scale/MainWindowViewModel.ViewZoomStep,viewport.CaptureCamera().Scale,6);
-        await Press("ZoomOutButton");Assert.Equal(scale,viewport.CaptureCamera().Scale,6);
+        Assert.DoesNotContain(Tree(ribbon).OfType<ButtonBase>(),b=>AutomationProperties.GetAutomationId(b) is "ZoomInButton" or "ZoomOutButton");
+        main.ZoomViewCommand.Execute("In");await Still();Assert.Equal(scale/MainWindowViewModel.ViewZoomStep,viewport.CaptureCamera().Scale,6);
+        main.ZoomViewCommand.Execute("Out");await Still();Assert.Equal(scale,viewport.CaptureCamera().Scale,6);
         await Key(0x6B);Assert.Equal(scale/MainWindowViewModel.ViewZoomStep,viewport.CaptureCamera().Scale,6);
         await Key(0x6D);Assert.Equal(scale,viewport.CaptureCamera().Scale,6);
-        // Two presses while the view still moves zoom two steps.
-        click.Invoke(Control("ZoomInButton"),null);click.Invoke(Control("ZoomInButton"),null);await Still();
+        // Two steps asked for while the view still moves zoom two steps.
+        main.ZoomViewCommand.Execute("In");main.ZoomViewCommand.Execute("In");await Still();
         Assert.Equal(scale/MainWindowViewModel.ViewZoomStep/MainWindowViewModel.ViewZoomStep,viewport.CaptureCamera().Scale,6);
         document.FitView();await Still();
 

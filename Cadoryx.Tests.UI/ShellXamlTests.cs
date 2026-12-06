@@ -108,11 +108,12 @@ public sealed class ShellXamlTests
     }
 
     [Fact]
-    public void TheStatusBarSelectionLevelFollowsTheSameRuleAsTheViewportMenu()
+    public void TheSelectionLevelIsOnTheStatusBarAndNotASecondTimeInTheViewportMenu()
     {
         var inputs=Assert.Single(View("MainStatusBarView.xaml").Descendants(),e=>(string?)e.Attribute(Xaml+"Name")=="SelectionLevelInputs");
         Assert.Contains("ActiveDocument.CanChangeSelectionLevel",(string?)inputs.Attribute("IsEnabled"));
-        Assert.Contains("document.CanChangeSelectionLevel",File.ReadAllText(Source("Cadoryx.wpf/Views/ViewportPane.xaml.cs")));
+        // 2026-12-06: the 3D view's menu had the same three choices under "Selection level"; the status bar's are enough.
+        Assert.DoesNotContain(View("ViewportPane.xaml").Descendants(Presentation+"MenuItem"),m=>((string?)m.Attribute("Tag")??"").StartsWith("Selection",StringComparison.Ordinal)&&(string?)m.Attribute("IsCheckable")=="True");
     }
 
     [Fact]

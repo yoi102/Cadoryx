@@ -86,7 +86,8 @@ public sealed class KeyboardConventionTests
             .ToHashSet();
         var hinted=XDocument.Load(WpfPath(Path.Combine("Views","MainRibbonView.xaml"))).Descendants(Presentation+"Button")
             .Where(b=>b.Attribute(hint) is not null).ToList();
-        Assert.True(hinted.Count>=14);
+        // 2026-12-06: the file commands (in the File menu, with their keys) and the seven view buttons (rows of one list now) left the ribbon.
+        Assert.True(hinted.Count>=8,hinted.Count.ToString());
         foreach(var button in hinted)
         {
             var gesture=(string)button.Attribute(hint)!;

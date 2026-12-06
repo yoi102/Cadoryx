@@ -122,16 +122,16 @@ public sealed partial class EditorWindowTests
         Assert.DoesNotContain(pane.ReviewMenu.Items.OfType<MenuItem>(),m=>Id(m)=="ViewportHighlightWhileHover");
         Assert.Equal("布尔运算",boolean.Header);
         Assert.Equal(new object[]{"并集","差集","交集"},boolean.Items.OfType<MenuItem>().Select(m=>m.Header));
-        // One body, or none, is not enough.
-        Assert.False(boolean.IsEnabled);
+        // One body, or none, is not enough: the row is not in the menu then (2026-12-06; before, it stood there greyed out).
+        Assert.Equal(Visibility.Collapsed,boolean.Visibility);
         document.Selection.Replace([Pick(document,item.BodyId)]);await HiddenDesktop.Settle(100);
-        Assert.False((await Menu()).IsEnabled);
+        Assert.Equal(Visibility.Collapsed,(await Menu()).Visibility);
 
         // Two bodies: the union is done at once (2026-12-05, user: "布尔运算的、也不需要这个确认吧"; before, its preview waited in the
         // Properties panel for Confirm or Cancel). One body of both volumes less what they share (the second box lies
         // 10 × 20 × 15 inside the first); nothing waits, and the panel has no part for it.
         document.Selection.Replace([Pick(document,item.BodyId),Pick(document,second)]);await HiddenDesktop.Settle(150);
-        boolean=await Menu();Assert.True(boolean.IsEnabled);
+        boolean=await Menu();Assert.Equal(Visibility.Visible,boolean.Visibility);Assert.True(boolean.IsEnabled);
         var union=boolean.Items.OfType<MenuItem>().Single(m=>Id(m)=="ViewportBooleanUnion");
         var twoBodies=document.Session.Snapshot;
         pane.ReviewMenu.IsOpen=false;union.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));

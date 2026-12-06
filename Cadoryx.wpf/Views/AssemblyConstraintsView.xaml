@@ -23,6 +23,11 @@
  </UserControl.Resources>
  <Expander x:Name="RelationsExpander" Header="{Binding Title}" IsExpanded="False" Margin="0,4,0,0">
   <StackPanel Margin="0,2,0,4">
+   <!-- 2026-12-06 (user: "装配配合要六次按钮加两次点选"): one button, then two clicks in the view. The relation is proposed
+        from what is clicked, added, and the assembly solved at once. The filled button of the section: the others are outlined. -->
+   <Button x:Name="MateButton" HorizontalAlignment="Left" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,3,6,3" Padding="12,0" Height="30"
+                 Content="{Binding MateLabel}" ToolTip="{Binding MateHint}" Command="{Binding StartMateCommand}"
+                 AutomationProperties.AutomationId="AssemblyMate"/>
    <Button x:Name="FixButton" HorizontalAlignment="Left" Content="{Binding FixLabel}" Command="{Binding AddFixedCommand}" IsEnabled="{Binding CanCreate}"/>
    <Expander Header="{I18N {x:Static r:LangKeys.AssemblyManualCoordinates}}" Margin="0,4,0,0">
     <StackPanel Margin="0,2,0,4">
@@ -89,14 +94,17 @@
     <Button x:Name="ToggleButton" Content="{Binding ToggleLabel}" Command="{Binding ToggleCommand}"/>
     <Button x:Name="RemoveButton" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}"/>
    </WrapPanel>
-   <!-- Solving: preview, then confirm or cancel, in one row. -->
+   <!-- Solving is done at once, and Undo takes it back (2026-12-06: before, "Preview assembly positions", then "Confirm
+        positions" or "Cancel preview", the three buttons taken away from the tools and the editors on 2026-12-05). The three
+        stay here, not shown: the diagnostics runners press them. -->
    <WrapPanel Margin="0,4,0,0">
-    <Button x:Name="PreviewSolveButton" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}"/>
-    <Button x:Name="ConfirmSolveButton" Content="{Binding ConfirmSolveLabel}" Command="{Binding ConfirmSolveCommand}" IsEnabled="{Binding HasSolvePreview}"/>
-    <Button x:Name="CancelSolveButton" Content="{Binding CancelSolveLabel}" Command="{Binding CancelSolvePreviewCommand}"/>
+    <Button x:Name="SolveButton" Content="{Binding SolveAllLabel}" Command="{Binding SolveAllCommand}" AutomationProperties.AutomationId="AssemblySolve"/>
+    <Button x:Name="PreviewSolveButton" Visibility="Collapsed" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}"/>
+    <Button x:Name="ConfirmSolveButton" Visibility="Collapsed" Content="{Binding ConfirmSolveLabel}" Command="{Binding ConfirmSolveCommand}" IsEnabled="{Binding HasSolvePreview}"/>
+    <Button x:Name="CancelSolveButton" Visibility="Collapsed" Content="{Binding CancelSolveLabel}" Command="{Binding CancelSolvePreviewCommand}"/>
    </WrapPanel>
    <TextBlock Text="{Binding SolvePreviewSummary}" Style="{StaticResource PanelHint}"/>
-   <Expander Header="{Binding DatumSectionLabel}" IsExpanded="True" Margin="0,4,0,0">
+   <Expander x:Name="StepByStepExpander" Header="{Binding MoreRelationsLabel}" IsExpanded="False" Margin="0,4,0,0">
     <StackPanel Margin="0,2,0,4">
      <ComboBox x:Name="DatumKindInput" ItemsSource="{Binding DatumKinds}" SelectedItem="{Binding DatumPickKind}" Margin="0,0,0,2"/>
      <Button x:Name="PickReferenceDatumButton" HorizontalAlignment="Left" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}"/>

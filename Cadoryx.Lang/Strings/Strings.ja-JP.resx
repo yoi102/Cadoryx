@@ -3457,13 +3457,13 @@
   <data name="ContourAddRow" xml:space="preserve"><value>行を追加</value></data>
   <data name="ContourChain" xml:space="preserve"><value>実際のネイティブチェーン</value></data>
   <data name="ContourChainSummary" xml:space="preserve"><value>{0} エッジ · {1:0.######} mm · {2}</value></data>
-  <data name="ContourChamfer" xml:space="preserve"><value>輪郭面取り</value></data>
+  <data name="ContourChamfer" xml:space="preserve"><value>面取り</value></data>
   <data name="ContourClosed" xml:space="preserve"><value>閉じた輪郭</value></data>
   <data name="ContourCompletePick" xml:space="preserve"><value>プレビュー前にシードと支持面の明示的な選択を完了してください。</value></data>
   <data name="ContourConstant" xml:space="preserve"><value>一定</value></data>
   <data name="ContourDegree" xml:space="preserve"><value>次数</value></data>
   <data name="ContourEdgeIndex" xml:space="preserve"><value>エッジ</value></data>
-  <data name="ContourFillet" xml:space="preserve"><value>輪郭フィレット</value></data>
+  <data name="ContourFillet" xml:space="preserve"><value>フィレット</value></data>
   <data name="ContourFirstDerivative" xml:space="preserve"><value>開始微分 (mm / 正規化 t)</value></data>
   <data name="ContourFirstParameter" xml:space="preserve"><value>開始 t</value></data>
   <data name="ContourFirstRadius" xml:space="preserve"><value>開始半径 (mm)</value></data>
@@ -5351,8 +5351,8 @@
   <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
   <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
   <data name="BooleanIntersectionTip" xml:space="preserve"><value>共通部分：選択した実体の共通部分だけを残します。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
-  <data name="ContourFilletTip" xml:space="preserve"><value>輪郭フィレット：ビューでエッジをクリックすると、それに接して続くエッジ列全体を丸めます。</value></data>
-  <data name="ContourChamferTip" xml:space="preserve"><value>輪郭面取り：エッジをクリックし、方向を決める隣接面をクリックすると、そのエッジに接して続くエッジ列全体を面取りします。</value></data>
+  <data name="ContourFilletTip" xml:space="preserve"><value>フィレット：ビューでエッジをクリックすると、それに接して続くエッジ列全体を丸めます。ほかのエッジもクリックして同じフィーチャーにまとめられます。</value></data>
+  <data name="ContourChamferTip" xml:space="preserve"><value>面取り：エッジをクリックし、次に隣の面をクリックして向きを決めます。そのエッジに接して続くエッジ列全体を面取りします。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>面にスケッチ：クリック後、ビューで平面をクリックすると、その面上に新しいスケッチを作成します（Esc でキャンセル）。</value></data>
   <data name="ConfirmNeedsPreview" xml:space="preserve"><value>先に「プレビューを計算」（または Enter）を実行すると、成功後に確認できます。</value></data>
   <data name="ParameterBindings" xml:space="preserve"><value>既存のバインド（パラメーターで駆動される寸法）</value></data>
@@ -5781,4 +5781,12 @@
   <data name="ModelingValuesHint" xml:space="preserve"><value>値を入力するとプレビューが自動的に更新されます。Enter で作成、Esc でキャンセル。</value></data>
   <data name="EditorKeysHint" xml:space="preserve"><value>変更は自動でプレビュー · Enter で確定 · Esc でキャンセル</value></data>
   <data name="RibbonMeasure" xml:space="preserve"><value>計測</value></data>
+  <data name="BodyEditMenu" xml:space="preserve"><value>ボディ編集</value></data>
+  <data name="StandardViewsHint" xml:space="preserve"><value>6 方向、軸測ビュー、反対側、90° 回転、ビューの記憶と呼び出し</value></data>
+  <data name="AssemblyMate" xml:space="preserve"><value>合致：2 つの面をクリック</value></data>
+  <data name="AssemblyMateHint" xml:space="preserve"><value>動かさない面またはエッジ、次に動かす面またはエッジをクリックします。平面同士は合わせ、円筒面や円エッジ同士は同軸にし、すぐに解きます。Ctrl+Z で元に戻せます。</value></data>
+  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>合致：動かさない面またはエッジをクリックしてください。</value></data>
+  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>次に、動かす部品の面またはエッジをクリックしてください。</value></data>
+  <data name="AssemblyMoreRelations" xml:space="preserve"><value>その他の関係（手順ごと）</value></data>
+  <data name="InstanceEnterHint" xml:space="preserve"><value>入力欄で Enter を押すと適用されます。Ctrl+Z で元に戻せます。</value></data>
 </root>

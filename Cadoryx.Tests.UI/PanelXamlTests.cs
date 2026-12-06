@@ -85,8 +85,11 @@ public sealed class PanelXamlTests
         Assert.Equal(new[]{"Boolean:Fuse","Boolean:Cut","Boolean:Common"},operations.Select(m=>(string?)m.Attribute("Tag")));
         Assert.Equal(new[]{"ViewportBooleanUnion","ViewportBooleanDifference","ViewportBooleanIntersection"},operations.Select(Id));
         Assert.All(operations,m=>{Assert.Equal("OnBooleanClicked",(string?)m.Attribute("Click"));Assert.NotNull(m.Attribute("ToolTip"));});
-        // It stands with the other things done to bodies, before "Move or copy body".
-        Assert.Equal("BodyEdit:Move",(string?)boolean.ElementsAfterSelf(Presentation+"MenuItem").First().Attribute("Tag"));
+        // It stands with the other things done to bodies, before the submenu of the body tools (2026-12-06: six rows of the menu before).
+        var tools=boolean.ElementsAfterSelf(Presentation+"MenuItem").First();
+        Assert.Equal("BodyEdit",(string?)tools.Attribute("Tag"));Assert.Equal("ViewportBodyEdit",Id(tools));
+        Assert.Equal(new[]{"BodyEdit:Move","BodyEdit:Scale","BodyEdit:Split","BodyEdit:Thicken","BodyEdit:CurvePattern","BodyEdit:Rib"},tools.Elements(Presentation+"MenuItem").Select(m=>(string?)m.Attribute("Tag")));
+        Assert.DoesNotContain(menu.Elements(Presentation+"MenuItem"),m=>((string?)m.Attribute("Tag")??"").StartsWith("BodyEdit:",StringComparison.Ordinal));
 
         var bar=Xaml(System.IO.Path.Combine("Views","MainStatusBarView.xaml"));
         var toggles=Assert.Single(bar.Descendants(Presentation+"StackPanel"),p=>Name(p)=="PointerToggles").Elements(Presentation+"ToggleButton").ToList();

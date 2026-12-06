@@ -3479,13 +3479,13 @@
   <data name="ContourAddRow" xml:space="preserve"><value>Add row</value></data>
   <data name="ContourChain" xml:space="preserve"><value>Actual native chain</value></data>
   <data name="ContourChainSummary" xml:space="preserve"><value>Edges: {0} · {1:0.######} mm · {2}</value></data>
-  <data name="ContourChamfer" xml:space="preserve"><value>Contour chamfer</value></data>
+  <data name="ContourChamfer" xml:space="preserve"><value>Chamfer</value></data>
   <data name="ContourClosed" xml:space="preserve"><value>Closed</value></data>
   <data name="ContourCompletePick" xml:space="preserve"><value>Finish the explicit seed/support selection before previewing.</value></data>
   <data name="ContourConstant" xml:space="preserve"><value>Constant</value></data>
   <data name="ContourDegree" xml:space="preserve"><value>Degree</value></data>
   <data name="ContourEdgeIndex" xml:space="preserve"><value>Edge</value></data>
-  <data name="ContourFillet" xml:space="preserve"><value>Contour fillet</value></data>
+  <data name="ContourFillet" xml:space="preserve"><value>Fillet</value></data>
   <data name="ContourFirstDerivative" xml:space="preserve"><value>Start derivative (mm / normalized t)</value></data>
   <data name="ContourFirstParameter" xml:space="preserve"><value>Start t</value></data>
   <data name="ContourFirstRadius" xml:space="preserve"><value>Start radius (mm)</value></data>
@@ -5373,8 +5373,8 @@
   <data name="BooleanUnionTip" xml:space="preserve"><value>Union: join the selected bodies (two or more, in one part) into one body. It is done at once; Ctrl+Z takes it back.</value></data>
   <data name="BooleanDifferenceTip" xml:space="preserve"><value>Difference: subtract the other selected bodies from the first one selected. Click the body to keep first, then Ctrl+click the bodies to remove. It is done at once; Ctrl+Z takes it back.</value></data>
   <data name="BooleanIntersectionTip" xml:space="preserve"><value>Intersection: keep only what the selected bodies share. It is done at once; Ctrl+Z takes it back.</value></data>
-  <data name="ContourFilletTip" xml:space="preserve"><value>Contour fillet: click an edge in the view; the whole chain of edges tangent to it is rounded.</value></data>
-  <data name="ContourChamferTip" xml:space="preserve"><value>Contour chamfer: click an edge, then an adjacent face for the direction; the whole chain of edges tangent to the edge is chamfered.</value></data>
+  <data name="ContourFilletTip" xml:space="preserve"><value>Fillet: click an edge in the view; the whole chain of edges tangent to it is rounded. Click more edges to round them in the same feature.</value></data>
+  <data name="ContourChamferTip" xml:space="preserve"><value>Chamfer: click an edge, then a face beside it for the direction; the whole chain of edges tangent to the edge is cut.</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>Sketch on face: click this, then a planar face in the view; the new sketch lies on that face (Esc cancels).</value></data>
   <data name="ConfirmNeedsPreview" xml:space="preserve"><value>Calculate the preview first (or press Enter); Confirm becomes available once it succeeds.</value></data>
   <data name="ParameterBindings" xml:space="preserve"><value>Bound dimensions (driven by parameters)</value></data>
@@ -5803,4 +5803,12 @@
   <data name="ModelingValuesHint" xml:space="preserve"><value>Type the values; the preview follows by itself. Enter makes the body, Esc gives it up.</value></data>
   <data name="EditorKeysHint" xml:space="preserve"><value>A change is previewed by itself · Enter keeps · Esc cancels</value></data>
   <data name="RibbonMeasure" xml:space="preserve"><value>Measure</value></data>
+  <data name="BodyEditMenu" xml:space="preserve"><value>Edit body</value></data>
+  <data name="StandardViewsHint" xml:space="preserve"><value>The six sides, the axonometric views, the opposite side, a quarter turn of the picture, and one remembered view</value></data>
+  <data name="AssemblyMate" xml:space="preserve"><value>Mate: click two faces</value></data>
+  <data name="AssemblyMateHint" xml:space="preserve"><value>Click the face or edge that stays, then the one that moves. Two flat faces are laid on each other, two round ones share their axis; the assembly is solved at once. Ctrl+Z takes it back.</value></data>
+  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>Mate: click the face or edge that stays where it is.</value></data>
+  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>Now click the face or edge of the part that moves.</value></data>
+  <data name="AssemblyMoreRelations" xml:space="preserve"><value>Other relations, step by step</value></data>
+  <data name="InstanceEnterHint" xml:space="preserve"><value>Enter in a field applies it; Ctrl+Z takes it back.</value></data>
 </root>

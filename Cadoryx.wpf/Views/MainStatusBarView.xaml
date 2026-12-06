@@ -212,12 +212,14 @@
                 <ToggleButton x:Name="ViewMaximizedInput" Style="{StaticResource StatusToggle}"
                               ToolTip="{I18N {x:Static r:LangKeys.MaximizeViewHint}}"
                               AutomationProperties.AutomationId="StatusMaximizeView"
+                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.MaximizeView}}"
                               IsChecked="{Binding IsViewMaximized, Mode=OneWay}" Command="{Binding ToggleViewMaximizedCommand}">
                     <md:PackIcon Kind="WindowMaximize" Width="16" Height="16" />
                 </ToggleButton>
                 <ToggleButton x:Name="FullScreenInput" Style="{StaticResource StatusToggle}"
                               ToolTip="{I18N {x:Static r:LangKeys.FullScreenHint}}"
                               AutomationProperties.AutomationId="StatusFullScreen"
+                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.FullScreen}}"
                               IsChecked="{Binding IsFullScreen, Mode=OneWay}" Command="{Binding ToggleFullScreenCommand}">
                     <md:PackIcon Kind="Fullscreen" Width="16" Height="16" />
                 </ToggleButton>

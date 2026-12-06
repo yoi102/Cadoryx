@@ -39,6 +39,11 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     [ObservableProperty] private string referenceDatumLabel="—";
     [ObservableProperty] private string movingDatumLabel="—";
     [ObservableProperty] private bool hasSolvePreview;
+    /// <summary>Whether a mate waits for its clicks in the view.</summary>
+    [ObservableProperty] private bool isMating;
+    public string MateLabel=>Label("AssemblyMate","Mate: click two faces");
+    public string MateHint=>Label("AssemblyMateHint","Click the face or edge that stays, then the one that moves. Two flat faces are laid on each other, two round ones share their axis; the assembly is solved at once.");
+    public string MoreRelationsLabel=>Label("AssemblyMoreRelations","Other relations, step by step");
     [ObservableProperty] private string solvePreviewSummary="";
     private AssemblyDatumReference? referenceDatum,movingDatum;
     private DocumentStateId? solvePreviewState;
@@ -192,14 +197,52 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     private Vector3d SecondaryPoint=>new(SecondaryX,SecondaryY,SecondaryZ);
     private Vector3d PrimaryAxis=>new(PrimaryAxisX,PrimaryAxisY,PrimaryAxisZ);
     private Vector3d SecondaryAxis=>new(SecondaryAxisX,SecondaryAxisY,SecondaryAxisZ);
+    /// <summary>
+    /// A mate in one go (2026-12-06, user: "装配配合要六次按钮加两次点选"): after this the next two clicks in the view are the face or
+    /// edge that stays and the one that moves; the relation is proposed from what was clicked (<see cref="ProposeRelation"/>),
+    /// added, and the assembly is solved at once. Before, it took "Pick reference", a click, "Pick moving", a click, "Add
+    /// geometric relation", "Preview assembly positions" and "Confirm positions". Undo takes the solve back, and again the relation.
+    /// </summary>
+    [RelayCommand] private void StartMate()
+    {
+        if(IsBusy||document.IsReadOnly||document.IsClosingRequested)return;
+        if(document.Session.IsRolledBack){Status=Strings.HistoryEditRequiresEnd;return;}
+        CancelSolvePreview();
+        referenceDatum=null;movingDatum=null;ReferenceDatumLabel="—";MovingDatumLabel="—";
+        IsMating=true;pickingReference=true;
+        Status=Label("AssemblyMatePickFirst","Mate: click the face or edge that stays where it is.");
+        DatumPickRequested?.Invoke(this,DatumPickKind);
+    }
+    /// <summary>
+    /// The relation two clicked datums are mated by: two flat faces lie on each other, two round ones (a hole and a pin, or their
+    /// rims) share their axis, a flat or round face and a face that can touch it are tangent; anything else has its points
+    /// brought together. The other relations (a distance, an angle, parallel axes) are added step by step, as before.
+    /// </summary>
+    internal static AssemblyConstraintKind ProposeRelation(AssemblyDatumGeometry reference,AssemblyDatumGeometry moving)=>(reference,moving) switch
+    {
+        (AssemblyDatumGeometry.PlaneFace,AssemblyDatumGeometry.PlaneFace)=>AssemblyConstraintKind.PlanarMate,
+        (AssemblyDatumGeometry.CylinderFace or AssemblyDatumGeometry.CircleEdge,AssemblyDatumGeometry.CylinderFace or AssemblyDatumGeometry.CircleEdge)=>AssemblyConstraintKind.Coaxial,
+        _ when AssemblyConstraint.ContactOf(reference,moving) is not null=>AssemblyConstraintKind.Tangent,
+        _=>AssemblyConstraintKind.Coincident
+    };
+    private async Task MateAsync()
+    {
+        if(referenceDatum is not {} first||movingDatum is not {} second)return;
+        DatumRelationKind=ProposeRelation(first.Geometry,second.Geometry);
+        int before=document.Session.Snapshot.AssemblyConstraints.Count;
+        await AddDatumRelationAsync();
+        // Refused (the same instance twice, a pair the relation does not take): the reason is the status, and nothing is solved.
+        if(Status!=""||document.Session.Snapshot.AssemblyConstraints.Count<=before)return;
+        await SolveAllAsync();
+    }
     [RelayCommand] private void PickReferenceDatum()
     {
-        pickingReference=true;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
+        IsMating=false;pickingReference=true;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
         DatumPickRequested?.Invoke(this,DatumPickKind);
     }
     [RelayCommand] private void PickMovingDatum()
     {
-        pickingReference=false;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
+        IsMating=false;pickingReference=false;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
         DatumPickRequested?.Invoke(this,DatumPickKind);
     }
     public async Task ReceiveDatumPickAsync(OccurrencePath path,BodyId body,int index,string fingerprint)
@@ -217,11 +260,24 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             {referenceDatum=datum;ReferenceDatumLabel=$"{datum.Geometry} · {path} · #{index}";}
             else
             {movingDatum=datum;MovingDatumLabel=$"{datum.Geometry} · {path} · #{index}";}
+            if(IsMating)
+            {
+                // The first click of a mate asks for the second by itself; the second adds the relation and solves.
+                if(pickingReference)
+                {
+                    pickingReference=false;Status=Label("AssemblyMatePickSecond","Now click the face or edge of the part that moves.");
+                    DatumPickRequested?.Invoke(this,DatumPickKind);
+                    return;
+                }
+                IsMating=false;await MateAsync();
+                return;
+            }
             Status=Label("AssemblyDatumPickedPickOther","Datum selected. Pick the other side, then create the relation.");
         }
-        catch(Exception error){Status=CadMessageText.Of(error);document.Report(error);}
+        catch(Exception error){IsMating=false;Status=CadMessageText.Of(error);document.Report(error);}
     }
-    public void ReportDatumPickFailure(string message)=>Status=message;
+    /// <summary>A click that could not be used, or Esc: a mate that was waiting for it is given up.</summary>
+    public void ReportDatumPickFailure(string message){IsMating=false;Status=message;}
     [RelayCommand] private async Task AddDatumRelationAsync()
     {
         if(IsBusy||referenceDatum is not {} first||movingDatum is not {} second)return;

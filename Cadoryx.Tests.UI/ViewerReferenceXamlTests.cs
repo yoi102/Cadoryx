@@ -109,14 +109,15 @@ public sealed class ViewerReferenceXamlTests
         var ribbon=Xaml(Path.Combine("Views","MainRibbonView.xaml"));
         var more=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>Id(b)=="AxonometricMenuButton");
         var items=more.Descendants(Presentation+"MenuItem").ToList();
-        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","AlignViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand","ToggleTurntableCommand"},
+        // 2026-12-06: the six sides stand before the four corners and FreeCAD's two views.
+        Assert.Equal(new[]{"SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","SetViewCommand","AlignViewCommand","OppositeViewCommand","RollViewCommand","RollViewCommand","StoreViewCommand","RecallViewCommand","ToggleTurntableCommand"},
             items.Select(i=>((string?)i.Attribute("Command"))!.Replace("{Binding ","").TrimEnd('}')));
-        Assert.Equal(new[]{null,"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(6).Take(6).Select(i=>(string?)i.Attribute("InputGestureText")));
-        Assert.Equal(new[]{"Dimetric","Trimetric"},items.Skip(4).Take(2).Select(i=>(string?)i.Attribute("CommandParameter")));
+        Assert.Equal(new[]{null,"Num 9","Shift+←","Shift+→","Shift+End","End"},items.Skip(12).Take(6).Select(i=>(string?)i.Attribute("InputGestureText")));
+        Assert.Equal(new[]{"Dimetric","Trimetric"},items.Skip(10).Take(2).Select(i=>(string?)i.Attribute("CommandParameter")));
         Assert.Equal("{Binding ActiveDocument.IsTurntable,Mode=OneWay,FallbackValue=False}",(string?)items[^1].Attribute("IsChecked"));
         Assert.Equal(new[]{"Left","Right"},items.Where(i=>(string?)i.Attribute("Command")=="{Binding RollViewCommand}").Select(i=>(string?)i.Attribute("CommandParameter")));
         Assert.Equal(new[]{"Dimetric","Trimetric","AlignView","ViewOpposite","ViewRollLeft","ViewRollRight","WorkingViewStore","WorkingViewRecall","Turntable"},
-            items.Skip(4).Select(i=>((string?)i.Attribute("Header"))!.Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}')));
+            items.Skip(10).Select(i=>((string?)i.Attribute("Header"))!.Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}')));
 
         // Facing a plane is in the viewport's own menu too, by the review's picking command.
         var face=Assert.Single(Xaml(Path.Combine("Views","ViewportPane.xaml")).Descendants(Presentation+"MenuItem"),m=>Id(m)=="ViewportAlignView");

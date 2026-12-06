@@ -65,7 +65,7 @@ public sealed partial class EditorWindowTests
             // Shown: the ribbon's tooltips, the File menu, and the search of the commands.
             Assert.Equal("Ctrl+Shift+W",ShortcutHint.GetGesture(Button("ZoomWindowButton")));
             Assert.Null(ShortcutHint.GetGesture(Button("PrintViewButton")));Assert.Equal("",FileItem("FilePrintView").InputGestureText);
-            Assert.Equal("F6",ShortcutHint.GetGesture(Button("MaximizeViewToggle")));Assert.Equal("F3",ShortcutHint.GetGesture(Button("SearchCommandsButton")));
+            Assert.Equal("F6",ShortcutHint.GetGesture(Logical(window.MainStatusBar).OfType<ButtonBase>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="StatusMaximizeView")));Assert.Equal("F3",ShortcutHint.GetGesture(Button("SearchCommandsButton")));
             // A button whose keys are the 3D view's own keeps its hint.
             Assert.Equal("Shift+F",ShortcutHint.GetGesture(Button("WalkViewToggle")));Assert.Equal("L",ShortcutHint.GetGesture(Button("LassoSelectToggle")));
             var commands=CommandPalette.Collect(window.SearchRoots,window.KeysOf);

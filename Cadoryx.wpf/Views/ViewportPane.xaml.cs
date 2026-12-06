@@ -517,48 +517,84 @@ public partial class ViewportPane
         ActivatePane();
         var point=HostPanel.PointFromScreen(screenPoint);
         ReviewMenu.DataContext=document.Review;
-        void UpdateSelectionChecks(ItemsControl owner)
-        {
-            foreach(var item in owner.Items.OfType<MenuItem>())
-            {
-                if(item.Tag is string tag&&tag.StartsWith("Selection",StringComparison.Ordinal))
-                {
-                    item.IsChecked=tag switch
-                    {"SelectionEntity"=>document.Review.SelectionLevel==CadSelectionLevel.Entity,
-                     "SelectionFace"=>document.Review.SelectionLevel==CadSelectionLevel.Face,
-                     "SelectionEdge"=>document.Review.SelectionLevel==CadSelectionLevel.Edge,
-                     _=>document.Review.SelectionLevel!=CadSelectionLevel.Entity};
-                    item.IsEnabled=document.CanChangeSelectionLevel; // The status bar buttons use the same condition.
-                }
-                UpdateSelectionChecks(item);
-            }
-        }
-        UpdateSelectionChecks(ReviewMenu);
-        foreach(var menu in ReviewMenu.Items.OfType<MenuItem>())
-        {
-            if(menu.Tag is not string key||!key.StartsWith("Gizmo",StringComparison.Ordinal))continue;
-            menu.IsChecked=host.Viewport?.GizmoMode==(key switch
-            {
-                "GizmoScale"=>OccurrenceGizmoMode.Scale,
-                _=>OccurrenceGizmoMode.Move
-            });
-            menu.IsEnabled=key!="GizmoScale"||host.Viewport?.CanScaleOccurrence==true;
-        }
-        foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is "KeyedMove" or "KeyedTurn"))item.IsEnabled=host.Viewport?.CanKeyTransform==true;
-        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DuplicateBodies") is {} duplicate)
-            duplicate.IsEnabled=!document.Selection.Items.IsEmpty&&main?.DuplicateBodiesCommand.CanExecute(null)==true;
-        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "DeleteSelection") is {} delete)delete.IsEnabled=document.CanDeleteSelection;
-        var oneBody=document.Selection.Items.Select(i=>i.BodyId).Distinct().Count()==1&&document.CanDeleteSelection;
-        foreach(var item in ReviewMenu.Items.OfType<MenuItem>().Where(m=>m.Tag is string t&&t.StartsWith("BodyEdit:",StringComparison.Ordinal)))item.IsEnabled=oneBody;
-        // Union, difference and intersection take two or more selected bodies.
-        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "Boolean") is {} boolean)
-            boolean.IsEnabled=document.Selection.Items.Select(i=>i.BodyId).Distinct().Count()>=2&&!document.IsLockedByEditor&&document.BooleanPreviewCommand.CanExecute("Fuse");
-        // "Edit feature" opens the feature that made the one selected body.
-        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "EditFeature") is {} edit)
-            edit.IsEnabled=document.SelectedBodyFeature is not null&&!document.IsLockedByEditor&&!document.IsReadOnly&&!document.IsClosingRequested&&document.EditingFeature is null;
-        if(ReviewMenu.Items.OfType<MenuItem>().FirstOrDefault(m=>m.Tag is "SelectOther") is {} other)FillSelectOther(other,screenPoint);
+        SelectUnderPointer(screenPoint);
+        ArrangeReviewMenu(screenPoint);
         ReviewMenu.PlacementTarget=HostPanel;ReviewMenu.Placement=PlacementMode.RelativePoint;
         ReviewMenu.HorizontalOffset=point.X;ReviewMenu.VerticalOffset=point.Y;ReviewMenu.IsOpen=true;
+    }
+    /// <summary>
+    /// A right click on a body that is not selected selects it, so that the menu is about what was clicked (2026-12-06: the menu
+    /// shows the rows of the selection only; before, a right click never changed the selection, and the menu was the same
+    /// anywhere). A right click on a selected body, or beside the model, leaves the selection as it is. Not while the view picks
+    /// faces, edges, measuring points or a tool's points, where a click means something else.
+    /// </summary>
+    internal void SelectUnderPointer(Point screenPoint)
+    {
+        if(document is not {} vm||host?.Viewport is not {} viewport||vm.PreviewScene is not null||vm.IsViewportConstructing||vm.Review.IsViewportMeasurement||
+           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending)return;
+        var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(host);var client=host.PointFromScreen(screenPoint);
+        IReadOnlyList<SceneItem> bodies=[];
+        if(!Guard(()=>bodies=viewport.BodiesAt((int)Math.Round(client.X*dpi.DpiScaleX),(int)Math.Round(client.Y*dpi.DpiScaleY)))||bodies.Count==0)return;
+        // One of the bodies under the pointer is selected already (the far one, chosen with "Select other", say): it stays.
+        if(bodies.Any(body=>vm.Selection.Items.Any(s=>s.Path.Equals(body.Path)&&s.BodyId==body.BodyId)))return;
+        OnNativeSelection(this,[bodies[0]]);
+    }
+    /// <summary>
+    /// What the view's menu shows for what is selected now (2026-12-06, user: "三维视图右键菜单 太多要、简化。有些要选中时候才显示的，
+    /// 有些平常显示的，重复的要删除掉"). Before, its 26 rows were all there whatever was selected, greyed out where they could do
+    /// nothing. With nothing selected it is the view's rows (Fit, Look at a face) and the scene's (Hide all; Show all and Swap
+    /// once something is hidden). With a selection it is what is done to it: Hide, Isolate, See-through, the keyed move and turn,
+    /// Duplicate, Delete; the body tools for one body, the booleans for two or more. A row that could change nothing is left out.
+    /// </summary>
+    internal void ArrangeReviewMenu(Point screenPoint)
+    {
+        if(document is not {} vm||host is null)return;
+        var review=vm.Review;var viewport=host.Viewport;
+        int bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().Count();
+        bool any=bodies>0||vm.Selection.Occurrence is not null,hidden=review.ShowAllCommand.CanExecute(null);
+        bool busy=vm.IsLockedByEditor||vm.IsReadOnly||vm.IsClosingRequested;
+        foreach(var item in ReviewMenu.Items.OfType<MenuItem>())
+        {
+            bool shown=true,enabled=true;
+            switch(item.Tag as string)
+            {
+                // "Edit feature" opens the feature that made the one selected body.
+                case "EditFeature":shown=vm.SelectedBodyFeature is not null;enabled=!busy&&vm.EditingFeature is null;break;
+                case "SelectOther":FillSelectOther(item,screenPoint);continue;
+                case "Selected:Hide" or "Selected:Isolate" or "Selected:SeeThrough":shown=any;break;
+                // The gizmo's other mode: only where a primitive can be sized with it.
+                case "GizmoScale":shown=any&&viewport?.CanScaleOccurrence==true;item.IsChecked=viewport?.GizmoMode==OccurrenceGizmoMode.Scale;break;
+                case "KeyedMove" or "KeyedTurn":shown=any;enabled=viewport?.CanKeyTransform==true;break;
+                case "DuplicateBodies":shown=bodies>0;enabled=main?.DuplicateBodiesCommand.CanExecute(null)==true;break;
+                // Union, difference and intersection take two or more selected bodies.
+                case "Boolean":shown=bodies>=2;enabled=!vm.IsLockedByEditor&&vm.BooleanPreviewCommand.CanExecute("Fuse");break;
+                case "BodyEdit":shown=bodies==1;enabled=vm.CanDeleteSelection;break;
+                case "DeleteSelection":shown=any;enabled=vm.CanDeleteSelection;break;
+                case "SelectionBack":shown=vm.CanSelectionBack;break;
+                case "SelectionForward":shown=vm.CanSelectionForward;break;
+                case "Scene:ShowAll":shown=hidden;break;
+                // Swapping shown and hidden says something once a part of the scene is hidden; hiding all is for the whole scene.
+                case "Scene:Invert":shown=hidden&&!any;break;
+                case "Scene:HideAll":shown=!any&&review.HideAllCommand.CanExecute(null);break;
+                case "Scene:ClearSeeThrough":shown=review.HasSeeThrough;break;
+            }
+            item.Visibility=shown?Visibility.Visible:Visibility.Collapsed;
+            // A row with a command is enabled by the command; the others here.
+            if(item.Command is null)item.IsEnabled=enabled;
+        }
+        TidySeparators(ReviewMenu);
+    }
+    /// <summary>Shows a separator of a menu only between two shown groups: none at the top, at the bottom or after another one.</summary>
+    internal static void TidySeparators(ItemsControl menu)
+    {
+        Separator? pending=null;bool rowsBefore=false;
+        foreach(var entry in menu.Items)
+        {
+            if(entry is Separator separator){separator.Visibility=Visibility.Collapsed;if(rowsBefore)pending=separator;continue;}
+            if(entry is not UIElement {Visibility:Visibility.Visible})continue;
+            if(pending is not null){pending.Visibility=Visibility.Visible;pending=null;}
+            rowsBefore=true;
+        }
     }
     private async Task FinishViewportSketchAsync()
     {
@@ -641,20 +677,12 @@ public partial class ViewportPane
     private void OnEditFeatureClicked(object sender,RoutedEventArgs e){if(document?.SelectedBodyFeature is {} feature)document.EditFeature(feature);}
     private void OnFitClicked(object sender,RoutedEventArgs e)=>document?.FitView();
     private async void OnDeleteSelectionClicked(object sender,RoutedEventArgs e){if(document is {} vm)await vm.DeleteSelectionAsync();}
+    // One tick in the menu (2026-12-06; before, two rows, "Move / rotate" and "Scale primitive"): ticked, the gizmo sizes a
+    // primitive; unticked, it moves and turns as it does from the start.
     private void OnGizmoModeClicked(object sender,RoutedEventArgs e)
     {
-        if(sender is not MenuItem {Tag:string key}||host?.Viewport is not {} viewport)return;
-        viewport.SetOccurrenceGizmoMode(key switch
-        {
-            "GizmoScale"=>OccurrenceGizmoMode.Scale,
-            _=>OccurrenceGizmoMode.Move
-        });
-    }
-    private void OnSelectionLevelClicked(object sender,RoutedEventArgs e)
-    {
-        if(sender is not MenuItem {Tag:string tag}||document is not {} vm)return;
-        vm.Review.SelectionLevel=tag switch
-        {"SelectionFace"=>CadSelectionLevel.Face,"SelectionEdge"=>CadSelectionLevel.Edge,_=>CadSelectionLevel.Entity};
+        if(sender is not MenuItem {Tag:"GizmoScale"} item||host?.Viewport is not {} viewport)return;
+        viewport.SetOccurrenceGizmoMode(item.IsChecked?OccurrenceGizmoMode.Scale:OccurrenceGizmoMode.Move);
     }
     private static CadoryxRadialPage PageFor(int modifiers) =>
         (modifiers&1)!=0 ? CadoryxRadialPage.Shift : (modifiers&2)!=0 ? CadoryxRadialPage.Control :

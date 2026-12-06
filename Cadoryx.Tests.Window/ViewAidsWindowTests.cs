@@ -37,11 +37,11 @@ public sealed partial class EditorWindowTests
         var ribbon=Tree(window).OfType<MainRibbonView>().Single();ribbon.ViewTab.IsSelected=true;await HiddenDesktop.Settle(80);
         var more=Tree(ribbon).OfType<Button>().Single(b=>Id(b)=="AxonometricMenuButton");more.ContextMenu!.DataContext=main;await HiddenDesktop.Settle(30);
         var views=more.ContextMenu.Items.OfType<MenuItem>().ToList();
-        Assert.Equal(new object[]{"二等轴测","三等轴测"},views.Skip(4).Take(2).Select(e=>e.Header));
-        views[4].Command.Execute(views[4].CommandParameter);await Still();
+        Assert.Equal(new object[]{"二等轴测","三等轴测"},views.Skip(10).Take(2).Select(e=>e.Header));
+        views[10].Command.Execute(views[10].CommandParameter);await Still();
         var dimetric=viewport.CaptureCamera();var sight=(dimetric.Target-dimetric.Eye).Normalized();
         Assert.True((sight-new Vector3d(-0.333333,0.881917,-0.333333)).Length<1e-4,$"The dimetric view looks along {sight}.");Assert.True(dimetric.Up.Z>0.5);
-        views[5].Command.Execute(views[5].CommandParameter);await Still();
+        views[11].Command.Execute(views[11].CommandParameter);await Still();
         var trimetric=viewport.CaptureCamera();var from=(trimetric.Eye-trimetric.Target).Normalized();
         Assert.True(from.X>0&&from.Y<0&&from.Z>0&&(from+sight).Length>0.05,$"The trimetric view looks from {from}.");
         main.SetViewCommand.Execute("Axonometric");await Still();document.FitView();await Still();

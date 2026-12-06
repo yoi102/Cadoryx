@@ -3457,13 +3457,13 @@
   <data name="ContourAddRow" xml:space="preserve"><value>添加行</value></data>
   <data name="ContourChain" xml:space="preserve"><value>原生实际边链</value></data>
   <data name="ContourChainSummary" xml:space="preserve"><value>{0} 条边 · {1:0.######} mm · {2}</value></data>
-  <data name="ContourChamfer" xml:space="preserve"><value>轮廓倒角</value></data>
+  <data name="ContourChamfer" xml:space="preserve"><value>倒角</value></data>
   <data name="ContourClosed" xml:space="preserve"><value>闭合</value></data>
   <data name="ContourCompletePick" xml:space="preserve"><value>请先完成种子边和支撑面的明确选择，再预览。</value></data>
   <data name="ContourConstant" xml:space="preserve"><value>常量</value></data>
   <data name="ContourDegree" xml:space="preserve"><value>次数</value></data>
   <data name="ContourEdgeIndex" xml:space="preserve"><value>边索引</value></data>
-  <data name="ContourFillet" xml:space="preserve"><value>轮廓圆角</value></data>
+  <data name="ContourFillet" xml:space="preserve"><value>圆角</value></data>
   <data name="ContourFirstDerivative" xml:space="preserve"><value>起始导数（mm / 归一化 t）</value></data>
   <data name="ContourFirstParameter" xml:space="preserve"><value>起始 t</value></data>
   <data name="ContourFirstRadius" xml:space="preserve"><value>起始半径（mm）</value></data>
@@ -5351,8 +5351,8 @@
   <data name="BooleanUnionTip" xml:space="preserve"><value>并集：把选中的两个或多个实体（同一零件内）合并成一个实体。点一下立即完成，Ctrl+Z 撤销。</value></data>
   <data name="BooleanDifferenceTip" xml:space="preserve"><value>差集：从第一个选中的实体中减去其余选中的实体。先点选要保留的实体，再按住 Ctrl 点选要减去的实体。点一下立即完成，Ctrl+Z 撤销。</value></data>
   <data name="BooleanIntersectionTip" xml:space="preserve"><value>交集：只保留选中实体的共同部分。点一下立即完成，Ctrl+Z 撤销。</value></data>
-  <data name="ContourFilletTip" xml:space="preserve"><value>轮廓圆角：在视图中点选一条边，与它相切相连的整条边链都做圆角。</value></data>
-  <data name="ContourChamferTip" xml:space="preserve"><value>轮廓倒角：点选一条边，再点选一个相邻面确定方向，与该边相切相连的整条边链都做倒角。</value></data>
+  <data name="ContourFilletTip" xml:space="preserve"><value>圆角：在视图中点选一条边，与它相切相连的整条边链都做圆角；再点别的边可以一起做。</value></data>
+  <data name="ContourChamferTip" xml:space="preserve"><value>倒角：点选一条边，再点选一个相邻面确定方向，与该边相切相连的整条边链都做倒角。</value></data>
   <data name="SketchOnFaceTip" xml:space="preserve"><value>在面上建草图：点击后在视图中点选一个平面，新草图就建在这个面上（Esc 取消）。</value></data>
   <data name="ConfirmNeedsPreview" xml:space="preserve"><value>先点“计算预览”（或按 Enter），预览成功后才能确认。</value></data>
   <data name="ParameterBindings" xml:space="preserve"><value>已有绑定（由参数驱动的尺寸）</value></data>
@@ -5781,4 +5781,12 @@
   <data name="ModelingValuesHint" xml:space="preserve"><value>输入数值，预览会自动更新。Enter 生成实体，Esc 取消。</value></data>
   <data name="EditorKeysHint" xml:space="preserve"><value>改动后自动预览 · Enter 确认 · Esc 取消</value></data>
   <data name="RibbonMeasure" xml:space="preserve"><value>测量</value></data>
+  <data name="BodyEditMenu" xml:space="preserve"><value>实体编辑</value></data>
+  <data name="StandardViewsHint" xml:space="preserve"><value>六个方向、轴测视图、对面视图、视图转 90°、记住和回到一个视图</value></data>
+  <data name="AssemblyMate" xml:space="preserve"><value>配合：点两个面</value></data>
+  <data name="AssemblyMateHint" xml:space="preserve"><value>先点不动的面或边，再点要移动的面或边。两个平面贴合，两个圆柱面或圆边同轴；加入后立即求解，Ctrl+Z 撤销。</value></data>
+  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>配合：点选不动的面或边。</value></data>
+  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>再点选要移动的零件上的面或边。</value></data>
+  <data name="AssemblyMoreRelations" xml:space="preserve"><value>其它关系（逐步添加）</value></data>
+  <data name="InstanceEnterHint" xml:space="preserve"><value>在输入框里按 Enter 生效，Ctrl+Z 撤销。</value></data>
 </root>

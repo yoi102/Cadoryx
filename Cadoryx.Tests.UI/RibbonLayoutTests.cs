@@ -94,7 +94,8 @@ public sealed class RibbonLayoutTests
     {
         string[] commands=
         [
-            "NewCommand","OpenFileCommand","SaveCommand","SaveAsCommand","ExportCommand","DeliveryCommand","OpenTechnicalDrawingCommand","UndoCommand","RedoCommand",
+            // 2026-12-06: New, Open, Save, Save as, Export and the delivery are in the File menu only (see TheFileCommandsAreInTheFileMenuOnly).
+            "OpenTechnicalDrawingCommand","UndoCommand","RedoCommand",
             "ManageResourcesCommand","OpenDocumentSettingsCommand","EditParametersCommand","ConfigurationsCommand","EditDatumsCommand","EditRepetitionsCommand",
             "EditAssemblyRepetitionsCommand","EditHolesCommand","EditExtrusionsCommand","SweepCommand","ShellCommand","DraftCommand","SolidOffsetCommand",
             "PlanarPushPullCommand","DefeatureCommand","OffsetFacesCommand","ContourFilletCommand","ContourChamferCommand","LoftCommand",
@@ -102,12 +103,13 @@ public sealed class RibbonLayoutTests
             "SheetMetalCommand","WeldmentCommand Member","WeldmentCommand FilletWeld","WeldmentCommand Sketch3D","WeldmentCommand Pipe",
             "MechanismCommand","StandardPartsCommand","CamCommand","StaticStudyCommand",
             "StartToolCommand Box","StartToolCommand Cylinder","StartToolCommand Sphere","StartToolCommand Cone","StartToolCommand Torus","StartToolCommand Wedge",
-            "StartToolCommand Extrude","StartToolCommand Revolve","LocalFeatureCommand","HistoryQueryCommand",
+            // 2026-12-06: "Fillet / chamfer" (LocalFeatureCommand) left the ribbon; a fillet and a chamfer are the two contour commands above.
+            "StartToolCommand Extrude","StartToolCommand Revolve","HistoryQueryCommand",
             "NewSketchCommand","SketchOnFaceCommand","ActiveDocument.StartViewportSketchCommand Line","ActiveDocument.StartViewportSketchCommand Arc",
             "ActiveDocument.StartViewportSketchCommand Circle","ActiveDocument.StartViewportSketchCommand Rectangle","ActiveDocument.StartViewportSketchCommand Ellipse",
             "ActiveDocument.StartViewportSketchCommand Spline","EditSketchCommand","DeleteSketchCommand","StartSketchFeatureCommand Extrude","StartSketchFeatureCommand Revolve",
-            "ActiveDocument.Review.FocusCommand","FitViewCommand","SetViewCommand Front","SetViewCommand Top","SetViewCommand Right","SetViewCommand Axonometric",
-            "SetViewCommand Back","SetViewCommand Bottom","SetViewCommand Left","SetDisplayCommand Shaded","SetDisplayCommand Wireframe","SetDisplayCommand XRay",
+            // 2026-12-06: the seven view buttons are rows of the "Standard views" list (TheStandardViewsAreOneListWithTheirKeys).
+            "ActiveDocument.Review.FocusCommand","FitViewCommand","SetDisplayCommand Shaded","SetDisplayCommand Wireframe","SetDisplayCommand XRay",
             "ActiveDocument.Review.ToggleViewportSectionCommand","ShowReviewCommand",
             "CopyBodiesCommand","PasteBodiesCommand","SelectAllCommand",
             "ResetWindowLayoutCommand","StartBooleanCommand Fuse","StartBooleanCommand Cut","StartBooleanCommand Common",
@@ -169,7 +171,7 @@ public sealed class RibbonLayoutTests
     [InlineData("StartToolCommand","Box")][InlineData("StartToolCommand","Cylinder")][InlineData("StartToolCommand","Sphere")][InlineData("StartToolCommand","Cone")]
     [InlineData("StartToolCommand","Torus")][InlineData("StartToolCommand","Wedge")][InlineData("StartToolCommand","Extrude")][InlineData("StartToolCommand","Revolve")]
     [InlineData("SweepCommand",null)][InlineData("LoftCommand",null)][InlineData("EditHolesCommand",null)][InlineData("EditRepetitionsCommand",null)]
-    [InlineData("LocalFeatureCommand",null)][InlineData("ShellCommand",null)][InlineData("NewSketchCommand",null)][InlineData("SketchOnFaceCommand",null)]
+    [InlineData("ContourFilletCommand",null)][InlineData("ContourChamferCommand",null)][InlineData("ShellCommand",null)][InlineData("NewSketchCommand",null)][InlineData("SketchOnFaceCommand",null)]
     [InlineData("StartSketchFeatureCommand","Extrude")][InlineData("StartSketchFeatureCommand","Revolve")][InlineData("EditDatumsCommand",null)]
     [InlineData("MechanismCommand",null)][InlineData("StaticStudyCommand",null)][InlineData("CamCommand",null)][InlineData("PasteBodiesCommand",null)]
     [InlineData("EditParametersCommand",null)][InlineData("ConfigurationsCommand",null)]
@@ -198,20 +200,20 @@ public sealed class RibbonLayoutTests
     /// the study and the machining.
     /// </summary>
     [Theory]
-    [InlineData("HomeTab","NewCommand")][InlineData("HomeTab","ExportCommand")][InlineData("HomeTab","UndoCommand")][InlineData("HomeTab","PasteBodiesCommand")]
+    [InlineData("HomeTab","OpenTechnicalDrawingCommand")][InlineData("HomeTab","UndoCommand")][InlineData("HomeTab","PasteBodiesCommand")]
     [InlineData("HomeTab","EditParametersCommand")][InlineData("HomeTab","ConfigurationsCommand")][InlineData("HomeTab","OpenDocumentSettingsCommand")][InlineData("HomeTab","ManageResourcesCommand")]
     [InlineData("ModelingTab","StartToolCommand")][InlineData("ModelingTab","SweepCommand")][InlineData("ModelingTab","LoftCommand")][InlineData("ModelingTab","EditHolesCommand")]
     [InlineData("ModelingTab","EditRepetitionsCommand")][InlineData("ModelingTab","ShellCommand")][InlineData("ModelingTab","DraftCommand")][InlineData("ModelingTab","ContourFilletCommand")]
-    [InlineData("ModelingTab","LocalFeatureCommand")][InlineData("SketchTab","EditDatumsCommand")][InlineData("ModelingTab","StartBooleanCommand")]
+    [InlineData("ModelingTab","ContourChamferCommand")][InlineData("SketchTab","EditDatumsCommand")][InlineData("ModelingTab","StartBooleanCommand")]
     [InlineData("AdvancedTab","PlanarPushPullCommand")][InlineData("AdvancedTab","SurfaceEditCommand")][InlineData("AdvancedTab","SheetMetalCommand")][InlineData("AdvancedTab","WeldmentCommand")]
     [InlineData("AssemblyTab","StandardPartsCommand")][InlineData("AssemblyTab","EditAssemblyRepetitionsCommand")]
     [InlineData("SketchTab","NewSketchCommand")][InlineData("SketchTab","StartSketchFeatureCommand")]
     [InlineData("AnalysisTab","MechanismCommand")][InlineData("AnalysisTab","StaticStudyCommand")][InlineData("AnalysisTab","CamCommand")]
-    [InlineData("ViewTab","SetDisplayCommand")][InlineData("ViewTab","SetViewCommand")]
-    [InlineData("ViewTab","ZoomViewCommand")][InlineData("ViewTab","ZoomWindowCommand")][InlineData("ViewTab","TogglePerspectiveCommand")]
+    [InlineData("ViewTab","SetDisplayCommand")]
+    [InlineData("ViewTab","ZoomWindowCommand")][InlineData("ViewTab","TogglePerspectiveCommand")]
     [InlineData("InspectTab","SaveViewImageCommand")][InlineData("InspectTab","CopyViewImageCommand")]
     [InlineData("InspectTab","ExportViewPdfCommand")][InlineData("InspectTab","PrintViewCommand")]
-    [InlineData("ViewTab","ToggleViewMaximizedCommand")][InlineData("ViewTab","ToggleFullScreenCommand")]
+    
     [InlineData("HomeTab","SelectWithShapeCommand")][InlineData("ViewTab","WalkViewCommand")]
     [InlineData("InspectTab","ShowReviewCommand")][InlineData("InspectTab","ActiveDocument.Review.ToggleViewportSectionCommand")]
     [InlineData("InspectTab","ActiveDocument.Review.AddViewportSectionCommand")][InlineData("InspectTab","ActiveDocument.Review.ResetSectionCommand")]
@@ -242,7 +244,7 @@ public sealed class RibbonLayoutTests
     /// in the navigation group beside focus and fit; the pictures of the view have their own group. Each names the key that runs it.
     /// </summary>
     [Theory]
-    [InlineData("ZoomWindowCommand",null,"Ctrl+B")][InlineData("ZoomViewCommand","In","Num +")][InlineData("ZoomViewCommand","Out","Num -")]
+    [InlineData("ZoomWindowCommand",null,"Ctrl+B")]
     [InlineData("TogglePerspectiveCommand",null,"Num 5")][InlineData("FitViewCommand",null,"F")]
     [InlineData("SetDisplayCommand","Shaded","1")][InlineData("SetDisplayCommand","Wireframe","2")][InlineData("SetDisplayCommand","HiddenLine","3")][InlineData("SetDisplayCommand","XRay","4")]
     public void TheViewCommandsNameTheirKeys(string command,string? parameter,string gesture)
@@ -276,6 +278,27 @@ public sealed class RibbonLayoutTests
     }
 
     /// <summary>
+    /// 2026-12-06 (user: "“视图”选项卡里和别处重复的按钮"): the six sides and the axonometric view were seven buttons of a group of
+    /// their own, which the view cube and Ctrl+1 to Ctrl+7 show too. They are the first rows of one list, each with its key; zoom in
+    /// and out (the wheel, the keypad) and the two screen modes (the status bar) are not on the ribbon any more.
+    /// </summary>
+    [Fact]
+    public void TheStandardViewsAreOneListWithTheirKeys()
+    {
+        var ribbon=Ribbon();
+        Assert.DoesNotContain(ribbon.Descendants().Where(IsControl),c=>(string?)c.Attribute("Command") is "{Binding SetViewCommand}" or "{Binding ZoomViewCommand}" or "{Binding ToggleViewMaximizedCommand}" or "{Binding ToggleFullScreenCommand}");
+        var button=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>(string?)b.Attribute(XName.Get("AutomationProperties.AutomationId"))=="AxonometricMenuButton");
+        Assert.True(IsLarge(button));Assert.Equal("ViewTab",(string?)button.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+        Assert.Contains("LangKeys.RibbonStandardViews",(string?)button.Attribute(XName.Get("AutomationProperties.Name")));
+        var rows=button.Descendants(Presentation+"MenuItem").Take(7).ToList();
+        Assert.All(rows,r=>Assert.Equal("{Binding SetViewCommand}",(string?)r.Attribute("Command")));
+        Assert.Equal(new[]{"Front","Back","Left","Right","Top","Bottom","Axonometric"},rows.Select(r=>(string?)r.Attribute("CommandParameter")));
+        Assert.Equal(Enumerable.Range(1,7).Select(i=>"Ctrl+"+i),rows.Select(r=>(string?)r.Attribute("InputGestureText")));
+        // The view tab has three groups where it had four.
+        Assert.Equal(3,button.Ancestors(Presentation+"TabItem").Single().Descendants(Presentation+"HeaderedContentControl").Count());
+    }
+
+    /// <summary>
     /// The axonometric menu offers the four upper corners first, each by the view command with its direction (its later entries, the
     /// opposite side, the quarter turns and the remembered view, are checked in ViewerReferenceXamlTests).
     /// </summary>
@@ -283,7 +306,7 @@ public sealed class RibbonLayoutTests
     public void TheAxonometricMenuOffersTheFourUpperCorners()
     {
         var button=Assert.Single(Ribbon().Descendants(Presentation+"Button"),b=>(string?)b.Attribute(XName.Get("AutomationProperties.AutomationId"))=="AxonometricMenuButton");
-        var items=button.Descendants(Presentation+"MenuItem").Take(4).Select(i=>((string?)i.Attribute("Command"),(string?)i.Attribute("CommandParameter"),(string?)i.Attribute("Header"))).ToList();
+        var items=button.Descendants(Presentation+"MenuItem").Skip(6).Take(4).Select(i=>((string?)i.Attribute("Command"),(string?)i.Attribute("CommandParameter"),(string?)i.Attribute("Header"))).ToList();
         Assert.Equal(new[]{"Axonometric","AxonometricFrontLeft","AxonometricBackRight","AxonometricBackLeft"},items.Select(i=>i.Item2));
         Assert.All(items,i=>Assert.Equal("{Binding SetViewCommand}",i.Item1));
         Assert.Equal(new[]{"AxonometricFrontRight","AxonometricFrontLeft","AxonometricBackRight","AxonometricBackLeft"}.Select(k=>"{I18N {x:Static r:LangKeys."+k+"}}"),items.Select(i=>i.Item3));

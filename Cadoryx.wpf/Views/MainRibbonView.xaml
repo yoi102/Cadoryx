@@ -324,52 +324,9 @@
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Disabled">
                     <StackPanel Orientation="Horizontal">
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.File}}">
-                            <StackPanel Orientation="Horizontal">
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding NewCommand}" dk:ShortcutHint.Gesture="Ctrl+N"
-                                            ToolTip="{I18N {x:Static r:LangKeys.New}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FilePlusOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.New}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OpenFileCommand}" dk:ShortcutHint.Gesture="Ctrl+O"
-                                            ToolTip="{I18N {x:Static r:LangKeys.OpenImport}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FolderOpenOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.OpenImport}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SaveCommand}" dk:ShortcutHint.Gesture="Ctrl+S"
-                                            ToolTip="{I18N {x:Static r:LangKeys.Save}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ContentSaveOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Save}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SaveAsCommand}" dk:ShortcutHint.Gesture="Ctrl+Shift+S"
-                                            ToolTip="{I18N {x:Static r:LangKeys.SaveAs}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ContentSaveEditOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SaveAs}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ExportCommand}"
-                                            ToolTip="{I18N {x:Static r:LangKeys.Export}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FileExportOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Export}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding DeliveryCommand}"
-                                            ToolTip="{I18N {x:Static r:LangKeys.EngineeringDelivery}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="PackageVariantClosed" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.EngineeringDelivery}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OpenTechnicalDrawingCommand}"
-                                            ToolTip="{I18N {x:Static r:LangKeys.DrawingSheets}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FileDocumentOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSheets}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </HeaderedContentControl>
+                        <!-- 2026-12-06 (user: "文件命令在功能区和“文件”菜单各有一套"): New, Open, Save, Save as and Export stood here and in the
+                             File menu of the title bar, under names that differed. They are in the File menu only now, with the engineering
+                             delivery; the drawing sheets are with the document's commands at the end of this tab. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonHistory}}">
                             <StackPanel>
@@ -462,6 +419,12 @@
                                             ToolTip="{I18N {x:Static r:LangKeys.DocumentResources}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="DatabaseCogOutline" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.DocumentResources}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding OpenTechnicalDrawingCommand}"
+                                            AutomationProperties.AutomationId="OpenDrawingSheets"
+                                            ToolTip="{I18N {x:Static r:LangKeys.DrawingSheets}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FileDocumentOutline" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSheets}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
@@ -585,25 +548,24 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonDressUp}}">
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding LocalFeatureCommand}"
-                                        AutomationProperties.AutomationId="LocalFeature" ToolTip="{I18N {x:Static r:LangKeys.RibbonFilletChamferTip}}">
+                                <!-- 2026-12-06 (user: "两个圆角/倒角编辑窗口要不要合并" → "也优化"): there were three entries here, "Fillet / chamfer" (the window
+                                     that takes a box's edges by name, or one edge of a later result) and "Contour fillet" and "Contour chamfer" (click an edge
+                                     in the view; any solid, several edges). One had to know which of the three fits. Now a fillet and a chamfer are one
+                                     button each, and both are the click-an-edge window. The other window still opens for a feature that was made with it. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ContourFilletCommand}" AutomationProperties.AutomationId="ContourFillet"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.ContourFillet}}" ToolTip="{I18N {x:Static r:LangKeys.ContourFilletTip}}">
                                     <StackPanel>
                                         <md:PackIcon Kind="RoundedCorner" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonFilletChamfer}}" Style="{StaticResource RibbonLabel}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ContourFillet}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ContourFilletCommand}" AutomationProperties.AutomationId="ContourFillet"
-                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.ContourFillet}}" ToolTip="{I18N {x:Static r:LangKeys.ContourFilletTip}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorRadius" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ContourFillet}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ContourChamferCommand}" AutomationProperties.AutomationId="ContourChamfer"
-                                            AutomationProperties.Name="{I18N {x:Static r:LangKeys.ContourChamfer}}" ToolTip="{I18N {x:Static r:LangKeys.ContourChamferTip}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="OctagonOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ContourChamfer}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ContourChamferCommand}" AutomationProperties.AutomationId="ContourChamfer"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.ContourChamfer}}" ToolTip="{I18N {x:Static r:LangKeys.ContourChamferTip}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="OctagonOutline" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ContourChamfer}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ShellCommand}"
                                         AutomationProperties.AutomationId="Shell" ToolTip="{I18N {x:Static r:LangKeys.FaceShell}}">
                                     <StackPanel>
@@ -980,25 +942,16 @@
                                     </Button>
                                 </StackPanel>
                                 <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ZoomViewCommand}" CommandParameter="In" dk:ShortcutHint.Gesture="Num +"
-                                            AutomationProperties.AutomationId="ZoomInButton" ToolTip="{I18N {x:Static r:LangKeys.ZoomIn}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="MagnifyPlusOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ZoomIn}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ZoomViewCommand}" CommandParameter="Out" dk:ShortcutHint.Gesture="Num -"
-                                            AutomationProperties.AutomationId="ZoomOutButton" ToolTip="{I18N {x:Static r:LangKeys.ZoomOut}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="MagnifyMinusOutline" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ZoomOut}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
+                                    <!-- 2026-12-06 (user: "“视图”选项卡里和别处重复的按钮"): Zoom in and Zoom out stood here; the wheel and the keypad's
+                                         plus and minus do it. -->
                                     <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding TogglePerspectiveCommand}"
                                               IsChecked="{Binding ActiveDocument.IsPerspective,Mode=OneWay,FallbackValue=False}"
                                               AutomationProperties.AutomationId="PerspectiveToggle" dk:ShortcutHint.Gesture="Num 5" ToolTip="{I18N {x:Static r:LangKeys.PerspectiveViewHint}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="PerspectiveMore" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.PerspectiveView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </CheckBox>
-                                </StackPanel>
-                                <!-- 2026-12-05 (Blender's walk navigation): through the model with W A S D and the mouse. Down while it lasts. -->
-                                <StackPanel x:Name="WalkColumn">
+                                    <!-- 2026-12-05 (Blender's walk navigation): through the model with W A S D and the mouse. Down while it lasts. -->
+                                    <!-- "WalkColumn" was a column of its own while this one was full. -->
                                     <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding WalkViewCommand}" dk:ShortcutHint.Gesture="Shift+F"
                                               IsChecked="{Binding ActiveDocument.IsWalking,Mode=OneWay,FallbackValue=False}"
                                               AutomationProperties.AutomationId="WalkViewToggle"
@@ -1007,85 +960,48 @@
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.WalkView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </CheckBox>
                                 </StackPanel>
-                            </StackPanel>
-                        </HeaderedContentControl>
-                        <!-- Front, back, left / right, top, bottom / axonometric, named alike ("Front view", "Top view"). -->
-                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
-                                                Header="{I18N {x:Static r:LangKeys.RibbonStandardViews}}">
-                            <StackPanel Orientation="Horizontal">
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Front" dk:ShortcutHint.Gesture="Ctrl+1"
-                                            ToolTip="{I18N {x:Static r:LangKeys.Front}}">
-                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource FrontIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Front}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Back" dk:ShortcutHint.Gesture="Ctrl+2"
-                                            ToolTip="{I18N {x:Static r:LangKeys.ViewBack}}">
-                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource ViewBackIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ViewBack}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Left" dk:ShortcutHint.Gesture="Ctrl+3"
-                                            ToolTip="{I18N {x:Static r:LangKeys.ViewLeft}}">
-                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource ViewLeftIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ViewLeft}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Right" dk:ShortcutHint.Gesture="Ctrl+4"
-                                            ToolTip="{I18N {x:Static r:LangKeys.Right}}">
-                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource RightIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Right}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Top" dk:ShortcutHint.Gesture="Ctrl+5"
-                                            ToolTip="{I18N {x:Static r:LangKeys.Top}}">
-                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource TopIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Top}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Bottom" dk:ShortcutHint.Gesture="Ctrl+6"
-                                            ToolTip="{I18N {x:Static r:LangKeys.ViewBottom}}">
-                                        <StackPanel Orientation="Horizontal"><ContentControl ContentTemplate="{StaticResource ViewBottomIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.ViewBottom}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
-                                <StackPanel>
-                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SetViewCommand}" CommandParameter="Axonometric" dk:ShortcutHint.Gesture="Ctrl+7"
-                                            ToolTip="{I18N {x:Static r:LangKeys.Axonometric}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AxisArrow" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Axonometric}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                    <!-- The four upper corners (ODA Viewer's NW, SE, NE and SW views), named by the faces seen. No Command: it opens its menu. -->
-                                    <Button Style="{StaticResource RibbonSmallButton}" Click="OnMeasureMenuClicked"
-                                            IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
-                                            AutomationProperties.AutomationId="AxonometricMenuButton" ToolTip="{I18N {x:Static r:LangKeys.AxonometricMoreHint}}">
-                                        <Button.ContextMenu>
-                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricFrontRight}}" Command="{Binding SetViewCommand}" CommandParameter="Axonometric"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricFrontLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricFrontLeft"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackRight}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackRight"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackLeft"/>
-                                                <!-- FreeCAD's dimetric and trimetric views. -->
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.Dimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Dimetric"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.Trimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Trimetric"/>
-                                                <!-- 2026-12-04, read from the installed FreeCAD and Blender: the opposite side (Blender's keypad 9), the picture turned
-                                                     by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
-                                                <Separator/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.AlignView}}" Command="{Binding AlignViewCommand}" ToolTip="{I18N {x:Static r:LangKeys.AlignViewHint}}"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.ViewOpposite}}" InputGestureText="Num 9" Command="{Binding OppositeViewCommand}"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollLeft}}" InputGestureText="Shift+←" Command="{Binding RollViewCommand}" CommandParameter="Left"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollRight}}" InputGestureText="Shift+→" Command="{Binding RollViewCommand}" CommandParameter="Right"/>
-                                                <Separator/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewStore}}" InputGestureText="Shift+End" Command="{Binding StoreViewCommand}"/>
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewRecall}}" InputGestureText="End" Command="{Binding RecallViewCommand}"/>
-                                                <Separator/>
-                                                <!-- FreeCAD's turntable: the view turns by itself until it is stopped. -->
-                                                <MenuItem Header="{I18N {x:Static r:LangKeys.Turntable}}" IsCheckable="True" Command="{Binding ToggleTurntableCommand}"
-                                                          IsChecked="{Binding ActiveDocument.IsTurntable,Mode=OneWay,FallbackValue=False}"/>
-                                            </ContextMenu>
-                                        </Button.ContextMenu>
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="RotateOrbit" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.AxonometricMore}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </Button>
-                                </StackPanel>
+                                <!-- 2026-12-06: the six sides and the axonometric view were seven buttons of a group of their own; the view cube and
+                                 Ctrl+1 to Ctrl+7 show them too. They are the first rows of this one list now, each with its key. Then the four
+                                 upper corners (ODA Viewer's NW, SE, NE and SW views), named by the faces seen. No Command: it opens its menu. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Click="OnMeasureMenuClicked"
+                                        IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:DefaultToBooleanConverter.NotDefaultInstance}}"
+                                        AutomationProperties.AutomationId="AxonometricMenuButton"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.RibbonStandardViews}}" ToolTip="{I18N {x:Static r:LangKeys.StandardViewsHint}}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext,RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.Front}}" InputGestureText="Ctrl+1" Command="{Binding SetViewCommand}" CommandParameter="Front"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ViewBack}}" InputGestureText="Ctrl+2" Command="{Binding SetViewCommand}" CommandParameter="Back"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ViewLeft}}" InputGestureText="Ctrl+3" Command="{Binding SetViewCommand}" CommandParameter="Left"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.Right}}" InputGestureText="Ctrl+4" Command="{Binding SetViewCommand}" CommandParameter="Right"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.Top}}" InputGestureText="Ctrl+5" Command="{Binding SetViewCommand}" CommandParameter="Top"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ViewBottom}}" InputGestureText="Ctrl+6" Command="{Binding SetViewCommand}" CommandParameter="Bottom"/>
+                                            <Separator/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricFrontRight}}" InputGestureText="Ctrl+7" Command="{Binding SetViewCommand}" CommandParameter="Axonometric"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricFrontLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricFrontLeft"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackRight}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackRight"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.AxonometricBackLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackLeft"/>
+                                            <!-- FreeCAD's dimetric and trimetric views. -->
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.Dimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Dimetric"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.Trimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Trimetric"/>
+                                            <!-- 2026-12-04, read from the installed FreeCAD and Blender: the opposite side (Blender's keypad 9), the picture turned
+                                                 by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
+                                            <Separator/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.AlignView}}" Command="{Binding AlignViewCommand}" ToolTip="{I18N {x:Static r:LangKeys.AlignViewHint}}"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ViewOpposite}}" InputGestureText="Num 9" Command="{Binding OppositeViewCommand}"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollLeft}}" InputGestureText="Shift+←" Command="{Binding RollViewCommand}" CommandParameter="Left"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.ViewRollRight}}" InputGestureText="Shift+→" Command="{Binding RollViewCommand}" CommandParameter="Right"/>
+                                            <Separator/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewStore}}" InputGestureText="Shift+End" Command="{Binding StoreViewCommand}"/>
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.WorkingViewRecall}}" InputGestureText="End" Command="{Binding RecallViewCommand}"/>
+                                            <Separator/>
+                                            <!-- FreeCAD's turntable: the view turns by itself until it is stopped. -->
+                                            <MenuItem Header="{I18N {x:Static r:LangKeys.Turntable}}" IsCheckable="True" Command="{Binding ToggleTurntableCommand}"
+                                                      IsChecked="{Binding ActiveDocument.IsTurntable,Mode=OneWay,FallbackValue=False}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                    <StackPanel><md:PackIcon Kind="AxisArrow" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonStandardViews}}" Style="{StaticResource RibbonLabel}" /></StackPanel>
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
@@ -1179,20 +1095,8 @@
                                      takes the window, the window takes the screen, and the search of the commands. The first two are on the
                                      status bar too, which stays when the ribbon is put away. -->
                                 <StackPanel x:Name="ScreenColumn">
-                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding ToggleViewMaximizedCommand}"
-                                              IsChecked="{Binding IsViewMaximized,Mode=OneWay}"
-                                              AutomationProperties.AutomationId="MaximizeViewToggle" dk:ShortcutHint.Gesture="F11"
-                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.MaximizeView}}" ToolTip="{I18N {x:Static r:LangKeys.MaximizeViewHint}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="WindowMaximize" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.MaximizeView}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </CheckBox>
-                                    <CheckBox Style="{StaticResource RibbonSmallToggle}" Command="{Binding ToggleFullScreenCommand}"
-                                              IsChecked="{Binding IsFullScreen,Mode=OneWay}"
-                                              AutomationProperties.AutomationId="FullScreenToggle" dk:ShortcutHint.Gesture="Alt+F11"
-                                              AutomationProperties.Name="{I18N {x:Static r:LangKeys.FullScreen}}" ToolTip="{I18N {x:Static r:LangKeys.FullScreenHint}}">
-                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Fullscreen" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.FullScreen}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
-                                    </CheckBox>
+                                    <!-- 2026-12-06: "Maximize view" and "Full screen" stood here too; they are on the status bar, which is always in
+                                         reach, and on F11 and Alt+F11. -->
                                     <!-- No Command: the search is the window's, and does not list itself. -->
                                     <Button Style="{StaticResource RibbonSmallButton}" Click="OnSearchCommandsClicked" IsEnabled="True"
                                             AutomationProperties.AutomationId="SearchCommandsButton" dk:ShortcutHint.Gesture="F3"

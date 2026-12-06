@@ -31,6 +31,12 @@ public partial class CadDocumentViewModel
         selectionAt=selectionHistory.Count-1;
     }
 
+    /// <summary>
+    /// Whether there is an earlier selection to go back to, and a later one to go forward to: the view's menu offers the two
+    /// only then (2026-12-06). A remembered selection whose bodies are all gone still counts here; going to it finds that out.
+    /// </summary>
+    public bool CanSelectionBack=>selectionAt>=0&&(selectionAt>0||!SameBodies(selectionHistory[selectionAt],Selection.Items));
+    public bool CanSelectionForward=>selectionAt>=0&&selectionAt<selectionHistory.Count-1;
     /// <summary>Selects what was selected before the present selection. False when there is nothing earlier.</summary>
     public bool SelectionBack()
     {

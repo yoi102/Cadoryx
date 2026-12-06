@@ -5916,5 +5916,13 @@ namespace Cadoryx.Lang.Strings {
         public static string ModelingValuesHint => ResourceManager.GetString("ModelingValuesHint", resourceCulture)!;
         public static string EditorKeysHint => ResourceManager.GetString("EditorKeysHint", resourceCulture)!;
         public static string RibbonMeasure => ResourceManager.GetString("RibbonMeasure", resourceCulture)!;
+        public static string BodyEditMenu => ResourceManager.GetString("BodyEditMenu", resourceCulture)!;
+        public static string StandardViewsHint => ResourceManager.GetString("StandardViewsHint", resourceCulture)!;
+        public static string AssemblyMate => ResourceManager.GetString("AssemblyMate", resourceCulture)!;
+        public static string AssemblyMateHint => ResourceManager.GetString("AssemblyMateHint", resourceCulture)!;
+        public static string AssemblyMatePickFirst => ResourceManager.GetString("AssemblyMatePickFirst", resourceCulture)!;
+        public static string AssemblyMatePickSecond => ResourceManager.GetString("AssemblyMatePickSecond", resourceCulture)!;
+        public static string AssemblyMoreRelations => ResourceManager.GetString("AssemblyMoreRelations", resourceCulture)!;
+        public static string InstanceEnterHint => ResourceManager.GetString("InstanceEnterHint", resourceCulture)!;
     }
 }

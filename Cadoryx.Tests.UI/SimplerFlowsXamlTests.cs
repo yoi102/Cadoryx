@@ -108,6 +108,80 @@ public sealed class SimplerFlowsXamlTests
         Assert.Contains(tree.Descendants(Presentation+"KeyBinding"),k=>(string?)k.Attribute("Key")=="Enter"&&(string?)k.Attribute("Command")=="{Binding SearchCommand}");
     }
 
+    /// <summary>
+    /// 2026-12-06 (user: "文件命令在功能区和“文件”菜单各有一套"): New, Open, Save, Save as and Export were on the ribbon's Home tab
+    /// and in the File menu of the title bar, under names that differed ("Open / import" and "Open File", "Export" and "Supported
+    /// export formats"). They are in the File menu only, each once; what is the document's (its resources) is on the ribbon only.
+    /// </summary>
+    [Fact]
+    public void TheFileCommandsAreInTheFileMenuOnly()
+    {
+        var ribbon=View("MainRibbonView.xaml");
+        string[] file=["NewCommand","OpenFileCommand","SaveCommand","SaveAsCommand","ExportCommand","DeliveryCommand"];
+        Assert.DoesNotContain(ribbon.Descendants(),e=>file.Contains(((string?)e.Attribute("Command")??"").Replace("{Binding ","").TrimEnd('}')));
+        // The Home tab has no group called "File" any more.
+        Assert.DoesNotContain(ribbon.Descendants(Presentation+"HeaderedContentControl"),g=>(string?)g.Attribute("Header")=="{I18N {x:Static r:LangKeys.File}}");
+        var menu=XDocument.Load(Source("Cadoryx.wpf/MainWindow.xaml")).Descendants(Presentation+"MenuItem").Single(m=>(string?)m.Attribute("Header")=="{I18N {x:Static r:LangKeys.File}}");
+        var rows=menu.Elements(Presentation+"MenuItem").Where(m=>m.Attribute("Command") is not null)
+            .ToDictionary(m=>((string)m.Attribute("Command")!).Replace("{Binding ","").TrimEnd('}'),m=>((string)m.Attribute("Header")!).Replace("{I18N {x:Static r:LangKeys.","").TrimEnd('}'));
+        Assert.Equal(new[]{"New","OpenImport","Save","SaveAs","Export","EngineeringDelivery"},file.Select(command=>rows[command]));
+        // The document's resources and the drawing sheets are with the document's commands on the ribbon, once.
+        Assert.DoesNotContain("ManageResourcesCommand",rows.Keys);
+        Assert.Single(ribbon.Descendants(),e=>(string?)e.Attribute("Command")=="{Binding ManageResourcesCommand}");
+        var sheets=Assert.Single(ribbon.Descendants(),e=>(string?)e.Attribute("Command")=="{Binding OpenTechnicalDrawingCommand}");
+        Assert.Equal("HomeTab",(string?)sheets.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+    }
+
+    /// <summary>
+    /// 2026-12-06 (user: "装配配合要六次按钮加两次点选"): the relations section starts with one "Mate" button (two clicks in the view
+    /// follow; AssemblyMateTests has the flow). Solving is one button and done at once; the preview, confirm and cancel of the
+    /// solve are in the XAML for the diagnostics runners and not shown; the step-by-step picks are closed until asked for.
+    /// </summary>
+    [Fact]
+    public void TheAssemblyRelationsStartWithOneMateButtonAndSolveWithOne()
+    {
+        var view=View("AssemblyConstraintsView.xaml");
+        var mate=Named(view,"MateButton");
+        Assert.Equal("{Binding StartMateCommand}",(string?)mate.Attribute("Command"));Assert.Equal("{Binding MateLabel}",(string?)mate.Attribute("Content"));
+        Assert.Equal("{Binding MateHint}",(string?)mate.Attribute("ToolTip"));
+        // The first control of the section, and the filled one.
+        Assert.Same(mate,Named(view,"RelationsExpander").Descendants(Presentation+"Button").First());
+        Assert.Contains("MaterialDesignRaisedButton",(string?)mate.Attribute("Style"));
+        Assert.Equal("{Binding SolveAllCommand}",(string?)Named(view,"SolveButton").Attribute("Command"));
+        foreach(var name in new[]{"PreviewSolveButton","ConfirmSolveButton","CancelSolveButton"})Assert.Equal("Collapsed",(string?)Named(view,name).Attribute("Visibility"));
+        var steps=Named(view,"StepByStepExpander");
+        Assert.Equal("False",(string?)steps.Attribute("IsExpanded"));Assert.Equal("{Binding MoreRelationsLabel}",(string?)steps.Attribute("Header"));
+        Assert.Contains(steps.Descendants(),e=>(string?)e.Attribute(Xaml+"Name")=="PickReferenceDatumButton");
+        var zh=Texts("Strings.zh-CN.resx");
+        Assert.Equal("配合：点两个面",zh["AssemblyMate"]);Assert.Contains("Ctrl+Z",zh["AssemblyMateHint"]);
+    }
+
+    /// <summary>
+    /// 2026-12-06 (user, on "两个圆角/倒角编辑窗口要不要合并": "也优化"): the ribbon had three entries for rounding and cutting edges,
+    /// and one had to know whether the body was a box, a later result or a "contour" to pick the right one. A fillet and a chamfer
+    /// are one button each, both the window in which an edge is clicked; the window that takes a box's edges by name is opened
+    /// only for a feature made with it.
+    /// </summary>
+    [Fact]
+    public void AFilletAndAChamferAreOneRibbonButtonEach()
+    {
+        var ribbon=View("MainRibbonView.xaml");
+        Assert.DoesNotContain(ribbon.Descendants(),e=>(string?)e.Attribute("Command")=="{Binding LocalFeatureCommand}");
+        foreach(var (command,name,tip) in new[]{("ContourFilletCommand","ContourFillet","ContourFilletTip"),("ContourChamferCommand","ContourChamfer","ContourChamferTip")})
+        {
+            var button=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>(string?)b.Attribute("Command")=="{Binding "+command+"}");
+            Assert.Contains("RibbonLargeButton",(string?)button.Attribute("Style"));
+            Assert.Equal("{I18N {x:Static r:LangKeys."+tip+"}}",(string?)button.Attribute("ToolTip"));
+            Assert.Contains(button.Descendants(Presentation+"TextBlock"),t=>(string?)t.Attribute("Text")=="{I18N {x:Static r:LangKeys."+name+"}}");
+        }
+        // Named plainly: "Fillet" and "Chamfer", not "Contour fillet" and "Contour chamfer".
+        var zh=Texts("Strings.zh-CN.resx");var en=Texts("Strings.resx");
+        Assert.Equal(("圆角","倒角"),(zh["ContourFillet"],zh["ContourChamfer"]));Assert.Equal(("Fillet","Chamfer"),(en["ContourFillet"],en["ContourChamfer"]));
+        // A feature made with the other window is still edited in it.
+        var main=File.ReadAllText(Source("Cadoryx.ViewModels/MainWindowViewModel.cs"));
+        Assert.Contains("new LocalFeatureViewModel(doc.Session,kernel,id)",main);
+    }
+
     [Fact]
     public void TheInstancePlacementIsClosedUntilItIsAskedFor()=>
         Assert.Equal("False",(string?)Named(View("InstancePlacementView.xaml"),"PlacementExpander").Attribute("IsExpanded"));

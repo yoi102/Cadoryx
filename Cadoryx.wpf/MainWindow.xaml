@@ -84,7 +84,7 @@
                               Command="{Binding NewCommand}"
                               InputGestureText="Ctrl+N"
                               Icon="{md:PackIcon Kind=FilePlusOutline}" />
-                    <MenuItem Header="{I18N {x:Static r:LangKeys.OpenFile}}"
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.OpenImport}}"
                               Command="{Binding OpenFileCommand}"
                               InputGestureText="Ctrl+O"
                               Icon="{md:PackIcon Kind=FolderOpenOutline}" />
@@ -109,9 +109,13 @@
                               InputGestureText="Ctrl+Shift+S"
                               Icon="{md:PackIcon Kind=ContentSaveEditOutline}" />
                     <Separator />
-                    <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFormats}}"
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.Export}}"
                               Command="{Binding ExportCommand}"
                               Icon="{md:PackIcon Kind=FileExportOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.EngineeringDelivery}}"
+                              Command="{Binding DeliveryCommand}"
+                              AutomationProperties.AutomationId="FileDelivery"
+                              Icon="{md:PackIcon Kind=PackageVariantClosed}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.ExportViewPdf}}"
                               Command="{Binding ExportViewPdfCommand}"
                               AutomationProperties.AutomationId="FileExportViewPdf"
@@ -126,9 +130,6 @@
                               AutomationProperties.AutomationId="OpenVault"
                               Icon="{md:PackIcon Kind=SourceBranch}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.RecoveryTitle}}" Command="{Binding OpenRecoveryCommand}" />
-                    <MenuItem Header="{I18N {x:Static r:LangKeys.DocumentResources}}"
-                              Command="{Binding ManageResourcesCommand}"
-                              Icon="{md:PackIcon Kind=DatabaseCogOutline}" />
                     <Separator />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.ApplicationSettings}}"
                               Command="{Binding OpenApplicationSettingsCommand}"

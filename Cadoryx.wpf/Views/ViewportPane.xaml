@@ -7,55 +7,39 @@
  mc:Ignorable="d"
  d:DataContext="{d:DesignInstance Type=vm:CadDocumentViewModel}">
  <UserControl.Resources>
-  <!-- The menu's data context is the document's review (set when it opens). -->
+  <!-- The menu's data context is the document's review (set when it opens).
+       2026-12-06 (user: "三维视图右键菜单 太多要、简化。有些要选中时候才显示的，有些平常显示的，重复的要删除掉"): it was 26 rows
+       whatever was selected. Now the rows that act on the selection show only with a selection (Tag "Selected…" is read in
+       ViewportPane.xaml.cs), the six body tools are one submenu, a row that could do nothing is not shown (Show all with
+       nothing hidden, Selection back with no earlier selection), and what the status bar already has is gone from here (the
+       selection level; the move gizmo, whose other mode is one tick here). -->
   <ContextMenu x:Key="ReviewContextMenu" d:DataContext="{d:DesignInstance Type=vm:DocumentReviewViewModel}">
    <MenuItem Header="{I18N {x:Static r:LangKeys.EditFeature}}" Tag="EditFeature" FontWeight="SemiBold" Click="OnEditFeatureClicked"
              AutomationProperties.AutomationId="ViewportEditFeature"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.Fit}}" InputGestureText="F" Click="OnFitClicked" AutomationProperties.AutomationId="ViewportFit"/>
-   <!-- The next click on a flat face turns the view to look straight at it (FreeCAD's "Align to selection"). -->
-   <MenuItem Header="{I18N {x:Static r:LangKeys.AlignView}}" Command="{Binding StartViewportMeasurementCommand}" CommandParameter="AlignView"
-             ToolTip="{I18N {x:Static r:LangKeys.AlignViewHint}}" AutomationProperties.AutomationId="ViewportAlignView"/>
    <!-- The bodies under the pointer, nearest first; shown when there is more than one (filled when the menu opens). -->
-   <!-- What was selected before, and after it (FreeCAD's selection back and forward). -->
-   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionBack}}" Tag="SelectionBack" InputGestureText="Alt+←" Click="OnSelectionHistoryClicked"
-             AutomationProperties.AutomationId="ViewportSelectionBack"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionForward}}" Tag="SelectionForward" InputGestureText="Alt+→" Click="OnSelectionHistoryClicked"
-             AutomationProperties.AutomationId="ViewportSelectionForward"/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectOther}}" Tag="SelectOther" ToolTip="{I18N {x:Static r:LangKeys.SelectOtherHint}}"
              AutomationProperties.AutomationId="ViewportSelectOther"/>
    <Separator/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionLevel}}" AutomationProperties.AutomationId="ViewportSelectionLevel">
-    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionEntity}}" Tag="SelectionEntity" IsCheckable="True" Click="OnSelectionLevelClicked"/>
-    <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionGeometry}}" Tag="SelectionGeometry">
-     <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionFace}}" Tag="SelectionFace" IsCheckable="True" Click="OnSelectionLevelClicked"/>
-     <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionEdge}}" Tag="SelectionEdge" IsCheckable="True" Click="OnSelectionLevelClicked"/>
-    </MenuItem>
-   </MenuItem>
+   <!-- With a selection: what is done to the selected bodies. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHide}}" Tag="Selected:Hide" InputGestureText="H" Command="{Binding HideCommand}"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewIsolate}}" Tag="Selected:Isolate" InputGestureText="Shift+H" Command="{Binding IsolateCommand}"/>
+   <!-- 2026-12-04, FreeCAD's "Toggle transparency". -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewSeeThrough}}" Tag="Selected:SeeThrough" Command="{Binding ToggleSeeThroughCommand}" ToolTip="{I18N {x:Static r:LangKeys.ReviewSeeThroughHint}}"
+             AutomationProperties.AutomationId="ViewportSeeThrough"/>
    <Separator/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoMove}}" Tag="GizmoMove" IsCheckable="True" Click="OnGizmoModeClicked"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoScale}}" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"/>
+   <!-- The gizmo moves and turns; ticked, it sizes a primitive instead. Shown where a primitive can be sized. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.GizmoScale}}" Tag="GizmoScale" IsCheckable="True" Click="OnGizmoModeClicked"
+             AutomationProperties.AutomationId="ViewportGizmoScale"/>
    <!-- A move along, or a turn about, one of the gizmo's axes steered from the keyboard (Blender's G and R). -->
    <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedMoveMenu}}" Tag="KeyedMove" InputGestureText="G" Click="OnKeyedMenuClicked"
              AutomationProperties.AutomationId="ViewportKeyedMove"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedTurnMenu}}" Tag="KeyedTurn" InputGestureText="R" Click="OnKeyedMenuClicked"
+             AutomationProperties.AutomationId="ViewportKeyedTurn"/>
    <!-- Shift+D: the selected bodies copied in place, the copies selected, and a move of the one copy started. -->
    <MenuItem Header="{I18N {x:Static r:LangKeys.DuplicateBodies}}" Tag="DuplicateBodies" InputGestureText="Shift+D" Click="OnDuplicateClicked"
              ToolTip="{I18N {x:Static r:LangKeys.DuplicateBodiesHint}}" AutomationProperties.AutomationId="ViewportDuplicate"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.KeyedTurnMenu}}" Tag="KeyedTurn" InputGestureText="R" Click="OnKeyedMenuClicked"
-             AutomationProperties.AutomationId="ViewportKeyedTurn"/>
-   <Separator/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewIsolate}}" InputGestureText="Shift+H" Command="{Binding IsolateCommand}"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHide}}" InputGestureText="H" Command="{Binding HideCommand}"/>
-   <Separator/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewShowAll}}" InputGestureText="Alt+H" Command="{Binding ShowAllCommand}"/>
-   <!-- 2026-12-04, FreeCAD's "Hide all objects", "Toggle all objects" and "Toggle transparency". -->
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHideAll}}" Command="{Binding HideAllCommand}" AutomationProperties.AutomationId="ViewportHideAll"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewInvertVisibility}}" Command="{Binding InvertVisibilityCommand}" AutomationProperties.AutomationId="ViewportInvertVisibility"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewSeeThrough}}" Command="{Binding ToggleSeeThroughCommand}" ToolTip="{I18N {x:Static r:LangKeys.ReviewSeeThroughHint}}"
-             AutomationProperties.AutomationId="ViewportSeeThrough"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewClearSeeThrough}}" Command="{Binding ClearSeeThroughCommand}" AutomationProperties.AutomationId="ViewportClearSeeThrough"/>
-   <Separator/>
    <!-- 2026-12-04 ("布尔运算的、应该选中多个后右键菜单点击按钮吧"): with two or more bodies selected, their union, difference or
-        intersection; the result is previewed and confirmed in the Properties panel. The ribbon has the same three. -->
+        intersection, done at once (2026-12-05). The ribbon has the same three. -->
    <MenuItem Header="{I18N {x:Static r:LangKeys.BooleanOperations}}" Tag="Boolean" AutomationProperties.AutomationId="ViewportBoolean">
     <MenuItem Header="{I18N {x:Static r:LangKeys.Union}}" Tag="Boolean:Fuse" ToolTip="{I18N {x:Static r:LangKeys.BooleanUnionTip}}" Click="OnBooleanClicked"
               AutomationProperties.AutomationId="ViewportBooleanUnion"/>
@@ -64,14 +48,36 @@
     <MenuItem Header="{I18N {x:Static r:LangKeys.Intersection}}" Tag="Boolean:Common" ToolTip="{I18N {x:Static r:LangKeys.BooleanIntersectionTip}}" Click="OnBooleanClicked"
               AutomationProperties.AutomationId="ViewportBooleanIntersection"/>
    </MenuItem>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.MoveCopyBody}}" Tag="BodyEdit:Move" Click="OnBodyEditClicked"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ScaleBody}}" Tag="BodyEdit:Scale" Click="OnBodyEditClicked"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.SplitBody}}" Tag="BodyEdit:Split" Click="OnBodyEditClicked"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.ThickenBody}}" Tag="BodyEdit:Thicken" Click="OnBodyEditClicked"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.CurvePattern}}" Tag="BodyEdit:CurvePattern" Click="OnBodyEditClicked"/>
-   <MenuItem Header="{I18N {x:Static r:LangKeys.Rib}}" Tag="BodyEdit:Rib" Click="OnBodyEditClicked"/>
+   <!-- With one body selected: the tools that change that body, six rows of the menu before. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.BodyEditMenu}}" Tag="BodyEdit" AutomationProperties.AutomationId="ViewportBodyEdit">
+    <MenuItem Header="{I18N {x:Static r:LangKeys.MoveCopyBody}}" Tag="BodyEdit:Move" Click="OnBodyEditClicked"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.ScaleBody}}" Tag="BodyEdit:Scale" Click="OnBodyEditClicked"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.SplitBody}}" Tag="BodyEdit:Split" Click="OnBodyEditClicked"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.ThickenBody}}" Tag="BodyEdit:Thicken" Click="OnBodyEditClicked"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.CurvePattern}}" Tag="BodyEdit:CurvePattern" Click="OnBodyEditClicked"/>
+    <MenuItem Header="{I18N {x:Static r:LangKeys.Rib}}" Tag="BodyEdit:Rib" Click="OnBodyEditClicked"/>
+   </MenuItem>
+   <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGestureText="Del" Click="OnDeleteSelectionClicked"
              AutomationProperties.AutomationId="ViewportDeleteSelection"/>
+   <Separator/>
+   <!-- Always: the view. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.Fit}}" Tag="Fit" InputGestureText="F" Click="OnFitClicked" AutomationProperties.AutomationId="ViewportFit"/>
+   <!-- The next click on a flat face turns the view to look straight at it (FreeCAD's "Align to selection"). -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.AlignView}}" Tag="AlignView" Command="{Binding StartViewportMeasurementCommand}" CommandParameter="AlignView"
+             ToolTip="{I18N {x:Static r:LangKeys.AlignViewHint}}" AutomationProperties.AutomationId="ViewportAlignView"/>
+   <!-- What was selected before, and after it (FreeCAD's selection back and forward); each only when there is one to go to. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionBack}}" Tag="SelectionBack" InputGestureText="Alt+←" Click="OnSelectionHistoryClicked"
+             AutomationProperties.AutomationId="ViewportSelectionBack"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.SelectionForward}}" Tag="SelectionForward" InputGestureText="Alt+→" Click="OnSelectionHistoryClicked"
+             AutomationProperties.AutomationId="ViewportSelectionForward"/>
+   <Separator/>
+   <!-- The whole scene: each only while it would change something. FreeCAD's "Hide all objects" and "Toggle all objects" with
+        nothing selected (with a selection, Hide and Isolate above are what is wanted). -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewShowAll}}" Tag="Scene:ShowAll" InputGestureText="Alt+H" Command="{Binding ShowAllCommand}"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewInvertVisibility}}" Tag="Scene:Invert" Command="{Binding InvertVisibilityCommand}" AutomationProperties.AutomationId="ViewportInvertVisibility"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewHideAll}}" Tag="Scene:HideAll" Command="{Binding HideAllCommand}" AutomationProperties.AutomationId="ViewportHideAll"/>
+   <MenuItem Header="{I18N {x:Static r:LangKeys.ReviewClearSeeThrough}}" Tag="Scene:ClearSeeThrough" Command="{Binding ClearSeeThroughCommand}" AutomationProperties.AutomationId="ViewportClearSeeThrough"/>
   </ContextMenu>
  </UserControl.Resources>
  <Grid x:Name="HostPanel" Background="#09101A"/>

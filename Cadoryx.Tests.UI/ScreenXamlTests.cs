@@ -41,14 +41,15 @@ public sealed class ScreenXamlTests
     {
         var ribbon=Xaml(System.IO.Path.Combine("Views","MainRibbonView.xaml"));
         var column=Assert.Single(ribbon.Descendants(Presentation+"StackPanel"),p=>Name(p)=="ScreenColumn").Elements().ToList();
-        Assert.Equal(new[]{"MaximizeViewToggle","FullScreenToggle","SearchCommandsButton"},column.Select(Id));
-        Assert.Equal(new[]{"F11","Alt+F11","F3"},column.Select(Gesture));
-        Assert.Equal(new[]{"{Binding ToggleViewMaximizedCommand}","{Binding ToggleFullScreenCommand}",null},column.Select(c=>(string?)c.Attribute("Command")));
-        Assert.Equal(new[]{"{Binding IsViewMaximized,Mode=OneWay}","{Binding IsFullScreen,Mode=OneWay}",null},column.Select(c=>(string?)c.Attribute("IsChecked")));
-        Assert.Equal("OnSearchCommandsClicked",(string?)column[2].Attribute("Click"));
-        // Each has a short name for the search and for screen readers, and a tooltip that says what it does and its key.
-        Assert.Equal(new[]{"MaximizeView","FullScreen","SearchCommandsButton"},column.Select(c=>((string)c.Attribute(XName.Get("AutomationProperties.Name"))!).Split('.')[^1].TrimEnd('}')));
-        Assert.Equal(new[]{"MaximizeViewHint","FullScreenHint","SearchCommandsHint"},column.Select(c=>((string)c.Attribute("ToolTip")!).Split('.')[^1].TrimEnd('}')));
+        // 2026-12-06 (user: "“视图”选项卡里和别处重复的按钮"): the two screen modes left the ribbon; they are on the status bar
+        // (below) and on their keys. The search stays.
+        Assert.Equal(new[]{"SearchCommandsButton"},column.Select(Id));
+        Assert.Equal(new[]{"F3"},column.Select(Gesture));
+        Assert.DoesNotContain(ribbon.Descendants(),e=>(string?)e.Attribute("Command") is "{Binding ToggleViewMaximizedCommand}" or "{Binding ToggleFullScreenCommand}");
+        Assert.Equal("OnSearchCommandsClicked",(string?)column[0].Attribute("Click"));
+        // It has a short name for the search and for screen readers, and a tooltip that says what it does and its key.
+        Assert.Equal(new[]{"SearchCommandsButton"},column.Select(c=>((string)c.Attribute(XName.Get("AutomationProperties.Name"))!).Split('.')[^1].TrimEnd('}')));
+        Assert.Equal(new[]{"SearchCommandsHint"},column.Select(c=>((string)c.Attribute("ToolTip")!).Split('.')[^1].TrimEnd('}')));
         // With the other things of the window's layout, on the view tab.
         var group=column[0].Ancestors(Presentation+"HeaderedContentControl").First();
         Assert.Contains("LangKeys.RibbonLayout",(string)group.Attribute("Header")!);
@@ -119,7 +120,7 @@ public sealed class ScreenXamlTests
     public void TheViewTabHasTheWalk()
     {
         var ribbon=Xaml(System.IO.Path.Combine("Views","MainRibbonView.xaml"));
-        var walk=Assert.Single(Assert.Single(ribbon.Descendants(Presentation+"StackPanel"),p=>Name(p)=="WalkColumn").Elements(Presentation+"CheckBox"));
+        var walk=Assert.Single(ribbon.Descendants(Presentation+"CheckBox"),c=>Id(c)=="WalkViewToggle");
         Assert.Equal("WalkViewToggle",Id(walk));Assert.Equal("{Binding WalkViewCommand}",(string?)walk.Attribute("Command"));Assert.Equal("Shift+F",Gesture(walk));
         Assert.Equal("{Binding ActiveDocument.IsWalking,Mode=OneWay,FallbackValue=False}",(string?)walk.Attribute("IsChecked"));
         Assert.EndsWith("LangKeys.WalkView}}",(string)walk.Attribute(XName.Get("AutomationProperties.Name"))!);Assert.EndsWith("LangKeys.WalkViewHint}}",(string)walk.Attribute("ToolTip")!);
