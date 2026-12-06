@@ -56,49 +56,6 @@
           "OCCT.Wrapper.Modeling": "[8.0.1-preview.5]"
         }
       }
-    },
-    "net11.0/win-x64": {
-      "OCCT.Wrapper.DataExchange": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.5",
-        "contentHash": "nG/QTyF7XcCm0YYkme6prsXbDsAIb7XS2xirFKrHE51GcIYCFf6cBrNoQzDNlzDdo/UwrACCMgzmdoc9F/djVA==",
-        "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.5]",
-          "OCCT.Wrapper.OCAF": "[8.0.1-preview.5]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.5]"
-        }
-      },
-      "OCCT.Wrapper.Modeling": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.5",
-        "contentHash": "Q1N9kdsK39H2NCyRcAcRjgEHsP1wvhzCIeM1bO96VntGbVXwYwxXJpGCfJnna8m2tXj11l5NOVXqApCgWkPXLg=="
-      },
-      "OCCT.Wrapper.OCAF": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.5",
-        "contentHash": "iPJ+BZTQF3LuFPHmc9EOFpA1+697vgx9BEngJ3YTC+i4DVa3bTZElspzY+JomuFyjuItmVpM55SlPBLu/Ih34g==",
-        "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.5]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.5]"
-        }
-      },
-      "OCCT.Wrapper.Rendering": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.5",
-        "contentHash": "/boyTF+E0ZCkn5fVh6WA/68+gdaDM1LPRhTjndB/s8Cu44zlJ1Foy+OhXessh1epgsUNfEzX+1Vn9Lj1yFsloA==",
-        "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.5]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.5]"
-        }
-      },
-      "OCCT.Wrapper.Visualization": {
-        "type": "Transitive",
-        "resolved": "8.0.1-preview.5",
-        "contentHash": "y87P4kayeDLz2tp784Du9X5uNBDLnxwINpkj9L7h+g6D0Ml40SZiKO3U4rs9zPCGulg8K0O798Xc1kdidE52RQ==",
-        "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.5]"
-        }
-      }
     }
   }
 }
