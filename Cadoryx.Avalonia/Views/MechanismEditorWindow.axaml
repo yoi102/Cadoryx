@@ -1,0 +1,183 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.MechanismEditorWindow"
+        x:DataType="vm:MechanismEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.Mechanism}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1000" Height="720" MinWidth="640" MinHeight="460">
+    <!--
+    Cadoryx.wpf/Views/MechanismEditorWindow.xaml. One tab per table (2026-12-01: the four tables were stacked in one scrolling column, too
+    short to read, their columns cut off, the joint's Delete under the degrees of freedom and Save mechanism among the relation buttons).
+    Each table has its own add and delete beside it; Save mechanism saves all of them and sits with Close. The WPF grids' combo-box columns
+    are template columns with a combo box here.
+    -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto">
+        <TabControl x:Name="MechanismTabs">
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.MechanismJoints}}">
+                <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" RowDefinitions="Auto,*,Auto,150">
+                    <DockPanel>
+                        <Button x:Name="RemoveJointButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveJointCommand}" Classes="EditorButton" />
+                        <Button x:Name="AddJointButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.MechanismAddJoint}}" Command="{Binding AddJointCommand}" Classes="EditorButton" />
+                        <ComboBox x:Name="MechanismInstancePicker" ItemsSource="{Binding Occurrences}" SelectedItem="{Binding SelectedOccurrence}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,8,4" />
+                    </DockPanel>
+                    <DataGrid x:Name="JointGrid" Grid.Row="1" ItemsSource="{Binding Joints}" SelectedItem="{Binding SelectedJoint}" AutoGenerateColumns="False"
+                              HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="140" />
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismKind}}" Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismJointViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).JointKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismCarrier}}" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismJointViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).Carriers}" SelectedItem="{Binding Carrier}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismOriginX}}" Binding="{Binding OriginX}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismOriginY}}" Binding="{Binding OriginY}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismOriginZ}}" Binding="{Binding OriginZ}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismAxisX}}" Binding="{Binding AxisX}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismAxisY}}" Binding="{Binding AxisY}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismAxisZ}}" Binding="{Binding AxisZ}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismPitch}}" Binding="{Binding Pitch}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismDirectionX}}" Binding="{Binding DirectionX}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismDirectionY}}" Binding="{Binding DirectionY}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismDirectionZ}}" Binding="{Binding DirectionZ}" Width="Auto" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="2" Text="{l:Tr {x:Static r:LangKeys.MechanismCoordinates}}" Margin="0,10,0,0" />
+                    <DataGrid x:Name="CoordinateGrid" Grid.Row="3" ItemsSource="{Binding SelectedJoint.Coordinates, FallbackValue={x:Null}}" AutoGenerateColumns="False" Margin="0,4,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Label, Mode=OneWay}" IsReadOnly="True" Width="2*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismMin}}" Binding="{Binding Min}" Width="*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismMax}}" Binding="{Binding Max}" Width="*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismUnit}}" Binding="{Binding Unit, Mode=OneWay}" IsReadOnly="True" Width="0.6*" />
+                            <DataGridCheckBoxColumn Header="{l:Tr {x:Static r:LangKeys.MechanismPassive}}" Binding="{Binding Passive}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.MechanismRelations}}">
+                <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" RowDefinitions="Auto,*">
+                    <WrapPanel>
+                        <Button x:Name="AddRelationButton" Content="{l:Tr {x:Static r:LangKeys.MechanismAddRelation}}" Command="{Binding AddRelationCommand}" Classes="EditorButton" />
+                        <Button x:Name="RemoveRelationButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveRelationCommand}" Classes="EditorButton" />
+                    </WrapPanel>
+                    <DataGrid x:Name="RelationGrid" Grid.Row="1" ItemsSource="{Binding Relations}" SelectedItem="{Binding SelectedRelation}" AutoGenerateColumns="False" Margin="0,4,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="1.5*" />
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismKind}}" Width="1.5*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismRelationViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).RelationKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismDriver}}" Width="1.5*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismRelationViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).Coordinates}" SelectedItem="{Binding Driver}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismFollower}}" Width="1.5*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismRelationViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).Coordinates}" SelectedItem="{Binding Follower}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismRatio}}" Binding="{Binding Ratio}" Width="*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismCam}}" Binding="{Binding Cam, UpdateSourceTrigger=LostFocus}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.MechanismLoops}}">
+                <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" RowDefinitions="Auto,*">
+                    <WrapPanel>
+                        <Button x:Name="AddLoopButton" Content="{l:Tr {x:Static r:LangKeys.MechanismAddLoop}}" Command="{Binding AddLoopCommand}" Classes="EditorButton" />
+                        <Button x:Name="RemoveLoopButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveLoopCommand}" Classes="EditorButton" />
+                    </WrapPanel>
+                    <DataGrid x:Name="LoopGrid" Grid.Row="1" ItemsSource="{Binding Loops}" SelectedItem="{Binding SelectedLoop}" AutoGenerateColumns="False" Margin="0,4,0,0"
+                              HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="120" />
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismKind}}" Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismLoopViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).LoopKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismLoopFirst}}" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismLoopViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).Occurrences}" SelectedItem="{Binding First}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismLoopSecond}}" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:MechanismLoopViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).Carriers}" SelectedItem="{Binding Second}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismOriginX}}" Binding="{Binding OriginX}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismOriginY}}" Binding="{Binding OriginY}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismOriginZ}}" Binding="{Binding OriginZ}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismAxisX}}" Binding="{Binding AxisX}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismAxisY}}" Binding="{Binding AxisY}" Width="Auto" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismAxisZ}}" Binding="{Binding AxisZ}" Width="Auto" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{l:Tr {x:Static r:LangKeys.MechanismStudy}}">
+                <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" RowDefinitions="Auto,*">
+                    <StackPanel>
+                        <ComboBox x:Name="StudyDriverPicker" ItemsSource="{Binding Coordinates}" SelectedItem="{Binding StudyDriver}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                        <UniformGrid Columns="3" Margin="0,0,0,4">
+                            <StackPanel Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MechanismFrom}}" /><TextBlock x:Name="StudyFromUnit" Text="{Binding StudyUnit, StringFormat=' ({0})'}" /></StackPanel>
+                                <NumericUpDown x:Name="StudyFromInput" Value="{Binding StudyFrom, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MechanismTo}}" /><TextBlock Text="{Binding StudyUnit, StringFormat=' ({0})'}" /></StackPanel>
+                                <NumericUpDown x:Name="StudyToInput" Value="{Binding StudyTo, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.MechanismSteps}}" />
+                                <NumericUpDown x:Name="StudyStepsInput" Value="{Binding StudySteps, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1" Maximum="10000" FormatString="0" ParsingNumberStyle="Integer" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <CheckBox x:Name="CheckCollisionsBox" Content="{l:Tr {x:Static r:LangKeys.MechanismCheckCollisions}}" IsChecked="{Binding CheckCollisions}" Margin="0,0,0,4" />
+                        <WrapPanel>
+                            <Button x:Name="RunStudyButton" Content="{l:Tr {x:Static r:LangKeys.MechanismRun}}" Command="{Binding RunStudyCommand}" Classes="EditorButton" />
+                            <Button x:Name="ApplyFrameButton" Content="{l:Tr {x:Static r:LangKeys.MechanismApplyPose}}" Command="{Binding ApplyFrameCommand}" IsEnabled="{Binding HasStudy}" Classes="EditorButton" />
+                        </WrapPanel>
+                        <Slider x:Name="FrameSlider" Minimum="0" Maximum="{Binding FrameCount}" Value="{Binding Frame}" IsSnapToTickEnabled="True" TickFrequency="1" IsEnabled="{Binding HasStudy}" Margin="0,4,0,4" />
+                    </StackPanel>
+                    <ListBox x:Name="CollisionList" Grid.Row="1" ItemsSource="{Binding Collisions}" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Right">
+            <Button x:Name="SaveMechanismButton" Content="{l:Tr {x:Static r:LangKeys.MechanismSave}}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}" Classes="EditorButton" />
+            <Button x:Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

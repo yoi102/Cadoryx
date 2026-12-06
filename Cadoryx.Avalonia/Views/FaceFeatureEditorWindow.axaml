@@ -1,0 +1,154 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.FaceFeatureEditorWindow"
+        x:DataType="vm:FaceFeatureEditorViewModel"
+        Title="{Binding Title}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1220" Height="820" MinWidth="960" MinHeight="650">
+    <!-- Cadoryx.wpf/Views/FaceFeatureEditorWindow.xaml: shell, draft, solid offset, push-pull, defeature and face moves on picked faces. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+        <Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,400">
+        <Border x:Name="ViewportContainer" Margin="0,0,14,0" />
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceSource}}" />
+                <ComboBox x:Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseSource}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <StackPanel IsVisible="{Binding IsOffset}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SolidOffsetDistance}}" />
+                        <NumericUpDown x:Name="OffsetDistanceInput" Value="{Binding OffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                        <CheckBox x:Name="HollowCheck" Content="{l:Tr {x:Static r:LangKeys.FaceHollow}}" IsChecked="{Binding Hollow}" Margin="0,0,0,6" />
+                        <CheckBox Content="{l:Tr {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,10" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsShell}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceThickness}}" />
+                        <NumericUpDown x:Name="ThicknessInput" Value="{Binding Thickness, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" Margin="0,4,0,8" />
+                        <CheckBox x:Name="OutwardCheck" Content="{l:Tr {x:Static r:LangKeys.FaceOutward}}" IsChecked="{Binding Outward}" Margin="0,0,0,6" />
+                        <CheckBox x:Name="SharpCornersCheck" Content="{l:Tr {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,6" />
+                        <CheckBox x:Name="PicksWallsCheck" Content="{l:Tr {x:Static r:LangKeys.FacePicksWalls}}" IsChecked="{Binding PicksWalls}" Margin="0,0,0,6" />
+                        <!-- The walls with their own thickness, only when picked faces get one. -->
+                        <StackPanel IsVisible="{Binding PicksWalls}">
+                            <ListBox x:Name="WallList" ItemsSource="{Binding Walls}" SelectedItem="{Binding SelectedWall}" Height="90" Margin="0,0,0,6">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WallThicknessViewModel">
+                                        <Grid ColumnDefinitions="*,130">
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                            <NumericUpDown Grid.Column="1" Value="{Binding Thickness, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveWallCommand}" Classes="EditorButton" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsPushPull}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceEditDistance}}" />
+                        <NumericUpDown x:Name="PushPullDistanceInput" Value="{Binding PushPullDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                        <TextBlock x:Name="PlanarNormalText" Text="{Binding PlanarNormalLabel}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsOffsetFaces}">
+                        <ComboBox x:Name="MoveKindChoice" ItemsSource="{Binding MoveKinds}" SelectedValue="{Binding MoveKind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,10" />
+                        <StackPanel IsVisible="{Binding IsMoveControlPoint}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceMoveControlPointIndex}}" />
+                            <NumericUpDown x:Name="ControlPointInput" Value="{Binding ControlPoint, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="999999" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
+                            <TextBlock x:Name="ControlPointPickHint" Text="{Binding ControlPointHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,4" />
+                            <TextBlock x:Name="ControlPointPosition" Text="{Binding ControlPointLabel}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsMoveTranslate}">
+                            <UniformGrid Columns="3" Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,6,0"><TextBlock Text="X (mm)" /><NumericUpDown x:Name="MoveXInput" Value="{Binding MoveX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,0"><TextBlock Text="Y (mm)" /><NumericUpDown x:Name="MoveYInput" Value="{Binding MoveY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,0"><TextBlock Text="Z (mm)" /><NumericUpDown x:Name="MoveZInput" Value="{Binding MoveZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsMoveRotate}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceMoveAxis}}" />
+                            <UniformGrid Columns="3" Margin="0,4,0,4">
+                                <StackPanel Margin="0,0,6,4"><TextBlock Text="X (mm)" /><NumericUpDown x:Name="TurnXInput" Value="{Binding TurnX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,4"><TextBlock Text="Y (mm)" /><NumericUpDown x:Name="TurnYInput" Value="{Binding TurnY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,4"><TextBlock Text="Z (mm)" /><NumericUpDown x:Name="TurnZInput" Value="{Binding TurnZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,4"><TextBlock Text="DX" /><NumericUpDown x:Name="AxisXInput" Value="{Binding AxisX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,4"><TextBlock Text="DY" /><NumericUpDown x:Name="AxisYInput" Value="{Binding AxisY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                                <StackPanel Margin="0,0,6,4"><TextBlock Text="DZ" /><NumericUpDown x:Name="AxisZInput" Value="{Binding AxisZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" /></StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceAngle}}" />
+                            <NumericUpDown x:Name="TurnDegreesInput" Value="{Binding TurnDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsMoveRadius}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.Radius}}" />
+                            <NumericUpDown x:Name="NewRadiusInput" Value="{Binding NewRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsMoveOffset}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceOffsetDistance}}" />
+                            <NumericUpDown x:Name="FaceOffsetDistanceInput" Value="{Binding FaceOffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding UsesFaceList}">
+                        <TextBlock Text="{Binding FaceListLabel}" />
+                        <ListBox x:Name="ClosingFaceList" ItemsSource="{Binding ClosingFaces}" SelectedItem="{Binding SelectedClosingFace}" DisplayMemberBinding="{Binding FullTopologyIndex}" Height="130" Margin="0,4,0,8" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsDraft}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.FacePrograms}}" />
+                        <ListBox x:Name="ProgramList" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" DisplayMemberBinding="{Binding Label}" Height="105" Margin="0,4,0,8" />
+                        <Button x:Name="ReplaceFaceButton" Content="{l:Tr {x:Static r:LangKeys.FaceReplace}}" Command="{Binding ReplaceFaceCommand}" Classes="EditorButton" />
+                        <!-- The chosen draft's values; nothing while none is chosen. -->
+                        <Panel IsVisible="{Binding SelectedProgram, Converter={x:Static cv:IsSetConverter.Set}}">
+                            <StackPanel DataContext="{Binding SelectedProgram}" x:DataType="vm:DraftProgramViewModel">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceAngle}}" />
+                                <NumericUpDown x:Name="AngleInput" FormatString="0.#####" Value="{Binding AngleDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-89.99" Maximum="89.99" Margin="0,4,0,8" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FacePull}}" />
+                                <UniformGrid Columns="3" Margin="0,4,0,8">
+                                    <StackPanel Margin="0,0,6,0"><TextBlock Text="X" /><NumericUpDown x:Name="PullXInput" Value="{Binding PullX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                    <StackPanel Margin="0,0,6,0"><TextBlock Text="Y" /><NumericUpDown x:Name="PullYInput" Value="{Binding PullY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                    <StackPanel Margin="0,0,6,0"><TextBlock Text="Z" /><NumericUpDown x:Name="PullZInput" Value="{Binding PullZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FacePropagation}}" />
+                                <ComboBox x:Name="PropagationPicker" ItemsSource="{Binding $parent[Window].((vm:FaceFeatureEditorViewModel)DataContext).Propagations}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Propagation}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceNeutral}}" TextWrapping="Wrap" />
+                                <StackPanel IsEnabled="{Binding CanSetNeutral}">
+                                    <UniformGrid Columns="3" Margin="0,4,0,4">
+                                        <StackPanel Margin="0,0,6,0"><TextBlock Text="X (mm)" /><NumericUpDown x:Name="NeutralXInput" Value="{Binding Neutral.X, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,6,0"><TextBlock Text="Y (mm)" /><NumericUpDown x:Name="NeutralYInput" Value="{Binding Neutral.Y, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,6,0"><TextBlock Text="Z (mm)" /><NumericUpDown x:Name="NeutralZInput" Value="{Binding Neutral.Z, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                    </UniformGrid>
+                                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                                        <StackPanel Margin="0,0,6,0"><TextBlock Text="RX (°)" /><NumericUpDown x:Name="NeutralRxInput" Value="{Binding Neutral.Rx, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,6,0"><TextBlock Text="RY (°)" /><NumericUpDown x:Name="NeutralRyInput" Value="{Binding Neutral.Ry, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                        <StackPanel Margin="0,0,6,0"><TextBlock Text="RZ (°)" /><NumericUpDown x:Name="NeutralRzInput" Value="{Binding Neutral.Rz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Panel>
+                        <TextBlock Text="{Binding NeutralDatumLabel}" Margin="0,4,0,0" />
+                        <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                        <WrapPanel>
+                            <Button x:Name="LinkDatumButton" Content="{l:Tr {x:Static r:LangKeys.FaceLinkDatum}}" Command="{Binding LinkDatumCommand}" Classes="EditorButton" />
+                            <Button x:Name="DetachDatumButton" Content="{l:Tr {x:Static r:LangKeys.FaceDetachDatum}}" Command="{Binding DetachDatumCommand}" Classes="EditorButton" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <WrapPanel>
+                        <WrapPanel IsVisible="{Binding UsesFaces}">
+                            <Button x:Name="RemoveFaceButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveFaceCommand}" Classes="EditorButton" />
+                            <Button x:Name="ClearFacesButton" Content="{l:Tr {x:Static r:LangKeys.FaceClear}}" Command="{Binding ClearFacesCommand}" Classes="EditorButton" />
+                        </WrapPanel>
+                        <Button x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Classes="EditorButton" />
+                    </WrapPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,8" />
+        <WrapPanel Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Right">
+            <Button x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Classes="EditorButton" />
+            <Button x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Classes="EditorButton" />
+            <Button x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

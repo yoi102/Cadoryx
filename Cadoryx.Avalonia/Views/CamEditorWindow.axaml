@@ -1,0 +1,211 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:eb="using:Cadoryx.Ava.Views.EditorsB"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.CamEditorWindow"
+        x:DataType="vm:CamEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.Cam}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1240" Height="860" MinWidth="760" MinHeight="460">
+    <!-- Cadoryx.wpf/Views/CamEditorWindow.xaml: setups, tools and operations of 2.5-axis machining, their paths and the G-code. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+        <!-- Each number box names its own value (2026-12-01: rows of three or four boxes under one sentence). -->
+        <Style Selector="TextBlock.FieldCaption"><Setter Property="FontSize" Value="11" /><Setter Property="Opacity" Value="0.7" /><Setter Property="Margin" Value="0,2,6,0" /></Style>
+        <Style Selector="NumericUpDown.EditorNumber"><Setter Property="Margin" Value="0,2,6,2" /><Setter Property="ShowButtonSpinner" Value="False" /><Setter Property="MinWidth" Value="60" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto">
+        <!-- Shares of the width with a least width each, so that at the least window width every column keeps room for its controls. -->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="32*" MinWidth="230" /><ColumnDefinition Width="12" /><ColumnDefinition Width="47*" MinWidth="230" /><ColumnDefinition Width="12" /><ColumnDefinition Width="40*" MinWidth="200" />
+        </Grid.ColumnDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamSetups}}" FontWeight="SemiBold" />
+                <ComboBox x:Name="SetupPicker" ItemsSource="{Binding Setups}" SelectedItem="{Binding SelectedSetup}" DisplayMemberBinding="{Binding Name}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                <WrapPanel>
+                    <Button x:Name="AddSetupButton" Content="{l:Tr {x:Static r:LangKeys.CamAddSetup}}" Command="{Binding AddSetupCommand}" Classes="EditorButton" />
+                    <Button x:Name="RemoveSetupButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveSetupCommand}" Classes="EditorButton" />
+                </WrapPanel>
+                <TextBlock x:Name="CamEmptyHint" Text="{l:Tr {x:Static r:LangKeys.CamEmptyHint}}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" IsVisible="{Binding !HasSetup}" />
+                <StackPanel IsEnabled="{Binding HasSetup}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                    <TextBox x:Name="SetupNameInput" Text="{Binding SelectedSetup.Name, FallbackValue=''}" Margin="0,2,0,4" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamBody}}" />
+                    <ComboBox x:Name="BodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedSetup.Body}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOrigin}}" TextWrapping="Wrap" />
+                    <UniformGrid Columns="3">
+                        <StackPanel><TextBlock Text="X" Classes="FieldCaption" /><NumericUpDown x:Name="OriginXInput" Value="{Binding SelectedSetup.OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="Y" Classes="FieldCaption" /><NumericUpDown x:Name="OriginYInput" Value="{Binding SelectedSetup.OriginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="Z" Classes="FieldCaption" /><NumericUpDown x:Name="OriginZInput" Value="{Binding SelectedSetup.OriginZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" Classes="EditorNumber" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamAngles}}" TextWrapping="Wrap" />
+                    <UniformGrid Columns="3">
+                        <StackPanel><TextBlock Text="RX" Classes="FieldCaption" /><NumericUpDown x:Name="AngleXInput" Value="{Binding SelectedSetup.AngleX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="RY" Classes="FieldCaption" /><NumericUpDown x:Name="AngleYInput" Value="{Binding SelectedSetup.AngleY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="RZ" Classes="FieldCaption" /><NumericUpDown x:Name="AngleZInput" Value="{Binding SelectedSetup.AngleZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Classes="EditorNumber" /></StackPanel>
+                    </UniformGrid>
+                    <WrapPanel>
+                        <Button x:Name="OriginCentreButton" Content="{l:Tr {x:Static r:LangKeys.CamOriginTopCentre}}" Command="{Binding PlaceOriginCommand}" CommandParameter="Centre" Classes="EditorButton" />
+                        <Button x:Name="OriginCornerButton" Content="{l:Tr {x:Static r:LangKeys.CamOriginTopCorner}}" Command="{Binding PlaceOriginCommand}" CommandParameter="Corner" Classes="EditorButton" />
+                    </WrapPanel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStockMargins}}" TextWrapping="Wrap" />
+                    <UniformGrid Columns="4">
+                        <StackPanel><TextBlock Text="X" Classes="FieldCaption" /><NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="Y" Classes="FieldCaption" /><NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamMarginTopShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamMarginBottomShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamHeights}}" TextWrapping="Wrap" />
+                    <UniformGrid Columns="3">
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamSafeHeightShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="SafeHeightInput" Value="{Binding SelectedSetup.SafeHeight, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamRetractShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="RetractHeightInput" Value="{Binding SelectedSetup.RetractHeight, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamRapidShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="RapidRateInput" Value="{Binding SelectedSetup.RapidRate, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Classes="EditorNumber" /></StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamTools}}" FontWeight="SemiBold" Margin="0,8,0,0" />
+                <!-- The tool buttons above the table: below it they were cut off at the bottom of the column at the usual window size. -->
+                <WrapPanel>
+                    <Button x:Name="AddMillButton" Content="{l:Tr {x:Static r:LangKeys.CamAddMill}}" Command="{Binding AddMillCommand}" Classes="EditorButton" />
+                    <Button x:Name="AddDrillToolButton" Content="{l:Tr {x:Static r:LangKeys.CamAddDrillTool}}" Command="{Binding AddDrillToolCommand}" Classes="EditorButton" />
+                    <Button x:Name="RemoveToolButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveToolCommand}" Classes="EditorButton" />
+                </WrapPanel>
+                <DataGrid x:Name="ToolGrid" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" AutoGenerateColumns="False" Height="170" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamToolNumber}}" Binding="{Binding Number}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" MinWidth="80" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamKind}}" Binding="{Binding KindLabel, Mode=OneWay}" IsReadOnly="True" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamDiameter}}" Binding="{Binding Diameter}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamFluteLength}}" Binding="{Binding FluteLength}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamTipAngle}}" Binding="{Binding TipAngle}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamSpindle}}" Binding="{Binding Spindle}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamFeed}}" Binding="{Binding Feed}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamPlungeFeed}}" Binding="{Binding PlungeFeed}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOperations}}" FontWeight="SemiBold" />
+                <DataGrid x:Name="OperationGrid" ItemsSource="{Binding SelectedSetup.Operations, FallbackValue={x:Null}}" SelectedItem="{Binding SelectedOperation}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="170" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="{l:Tr {x:Static r:LangKeys.CamEnabled}}" Binding="{Binding IsEnabled}" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="2*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamKind}}" Binding="{Binding KindLabel, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamTool}}" Binding="{Binding Tool.Label, Mode=OneWay, FallbackValue=''}" IsReadOnly="True" Width="1.5*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamState}}" Binding="{Binding StateLabel, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel IsEnabled="{Binding HasSetup}">
+                    <Button x:Name="AddContourButton" Content="{l:Tr {x:Static r:LangKeys.CamAddContour}}" Command="{Binding AddContourCommand}" Classes="EditorButton" />
+                    <Button x:Name="AddPocketButton" Content="{l:Tr {x:Static r:LangKeys.CamAddPocket}}" Command="{Binding AddPocketCommand}" Classes="EditorButton" />
+                    <Button x:Name="AddDrillingButton" Content="{l:Tr {x:Static r:LangKeys.CamAddDrilling}}" Command="{Binding AddDrillingCommand}" Classes="EditorButton" />
+                    <Button x:Name="MoveUpButton" Content="{l:Tr {x:Static r:LangKeys.CamMoveUp}}" Command="{Binding MoveUpCommand}" Classes="EditorButton" />
+                    <Button x:Name="RemoveOperationButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveOperationCommand}" Classes="EditorButton" />
+                </WrapPanel>
+                <StackPanel IsVisible="{Binding HasOperation}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamTool}}" />
+                    <ComboBox x:Name="ToolPicker" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedOperation.Tool}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                    <StackPanel IsVisible="{Binding SelectedOperation.IsMilling, FallbackValue=False}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamGeometry}}" />
+                        <ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding SelectedOperation.IsDrilling, FallbackValue=False}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamHoles}}" />
+                        <ListBox x:Name="HoleList" ItemsSource="{Binding Holes}" Height="130" Margin="0,2,0,4">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CamHoleChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button x:Name="MatchingHolesButton" HorizontalAlignment="Left" Content="{l:Tr {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Classes="EditorButton" />
+                        <CheckBox x:Name="TipAtBottomBox" Content="{l:Tr {x:Static r:LangKeys.CamTipAtBottom}}" IsChecked="{Binding SelectedOperation.TipAtBottom}" Margin="0,2,0,4" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding SelectedOperation.IsContour, FallbackValue=False}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamSide}}" />
+                        <ComboBox x:Name="SidePicker" ItemsSource="{Binding Sides}" SelectedValue="{Binding SelectedOperation.Side}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                        <CheckBox x:Name="InnerBoundariesBox" Content="{l:Tr {x:Static r:LangKeys.CamInnerBoundaries}}" IsChecked="{Binding SelectedOperation.InnerBoundaries}" Margin="0,2,0,4" />
+                    </StackPanel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamTop}}" TextWrapping="Wrap" />
+                    <UniformGrid Columns="2">
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamReferenceShort}}" Classes="FieldCaption" /><ComboBox x:Name="TopKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Top.Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOffsetShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="TopOffsetInput" Value="{Binding SelectedOperation.Top.Offset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" Classes="EditorNumber" /></StackPanel>
+                    </UniformGrid>
+                    <ComboBox x:Name="TopFacePicker" ItemsSource="{Binding HeightFaces}" SelectedItem="{Binding SelectedOperation.Top.Face}" DisplayMemberBinding="{Binding Label}" IsVisible="{Binding SelectedOperation.Top.NeedsFace, FallbackValue=False}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamBottom}}" TextWrapping="Wrap" />
+                    <UniformGrid Columns="2">
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamReferenceShort}}" Classes="FieldCaption" /><ComboBox x:Name="BottomKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Bottom.Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOffsetShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="BottomOffsetInput" Value="{Binding SelectedOperation.Bottom.Offset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" Classes="EditorNumber" /></StackPanel>
+                    </UniformGrid>
+                    <ComboBox x:Name="BottomFacePicker" ItemsSource="{Binding HeightFaces}" SelectedItem="{Binding SelectedOperation.Bottom.Face}" DisplayMemberBinding="{Binding Label}" IsVisible="{Binding SelectedOperation.Bottom.NeedsFace, FallbackValue=False}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                    <!-- Only what the kind of operation uses: a contour has no step over, a drill pecks instead of stepping down. -->
+                    <TextBlock x:Name="StepsLabel" Text="{l:Tr {x:Static r:LangKeys.CamSteps}}" TextWrapping="Wrap" IsVisible="{Binding SelectedOperation.IsPocket, FallbackValue=False}" />
+                    <TextBlock x:Name="StepDownLabel" Text="{l:Tr {x:Static r:LangKeys.CamStepDown}}" TextWrapping="Wrap" IsVisible="{Binding SelectedOperation.IsContour, FallbackValue=False}" />
+                    <TextBlock x:Name="PeckDepthLabel" Text="{l:Tr {x:Static r:LangKeys.CamPeckDepth}}" TextWrapping="Wrap" IsVisible="{Binding SelectedOperation.IsDrilling, FallbackValue=False}" />
+                    <UniformGrid Columns="2">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStepDownShort}}" Classes="FieldCaption" IsVisible="{Binding SelectedOperation.IsPocket, FallbackValue=False}" />
+                            <NumericUpDown x:Name="StepDownInput" Value="{Binding SelectedOperation.StepDown, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1000" Classes="EditorNumber" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding SelectedOperation.IsPocket, FallbackValue=False}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStepOverShort}}" Classes="FieldCaption" />
+                            <NumericUpDown x:Name="StepOverInput" Value="{Binding SelectedOperation.StepOver, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000" Classes="EditorNumber" />
+                        </StackPanel>
+                    </UniformGrid>
+                    <StackPanel IsVisible="{Binding SelectedOperation.IsMilling, FallbackValue=False}">
+                        <CheckBox x:Name="ClimbBox" Content="{l:Tr {x:Static r:LangKeys.CamClimb}}" IsChecked="{Binding SelectedOperation.Climb}" Margin="0,2,0,4" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStock}}" TextWrapping="Wrap" />
+                        <UniformGrid Columns="2">
+                            <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStockSideShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="StockSideInput" Value="{Binding SelectedOperation.StockSide, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100" Classes="EditorNumber" /></StackPanel>
+                            <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStockFloorShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="StockFloorInput" Value="{Binding SelectedOperation.StockFloor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100" Classes="EditorNumber" /></StackPanel>
+                        </UniformGrid>
+                        <TextBlock x:Name="EntryRampLabel" Text="{l:Tr {x:Static r:LangKeys.CamEntryRamp}}" TextWrapping="Wrap" IsVisible="{Binding SelectedOperation.UsesRamp, FallbackValue=False}" />
+                        <TextBlock x:Name="EntryLabel" Text="{l:Tr {x:Static r:LangKeys.CamEntry}}" TextWrapping="Wrap" IsVisible="{Binding !SelectedOperation.UsesRamp, FallbackValue=True}" />
+                        <UniformGrid Columns="2">
+                            <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamEntryShort}}" Classes="FieldCaption" /><ComboBox x:Name="EntryPicker" ItemsSource="{Binding Entries}" SelectedValue="{Binding SelectedOperation.Entry}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
+                            <StackPanel IsVisible="{Binding SelectedOperation.UsesRamp, FallbackValue=False}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamRampShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="RampAngleInput" Value="{Binding SelectedOperation.RampAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="45" Classes="EditorNumber" /></StackPanel>
+                        </UniformGrid>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamChordTolerance}}" TextWrapping="Wrap" />
+                        <NumericUpDown x:Name="ChordToleranceInput" Value="{Binding SelectedOperation.ChordTolerance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0005" Maximum="1" Classes="EditorNumber" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Column="4" RowDefinitions="Auto,Auto,Auto,*">
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamPreview}}" FontWeight="SemiBold" />
+            <Border Grid.Row="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" Margin="0,4,0,8">
+                <Viewbox Stretch="Uniform">
+                    <Canvas x:Name="PreviewCanvas" Width="560" Height="400" ClipToBounds="True">
+                        <Path x:Name="StockPath" Data="{Binding StockData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="Gray" StrokeThickness="1" StrokeDashArray="6,3" />
+                        <Path x:Name="RapidPath" Data="{Binding RapidData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="Gray" StrokeThickness="0.8" StrokeDashArray="3,3" />
+                        <Path x:Name="BoundaryPath" Data="{Binding BoundaryData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}" StrokeThickness="1.6" />
+                        <Path x:Name="CutPath" Data="{Binding CutData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="#FF1E88E5" StrokeThickness="1" />
+                        <Path x:Name="PlungePath" Data="{Binding PlungeData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="#FFEF6C00" StrokeThickness="1.2" />
+                    </Canvas>
+                </Viewbox>
+            </Border>
+            <TextBlock Grid.Row="2" Text="{l:Tr {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold" />
+            <ListBox x:Name="MessageList" Grid.Row="3" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CamMessage"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="0,8,0,4">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamNotVerified}}" TextWrapping="Wrap" Opacity="0.75" />
+        </StackPanel>
+        <WrapPanel Grid.Row="2" Grid.ColumnSpan="5" HorizontalAlignment="Right">
+            <WrapPanel IsEnabled="{Binding CanEdit}">
+                <Button x:Name="SaveCamButton" Content="{l:Tr {x:Static r:LangKeys.CamSave}}" Command="{Binding SaveCommand}" Classes="EditorButton" />
+                <Button x:Name="UpdateReferencesButton" Content="{l:Tr {x:Static r:LangKeys.CamUpdateReferences}}" Command="{Binding UpdateReferencesCommand}" IsEnabled="{Binding HasSetup}" Classes="EditorButton" />
+                <Button x:Name="GenerateButton" Content="{l:Tr {x:Static r:LangKeys.CamGenerate}}" Command="{Binding GenerateCommand}" IsEnabled="{Binding HasOperation}" Classes="EditorButton" />
+                <Button x:Name="GenerateAllButton" Content="{l:Tr {x:Static r:LangKeys.CamGenerateAll}}" Command="{Binding GenerateAllCommand}" IsEnabled="{Binding HasSetup}" Classes="EditorButton" />
+                <Button x:Name="ExportButton" Content="{l:Tr {x:Static r:LangKeys.CamExport}}" Command="{Binding ExportCommand}" IsEnabled="{Binding HasSetup}" Classes="EditorButton" />
+            </WrapPanel>
+            <Button x:Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

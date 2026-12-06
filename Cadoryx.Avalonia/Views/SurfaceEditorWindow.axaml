@@ -1,0 +1,94 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.SurfaceEditorWindow"
+        x:DataType="vm:SurfaceEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.RibbonSurfaces}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1100" Height="720" MinWidth="860" MinHeight="520">
+    <!-- Cadoryx.wpf/Views/SurfaceEditorWindow.xaml: sew, trim, replace a face, extend, fill, unfold and deform surfaces. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto" ColumnDefinitions="*,420">
+        <!-- The chosen body alone: its faces, free boundary edges or control points are picked here and become the numbers below. -->
+        <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0" />
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Operation}" HorizontalAlignment="Stretch" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                <TextBox x:Name="SurfaceNameInput" Text="{Binding ObjectName}" Margin="0,4,0,10" />
+                <StackPanel IsVisible="{Binding IsSew}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceBodies}}" />
+                    <ListBox x:Name="SewBodyList" ItemsSource="{Binding Bodies}" Height="150" Margin="0,4,0,8">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SurfaceBodyChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" /></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <CheckBox x:Name="MakeSolidCheck" Content="{l:Tr {x:Static r:LangKeys.SurfaceMakeSolid}}" IsChecked="{Binding MakeSolid}" Margin="0,0,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding UsesSingleBody}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceBody}}" />
+                    <ComboBox x:Name="SurfaceBodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedBody}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding UsesTool}">
+                    <TextBlock x:Name="SurfaceToolLabel" Text="{Binding ToolLabel}" />
+                    <ComboBox x:Name="SurfaceToolPicker" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedTool}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <CheckBox x:Name="KeepInsideCheck" Content="{l:Tr {x:Static r:LangKeys.SurfaceKeepInside}}" IsChecked="{Binding KeepInside}" IsVisible="{Binding IsTrim}" Margin="0,0,0,8" />
+                    <StackPanel IsVisible="{Binding IsReplaceFace}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceReplaceFaceIndex}}" />
+                        <NumericUpDown x:Name="ReplaceFaceIndexInput" Value="{Binding ReplaceFaceIndex, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1" Maximum="4095" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
+                        <TextBlock x:Name="ReplaceFacePickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding UsesTolerance}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceTolerance}}" />
+                    <NumericUpDown x:Name="SurfaceToleranceInput" Value="{Binding Tolerance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.000001" Maximum="10" FormatString="0.######" Increment="0.001" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsExtend}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceExtendLength}}" />
+                    <NumericUpDown x:Name="ExtendLengthInput" Value="{Binding ExtendLength, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="100000" Margin="0,4,0,8" />
+                    <CheckBox x:Name="ExtendFreeBoundaryCheck" Content="{l:Tr {x:Static r:LangKeys.SurfaceExtendFreeBoundary}}" IsChecked="{Binding ExtendFreeBoundary}" Margin="0,0,0,6" />
+                    <UniformGrid Columns="4" Margin="0,0,0,8" IsEnabled="{Binding CanChooseExtendSides}">
+                        <CheckBox Content="U−" IsChecked="{Binding ExtendUMin}" /><CheckBox Content="U+" IsChecked="{Binding ExtendUMax}" />
+                        <CheckBox Content="V−" IsChecked="{Binding ExtendVMin}" /><CheckBox Content="V+" IsChecked="{Binding ExtendVMax}" />
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsFill}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceBoundaryIndex}}" />
+                    <NumericUpDown x:Name="BoundaryIndexInput" Value="{Binding BoundaryIndex, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1023" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
+                    <TextBlock x:Name="BoundaryPickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceContinuity}}" />
+                    <ComboBox x:Name="FillContinuityPicker" ItemsSource="{Binding Continuities}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding FillContinuity}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsUnfold}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalKFactor}}" />
+                    <NumericUpDown x:Name="UnfoldKFactorInput" Value="{Binding UnfoldKFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" Margin="0,4,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalFixedFace}}" />
+                    <NumericUpDown x:Name="UnfoldFixedFaceInput" Value="{Binding UnfoldFixedFace, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1023" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
+                    <TextBlock x:Name="FixedFacePickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsDeform}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceDeformPole}}" />
+                    <NumericUpDown x:Name="DeformPoleInput" Value="{Binding DeformPole, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1048575" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
+                    <TextBlock x:Name="ControlPointPickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,4" />
+                    <TextBlock x:Name="ControlPointPosition" Text="{Binding ControlPointLabel}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceDeformDistance}}" />
+                    <NumericUpDown x:Name="DeformDistanceInput" Value="{Binding DeformDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.###" Margin="0,4,0,8" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBox x:Name="SurfaceReport" Grid.Row="1" Grid.Column="1" Text="{Binding Report, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="60" Margin="0,8,0,0" />
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Right">
+            <Button x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Classes="EditorButton" />
+            <Button x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Classes="EditorButton" />
+            <Button x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Classes="EditorButton" />
+            <Button x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>
