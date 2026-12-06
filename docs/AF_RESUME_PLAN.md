@@ -1328,3 +1328,17 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 没有测试的：基准窗口没有在真实窗口里按 Enter（它和参数窗口共用同一段 `DialogKeys` 代码，标记按钮只核对了 XAML）。
 
 验证（Debug，各 0 警告 0 错误）：单元 1311（`final-unit-3.log`）、UI 487（`final-ui-3.log`）、窗口全量 166（`final-window-7.log`，10 分 33 秒，跑的同时后台在跑集成）全过。集成只跑了基准和编辑器相关的类（`Cadoryx.Tests.Datums.*`、`EditorUsabilityTests`、`GuidedOccurrencePolicyTests` 等 99 项，加上新增一项后 `ExtendedDatumEditorTests` 5 项），全过。分批全量集成跑的是上一节的提交 `f719f2c9`，不含这一节；Release 构建没有在这一节上重做。
+
+### 9.31 2026-12-06 扫掠/放样窗口：截面和路径之外的选项收进一节（9.28“留到下一轮”里的一条）
+
+扫掠只要“截面 + 路径”，放样只要“站位 + 轮廓”，窗口里却一直摊开着后面的全部选项：扫掠约四十个控件（转角、朝向、末端缩放、扭转、引导线、支撑的类型/半径/半角/坐标/实体/面、附加截面），放样十几个（直纹、间距、起止点、连续性、切向、引导线）。
+
+- 这些选项各收进一节“更多选项（…）”，标题里写着里面有什么。新建扫掠或放样时这一节是收起的；编辑已有的特征时是展开的（它可能用了其中任何一项，收起来会让人以为没有）。
+- 截面、路径、路径曲线列表、站位、轮廓通道、分配按钮都在外面，没有动。
+- 右侧 420 px 的视口没有动：它只在支撑选“复制面”时有用，但它是一个原生窗口，按选项显示/隐藏它要改拾取那一套，这一轮没有做。三组 X Y Z RX RY RZ 也没有再折叠（截面和路径的两组在外面，支撑的一组在“更多选项”里）。
+
+测试：UI `SimplerFlowsXamlTests.TheSweepsAndTheLoftsFurtherOptionsAreASectionThatStartsClosed`（哪些控件在“更多选项”里、哪些在外面、标题、窗口代码按“是否新建”决定展开）。真实窗口里只跑了原有的 `Guided`（打开关闭）和 `TheFaceASweepSupportCopiesIsPickedInTheGuidedWindow`（支撑面在收起的一节里，点选和下拉仍然对应），没有新写点开这一节的窗口测试。新建时的截图在 `shots-20261206-after/guided-sweep.png`。
+
+**顺带发现、没有修的一处测试顺序依赖**（和这一节的改动无关，12-05 的构建上同样出现）：`EditorWindowTests.Guided` 之后紧接着跑 `TheMainWindowReportsNoBindingErrorInAnyOfItsStates`，后者在 `BindingErrorWindowTests.cs:60` 找不到可见的三维视口而失败；单独跑、或按全量的顺序跑都通过。只用 `--filter` 挑这两项一起跑时才会碰到。原因没有查（猜测是编辑窗口的视口先于主窗口的视口创建并关闭后留下的状态，没有证实）。
+
+验证（Debug，各 0 警告 0 错误）：UI 488（`final-ui-4.log`）、窗口全量 166（`final-window-8.log`，8 分 50 秒）全过。这一节只改了 XAML、窗口代码一行和两条文字，单元测试和集成测试没有重跑；Release 构建没有重做。

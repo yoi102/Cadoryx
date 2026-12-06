@@ -5924,5 +5924,7 @@ namespace Cadoryx.Lang.Strings {
         public static string AssemblyMatePickSecond => ResourceManager.GetString("AssemblyMatePickSecond", resourceCulture)!;
         public static string AssemblyMoreRelations => ResourceManager.GetString("AssemblyMoreRelations", resourceCulture)!;
         public static string InstanceEnterHint => ResourceManager.GetString("InstanceEnterHint", resourceCulture)!;
+        public static string GuidedSweepAdvanced => ResourceManager.GetString("GuidedSweepAdvanced", resourceCulture)!;
+        public static string GuidedLoftAdvanced => ResourceManager.GetString("GuidedLoftAdvanced", resourceCulture)!;
     }
 }

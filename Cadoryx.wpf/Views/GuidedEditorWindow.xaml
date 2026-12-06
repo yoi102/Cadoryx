@@ -82,6 +82,11 @@
      <Button x:Name="DetachPathButton" Content="{I18N {x:Static r:LangKeys.GuidedDetach}}" Command="{Binding DetachPathCommand}" Style="{StaticResource EditorButton}" HorizontalAlignment="Left"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedPathPlacement}}" Margin="0,4,0,4"/>
      <ContentControl x:Name="PathFrameEditor" Content="{Binding PathFrame}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding CanSetPathFrame}"/>
+     <!-- 2026-12-06: a sweep is a section and a path. What comes after them stood open under them, some forty controls
+          (the corners, a scale and a twist along the path, a guide, a support with its frame and face, further sections).
+          Closed for a new sweep; open for one that is edited, which may use any of it. -->
+     <Expander x:Name="SweepAdvanced" Header="{I18N {x:Static r:LangKeys.GuidedSweepAdvanced}}" Margin="0,6,0,8">
+     <StackPanel Margin="0,4,0,0">
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedCorner}}" Margin="0,4,0,0"/>
      <ComboBox x:Name="CornerPicker" ItemsSource="{Binding Corners}" SelectedValue="{Binding Corner}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,10"/>
      <UniformGrid Columns="3">
@@ -117,6 +122,8 @@
        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap"/><mah:NumericUpDown Grid.Column="1" Value="{Binding AfterEdge,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="255" Interval="1"/>
       </Grid></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
+     </StackPanel>
+     </Expander>
     </StackPanel>
     <StackPanel x:Name="LoftPanel">
      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsLoft}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
@@ -145,6 +152,9 @@
       <Button x:Name="DetachStationButton" Content="{I18N {x:Static r:LangKeys.GuidedDetach}}" Command="{Binding DetachStationCommand}" Style="{StaticResource EditorButton}"/>
      </WrapPanel>
      <ContentControl x:Name="StationFrameEditor" Content="{Binding SelectedStation.Frame}" ContentTemplate="{StaticResource FrameTemplate}" IsEnabled="{Binding SelectedStation.CanSetFrame}"/>
+     <!-- 2026-12-06: a loft is its stations and their outlines; the rest is closed for a new loft, as in the sweep. -->
+     <Expander x:Name="LoftAdvanced" Header="{I18N {x:Static r:LangKeys.GuidedLoftAdvanced}}" Margin="0,6,0,8">
+     <StackPanel Margin="0,4,0,0">
      <CheckBox x:Name="RuledCheckBox" Content="{I18N {x:Static r:LangKeys.GuidedRuled}}" IsChecked="{Binding Ruled}" Margin="0,8,0,8"/>
      <TextBlock Text="{I18N {x:Static r:LangKeys.GuidedSpacing}}"/><ComboBox x:Name="SpacingPicker" ItemsSource="{Binding Spacings}" SelectedValue="{Binding Spacing}" SelectedValuePath="Value" DisplayMemberPath="Label" Margin="0,4,0,8"/>
      <CheckBox x:Name="StartPointCheck" Content="{I18N {x:Static r:LangKeys.GuidedStartPoint}}" IsChecked="{Binding HasStartPoint}" Margin="0,0,0,4"/>
@@ -161,6 +171,8 @@
      <WrapPanel><Button x:Name="AddLoftGuideButton" Content="{I18N {x:Static r:LangKeys.GuidedAddLoftGuide}}" Command="{Binding AddLoftGuideCommand}" Style="{StaticResource EditorButton}"/>
       <Button x:Name="RemoveLoftGuideButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveLoftGuideCommand}" Style="{StaticResource EditorButton}"/></WrapPanel>
      <ListBox x:Name="LoftGuidesList" ItemsSource="{Binding LoftGuides}" SelectedItem="{Binding SelectedLoftGuide}" DisplayMemberPath="Label" Height="80" Margin="0,0,0,8"/>
+     </StackPanel>
+     </Expander>
     </StackPanel>
    </StackPanel>
   </ScrollViewer>

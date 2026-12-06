@@ -5789,4 +5789,6 @@
   <data name="AssemblyMatePickSecond" xml:space="preserve"><value>再点选要移动的零件上的面或边。</value></data>
   <data name="AssemblyMoreRelations" xml:space="preserve"><value>其它关系（逐步添加）</value></data>
   <data name="InstanceEnterHint" xml:space="preserve"><value>在输入框里按 Enter 生效，Ctrl+Z 撤销。</value></data>
+  <data name="GuidedSweepAdvanced" xml:space="preserve"><value>更多选项（转角、末端缩放、扭转、引导线、支撑、附加截面）</value></data>
+  <data name="GuidedLoftAdvanced" xml:space="preserve"><value>更多选项（直纹、间距、起止点、切向、引导线）</value></data>
 </root>

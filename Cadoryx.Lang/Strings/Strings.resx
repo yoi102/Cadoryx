@@ -5811,4 +5811,6 @@
   <data name="AssemblyMatePickSecond" xml:space="preserve"><value>Now click the face or edge of the part that moves.</value></data>
   <data name="AssemblyMoreRelations" xml:space="preserve"><value>Other relations, step by step</value></data>
   <data name="InstanceEnterHint" xml:space="preserve"><value>Enter in a field applies it; Ctrl+Z takes it back.</value></data>
+  <data name="GuidedSweepAdvanced" xml:space="preserve"><value>More options (corners, end scale, twist, guide, support, more sections)</value></data>
+  <data name="GuidedLoftAdvanced" xml:space="preserve"><value>More options (ruled, spacing, end points, tangents, guides)</value></data>
 </root>

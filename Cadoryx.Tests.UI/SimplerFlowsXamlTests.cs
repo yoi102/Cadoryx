@@ -205,6 +205,30 @@ public sealed class SimplerFlowsXamlTests
         }
     }
 
+    /// <summary>
+    /// 2026-12-06: a sweep is a section and a path, a loft its stations and their outlines. What comes after them (some forty
+    /// controls in the sweep) stood open under them; it is in a section that is closed for a new sweep or loft and open for one
+    /// that is edited.
+    /// </summary>
+    [Fact]
+    public void TheSweepsAndTheLoftsFurtherOptionsAreASectionThatStartsClosed()
+    {
+        var view=View("GuidedEditorWindow.xaml");
+        bool In(string expander,string name)=>Named(view,name).Ancestors(Presentation+"Expander").Any(e=>(string?)e.Attribute(Xaml+"Name")==expander);
+        foreach(var name in new[]{"CornerPicker","OrientationPicker","EndScaleInput","TwistInput","GuidePicker","SupportKindPicker","SupportFrameEditor","SupportFacePicker","SweepStationsList"})
+            Assert.True(In("SweepAdvanced",name),name+" is not among the sweep's further options");
+        foreach(var name in new[]{"RuledCheckBox","SpacingPicker","StartPointCheck","EndPointEditor","ContinuityPicker","EndTangentEditor","LoftGuidesList"})
+            Assert.True(In("LoftAdvanced",name),name+" is not among the loft's further options");
+        // What a sweep and a loft are made of stays in the open.
+        foreach(var name in new[]{"NameInput","SectionPicker","PathSketchPicker","PathEdgesList","StationsList","ChannelsList","AssignProfileButton"})
+            Assert.Empty(Named(view,name).Ancestors(Presentation+"Expander"));
+        Assert.Contains("LangKeys.GuidedSweepAdvanced",(string?)Named(view,"SweepAdvanced").Attribute("Header"));
+        Assert.Contains("LangKeys.GuidedLoftAdvanced",(string?)Named(view,"LoftAdvanced").Attribute("Header"));
+        // Closed in the XAML (an Expander's default); the window opens them for a feature that is edited.
+        Assert.Null(Named(view,"SweepAdvanced").Attribute("IsExpanded"));Assert.Null(Named(view,"LoftAdvanced").Attribute("IsExpanded"));
+        Assert.Contains("SweepAdvanced.IsExpanded=LoftAdvanced.IsExpanded=!editor.IsNew;",File.ReadAllText(Source("Cadoryx.wpf/Views/GuidedEditorWindow.xaml.cs")));
+    }
+
     [Fact]
     public void TheInstancePlacementIsClosedUntilItIsAskedFor()=>
         Assert.Equal("False",(string?)Named(View("InstancePlacementView.xaml"),"PlacementExpander").Attribute("IsExpanded"));

@@ -5789,4 +5789,6 @@
   <data name="AssemblyMatePickSecond" xml:space="preserve"><value>次に、動かす部品の面またはエッジをクリックしてください。</value></data>
   <data name="AssemblyMoreRelations" xml:space="preserve"><value>その他の関係（手順ごと）</value></data>
   <data name="InstanceEnterHint" xml:space="preserve"><value>入力欄で Enter を押すと適用されます。Ctrl+Z で元に戻せます。</value></data>
+  <data name="GuidedSweepAdvanced" xml:space="preserve"><value>その他のオプション（コーナー、終端スケール、ねじり、ガイド、サポート、追加断面）</value></data>
+  <data name="GuidedLoftAdvanced" xml:space="preserve"><value>その他のオプション（ルールド、間隔、始点・終点、接線、ガイド）</value></data>
 </root>
