@@ -286,8 +286,15 @@ public sealed partial class OcctViewportHost(IAssetStore assets) : NativeControl
         try{if(Viewport is {} viewport)viewport.HandleScale=Scale;}
         catch(Exception error){Error?.Invoke(this,error);}
     }
+    /// <summary>
+    /// Destroys the native view now, as WPF's HwndHost.Dispose did: the 3D view's teardown and its graphics recovery need the old view gone
+    /// (and its failures) before they go on. Avalonia destroys a removed host's window only later; that later call then finds it gone.
+    /// </summary>
+    public void Dispose(){if(hwnd!=0)DestroyNativeControlCore(new PlatformHandle(hwnd,"HWND"));}
     protected override void DestroyNativeControlCore(IPlatformHandle handle)
     {
+        // Destroyed already by Dispose.
+        if(handle.Handle!=hwnd&&!Hosts.ContainsKey(handle.Handle))return;
         Exception? failure=null;
         void Cleanup(Action action)
         {

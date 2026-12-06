@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        x:Class="Cadoryx.Ava.Views.TextPromptWindow"
+        x:DataType="vm:TextPromptViewModel"
+        Title="{Binding Title}"
+        Width="380" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        AutomationProperties.AutomationId="TextPromptWindow">
+    <!-- 2026-12-04: the text of a markup note (Cadoryx.wpf/Views/TextPromptWindow.xaml). Enter accepts (the button is the default one), Esc cancels. -->
+    <StackPanel Margin="16">
+        <TextBox Name="NoteInput" Text="{Binding Text}" MaxLength="{Binding MaximumLength}"
+                 AutomationProperties.AutomationId="TextPromptInput" AutomationProperties.Name="{Binding Title}" Margin="0,0,0,16" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Name="OkButton" Classes="accent" Content="{l:Tr {x:Static r:LangKeys.Ok}}" IsDefault="True" IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="80"
+                    HorizontalContentAlignment="Center" AutomationProperties.AutomationId="TextPromptOk" />
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="Cancel_Click" MinWidth="80"
+                    HorizontalContentAlignment="Center" AutomationProperties.AutomationId="TextPromptCancel" />
+        </StackPanel>
+    </StackPanel>
+</Window>
