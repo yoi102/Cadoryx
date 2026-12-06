@@ -33,7 +33,6 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Dirkster.AvalonDock.DependencyInjection" Version="5.0.1-preview.127" />
     <PackageReference Include="Dirkster.AvalonDock.Serializer.Json" Version="5.0.1-preview.127" />
-    <PackageReference Include="MessagePipe" Version="1.8.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
   </ItemGroup>
 

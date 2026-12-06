@@ -6,9 +6,7 @@ using Avalonia.Threading;
 using Cadoryx.Ava.Localization;
 using Cadoryx.Editor;
 using Cadoryx.ViewModels;
-using Cadoryx.ViewModels.Services.Events;
 using Cadoryx.ViewModels.Services.Platform.Settings;
-using MessagePipe;
 
 namespace Cadoryx.Ava.Services.Application;
 
@@ -82,17 +80,23 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
 /// <summary>
 /// Light or dark, and the accent colour: Fluent's theme variant and accent palette in place of the WPF interface's Material Design palette.
 /// </summary>
-internal sealed class ApplicationThemeService(IPublisher<ThemeChangedEvent> publisher) : IApplicationThemeService
+internal sealed class ApplicationThemeService : IApplicationThemeService
 {
+    /// <summary>
+    /// Raised after the theme changed, with whether it is dark. The WPF interface publishes a ThemeChangedEvent through MessagePipe for its
+    /// dock's theme; nothing of the shared view models listens to it, and MessagePipe's open generic brokers cannot be made by the
+    /// dependency container under NativeAOT, so this interface raises a plain event.
+    /// </summary>
+    public event EventHandler<bool>? ThemeChanged;
     private uint primary=0xFF2196F3,secondary=0xFF03A9F4;
     public bool IsDarkTheme=>Avalonia.Application.Current?.ActualThemeVariant==ThemeVariant.Dark;
     public uint PrimaryColor=>primary;
     public uint SecondaryColor=>secondary;
     public void ToggleThemeLightDark()=>ApplyThemeLightDark(!IsDarkTheme);
-    public void ApplyThemeLightDark(bool isDarkTheme){SetVariant(isDarkTheme);publisher.Publish(new ThemeChangedEvent(isDarkTheme));}
-    public void ApplyThemeColors(uint primaryColor,uint secondaryColor){SetColors(primaryColor,secondaryColor);publisher.Publish(new ThemeChangedEvent(IsDarkTheme));}
+    public void ApplyThemeLightDark(bool isDarkTheme){SetVariant(isDarkTheme);ThemeChanged?.Invoke(this,isDarkTheme);}
+    public void ApplyThemeColors(uint primaryColor,uint secondaryColor){SetColors(primaryColor,secondaryColor);ThemeChanged?.Invoke(this,IsDarkTheme);}
     public void ApplyTheme(bool isDarkTheme,uint primaryColor,uint secondaryColor)
-    {SetVariant(isDarkTheme);SetColors(primaryColor,secondaryColor);publisher.Publish(new ThemeChangedEvent(isDarkTheme));}
+    {SetVariant(isDarkTheme);SetColors(primaryColor,secondaryColor);ThemeChanged?.Invoke(this,isDarkTheme);}
     private static void SetVariant(bool dark){if(Avalonia.Application.Current is {} app)app.RequestedThemeVariant=dark?ThemeVariant.Dark:ThemeVariant.Light;}
     private void SetColors(uint primaryColor,uint secondaryColor)
     {

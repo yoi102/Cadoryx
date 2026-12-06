@@ -16,7 +16,6 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.ViewModels.Settings;
 using Cadoryx.ViewModels.Toolboxes;
-using MessagePipe;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cadoryx.Ava.Services;
@@ -34,7 +33,6 @@ public static class AppComposition
     public static void ConfigureServices(IServiceCollection services,string? recoveryRoot=null)
     {
         services.AddSingleton<MainWindow>();
-        services.AddMessagePipe();
         services.AddViewModels();
 
         services.AddSingleton<IApplicationCultureService,ApplicationCultureService>()
