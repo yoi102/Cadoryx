@@ -182,6 +182,29 @@ public sealed class SimplerFlowsXamlTests
         Assert.Contains("new LocalFeatureViewModel(doc.Session,kernel,id)",main);
     }
 
+    /// <summary>
+    /// 2026-12-06: the parameter and the datum editors hand the row being typed over before they preview by themselves or by
+    /// Enter (ApplyBeforePreviewWindowTests and ExtendedDatumEditorTests have the behaviour). Before, the preview answered "the
+    /// edited row is not applied yet: click Apply first". The parameters' "Apply this row" is not shown any more; the datums'
+    /// three Apply buttons stay, as binding a sketch or a work plane to a plane needs the plane applied without a preview.
+    /// </summary>
+    [Theory][InlineData("ParameterEditorWindow.xaml")][InlineData("DatumEditorWindow.xaml")]
+    public void TheEditorsWithAnApplyButtonHandTheirFormOverBeforeThePreview(string file)
+    {
+        var view=View(file);var controls=XNamespace.Get("clr-namespace:Cadoryx.wpf.Controls");
+        var mark=Named(view,"ApplyPendingMarker");
+        Assert.Equal("True",(string?)mark.Attribute(controls+"DialogKeys.BeforePreview"));Assert.Equal("Collapsed",(string?)mark.Attribute("Visibility"));
+        Assert.Equal("{Binding ApplyPendingCommand}",(string?)mark.Attribute("Command"));
+        // With the buttons of the keys, so that it is found where they are found.
+        Assert.Same(Named(view,"PreviewButton").Parent,mark.Parent);
+        if(file.StartsWith("Parameter",StringComparison.Ordinal))Assert.Equal("Collapsed",(string?)Named(view,"ApplyParameterButton").Attribute("Visibility"));
+        foreach(var (language,stale) in new[]{("Strings.resx","before preview"),("Strings.zh-CN.resx","预览前"),("Strings.ja-JP.resx","プレビュー前")})
+        {
+            var texts=Texts(language);
+            Assert.DoesNotContain(stale,texts["ParameterSyntaxHint"],StringComparison.OrdinalIgnoreCase);Assert.DoesNotContain(stale,texts["DatumToolsHint"],StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     [Fact]
     public void TheInstancePlacementIsClosedUntilItIsAskedFor()=>
         Assert.Equal("False",(string?)Named(View("InstancePlacementView.xaml"),"PlacementExpander").Attribute("IsExpanded"));

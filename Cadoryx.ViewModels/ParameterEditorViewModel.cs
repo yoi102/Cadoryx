@@ -138,6 +138,14 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
         }
         catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
+    // Why the row being typed could not be applied by ApplyPending: told by the preview that follows, in the place of "apply first".
+    private string? refusal;
+    /// <summary>
+    /// Applies the row being typed, if there is one: what the editor window does before it previews by itself or by Enter
+    /// (2026-12-06: before, a typed row was not previewed until "Apply this row" was clicked, and the status said so). The
+    /// preview command itself still takes applied rows only.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(HasPendingInput))] private void ApplyPending(){ApplyParameter();refusal=HasPendingInput?Status:null;}
     private bool CanDeleteParameter=>CanEdit&&SelectedParameter is not null;
     private bool CanDetachBinding=>CanEdit&&SelectedBinding is not null;
     [RelayCommand(CanExecute=nameof(CanDeleteParameter))] private void DeleteParameter()
@@ -163,7 +171,8 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
         Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
-        if(HasPendingInput){Status=string.Format(Strings.ParameterApplyFirstFormat,Strings.ParameterApply);return;}
+        if(HasPendingInput){Status=refusal??string.Format(Strings.ParameterApplyFirstFormat,Strings.ParameterApply);refusal=null;return;}
+        refusal=null;
         IsWorking=true;Status=Strings.ParameterEvaluating;var cancel=new CancellationTokenSource();cancellation=cancel;
         try
         {

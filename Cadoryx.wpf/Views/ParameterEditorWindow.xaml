@@ -43,7 +43,8 @@
       <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Style.Triggers><DataTrigger Binding="{Binding IsReference}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers></Style></TextBox.Style>
      </TextBox>
      <WrapPanel>
-      <Button x:Name="ApplyParameterButton" Content="{I18N {x:Static r:LangKeys.ParameterApply}}" Command="{Binding ApplyParameterCommand}" Margin="0,0,8,8"/>
+      <!-- Not shown since 2026-12-06: the row being typed is applied by itself before the preview. Kept for the diagnostics runners. -->
+      <Button x:Name="ApplyParameterButton" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.ParameterApply}}" Command="{Binding ApplyParameterCommand}" Margin="0,0,8,8"/>
       <Button Content="{I18N {x:Static r:LangKeys.ParameterDelete}}" Command="{Binding DeleteParameterCommand}" Margin="0,0,0,8"/>
      </WrapPanel>
      <Separator Margin="0,12"/>
@@ -57,6 +58,9 @@
   </Grid>
   <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12"/>
   <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+   <!-- Not shown: says which command hands the form over before the preview is calculated by itself or by Enter (2026-12-06:
+        before, "Apply this row" had to be clicked first, and the status asked for it). -->
+   <Button x:Name="ApplyPendingMarker" dk:DialogKeys.BeforePreview="True" Visibility="Collapsed" Command="{Binding ApplyPendingCommand}"/>
    <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0"/>
    <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0"/>
    <Button Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Visibility="Collapsed"/>

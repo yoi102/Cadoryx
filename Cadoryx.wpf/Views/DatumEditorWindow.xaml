@@ -115,6 +115,9 @@
   </Grid>
   <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,10"/>
   <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+   <!-- Not shown: says which command hands the form over before the preview is calculated by itself or by Enter (2026-12-06:
+        before, the Apply button of the plane, the axis or the point had to be clicked first, and the status asked for it). -->
+   <Button x:Name="ApplyPendingMarker" dk:DialogKeys.BeforePreview="True" Visibility="Collapsed" Command="{Binding ApplyPendingCommand}"/>
    <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0"/>
    <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0"/>
    <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Visibility="Collapsed"/>

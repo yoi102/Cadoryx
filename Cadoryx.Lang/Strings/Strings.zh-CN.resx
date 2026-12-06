@@ -2656,7 +2656,7 @@
     <value>参考值</value>
   </data>
   <data name="ParameterDraftHint" xml:space="preserve">
-    <value>应用行修改，再预览整个依赖图；确认只提交一条原子编辑。</value>
+    <value>输入的行会随整个依赖图一起预览；Enter 一次提交全部修改。</value>
   </data>
   <data name="ParameterSelectTarget" xml:space="preserve">
     <value>请选择已有尺寸目标。</value>
@@ -2710,7 +2710,7 @@
     <value>解除所选绑定</value>
   </data>
   <data name="ParameterSyntaxHint" xml:space="preserve">
-    <value>示例：width / 2 + 3 mm；90 deg；sin(30 deg)。使用明确单位及小数点。参考值读取配方或设计尺寸，不读取屏幕测量值。预览前先应用输入。</value>
+    <value>示例：width / 2 + 3 mm；90 deg；sin(30 deg)。使用明确单位及小数点。参考值读取配方或设计尺寸，不读取屏幕测量值。</value>
   </data>
   <data name="DatumPlanes" xml:space="preserve">
     <value>关联基准面</value>
@@ -3165,7 +3165,7 @@
   <data name="DatumFirstSource" xml:space="preserve"><value>第一来源</value></data>
   <data name="DatumSecondSource" xml:space="preserve"><value>第二来源</value></data>
   <data name="DatumApplyRecipe" xml:space="preserve"><value>应用配方</value></data>
-  <data name="DatumToolsHint" xml:space="preserve"><value>预览前应用平面、轴或点配方。精确来源须明确选择；解除来源保留评估几何。</value></data>
+  <data name="DatumToolsHint" xml:space="preserve"><value>精确来源须明确选择；解除来源保留评估几何。</value></data>
   <data name="DatumToolsTitle" xml:space="preserve"><value>关联基准</value></data>
   <data name="RevolveAxis" xml:space="preserve"><value>旋转轴</value></data>
   <data name="RevolveLocalAxis" xml:space="preserve"><value>轮廓局部 Z 轴</value></data>

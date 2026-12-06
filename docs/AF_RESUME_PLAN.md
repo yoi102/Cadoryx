@@ -1307,3 +1307,24 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 集成 `AssemblyMateTests`：`OneCommandAndTwoClicksAddTheRelationAndSolveTheAssembly`（两个长方体实例，点第一个的右侧面和第二个的左侧面：得到一条平面贴合关系，第二个实例移到两面共面处，关系为“满足”；撤销两次回到原样）、`AMateThatCannotBeMadeChangesNothing…`、`TheRelationIsProposedFromWhatWasClicked`（6 组）。
 
 验证（Debug，`viewer-rest-20261204`，各 0 警告 0 错误）：单元 1311（`final-unit-2.log`）、UI 485（`final-ui-2.log`）、窗口全量 164（`final-window-6.log`，7 分 48 秒）全过；Release 构建 0 警告 0 错误（`final-release-build-2.log`）。集成只跑了 `AssemblyMateTests`、`AssemblySolveEditorTests`（12 项全过）和 9.28 的三个类；分批全量集成在这一节提交之后才跑，结果记在下一节。改过的界面（功能区“主页”和“视图”、右键菜单、装配关系面板、孔/拉伸/阵列窗口）没有重新截图看，只有测试核对。
+
+### 9.30 2026-12-06 参数窗口和基准窗口：预览前自动应用正在编辑的行（9.28“留到下一轮”的第一条）
+
+原来在这两个窗口里，输入了一行还没点“应用此行 / 应用基准面 / 应用配方”时，自动预览和 Enter 都只得到一句“编辑的行尚未应用：请先点击‘应用此行’，再预览”。别的编辑窗口都是“改了就预览、Enter 确认”，只有这两个多一步。
+
+- 窗口在预览之前先把正在编辑的行交上去：`DialogKeys.BeforePreview` 标在一个不显示的按钮上，自动预览（改动后 0.5 秒）和 Enter 在算预览之前先按它（能按时才按）。两个视图模型各加了 `ApplyPendingCommand`（有未应用的输入时可执行）：参数窗口应用正在输入的那一行；基准窗口把轴、点、面三个表单里有改动的各按它自己的“应用”按钮的做法应用。
+- 所以在参数窗口里输入名称和表达式后按一次 Enter：应用这一行、预览整张依赖图、确认并关闭。表达式算不出来时，状态行说的是哪里不对，不再是“请先点击应用”，窗口留着。
+- 视图模型的预览命令本身没有变：直接调用它、又有未应用的输入时，仍然回答“请先点击应用”。这是有意的——`SketchExpressionCurvedRaceTests` 等集成测试依赖“未应用即拒绝”来检查过期的原生结果不会被接受，这条规则没有动，那些测试也没有改。
+- 参数窗口的“应用此行”按钮不再显示（留在 XAML 里折叠着，诊断冒烟运行器在按它）。基准窗口的三个“应用”按钮保留：把草图或工作平面绑到一个基准面上要求这个面已经应用，而那一步不经过预览。
+- 提示文字去掉“预览前先应用输入”“预览前应用平面、轴或点配方”；参数窗口打开时的状态改成“输入的行会随整个依赖图一起预览；Enter 一次提交全部修改”。
+- 代价：输入到一半停下 0.5 秒，这半行会被应用并试算，状态行出现错误提示，接着输入就好；一行被应用后列表里就有它了，想放弃要删这一行或按 Esc 关窗口。
+
+没有做：基准窗口取面后的“用此框架建立所选平面来源”仍要点；参数表仍是只读的，只能在右侧表单里改。
+
+测试：
+- 窗口 `ATypedParameterIsAppliedPreviewedAndKeptByOneEnter`（真实参数窗口：“应用此行”不显示；输入算不出来的表达式后 Enter，行被应用、状态不是“请先点击应用”、什么都没提交、窗口留着；改对后一次 Enter 应用、预览、确认，窗口关闭，文档里有这个参数）、`ATypedParameterIsPreviewedByItself`（自动预览先应用再算，不提交）。
+- 集成 `ExtendedDatumEditorTests.TheFormsBeingEditedAreAppliedBeforeThePreviewOfTheWindow`（没输入时不可执行；点和轴一起应用后预览可确认；应用不了的点说明原因，接着的预览显示的是这个原因；之后直接调用预览仍是原来的回答）。
+- UI `SimplerFlowsXamlTests.TheEditorsWithAnApplyButtonHandTheirFormOverBeforeThePreview`（两个窗口的标记按钮、位置、绑定；三种语言的两条提示不再说“预览前”）。
+- 没有测试的：基准窗口没有在真实窗口里按 Enter（它和参数窗口共用同一段 `DialogKeys` 代码，标记按钮只核对了 XAML）。
+
+验证（Debug，各 0 警告 0 错误）：单元 1311（`final-unit-3.log`）、UI 487（`final-ui-3.log`）、窗口全量 166（`final-window-7.log`，10 分 33 秒，跑的同时后台在跑集成）全过。集成只跑了基准和编辑器相关的类（`Cadoryx.Tests.Datums.*`、`EditorUsabilityTests`、`GuidedOccurrencePolicyTests` 等 99 项，加上新增一项后 `ExtendedDatumEditorTests` 5 项），全过。分批全量集成跑的是上一节的提交 `f719f2c9`，不含这一节；Release 构建没有在这一节上重做。

@@ -94,6 +94,9 @@ public partial class DatumEditorViewModel
             catch(CadValidationException){return true;}
         }
     }
+    // The same two questions apart, for ApplyPending: the axis form, the point form.
+    private bool HasAxisInput{get{if(SelectedAxis is not {} a)return AxisName.Length>0;try{return Authored(AxisRecipe(a.Axis.Id),a.Axis)!=a.Axis;}catch(CadValidationException){return true;}}}
+    private bool HasPointInput{get{if(SelectedPoint is not {} p)return PointName.Length>0;try{return Authored(PointRecipe(p.Point.Id),p.Point)!=p.Point;}catch(CadValidationException){return true;}}}
     public event EventHandler? SceneChanged;
     public static string AxisLabel(DatumAxisKind k)=>k switch{DatumAxisKind.Basis=>Strings.DatumAxisBasis,DatumAxisKind.TwoPoints=>Strings.DatumAxisTwoPoints,
         DatumAxisKind.PlaneIntersection=>Strings.DatumAxisIntersection,DatumAxisKind.PlaneNormal=>Strings.DatumAxisNormal,DatumAxisKind.Analytic=>Strings.DatumAxisAnalytic,_=>Strings.DatumIndependent};

@@ -28,6 +28,22 @@ public static class DialogKeys
     public static DialogEnterAction GetEnterAction(DependencyObject element)=>(DialogEnterAction)element.GetValue(EnterActionProperty);
     public static void SetEnterAction(DependencyObject element,DialogEnterAction value)=>element.SetValue(EnterActionProperty,value);
 
+    /// <summary>
+    /// Marks a button that is pressed, when it can be, before the preview is calculated by itself or by Enter: an editor whose
+    /// form has to be handed over first ("Apply this row" of the parameters, "Apply plane" of the datums). 2026-12-06: before, a
+    /// row that was typed was neither previewed by itself nor by Enter, and the status asked for its button to be clicked first.
+    /// </summary>
+    public static readonly DependencyProperty BeforePreviewProperty=DependencyProperty.RegisterAttached("BeforePreview",
+        typeof(bool),typeof(DialogKeys),new PropertyMetadata(false));
+    public static bool GetBeforePreview(DependencyObject element)=>(bool)element.GetValue(BeforePreviewProperty);
+    public static void SetBeforePreview(DependencyObject element,bool value)=>element.SetValue(BeforePreviewProperty,value);
+    /// <summary>Presses the buttons marked <see cref="BeforePreviewProperty"/> under <paramref name="root"/> that can run now.</summary>
+    internal static void Prepare(DependencyObject root)
+    {
+        // The command is asked itself: the button, which is not shown, was last told whether it is enabled when the window opened.
+        foreach(var button in Descendants(root).OfType<ButtonBase>().Where(b=>GetBeforePreview(b)&&HostShown(b)&&(b.Command?.CanExecute(b.CommandParameter)??b.IsEnabled)).ToArray())Run(button);
+    }
+
     private static readonly DependencyProperty HookedProperty=DependencyProperty.RegisterAttached("Hooked",typeof(bool),typeof(DialogKeys));
 
     private static void OnEnterActionChanged(DependencyObject d,DependencyPropertyChangedEventArgs e)
@@ -108,6 +124,7 @@ public static class DialogKeys
             timer.Stop();
             if(!armed||stopped)return;
             armed=false;
+            Prepare(root);
             var buttons=Carriers(root);
             if(buttons.Any(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&CanRun(b)))return;
             if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&CanRun(b)) is not {} preview)return;
@@ -125,6 +142,7 @@ public static class DialogKeys
         var buttons=Carriers(root);
         if(buttons.Length==0)return false;
         CommitFocused(focused);
+        Prepare(root);
         var confirm=buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Confirm);
         if(confirm is not null&&CanRun(confirm)){Run(confirm);return true;}
         if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&CanRun(b)) is not {} preview)return false;

@@ -60,10 +60,26 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
         (baseline.Snapshot.Sketches.GetValueOrDefault(b.Sketch)?.Name??b.Sketch.ToString())+" → "+(Planes.FirstOrDefault(p=>p.Plane.Id==b.Datum)?.Name??b.Datum.ToString()))
         .Concat(associations.WorkPlane is {} w?[Strings.DocumentWorkPlane+" → "+(Planes.FirstOrDefault(p=>p.Plane.Id==w.Datum)?.Name??w.Datum.ToString())]:[]));
     public DatumBook Book=>associations with{Planes=Planes.ToImmutableDictionary(p=>p.Plane.Id,p=>p.Plane),Axes=Axes.ToImmutableDictionary(p=>p.Axis.Id,p=>p.Axis),Points=Points.ToImmutableDictionary(p=>p.Point.Id,p=>p.Point)};
-    public bool HasPendingInput=>HasConstructionInput||(SelectedPlane is not {} row?PlaneName.Length>0:
+    public bool HasPendingInput=>HasConstructionInput||HasPlaneInput;
+    private bool HasPlaneInput=>SelectedPlane is not {} row?PlaneName.Length>0:
         row.Plane.PartId!=Part?.Id||row.Name!=PlaneName.Trim()||row.Plane.Kind!=Kind||row.Plane.Primary!=Primary?.Source||
         row.Plane.Secondary!=(IsMidplane?Secondary?.Source:null)||row.Plane.Hinge!=(IsAngle?Hinge:DatumHinge.U)||
-        row.Plane.HingeAxis!=(IsAngle?AngularAxis?.Id:null)||Math.Abs(row.Plane.Value-PlaneValue)>1e-12);
+        row.Plane.HingeAxis!=(IsAngle?AngularAxis?.Id:null)||Math.Abs(row.Plane.Value-PlaneValue)>1e-12;
+    // Why a form with edits could not be applied by ApplyPending: told by the preview that follows, in the place of "apply first".
+    private string? refusal;
+    /// <summary>
+    /// Applies the plane, the axis and the point being edited, each as its own button does: what the editor window does before
+    /// it previews by itself or by Enter (2026-12-06: before, edits were not previewed until their Apply button was clicked,
+    /// and the status said so). The first form that cannot be applied tells why. The preview command itself still takes
+    /// applied rows only.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(HasPendingInput))] private void ApplyPending()
+    {
+        string? why=null;
+        void Try(Func<bool> pending,Action apply){if(why is not null||!pending())return;apply();if(pending())why=Status;}
+        Try(()=>HasAxisInput,ApplyAxis);Try(()=>HasPointInput,ApplyPoint);Try(()=>HasPlaneInput,ApplyPlane);
+        refusal=why;
+    }
     private double PlaneValue=>IsMidplane?0:originalPlaneValue??(IsAngle?Value*Math.PI/180:Value);
     public event EventHandler? CloseRequested;
     public static string KindLabel(DatumPlaneKind kind)=>kind switch{DatumPlaneKind.Offset=>Strings.DatumOffset,DatumPlaneKind.Midplane=>Strings.DatumMidplane,_=>Strings.DatumAngle};
@@ -173,7 +189,8 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
         Invalidate();if(document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
-        if(HasPendingInput){Status=PendingApplyMessage();return;}IsWorking=true;Status=Strings.ParameterEvaluating;var cancel=new CancellationTokenSource();cancellation=cancel;
+        if(HasPendingInput){Status=refusal??PendingApplyMessage();refusal=null;return;}
+        refusal=null;IsWorking=true;Status=Strings.ParameterEvaluating;var cancel=new CancellationTokenSource();cancellation=cancel;
         try
         {
             var edit=await UpdateAssociatedSections.PrepareCommandAsync(new SetDatumsCommand(Book),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);

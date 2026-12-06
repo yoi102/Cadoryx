@@ -50,6 +50,39 @@ public sealed class ExtendedDatumEditorTests
         }
         finally{doc.Detach();}
     }
+    /// <summary>
+    /// 2026-12-06: what the editor window does before it previews by itself or by Enter. The point and the axis being typed are
+    /// applied, each as its own button does, and the preview that follows is calculated; before, the preview answered "the edited
+    /// datum is not applied yet: click Apply first". A form that cannot be applied tells why, and that is what the preview says.
+    /// </summary>
+    [Fact] public async Task TheFormsBeingEditedAreAppliedBeforeThePreviewOfTheWindow()
+    {
+        var(initial,_)=TestDocuments.SinglePart();var assets=new Cadoryx.Kernel.Abstractions.Assets.MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());var document=new CadDocumentViewModel(session,kernel,new Cadoryx.ViewModels.Services.Platform.Notifications.CadMessageLog());
+        try
+        {
+            var before=session.Snapshot;
+            await using var editor=new DatumEditorViewModel(document,kernel);
+            // Nothing typed: nothing to hand over.
+            Assert.False(editor.HasPendingInput);Assert.False(editor.ApplyPendingCommand.CanExecute(null));
+            editor.PointName="Point";editor.PointX=3;editor.AxisName="Axis";editor.AxisOffset=5;
+            Assert.True(editor.HasPendingInput);Assert.True(editor.ApplyPendingCommand.CanExecute(null));
+            editor.ApplyPendingCommand.Execute(null);
+            Assert.Single(editor.Points);Assert.Single(editor.Axes);Assert.False(editor.HasPendingInput);
+            await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);Assert.Same(before,session.Snapshot);
+            // A point in the middle of two others, with no others chosen, cannot be applied: the preview says why, not "click Apply first".
+            editor.NewPointCommand.Execute(null);editor.PointName="Middle";editor.PointKind=DatumPointKind.Midpoint;
+            editor.ApplyPendingCommand.Execute(null);
+            Assert.True(editor.HasPendingInput);Assert.Single(editor.Points);var why=editor.Status;Assert.NotEqual("",why);
+            await editor.PreviewCommand.ExecuteAsync(null);
+            Assert.False(editor.CanConfirm);Assert.Equal(why,editor.Status);
+            Assert.DoesNotContain(Cadoryx.Lang.Strings.Strings.DatumApplyRecipe,editor.Status);
+            // Asked again without the window's apply, the preview answers as it always did.
+            await editor.PreviewCommand.ExecuteAsync(null);
+            Assert.Contains(Cadoryx.Lang.Strings.Strings.DatumApplyRecipe,editor.Status);
+        }
+        finally{document.Detach();}
+    }
     [Fact] public async Task SelectedAngularPlanePreservesExactRadiansAndHingeAxisOnUnchangedApply()
     {
         var(initial,part)=TestDocuments.SinglePart();var assets=new Cadoryx.Kernel.Abstractions.Assets.MemoryAssetStore();var kernel=new OcctGeometryKernel();await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());

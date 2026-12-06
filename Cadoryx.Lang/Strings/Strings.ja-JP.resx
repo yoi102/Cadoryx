@@ -2656,7 +2656,7 @@
     <value>参照値</value>
   </data>
   <data name="ParameterDraftHint" xml:space="preserve">
-    <value>行の変更を適用して依存グラフをプレビューします。確認は1回の編集として反映します。</value>
+    <value>入力した行は依存グラフ全体と一緒にプレビューされます。Enter ですべてを 1 回の編集として反映します。</value>
   </data>
   <data name="ParameterSelectTarget" xml:space="preserve">
     <value>既存の寸法を選択してください。</value>
@@ -2710,7 +2710,7 @@
     <value>選択したバインドを解除</value>
   </data>
   <data name="ParameterSyntaxHint" xml:space="preserve">
-    <value>例: width / 2 + 3 mm、90 deg、sin(30 deg)。単位と小数点を明示してください。参照値は設計寸法を読み取り、画面測定値は使用しません。プレビュー前に入力を適用してください。</value>
+    <value>例: width / 2 + 3 mm、90 deg、sin(30 deg)。単位と小数点を明示してください。参照値は設計寸法を読み取り、画面測定値は使用しません。</value>
   </data>
   <data name="DatumPlanes" xml:space="preserve">
     <value>関連データム平面</value>
@@ -3165,7 +3165,7 @@
   <data name="DatumFirstSource" xml:space="preserve"><value>第1参照</value></data>
   <data name="DatumSecondSource" xml:space="preserve"><value>第2参照</value></data>
   <data name="DatumApplyRecipe" xml:space="preserve"><value>構成を適用</value></data>
-  <data name="DatumToolsHint" xml:space="preserve"><value>平面・軸・点の構成を適用してからプレビューします。正確な参照を明示的に選択し、解除時は評価済み形状を保持します。</value></data>
+  <data name="DatumToolsHint" xml:space="preserve"><value>正確な参照を明示的に選択してください。解除時は評価済み形状を保持します。</value></data>
   <data name="DatumToolsTitle" xml:space="preserve"><value>関連基準</value></data>
   <data name="RevolveAxis" xml:space="preserve"><value>回転軸</value></data>
   <data name="RevolveLocalAxis" xml:space="preserve"><value>輪郭のローカル Z 軸</value></data>

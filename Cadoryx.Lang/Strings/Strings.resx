@@ -2678,7 +2678,7 @@
     <value>Reference</value>
   </data>
   <data name="ParameterDraftHint" xml:space="preserve">
-    <value>Apply row changes, then preview the entire dependency graph. Confirm commits one atomic edit.</value>
+    <value>A row that is typed is previewed with the whole dependency graph; Enter keeps everything as one edit.</value>
   </data>
   <data name="ParameterSelectTarget" xml:space="preserve">
     <value>Select an existing dimension target.</value>
@@ -2732,7 +2732,7 @@
     <value>Detach selected binding</value>
   </data>
   <data name="ParameterSyntaxHint" xml:space="preserve">
-    <value>Examples: width / 2 + 3 mm; 90 deg; sin(30 deg). Use explicit units and invariant decimal points. References read recipe/dimension values, not screen measurements. Apply inputs before preview.</value>
+    <value>Examples: width / 2 + 3 mm; 90 deg; sin(30 deg). Use explicit units and invariant decimal points. References read recipe/dimension values, not screen measurements.</value>
   </data>
   <data name="DatumPlanes" xml:space="preserve">
     <value>Associated datum planes</value>
@@ -3187,7 +3187,7 @@
   <data name="DatumFirstSource" xml:space="preserve"><value>First source</value></data>
   <data name="DatumSecondSource" xml:space="preserve"><value>Second source</value></data>
   <data name="DatumApplyRecipe" xml:space="preserve"><value>Apply recipe</value></data>
-  <data name="DatumToolsHint" xml:space="preserve"><value>Apply each plane, axis or point recipe before preview. Choose exact sources explicitly; detach retains evaluated geometry.</value></data>
+  <data name="DatumToolsHint" xml:space="preserve"><value>Choose exact sources explicitly; detach retains evaluated geometry.</value></data>
   <data name="DatumToolsTitle" xml:space="preserve"><value>Associated datums</value></data>
   <data name="RevolveAxis" xml:space="preserve"><value>Revolution axis</value></data>
   <data name="RevolveLocalAxis" xml:space="preserve"><value>Profile local Z axis</value></data>
