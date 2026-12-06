@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -12,6 +13,7 @@ using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Cadoryx.Ava.Diagnostics;
 
@@ -19,7 +21,8 @@ namespace Cadoryx.Ava.Diagnostics;
 /// <c>--self-check &lt;folder&gt; [exchange file]</c>: what the published (NativeAOT) application must be able to do with the kernel, the
 /// storage and the native view, checked in the application itself and written to <c>self-check.json</c> in the folder, with a picture of
 /// the view (<c>viewport.bmp</c>). A box is made, saved and read back (the document format), an exchange file is read through the
-/// import worker (this executable started again), and the box is drawn in the native viewer in a window. The exit code is 0 when every
+/// import worker (this executable started again), and the box is drawn in the native viewer in a window; then the main window is made
+/// from the application's services and draws a box made in a new document in its 3D view (<c>main-window.bmp</c>). The exit code is 0 when every
 /// step passed. Run by the tests on a desktop of their own; never by the user.
 /// </summary>
 internal static class SelfCheck
@@ -66,6 +69,7 @@ internal static class SelfCheck
                 if(viewport.VisibleBodyCount!=1)throw new InvalidOperationException($"{viewport.VisibleBodyCount} bodies shown.");
                 return $"{viewport.VisibleBodyCount} body shown, picture {new FileInfo(picture).Length} bytes";
             });
+            await Step(report,"main-window",()=>MainWindowAsync(output));
         }
         window.Opened+=async (_,_)=>
         {
@@ -76,6 +80,51 @@ internal static class SelfCheck
             Dispatcher.UIThread.Post(()=>{window.Close();desktop.Shutdown(report.Passed?0:1);});
         };
         return window;
+    }
+    /// <summary>
+    /// The application as the user gets it: its services (<see cref="Services.AppComposition"/>; CADORYX_USER_DATA names the user's folder
+    /// of the run), its main window with a new document, a box made through the document's session, and the document's 3D view
+    /// (<see cref="Views.ViewportPane"/>) drawing it. The picture is the one the view saves for the user (<c>main-window.bmp</c>).
+    /// </summary>
+    private static async Task<string> MainWindowAsync(string output)
+    {
+        var collection=new ServiceCollection();
+        Services.AppComposition.ConfigureServices(collection);
+        var services=collection.BuildServiceProvider();
+        var mainWindow=services.GetRequiredService<MainWindow>();
+        var main=(ViewModels.MainWindowViewModel)mainWindow.DataContext!;
+        try
+        {
+            mainWindow.OpensWithDocument=true;mainWindow.ShowActivated=false;
+            mainWindow.Show();
+            for(int i=0;i<400&&main.ActiveDocument is null;i++)await Task.Delay(25);
+            var document=main.ActiveDocument??throw new InvalidOperationException("The main window made no document.");
+            await document.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,20,RigidTransform3d.Identity),"Block"));
+            Views.ViewportPane? pane=null;
+            for(int i=0;i<800;i++)
+            {
+                pane=mainWindow.GetVisualDescendants().OfType<Views.ViewportPane>().FirstOrDefault(p=>!p.IsSecondary&&ReferenceEquals(p.DataContext,document));
+                if(pane?.Viewport is {VisibleBodyCount:1}&&!pane.IsSceneLoading)break;
+                await Task.Delay(25);
+            }
+            if(pane is null)throw new InvalidOperationException("The document has no 3D view in the main window.");
+            var viewport=pane.Viewport??throw new InvalidOperationException("The document's native view was not made.");
+            if(viewport.VisibleBodyCount!=1)throw new InvalidOperationException($"{viewport.VisibleBodyCount} bodies shown in the main window.");
+            // Fit, as the user would (F): the view's eased camera move, then the picture the view saves.
+            document.FitView();
+            for(int i=0;i<200&&pane.IsCameraAnimationActive;i++)await Task.Delay(25);
+            await Task.Delay(200);
+            var picture=Path.Combine(output,"main-window.bmp");
+            if(!document.SaveViewImage(picture))throw new InvalidOperationException("The 3D view did not take the request for its picture.");
+            return $"{viewport.VisibleBodyCount} body shown in the main window's 3D view ({pane.HostsBuilt} native view), picture {new FileInfo(picture).Length} bytes";
+        }
+        finally
+        {
+            mainWindow.CloseAfterSmoke();
+            // The views let go of their native windows after the window has gone.
+            await Task.Delay(200);
+            await services.DisposeAsync();
+        }
     }
     private static async Task Step(SelfCheckReport report,string name,Func<Task<string>> step)
     {

@@ -41,17 +41,25 @@ public sealed class PublishedApplicationTests
             using var report=JsonDocument.Parse(File.ReadAllText(reportPath));
             var steps=report.RootElement.GetProperty("Steps").EnumerateArray().Select(s=>(Name:s.GetProperty("Name").GetString(),Passed:s.GetProperty("Passed").GetBoolean(),Detail:s.GetProperty("Detail").GetString())).ToArray();
             Assert.All(steps,s=>Assert.True(s.Passed,$"{s.Name}: {s.Detail}"));
-            Assert.Equal(["box","save-and-read","import-worker","viewport"],steps.Select(s=>s.Name??"").ToArray());
+            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window"],steps.Select(s=>s.Name??"").ToArray());
             Assert.Equal(0,code);
             // The published application has no JIT: what passed above passed without dynamic code.
             Assert.False(report.RootElement.GetProperty("IsDynamicCodeSupported").GetBoolean());
-            var (width,height,pixels)=Bitmap24.Read(Path.Combine(output,"viewport.bmp"));
-            Assert.True(width>100&&height>100,$"{width}x{height}");
-            // The box is drawn: the middle of the view is not the background of its corners, and there are shades of it.
-            Assert.NotEqual(pixels[0],pixels[(height/2)*width+width/2]);
-            Assert.True(pixels.Distinct().Count()>16,$"{pixels.Distinct().Count()} colours");
+            AssertDrawsTheBox(Path.Combine(output,"viewport.bmp"));
+            // The main window made from the application's services draws the box of its new document in its 3D view (ViewportPane).
+            AssertDrawsTheBox(Path.Combine(output,"main-window.bmp"));
         }
         finally{try{Directory.Delete(output,true);}catch(IOException){}}
+    }
+
+    /// <summary>The box is drawn: the middle of the view is not the background of its corners, and there are shades of it.</summary>
+    internal static void AssertDrawsTheBox(string picture)
+    {
+        Assert.True(File.Exists(picture),$"{Path.GetFileName(picture)} was not written.");
+        var (width,height,pixels)=Bitmap24.Read(picture);
+        Assert.True(width>100&&height>100,$"{Path.GetFileName(picture)}: {width}x{height}");
+        Assert.NotEqual(pixels[0],pixels[(height/2)*width+width/2]);
+        Assert.True(pixels.Distinct().Count()>16,$"{Path.GetFileName(picture)}: {pixels.Distinct().Count()} colours");
     }
 }
 

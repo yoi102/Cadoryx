@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Cadoryx.Ava.Views"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             xmlns:tb="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             x:Class="Cadoryx.Ava.Views.ViewportView"
+             x:DataType="vm:CadDocumentViewModel">
+    <!-- A document's 3D view (Cadoryx.wpf/Views/ViewportView.xaml): its pane, a second pane beside it when the view is split, and under
+         them the controls of the section or measurement being done in the view. -->
+    <Grid Name="Root" RowDefinitions="*,Auto" ColumnDefinitions="*,0,0">
+        <views:ViewportPane Name="PrimaryPane" />
+        <GridSplitter Name="Splitter" Grid.Column="1" ResizeDirection="Columns" HorizontalAlignment="Stretch" IsVisible="False" />
+        <ContentControl Name="SecondPane" Grid.Column="2" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <Border Grid.Row="1" Grid.ColumnSpan="3" Padding="12,8" BorderThickness="0,1,0,0" IsVisible="{Binding Review.HasViewportReview}"
+                Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <Panel DataContext="{Binding Review}">
+                <Grid x:DataType="vm:DocumentReviewViewModel" ColumnDefinitions="*,Auto" AutomationProperties.AutomationId="ViewportReviewControls">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ViewportReviewHint}" TextWrapping="Wrap" Margin="0,0,12,6" />
+                        <StackPanel IsVisible="{Binding IsViewportSection}">
+                            <DockPanel>
+                                <ComboBox ItemsSource="{Binding SectionPlanes}" SelectedItem="{Binding ActiveSectionPlane}" Width="70" Margin="0,0,12,0"
+                                          AutomationProperties.AutomationId="ViewportSectionAxis">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ViewportSectionPlaneViewModel">
+                                            <TextBlock Text="{Binding Axis}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <CheckBox Content="{l:Tr {x:Static r:LangKeys.SectionReverse}}" IsChecked="{Binding SectionReverse}" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding SectionOffsetMm, StringFormat={}{0:F3} mm}" Width="110" VerticalAlignment="Center" DockPanel.Dock="Right" />
+                                <Slider Minimum="{Binding SectionMinimum}" Maximum="{Binding SectionMaximum}" Value="{Binding SectionOffsetMm, Mode=TwoWay}"
+                                        AutomationProperties.AutomationId="ViewportSectionOffset" VerticalAlignment="Center" MinWidth="120" Margin="0,0,12,0" />
+                            </DockPanel>
+                            <Button Content="{l:Tr {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding IsViewportMeasurement}">
+                            <TextBlock Text="{Binding MeasurementStatus}" TextWrapping="Wrap" />
+                            <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Rows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="tb:PropertyRowViewModel">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Name}" Margin="0,0,12,3" />
+                                                <TextBlock Text="{Binding Value}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding EndViewportReviewCommand}" VerticalAlignment="Top"
+                            AutomationProperties.AutomationId="ViewportReviewDone" />
+                </Grid>
+            </Panel>
+        </Border>
+    </Grid>
+</UserControl>
