@@ -46,12 +46,11 @@ internal sealed record AgentNativeReadContinuation(string DocumentId, string Sta
         catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException) { return null; }
     }
 
-    internal object NextRequest(int nextOffset, int originalLimit, int retainedItems) => new
-    {
-        action = "inspect_sources", documentId = DocumentId, stateId = StateId, path = Path,
-        bodyId = BodyId, revision = Revision, offset = nextOffset,
-        limit = Math.Min(originalLimit, Math.Max(1, retainedItems))
-    };
+    internal NextReadRequest NextRequest(int nextOffset, int originalLimit, int retainedItems) => new(
+        "inspect_sources", DocumentId, StateId, Path, BodyId, Revision, nextOffset, Math.Min(originalLimit, Math.Max(1, retainedItems)));
+    /// <summary>The cad_drawing read that continues a page, written with these names in this order.</summary>
+    internal sealed record NextReadRequest(string action, string documentId, string stateId, string path, string bodyId, string revision,
+        int offset, int limit);
     private static bool Identity(string value) => Guid.TryParseExact(value, "D", out var id) && id != Guid.Empty;
     private static bool PageParameterMatches(JsonElement args, JsonElement receipt, string name, int defaultValue)
     {

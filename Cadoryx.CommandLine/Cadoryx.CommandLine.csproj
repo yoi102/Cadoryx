@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.Db/Cadoryx.Db.csproj" />
+    <InternalsVisibleTo Include="Cadoryx.Tests.Unit" />
   </ItemGroup>
 </Project>

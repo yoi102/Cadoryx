@@ -36,6 +36,10 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
         this.threadExecutor=threadExecutor;this.drawingExecutor=drawingExecutor;GuidedDocumentEvidence=guidedDocumentEvidence;
     }
     public GuidedDocumentEvidencePolicy GuidedDocumentEvidence {get;}
+    /// <summary>One line of the import profile (CADORYX_IMPORT_PROFILE), written with these exact names in this order.</summary>
+    internal sealed record ImportProfile(string path,bool quickHealing,double nativeReadMs,double contextSaveMs,double contextStageMs,double transferMs,
+        double shapeStoreMs,double colorMs,int partCount,double topologyMs,double validityMs,double boundsMs,double volumeMs,double writeMs,double stageMs,
+        double validateAndLeaseMs,DateTimeOffset utc);
     public string Version=>"OCCT.CSharp.Wrapper "+System.Reflection.CustomAttributeExtensions.GetCustomAttributes<System.Reflection.AssemblyMetadataAttribute>(typeof(OcctGeometryKernel).Assembly)
         .Single(a=>a.Key=="OcctWrapperPackageVersion").Value;
     public bool Supports(GeometryRecipe recipe)=>(recipe is not ExtrudeRecipe{Options:{} options}||SupportsFiniteSurfaceAuthor(options))&&
@@ -360,10 +364,10 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             foreach(var id in doc.ReferencedAssets())leases.Add(assets.Acquire(id));
             double validateAndLeaseMs=clock.Elapsed.TotalMilliseconds;
             if(Environment.GetEnvironmentVariable("CADORYX_IMPORT_PROFILE") is {Length:>0} profilePath)
-                try{File.AppendAllText(profilePath,JsonSerializer.Serialize(new{path=Path.GetFullPath(path),quickHealing,nativeReadMs,
+                try{File.AppendAllText(profilePath,JsonSerializer.Serialize(new ImportProfile(Path.GetFullPath(path),quickHealing,nativeReadMs,
                     contextSaveMs,contextStageMs,transferMs,shapeStoreMs,colorMs,partCount,
                     topologyMs,validityMs,boundsMs,volumeMs,writeMs,stageMs,
-                    validateAndLeaseMs,utc=DateTimeOffset.UtcNow})+Environment.NewLine);}
+                    validateAndLeaseMs,DateTimeOffset.UtcNow),KernelOcctJson.Default)+Environment.NewLine);}
                 catch(IOException){}catch(UnauthorizedAccessException){}
             var loaded=new LoadedDocument(doc,leases,[new("IMPORT.UNITS","OCCT exchange uses its transferred millimeter geometry; no second unit scale is applied."),
                 new("IMPORT.METADATA","XDE source context is embedded for supported display styles. CAD business projection currently includes definitions, placements, names and overall colors."),..pmi.IsEmpty?[]:new[]{new CadDiagnostic("IMPORT.PMI",$"The file carries {pmi.Length} semantic PMI items; they stay with the imported model and are listed here, but are not placed on drawing sheets: "+string.Join("; ",pmi.Take(50)))}]);

@@ -22,9 +22,9 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
         if(!File.Exists(this.executable))throw new FileNotFoundException("Native drawing worker executable is missing.",this.executable);
         if(this.budget<TimeSpan.FromSeconds(1)||this.budget>TimeSpan.FromMinutes(10))throw new ArgumentOutOfRangeException(nameof(budget));
     }
-    private sealed record Request(int Contract,GeometryInstance[] Instances,AssetId[] Assets,DrawingViewKind Kind,
+    internal sealed record Request(int Contract,GeometryInstance[] Instances,AssetId[] Assets,DrawingViewKind Kind,
         Vector3d? SectionNormal,double SectionOffsetMm,double HatchSpacingMm,SectionHatchPattern[]? Patterns,AssetId[]? ReferenceAssets=null);
-    private sealed record Response(int Contract,string Kernel,DrawingProjectionResult? Projection=null,string? Error=null,bool Validation=false,WorkerRefusal? Refusal=null);
+    internal sealed record Response(int Contract,string Kernel,DrawingProjectionResult? Projection=null,string? Error=null,bool Validation=false,WorkerRefusal? Refusal=null);
     public async Task<DrawingProjectionResult> ProjectAsync(IReadOnlyList<GeometryInstance> instances,DrawingViewKind kind,
         Vector3d? sectionNormal,double sectionOffsetMm,IAssetStore assets,CancellationToken token=default,
         double sectionHatchSpacingMm=2.5,IReadOnlyList<SectionHatchPattern>? sectionHatchPatterns=null)

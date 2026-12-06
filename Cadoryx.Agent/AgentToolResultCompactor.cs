@@ -6,6 +6,9 @@ namespace Cadoryx.Agent;
 internal static class AgentToolResultCompactor
 {
     private const int MaximumReceiptCharacters = 1048576;
+    // Rows of the context page, written with these names in this order.
+    internal sealed record OmittedGeometryRead(string? geometry, int offset, int limit);
+    internal sealed record CompleteSourceItem(int offset, JsonElement item);
     private static readonly HashSet<string> Fields = new(StringComparer.Ordinal)
     { "success", "action", "documentId", "stateId", "offset", "limit", "total", "hasMore", "items" };
 
@@ -81,7 +84,7 @@ internal static class AgentToolResultCompactor
                             .OrderBy(group => group.Count()).ThenBy(group => group.First().position)
                             .Take(8).Select(group => group.First())
                             .ToArray();
-                        var omittedReads = omittedRows.Select(row => new { geometry = row.item.GetProperty("geometry").GetString(), offset = offset + row.position, limit = 1 }).ToArray();
+                        var omittedReads = omittedRows.Select(row => new OmittedGeometryRead(row.item.GetProperty("geometry").GetString(), offset + row.position, 1)).ToArray();
                         context["requestNote"] = "Read-only continuation copied from this successful query. Not executed; stale identities still reject.";
                         if (includeOmittedGeometryReads && omittedReads.Length > 0 && offset + items.Length <= 100001)
                         {
@@ -93,7 +96,7 @@ internal static class AgentToolResultCompactor
                             var prefixKinds = items[..retained].Where(item => item.TryGetProperty("geometry", out var geometry) && geometry.ValueKind == JsonValueKind.String)
                                 .Select(item => item.GetProperty("geometry").GetString()).ToHashSet(StringComparer.Ordinal);
                             var additional = omittedRows.Where(row => !prefixKinds.Contains(row.item.GetProperty("geometry").GetString()))
-                                .Take(maximumAdditionalRows).Select(row => new { offset = offset + row.position, item = row.item }).ToArray();
+                                .Take(maximumAdditionalRows).Select(row => new CompleteSourceItem(offset + row.position, row.item)).ToArray();
                             if (additional.Length > 0)
                             {
                                 // Copy complete original rows from this actual query.
@@ -112,7 +115,7 @@ internal static class AgentToolResultCompactor
                 // Put read navigation ahead of lengthy topology rows. Neither
                 // query identities nor original rows are rewritten or executed.
                 page["items"] = items[..retained];
-                return JsonSerializer.Serialize(page);
+                return JsonSerializer.Serialize(page, AgentJson.Default);
             }
             var full = Page(items.Length);
             if (Fits(full)) { compacted = full; return true; }
@@ -124,7 +127,7 @@ internal static class AgentToolResultCompactor
             var maximumPrefix = 0;
             for (var index = 0; index < items.Length - 1; index++)
             {
-                prefixCharacters += JsonSerializer.Serialize(items[index]).Length + (index > 0 ? 1 : 0);
+                prefixCharacters += JsonSerializer.Serialize(items[index], AgentJson.Default).Length + (index > 0 ? 1 : 0);
                 if (prefixCharacters > maximumCharacters) break;
                 maximumPrefix = index + 1;
             }

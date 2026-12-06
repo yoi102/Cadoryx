@@ -35,7 +35,7 @@ public sealed partial class OcctGeometryKernel
             var stage=new GuidedModelingStage(operation,scope,channel,station,inputs.Select(Hash).ToImmutableArray(),Hash(output),
                 tolerance,boundaryTolerance,angularTolerance,segments,degree,native?.ApproximationError,native?.Ready,native?.AlgorithmDone,
                 native?.ShapeIsValid,native?.AlgorithmStatus,native?.ContinuityLimit,native?.Message,
-                nativeOptions is null?null:JsonSerializer.Serialize(nativeOptions,GuidedModelingReport.JsonOptions));
+                nativeOptions is null?null:JsonSerializer.Serialize(nativeOptions,KernelOcctJson.GuidedNativeOptions));
             stage.Validate();
             // 64 channels x 128 stations plus build stages fit the existing loft
             // contract. This bound limits copied report metadata, never solver size.

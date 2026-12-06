@@ -1,14 +1,15 @@
 using System.Text.Json;
 using Cadoryx.AI.Contracts;
+using Cadoryx.Db;
 
 namespace Cadoryx.AI.LmStudio;
 
 public sealed class JsonAiAssistantSettingsStore : IAiAssistantSettingsStore
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
+    internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.Choose(() => new JsonSerializerOptions(JsonSerializerDefaults.Web)
     {
         WriteIndented = true
-    };
+    }, () => LmStudioSettingsJsonContext.Default.Options);
 
     private readonly string _filePath;
 

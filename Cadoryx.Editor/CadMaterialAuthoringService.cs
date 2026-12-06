@@ -8,12 +8,20 @@ namespace Cadoryx.Editor;
 /// <summary>Shared headless material authoring; explicit identity and atomic session commands are common to GUI, Agent and CLI.</summary>
 public static class CadMaterialAuthoringService
 {
-    private static readonly JsonSerializerOptions AppearanceJson = new()
+    internal static JsonSerializerOptions AppearanceJson { get; } = CadJsonMetadata.Choose(() => new JsonSerializerOptions
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase, MaxDepth = 32,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
-    };
+    }, () => EditorMaterialJsonContext.Default.Options);
+    // The receipts, written with these names in this order.
+    internal sealed record BodyRow(string id, string Name, string revision, string? materialId, bool IsVisible);
+    internal sealed record BodyPage(bool success, string documentId, string stateId, string collection, int total, int offset, IEnumerable<BodyRow> bodies);
+    internal sealed record MaterialRow(string id, string Name, double densityKgPerM3, CadMaterialAppearance? appearance, MaterialEngineering? engineering);
+    internal sealed record MaterialPage(bool success, string documentId, string stateId, string collection, int total, int offset, IEnumerable<MaterialRow> materials);
+    internal sealed record EditReceipt(bool success, string action, string? id, string documentId, string stateId, bool changed, string[] createdIds);
+    internal sealed record ContractReceipt(bool success, string[] actions, string identity, string inspection, CadMaterialAppearance appearance,
+        string densityUnit, string color, string texture, string replacement);
     public static readonly string Schema = """
         {"type":"object","properties":{"action":{"type":"string","enum":["contract","inspect","set","delete","assign","texture_pixels"]},"documentId":{"type":"string","format":"uuid"},"stateId":{"type":"string","format":"uuid"},"id":{"type":"string","format":"uuid"},"bodyId":{"type":"string","format":"uuid"},"revision":{"type":"string","format":"uuid"},"materialId":{"type":["string","null"],"format":"uuid"},"name":{"type":"string","minLength":1,"maxLength":200},"densityKgPerM3":{"type":"number","exclusiveMinimum":0},"appearance":{"type":["object","null"]},"width":{"type":"integer","minimum":1,"maximum":16384},"height":{"type":"integer","minimum":1,"maximum":16384},"rgbaBase64":{"type":"string","maxLength":12000},"collection":{"type":"string","enum":["materials","bodies"]},"offset":{"type":"integer","minimum":0,"maximum":100000},"limit":{"type":"integer","minimum":1,"maximum":50}},"required":["action"],"additionalProperties":false}
         """;
@@ -73,14 +81,14 @@ public static class CadMaterialAuthoringService
             if (collection == "bodies")
             {
                 var bodies = before.Bodies.Values.Where(b => id is null || b.Id.Value == id).OrderBy(b => b.Name).ThenBy(b => b.Id.Value).ToArray();
-                return JsonSerializer.Serialize(new { success = true, documentId = before.Id.ToString(), stateId = before.StateId.ToString(),
-                    collection, total = bodies.Length, offset, bodies = bodies.Skip(offset).Take(limit).Select(b => new { id = b.Id.ToString(),
-                        b.Name, revision = b.Geometry.Revision.ToString(), materialId = b.MaterialId?.ToString(), b.IsVisible }) }, AppearanceJson);
+                return JsonSerializer.Serialize(new BodyPage(true, before.Id.ToString(), before.StateId.ToString(),
+                    collection, bodies.Length, offset, bodies.Skip(offset).Take(limit).Select(b => new BodyRow(b.Id.ToString(),
+                        b.Name, b.Geometry.Revision.ToString(), b.MaterialId?.ToString(), b.IsVisible))), AppearanceJson);
             }
             var all = before.Materials.Values.Where(m => id is null || m.Id.Value == id).OrderBy(m => m.Name).ThenBy(m => m.Id.Value).ToArray();
-            return JsonSerializer.Serialize(new { success = true, documentId = before.Id.ToString(), stateId = before.StateId.ToString(),
-                collection, total = all.Length, offset, materials = all.Skip(offset).Take(limit).Select(m => new { id = m.Id.ToString(), m.Name,
-                    densityKgPerM3 = m.DensityKgPerMm3 * 1e9, appearance = m.Appearance, engineering = m.Engineering }) }, AppearanceJson);
+            return JsonSerializer.Serialize(new MaterialPage(true, before.Id.ToString(), before.StateId.ToString(),
+                collection, all.Length, offset, all.Skip(offset).Take(limit).Select(m => new MaterialRow(m.Id.ToString(), m.Name,
+                    m.DensityKgPerMm3 * 1e9, m.Appearance, m.Engineering))), AppearanceJson);
         }
         if (!before.Extensions.IsDefaultOrEmpty || session.IsRolledBack) throw new CadMessage("Commands.DocumentCannotBeEdited","The document cannot be edited.").On(new InvalidOperationException("The document cannot be edited."));
         ICadDocumentCommand command; MaterialId? resultId = null; bool created = false;
@@ -116,8 +124,8 @@ public static class CadMaterialAuthoringService
         }
         await session.ExecuteAsync(command, token, expected);
         var after = session.Snapshot;
-        return JsonSerializer.Serialize(new { success = true, action, id = resultId?.ToString(), documentId = after.Id.ToString(), stateId = after.StateId.ToString(),
-            changed = before.StateId != after.StateId, createdIds = created ? new[] { resultId!.Value.ToString() } : Array.Empty<string>() });
+        return JsonSerializer.Serialize(new EditReceipt(true, action, resultId?.ToString(), after.Id.ToString(), after.StateId.ToString(),
+            before.StateId != after.StateId, created ? new[] { resultId!.Value.ToString() } : Array.Empty<string>()), EditorJson.Default);
     }
     private static int Integer(JsonElement args, string key, int minimum, int maximum, int? fallback = null)
     {
@@ -136,13 +144,12 @@ public static class CadMaterialAuthoringService
         }
         else if (value.ValueKind == JsonValueKind.Array) foreach (var item in value.EnumerateArray()) RejectDuplicateFields(item, depth + 1);
     }
-    public static string Contract() => JsonSerializer.Serialize(new
-    {
-        success = true, actions = new[] { "inspect", "set", "delete", "assign", "texture_pixels" },
-        identity = "Mutations require exact documentId/stateId. assign also requires bodyId/current revision. New set omits id; existing set keeps id.",
-        inspection = "inspect defaults to collection materials. collection bodies supplies each body id, current revision and materialId. offset/limit page either collection; optional id filters it. Inspection never changes the document.",
-        appearance = new CadMaterialAppearance(), densityUnit = "kg/m3", color = "Opaque sRGB uint ARGB; Alpha is separate. Named enum strings only.",
-        texture = "Copy complete descriptors only from this document's inspect. texture_pixels uses top-down unpremultiplied RGBA8 and width/height; max 12000 base64 characters. The material appearance must already be enabled. GUI PNG/JPEG import supports the full pixel budget.",
-        replacement = "Omitted appearance preserves existing values; explicit null clears. A supplied appearance replaces the complete profile. Imported face styles remain unless OverrideSourceStyles is true. Instance color overrides take priority."
-    }, AppearanceJson);
+    public static string Contract() => JsonSerializer.Serialize(new ContractReceipt(
+        success: true, actions: new[] { "inspect", "set", "delete", "assign", "texture_pixels" },
+        identity: "Mutations require exact documentId/stateId. assign also requires bodyId/current revision. New set omits id; existing set keeps id.",
+        inspection: "inspect defaults to collection materials. collection bodies supplies each body id, current revision and materialId. offset/limit page either collection; optional id filters it. Inspection never changes the document.",
+        appearance: new CadMaterialAppearance(), densityUnit: "kg/m3", color: "Opaque sRGB uint ARGB; Alpha is separate. Named enum strings only.",
+        texture: "Copy complete descriptors only from this document's inspect. texture_pixels uses top-down unpremultiplied RGBA8 and width/height; max 12000 base64 characters. The material appearance must already be enabled. GUI PNG/JPEG import supports the full pixel budget.",
+        replacement: "Omitted appearance preserves existing values; explicit null clears. A supplied appearance replaces the complete profile. Imported face styles remain unless OverrideSourceStyles is true. Instance color overrides take priority."
+    ), AppearanceJson);
 }

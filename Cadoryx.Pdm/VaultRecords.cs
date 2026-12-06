@@ -48,12 +48,13 @@ internal sealed record RelationRemoved(Guid ItemId,int Version,VaultRelationKind
 internal static class VaultRecords
 {
     private const string Opening="{\"sha256\":\"",Middle="\",\"body\":";
-    private static readonly JsonSerializerOptions Json=new()
+    // The hash is over these bytes, so the generated metadata must write exactly what the reflection-based one writes.
+    internal static JsonSerializerOptions Json {get;}=CadJsonMetadata.Choose(()=>new JsonSerializerOptions
     {
         PropertyNamingPolicy=JsonNamingPolicy.CamelCase,MaxDepth=16,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
         RespectNullableAnnotations=true,RespectRequiredConstructorParameters=true,
         Converters={new JsonStringEnumConverter(null,allowIntegerValues:false)}
-    };
+    },()=>PdmJsonContext.Default.Options);
     public static (byte[] Bytes,string Hash) Encode<T>(T value)
     {
         var body=JsonSerializer.SerializeToUtf8Bytes(value,Json);var hash=Convert.ToHexStringLower(SHA256.HashData(body));

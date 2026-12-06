@@ -10,6 +10,8 @@ namespace Cadoryx.Kernel.Occt.Workers;
 /// </summary>
 internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Arguments)
 {
+    /// <summary>The default options, or the generated ones that know every type an argument can be carried as.</summary>
+    private static JsonSerializerOptions Json=>KernelOcctJson.Default;
     internal static WorkerRefusal? Of(Exception error)=>error.Data[CadMessage.DataKey] is CadMessage message?Carry(message):null;
     private static WorkerRefusal Carry(CadMessage message)=>new(message.Key,message.Text,[..message.Arguments.Select(argument=>JsonSerializer.SerializeToElement<object?>(argument switch
     {
@@ -19,7 +21,7 @@ internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Argume
         null or string or bool or sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal=>argument,
         System.Collections.IEnumerable items=>string.Join("; ",items.Cast<object?>()),
         _=>argument.ToString()
-    }))]);
+    },Json))]);
     /// <summary>The refusal the host raises for a worker's validation error: with its message when the worker carried one for that very text.</summary>
     internal static CadValidationException Failure(WorkerRefusal? carried,string text)=>
         carried is not null&&carried.Text==text&&carried.Message() is {} message?message.Failure():new CadValidationException(text);
@@ -34,8 +36,8 @@ internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Argume
         JsonValueKind.String=>value.GetString()!,
         JsonValueKind.True=>true,
         JsonValueKind.False=>false,
-        JsonValueKind.Object=>value.Deserialize<WorkerRefusal>()!.Message()??throw new FormatException(),
-        JsonValueKind.Array=>value.EnumerateArray().Select(item=>item.Deserialize<WorkerRefusal>()!.Message()??throw new FormatException()).ToArray(),
+        JsonValueKind.Object=>value.Deserialize<WorkerRefusal>(Json)!.Message()??throw new FormatException(),
+        JsonValueKind.Array=>value.EnumerateArray().Select(item=>item.Deserialize<WorkerRefusal>(Json)!.Message()??throw new FormatException()).ToArray(),
         _=>value.ToString()
     };
 }

@@ -15,7 +15,7 @@ public static class ToolSchemaPresentation
         var root=JsonNode.Parse(schema.GetRawText()) as JsonObject??throw new ArgumentException("Tool schema must be an object.");
         var expanded=Expand(root,root,0,new HashSet<string>(StringComparer.Ordinal));
         if(expanded["type"]?.GetValue<string>()=="object"&&!expanded.ContainsKey("properties"))expanded["properties"]=new JsonObject();
-        return JsonSerializer.SerializeToElement(expanded);
+        return JsonSerializer.SerializeToElement(expanded,LmStudioJson.Nodes);
     }
     private static JsonObject Expand(JsonObject node,JsonObject root,int depth,HashSet<string> path)
     {

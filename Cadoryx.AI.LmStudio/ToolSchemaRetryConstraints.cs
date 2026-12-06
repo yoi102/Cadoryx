@@ -69,7 +69,7 @@ internal static class ToolSchemaRetryConstraints
         foreach (var name in fields.Select(field => field.Key).Where(name => !allowed.Contains(name)).ToArray()) fields.Remove(name);
         fields["action"]!["enum"] = new JsonArray(JsonValue.Create(action));
         narrowed["required"] = new JsonArray(required.Order(StringComparer.Ordinal).Select(name => (JsonNode?)JsonValue.Create(name)).ToArray());
-        return JsonSerializer.SerializeToElement(narrowed);
+        return JsonSerializer.SerializeToElement(narrowed, LmStudioJson.Nodes);
     }
 
     private static bool UniqueObject(JsonElement value) => value.ValueKind == JsonValueKind.Object &&

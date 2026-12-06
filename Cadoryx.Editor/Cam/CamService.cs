@@ -74,10 +74,14 @@ public static class CamService
         // Where a face came from says nothing about the path, only the face does.
         static CamFaceReference Bare(CamFaceReference f)=>f with{Origin=null};
         static CamHeight Level(CamHeight h)=>h.Face is {} f?h with{Face=Bare(f)}:h;
-        var bytes=JsonSerializer.SerializeToUtf8Bytes(new{Algorithm,setup.Body,setup.Frame,setup.Stock,setup.SafeHeight,setup.RetractHeight,geometry?.AssetId,geometry?.Revision,
-            Tool=tool is null?null:tool with{Name="-",Number=1},Operation=op with{Name="-",IsEnabled=true,Generated=null,Faces=[..op.Faces.Select(Bare)],Top=Level(op.Top),Bottom=Level(op.Bottom)}});
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new CamInputs(Algorithm,setup.Body,setup.Frame,setup.Stock,setup.SafeHeight,setup.RetractHeight,geometry?.AssetId,geometry?.Revision,
+            tool is null?null:tool with{Name="-",Number=1},op with{Name="-",IsEnabled=true,Generated=null,Faces=[..op.Faces.Select(Bare)],Top=Level(op.Top),Bottom=Level(op.Bottom)}),
+            EditorJson.Default);
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
+    /// <summary>What a path is made from, hashed as this text: the names and their order are part of every stored hash.</summary>
+    internal sealed record CamInputs(string Algorithm,BodyId Body,RigidTransform3d Frame,CamStock Stock,double SafeHeight,double RetractHeight,
+        AssetId? AssetId,GeometryRevisionId? Revision,CamTool? Tool,CamOperation Operation);
     public static CamOperationState State(DocumentSnapshot doc,CamBook book,CamSetup setup,CamOperation op)=>op.Generated is not {} made?CamOperationState.NotGenerated:
         Problems(doc,setup,op).IsEmpty&&made.InputSha256==InputHash(doc,book,setup,op)?CamOperationState.Current:CamOperationState.Stale;
 

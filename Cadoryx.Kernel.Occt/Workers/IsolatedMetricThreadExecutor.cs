@@ -17,8 +17,9 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
     private const int Contract=1;
     private const long MaximumAssetBytes=512L*1024*1024,MaximumJsonBytes=32L*1024*1024;
     private static readonly string WorkRoot=Path.Combine(Path.GetTempPath(),"Cadoryx","ThreadJobs");
-    private static readonly JsonSerializerOptions Json=new(){MaxDepth=64,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
-        Converters={new PathConverter()}};
+    // Host and worker read each other's files, so the generated metadata writes the very text the reflection-based one does.
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.Choose(()=>new JsonSerializerOptions{MaxDepth=64,
+        UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,Converters={new PathConverter()}},()=>KernelOcctWorkerJsonContext.Default.Options);
     internal static JsonSerializerOptions SharedJson=>Json;
     private readonly string executable;
     private readonly TimeSpan budget;
@@ -28,8 +29,8 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
         if(!File.Exists(this.executable))throw new FileNotFoundException("Native thread worker executable is missing.",this.executable);
         if(this.budget<TimeSpan.FromSeconds(1)||this.budget>TimeSpan.FromMinutes(10))throw new ArgumentOutOfRangeException(nameof(budget));
     }
-    private sealed record Request(int Contract,GeometryRecipe Recipe,AssetId[] Assets,GeometryAssetRef? Current=null,DrawingTopologyReference? Selected=null,AssetId[]? ReferenceAssets=null);
-    private sealed record Response(int Contract,string Kernel,GeometryAssetRef? Geometry=null,TopologyHistory? History=null,
+    internal sealed record Request(int Contract,GeometryRecipe Recipe,AssetId[] Assets,GeometryAssetRef? Current=null,DrawingTopologyReference? Selected=null,AssetId[]? ReferenceAssets=null);
+    internal sealed record Response(int Contract,string Kernel,GeometryAssetRef? Geometry=null,TopologyHistory? History=null,
         ImmutableArray<CadDiagnostic> Diagnostics=default,DrawingHoleEvidence? Proof=null,string? Error=null,bool Validation=false,WorkerRefusal? Refusal=null);
     public async Task<GeometryResult> EvaluateAsync(GeometryRecipe recipe,IAssetStore assets,CancellationToken token)
     {
@@ -187,8 +188,8 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
         RequireDirectory(Path.GetFullPath(directory));
         try{Directory.Delete(directory,recursive:true);}catch(IOException){}catch(UnauthorizedAccessException){}
     }
-    private sealed record PathData(DocumentId DocumentId,ImmutableArray<ComponentSlotId> Slots);
-    private sealed class PathConverter:JsonConverter<OccurrencePath>
+    internal sealed record PathData(DocumentId DocumentId,ImmutableArray<ComponentSlotId> Slots);
+    internal sealed class PathConverter:JsonConverter<OccurrencePath>
     {
         public override OccurrencePath Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options)
         {var value=JsonSerializer.Deserialize<PathData>(ref reader,options)??throw new JsonException("Missing occurrence path.");return new(value.DocumentId,value.Slots);}
