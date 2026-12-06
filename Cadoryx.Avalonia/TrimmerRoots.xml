@@ -1,0 +1,9 @@
+<!-- What NativeAOT keeps for reflection beyond what it sees used. Before a body or feature is deleted, Cadoryx.Commands' DocumentReferences
+     walks every field of the document snapshot by reflection to find what still names it; without the fields' metadata it finds nothing
+     and lets a referenced body go (the self-check's "delete-referenced" step). The document model is Cadoryx.Db: its fields are kept, its
+     methods only where they are used. -->
+<linker>
+  <assembly fullname="Cadoryx.Db">
+    <type fullname="*" preserve="fields" />
+  </assembly>
+</linker>

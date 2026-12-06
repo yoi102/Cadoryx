@@ -19,6 +19,8 @@
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>en;zh-CN;ja-JP</SatelliteResourceLanguages>
+    <!-- IL2001: TrimmerRoots.xml keeps the fields of every type of Cadoryx.Db, also of static classes that have none. -->
+    <NoWarn>$(NoWarn);IL2001</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -54,9 +56,9 @@
 
   <!-- Before a body or feature is deleted, Cadoryx.Commands' DocumentReferences walks every field of the document snapshot by reflection to
        find what still names it. NativeAOT keeps no field metadata it cannot see used, and the walk then finds nothing and lets a referenced
-       body go (the self-check's "delete-referenced" step failed so). The document model's assembly is kept whole, with its metadata. -->
+       body go (the self-check's "delete-referenced" step failed so). TrimmerRoots.xml keeps the fields of the document model (Cadoryx.Db). -->
   <ItemGroup>
-    <TrimmerRootAssembly Include="Cadoryx.Db" />
+    <TrimmerRootDescriptor Include="TrimmerRoots.xml" />
   </ItemGroup>
 
   <!-- OCCT.Wrapper's runtime checks every file its deployment manifests list (occt/manifests/*.json) against the package's SHA-256
