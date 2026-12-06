@@ -1,0 +1,205 @@
+<!-- 2026-12-04: the values of the body that is being made, or of the feature that is being edited, at the top of the Properties panel while a
+     tool is at work (Cadoryx.wpf/Views/Toolboxes/ModelingToolboxView). The tool is chosen on the ribbon. 2026-12-02: one row per value (name
+     left, field right, names one width), every option group a thin section. 2026-12-05 (user: "不要这些吧、都没用的"): no Calculate preview,
+     Confirm and Cancel buttons and no status line here. A changed value is previewed by itself; Enter keeps the result and Esc gives it up,
+     here and in the 3D view; what the tool says is in the status bar. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:p="using:Cadoryx.Ava.Views.Panels"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:doc="using:Cadoryx.ViewModels"
+             xmlns:db="using:Cadoryx.Db"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.ModelingToolboxView"
+             x:DataType="vm:PropertiesToolboxViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.HoleGroup">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Opacity" Value="0.65" />
+            <Setter Property="Margin" Value="0,6,0,2" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <DataTemplate x:Key="HoleChoice" x:DataType="doc:ISketchLoopChoice">
+            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,1" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel Grid.IsSharedSizeScope="True" IsEnabled="{Binding Document, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <!-- Which tool, or which feature, these values belong to. -->
+        <TextBlock Name="ModelingTitleText" Text="{Binding Document.ModelingTitle, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2"
+                   AutomationProperties.AutomationId="ModelingTitle" />
+        <TextBlock Name="ModelingHintText" Text="{Binding Document.ModelingHint, FallbackValue=''}" Classes="PanelHint" />
+
+        <!-- Extrude and revolve: where the profile comes from. -->
+        <StackPanel IsVisible="{Binding Document.IsProfileTool, FallbackValue=False}">
+            <StackPanel IsEnabled="{Binding Document.IsCreating, FallbackValue=False}">
+                <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
+                <ComboBox Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" HorizontalAlignment="Stretch"
+                          SelectedValueBinding="{Binding Key, DataType=doc:SketchFeatureResultChoice}" SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:SketchFeatureResultChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <!-- The sketch's outline only while the shape follows a sketch (2026-12-06: it stood here greyed out for a shape drawn in the view). -->
+                <HeaderedContentControl Name="SketchProfileRow" Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SourceSketchLoop}}"
+                                        IsVisible="{Binding Document.UseLinkedSketch, FallbackValue=False}">
+                    <ComboBox Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}"
+                              IsEnabled="{Binding Document.CanChooseSketchProfile, FallbackValue=False}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="doc:SketchProfileChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </HeaderedContentControl>
+                <CheckBox Content="{l:Tr {x:Static r:LangKeys.AssociateSketch}}" IsChecked="{Binding Document.UseLinkedSketch}"
+                          IsEnabled="{Binding Document.CanChangeSketchAssociation, FallbackValue=False}" Margin="0,4,0,2" />
+                <!-- Extrusion options: draft angle of the side faces and a thin wall instead of a solid. -->
+                <StackPanel IsVisible="{Binding Document.ToolKind, Converter={x:Static p:TextEqualsConverter.Instance}, ConverterParameter=Extrude, FallbackValue=False}">
+                    <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.DraftAngleDegrees}}">
+                        <NumericUpDown Name="ExtrusionDraftInput" Minimum="-89" Maximum="89" Increment="1"
+                                       Value="{Binding Document.ExtrusionDraftDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.ThinWallThickness}}">
+                        <NumericUpDown Name="ExtrusionThinInput" Minimum="0" Maximum="10000" Increment="0.5"
+                                       Value="{Binding Document.ExtrusionThinWall, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                    </HeaderedContentControl>
+                </StackPanel>
+                <Expander Name="ProfileRegionsExpander" Header="{l:Tr {x:Static r:LangKeys.ProfileRegions}}" Margin="0,6,0,0"
+                          IsVisible="{Binding Document.CanChooseSketchHoles, FallbackValue=False}">
+                    <StackPanel Margin="0,2,0,4">
+                        <Button Name="AutoNestRegionsButton" Classes="PanelSecondary" HorizontalAlignment="Left"
+                                Content="{l:Tr {x:Static r:LangKeys.AutoNestRegions}}" Command="{Binding Document.AutoNestSketchRegionsCommand}" />
+                        <TextBlock Text="{Binding Document.AutoNestStatus}" Classes="PanelHint" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchCircularHoles}}" Classes="HoleGroup" />
+                        <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Document.SketchHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                        </ScrollViewer>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchPolygonHoles}}" Classes="HoleGroup" />
+                        <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Document.SketchPolygonHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                        </ScrollViewer>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.MixedCurveLoop}}" Classes="HoleGroup" />
+                        <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Document.SketchMixedHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                        </ScrollViewer>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineHoles}}" Classes="HoleGroup" />
+                        <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Document.SketchSplineHoleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                        </ScrollViewer>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchIslands}}" Classes="HoleGroup" />
+                        <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Document.SketchIslandCircleChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                                <ItemsControl ItemsSource="{Binding Document.SketchIslandPolygonChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                                <ItemsControl ItemsSource="{Binding Document.SketchIslandMixedChoices}" ItemTemplate="{StaticResource HoleChoice}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+            <TextBlock Text="{Binding Document.ProfileInputHint}" Classes="PanelHint" />
+        </StackPanel>
+
+        <!-- The values of the shape. -->
+        <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Name}}">
+            <TextBox Name="ModelingNameInput" Text="{Binding Document.ObjectName}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeXLabel}" IsVisible="{Binding Document.HasSizeX, FallbackValue=False}">
+            <NumericUpDown Name="ModelingSizeXInput" Minimum="0.001" Value="{Binding Document.SizeX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeYLabel}" IsVisible="{Binding Document.HasSizeY, FallbackValue=False}">
+            <NumericUpDown Name="ModelingSizeYInput" Minimum="{Binding Document.SizeYMinimum, Converter={x:Static cv:DoubleDecimalConverter.Instance}, FallbackValue=0}"
+                           Value="{Binding Document.SizeY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeZLabel}" IsVisible="{Binding Document.HasSizeZ, FallbackValue=False}">
+            <NumericUpDown Name="ModelingSizeZInput" Minimum="0.001" Value="{Binding Document.SizeZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeWLabel}" IsVisible="{Binding Document.HasSizeW, FallbackValue=False}">
+            <NumericUpDown Name="ModelingSizeWInput" Minimum="0" Value="{Binding Document.SizeW, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Theme="{StaticResource PanelFieldStacked}" Header="{l:Tr {x:Static r:LangKeys.PositionXYZ}}">
+            <UniformGrid Columns="3" IsEnabled="{Binding Document.IsFrozenProfile, FallbackValue=False}">
+                <NumericUpDown Name="ModelingPositionXInput" ShowButtonSpinner="False" Margin="0,0,3,0"
+                               Value="{Binding Document.PositionX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                <NumericUpDown ShowButtonSpinner="False" Margin="3,0" Value="{Binding Document.PositionY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                <NumericUpDown ShowButtonSpinner="False" Margin="3,0,0,0" Value="{Binding Document.PositionZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </UniformGrid>
+        </HeaderedContentControl>
+
+        <!-- The revolve axis and angle belong to the revolve only; the primitives have no such values. -->
+        <StackPanel IsVisible="{Binding Document.IsRevolveTool, FallbackValue=False}">
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RevolveAxis}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RevolveAxisHint}}">
+                <ComboBox Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:RevolveAxisChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <WrapPanel Margin="0,2">
+                <Button Name="UseLocalRevolveAxisButton" Classes="PanelSecondary" Margin="0,0,6,0"
+                        Content="{l:Tr {x:Static r:LangKeys.RevolveLocalAxis}}" Command="{Binding Document.UseLocalRevolveAxisCommand}" />
+                <Button Name="DetachRevolveAxisButton" Classes="PanelSecondary"
+                        Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}"
+                        IsVisible="{Binding Document.CanDetachRevolveAxis, FallbackValue=False}" />
+            </WrapPanel>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RotationAngle}}">
+                <NumericUpDown Name="RevolveAngleInput" Minimum="0.01" Maximum="360"
+                               Value="{Binding Document.AngleDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+        </StackPanel>
+
+        <Expander IsEnabled="{Binding Document.CanEditProfilePoints, FallbackValue=False}" Header="{l:Tr {x:Static r:LangKeys.ExtrudeRevolveProfile}}"
+                  IsVisible="{Binding Document.IsProfileTool, FallbackValue=False}" Margin="0,6,0,0">
+            <StackPanel Margin="0,2,0,4">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ProfileInstruction}}" Classes="PanelHint" />
+                <DataGrid Name="ProfilePointsGrid" ItemsSource="{Binding Document.ProfilePoints}" AutoGenerateColumns="False" Height="140" HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:DataType="doc:ProfilePointViewModel" Header="{l:Tr {x:Static r:LangKeys.AxisX}}" Binding="{Binding X, Mode=TwoWay}" Width="*" />
+                        <DataGridTextColumn x:DataType="doc:ProfilePointViewModel" Header="{l:Tr {x:Static r:LangKeys.AxisY}}" Binding="{Binding Y, Mode=TwoWay}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Margin="0,4,0,0">
+                    <Button Classes="PanelSecondary" Margin="0,0,6,0" Content="{l:Tr {x:Static r:LangKeys.AddPoint}}" Command="{Binding Document.AddProfilePointCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.RemovePoint}}" Command="{Binding Document.RemoveProfilePointCommand}" />
+                </WrapPanel>
+            </StackPanel>
+        </Expander>
+
+        <!-- Where the new body goes: rarely changed, so folded. -->
+        <Expander Header="{l:Tr {x:Static r:LangKeys.CreationTarget}}" Margin="0,6,0,0">
+            <StackPanel IsEnabled="{Binding Document.IsCreating, FallbackValue=False}" Margin="0,2,0,4">
+                <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.TargetPart}}">
+                    <ComboBox ItemsSource="{Binding Document.TargetParts}" HorizontalAlignment="Stretch"
+                              SelectedValueBinding="{Binding Id, DataType=db:PartDefinition}" SelectedValue="{Binding Document.SelectedTargetPart, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="db:PartDefinition"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </HeaderedContentControl>
+                <TextBlock Text="{Binding Document.TargetPartHint}" Classes="PanelHint" />
+                <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Layer}}">
+                    <ComboBox ItemsSource="{Binding Document.CreationLayers}" HorizontalAlignment="Stretch"
+                              SelectedValueBinding="{Binding Id, DataType=db:CadLayer}" SelectedValue="{Binding Document.SelectedCreationLayer, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="db:CadLayer"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </HeaderedContentControl>
+                <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Material}}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <ComboBox ItemsSource="{Binding Document.CreationMaterials}" HorizontalAlignment="Stretch"
+                                  SelectedValueBinding="{Binding Id, DataType=db:CadMaterial}" SelectedValue="{Binding Document.SelectedCreationMaterial, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="db:CadMaterial"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="1" Classes="PanelSecondary" Margin="6,0,0,0"
+                                Content="{l:Tr {x:Static r:LangKeys.NoMaterial}}" Command="{Binding Document.ClearCreationMaterialCommand}" />
+                    </Grid>
+                </HeaderedContentControl>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

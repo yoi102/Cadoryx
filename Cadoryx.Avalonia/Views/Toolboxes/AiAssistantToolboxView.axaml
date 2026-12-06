@@ -1,0 +1,93 @@
+<!-- The AI assistant (Cadoryx.wpf/Views/Toolboxes/AiAssistantToolboxView): the connection's status with its settings and clear buttons, the
+     conversation, and the prompt with its attachments, send and stop. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:p="using:Cadoryx.Ava.Views.Panels"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.AiAssistantToolboxView"
+             x:DataType="vm:AiAssistantToolboxViewModel"
+             AutomationProperties.AutomationId="AiAssistantPanel">
+    <UserControl.Styles>
+        <Style Selector="Button.Flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBox#ChatList ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </UserControl.Styles>
+    <Grid Margin="8,6" RowDefinitions="Auto,*,Auto">
+        <Grid Margin="3,0,3,6" ColumnDefinitions="*,Auto,Auto">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="8" Height="8" Margin="0,0,7,0" Fill="{DynamicResource AccentFillColorDefaultBrush}" />
+                <TextBlock Name="ConnectionStatusText" Text="{Binding ConnectionStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Name="SettingsButton" Grid.Column="1" Classes="Flat" Click="OnSettingsClick" Width="30" Height="30"
+                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiSettings}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiSettings}}">
+                <mi:MaterialIcon Kind="CogOutline" Width="17" Height="17" />
+            </Button>
+            <Button Grid.Column="2" Classes="Flat" Command="{Binding ClearConversationCommand}" HorizontalAlignment="Right" Width="30" Height="30"
+                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ClearMessages}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ClearMessages}}">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="17" Height="17" />
+            </Button>
+        </Grid>
+        <ListBox Name="ChatList" Grid.Row="1" ItemsSource="{Binding Messages}" BorderThickness="0" Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="AiChat">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CadChatEntry">
+                    <Border Name="Card" Margin="3,3" Padding="9,7" CornerRadius="6" Background="{Binding Role, Converter={x:Static p:ChatRoleBrushConverter.Instance}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding RoleLabel}" FontSize="11" Opacity="0.65" Margin="0,0,0,3" />
+                            <!-- Read-only, but the text can be selected and copied. -->
+                            <SelectableTextBlock Text="{Binding Content}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Row="2" Margin="3,6,3,2" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+            <ItemsControl Name="AttachmentList" Grid.ColumnSpan="2" ItemsSource="{Binding Attachments}" Margin="0,0,0,5">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CadChatAttachment">
+                        <Border Margin="0,0,5,3" Padding="5" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" MaxWidth="135" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Button Content="×" Width="22" Height="22" Classes="Flat"
+                                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiRemoveAttachment}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiRemoveAttachment}}"
+                                        Command="{Binding $parent[ItemsControl].((vm:AiAssistantToolboxViewModel)DataContext).RemoveAttachmentCommand}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Height="2" MinHeight="2" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <TextBox Name="PromptInput" Grid.Row="2" Text="{Binding UserInput}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="120"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiPrompt}}"
+                     AutomationProperties.AutomationId="AiPrompt" />
+            <StackPanel Grid.Row="2" Grid.Column="1" VerticalAlignment="Bottom" Margin="4,0,0,0">
+                <Button Name="AttachButton" Classes="Flat" Click="OnAttachClick" Width="34" Height="34"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiAttachFile}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiAttachFile}}">
+                    <mi:MaterialIcon Kind="Paperclip" Width="18" Height="18" />
+                </Button>
+                <Button Name="SendButton" Classes="Flat" Command="{Binding SendCommand}" Width="34" Height="34"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiSend}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiSend}}">
+                    <mi:MaterialIcon Kind="SendOutline" Width="18" Height="18" />
+                </Button>
+                <Button Classes="Flat" Command="{Binding StopCommand}" Width="34" Height="34" IsVisible="{Binding IsBusy}"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiStop}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiStop}}">
+                    <mi:MaterialIcon Kind="Stop" Width="18" Height="18" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

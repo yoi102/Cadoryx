@@ -1,0 +1,37 @@
+<!-- The messages (Cadoryx.wpf/Views/Toolboxes/MessagesToolboxView). The panel's header already says "Messages"; the panel holds only the clear
+     button and the list, which scrolls and follows new messages. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:notificationVm="using:Cadoryx.ViewModels.Services.Platform.Notifications"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.MessagesToolboxView"
+             x:DataType="vm:MessagesToolboxViewModel"
+             AutomationProperties.AutomationId="MessagesPanel">
+    <Grid Margin="8,4" ColumnDefinitions="*,Auto">
+        <ScrollViewer Name="MessagesScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      AutomationProperties.AutomationId="MessagesScroll">
+            <ItemsControl Name="MessagesList" ItemsSource="{Binding Messages}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="notificationVm:CadMessageEntry">
+                        <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="2,5">
+                            <Grid ColumnDefinitions="72,*">
+                                <TextBlock Text="{Binding Level, Converter={x:Static cv:MessageLevelConverter.Instance}}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Button Name="ClearButton" Grid.Column="1" VerticalAlignment="Top" Command="{Binding ClearCommand}"
+                ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ClearMessages}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ClearMessages}}"
+                Width="28" Height="28" Margin="4,0,0,0" Padding="0" Background="Transparent" BorderThickness="0"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+            <mi:MaterialIcon Kind="DeleteSweepOutline" Width="17" Height="17" />
+        </Button>
+    </Grid>
+</UserControl>

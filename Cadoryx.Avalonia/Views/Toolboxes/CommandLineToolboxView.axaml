@@ -1,0 +1,74 @@
+<!-- The command panel (Cadoryx.wpf/Views/Toolboxes/CommandLineToolboxView): what was typed, done and said, the completions of the command being
+     typed, and the input with run, stop and clear. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:p="using:Cadoryx.Ava.Views.Panels"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             xmlns:sys="using:System"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.CommandLineToolboxView"
+             x:DataType="vm:CommandLineToolboxViewModel"
+             AutomationProperties.AutomationId="CommandLinePanel">
+    <UserControl.Styles>
+        <Style Selector="ListBox#OutputList ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox#OutputList ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#223E5288" />
+        </Style>
+        <Style Selector="ListBox#OutputList ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#334B6CB7" />
+        </Style>
+        <Style Selector="Button.Flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <Grid Margin="8,6" RowDefinitions="*,Auto,Auto">
+        <ListBox Name="OutputList" Grid.Row="0" ItemsSource="{Binding Entries}" BorderThickness="0" Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.AutomationId="CommandOutput">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CadTerminalEntry">
+                    <Grid Margin="2,3" ColumnDefinitions="62,54,*">
+                        <TextBlock Text="{Binding Timestamp, StringFormat={}{0:HH:mm:ss}}" Opacity="0.55" FontSize="11" />
+                        <TextBlock Grid.Column="1" Text="{Binding KindLabel}" FontSize="11" Opacity="0.75" TextTrimming="CharacterEllipsis"
+                                   Foreground="{Binding Kind, Converter={x:Static p:TerminalKindBrushConverter.Instance}}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <ListBox Name="SuggestionList" Grid.Row="1" ItemsSource="{Binding Suggestions}" SelectedItem="{Binding SelectedSuggestion, Mode=TwoWay}"
+                 MaxHeight="105" Margin="3,2" BorderThickness="0" AutomationProperties.AutomationId="CommandSuggestions">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="sys:String"><TextBlock Text="{Binding}" /></DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Row="2" Margin="3,4" ColumnDefinitions="*,Auto,Auto,Auto">
+            <TextBox Name="CommandInput" Text="{Binding CommandText}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CommandTerminal}}"
+                     AutomationProperties.AutomationId="CommandInput" />
+            <Button Grid.Column="1" Classes="Flat" Command="{Binding ExecuteCommand}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CommandRun}}"
+                    AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CommandRun}}">
+                <mi:MaterialIcon Kind="ArrowRight" Width="18" Height="18" />
+            </Button>
+            <Button Grid.Column="2" Classes="Flat" Command="{Binding ExecuteCancelCommand}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Cancel}}"
+                    AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Cancel}}">
+                <mi:MaterialIcon Kind="StopCircleOutline" Width="18" Height="18" />
+            </Button>
+            <Button Grid.Column="3" Classes="Flat" Command="{Binding ClearCommand}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ClearMessages}}"
+                    AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ClearMessages}}">
+                <mi:MaterialIcon Kind="DeleteSweepOutline" Width="17" Height="17" />
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>
