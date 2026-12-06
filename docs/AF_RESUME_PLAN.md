@@ -1465,3 +1465,16 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 检查里提到、这轮没有做的（量较大或要先定方向）：草图里点尺寸和“智能尺寸”两条路重复；草图圆角会删掉相关约束（是缺陷，要单独修）；三视图按钮；两处“隐藏”命令是否合并；CAM 新建刀具的默认值；审阅测量是否随选择自动计算。
 
 结果：单元 1313（`final-unit-8.log`）、UI 490（`final-ui-9.log`）全过；集成里改到的审阅、模型树、CAM、配置、工程图相关 54 项全过（`simplify-integration-1.log`）；窗口全量 168 项：剖切简化后 `final-window-13.log` 全过，这一节全部改动后 `final-window-14.log`（9 分 44 秒）全过。分批全量集成在这一节提交之后跑，结果记在最终回归一节。
+
+### 9.35 2026-12-06 这一轮（9.28–9.34）的最终回归
+
+在提交 `cbe93501` 上（构建目录 `G:\proCache\Cadoryx\runs\viewer-rest-20261204\build`，证据目录 `.local/evidence/viewer-rest-20261204`）：
+
+- Debug 编译 0 警告 0 错误；`Cadoryx.wpf` Release 编译 0 警告 0 错误（`final-release-build-5.log`）。
+- 单元 1313 全过（`final-unit-8.log`）；UI 490 全过（`final-ui-9.log`）。
+- 窗口全量 168 全过（`final-window-14.log`，9 分 44 秒；不含两个不提交的截图和计时探针文件）。
+- 集成全量按命名空间分 8 批（`run-integration-final-6.sh`，结果在 `final-integration-batches-6`）：每批第一次就跑完，没有原生崩溃，也没有重跑。共通过 7503、跳过 9、失败 0。各批通过数：草图表达式 1657，草图区域 861，其他草图 1422，特征 944，代理 593，曲面 491，工程图/历史/交换 743（跳过 2），其余 792（跳过 7）。比上一次（`final-integration-batches-5`，在 `397b6d0a` 上）多出的两项，是 9.34 新加的阵列孔默认值测试和配合放弃/拒绝测试。
+
+重放：`git checkout cbe93501`（分离头），设好新的 B、E 后运行 `run-final-3.sh`；集成按 `run-integration-final-6.sh` 分批跑，跑之前把脚本顶部的 B、E 改成新目录。`source-final-3.txt` 记着提交号。
+
+没有覆盖到的：工程图 PDF 和配置族的默认文件名、新图纸的名字，没有单独的测试（见 9.34）。界面在隐藏桌面上由窗口测试检查；这一节的改动没有再截图逐项看过。
