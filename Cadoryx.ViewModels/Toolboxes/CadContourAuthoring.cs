@@ -78,7 +78,7 @@ internal static partial class CadModelAuthoring
         var parsed=await ParseContoursAsync(new(snapshot,document.Session.Generation,document.Session.Assets,document.GeometryKernel),part,author.RootElement,null,token,true);
         var recipe=(ContourLocalRecipe)parsed.Recipe;var edges=recipe.Programs.SelectMany(p=>p.Chain.Members.Select(m=>new ContourMemberItem(programId:p.Id,member:m))).ToArray();
         var rows=edges.Skip(offset).Take(limit).ToList();
-        string Serialize()=>JsonSerializer.Serialize(new ContourInspectionReply(success:true,action:"inspect_contours",documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
+        string Serialize()=>CadAgentJson.Serialize(new ContourInspectionReply(success:true,action:"inspect_contours",documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
             input:CadModelJson.Input(snapshot.Features[recipe.Programs[0].Seed.FeatureId]),operation:recipe.Operation,offset:offset,limit:limit,total:edges.Length,returned:rows.Count,
             nextOffset:offset+rows.Count,hasMore:(long)offset+rows.Count<edges.Length,
             contours:recipe.Programs.Where(p=>rows.Any(r=>r.programId==p.Id)).Select(p=>new ContourChainItem(Id:p.Id,seedIndex:p.Seed.FullTopologyIndex,supportFaceIndex:p.SupportFace?.FullTopologyIndex,

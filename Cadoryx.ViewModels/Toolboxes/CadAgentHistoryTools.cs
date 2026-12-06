@@ -72,13 +72,13 @@ internal static class CadAgentHistoryTools
         {
             // A timeline item's position is not the session's current preview cursor.
             // Return a read-only query, never infer or replace an edit expectation.
-            return JsonSerializer.Serialize(new HistoryRejection(success:false, message:error.Message,
+            return CadAgentJson.Serialize(new HistoryRejection(success:false, message:error.Message,
                 code:"stale_history_expectation",
                 recovery:new HistoryRecovery(tool:"cad_inspect", arguments:new InspectArguments(area:"recipes", offset:0, limit:1),
                     instruction:"Read the root documentId, stateId and cursor from this fresh inspection. Copy cursor exactly, including explicit null at the history end; do not construct it from items[].position. Review the intended action before retrying; reselect any edited feature and its current revision separately.")),CadAgentJson.Plain);
         }
         catch (Exception error) when (error is JsonException or ArgumentException or InvalidOperationException or CadValidationException or KeyNotFoundException or StaleDocumentException)
-        { return JsonSerializer.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain); }
+        { return CadAgentJson.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain); }
     }
 
     private static int Position(JsonElement args) => args.TryGetProperty("position", out var position) && position.ValueKind == JsonValueKind.Number &&
@@ -104,7 +104,7 @@ internal static class CadAgentHistoryTools
             if (action == "rollback") { properties["position"] = PositionField(); required.Add("position"); }
             return (object)new ObjectListSchema(type:"object", properties:properties, required:required, additionalProperties:false);
         }).ToArray();
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new HistoryProperties(documentId:Id(),stateId:Id(),cursor:Ref("cursor")),["required"]=new[]{"documentId","stateId","cursor"},["oneOf"]=shapes,
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new HistoryProperties(documentId:Id(),stateId:Id(),cursor:Ref("cursor")),["required"]=new[]{"documentId","stateId","cursor"},["oneOf"]=shapes,
             ["$defs"]=new Dictionary<string,object>{["id"]=new UuidSchema(type:"string",format:"uuid",minLength:36,maxLength:36),["cursor"]=cursor}},CadAgentJson.Plain);
     }
     internal sealed record HistoryRejection(bool success,string message,string code,HistoryRecovery recovery);

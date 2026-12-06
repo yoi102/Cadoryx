@@ -13,7 +13,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 internal static class CadAgentDatumTools
 {
     internal static readonly string Schema=BuildSchema(true);
-    internal static string Contract()=>JsonSerializer.Serialize(new DatumContractReply(success:true,schema:JsonDocument.Parse(BuildSchema(false)).RootElement),CadAgentJson.Plain);
+    internal static string Contract()=>CadAgentJson.Serialize(new DatumContractReply(success:true,schema:JsonDocument.Parse(BuildSchema(false)).RootElement),CadAgentJson.Plain);
     internal static async Task<string> ExecuteAsync(AiToolCall call,CadDocumentViewModel? document,CancellationToken token)
     {
         try
@@ -27,7 +27,7 @@ internal static class CadAgentDatumTools
         }
         catch(OperationCanceledException){throw;}
         catch(Exception error) when(error is JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or SketchSolveException or NotSupportedException)
-        {return JsonSerializer.Serialize(new MessageReply(success:false,message:error.Message),CadAgentJson.Plain);}
+        {return CadAgentJson.Serialize(new MessageReply(success:false,message:error.Message),CadAgentJson.Plain);}
     }
 
     private static string BuildSchema(bool compact)
@@ -112,7 +112,7 @@ internal static class CadAgentDatumTools
                 ["selection"]=Ref("selection"),["direction"]=Vector()},"kind");
         }
         else{definitions["planeAuthor"]=planeAuthor;definitions["axisAuthor"]=axisAuthor;definitions["pointAuthor"]=pointAuthor;}
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=properties,
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=properties,
             ["required"]=new[]{"action"},["additionalProperties"]=false,["$defs"]=definitions},CadAgentJson.Plain);
     }
     internal sealed record DatumContractReply(bool success,JsonElement schema);

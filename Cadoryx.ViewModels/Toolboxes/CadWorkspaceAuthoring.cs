@@ -65,7 +65,7 @@ internal sealed class CadWorkspaceAuthoring
         int Page(string key, int fallback, int min, int max) => !args.TryGetProperty(key, out var value) ? fallback :
             value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var n) && n >= min && n <= max ? n : throw new ArgumentException("Invalid " + key + ".");
         var offset = Page("offset", 0, 0, 100000); var limit = Page("limit", 8, 1, 50);
-        return JsonSerializer.Serialize(new WorkspaceListReply(success:true, expected:ExpectedJson(Capture()), activeSessionId:active()?.Session.SessionId,
+        return CadAgentJson.Serialize(new WorkspaceListReply(success:true, expected:ExpectedJson(Capture()), activeSessionId:active()?.Session.SessionId,
             total:documents.Count, offset:offset, limit:limit, sessions:documents.Skip(offset).Take(limit).Select(d => new WorkspaceSessionItem(active:ReferenceEquals(d, active()), identity:Identity(d)))),CadAgentJson.Plain);
     }
     private static object ExpectedJson(CadWorkspaceExpectation expected) => new WorkspaceExpectation(workspaceStateId:expected.WorkspaceStateId,
@@ -158,12 +158,12 @@ internal sealed class CadWorkspaceAuthoring
     private string Receipt(CadDocumentViewModel doc, bool changed, bool opened, IEnumerable<CadDiagnostic> diagnostics)
     {
         var rows = diagnostics.ToArray();
-        return JsonSerializer.Serialize(new WorkspaceReceiptReply(success:true, changed:false, workspaceChanged:changed, opened:opened, active:Identity(doc),
+        return CadAgentJson.Serialize(new WorkspaceReceiptReply(success:true, changed:false, workspaceChanged:changed, opened:opened, active:Identity(doc),
             expected:ExpectedJson(Capture()), diagnostics:rows.Take(8).Select(d => new DiagnosticItem(code:Clip(d.Code, 100), message:Clip(d.Message, 400), IsError:d.IsError)),
             diagnosticCount:rows.Length, diagnosticsTruncated:rows.Length > 8 || rows.Any(d => d.Code.Length > 100 || d.Message.Length > 400)),CadAgentJson.Plain);
     }
     private static string Clip(string text, int max) => text.Length <= max ? text : text[..max] + " [truncated]";
-    internal static string Contract() => JsonSerializer.Serialize(new WorkspaceContractReply(success:true, actions:new[] { "list", "new", "open", "activate" },
+    internal static string Contract() => CadAgentJson.Serialize(new WorkspaceContractReply(success:true, actions:new[] { "list", "new", "open", "activate" },
         identity:"Copy expected from list; activeSessionId/documentId/stateId are explicit null with no active document. Session ID distinguishes open instances. Terminal captures expected.",
         @new:"name required, max 200 chars; creates and activates a new empty native document.",
         open:"Absolute existing path; .cadoryx uses native storage, exchange uses production importer. Already open native path activates its unique session. Duplicate document identity from another path is refused.",

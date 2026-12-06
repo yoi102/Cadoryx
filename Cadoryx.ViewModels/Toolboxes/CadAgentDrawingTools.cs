@@ -10,7 +10,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 internal static class CadAgentDrawingTools
 {
     private static readonly string[] ContractTypes = ["sheet","view","dimension","datum","control_frame","balloon","hole_table","field","note","template","parts_table","zones"];
-    internal static readonly string Schema=JsonSerializer.Serialize(new DrawingToolSchema(type:"object",properties:new DrawingToolProperties(
+    internal static readonly string Schema=CadAgentJson.Serialize(new DrawingToolSchema(type:"object",properties:new DrawingToolProperties(
         action:new ActionFieldSchema(type:"string",description:"Except contract (inspect_sources too): documentId/stateId required.",@enum:new[]{"contract","inspect","inspect_sources","create","edit","reselect","delete","set_parts_table","set_zones","refresh","save_template","apply_template","import_template","detach_coordinates"}),
         type:new TypeFieldSchema(type:"string",@enum:ContractTypes,description:"Required for inspect/create/edit/reselect/delete; contract kind."),
         documentId:new DescribedUuidSchema(type:"string",format:"uuid",description:"REQUIRED except contract: cad_status.documentId."),
@@ -57,7 +57,7 @@ internal static class CadAgentDrawingTools
             result["validRequests"]=types.Select(type=>new ContractArguments(action:"contract",type:type)).ToArray();
             result["requestNote"]="Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed.";
         }
-        return JsonSerializer.Serialize(result,CadAgentJson.Plain);
+        return CadAgentJson.Serialize(result,CadAgentJson.Plain);
     }
     internal static async Task<string> ExecuteAsync(AiToolCall call,CadDocumentViewModel? document,CancellationToken token)
     {
@@ -72,7 +72,7 @@ internal static class CadAgentDrawingTools
         }
         catch(OperationCanceledException){throw;}
         catch(Exception e) when(e is JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or NotSupportedException or IOException or UnauthorizedAccessException)
-        {return JsonSerializer.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain);}
+        {return CadAgentJson.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain);}
     }
     internal sealed record DrawingToolSchema(string type,DrawingToolProperties properties,string[] required,bool additionalProperties);
     internal sealed record DrawingToolProperties(ActionFieldSchema action,TypeFieldSchema type,DescribedUuidSchema documentId,DescribedUuidSchema stateId,FormatSchema sheetId,FormatSchema id,DescribedTextSchema name,DescribedTextSchema path,FormatSchema bodyId,FormatSchema revision,TextSchema authorJson,RangeSchema offset,RangeSchema limit);

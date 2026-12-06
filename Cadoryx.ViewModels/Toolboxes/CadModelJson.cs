@@ -67,7 +67,7 @@ internal static class CadModelJson
             .Select(p=>new AuthorProperty(JsonNamingPolicy.CamelCase.ConvertName(p.Name),p.PropertyType,required.Contains(p.Name),
                 new NullabilityInfoContext().Create(p).ReadState)).ToArray();
     }
-    private static HashSet<string> ConstructorRequired(Type type)
+    private static HashSet<string> ConstructorRequired([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type)
     {
         var constructor=type.GetConstructors().OrderByDescending(c=>c.GetParameters().Length).FirstOrDefault();
         return constructor?.GetParameters().Where(p=>!p.HasDefaultValue).Select(p=>p.Name!).ToHashSet(StringComparer.OrdinalIgnoreCase)??[];
@@ -81,7 +81,7 @@ internal static class CadModelJson
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors,typeof(Point2d))]
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors,typeof(Vector3d))]
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors,typeof(SketchEllipseGeometry))]
-    [UnconditionalSuppressMessage("Trimming","IL2070",Justification="Constructors are read only for the value authors of ValueAuthorTypes, kept above.")]
+    [UnconditionalSuppressMessage("Trimming","IL2067",Justification="Constructors are read only for the value authors of ValueAuthorTypes, kept above.")]
     internal static AuthorProperty[] GeneratedProperties(Type type,JsonSerializerOptions options)
     {
         var valueRequired=type.IsValueType?ConstructorRequired(type):null;

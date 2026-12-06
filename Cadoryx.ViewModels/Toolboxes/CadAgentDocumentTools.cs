@@ -43,7 +43,7 @@ internal static class CadAgentDocumentTools
         catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException or
             CadValidationException or KeyNotFoundException or SketchSolveException or StaleDocumentException)
         {
-            return JsonSerializer.Serialize(new MessageReply(success:false, message:e.Message),CadAgentJson.Plain);
+            return CadAgentJson.Serialize(new MessageReply(success:false, message:e.Message),CadAgentJson.Plain);
         }
     }
 
@@ -57,7 +57,7 @@ internal static class CadAgentDocumentTools
         try { path = ExactPath(args, "path", snapshot); }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
         {
-            return JsonSerializer.Serialize(new SelectPathRejection(success:false, rejection:"invalid_selection_path", message:error.Message,
+            return CadAgentJson.Serialize(new SelectPathRejection(success:false, rejection:"invalid_selection_path", message:error.Message,
                 requestNote:"Display names and tree labels are not occurrence paths. Read occurrences for the exact document-rooted path and bodies for bodyId/revision, then choose the requested target. Do not create or edit geometry to recover a selection. No path, target or identity was supplied automatically; selection and author state are unchanged.",
                 readRequests:new[] {
                     new ReadRequest(tool:"cad_inspect", arguments:new InspectArguments(area:"occurrences", offset:0, limit:50)),
@@ -72,7 +72,7 @@ internal static class CadAgentDocumentTools
             if (args.TryGetProperty("revision", out _))
                 throw new ArgumentException("A geometry revision requires a bodyId.");
             document.Selection.SelectOccurrence(path);
-            return JsonSerializer.Serialize(new SelectedOccurrenceReply(success:true, documentId:snapshot.Id.ToString(),
+            return CadAgentJson.Serialize(new SelectedOccurrenceReply(success:true, documentId:snapshot.Id.ToString(),
                 stateId:snapshot.StateId.ToString(), path:path.ToString(), bodyId:(string?)null),CadAgentJson.Plain);
         }
 
@@ -82,7 +82,7 @@ internal static class CadAgentDocumentTools
             body.PartId != occurrence.DefinitionId || body.Geometry.Revision != revision)
             throw new InvalidOperationException("Body, instance path or geometry revision changed. Inspect again.");
         document.Selection.Replace([new SelectionTarget(path, selected, revision)]);
-        return JsonSerializer.Serialize(new SelectedBodyReply(success:true, documentId:snapshot.Id.ToString(),
+        return CadAgentJson.Serialize(new SelectedBodyReply(success:true, documentId:snapshot.Id.ToString(),
             stateId:snapshot.StateId.ToString(), path:path.ToString(),
             bodyId:selected.ToString(), revision:revision.ToString()),CadAgentJson.Plain);
     }
@@ -203,7 +203,7 @@ internal static class CadAgentDocumentTools
                 id, offset, limit),
             _ => throw new ArgumentException("Unknown inspection area.")
         };
-        return CadInspectionDocumentIdentityFeedback.Read(snapshot, area, id, partId, offset, limit) ?? JsonSerializer.Serialize(result, InspectJsonOptions);
+        return CadInspectionDocumentIdentityFeedback.Read(snapshot, area, id, partId, offset, limit) ?? CadAgentJson.Serialize(result, InspectJsonOptions);
     }
 
     private static object InspectDrawingItems(DocumentSnapshot snapshot, JsonElement args, string area,
@@ -424,7 +424,7 @@ internal static class CadAgentDocumentTools
                 try { path = ExactPath(args, "path", snapshot); }
                 catch (Exception error) when (error is ArgumentException or InvalidOperationException)
                 {
-                    return JsonSerializer.Serialize(new EditRejection
+                    return CadAgentJson.Serialize(new EditRejection
 (
                         success:false, action:action, rejection:"drawing_view_path_invalid",
                         message:error.Message + " add_drawing_view requires a complete occurrences.items[].path, including the document and every instance slot; a document ID, leaf slot or empty string is not a source path. Read cad_inspect occurrences without an id filter and explicitly choose the intended source. For the cad_drawing create/type=view entry, first read its view contract and place author fields in authorJson.",
@@ -461,7 +461,7 @@ internal static class CadAgentDocumentTools
         {
             var bodyId = after.Bodies.Keys.Except(snapshot.Bodies.Keys).Single();
             var body = after.Bodies[bodyId];
-            return JsonSerializer.Serialize(new EditedBodyReply(success:true, action:action, id:bodyId.ToString(),
+            return CadAgentJson.Serialize(new EditedBodyReply(success:true, action:action, id:bodyId.ToString(),
                 bodyId:bodyId.ToString(), featureId:body.Producer?.ToString(),
                 partId:body.PartId.ToString(), documentId:after.Id.ToString(),
                 stateId:after.StateId.ToString()),CadAgentJson.Plain);
@@ -469,7 +469,7 @@ internal static class CadAgentDocumentTools
         var resultId = createdId?.ToString("D") ??
             (args.TryGetProperty("id", out var inputId) && inputId.ValueKind == JsonValueKind.String
                 ? inputId.GetString() : null);
-        return JsonSerializer.Serialize(new EditReply(success:true, action:action, id:resultId,
+        return CadAgentJson.Serialize(new EditReply(success:true, action:action, id:resultId,
             documentId:after.Id.ToString(), stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 

@@ -56,7 +56,7 @@ internal static class CadSketchOffsetAuthoring
             token.ThrowIfCancellationRequested();
             await document.Session.ExecuteAsync(new UpsertSketchCommand(authored.Sketch,new ManagedSketchConstraintSolver(kernel,document.GeometryKernel as ISketchExpressionRegionVerifier)),token,expected);
             var done=document.Session.Snapshot;var stored=done.Sketches[sketch.Id];var group=stored.RegionOffsets.Single(g=>g.Id==authored.Group);
-            return JsonSerializer.Serialize(new RegionOffsetReply(success:true,action:action,changed:true,sketchId:sketch.Id.ToString(),revision:stored.Revision,
+            return CadAgentJson.Serialize(new RegionOffsetReply(success:true,action:action,changed:true,sketchId:sketch.Id.ToString(),revision:stored.Revision,
                 documentId:done.Id.ToString(),stateId:done.StateId.ToString(),distanceMm:mm,join:join.ToString(),associated:true,regionGroupId:group.Id,
                 boundaries:group.Loops.Select((l,index)=>new RegionBoundaryItem(index:index,depth:l.Depth,parent:l.Parent,source:group.Sources[index].Select(v=>v.Entity.ToString()),created:l.Outputs.Select(o=>o.Curve.ToString()))),
                 roots:SketchRegionAuthorModel.Roots(stored,group.Id).Select(Describe)),CadAgentJson.Plain);
@@ -65,7 +65,7 @@ internal static class CadSketchOffsetAuthoring
         token.ThrowIfCancellationRequested();
         await document.Session.ExecuteAsync(new UpsertSketchCommand(result.Sketch,new ManagedSketchConstraintSolver()),token,expected);
         var after=document.Session.Snapshot;var current=after.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new LoopOffsetReply(success:true,action:action,changed:true,sketchId:sketch.Id.ToString(),revision:current.Revision,
+        return CadAgentJson.Serialize(new LoopOffsetReply(success:true,action:action,changed:true,sketchId:sketch.Id.ToString(),revision:current.Revision,
             documentId:after.Id.ToString(),stateId:after.StateId.ToString(),distanceMm:mm,join:join.ToString(),associated:false,
             boundaries:result.Boundaries.Select((b,index)=>new LoopBoundaryItem(index:index,depth:b.Depth,parent:b.Parent,source:Describe(b.Source),created:Describe(b.Created))),
             roots:result.Roots.Select(Describe)),CadAgentJson.Plain);

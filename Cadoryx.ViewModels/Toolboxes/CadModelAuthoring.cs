@@ -37,7 +37,7 @@ internal static partial class CadModelAuthoring
         var bodyIds=after.Bodies.Keys.Except(before.Bodies.Keys).OrderBy(id=>id.Value).Select(id=>id.ToString()).ToArray();
         var id=action=="create"?features.SingleOrDefault():new FeatureId(RequiredGuid(args,"id"));
         var feature=after.Features.GetValueOrDefault(id);
-        return JsonSerializer.Serialize(new ModelReply(success:true,action:action,changed:changed,id:feature?.Id.ToString(),revision:feature?.Result.Revision.ToString(),
+        return CadAgentJson.Serialize(new ModelReply(success:true,action:action,changed:changed,id:feature?.Id.ToString(),revision:feature?.Result.Revision.ToString(),
             documentId:after.Id.ToString(),stateId:after.StateId.ToString(),createdFeatureIds:features.Select(f=>f.ToString()).ToArray(),
             createdBodyIds:bodyIds,createdPartIds:after.Definitions.Keys.Except(before.Definitions.Keys).Select(p=>p.ToString()).ToArray(),
             createdCopyIds:CopyIds(feature?.Recipe).Except(action=="create"?[]:CopyIds(before.Features[id].Recipe)).ToArray(),
@@ -59,7 +59,7 @@ internal static partial class CadModelAuthoring
         var result=await resolver.TraceCopyAsync(snapshot,source,target.Id,repetition,copyId,document.Session.Assets,token);
         token.ThrowIfCancellationRequested();expected.Validate(document.Session.Snapshot);
         if(document.IsDetached||document.IsClosingRequested||document.Session.IsClosing)throw new InvalidOperationException("Document closed during copy inspection.");
-        return JsonSerializer.Serialize(new CopyHistoryReply(success:true,action:"inspect_copy_history",changed:false,documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
+        return CadAgentJson.Serialize(new CopyHistoryReply(success:true,action:"inspect_copy_history",changed:false,documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
             id:target.Id.ToString(),revision:target.Result.Revision.ToString(),repetitionId:repetition.ToString(),copyId:copyId,source:CadDatumJson.Selection(source),
             status:result.Status.ToString(),CandidateCount:result.CandidateCount,Diagnostic:result.Diagnostic,PathLength:result.PathLength,CompletedSteps:result.CompletedSteps,stoppedAt:result.StoppedAt?.ToString(),
             target:result.Target is {} located?new CopyHistoryTarget(revision:located.Revision.ToString(),asset:located.Asset.ToString(),index:located.FullTopologyIndex,kind:located.Kind.ToString(),AdapterVersion:located.AdapterVersion):null,

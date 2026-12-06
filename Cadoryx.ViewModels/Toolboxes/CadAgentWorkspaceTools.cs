@@ -30,7 +30,7 @@ internal static class CadAgentWorkspaceTools
             // A well-formed expectation can become stale before or after an
             // asynchronous read. Keep the original rejection; supply no IDs,
             // replacement transition or automatic retry.
-            return JsonSerializer.Serialize(new WorkspaceRejection
+            return CadAgentJson.Serialize(new WorkspaceRejection
 (
                 success:false, message:e.Message, rejection:"workspace_expectation_changed",
                 reinspection:new WorkspaceListRequest(toolName:"cad_workspace", arguments:new ActionArguments(action:"list")),
@@ -40,7 +40,7 @@ internal static class CadAgentWorkspaceTools
 ),CadAgentJson.Plain);
         }
         catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException or IOException or NotSupportedException or UnauthorizedAccessException)
-        { return JsonSerializer.Serialize(new MessageReply(success:false, message:e.Message),CadAgentJson.Plain); }
+        { return CadAgentJson.Serialize(new MessageReply(success:false, message:e.Message),CadAgentJson.Plain); }
     }
 
     private static string? ValidateFields(JsonElement args, string action)
@@ -67,7 +67,7 @@ internal static class CadAgentWorkspaceTools
                 if (args.TryGetProperty(name, out var value) && (value.ValueKind != JsonValueKind.Number ||
                     !value.TryGetInt32(out var number) || number < min || number > max)) invalid.Add(name);
         if (invalid.Count == 0) return null;
-        return JsonSerializer.Serialize(new WorkspaceFieldRejection
+        return CadAgentJson.Serialize(new WorkspaceFieldRejection
 (
             success:false, message:"Missing, invalid, unknown or duplicate workspace fields: " + string.Join(", ", invalid.Distinct()) + ".",
             invalidFields:invalid.Distinct().ToArray(), action:action,

@@ -37,7 +37,7 @@ internal static class CadDatumAuthoring
         if(create&&args.TryGetProperty("revision",out _))throw new ArgumentException("A new datum cannot carry an old revision.");
         await document.Session.ExecuteAsync(new SetDatumsCommand((context,ct)=>BuildAsync(context,args,action,resultId,create,ct)),token,expected);
         var after=document.Session.Snapshot;var changed=after.StateId!=before.StateId;
-        return JsonSerializer.Serialize(new DatumReply(success:true,action:action,id:resultId?.ToString("D"),changed:changed,
+        return CadAgentJson.Serialize(new DatumReply(success:true,action:action,id:resultId?.ToString("D"),changed:changed,
             createdIds:create&&changed?new[]{resultId!.Value.ToString("D")}:[],
             revision:resultId is {} id&&action is not "delete"?DatumConstructions.Revision(after.Datums,id).ToString("D"):null,
             documentId:after.Id.ToString(),stateId:after.StateId.ToString()),CadAuthoringInspection.JsonOptions);
@@ -56,7 +56,7 @@ internal static class CadDatumAuthoring
         if(document.GeometryKernel is not IDatumGeometryResolver resolver)throw new NotSupportedException("Kernel has no exact datum source inspector.");
         var page=await resolver.InspectDatumSourcesAsync(snapshot,id,revision,document.Session.Assets,offset,limit,token);
         token.ThrowIfCancellationRequested();Guard(document,expected);
-        return JsonSerializer.Serialize(new DatumSourcesReply(success:true,action:"inspect_sources",documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
+        return CadAgentJson.Serialize(new DatumSourcesReply(success:true,action:"inspect_sources",documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
             featureId:id.ToString(),partId:snapshot.Features[id].PartId.ToString(),revision:revision.ToString(),offset:offset,limit:limit,total:page.Total,
             hasMore:(long)offset+limit<page.Total,coordinateSpace:"part_local",units:new LengthAngleUnits(length:"mm",angle:"rad"),
             items:page.Items.Select(slot=>new DatumSourceItem(Index:slot.Index,ShapeKind:slot.ShapeKind,selection:slot.Selection is {} s?CadDatumJson.Selection(s):null,

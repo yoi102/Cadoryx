@@ -94,7 +94,7 @@ internal static partial class CadModelAuthoring
         if(r.Datum is {} id){result["datumId"]=id;result["datumRevision"]=r.DatumRevision!.Value;}else result["frame"]=CadDatumJson.Frame(r.Frame);return result;
     }
     private static bool SameAuthor(DocumentSnapshot doc,FeatureDefinition a,FeatureDefinition b)=>
-        JsonSerializer.Serialize(Author(doc,a),CadAuthoringInspection.JsonOptions)==JsonSerializer.Serialize(Author(doc,b),CadAuthoringInspection.JsonOptions);
+        CadAgentJson.Serialize(Author(doc,a),CadAuthoringInspection.JsonOptions)==CadAgentJson.Serialize(Author(doc,b),CadAuthoringInspection.JsonOptions);
     private static void GuardAssociations(GeometryRecipe old,GeometryRecipe next)
     {
         void Datum(Guid? before,Guid? after){if(before is not null&&before!=after)throw new ArgumentException("Use detach_datum explicitly before changing an associated datum source.");}
@@ -173,9 +173,9 @@ internal static partial class CadModelAuthoring
                 unmapped:history.Entries.Count(e=>e.Evolution==TopologyEvolution.Unmapped)):null,
             repetitionPresentation:f.RepetitionPresentation,
             copyHistoryContract:f.Recipe is RepetitionRecipe?"cad_model inspect_copy_history: id/revision=exact target, authorJson={source: exact selection from inspect_sources, repetitionId: chosen repetition feature, copyId: explicit layout.copyIds entry}. Native replay required; shared/split/multiple paths stop. History diagnostics do not edit bindings. layout.stylePolicy=VerifiedInheritance preserves proved subshape presentation and rejects incompatible contributors; WholeBody explicitly uses only root presentation.":null,
-            edit:available?new RecipeEdit(action:"edit",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),id:f.Id.ToString(),revision:f.Result.Revision.ToString(),authorJson:JsonSerializer.Serialize(author,CadAuthoringInspection.JsonOptions)):null,
+            edit:available?new RecipeEdit(action:"edit",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),id:f.Id.ToString(),revision:f.Result.Revision.ToString(),authorJson:CadAgentJson.Serialize(author,CadAuthoringInspection.JsonOptions)):null,
             reselectTemplate:f.IsStale&&f.Recipe is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or ContourLocalRecipe or ExtrudeRecipe{Options:{LimitFace:not null}}?
-                new RecipeEdit(action:"reselect",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),id:f.Id.ToString(),revision:f.Result.Revision.ToString(),authorJson:JsonSerializer.Serialize(author,CadAuthoringInspection.JsonOptions)):null);
+                new RecipeEdit(action:"reselect",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),id:f.Id.ToString(),revision:f.Result.Revision.ToString(),authorJson:CadAgentJson.Serialize(author,CadAuthoringInspection.JsonOptions)):null);
     }
     internal static object InspectSketch(DocumentSnapshot doc,CadSketch s,CancellationToken token=default)=>new SketchGeometryItem(id:s.Id.ToString(),partId:s.PartId.ToString(),Name:s.Name,Revision:s.Revision,
         coordinateSpace:"part_local",frame:CadDatumJson.Frame(s.Plane),stale:SketchNativeProjectionGeometry.HasStaleInputs(doc,s.Id),

@@ -14,7 +14,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 internal static partial class CadDrawingAuthoring
 {
     private static readonly JsonSerializerOptions AuthorOptions=new(CadModelJson.Options){DefaultIgnoreCondition=System.Text.Json.Serialization.JsonIgnoreCondition.Never};
-    private static JsonElement WriteAuthor(object value)=>JsonSerializer.SerializeToElement(value,AuthorOptions);
+    private static JsonElement WriteAuthor(object value)=>CadAgentJson.SerializeToElement(value,AuthorOptions);
     private static readonly Dictionary<string,Type> AuthorTypes=new()
     {
         ["sheet"]=typeof(DrawingSheetAuthor),["view"]=typeof(DrawingViewAuthor),["dimension"]=typeof(DrawingDimensionAuthor),
@@ -24,7 +24,7 @@ internal static partial class CadDrawingAuthoring
     };
     internal static string Contract(string? type)
     {
-        if(type is null)return JsonSerializer.Serialize(new DrawingContractReply(success:true,types:AuthorTypes.Keys.Concat(new[]{"template"}),
+        if(type is null)return CadAgentJson.Serialize(new DrawingContractReply(success:true,types:AuthorTypes.Keys.Concat(new[]{"template"}),
             actions:new[]{"contract","inspect","inspect_sources","create","edit","reselect","delete","set_parts_table","set_zones","refresh","save_template","apply_template","import_template","detach_coordinates"},
             identity:"Copy exact documentId/stateId. create omits id; server assigns every new object/row ID. edit preserves owner/type/sources; attachment changes require reselect. Terminal captures current identity.",
             inspection:"inspect requires type; sheetId filters sheets or owns child types. Pagination offset 0..100000, limit 1..50 (default 8). Returned edit is reusable. Templates use save_template/apply_template/import_template; cad_file.template_export writes the native detached format.",
@@ -32,7 +32,7 @@ internal static partial class CadDrawingAuthoring
             units:"Sheet positions in mm; dimension angles in degrees; selected body geometry in occurrence-local mm. Hatching angles in degrees. Explicit frame origin/normal/u is part-local.",
             limits:"Request 131072 chars, authorJson 65536, terminal 4096. No native evidence/stroke/value/quantity/cache input. PDF via cad_file.pdf requires every view/dimension/annotation/hole row current.",
             behavior:"Changes use production history; cancellation/old state/closing before commit retain authors. Read-only and rollback reject writes. Refresh never guesses a missing history. PDF creation does not prove external standard compliance."),CadAuthoringInspection.JsonOptions);
-        if(type=="template")return JsonSerializer.Serialize(new TemplateContractReply(success:true,type:type,author:"Capture a manufacturing sheet using save_template(sheetId,name,id optional exact existing ID); apply_template(sheetId,id) copies content with new IDs; import_template(path) reassigns template ID.",
+        if(type=="template")return CadAgentJson.Serialize(new TemplateContractReply(success:true,type:type,author:"Capture a manufacturing sheet using save_template(sheetId,name,id optional exact existing ID); apply_template(sheetId,id) copies content with new IDs; import_template(path) reassigns template ID.",
             file:"cad_file action=template_export, exact id, path ending .json; import uses the existing native template file format, not authorJson."),CadAgentJson.Plain);
         var authorType=AuthorTypes.GetValueOrDefault(type)??throw new ArgumentException("Unknown drawing contract type.");
         var definitions=new Dictionary<string,object>();var schema=CadModelJson.TypeSchema(authorType,definitions);
@@ -40,7 +40,7 @@ internal static partial class CadDrawingAuthoring
         string[] submissionRequired=submissionAction=="create"
             ? type=="sheet"?["action","type","documentId","stateId","authorJson"]:["action","type","documentId","stateId","sheetId","authorJson"]
             :["action","documentId","stateId","sheetId","authorJson"];
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["success"]=true,["type"]=type,["authorSchema"]=schema,["$defs"]=definitions,
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["success"]=true,["type"]=type,["authorSchema"]=schema,["$defs"]=definitions,
             ["submission"]=new SubmissionGuide(action:submissionAction,requiredArguments:submissionRequired,
                 authorJson:"JSON string matching authorSchema/$defs; not a JSON object argument.",
                 note:"contract is read-only: nothing created. Submit this action separately using current documentId/stateId and exact owner/native selections. create omits id; the server assigns it. Do not send authorJson or identities to contract."),
@@ -90,7 +90,7 @@ internal static partial class CadDrawingAuthoring
         var allowedTypes=ObjectTypes;
         if(!args.TryGetProperty("type",out var requested)||requested.ValueKind!=JsonValueKind.String||
             !allowedTypes.Contains(requested.GetString(),StringComparer.Ordinal))
-            return JsonSerializer.Serialize(new InspectTypeRejection(success:false,
+            return CadAgentJson.Serialize(new InspectTypeRejection(success:false,
                 message:"Missing or invalid drawing inspection type. inspect requires type, documentId and stateId together; choose the exact object kind from allowedTypes. For sheet/view authors use type=sheet/type=view. contract accepts only action/type, without IDs. No type or identity was supplied automatically.",
                 missingOrInvalid:new[]{"type"},allowedTypes:allowedTypes,requiredArguments:new[]{"action","type","documentId","stateId"},
                 contractRequest:new ActionArguments(action:"contract")),CadAuthoringInspection.JsonOptions);
@@ -121,7 +121,7 @@ internal static partial class CadDrawingAuthoring
             };
             return new DrawingObjectItem(id:Id(o.Value),sheetId:o.Owner,type:type,author:authored,staleReason:Stale(o.Value),observations:observations,edit:edit);
         }).ToArray();
-        return JsonSerializer.Serialize(new DrawingInspectionReply(success:true,action:"inspect",type:type,documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),offset:offset,limit:limit,total:objects.Length,
+        return CadAgentJson.Serialize(new DrawingInspectionReply(success:true,action:"inspect",type:type,documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),offset:offset,limit:limit,total:objects.Length,
             hasMore:(long)offset+limit<objects.Length,authorState:true,items:page),CadAuthoringInspection.JsonOptions);
     }
     private static async Task<string> InspectSourcesAsync(CadDocumentViewModel document,DocumentCommandExpectation expected,JsonElement args,CancellationToken token)
@@ -134,7 +134,7 @@ internal static partial class CadDrawingAuthoring
         {
             // The exact document/state guard precedes this guide. These are
             // read-only discovery requests, never replacement source identities.
-            return JsonSerializer.Serialize(new DrawingSourcePathRejection(success:false,action:"inspect_sources",
+            return CadAgentJson.Serialize(new DrawingSourcePathRejection(success:false,action:"inspect_sources",
                 message:error.Message,rejection:"drawing_source_path_invalid",
                 sourceReads:new[]{new ToolRequest(toolName:"cad_inspect",arguments:new InspectArguments(area:"occurrences",offset:0,limit:8)),
                     new ToolRequest(toolName:"cad_inspect",arguments:new InspectArguments(area:"bodies",offset:0,limit:8))},
@@ -147,7 +147,7 @@ internal static partial class CadDrawingAuthoring
         var resolver=document.GeometryKernel as IDrawingTopologyResolver??throw new NotSupportedException("Original drawing inspector unavailable.");
         var page=await resolver.InspectDrawingTopologyAsync(doc,path,body,revision,document.Session.Assets,offset,limit,token);
         token.ThrowIfCancellationRequested();Guard(document,expected);
-        return JsonSerializer.Serialize(new DrawingSourcesReply(success:true,action:"inspect_sources",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),offset:offset,limit:limit,total:page.Total,
+        return CadAgentJson.Serialize(new DrawingSourcesReply(success:true,action:"inspect_sources",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),offset:offset,limit:limit,total:page.Total,
             hasMore:(long)offset+limit<page.Total,items:page.Items.Select(s=>new DrawingTopologyItem(Index:s.Index,Kind:s.Kind,selection:s.Reference is {} r?Selection(r):null,
                 geometry:s.Reference?.Geometry.ToString(),Diagnostic:s.Diagnostic))),CadAuthoringInspection.JsonOptions);
     }

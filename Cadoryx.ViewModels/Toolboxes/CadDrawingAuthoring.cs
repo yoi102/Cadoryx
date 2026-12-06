@@ -33,7 +33,7 @@ internal static partial class CadDrawingAuthoring
             AuthorTypeForRequest(args,action)==missing.RootType)
         { return MissingAuthorFieldsGuide(action,missing); }
         var after=doc.Session.Snapshot;
-        return JsonSerializer.Serialize(new DrawingReply(success:true,action:action,changed:after.StateId!=before.StateId,
+        return CadAgentJson.Serialize(new DrawingReply(success:true,action:action,changed:after.StateId!=before.StateId,
             id:command.ResultId,documentId:after.Id.ToString(),stateId:after.StateId.ToString(),
             createdIds:Identities(after).Except(Identities(before)).Order().ToArray()),CadAuthoringInspection.JsonOptions);
     }
@@ -51,9 +51,9 @@ internal static partial class CadDrawingAuthoring
     {
         var type=AuthorTypes.Single(pair=>pair.Value==missing.RootType).Key;
         var definitions=new Dictionary<string,object>();CadModelJson.TypeSchema(missing.ObjectType,definitions);
-        var objectSchema=JsonSerializer.SerializeToElement(definitions[missing.ObjectType.Name],CadAgentJson.Plain);
+        var objectSchema=CadAgentJson.SerializeToElement(definitions[missing.ObjectType.Name],CadAgentJson.Plain);
         var fields=objectSchema.GetProperty("properties");
-        return JsonSerializer.Serialize(new MissingAuthorFieldsRejection(success:false,action:action,type:type,rejection:"missing_drawing_author_fields",authorValidation:"rejected",
+        return CadAgentJson.Serialize(new MissingAuthorFieldsRejection(success:false,action:action,type:type,rejection:"missing_drawing_author_fields",authorValidation:"rejected",
             authorArgument:"authorJson",authorObjectPath:missing.ObjectPointer,missingAuthorFields:missing.Names,
             missingAuthorFieldContracts:missing.Names.ToDictionary(name=>name,name=>fields.GetProperty(name).Clone()),
             message:"Required fields are missing INSIDE the authorJson JSON string at JSON Pointer '"+missing.ObjectPointer+"': "+string.Join(", ",missing.Names)+
@@ -71,7 +71,7 @@ internal static partial class CadDrawingAuthoring
         };
         if(args.TryGetProperty("type",out var type)&&type.ValueKind==JsonValueKind.String&&
             allowedTypes.Contains(type.GetString(),StringComparer.Ordinal))return null;
-        return JsonSerializer.Serialize(new ObjectTypeRejection(success:false,action:action,rejection:"invalid_drawing_object_type",argumentValidation:"rejected",
+        return CadAgentJson.Serialize(new ObjectTypeRejection(success:false,action:action,rejection:"invalid_drawing_object_type",argumentValidation:"rejected",
             message:"Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
             missingOrInvalid:new[]{"type"},allowedTypes:allowedTypes,allowedArguments:AllowedRequestFields(action,identity),
             requiredArguments:identity?new[]{"action","documentId","stateId","type"}:new[]{"action","type"},

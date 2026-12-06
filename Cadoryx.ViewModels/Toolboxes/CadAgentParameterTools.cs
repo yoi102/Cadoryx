@@ -46,7 +46,7 @@ internal static class CadAgentParameterTools
         catch (Exception error) when (error is JsonException or ArgumentException or InvalidOperationException or
             CadValidationException or KeyNotFoundException or StaleDocumentException)
         {
-            return JsonSerializer.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain);
+            return CadAgentJson.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain);
         }
     }
 
@@ -129,7 +129,7 @@ internal static class CadAgentParameterTools
             if (action == "bind") { properties["parameterId"] = GuidField(); properties["target"] = Ref("target"); required.AddRange(["parameterId", "target"]); }
             return (object)new ObjectListSchema(type:"object", properties:properties, required:required, additionalProperties:false);
         }).ToArray();
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new DocumentStateProperties(documentId:GuidField(),stateId:GuidField()),["required"]=new[]{"documentId","stateId"},["oneOf"]=shapes,
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new DocumentStateProperties(documentId:GuidField(),stateId:GuidField()),["required"]=new[]{"documentId","stateId"},["oneOf"]=shapes,
             ["$defs"]=new Dictionary<string,object>{["id"]=new UuidSchema(type:"string",format:"uuid",minLength:36,maxLength:36),["target"]=target}},CadAgentJson.Plain);
     }
     internal sealed record ParameterTargetSchema(string type,ParameterTargetProperties properties,string[] required,bool additionalProperties,object[] oneOf);

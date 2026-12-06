@@ -56,7 +56,7 @@ internal static class CadParameterAuthoring
         }
         await document.Session.ExecuteAsync(new SetParametersCommand(book), token, expectation);
         var after = document.Session.Snapshot;
-        return JsonSerializer.Serialize(new ParameterReply(success:true, action:request.Action, id:resultId?.ToString("D"),
+        return CadAgentJson.Serialize(new ParameterReply(success:true, action:request.Action, id:resultId?.ToString("D"),
             changed:after.StateId != snapshot.StateId, createdIds:created && after.StateId != snapshot.StateId ? new[] { resultId!.Value.ToString("D") } : [],
             documentId:after.Id.ToString(), stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }

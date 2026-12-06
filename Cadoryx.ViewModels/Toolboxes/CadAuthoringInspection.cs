@@ -101,13 +101,13 @@ internal static class CadAuthoringInspection
         }
         token.ThrowIfCancellationRequested();
         var cursor = session.FeatureCursor;
-        return JsonSerializer.Serialize(new InspectionReply(success:true, documentId:snapshot.Id.ToString(), stateId:snapshot.StateId.ToString(),
+        return CadAgentJson.Serialize(new InspectionReply(success:true, documentId:snapshot.Id.ToString(), stateId:snapshot.StateId.ToString(),
             area:area, offset:offset, limit:limit, total:pageTotal??items.Length, hasMore:(long)offset + limit < (pageTotal??items.Length),
             units:new InspectionUnits(length:"mm", angle:"rad", scalar:"1"), authorState:true,
             rolledBack:cursor is not null,
             // Explicit null is an authoring expectation, not an optional omitted field.
-            cursor:cursor is null ? JsonSerializer.SerializeToElement<object?>(null,CadAgentJson.Plain) :
-                JsonSerializer.SerializeToElement(new CursorJson(stateId:cursor.State.ToString(), partId:cursor.Part.ToString(), Position:cursor.Position), JsonOptions),
+            cursor:cursor is null ? CadAgentJson.SerializeToElement<object?>(null,CadAgentJson.Plain) :
+                CadAgentJson.SerializeToElement(new CursorJson(stateId:cursor.State.ToString(), partId:cursor.Part.ToString(), Position:cursor.Position), JsonOptions),
             items:pageTotal is not null?items:items.Skip(offset).Take(limit).ToArray()), JsonOptions);
     }
 

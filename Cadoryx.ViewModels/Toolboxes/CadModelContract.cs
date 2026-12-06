@@ -97,16 +97,16 @@ internal static class CadModelContract
             if(node.ValueKind==JsonValueKind.Object)
                 foreach(var p in node.EnumerateObject())
                     if(p.Name=="$ref")
-                    {var name=p.Value.GetString()!["#/$defs/".Length..];if(reachable.Add(name))Visit(JsonSerializer.SerializeToElement(defs[name],CadAgentJson.Plain));}
+                    {var name=p.Value.GetString()!["#/$defs/".Length..];if(reachable.Add(name))Visit(CadAgentJson.SerializeToElement(defs[name],CadAgentJson.Plain));}
                     else Visit(p.Value);
             else if(node.ValueKind==JsonValueKind.Array)foreach(var item in node.EnumerateArray())Visit(item);
         }
-        Visit(JsonSerializer.SerializeToElement(root,CadAgentJson.Plain));
+        Visit(CadAgentJson.SerializeToElement(root,CadAgentJson.Plain));
         var names=reachable.Order(StringComparer.Ordinal).ToArray();var selected=names.Skip(offset).Take(limit).ToList();
         string Serialize()
         {
-            var schema=JsonSerializer.SerializeToElement(root,CadAgentJson.Plain).EnumerateObject().ToDictionary(p=>p.Name,p=>(object)p.Value.Clone());schema["$defs"]=selected.ToDictionary(name=>name,name=>defs[name]);
-            return JsonSerializer.Serialize(new ModelContractReply(success:true,type:type,offset:offset,limit:limit,total:names.Length,returned:selected.Count,nextOffset:offset+selected.Count,hasMore:(long)offset+selected.Count<names.Length,
+            var schema=CadAgentJson.SerializeToElement(root,CadAgentJson.Plain).EnumerateObject().ToDictionary(p=>p.Name,p=>(object)p.Value.Clone());schema["$defs"]=selected.ToDictionary(name=>name,name=>defs[name]);
+            return CadAgentJson.Serialize(new ModelContractReply(success:true,type:type,offset:offset,limit:limit,total:names.Length,returned:selected.Count,nextOffset:offset+selected.Count,hasMore:(long)offset+selected.Count<names.Length,
                 schemaComplete:offset==0&&selected.Count==names.Length,definitionNames:names,schema:schema,units:new LengthAngleUnits(length:"mm",angle:"rad"),coordinateSpace:type=="assembly_pattern"?"parent_local":"part_local",
                 contract:"Merge $defs from successive pages into the same root schema. Every response stays below the normal tool-result limit. References may resolve in other pages. Source branches accept exact IDs/revisions only; production geometry and dependency constraints still apply.",
                 defaults:"Extrude NewBody/Positive/Distance, backward 0. Hole through=true/Plain, depth/head dimensions 0. Repetition Compound/includeSource=true/step=0/fullCircle=false. Guided Solid/Transformed/ruled=false.",

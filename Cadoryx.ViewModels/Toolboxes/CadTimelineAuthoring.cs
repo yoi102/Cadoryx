@@ -59,7 +59,7 @@ internal static class CadTimelineAuthoring
             await document.Session.ExecuteAsync(command, token, expectation.Author);
         }
         var after = document.Session.Snapshot; var cursor = document.Session.FeatureCursor;
-        return JsonSerializer.Serialize(new TimelineReply(success:true, action:request.Action, documentId:after.Id.ToString(), stateId:after.StateId.ToString(),
+        return CadAgentJson.Serialize(new TimelineReply(success:true, action:request.Action, documentId:after.Id.ToString(), stateId:after.StateId.ToString(),
             changed:snapshot.StateId != after.StateId, previewChanged:beforeCursor != cursor, authorState:true,
             cursor:cursor is null ? null : new CursorJson(stateId:cursor.State.ToString(), partId:cursor.Part.ToString(), Position:cursor.Position)), OutputJson);
     }

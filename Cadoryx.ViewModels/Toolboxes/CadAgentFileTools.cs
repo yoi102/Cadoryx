@@ -24,7 +24,7 @@ internal static class CadAgentFileTools
                 !args.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String ||
                 !Guid.TryParseExact(value.GetString(), "D", out var id) || id == Guid.Empty).ToArray();
             if (missing.Length > 0)
-                return JsonSerializer.Serialize(new FileIdentityRejection(success:false, message:"Missing or invalid " + missing[0] + ".",
+                return CadAgentJson.Serialize(new FileIdentityRejection(success:false, message:"Missing or invalid " + missing[0] + ".",
                     missingOrInvalid:missing, identitySource:new EmptyToolRequest(toolName:"cad_status", arguments:new EmptyObject()),
                     nextStep:"Read cad_status and copy its exact documentId and stateId into your original file request. No file write was attempted; never guess or reuse an older state."),CadAgentJson.Plain);
             var expected = new DocumentCommandExpectation(new(RequiredGuid(args,"documentId")),new(RequiredGuid(args,"stateId")));
@@ -32,7 +32,7 @@ internal static class CadAgentFileTools
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException or IOException or NotSupportedException or UnauthorizedAccessException)
-        { return JsonSerializer.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain); }
+        { return CadAgentJson.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain); }
     }
     internal static async Task<string> ApplyAsync(CadDocumentViewModel? document, DocumentCommandExpectation expected,
         JsonElement args, bool tool, CancellationToken token)
@@ -72,7 +72,7 @@ internal static class CadAgentFileTools
         var service=document.FileService??throw new NotSupportedException("File output is unavailable in this context.");
         var receipt=await document.Session.WriteFileAsync(service,new(action,path,overwrite,export,report,action=="template_export"?RequiredGuid(args,"id"):null),expected,token);
         var diagnostics=receipt.Diagnostics.Take(8).Select(d=>new DiagnosticItem(code:Clip(d.Code,100),message:Clip(d.Message,400),IsError:d.IsError)).ToArray();
-        return JsonSerializer.Serialize(new FileReply(success:true,changed:false,published:true,
+        return CadAgentJson.Serialize(new FileReply(success:true,changed:false,published:true,
             receipt:new FileReceipt(Kind:receipt.Kind,Path:receipt.Path,Format:receipt.Format,Bytes:receipt.Bytes,Sha256:receipt.Sha256,
                 documentId:receipt.DocumentId.ToString(),stateId:receipt.StateId.ToString(),diagnostics:diagnostics,
                 diagnosticCount:receipt.Diagnostics.Length,diagnosticsTruncated:receipt.Diagnostics.Length>8||receipt.Diagnostics.Any(d=>d.Code.Length>100||d.Message.Length>400)),
@@ -81,7 +81,7 @@ internal static class CadAgentFileTools
             scope:action=="save"?"Complete author document, including history; rollback preview is not saved.":
                 "Captured author snapshot. Document visibility is used; temporary viewport filters are excluded. Diagnostics and measured report boundaries apply."),CadAgentJson.Web());
     }
-    internal static string Contract()=>JsonSerializer.Serialize(new FileContractReply(success:true,actions:new[]{"save","export","report","pdf","template_export"},
+    internal static string Contract()=>CadAgentJson.Serialize(new FileContractReply(success:true,actions:new[]{"save","export","report","pdf","template_export"},
         identity:"Every write requires actual documentId/stateId; terminal captures them. Absolute path; overwrite defaults false. File operations add no undo entry.",
         save:new FileActionContract(extension:".cadoryx",scope:"Complete author snapshot; allowed during rollback. Retains last captured saved state when edits occur during writing."),
         pdf:new FileActionContract(extension:".pdf",scope:"All drawing sheets, one physical page each, vectors. Every view/dimension/manufacturing annotation/hole row must be current; history end and editable author document required."),
@@ -102,7 +102,7 @@ internal static class CadAgentFileTools
             allOf:new object[]{new NoOptionsRule(@if:new EnumActionCondition(properties:new EnumActionProperties(action:new EnumValuesSchema(@enum:new[]{"save","pdf","template_export"}))),then:new NotRequired(not:new RequiredFields(required:new[]{"optionsJson"}))),
                 new RequireOptionsRule(@if:new ConstActionCondition(properties:new ActionConstProperties(action:new ConstSchema(@const:"report"))),then:new RequiredFields(required:new[]{"optionsJson"})),
                 new TemplateIdRule(@if:new ConstActionCondition(properties:new ActionConstProperties(action:new ConstSchema(@const:"template_export"))),then:new RequiredFields(required:new[]{"id"}),@else:new NotRequired(not:new RequiredFields(required:new[]{"id"})))});
-        return JsonSerializer.Serialize(new FileToolSchema(type:"object",properties:new EmptyObject(),oneOf:new object[]{contract,write}),CadAgentJson.Plain);
+        return CadAgentJson.Serialize(new FileToolSchema(type:"object",properties:new EmptyObject(),oneOf:new object[]{contract,write}),CadAgentJson.Plain);
     }
     private static bool Bool(JsonElement value,string field,bool fallback)=>!value.TryGetProperty(field,out var found)?fallback:
         found.ValueKind is JsonValueKind.True or JsonValueKind.False?found.GetBoolean():throw new ArgumentException("Invalid "+field+".");

@@ -37,7 +37,7 @@ internal static class CadInspectionDocumentIdentityFeedback
         {
             var arguments = new Dictionary<string, object> { ["area"] = area, ["offset"] = offset, ["limit"] = limit };
             if (partId is { } owner) arguments["partId"] = owner.ToString("D");
-            return JsonSerializer.Serialize(new IdentityFeedbackReply
+            return CadAgentJson.Serialize(new IdentityFeedbackReply
 (
                 success:false, code:"inspection_document_id_filter", area:area, field:"id",
                 message:$"id selects a {role}, not documentId. Read the same inspection without id, then explicitly choose the returned object identity if a filter is needed.",
@@ -49,7 +49,7 @@ internal static class CadInspectionDocumentIdentityFeedback
             !(area == "parameter_targets" ? snapshot.Definitions.ContainsKey(new(partId.Value)) : IsPart(snapshot, partId.Value)))
         {
             var targets = area == "parameter_targets";
-            return JsonSerializer.Serialize(new IdentityPageFeedbackReply
+            return CadAgentJson.Serialize(new IdentityPageFeedbackReply
 (
                 success:false, code:"inspection_document_part_filter", area:area, field:"partId",
                 message:targets

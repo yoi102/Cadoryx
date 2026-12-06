@@ -23,7 +23,7 @@ internal static class CadMaterialAuthoring
         }
         catch(OperationCanceledException){throw;}
         catch(Exception error) when(error is ArgumentException or FormatException or JsonException or InvalidOperationException or KeyNotFoundException or NotSupportedException)
-        {return JsonSerializer.Serialize(new MaterialFailureReply(success:false,message:error.Message,nextRead:new StatusReadRequest(tool:"cad_status",arguments:new EmptyObject())),CadAgentJson.Plain);}
+        {return CadAgentJson.Serialize(new MaterialFailureReply(success:false,message:error.Message,nextRead:new StatusReadRequest(tool:"cad_status",arguments:new EmptyObject())),CadAgentJson.Plain);}
     }
     internal static Task<string> ApplyAsync(CadDocumentViewModel document,DocumentCommandExpectation expected,JsonElement args,bool explicitIdentity,CancellationToken token)
     {

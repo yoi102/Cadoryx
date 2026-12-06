@@ -95,7 +95,7 @@ internal sealed class CadAgentToolset : IAgentToolset
         if (call.Name == "cad_status")
         {
             var snapshot = document is null || document.IsDetached ? null : document.Session.Snapshot;
-            return JsonSerializer.Serialize(document is null || document.IsDetached
+            return CadAgentJson.Serialize(document is null || document.IsDetached
                 ? new StatusReply(active:false, name:"", documentId:"", stateId:"",
                     bodies:0, parts:0, features:0, sketches:0, drawings:0, selected:0,
                     commands:commands.Commands.Where(x => DedicatedCommandTool(x.Name) is null).Select(x => x.Syntax).ToArray(),
@@ -124,7 +124,7 @@ internal sealed class CadAgentToolset : IAgentToolset
             return await CadAgentFileTools.ExecuteAsync(call, document, cancellationToken);
         if (call.Name == "cad_drawing")
             return await CadAgentDrawingTools.ExecuteAsync(call, document, cancellationToken);
-        if (call.Name != "cad_command") return JsonSerializer.Serialize(new MessageReply(success:false, message:"Unknown tool."),CadAgentJson.Plain);
+        if (call.Name != "cad_command") return CadAgentJson.Serialize(new MessageReply(success:false, message:"Unknown tool."),CadAgentJson.Plain);
         string input;
         CadCommandContext? context = null;
         try
@@ -132,7 +132,7 @@ internal sealed class CadAgentToolset : IAgentToolset
             using var arguments = JsonDocument.Parse(call.ArgumentsJson);
             if (arguments.RootElement.ValueKind != JsonValueKind.Object ||
                 !arguments.RootElement.TryGetProperty("command", out var value) || value.ValueKind != JsonValueKind.String)
-                return JsonSerializer.Serialize(new MessageReply(success:false, message:"Missing command."),CadAgentJson.Plain);
+                return CadAgentJson.Serialize(new MessageReply(success:false, message:"Missing command."),CadAgentJson.Plain);
             var names = new HashSet<string>(StringComparer.Ordinal);
             foreach (var property in arguments.RootElement.EnumerateObject())
                 if (property.Name is not ("command" or "documentId" or "stateId") || !names.Add(property.Name))
@@ -154,21 +154,21 @@ internal sealed class CadAgentToolset : IAgentToolset
         }
         catch (Exception error) when (error is JsonException or ArgumentException)
         {
-            return JsonSerializer.Serialize(new MessageReply(success:false, message:error is JsonException ? "Invalid tool arguments." : error.Message),CadAgentJson.Plain);
+            return CadAgentJson.Serialize(new MessageReply(success:false, message:error is JsonException ? "Invalid tool arguments." : error.Message),CadAgentJson.Plain);
         }
-        if (input.Length > 4096) return JsonSerializer.Serialize(new MessageReply(success:false, message:"Command too long."),CadAgentJson.Plain);
+        if (input.Length > 4096) return CadAgentJson.Serialize(new MessageReply(success:false, message:"Command too long."),CadAgentJson.Plain);
         try
         {
             var first = CadCommandLineService.Tokenize(input).FirstOrDefault();
             if (DedicatedCommandTool(first) == "cad_history")
-                return JsonSerializer.Serialize(new MessageReply(success:false, message:"Use cad_history with the exact inspected cursor for history commands."),CadAgentJson.Plain);
+                return CadAgentJson.Serialize(new MessageReply(success:false, message:"Use cad_history with the exact inspected cursor for history commands."),CadAgentJson.Plain);
             if (DedicatedCommandTool(first) == "cad_workspace")
-                return JsonSerializer.Serialize(new MessageReply(success:false, message:"Use cad_workspace with the exact inspected workspace identity."),CadAgentJson.Plain);
+                return CadAgentJson.Serialize(new MessageReply(success:false, message:"Use cad_workspace with the exact inspected workspace identity."),CadAgentJson.Plain);
         }
-        catch (FormatException error) { return JsonSerializer.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain); }
+        catch (FormatException error) { return CadAgentJson.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain); }
         var result = await commands.ExecuteAsync(input, context, cancellationToken);
         if (result.IsCancelled) throw new OperationCanceledException(cancellationToken);
-        return JsonSerializer.Serialize(new CommandReply(success:result.Success, message:result.Message,
+        return CadAgentJson.Serialize(new CommandReply(success:result.Success, message:result.Message,
             documentId:context is null ? null : document!.Session.Snapshot.Id.ToString(),
             stateId:context is null ? null : document!.Session.Snapshot.StateId.ToString()),CadAgentJson.Plain);
     }
@@ -184,7 +184,7 @@ internal sealed class CadAgentToolset : IAgentToolset
     private static AiToolDefinition Define(string name, string description, string schema) =>
         // The transport emits compact JSON. Store that representation so context budgeting
         // does not charge formatting whitespace and silently drop an otherwise fitting tool.
-        new(name, description, JsonSerializer.SerializeToElement(JsonDocument.Parse(schema).RootElement,CadAgentJson.Plain));
+        new(name, description, CadAgentJson.SerializeToElement(JsonDocument.Parse(schema).RootElement,CadAgentJson.Plain));
     internal sealed record StatusReply(bool active,string name,string documentId,string stateId,int bodies,int parts,int features,int sketches,int drawings,int selected,string[] commands,CommandToolNames commandTools);
     internal sealed record CommandToolNames(string HISTORY,string WORKSPACE,string WS);
     internal sealed record CommandReply(bool success,string message,string? documentId,string? stateId);

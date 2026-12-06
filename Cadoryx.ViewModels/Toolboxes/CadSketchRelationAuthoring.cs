@@ -57,7 +57,7 @@ internal static class CadSketchRelationAuthoring
         if(changed)await document.Session.ExecuteAsync(new UpsertSketchCommand(sketch with{Constraints=constraints},
             new ManagedSketchConstraintSolver(document.GeometryKernel as IExactSketchExpressionRegions,document.GeometryKernel as ISketchExpressionRegionVerifier)),token,expected);
         var after=document.Session.Snapshot;var current=after.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new SketchConstraintReply(success:true,action:action,changed:changed,id:sketch.Id.ToString(),constraintId:resultId.ToString(),revision:current.Revision,
+        return CadAgentJson.Serialize(new SketchConstraintReply(success:true,action:action,changed:changed,id:sketch.Id.ToString(),constraintId:resultId.ToString(),revision:current.Revision,
             documentId:after.Id.ToString(),stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 }

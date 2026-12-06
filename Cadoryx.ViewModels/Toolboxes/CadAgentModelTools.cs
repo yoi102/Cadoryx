@@ -21,7 +21,7 @@ internal static class CadAgentModelTools
         }
         catch(OperationCanceledException){throw;}
         catch(Exception e) when(e is JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or NotSupportedException)
-        {return JsonSerializer.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain);}
+        {return CadAgentJson.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain);}
     }
     private static string BuildSchema()
     {
@@ -40,7 +40,7 @@ internal static class CadAgentModelTools
             if(action is "create" or "edit" or "reselect" or "inspect_contours" or "inspect_copy_history" or "set_assembly")Add("authorJson",Ref("authorJson"));
             actions.Add(new ObjectListSchema(type:"object",properties:p,required:required,additionalProperties:false));
         }
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new DocumentStateProperties(documentId:Id(),stateId:Id()),["required"]=new[]{"documentId","stateId"},["oneOf"]=actions,["$defs"]=new Dictionary<string,object>{
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new DocumentStateProperties(documentId:Id(),stateId:Id()),["required"]=new[]{"documentId","stateId"},["oneOf"]=actions,["$defs"]=new Dictionary<string,object>{
             ["id"]=new UuidSchema(type:"string",format:"uuid",minLength:36,maxLength:36),["authorJson"]=new DescribedTextLengthSchema(type:"string",minLength:2,maxLength:32768,
                 description:"Strict JSON author input. Query model_contract by type or copy recipes.items[].edit; linked sources accept identities, never caches.")}},CadAgentJson.Plain);
     }
