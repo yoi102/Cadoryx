@@ -18,7 +18,8 @@ public sealed record DeliveryManifest(int SchemaVersion,string DocumentId,string
 /// <summary>Snapshot in, sibling temporary files out. Publishing is the only operation touching the target.</summary>
 public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKernel kernel):IDocumentDeliveryService
 {
-    private static readonly JsonSerializerOptions Json=new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase};
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.Choose(
+        ()=>new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase},()=>CadDeliveryJsonContext.Default.Options);
     public async Task<DeliveryResult> WriteAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,DeliveryOptions options,
         bool overwrite=false,IProgress<DeliveryProgress>? progress=null,CancellationToken token=default)
     {

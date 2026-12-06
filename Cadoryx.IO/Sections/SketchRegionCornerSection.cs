@@ -30,5 +30,5 @@ public static class SketchRegionCornerSection
         foreach(var id in data.Select(c=>new SketchId(c.Sketch)).Distinct())sketches[id].Validate();
         return sketches;
     }
-    private sealed record CornerData(Guid Sketch,Guid Group,int Loop,int Slot,SketchRegionAuthorJoin Join);
+    internal sealed record CornerData(Guid Sketch,Guid Group,int Loop,int Slot,SketchRegionAuthorJoin Join);
 }

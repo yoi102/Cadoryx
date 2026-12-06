@@ -12,7 +12,8 @@ namespace Cadoryx.IO.Exchange;
 /// Re-import differences are report content, not an import success guarantee.</summary>
 public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
 {
-    private static readonly JsonSerializerOptions Json=new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase};
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.Choose(
+        ()=>new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase},()=>CadDeliveryJsonContext.Default.Options);
     private static string[] Formats(DeliveryOptions options)=>new[]{(options.IncludeStep,"STEP"),(options.IncludeIges,"IGES"),(options.IncludeStl,"STL")}
         .Where(p=>p.Item1).Select(p=>p.Item2).ToArray();
     public async Task<DeliveryResult> WriteAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,DeliveryOptions options,

@@ -18,7 +18,8 @@ public sealed class CadRecoveryStore : IRecoveryStore
     private bool disposed;
     public Guid RunId { get; } = Guid.NewGuid();
     private const int MaxRuns = 1000, MaxSessions = 1000, MaxRecords = 100;
-    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, MaxDepth = 16 };
+    private static readonly JsonSerializerOptions Json = CadJsonMetadata.Choose(
+        () => new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, MaxDepth = 16 }, () => CadRecoveryJsonContext.Default.Options);
 
     public CadRecoveryStore(string root, IDocumentStorage storage)
     {
@@ -296,7 +297,7 @@ public sealed class CadRecoveryStore : IRecoveryStore
         }
         finally { queue.Release(); }
     }
-    private sealed record RecoveryRecord(int Version, long Sequence, Guid RunId, Guid SessionId, Guid Revision, DocumentId DocumentId,
+    internal sealed record RecoveryRecord(int Version, long Sequence, Guid RunId, Guid SessionId, Guid Revision, DocumentId DocumentId,
         DocumentStateId StateId, string Name, string? OriginalPath, DateTimeOffset CapturedAt);
     private sealed class OpenedRecovery(CadRecoveryStore store, string directory, LoadedDocument document,
         RecoveryEntry entry, FileStream claim) : RecoveryDocument
