@@ -38,7 +38,7 @@ public sealed class KernelOcctJsonTests
     private static WorkerRefusal Refusal()
     {
         var inner=new CadMessage("Kernel.SpanRoleUntil","Until");
-        return WorkerRefusal.Of(CadMessage.Failure("Kernel.Test","Refused \"0\" <1> & 2.",inner,new[]{inner,new CadMessage("Kernel.Other","Other",1)},
+        return WorkerRefusal.Of(CadMessage.Failure("Kernel.AnalyticBranchRequired","Refused \"0\" <1> & 2.",inner,new[]{inner,new CadMessage("Kernel.AnalyticStopDegenerateRadius","Other",1)},
             2.5,16,(byte)3,-4L,7u,1.25f,10.5m,true,"text \u4e2d",DrawingViewKind.Section,new[]{1,2,3},new Vector3d(1,2,3),null!))!;
     }
 
