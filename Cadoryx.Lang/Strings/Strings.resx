@@ -129,14 +129,6 @@
     <value>Confirm</value>
     <comment>Confirm</comment>
   </data>
-  <data name="ConfirmExitMessage" xml:space="preserve">
-    <value>Are you sure you want to exit the application?</value>
-    <comment>Are you sure you want to exit the application?</comment>
-  </data>
-  <data name="ConfirmExitTitle" xml:space="preserve">
-    <value>Exit Confirmation</value>
-    <comment>Exit Confirmation</comment>
-  </data>
   <data name="English" xml:space="preserve">
     <value>English</value>
     <comment>English</comment>
@@ -802,9 +794,6 @@
   <data name="InstanceRotationAngle" xml:space="preserve">
     <value>Rotation angle (°)</value>
   </data>
-  <data name="ApplyPlacement" xml:space="preserve">
-    <value>Apply instance placement</value>
-  </data>
   <data name="LocalFeatureTitle" xml:space="preserve">
     <value>Local features</value>
   </data>
@@ -865,8 +854,8 @@
   <data name="ParamFieldContourFormat" xml:space="preserve"><value>Contour {0} · {1}</value></data>
   <data name="ParamFieldSampleFormat" xml:space="preserve"><value>Sample {0} radius</value></data>
   <data name="ParamFieldPoleFormat" xml:space="preserve"><value>Control point {0} radius</value></data>
-  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>The edited row is not applied yet: click “{0}” first, then preview.</value></data>
-  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>The edited datum is not applied yet: click “{0}” first, then preview.</value></data>
+  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>The edited row is not applied yet: press Enter to apply, preview and keep it.</value></data>
+  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>The edited datum is not applied yet: press Enter to apply, preview and keep it.</value></data>
   <data name="DatumOwnershipFixed" xml:space="preserve"><value>A datum stays in its part. Create a new datum for another part.</value></data>
   <data name="DatumBoxMinFormat" xml:space="preserve"><value>{0} min face</value></data>
   <data name="DatumBoxMaxFormat" xml:space="preserve"><value>{0} max face</value></data>
@@ -1595,7 +1584,7 @@
     <value>Search model</value>
   </data>
   <data name="ModelSearchHint" xml:space="preserve">
-    <value>Search instance, part, assembly and body names, including collapsed branches. Enter to search.</value>
+    <value>Search instance, part, assembly and body names, including collapsed branches, while typing. Click a hit to show it.</value>
   </data>
   <data name="ModelSearchCountFormat" xml:space="preserve">
     <value>{0} results</value>
@@ -1605,9 +1594,6 @@
   </data>
   <data name="LocateSelection" xml:space="preserve">
     <value>Locate selection</value>
-  </data>
-  <data name="LocateSearchResult" xml:space="preserve">
-    <value>Locate result in tree</value>
   </data>
   <data name="SelectionMeasurements" xml:space="preserve">
     <value>Selection measurements</value>
@@ -2738,7 +2724,7 @@
     <value>Associated datum planes</value>
   </data>
   <data name="DatumHint" xml:space="preserve">
-    <value>Apply each plane, axis or point recipe before preview. Select sources explicitly; detach retains evaluated geometry.</value>
+    <value>Select sources explicitly; detach retains evaluated geometry. Enter applies what is being edited, previews and keeps it.</value>
   </data>
   <data name="DatumOffset" xml:space="preserve">
     <value>Offset plane</value>
@@ -3167,7 +3153,7 @@
   <data name="DatumDetach" xml:space="preserve"><value>Detach source; retain evaluated geometry</value></data>
   <data name="DatumDirection" xml:space="preserve"><value>Independent direction X / Y / Z</value></data>
   <data name="DatumIndependent" xml:space="preserve"><value>Independent</value></data>
-  <data name="DatumNativeHint" xml:space="preserve"><value>Choose a source, then pick its analytic face or circular edge. Apply the recipe before preview.</value></data>
+  <data name="DatumNativeHint" xml:space="preserve"><value>Choose a source, then pick its analytic face or circular edge.</value></data>
   <data name="DatumNativeSource" xml:space="preserve"><value>Exact feature source</value></data>
   <data name="DatumNone" xml:space="preserve"><value>None</value></data>
   <data name="DatumPickEdge" xml:space="preserve"><value>Pick circular edge</value></data>
@@ -5284,8 +5270,6 @@
   <data name="RibbonConfigurations" xml:space="preserve"><value>Configurations</value></data>
   <data name="RibbonHole" xml:space="preserve"><value>Hole</value></data>
   <data name="RibbonPattern" xml:space="preserve"><value>Pattern</value></data>
-  <data name="RibbonFilletChamfer" xml:space="preserve"><value>Fillet / chamfer</value></data>
-  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>Fillet or chamfer edges: pick one or more edges in the local feature window and round or cut them by a radius or distance.</value></data>
   <data name="RibbonCamLabel" xml:space="preserve"><value>2.5-axis CAM</value></data>
   <data name="EditorUnsavedChangesFormat" xml:space="preserve">
     <value>{0} has changes that are not saved. Save them before closing?</value>
@@ -5542,8 +5526,6 @@
   <data name="ZoomWindowCanceled" xml:space="preserve"><value>Zoom window canceled.</value></data>
   <data name="PerspectiveView" xml:space="preserve"><value>Perspective</value></data>
   <data name="PerspectiveViewHint" xml:space="preserve"><value>Switch between parallel and perspective projection</value></data>
-  <data name="AxonometricMore" xml:space="preserve"><value>More views</value></data>
-  <data name="AxonometricMoreHint" xml:space="preserve"><value>The axonometric views from the four upper corners, the opposite side, the view turned by 90°, and one view to remember and go back to</value></data>
   <data name="AxonometricFrontRight" xml:space="preserve"><value>Front right</value></data>
   <data name="AxonometricFrontLeft" xml:space="preserve"><value>Front left</value></data>
   <data name="AxonometricBackRight" xml:space="preserve"><value>Back right</value></data>
@@ -5806,11 +5788,15 @@
   <data name="BodyEditMenu" xml:space="preserve"><value>Edit body</value></data>
   <data name="StandardViewsHint" xml:space="preserve"><value>The six sides, the axonometric views, the opposite side, a quarter turn of the picture, and one remembered view</value></data>
   <data name="AssemblyMate" xml:space="preserve"><value>Mate: click two faces</value></data>
-  <data name="AssemblyMateHint" xml:space="preserve"><value>Click the face or edge that stays, then the one that moves. Two flat faces are laid on each other, two round ones share their axis; the assembly is solved at once. Ctrl+Z takes it back.</value></data>
-  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>Mate: click the face or edge that stays where it is.</value></data>
-  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>Now click the face or edge of the part that moves.</value></data>
+  <data name="AssemblyMateHint" xml:space="preserve"><value>Click the face that stays, then the face of the part that moves. Two flat faces are laid on each other, two round ones share their axis; the assembly is solved at once. Ctrl+Z takes it back; Esc gives it up.</value></data>
+  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>Mate: click the face that stays where it is.</value></data>
+  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>Now click the face of the part that moves.</value></data>
   <data name="AssemblyMoreRelations" xml:space="preserve"><value>Other relations, step by step</value></data>
   <data name="InstanceEnterHint" xml:space="preserve"><value>Enter in a field applies it; Ctrl+Z takes it back.</value></data>
   <data name="GuidedSweepAdvanced" xml:space="preserve"><value>More options (corners, end scale, twist, guide, support, more sections)</value></data>
   <data name="GuidedLoftAdvanced" xml:space="preserve"><value>More options (ruled, spacing, end points, tangents, guides)</value></data>
+  <data name="AssemblyMateCanceled" xml:space="preserve"><value>Mate given up.</value></data>
+  <data name="ExitDropsUnkeptWork" xml:space="preserve"><value>A result is not kept yet (a preview that waits for Enter, or a sketch being drawn in the view). Closing the program drops it.</value></data>
+  <data name="ExitAnyway" xml:space="preserve"><value>Close anyway</value></data>
+  <data name="RibbonMate" xml:space="preserve"><value>Mate</value></data>
 </root>

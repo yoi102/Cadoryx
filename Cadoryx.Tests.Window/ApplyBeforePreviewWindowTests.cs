@@ -11,7 +11,7 @@ namespace Cadoryx.Tests;
 /// <summary>
 /// 2026-12-06: in the parameter and the datum editors a typed row was not previewed, by itself or by Enter, until its "Apply"
 /// button was clicked: the status answered "the edited row is not applied yet: click Apply this row first". The window hands
-/// the row over before it previews; one Enter applies, previews and keeps, as in the other editors.
+/// the row over when Enter is pressed: one Enter applies, previews and keeps, as in the other editors.
 /// </summary>
 public sealed partial class EditorWindowTests
 {
@@ -45,21 +45,32 @@ public sealed partial class EditorWindowTests
         Assert.Equal("plate_width",kept.Name);Assert.Equal("40 mm",kept.Expression);
     });
 
+    /// <summary>
+    /// A pause while typing does not hand the row over (review of 2026-12-06: half a name or a value was applied, the row moved
+    /// to the end of the table and the box changed under the cursor). Only Enter does, and an applied row keeps its place.
+    /// </summary>
     [Fact]
-    public Task ATypedParameterIsPreviewedByItself()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ParameterEditorWindow(new(d,Kernel)),d);},async (window,document)=>
+    public Task APauseWhileTypingAParameterAppliesNothingAndAnAppliedRowKeepsItsPlace()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ParameterEditorWindow(new(d,Kernel)),d);},async (window,document)=>
     {
         var editor=((ParameterEditorWindow)window).Editor;await HiddenDesktop.Settle(200);
         var live=new DialogKeys.LivePreview(window,TimeSpan.FromMilliseconds(50));
         try
         {
+            var name=Find<TextBox>(window,"ParameterNameInput");var value=Find<TextBox>(window,"ExpressionInput");
             await Press(Find<Button>(window,"NewParameterButton"));
-            Find<TextBox>(window,"ParameterNameInput").Text="gap";Find<TextBox>(window,"ExpressionInput").Text="3 mm";
-            // What the timer does when the typing has rested: the row is handed over, then the preview is calculated.
-            live.Arm();live.Fire();
-            await Until(()=>editor.CanConfirm,()=>"No preview of the typed row: "+editor.Status);
-            Assert.Equal("gap",Assert.Single(editor.Parameters).Name);Assert.False(editor.HasPendingInput);
-            // Nothing is kept by a preview.
-            Assert.Empty(document.Session.Snapshot.Parameters.Parameters);Assert.True(window.IsLoaded);
+            name.Text="ga";value.Text="3 m";var status=editor.Status;
+            // What the timer does when the typing has rested: nothing, while a row waits to be handed over.
+            live.Arm();live.Fire();await HiddenDesktop.Settle(150);
+            Assert.Empty(editor.Parameters);Assert.True(editor.HasPendingInput);Assert.False(editor.CanConfirm);
+            Assert.Equal(status,editor.Status);Assert.Equal("ga",name.Text);Assert.Equal("3 m",value.Text);
+            // Two rows applied as the hidden "Apply this row" does; the first one changed and applied again stays first.
+            name.Text="first";value.Text="1 mm";editor.ApplyParameterCommand.Execute(null);
+            await Press(Find<Button>(window,"NewParameterButton"));name.Text="second";value.Text="2 mm";editor.ApplyParameterCommand.Execute(null);
+            Assert.Equal(new[]{"first","second"},editor.Parameters.Select(r=>r.Name));
+            editor.SelectedParameter=editor.Parameters[0];await HiddenDesktop.Settle(50);
+            value.Text="5 mm";editor.ApplyParameterCommand.Execute(null);
+            Assert.Equal(new[]{"first","second"},editor.Parameters.Select(r=>r.Name));Assert.Equal("5 mm",editor.Parameters[0].Expression);
+            Assert.Empty(document.Session.Snapshot.Parameters.Parameters);
         }
         finally{live.Stop();}
     });

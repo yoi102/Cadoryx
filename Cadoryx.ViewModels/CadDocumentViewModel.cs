@@ -572,6 +572,16 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     public void CancelViewportConstruction()
     {constructionStage=0;IsViewportConstructing=false;InvalidatePreview();}
+    /// <summary>
+    /// A value of the tool was typed in the form while the tool waited to be drawn in the view: the drawing is given up, and the
+    /// typed values are the tool's, previewed by themselves and kept by Enter. 2026-12-06: since the form lost its "Calculate
+    /// preview" button (12-05) a typed size did nothing until the shape was drawn with the mouse, which then overwrote it; "Box,
+    /// type three sizes, Enter" and "Extrude sketch, type the distance, Enter" did not work any more.
+    /// </summary>
+    public void UseTypedValues()
+    {
+        if(ModelingMode==CadModelingMode.Tool&&IsViewportConstructing&&ToolKind!=ViewportSketchKind)CancelViewportConstruction();
+    }
     public (GeometryRecipe? Ghost,bool PreviewNow) ConstructionPointer(Vector3d point,int x,int y,double pixelsPerMm,bool click)
     {
         if(!IsViewportConstructing||ToolKind==ViewportSketchKind)return(null,false);
@@ -1295,7 +1305,13 @@ public partial class CadDocumentViewModel : ObservableDocument
         UpdateTitle();OnPropertyChanged(nameof(IsReadOnly));
         PreviewCommand.NotifyCanExecuteChanged();BooleanPreviewCommand.NotifyCanExecuteChanged();CombineBodiesCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();
     }
-    private void UpdateTitle(){Title=Session.Snapshot.Name+(Session.IsDirty?" *":"");IsModified=Session.IsDirty;}
+    /// <summary>
+    /// The document's name as the user sees it: the file's, once it is saved, else the name it was made with ("Untitled 1"). Its
+    /// tab, the questions about saving it and the names offered for an export or a picture use it (2026-12-06: they used the name
+    /// it was made with, so a document saved as bracket.cadoryx was offered as "Untitled 1" at every export).
+    /// </summary>
+    public string DisplayName=>Session.FilePath is {Length:>0} path?System.IO.Path.GetFileNameWithoutExtension(path):Session.Snapshot.Name;
+    private void UpdateTitle(){Title=DisplayName+(Session.IsDirty?" *":"");IsModified=Session.IsDirty;}
     private void OnProfilePointChanged(object? sender,PropertyChangedEventArgs e)=>InvalidatePreview();
     private void OnPropertiesChanged(object? sender,PropertyChangedEventArgs e)
     {

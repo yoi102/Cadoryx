@@ -13,7 +13,7 @@ public sealed class PdmVaultViewModelTests
         public string? Folder,Open,Save;
         public string? OpenDocument()=>null;
         public string? SaveDocument(string name)=>null;
-        public Task<CadExportRequest?> ExportDocumentAsync(string name)=>Task.FromResult<CadExportRequest?>(null);
+        public Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden=false)=>Task.FromResult<CadExportRequest?>(null);
         public Task<SaveDecision> ConfirmSaveAsync(string name)=>Task.FromResult(SaveDecision.Cancel);
         public Task<IReadOnlyList<SaveDecision>?> ConfirmSaveDocumentsAsync(IReadOnlyList<UnsavedDocument> documents)=>Task.FromResult<IReadOnlyList<SaveDecision>?>(null);
         public string? ChooseFolder(string title,string? initial=null)=>Folder;

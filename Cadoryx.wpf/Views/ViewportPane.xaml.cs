@@ -531,7 +531,10 @@ public partial class ViewportPane
     internal void SelectUnderPointer(Point screenPoint)
     {
         if(document is not {} vm||host?.Viewport is not {} viewport||vm.PreviewScene is not null||vm.IsViewportConstructing||vm.Review.IsViewportMeasurement||
-           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending)return;
+           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending||
+           // 2026-12-06: nor while a mate or an assembly pick waits for a click, or a tool or an opened feature is at work (a new
+           // selection would close a feature that was opened and left as it was).
+           vm.AssemblyConstraints.IsPickPending||vm.ModelingMode!=CadModelingMode.None||vm.EditingFeature is not null)return;
         var dpi=System.Windows.Media.VisualTreeHelper.GetDpi(host);var client=host.PointFromScreen(screenPoint);
         IReadOnlyList<SceneItem> bodies=[];
         if(!Guard(()=>bodies=viewport.BodiesAt((int)Math.Round(client.X*dpi.DpiScaleX),(int)Math.Round(client.Y*dpi.DpiScaleY)))||bodies.Count==0)return;
@@ -668,7 +671,7 @@ public partial class ViewportPane
         }
         catch(Exception ex){vm.Report(ex);}
     }
-    // The union, difference or intersection of the selected bodies: previewed, then confirmed in the Properties panel.
+    // The union, difference or intersection of the selected bodies, done at once (2026-12-05); Undo takes it back.
     private void OnBooleanClicked(object sender,RoutedEventArgs e)
     {
         if(sender is not MenuItem {Tag:string tag}||main?.StartBooleanCommand is not {} command)return;
@@ -836,7 +839,13 @@ public partial class ViewportPane
         if(document is not {} vm)return;
         host?.Viewport?.SetAssemblyDatumSelection(null);
         Guard(RefreshOccurrenceHandles);
-        if(vm.IsModelPickPending)vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint));
+        if(vm.IsModelPickPending)
+        {
+            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint));
+            // The click was for the open editor (a hole's position, a pattern's direction): it gets the keyboard back, so that Enter
+            // keeps its preview (2026-12-06: Enter went to the main view, which repeated the last ribbon command).
+            EditorWindows.FocusAfterPick();
+        }
         else if(vm.IsSketchFacePickPending)
             await vm.ReceiveSketchFacePickAsync(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint);
         else if(vm.IsDrawingDatumPickPending)
@@ -1556,7 +1565,7 @@ public partial class ViewportPane
         // Esc with a markup tool on ends the tool; the marks stay.
         if(shortcut.Key==27&&document?.Markup.Tool is not null){Guard(()=>host?.Viewport?.CancelInput());document.Markup.EndTool();if(main is not null)main.StatusText=Strings.Ready;return;}
         if(shortcut.Key==27){if(document?.IsViewportSketching==true){document.CancelViewportSketch();Guard(()=>host?.Viewport?.SetSketchOverlay([]));}
-            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.Review.EndViewportReview();document?.CancelModeling();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
+            Guard(()=>host?.Viewport?.CancelInput());document?.CancelSketchFacePick();document?.CancelModelPick();document?.AssemblyConstraints.CancelPick();document?.Review.EndViewportReview();document?.CancelModeling();document?.Selection.Replace([]);Guard(()=>host?.Viewport?.ClearSelection());return;}
         if(shortcut.Key==0x2E&&shortcut.Modifiers==0){_=document?.DeleteSelectionAsync();return;}
         if(shortcut.Key==0x46&&shortcut.Modifiers==0){document?.FitView();return;}
         if(RunViewKey(shortcut))return;

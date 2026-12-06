@@ -109,8 +109,29 @@ public sealed partial class MainWindowAttachmentFailureTests
     {
         await using var f=new Fixture();await New(f.Main);
         await f.Main.ActiveDocument!.Session.SaveAsync(new CadDocumentStorage(),f.PathFor("clean.cadoryx"));
-        Assert.True(await f.Main.CloseAllAsync());
-        Assert.Equal(0,f.BatchCalls);Assert.Empty(f.Main.Documents);
+        Assert.True(await f.Main.CloseAllAsync(askAboutUnkeptWork:true));
+        Assert.Equal(0,f.BatchCalls);Assert.Equal(0,f.ConfirmCalls);Assert.Empty(f.Main.Documents);
+    }
+
+    /// <summary>
+    /// A result not kept yet (here a sketch being drawn in the view) is in no document, so the list of unsaved documents does not
+    /// name it. The window's own close asks about it; a "no" keeps everything open (review of 2026-12-06: since the window stopped
+    /// asking "Are you sure you want to exit?" such work was dropped without a word). Without it nothing is asked.
+    /// </summary>
+    [Fact]
+    public async Task TheWindowsCloseAsksAboutAResultNotKeptYet()
+    {
+        await using var f=new Fixture();await New(f.Main);var doc=f.Main.ActiveDocument!;
+        await doc.Session.SaveAsync(new CadDocumentStorage(),f.PathFor("clean.cadoryx"));
+        doc.StartViewportSketch();Assert.True(doc.IsViewportSketching);
+        f.ConfirmReply=false;
+        Assert.False(await f.Main.CloseAllAsync(askAboutUnkeptWork:true));
+        Assert.Equal(1,f.ConfirmCalls);Assert.Equal(Cadoryx.Lang.Strings.Strings.ExitDropsUnkeptWork,f.ConfirmMessage);Assert.Single(f.Main.Documents);Assert.True(doc.IsViewportSketching);
+        f.ConfirmReply=true;
+        Assert.True(await f.Main.CloseAllAsync(askAboutUnkeptWork:true));Assert.Equal(2,f.ConfirmCalls);Assert.Empty(f.Main.Documents);
+        // The document itself was saved: no list of unsaved documents. (With nothing in progress the question is not asked:
+        // ACleanWorkspaceClosesWithoutAQuestion.)
+        Assert.Equal(0,f.BatchCalls);
     }
 
     [Fact]
@@ -221,7 +242,9 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal MainWindowViewModel Main { get; }
         internal string? FailNext;
         internal int ClosedCandidates, ImportCalls;
-        internal int BatchCalls,SavePathCalls;
+        internal int BatchCalls,SavePathCalls,ConfirmCalls;
+        internal bool ConfirmReply;
+        internal string? ConfirmMessage;
         internal IReadOnlyList<UnsavedDocument>? LastBatch;
         internal Func<IReadOnlyList<UnsavedDocument>,Task<IReadOnlyList<SaveDecision>?>> BatchReply=_=>Task.FromResult<IReadOnlyList<SaveDecision>?>(null);
         internal Func<string,string?> SavePath=_=>null;
@@ -288,6 +311,7 @@ public sealed partial class MainWindowAttachmentFailureTests
             var dialogs = Proxy<IDialogService>((method, args) =>
             {
                 if(method.Name=="RunWithProgressAsync")return ((Func<CancellationToken,Task>)args![0]!)(default);
+                if(method.Name=="ConfirmAsync"){ConfirmCalls++;ConfirmMessage=(string)args![0]!;return Task.FromResult(ConfirmReply);}
                 // The settings dialog: the test changes the copy it was given and applies it as the dialog's Apply does.
                 if(method.Name=="ShowApplicationSettingsDialog")
                 {SettingsOffered=(CadoryxApplicationSettings)args![0]!;SettingsApply=(Action<CadoryxApplicationSettings>)args[1]!;return null;}

@@ -296,7 +296,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task SaveAsAsync(){if(ActiveDocument is {} doc)await RunAsync(async()=>{await SaveDocumentAsync(doc,true);});}
     private async Task<bool> SaveDocumentAsync(CadDocumentViewModel doc,bool saveAs)
     {
-        var path=saveAs?null:doc.Session.FilePath;path??=files.SaveDocument(doc.Session.Snapshot.Name);
+        var path=saveAs?null:doc.Session.FilePath;path??=files.SaveDocument(doc.DisplayName);
         if(path is null)return false;
         await doc.Session.SaveAsync(storage,path);
         Recent.Add(path);
@@ -309,7 +309,9 @@ public partial class MainWindowViewModel : ObservableObject
     {
         if(ActiveDocument is not {} doc||RefuseWhileEditing())return;
         if(doc.Session.IsRolledBack){doc.Report(new CadValidationException(Strings.HistoryExportRequiresEnd));return;}
-        var request=await files.ExportDocumentAsync(doc.Session.Snapshot.Name);if(request is null)return;
+        var shown=doc.Session.Snapshot;
+        bool anyHidden=shown.Bodies.Values.Any(body=>!body.IsVisible||!shown.Layers[body.LayerId].IsVisible);
+        var request=await files.ExportDocumentAsync(doc.DisplayName,anyHidden);if(request is null)return;
         await RunAsync(async()=>
         {
             using var capture=doc.Session.Capture();
@@ -890,7 +892,7 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task<bool> CanCloseAsync(CadDocumentViewModel doc)
     {
         await doc.StopToolsAsync();if(!doc.Session.IsDirty)return true;
-        return await files.ConfirmSaveAsync(doc.Session.Snapshot.Name) switch
+        return await files.ConfirmSaveAsync(doc.DisplayName) switch
         {SaveDecision.Discard=>true,SaveDecision.Save=>await SaveDocumentAsync(doc,false),_=>false};
     }
     private async Task CloseDocumentAsync(CadDocumentViewModel doc)
@@ -902,11 +904,19 @@ public partial class MainWindowViewModel : ObservableObject
         if(ReferenceEquals(ActiveDocument,doc))ActiveDocument=Documents.LastOrDefault();
         if(ActiveDocument is {} next)next.IsActive=true;
     }
-    public async Task<bool> CloseAllAsync()
+    /// <summary>
+    /// Closes every document, asking about the unsaved ones. With <paramref name="askAboutUnkeptWork"/> (the window's own close) it
+    /// also asks when a result was not kept yet: a preview that waits for Enter, or a sketch being drawn in the view. They are in no
+    /// document, so the list of unsaved documents does not name them (2026-12-06: since the window stopped asking "Are you sure you
+    /// want to exit?", they were lost without a word).
+    /// </summary>
+    public async Task<bool> CloseAllAsync(bool askAboutUnkeptWork=false)
     {
         if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
         // An open editor is closed first, as if its own Close was pressed: it may ask about its changes, and Cancel keeps everything open.
         if(!await CloseEditorAsync())return false;
+        if(askAboutUnkeptWork&&Documents.Any(doc=>doc.HasPreview||doc.IsViewportSketching)&&
+           !await _dialogService.ConfirmAsync(Strings.ExitDropsUnkeptWork,Strings.ExitAnyway))return false;
         if(IsBusy||IsShuttingDown||closingDocuments.Count>0)return false;
         IsShuttingDown=true;OnPropertyChanged(nameof(IsStartPageVisible));
         foreach(var doc in Documents)doc.IsClosingRequested=true;
@@ -921,7 +931,7 @@ public partial class MainWindowViewModel : ObservableObject
             if(modified.Length>0)
             {
                 var decisions=await files.ConfirmSaveDocumentsAsync(modified.Select(doc=>
-                    new UnsavedDocument(doc.Session.Snapshot.Name,doc.Session.FilePath)).ToArray());
+                    new UnsavedDocument(doc.DisplayName,doc.Session.FilePath)).ToArray());
                 if(decisions is null||decisions.Count!=modified.Length||
                     decisions.Any(value=>value is not (SaveDecision.Save or SaveDecision.Discard)))return false;
                 // Finish every requested save before closing anything. A cancelled Save As or
@@ -931,8 +941,8 @@ public partial class MainWindowViewModel : ObservableObject
                 for(int i=0;i<modified.Length;i++)
                     if(decisions[i]==SaveDecision.Save&&modified[i].Session.IsDirty)return false;
             }
-            // Nothing is unsaved: the window closes without a question (2026-12-06; before, "Are you sure you want to exit?"
-            // was asked although nothing could be lost).
+            // Nothing is unsaved: the window closes without a question (2026-12-06; before, "Are you sure you want to exit?" was
+            // asked every time; what is not kept yet is asked about above).
             foreach(var doc in documents)await CloseDocumentAsync(doc);
             return true;
         }

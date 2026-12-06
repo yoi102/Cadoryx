@@ -854,6 +854,15 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonAssembly}}">
                             <StackPanel Orientation="Horizontal">
+                                <!-- 2026-12-06: the mate was only in the Properties panel's closed "Assembly relations" section. One click here,
+                                     then the two faces in the view; what to click is told in the status bar. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.AssemblyConstraints.StartMateCommand}" AutomationProperties.AutomationId="RibbonMate"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.RibbonMate}}" ToolTip="{I18N {x:Static r:LangKeys.AssemblyMateHint}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="Magnet" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonMate}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding StandardPartsCommand}" AutomationProperties.AutomationId="StandardParts"
                                         ToolTip="{I18N {x:Static r:LangKeys.StandardParts}}">
                                     <StackPanel>

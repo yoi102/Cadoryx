@@ -6,7 +6,8 @@ public interface ICadFileDialogs
 {
     string? OpenDocument();
     string? SaveDocument(string name);
-    Task<CadExportRequest?> ExportDocumentAsync(string name);
+    /// <summary>Asks where to export. <paramref name="anyHidden"/>: the document has hidden bodies or layers, which an exact format (STEP, IGES) then asks whether to leave out.</summary>
+    Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden=false);
     Task<SaveDecision> ConfirmSaveAsync(string name);
     /// <summary>One decision per document in input order; null cancels the entire close.</summary>
     Task<IReadOnlyList<SaveDecision>?> ConfirmSaveDocumentsAsync(IReadOnlyList<UnsavedDocument> documents);

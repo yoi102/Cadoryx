@@ -77,9 +77,9 @@ public sealed class ExtendedDatumEditorTests
             await editor.PreviewCommand.ExecuteAsync(null);
             Assert.False(editor.CanConfirm);Assert.Equal(why,editor.Status);
             Assert.DoesNotContain(Cadoryx.Lang.Strings.Strings.DatumApplyRecipe,editor.Status);
-            // Asked again without the window's apply, the preview answers as it always did.
+            // Asked again without the window's apply, the preview answers as it always did (it names Enter, not a button).
             await editor.PreviewCommand.ExecuteAsync(null);
-            Assert.Contains(Cadoryx.Lang.Strings.Strings.DatumApplyRecipe,editor.Status);
+            Assert.Equal(string.Format(Cadoryx.Lang.Strings.Strings.DatumApplyFirstFormat,Cadoryx.Lang.Strings.Strings.DatumApplyRecipe),editor.Status);Assert.Contains("Enter",editor.Status);
         }
         finally{document.Detach();}
     }

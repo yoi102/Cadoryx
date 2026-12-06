@@ -60,6 +60,21 @@ public static class EditorWindows
         if(window.WindowState==WindowState.Minimized)window.WindowState=WindowState.Normal;
         window.Activate();
     }
+    /// <summary>
+    /// After a click in the main view that the open editor asked for (a hole's position, a pattern's direction): the editor comes to
+    /// the front with the keyboard, and not on the button that asked for the click, whose own key Enter is. Enter then keeps the
+    /// editor's preview, and Esc gives the editor up (2026-12-06).
+    /// </summary>
+    public static void FocusAfterPick()
+    {
+        if(Current is not {} window)return;
+        Focus();
+        if(System.Windows.Input.FocusManager.GetFocusedElement(window) is System.Windows.Controls.Primitives.ButtonBase)
+        {
+            System.Windows.Input.FocusManager.SetFocusedElement(window,null);
+            window.Focus();
+        }
+    }
     /// <summary>Closes the open editor as its Close button would, with its questions; false when it stays open.</summary>
     public static async Task<bool> CloseAsync()
     {

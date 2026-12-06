@@ -126,12 +126,6 @@
   <data name="Confirm" xml:space="preserve">
     <value>确认</value>
   </data>
-  <data name="ConfirmExitMessage" xml:space="preserve">
-    <value>您确定要退出程序吗？</value>
-  </data>
-  <data name="ConfirmExitTitle" xml:space="preserve">
-    <value>退出确认</value>
-  </data>
   <data name="English" xml:space="preserve">
     <value>English</value>
   </data>
@@ -780,9 +774,6 @@
   <data name="InstanceRotationAngle" xml:space="preserve">
     <value>旋转角度 (°)</value>
   </data>
-  <data name="ApplyPlacement" xml:space="preserve">
-    <value>应用实例位置</value>
-  </data>
   <data name="LocalFeatureTitle" xml:space="preserve">
     <value>局部建模</value>
   </data>
@@ -843,8 +834,8 @@
   <data name="ParamFieldContourFormat" xml:space="preserve"><value>轮廓 {0} · {1}</value></data>
   <data name="ParamFieldSampleFormat" xml:space="preserve"><value>采样 {0} 半径</value></data>
   <data name="ParamFieldPoleFormat" xml:space="preserve"><value>控制点 {0} 半径</value></data>
-  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>编辑的行尚未应用：请先点击“{0}”，再预览。</value></data>
-  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>编辑的基准尚未应用：请先点击“{0}”，再预览。</value></data>
+  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>编辑的行尚未应用：按 Enter 应用、预览并确认。</value></data>
+  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>编辑的基准尚未应用：按 Enter 应用、预览并确认。</value></data>
   <data name="DatumOwnershipFixed" xml:space="preserve"><value>基准不能改到其他零件，请为其他零件新建基准。</value></data>
   <data name="DatumBoxMinFormat" xml:space="preserve"><value>{0} 最小面</value></data>
   <data name="DatumBoxMaxFormat" xml:space="preserve"><value>{0} 最大面</value></data>
@@ -1573,7 +1564,7 @@
     <value>搜索模型</value>
   </data>
   <data name="ModelSearchHint" xml:space="preserve">
-    <value>搜索实例、零件、装配和实体名称，包含未展开分支。按 Enter 搜索。</value>
+    <value>边输入边搜索实例、零件、装配和实体名称，包含未展开分支。点结果即可定位。</value>
   </data>
   <data name="ModelSearchCountFormat" xml:space="preserve">
     <value>{0} 个结果</value>
@@ -1583,9 +1574,6 @@
   </data>
   <data name="LocateSelection" xml:space="preserve">
     <value>定位当前选择</value>
-  </data>
-  <data name="LocateSearchResult" xml:space="preserve">
-    <value>在树中定位结果</value>
   </data>
   <data name="SelectionMeasurements" xml:space="preserve">
     <value>选择测量汇总</value>
@@ -2716,7 +2704,7 @@
     <value>关联基准面</value>
   </data>
   <data name="DatumHint" xml:space="preserve">
-    <value>预览前应用平面、轴或点配方。明确选择来源；解除来源保留评估几何。</value>
+    <value>明确选择来源；解除来源保留评估几何。按 Enter 应用正在编辑的内容、预览并确认。</value>
   </data>
   <data name="DatumOffset" xml:space="preserve">
     <value>偏移平面</value>
@@ -3145,7 +3133,7 @@
   <data name="DatumDetach" xml:space="preserve"><value>解除来源，保留评估几何</value></data>
   <data name="DatumDirection" xml:space="preserve"><value>独立方向 X／Y／Z</value></data>
   <data name="DatumIndependent" xml:space="preserve"><value>独立输入</value></data>
-  <data name="DatumNativeHint" xml:space="preserve"><value>选择来源后，明确点选解析面或圆边。应用配方后再预览。</value></data>
+  <data name="DatumNativeHint" xml:space="preserve"><value>选择来源后，明确点选解析面或圆边。</value></data>
   <data name="DatumNativeSource" xml:space="preserve"><value>精确特征来源</value></data>
   <data name="DatumNone" xml:space="preserve"><value>无</value></data>
   <data name="DatumPickEdge" xml:space="preserve"><value>选择圆边</value></data>
@@ -5262,8 +5250,6 @@
   <data name="RibbonConfigurations" xml:space="preserve"><value>配置</value></data>
   <data name="RibbonHole" xml:space="preserve"><value>孔</value></data>
   <data name="RibbonPattern" xml:space="preserve"><value>阵列</value></data>
-  <data name="RibbonFilletChamfer" xml:space="preserve"><value>圆角/倒角</value></data>
-  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>边线圆角或倒角：在局部建模窗口中选择一条或多条边，按半径或距离修圆或切角。</value></data>
   <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 轴加工</value></data>
   <data name="EditorUnsavedChangesFormat" xml:space="preserve">
     <value>“{0}”有未保存的更改。关闭前要保存吗？</value>
@@ -5520,8 +5506,6 @@
   <data name="ZoomWindowCanceled" xml:space="preserve"><value>已取消框选缩放。</value></data>
   <data name="PerspectiveView" xml:space="preserve"><value>透视</value></data>
   <data name="PerspectiveViewHint" xml:space="preserve"><value>在平行投影和透视投影之间切换</value></data>
-  <data name="AxonometricMore" xml:space="preserve"><value>更多视图</value></data>
-  <data name="AxonometricMoreHint" xml:space="preserve"><value>四个上方角点的轴测视图、对面视图、视图转 90°、记住和回到一个视图</value></data>
   <data name="AxonometricFrontRight" xml:space="preserve"><value>前右上轴测</value></data>
   <data name="AxonometricFrontLeft" xml:space="preserve"><value>前左上轴测</value></data>
   <data name="AxonometricBackRight" xml:space="preserve"><value>后右上轴测</value></data>
@@ -5784,11 +5768,15 @@
   <data name="BodyEditMenu" xml:space="preserve"><value>实体编辑</value></data>
   <data name="StandardViewsHint" xml:space="preserve"><value>六个方向、轴测视图、对面视图、视图转 90°、记住和回到一个视图</value></data>
   <data name="AssemblyMate" xml:space="preserve"><value>配合：点两个面</value></data>
-  <data name="AssemblyMateHint" xml:space="preserve"><value>先点不动的面或边，再点要移动的面或边。两个平面贴合，两个圆柱面或圆边同轴；加入后立即求解，Ctrl+Z 撤销。</value></data>
-  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>配合：点选不动的面或边。</value></data>
-  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>再点选要移动的零件上的面或边。</value></data>
+  <data name="AssemblyMateHint" xml:space="preserve"><value>先点不动的面，再点要移动的零件上的面。两个平面贴合，两个圆柱面同轴；加入后立即求解，Ctrl+Z 撤销，Esc 放弃。</value></data>
+  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>配合：点选不动的面。</value></data>
+  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>再点选要移动的零件上的面。</value></data>
   <data name="AssemblyMoreRelations" xml:space="preserve"><value>其它关系（逐步添加）</value></data>
   <data name="InstanceEnterHint" xml:space="preserve"><value>在输入框里按 Enter 生效，Ctrl+Z 撤销。</value></data>
   <data name="GuidedSweepAdvanced" xml:space="preserve"><value>更多选项（转角、末端缩放、扭转、引导线、支撑、附加截面）</value></data>
   <data name="GuidedLoftAdvanced" xml:space="preserve"><value>更多选项（直纹、间距、起止点、切向、引导线）</value></data>
+  <data name="AssemblyMateCanceled" xml:space="preserve"><value>已放弃配合。</value></data>
+  <data name="ExitDropsUnkeptWork" xml:space="preserve"><value>还有没有保留的结果（等待按 Enter 的预览，或正在视图中绘制的草图）。关闭程序会丢掉它。</value></data>
+  <data name="ExitAnyway" xml:space="preserve"><value>仍然关闭</value></data>
+  <data name="RibbonMate" xml:space="preserve"><value>配合</value></data>
 </root>

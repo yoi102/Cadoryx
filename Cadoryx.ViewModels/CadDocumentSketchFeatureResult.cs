@@ -52,6 +52,13 @@ public partial class CadDocumentViewModel
     {
         if(SketchFeatureResult=="NewBody"||!IsProfileTool)return command;var create=command;
         var bodies=Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();
+        // Nothing selected and one solid in the part the shape is made in: that one (2026-12-06: the cut failed, and the body
+        // could not be selected while the tool was at work; Esc, select and start again was the way).
+        if(bodies.Length==0&&SelectedTargetPart is {} part)
+        {
+            var only=Session.Snapshot.Bodies.Values.Where(b=>b.PartId==part&&b.Geometry.Kind==BodyKind.Solid).Select(b=>b.Id).Take(2).ToArray();
+            if(only.Length==1)bodies=only;
+        }
         if(bodies.Length!=1)throw new CadValidationException(Strings.ResourceManager.GetString("FeatureResultNeedsBody",Strings.Culture)??
             "Select the one body to add to or cut from.");
         return new SketchFeatureBooleanCommand(create,SketchFeatureResult=="Cut"?BooleanOperation.Cut:BooleanOperation.Fuse,bodies[0]);

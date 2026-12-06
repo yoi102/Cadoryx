@@ -201,7 +201,8 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     /// A mate in one go (2026-12-06, user: "装配配合要六次按钮加两次点选"): after this the next two clicks in the view are the face or
     /// edge that stays and the one that moves; the relation is proposed from what was clicked (<see cref="ProposeRelation"/>),
     /// added, and the assembly is solved at once. Before, it took "Pick reference", a click, "Pick moving", a click, "Add
-    /// geometric relation", "Preview assembly positions" and "Confirm positions". Undo takes the solve back, and again the relation.
+    /// geometric relation", "Preview assembly positions" and "Confirm positions". The relation and the solve are one edit: one
+    /// Ctrl+Z takes both back. Esc in the view gives the mate up; a click that hits no usable face keeps it waiting.
     /// </summary>
     [RelayCommand] private void StartMate()
     {
@@ -210,8 +211,8 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         CancelSolvePreview();
         referenceDatum=null;movingDatum=null;ReferenceDatumLabel="—";MovingDatumLabel="—";
         IsMating=true;pickingReference=true;
-        Status=Label("AssemblyMatePickFirst","Mate: click the face or edge that stays where it is.");
-        DatumPickRequested?.Invoke(this,DatumPickKind);
+        Tell(Label("AssemblyMatePickFirst","Mate: click the face that stays where it is."));
+        RequestPick(TopologyKind.Face);
     }
     /// <summary>
     /// The relation two clicked datums are mated by: two flat faces lie on each other, two round ones (a hole and a pin, or their
@@ -229,24 +230,25 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     {
         if(referenceDatum is not {} first||movingDatum is not {} second)return;
         DatumRelationKind=ProposeRelation(first.Geometry,second.Geometry);
-        int before=document.Session.Snapshot.AssemblyConstraints.Count;
-        await AddDatumRelationAsync();
-        // Refused (the same instance twice, a pair the relation does not take): the reason is the status, and nothing is solved.
-        if(Status!=""||document.Session.Snapshot.AssemblyConstraints.Count<=before)return;
-        await SolveAllAsync();
+        // The relation and the solve in one edit: a relation that cannot be added, or a solve that conflicts, changes nothing.
+        var mate=AssemblySolveCommands.AddAndSolve(AssemblyConstraintCommands.AddDatumPair(AssemblyConstraintId.New(),
+            $"{DatumRelationKind} {Constraints.Count+1}",DatumRelationKind,first,second),Label("AssemblyMate","Mate"));
+        await ExecuteAsync(mate);
+        Tell(Status!=""?Status:mate.Report?.Explanation??"");
     }
     [RelayCommand] private void PickReferenceDatum()
     {
         IsMating=false;pickingReference=true;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
-        DatumPickRequested?.Invoke(this,DatumPickKind);
+        RequestPick(DatumPickKind);
     }
     [RelayCommand] private void PickMovingDatum()
     {
         IsMating=false;pickingReference=false;Status=Label("AssemblyPickAnalyticDatum","Pick one analytic face or circular edge in the viewport.");
-        DatumPickRequested?.Invoke(this,DatumPickKind);
+        RequestPick(DatumPickKind);
     }
     public async Task ReceiveDatumPickAsync(OccurrencePath path,BodyId body,int index,string fingerprint)
     {
+        IsPickPending=false;
         try
         {
             if(document.GeometryKernel is not IAssemblyDatumResolver resolver)
@@ -265,8 +267,8 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
                 // The first click of a mate asks for the second by itself; the second adds the relation and solves.
                 if(pickingReference)
                 {
-                    pickingReference=false;Status=Label("AssemblyMatePickSecond","Now click the face or edge of the part that moves.");
-                    DatumPickRequested?.Invoke(this,DatumPickKind);
+                    pickingReference=false;Tell(Label("AssemblyMatePickSecond","Now click the face of the part that moves."));
+                    RequestPick(TopologyKind.Face);
                     return;
                 }
                 IsMating=false;await MateAsync();
@@ -274,10 +276,31 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             }
             Status=Label("AssemblyDatumPickedPickOther","Datum selected. Pick the other side, then create the relation.");
         }
-        catch(Exception error){IsMating=false;Status=CadMessageText.Of(error);document.Report(error);}
+        catch(Exception error){IsMating=false;Tell(CadMessageText.Of(error));document.Report(error);}
     }
-    /// <summary>A click that could not be used, or Esc: a mate that was waiting for it is given up.</summary>
-    public void ReportDatumPickFailure(string message){IsMating=false;Status=message;}
+    /// <summary>
+    /// A click that hit nothing usable (beside the model, an edge where a face is wanted): a mate keeps waiting for its click and
+    /// says why (2026-12-06: before, it was given up silently and the next click was taken as a step-by-step pick).
+    /// </summary>
+    public void ReportDatumPickFailure(string message)
+    {
+        if(!IsMating){Status=message;return;}
+        Tell(message+" "+(pickingReference?Label("AssemblyMatePickFirst","Mate: click the face that stays where it is."):Label("AssemblyMatePickSecond","Now click the face of the part that moves.")));
+        RequestPick(TopologyKind.Face);
+    }
+    /// <summary>Esc in the view: a mate or a pick that waits for a click is given up, and the view picks bodies again.</summary>
+    public void CancelPick()
+    {
+        if(!IsMating&&!IsPickPending)return;
+        bool mating=IsMating;IsMating=false;IsPickPending=false;
+        DatumPickRequested?.Invoke(this,null);
+        if(mating)Tell(Label("AssemblyMateCanceled","Mate given up."));
+    }
+    /// <summary>Whether a click in the view is waited for: by a mate, or by a step-by-step pick.</summary>
+    public bool IsPickPending {get;private set;}
+    private void RequestPick(TopologyKind kind){IsPickPending=true;DatumPickRequested?.Invoke(this,kind);}
+    // What a mate says goes to the status bar as well (as a tool's status does), where it is seen while the view is clicked.
+    private void Tell(string message){Status=message;if(message.Length>0)document.ToolStatus=message;}
     [RelayCommand] private async Task AddDatumRelationAsync()
     {
         if(IsBusy||referenceDatum is not {} first||movingDatum is not {} second)return;

@@ -47,5 +47,18 @@ public sealed partial class EditorWindowTests
         await Until(()=>document.Session.Snapshot.EnumerateOccurrences().Any(o=>o.Name=="Bracket left"),()=>"The instance was not renamed: "+string.Join(", ",document.Session.Snapshot.EnumerateOccurrences().Select(o=>o.Name)));
         // Enter somewhere else in the section (a button of the structure actions, say) is not the placement's.
         Assert.Null(placement.CommandFor(expander));
+
+        // Review of 2026-12-06: Enter only was not enough. Esc shows the instance as it is again; Enter on a value that was not
+        // changed makes no step of the history; the view model changes only what was changed.
+        var vm=(Cadoryx.ViewModels.InstancePlacementViewModel)placement.DataContext;var snapshot=document.Session.Snapshot;
+        name.Text="Not kept";name.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(placement)!,0,Key.Escape){RoutedEvent=Keyboard.KeyDownEvent});
+        await HiddenDesktop.Settle(100);Assert.Equal("Bracket left",name.Text);Assert.Same(snapshot,document.Session.Snapshot);
+        Enter(name);Enter(x);await HiddenDesktop.Settle(200);
+        Assert.Same(snapshot,document.Session.Snapshot);Assert.False(vm.HasPlacementChanges);Assert.False(vm.HasInstanceNameChanges);
+        // A value changed and the field left (here: the command that leaving runs) is applied, once.
+        x.Value=start.X+7;Assert.True(vm.HasPlacementChanges);
+        await vm.ApplyCommand.ExecuteAsync(null);await HiddenDesktop.Settle(150);
+        Assert.Equal(start.X+7,Place().X,9);Assert.False(vm.HasPlacementChanges);
+        var moved=document.Session.Snapshot;await vm.ApplyCommand.ExecuteAsync(null);Assert.Same(moved,document.Session.Snapshot);
     });
 }

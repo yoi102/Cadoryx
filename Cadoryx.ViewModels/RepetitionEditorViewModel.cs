@@ -138,7 +138,10 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 loadedFrameInputs=(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
                 (SecondCount,SecondStep)=SecondDirection(f)??(1,SecondStep);
             }
-            else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();}
+            else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();
+                // A body that a hole made last: its hole is what is repeated, as the user wants nearly always (2026-12-06: the whole body
+                // was copied unless "Repeat the source hole" was found and ticked).
+                ReplayHole=SelectedSource is {} chosen&&baseline.Snapshot.Bodies[chosen.Body].Producer is {} producer&&baseline.Snapshot.Features[producer].Recipe is HoleRecipe;if(ReplayHole)Output=RepetitionOutput.Fused;}
         }
         finally{loading=false;Invalidate();Notify();}
     }

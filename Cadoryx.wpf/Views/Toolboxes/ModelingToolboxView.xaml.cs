@@ -36,7 +36,14 @@ public partial class ModelingToolboxView
     private CadDocumentViewModel? Document=>(DataContext as PropertiesToolboxViewModel)?.Document;
 
     // The timer starts again with every change, so that a value being stepped or typed is previewed once, when it rests.
-    private void AskForPreview(){previewTimer.Stop();previewTimer.Start();}
+    private void AskForPreview()
+    {
+        // A value changed by the keyboard or the mouse in the form, while the tool waits to be drawn in the view: the typed values
+        // are the tool's, and the drawing is given up (2026-12-06). A value the drawing itself sets changes the boxes too, but
+        // then the keyboard is not in the form.
+        if(IsKeyboardFocusWithin)Document?.UseTypedValues();
+        previewTimer.Stop();previewTimer.Start();
+    }
 
     private void OnPreviewTimer(object? sender,EventArgs e)
     {
@@ -59,6 +66,8 @@ public partial class ModelingToolboxView
         if(e.Key==Key.Escape){previewTimer.Stop();document.CancelCommand.Execute(null);e.Handled=true;return;}
         // The value being typed is told first (a text box tells it when it is left), as in the editor windows.
         Cadoryx.wpf.Controls.DialogKeys.CommitFocused(Keyboard.FocusedElement as DependencyObject??e.OriginalSource as DependencyObject);
+        // Enter in the form of a tool that still waits to be drawn: the values in the form are what is made.
+        document.UseTypedValues();
         previewTimer.Stop();e.Handled=true;
         // After the box has finished with the key (a number box commits its text on Enter).
         Dispatcher.BeginInvoke(DispatcherPriority.Input,()=>{if(document.ApplyToolCommand.CanExecute(null))document.ApplyToolCommand.Execute(null);});

@@ -170,4 +170,69 @@ public sealed class ToolWithoutButtonsTests
         }
         Assert.Equal(0,assets.Count);
     }
+    /// <summary>
+    /// 2026-12-06: a tool starts waiting to be drawn in the view. Since the form lost its "Calculate preview" button (12-05), a
+    /// size typed in the form then did nothing: no preview came, Enter was ignored, and drawing the shape with the mouse
+    /// overwrote what was typed. Typed values end the drawing: "Box, three sizes, Enter" makes the box, in a new document too.
+    /// </summary>
+    [Fact]
+    public async Task ValuesTypedWhileTheToolWaitsToBeDrawnAreTheToolsAndEnterKeepsThem()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();var log=new CadMessageLog();
+        // A new document: it has no part yet.
+        await using(var session=new CadDocumentSession(DocumentSnapshot.Create("New"),assets,kernel,new InlineSessionDispatcher()))
+        {
+            var vm=new CadDocumentViewModel(session,kernel,log);
+            try
+            {
+                vm.StartTool("Box");
+                Assert.True(vm.IsViewportConstructing);Assert.False(vm.IsPreviewWanted);
+                // Enter while the tool only waits to be drawn does nothing, as before.
+                await vm.ApplyToolCommand.ExecuteAsync(null);Assert.Empty(session.Snapshot.Bodies);Assert.True(vm.IsViewportConstructing);
+                // The sizes typed: what the form does when a value is changed with the keyboard in it.
+                vm.SizeX=100;vm.SizeY=50;vm.SizeZ=25;vm.UseTypedValues();
+                Assert.False(vm.IsViewportConstructing);Assert.True(vm.IsPreviewWanted);Assert.Equal(CadModelingMode.Tool,vm.ModelingMode);
+                Assert.Equal(Strings.ModelingValuesHint,vm.ModelingHint);
+                // They are previewed by themselves, and Enter keeps them.
+                await vm.PreviewChangedValuesAsync();Assert.True(vm.HasPreview,vm.ToolStatus);Assert.Empty(session.Snapshot.Bodies);
+                await vm.ApplyToolCommand.ExecuteAsync(null);
+                var box=Assert.IsType<BoxRecipe>(Assert.Single(session.Snapshot.Features.Values).Recipe);
+                Assert.Equal((100d,50d,25d),(box.X,box.Y,box.Z));
+                // One Enter, without waiting for the preview, does the same.
+                vm.StartTool("Cylinder");Assert.True(vm.IsViewportConstructing);
+                vm.UseTypedValues();await vm.ApplyToolCommand.ExecuteAsync(null);
+                Assert.Equal(2,session.Snapshot.Bodies.Count);
+                // Nothing to give up when no tool waits: a feature that is edited stays as it is.
+                vm.UseTypedValues();Assert.Equal(2,session.Snapshot.Bodies.Count);
+                Assert.Equal(0,log.Entries.Count(entry=>entry.Level==CadMessageLevel.Error));
+            }
+            finally{vm.Detach();}
+        }
+    }
+    /// <summary>
+    /// 2026-12-06: a cut from a sketch with nothing selected takes the one solid of the part. Before, it failed with "Select the one
+    /// body to add to or cut from", and the body could not be selected while the tool was at work.
+    /// </summary>
+    [Fact]
+    public async Task ACutFromASketchTakesTheOnlySolidOfThePartWhenNothingIsSelected()
+    {
+        var(initial,part)=TestDocuments.SinglePart();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,20,RigidTransform3d.Identity),"Block",part));
+            vm.StartViewportSketch("Rectangle");
+            vm.ViewportSketchPointer(new(10,10,0),true);vm.ViewportSketchPointer(new(20,20,0),true);
+            Assert.True(await vm.FinishViewportSketchAsync(),vm.ToolStatus);
+            vm.Selection.Replace([]);
+            // Extrude sketch, a cut, the distance typed, Enter.
+            vm.StartSketchFeature("Extrude");vm.SketchFeatureResult="Cut";vm.SizeZ=5;vm.UseTypedValues();
+            await vm.ApplyToolCommand.ExecuteAsync(null);
+            // The block less the 10 × 10 × 5 cut: one body, smaller than the block.
+            var body=Assert.Single(session.Snapshot.Bodies.Values);
+            Assert.InRange(body.Geometry.VolumeMm3,40*30*20-10*10*5-1e-6,40*30*20-1);
+        }
+        finally{vm.Detach();}
+    }
 }

@@ -153,7 +153,27 @@ public sealed class SimplerFlowsXamlTests
         Assert.Equal("False",(string?)steps.Attribute("IsExpanded"));Assert.Equal("{Binding MoreRelationsLabel}",(string?)steps.Attribute("Header"));
         Assert.Contains(steps.Descendants(),e=>(string?)e.Attribute(Xaml+"Name")=="PickReferenceDatumButton");
         var zh=Texts("Strings.zh-CN.resx");
-        Assert.Equal("配合：点两个面",zh["AssemblyMate"]);Assert.Contains("Ctrl+Z",zh["AssemblyMateHint"]);
+        Assert.Equal("配合：点两个面",zh["AssemblyMate"]);Assert.Contains("Ctrl+Z",zh["AssemblyMateHint"]);Assert.Contains("Esc",zh["AssemblyMateHint"]);
+        // 2026-12-06 (review of the day's changes): the mate is on the Assembly tab too, not only in the Properties panel's closed section.
+        var ribbon=View("MainRibbonView.xaml");
+        var onRibbon=Assert.Single(ribbon.Descendants(Presentation+"Button"),b=>(string?)b.Attribute("Command")=="{Binding ActiveDocument.AssemblyConstraints.StartMateCommand}");
+        Assert.Equal("AssemblyTab",(string?)onRibbon.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name"));
+        Assert.Contains("RibbonLargeButton",(string?)onRibbon.Attribute("Style"));Assert.Equal("配合",zh["RibbonMate"]);
+    }
+
+    /// <summary>The texts nothing names any more after the day's changes are gone from the three language files.</summary>
+    [Fact]
+    public void TheTextsOfTheRemovedControlsAreGone()
+    {
+        foreach(var file in new[]{"Strings.resx","Strings.zh-CN.resx","Strings.ja-JP.resx"})
+        {
+            var texts=Texts(file);
+            foreach(var key in new[]{"ConfirmExitMessage","ConfirmExitTitle","LocateSearchResult","ApplyPlacement","RibbonFilletChamfer","RibbonFilletChamferTip","AxonometricMore","AxonometricMoreHint"})
+                Assert.False(texts.ContainsKey(key),key+" in "+file);
+            // What the search box and the datums' hints say matches what they do now.
+            Assert.Contains("Enter",texts["DatumApplyFirstFormat"]);Assert.Contains("Enter",texts["ParameterApplyFirstFormat"]);
+        }
+        Assert.DoesNotContain("Enter",Texts("Strings.zh-CN.resx")["ModelSearchHint"]);
     }
 
     /// <summary>

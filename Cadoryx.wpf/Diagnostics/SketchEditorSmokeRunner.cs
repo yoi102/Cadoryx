@@ -554,6 +554,18 @@ internal static class SketchEditorSmokeRunner
     }
     internal static async Task ClickButton(ButtonBase button)
     {
+        // A button in a section that is closed (the step-by-step relations, a sweep's further options): the section is opened
+        // first, as the user would open it (2026-12-06: such sections start closed now).
+        for(DependencyObject? at=button;at is not null;at=LogicalTreeHelper.GetParent(at)??(at is Visual?VisualTreeHelper.GetParent(at):null))
+            if(at is Expander {IsExpanded:false} closed){closed.IsExpanded=true;await Idle();}
+        // A button the window does not show (since 2026-12-05 the editors' Calculate preview, Confirm and Cancel, a parameter's
+        // Apply this row, the assembly solve's preview buttons): it stands for a key, and runs as the key runs it.
+        if(button.Visibility!=Visibility.Visible)
+        {
+            if(button.Command is {} command){if(command.CanExecute(button.CommandParameter))command.Execute(button.CommandParameter);}
+            else button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await Idle();return;
+        }
         if(Environment.GetEnvironmentVariable("CADORYX_SMOKE_BUTTON_INPUT")=="automation-invoke")
         {
             button.BringIntoView();await Idle();

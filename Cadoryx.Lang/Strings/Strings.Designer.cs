@@ -294,15 +294,6 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
-        ///   查找类似 Apply instance placement 的本地化字符串。
-        /// </summary>
-        public static string ApplyPlacement {
-            get {
-                return ResourceManager.GetString("ApplyPlacement", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 Apply properties 的本地化字符串。
         /// </summary>
         public static string ApplyProperties {
@@ -632,24 +623,6 @@ namespace Cadoryx.Lang.Strings {
         public static string Confirm {
             get {
                 return ResourceManager.GetString("Confirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Are you sure you want to exit the application? 的本地化字符串。
-        /// </summary>
-        public static string ConfirmExitMessage {
-            get {
-                return ResourceManager.GetString("ConfirmExitMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   查找类似 Exit Confirmation 的本地化字符串。
-        /// </summary>
-        public static string ConfirmExitTitle {
-            get {
-                return ResourceManager.GetString("ConfirmExitTitle", resourceCulture);
             }
         }
         
@@ -3788,7 +3761,6 @@ namespace Cadoryx.Lang.Strings {
         public static string HistoryUsageFormat => ResourceManager.GetString("HistoryUsageFormat", resourceCulture);
         public static string InsertInstance => ResourceManager.GetString("InsertInstance", resourceCulture);
         public static string InstanceDefinition => ResourceManager.GetString("InstanceDefinition", resourceCulture);
-        public static string LocateSearchResult => ResourceManager.GetString("LocateSearchResult", resourceCulture);
         public static string LocateSelection => ResourceManager.GetString("LocateSelection", resourceCulture);
         public static string MakeAssemblyIndependent => ResourceManager.GetString("MakeAssemblyIndependent", resourceCulture);
         public static string MakePartIndependent => ResourceManager.GetString("MakePartIndependent", resourceCulture);
@@ -5487,8 +5459,6 @@ namespace Cadoryx.Lang.Strings {
         public static string RibbonConfigurations => ResourceManager.GetString("RibbonConfigurations", resourceCulture)!;
         public static string RibbonHole => ResourceManager.GetString("RibbonHole", resourceCulture)!;
         public static string RibbonPattern => ResourceManager.GetString("RibbonPattern", resourceCulture)!;
-        public static string RibbonFilletChamfer => ResourceManager.GetString("RibbonFilletChamfer", resourceCulture)!;
-        public static string RibbonFilletChamferTip => ResourceManager.GetString("RibbonFilletChamferTip", resourceCulture)!;
         public static string RibbonCamLabel => ResourceManager.GetString("RibbonCamLabel", resourceCulture)!;
         public static string EditorUnsavedChangesFormat => ResourceManager.GetString("EditorUnsavedChangesFormat", resourceCulture)!;
         public static string VaultReleaseConfirmFormat => ResourceManager.GetString("VaultReleaseConfirmFormat", resourceCulture)!;
@@ -5655,8 +5625,6 @@ namespace Cadoryx.Lang.Strings {
         public static string ZoomWindowCanceled => ResourceManager.GetString("ZoomWindowCanceled", resourceCulture)!;
         public static string PerspectiveView => ResourceManager.GetString("PerspectiveView", resourceCulture)!;
         public static string PerspectiveViewHint => ResourceManager.GetString("PerspectiveViewHint", resourceCulture)!;
-        public static string AxonometricMore => ResourceManager.GetString("AxonometricMore", resourceCulture)!;
-        public static string AxonometricMoreHint => ResourceManager.GetString("AxonometricMoreHint", resourceCulture)!;
         public static string AxonometricFrontRight => ResourceManager.GetString("AxonometricFrontRight", resourceCulture)!;
         public static string AxonometricFrontLeft => ResourceManager.GetString("AxonometricFrontLeft", resourceCulture)!;
         public static string AxonometricBackRight => ResourceManager.GetString("AxonometricBackRight", resourceCulture)!;
@@ -5926,5 +5894,9 @@ namespace Cadoryx.Lang.Strings {
         public static string InstanceEnterHint => ResourceManager.GetString("InstanceEnterHint", resourceCulture)!;
         public static string GuidedSweepAdvanced => ResourceManager.GetString("GuidedSweepAdvanced", resourceCulture)!;
         public static string GuidedLoftAdvanced => ResourceManager.GetString("GuidedLoftAdvanced", resourceCulture)!;
+        public static string AssemblyMateCanceled => ResourceManager.GetString("AssemblyMateCanceled", resourceCulture)!;
+        public static string ExitDropsUnkeptWork => ResourceManager.GetString("ExitDropsUnkeptWork", resourceCulture)!;
+        public static string ExitAnyway => ResourceManager.GetString("ExitAnyway", resourceCulture)!;
+        public static string RibbonMate => ResourceManager.GetString("RibbonMate", resourceCulture)!;
     }
 }

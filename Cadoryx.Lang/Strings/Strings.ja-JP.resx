@@ -126,12 +126,6 @@
   <data name="Confirm" xml:space="preserve">
     <value>確認</value>
   </data>
-  <data name="ConfirmExitMessage" xml:space="preserve">
-    <value>アプリケーションを終了しますか？</value>
-  </data>
-  <data name="ConfirmExitTitle" xml:space="preserve">
-    <value>終了の確認</value>
-  </data>
   <data name="English" xml:space="preserve">
     <value>English</value>
   </data>
@@ -780,9 +774,6 @@
   <data name="InstanceRotationAngle" xml:space="preserve">
     <value>回転角度 (°)</value>
   </data>
-  <data name="ApplyPlacement" xml:space="preserve">
-    <value>インスタンス配置を適用</value>
-  </data>
   <data name="LocalFeatureTitle" xml:space="preserve">
     <value>局所フィーチャー</value>
   </data>
@@ -843,8 +834,8 @@
   <data name="ParamFieldContourFormat" xml:space="preserve"><value>輪郭 {0} · {1}</value></data>
   <data name="ParamFieldSampleFormat" xml:space="preserve"><value>サンプル {0} の半径</value></data>
   <data name="ParamFieldPoleFormat" xml:space="preserve"><value>制御点 {0} の半径</value></data>
-  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>編集した行はまだ適用されていません。先に「{0}」をクリックしてからプレビューしてください。</value></data>
-  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>編集した基準はまだ適用されていません。先に「{0}」をクリックしてからプレビューしてください。</value></data>
+  <data name="ParameterApplyFirstFormat" xml:space="preserve"><value>編集した行はまだ適用されていません。Enter で適用し、プレビューして確定します。</value></data>
+  <data name="DatumApplyFirstFormat" xml:space="preserve"><value>編集した基準はまだ適用されていません。Enter で適用し、プレビューして確定します。</value></data>
   <data name="DatumOwnershipFixed" xml:space="preserve"><value>基準の所属部品は変更できません。別の部品には新しい基準を作成してください。</value></data>
   <data name="DatumBoxMinFormat" xml:space="preserve"><value>{0} 最小面</value></data>
   <data name="DatumBoxMaxFormat" xml:space="preserve"><value>{0} 最大面</value></data>
@@ -1573,7 +1564,7 @@
     <value>モデルを検索</value>
   </data>
   <data name="ModelSearchHint" xml:space="preserve">
-    <value>未展開の分岐も含め、インスタンス・部品・アセンブリ・ボディ名を検索。Enter で検索。</value>
+    <value>入力しながら、未展開の分岐も含めてインスタンス・部品・アセンブリ・ボディ名を検索します。結果をクリックすると表示します。</value>
   </data>
   <data name="ModelSearchCountFormat" xml:space="preserve">
     <value>{0} 件</value>
@@ -1583,9 +1574,6 @@
   </data>
   <data name="LocateSelection" xml:space="preserve">
     <value>選択を表示</value>
-  </data>
-  <data name="LocateSearchResult" xml:space="preserve">
-    <value>結果をツリーに表示</value>
   </data>
   <data name="SelectionMeasurements" xml:space="preserve">
     <value>選択の計測</value>
@@ -2716,7 +2704,7 @@
     <value>関連データム平面</value>
   </data>
   <data name="DatumHint" xml:space="preserve">
-    <value>プレビュー前に平面・軸・点の構成を適用してください。参照は明示的に選択し、解除時は評価済み形状を保持します。</value>
+    <value>参照は明示的に選択し、解除時は評価済み形状を保持します。Enter で編集中の内容を適用し、プレビューして確定します。</value>
   </data>
   <data name="DatumOffset" xml:space="preserve">
     <value>オフセット平面</value>
@@ -3145,7 +3133,7 @@
   <data name="DatumDetach" xml:space="preserve"><value>参照を解除して評価済み形状を保持</value></data>
   <data name="DatumDirection" xml:space="preserve"><value>独立方向 X / Y / Z</value></data>
   <data name="DatumIndependent" xml:space="preserve"><value>独立入力</value></data>
-  <data name="DatumNativeHint" xml:space="preserve"><value>参照を選び、解析面または円エッジを選択します。構成を適用してからプレビューしてください。</value></data>
+  <data name="DatumNativeHint" xml:space="preserve"><value>参照を選び、解析面または円エッジを選択します。</value></data>
   <data name="DatumNativeSource" xml:space="preserve"><value>正確なフィーチャー参照</value></data>
   <data name="DatumNone" xml:space="preserve"><value>なし</value></data>
   <data name="DatumPickEdge" xml:space="preserve"><value>円エッジを選択</value></data>
@@ -5262,8 +5250,6 @@
   <data name="RibbonConfigurations" xml:space="preserve"><value>コンフィギュレーション</value></data>
   <data name="RibbonHole" xml:space="preserve"><value>穴</value></data>
   <data name="RibbonPattern" xml:space="preserve"><value>パターン</value></data>
-  <data name="RibbonFilletChamfer" xml:space="preserve"><value>フィレット/面取り</value></data>
-  <data name="RibbonFilletChamferTip" xml:space="preserve"><value>エッジのフィレットまたは面取り：局所フィーチャー ウィンドウで 1 本以上のエッジを選び、半径または距離で丸めるか面取りします。</value></data>
   <data name="RibbonCamLabel" xml:space="preserve"><value>2.5 軸加工</value></data>
   <data name="EditorUnsavedChangesFormat" xml:space="preserve">
     <value>「{0}」に保存されていない変更があります。閉じる前に保存しますか？</value>
@@ -5520,8 +5506,6 @@
   <data name="ZoomWindowCanceled" xml:space="preserve"><value>窓ズームをキャンセルしました。</value></data>
   <data name="PerspectiveView" xml:space="preserve"><value>透視</value></data>
   <data name="PerspectiveViewHint" xml:space="preserve"><value>平行投影と透視投影を切り替えます</value></data>
-  <data name="AxonometricMore" xml:space="preserve"><value>他のビュー</value></data>
-  <data name="AxonometricMoreHint" xml:space="preserve"><value>上側の 4 つの角から見た等角ビュー、反対側、90° 回したビュー、覚えておくビュー</value></data>
   <data name="AxonometricFrontRight" xml:space="preserve"><value>前右上の等角</value></data>
   <data name="AxonometricFrontLeft" xml:space="preserve"><value>前左上の等角</value></data>
   <data name="AxonometricBackRight" xml:space="preserve"><value>後右上の等角</value></data>
@@ -5784,11 +5768,15 @@
   <data name="BodyEditMenu" xml:space="preserve"><value>ボディ編集</value></data>
   <data name="StandardViewsHint" xml:space="preserve"><value>6 方向、軸測ビュー、反対側、90° 回転、ビューの記憶と呼び出し</value></data>
   <data name="AssemblyMate" xml:space="preserve"><value>合致：2 つの面をクリック</value></data>
-  <data name="AssemblyMateHint" xml:space="preserve"><value>動かさない面またはエッジ、次に動かす面またはエッジをクリックします。平面同士は合わせ、円筒面や円エッジ同士は同軸にし、すぐに解きます。Ctrl+Z で元に戻せます。</value></data>
-  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>合致：動かさない面またはエッジをクリックしてください。</value></data>
-  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>次に、動かす部品の面またはエッジをクリックしてください。</value></data>
+  <data name="AssemblyMateHint" xml:space="preserve"><value>動かさない面、次に動かす部品の面をクリックします。平面同士は合わせ、円筒面同士は同軸にし、すぐに解きます。Ctrl+Z で元に戻し、Esc で中止します。</value></data>
+  <data name="AssemblyMatePickFirst" xml:space="preserve"><value>合致：動かさない面をクリックしてください。</value></data>
+  <data name="AssemblyMatePickSecond" xml:space="preserve"><value>次に、動かす部品の面をクリックしてください。</value></data>
   <data name="AssemblyMoreRelations" xml:space="preserve"><value>その他の関係（手順ごと）</value></data>
   <data name="InstanceEnterHint" xml:space="preserve"><value>入力欄で Enter を押すと適用されます。Ctrl+Z で元に戻せます。</value></data>
   <data name="GuidedSweepAdvanced" xml:space="preserve"><value>その他のオプション（コーナー、終端スケール、ねじり、ガイド、サポート、追加断面）</value></data>
   <data name="GuidedLoftAdvanced" xml:space="preserve"><value>その他のオプション（ルールド、間隔、始点・終点、接線、ガイド）</value></data>
+  <data name="AssemblyMateCanceled" xml:space="preserve"><value>合致を中止しました。</value></data>
+  <data name="ExitDropsUnkeptWork" xml:space="preserve"><value>まだ確定していない結果があります（Enter 待ちのプレビュー、またはビューで描画中のスケッチ）。プログラムを閉じると失われます。</value></data>
+  <data name="ExitAnyway" xml:space="preserve"><value>このまま閉じる</value></data>
+  <data name="RibbonMate" xml:space="preserve"><value>合致</value></data>
 </root>

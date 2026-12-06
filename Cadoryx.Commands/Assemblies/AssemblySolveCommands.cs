@@ -75,6 +75,29 @@ public static class AssemblySolveCommands
     public static AssemblySolvePlan Plan(DocumentSnapshot document,CancellationToken cancellationToken=default,
         AssemblySolveOptions? options=null)=>AssemblyCycleSolver.Plan(document,cancellationToken,options);
 
+    /// <summary>
+    /// Adds a relation and solves the assembly with it, as one edit and one undo step (2026-12-06: a mate in one go). When the
+    /// solve conflicts or cannot run, nothing is changed, the new relation included.
+    /// </summary>
+    public static AddAndSolveCommand AddAndSolve(ICadDocumentCommand add,string name)=>new(add,name);
+    public sealed class AddAndSolveCommand(ICadDocumentCommand add,string name) : ICadDocumentCommand
+    {
+        public string Name=>name;
+        public AssemblySolveReport? Report {get;private set;}
+        public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
+        {
+            var added=await add.PrepareAsync(context,cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var solve=new SolveAssemblyCommand();
+                using var solved=await solve.PrepareAsync(context with{Snapshot=added.Snapshot},cancellationToken).ConfigureAwait(false);
+                Report=solve.Report;
+                // The resources of the step that added the relation belong to the one edit now.
+                return PreparedDocumentEdit.Combine(solved.Snapshot,[added]);
+            }
+            catch{added.Dispose();throw;}
+        }
+    }
     public sealed class SolveAssemblyCommand : ICadDocumentCommand
     {
         public string Name=>"Solve assembly relations";

@@ -133,7 +133,9 @@ public partial class ParameterEditorViewModel:ObservableObject,IAsyncDisposable
             if(!ParameterExpressions.IsName(p.Name)||Parameters.Any(r=>r.Parameter.Id!=p.Id&&r.Name.Equals(p.Name,StringComparison.OrdinalIgnoreCase)))throw new CadValidationException(Strings.ParameterInvalidName);
             if(!IsReference)ParameterExpressions.Dependencies(p.Expression);
             Invalidate();var old=SelectedParameter;
-            if(old is not null)Parameters.Remove(old);var row=new ParameterRow(p);Parameters.Add(row);SelectedParameter=row;
+            // The row keeps its place in the table (2026-12-06: it was moved to the end each time it was applied).
+            var row=new ParameterRow(p);int at=old is null?-1:Parameters.IndexOf(old);
+            if(at>=0)Parameters[at]=row;else Parameters.Add(row);SelectedParameter=row;
             var oldBindings=Bindings.Select(b=>b.Binding).ToArray();Bindings.Clear();foreach(var b in oldBindings)Bindings.Add(Row(b));Status=Strings.ParameterDraftHint;
         }
         catch(Exception ex){Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}

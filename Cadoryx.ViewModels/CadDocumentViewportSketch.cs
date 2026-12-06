@@ -558,8 +558,13 @@ public partial class CadDocumentViewModel
         {
             var snapshot=Session.Snapshot;
             var parts=snapshot.Definitions.Values.OfType<PartDefinition>().ToArray();
-            var part=SelectedTargetPart is {} chosen&&snapshot.Definitions.ContainsKey(chosen)?chosen:
-                parts.Length==1?parts[0].Id:throw new CadValidationException(Strings.SelectTargetPart);
+            // The first sketch of a new document makes its part, as the sketch editor does (2026-12-06: a new document has no
+            // part, and the sketch drawn in the view was refused with "Select a target part" when there was none to select).
+            string? newPartName=null;DefinitionId part;
+            if(SelectedTargetPart is {} chosen&&snapshot.Definitions.ContainsKey(chosen))part=chosen;
+            else if(parts.Length==1)part=parts[0].Id;
+            else if(parts.Length==0){part=DefinitionId.New();newPartName=Strings.Part;}
+            else throw new CadValidationException(Strings.SelectTargetPart);
             var draft=new SketchDraft(CadSketch.Create(part,Strings.Sketch+" "+(snapshot.Sketches.Count+1),plane));
             var toLocal=plane.Inverse();
             Point2d P(Vector3d world){var p=toLocal.Apply(world);return new(p.X,p.Y);}
@@ -628,7 +633,7 @@ public partial class CadDocumentViewModel
                 else draft.AddRectangle(P(a),P(b));
             }
             KeepCoincident(draft);
-            await Session.ExecuteAsync(new UpsertSketchCommand(draft.Value,new Cadoryx.Sketching.ManagedSketchConstraintSolver()));
+            await Session.ExecuteAsync(new UpsertSketchCommand(draft.Value,new Cadoryx.Sketching.ManagedSketchConstraintSolver(),newPartName:newPartName));
             // The sketch just drawn is the one the sketch commands act on next (Edit sketch, Extrude sketch), as one kept in the
             // sketch editor is: before 2026-12-06 it had to be found and clicked in the model tree first.
             SelectedSketchId=draft.Value.Id;SelectedTargetPart=part;

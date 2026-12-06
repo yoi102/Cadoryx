@@ -63,7 +63,10 @@ public sealed partial class ContourLocalTests
         await using var f=await Fixture.Create();await using(var create=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Fillet))
         {
             create.SelectedSource=Assert.Single(create.Sources);await create.PickExactAsync(f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99));
+            // 2026-12-06: the next edge takes the radius of the row chosen last, not 1 again.
+            create.Programs[0].Radius=.7;
             await create.PickExactAsync(f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>b.Minimum.X>9.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99));
+            Assert.Equal(.7,create.Programs[1].Radius);Assert.Same(create.Programs[1],create.SelectedProgram);
             create.Programs[0].Radius=.5;create.Programs[1].Radius=.8;await create.PreviewCommand.ExecuteAsync(null);Assert.True(create.CanConfirm,create.Status);await create.ConfirmCommand.ExecuteAsync(null);
         }
         var feature=f.Session.Snapshot.Features.Values.Single(v=>v.Recipe is ContourLocalRecipe);var recipe=(ContourLocalRecipe)feature.Recipe;

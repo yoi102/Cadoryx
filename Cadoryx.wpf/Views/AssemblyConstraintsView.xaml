@@ -96,7 +96,7 @@
    </WrapPanel>
    <!-- Solving is done at once, and Undo takes it back (2026-12-06: before, "Preview assembly positions", then "Confirm
         positions" or "Cancel preview", the three buttons taken away from the tools and the editors on 2026-12-05). The three
-        stay here, not shown: the diagnostics runners press them. -->
+        stay here, not shown: the diagnostics runners run them as the keys would (SketchEditorSmokeRunner.ClickButton). -->
    <WrapPanel Margin="0,4,0,0">
     <Button x:Name="SolveButton" Content="{Binding SolveAllLabel}" Command="{Binding SolveAllCommand}" AutomationProperties.AutomationId="AssemblySolve"/>
     <Button x:Name="PreviewSolveButton" Visibility="Collapsed" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}"/>

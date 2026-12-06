@@ -125,7 +125,14 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
             // Discovery has finished; applying the row must not cancel its own operation.
             cancellation=null;pendingSeed=null;WantsSupportFace=false;
             if(replacement is {} row){row.Reselect(seed,support,chain);SelectedProgram=row;replacement=null;}
-            else{var added=new ContourProgramViewModel(new(Guid.NewGuid(),seed,chain,IsFillet?new ConstantContourRadius(1):null,support,IsChamfer?1:null));AddProgram(added);SelectedProgram=added;}
+            else
+            {
+                // A further edge takes the radius or distance of the row that was chosen last (2026-12-06: each new row started at 1,
+                // so four edges rounded alike meant typing the radius four times).
+                double radius=SelectedProgram is {LawKind:ContourLawKind.Constant} last?last.Radius:1,distance=SelectedProgram?.Distance??1;
+                var added=new ContourProgramViewModel(new(Guid.NewGuid(),seed,chain,IsFillet?new ConstantContourRadius(radius):null,support,IsChamfer?distance:null));
+                AddProgram(added);SelectedProgram=added;
+            }
             Edited();Status=Hint;
         }
         catch(OperationCanceledException){if(!IsStale)Status=Hint;}

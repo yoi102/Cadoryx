@@ -29,7 +29,7 @@ public static class DialogKeys
     public static void SetEnterAction(DependencyObject element,DialogEnterAction value)=>element.SetValue(EnterActionProperty,value);
 
     /// <summary>
-    /// Marks a button that is pressed, when it can be, before the preview is calculated by itself or by Enter: an editor whose
+    /// Marks a button that is pressed, when it can be, before the preview is calculated by Enter: an editor whose
     /// form has to be handed over first ("Apply this row" of the parameters, "Apply plane" of the datums). 2026-12-06: before, a
     /// row that was typed was neither previewed by itself nor by Enter, and the status asked for its button to be clicked first.
     /// </summary>
@@ -37,6 +37,9 @@ public static class DialogKeys
         typeof(bool),typeof(DialogKeys),new PropertyMetadata(false));
     public static bool GetBeforePreview(DependencyObject element)=>(bool)element.GetValue(BeforePreviewProperty);
     public static void SetBeforePreview(DependencyObject element,bool value)=>element.SetValue(BeforePreviewProperty,value);
+    /// <summary>Whether a button marked <see cref="BeforePreviewProperty"/> under <paramref name="root"/> has something to hand over.</summary>
+    internal static bool HasPending(DependencyObject root)=>
+        Descendants(root).OfType<ButtonBase>().Any(b=>GetBeforePreview(b)&&HostShown(b)&&(b.Command?.CanExecute(b.CommandParameter)??false));
     /// <summary>Presses the buttons marked <see cref="BeforePreviewProperty"/> under <paramref name="root"/> that can run now.</summary>
     internal static void Prepare(DependencyObject root)
     {
@@ -124,7 +127,10 @@ public static class DialogKeys
             timer.Stop();
             if(!armed||stopped)return;
             armed=false;
-            Prepare(root);
+            // A row that is still being typed (the parameters', the datums') is not handed over by a pause, only by Enter: a pause in
+            // the middle of a name or a value would apply half of it, move the row and change the box under the cursor. Its
+            // preview waits for Enter too.
+            if(HasPending(root))return;
             var buttons=Carriers(root);
             if(buttons.Any(b=>GetEnterAction(b)==DialogEnterAction.Confirm&&CanRun(b)))return;
             if(buttons.FirstOrDefault(b=>GetEnterAction(b)==DialogEnterAction.Preview&&CanRun(b)) is not {} preview)return;

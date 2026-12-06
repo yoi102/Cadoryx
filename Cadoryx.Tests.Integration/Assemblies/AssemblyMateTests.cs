@@ -63,9 +63,11 @@ public sealed class AssemblyMateTests
         // The command: the view is asked for the first click, and nothing is added yet.
         editor.StartMateCommand.Execute(null);
         Assert.True(editor.IsMating);Assert.Equal(new TopologyKind?[]{TopologyKind.Face},asked);Assert.Equal(Strings.AssemblyMatePickFirst,editor.Status);
+        // The prompt is in the status bar too (the document's tool status is shown there), where it is seen while the view is clicked.
+        Assert.Equal(Strings.AssemblyMatePickFirst,s.Document.ToolStatus);Assert.True(editor.IsPickPending);
         // The first click (the right side of the box that stays): the second click is asked for by itself.
         await editor.ReceiveDatumPickAsync(s.First,s.Body,s.Faces[(1,0,0)],s.Fingerprint);
-        Assert.True(editor.IsMating);Assert.Equal(2,asked.Count);Assert.Equal(Strings.AssemblyMatePickSecond,editor.Status);
+        Assert.True(editor.IsMating);Assert.Equal(new TopologyKind?[]{TopologyKind.Face,TopologyKind.Face},asked);Assert.Equal(Strings.AssemblyMatePickSecond,editor.Status);
         Assert.Empty(s.Session.Snapshot.AssemblyConstraints);Assert.Equal(apart,s.Place(s.Second));
         // The second click (the left side of the box that moves): two flat faces are a planar mate, added and solved at once.
         await editor.ReceiveDatumPickAsync(s.Second,s.Body,s.Faces[(-1,0,0)],s.Fingerprint);
@@ -79,9 +81,9 @@ public sealed class AssemblyMateTests
         Assert.Equal(4,together.X,6);Assert.Equal(new Vector3d(0,0,0),s.Place(s.First));
         Assert.Equal(AssemblyConstraintStatus.Satisfied,Assert.Single(editor.Constraints).State);
 
-        // Undo takes the solve back, and once more the relation.
-        await s.Session.UndoAsync();Assert.Equal(apart,s.Place(s.Second));Assert.Single(s.Session.Snapshot.AssemblyConstraints);
-        await s.Session.UndoAsync();Assert.Empty(s.Session.Snapshot.AssemblyConstraints);
+        // The relation and the solve are one step: one undo takes both back.
+        Assert.False(editor.IsPickPending);
+        await s.Session.UndoAsync();Assert.Equal(apart,s.Place(s.Second));Assert.Empty(s.Session.Snapshot.AssemblyConstraints);
     }
 
     [Fact]
@@ -96,9 +98,14 @@ public sealed class AssemblyMateTests
         await editor.ReceiveDatumPickAsync(s.First,s.Body,s.Faces[(-1,0,0)],s.Fingerprint);
         Assert.False(editor.IsMating);Assert.Same(before,s.Session.Snapshot);Assert.NotEqual("",editor.Status);
 
-        // A click the view could not use (or Esc) gives the mate up.
-        editor.StartMateCommand.Execute(null);Assert.True(editor.IsMating);
-        editor.ReportDatumPickFailure("not a flat face");Assert.False(editor.IsMating);Assert.Equal("not a flat face",editor.Status);
+        // A click the view could not use keeps the mate waiting, says why and asks for the click again; Esc (CancelPick) gives it
+        // up and lets the view pick bodies again.
+        editor.StartMateCommand.Execute(null);Assert.True(editor.IsMating);int before2=asked;
+        editor.ReportDatumPickFailure("not a flat face");
+        Assert.True(editor.IsMating);Assert.StartsWith("not a flat face ",editor.Status);Assert.Contains(Strings.AssemblyMatePickFirst,editor.Status);Assert.Equal(before2+1,asked);
+        var last=(TopologyKind?)TopologyKind.Edge;editor.DatumPickRequested+=(_,kind)=>last=kind;
+        editor.CancelPick();Assert.False(editor.IsMating);Assert.False(editor.IsPickPending);Assert.Null(last);Assert.Equal(Strings.AssemblyMateCanceled,editor.Status);
+        editor.CancelPick();Assert.Equal(Strings.AssemblyMateCanceled,editor.Status);
         // The step-by-step buttons are not a mate: one pick, and the relation is added with its own button as before.
         editor.StartMateCommand.Execute(null);editor.PickReferenceDatumCommand.Execute(null);Assert.False(editor.IsMating);
         int requests=asked;

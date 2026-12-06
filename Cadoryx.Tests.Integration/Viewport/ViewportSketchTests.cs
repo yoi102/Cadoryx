@@ -320,6 +320,38 @@ public sealed class ViewportSketchTests
         finally{vm.Detach();}
     }
 
+    /// <summary>
+    /// 2026-12-06: a new document has no part. The first sketch drawn in the view was refused with "Select a target part", with
+    /// none to select, while the sketch editor made the part itself. The view's sketch makes it too.
+    /// </summary>
+    [Fact]
+    public async Task TheFirstSketchDrawnInANewDocumentMakesItsPart()
+    {
+        var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("New"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            Assert.Empty(session.Snapshot.Definitions.Values.OfType<PartDefinition>());
+            vm.StartViewportSketch("Line");
+            foreach(var p in new Vector3d[]{new(0,0,0),new(30,0,0),new(30,20,0),new(0,0,0)})vm.ViewportSketchPointer(p,true);
+            Assert.True(await vm.FinishViewportSketchAsync(),vm.ToolStatus);
+            var part=Assert.Single(session.Snapshot.Definitions.Values.OfType<PartDefinition>());
+            var sketch=Assert.Single(session.Snapshot.Sketches.Values);
+            Assert.Equal(part.Id,sketch.PartId);Assert.Equal(sketch.Id,vm.SelectedSketchId);Assert.Equal(part.Id,vm.SelectedTargetPart);
+            // The part is in the assembly, and a second sketch goes into the same part.
+            Assert.Contains(session.Snapshot.EnumerateOccurrences(),o=>o.DefinitionId==part.Id);
+            vm.StartViewportSketch("Line");
+            foreach(var p in new Vector3d[]{new(50,0,0),new(80,0,0),new(80,20,0),new(50,0,0)})vm.ViewportSketchPointer(p,true);
+            Assert.True(await vm.FinishViewportSketchAsync(),vm.ToolStatus);
+            Assert.Single(session.Snapshot.Definitions.Values.OfType<PartDefinition>());Assert.Equal(2,session.Snapshot.Sketches.Count);
+            // One undo takes the first sketch and its part away together.
+            await session.UndoAsync();await session.UndoAsync();
+            Assert.Empty(session.Snapshot.Sketches);Assert.Empty(session.Snapshot.Definitions.Values.OfType<PartDefinition>());
+        }
+        finally{vm.Detach();}
+    }
+
     [Fact]
     public async Task PressingNearAControlPointDragsItAndReleasingOffThePlaneEndsTheDrag()
     {

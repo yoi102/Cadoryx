@@ -87,6 +87,21 @@ public sealed class HolePatternEditorTests
         Assert.Same(before,f.Session.Snapshot);Assert.False(editor.CanConfirm);Assert.Null(f.Document.PreviewScene);Assert.Equal(assets,f.Assets.Count);
     }
 
+    /// <summary>
+    /// 2026-12-06: a new pattern of a body that a hole made last repeats the hole, fused, without "Repeat the source hole" being
+    /// found and ticked first; a body made otherwise is copied whole, as before.
+    /// </summary>
+    [Fact]
+    public async Task ANewPatternOfABodyAHoleMadeRepeatsTheHoleByDefault()
+    {
+        await using(var f=new Fixture()){await f.Initialize();
+            await using var editor=new RepetitionEditorViewModel(f.Document,f.Kernel);
+            Assert.True(editor.IsNew);Assert.True(editor.ReplayHole);Assert.Equal(RepetitionOutput.Fused,editor.Output);Assert.False(editor.CanSetOutput);}
+        await using(var f=new Fixture()){await f.Initialize(hole:false);
+            await using var editor=new RepetitionEditorViewModel(f.Document,f.Kernel);
+            Assert.False(editor.ReplayHole);Assert.True(editor.CanSetOutput);}
+    }
+
     private static void Configure(RepetitionEditorViewModel editor,RepetitionKind kind,bool include)
     {
         editor.ReplayHole=true;editor.Kind=kind;editor.Count=3;editor.Step=8;editor.IncludeSource=include;

@@ -92,7 +92,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             if(path is null){Context=Strings.SelectInstance;return;}
             var snapshot=document.Session.Snapshot;var resolved=OccurrencePlacement.Resolve(snapshot,path);
             bool generated=AssemblyRepetitions.ControlsPose(snapshot,path);
-            InstanceName=resolved.Slot.Name;Context=generated?Strings.AssemblyPatternPoseControlled:resolved.CanMoveIndependently?Strings.InstanceLocalCoordinates:Strings.SharedParentMoveBlocked;
+            InstanceName=resolved.Slot.Name;shownInstanceName=InstanceName;Context=generated?Strings.AssemblyPatternPoseControlled:resolved.CanMoveIndependently?Strings.InstanceLocalCoordinates:Strings.SharedParentMoveBlocked;
             bool editable=!document.IsReadOnly&&!document.IsClosingRequested&&!document.Session.IsClosing;
             CanMove=resolved.CanMoveIndependently&&editable&&!generated;
             bool assembly=snapshot.Definitions[resolved.Slot.DefinitionId] is AssemblyDefinition;
@@ -100,7 +100,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
             var occurrences=snapshot.EnumerateOccurrences().ToArray();
             var counts=occurrences.GroupBy(o=>o.DefinitionId).ToDictionary(g=>g.Key,g=>g.Count());
             int count=counts[resolved.Slot.DefinitionId];
-            DefinitionName=snapshot.Definitions[resolved.Slot.DefinitionId].Name;
+            DefinitionName=snapshot.Definitions[resolved.Slot.DefinitionId].Name;shownDefinitionName=DefinitionName;
             DefinitionScope=string.Format(Label("DefinitionUsageCount","This definition is used by {0} instance(s)."),count);
             CanInsertChild=assembly&&count==1&&editable;
             CanLinkExternal=CanInsertChild&&document.ExternalPartStorage is not null;
@@ -127,7 +127,7 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
                 Parents.Add(new(occurrence.Name+" ("+occurrence.Path.Slots[^1].Value.ToString("N")[..8]+")",occurrence.Path));
             }
             SelectedParent=Parents.FirstOrDefault();
-            var transform=resolved.Slot.LocalTransform;X=transform.Translation.X;Y=transform.Translation.Y;Z=transform.Translation.Z;
+            var transform=resolved.Slot.LocalTransform;X=transform.Translation.X;Y=transform.Translation.Y;Z=transform.Translation.Z;shownTranslation=transform.Translation;
             originalRotation=transform.Rotation;double w=Math.Clamp(originalRotation.W,-1,1);double s=Math.Sqrt(Math.Max(0,1-w*w));
             AngleDegrees=2*Math.Acos(w)*180/Math.PI;
             AxisX=s<1e-10?0:originalRotation.X/s;AxisY=s<1e-10?0:originalRotation.Y/s;AxisZ=s<1e-10?1:originalRotation.Z/s;
@@ -136,9 +136,18 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
         catch(CadValidationException){HasOccurrence=false;Context=Strings.SelectInstance;}
         finally{refreshing=false;}
     }
+    // What the fields showed when they were loaded: Enter, or leaving a field, changes only what was changed (2026-12-06), so that
+    // leaving a field that was only looked at makes no step of the history.
+    private string shownInstanceName="",shownDefinitionName="";
+    private Vector3d shownTranslation;
+    public bool HasPlacementChanges=>rotationEdited||(new Vector3d(X,Y,Z)-shownTranslation).Length>1e-12;
+    public bool HasInstanceNameChanges=>InstanceName!=shownInstanceName;
+    public bool HasDefinitionNameChanges=>DefinitionName!=shownDefinitionName;
+    /// <summary>Esc in a field: the fields show the instance as it is again.</summary>
+    public void Revert()=>Refresh(this,EventArgs.Empty);
     [RelayCommand] private async Task ApplyAsync()
     {
-        if(!CanMove||IsBusy||path is null)return;
+        if(!CanMove||IsBusy||path is null||!HasPlacementChanges)return;
         var selectedPath=path;
         try
         {
@@ -208,12 +217,12 @@ public partial class InstancePlacementViewModel : ObservableObject, IDisposable
     }
     [RelayCommand] private async Task RenameOccurrenceAsync()
     {
-        if(!CanMove||IsBusy||path is null)return;
+        if(!CanMove||IsBusy||path is null||!HasInstanceNameChanges)return;
         await ExecuteAsync(AssemblyOccurrenceCommands.RenameOccurrence(path,InstanceName),path);
     }
     [RelayCommand] private async Task RenameDefinitionAsync()
     {
-        if(!CanRenameDefinition||IsBusy||path is null)return;
+        if(!CanRenameDefinition||IsBusy||path is null||!HasDefinitionNameChanges)return;
         var id=OccurrencePlacement.Resolve(document.Session.Snapshot,path).Slot.DefinitionId;
         await ExecuteAsync(AssemblyOccurrenceCommands.RenameDefinition(id,DefinitionName),path);
     }
