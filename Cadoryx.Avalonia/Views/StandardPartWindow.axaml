@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.StandardPartWindow"
+        x:DataType="vm:StandardPartViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.StandardParts}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="440" Height="600" MinWidth="420" MinHeight="420">
+    <!-- Cadoryx.wpf/Views/StandardPartWindow.xaml: ISO bolts, nuts and washers, spur gears and racks inserted as new part instances. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <ComboBox x:Name="StandardKindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Kind}" HorizontalAlignment="Stretch" Margin="0,0,0,8" />
+                <StackPanel IsVisible="{Binding IsFastener}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StandardSize}}" />
+                    <ComboBox x:Name="StandardSizePicker" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsBolt}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StandardLength}}" />
+                    <NumericUpDown x:Name="StandardLengthInput" Value="{Binding Length, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="2" Maximum="1000" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsGear}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StandardModule}}" />
+                    <NumericUpDown x:Name="StandardModuleInput" Value="{Binding Module, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="50" Increment="0.25" Margin="0,4,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StandardTeeth}}" />
+                    <NumericUpDown x:Name="StandardTeethInput" Value="{Binding Teeth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1" Maximum="1000" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StandardWidth}}" />
+                    <NumericUpDown x:Name="StandardWidthInput" Value="{Binding Width, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="2000" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSpurGear}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StandardBore}}" />
+                    <NumericUpDown x:Name="StandardBoreInput" Value="{Binding Bore, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="2000" Margin="0,4,0,8" />
+                </StackPanel>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.PositionXYZ}}" />
+                <UniformGrid Columns="3" Margin="0,4,0,8">
+                    <NumericUpDown Value="{Binding PositionX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                    <NumericUpDown Value="{Binding PositionY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                    <NumericUpDown Value="{Binding PositionZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.RotationXYZ}}" />
+                <UniformGrid Columns="3" Margin="0,4,0,8">
+                    <NumericUpDown x:Name="RotationXInput" Value="{Binding RotationX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" ShowButtonSpinner="False" />
+                    <NumericUpDown x:Name="RotationYInput" Value="{Binding RotationY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" ShowButtonSpinner="False" />
+                    <NumericUpDown x:Name="RotationZInput" Value="{Binding RotationZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" ShowButtonSpinner="False" />
+                </UniformGrid>
+                <Button x:Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.StandardPickTip}}" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Opacity="0.8" />
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <WrapPanel Grid.Row="2" HorizontalAlignment="Right">
+            <Button x:Name="InsertButton" Content="{l:Tr {x:Static r:LangKeys.StandardInsert}}" Command="{Binding InsertCommand}" Classes="EditorButton" />
+            <Button x:Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CloseCommand}" IsCancel="True" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,141 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.ContourLocalEditorWindow"
+        x:DataType="vm:ContourLocalEditorViewModel"
+        Title="{Binding Title}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1320" Height="850" MinWidth="1000" MinHeight="650">
+    <!-- Cadoryx.wpf/Views/ContourLocalEditorWindow.xaml: fillets and chamfers along picked edge chains, each with its own law. -->
+    <Window.Styles>
+        <Style Selector="Button.RowButton"><Setter Property="Margin" Value="0,4,6,4" /></Style>
+        <Style Selector="NumericUpDown.Number"><Setter Property="Margin" Value="0,4,0,8" /><Setter Property="FormatString" Value="0.######" /></Style>
+        <!-- The chain's headers wrap where the column is narrow (WPF: ChainHeader). -->
+        <Style Selector="DataGrid#ChainGrid DataGridColumnHeader">
+            <Setter Property="ContentTemplate">
+                <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="70" /></DataTemplate>
+            </Setter>
+        </Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,480">
+        <Border x:Name="ViewportContainer" Margin="0,0,14,0" />
+        <ScrollViewer x:Name="EditorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceSource}}" />
+                <ComboBox x:Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseSource}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourPrograms}}" />
+                    <ListBox x:Name="ProgramList" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" DisplayMemberBinding="{Binding Label}" Height="90" Margin="0,4,0,6" />
+                    <WrapPanel>
+                        <Button x:Name="ReselectButton" Content="{l:Tr {x:Static r:LangKeys.ContourReselect}}" Command="{Binding ReselectProgramCommand}" Classes="RowButton" />
+                        <Button x:Name="RemoveProgramButton" Content="{l:Tr {x:Static r:LangKeys.ContourRemoveRow}}" Command="{Binding RemoveProgramCommand}" Classes="RowButton" />
+                        <Button x:Name="ClearProgramsButton" Content="{l:Tr {x:Static r:LangKeys.ContourClear}}" Command="{Binding ClearProgramsCommand}" Classes="RowButton" />
+                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveProgramUpCommand}" Classes="RowButton" />
+                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveProgramDownCommand}" Classes="RowButton" />
+                    </WrapPanel>
+                    <!-- The chosen program's chain and law; nothing while none is chosen. -->
+                    <Panel IsVisible="{Binding SelectedProgram, Converter={x:Static cv:IsSetConverter.Set}}">
+                        <StackPanel DataContext="{Binding SelectedProgram}" x:DataType="vm:ContourProgramViewModel">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourChain}}" Margin="0,8,0,4" />
+                            <TextBlock x:Name="ChainSummary" Text="{Binding ChainLabel}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <DataGrid x:Name="ChainGrid" ItemsSource="{Binding ChainMembers}" AutoGenerateColumns="False" IsReadOnly="True" Height="140" Margin="0,0,0,10">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourEdgeIndex}}" Binding="{Binding EdgeIndex}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourFirstVertex}}" Binding="{Binding FirstVertex}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourLastVertex}}" Binding="{Binding LastVertex}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourFirstParameter}}" Binding="{Binding FirstParameter, StringFormat={}{0:0.###}}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourLastParameter}}" Binding="{Binding LastParameter, StringFormat={}{0:0.###}}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <StackPanel IsVisible="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).IsFillet}">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourLaw}}" />
+                                <ComboBox x:Name="LawPicker" ItemsSource="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).Laws}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding LawKind}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                                <StackPanel IsVisible="{Binding IsConstant}">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourRadius}}" />
+                                    <NumericUpDown x:Name="RadiusInput" Value="{Binding Radius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding HasEnds}">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourFirstRadius}}" />
+                                    <NumericUpDown x:Name="FirstRadiusInput" Value="{Binding FirstRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourLastRadius}}" />
+                                    <NumericUpDown x:Name="LastRadiusInput" Value="{Binding LastRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding IsSmooth}">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourFirstDerivative}}" />
+                                    <NumericUpDown x:Name="FirstDerivativeInput" Value="{Binding FirstDerivative, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" Classes="Number" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourLastDerivative}}" />
+                                    <NumericUpDown x:Name="LastDerivativeInput" Value="{Binding LastDerivative, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" Classes="Number" />
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding IsSampled}">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourSamples}}" />
+                                    <DataGrid x:Name="SampleGrid" ItemsSource="{Binding Samples}" SelectedItem="{Binding SelectedSample}" AutoGenerateColumns="False" Height="145" Margin="0,4,0,4">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourIdentity}}" Binding="{Binding Identity}" IsReadOnly="True" Width="*" />
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourParameter}}" Binding="{Binding Parameter}" Width="*" />
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourRadius}}" Binding="{Binding Radius}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <WrapPanel>
+                                        <Button x:Name="AddSampleButton" Content="{l:Tr {x:Static r:LangKeys.ContourAddRow}}" Command="{Binding AddSampleCommand}" Classes="RowButton" />
+                                        <Button x:Name="RemoveSampleButton" Content="{l:Tr {x:Static r:LangKeys.ContourRemoveRow}}" Command="{Binding RemoveSampleCommand}" Classes="RowButton" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding IsSpline}">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourDegree}}" />
+                                    <NumericUpDown x:Name="DegreeInput" Value="{Binding Degree, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1" Maximum="8" Increment="1" Classes="Number" FormatString="0" ParsingNumberStyle="Integer" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourPoles}}" />
+                                    <DataGrid x:Name="PoleGrid" ItemsSource="{Binding Poles}" SelectedItem="{Binding SelectedPole}" AutoGenerateColumns="False" Height="160" Margin="0,4,0,4">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourIdentity}}" Binding="{Binding Identity}" IsReadOnly="True" Width="*" />
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourRadius}}" Binding="{Binding Radius}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <WrapPanel>
+                                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourAddRow}}" Command="{Binding AddPoleCommand}" Classes="RowButton" />
+                                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourRemoveRow}}" Command="{Binding RemovePoleCommand}" Classes="RowButton" />
+                                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MovePoleUpCommand}" Classes="RowButton" />
+                                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MovePoleDownCommand}" Classes="RowButton" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourKnots}}" />
+                                    <DataGrid x:Name="KnotGrid" ItemsSource="{Binding Knots}" SelectedItem="{Binding SelectedKnot}" AutoGenerateColumns="False" Height="110" Margin="0,4,0,4">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourParameter}}" Binding="{Binding Parameter}" Width="*" />
+                                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ContourMultiplicity}}" Binding="{Binding Multiplicity}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <WrapPanel>
+                                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourAddRow}}" Command="{Binding AddKnotCommand}" Classes="RowButton" />
+                                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourRemoveRow}}" Command="{Binding RemoveKnotCommand}" Classes="RowButton" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourLawHint}}" TextWrapping="Wrap" Margin="0,6,0,10" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).IsChamfer}">
+                                <TextBlock Text="{Binding SupportLabel}" Margin="0,0,0,6" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ChamferDistances}}" />
+                                <NumericUpDown x:Name="DistanceInput" Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
+                                <CheckBox x:Name="SecondDistanceCheck" Content="{l:Tr {x:Static r:LangKeys.ContourSecondDistance}}" IsChecked="{Binding UseSecondDistance}" Margin="0,0,0,8" />
+                                <NumericUpDown x:Name="SecondDistanceInput" Value="{Binding SecondDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" IsVisible="{Binding UseSecondDistance}" Classes="Number" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Panel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,4" />
+                    <TextBox x:Name="NameInput" Text="{Binding ObjectName}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,6" />
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" LastChildFill="False">
+            <Button x:Name="FitViewButton" DockPanel.Dock="Left" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Classes="RowButton" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Classes="RowButton" />
+                <Button x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Classes="RowButton" />
+                <Button x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" MinWidth="100" Classes="RowButton" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

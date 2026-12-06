@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.WeldmentEditorWindow"
+        x:DataType="vm:WeldmentEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.Weldments}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="640" Height="780" MinWidth="480" MinHeight="460">
+    <!-- Cadoryx.wpf/Views/WeldmentEditorWindow.xaml: structural members, 3D sketches, pipes and fillet welds. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentMode}}" />
+                <ComboBox x:Name="WeldmentModePicker" ItemsSource="{Binding Modes}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Mode}" IsEnabled="{Binding CanChooseMode}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                <TextBox x:Name="WeldmentNameInput" Text="{Binding ObjectName}" Margin="0,4,0,8" />
+                <StackPanel IsVisible="{Binding IsMember}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentProfile}}" />
+                    <ComboBox x:Name="WeldmentProfilePicker" ItemsSource="{Binding ProfileKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding ProfileKind}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentWidth}}" /><NumericUpDown x:Name="WeldmentWidthInput" Value="{Binding Width, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" FormatString="0.###" /></StackPanel>
+                        <StackPanel Margin="0,0,8,0" IsEnabled="{Binding UsesHeight}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentHeight}}" /><NumericUpDown x:Name="WeldmentHeightInput" Value="{Binding Height, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
+                        <StackPanel IsEnabled="{Binding UsesWall}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentWall}}" /><NumericUpDown x:Name="WeldmentWallInput" Value="{Binding Wall, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1000" FormatString="0.###" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentRotation}}" />
+                    <NumericUpDown x:Name="WeldmentRotationInput" Value="{Binding SectionRotation, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-360" Maximum="360" Increment="15" FormatString="0.###" Margin="0,4,0,8" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSketch3D}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DCurve}}" />
+                    <ComboBox x:Name="Sketch3DCurvePicker" ItemsSource="{Binding Curves}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Curve}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <StackPanel IsEnabled="{Binding CanSetBendRadius}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DBendRadius}}" />
+                        <NumericUpDown x:Name="Sketch3DBendRadiusInput" Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" FormatString="0.###" Margin="0,4,0,8" />
+                    </StackPanel>
+                </StackPanel>
+                <!-- The path point by point and the constraints from choices (2026-12-01: both typed as one line); the text stays for pasting. -->
+                <StackPanel IsVisible="{Binding UsesPath}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentPathPoints}}" />
+                    <DataGrid x:Name="WeldmentPathGrid" ItemsSource="{Binding PathPoints}" SelectedItem="{Binding SelectedPathPoint}" AutoGenerateColumns="False"
+                              CanUserSortColumns="False" CanUserReorderColumns="False" Height="170" Margin="0,4,0,4">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.RowNumber}}" Binding="{Binding Number}" IsReadOnly="True" Width="64" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.AxisX}}" Binding="{Binding X}" Width="*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.AxisY}}" Binding="{Binding Y}" Width="*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.AxisZ}}" Binding="{Binding Z}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel>
+                        <Button x:Name="AddPathPointButton" Content="{l:Tr {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddPathPointCommand}" Classes="EditorButton" />
+                        <Button x:Name="RemovePathPointButton" Content="{l:Tr {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemovePathPointCommand}" Classes="EditorButton" />
+                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MovePathPointUpCommand}" Classes="EditorButton" />
+                        <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MovePathPointDownCommand}" Classes="EditorButton" />
+                    </WrapPanel>
+                    <CheckBox x:Name="WeldmentClosedCheck" Content="{l:Tr {x:Static r:LangKeys.WeldmentClosed}}" IsChecked="{Binding Closed}" Margin="0,0,0,8" />
+                    <Expander Header="{l:Tr {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentPath}}" />
+                            <TextBox x:Name="WeldmentPathInput" Text="{Binding Path, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSketch3D}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DConstraintList}}" />
+                    <ListBox x:Name="Sketch3DConstraintList" ItemsSource="{Binding ConstraintRows}" SelectedItem="{Binding SelectedConstraintRow}" DisplayMemberBinding="{Binding Label}" Height="110" Margin="0,4,0,6" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DNewConstraint}}" />
+                    <ComboBox x:Name="Sketch3DConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding NewConstraintKind}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                    <Grid Margin="0,0,0,4" ColumnDefinitions="*,8,*,8,110">
+                        <ComboBox x:Name="Sketch3DFirstPicker" ItemsSource="{Binding FirstReferences}" SelectedItem="{Binding NewConstraintFirst}" DisplayMemberBinding="{Binding Label}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" />
+                        <ComboBox x:Name="Sketch3DSecondPicker" Grid.Column="2" ItemsSource="{Binding SecondReferences}" SelectedItem="{Binding NewConstraintSecond}" DisplayMemberBinding="{Binding Label}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                                  IsVisible="{Binding NewConstraintHasSecond}" />
+                        <StackPanel Grid.Column="4" IsVisible="{Binding NewConstraintHasValue}">
+                            <TextBlock Text="{Binding NewConstraintValueLabel}" />
+                            <NumericUpDown x:Name="Sketch3DValueInput" Value="{Binding NewConstraintValue, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" FormatString="0.###" />
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel>
+                        <Button x:Name="AddSketch3DConstraintButton" Content="{l:Tr {x:Static r:LangKeys.Sketch3DAddConstraint}}" Command="{Binding AddConstraintCommand}" Classes="EditorButton" />
+                        <Button x:Name="RemoveSketch3DConstraintButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveConstraintCommand}" Classes="EditorButton" />
+                    </WrapPanel>
+                    <Expander Header="{l:Tr {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
+                        <StackPanel Margin="8">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DConstraints}}" TextWrapping="Wrap" />
+                            <TextBox x:Name="Sketch3DConstraintsInput" Text="{Binding Constraints, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsPipe}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.PipePath}}" />
+                    <ComboBox x:Name="PipePathPicker" ItemsSource="{Binding Paths}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding SelectedPath}" IsEnabled="{Binding CanChoosePath}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                        <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.PipeDiameter}}" /><NumericUpDown x:Name="PipeDiameterInput" Value="{Binding PipeDiameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" FormatString="0.###" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.PipeWall}}" /><NumericUpDown x:Name="PipeWallInput" Value="{Binding PipeWall, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="5000" FormatString="0.###" /></StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsWeld}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.FilletWeldBodies}}" />
+                    <ComboBox x:Name="WeldFirstPicker" ItemsSource="{Binding Bodies}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding FirstBody}" IsEnabled="{Binding CanChooseBodies}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                    <ComboBox x:Name="WeldSecondPicker" ItemsSource="{Binding Bodies}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding SecondBody}" IsEnabled="{Binding CanChooseBodies}" HorizontalAlignment="Stretch" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.FilletWeldLeg}}" />
+                    <NumericUpDown x:Name="WeldLegInput" Value="{Binding Leg, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000" FormatString="0.###" Margin="0,4,0,8" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBox x:Name="WeldmentReport" Grid.Row="1" Text="{Binding Report, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="48" Margin="0,8,0,0" />
+        <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right">
+            <Button x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Classes="EditorButton" />
+            <Button x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Classes="EditorButton" />
+            <Button x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

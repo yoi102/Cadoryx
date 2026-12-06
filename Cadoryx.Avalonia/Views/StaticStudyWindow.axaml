@@ -1,0 +1,170 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:eb="using:Cadoryx.Ava.Views.EditorsB"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:study="using:Cadoryx.Db.Analysis"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.StaticStudyWindow"
+        x:DataType="vm:StaticStudyViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.StaticStudy}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1180" Height="820" MinWidth="760" MinHeight="480">
+    <!-- Cadoryx.wpf/Views/StaticStudyWindow.xaml: static studies of one body, defined and run, with their picture. -->
+    <Window.Resources>
+        <!-- Headers with their unit, on two lines where the column is narrow. -->
+        <DataTemplate x:Key="WrappedHeader" x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+    </Window.Resources>
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+        <Style Selector="DataGrid#LoadGrid DataGridColumnHeader"><Setter Property="Padding" Value="6,4" /></Style>
+        <Style Selector="DataGrid#LoadGrid DataGridCell"><Setter Property="Padding" Value="6,4" /></Style>
+    </Window.Styles>
+    <!-- 500 px: the load table's value columns keep their unit on a second line instead of a third. -->
+    <Grid Margin="12" ColumnDefinitions="500,*" RowDefinitions="*,Auto,Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,12,0">
+            <StackPanel>
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <DockPanel>
+                        <Button x:Name="DeleteStudyButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteCommand}" Classes="EditorButton" />
+                        <Button x:Name="SaveStudyButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Save}}" Command="{Binding SaveCommand}" Classes="EditorButton" />
+                        <Button x:Name="NewStudyButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewStudyCommand}" Classes="EditorButton" />
+                        <ComboBox x:Name="StudyPicker" ItemsSource="{Binding Studies}" SelectedItem="{Binding SelectedStudy}" DisplayMemberBinding="{Binding Name}" HorizontalAlignment="Stretch" Margin="0,4,8,4" />
+                    </DockPanel>
+                    <!-- Each label right over its box (2026-12-01: a uniform grid made the label row as tall as the boxes, leaving a gap under each label). -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                        <TextBlock Grid.Column="1" Text="{l:Tr {x:Static r:LangKeys.StaticStudyMeshSize}}" />
+                        <TextBox x:Name="StudyNameInput" Grid.Row="1" Text="{Binding Name}" Margin="0,4,8,8" />
+                        <NumericUpDown x:Name="MeshSizeInput" Grid.Row="1" Grid.Column="1" Value="{Binding MeshSize, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Maximum="1000000" Margin="0,4,8,8" />
+                    </Grid>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyBody}}" />
+                    <ComboBox x:Name="StudyBodyPicker" ItemsSource="{Binding Bodies}" SelectedItem="{Binding SelectedBody}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,8,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyFaces}}" FontWeight="SemiBold" />
+                    <ListBox x:Name="StudyFaceList" ItemsSource="{Binding Faces}" Height="120" Margin="0,4,8,4" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StaticStudyFaceViewModel"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" /></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyFixtures}}" FontWeight="SemiBold" />
+                    <DataGrid x:Name="FixtureGrid" ItemsSource="{Binding Fixtures}" SelectedItem="{Binding SelectedFixture}" AutoGenerateColumns="False" Height="96" Margin="0,4,8,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Face}}" Binding="{Binding FaceLabel, Mode=OneWay}" IsReadOnly="True" Width="3*" />
+                            <DataGridCheckBoxColumn Header="X" Binding="{Binding X}" Width="*" />
+                            <DataGridCheckBoxColumn Header="Y" Binding="{Binding Y}" Width="*" />
+                            <DataGridCheckBoxColumn Header="Z" Binding="{Binding Z}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel>
+                        <Button x:Name="AddFixtureButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyAddFixture}}" Command="{Binding AddFixtureCommand}" Classes="EditorButton" />
+                        <Button x:Name="ReselectFixtureButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyReselect}}" Command="{Binding ReselectFixtureCommand}" Classes="EditorButton" />
+                        <Button x:Name="RemoveFixtureButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveFixtureCommand}" Classes="EditorButton" />
+                    </WrapPanel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyLoads}}" FontWeight="SemiBold" />
+                    <!-- A cell the kind of the load ignores is dimmed, and the grid does not edit it (OnLoadCellEdit). -->
+                    <DataGrid x:Name="LoadGrid" ItemsSource="{Binding Loads}" SelectedItem="{Binding SelectedLoad}" AutoGenerateColumns="False" Height="130" Margin="0,4,8,0" BeginningEdit="OnLoadCellEdit">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyKind}}" IsReadOnly="True" Width="1.2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel">
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:StaticStudyViewModel)DataContext).LoadKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}"
+                                                  IsHitTestVisible="False" Focusable="False" HorizontalAlignment="Stretch" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Face}}" Binding="{Binding FaceLabel, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyLoadX}}" HeaderTemplate="{StaticResource WrappedHeader}" SortMemberPath="VectorX" Width="1.1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBlock Text="{Binding VectorX}" Opacity="{Binding HasVector, Converter={x:Static eb:FlagOpacityConverter.Dimmed}}" VerticalAlignment="Center" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBox Text="{Binding VectorX}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyLoadY}}" HeaderTemplate="{StaticResource WrappedHeader}" SortMemberPath="VectorY" Width="1.1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBlock Text="{Binding VectorY}" Opacity="{Binding HasVector, Converter={x:Static eb:FlagOpacityConverter.Dimmed}}" VerticalAlignment="Center" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBox Text="{Binding VectorY}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyLoadZ}}" HeaderTemplate="{StaticResource WrappedHeader}" SortMemberPath="VectorZ" Width="1.1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBlock Text="{Binding VectorZ}" Opacity="{Binding HasVector, Converter={x:Static eb:FlagOpacityConverter.Dimmed}}" VerticalAlignment="Center" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBox Text="{Binding VectorZ}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyLoadPressure}}" HeaderTemplate="{StaticResource WrappedHeader}" SortMemberPath="Pressure" Width="1.1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBlock Text="{Binding Pressure}" Opacity="{Binding HasPressure, Converter={x:Static eb:FlagOpacityConverter.Dimmed}}" VerticalAlignment="Center" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate>
+                                    <DataTemplate x:DataType="vm:StaticLoadViewModel"><TextBox Text="{Binding Pressure}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel>
+                        <Button x:Name="AddForceButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyForce}}" Command="{Binding AddLoadCommand}" CommandParameter="{x:Static study:StudyLoadKind.Force}" Classes="EditorButton" />
+                        <Button x:Name="AddPressureButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyPressure}}" Command="{Binding AddLoadCommand}" CommandParameter="{x:Static study:StudyLoadKind.Pressure}" Classes="EditorButton" />
+                        <Button x:Name="AddGravityButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyGravity}}" Command="{Binding AddLoadCommand}" CommandParameter="{x:Static study:StudyLoadKind.Gravity}" Classes="EditorButton" />
+                        <Button x:Name="ReselectLoadButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyReselect}}" Command="{Binding ReselectLoadCommand}" Classes="EditorButton" />
+                        <Button x:Name="RemoveLoadButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveLoadCommand}" Classes="EditorButton" />
+                    </WrapPanel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyUnits}}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,8,4" />
+                </StackPanel>
+                <ItemsControl x:Name="ProblemList" ItemsSource="{Binding Problems}" Margin="0,4,8,4">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="OrangeRed" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="ResultLabelText" Text="{Binding ResultLabel}" TextWrapping="Wrap" Margin="0,0,8,4" />
+                <TextBlock x:Name="WarningText" Text="{Binding Warnings}" TextWrapping="Wrap" Foreground="OrangeRed" Margin="0,0,8,4" />
+                <DataGrid x:Name="ValueGrid" ItemsSource="{Binding Values}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="None" Margin="0,4,8,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Binding="{Binding Value}" Width="1.4*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DataGrid x:Name="ConvergenceGrid" ItemsSource="{Binding Convergence}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,8,8,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyMeshSize}}" Binding="{Binding Size}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyElements}}" Binding="{Binding Elements}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyDisplacement}}" Binding="{Binding Displacement}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyVonMises}}" Binding="{Binding Stress}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyEnergy}}" Binding="{Binding Energy}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyVolumeError}}" Binding="{Binding VolumeError}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+            <WrapPanel>
+                <ComboBox x:Name="PlotPicker" ItemsSource="{Binding PlotKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding PlotKind}" Width="180" Margin="0,4,8,4" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyDeformation}}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <NumericUpDown x:Name="DeformationInput" Value="{Binding Deformation, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1000000" Width="130" Margin="0,4,8,4" />
+                <Button x:Name="FitPlotButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Classes="EditorButton" />
+            </WrapPanel>
+            <eb:StudyPlotView x:Name="PlotView" Grid.Row="1" ClipToBounds="True" />
+            <DockPanel Grid.Row="2" Margin="0,6,0,0">
+                <TextBlock x:Name="LegendLow" DockPanel.Dock="Left" Text="{Binding LegendMinimum}" Margin="0,0,8,0" />
+                <TextBlock x:Name="LegendHigh" DockPanel.Dock="Right" Text="{Binding LegendMaximum}" Margin="8,0,0,0" />
+                <Rectangle x:Name="LegendBar" Height="14" IsVisible="{Binding HasResult}" />
+            </DockPanel>
+        </Grid>
+        <ProgressBar x:Name="StudyProgress" Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="6" MinHeight="6" Margin="0,8,0,0" />
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,4,0,0">
+            <WrapPanel DockPanel.Dock="Right">
+                <Button x:Name="RunStudyButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyRun}}" Command="{Binding RunCommand}" Classes="EditorButton" />
+                <Button x:Name="ConvergeButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyConverge}}" Command="{Binding ConvergeCommand}" Classes="EditorButton" />
+                <Button x:Name="StopStudyButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyStop}}" Command="{Binding CancelRunCommand}" Classes="EditorButton" />
+                <Button x:Name="ExportStudyButton" Content="{l:Tr {x:Static r:LangKeys.StaticStudyExport}}" Command="{Binding ExportCommand}" Classes="EditorButton" />
+                <Button x:Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Classes="EditorButton" />
+            </WrapPanel>
+            <TextBlock x:Name="StudyStatus" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+    </Grid>
+</Window>

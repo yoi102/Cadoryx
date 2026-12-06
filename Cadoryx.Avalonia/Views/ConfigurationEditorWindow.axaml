@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:eb="using:Cadoryx.Ava.Views.EditorsB"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.ConfigurationEditorWindow"
+        x:DataType="vm:ConfigurationEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.Configurations}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="720" Height="520" MinWidth="520" MinHeight="380">
+    <!-- Cadoryx.wpf/Views/ConfigurationEditorWindow.xaml: the configurations of the document and their parameter values. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="220,*">
+        <DockPanel Margin="0,0,12,0" IsEnabled="{Binding CanEdit}">
+            <TextBlock DockPanel.Dock="Top" Text="{l:Tr {x:Static r:LangKeys.Configurations}}" Margin="0,0,0,4" />
+            <ListBox x:Name="ConfigurationList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ConfigurationRowViewModel">
+                        <DockPanel>
+                            <!-- The active configuration's mark; the others keep its place (WPF: Visibility Hidden). -->
+                            <TextBlock DockPanel.Dock="Left" Text="●" Margin="0,0,6,0" VerticalAlignment="Center" Opacity="{Binding IsActive, Converter={x:Static eb:FlagOpacityConverter.Hidden}}" />
+                            <TextBox Text="{Binding Name}" MinWidth="140" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <DockPanel Grid.Column="1" IsEnabled="{Binding CanUseRow}">
+            <TextBlock DockPanel.Dock="Top" Text="{l:Tr {x:Static r:LangKeys.ConfigurationValues}}" Margin="0,0,0,4" />
+            <DataGrid x:Name="ConfigurationValueGrid" ItemsSource="{Binding SelectedRow.Values, FallbackValue={x:Null}}" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding ParameterName, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ConfigurationExpression}}" Binding="{Binding Expression}" Width="2*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <!-- The values are document parameters: a way to them from here (2026-12-01: an empty table and no way on without closing the window). -->
+        <Button x:Name="EditParametersButton" Grid.Row="2" HorizontalAlignment="Left" VerticalAlignment="Top" Content="{l:Tr {x:Static r:LangKeys.ConfigurationEditParameters}}" Click="OnEditParameters" Classes="EditorButton" />
+        <WrapPanel Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right">
+            <Button x:Name="AddConfigurationButton" Content="{l:Tr {x:Static r:LangKeys.ConfigurationAdd}}" Command="{Binding AddCommand}" Classes="EditorButton" />
+            <Button x:Name="RemoveConfigurationButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveCommand}" Classes="EditorButton" />
+            <Button x:Name="SaveConfigurationsButton" Content="{l:Tr {x:Static r:LangKeys.ConfigurationSave}}" Command="{Binding SaveCommand}" Classes="EditorButton" />
+            <Button x:Name="ActivateConfigurationButton" Content="{l:Tr {x:Static r:LangKeys.ConfigurationActivate}}" Command="{Binding ActivateCommand}" Classes="EditorButton" />
+            <Button x:Name="ExportFamilyButton" Content="{l:Tr {x:Static r:LangKeys.ConfigurationExport}}" Command="{Binding ExportCommand}" Classes="EditorButton" />
+            <Button x:Name="CloseConfigurationsButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

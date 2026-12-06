@@ -1,0 +1,104 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.SheetMetalEditorWindow"
+        x:DataType="vm:SheetMetalEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.SheetMetal}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="1240" Height="780" MinWidth="980" MinHeight="580">
+    <!-- Cadoryx.wpf/Views/SheetMetalEditorWindow.xaml: a base plate from an outline, its flanges and the bend table. -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto" ColumnDefinitions="*,640">
+        <!-- The base plate alone: a side edge picked here is the outline edge of a flange. -->
+        <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0" />
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                <TextBox x:Name="SheetNameInput" Text="{Binding ObjectName}" Margin="0,4,0,8" />
+                <!-- The outline point by point, each with the bulge of its edge to the next point (2026-12-01: one typed line of numbers). -->
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalOutlinePoints}}" />
+                <DataGrid x:Name="SheetOutlineGrid" ItemsSource="{Binding OutlinePoints}" SelectedItem="{Binding SelectedOutlinePoint}" AutoGenerateColumns="False"
+                          CanUserSortColumns="False" CanUserReorderColumns="False" Height="150" Margin="0,4,0,4">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.RowNumber}}" Binding="{Binding Number}" IsReadOnly="True" Width="64" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.AxisX}}" Binding="{Binding X}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.AxisY}}" Binding="{Binding Y}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalBulge}}" Binding="{Binding Bulge}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Margin="0,0,0,4">
+                    <Button x:Name="AddOutlinePointButton" Content="{l:Tr {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddOutlinePointCommand}" Margin="0,0,8,4" />
+                    <Button Content="{l:Tr {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemoveOutlinePointCommand}" Margin="0,0,8,4" />
+                    <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveOutlinePointUpCommand}" Margin="0,0,8,4" />
+                    <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveOutlinePointDownCommand}" Margin="0,0,0,4" />
+                </WrapPanel>
+                <Expander Header="{l:Tr {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
+                    <StackPanel Margin="8">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalOutline}}" />
+                        <TextBox x:Name="SheetOutlineInput" Text="{Binding Outline, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Expander>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalCutouts}}" />
+                <TextBox x:Name="SheetCutoutsInput" Text="{Binding Cutouts, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,8" />
+                <UniformGrid Columns="3" Margin="0,0,0,8">
+                    <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalThickness}}" /><NumericUpDown x:Name="SheetThicknessInput" Value="{Binding Thickness, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000" FormatString="0.###" /></StackPanel>
+                    <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalBendRadius}}" /><NumericUpDown x:Name="SheetRadiusInput" Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
+                    <StackPanel><TextBlock Text="K" /><NumericUpDown x:Name="SheetKInput" Value="{Binding KFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" FormatString="0.###" /></StackPanel>
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.PositionXYZ}}" />
+                <UniformGrid Columns="3" Margin="0,4,0,8">
+                    <NumericUpDown Value="{Binding PositionX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                    <NumericUpDown Value="{Binding PositionY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                    <NumericUpDown Value="{Binding PositionZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                </UniformGrid>
+                <CheckBox x:Name="SheetFlatCheck" Content="{l:Tr {x:Static r:LangKeys.SheetMetalFlat}}" IsChecked="{Binding Flat}" Margin="0,0,0,8" />
+                <CheckBox x:Name="SheetCloseCornersCheck" Content="{l:Tr {x:Static r:LangKeys.SheetMetalCloseCorners}}" IsChecked="{Binding CloseCorners}" Margin="0,0,0,8" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalFlanges}}" />
+                <TextBlock x:Name="FlangePickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,2,0,0" />
+                <DataGrid x:Name="SheetFlangeGrid" ItemsSource="{Binding Flanges}" SelectedItem="{Binding SelectedFlange}" AutoGenerateColumns="False" Height="170" Margin="0,4,0,4">
+                    <!-- The headers are words in every language (起点让位, Start radius): a narrow padding keeps them readable at the default width. -->
+                    <DataGrid.Styles>
+                        <Style Selector="DataGridColumnHeader"><Setter Property="Padding" Value="4,4,2,4" /></Style>
+                    </DataGrid.Styles>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge}" Width="0.6*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length}" Width="0.8*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalStartRadius}}" Binding="{Binding StartRadius, TargetNullValue=''}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEndRadius}}" Binding="{Binding EndRadius, TargetNullValue=''}" Width="*" />
+                        <!-- WPF: a DataGridComboBoxColumn; here a template column with the direction's choice. -->
+                        <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalDirection}}" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:SheetMetalFlangeViewModel">
+                                    <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:SheetMetalEditorViewModel)DataContext).Directions}" SelectedValue="{Binding Direction}"
+                                              SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Margin="0,0,0,8">
+                    <Button x:Name="AddFlangeButton" Content="{l:Tr {x:Static r:LangKeys.SheetMetalAddFlange}}" Command="{Binding AddFlangeCommand}" Classes="EditorButton" />
+                    <Button x:Name="RemoveFlangeButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveFlangeCommand}" Classes="EditorButton" />
+                </WrapPanel>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalBendTable}}" />
+            </StackPanel>
+        </ScrollViewer>
+        <TextBox x:Name="SheetBendTable" Grid.Row="1" Grid.Column="1" Text="{Binding BendTable, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="160"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" Margin="0,4,0,0" />
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" HorizontalAlignment="Right">
+            <Button x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Classes="EditorButton" />
+            <Button x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Classes="EditorButton" />
+            <Button x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Classes="EditorButton" />
+            <Button x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>
