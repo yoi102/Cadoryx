@@ -8,6 +8,7 @@
         "resolved": "2.0.0-preview-2",
         "contentHash": "xZo+iwketCNIjnDkPM1v1erAPBSMLMYn7ztr1VBjWLFGNdVTd3fYJ7rpuF5i5d0eYHr1ZOrIOay+qfkJrCKYPQ=="
       }
-    }
+    },
+    "net11.0/win-x64": {}
   }
 }
