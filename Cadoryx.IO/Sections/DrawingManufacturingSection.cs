@@ -70,10 +70,10 @@ public static class DrawingManufacturingSection
         public override void Write(Utf8JsonWriter writer,OccurrencePath value,JsonSerializerOptions options)=>
             JsonSerializer.Serialize(writer,new PathData(value.DocumentId.Value,[..value.Slots.Select(s=>s.Value)]),CadJson.Options);
     }
-    private sealed record PathData(Guid Document,Guid[] Slots);
-    private sealed record GapData(Guid View,DrawingViewGap[] Gaps);
-    private sealed record FitData(Guid Dimension,string Fit);
-    private sealed record WeldData(Guid Weld,DrawingWeldDetail Detail);
-    private sealed record SheetData(Guid Sheet,GapData[] Gaps,FitData[] Fits,WeldData[] Welds,DrawingCentreMark[] CentreMarks,DrawingRevision[] Revisions,Point2d? RevisionTable);
-    private sealed record ManufacturingData(SheetData[] Sheets);
+    internal sealed record PathData(Guid Document,Guid[] Slots);
+    internal sealed record GapData(Guid View,DrawingViewGap[] Gaps);
+    internal sealed record FitData(Guid Dimension,string Fit);
+    internal sealed record WeldData(Guid Weld,DrawingWeldDetail Detail);
+    internal sealed record SheetData(Guid Sheet,GapData[] Gaps,FitData[] Fits,WeldData[] Welds,DrawingCentreMark[] CentreMarks,DrawingRevision[] Revisions,Point2d? RevisionTable);
+    internal sealed record ManufacturingData(SheetData[] Sheets);
 }

@@ -82,7 +82,9 @@ public sealed record GuidedModelingReport(int SchemaVersion,string AdapterVersio
 {
     public const string CurrentAdapterVersion="Cadoryx guided-modeling-report.1";
     public const int MaximumStages=16384;
-    public static JsonSerializerOptions JsonOptions {get;}=CreateJsonOptions();
+    /// <summary>Reflection-based with the JIT, as always; the same settings over <see cref="GuidedModelingJsonContext"/> when only
+    /// source-generated metadata may be used (<see cref="CadJsonMetadata"/>). <see cref="RecipeHash"/> hashes the text either one writes.</summary>
+    public static JsonSerializerOptions JsonOptions {get;}=CadJsonMetadata.Choose(CreateJsonOptions,()=>GuidedModelingJsonContext.Default.Options);
     private static JsonSerializerOptions CreateJsonOptions()
     {
         var options=new JsonSerializerOptions{PropertyNamingPolicy=JsonNamingPolicy.CamelCase,WriteIndented=true,MaxDepth=128,

@@ -21,7 +21,9 @@ public readonly record struct SectionFormat(string Kind,int Version,string Encod
 public sealed record SectionPayload(SectionFormat Format,ReadOnlyMemory<byte> Bytes);
 public static class CadJson
 {
-    public static JsonSerializerOptions Options { get; }=Create();
+    /// <summary>The reflection-based options below with the JIT, as always; the same settings over <see cref="CadIoJsonContext"/> when only
+    /// source-generated metadata may be used (<see cref="CadJsonMetadata"/>).</summary>
+    public static JsonSerializerOptions Options { get; }=CadJsonMetadata.Choose(Create,()=>CadIoJsonContext.Default.Options);
     private static JsonSerializerOptions Create()=>new()
     {
         PropertyNamingPolicy=JsonNamingPolicy.CamelCase,

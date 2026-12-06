@@ -8,9 +8,9 @@ namespace Cadoryx.IO.Drawings;
 /// <summary>A single detached template; the format cannot carry model topology, assets or views.</summary>
 public static class DrawingTemplateFile
 {
-    private sealed record Envelope(int Version,DrawingTemplateDefinition Template);
-    private static readonly JsonSerializerOptions Options=new()
-        {WriteIndented=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=16};
+    internal sealed record Envelope(int Version,DrawingTemplateDefinition Template);
+    private static readonly JsonSerializerOptions Options=CadJsonMetadata.Choose(()=>new()
+        {WriteIndented=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=16},()=>DrawingTemplateJsonContext.Default.Options);
     public static DrawingTemplateDefinition Read(string path)
     {
         using var stream=File.OpenRead(path);
