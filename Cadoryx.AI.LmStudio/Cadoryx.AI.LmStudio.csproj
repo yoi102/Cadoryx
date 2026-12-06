@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Cadoryx.AI.Contracts\Cadoryx.AI.Contracts.csproj" />
     <ProjectReference Include="..\Cadoryx.Db\Cadoryx.Db.csproj" />
+    <InternalsVisibleTo Include="Cadoryx.Tests.Unit" />
   </ItemGroup>
 
 </Project>

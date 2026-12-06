@@ -13,7 +13,8 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     private const int EstimatedThreadOverheadTokens = 256;
     private const string TruncatedContentMarker =
         "\n[content truncated to fit the model context window]";
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    internal static JsonSerializerOptions JsonOptions { get; } =
+        CadJsonMetadata.Choose(() => new JsonSerializerOptions(JsonSerializerDefaults.Web), () => CodexJsonContext.Default.Options);
 
     private readonly ICodexAppServerTransportFactory _transportFactory;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
@@ -47,7 +48,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         await EnsureConnectedAsync(options, cancellationToken);
         var response = await SendRequestAsync(
             "model/list",
-            new { limit = 100, includeHidden = false },
+            new CodexModelListParams(100, false),
             cancellationToken);
         if (!response.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
             return [];
@@ -146,13 +147,11 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
 
             var turnResult = await SendRequestAsync(
                 "turn/start",
-                new
-                {
-                    threadId = active.ThreadId,
-                    input = CreateTurnInput(limitedInput.Prompt, limitedInput.ContentParts),
-                    model = NullIfWhiteSpace(request.Options.Model),
-                    effort = NormalizeReasoningEffort(request.Options.ReasoningEffort)
-                },
+                new CodexTurnStartParams(
+                    active.ThreadId,
+                    CreateTurnInput(limitedInput.Prompt, limitedInput.ContentParts),
+                    NullIfWhiteSpace(request.Options.Model),
+                    NormalizeReasoningEffort(request.Options.ReasoningEffort)),
                 cancellationToken);
             if (turnResult.TryGetProperty("turn", out var turn) &&
                 turn.TryGetProperty("id", out var turnId))
@@ -182,21 +181,19 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         string prompt,
         IReadOnlyList<AiChatContentPart>? contentParts)
     {
-        var input = new List<object> { new { type = "text", text = prompt } };
+        var input = new List<object> { new CodexTextInput("text", prompt) };
         foreach (var part in contentParts ?? [])
         {
             if (part.Type == AiChatContentPartType.Image)
             {
-                input.Add(new
-                {
-                    type = "image",
-                    url = part.DataUrl ?? throw new ArgumentException("Image content requires a data URL.")
-                });
+                input.Add(new CodexImageInput(
+                    "image",
+                    part.DataUrl ?? throw new ArgumentException("Image content requires a data URL.")));
                 continue;
             }
 
             if (part.Type == AiChatContentPartType.Text && part.FileName is not null)
-                input.Add(new { type = "text", text = part.Text ?? string.Empty });
+                input.Add(new CodexTextInput("text", part.Text ?? string.Empty));
         }
 
         return input;
@@ -299,7 +296,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
                 {
                     await SendRequestAsync(
                         "thread/unsubscribe",
-                        new { threadId = _threadId },
+                        new CodexThreadParams(_threadId),
                         cancellationToken);
                 }
                 catch (InvalidOperationException)
@@ -356,18 +353,11 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
 
             await SendRequestAsync(
                 "initialize",
-                new
-                {
-                    clientInfo = new
-                    {
-                        name = "cadoryx",
-                        title = "Cadoryx",
-                        version = "1.0"
-                    },
-                    capabilities = new { experimentalApi = true }
-                },
+                new CodexInitializeParams(
+                    new CodexClientInfo("cadoryx", "Cadoryx", "1.0"),
+                    new CodexCapabilities(true)),
                 cancellationToken);
-            await SendNotificationAsync("initialized", new { }, cancellationToken);
+            await SendNotificationAsync("initialized", new CodexEmptyObject(), cancellationToken);
         }
         catch
         {
@@ -403,30 +393,25 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             return;
 
         await ResetConversationAsync(cancellationToken);
-        var dynamicTools = definitions.Select(definition => new
-        {
-            name = definition.Name,
-            @namespace = CadToolNamespace,
-            description = definition.Description,
-            inputSchema = definition.Parameters,
-            deferLoading = true
-        }).ToArray();
+        var dynamicTools = definitions.Select(definition => new CodexDynamicTool(
+            definition.Name,
+            CadToolNamespace,
+            definition.Description,
+            definition.Parameters,
+            true)).ToArray();
         var response = await SendRequestAsync(
             "thread/start",
-            new
-            {
-                model = NullIfWhiteSpace(request.Options.Model),
-                cwd = NormalizeWorkingDirectory(request.Options.WorkingDirectory),
-                approvalPolicy = "never",
-                sandbox = "read-only",
-                ephemeral = true,
-                developerInstructions =
-                    "You are the CAD assistant embedded in Cadoryx. " +
-                    "Use the provided dynamic CAD tools for every document inspection or modification. " +
-                    "Do not use shell or file editing tools to change CAD documents. " +
-                    "Never claim an operation succeeded before its CAD tool result confirms it.",
-                dynamicTools
-            },
+            new CodexThreadStartParams(
+                NullIfWhiteSpace(request.Options.Model),
+                NormalizeWorkingDirectory(request.Options.WorkingDirectory),
+                "never",
+                "read-only",
+                true,
+                "You are the CAD assistant embedded in Cadoryx. " +
+                "Use the provided dynamic CAD tools for every document inspection or modification. " +
+                "Do not use shell or file editing tools to change CAD documents. " +
+                "Never claim an operation succeeded before its CAD tool result confirms it.",
+                dynamicTools),
             cancellationToken);
 
         if (!response.TryGetProperty("thread", out var thread) ||
@@ -454,7 +439,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
 
         try
         {
-            await WriteMessageAsync(new { method, id, @params = parameters }, cancellationToken);
+            await WriteMessageAsync(new CodexRequest(method, id, parameters), cancellationToken);
             return await completion.Task.WaitAsync(cancellationToken);
         }
         finally
@@ -467,7 +452,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         string method,
         object parameters,
         CancellationToken cancellationToken) =>
-        WriteMessageAsync(new { method, @params = parameters }, cancellationToken);
+        WriteMessageAsync(new CodexNotification(method, parameters), cancellationToken);
 
     private async Task WriteMessageAsync(object message, CancellationToken cancellationToken)
     {
@@ -541,7 +526,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         completion.TrySetResult(
             message.TryGetProperty("result", out var result)
                 ? result.Clone()
-                : JsonSerializer.SerializeToElement(new { }));
+                : JsonSerializer.SerializeToElement(new CodexEmptyObject(), JsonOptions));
     }
 
     private async Task HandleServerRequestAsync(
@@ -555,11 +540,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             if (!string.Equals(method, "item/tool/call", StringComparison.Ordinal))
             {
                 await WriteMessageAsync(
-                    new
-                    {
-                        id,
-                        error = new { code = -32601, message = $"Unsupported server request: {method}" }
-                    },
+                    new CodexErrorReply(id, new CodexError(-32601, $"Unsupported server request: {method}")),
                     cancellationToken);
                 return;
             }
@@ -597,32 +578,17 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
                 active,
                 new AgentRunEvent(AgentRunEventKind.ToolResult, result, toolName));
             await WriteMessageAsync(
-                new
-                {
-                    id,
-                    result = new
-                    {
-                        contentItems = new[] { new { type = "inputText", text = result } },
-                        success = IsSuccessfulToolResult(result)
-                    }
-                },
+                new CodexToolReply(id, new CodexToolResult(
+                    [new CodexContentItem("inputText", result)],
+                    IsSuccessfulToolResult(result))),
                 cancellationToken);
         }
         catch (Exception exception)
         {
             await WriteMessageAsync(
-                new
-                {
-                    id,
-                    result = new
-                    {
-                        contentItems = new[]
-                        {
-                            new { type = "inputText", text = $"Tool execution failed: {exception.Message}" }
-                        },
-                        success = false
-                    }
-                },
+                new CodexToolReply(id, new CodexToolResult(
+                    [new CodexContentItem("inputText", $"Tool execution failed: {exception.Message}")],
+                    false)),
                 CancellationToken.None);
         }
     }
@@ -676,7 +642,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         {
             await SendRequestAsync(
                 "turn/interrupt",
-                new { threadId },
+                new CodexThreadParams(threadId),
                 CancellationToken.None);
         }
         catch (Exception)

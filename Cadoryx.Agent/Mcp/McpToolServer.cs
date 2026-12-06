@@ -19,6 +19,8 @@ public sealed class McpToolServer
     private readonly Func<IReadOnlyList<AiToolDefinition>> definitions;
     private readonly string name,version,instructions;
     private readonly ConcurrentDictionary<string,CancellationTokenSource> running=new();
+    /// <summary>The receipt of a tool that threw, written with these names in this order.</summary>
+    internal sealed record ToolFailure(bool success,string message);
 
     public McpToolServer(IAgentToolset tools,Func<IReadOnlyList<AiToolDefinition>> definitions,string name,string version,string instructions)
     {
@@ -121,7 +123,7 @@ public sealed class McpToolServer
             catch(Exception error)
             {
                 // A tool that throws is a tool error for the model to read, not a protocol failure.
-                receipt=JsonSerializer.Serialize(new{success=false,message=error.Message});
+                receipt=JsonSerializer.Serialize(new ToolFailure(false,error.Message),AgentJson.Default);
             }
             return new JsonObject
             {

@@ -53,7 +53,7 @@ internal static class ToolSchemaAuthorRetryConstraints
             presented[argument]!["description"]="JSON STRING, not outer request fields. Its object at JSON Pointer '"+pointer+
                 "' is missing required fields: "+detail+". Put these fields INSIDE authorJson. Read cad_drawing contract type="+type+
                 " for the complete author schema, then explicitly resubmit. No author values or identities were repaired.";
-            return JsonSerializer.SerializeToElement(narrowed);
+            return JsonSerializer.SerializeToElement(narrowed, LmStudioJson.Nodes);
         }
         catch(JsonException){return schema;}
     }

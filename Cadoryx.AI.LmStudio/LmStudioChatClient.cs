@@ -9,10 +9,10 @@ namespace Cadoryx.AI.LmStudio;
 
 public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web)
+    internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.Choose(() => new JsonSerializerOptions(JsonSerializerDefaults.Web)
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-    };
+    }, () => LmStudioChatJsonContext.Default.Options);
 
     public async Task<IReadOnlyList<string>> GetModelsAsync(
         string endpoint,
@@ -62,6 +62,8 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         using var response = await httpClient.PostAsJsonAsync(
             BuildEndpoint(request.Endpoint, "chat/completions"),
             payload,
+            // These options carry the generated contract where only generated metadata may be used; PostAsJsonAsync resolves the body's
+            // type through them, so no reflection-based default options are involved.
             SerializerOptions,
             cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
@@ -317,7 +319,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             : null;
     }
 
-    private sealed record ChatCompletionRequestPayload(
+    internal sealed record ChatCompletionRequestPayload(
         [property: JsonPropertyName("model")] string Model,
         [property: JsonPropertyName("messages")] IReadOnlyList<ChatMessagePayload> Messages,
         [property: JsonPropertyName("tools")] IReadOnlyList<ToolDefinitionPayload>? Tools,
@@ -327,35 +329,35 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         [property: JsonPropertyName("stream")] bool Stream,
         [property: JsonPropertyName("reasoning_effort")] string? ReasoningEffort);
 
-    private sealed record ChatMessagePayload(
+    internal sealed record ChatMessagePayload(
         [property: JsonPropertyName("role")] string Role,
         [property: JsonPropertyName("content")] object? Content,
         [property: JsonPropertyName("tool_calls")] IReadOnlyList<ToolCallPayload>? ToolCalls,
         [property: JsonPropertyName("tool_call_id")] string? ToolCallId);
 
-    private sealed record MessageContentPartPayload(
+    internal sealed record MessageContentPartPayload(
         [property: JsonPropertyName("type")] string Type,
         [property: JsonPropertyName("text")] string? Text,
         [property: JsonPropertyName("image_url")] ImageUrlPayload? ImageUrl);
 
-    private sealed record ImageUrlPayload(
+    internal sealed record ImageUrlPayload(
         [property: JsonPropertyName("url")] string Url);
 
-    private sealed record ToolDefinitionPayload(
+    internal sealed record ToolDefinitionPayload(
         [property: JsonPropertyName("type")] string Type,
         [property: JsonPropertyName("function")] ToolFunctionPayload Function);
 
-    private sealed record ToolFunctionPayload(
+    internal sealed record ToolFunctionPayload(
         [property: JsonPropertyName("name")] string Name,
         [property: JsonPropertyName("description")] string Description,
         [property: JsonPropertyName("parameters")] JsonElement Parameters);
 
-    private sealed record ToolCallPayload(
+    internal sealed record ToolCallPayload(
         [property: JsonPropertyName("id")] string Id,
         [property: JsonPropertyName("type")] string Type,
         [property: JsonPropertyName("function")] ToolCallFunctionPayload Function);
 
-    private sealed record ToolCallFunctionPayload(
+    internal sealed record ToolCallFunctionPayload(
         [property: JsonPropertyName("name")] string Name,
         [property: JsonPropertyName("arguments")] string Arguments);
 }

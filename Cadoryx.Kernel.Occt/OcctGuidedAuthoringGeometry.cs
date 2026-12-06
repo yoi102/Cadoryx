@@ -50,9 +50,11 @@ public sealed partial class OcctGeometryKernel
             throw CadMessage.Failure("Kernel.GuidedCurveApproximationBound","Guided curve preparation did not meet its declared approximation bound.");
         var wire=prepared.RequireShape();RequireClear(wire,token);
         recorder?.Record(GuidedModelingOperation.CurvePreparation,scope,channel,station,[source],wire,prepared.Diagnostics,GuidedCurveTolerance,64,11,
-            nativeOptions:new{Tolerance=GuidedCurveTolerance,MaximumSegments=64,MaximumDegree=11});
+            nativeOptions:new GuidedCurveOptions(GuidedCurveTolerance,64,11));
         return CopyAuthoringShape(wire);
     }
+    /// <summary>The native options of a guided curve preparation as its stage records them.</summary>
+    internal sealed record GuidedCurveOptions(double Tolerance,int MaximumSegments,int MaximumDegree);
     private static double AuthoringMeasure(Shape shape,MassPropertyKind property)
     {
         var parts=shape.GetSubShapes(property==MassPropertyKind.Area?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
