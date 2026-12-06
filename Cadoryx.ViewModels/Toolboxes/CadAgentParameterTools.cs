@@ -3,6 +3,7 @@ using Cadoryx.AI.Contracts;
 using Cadoryx.CommandLine;
 using Cadoryx.Db;
 using Cadoryx.Editor;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -45,7 +46,7 @@ internal static class CadAgentParameterTools
         catch (Exception error) when (error is JsonException or ArgumentException or InvalidOperationException or
             CadValidationException or KeyNotFoundException or StaleDocumentException)
         {
-            return JsonSerializer.Serialize(new { success = false, message = error.Message });
+            return CadAgentJson.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain);
         }
     }
 
@@ -94,28 +95,28 @@ internal static class CadAgentParameterTools
     {
         object Ref(string name) => new Dictionary<string,object>{["$ref"]="#/$defs/"+name};
         object GuidField() => Ref("id");
-        object Text(int max) => new { type = "string", minLength = 1, maxLength = max };
+        object Text(int max) => new TextSchema(type:"string", minLength:1, maxLength:max);
         object EnumField(params string[] values) => new Dictionary<string, object> { ["type"] = "string", ["enum"] = values };
         // Declare field types once; branches retain each kind's exact companion fields.
-        object target = new
-        {
-            type = "object",
-            properties = new { kind = EnumField("Feature", "Datum", "AssemblyPattern", "SketchConstraint", "ExactSketchCurve", "SketchRegion"),
-                owner = GuidField(), property = Text(64), constraint = GuidField(), curve = GuidField(),
-                index = new { type = "integer", minimum = 0, maximum = 100000 } },
-            required = new[] { "kind", "owner", "property" }, additionalProperties = false,
-            oneOf = new object[]
+        object target = new ParameterTargetSchema
+(
+            type:"object",
+            properties:new ParameterTargetProperties(kind:EnumField("Feature", "Datum", "AssemblyPattern", "SketchConstraint", "ExactSketchCurve", "SketchRegion"),
+                owner:GuidField(), property:Text(64), constraint:GuidField(), curve:GuidField(),
+                index:new RangeSchema(type:"integer", minimum:0, maximum:100000)),
+            required:new[] { "kind", "owner", "property" }, additionalProperties:false,
+            oneOf:new object[]
             {
-                new { properties = new { kind = EnumField("Feature", "Datum", "AssemblyPattern"), property = new { type = "string" }, constraint = false, curve = false, index = false } },
-                new { properties = new { kind = new { @const = "SketchConstraint" }, property = new { type = "string" }, curve = false, index = false }, required = new[] { "constraint" } },
-                new { properties = new { kind = new { @const = "ExactSketchCurve" }, property = new { type = "string" }, constraint = false }, required = new[] { "curve" } },
-                new { properties = new { kind = new { @const = "SketchRegion" }, property = new { @const = "Distance" }, constraint = false, index = false }, required = new[] { "curve" } }
+                new OwnerTargetVariant(properties:new OwnerTargetProperties(kind:EnumField("Feature", "Datum", "AssemblyPattern"), property:new TypeOnlySchema(type:"string"), constraint:false, curve:false, index:false)),
+                new ConstraintTargetVariant(properties:new ConstraintTargetProperties(kind:new ConstSchema(@const:"SketchConstraint"), property:new TypeOnlySchema(type:"string"), curve:false, index:false), required:new[] { "constraint" }),
+                new CurveTargetVariant(properties:new CurveTargetProperties(kind:new ConstSchema(@const:"ExactSketchCurve"), property:new TypeOnlySchema(type:"string"), constraint:false), required:new[] { "curve" }),
+                new RegionTargetVariant(properties:new RegionTargetProperties(kind:new ConstSchema(@const:"SketchRegion"), property:new ConstSchema(@const:"Distance"), constraint:false, index:false), required:new[] { "curve" })
             }
-        };
+);
         var actions = new[] { "set_expression", "set_reference", "delete", "bind", "unbind", "recompute" };
         var shapes = actions.Select(action =>
         {
-            var properties = new Dictionary<string, object> { ["action"] = new { @const = action }, ["documentId"] = new{}, ["stateId"] = new{} };
+            var properties = new Dictionary<string, object> { ["action"] = new ConstSchema(@const:action), ["documentId"] = new EmptyObject(), ["stateId"] = new EmptyObject() };
             var required = new List<string> { "action" };
             if (action is "set_expression" or "set_reference")
             {
@@ -126,9 +127,19 @@ internal static class CadAgentParameterTools
             }
             if (action is "delete" or "unbind") { properties["id"] = GuidField(); required.Add("id"); }
             if (action == "bind") { properties["parameterId"] = GuidField(); properties["target"] = Ref("target"); required.AddRange(["parameterId", "target"]); }
-            return (object)new { type = "object", properties, required, additionalProperties = false };
+            return (object)new ObjectListSchema(type:"object", properties:properties, required:required, additionalProperties:false);
         }).ToArray();
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new{documentId=GuidField(),stateId=GuidField()},["required"]=new[]{"documentId","stateId"},["oneOf"]=shapes,
-            ["$defs"]=new Dictionary<string,object>{["id"]=new{type="string",format="uuid",minLength=36,maxLength=36},["target"]=target}});
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new DocumentStateProperties(documentId:GuidField(),stateId:GuidField()),["required"]=new[]{"documentId","stateId"},["oneOf"]=shapes,
+            ["$defs"]=new Dictionary<string,object>{["id"]=new UuidSchema(type:"string",format:"uuid",minLength:36,maxLength:36),["target"]=target}},CadAgentJson.Plain);
     }
+    internal sealed record ParameterTargetSchema(string type,ParameterTargetProperties properties,string[] required,bool additionalProperties,object[] oneOf);
+    internal sealed record ParameterTargetProperties(object kind,object owner,object property,object constraint,object curve,RangeSchema index);
+    internal sealed record OwnerTargetVariant(OwnerTargetProperties properties);
+    internal sealed record OwnerTargetProperties(object kind,TypeOnlySchema property,bool constraint,bool curve,bool index);
+    internal sealed record ConstraintTargetVariant(ConstraintTargetProperties properties,string[] required);
+    internal sealed record ConstraintTargetProperties(ConstSchema kind,TypeOnlySchema property,bool curve,bool index);
+    internal sealed record CurveTargetVariant(CurveTargetProperties properties,string[] required);
+    internal sealed record CurveTargetProperties(ConstSchema kind,TypeOnlySchema property,bool constraint);
+    internal sealed record RegionTargetVariant(RegionTargetProperties properties,string[] required);
+    internal sealed record RegionTargetProperties(ConstSchema kind,ConstSchema property,bool constraint,bool index);
 }

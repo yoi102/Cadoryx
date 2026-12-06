@@ -8,6 +8,7 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Sketching;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -56,7 +57,7 @@ internal static class CadSketchRelationAuthoring
         if(changed)await document.Session.ExecuteAsync(new UpsertSketchCommand(sketch with{Constraints=constraints},
             new ManagedSketchConstraintSolver(document.GeometryKernel as IExactSketchExpressionRegions,document.GeometryKernel as ISketchExpressionRegionVerifier)),token,expected);
         var after=document.Session.Snapshot;var current=after.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new{success=true,action,changed,id=sketch.Id.ToString(),constraintId=resultId.ToString(),revision=current.Revision,
-            documentId=after.Id.ToString(),stateId=after.StateId.ToString()});
+        return CadAgentJson.Serialize(new SketchConstraintReply(success:true,action:action,changed:changed,id:sketch.Id.ToString(),constraintId:resultId.ToString(),revision:current.Revision,
+            documentId:after.Id.ToString(),stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 }

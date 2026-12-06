@@ -37,12 +37,12 @@ internal static partial class CadModelAuthoring
         var bodyIds=after.Bodies.Keys.Except(before.Bodies.Keys).OrderBy(id=>id.Value).Select(id=>id.ToString()).ToArray();
         var id=action=="create"?features.SingleOrDefault():new FeatureId(RequiredGuid(args,"id"));
         var feature=after.Features.GetValueOrDefault(id);
-        return JsonSerializer.Serialize(new{success=true,action,changed,id=feature?.Id.ToString(),revision=feature?.Result.Revision.ToString(),
-            documentId=after.Id.ToString(),stateId=after.StateId.ToString(),createdFeatureIds=features.Select(f=>f.ToString()).ToArray(),
-            createdBodyIds=bodyIds,createdPartIds=after.Definitions.Keys.Except(before.Definitions.Keys).Select(p=>p.ToString()).ToArray(),
-            createdCopyIds=CopyIds(feature?.Recipe).Except(action=="create"?[]:CopyIds(before.Features[id].Recipe)).ToArray(),
-            createdChannelIds=ChannelIds(feature?.Recipe).Except(action=="create"?[]:ChannelIds(before.Features[id].Recipe)).ToArray(),
-            createdProgramIds=ProgramIds(feature?.Recipe).Except(action=="create"?[]:ProgramIds(before.Features[id].Recipe)).ToArray()},CadAuthoringInspection.JsonOptions);
+        return CadAgentJson.Serialize(new ModelReply(success:true,action:action,changed:changed,id:feature?.Id.ToString(),revision:feature?.Result.Revision.ToString(),
+            documentId:after.Id.ToString(),stateId:after.StateId.ToString(),createdFeatureIds:features.Select(f=>f.ToString()).ToArray(),
+            createdBodyIds:bodyIds,createdPartIds:after.Definitions.Keys.Except(before.Definitions.Keys).Select(p=>p.ToString()).ToArray(),
+            createdCopyIds:CopyIds(feature?.Recipe).Except(action=="create"?[]:CopyIds(before.Features[id].Recipe)).ToArray(),
+            createdChannelIds:ChannelIds(feature?.Recipe).Except(action=="create"?[]:ChannelIds(before.Features[id].Recipe)).ToArray(),
+            createdProgramIds:ProgramIds(feature?.Recipe).Except(action=="create"?[]:ProgramIds(before.Features[id].Recipe)).ToArray()),CadAuthoringInspection.JsonOptions);
     }
     private static async Task<string> InspectCopyHistoryAsync(CadDocumentViewModel document,DocumentCommandExpectation expected,JsonElement args,CancellationToken token)
     {
@@ -59,12 +59,12 @@ internal static partial class CadModelAuthoring
         var result=await resolver.TraceCopyAsync(snapshot,source,target.Id,repetition,copyId,document.Session.Assets,token);
         token.ThrowIfCancellationRequested();expected.Validate(document.Session.Snapshot);
         if(document.IsDetached||document.IsClosingRequested||document.Session.IsClosing)throw new InvalidOperationException("Document closed during copy inspection.");
-        return JsonSerializer.Serialize(new{success=true,action="inspect_copy_history",changed=false,documentId=snapshot.Id.ToString(),stateId=snapshot.StateId.ToString(),
-            id=target.Id.ToString(),revision=target.Result.Revision.ToString(),repetitionId=repetition.ToString(),copyId,source=CadDatumJson.Selection(source),
-            status=result.Status.ToString(),result.CandidateCount,result.Diagnostic,result.PathLength,result.CompletedSteps,stoppedAt=result.StoppedAt?.ToString(),
-            target=result.Target is {} located?new{revision=located.Revision.ToString(),asset=located.Asset.ToString(),index=located.FullTopologyIndex,kind=located.Kind.ToString(),located.AdapterVersion}:null,
-            selection=result.VerifiedSelection is {} selection?CadDatumJson.Selection(selection):null,
-            contract="Explicit copy choice plus replayed native path. Splits, shared targets, deleted/unmapped slots and multiple document paths stop; no model edit or automatic rebinding."},CadAuthoringInspection.JsonOptions);
+        return CadAgentJson.Serialize(new CopyHistoryReply(success:true,action:"inspect_copy_history",changed:false,documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
+            id:target.Id.ToString(),revision:target.Result.Revision.ToString(),repetitionId:repetition.ToString(),copyId:copyId,source:CadDatumJson.Selection(source),
+            status:result.Status.ToString(),CandidateCount:result.CandidateCount,Diagnostic:result.Diagnostic,PathLength:result.PathLength,CompletedSteps:result.CompletedSteps,stoppedAt:result.StoppedAt?.ToString(),
+            target:result.Target is {} located?new CopyHistoryTarget(revision:located.Revision.ToString(),asset:located.Asset.ToString(),index:located.FullTopologyIndex,kind:located.Kind.ToString(),AdapterVersion:located.AdapterVersion):null,
+            selection:result.VerifiedSelection is {} selection?CadDatumJson.Selection(selection):null,
+            contract:"Explicit copy choice plus replayed native path. Splits, shared targets, deleted/unmapped slots and multiple document paths stop; no model edit or automatic rebinding."),CadAuthoringInspection.JsonOptions);
     }
     private sealed class ModelCommand(JsonElement args,string action,JsonElement? author):ICadDocumentCommand
     {
@@ -367,4 +367,7 @@ internal static partial class CadModelAuthoring
         };
         return options.IsDefault?null:options;
     }
+    internal sealed record ModelReply(bool success,string action,bool changed,string? id,string? revision,string documentId,string stateId,string[] createdFeatureIds,string[] createdBodyIds,string[] createdPartIds,Guid[] createdCopyIds,Guid[] createdChannelIds,Guid[] createdProgramIds);
+    internal sealed record CopyHistoryReply(bool success,string action,bool changed,string documentId,string stateId,string id,string revision,string repetitionId,Guid copyId,object source,string status,int CandidateCount,string Diagnostic,int PathLength,int CompletedSteps,string? stoppedAt,CopyHistoryTarget? target,object? selection,string contract);
+    internal sealed record CopyHistoryTarget(string revision,string asset,int index,string kind,string AdapterVersion);
 }

@@ -13,13 +13,14 @@ using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.Commands.History;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
 /// <summary>Small, identity-bound surface for structured CAD agent calls.</summary>
 internal static class CadAgentDocumentTools
 {
-    private static readonly JsonSerializerOptions InspectJsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions InspectJsonOptions = CadJsonMetadata.Choose(() => new(JsonSerializerDefaults.Web), () => CadAgentWebJsonContext.Default.Options);
 
     public static async Task<string> ExecuteAsync(AiToolCall call, CadDocumentViewModel? document,
         CancellationToken cancellationToken)
@@ -42,7 +43,7 @@ internal static class CadAgentDocumentTools
         catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException or
             CadValidationException or KeyNotFoundException or SketchSolveException or StaleDocumentException)
         {
-            return JsonSerializer.Serialize(new { success = false, message = e.Message });
+            return CadAgentJson.Serialize(new MessageReply(success:false, message:e.Message),CadAgentJson.Plain);
         }
     }
 
@@ -56,13 +57,13 @@ internal static class CadAgentDocumentTools
         try { path = ExactPath(args, "path", snapshot); }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
         {
-            return JsonSerializer.Serialize(new { success = false, rejection = "invalid_selection_path", message = error.Message,
-                requestNote = "Display names and tree labels are not occurrence paths. Read occurrences for the exact document-rooted path and bodies for bodyId/revision, then choose the requested target. Do not create or edit geometry to recover a selection. No path, target or identity was supplied automatically; selection and author state are unchanged.",
-                readRequests = new[] {
-                    new { tool = "cad_inspect", arguments = new { area = "occurrences", offset = 0, limit = 50 } },
-                    new { tool = "cad_inspect", arguments = new { area = "bodies", offset = 0, limit = 50 } } },
-                occurrenceRequiredArguments = new[] { "documentId", "stateId", "path" },
-                bodyRequiredArguments = new[] { "documentId", "stateId", "path", "bodyId", "revision" } });
+            return CadAgentJson.Serialize(new SelectPathRejection(success:false, rejection:"invalid_selection_path", message:error.Message,
+                requestNote:"Display names and tree labels are not occurrence paths. Read occurrences for the exact document-rooted path and bodies for bodyId/revision, then choose the requested target. Do not create or edit geometry to recover a selection. No path, target or identity was supplied automatically; selection and author state are unchanged.",
+                readRequests:new[] {
+                    new ReadRequest(tool:"cad_inspect", arguments:new InspectArguments(area:"occurrences", offset:0, limit:50)),
+                    new ReadRequest(tool:"cad_inspect", arguments:new InspectArguments(area:"bodies", offset:0, limit:50)) },
+                occurrenceRequiredArguments:new[] { "documentId", "stateId", "path" },
+                bodyRequiredArguments:new[] { "documentId", "stateId", "path", "bodyId", "revision" }),CadAgentJson.Plain);
         }
         var occurrence = snapshot.EnumerateOccurrences().Single(x => x.Path.Equals(path));
         var bodyId = OptionalGuid(args, "bodyId");
@@ -71,8 +72,8 @@ internal static class CadAgentDocumentTools
             if (args.TryGetProperty("revision", out _))
                 throw new ArgumentException("A geometry revision requires a bodyId.");
             document.Selection.SelectOccurrence(path);
-            return JsonSerializer.Serialize(new { success = true, documentId = snapshot.Id.ToString(),
-                stateId = snapshot.StateId.ToString(), path = path.ToString(), bodyId = (string?)null });
+            return CadAgentJson.Serialize(new SelectedOccurrenceReply(success:true, documentId:snapshot.Id.ToString(),
+                stateId:snapshot.StateId.ToString(), path:path.ToString(), bodyId:(string?)null),CadAgentJson.Plain);
         }
 
         var selected = new BodyId(bodyId.Value);
@@ -81,9 +82,9 @@ internal static class CadAgentDocumentTools
             body.PartId != occurrence.DefinitionId || body.Geometry.Revision != revision)
             throw new InvalidOperationException("Body, instance path or geometry revision changed. Inspect again.");
         document.Selection.Replace([new SelectionTarget(path, selected, revision)]);
-        return JsonSerializer.Serialize(new { success = true, documentId = snapshot.Id.ToString(),
-            stateId = snapshot.StateId.ToString(), path = path.ToString(),
-            bodyId = selected.ToString(), revision = revision.ToString() });
+        return CadAgentJson.Serialize(new SelectedBodyReply(success:true, documentId:snapshot.Id.ToString(),
+            stateId:snapshot.StateId.ToString(), path:path.ToString(),
+            bodyId:selected.ToString(), revision:revision.ToString()),CadAgentJson.Plain);
     }
 
     private static string Inspect(JsonElement args, CadDocumentViewModel document, CancellationToken cancellationToken)
@@ -117,92 +118,92 @@ internal static class CadAgentDocumentTools
             throw new ArgumentException("id selects a drawing sheet, not documentId. Query cad_inspect with area=drawings and no id; copy items[].id as sheetId.");
         object result = area switch
         {
-            "document" => Page(snapshot, area, new[] { new
-            {
-                rootAssemblyId = snapshot.RootAssemblyId.ToString(),
-                displayUnit = snapshot.Settings.DisplayUnit.ToString(),
-                grid = new { snapshot.Settings.Grid.Visible, snapshot.Settings.Grid.SpacingMm,
-                    snapshot.Settings.Grid.Snap },
-                workPlane = snapshot.Settings.WorkPlane.Kind.ToString(),
-                counts = new { parts = snapshot.Definitions.Values.OfType<PartDefinition>().Count(),
-                    bodies = snapshot.Bodies.Count, features = snapshot.Features.Count,
-                    sketches = snapshot.Sketches.Count, layers = snapshot.Layers.Count,
-                    materials = snapshot.Materials.Count, drawings = snapshot.DrawingSheets.Count,
-                    assemblyConstraints = snapshot.AssemblyConstraints.Count }
-            } }, offset, limit),
+            "document" => Page(snapshot, area, new[] { new DocumentItem
+(
+                rootAssemblyId:snapshot.RootAssemblyId.ToString(),
+                displayUnit:snapshot.Settings.DisplayUnit.ToString(),
+                grid:new GridItem(Visible:snapshot.Settings.Grid.Visible, SpacingMm:snapshot.Settings.Grid.SpacingMm,
+                    Snap:snapshot.Settings.Grid.Snap),
+                workPlane:snapshot.Settings.WorkPlane.Kind.ToString(),
+                counts:new DocumentCounts(parts:snapshot.Definitions.Values.OfType<PartDefinition>().Count(),
+                    bodies:snapshot.Bodies.Count, features:snapshot.Features.Count,
+                    sketches:snapshot.Sketches.Count, layers:snapshot.Layers.Count,
+                    materials:snapshot.Materials.Count, drawings:snapshot.DrawingSheets.Count,
+                    assemblyConstraints:snapshot.AssemblyConstraints.Count)
+) }, offset, limit),
             "parts" => Page(snapshot, area, snapshot.Definitions.Values.OfType<PartDefinition>()
                 .Where(x => id is null || x.Id.Value == id)
                 .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-                .Select(x => new { id = x.Id.ToString(), x.Name, bodies = x.Bodies.Length,
-                    features = x.Features.Length, external = snapshot.ExternalParts.ContainsKey(x.Id) }), offset, limit),
+                .Select(x => new PartItem(id:x.Id.ToString(), Name:x.Name, bodies:x.Bodies.Length,
+                    features:x.Features.Length, external:snapshot.ExternalParts.ContainsKey(x.Id))), offset, limit),
             "bodies" => Page(snapshot, area, snapshot.Bodies.Values
                 .Where(x => (id is null || x.Id.Value == id) && (partId is null || x.PartId.Value == partId))
                 .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-                .Select(x => new { id = x.Id.ToString(), x.Name, partId = x.PartId.ToString(),
-                    featureId = x.Producer?.ToString(), kind = x.Geometry.Kind.ToString(),
-                    revision = x.Geometry.Revision.ToString(), x.Geometry.VolumeMm3,
-                    bounds = x.Geometry.Bounds, layerId = x.LayerId.ToString(),
-                    materialId = x.MaterialId?.ToString(), x.IsVisible }), offset, limit),
+                .Select(x => new BodyItem(id:x.Id.ToString(), Name:x.Name, partId:x.PartId.ToString(),
+                    featureId:x.Producer?.ToString(), kind:x.Geometry.Kind.ToString(),
+                    revision:x.Geometry.Revision.ToString(), VolumeMm3:x.Geometry.VolumeMm3,
+                    bounds:x.Geometry.Bounds, layerId:x.LayerId.ToString(),
+                    materialId:x.MaterialId?.ToString(), IsVisible:x.IsVisible)), offset, limit),
             "features" => Page(snapshot, area, snapshot.Features.Values
                 .Where(x => (id is null || x.Id.Value == id) && (partId is null || x.PartId.Value == partId))
                 .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-                .Select(x => new { id = x.Id.ToString(), x.Name, partId = x.PartId.ToString(),
-                    recipe = x.Recipe.GetType().Name, outputBodyId = x.OutputBodyId.ToString(),
-                    inputs = x.Inputs.Select(input => input.ToString()).ToArray(),
-                    x.IsStale, x.IsSuppressed }), offset, limit),
+                .Select(x => new FeatureItem(id:x.Id.ToString(), Name:x.Name, partId:x.PartId.ToString(),
+                    recipe:x.Recipe.GetType().Name, outputBodyId:x.OutputBodyId.ToString(),
+                    inputs:x.Inputs.Select(input => input.ToString()).ToArray(),
+                    IsStale:x.IsStale, IsSuppressed:x.IsSuppressed)), offset, limit),
             "layers" => Page(snapshot, area, snapshot.Layers.Values
                 .Where(x => id is null || x.Id.Value == id)
                 .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-                .Select(x => new { id = x.Id.ToString(), x.Name, x.Argb, x.IsVisible, x.IsLocked }),
+                .Select(x => new LayerItem(id:x.Id.ToString(), Name:x.Name, Argb:x.Argb, IsVisible:x.IsVisible, IsLocked:x.IsLocked)),
                 offset, limit),
             "materials" => Page(snapshot, area, snapshot.Materials.Values
                 .Where(x => id is null || x.Id.Value == id)
                 .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-                .Select(x => new { id = x.Id.ToString(), x.Name, x.DensityKgPerMm3, appearance = x.Appearance }), offset, limit),
+                .Select(x => new MaterialItem(id:x.Id.ToString(), Name:x.Name, DensityKgPerMm3:x.DensityKgPerMm3, appearance:x.Appearance)), offset, limit),
             "selection" => Page(snapshot, area, document.Selection.Items
                 .Where(x => id is null || x.BodyId.Value == id)
-                .Select(x => new { path = x.Path.ToString(), bodyId = x.BodyId.ToString(),
-                    revision = x.GeometryRevision.ToString(),
-                    name = snapshot.Bodies.TryGetValue(x.BodyId, out var body) ? body.Name : null,
-                    current = snapshot.Bodies.TryGetValue(x.BodyId, out var current) &&
-                        current.Geometry.Revision == x.GeometryRevision })
+                .Select(x => new SelectionItem(path:x.Path.ToString(), bodyId:x.BodyId.ToString(),
+                    revision:x.GeometryRevision.ToString(),
+                    name:snapshot.Bodies.TryGetValue(x.BodyId, out var body) ? body.Name : null,
+                    current:snapshot.Bodies.TryGetValue(x.BodyId, out var current) &&
+                        current.Geometry.Revision == x.GeometryRevision))
                 .Cast<object>().Concat(document.Selection.Items.IsEmpty && document.Selection.Occurrence is { } path
-                    ? new object[] { new { path = path.ToString(), bodyId = (string?)null,
-                        revision = (string?)null, name = (string?)null,
-                        current = snapshot.EnumerateOccurrences().Any(x => x.Path.Equals(path)) } }
+                    ? new object[] { new SelectionItem(path:path.ToString(), bodyId:(string?)null,
+                        revision:(string?)null, name:(string?)null,
+                        current:snapshot.EnumerateOccurrences().Any(x => x.Path.Equals(path))) }
                     : []), offset, limit),
             "sketches" => Page(snapshot, area, snapshot.Sketches.Values
                 .Where(x => (id is null || x.Id.Value == id) &&
                     (partId is null || x.PartId.Value == partId))
                 .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-                .Select(x => new { id = x.Id.ToString(), x.Name, partId = x.PartId.ToString(),
-                    revision = x.Revision.ToString("D"), points = x.Points.Length, lines = x.Lines.Length,
-                    circles = x.Circles.Length, arcs = x.Arcs.Length, beziers = x.Beziers.Length,
-                    splines = x.Splines.Length, constraints = x.Constraints.Length }), offset, limit),
+                .Select(x => new SketchItem(id:x.Id.ToString(), Name:x.Name, partId:x.PartId.ToString(),
+                    revision:x.Revision.ToString("D"), points:x.Points.Length, lines:x.Lines.Length,
+                    circles:x.Circles.Length, arcs:x.Arcs.Length, beziers:x.Beziers.Length,
+                    splines:x.Splines.Length, constraints:x.Constraints.Length)), offset, limit),
             "occurrences" => Page(snapshot, area, snapshot.EnumerateOccurrences()
                 .Where(x => id is null || x.Path.Slots.Contains(new ComponentSlotId(id.Value)))
-                .Select(x => new { path = x.Path.ToString(), x.Name,
-                    definitionId = x.DefinitionId.ToString(), x.IsVisible,
-                    translation = x.WorldTransform.Translation }), offset, limit),
+                .Select(x => new OccurrenceItem(path:x.Path.ToString(), Name:x.Name,
+                    definitionId:x.DefinitionId.ToString(), IsVisible:x.IsVisible,
+                    translation:x.WorldTransform.Translation)), offset, limit),
             "assembly" => InspectAssembly(snapshot, id, offset, limit),
             "drawings" => Page(snapshot, area, snapshot.DrawingSheets.Values
                 .Where(x => id is null || x.Id == id)
                 .OrderBy(x => x.Name).ThenBy(x => x.Id)
-                .Select(x => new { id = x.Id.ToString("D"), x.Name, x.WidthMm, x.HeightMm,
-                    unit = x.Unit.ToString(), viewTotal = x.Views.Length,
-                    dimensionTotal = x.Dimensions.Length,
-                    views = x.Views.Take(128).Select(v => new
-                    { id = v.Id.ToString("D"), v.Name, kind = v.Kind.ToString(), v.Scale,
-                        center = new { v.CenterMm.X, v.CenterMm.Y }, v.StaleReason,
-                        sourceCount = v.Sources.Length }).ToArray(),
-                    dimensions = x.Dimensions.Take(50).Select(d => new
-                    { id = d.Id.ToString("D"), viewId = d.ViewId.ToString("D"),
-                        kind = d.Kind.ToString(), d.Value, d.StaleReason }).ToArray() }), offset, limit),
+                .Select(x => new DrawingItem(id:x.Id.ToString("D"), Name:x.Name, WidthMm:x.WidthMm, HeightMm:x.HeightMm,
+                    unit:x.Unit.ToString(), viewTotal:x.Views.Length,
+                    dimensionTotal:x.Dimensions.Length,
+                    views:x.Views.Take(128).Select(v => new DrawingViewSummary
+(id:v.Id.ToString("D"), Name:v.Name, kind:v.Kind.ToString(), Scale:v.Scale,
+                        center:new SheetPoint(X:v.CenterMm.X, Y:v.CenterMm.Y), StaleReason:v.StaleReason,
+                        sourceCount:v.Sources.Length)).ToArray(),
+                    dimensions:x.Dimensions.Take(50).Select(d => new DrawingDimensionSummary
+(id:d.Id.ToString("D"), viewId:d.ViewId.ToString("D"),
+                        kind:d.Kind.ToString(), Value:d.Value, StaleReason:d.StaleReason)).ToArray())), offset, limit),
             "drawing_views" or "drawing_dimensions" => InspectDrawingItems(snapshot, args, area,
                 id, offset, limit),
             _ => throw new ArgumentException("Unknown inspection area.")
         };
-        return CadInspectionDocumentIdentityFeedback.Read(snapshot, area, id, partId, offset, limit) ?? JsonSerializer.Serialize(result, InspectJsonOptions);
+        return CadInspectionDocumentIdentityFeedback.Read(snapshot, area, id, partId, offset, limit) ?? CadAgentJson.Serialize(result, InspectJsonOptions);
     }
 
     private static object InspectDrawingItems(DocumentSnapshot snapshot, JsonElement args, string area,
@@ -223,73 +224,74 @@ internal static class CadAgentDocumentTools
             return Page(snapshot, area, sheet.Views
                 .Where(view => id is null || view.Id == id)
                 .OrderBy(view => view.Name).ThenBy(view => view.Id)
-                .Select(view => new
-                {
-                    sheetId = sheetId.ToString("D"), id = view.Id.ToString("D"), view.Name,
-                    kind = view.Kind.ToString(), parentView = view.ParentView?.ToString("D"),
-                    view.Scale, center = new { view.CenterMm.X, view.CenterMm.Y },
-                    view.StaleReason, sourceCount = view.Sources.Length,
-                    sources = view.Sources.Select(source => new
-                    {
-                        path = source.Path.ToString(), bodyId = source.Body.ToString(),
-                        featureId = source.Feature?.ToString(), revision = source.Revision.ToString(),
-                        asset = source.Asset.Sha256
-                    }).ToArray()
-                }), offset, limit);
+                .Select(view => new DrawingViewItem
+(
+                    sheetId:sheetId.ToString("D"), id:view.Id.ToString("D"), Name:view.Name,
+                    kind:view.Kind.ToString(), parentView:view.ParentView?.ToString("D"),
+                    Scale:view.Scale, center:new SheetPoint(X:view.CenterMm.X, Y:view.CenterMm.Y),
+                    StaleReason:view.StaleReason, sourceCount:view.Sources.Length,
+                    sources:view.Sources.Select(source => new DrawingSourceItem
+(
+                        path:source.Path.ToString(), bodyId:source.Body.ToString(),
+                        featureId:source.Feature?.ToString(), revision:source.Revision.ToString(),
+                        asset:source.Asset.Sha256
+)).ToArray()
+)), offset, limit);
 
         return Page(snapshot, area, sheet.Dimensions
             .Where(dimension => id is null || dimension.Id == id)
             .OrderBy(dimension => dimension.Id)
-            .Select(dimension => new
-            {
-                sheetId = sheetId.ToString("D"), id = dimension.Id.ToString("D"),
-                viewId = dimension.ViewId.ToString("D"), kind = dimension.Kind.ToString(),
-                dimension.Value, dimension.UpperTolerance, dimension.LowerTolerance,
-                dimension.StaleReason, first = DatumIdentity(dimension.First),
-                second = dimension.Second is { } second ? DatumIdentity(second) : null
-            }), offset, limit);
+            .Select(dimension => new DrawingDimensionItem
+(
+                sheetId:sheetId.ToString("D"), id:dimension.Id.ToString("D"),
+                viewId:dimension.ViewId.ToString("D"), kind:dimension.Kind.ToString(),
+                Value:dimension.Value, UpperTolerance:dimension.UpperTolerance, LowerTolerance:dimension.LowerTolerance,
+                StaleReason:dimension.StaleReason, first:DatumIdentity(dimension.First),
+                second:dimension.Second is { } second ? DatumIdentity(second) : null
+)), offset, limit);
     }
 
-    private static object DatumIdentity(AssemblyDatumReference datum) => new
-    {
-        path = datum.Path.ToString(), definitionId = datum.DefinitionId.ToString(),
-        bodyId = datum.BodyId.ToString(), featureId = datum.FeatureId?.ToString(),
-        revision = datum.Revision.ToString(), asset = datum.Asset.Sha256,
-        datum.Fingerprint, datum.FullTopologyIndex, geometry = datum.Geometry.ToString()
-    };
+    private static object DatumIdentity(AssemblyDatumReference datum) => new DatumIdentityJson
+(
+        path:datum.Path.ToString(), definitionId:datum.DefinitionId.ToString(),
+        bodyId:datum.BodyId.ToString(), featureId:datum.FeatureId?.ToString(),
+        revision:datum.Revision.ToString(), asset:datum.Asset.Sha256,
+        Fingerprint:datum.Fingerprint, FullTopologyIndex:datum.FullTopologyIndex, geometry:datum.Geometry.ToString()
+);
 
-    private static object Page<T>(DocumentSnapshot snapshot, string area, IEnumerable<T> source,
+    // Items are written by their runtime types (sealed records), as the former typed arrays wrote them.
+    private static object Page(DocumentSnapshot snapshot, string area, IEnumerable<object> source,
         int offset, int limit)
     {
         var total = source.Count();
         var items = source.Skip(offset).Take(limit).ToArray();
-        return new { success = true, documentId = snapshot.Id.ToString(),
-            stateId = snapshot.StateId.ToString(), area, total, offset, limit,
-            hasMore = offset + items.Length < total, items };
+        return new InspectionPage(success:true, documentId:snapshot.Id.ToString(),
+            stateId:snapshot.StateId.ToString(), area:area, total:total, offset:offset, limit:limit,
+            hasMore:offset + items.Length < total, items:items);
     }
 
     private static object InspectAssembly(DocumentSnapshot snapshot, Guid? id, int offset, int limit)
     {
         var instances = snapshot.EnumerateOccurrences()
             .Where(x => id is null || x.Path.Slots.Contains(new ComponentSlotId(id.Value)))
-            .Select(x => new { path = x.Path.ToString(), x.Name,
-                definitionId = x.DefinitionId.ToString() });
+            .Select(x => new AssemblyInstanceItem(path:x.Path.ToString(), Name:x.Name,
+                definitionId:x.DefinitionId.ToString()));
         var constraints = snapshot.AssemblyConstraints.Values
             .Where(x => id is null || x.Id.Value == id)
             .OrderBy(x => x.Name).ThenBy(x => x.Id.Value)
-            .Select(x => new { id = x.Id.ToString(), x.Name, kind = x.Kind.ToString(),
-                x.IsEnabled, primaryPath = x.PrimaryPath.ToString(),
-                secondaryPath = x.SecondaryPath?.ToString(), x.TargetDistanceMm,
-                evaluation = x.Evaluate(snapshot).Status.ToString() });
+            .Select(x => new AssemblyConstraintItem(id:x.Id.ToString(), Name:x.Name, kind:x.Kind.ToString(),
+                IsEnabled:x.IsEnabled, primaryPath:x.PrimaryPath.ToString(),
+                secondaryPath:x.SecondaryPath?.ToString(), TargetDistanceMm:x.TargetDistanceMm,
+                evaluation:x.Evaluate(snapshot).Status.ToString()));
         var instanceTotal = instances.Count();
         var constraintTotal = constraints.Count();
-        return new { success = true, documentId = snapshot.Id.ToString(),
-            stateId = snapshot.StateId.ToString(), area = "assembly", offset, limit,
-            total = constraintTotal, instanceTotal,
-            hasMoreInstances = offset + limit < instanceTotal,
-            hasMoreConstraints = offset + limit < constraintTotal,
-            items = new { instances = instances.Skip(offset).Take(limit).ToArray(),
-                constraints = constraints.Skip(offset).Take(limit).ToArray() } };
+        return new AssemblyPage(success:true, documentId:snapshot.Id.ToString(),
+            stateId:snapshot.StateId.ToString(), area:"assembly", offset:offset, limit:limit,
+            total:constraintTotal, instanceTotal:instanceTotal,
+            hasMoreInstances:offset + limit < instanceTotal,
+            hasMoreConstraints:offset + limit < constraintTotal,
+            items:new AssemblyPageItems(instances:instances.Skip(offset).Take(limit).ToArray(),
+                constraints:constraints.Skip(offset).Take(limit).ToArray()));
     }
 
     private static async Task<string> EditAsync(JsonElement args, CadDocumentViewModel document,
@@ -422,14 +424,14 @@ internal static class CadAgentDocumentTools
                 try { path = ExactPath(args, "path", snapshot); }
                 catch (Exception error) when (error is ArgumentException or InvalidOperationException)
                 {
-                    return JsonSerializer.Serialize(new
-                    {
-                        success = false, action, rejection = "drawing_view_path_invalid",
-                        message = error.Message + " add_drawing_view requires a complete occurrences.items[].path, including the document and every instance slot; a document ID, leaf slot or empty string is not a source path. Read cad_inspect occurrences without an id filter and explicitly choose the intended source. For the cad_drawing create/type=view entry, first read its view contract and place author fields in authorJson.",
-                        sourceRead = new { toolName = "cad_inspect", arguments = new { area = "occurrences", offset = 0, limit = 8 } },
-                        contractRead = new { toolName = "cad_drawing", arguments = new { action = "contract", type = "view" } },
-                        nextStep = "Read the source list and current cad_status, then explicitly resubmit the intended view with the exact sheet and chosen source. These suggestions were not executed; no source or identity was inferred, supplied or repaired."
-                    });
+                    return CadAgentJson.Serialize(new EditRejection
+(
+                        success:false, action:action, rejection:"drawing_view_path_invalid",
+                        message:error.Message + " add_drawing_view requires a complete occurrences.items[].path, including the document and every instance slot; a document ID, leaf slot or empty string is not a source path. Read cad_inspect occurrences without an id filter and explicitly choose the intended source. For the cad_drawing create/type=view entry, first read its view contract and place author fields in authorJson.",
+                        sourceRead:new ToolRequest(toolName:"cad_inspect", arguments:new InspectArguments(area:"occurrences", offset:0, limit:8)),
+                        contractRead:new ContractToolRequest(toolName:"cad_drawing", arguments:new ContractArguments(action:"contract", type:"view")),
+                        nextStep:"Read the source list and current cad_status, then explicitly resubmit the intended view with the exact sheet and chosen source. These suggestions were not executed; no source or identity was inferred, supplied or repaired."
+),CadAgentJson.Plain);
                 }
                 var kindName = RequiredString(args, "kind");
                 if (!Enum.TryParse<DrawingViewKind>(kindName, false, out var kind) ||
@@ -459,16 +461,16 @@ internal static class CadAgentDocumentTools
         {
             var bodyId = after.Bodies.Keys.Except(snapshot.Bodies.Keys).Single();
             var body = after.Bodies[bodyId];
-            return JsonSerializer.Serialize(new { success = true, action, id = bodyId.ToString(),
-                bodyId = bodyId.ToString(), featureId = body.Producer?.ToString(),
-                partId = body.PartId.ToString(), documentId = after.Id.ToString(),
-                stateId = after.StateId.ToString() });
+            return CadAgentJson.Serialize(new EditedBodyReply(success:true, action:action, id:bodyId.ToString(),
+                bodyId:bodyId.ToString(), featureId:body.Producer?.ToString(),
+                partId:body.PartId.ToString(), documentId:after.Id.ToString(),
+                stateId:after.StateId.ToString()),CadAgentJson.Plain);
         }
         var resultId = createdId?.ToString("D") ??
             (args.TryGetProperty("id", out var inputId) && inputId.ValueKind == JsonValueKind.String
                 ? inputId.GetString() : null);
-        return JsonSerializer.Serialize(new { success = true, action, id = resultId,
-            documentId = after.Id.ToString(), stateId = after.StateId.ToString() });
+        return CadAgentJson.Serialize(new EditReply(success:true, action:action, id:resultId,
+            documentId:after.Id.ToString(), stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 
     private static string RequiredString(JsonElement args, string key, int maxLength = 256) =>
@@ -523,4 +525,35 @@ internal static class CadAgentDocumentTools
             throw new InvalidOperationException("Exact instance path is missing. Inspect again.");
         return path;
     }
+    internal sealed record SelectPathRejection(bool success,string rejection,string message,string requestNote,ReadRequest[] readRequests,string[] occurrenceRequiredArguments,string[] bodyRequiredArguments);
+    internal sealed record ReadRequest(string tool,InspectArguments arguments);
+    internal sealed record SelectedOccurrenceReply(bool success,string documentId,string stateId,string path,string? bodyId);
+    internal sealed record SelectedBodyReply(bool success,string documentId,string stateId,string path,string bodyId,string revision);
+    internal sealed record DocumentItem(string rootAssemblyId,string displayUnit,GridItem grid,string workPlane,DocumentCounts counts);
+    internal sealed record GridItem(bool Visible,double SpacingMm,bool Snap);
+    internal sealed record DocumentCounts(int parts,int bodies,int features,int sketches,int layers,int materials,int drawings,int assemblyConstraints);
+    internal sealed record PartItem(string id,string Name,int bodies,int features,bool external);
+    internal sealed record BodyItem(string id,string Name,string partId,string? featureId,string kind,string revision,double VolumeMm3,Bounds3d bounds,string layerId,string? materialId,bool IsVisible);
+    internal sealed record FeatureItem(string id,string Name,string partId,string recipe,string outputBodyId,string[] inputs,bool IsStale,bool IsSuppressed);
+    internal sealed record LayerItem(string id,string Name,uint Argb,bool IsVisible,bool IsLocked);
+    internal sealed record MaterialItem(string id,string Name,double DensityKgPerMm3,CadMaterialAppearance? appearance);
+    internal sealed record SelectionItem(string path,string? bodyId,string? revision,string? name,bool current);
+    internal sealed record SketchItem(string id,string Name,string partId,string revision,int points,int lines,int circles,int arcs,int beziers,int splines,int constraints);
+    internal sealed record OccurrenceItem(string path,string Name,string definitionId,bool IsVisible,Vector3d translation);
+    internal sealed record DrawingItem(string id,string Name,double WidthMm,double HeightMm,string unit,int viewTotal,int dimensionTotal,DrawingViewSummary[] views,DrawingDimensionSummary[] dimensions);
+    internal sealed record DrawingViewSummary(string id,string Name,string kind,double Scale,SheetPoint center,string? StaleReason,int sourceCount);
+    internal sealed record SheetPoint(double X,double Y);
+    internal sealed record DrawingDimensionSummary(string id,string viewId,string kind,double Value,string? StaleReason);
+    internal sealed record DrawingViewItem(string sheetId,string id,string Name,string kind,string? parentView,double Scale,SheetPoint center,string? StaleReason,int sourceCount,DrawingSourceItem[] sources);
+    internal sealed record DrawingDimensionItem(string sheetId,string id,string viewId,string kind,double Value,double UpperTolerance,double LowerTolerance,string? StaleReason,object first,object? second);
+    internal sealed record DatumIdentityJson(string path,string definitionId,string bodyId,string? featureId,string revision,string asset,string Fingerprint,int FullTopologyIndex,string geometry);
+    internal sealed record InspectionPage(bool success,string documentId,string stateId,string area,int total,int offset,int limit,bool hasMore,object[] items);
+    internal sealed record AssemblyInstanceItem(string path,string Name,string definitionId);
+    internal sealed record AssemblyConstraintItem(string id,string Name,string kind,bool IsEnabled,string primaryPath,string? secondaryPath,double TargetDistanceMm,string evaluation);
+    internal sealed record AssemblyPage(bool success,string documentId,string stateId,string area,int offset,int limit,int total,int instanceTotal,bool hasMoreInstances,bool hasMoreConstraints,AssemblyPageItems items);
+    internal sealed record AssemblyPageItems(AssemblyInstanceItem[] instances,AssemblyConstraintItem[] constraints);
+    internal sealed record EditRejection(bool success,string action,string rejection,string message,ToolRequest sourceRead,ContractToolRequest contractRead,string nextStep);
+    internal sealed record ContractToolRequest(string toolName,ContractArguments arguments);
+    internal sealed record EditedBodyReply(bool success,string action,string id,string bodyId,string? featureId,string partId,string documentId,string stateId);
+    internal sealed record EditReply(bool success,string action,string? id,string documentId,string stateId);
 }

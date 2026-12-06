@@ -6,6 +6,7 @@ using Cadoryx.Sketching;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -40,8 +41,8 @@ internal static class CadSketchCurvatureAuthoring
         bool changed=!sketch.Constraints.SequenceEqual(constraints);
         if(changed)await document.Session.ExecuteAsync(new UpsertSketchCommand(sketch with{Constraints=constraints},new ManagedSketchConstraintSolver()),token,expected);
         var after=document.Session.Snapshot;var current=after.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new{success=true,action,changed,id=sketch.Id.ToString(),constraintId=resultId.ToString(),revision=current.Revision,
-            documentId=after.Id.ToString(),stateId=after.StateId.ToString()});
+        return CadAgentJson.Serialize(new SketchConstraintReply(success:true,action:action,changed:changed,id:sketch.Id.ToString(),constraintId:resultId.ToString(),revision:current.Revision,
+            documentId:after.Id.ToString(),stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 
     internal static object? Inspect(CadSketch sketch,SketchConstraint constraint)
@@ -49,7 +50,8 @@ internal static class CadSketchCurvatureAuthoring
         if(constraint is not EndpointCurvatureConstraint c)return null;
         var a=SketchEndpointCurvature.Evaluate(sketch,c.A,c.Joint);var b=SketchEndpointCurvature.Evaluate(sketch,c.B,c.Joint);
         double tangentResidual=a.Tangent.X*b.Tangent.Y-a.Tangent.Y*b.Tangent.X,curvatureResidual=a.CurvaturePerMm+b.CurvaturePerMm;
-        return new{joint=c.Joint.ToString(),branch=c.Branch.ToString(),first=a.CurvaturePerMm,second=b.CurvaturePerMm,tangentResidual,curvatureResidual,
-            verified=c.IsEnabled&&Math.Abs(tangentResidual)<=1e-9&&a.Tangent.X*b.Tangent.X+a.Tangent.Y*b.Tangent.Y<0&&Math.Abs(curvatureResidual)<=1e-7};
+        return new CurvatureItem(joint:c.Joint.ToString(),branch:c.Branch.ToString(),first:a.CurvaturePerMm,second:b.CurvaturePerMm,tangentResidual:tangentResidual,curvatureResidual:curvatureResidual,
+            verified:c.IsEnabled&&Math.Abs(tangentResidual)<=1e-9&&a.Tangent.X*b.Tangent.X+a.Tangent.Y*b.Tangent.Y<0&&Math.Abs(curvatureResidual)<=1e-7);
     }
+    internal sealed record CurvatureItem(string joint,string branch,double first,double second,double tangentResidual,double curvatureResidual,bool verified);
 }

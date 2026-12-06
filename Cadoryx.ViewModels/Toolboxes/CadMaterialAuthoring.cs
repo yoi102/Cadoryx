@@ -2,6 +2,7 @@ using System.Text.Json;
 using Cadoryx.AI.Contracts;
 using Cadoryx.CommandLine;
 using Cadoryx.Editor;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -22,7 +23,7 @@ internal static class CadMaterialAuthoring
         }
         catch(OperationCanceledException){throw;}
         catch(Exception error) when(error is ArgumentException or FormatException or JsonException or InvalidOperationException or KeyNotFoundException or NotSupportedException)
-        {return JsonSerializer.Serialize(new{success=false,message=error.Message,nextRead=new{tool="cad_status",arguments=new{}}});}
+        {return CadAgentJson.Serialize(new MaterialFailureReply(success:false,message:error.Message,nextRead:new StatusReadRequest(tool:"cad_status",arguments:new EmptyObject())),CadAgentJson.Plain);}
     }
     internal static Task<string> ApplyAsync(CadDocumentViewModel document,DocumentCommandExpectation expected,JsonElement args,bool explicitIdentity,CancellationToken token)
     {
@@ -31,6 +32,8 @@ internal static class CadMaterialAuthoring
         if(CadMaterialAuthoringService.Action(args)!="inspect"&&document.IsReadOnly)throw new InvalidOperationException("The document cannot be edited.");
         return CadMaterialAuthoringService.ApplyAsync(document.Session,expected,args,explicitIdentity,token);
     }
+    internal sealed record MaterialFailureReply(bool success,string message,StatusReadRequest nextRead);
+    internal sealed record StatusReadRequest(string tool,EmptyObject arguments);
 }
 
 internal sealed partial class CadCommandContext

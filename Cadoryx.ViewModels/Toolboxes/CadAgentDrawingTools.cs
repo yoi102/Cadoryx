@@ -3,21 +3,22 @@ using Cadoryx.AI.Contracts;
 using Cadoryx.CommandLine;
 using Cadoryx.Editor;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
 internal static class CadAgentDrawingTools
 {
     private static readonly string[] ContractTypes = ["sheet","view","dimension","datum","control_frame","balloon","hole_table","field","note","template","parts_table","zones"];
-    internal static readonly string Schema=JsonSerializer.Serialize(new{type="object",properties=new{
-        action=new{type="string",description="Except contract (inspect_sources too): documentId/stateId required.",@enum=new[]{"contract","inspect","inspect_sources","create","edit","reselect","delete","set_parts_table","set_zones","refresh","save_template","apply_template","import_template","detach_coordinates"}},
-        type=new{type="string",@enum=ContractTypes,description="Required for inspect/create/edit/reselect/delete; contract kind."},
-        documentId=new{type="string",format="uuid",description="REQUIRED except contract: cad_status.documentId."},
-        stateId=new{type="string",format="uuid",description="REQUIRED except contract: cad_status.stateId."},
-        sheetId=new{type="string",format="uuid"},id=new{type="string",format="uuid"},name=new{type="string",maxLength=64,description="save_template only; else authorJson."},
-        path=new{type="string",maxLength=8192,description="Full occurrences.items[].path"},bodyId=new{type="string",format="uuid"},revision=new{type="string",format="uuid"},
-        authorJson=new{type="string",minLength=2,maxLength=65536},offset=new{type="integer",minimum=0,maximum=100000},limit=new{type="integer",minimum=1,maximum=50}},
-        required=new[]{"action"},additionalProperties=false});
+    internal static readonly string Schema=CadAgentJson.Serialize(new DrawingToolSchema(type:"object",properties:new DrawingToolProperties(
+        action:new ActionFieldSchema(type:"string",description:"Except contract (inspect_sources too): documentId/stateId required.",@enum:new[]{"contract","inspect","inspect_sources","create","edit","reselect","delete","set_parts_table","set_zones","refresh","save_template","apply_template","import_template","detach_coordinates"}),
+        type:new TypeFieldSchema(type:"string",@enum:ContractTypes,description:"Required for inspect/create/edit/reselect/delete; contract kind."),
+        documentId:new DescribedUuidSchema(type:"string",format:"uuid",description:"REQUIRED except contract: cad_status.documentId."),
+        stateId:new DescribedUuidSchema(type:"string",format:"uuid",description:"REQUIRED except contract: cad_status.stateId."),
+        sheetId:new FormatSchema(type:"string",format:"uuid"),id:new FormatSchema(type:"string",format:"uuid"),name:new DescribedTextSchema(type:"string",maxLength:64,description:"save_template only; else authorJson."),
+        path:new DescribedTextSchema(type:"string",maxLength:8192,description:"Full occurrences.items[].path"),bodyId:new FormatSchema(type:"string",format:"uuid"),revision:new FormatSchema(type:"string",format:"uuid"),
+        authorJson:new TextSchema(type:"string",minLength:2,maxLength:65536),offset:new RangeSchema(type:"integer",minimum:0,maximum:100000),limit:new RangeSchema(type:"integer",minimum:1,maximum:50)),
+        required:new[]{"action"},additionalProperties:false),CadAgentJson.Plain);
     // Diagnostic only: never fill, remove or substitute caller fields or identities.
     private static string? ArgumentGuide(JsonElement args,string action)
     {
@@ -42,7 +43,7 @@ internal static class CadAgentDrawingTools
             ["missingOrInvalid"]=missing,["unexpectedArguments"]=unexpected,["allowedArguments"]=allowed};
         if(missing.Length>0)
         {
-            result["identitySource"]=new{toolName="cad_status",arguments=new{}};
+            result["identitySource"]=new EmptyToolRequest(toolName:"cad_status",arguments:new EmptyObject());
             result["identityRole"]="Copy documentId/stateId from the active cad_status response, not an item, body, sheet or source selection. Read current state before explicitly submitting the drawing request again. No identities were supplied or filled in automatically.";
         }
         if(action=="contract")
@@ -53,10 +54,10 @@ internal static class CadAgentDrawingTools
             if(!unexpected.Contains("type",StringComparer.Ordinal)&&args.TryGetProperty("type",out var value)&&
                 value.ValueKind==JsonValueKind.String&&ContractTypes.Contains(value.GetString(),StringComparer.Ordinal))
                 types=[value.GetString()!];
-            result["validRequests"]=types.Select(type=>new{action="contract",type}).ToArray();
+            result["validRequests"]=types.Select(type=>new ContractArguments(action:"contract",type:type)).ToArray();
             result["requestNote"]="Read-only examples. Choose the requested type; contract omits every document, state, owner and source identity. The rejected request was not executed.";
         }
-        return JsonSerializer.Serialize(result);
+        return CadAgentJson.Serialize(result,CadAgentJson.Plain);
     }
     internal static async Task<string> ExecuteAsync(AiToolCall call,CadDocumentViewModel? document,CancellationToken token)
     {
@@ -71,8 +72,15 @@ internal static class CadAgentDrawingTools
         }
         catch(OperationCanceledException){throw;}
         catch(Exception e) when(e is JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or NotSupportedException or IOException or UnauthorizedAccessException)
-        {return JsonSerializer.Serialize(new{success=false,message=e.Message});}
+        {return CadAgentJson.Serialize(new MessageReply(success:false,message:e.Message),CadAgentJson.Plain);}
     }
+    internal sealed record DrawingToolSchema(string type,DrawingToolProperties properties,string[] required,bool additionalProperties);
+    internal sealed record DrawingToolProperties(ActionFieldSchema action,TypeFieldSchema type,DescribedUuidSchema documentId,DescribedUuidSchema stateId,FormatSchema sheetId,FormatSchema id,DescribedTextSchema name,DescribedTextSchema path,FormatSchema bodyId,FormatSchema revision,TextSchema authorJson,RangeSchema offset,RangeSchema limit);
+    internal sealed record ActionFieldSchema(string type,string description,string[] @enum);
+    internal sealed record TypeFieldSchema(string type,string[] @enum,string description);
+    internal sealed record DescribedUuidSchema(string type,string format,string description);
+    internal sealed record FormatSchema(string type,string format);
+    internal sealed record DescribedTextSchema(string type,int maxLength,string description);
 }
 
 internal sealed partial class CadCommandContext

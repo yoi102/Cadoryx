@@ -6,13 +6,14 @@ using Cadoryx.Editor;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Sketches;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
 internal static class CadAgentDatumTools
 {
     internal static readonly string Schema=BuildSchema(true);
-    internal static string Contract()=>JsonSerializer.Serialize(new{success=true,schema=JsonDocument.Parse(BuildSchema(false)).RootElement});
+    internal static string Contract()=>CadAgentJson.Serialize(new DatumContractReply(success:true,schema:JsonDocument.Parse(BuildSchema(false)).RootElement),CadAgentJson.Plain);
     internal static async Task<string> ExecuteAsync(AiToolCall call,CadDocumentViewModel? document,CancellationToken token)
     {
         try
@@ -26,26 +27,26 @@ internal static class CadAgentDatumTools
         }
         catch(OperationCanceledException){throw;}
         catch(Exception error) when(error is JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or SketchSolveException or NotSupportedException)
-        {return JsonSerializer.Serialize(new{success=false,message=error.Message});}
+        {return CadAgentJson.Serialize(new MessageReply(success:false,message:error.Message),CadAgentJson.Plain);}
     }
 
     private static string BuildSchema(bool compact)
     {
         object Id()=>Ref("id");
-        object Text(int max)=>new{type="string",minLength=1,maxLength=max};
+        object Text(int max)=>new TextSchema(type:"string",minLength:1,maxLength:max);
         object Number()=>Ref("number");
         object EnumField<T>() where T:struct,Enum=>new Dictionary<string,object>{["type"]="string",["enum"]=Enum.GetNames<T>()};
-        object Shape(Dictionary<string,object> properties,params string[] required)=>new{type="object",properties,required,additionalProperties=false};
+        object Shape(Dictionary<string,object> properties,params string[] required)=>new ObjectSchema(type:"object",properties:properties,required:required,additionalProperties:false);
         object Ref(string name)=>new Dictionary<string,object>{["$ref"]="#/$defs/"+name};
         object Vector()=>Ref("vector");
         object frame=Shape(new(){["origin"]=Vector(),["normal"]=Vector(),["u"]=Vector()},"origin","normal","u");
-        object selection=Shape(new(){["featureId"]=Id(),["revision"]=Id(),["asset"]=new{type="string",pattern="^[0-9a-f]{64}$"},
-            ["fingerprint"]=new{type="string",pattern="^[0-9a-fA-F]{64}$"},["index"]=new{type="integer",minimum=0,maximum=100000},
+        object selection=Shape(new(){["featureId"]=Id(),["revision"]=Id(),["asset"]=new PatternSchema(type:"string",pattern:"^[0-9a-f]{64}$"),
+            ["fingerprint"]=new PatternSchema(type:"string",pattern:"^[0-9a-fA-F]{64}$"),["index"]=new RangeSchema(type:"integer",minimum:0,maximum:100000),
             ["kind"]=new Dictionary<string,object>{["type"]="string",["enum"]=new[]{"Face","Edge"}},["adapterVersion"]=Text(128)},
             "featureId","revision","asset","fingerprint","index","kind","adapterVersion");
         var sources=Enum.GetValues<DatumSourceKind>().Select(kind=>
         {
-            var p=new Dictionary<string,object>{["kind"]=new{@const=kind.ToString()}};var required=new List<string>{"kind"};
+            var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString())};var required=new List<string>{"kind"};
             void Add(string name,object type,bool must=true){p[name]=type;if(must)required.Add(name);}
             switch(kind)
             {
@@ -58,19 +59,19 @@ internal static class CadAgentDatumTools
             }
             return Shape(p,required.ToArray());
         }).ToArray();
-        object source=new{type="object",oneOf=sources};
-        if(compact)source=Shape(new(){["kind"]=EnumField<DatumSourceKind>(),["basis"]=new{@enum=new[]{"XY","XZ","YZ"}},["datum"]=Id(),["feature"]=Id(),["boundary"]=EnumField<BoxBoundary>(),
+        object source=new TypedOneOfSchema(type:"object",oneOf:sources);
+        if(compact)source=Shape(new(){["kind"]=EnumField<DatumSourceKind>(),["basis"]=new EnumValuesSchema(@enum:new[]{"XY","XZ","YZ"}),["datum"]=Id(),["feature"]=Id(),["boundary"]=EnumField<BoxBoundary>(),
             ["selection"]=Ref("selection"),["frame"]=Ref("frame"),["point"]=Id()},"kind");
-        object planeAuthor=new{type="object",oneOf=Enum.GetValues<DatumPlaneKind>().Select(kind=>
+        object planeAuthor=new TypedOneOfSchema(type:"object",oneOf:Enum.GetValues<DatumPlaneKind>().Select(kind=>
         {
-            var p=new Dictionary<string,object>{["kind"]=new{@const=kind.ToString()},["primary"]=Ref("source")};var r=new List<string>{"kind","primary"};
+            var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString()),["primary"]=Ref("source")};var r=new List<string>{"kind","primary"};
             if(kind==DatumPlaneKind.Midplane){p["secondary"]=Ref("source");r.Add("secondary");}else p["value"]=Number();
             if(kind==DatumPlaneKind.Angle){p["hinge"]=EnumField<DatumHinge>();p["hingeAxis"]=Id();}
             return Shape(p,r.ToArray());
-        }).ToArray()};
-        object axisAuthor=new{type="object",properties=new{origin=Vector(),offset=Number(),reverse=new{type="boolean"}},oneOf=Enum.GetValues<DatumAxisKind>().Select(kind=>
+        }).ToArray());
+        object axisAuthor=new AxisAuthorSchema(type:"object",properties:new AxisAuthorProperties(origin:Vector(),offset:Number(),reverse:new TypeOnlySchema(type:"boolean")),oneOf:Enum.GetValues<DatumAxisKind>().Select(kind=>
         {
-            var p=new Dictionary<string,object>{["kind"]=new{@const=kind.ToString()},["origin"]=new{},["offset"]=new{},["reverse"]=new{}};
+            var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString()),["origin"]=new EmptyObject(),["offset"]=new EmptyObject(),["reverse"]=new EmptyObject()};
             var r=new List<string>{"kind"};
             if(kind==DatumAxisKind.Basis)p["basis"]=EnumField<DatumBasisAxis>();
             if(kind is DatumAxisKind.TwoPoints or DatumAxisKind.PlaneIntersection or DatumAxisKind.PlaneNormal){p["first"]=Id();r.Add("first");}
@@ -78,40 +79,44 @@ internal static class CadAgentDatumTools
             if(kind==DatumAxisKind.Analytic){p["selection"]=Ref("selection");r.Add("selection");}
             if(kind==DatumAxisKind.Independent){p["direction"]=Vector();r.Add("direction");}
             return Shape(p,r.ToArray());
-        }).ToArray()};
-        object pointAuthor=new{type="object",oneOf=Enum.GetValues<DatumPointKind>().Select(kind=>
+        }).ToArray());
+        object pointAuthor=new TypedOneOfSchema(type:"object",oneOf:Enum.GetValues<DatumPointKind>().Select(kind=>
         {
-            var p=new Dictionary<string,object>{["kind"]=new{@const=kind.ToString()}};var r=new List<string>{"kind"};
+            var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString())};var r=new List<string>{"kind"};
             if(kind is DatumPointKind.Independent or DatumPointKind.Offset){p["value"]=Vector();r.Add("value");}
             int count=kind switch{DatumPointKind.Offset=>1,DatumPointKind.Midpoint or DatumPointKind.AxisPlane=>2,DatumPointKind.ThreePlanes=>3,_=>0};
             foreach(var field in new[]{"first","second","third"}.Take(count)){p[field]=Id();r.Add(field);}
             if(kind==DatumPointKind.CircleCenter){p["selection"]=Ref("selection");r.Add("selection");}
             return Shape(p,r.ToArray());
-        }).ToArray()};
+        }).ToArray());
         var properties = new Dictionary<string, object> { ["documentId"] = Id(), ["stateId"] = Id(),
-            ["action"] = new { type = "string", @enum = new[] { "contract", "set_plane", "set_axis", "set_point", "delete", "detach", "bind_sketch", "unbind_sketch", "bind_workplane", "unbind_workplane", "inspect_sources" } },
-            ["partId"] = Id(), ["name"] = Text(64), ["author"] = new { anyOf = new[] { Ref("planeAuthor"), Ref("axisAuthor"), Ref("pointAuthor") } },
+            ["action"] = new EnumSchema(type:"string", @enum:new[] { "contract", "set_plane", "set_axis", "set_point", "delete", "detach", "bind_sketch", "unbind_sketch", "bind_workplane", "unbind_workplane", "inspect_sources" }),
+            ["partId"] = Id(), ["name"] = Text(64), ["author"] = new AnyOfSchema(anyOf:new[] { Ref("planeAuthor"), Ref("axisAuthor"), Ref("pointAuthor") }),
             ["id"] = Id(), ["revision"] = Id() };
         foreach(var action in new[]{"set_plane","set_axis","set_point","delete","detach","bind_sketch","unbind_sketch","bind_workplane","unbind_workplane","inspect_sources"})
         {
             if (action.StartsWith("set_", StringComparison.Ordinal)) continue;
             foreach (var field in CadDatumAuthoring.Fields(action)) properties.TryAdd(field,
-                field switch { "path" => Text(8192), "offset" => new { type = "integer", minimum = 0, maximum = 100000 }, "limit" => new { type = "integer", minimum = 1, maximum = 50 }, _ => Id() });
+                field switch { "path" => Text(8192), "offset" => new RangeSchema(type:"integer", minimum:0, maximum:100000), "limit" => new RangeSchema(type:"integer", minimum:1, maximum:50), _ => Id() });
         }
         // Compact field union keeps the entire toolbox in the default context window.
         // CadDatumAuthoring still enforces each action's required/forbidden fields and exact author kind.
-        var definitions=new Dictionary<string,object>{["id"]=new{type="string",format="uuid",minLength=36,maxLength=36},
-                ["number"]=new{type="number",minimum=-1000000,maximum=1000000},["vector"]=new{type="array",items=Number(),minItems=3,maxItems=3},
+        var definitions=new Dictionary<string,object>{["id"]=new UuidSchema(type:"string",format:"uuid",minLength:36,maxLength:36),
+                ["number"]=new RangeSchema(type:"number",minimum:-1000000,maximum:1000000),["vector"]=new ArraySchema(type:"array",items:Number(),minItems:3,maxItems:3),
                 ["frame"]=frame,["selection"]=selection,["source"]=source};
         if(compact)
         {
-            properties["author"]=Shape(new(){["kind"]=new{type="string",@enum=Enum.GetNames<DatumPlaneKind>().Concat(Enum.GetNames<DatumAxisKind>()).Concat(Enum.GetNames<DatumPointKind>()).Distinct().ToArray()},
-                ["primary"]=Ref("source"),["secondary"]=Ref("source"),["value"]=new{anyOf=new[]{Number(),Vector()}},["hinge"]=EnumField<DatumHinge>(),["hingeAxis"]=Id(),
-                ["origin"]=Vector(),["offset"]=Number(),["reverse"]=new{type="boolean"},["basis"]=EnumField<DatumBasisAxis>(),["first"]=Id(),["second"]=Id(),["third"]=Id(),
+            properties["author"]=Shape(new(){["kind"]=new EnumSchema(type:"string",@enum:Enum.GetNames<DatumPlaneKind>().Concat(Enum.GetNames<DatumAxisKind>()).Concat(Enum.GetNames<DatumPointKind>()).Distinct().ToArray()),
+                ["primary"]=Ref("source"),["secondary"]=Ref("source"),["value"]=new AnyOfSchema(anyOf:new[]{Number(),Vector()}),["hinge"]=EnumField<DatumHinge>(),["hingeAxis"]=Id(),
+                ["origin"]=Vector(),["offset"]=Number(),["reverse"]=new TypeOnlySchema(type:"boolean"),["basis"]=EnumField<DatumBasisAxis>(),["first"]=Id(),["second"]=Id(),["third"]=Id(),
                 ["selection"]=Ref("selection"),["direction"]=Vector()},"kind");
         }
         else{definitions["planeAuthor"]=planeAuthor;definitions["axisAuthor"]=axisAuthor;definitions["pointAuthor"]=pointAuthor;}
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=properties,
-            ["required"]=new[]{"action"},["additionalProperties"]=false,["$defs"]=definitions});
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=properties,
+            ["required"]=new[]{"action"},["additionalProperties"]=false,["$defs"]=definitions},CadAgentJson.Plain);
     }
+    internal sealed record DatumContractReply(bool success,JsonElement schema);
+    internal sealed record TypedOneOfSchema(string type,object[] oneOf);
+    internal sealed record AxisAuthorSchema(string type,AxisAuthorProperties properties,object[] oneOf);
+    internal sealed record AxisAuthorProperties(object origin,object offset,TypeOnlySchema reverse);
 }

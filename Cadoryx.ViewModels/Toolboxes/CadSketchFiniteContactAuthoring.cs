@@ -7,6 +7,7 @@ using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -83,8 +84,8 @@ internal static class CadSketchFiniteContactAuthoring
         bool changed=!sketch.Constraints.SequenceEqual(constraints);
         if(changed)await document.Session.ExecuteAsync(new UpsertSketchCommand(sketch with{Constraints=constraints},new ManagedSketchConstraintSolver()),token,expected);
         var after=document.Session.Snapshot;var current=after.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new{success=true,action,changed,id=sketch.Id.ToString(),constraintId=resultId.ToString(),revision=current.Revision,
-            documentId=after.Id.ToString(),stateId=after.StateId.ToString()});
+        return CadAgentJson.Serialize(new SketchConstraintReply(success:true,action:action,changed:changed,id:sketch.Id.ToString(),constraintId:resultId.ToString(),revision:current.Revision,
+            documentId:after.Id.ToString(),stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
     internal static object? Inspect(CadSketch sketch,SketchConstraint constraint)
     {
@@ -93,10 +94,11 @@ internal static class CadSketchFiniteContactAuthoring
         double dx=a.Position.X-b.Position.X,dy=a.Position.Y-b.Position.Y,cross=a.Tangent.X*b.Tangent.Y-a.Tangent.Y*b.Tangent.X;
         double dot=a.Tangent.X*b.Tangent.X+a.Tangent.Y*b.Tangent.Y;
         double curvature=a.CurvaturePerMm-(c.Branch==FiniteContactTangentBranch.SameDirection?1:-1)*b.CurvaturePerMm;
-        return new{c.ParameterA,c.ParameterB,direction=c.Branch.ToString(),continuity=c.Continuity==FiniteContactContinuity.Curvature?"G2":"G1",
-            parameterMode=c.ParameterMode.ToString(),authorA=c.SlidingA,authorB=c.SlidingB,parameterAReadOnly=c.SolvesA,parameterBReadOnly=c.SolvesB,
-            positionResidualMm=new Point2d(dx,dy),tangentResidual=cross,curvatureResidualPerMm=curvature,
-            verified=c.IsEnabled&&Math.Abs(dx)<=1e-7&&Math.Abs(dy)<=1e-7&&Math.Abs(cross)<=1e-9&&(c.Branch==FiniteContactTangentBranch.SameDirection?dot>0:dot<0)&&
-                (c.Continuity!=FiniteContactContinuity.Curvature||Math.Abs(curvature)<=1e-7)};
+        return new FiniteContactItem(ParameterA:c.ParameterA,ParameterB:c.ParameterB,direction:c.Branch.ToString(),continuity:c.Continuity==FiniteContactContinuity.Curvature?"G2":"G1",
+            parameterMode:c.ParameterMode.ToString(),authorA:c.SlidingA,authorB:c.SlidingB,parameterAReadOnly:c.SolvesA,parameterBReadOnly:c.SolvesB,
+            positionResidualMm:new Point2d(dx,dy),tangentResidual:cross,curvatureResidualPerMm:curvature,
+            verified:c.IsEnabled&&Math.Abs(dx)<=1e-7&&Math.Abs(dy)<=1e-7&&Math.Abs(cross)<=1e-9&&(c.Branch==FiniteContactTangentBranch.SameDirection?dot>0:dot<0)&&
+                (c.Continuity!=FiniteContactContinuity.Curvature||Math.Abs(curvature)<=1e-7));
     }
+    internal sealed record FiniteContactItem(double ParameterA,double ParameterB,string direction,string continuity,string parameterMode,SlidingContactParameter? authorA,SlidingContactParameter? authorB,bool parameterAReadOnly,bool parameterBReadOnly,Point2d positionResidualMm,double tangentResidual,double curvatureResidualPerMm,bool verified);
 }

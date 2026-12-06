@@ -76,15 +76,18 @@ internal static partial class CadModelAuthoring
         var offset=Integer(args,"offset",0,0,100000);var limit=Integer(args,"limit",20,1,50);var part=new DefinitionId(RequiredGuid(args,"partId"));
         using var author=JsonDocument.Parse(RequiredString(args,"authorJson",32768));
         var parsed=await ParseContoursAsync(new(snapshot,document.Session.Generation,document.Session.Assets,document.GeometryKernel),part,author.RootElement,null,token,true);
-        var recipe=(ContourLocalRecipe)parsed.Recipe;var edges=recipe.Programs.SelectMany(p=>p.Chain.Members.Select(m=>new{programId=p.Id,member=m})).ToArray();
+        var recipe=(ContourLocalRecipe)parsed.Recipe;var edges=recipe.Programs.SelectMany(p=>p.Chain.Members.Select(m=>new ContourMemberItem(programId:p.Id,member:m))).ToArray();
         var rows=edges.Skip(offset).Take(limit).ToList();
-        string Serialize()=>JsonSerializer.Serialize(new{success=true,action="inspect_contours",documentId=snapshot.Id.ToString(),stateId=snapshot.StateId.ToString(),
-            input=CadModelJson.Input(snapshot.Features[recipe.Programs[0].Seed.FeatureId]),operation=recipe.Operation,offset,limit,total=edges.Length,returned=rows.Count,
-            nextOffset=offset+rows.Count,hasMore=(long)offset+rows.Count<edges.Length,
-            contours=recipe.Programs.Where(p=>rows.Any(r=>r.programId==p.Id)).Select(p=>new{p.Id,seedIndex=p.Seed.FullTopologyIndex,supportFaceIndex=p.SupportFace?.FullTopologyIndex,
-                edgeCount=p.Chain.Members.Length,p.Chain.FirstVertex,p.Chain.LastVertex,p.Chain.IsClosed,p.Chain.IsClosedAndTangent,p.Chain.Length}),items=rows,
-            contract="Read-only native discovery. Author input supplies exact seeds and laws; no chain caches are accepted. Parameter fields retain program/sample/pole IDs. Use explicit reselect after source changes."},CadAuthoringInspection.JsonOptions);
+        string Serialize()=>CadAgentJson.Serialize(new ContourInspectionReply(success:true,action:"inspect_contours",documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),
+            input:CadModelJson.Input(snapshot.Features[recipe.Programs[0].Seed.FeatureId]),operation:recipe.Operation,offset:offset,limit:limit,total:edges.Length,returned:rows.Count,
+            nextOffset:offset+rows.Count,hasMore:(long)offset+rows.Count<edges.Length,
+            contours:recipe.Programs.Where(p=>rows.Any(r=>r.programId==p.Id)).Select(p=>new ContourChainItem(Id:p.Id,seedIndex:p.Seed.FullTopologyIndex,supportFaceIndex:p.SupportFace?.FullTopologyIndex,
+                edgeCount:p.Chain.Members.Length,FirstVertex:p.Chain.FirstVertex,LastVertex:p.Chain.LastVertex,IsClosed:p.Chain.IsClosed,IsClosedAndTangent:p.Chain.IsClosedAndTangent,Length:p.Chain.Length)),items:rows,
+            contract:"Read-only native discovery. Author input supplies exact seeds and laws; no chain caches are accepted. Parameter fields retain program/sample/pole IDs. Use explicit reselect after source changes."),CadAuthoringInspection.JsonOptions);
         string json=Serialize();while(json.Length>5500&&rows.Count>1){rows.RemoveAt(rows.Count-1);json=Serialize();}
         if(json.Length>5500)throw new NotSupportedException("Contour inspection exceeds its page budget.");token.ThrowIfCancellationRequested();expected.Validate(document.Session.Snapshot);return json;
     }
+    internal sealed record ContourMemberItem(Guid programId,ContourChainMember member);
+    internal sealed record ContourInspectionReply(bool success,string action,string documentId,string stateId,object input,LocalFeatureOperation operation,int offset,int limit,int total,int returned,int nextOffset,bool hasMore,IEnumerable<ContourChainItem> contours,List<ContourMemberItem> items,string contract);
+    internal sealed record ContourChainItem(Guid Id,int seedIndex,int? supportFaceIndex,int edgeCount,int? FirstVertex,int? LastVertex,bool IsClosed,bool IsClosedAndTangent,double Length);
 }

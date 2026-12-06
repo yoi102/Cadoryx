@@ -5,12 +5,13 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Editor;
 using Cadoryx.Commands.History;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
 internal static class CadTimelineAuthoring
 {
-    private static readonly JsonSerializerOptions OutputJson = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions OutputJson = CadJsonMetadata.Choose(() => new(JsonSerializerDefaults.Web), () => CadAgentWebJsonContext.Default.Options);
     internal static async Task<string> ApplyAsync(CadDocumentViewModel document, DocumentHistoryExpectation expectation,
         CadTimelineEditRequest request, CancellationToken token)
     {
@@ -58,8 +59,9 @@ internal static class CadTimelineAuthoring
             await document.Session.ExecuteAsync(command, token, expectation.Author);
         }
         var after = document.Session.Snapshot; var cursor = document.Session.FeatureCursor;
-        return JsonSerializer.Serialize(new { success = true, action = request.Action, documentId = after.Id.ToString(), stateId = after.StateId.ToString(),
-            changed = snapshot.StateId != after.StateId, previewChanged = beforeCursor != cursor, authorState = true,
-            cursor = cursor is null ? null : new { stateId = cursor.State.ToString(), partId = cursor.Part.ToString(), cursor.Position } }, OutputJson);
+        return CadAgentJson.Serialize(new TimelineReply(success:true, action:request.Action, documentId:after.Id.ToString(), stateId:after.StateId.ToString(),
+            changed:snapshot.StateId != after.StateId, previewChanged:beforeCursor != cursor, authorState:true,
+            cursor:cursor is null ? null : new CursorJson(stateId:cursor.State.ToString(), partId:cursor.Part.ToString(), Position:cursor.Position)), OutputJson);
     }
+    internal sealed record TimelineReply(bool success,string action,string documentId,string stateId,bool changed,bool previewChanged,bool authorState,CursorJson? cursor);
 }

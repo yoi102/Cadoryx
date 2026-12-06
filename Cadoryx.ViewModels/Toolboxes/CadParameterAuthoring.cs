@@ -56,9 +56,9 @@ internal static class CadParameterAuthoring
         }
         await document.Session.ExecuteAsync(new SetParametersCommand(book), token, expectation);
         var after = document.Session.Snapshot;
-        return JsonSerializer.Serialize(new { success = true, action = request.Action, id = resultId?.ToString("D"),
-            changed = after.StateId != snapshot.StateId, createdIds = created && after.StateId != snapshot.StateId ? new[] { resultId!.Value.ToString("D") } : [],
-            documentId = after.Id.ToString(), stateId = after.StateId.ToString() });
+        return CadAgentJson.Serialize(new ParameterReply(success:true, action:request.Action, id:resultId?.ToString("D"),
+            changed:after.StateId != snapshot.StateId, createdIds:created && after.StateId != snapshot.StateId ? new[] { resultId!.Value.ToString("D") } : [],
+            documentId:after.Id.ToString(), stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 
     internal static ParameterTarget Target(CadParameterTarget target)
@@ -84,4 +84,5 @@ internal static class CadParameterAuthoring
             request.Expression is not null || request.ParameterId is not null || request.Target is not null)
             throw new ArgumentException("This action requires exactly an ID.");
     }
+    internal sealed record ParameterReply(bool success,string action,string? id,bool changed,string[] createdIds,string documentId,string stateId);
 }

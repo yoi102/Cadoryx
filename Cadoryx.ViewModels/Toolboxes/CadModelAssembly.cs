@@ -20,13 +20,13 @@ internal static partial class CadModelAuthoring
         await document.Session.ExecuteAsync(new AssemblyModelCommand(args.Clone(),action,id),token,expected);var after=document.Session.Snapshot;
         var pattern=after.AssemblyPatterns.GetValueOrDefault(id);
         var oldSlots=before.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Select(s=>s.Id).ToHashSet();
-        return JsonSerializer.Serialize(new{success=true,action,id,changed=after.StateId!=before.StateId,documentId=after.Id.ToString(),stateId=after.StateId.ToString(),
-            createdPatternIds=after.AssemblyPatterns.Keys.Except(before.AssemblyPatterns.Keys).ToArray(),
-            createdDefinitionIds=after.Definitions.Keys.Except(before.Definitions.Keys).Select(d=>d.ToString()).ToArray(),
-            createdFeatureIds=after.Features.Keys.Except(before.Features.Keys).Select(f=>f.ToString()).ToArray(),
-            createdBodyIds=after.Bodies.Keys.Except(before.Bodies.Keys).Select(b=>b.ToString()).ToArray(),
-            createdSlotIds=after.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Select(s=>s.Id).Except(oldSlots).Select(s=>s.ToString()).ToArray(),
-            copySlots=pattern?.CopySlots.Select(s=>s.ToString()).ToArray()??[],coordinateSpace="parent_local"},CadAuthoringInspection.JsonOptions);
+        return CadAgentJson.Serialize(new AssemblyLayoutReply(success:true,action:action,id:id,changed:after.StateId!=before.StateId,documentId:after.Id.ToString(),stateId:after.StateId.ToString(),
+            createdPatternIds:after.AssemblyPatterns.Keys.Except(before.AssemblyPatterns.Keys).ToArray(),
+            createdDefinitionIds:after.Definitions.Keys.Except(before.Definitions.Keys).Select(d=>d.ToString()).ToArray(),
+            createdFeatureIds:after.Features.Keys.Except(before.Features.Keys).Select(f=>f.ToString()).ToArray(),
+            createdBodyIds:after.Bodies.Keys.Except(before.Bodies.Keys).Select(b=>b.ToString()).ToArray(),
+            createdSlotIds:after.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Select(s=>s.Id).Except(oldSlots).Select(s=>s.ToString()).ToArray(),
+            copySlots:pattern?.CopySlots.Select(s=>s.ToString()).ToArray()??[],coordinateSpace:"parent_local"),CadAuthoringInspection.JsonOptions);
     }
     private sealed class AssemblyModelCommand(JsonElement args,string action,Guid id):ICadDocumentCommand
     {
@@ -61,7 +61,7 @@ internal static partial class CadModelAuthoring
                 old is null?Enumerable.Range(0,count-1).Select(_=>ComponentSlotId.New()).ToImmutableArray():old.Resize(count).CopySlots;
             var pattern=new AssemblyRepetition(id,placement.OwnerId,placement.Slot.Id,RequiredString(args,"name",64),kind,frame,count,Number(author,"step",0),slots,
                 CadModelJson.Bool(author,"fullCircle"),datum,revision){Mirrors=old?.Mirrors??[]};pattern.Validate();
-            if(old is not null&&JsonSerializer.Serialize(AssemblyAuthor(old),CadAuthoringInspection.JsonOptions)==JsonSerializer.Serialize(AssemblyAuthor(pattern),CadAuthoringInspection.JsonOptions)&&old.Name==pattern.Name)
+            if(old is not null&&CadAgentJson.Serialize(AssemblyAuthor(old),CadAuthoringInspection.JsonOptions)==CadAgentJson.Serialize(AssemblyAuthor(pattern),CadAuthoringInspection.JsonOptions)&&old.Name==pattern.Name)
                 return new(doc);
             return await AssemblyRepetitionCommands.Set(occurrence.Path,pattern).PrepareAsync(context,token);
         }
@@ -77,9 +77,13 @@ internal static partial class CadModelAuthoring
         var sources=doc.EnumerateOccurrences().Where(o=>!o.Path.Slots.IsEmpty&&OccurrencePlacement.Resolve(doc,o.Path) is {} placement&&placement.OwnerId==p.Owner&&placement.Slot.Id==p.Source).ToArray();
         var source=sources.Length==1?sources[0]:null;
         var author=AssemblyAuthor(p);
-        return new{p.Id,p.Name,ownerId=p.Owner.ToString(),sourceSlot=p.Source.ToString(),path=source?.Path.ToString(),paths=sources.Select(o=>o.Path.ToString()).ToArray(),coordinateSpace="parent_local",author,
-            mirroredDefinitions=p.Mirrors.Select(m=>new{source=m.Source.ToString(),target=m.Target.ToString(),bodyIds=m.Bodies.Select(b=>b.Target.ToString()).ToArray(),slotIds=m.Slots.Select(s=>s.Target.ToString()).ToArray()}).ToArray(),
-            edit=source is null?null:new{action="set_assembly",documentId=doc.Id.ToString(),stateId=doc.StateId.ToString(),id=p.Id,path=source.Path.ToString(),name=p.Name,
-                authorJson=JsonSerializer.Serialize(author,CadAuthoringInspection.JsonOptions)}};
+        return new AssemblyLayoutItem(Id:p.Id,Name:p.Name,ownerId:p.Owner.ToString(),sourceSlot:p.Source.ToString(),path:source?.Path.ToString(),paths:sources.Select(o=>o.Path.ToString()).ToArray(),coordinateSpace:"parent_local",author:author,
+            mirroredDefinitions:p.Mirrors.Select(m=>new MirroredDefinitionItem(source:m.Source.ToString(),target:m.Target.ToString(),bodyIds:m.Bodies.Select(b=>b.Target.ToString()).ToArray(),slotIds:m.Slots.Select(s=>s.Target.ToString()).ToArray())).ToArray(),
+            edit:source is null?null:new AssemblyLayoutEdit(action:"set_assembly",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),id:p.Id,path:source.Path.ToString(),name:p.Name,
+                authorJson:CadAgentJson.Serialize(author,CadAuthoringInspection.JsonOptions)));
     }
+    internal sealed record AssemblyLayoutReply(bool success,string action,Guid id,bool changed,string documentId,string stateId,Guid[] createdPatternIds,string[] createdDefinitionIds,string[] createdFeatureIds,string[] createdBodyIds,string[] createdSlotIds,string[] copySlots,string coordinateSpace);
+    internal sealed record AssemblyLayoutItem(Guid Id,string Name,string ownerId,string sourceSlot,string? path,string[] paths,string coordinateSpace,Dictionary<string, object> author,MirroredDefinitionItem[] mirroredDefinitions,AssemblyLayoutEdit? edit);
+    internal sealed record MirroredDefinitionItem(string source,string target,string[] bodyIds,string[] slotIds);
+    internal sealed record AssemblyLayoutEdit(string action,string documentId,string stateId,Guid id,string path,string name,string authorJson);
 }

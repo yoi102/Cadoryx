@@ -5,6 +5,7 @@ using Cadoryx.Db;
 using Cadoryx.Editor;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using Cadoryx.Db.History;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -71,13 +72,13 @@ internal static class CadAgentHistoryTools
         {
             // A timeline item's position is not the session's current preview cursor.
             // Return a read-only query, never infer or replace an edit expectation.
-            return JsonSerializer.Serialize(new { success = false, message = error.Message,
-                code = "stale_history_expectation",
-                recovery = new { tool = "cad_inspect", arguments = new { area = "recipes", offset = 0, limit = 1 },
-                    instruction = "Read the root documentId, stateId and cursor from this fresh inspection. Copy cursor exactly, including explicit null at the history end; do not construct it from items[].position. Review the intended action before retrying; reselect any edited feature and its current revision separately." } });
+            return CadAgentJson.Serialize(new HistoryRejection(success:false, message:error.Message,
+                code:"stale_history_expectation",
+                recovery:new HistoryRecovery(tool:"cad_inspect", arguments:new InspectArguments(area:"recipes", offset:0, limit:1),
+                    instruction:"Read the root documentId, stateId and cursor from this fresh inspection. Copy cursor exactly, including explicit null at the history end; do not construct it from items[].position. Review the intended action before retrying; reselect any edited feature and its current revision separately.")),CadAgentJson.Plain);
         }
         catch (Exception error) when (error is JsonException or ArgumentException or InvalidOperationException or CadValidationException or KeyNotFoundException or StaleDocumentException)
-        { return JsonSerializer.Serialize(new { success = false, message = error.Message }); }
+        { return CadAgentJson.Serialize(new MessageReply(success:false, message:error.Message),CadAgentJson.Plain); }
     }
 
     private static int Position(JsonElement args) => args.TryGetProperty("position", out var position) && position.ValueKind == JsonValueKind.Number &&
@@ -87,23 +88,29 @@ internal static class CadAgentHistoryTools
     {
         object Ref(string name) => new Dictionary<string,object>{["$ref"]="#/$defs/"+name};
         object Id() => Ref("id");
-        object PositionField() => new { type = "integer", minimum = 0, maximum = 1000000 };
-        object cursor = new { oneOf = new object[] { new { type = "null" }, new { type = "object",
-            properties = new { stateId = Id(), partId = Id(), position = PositionField() }, required = new[] { "stateId", "partId", "position" }, additionalProperties = false } } };
+        object PositionField() => new RangeSchema(type:"integer", minimum:0, maximum:1000000);
+        object cursor = new OneOfSchema(oneOf:new object[] { new TypeOnlySchema(type:"null"), new CursorObjectSchema(type:"object",
+            properties:new CursorProperties(stateId:Id(), partId:Id(), position:PositionField()), required:new[] { "stateId", "partId", "position" }, additionalProperties:false) });
         var actions = new[] { "set_suppressed", "reorder", "rollback", "return_end" };
         var shapes = actions.Select(action =>
         {
-            var properties = new Dictionary<string, object> { ["action"] = new { @const = action }, ["documentId"] = new{}, ["stateId"] = new{}, ["cursor"] = new{} };
+            var properties = new Dictionary<string, object> { ["action"] = new ConstSchema(@const:action), ["documentId"] = new EmptyObject(), ["stateId"] = new EmptyObject(), ["cursor"] = new EmptyObject() };
             var required = new List<string> { "action" };
             if (action == "set_suppressed")
-            { properties["id"] = Id(); properties["revision"] = Id(); properties["suppressed"] = new { type = "boolean" }; required.AddRange(["id", "revision", "suppressed"]); }
+            { properties["id"] = Id(); properties["revision"] = Id(); properties["suppressed"] = new TypeOnlySchema(type:"boolean"); required.AddRange(["id", "revision", "suppressed"]); }
             if (action is "reorder" or "rollback") { properties["partId"] = Id(); required.Add("partId"); }
             if (action == "reorder")
-            { properties["order"] = new { type = "array", items = Id(), minItems = 1, maxItems = 1024, uniqueItems = true }; required.Add("order"); }
+            { properties["order"] = new UniqueArraySchema(type:"array", items:Id(), minItems:1, maxItems:1024, uniqueItems:true); required.Add("order"); }
             if (action == "rollback") { properties["position"] = PositionField(); required.Add("position"); }
-            return (object)new { type = "object", properties, required, additionalProperties = false };
+            return (object)new ObjectListSchema(type:"object", properties:properties, required:required, additionalProperties:false);
         }).ToArray();
-        return JsonSerializer.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new{documentId=Id(),stateId=Id(),cursor=Ref("cursor")},["required"]=new[]{"documentId","stateId","cursor"},["oneOf"]=shapes,
-            ["$defs"]=new Dictionary<string,object>{["id"]=new{type="string",format="uuid",minLength=36,maxLength=36},["cursor"]=cursor}});
+        return CadAgentJson.Serialize(new Dictionary<string,object>{["type"]="object",["properties"]=new HistoryProperties(documentId:Id(),stateId:Id(),cursor:Ref("cursor")),["required"]=new[]{"documentId","stateId","cursor"},["oneOf"]=shapes,
+            ["$defs"]=new Dictionary<string,object>{["id"]=new UuidSchema(type:"string",format:"uuid",minLength:36,maxLength:36),["cursor"]=cursor}},CadAgentJson.Plain);
     }
+    internal sealed record HistoryRejection(bool success,string message,string code,HistoryRecovery recovery);
+    internal sealed record HistoryRecovery(string tool,InspectArguments arguments,string instruction);
+    internal sealed record CursorObjectSchema(string type,CursorProperties properties,string[] required,bool additionalProperties);
+    internal sealed record CursorProperties(object stateId,object partId,object position);
+    internal sealed record UniqueArraySchema(string type,object items,int minItems,int maxItems,bool uniqueItems);
+    internal sealed record HistoryProperties(object documentId,object stateId,object cursor);
 }
