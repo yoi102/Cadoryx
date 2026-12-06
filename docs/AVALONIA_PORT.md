@@ -51,7 +51,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 视图：在本组的 `Registration.cs` 里用模块初始化器登记，`ViewRegistry.Add<视图模型, 视图>()`。主窗口、对话框宿主、停靠面板都通过
   `ViewLocator` 找视图，不用 WPF 的隐式 DataTemplate。
 - 编辑器宿主（`IXEditorHost` 等）：同一个初始化器里 `ServiceRegistry.Add(s => s.AddSingleton<IXHost, XHost>())`，它会覆盖
-  `Services/AppComposition.cs` 里 `UnportedHosts` 的占位。占位只说“Avalonia 界面尚未提供”，全部移植完后应当不再被用到。
+  默认组装。2026-12-06 全部宿主移植完后，占位类 `UnportedHosts` 已删除。
 - 有未保存修改提问的编辑器：`ClosePrompt.Attach(window, editor)`，问题显示在编辑器窗口自己的对话框宿主里。
 
 ## 测试

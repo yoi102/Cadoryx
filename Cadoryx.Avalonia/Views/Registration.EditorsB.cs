@@ -7,7 +7,7 @@ namespace Cadoryx.Ava.Views;
 /// <summary>
 /// The hosts of the feature editors of this group (sweep and loft, face features, contour fillets and chamfers, surfaces, sheet metal,
 /// weldments, configurations, mechanism, machining, static studies, standard parts, local features, history queries), as the WPF
-/// interface registers them in Cadoryx.wpf/App.xaml.cs. They replace the application's stand-ins (AppComposition.UnportedHosts).
+/// interface registers them in Cadoryx.wpf/App.xaml.cs.
 /// </summary>
 internal static class EditorsBRegistration
 {

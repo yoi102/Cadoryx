@@ -11,7 +11,7 @@ namespace Cadoryx.Ava.Views;
 
 /// <summary>
 /// The group of the dialogs, settings, delivery and vault: the views the dialog hosts find by their view model, and the hosts that open
-/// the windows of the group (they replace the stand-ins of <see cref="Services.UnportedHosts"/>).
+/// the windows of the group.
 /// </summary>
 internal static class DialogsRegistration
 {

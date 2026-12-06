@@ -32,8 +32,8 @@ public sealed class LibraryAndQueryTests
         Assert.IsType<StandardPartHost>(s.GetRequiredService<IStandardPartHost>());
         Assert.IsType<LocalFeatureHost>(s.GetRequiredService<ILocalFeatureHost>());
         Assert.IsType<HistoryQueryHost>(s.GetRequiredService<IHistoryQueryHost>());
-        Assert.IsNotType<UnportedHosts>(s.GetRequiredService<ILocalFeatureHost>());
-        Assert.IsNotType<UnportedHosts>(s.GetRequiredService<IHistoryQueryHost>());
+        Assert.NotNull(s.GetRequiredService<ILocalFeatureHost>());
+        Assert.NotNull(s.GetRequiredService<IHistoryQueryHost>());
     }
 
     [AvaloniaFact]

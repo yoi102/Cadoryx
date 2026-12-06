@@ -14,7 +14,9 @@ namespace Cadoryx.Ava.Controls;
 /// <summary>The application's main window, for owners and placement.</summary>
 public static class MainWindows
 {
-    public static Window? Main=>(Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+    /// <summary>The desktop lifetime's main window; without one (the headless tests), the window of the main dialog host.</summary>
+    public static Window? Main=>(Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow??
+        (DialogHosts.Root is {} root?TopLevel.GetTopLevel(root) as Window:null);
     /// <summary>The window a file dialog or a message belongs to: the open editor, otherwise the main window.</summary>
     public static Window? Owner=>EditorWindows.Current??Main;
 }

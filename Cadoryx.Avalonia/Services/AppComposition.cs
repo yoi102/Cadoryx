@@ -23,7 +23,7 @@ namespace Cadoryx.Ava.Services;
 /// <summary>
 /// The services of the Avalonia interface: the same composition as the WPF interface's App.ConfigureServices (Cadoryx.wpf/App.xaml.cs) —
 /// the same view models, kernel, storage, recovery, agents and panels — with the platform services of Avalonia. The editors' hosts come
-/// from the groups of views (<see cref="ServiceRegistry"/>); until a group registers its own, <see cref="UnportedHosts"/> stands in.
+/// from the groups of views (<see cref="ServiceRegistry"/>), each registered by the group that ports their windows.
 /// </summary>
 public static class AppComposition
 {
@@ -77,15 +77,6 @@ public static class AppComposition
         services.AddSingleton<ToolboxLayoutStore>();
 
         // The hosts the main view model needs, until the group of views that opens their windows registers its own.
-        services.AddSingleton<UnportedHosts>();
-        services.AddSingleton<ISketchEditorHost>(p=>p.GetRequiredService<UnportedHosts>());
-        services.AddSingleton<ILocalFeatureHost>(p=>p.GetRequiredService<UnportedHosts>());
-        services.AddSingleton<IHistoryQueryHost>(p=>p.GetRequiredService<UnportedHosts>());
-        services.AddSingleton<IDocumentSettingsHost>(p=>p.GetRequiredService<UnportedHosts>());
-        services.AddSingleton<IDeliveryHost>(p=>p.GetRequiredService<UnportedHosts>());
-        services.AddSingleton<IRecoveryDialogService>(p=>p.GetRequiredService<UnportedHosts>());
-        services.AddSingleton<IDocumentResourcesDialogService>(p=>p.GetRequiredService<UnportedHosts>());
-
         services.AddDockLayoutService(configure:dock=>
         {
             dock.ConfigureToggleDock(options=>
@@ -108,21 +99,4 @@ public static class AppComposition
 
         ServiceRegistry.Apply(services);
     }
-}
-
-/// <summary>
-/// Stands in for an editor's host until its window is ported to Avalonia: says so in a message instead of opening nothing. Every host here
-/// is replaced through <see cref="ServiceRegistry"/>; the tests list the ones that are not.
-/// </summary>
-public sealed class UnportedHosts(IDialogService dialogs) : ISketchEditorHost,ILocalFeatureHost,IHistoryQueryHost,IDocumentSettingsHost,IDeliveryHost,
-    IRecoveryDialogService,IDocumentResourcesDialogService
-{
-    private Task Say(string what)=>dialogs.ShowOrReplaceMessageDialogAsync(what+": not available in the Avalonia interface yet.","Cadoryx");
-    public Task ShowAsync(SketchEditorViewModel editor)=>Say("Sketch editor");
-    public Task ShowAsync(LocalFeatureViewModel editor)=>Say("Local feature");
-    public Task ShowAsync(HistoryQueryViewModel editor)=>Say("History query");
-    public Task ShowAsync(CadDocumentViewModel document)=>Say("Document settings");
-    public async Task<DeliveryRequest?> ShowAsync(Db.DocumentSnapshot snapshot){await Say("Delivery");return null;}
-    public Task ShowAsync()=>Say("Recovery");
-    public Task ShowAsync(DocumentResourcesViewModel model)=>Say("Document resources");
 }

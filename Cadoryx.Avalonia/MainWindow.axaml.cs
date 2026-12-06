@@ -67,7 +67,8 @@ public partial class MainWindow : Window
 
     private void OnWindowOpened()
     {
-        if(layoutStore.Load() is {} state)Dock.Restore(state);
+        // A first start (no saved layout) gets the default arrangement: the model tree, the properties and the command panel open.
+        if(layoutStore.Load() is {} state)Dock.Restore(state);else Dock.Reset();
         isLayoutPersistenceActive=true;
         // The program opens on its start page (2026-12-04); with that turned off, or in a diagnostic run, on an empty document as before.
         if(viewModel.Documents.Count==0&&(OpensWithDocument||!viewModel.ShowStartPage))viewModel.NewCommand.Execute(null);

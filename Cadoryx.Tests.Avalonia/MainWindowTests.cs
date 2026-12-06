@@ -103,6 +103,20 @@ public sealed class MainWindowTests
         }
     }
 
+    /// <summary>Every host of the main view model, required or optional in its constructor, is registered by the group that ports its window.</summary>
+    [Fact]
+    public void EveryEditorHostOfTheMainViewModelIsRegistered()
+    {
+        using var data=new TestUserData();
+        var collection=new ServiceCollection();
+        AppComposition.ConfigureServices(collection,Path.Combine(data.Folder,"recovery"));
+        var constructor=typeof(MainWindowViewModel).GetConstructors().Single();
+        var missing=constructor.GetParameters().Select(p=>p.ParameterType).Where(t=>t.Name.EndsWith("Host",StringComparison.Ordinal)||t.Name.EndsWith("DialogService",StringComparison.Ordinal)||
+            t.Name is "IEditorWindows" or "IMaterialTextureImportService").Where(t=>collection.All(d=>d.ServiceType!=t)).Select(t=>t.Name).ToArray();
+        Assert.Empty(missing);
+        Assert.Contains(collection,d=>d.ServiceType==typeof(Cadoryx.ViewModels.IPdmVaultHost));
+    }
+
     [Fact]
     public void AShortcutWithTheKeyBelowEscapeGetsAMenuGesture()
     {
