@@ -1,6 +1,689 @@
+<!-- The ribbon of the main window (Cadoryx.wpf/Views/MainRibbonView.xaml). Avalonia has no ribbon control: a TabControl of tabs, each a row of
+     groups of buttons, with the WPF ribbon's commands, parameters, automation ids, tooltips and enabled rules.
+     Every command shows its name (2026-12-01: 56 of 105 were icons only). The most used ones are large buttons, an icon over the name; the
+     others are small buttons, an icon beside the name, up to three in a column. A group's content row is 66 px: one large 58 px button, or
+     three small 22 px ones. The solid features stay on Modeling and the datum planes go with the sketches; direct editing, surfaces, sheet
+     metal and weldments are on Advanced modeling and the assembly commands on Assembly, so no tab scrolls at 1280 px in any of the three
+     languages. -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:c="using:Cadoryx.Ava.Controls"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:rb="using:Cadoryx.Ava.Views.Ribbon"
              xmlns:vm="using:Cadoryx.ViewModels"
              x:Class="Cadoryx.Ava.Views.MainRibbonView"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainWindowViewModel"
+             AutomationProperties.AutomationId="MainRibbon">
+    <UserControl.Resources>
+        <!-- A group: its buttons in a 66 px row over its name, a thin rule on its right. -->
+        <ControlTheme x:Key="RibbonGroup" TargetType="HeaderedContentControl">
+            <Setter Property="Margin" Value="0,2,8,2" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,1,0" Padding="0,0,8,0">
+                        <Grid RowDefinitions="66,Auto">
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                            <ContentPresenter Name="PART_HeaderPresenter" Grid.Row="1" Content="{TemplateBinding Header}"
+                                              HorizontalAlignment="Center" FontSize="11" Opacity="0.65" Margin="0,4,0,0" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TabControl#RibbonTabs">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TabControl#RibbonTabs > TabItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="10,0" />
+        </Style>
+        <!-- Flat buttons that show their tooltip when they cannot run and are named by it, unless they have a name of their own. A button
+             without a command (a command of a document while none is open) cannot run: it is disabled unless it sets IsEnabled itself. -->
+        <Style Selector="Button:ribbon">
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}" />
+            <Setter Property="IsEnabled" Value="{Binding $self.Command, Converter={x:Static cv:IsSetConverter.Set}}" />
+        </Style>
+        <!-- The toggles look like the buttons beside them: framed and darker while they are on. They need a document. -->
+        <Style Selector="ToggleButton:ribbon" x:DataType="vm:MainWindowViewModel">
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="MinWidth" Value="46" />
+            <Setter Property="Padding" Value="4,4,4,2" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}" />
+            <Setter Property="IsEnabled" Value="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}" />
+        </Style>
+        <Style Selector="ToggleButton:ribbon:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#40808080" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForeground}" />
+        </Style>
+        <Style Selector="ToggleButton:ribbon:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#50808080" />
+        </Style>
+        <Style Selector=":is(Button):ribbon:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <!-- Large: a 22 px icon over its name, as Office ribbons show the most used commands. It fills the row alone. -->
+        <Style Selector=":is(Button):ribbon:large">
+            <Setter Property="MinWidth" Value="46" />
+            <Setter Property="Height" Value="58" />
+            <Setter Property="Padding" Value="4,4,4,2" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <!-- Small: a 16 px icon beside its name; three stack in a group's row, as wide as the widest name. -->
+        <Style Selector=":is(Button):ribbon:not(:large)">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="4,0,8,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="0,0,0,1" Padding="12,4">
+        <TabControl Name="RibbonTabs" Background="Transparent">
+            <!-- Home: the history, the clipboard and the document's own settings. -->
+            <TabItem Name="HomeTab" Header="{l:Tr {x:Static r:LangKeys.Home}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <!-- 2026-12-06 (user: "文件命令在功能区和“文件”菜单各有一套"): New, Open, Save, Save as and Export stood here and in the
+                             File menu of the title bar, under names that differed. They are in the File menu only now, with the engineering
+                             delivery; the drawing sheets are with the document's commands at the end of this tab. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonHistory}}">
+                            <StackPanel>
+                                <rb:RibbonButton Icon="Undo" Label="{l:Tr {x:Static r:LangKeys.Undo}}" Command="{Binding UndoCommand}" c:ShortcutHint.Gesture="Ctrl+Z"
+                                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Undo}}" />
+                                <rb:RibbonButton Icon="Redo" Label="{l:Tr {x:Static r:LangKeys.Redo}}" Command="{Binding RedoCommand}" c:ShortcutHint.Gesture="Ctrl+Y"
+                                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Redo}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonClipboard}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="ContentPaste" Label="{l:Tr {x:Static r:LangKeys.RibbonPaste}}" Command="{Binding PasteBodiesCommand}"
+                                                 c:ShortcutHint.Gesture="Ctrl+V" AutomationProperties.AutomationId="PasteBodies" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RibbonPasteBodies}}" />
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="ContentCopy" Label="{l:Tr {x:Static r:LangKeys.RibbonCopy}}" Command="{Binding CopyBodiesCommand}" c:ShortcutHint.Gesture="Ctrl+C"
+                                                     AutomationProperties.AutomationId="CopyBodies" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RibbonCopyBodies}}" />
+                                    <rb:RibbonButton Icon="SelectAll" Label="{l:Tr {x:Static r:LangKeys.RibbonSelectAllShort}}" Command="{Binding SelectAllCommand}" c:ShortcutHint.Gesture="Ctrl+A"
+                                                     AutomationProperties.AutomationId="SelectAllBodies" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RibbonSelectAll}}" />
+                                    <!-- 2026-12-04: Blender's Ctrl+I. -->
+                                    <rb:RibbonButton Icon="SelectInverse" Label="{l:Tr {x:Static r:LangKeys.InvertSelection}}" Command="{Binding InvertSelectionCommand}" c:ShortcutHint.Gesture="Ctrl+I"
+                                                     AutomationProperties.AutomationId="InvertSelection" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.InvertSelectionHint}}" />
+                                </StackPanel>
+                                <!-- 2026-12-05 (Blender's lasso and circle select): the next selection in the 3D view is drawn with a free outline,
+                                     or with a circle that selects what it is dragged over. Each stays down while it is armed. -->
+                                <StackPanel Name="SelectShapeColumn">
+                                    <rb:RibbonToggle Icon="Lasso" Label="{l:Tr {x:Static r:LangKeys.LassoSelect}}" Command="{Binding SelectWithShapeCommand}" CommandParameter="Lasso"
+                                                     c:ShortcutHint.Gesture="L"
+                                                     IsChecked="{Binding ActiveDocument.SelectionShape, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Lasso, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="LassoSelectToggle"
+                                                     AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.LassoSelect}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.LassoSelectHint}}" />
+                                    <rb:RibbonToggle Icon="SelectionEllipse" Label="{l:Tr {x:Static r:LangKeys.CircleSelect}}" Command="{Binding SelectWithShapeCommand}" CommandParameter="Circle"
+                                                     c:ShortcutHint.Gesture="C"
+                                                     IsChecked="{Binding ActiveDocument.SelectionShape, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Circle, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="CircleSelectToggle"
+                                                     AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CircleSelect}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CircleSelectHint}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonDocument}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="FunctionVariant" Label="{l:Tr {x:Static r:LangKeys.RibbonParameters}}" Command="{Binding EditParametersCommand}"
+                                                 AutomationProperties.AutomationId="EditDocumentParameters" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DocumentParameters}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="TableLarge" Label="{l:Tr {x:Static r:LangKeys.RibbonConfigurations}}" Command="{Binding ConfigurationsCommand}"
+                                                 AutomationProperties.AutomationId="Configurations" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Configurations}}" />
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="CogOutline" Label="{Binding DocumentSettingsTitle}" Command="{Binding OpenDocumentSettingsCommand}"
+                                                     AutomationProperties.AutomationId="OpenDocumentSettings" ToolTip.Tip="{Binding DocumentSettingsTitle}" />
+                                    <rb:RibbonButton Icon="DatabaseCogOutline" Label="{l:Tr {x:Static r:LangKeys.DocumentResources}}" Command="{Binding ManageResourcesCommand}"
+                                                     AutomationProperties.AutomationId="ManageResources" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DocumentResources}}" />
+                                    <rb:RibbonButton Icon="FileDocumentOutline" Label="{l:Tr {x:Static r:LangKeys.DrawingSheets}}" Command="{Binding OpenTechnicalDrawingCommand}"
+                                                     AutomationProperties.AutomationId="OpenDrawingSheets" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingSheets}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Modeling: the solid part features and the booleans. -->
+            <TabItem Name="ModelingTab" Header="{l:Tr {x:Static r:LangKeys.Modeling}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonPrimitives}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="Cube" Label="{l:Tr {x:Static r:LangKeys.Box}}" Command="{Binding StartToolCommand}" CommandParameter="Box"
+                                                 AutomationProperties.AutomationId="PrimitiveBox" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Box}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Cylinder" Label="{l:Tr {x:Static r:LangKeys.Cylinder}}" Command="{Binding StartToolCommand}" CommandParameter="Cylinder"
+                                                 AutomationProperties.AutomationId="PrimitiveCylinder" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Cylinder}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Sphere" Label="{l:Tr {x:Static r:LangKeys.Sphere}}" Command="{Binding StartToolCommand}" CommandParameter="Sphere"
+                                                 AutomationProperties.AutomationId="PrimitiveSphere" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Sphere}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Cone" Label="{l:Tr {x:Static r:LangKeys.Cone}}" Command="{Binding StartToolCommand}" CommandParameter="Cone"
+                                                 AutomationProperties.AutomationId="PrimitiveCone" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Cone}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="ChartDonut" Label="{l:Tr {x:Static r:LangKeys.Torus}}" Command="{Binding StartToolCommand}" CommandParameter="Torus"
+                                                 AutomationProperties.AutomationId="PrimitiveTorus" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Torus}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="VectorTriangle" Label="{l:Tr {x:Static r:LangKeys.Wedge}}" Command="{Binding StartToolCommand}" CommandParameter="Wedge"
+                                                 AutomationProperties.AutomationId="PrimitiveWedge" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Wedge}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <!-- Extrude and revolve here draw a polygon in the viewport; the sketch tab's extrude and revolve take a sketch profile. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonProfiles}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="VectorArrangeAbove" Label="{l:Tr {x:Static r:LangKeys.PolygonExtrude}}" Command="{Binding StartToolCommand}" CommandParameter="Extrude"
+                                                 AutomationProperties.AutomationId="PolygonExtrude" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.PolygonExtrude}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Rotate3dVariant" Label="{l:Tr {x:Static r:LangKeys.PolygonRevolve}}" Command="{Binding StartToolCommand}" CommandParameter="Revolve"
+                                                 AutomationProperties.AutomationId="PolygonRevolve" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.PolygonRevolve}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="TransitConnectionVariant" Label="{l:Tr {x:Static r:LangKeys.GuidedSweep}}" Command="{Binding SweepCommand}"
+                                                 AutomationProperties.AutomationId="Sweep" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.GuidedSweep}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="LayersOutline" Label="{l:Tr {x:Static r:LangKeys.GuidedLoft}}" Command="{Binding LoftCommand}"
+                                                 AutomationProperties.AutomationId="Loft" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.GuidedLoft}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="ArrowExpandVertical" Label="{l:Tr {x:Static r:LangKeys.ExtrusionAdvanced}}" Command="{Binding EditExtrusionsCommand}"
+                                                 AutomationProperties.AutomationId="EditExtrusions" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExtrusionAdvanced}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonHolesPatterns}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="CircleOutline" Label="{l:Tr {x:Static r:LangKeys.RibbonHole}}" Command="{Binding EditHolesCommand}"
+                                                 AutomationProperties.AutomationId="EditHoles" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Hole}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="DotsGrid" Label="{l:Tr {x:Static r:LangKeys.RibbonPattern}}" Command="{Binding EditRepetitionsCommand}"
+                                                 AutomationProperties.AutomationId="EditRepetitions" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Repetition}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonDressUp}}">
+                            <StackPanel Orientation="Horizontal">
+                                <!-- 2026-12-06 (user: "两个圆角/倒角编辑窗口要不要合并" → "也优化"): there were three entries here, "Fillet / chamfer" (the window
+                                     that takes a box's edges by name, or one edge of a later result) and "Contour fillet" and "Contour chamfer" (click an edge
+                                     in the view; any solid, several edges). Now a fillet and a chamfer are one button each, and both are the click-an-edge
+                                     window. The other window still opens for a feature that was made with it. -->
+                                <rb:RibbonButton IsLarge="True" Icon="RoundedCorner" Label="{l:Tr {x:Static r:LangKeys.ContourFillet}}" Command="{Binding ContourFilletCommand}"
+                                                 AutomationProperties.AutomationId="ContourFillet"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ContourFillet}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ContourFilletTip}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="OctagonOutline" Label="{l:Tr {x:Static r:LangKeys.ContourChamfer}}" Command="{Binding ContourChamferCommand}"
+                                                 AutomationProperties.AutomationId="ContourChamfer"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ContourChamfer}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ContourChamferTip}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="PackageVariant" Label="{l:Tr {x:Static r:LangKeys.FaceShell}}" Command="{Binding ShellCommand}"
+                                                 AutomationProperties.AutomationId="Shell" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FaceShell}}" />
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="AngleAcute" Label="{l:Tr {x:Static r:LangKeys.FaceDraft}}" Command="{Binding DraftCommand}"
+                                                     AutomationProperties.AutomationId="Draft" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FaceDraft}}" />
+                                    <rb:RibbonButton Icon="ArrowExpandAll" Label="{l:Tr {x:Static r:LangKeys.SolidOffset}}" Command="{Binding SolidOffsetCommand}"
+                                                     AutomationProperties.AutomationId="SolidOffset" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SolidOffset}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <!-- The booleans act on the selected bodies and are done at once (2026-12-05); Undo takes them back. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.BooleanOperations}}">
+                            <StackPanel>
+                                <rb:RibbonButton Icon="VectorUnion" Label="{l:Tr {x:Static r:LangKeys.Union}}" Command="{Binding StartBooleanCommand}" CommandParameter="Fuse"
+                                                 AutomationProperties.AutomationId="BooleanUnion"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Union}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.BooleanUnionTip}}" />
+                                <rb:RibbonButton Icon="VectorDifferenceAb" Label="{l:Tr {x:Static r:LangKeys.Difference}}" Command="{Binding StartBooleanCommand}" CommandParameter="Cut"
+                                                 AutomationProperties.AutomationId="BooleanDifference"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Difference}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.BooleanDifferenceTip}}" />
+                                <rb:RibbonButton Icon="VectorIntersection" Label="{l:Tr {x:Static r:LangKeys.Intersection}}" Command="{Binding StartBooleanCommand}" CommandParameter="Common"
+                                                 AutomationProperties.AutomationId="BooleanIntersection"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Intersection}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.BooleanIntersectionTip}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Sketch: the datum planes sketches are made on, then the sketches, their curves and the features made from them. -->
+            <TabItem Name="SketchTab" Header="{l:Tr {x:Static r:LangKeys.Sketch}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonDatums}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="RhombusOutline" Label="{l:Tr {x:Static r:LangKeys.RibbonDatums}}" Command="{Binding EditDatumsCommand}"
+                                                 AutomationProperties.AutomationId="EditDatumPlanes" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DatumPlanes}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.Sketch}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="VectorSquarePlus" Label="{l:Tr {x:Static r:LangKeys.NewSketch}}" Command="{Binding NewSketchCommand}"
+                                                 AutomationProperties.AutomationId="NewSketch" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.NewSketch}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="PencilBoxOutline" Label="{l:Tr {x:Static r:LangKeys.SketchOnFace}}" Command="{Binding SketchOnFaceCommand}"
+                                                 AutomationProperties.AutomationId="SketchOnFace"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SketchOnFace}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchOnFaceTip}}" />
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="VectorSquareEdit" Label="{l:Tr {x:Static r:LangKeys.EditSketch}}" Command="{Binding EditSketchCommand}"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.EditSketch}}" />
+                                    <rb:RibbonButton Icon="VectorSquareRemove" Label="{l:Tr {x:Static r:LangKeys.RemoveSketch}}" Command="{Binding DeleteSketchCommand}"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RemoveSketch}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonDraw}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="DrawPen" Label="{l:Tr {x:Static r:LangKeys.Line}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Line"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchInViewport}}" />
+                                    <rb:RibbonButton Icon="VectorCurve" Label="{l:Tr {x:Static r:LangKeys.RibbonArc}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Arc"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSketchArc}}" />
+                                    <rb:RibbonButton Icon="VectorCircle" Label="{l:Tr {x:Static r:LangKeys.Circle}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Circle"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSketchCircle}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="VectorRectangle" Label="{l:Tr {x:Static r:LangKeys.Rectangle}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Rectangle"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSketchRectangle}}" />
+                                    <rb:RibbonButton Icon="VectorEllipse" Label="{l:Tr {x:Static r:LangKeys.RibbonEllipse}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Ellipse"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSketchEllipse}}" />
+                                    <rb:RibbonButton Icon="VectorBezier" Label="{l:Tr {x:Static r:LangKeys.RibbonSpline}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Spline"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSketchSpline}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonProfiles}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="ArrowUpBoldBoxOutline" Label="{l:Tr {x:Static r:LangKeys.SketchExtrude}}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Extrude"
+                                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchExtrude}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Rotate360" Label="{l:Tr {x:Static r:LangKeys.SketchRevolve}}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Revolve"
+                                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchRevolve}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Advanced modeling: direct editing of faces, surfaces, sheet metal and weldments. -->
+            <TabItem Name="AdvancedTab" Header="{l:Tr {x:Static r:LangKeys.RibbonAdvancedModeling}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonDirectEditing}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="ArrowUpDown" Label="{l:Tr {x:Static r:LangKeys.RibbonPushPull}}" Command="{Binding PlanarPushPullCommand}"
+                                                     AutomationProperties.AutomationId="PlanarPushPull" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FacePushPull}}" />
+                                    <rb:RibbonButton Icon="ArrowExpand" Label="{l:Tr {x:Static r:LangKeys.FaceOffset}}" Command="{Binding OffsetFacesCommand}"
+                                                     AutomationProperties.AutomationId="OffsetFaces" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FaceOffset}}" />
+                                    <rb:RibbonButton Icon="Eraser" Label="{l:Tr {x:Static r:LangKeys.RibbonDefeature}}" Command="{Binding DefeatureCommand}"
+                                                     AutomationProperties.AutomationId="Defeature" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FaceDefeature}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="History" Label="{Binding HistoryQueryTitle}" Command="{Binding HistoryQueryCommand}"
+                                                     AutomationProperties.AutomationId="HistoryQuery" ToolTip.Tip="{Binding HistoryQueryTitle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonSurfaces}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="Needle" Label="{l:Tr {x:Static r:LangKeys.SurfaceSew}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Sew"
+                                                     AutomationProperties.AutomationId="SurfaceSew" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceSew}}" />
+                                    <rb:RibbonButton Icon="ContentCut" Label="{l:Tr {x:Static r:LangKeys.SurfaceTrim}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Trim"
+                                                     AutomationProperties.AutomationId="SurfaceTrim" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceTrim}}" />
+                                    <rb:RibbonButton Icon="ArrowExpandHorizontal" Label="{l:Tr {x:Static r:LangKeys.SurfaceExtend}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Extend"
+                                                     AutomationProperties.AutomationId="SurfaceExtend" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceExtend}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="FormatColorFill" Label="{l:Tr {x:Static r:LangKeys.SurfaceFill}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Fill"
+                                                     AutomationProperties.AutomationId="SurfaceFill" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceFill}}" />
+                                    <rb:RibbonButton Icon="Wrench" Label="{l:Tr {x:Static r:LangKeys.SurfaceRepair}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Repair"
+                                                     AutomationProperties.AutomationId="SurfaceRepair" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceRepair}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.SheetMetal}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="TrayFull" Label="{l:Tr {x:Static r:LangKeys.SheetMetal}}" Command="{Binding SheetMetalCommand}"
+                                                 AutomationProperties.AutomationId="SheetMetal" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetal}}" />
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="CubeUnfolded" Label="{l:Tr {x:Static r:LangKeys.RibbonUnfold}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold"
+                                                     AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.Weldments}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="VectorPolyline" Label="{l:Tr {x:Static r:LangKeys.WeldmentMember}}" Command="{Binding WeldmentCommand}" CommandParameter="Member"
+                                                     AutomationProperties.AutomationId="WeldmentMember" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.WeldmentMember}}" />
+                                    <rb:RibbonButton Icon="Fire" Label="{l:Tr {x:Static r:LangKeys.FilletWeld}}" Command="{Binding WeldmentCommand}" CommandParameter="FilletWeld"
+                                                     AutomationProperties.AutomationId="FilletWeld" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FilletWeld}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="Draw" Label="{l:Tr {x:Static r:LangKeys.Sketch3D}}" Command="{Binding WeldmentCommand}" CommandParameter="Sketch3D"
+                                                     AutomationProperties.AutomationId="Sketch3D" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Sketch3D}}" />
+                                    <rb:RibbonButton Icon="Pipe" Label="{l:Tr {x:Static r:LangKeys.Pipe}}" Command="{Binding WeldmentCommand}" CommandParameter="Pipe"
+                                                     AutomationProperties.AutomationId="Pipe" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Pipe}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Assembly: the mate, standard parts and instance arrays. -->
+            <TabItem Name="AssemblyTab" Header="{l:Tr {x:Static r:LangKeys.RibbonAssembly}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonAssembly}}">
+                            <StackPanel Orientation="Horizontal">
+                                <!-- 2026-12-06: the mate was only in the Properties panel's closed "Assembly relations" section. One click here,
+                                     then the two faces in the view; what to click is told in the status bar. -->
+                                <rb:RibbonButton IsLarge="True" Icon="Magnet" Label="{l:Tr {x:Static r:LangKeys.RibbonMate}}" Command="{Binding ActiveDocument.AssemblyConstraints.StartMateCommand}"
+                                                 AutomationProperties.AutomationId="RibbonMate"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.RibbonMate}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AssemblyMateHint}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Nut" Label="{l:Tr {x:Static r:LangKeys.StandardParts}}" Command="{Binding StandardPartsCommand}"
+                                                 AutomationProperties.AutomationId="StandardParts" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.StandardParts}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="ContentDuplicate" Label="{l:Tr {x:Static r:LangKeys.RibbonInstanceArray}}" Command="{Binding EditAssemblyRepetitionsCommand}"
+                                                 AutomationProperties.AutomationId="EditAssemblyRepetitions" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AssemblyPattern}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- Analysis and manufacturing: mechanism motion, the static study (CAE) and 2.5 axis machining (CAM). -->
+            <TabItem Name="AnalysisTab" Header="{l:Tr {x:Static r:LangKeys.RibbonAnalysisManufacturing}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonSimulation}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="Cog" Label="{l:Tr {x:Static r:LangKeys.Mechanism}}" Command="{Binding MechanismCommand}"
+                                                 AutomationProperties.AutomationId="Mechanism" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Mechanism}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="ChartBellCurve" Label="{l:Tr {x:Static r:LangKeys.StaticStudy}}" Command="{Binding StaticStudyCommand}"
+                                                 AutomationProperties.AutomationId="StaticStudy" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.StaticStudy}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonManufacturing}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="RobotIndustrial" Label="{l:Tr {x:Static r:LangKeys.RibbonCamLabel}}" Command="{Binding CamCommand}"
+                                                 AutomationProperties.AutomationId="Cam" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Cam}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Name="ViewTab" Header="{l:Tr {x:Static r:LangKeys.View}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonNavigation}}">
+                            <!-- 2026-12-04 (reference: ODA Viewer's Navigation group): zoom to a dragged window, parallel or perspective. -->
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Name="FocusButton" Icon="SelectionSearch" Label="{l:Tr {x:Static r:LangKeys.ReviewFocus}}"
+                                                     Command="{Binding ActiveDocument.Review.FocusCommand}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ReviewFocus}}" />
+                                    <rb:RibbonButton Name="FitButton" Icon="FitToScreenOutline" Label="{l:Tr {x:Static r:LangKeys.Fit}}"
+                                                     Command="{Binding FitViewCommand}" c:ShortcutHint.Gesture="F" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Fit}}" />
+                                    <rb:RibbonButton Icon="MagnifyScan" Label="{l:Tr {x:Static r:LangKeys.ZoomWindow}}" Command="{Binding ZoomWindowCommand}" c:ShortcutHint.Gesture="Ctrl+B"
+                                                     AutomationProperties.AutomationId="ZoomWindowButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ZoomWindowHint}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <!-- 2026-12-06 (user: "“视图”选项卡里和别处重复的按钮"): Zoom in and Zoom out stood here; the wheel and the keypad's
+                                         plus and minus do it. -->
+                                    <rb:RibbonToggle Icon="PerspectiveMore" Label="{l:Tr {x:Static r:LangKeys.PerspectiveView}}" Command="{Binding TogglePerspectiveCommand}"
+                                                     IsChecked="{Binding ActiveDocument.IsPerspective, Mode=OneWay, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="PerspectiveToggle" c:ShortcutHint.Gesture="Num 5"
+                                                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.PerspectiveViewHint}}" />
+                                    <!-- 2026-12-05 (Blender's walk navigation): through the model with W A S D and the mouse. Down while it lasts. -->
+                                    <rb:RibbonToggle Icon="Walk" Label="{l:Tr {x:Static r:LangKeys.WalkView}}" Command="{Binding WalkViewCommand}" c:ShortcutHint.Gesture="Shift+F"
+                                                     IsChecked="{Binding ActiveDocument.IsWalking, Mode=OneWay, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="WalkViewToggle"
+                                                     AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.WalkView}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.WalkViewHint}}" />
+                                </StackPanel>
+                                <!-- 2026-12-06: the six sides and the axonometric view were seven buttons of a group of their own; the view cube and
+                                     Ctrl+1 to Ctrl+7 show them too. They are the first rows of this one list now, each with its key. Then the four
+                                     upper corners (ODA Viewer's NW, SE, NE and SW views), named by the faces seen. No Command: it opens its menu. -->
+                                <rb:RibbonButton IsLarge="True" Icon="AxisArrow" Label="{l:Tr {x:Static r:LangKeys.RibbonStandardViews}}" Click="OnMenuButtonClicked"
+                                                 IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}"
+                                                 AutomationProperties.AutomationId="AxonometricMenuButton"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.RibbonStandardViews}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.StandardViewsHint}}">
+                                    <rb:RibbonButton.ContextMenu>
+                                        <ContextMenu Placement="BottomEdgeAlignedLeft">
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Front}}" InputGesture="Ctrl+1" Command="{Binding SetViewCommand}" CommandParameter="Front" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewBack}}" InputGesture="Ctrl+2" Command="{Binding SetViewCommand}" CommandParameter="Back" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewLeft}}" InputGesture="Ctrl+3" Command="{Binding SetViewCommand}" CommandParameter="Left" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Right}}" InputGesture="Ctrl+4" Command="{Binding SetViewCommand}" CommandParameter="Right" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Top}}" InputGesture="Ctrl+5" Command="{Binding SetViewCommand}" CommandParameter="Top" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewBottom}}" InputGesture="Ctrl+6" Command="{Binding SetViewCommand}" CommandParameter="Bottom" />
+                                            <Separator />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.AxonometricFrontRight}}" InputGesture="Ctrl+7" Command="{Binding SetViewCommand}" CommandParameter="Axonometric" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.AxonometricFrontLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricFrontLeft" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.AxonometricBackRight}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackRight" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.AxonometricBackLeft}}" Command="{Binding SetViewCommand}" CommandParameter="AxonometricBackLeft" />
+                                            <!-- FreeCAD's dimetric and trimetric views. -->
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Dimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Dimetric" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Trimetric}}" Command="{Binding SetViewCommand}" CommandParameter="Trimetric" />
+                                            <!-- 2026-12-04, read from the installed FreeCAD and Blender: the opposite side (Blender's keypad 9), the picture turned
+                                                 by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
+                                            <Separator />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.AlignView}}" Command="{Binding AlignViewCommand}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AlignViewHint}}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewOpposite}}" InputGesture="NumPad9" Command="{Binding OppositeViewCommand}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewRollLeft}}" InputGesture="Shift+Left" Command="{Binding RollViewCommand}" CommandParameter="Left" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewRollRight}}" InputGesture="Shift+Right" Command="{Binding RollViewCommand}" CommandParameter="Right" />
+                                            <Separator />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.WorkingViewStore}}" InputGesture="Shift+End" Command="{Binding StoreViewCommand}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.WorkingViewRecall}}" InputGesture="End" Command="{Binding RecallViewCommand}" />
+                                            <Separator />
+                                            <!-- FreeCAD's turntable: the view turns by itself until it is stopped. -->
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Turntable}}" ToggleType="CheckBox" Command="{Binding ToggleTurntableCommand}"
+                                                      IsChecked="{Binding ActiveDocument.IsTurntable, Mode=OneWay, FallbackValue={x:False}}" />
+                                        </ContextMenu>
+                                    </rb:RibbonButton.ContextMenu>
+                                </rb:RibbonButton>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonDisplay}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonToggle IsLarge="True" Icon="BoxShadow" Label="{l:Tr {x:Static r:LangKeys.Shaded}}" Command="{Binding SetDisplayCommand}" CommandParameter="Shaded"
+                                                 c:ShortcutHint.Gesture="1"
+                                                 IsChecked="{Binding ActiveDocument.CurrentDisplayMode, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Shaded, FallbackValue={x:False}}"
+                                                 AutomationProperties.AutomationId="DisplayShaded" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Shaded}}" />
+                                <!-- Every edge of a see-through cube: the cube that shows only its near edges is now the hidden line display's. -->
+                                <rb:RibbonToggle IsLarge="True" IconData="M4,9 H15 V20 H4 Z M9,4 H20 V15 H9 Z M4,9 L9,4 M15,9 L20,4 M15,20 L20,15 M4,20 L9,15"
+                                                 Label="{l:Tr {x:Static r:LangKeys.Wireframe}}" Command="{Binding SetDisplayCommand}" CommandParameter="Wireframe"
+                                                 c:ShortcutHint.Gesture="2"
+                                                 IsChecked="{Binding ActiveDocument.CurrentDisplayMode, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Wireframe, FallbackValue={x:False}}"
+                                                 AutomationProperties.AutomationId="DisplayWireframe" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Wireframe}}" />
+                                <!-- 2026-12-04 (ODA Viewer's and FreeCAD's hidden line): edges and outlines only, the faces hide what is behind them. -->
+                                <rb:RibbonToggle IsLarge="True" Icon="CubeOutline" Label="{l:Tr {x:Static r:LangKeys.HiddenLine}}" Command="{Binding SetDisplayCommand}" CommandParameter="HiddenLine"
+                                                 c:ShortcutHint.Gesture="3"
+                                                 IsChecked="{Binding ActiveDocument.CurrentDisplayMode, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=HiddenLine, FallbackValue={x:False}}"
+                                                 AutomationProperties.AutomationId="DisplayHiddenLine" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HiddenLineHint}}" />
+                                <rb:RibbonToggle IsLarge="True" Icon="CubeScan" Label="{l:Tr {x:Static r:LangKeys.XRay}}" Command="{Binding SetDisplayCommand}" CommandParameter="XRay"
+                                                 c:ShortcutHint.Gesture="4"
+                                                 IsChecked="{Binding ActiveDocument.CurrentDisplayMode, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=XRay, FallbackValue={x:False}}"
+                                                 AutomationProperties.AutomationId="DisplayXRay" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.XRay}}" />
+                                <!-- 2026-12-04 (Blender's viewport shading, ODA Viewer's lights): shadows, a ground under the model and where the light
+                                     comes from. They are settings of the application, the same in every view. No Command: it opens its menu. -->
+                                <rb:RibbonButton IsLarge="True" Icon="WeatherSunny" Label="{l:Tr {x:Static r:LangKeys.VisualEffects}}" Click="OnMenuButtonClicked"
+                                                 IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}"
+                                                 AutomationProperties.AutomationId="VisualEffectsMenuButton"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.VisualEffects}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.VisualEffectsHint}}">
+                                    <rb:RibbonButton.ContextMenu>
+                                        <ContextMenu Placement="BottomEdgeAlignedLeft">
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ShowShadows}}" ToggleType="CheckBox" IsChecked="{Binding ShowShadows, Mode=OneWay}"
+                                                      Command="{Binding ToggleShadowsCommand}" AutomationProperties.AutomationId="VisualEffectsShadows" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ShowGround}}" ToggleType="CheckBox" IsChecked="{Binding ShowGround, Mode=OneWay}"
+                                                      Command="{Binding ToggleGroundCommand}" AutomationProperties.AutomationId="VisualEffectsGround" />
+                                            <Separator />
+                                            <!-- One light at a time: a choice among four (WPF: checkable items), so clicking the chosen one keeps it. -->
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.LightingHeadlight}}" ToggleType="Radio" GroupName="RibbonLighting"
+                                                      Command="{Binding SetLightingCommand}" CommandParameter="Headlight"
+                                                      IsChecked="{Binding Lighting, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Headlight}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.LightingSunLeft}}" ToggleType="Radio" GroupName="RibbonLighting"
+                                                      Command="{Binding SetLightingCommand}" CommandParameter="SunLeft"
+                                                      IsChecked="{Binding Lighting, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=SunLeft}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.LightingSunRight}}" ToggleType="Radio" GroupName="RibbonLighting"
+                                                      Command="{Binding SetLightingCommand}" CommandParameter="SunRight"
+                                                      IsChecked="{Binding Lighting, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=SunRight}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.LightingSunTop}}" ToggleType="Radio" GroupName="RibbonLighting"
+                                                      Command="{Binding SetLightingCommand}" CommandParameter="SunTop"
+                                                      IsChecked="{Binding Lighting, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=SunTop}" />
+                                            <!-- FreeCAD's bounding box of the selection: a box around what is selected, its size in the status bar. -->
+                                            <Separator />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ShowSelectionBounds}}" ToggleType="CheckBox" IsChecked="{Binding ShowSelectionBounds, Mode=OneWay}"
+                                                      Command="{Binding ToggleSelectionBoundsCommand}" AutomationProperties.AutomationId="VisualEffectsSelectionBounds" />
+                                        </ContextMenu>
+                                    </rb:RibbonButton.ContextMenu>
+                                </rb:RibbonButton>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonLayout}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonButton IsLarge="True" Icon="ViewDashboardOutline" Label="{l:Tr {x:Static r:LangKeys.ResetWindowLayout}}" Command="{Binding ResetWindowLayoutCommand}"
+                                                 AutomationProperties.AutomationId="ResetWindowLayoutButton"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ResetWindowLayout}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ResetWindowLayoutHint}}" />
+                                <rb:RibbonToggle Name="SplitCheck" IsLarge="True" Icon="ViewSplitVertical" Label="{l:Tr {x:Static r:LangKeys.ReviewSplit}}"
+                                                 AutomationProperties.AutomationId="ReviewSplitToggle" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ReviewSplit}}"
+                                                 IsChecked="{Binding ActiveDocument.Review.SplitView, Mode=TwoWay, FallbackValue={x:False}}" />
+                                <!-- 2026-12-05 (FreeCAD's "Fullscreen view" F11 and "Fullscreen" Alt+F11, Blender's Ctrl+Space and F3): the 3D view
+                                     takes the window, the window takes the screen, and the search of the commands. 2026-12-06: "Maximize view" and
+                                     "Full screen" stood here too; they are on the status bar, which is always in reach, and on F11 and Alt+F11. -->
+                                <StackPanel Name="ScreenColumn">
+                                    <!-- No Command: the search is the window's, and does not list itself. -->
+                                    <rb:RibbonButton Icon="Magnify" Label="{l:Tr {x:Static r:LangKeys.SearchCommandsButton}}" Click="OnSearchCommandsClicked" IsEnabled="True"
+                                                     AutomationProperties.AutomationId="SearchCommandsButton" c:ShortcutHint.Gesture="F3"
+                                                     AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SearchCommandsButton}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SearchCommandsHint}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <!-- 2026-12-04: measuring, the section planes, the exploded view and the pictures of the view moved here from the view tab, which
+                 no longer fitted in 1280 px once the zoom, projection and hidden line commands were added to it. -->
+            <TabItem Name="InspectTab" Header="{l:Tr {x:Static r:LangKeys.RibbonInspect}}">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.ExactInspection}}">
+                            <StackPanel Orientation="Horizontal">
+                                <!-- No Command: it is enabled while a document is open and opens its menu on click. -->
+                                <rb:RibbonButton IsLarge="True" Icon="Ruler" Label="{l:Tr {x:Static r:LangKeys.RibbonMeasure}}" Click="OnMenuButtonClicked"
+                                                 IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}"
+                                                 AutomationProperties.AutomationId="ViewMeasureButton"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.RibbonMeasure}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportMeasurementHint}}">
+                                    <rb:RibbonButton.ContextMenu>
+                                        <ContextMenu Placement="BottomEdgeAlignedLeft">
+                                            <!-- 2026-12-04 (as FreeCAD's measure reads what is picked): one click on an edge or a face. -->
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.MeasureGeometry}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="Geometry" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.MeasureDistance}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="Distance" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.MeasureVertexAngle}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="ThreePointAngle" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.MeasurePlaneAngle}}" Command="{Binding ActiveDocument.Review.StartViewportMeasurementCommand}" CommandParameter="PlaneAngle" />
+                                            <Separator />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.MeasureBodyProperties}}" Command="{Binding ActiveDocument.Review.ToggleViewportMeasurementCommand}" />
+                                        </ContextMenu>
+                                    </rb:RibbonButton.ContextMenu>
+                                </rb:RibbonButton>
+                                <rb:RibbonButton IsLarge="True" Icon="TextBoxSearchOutline" Label="{l:Tr {x:Static r:LangKeys.ReviewPanel}}" Command="{Binding ShowReviewCommand}"
+                                                 AutomationProperties.AutomationId="ViewReviewPanelButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ReviewPanel}}" />
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <!-- 2026-12-04: the section planes have a group of their own (the user's reference: Show, Add by X/Y/Z axis, Clear planes, Fill,
+                             and a cutting plane options dialog). The section view is a toggle that shows the planes and their gizmo. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonSectioning}}">
+                            <StackPanel Orientation="Horizontal">
+                                <rb:RibbonToggle IsLarge="True" Icon="BoxCutter" Label="{l:Tr {x:Static r:LangKeys.SectionView}}" Command="{Binding ActiveDocument.Review.ToggleViewportSectionCommand}"
+                                                 IsChecked="{Binding ActiveDocument.Review.IsViewportSection, Mode=OneWay, FallbackValue={x:False}}"
+                                                 AutomationProperties.AutomationId="ViewSectionButton"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SectionView}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSectionHint}}" />
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="AxisXArrow" Label="{l:Tr {x:Static r:LangKeys.SectionAddX}}" Command="{Binding ActiveDocument.Review.AddViewportSectionCommand}" CommandParameter="X"
+                                                     AutomationProperties.AutomationId="SectionAddXButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionAddHint}}" />
+                                    <rb:RibbonButton Icon="AxisYArrow" Label="{l:Tr {x:Static r:LangKeys.SectionAddY}}" Command="{Binding ActiveDocument.Review.AddViewportSectionCommand}" CommandParameter="Y"
+                                                     AutomationProperties.AutomationId="SectionAddYButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionAddHint}}" />
+                                    <rb:RibbonButton Icon="AxisZArrow" Label="{l:Tr {x:Static r:LangKeys.SectionAddZ}}" Command="{Binding ActiveDocument.Review.AddViewportSectionCommand}" CommandParameter="Z"
+                                                     AutomationProperties.AutomationId="SectionAddZButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionAddHint}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="LayersRemove" Label="{l:Tr {x:Static r:LangKeys.SectionClear}}" Command="{Binding ActiveDocument.Review.ResetSectionCommand}"
+                                                     AutomationProperties.AutomationId="SectionClearButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionClearHint}}" />
+                                    <rb:RibbonToggle Icon="BucketOutline" Label="{l:Tr {x:Static r:LangKeys.SectionFillToggle}}"
+                                                     IsChecked="{Binding ActiveDocument.Review.SectionFillEnabled, Mode=TwoWay, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="SectionFillToggle" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionFillToggleHint}}" />
+                                    <!-- No Command: it is enabled while a document is open and opens the options dialog. -->
+                                    <rb:RibbonButton Icon="TuneVariant" Label="{l:Tr {x:Static r:LangKeys.SectionSettings}}" Click="OnSectionSettingsClicked"
+                                                     IsEnabled="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}"
+                                                     AutomationProperties.AutomationId="SectionSettingsButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionSettingsHint}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <!-- Exploded view: display only, the model's placements do not change. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.ExplodedView}}">
+                            <Slider Name="ExplodeSlider" Width="110" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" VerticalAlignment="Center"
+                                    Value="{Binding ActiveDocument.ExplodeFactor, Mode=TwoWay}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExplodedView}}" />
+                        </HeaderedContentControl>
+                        <!-- 2026-12-04: a picture of the 3D view as it is drawn, to a file or to the clipboard. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonViewImage}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="CameraOutline" Label="{l:Tr {x:Static r:LangKeys.SaveViewImage}}" Command="{Binding SaveViewImageCommand}"
+                                                     AutomationProperties.AutomationId="SaveViewImageButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SaveViewImageHint}}" />
+                                    <rb:RibbonButton Icon="ImageMultipleOutline" Label="{l:Tr {x:Static r:LangKeys.CopyViewImage}}" Command="{Binding CopyViewImageCommand}"
+                                                     AutomationProperties.AutomationId="CopyViewImageButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CopyViewImageHint}}" />
+                                </StackPanel>
+                                <!-- 2026-12-05 (FreeCAD's "Export PDF" and "Print"): the view on paper, on white. Both are in the File menu too. -->
+                                <StackPanel Name="ViewPaperColumn">
+                                    <rb:RibbonButton Icon="FilePdfBox" Label="{l:Tr {x:Static r:LangKeys.ExportViewPdf}}" Command="{Binding ExportViewPdfCommand}"
+                                                     AutomationProperties.AutomationId="ExportViewPdfButton"
+                                                     AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ExportViewPdf}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExportViewPdfHint}}" />
+                                    <rb:RibbonButton Icon="PrinterOutline" Label="{l:Tr {x:Static r:LangKeys.PrintView}}" Command="{Binding PrintViewCommand}" c:ShortcutHint.Gesture="Ctrl+P"
+                                                     AutomationProperties.AutomationId="PrintViewButton"
+                                                     AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.PrintView}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.PrintViewHint}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                        <!-- 2026-12-04 (ODA Viewer's Markups: rectangle, circle, handle, cloud, text, save, load): red-line marks drawn over the
+                             3D view on a sheet that faces the view they were made in. A tool is a toggle that stays down while it draws. The
+                             marks belong to the session; Save and Load keep them in a file of their own. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonMarkup}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonToggle Icon="RectangleOutline" Label="{l:Tr {x:Static r:LangKeys.MarkupRectangle}}" Command="{Binding MarkupToolCommand}" CommandParameter="Rectangle"
+                                                     IsChecked="{Binding ActiveDocument.Markup.Tool, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Rectangle, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="MarkupRectangle" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupRectangleHint}}" />
+                                    <rb:RibbonToggle Icon="CheckboxBlankCircleOutline" Label="{l:Tr {x:Static r:LangKeys.MarkupCircle}}" Command="{Binding MarkupToolCommand}" CommandParameter="Circle"
+                                                     IsChecked="{Binding ActiveDocument.Markup.Tool, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Circle, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="MarkupCircle" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupCircleHint}}" />
+                                    <rb:RibbonToggle Icon="WeatherCloudy" Label="{l:Tr {x:Static r:LangKeys.MarkupCloud}}" Command="{Binding MarkupToolCommand}" CommandParameter="Cloud"
+                                                     IsChecked="{Binding ActiveDocument.Markup.Tool, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Cloud, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="MarkupCloud" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupCloudHint}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonToggle Icon="SignatureFreehand" Label="{l:Tr {x:Static r:LangKeys.MarkupFreehand}}" Command="{Binding MarkupToolCommand}" CommandParameter="Freehand"
+                                                     IsChecked="{Binding ActiveDocument.Markup.Tool, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Freehand, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="MarkupFreehand" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupFreehandHint}}" />
+                                    <rb:RibbonToggle Icon="FormatText" Label="{l:Tr {x:Static r:LangKeys.MarkupText}}" Command="{Binding MarkupToolCommand}" CommandParameter="Text"
+                                                     IsChecked="{Binding ActiveDocument.Markup.Tool, Mode=OneWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Text, FallbackValue={x:False}}"
+                                                     AutomationProperties.AutomationId="MarkupText" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupTextHint}}" />
+                                    <rb:RibbonButton Icon="CrosshairsGps" Label="{l:Tr {x:Static r:LangKeys.MarkupSheetView}}" Command="{Binding MarkupSheetViewCommand}"
+                                                     AutomationProperties.AutomationId="MarkupSheetViewButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupSheetViewHint}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="UndoVariant" Label="{l:Tr {x:Static r:LangKeys.MarkupUndo}}" Command="{Binding MarkupUndoCommand}"
+                                                     AutomationProperties.AutomationId="MarkupUndoButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupUndoHint}}" />
+                                    <rb:RibbonButton Icon="DeleteSweepOutline" Label="{l:Tr {x:Static r:LangKeys.MarkupClear}}" Command="{Binding MarkupClearCommand}"
+                                                     AutomationProperties.AutomationId="MarkupClearButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupClearHint}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="TrayArrowDown" Label="{l:Tr {x:Static r:LangKeys.MarkupSave}}" Command="{Binding MarkupSaveCommand}"
+                                                     AutomationProperties.AutomationId="MarkupSaveButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupSaveHint}}" />
+                                    <rb:RibbonButton Icon="TrayArrowUp" Label="{l:Tr {x:Static r:LangKeys.MarkupLoad}}" Command="{Binding MarkupLoadCommand}"
+                                                     AutomationProperties.AutomationId="MarkupLoadButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MarkupLoadHint}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Border>
 </UserControl>
