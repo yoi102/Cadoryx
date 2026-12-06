@@ -40,9 +40,10 @@ internal static class CadSketchRegionReselectionAuthoring
         SketchRegionParameterTargets.GuardStructure(before,after);
         await document.Session.ExecuteAsync(new UpsertSketchCommand(prepared.Candidate,new ManagedSketchConstraintSolver(kernel)),token,expected);
         var accepted=document.Session.Snapshot;var current=accepted.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new{success=true,action="reselect_region_sources",changed=true,sketchId=sketch.Id.ToString(),id=group.Id,
-            revision=current.Revision,documentId=accepted.Id.ToString(),stateId=accepted.StateId.ToString(),
-            sources=current.RegionOffsets.Single(g=>g.Id==group.Id).Sources.Select(l=>l.Select(v=>v.Entity.ToString())),
-            outputIds=current.RegionOffsets.Single(g=>g.Id==group.Id).Loops.Select(l=>l.Outputs.Select(o=>o.Curve.ToString()))});
+        return JsonSerializer.Serialize(new RegionReselectionReply(success:true,action:"reselect_region_sources",changed:true,sketchId:sketch.Id.ToString(),id:group.Id,
+            revision:current.Revision,documentId:accepted.Id.ToString(),stateId:accepted.StateId.ToString(),
+            sources:current.RegionOffsets.Single(g=>g.Id==group.Id).Sources.Select(l=>l.Select(v=>v.Entity.ToString())),
+            outputIds:current.RegionOffsets.Single(g=>g.Id==group.Id).Loops.Select(l=>l.Outputs.Select(o=>o.Curve.ToString()))),CadAgentJson.Plain);
     }
+    internal sealed record RegionReselectionReply(bool success,string action,bool changed,string sketchId,Guid id,Guid revision,string documentId,string stateId,IEnumerable<IEnumerable<string>> sources,IEnumerable<IEnumerable<string>> outputIds);
 }

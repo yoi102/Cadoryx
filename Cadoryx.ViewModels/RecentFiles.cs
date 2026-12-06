@@ -1,7 +1,14 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using Cadoryx.Db;
 
 namespace Cadoryx.ViewModels;
+
+/// <summary>Generated metadata of the recent-files list: the paths are read as an array and written as the sequence they are.</summary>
+[JsonSerializable(typeof(string[]))]
+[JsonSerializable(typeof(IEnumerable<string>))]
+internal sealed partial class RecentFilesJsonContext:JsonSerializerContext;
 
 /// <summary>One entry of File > Recent files.</summary>
 public sealed record RecentFile(string Path)
@@ -18,6 +25,8 @@ public sealed record RecentFile(string Path)
 public sealed class RecentFiles
 {
     public const int Limit=10;
+    /// <summary>The default options as before; the same settings from generated metadata without dynamic code (NativeAOT).</summary>
+    private static readonly JsonSerializerOptions JsonOptions=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>RecentFilesJsonContext.Default.Options);
     private string? storePath;
     public ObservableCollection<RecentFile> Items {get;}=[];
 
@@ -27,7 +36,7 @@ public sealed class RecentFiles
         try
         {
             if(!File.Exists(path))return;
-            foreach(var file in JsonSerializer.Deserialize<string[]>(File.ReadAllText(path))??[])
+            foreach(var file in JsonSerializer.Deserialize<string[]>(File.ReadAllText(path),JsonOptions)??[])
                 if(Items.Count<Limit&&IsUsable(file)&&!Contains(file))Items.Add(new(file));
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException){}
@@ -56,7 +65,7 @@ public sealed class RecentFiles
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(storePath)!);
             var temp=storePath+".tmp";
-            File.WriteAllText(temp,JsonSerializer.Serialize(Items.Select(i=>i.Path)));
+            File.WriteAllText(temp,JsonSerializer.Serialize(Items.Select(i=>i.Path),JsonOptions));
             File.Move(temp,storePath,true);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){}

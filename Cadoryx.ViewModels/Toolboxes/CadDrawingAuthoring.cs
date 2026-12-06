@@ -8,6 +8,7 @@ using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using static Cadoryx.ViewModels.Toolboxes.CadDatumAuthoring;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Commands.Drawings;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -32,9 +33,9 @@ internal static partial class CadDrawingAuthoring
             AuthorTypeForRequest(args,action)==missing.RootType)
         { return MissingAuthorFieldsGuide(action,missing); }
         var after=doc.Session.Snapshot;
-        return JsonSerializer.Serialize(new{success=true,action,changed=after.StateId!=before.StateId,
-            id=command.ResultId,documentId=after.Id.ToString(),stateId=after.StateId.ToString(),
-            createdIds=Identities(after).Except(Identities(before)).Order().ToArray()},CadAuthoringInspection.JsonOptions);
+        return JsonSerializer.Serialize(new DrawingReply(success:true,action:action,changed:after.StateId!=before.StateId,
+            id:command.ResultId,documentId:after.Id.ToString(),stateId:after.StateId.ToString(),
+            createdIds:Identities(after).Except(Identities(before)).Order().ToArray()),CadAuthoringInspection.JsonOptions);
     }
     private static Type? AuthorTypeForRequest(JsonElement args,string action)
     {
@@ -50,14 +51,14 @@ internal static partial class CadDrawingAuthoring
     {
         var type=AuthorTypes.Single(pair=>pair.Value==missing.RootType).Key;
         var definitions=new Dictionary<string,object>();CadModelJson.TypeSchema(missing.ObjectType,definitions);
-        var objectSchema=JsonSerializer.SerializeToElement(definitions[missing.ObjectType.Name]);
+        var objectSchema=JsonSerializer.SerializeToElement(definitions[missing.ObjectType.Name],CadAgentJson.Plain);
         var fields=objectSchema.GetProperty("properties");
-        return JsonSerializer.Serialize(new{success=false,action,type,rejection="missing_drawing_author_fields",authorValidation="rejected",
-            authorArgument="authorJson",authorObjectPath=missing.ObjectPointer,missingAuthorFields=missing.Names,
-            missingAuthorFieldContracts=missing.Names.ToDictionary(name=>name,name=>fields.GetProperty(name).Clone()),
-            message="Required fields are missing INSIDE the authorJson JSON string at JSON Pointer '"+missing.ObjectPointer+"': "+string.Join(", ",missing.Names)+
+        return JsonSerializer.Serialize(new MissingAuthorFieldsRejection(success:false,action:action,type:type,rejection:"missing_drawing_author_fields",authorValidation:"rejected",
+            authorArgument:"authorJson",authorObjectPath:missing.ObjectPointer,missingAuthorFields:missing.Names,
+            missingAuthorFieldContracts:missing.Names.ToDictionary(name=>name,name=>fields.GetProperty(name).Clone()),
+            message:"Required fields are missing INSIDE the authorJson JSON string at JSON Pointer '"+missing.ObjectPointer+"': "+string.Join(", ",missing.Names)+
                 ". These are not outer request fields. Supply the complete author object using its contract; contract supplies any referenced $defs. No author values, identities or selections were filled in, and the rejected command did not commit.",
-            contractRequest=new{action="contract",type}},CadAuthoringInspection.JsonOptions);
+            contractRequest:new ContractArguments(action:"contract",type:type)),CadAuthoringInspection.JsonOptions);
     }
     // Fixed type guidance follows document/state and read-only guards; it never chooses an object.
     private static string? ObjectTypeGuide(JsonElement args,string action,bool identity)
@@ -70,11 +71,11 @@ internal static partial class CadDrawingAuthoring
         };
         if(args.TryGetProperty("type",out var type)&&type.ValueKind==JsonValueKind.String&&
             allowedTypes.Contains(type.GetString(),StringComparer.Ordinal))return null;
-        return JsonSerializer.Serialize(new{success=false,action,rejection="invalid_drawing_object_type",argumentValidation="rejected",
-            message="Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
-            missingOrInvalid=new[]{"type"},allowedTypes,allowedArguments=AllowedRequestFields(action,identity),
-            requiredArguments=identity?new[]{"action","documentId","stateId","type"}:new[]{"action","type"},
-            contractRequest=new{action="contract"}},CadAuthoringInspection.JsonOptions);
+        return JsonSerializer.Serialize(new ObjectTypeRejection(success:false,action:action,rejection:"invalid_drawing_object_type",argumentValidation:"rejected",
+            message:"Missing or invalid drawing object type. Choose an exact drawing kind from allowedTypes before supplying its owner/object ID. Modeling feature/body/part IDs are not drawing object IDs. Templates use save_template/import_template; parts_table/zones use their dedicated actions. No type, owner or identity was supplied automatically.",
+            missingOrInvalid:new[]{"type"},allowedTypes:allowedTypes,allowedArguments:AllowedRequestFields(action,identity),
+            requiredArguments:identity?new[]{"action","documentId","stateId","type"}:new[]{"action","type"},
+            contractRequest:new ActionArguments(action:"contract")),CadAuthoringInspection.JsonOptions);
     }
     // The same action field catalog governs production parsing and error guidance.
     internal static string[] AllowedRequestFields(string action,bool identity)
@@ -190,4 +191,7 @@ internal static partial class CadDrawingAuthoring
         "hole_table"=>DrawingHoleTableCommands.Delete(sheet!.Value,id),"field" or "note"=>DrawingTemplateCommands.DeleteContent(sheet!.Value,id),
         "template"=>DrawingTemplateCommands.Delete(id),_=>throw new ArgumentException("Unknown drawing object type.")
     };
+    internal sealed record DrawingReply(bool success,string action,bool changed,Guid? id,string documentId,string stateId,Guid[] createdIds);
+    internal sealed record MissingAuthorFieldsRejection(bool success,string action,string type,string rejection,string authorValidation,string authorArgument,string authorObjectPath,ImmutableArray<string> missingAuthorFields,Dictionary<string, JsonElement> missingAuthorFieldContracts,string message,ContractArguments contractRequest);
+    internal sealed record ObjectTypeRejection(bool success,string action,string rejection,string argumentValidation,string message,string[] missingOrInvalid,string[] allowedTypes,string[] allowedArguments,string[] requiredArguments,ActionArguments contractRequest);
 }

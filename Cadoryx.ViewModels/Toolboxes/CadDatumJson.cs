@@ -7,9 +7,9 @@ namespace Cadoryx.ViewModels.Toolboxes;
 internal static class CadDatumJson
 {
     internal static double[] Vector(Vector3d p)=>[p.X,p.Y,p.Z];
-    internal static object Frame(RigidTransform3d frame)=>new{origin=Vector(frame.Translation),normal=Vector(frame.Rotation.Rotate(Vector3d.UnitZ)),u=Vector(frame.Rotation.Rotate(new(1,0,0)))};
-    internal static object Selection(ExactTopologySelection s)=>new{featureId=s.FeatureId.ToString(),revision=s.Revision.ToString(),asset=s.Asset.ToString(),
-        fingerprint=s.Fingerprint,index=s.FullTopologyIndex,kind=s.Kind.ToString(),adapterVersion=s.AdapterVersion};
+    internal static object Frame(RigidTransform3d frame)=>new FrameVectors(origin:Vector(frame.Translation),normal:Vector(frame.Rotation.Rotate(Vector3d.UnitZ)),u:Vector(frame.Rotation.Rotate(new(1,0,0))));
+    internal static object Selection(ExactTopologySelection s)=>new ExactSelection(featureId:s.FeatureId.ToString(),revision:s.Revision.ToString(),asset:s.Asset.ToString(),
+        fingerprint:s.Fingerprint,index:s.FullTopologyIndex,kind:s.Kind.ToString(),adapterVersion:s.AdapterVersion);
     internal static Dictionary<string,object> Source(DatumPlaneSource s)
     {
         var result=new Dictionary<string,object>{["kind"]=s.Kind.ToString()};
@@ -59,7 +59,10 @@ internal static class CadDatumJson
             CadDatumPoint p=>("set_point",p.Id,p.Revision,p.PartId,p.Name),
             _=>throw new ArgumentException("Unknown datum type.")
         };
-        return new{action,documentId=snapshot.Id.ToString(),stateId=snapshot.StateId.ToString(),id=id.ToString("D"),revision=revision.ToString("D"),
-            partId=part.ToString(),name,author=Author(datum)};
+        return new DatumEditRequest(action:action,documentId:snapshot.Id.ToString(),stateId:snapshot.StateId.ToString(),id:id.ToString("D"),revision:revision.ToString("D"),
+            partId:part.ToString(),name:name,author:Author(datum));
     }
+    internal sealed record FrameVectors(double[] origin,double[] normal,double[] u);
+    internal sealed record ExactSelection(string featureId,string revision,string asset,string fingerprint,int index,string kind,string adapterVersion);
+    internal sealed record DatumEditRequest(string action,string documentId,string stateId,string id,string revision,string partId,string name,Dictionary<string, object> author);
 }

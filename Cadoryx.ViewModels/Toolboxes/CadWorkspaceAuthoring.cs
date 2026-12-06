@@ -6,6 +6,7 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using static Cadoryx.ViewModels.Toolboxes.CadAgentParameterTools;
 using Cadoryx.Kernel.Abstractions.Assets;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -52,23 +53,23 @@ internal sealed class CadWorkspaceAuthoring
         if (active() is { } doc && (doc.IsDetached || doc.IsClosingRequested || doc.Session.IsClosing))
             throw new InvalidOperationException("Active document is closing or detached.");
     }
-    private static object Identity(CadDocumentViewModel doc) => new
-    {
-        sessionId = doc.Session.SessionId, documentId = doc.Session.Snapshot.Id.ToString(), stateId = doc.Session.Snapshot.StateId.ToString(),
-        name = doc.Session.Snapshot.Name, path = doc.Session.FilePath, dirty = doc.Session.IsDirty,
-        readOnly = doc.IsReadOnly, closing = doc.IsClosingRequested || doc.Session.IsClosing
-    };
+    private static object Identity(CadDocumentViewModel doc) => new DocumentIdentityJson
+(
+        sessionId:doc.Session.SessionId, documentId:doc.Session.Snapshot.Id.ToString(), stateId:doc.Session.Snapshot.StateId.ToString(),
+        name:doc.Session.Snapshot.Name, path:doc.Session.FilePath, dirty:doc.Session.IsDirty,
+        readOnly:doc.IsReadOnly, closing:doc.IsClosingRequested || doc.Session.IsClosing
+);
     internal string List(JsonElement args)
     {
         RequireFields(args, ["action", "offset", "limit"]);
         int Page(string key, int fallback, int min, int max) => !args.TryGetProperty(key, out var value) ? fallback :
             value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var n) && n >= min && n <= max ? n : throw new ArgumentException("Invalid " + key + ".");
         var offset = Page("offset", 0, 0, 100000); var limit = Page("limit", 8, 1, 50);
-        return JsonSerializer.Serialize(new { success = true, expected = ExpectedJson(Capture()), activeSessionId = active()?.Session.SessionId,
-            total = documents.Count, offset, limit, sessions = documents.Skip(offset).Take(limit).Select(d => new { active = ReferenceEquals(d, active()), identity = Identity(d) }) });
+        return JsonSerializer.Serialize(new WorkspaceListReply(success:true, expected:ExpectedJson(Capture()), activeSessionId:active()?.Session.SessionId,
+            total:documents.Count, offset:offset, limit:limit, sessions:documents.Skip(offset).Take(limit).Select(d => new WorkspaceSessionItem(active:ReferenceEquals(d, active()), identity:Identity(d)))),CadAgentJson.Plain);
     }
-    private static object ExpectedJson(CadWorkspaceExpectation expected) => new { workspaceStateId = expected.WorkspaceStateId,
-        activeSessionId = expected.ActiveSessionId, documentId = expected.DocumentId?.ToString(), stateId = expected.StateId?.ToString() };
+    private static object ExpectedJson(CadWorkspaceExpectation expected) => new WorkspaceExpectation(workspaceStateId:expected.WorkspaceStateId,
+        activeSessionId:expected.ActiveSessionId, documentId:expected.DocumentId?.ToString(), stateId:expected.StateId?.ToString());
     internal static CadWorkspaceExpectation ParseExpectation(JsonElement args)
     {
         if (!args.TryGetProperty("expected", out var value)) throw new ArgumentException("Mutation requires expected from workspace list.");
@@ -157,18 +158,24 @@ internal sealed class CadWorkspaceAuthoring
     private string Receipt(CadDocumentViewModel doc, bool changed, bool opened, IEnumerable<CadDiagnostic> diagnostics)
     {
         var rows = diagnostics.ToArray();
-        return JsonSerializer.Serialize(new { success = true, changed = false, workspaceChanged = changed, opened, active = Identity(doc),
-            expected = ExpectedJson(Capture()), diagnostics = rows.Take(8).Select(d => new { code = Clip(d.Code, 100), message = Clip(d.Message, 400), d.IsError }),
-            diagnosticCount = rows.Length, diagnosticsTruncated = rows.Length > 8 || rows.Any(d => d.Code.Length > 100 || d.Message.Length > 400) });
+        return JsonSerializer.Serialize(new WorkspaceReceiptReply(success:true, changed:false, workspaceChanged:changed, opened:opened, active:Identity(doc),
+            expected:ExpectedJson(Capture()), diagnostics:rows.Take(8).Select(d => new DiagnosticItem(code:Clip(d.Code, 100), message:Clip(d.Message, 400), IsError:d.IsError)),
+            diagnosticCount:rows.Length, diagnosticsTruncated:rows.Length > 8 || rows.Any(d => d.Code.Length > 100 || d.Message.Length > 400)),CadAgentJson.Plain);
     }
     private static string Clip(string text, int max) => text.Length <= max ? text : text[..max] + " [truncated]";
-    internal static string Contract() => JsonSerializer.Serialize(new { success = true, actions = new[] { "list", "new", "open", "activate" },
-        identity = "Copy expected from list; activeSessionId/documentId/stateId are explicit null with no active document. Session ID distinguishes open instances. Terminal captures expected.",
-        @new = "name required, max 200 chars; creates and activates a new empty native document.",
-        open = "Absolute existing path; .cadoryx uses native storage, exchange uses production importer. Already open native path activates its unique session. Duplicate document identity from another path is refused.",
-        activate = "target object requires exact sessionId/documentId/stateId from list. No names or indices.",
-        transitions = "Successful tool transitions retain the running conversation. Foreground user transitions cancel it. Async reads recheck workspace and active state before attaching; cancellation releases candidate assets.",
-        list = "offset 0..100000, limit 1..50 (default8). No close/discard action; dirty documents remain open. No undo entry." });
+    internal static string Contract() => JsonSerializer.Serialize(new WorkspaceContractReply(success:true, actions:new[] { "list", "new", "open", "activate" },
+        identity:"Copy expected from list; activeSessionId/documentId/stateId are explicit null with no active document. Session ID distinguishes open instances. Terminal captures expected.",
+        @new:"name required, max 200 chars; creates and activates a new empty native document.",
+        open:"Absolute existing path; .cadoryx uses native storage, exchange uses production importer. Already open native path activates its unique session. Duplicate document identity from another path is refused.",
+        activate:"target object requires exact sessionId/documentId/stateId from list. No names or indices.",
+        transitions:"Successful tool transitions retain the running conversation. Foreground user transitions cancel it. Async reads recheck workspace and active state before attaching; cancellation releases candidate assets.",
+        list:"offset 0..100000, limit 1..50 (default8). No close/discard action; dirty documents remain open. No undo entry."),CadAgentJson.Plain);
+    internal sealed record DocumentIdentityJson(Guid sessionId,string documentId,string stateId,string name,string? path,bool dirty,bool readOnly,bool closing);
+    internal sealed record WorkspaceListReply(bool success,object expected,Guid? activeSessionId,int total,int offset,int limit,IEnumerable<WorkspaceSessionItem> sessions);
+    internal sealed record WorkspaceSessionItem(bool active,object identity);
+    internal sealed record WorkspaceExpectation(Guid workspaceStateId,Guid? activeSessionId,string? documentId,string? stateId);
+    internal sealed record WorkspaceReceiptReply(bool success,bool changed,bool workspaceChanged,bool opened,object active,object expected,IEnumerable<DiagnosticItem> diagnostics,int diagnosticCount,bool diagnosticsTruncated);
+    internal sealed record WorkspaceContractReply(bool success,string[] actions,string identity,string @new,string open,string activate,string transitions,string list);
 }
 
 internal sealed class CadWorkspaceCommandContext(CadWorkspaceAuthoring workspace) : ICadWorkspaceCommandContext

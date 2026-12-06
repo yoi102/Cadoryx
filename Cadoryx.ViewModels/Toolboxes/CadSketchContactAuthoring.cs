@@ -9,6 +9,7 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Sketches;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -46,8 +47,8 @@ internal static class CadSketchContactAuthoring
         bool changed=!sketch.Constraints.SequenceEqual(constraints);
         if(changed)await document.Session.ExecuteAsync(new UpsertSketchCommand(sketch with{Constraints=constraints},new ManagedSketchConstraintSolver()),token,expected);
         var after=document.Session.Snapshot;var current=after.Sketches[sketch.Id];
-        return JsonSerializer.Serialize(new{success=true,action,changed,id=sketch.Id.ToString(),constraintId=resultId.ToString(),revision=current.Revision,
-            documentId=after.Id.ToString(),stateId=after.StateId.ToString()});
+        return JsonSerializer.Serialize(new SketchConstraintReply(success:true,action:action,changed:changed,id:sketch.Id.ToString(),constraintId:resultId.ToString(),revision:current.Revision,
+            documentId:after.Id.ToString(),stateId:after.StateId.ToString()),CadAgentJson.Plain);
     }
 
     internal static object Inspect(CadSketch sketch,SketchConstraint constraint)
@@ -58,8 +59,9 @@ internal static class CadSketchContactAuthoring
             bool verified=SketchCircularContact.TryContactPoint(sketch,contact,1e-7,out var result,out var message);diagnostic=message;
             if(verified)point=result;
         }
-        return new{id=constraint.Id.ToString(),type=constraint.GetType().Name.Replace("Constraint",""),constraint.IsEnabled,
-            targets=SketchConstraintEditing.Targets(constraint).Select(id=>id.ToString()).ToArray(),value=SketchConstraintEditing.Value(constraint),
-            branch=contact?.Branch.ToString(),contactPoint=point,diagnostic,curvature=CadSketchCurvatureAuthoring.Inspect(sketch,constraint),finiteContact=CadSketchFiniteContactAuthoring.Inspect(sketch,constraint)};
+        return new ContactItem(id:constraint.Id.ToString(),type:constraint.GetType().Name.Replace("Constraint",""),IsEnabled:constraint.IsEnabled,
+            targets:SketchConstraintEditing.Targets(constraint).Select(id=>id.ToString()).ToArray(),value:SketchConstraintEditing.Value(constraint),
+            branch:contact?.Branch.ToString(),contactPoint:point,diagnostic:diagnostic,curvature:CadSketchCurvatureAuthoring.Inspect(sketch,constraint),finiteContact:CadSketchFiniteContactAuthoring.Inspect(sketch,constraint));
     }
+    internal sealed record ContactItem(string id,string type,bool IsEnabled,string[] targets,double? value,string? branch,Point2d? contactPoint,string? diagnostic,object? curvature,object? finiteContact);
 }

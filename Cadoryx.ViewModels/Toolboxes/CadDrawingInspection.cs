@@ -7,6 +7,7 @@ using static Cadoryx.ViewModels.Toolboxes.CadDatumAuthoring;
 using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Drawings;
+using static Cadoryx.ViewModels.Toolboxes.CadAgentJsonShapes;
 
 namespace Cadoryx.ViewModels.Toolboxes;
 
@@ -23,16 +24,16 @@ internal static partial class CadDrawingAuthoring
     };
     internal static string Contract(string? type)
     {
-        if(type is null)return JsonSerializer.Serialize(new{success=true,types=AuthorTypes.Keys.Concat(new[]{"template"}),
-            actions=new[]{"contract","inspect","inspect_sources","create","edit","reselect","delete","set_parts_table","set_zones","refresh","save_template","apply_template","import_template","detach_coordinates"},
-            identity="Copy exact documentId/stateId. create omits id; server assigns every new object/row ID. edit preserves owner/type/sources; attachment changes require reselect. Terminal captures current identity.",
-            inspection="inspect requires type; sheetId filters sheets or owns child types. Pagination offset 0..100000, limit 1..50 (default 8). Returned edit is reusable. Templates use save_template/apply_template/import_template; cad_file.template_export writes the native detached format.",
-            selection="inspect_sources requires full path/bodyId/revision; includes imported bodies without a feature. Copy selection, never synthesize cached anchors or geometry. History origins remain stored and reverified.",
-            units="Sheet positions in mm; dimension angles in degrees; selected body geometry in occurrence-local mm. Hatching angles in degrees. Explicit frame origin/normal/u is part-local.",
-            limits="Request 131072 chars, authorJson 65536, terminal 4096. No native evidence/stroke/value/quantity/cache input. PDF via cad_file.pdf requires every view/dimension/annotation/hole row current.",
-            behavior="Changes use production history; cancellation/old state/closing before commit retain authors. Read-only and rollback reject writes. Refresh never guesses a missing history. PDF creation does not prove external standard compliance."},CadAuthoringInspection.JsonOptions);
-        if(type=="template")return JsonSerializer.Serialize(new{success=true,type,author="Capture a manufacturing sheet using save_template(sheetId,name,id optional exact existing ID); apply_template(sheetId,id) copies content with new IDs; import_template(path) reassigns template ID.",
-            file="cad_file action=template_export, exact id, path ending .json; import uses the existing native template file format, not authorJson."});
+        if(type is null)return JsonSerializer.Serialize(new DrawingContractReply(success:true,types:AuthorTypes.Keys.Concat(new[]{"template"}),
+            actions:new[]{"contract","inspect","inspect_sources","create","edit","reselect","delete","set_parts_table","set_zones","refresh","save_template","apply_template","import_template","detach_coordinates"},
+            identity:"Copy exact documentId/stateId. create omits id; server assigns every new object/row ID. edit preserves owner/type/sources; attachment changes require reselect. Terminal captures current identity.",
+            inspection:"inspect requires type; sheetId filters sheets or owns child types. Pagination offset 0..100000, limit 1..50 (default 8). Returned edit is reusable. Templates use save_template/apply_template/import_template; cad_file.template_export writes the native detached format.",
+            selection:"inspect_sources requires full path/bodyId/revision; includes imported bodies without a feature. Copy selection, never synthesize cached anchors or geometry. History origins remain stored and reverified.",
+            units:"Sheet positions in mm; dimension angles in degrees; selected body geometry in occurrence-local mm. Hatching angles in degrees. Explicit frame origin/normal/u is part-local.",
+            limits:"Request 131072 chars, authorJson 65536, terminal 4096. No native evidence/stroke/value/quantity/cache input. PDF via cad_file.pdf requires every view/dimension/annotation/hole row current.",
+            behavior:"Changes use production history; cancellation/old state/closing before commit retain authors. Read-only and rollback reject writes. Refresh never guesses a missing history. PDF creation does not prove external standard compliance."),CadAuthoringInspection.JsonOptions);
+        if(type=="template")return JsonSerializer.Serialize(new TemplateContractReply(success:true,type:type,author:"Capture a manufacturing sheet using save_template(sheetId,name,id optional exact existing ID); apply_template(sheetId,id) copies content with new IDs; import_template(path) reassigns template ID.",
+            file:"cad_file action=template_export, exact id, path ending .json; import uses the existing native template file format, not authorJson."),CadAgentJson.Plain);
         var authorType=AuthorTypes.GetValueOrDefault(type)??throw new ArgumentException("Unknown drawing contract type.");
         var definitions=new Dictionary<string,object>();var schema=CadModelJson.TypeSchema(authorType,definitions);
         var submissionAction=type switch{"parts_table"=>"set_parts_table","zones"=>"set_zones",_=>"create"};
@@ -40,9 +41,9 @@ internal static partial class CadDrawingAuthoring
             ? type=="sheet"?["action","type","documentId","stateId","authorJson"]:["action","type","documentId","stateId","sheetId","authorJson"]
             :["action","documentId","stateId","sheetId","authorJson"];
         return JsonSerializer.Serialize(new Dictionary<string,object>{["success"]=true,["type"]=type,["authorSchema"]=schema,["$defs"]=definitions,
-            ["submission"]=new{action=submissionAction,requiredArguments=submissionRequired,
-                authorJson="JSON string matching authorSchema/$defs; not a JSON object argument.",
-                note="contract is read-only: nothing created. Submit this action separately using current documentId/stateId and exact owner/native selections. create omits id; the server assigns it. Do not send authorJson or identities to contract."},
+            ["submission"]=new SubmissionGuide(action:submissionAction,requiredArguments:submissionRequired,
+                authorJson:"JSON string matching authorSchema/$defs; not a JSON object argument.",
+                note:"contract is read-only: nothing created. Submit this action separately using current documentId/stateId and exact owner/native selections. create omits id; the server assigns it. Do not send authorJson or identities to contract."),
             ["notes"]="Pure author input only. Omitted optional nullable fields clear them. For control frames datumSystem is ordered; for planar features opposite and internalWidth are explicit; hole coordinates use frame OR coordinates(binding,revisions). New hole rows omit id; existing rows copy their exact id. View SourcePath is creation/reselect only."},CadAuthoringInspection.JsonOptions);
     }
     private static object Object(DocumentSnapshot doc,TechnicalDrawingSheet? sheet,string type,Guid id)=>type switch
@@ -89,10 +90,10 @@ internal static partial class CadDrawingAuthoring
         var allowedTypes=ObjectTypes;
         if(!args.TryGetProperty("type",out var requested)||requested.ValueKind!=JsonValueKind.String||
             !allowedTypes.Contains(requested.GetString(),StringComparer.Ordinal))
-            return JsonSerializer.Serialize(new{success=false,
-                message="Missing or invalid drawing inspection type. inspect requires type, documentId and stateId together; choose the exact object kind from allowedTypes. For sheet/view authors use type=sheet/type=view. contract accepts only action/type, without IDs. No type or identity was supplied automatically.",
-                missingOrInvalid=new[]{"type"},allowedTypes,requiredArguments=new[]{"action","type","documentId","stateId"},
-                contractRequest=new{action="contract"}},CadAuthoringInspection.JsonOptions);
+            return JsonSerializer.Serialize(new InspectTypeRejection(success:false,
+                message:"Missing or invalid drawing inspection type. inspect requires type, documentId and stateId together; choose the exact object kind from allowedTypes. For sheet/view authors use type=sheet/type=view. contract accepts only action/type, without IDs. No type or identity was supplied automatically.",
+                missingOrInvalid:new[]{"type"},allowedTypes:allowedTypes,requiredArguments:new[]{"action","type","documentId","stateId"},
+                contractRequest:new ActionArguments(action:"contract")),CadAuthoringInspection.JsonOptions);
         var type=requested.GetString()!;var offset=Integer(args,"offset",0,0,100000);var limit=Integer(args,"limit",8,1,50);
         Guid? sheetId=args.TryGetProperty("sheetId",out _)?RequiredGuid(args,"sheetId"):null;
         Guid? id=args.TryGetProperty("id",out _)?RequiredGuid(args,"id"):null;
@@ -107,21 +108,21 @@ internal static partial class CadDrawingAuthoring
         var page=objects.Skip(offset).Take(limit).Select(o=>
         {
             var authored=WriteAuthor(Author(o.Value));
-            object? edit=type=="template"?null:new{action="edit",type,documentId=doc.Id.ToString(),stateId=doc.StateId.ToString(),sheetId=o.Owner,id=Id(o.Value),authorJson=authored.GetRawText()};
+            object? edit=type=="template"?null:new DrawingEditRequest(action:"edit",type:type,documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),sheetId:o.Owner,id:Id(o.Value),authorJson:authored.GetRawText());
             object? observations=o.Value switch
             {
-                TechnicalDrawingView v=>new{sources=v.Sources.Select(s=>new{path=s.Path.ToString(),bodyId=s.Body.ToString(),featureId=s.Feature?.ToString(),revision=s.Revision.ToString(),asset=s.Asset.ToString()}),strokeCount=v.Strokes.Length},
-                TechnicalDrawingDimension d=>new{measuredValue=d.Value,unit=d.Kind==DrawingMeasureKind.Angle?"degree":"mm"},
-                DrawingDatumSymbol d=>new{historyOrigin=d.Source.HistoryOrigin is {} origin?Selection(origin):null,oppositeHistoryOrigin=d.PlanarSizeEvidence?.OppositeSource.HistoryOrigin is {} opposite?Selection(opposite):null},
-                DrawingFeatureControlFrame f=>new{historyOrigin=f.Source.HistoryOrigin is {} origin?Selection(origin):null,datumBindings=f.DatumBindings.Select(b=>new{b.Id,b.FeatureType,source=Selection(b.Source),opposite=b.OppositeSource is {} p?Selection(p):null})},
-                DrawingAssemblyBalloon b=>new{b.Quantity,b.PartName,historyOrigin=b.Source.HistoryOrigin is {} origin?Selection(origin):null},
-                DrawingHoleTable t=>new{rows=t.Rows.Select(r=>new{r.Id,r.Number,r.CoordinatesMm,r.StaleReason,r.Evidence.DiameterMm,r.Evidence.DepthMm,r.Evidence.Through,r.Evidence.Head,historyOrigin=r.Evidence.Source.HistoryOrigin is {} origin?Selection(origin):null})},
+                TechnicalDrawingView v=>new ViewObservations(sources:v.Sources.Select(s=>new DrawingSourceItem(path:s.Path.ToString(),bodyId:s.Body.ToString(),featureId:s.Feature?.ToString(),revision:s.Revision.ToString(),asset:s.Asset.ToString())),strokeCount:v.Strokes.Length),
+                TechnicalDrawingDimension d=>new DimensionObservations(measuredValue:d.Value,unit:d.Kind==DrawingMeasureKind.Angle?"degree":"mm"),
+                DrawingDatumSymbol d=>new DatumObservations(historyOrigin:d.Source.HistoryOrigin is {} origin?Selection(origin):null,oppositeHistoryOrigin:d.PlanarSizeEvidence?.OppositeSource.HistoryOrigin is {} opposite?Selection(opposite):null),
+                DrawingFeatureControlFrame f=>new ControlFrameObservations(historyOrigin:f.Source.HistoryOrigin is {} origin?Selection(origin):null,datumBindings:f.DatumBindings.Select(b=>new DatumBindingObservation(Id:b.Id,FeatureType:b.FeatureType,source:Selection(b.Source),opposite:b.OppositeSource is {} p?Selection(p):null))),
+                DrawingAssemblyBalloon b=>new BalloonObservations(Quantity:b.Quantity,PartName:b.PartName,historyOrigin:b.Source.HistoryOrigin is {} origin?Selection(origin):null),
+                DrawingHoleTable t=>new HoleTableObservations(rows:t.Rows.Select(r=>new HoleRowObservation(Id:r.Id,Number:r.Number,CoordinatesMm:r.CoordinatesMm,StaleReason:r.StaleReason,DiameterMm:r.Evidence.DiameterMm,DepthMm:r.Evidence.DepthMm,Through:r.Evidence.Through,Head:r.Evidence.Head,historyOrigin:r.Evidence.Source.HistoryOrigin is {} origin?Selection(origin):null))),
                 _=>null
             };
-            return new{id=Id(o.Value),sheetId=o.Owner,type,author=authored,staleReason=Stale(o.Value),observations,edit};
+            return new DrawingObjectItem(id:Id(o.Value),sheetId:o.Owner,type:type,author:authored,staleReason:Stale(o.Value),observations:observations,edit:edit);
         }).ToArray();
-        return JsonSerializer.Serialize(new{success=true,action="inspect",type,documentId=doc.Id.ToString(),stateId=doc.StateId.ToString(),offset,limit,total=objects.Length,
-            hasMore=(long)offset+limit<objects.Length,authorState=true,items=page},CadAuthoringInspection.JsonOptions);
+        return JsonSerializer.Serialize(new DrawingInspectionReply(success:true,action:"inspect",type:type,documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),offset:offset,limit:limit,total:objects.Length,
+            hasMore:(long)offset+limit<objects.Length,authorState:true,items:page),CadAuthoringInspection.JsonOptions);
     }
     private static async Task<string> InspectSourcesAsync(CadDocumentViewModel document,DocumentCommandExpectation expected,JsonElement args,CancellationToken token)
     {
@@ -133,21 +134,39 @@ internal static partial class CadDrawingAuthoring
         {
             // The exact document/state guard precedes this guide. These are
             // read-only discovery requests, never replacement source identities.
-            return JsonSerializer.Serialize(new{success=false,action="inspect_sources",
-                message=error.Message,rejection="drawing_source_path_invalid",
-                sourceReads=new[]{new{toolName="cad_inspect",arguments=new{area="occurrences",offset=0,limit=8}},
-                    new{toolName="cad_inspect",arguments=new{area="bodies",offset=0,limit=8}}},
-                pathRole="Copy one complete occurrences.items[].path including the document root and every instance slot. A slot, body, feature or definition ID alone is not a path.",
-                bodyRole="Copy bodyId/revision from actual bodies.items[].id/revision for the selected occurrence's definition. Native inspection still validates membership and revision.",
-                nextStep="Read actual sources and fresh cad_status, then explicitly resubmit inspect_sources with exact documentId/stateId/path/bodyId/revision. No source was inferred, repaired, rebound or inspected automatically."},CadAuthoringInspection.JsonOptions);
+            return JsonSerializer.Serialize(new DrawingSourcePathRejection(success:false,action:"inspect_sources",
+                message:error.Message,rejection:"drawing_source_path_invalid",
+                sourceReads:new[]{new ToolRequest(toolName:"cad_inspect",arguments:new InspectArguments(area:"occurrences",offset:0,limit:8)),
+                    new ToolRequest(toolName:"cad_inspect",arguments:new InspectArguments(area:"bodies",offset:0,limit:8))},
+                pathRole:"Copy one complete occurrences.items[].path including the document root and every instance slot. A slot, body, feature or definition ID alone is not a path.",
+                bodyRole:"Copy bodyId/revision from actual bodies.items[].id/revision for the selected occurrence's definition. Native inspection still validates membership and revision.",
+                nextStep:"Read actual sources and fresh cad_status, then explicitly resubmit inspect_sources with exact documentId/stateId/path/bodyId/revision. No source was inferred, repaired, rebound or inspected automatically."),CadAuthoringInspection.JsonOptions);
         }
         var body=new BodyId(RequiredGuid(args,"bodyId"));var revision=new GeometryRevisionId(RequiredGuid(args,"revision"));
         var offset=Integer(args,"offset",0,0,100000);var limit=Integer(args,"limit",8,1,50);
         var resolver=document.GeometryKernel as IDrawingTopologyResolver??throw new NotSupportedException("Original drawing inspector unavailable.");
         var page=await resolver.InspectDrawingTopologyAsync(doc,path,body,revision,document.Session.Assets,offset,limit,token);
         token.ThrowIfCancellationRequested();Guard(document,expected);
-        return JsonSerializer.Serialize(new{success=true,action="inspect_sources",documentId=doc.Id.ToString(),stateId=doc.StateId.ToString(),offset,limit,total=page.Total,
-            hasMore=(long)offset+limit<page.Total,items=page.Items.Select(s=>new{s.Index,s.Kind,selection=s.Reference is {} r?Selection(r):null,
-                geometry=s.Reference?.Geometry.ToString(),s.Diagnostic})},CadAuthoringInspection.JsonOptions);
+        return JsonSerializer.Serialize(new DrawingSourcesReply(success:true,action:"inspect_sources",documentId:doc.Id.ToString(),stateId:doc.StateId.ToString(),offset:offset,limit:limit,total:page.Total,
+            hasMore:(long)offset+limit<page.Total,items:page.Items.Select(s=>new DrawingTopologyItem(Index:s.Index,Kind:s.Kind,selection:s.Reference is {} r?Selection(r):null,
+                geometry:s.Reference?.Geometry.ToString(),Diagnostic:s.Diagnostic))),CadAuthoringInspection.JsonOptions);
     }
+    internal sealed record DrawingContractReply(bool success,IEnumerable<string> types,string[] actions,string identity,string inspection,string selection,string units,string limits,string behavior);
+    internal sealed record TemplateContractReply(bool success,string type,string author,string file);
+    internal sealed record SubmissionGuide(string action,string[] requiredArguments,string authorJson,string note);
+    internal sealed record InspectTypeRejection(bool success,string message,string[] missingOrInvalid,string[] allowedTypes,string[] requiredArguments,ActionArguments contractRequest);
+    internal sealed record DrawingEditRequest(string action,string type,string documentId,string stateId,Guid? sheetId,Guid id,string authorJson);
+    internal sealed record ViewObservations(IEnumerable<DrawingSourceItem> sources,int strokeCount);
+    internal sealed record DimensionObservations(double measuredValue,string unit);
+    internal sealed record DatumObservations(DrawingSelectionAuthor? historyOrigin,DrawingSelectionAuthor? oppositeHistoryOrigin);
+    internal sealed record ControlFrameObservations(DrawingSelectionAuthor? historyOrigin,IEnumerable<DatumBindingObservation> datumBindings);
+    internal sealed record DatumBindingObservation(Guid Id,DrawingDatumFeatureType FeatureType,DrawingSelectionAuthor source,DrawingSelectionAuthor? opposite);
+    internal sealed record BalloonObservations(int Quantity,string PartName,DrawingSelectionAuthor? historyOrigin);
+    internal sealed record HoleTableObservations(IEnumerable<HoleRowObservation> rows);
+    internal sealed record HoleRowObservation(Guid Id,int Number,Db.Features.Point2d CoordinatesMm,string? StaleReason,double DiameterMm,double DepthMm,bool Through,Db.Features.HoleHead Head,DrawingSelectionAuthor? historyOrigin);
+    internal sealed record DrawingObjectItem(Guid id,Guid? sheetId,string type,JsonElement author,string? staleReason,object? observations,object? edit);
+    internal sealed record DrawingInspectionReply(bool success,string action,string type,string documentId,string stateId,int offset,int limit,int total,bool hasMore,bool authorState,DrawingObjectItem[] items);
+    internal sealed record DrawingSourcePathRejection(bool success,string action,string message,string rejection,ToolRequest[] sourceReads,string pathRole,string bodyRole,string nextStep);
+    internal sealed record DrawingSourcesReply(bool success,string action,string documentId,string stateId,int offset,int limit,int total,bool hasMore,IEnumerable<DrawingTopologyItem> items);
+    internal sealed record DrawingTopologyItem(int Index,string Kind,DrawingSelectionAuthor? selection,string? geometry,string? Diagnostic);
 }
