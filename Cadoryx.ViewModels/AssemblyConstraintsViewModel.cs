@@ -101,7 +101,14 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         document.PropertyChanged+=OnDocumentProperty;Refresh(this,EventArgs.Empty);
     }
     private void OnDocumentProperty(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
-    {if(e.PropertyName is nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested))Refresh(sender,EventArgs.Empty);}
+    {
+        if(e.PropertyName is nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested))Refresh(sender,EventArgs.Empty);
+        // A tool, an editor or a sketch drawn in the view takes the view's clicks: a mate or a pick that waited for one is given up
+        // (review of 2026-12-06: it stayed armed, and two clicks on faces much later added a relation and moved a part).
+        if(e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or nameof(CadDocumentViewModel.IsViewportConstructing)
+           or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested)
+           &&(document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested))CancelPick();
+    }
     private void Refresh(object? sender,EventArgs e)
     {
         var snapshot=document.Session.Snapshot;
@@ -126,7 +133,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         var selectedPath=document.Selection.Occurrence;
         foreach(var occurrence in occurrences)
             if(selectedPath is null||!occurrence.Path.Equals(selectedPath))
-                References.Add(new(occurrence.Name+" · "+occurrence.Path,occurrence.Path));
+                References.Add(new(occurrence.Name,occurrence.Path));
         SelectedReference=References.FirstOrDefault(r=>r.Path.Equals(referencePath))??References.FirstOrDefault();
         bool editable=!document.IsReadOnly&&!document.IsClosingRequested&&!document.Session.IsClosing;
         CanCreate=editable&&selectedPath is not null;
@@ -198,6 +205,24 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     private Vector3d PrimaryAxis=>new(PrimaryAxisX,PrimaryAxisY,PrimaryAxisZ);
     private Vector3d SecondaryAxis=>new(SecondaryAxisX,SecondaryAxisY,SecondaryAxisZ);
     /// <summary>
+    /// The names the user reads, in the user's language (2026-12-06: new relations were called "PlanarMate 3", their state
+    /// "Satisfied", a picked face "PlaneFace · 3f2a…/7c1e… · #12", and the two step-by-step lists showed the raw values).
+    /// </summary>
+    public static string RelationName(AssemblyConstraintKind kind)=>kind switch
+    {
+        AssemblyConstraintKind.Fixed=>Label("AssemblyFixedName","Fixed"),AssemblyConstraintKind.Coincident=>Label("AssemblyCoincidentName","Coincident"),
+        AssemblyConstraintKind.Distance=>Label("AssemblyDistanceName","Distance"),AssemblyConstraintKind.ParallelAxes=>Label("AssemblyParallelName","Parallel"),
+        AssemblyConstraintKind.Coaxial=>Label("AssemblyCoaxialName","Coaxial"),AssemblyConstraintKind.AngleAxes=>Label("AssemblyAngleName","Angle"),
+        AssemblyConstraintKind.PlanarMate=>Label("AssemblyPlaneName","Plane"),AssemblyConstraintKind.Tangent=>Label("AssemblyTangentName","Tangent"),
+        _=>kind.ToString()
+    };
+    public static string StatusName(AssemblyConstraintStatus status)=>Label("AssemblyStatus"+status,status.ToString());
+    public static string GeometryName(AssemblyDatumGeometry geometry)=>Label("AssemblyDatum"+geometry,geometry.ToString());
+    private string DatumLabel(AssemblyDatumReference datum,OccurrencePath path,int index)=>
+        GeometryName(datum.Geometry)+" · "+(document.Session.Snapshot.EnumerateOccurrences().FirstOrDefault(o=>o.Path.Equals(path))?.Name??"")+" · #"+index;
+    public IReadOnlyList<LabeledChoice<TopologyKind>> DatumKindChoices=>[..DatumKinds.Select(k=>new LabeledChoice<TopologyKind>(k,k==TopologyKind.Face?Label("Face","Face"):Label("Edge","Edge")))];
+    public IReadOnlyList<LabeledChoice<AssemblyConstraintKind>> DatumRelationChoices=>[..DatumRelationKinds.Select(k=>new LabeledChoice<AssemblyConstraintKind>(k,RelationName(k)))];
+    /// <summary>
     /// A mate in one go (2026-12-06, user: "装配配合要六次按钮加两次点选"): after this the next two clicks in the view are the face or
     /// edge that stays and the one that moves; the relation is proposed from what was clicked (<see cref="ProposeRelation"/>),
     /// added, and the assembly is solved at once. Before, it took "Pick reference", a click, "Pick moving", a click, "Add
@@ -207,6 +232,10 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     [RelayCommand] private void StartMate()
     {
         if(IsBusy||document.IsReadOnly||document.IsClosingRequested)return;
+        // An editor holds the document: the main window says so and shows it (review of 2026-12-06: the ribbon's Mate went past it).
+        if(document.RefuseEdit())return;
+        if(document.IsViewportSketching)document.CancelViewportSketch();
+        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
         if(document.Session.IsRolledBack){Status=Strings.HistoryEditRequiresEnd;return;}
         CancelSolvePreview();
         referenceDatum=null;movingDatum=null;ReferenceDatumLabel="—";MovingDatumLabel="—";
@@ -232,7 +261,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         DatumRelationKind=ProposeRelation(first.Geometry,second.Geometry);
         // The relation and the solve in one edit: a relation that cannot be added, or a solve that conflicts, changes nothing.
         var mate=AssemblySolveCommands.AddAndSolve(AssemblyConstraintCommands.AddDatumPair(AssemblyConstraintId.New(),
-            $"{DatumRelationKind} {Constraints.Count+1}",DatumRelationKind,first,second),Label("AssemblyMate","Mate"));
+            RelationName(DatumRelationKind)+" "+(Constraints.Count+1),DatumRelationKind,first,second),Label("AssemblyMateStep","Mate"));
         await ExecuteAsync(mate);
         Tell(Status!=""?Status:mate.Report?.Explanation??"");
     }
@@ -259,9 +288,9 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             if(document.Session.Snapshot.StateId!=snapshot.StateId)
                 throw CadMessage.Failure("Ui.DocumentChangedWhilePickingDatum","The document changed while picking; reselect the datum.");
             if(pickingReference)
-            {referenceDatum=datum;ReferenceDatumLabel=$"{datum.Geometry} · {path} · #{index}";}
+            {referenceDatum=datum;ReferenceDatumLabel=DatumLabel(datum,path,index);}
             else
-            {movingDatum=datum;MovingDatumLabel=$"{datum.Geometry} · {path} · #{index}";}
+            {movingDatum=datum;MovingDatumLabel=DatumLabel(datum,path,index);}
             if(IsMating)
             {
                 // The first click of a mate asks for the second by itself; the second adds the relation and solves.
@@ -276,7 +305,12 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             }
             Status=Label("AssemblyDatumPickedPickOther","Datum selected. Pick the other side, then create the relation.");
         }
-        catch(Exception error){IsMating=false;Tell(CadMessageText.Of(error));document.Report(error);}
+        catch(Exception error)
+        {
+            // A face the mate cannot use (not flat, round or otherwise analytic): it keeps waiting and says why.
+            if(IsMating){ReportDatumPickFailure(CadMessageText.Of(error));return;}
+            Tell(CadMessageText.Of(error));document.Report(error);
+        }
     }
     /// <summary>
     /// A click that hit nothing usable (beside the model, an edge where a face is wanted): a mate keeps waiting for its click and
@@ -311,7 +345,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
             _=>0
         };
         await ExecuteAsync(AssemblyConstraintCommands.AddDatumPair(AssemblyConstraintId.New(),
-            $"{DatumRelationKind} {Constraints.Count+1}",DatumRelationKind,first,second,target));
+            RelationName(DatumRelationKind)+" "+(Constraints.Count+1),DatumRelationKind,first,second,target));
     }
     [RelayCommand] private async Task ReselectDatumRelationAsync()
     {
@@ -431,8 +465,10 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
 public sealed record AssemblyConstraintRow(AssemblyConstraintId Id,string Name,AssemblyConstraintKind Kind,bool IsEnabled,
     AssemblyConstraintStatus State,double ErrorMm,string Explanation,double AngleErrorRad)
 {
-    public string Display=>Name+" · "+State+(State!=AssemblyConstraintStatus.Unsatisfied?"":
+    public string Display=>Name+" · "+AssemblyConstraintsViewModel.StatusName(State)+(State!=AssemblyConstraintStatus.Unsatisfied?"":
         Kind is AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial
             ?$" ({ErrorMm:G4} mm, {AngleErrorRad*180/Math.PI:G4}°)":$" ({ErrorMm:G4} mm)");
 }
 public sealed record AssemblyOccurrenceChoice(string Name,OccurrencePath Path);
+/// <summary>A value of a list with the name the user reads.</summary>
+public sealed record LabeledChoice<T>(T Value,string Label);

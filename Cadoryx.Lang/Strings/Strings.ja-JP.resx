@@ -465,9 +465,6 @@
   <data name="SelectionSummaryFormat" xml:space="preserve">
     <value>{0} 個を選択</value>
   </data>
-  <data name="SettingsSavedHint" xml:space="preserve">
-    <value>設定を保存しました。</value>
-  </data>
   <data name="Shaded" xml:space="preserve">
     <value>シェーディング</value>
   </data>
@@ -1242,11 +1239,11 @@
     <value>ビューで作図</value>
   </data>
   <data name="ViewportDrawingHint" xml:space="preserve">
-    <value>始点をクリックし、移動して底面寸法を確定し、さらに移動して高さを確定します。Esc で中止。</value>
+    <value>始点をクリックし、移動して底面寸法を確定し、さらに移動して高さを確定します。下の寸法を入力して Enter でも作成できます。Esc で中止。</value>
   </data>
-  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>中心をクリックし、移動してクリックでサイズを確定します。Esc で中止。</value></data>
+  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>中心をクリックし、移動してクリックでサイズを確定します。下にサイズを入力して Enter でも作成できます。Esc で中止。</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
-    <value>クリックして開始し、移動中に立体を確認してから、クリックして押し出し距離または回転角度を確定します。Esc で中止。</value>
+    <value>クリックして開始し、移動中に立体を確認してから、クリックして押し出し距離または回転角度を確定します。下に入力して Enter でも確定できます。Esc で中止。</value>
   </data>
   <data name="HideGrid" xml:space="preserve">
     <value>作業グリッドを非表示</value>
@@ -1600,7 +1597,7 @@
     <value>質量合計</value>
   </data>
   <data name="MeasurementMassUnavailable" xml:space="preserve">
-    <value>計測不可：すべての体積対象に材料が必要です。面・メッシュにはソリッド質量を計算しません。</value>
+    <value>材料を選ぶと表示（面・メッシュは質量なし）</value>
   </data>
   <data name="EnvelopeCenterDistance" xml:space="preserve">
     <value>境界箱中心間距離</value>
@@ -2347,7 +2344,7 @@
     <value>重心まわりの慣性 (kg·mm²)</value>
   </data>
   <data name="InertiaNeedsMaterial" xml:space="preserve">
-    <value>慣性の計算には材料を割り当ててください。</value>
+    <value>材料を選ぶと表示</value>
   </data>
   <data name="DraftAngleDegrees" xml:space="preserve">
     <value>抜き勾配 (°)</value>
@@ -5782,4 +5779,21 @@
   <data name="MaterialFromLibraryFormat" xml:space="preserve"><value>{0}（ライブラリ）</value></data>
   <data name="MaterialFromLibraryGivenFormat" xml:space="preserve"><value>{0} をライブラリから追加し、{1} 個のボディに設定しました。</value></data>
   <data name="MaterialListHint" xml:space="preserve"><value>文書の材料、次にライブラリの材料。ライブラリから選ぶと文書に追加され、選択したボディに設定されます。</value></data>
+  <data name="AssemblyAddRelationStep" xml:space="preserve"><value>組立関係を追加</value></data>
+  <data name="SetDocumentGrid" xml:space="preserve"><value>グリッドを変更</value></data>
+  <data name="AssemblyMateStep" xml:space="preserve"><value>合致</value></data>
+  <data name="AssemblyTangentName" xml:space="preserve"><value>接触</value></data>
+  <data name="AssemblyStatusDisabled" xml:space="preserve"><value>無効</value></data>
+  <data name="AssemblyStatusSatisfied" xml:space="preserve"><value>満足</value></data>
+  <data name="AssemblyStatusUnsatisfied" xml:space="preserve"><value>未満足</value></data>
+  <data name="AssemblyStatusMissingInstance" xml:space="preserve"><value>インスタンスなし</value></data>
+  <data name="AssemblyStatusDefinitionChanged" xml:space="preserve"><value>部品が変更済み</value></data>
+  <data name="AssemblyStatusTopologyStale" xml:space="preserve"><value>面またはエッジが変更済み</value></data>
+  <data name="AssemblyStatusTopologyAnchorUnsupported" xml:space="preserve"><value>未対応の面またはエッジ</value></data>
+  <data name="AssemblyDatumPlaneFace" xml:space="preserve"><value>平面</value></data>
+  <data name="AssemblyDatumCylinderFace" xml:space="preserve"><value>円筒面</value></data>
+  <data name="AssemblyDatumCircleEdge" xml:space="preserve"><value>円エッジ</value></data>
+  <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>球面</value></data>
+  <data name="AssemblyDatumConeFace" xml:space="preserve"><value>円錐面</value></data>
+  <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>トーラス面</value></data>
 </root>

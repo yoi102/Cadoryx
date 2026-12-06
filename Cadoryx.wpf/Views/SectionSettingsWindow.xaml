@@ -35,9 +35,8 @@
                     SelectedColor="{Binding PatternColor,Mode=TwoWay,Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
   </Grid>
   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-   <Button x:Name="OkButton" Content="{I18N {x:Static r:LangKeys.Ok}}" IsDefault="True" Click="Ok_Click" MinWidth="80" Margin="0,0,8,0"/>
-   <Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Close}}" IsCancel="True" Click="Close_Click" MinWidth="80" Margin="0,0,8,0"/>
-   <Button x:Name="ApplyButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Command="{Binding ApplyCommand}" MinWidth="80"/>
+   <!-- 2026-12-06: a change applies at once to every section plane; one Close, where OK, Close and Apply were. -->
+   <Button x:Name="CloseButton" Content="{I18N {x:Static r:LangKeys.Close}}" IsCancel="True" IsDefault="True" Click="Close_Click" MinWidth="80"/>
   </StackPanel>
  </StackPanel>
 </mah:MetroWindow>

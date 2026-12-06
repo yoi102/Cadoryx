@@ -40,6 +40,7 @@ public sealed class StartPageXamlTests
         Assert.Equal("{Binding NewCommand}",(string?)Assert.Single(buttons,b=>Id(b)=="StartPageNew").Attribute("Command"));
         Assert.Equal("{Binding OpenFileCommand}",(string?)Assert.Single(buttons,b=>Id(b)=="StartPageOpen").Attribute("Command"));
         Assert.Equal("{Binding OpenApplicationSettingsCommand}",(string?)Assert.Single(buttons,b=>Id(b)=="StartPageSettings").Attribute("Command"));
+        Assert.Equal("Interaction",(string?)Assert.Single(buttons,b=>Id(b)=="StartPageSettings").Attribute("CommandParameter"));
         // The recent files: one button a file, which opens it; the path is its tooltip.
         var recent=Assert.Single(page.Descendants(Presentation+"ItemsControl"),i=>Id(i)=="StartPageRecent");
         Assert.Equal("{Binding Recent.Items}",(string?)recent.Attribute("ItemsSource"));

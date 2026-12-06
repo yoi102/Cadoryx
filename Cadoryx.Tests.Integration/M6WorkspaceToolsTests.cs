@@ -262,6 +262,11 @@ public sealed class M6WorkspaceToolsTests
         try
         {
             tree.Bind(vm);
+            // Opening the part opens its feature history with it (2026-12-06); a history that is folded stays folded when the tree is built again.
+            ModelTreeItemViewModel OpenHistory(){var p=Assert.Single(tree.Items);p.IsExpanded=true;return Assert.Single(p.Children,r=>r.Kind==Cadoryx.Lang.Strings.Strings.FeatureHistory);}
+            Assert.True(OpenHistory().IsExpanded);Assert.Contains(OpenHistory().Children,r=>r.Feature==Feature("Pad"));
+            OpenHistory().IsExpanded=false;tree.RefreshCommand.Execute(null);Assert.False(OpenHistory().IsExpanded);
+            OpenHistory().IsExpanded=true;tree.RefreshCommand.Execute(null);Assert.True(OpenHistory().IsExpanded);
             // The profile sketch is under its feature; the unused sketch stays at part level; the bar ends the history.
             Assert.Equal(new[]{"Pad","Block",null},History().Select(r=>r.IsRollbackBar?null:r.Name));
             Assert.Equal(sketch.Id,Assert.Single(Row("Pad").Children).Sketch);

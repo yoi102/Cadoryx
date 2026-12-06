@@ -47,8 +47,7 @@ public sealed class SectionCapAppearanceTests
         Assert.True(options.FillEnabled);Assert.Equal(0xFFFF0000u,options.FillColor);Assert.Equal(0xC0,options.Alpha);
         Assert.True(options.PatternEnabled);Assert.Equal(SectionHatch.Grid,options.Pattern);Assert.Equal(0xFF0000FFu,options.PatternColor);
         options.FillColor=0xFF00FF00;options.Alpha=64;options.Pattern=SectionHatch.Checkerboard;options.PatternColor=0xFF123456;options.PatternEnabled=false;
-        Assert.Equal(red,review.SectionCap);
-        options.ApplyCommand.Execute(null);
+        // 2026-12-06: each change applies at once (the options window has one Close, where it had OK, Close and Apply).
         Assert.Equal(new SectionCapAppearance(true,0x4000FF00,false,SectionHatch.Checkerboard,0xFF123456),review.SectionCap);
         Assert.All(review.SectionSnapshots,section=>Assert.Equal(review.SectionCap,section.Cap));
         review.ResetSectionCommand.Execute(null);Assert.Empty(review.Section.Planes());Assert.Equal(0x4000FF00u,review.SectionCap.FillArgb);

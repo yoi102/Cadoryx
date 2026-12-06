@@ -485,9 +485,6 @@
   <data name="SelectionSummaryFormat" xml:space="preserve">
     <value>{0} selected</value>
   </data>
-  <data name="SettingsSavedHint" xml:space="preserve">
-    <value>Settings saved.</value>
-  </data>
   <data name="Shaded" xml:space="preserve">
     <value>Shaded</value>
   </data>
@@ -1262,11 +1259,11 @@
     <value>Draw in viewport</value>
   </data>
   <data name="ViewportDrawingHint" xml:space="preserve">
-    <value>Click a start point, move and click the base size, then move and click the height. Esc cancels.</value>
+    <value>Click a start point, move and click the base size, then move and click the height. Or type the sizes below and press Enter. Esc cancels.</value>
   </data>
-  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>Click the centre, then move and click to set the size. Esc cancels.</value></data>
+  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>Click the centre, then move and click to set the size. Or type the size below and press Enter. Esc cancels.</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
-    <value>Click to start, move to preview the solid, then click to set the extrusion distance or revolution angle. Esc cancels.</value>
+    <value>Click to start, move to preview the solid, then click to set the extrusion distance or revolution angle. Or type it below and press Enter. Esc cancels.</value>
   </data>
   <data name="HideGrid" xml:space="preserve">
     <value>Hide work grid</value>
@@ -1620,7 +1617,7 @@
     <value>Mass sum</value>
   </data>
   <data name="MeasurementMassUnavailable" xml:space="preserve">
-    <value>Unavailable: assign materials to all volumetric bodies; sheets/meshes have no solid mass.</value>
+    <value>After a material is chosen (sheets and meshes have none)</value>
   </data>
   <data name="EnvelopeCenterDistance" xml:space="preserve">
     <value>Envelope center distance</value>
@@ -2367,7 +2364,7 @@
     <value>Inertia about centre (kg·mm²)</value>
   </data>
   <data name="InertiaNeedsMaterial" xml:space="preserve">
-    <value>Assign a material to compute the inertia.</value>
+    <value>After a material is chosen</value>
   </data>
   <data name="DraftAngleDegrees" xml:space="preserve">
     <value>Draft angle (°)</value>
@@ -5802,4 +5799,21 @@
   <data name="MaterialFromLibraryFormat" xml:space="preserve"><value>{0} (library)</value></data>
   <data name="MaterialFromLibraryGivenFormat" xml:space="preserve"><value>{0} was added from the library and given to {1} body(ies).</value></data>
   <data name="MaterialListHint" xml:space="preserve"><value>The document's materials first, then the library's: one chosen from the library is added to the document and given to the selected bodies.</value></data>
+  <data name="AssemblyAddRelationStep" xml:space="preserve"><value>Add assembly relation</value></data>
+  <data name="SetDocumentGrid" xml:space="preserve"><value>Change the grid</value></data>
+  <data name="AssemblyMateStep" xml:space="preserve"><value>Mate</value></data>
+  <data name="AssemblyTangentName" xml:space="preserve"><value>Tangent</value></data>
+  <data name="AssemblyStatusDisabled" xml:space="preserve"><value>disabled</value></data>
+  <data name="AssemblyStatusSatisfied" xml:space="preserve"><value>satisfied</value></data>
+  <data name="AssemblyStatusUnsatisfied" xml:space="preserve"><value>not satisfied</value></data>
+  <data name="AssemblyStatusMissingInstance" xml:space="preserve"><value>instance missing</value></data>
+  <data name="AssemblyStatusDefinitionChanged" xml:space="preserve"><value>part changed</value></data>
+  <data name="AssemblyStatusTopologyStale" xml:space="preserve"><value>face or edge changed</value></data>
+  <data name="AssemblyStatusTopologyAnchorUnsupported" xml:space="preserve"><value>face or edge not supported</value></data>
+  <data name="AssemblyDatumPlaneFace" xml:space="preserve"><value>Flat face</value></data>
+  <data name="AssemblyDatumCylinderFace" xml:space="preserve"><value>Cylindrical face</value></data>
+  <data name="AssemblyDatumCircleEdge" xml:space="preserve"><value>Circular edge</value></data>
+  <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>Spherical face</value></data>
+  <data name="AssemblyDatumConeFace" xml:space="preserve"><value>Conical face</value></data>
+  <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>Toroidal face</value></data>
 </root>

@@ -80,6 +80,13 @@ public sealed class AssemblyMateTests
         // The faces lie in one plane now: the left side of the moved box is where the right side of the other is (x = 4).
         Assert.Equal(4,together.X,6);Assert.Equal(new Vector3d(0,0,0),s.Place(s.First));
         Assert.Equal(AssemblyConstraintStatus.Satisfied,Assert.Single(editor.Constraints).State);
+        // Named in the user's language (review of 2026-12-06: "PlanarMate 1 · Satisfied" in the list, the step was "配合：点两个面").
+        Assert.Equal(AssemblyConstraintsViewModel.RelationName(AssemblyConstraintKind.PlanarMate)+" 1",relation.Name);
+        Assert.Contains(AssemblyConstraintsViewModel.StatusName(AssemblyConstraintStatus.Satisfied),editor.Constraints.Single().Display);
+        Assert.DoesNotContain("Satisfied",editor.Constraints.Single().Display);
+        Assert.Equal(Strings.AssemblyMateStep,s.Session.UndoNames[0]);
+        Assert.Contains(AssemblyConstraintsViewModel.GeometryName(AssemblyDatumGeometry.PlaneFace),editor.MovingDatumLabel);Assert.DoesNotContain("PlaneFace",editor.MovingDatumLabel);
+        Assert.Equal(AssemblyConstraintsViewModel.RelationName(AssemblyConstraintKind.Coaxial),editor.DatumRelationChoices.Single(c=>c.Value==AssemblyConstraintKind.Coaxial).Label);
 
         // The relation and the solve are one step: one undo takes both back.
         Assert.False(editor.IsPickPending);
@@ -111,6 +118,33 @@ public sealed class AssemblyMateTests
         int requests=asked;
         await editor.ReceiveDatumPickAsync(s.First,s.Body,s.Faces[(1,0,0)],s.Fingerprint);
         Assert.Equal(requests,asked);Assert.Equal(Strings.AssemblyDatumPickedPickOther,editor.Status);Assert.Same(before,s.Session.Snapshot);
+    }
+
+    /// <summary>
+    /// Review of 2026-12-06: a mate that waits is given up when a tool, an editor or a sketch drawn in the view takes the view's
+    /// clicks; it is refused while an editor holds the document; and one started from the ribbon ends a tool at work first.
+    /// </summary>
+    [Fact]
+    public async Task AMateThatWaitsIsGivenUpByAToolAnEditorOrASketchAndIsRefusedWhileAnEditorHoldsTheDocument()
+    {
+        await using var s=new Scene();await s.Initialize();var editor=s.Document.AssemblyConstraints;
+        TopologyKind? last=TopologyKind.Edge;editor.DatumPickRequested+=(_,kind)=>last=kind;
+        // A tool started: the mate is given up and the view picks bodies again.
+        editor.StartMateCommand.Execute(null);Assert.True(editor.IsMating);Assert.Equal(TopologyKind.Face,last);
+        s.Document.StartTool("Box");
+        Assert.False(editor.IsMating);Assert.False(editor.IsPickPending);Assert.Null(last);
+        // A mate started while the tool is at work ends the tool first.
+        editor.StartMateCommand.Execute(null);
+        Assert.True(editor.IsMating);Assert.Equal(CadModelingMode.None,s.Document.ModelingMode);
+        // A sketch drawn in the view gives it up too.
+        s.Document.StartViewportSketch();Assert.False(editor.IsMating);s.Document.CancelViewportSketch();
+        // An editor opened: given up; and while it holds the document, the mate is refused and nothing waits.
+        editor.StartMateCommand.Execute(null);Assert.True(editor.IsMating);
+        int refused=0;s.Document.EditRefused+=(_,_)=>refused++;
+        s.Document.IsLockedByEditor=true;Assert.False(editor.IsMating);
+        editor.StartMateCommand.Execute(null);Assert.False(editor.IsMating);Assert.False(editor.IsPickPending);Assert.Equal(1,refused);
+        s.Document.IsLockedByEditor=false;
+        editor.StartMateCommand.Execute(null);Assert.True(editor.IsMating);editor.CancelPick();
     }
 
     [Theory]

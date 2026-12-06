@@ -54,7 +54,10 @@ public partial class CadDocumentViewModel
         var bodies=Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();
         // Nothing selected and one solid in the part the shape is made in: that one (2026-12-06: the cut failed, and the body
         // could not be selected while the tool was at work; Esc, select and start again was the way).
-        if(bodies.Length==0&&SelectedTargetPart is {} part)
+        // The part: the chosen one, or the document's only part (review of 2026-12-06: a sketch from the sketch editor, or a
+        // document just opened, has no part chosen).
+        var parts=Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Select(p=>p.Id).Take(2).ToArray();
+        if(bodies.Length==0&&(SelectedTargetPart??(parts.Length==1?parts[0]:null)) is {} part)
         {
             var only=Session.Snapshot.Bodies.Values.Where(b=>b.PartId==part&&b.Geometry.Kind==BodyKind.Solid).Select(b=>b.Id).Take(2).ToArray();
             if(only.Length==1)bodies=only;

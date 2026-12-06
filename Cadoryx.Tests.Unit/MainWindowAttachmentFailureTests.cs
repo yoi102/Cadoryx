@@ -254,6 +254,8 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal Func<string?> MarkupOpenPath=()=>null;
         internal CadoryxApplicationSettings? SettingsOffered;
         internal Action<CadoryxApplicationSettings>? SettingsApply;
+        /// <summary>The page the settings window was asked to open on.</summary>
+        internal string? SettingsPage;
         /// <summary>How often the application's settings were written.</summary>
         internal int SettingsSaves;
         internal string PathFor(string name)=>files.PathFor(name);
@@ -314,7 +316,7 @@ public sealed partial class MainWindowAttachmentFailureTests
                 if(method.Name=="ConfirmAsync"){ConfirmCalls++;ConfirmMessage=(string)args![0]!;return Task.FromResult(ConfirmReply);}
                 // The settings dialog: the test changes the copy it was given and applies it as the dialog's Apply does.
                 if(method.Name=="ShowApplicationSettingsDialog")
-                {SettingsOffered=(CadoryxApplicationSettings)args![0]!;SettingsApply=(Action<CadoryxApplicationSettings>)args[1]!;return null;}
+                {SettingsOffered=(CadoryxApplicationSettings)args![0]!;SettingsApply=(Action<CadoryxApplicationSettings>)args[1]!;SettingsPage=(string?)args[2];return null;}
                 throw new InvalidOperationException("Unexpected dialog operation");
             });
             var fileDialogs=Proxy<ICadFileDialogs>((method,args)=>

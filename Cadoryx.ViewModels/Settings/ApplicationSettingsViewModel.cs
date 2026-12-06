@@ -42,6 +42,16 @@ public partial class ApplicationSettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial string? ValidationError { get; private set; }
 
+    /// <summary>
+    /// Opens on the page named by <paramref name="page"/>, the section's type name without "ApplicationSettingsViewModel" (2026-12-06:
+    /// the start page says the navigation is set on the Interaction page, and its button opened the General page).
+    /// </summary>
+    public void ShowPage(string? page)
+    {
+        if (page is { Length: > 0 } && Sections.FirstOrDefault(s => s.GetType().Name == page + "ApplicationSettingsViewModel") is { } section)
+            SelectedSection = section;
+    }
+
     public bool TryApply()
     {
         var settings = CadoryxApplicationSettings.CreateDefault();

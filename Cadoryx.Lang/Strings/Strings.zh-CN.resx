@@ -465,9 +465,6 @@
   <data name="SelectionSummaryFormat" xml:space="preserve">
     <value>已选择 {0} 个对象</value>
   </data>
-  <data name="SettingsSavedHint" xml:space="preserve">
-    <value>设置已保存。</value>
-  </data>
   <data name="Shaded" xml:space="preserve">
     <value>着色</value>
   </data>
@@ -1242,11 +1239,11 @@
     <value>在视口中绘制</value>
   </data>
   <data name="ViewportDrawingHint" xml:space="preserve">
-    <value>点击起点，移动并点击确定底面尺寸，再移动并点击确定高度。Esc 取消。</value>
+    <value>点击起点，移动并点击确定底面尺寸，再移动并点击确定高度；也可以直接在下面输入尺寸后按 Enter。Esc 取消。</value>
   </data>
-  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>点击中心，移动并点击确定大小。Esc 取消。</value></data>
+  <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>点击中心，移动并点击确定大小；也可以直接在下面输入尺寸后按 Enter。Esc 取消。</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
-    <value>点击开始，移动鼠标查看实时形体，再点击确定拉伸距离或旋转角度。Esc 取消。</value>
+    <value>点击开始，移动鼠标查看实时形体，再点击确定拉伸距离或旋转角度；也可以直接在下面输入后按 Enter。Esc 取消。</value>
   </data>
   <data name="HideGrid" xml:space="preserve">
     <value>隐藏工作网格</value>
@@ -1600,7 +1597,7 @@
     <value>质量总和</value>
   </data>
   <data name="MeasurementMassUnavailable" xml:space="preserve">
-    <value>不可用：需要为全部体积对象指定材料；曲面和网格不计实体质量。</value>
+    <value>选材料后显示（曲面和网格没有质量）</value>
   </data>
   <data name="EnvelopeCenterDistance" xml:space="preserve">
     <value>包围盒中心距离</value>
@@ -2347,7 +2344,7 @@
     <value>绕重心惯量 (kg·mm²)</value>
   </data>
   <data name="InertiaNeedsMaterial" xml:space="preserve">
-    <value>指定材料后才能计算惯量。</value>
+    <value>选材料后显示</value>
   </data>
   <data name="DraftAngleDegrees" xml:space="preserve">
     <value>拔模角 (°)</value>
@@ -5782,4 +5779,21 @@
   <data name="MaterialFromLibraryFormat" xml:space="preserve"><value>{0}（材料库）</value></data>
   <data name="MaterialFromLibraryGivenFormat" xml:space="preserve"><value>已从材料库加入 {0}，并指定给 {1} 个实体。</value></data>
   <data name="MaterialListHint" xml:space="preserve"><value>先列文档里的材料，再列材料库：选材料库里的一项，会加入文档并指定给选中的实体。</value></data>
+  <data name="AssemblyAddRelationStep" xml:space="preserve"><value>添加装配关系</value></data>
+  <data name="SetDocumentGrid" xml:space="preserve"><value>修改网格</value></data>
+  <data name="AssemblyMateStep" xml:space="preserve"><value>配合</value></data>
+  <data name="AssemblyTangentName" xml:space="preserve"><value>相切</value></data>
+  <data name="AssemblyStatusDisabled" xml:space="preserve"><value>已禁用</value></data>
+  <data name="AssemblyStatusSatisfied" xml:space="preserve"><value>已满足</value></data>
+  <data name="AssemblyStatusUnsatisfied" xml:space="preserve"><value>未满足</value></data>
+  <data name="AssemblyStatusMissingInstance" xml:space="preserve"><value>实例已不存在</value></data>
+  <data name="AssemblyStatusDefinitionChanged" xml:space="preserve"><value>零件已改变</value></data>
+  <data name="AssemblyStatusTopologyStale" xml:space="preserve"><value>面或边已改变</value></data>
+  <data name="AssemblyStatusTopologyAnchorUnsupported" xml:space="preserve"><value>不支持的面或边</value></data>
+  <data name="AssemblyDatumPlaneFace" xml:space="preserve"><value>平面</value></data>
+  <data name="AssemblyDatumCylinderFace" xml:space="preserve"><value>圆柱面</value></data>
+  <data name="AssemblyDatumCircleEdge" xml:space="preserve"><value>圆边</value></data>
+  <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>球面</value></data>
+  <data name="AssemblyDatumConeFace" xml:space="preserve"><value>圆锥面</value></data>
+  <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>圆环面</value></data>
 </root>

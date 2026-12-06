@@ -465,7 +465,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         foreach(var m in program.Messages)Messages.Add(m);
         foreach(var r in program.Results)results[r.Operation.Id]=r;
         await Store(CamService.Record(book,setup.Id,program.Results),token);await ReadBodyAsync();
-        if(chooseProgram?.Invoke(document.Session.Snapshot.Name+" "+setup.Name) is not {Length:>0} path)return;
+        if(chooseProgram?.Invoke(document.DisplayName+" "+setup.Name) is not {Length:>0} path)return;
         await File.WriteAllTextAsync(path,program.GCode,Encoding.ASCII,token);
         Status=L(Strings.CamExportedFormat,path);
     });

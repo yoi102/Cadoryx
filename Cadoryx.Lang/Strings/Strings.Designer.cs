@@ -3118,15 +3118,6 @@ namespace Cadoryx.Lang.Strings {
         }
         
         /// <summary>
-        ///   查找类似 Settings saved. 的本地化字符串。
-        /// </summary>
-        public static string SettingsSavedHint {
-            get {
-                return ResourceManager.GetString("SettingsSavedHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 Change visibility 的本地化字符串。
         /// </summary>
         public static string SetVisibility {
@@ -5901,5 +5892,22 @@ namespace Cadoryx.Lang.Strings {
         public static string MaterialFromLibraryFormat => ResourceManager.GetString("MaterialFromLibraryFormat", resourceCulture)!;
         public static string MaterialFromLibraryGivenFormat => ResourceManager.GetString("MaterialFromLibraryGivenFormat", resourceCulture)!;
         public static string MaterialListHint => ResourceManager.GetString("MaterialListHint", resourceCulture)!;
+        public static string AssemblyAddRelationStep => ResourceManager.GetString("AssemblyAddRelationStep", resourceCulture)!;
+        public static string SetDocumentGrid => ResourceManager.GetString("SetDocumentGrid", resourceCulture)!;
+        public static string AssemblyMateStep => ResourceManager.GetString("AssemblyMateStep", resourceCulture)!;
+        public static string AssemblyTangentName => ResourceManager.GetString("AssemblyTangentName", resourceCulture)!;
+        public static string AssemblyStatusDisabled => ResourceManager.GetString("AssemblyStatusDisabled", resourceCulture)!;
+        public static string AssemblyStatusSatisfied => ResourceManager.GetString("AssemblyStatusSatisfied", resourceCulture)!;
+        public static string AssemblyStatusUnsatisfied => ResourceManager.GetString("AssemblyStatusUnsatisfied", resourceCulture)!;
+        public static string AssemblyStatusMissingInstance => ResourceManager.GetString("AssemblyStatusMissingInstance", resourceCulture)!;
+        public static string AssemblyStatusDefinitionChanged => ResourceManager.GetString("AssemblyStatusDefinitionChanged", resourceCulture)!;
+        public static string AssemblyStatusTopologyStale => ResourceManager.GetString("AssemblyStatusTopologyStale", resourceCulture)!;
+        public static string AssemblyStatusTopologyAnchorUnsupported => ResourceManager.GetString("AssemblyStatusTopologyAnchorUnsupported", resourceCulture)!;
+        public static string AssemblyDatumPlaneFace => ResourceManager.GetString("AssemblyDatumPlaneFace", resourceCulture)!;
+        public static string AssemblyDatumCylinderFace => ResourceManager.GetString("AssemblyDatumCylinderFace", resourceCulture)!;
+        public static string AssemblyDatumCircleEdge => ResourceManager.GetString("AssemblyDatumCircleEdge", resourceCulture)!;
+        public static string AssemblyDatumSphereFace => ResourceManager.GetString("AssemblyDatumSphereFace", resourceCulture)!;
+        public static string AssemblyDatumConeFace => ResourceManager.GetString("AssemblyDatumConeFace", resourceCulture)!;
+        public static string AssemblyDatumTorusFace => ResourceManager.GetString("AssemblyDatumTorusFace", resourceCulture)!;
     }
 }

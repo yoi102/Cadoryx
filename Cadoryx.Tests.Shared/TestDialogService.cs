@@ -23,6 +23,6 @@ public sealed class TestDialogService:IDialogService
     {Questions.Add(new(message,null,dialogIdentifier));return ConfirmReply(message);}
     public IDisposable ShowProgressBarDialog(string dialogIdentifier=ViewServiceIdentifiers.RootDialogHost,bool showCancelButton=false,Action? cancel=null,string? message=null)=>new Nothing();
     public Task RunWithProgressAsync(Func<CancellationToken,Task> operation,bool canCancel=false,string? message=null,string dialogIdentifier=ViewServiceIdentifiers.RootDialogHost)=>operation(CancellationToken.None);
-    public void ShowApplicationSettingsDialog(CadoryxApplicationSettings settings,Action<CadoryxApplicationSettings> applySettings)=>throw new NotSupportedException();
+    public void ShowApplicationSettingsDialog(CadoryxApplicationSettings settings,Action<CadoryxApplicationSettings> applySettings,string? page=null)=>throw new NotSupportedException();
     private sealed class Nothing:IDisposable{public void Dispose(){}}
 }

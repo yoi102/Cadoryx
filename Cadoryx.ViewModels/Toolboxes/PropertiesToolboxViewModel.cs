@@ -65,13 +65,17 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     }
     private async Task AddLibraryMaterialAsync(MaterialLibrary.Entry entry)
     {
-        if(document is not {} doc||selectedBodies.Length==0)return;
+        if(document is not {} doc||selectedBodies.Length==0||target is not {} selection)return;
+        // The bodies selected when the material was chosen (review of 2026-12-06: read after waiting for an edit in progress, they
+        // could be those of a selection made meanwhile).
+        var bodies=selectedBodies;
         await applyGate.WaitAsync();
         try
         {
-            await doc.Session.ExecuteAsync(ResourceCommands.AddLibraryMaterial(entry,selectedBodies));
+            if(!ReferenceEquals(document,doc)||!Equals(target,selection))return;
+            await doc.Session.ExecuteAsync(ResourceCommands.AddLibraryMaterial(entry,bodies));
             // The values are a catalogue's: said where it is seen, as the resources dialog says it.
-            doc.ToolStatus=string.Format(Strings.MaterialFromLibraryGivenFormat,entry.Name,selectedBodies.Length)+" "+(Strings.ResourceManager.GetString("MaterialLibraryTypical",Strings.Culture)??"");
+            doc.ToolStatus=string.Format(Strings.MaterialFromLibraryGivenFormat,entry.Name,bodies.Length)+" "+(Strings.ResourceManager.GetString("MaterialLibraryTypical",Strings.Culture)??"");
         }
         catch(Exception ex){doc.Report(ex);}
         finally{applyGate.Release();}

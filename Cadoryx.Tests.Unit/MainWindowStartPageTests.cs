@@ -36,6 +36,10 @@ public sealed partial class MainWindowAttachmentFailureTests
         f.Main.ShowStartPage=false;Assert.Equal(saves+1,f.SettingsSaves);
         // The settings window shows it and gives it back.
         f.Main.OpenApplicationSettingsCommand.Execute(null);var offered=f.SettingsOffered!;
+        Assert.Null(f.SettingsPage);
+        // The start page's own settings button opens them on the page of the mouse and the keys (2026-12-06).
+        f.Main.OpenApplicationSettingsCommand.Execute("Interaction");Assert.Equal("Interaction",f.SettingsPage);
+        f.Main.OpenApplicationSettingsCommand.Execute(null);offered=f.SettingsOffered!;
         Assert.False(offered.General.ShowStartPage);offered.General.ShowStartPage=true;
         changed.Clear();f.SettingsApply!(offered);
         Assert.True(f.Main.ShowStartPage);Assert.Contains(nameof(f.Main.ShowStartPage),changed);

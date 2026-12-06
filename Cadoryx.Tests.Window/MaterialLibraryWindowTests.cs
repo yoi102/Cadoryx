@@ -21,6 +21,13 @@ public sealed partial class EditorWindowTests
         Assert.True(list.IsVisible);Assert.Empty(document.Session.Snapshot.Materials);
         // A new document has no material of its own: the library is offered, each named as the library's.
         var choices=list.Items.OfType<MaterialChoice>().ToArray();
+        // Review of 2026-12-06: the arrow keys on the closed list open it instead of choosing the next row, which would add a
+        // material of the library at each row; letters do not choose either.
+        Assert.False(list.IsTextSearchEnabled);
+        list.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,System.Windows.PresentationSource.FromVisual(list)!,0,System.Windows.Input.Key.Down){RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent});
+        await HiddenDesktop.Settle(150);
+        Assert.True(list.IsDropDownOpen);Assert.Null(list.SelectedItem);Assert.Empty(document.Session.Snapshot.Materials);
+        list.IsDropDownOpen=false;await HiddenDesktop.Settle(100);
         Assert.NotEmpty(choices);Assert.All(choices,c=>Assert.NotNull(c.Library));
         Assert.Contains(choices,c=>c.Label=="S235JR（材料库）");
         // Chosen in the list as the user chooses: the material is the document's and the body's.

@@ -35,7 +35,9 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string message, string acceptLabel,
         string dialogIdentifier = ViewServiceIdentifiers.RootDialogHost);
 
+    /// <summary>The application settings; <paramref name="page"/> names the page they open on (the section's type name without "ApplicationSettingsViewModel", e.g. "Interaction").</summary>
     void ShowApplicationSettingsDialog(
         CadoryxApplicationSettings settings,
-        Action<CadoryxApplicationSettings> applySettings);
+        Action<CadoryxApplicationSettings> applySettings,
+        string? page = null);
 }

@@ -24,14 +24,17 @@ public partial class DocumentReviewViewModel
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(LocateInterferenceCommand))] private InterferenceRow? selectedInterference;
     public ObservableCollection<InterferenceRow> InterferenceRows {get;}=[];
     private bool HasSelectedInterference=>SelectedInterference is not null;
+    private bool listingInterference;
+    /// <summary>A pair that is clicked in the list is shown at once (2026-12-06: before, a click only marked the row and "Locate" showed it).</summary>
+    partial void OnSelectedInterferenceChanged(InterferenceRow? value){if(value is not null&&!listingInterference)LocateInterference();}
     partial void OnSectionAxisChanged(SectionAxis value)
     {
         InvalidateOperations();
         if(IsViewportSection&&!synchronizingSectionPlanes)AddViewportSection(value.ToString());
         UpdateInteractiveSection();
     }
-    partial void OnSectionOffsetMmChanged(double value){InvalidateOperations();if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
-    partial void OnSectionReverseChanged(bool value){if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
+    partial void OnSectionOffsetMmChanged(double value){InvalidateOperations();if(!synchronizingSectionPlanes)ApplySection();}
+    partial void OnSectionReverseChanged(bool value){if(!synchronizingSectionPlanes)ApplySection();}
     private void InvalidateOperations()
     {
         if(navigatingFinding)return;
@@ -95,13 +98,18 @@ public partial class DocumentReviewViewModel
         string unit=settings.DisplayUnit switch{LengthUnit.Centimeter=>"cm",LengthUnit.Meter=>"m",LengthUnit.Inch=>"in",_=>"mm"};
         string N(double v)=>v.ToString("F"+settings.DecimalPlaces);
         string Name(GeometryInstance i)=>OccurrencePlacement.Resolve(snapshot,i.Path).Slot.Name+" / "+snapshot.Bodies[i.BodyId].Name;
-        var selected=SelectedInterference?.Finding;InterferenceRows.Clear();
-        foreach(var pair in report.Pairs.OrderByDescending(p=>p.OverlapVolumeMm3).ThenBy(p=>p.DistanceMm))
+        var selected=SelectedInterference?.Finding;listingInterference=true;
+        try
         {
-            var row=new InterferenceRow(pair,Name(pair.First)+" ↔ "+Name(pair.Second),
-                R("Pair"+pair.Relation)+" · "+R("ExactDistance")+": "+N(pair.DistanceMm/factor)+" "+unit+" · "+R("PairOverlap")+": "+N(pair.OverlapVolumeMm3/(factor*factor*factor))+" "+unit+"³");
-            InterferenceRows.Add(row);if(pair==selected)SelectedInterference=row;
+            InterferenceRows.Clear();
+            foreach(var pair in report.Pairs.OrderByDescending(p=>p.OverlapVolumeMm3).ThenBy(p=>p.DistanceMm))
+            {
+                var row=new InterferenceRow(pair,Name(pair.First)+" ↔ "+Name(pair.Second),
+                    R("Pair"+pair.Relation)+" · "+R("ExactDistance")+": "+N(pair.DistanceMm/factor)+" "+unit+" · "+R("PairOverlap")+": "+N(pair.OverlapVolumeMm3/(factor*factor*factor))+" "+unit+"³");
+                InterferenceRows.Add(row);if(pair==selected)SelectedInterference=row;
+            }
         }
+        finally{listingInterference=false;}
         ReviewStatus=string.Format(R("PairSummary"),report.Pairs.Length,report.Pairs.Count(p=>p.OverlapVolumeMm3>0));
         if(report.BroadPhaseSeparatedPairs>0)ReviewStatus+=" · "+string.Format(R("BroadPhaseSummary"),report.BroadPhaseSeparatedPairs);
     }

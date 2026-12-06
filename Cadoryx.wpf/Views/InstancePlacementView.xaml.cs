@@ -19,12 +19,21 @@ public partial class InstancePlacementView : UserControl
         InitializeComponent();
         // Handled keys too: a number box takes Enter to commit its text.
         AddHandler(KeyDownEvent,new KeyEventHandler(OnFieldKeyDown),true);
-        OccurrenceNameInput.LostKeyboardFocus+=(_,_)=>Run(Vm?.RenameOccurrenceCommand);
-        DefinitionNameInput.LostKeyboardFocus+=(_,_)=>Run(Vm?.RenameDefinitionCommand);
-        PlacementFields.IsKeyboardFocusWithinChanged+=(_,e)=>{if(e.NewValue is false)Run(Vm?.ApplyCommand);};
+        // Leaving a field: run at once, while the fields still hold the instance they were loaded for. A click in the model tree
+        // moves the keyboard and then selects another instance in the same moment; run later, the change was found already
+        // reloaded and was lost (review of 2026-12-06). LostFocus comes after a number box has taken its typed text.
+        AddHandler(LostFocusEvent,new RoutedEventHandler(OnFieldLostFocus),true);
     }
 
     private InstancePlacementViewModel? Vm=>DataContext as InstancePlacementViewModel;
+
+    private void OnFieldLostFocus(object sender,RoutedEventArgs e)
+    {
+        if(CommandFor(e.OriginalSource as DependencyObject) is not {} command)return;
+        // Between two fields of one group (X to Y of the placement) nothing is applied yet: they are one step.
+        if(ReferenceEquals(CommandFor(Keyboard.FocusedElement as DependencyObject),command))return;
+        if(command.CanExecute(null))command.Execute(null);
+    }
 
     // After the field has finished with what made it run (Enter commits a number box's text, a lost focus a text box's).
     private void Run(ICommand? command)

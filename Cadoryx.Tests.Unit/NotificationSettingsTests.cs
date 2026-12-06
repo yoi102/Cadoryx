@@ -17,6 +17,16 @@ public sealed class NotificationSettingsTests
         legacy.Normalize();
         Assert.Equal(CadNotificationAnchor.ApplicationWindow,legacy.General.NotificationAnchor);
     }
+    /// <summary>The start page opens the settings on the page of the mouse and the keys; elsewhere they open on the first page (2026-12-06).</summary>
+    [Fact]
+    public void TheSettingsOpenOnTheNamedPageAndOnTheFirstOtherwise()
+    {
+        var vm=new ApplicationSettingsViewModel(CadoryxApplicationSettings.CreateDefault(),new TestStore(),_=>{});
+        Assert.Same(vm.Sections[0],vm.SelectedSection);
+        vm.ShowPage("Interaction");Assert.IsType<InteractionApplicationSettingsViewModel>(vm.SelectedSection);
+        vm.ShowPage("NoSuchPage");Assert.IsType<InteractionApplicationSettingsViewModel>(vm.SelectedSection);
+        vm.ShowPage(null);Assert.IsType<InteractionApplicationSettingsViewModel>(vm.SelectedSection);
+    }
     [Fact]
     public void SettingsEditIsIsolatedAndAppliedChoiceSurvivesPersistenceAndReset()
     {

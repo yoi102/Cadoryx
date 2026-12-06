@@ -20,6 +20,5 @@ public partial class SectionSettingsWindow : MetroWindow
     public static void Show(DocumentReviewViewModel review,Window? owner)=>
         new SectionSettingsWindow(new SectionCapSettingsViewModel(review)){Owner=owner}.ShowDialog();
 
-    private void Ok_Click(object sender,RoutedEventArgs e){Editor.Apply();Close();}
     private void Close_Click(object sender,RoutedEventArgs e)=>Close();
 }

@@ -161,6 +161,25 @@ public sealed class SimplerFlowsXamlTests
         Assert.Contains("RibbonLargeButton",(string?)onRibbon.Attribute("Style"));Assert.Equal("配合",zh["RibbonMate"]);
     }
 
+    /// <summary>
+    /// 2026-12-06 (user: "跑的期间再看看操作繁杂可以简化的"): the section values of the Review panel apply as they change, in the
+    /// section mode or not, so its "Apply section" is not shown; the fill switch is on the ribbon and in the options, not a third
+    /// time in the panel; the options window applies each change at once and has one Close where it had OK, Close and Apply.
+    /// </summary>
+    [Fact]
+    public void TheSectionValuesApplyAsTheyChangeAndTheOptionsHaveOneClose()
+    {
+        var review=View("DocumentReviewView.xaml");
+        Assert.Equal("Collapsed",(string?)Named(review,"ApplySectionButton").Attribute("Visibility"));
+        Assert.DoesNotContain(review.Descendants(Presentation+"CheckBox"),c=>(string?)c.Attribute("IsChecked")=="{Binding SectionFillEnabled}");
+        var options=View("SectionSettingsWindow.xaml");
+        var buttons=options.Descendants(Presentation+"Button").ToList();
+        var close=Assert.Single(buttons);Assert.Equal("CloseButton",(string?)close.Attribute(Xaml+"Name"));
+        Assert.Equal("True",(string?)close.Attribute("IsCancel"));Assert.Equal("True",(string?)close.Attribute("IsDefault"));
+        var code=File.ReadAllText(Source("Cadoryx.ViewModels/DocumentReviewSectionPlanes.cs"))+File.ReadAllText(Source("Cadoryx.ViewModels/DocumentReviewOperations.cs"));
+        Assert.DoesNotContain("if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}",code);
+    }
+
     /// <summary>The texts nothing names any more after the day's changes are gone from the three language files.</summary>
     [Fact]
     public void TheTextsOfTheRemovedControlsAreGone()

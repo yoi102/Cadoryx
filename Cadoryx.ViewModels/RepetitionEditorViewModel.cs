@@ -141,7 +141,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();
                 // A body that a hole made last: its hole is what is repeated, as the user wants nearly always (2026-12-06: the whole body
                 // was copied unless "Repeat the source hole" was found and ticked).
-                ReplayHole=SelectedSource is {} chosen&&baseline.Snapshot.Bodies[chosen.Body].Producer is {} producer&&baseline.Snapshot.Features[producer].Recipe is HoleRecipe;if(ReplayHole)Output=RepetitionOutput.Fused;}
+                ReplayHole=MadeByHole(SelectedSource);if(ReplayHole)Output=RepetitionOutput.Fused;}
         }
         finally{loading=false;Invalidate();Notify();}
     }
@@ -159,6 +159,18 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     {if(!loading&&IsNew){copyIds=[];if(value==RepetitionKind.Mirror)Count=IncludeSource?2:1;else if(Count<2)Count=3;}}
     partial void OnIncludeSourceChanged(bool value)
     {if(!loading&&IsMirror)Count=value?2:1;}
+    private bool MadeByHole(RepetitionSourceChoice? source)=>source is {} chosen&&baseline.Snapshot.Bodies[chosen.Body].Producer is {} producer&&baseline.Snapshot.Features[producer].Recipe is HoleRecipe;
+    /// <summary>
+    /// Another source chosen for a new pattern: whether its hole is repeated follows it (review of 2026-12-06: the default made for
+    /// the first source stayed, and a body made otherwise was refused with "select a hole").
+    /// </summary>
+    partial void OnSelectedSourceChanged(RepetitionSourceChoice? value)
+    {
+        if(loading||!IsNew||!CanSetReplay)return;
+        bool hole=MadeByHole(value);
+        if(hole==ReplayHole)return;
+        ReplayHole=hole;if(!hole)Output=RepetitionOutput.Compound;
+    }
     partial void OnReplayHoleChanged(bool value){if(!loading&&value){ReplayExtrusion=false;Output=RepetitionOutput.Fused;}}
     partial void OnReplayExtrusionChanged(bool value){if(!loading&&value){ReplayHole=false;Output=RepetitionOutput.Fused;}}
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)

@@ -43,6 +43,14 @@ public partial class MainWindow
         _viewModel.PropertyChanged+=OnScreenModeChanged;
         ApplyShortcuts();
         _viewModel.InitializeWorkspaceTools();
+        // Esc gives a mate that waits for its clicks up wherever the keyboard is: after a click on the ribbon's Mate the keyboard
+        // is on that button, not in the 3D view, whose Esc ends it otherwise (review of 2026-12-06).
+        PreviewKeyDown+=(_,e)=>
+        {
+            if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||
+               _viewModel.ActiveDocument?.AssemblyConstraints is not {IsPickPending:true} relations)return;
+            relations.CancelPick();e.Handled=true;
+        };
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
         // After the panels have taken the new language, the side buttons take their new names.

@@ -357,7 +357,7 @@ public partial class TechnicalDrawingWindow
     {
         InspectorTabs.SelectedIndex=0;
         await ExecuteAsync(TechnicalDrawingCommands.AddSheet(
-            DrawingSheetTemplate.Create($"Sheet {document.Session.Snapshot.DrawingSheets.Count+1}",
+            DrawingSheetTemplate.Create(Cadoryx.Lang.Strings.Strings.DrawingSheetTab+" "+(document.Session.Snapshot.DrawingSheets.Count+1),
                 language:CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
                     {"zh"=>DrawingCaptionLanguage.Chinese,"ja"=>DrawingCaptionLanguage.Japanese,_=>DrawingCaptionLanguage.English})));
     }
@@ -542,7 +542,7 @@ public partial class TechnicalDrawingWindow
         {
             var snapshot=document.Session.Snapshot;EnsureCurrent(snapshot);
             var picker=new SaveFileDialog{Filter="PDF|*.pdf|DXF|*.dxf|DWG|*.dwg",DefaultExt=".pdf",AddExtension=true,
-                FileName=snapshot.Name+".pdf",OverwritePrompt=true};
+                FileName=document.DisplayName+".pdf",OverwritePrompt=true};
             if(picker.ShowDialog(this)!=true)return;
             // The same sheets as vectors for other CAD programs (DXF), or for printing and review (PDF).
             if(Path.GetExtension(picker.FileName).Equals(".dxf",StringComparison.OrdinalIgnoreCase))TechnicalDrawingDxf.Write(snapshot,picker.FileName);

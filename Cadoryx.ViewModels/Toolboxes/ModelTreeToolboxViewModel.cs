@@ -32,6 +32,11 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     public event EventHandler<ModelTreeItemViewModel>? RevealRequested;
     public SessionHistoryViewModel? History=>document?.History;
     private readonly Dictionary<OccurrencePath,ModelTreeItemViewModel> occurrenceNodes=[];
+    /// <summary>
+    /// The parts whose feature history the user has folded. A history is open when its part is opened (2026-12-06: before,
+    /// opening a part showed only a folded "Feature history" row, and every feature took a second click).
+    /// </summary>
+    private readonly HashSet<OccurrencePath> foldedHistories=[];
     public ObservableCollection<ModelTreeItemViewModel> Items {get;}=[];
     public ModelTreeToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.model-tree",Strings.Model,DockZone.LeftTop,"",true)
     {
@@ -50,8 +55,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     [RelayCommand] private void Refresh()
     {
         InvalidateSearch();
-        var expandedHistory=All(Items).Where(n=>n.IsExpanded&&n.Path is not null&&n.Kind==Strings.FeatureHistory)
-            .Select(n=>n.Path!).ToHashSet();
+        foreach(var history in All(Items).Where(n=>n.Path is not null&&n.Kind==Strings.FeatureHistory))
+            if(history.IsExpanded)foldedHistories.Remove(history.Path!);else foldedHistories.Add(history.Path!);
         var expandedFeatures=All(Items).Where(n=>n.IsExpanded&&n.Feature is not null).Select(n=>n.Feature!.Value).ToHashSet();
         var expanded=All(Items).Where(n=>n.IsExpanded&&n.Path is not null&&n.Target is null&&n.Feature is null&&
             n.Kind!=Strings.FeatureHistory)
@@ -62,9 +67,6 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         foreach(var slot in root.Children)Items.Add(OccurrenceNode(snapshot,slot,rootPath.Append(slot.Id)));
         foreach(var path in expanded.OrderBy(p=>p.Slots.Length))
             if(occurrenceNodes.TryGetValue(path,out var node))node.IsExpanded=true;
-        foreach(var path in expandedHistory)
-            if(occurrenceNodes.TryGetValue(path,out var node))
-                foreach(var history in node.Children.Where(c=>c.Kind==Strings.FeatureHistory))history.IsExpanded=true;
         foreach(var row in All(Items).Where(n=>n.Feature is {} id&&expandedFeatures.Contains(id)).ToArray())row.IsExpanded=true;
         OnSelection(this,EventArgs.Empty);
     }
@@ -179,7 +181,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 .Where(id=>snapshot.Sketches.ContainsKey(id)&&consumed.Add(id)).ToArray());
             if(!part.Features.IsEmpty)
                 yield return new ModelTreeItemViewModel(Strings.FeatureHistory,Strings.FeatureHistory,path:path,
-                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path))){Icon="History"};
+                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path))){Icon="History",IsExpanded=!foldedHistories.Contains(path)};
             foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
         }

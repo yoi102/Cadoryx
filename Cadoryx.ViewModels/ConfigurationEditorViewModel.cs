@@ -168,7 +168,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
         try
         {
             // The user picks the folder; without a picker (tests, automation) the family goes next to the documents folder.
-            var fallback=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Cadoryx",snapshot.Name+" family");
+            var fallback=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"Cadoryx",document.DisplayName+" family");
             var folder=chooseFolder is null?fallback:chooseFolder(L("ConfigurationExportFolder","Choose the folder for the family documents"));
             if(folder is null){Status=L("ConfigurationExportCancelled","Export cancelled.");return;}
             var files=await ExportFamilyAsync(folder);

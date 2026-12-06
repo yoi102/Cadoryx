@@ -60,5 +60,12 @@ public sealed partial class EditorWindowTests
         await vm.ApplyCommand.ExecuteAsync(null);await HiddenDesktop.Settle(150);
         Assert.Equal(start.X+7,Place().X,9);Assert.False(vm.HasPlacementChanges);
         var moved=document.Session.Snapshot;await vm.ApplyCommand.ExecuteAsync(null);Assert.Same(moved,document.Session.Snapshot);
+
+        // Leaving a field applies at once, before a click elsewhere (in the model tree, say) selects another instance and the
+        // fields are loaded for it (review of 2026-12-06: run later, the change was lost). Here: the field loses its focus, and
+        // in the same moment nothing is selected any more.
+        x.Value=start.X+11;
+        System.Windows.Input.Keyboard.ClearFocus();x.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));document.Selection.Replace([]);
+        await Until(()=>Math.Abs(Place().X-(start.X+11))<1e-9,()=>$"The change was lost when the field was left: {Place()}");
     });
 }

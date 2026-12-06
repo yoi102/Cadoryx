@@ -116,7 +116,7 @@ public partial class DocumentReviewViewModel
         foreach(var row in SectionPlanes)row.PropertyChanged-=OnSectionPlaneEdited;
         SectionPlanes.Clear();ActiveSectionPlane=null;
     }
-    partial void OnSectionEnabledChanged(bool value){if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
-    partial void OnSlabEnabledChanged(bool value){if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
-    partial void OnSlabThicknessMmChanged(double value){if(IsViewportSection&&!synchronizingSectionPlanes)ApplySection();}
+    partial void OnSectionEnabledChanged(bool value){if(!synchronizingSectionPlanes)ApplySection();}
+    partial void OnSlabEnabledChanged(bool value){if(!synchronizingSectionPlanes)ApplySection();}
+    partial void OnSlabThicknessMmChanged(double value){if(!synchronizingSectionPlanes)ApplySection();}
 }

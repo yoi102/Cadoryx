@@ -102,6 +102,19 @@ public sealed class HolePatternEditorTests
             Assert.False(editor.ReplayHole);Assert.True(editor.CanSetOutput);}
     }
 
+    /// <summary>Review of 2026-12-06: another source chosen for a new pattern brings its own default, hole or whole body.</summary>
+    [Fact]
+    public async Task TheHoleDefaultFollowsTheSourceChosenForANewPattern()
+    {
+        await using var f=new Fixture();await f.Initialize();
+        await f.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Translate(50,0,0)),"Block"));
+        await using var editor=new RepetitionEditorViewModel(f.Document,f.Kernel);
+        var block=editor.Sources.Single(s=>s.Label.EndsWith("Block",StringComparison.Ordinal));var plate=editor.Sources.Single(s=>s!=block);
+        editor.SelectedSource=plate;Assert.True(editor.ReplayHole);Assert.Equal(RepetitionOutput.Fused,editor.Output);
+        editor.SelectedSource=block;Assert.False(editor.ReplayHole);Assert.Equal(RepetitionOutput.Compound,editor.Output);Assert.True(editor.CanSetOutput);
+        editor.SelectedSource=plate;Assert.True(editor.ReplayHole);
+    }
+
     private static void Configure(RepetitionEditorViewModel editor,RepetitionKind kind,bool include)
     {
         editor.ReplayHole=true;editor.Kind=kind;editor.Count=3;editor.Step=8;editor.IncludeSource=include;

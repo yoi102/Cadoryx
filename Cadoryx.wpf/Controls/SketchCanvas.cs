@@ -177,7 +177,9 @@ public sealed class SketchCanvas:FrameworkElement
             if(value is null||SketchRelationAuthoring.DimensionAnchor(s,c,id=>points[id]) is not {} at)continue;
             var anchor=ToScreen(at);
             string prefix=c switch{RadiusConstraint=>"R ",OffsetXConstraint=>"X ",OffsetYConstraint=>"Y ",EllipseAxisConstraint {Axis:EllipseAxis.Major}=>"A ",EllipseAxisConstraint=>"B ",_=>""};
-            Text(dc,prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture),anchor+new Vector(6,-22),conflicts.Contains(c.Id)?Brushes.OrangeRed:Brushes.LightGreen);
+            // With its unit (2026-12-06: "45" stood beside an angle, "20" beside a length).
+            string unit=c is AngleConstraint?"°":" mm";
+            Text(dc,prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture)+unit,anchor+new Vector(6,-22),conflicts.Contains(c.Id)?Brushes.OrangeRed:Brushes.LightGreen);
         }
         if(pending is {} firstWorld)
         {

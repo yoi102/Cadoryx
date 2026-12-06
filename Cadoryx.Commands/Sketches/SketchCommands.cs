@@ -15,7 +15,7 @@ public sealed class SketchSolveException(SketchSolveReport report) : InvalidOper
 public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSolver solver,SketchSolveOptions? options=null,string? newPartName=null,
     IReadOnlyList<SketchCornerReplacement>? cornerReplacements=null,IReadOnlyList<FeatureId>? updateProfiles=null,Guid? datum=null) : ICadDocumentCommand
 {
-    public string Name=>"Edit sketch";
+    public string Name=>CommandText.Of("EditSketch","Edit sketch");
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         var document=context.Snapshot;
@@ -89,7 +89,7 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
 }
 public sealed class RemoveSketchCommand(SketchId id) : ICadDocumentCommand
 {
-    public string Name=>"Remove sketch";
+    public string Name=>CommandText.Of("RemoveSketch","Remove sketch");
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

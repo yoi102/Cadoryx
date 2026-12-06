@@ -50,14 +50,14 @@ internal static class AssemblySolveSmokeRunner
             document.Selection.SelectOccurrence(first);await ClickButton(view.FixButton);if(editor.AddFixedCommand.ExecutionTask is {} fix)await fix;
             async Task Pick(bool reference,Vector3d world)
             {
-                view.DatumKindInput.SelectedItem=TopologyKind.Face;
+                view.DatumKindInput.SelectedValue=TopologyKind.Face;
                 await ClickButton(reference?view.PickReferenceDatumButton:view.PickMovingDatumButton);
                 var pixel=viewport.WorldToScreen(world);viewport.PointerPressed(0,pixel.X,pixel.Y,0);viewport.PointerReleased(0,pixel.X,pixel.Y,0);
                 for(int wait=0;wait<80;wait++){await Idle();if((reference?editor.ReferenceDatumLabel:editor.MovingDatumLabel)!="—")return;}
                 throw new InvalidOperationException("Native exact datum pick did not reach production relation input: "+editor.Status);
             }
             await Pick(true,new(5,5,10));await Pick(false,new(35,5,10));
-            view.DatumRelationInput.SelectedItem=AssemblyConstraintKind.Coincident;await ClickButton(view.AddDatumRelationButton);
+            view.DatumRelationInput.SelectedValue=AssemblyConstraintKind.Coincident;await ClickButton(view.AddDatumRelationButton);
             if(editor.AddDatumRelationCommand.ExecutionTask is {} added)await added;
             Check(session.Snapshot.AssemblyConstraints.Count==2&&session.Snapshot.AssemblyConstraints.Values.Any(c=>c.PrimaryDatum is not null),"Production buttons did not create exact relation and fixed reference");
             document.Selection.Replace([]);var baseline=session.Snapshot;var assetCount=((IAssetStoreStatistics)session.Assets).Count;

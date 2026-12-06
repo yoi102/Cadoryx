@@ -1057,11 +1057,12 @@ public partial class MainWindowViewModel : ObservableObject
     private void ToggleBottomPanel() => _sideToggleManager.Toggle(ToolboxSide.Bottom);
 
     [RelayCommand]
-    private void OpenApplicationSettings()
+    private void OpenApplicationSettings(string? page)
     {
         _dialogService.ShowApplicationSettingsDialog(
             _applicationSettings.Clone(),
-            ApplyApplicationSettings);
+            ApplyApplicationSettings,
+            page);
     }
 
     private void ApplyApplicationSettings(CadoryxApplicationSettings settings)

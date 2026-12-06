@@ -111,7 +111,7 @@
             </ItemsControl>
             <StackPanel Orientation="Horizontal" Margin="8,2,0,0">
                 <TextBlock Text="{I18N {x:Static r:LangKeys.StartPageNavigationChange}}" Opacity="0.6" VerticalAlignment="Center" TextWrapping="Wrap" />
-                <Button Style="{StaticResource MaterialDesignFlatButton}" Height="28" Padding="8,0" Margin="6,0,0,0" Command="{Binding OpenApplicationSettingsCommand}"
+                <Button Style="{StaticResource MaterialDesignFlatButton}" Height="28" Padding="8,0" Margin="6,0,0,0" Command="{Binding OpenApplicationSettingsCommand}" CommandParameter="Interaction"
                         Content="{I18N {x:Static r:LangKeys.ApplicationSettings}}" AutomationProperties.AutomationId="StartPageSettings" />
             </StackPanel>
 

@@ -8,7 +8,7 @@ namespace Cadoryx.Commands.Assemblies;
 public static class AssemblyConstraintCommands
 {
     public static ICadDocumentCommand AddFixed(AssemblyConstraintId id,string name,OccurrencePath path)=>
-        new EditDocumentCommand("Fix assembly instance",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyFix","Fix assembly instance"),document=>
     {
         CadGuard.Id(id);CadGuard.Name(name);
         if(document.AssemblyConstraints.ContainsKey(id))throw CadMessage.Failure("Commands.ConstraintIDUse","Constraint ID is already in use.");
@@ -20,7 +20,7 @@ public static class AssemblyConstraintCommands
 
     public static ICadDocumentCommand AddPair(AssemblyConstraintId id,string name,AssemblyConstraintKind kind,
         OccurrencePath primary,OccurrencePath secondary,Vector3d primaryLocalPoint,Vector3d secondaryLocalPoint,
-        double targetDistanceMm)=>new EditDocumentCommand("Add assembly relation",document=>
+        double targetDistanceMm)=>new EditDocumentCommand(CommandText.Of("AssemblyAddRelationStep","Add assembly relation"),document=>
     {
         CadGuard.Id(id);CadGuard.Name(name);primaryLocalPoint.Validate();secondaryLocalPoint.Validate();
         if(document.AssemblyConstraints.ContainsKey(id))throw CadMessage.Failure("Commands.ConstraintIDUse","Constraint ID is already in use.");
@@ -33,14 +33,14 @@ public static class AssemblyConstraintCommands
         return document with{AssemblyConstraints=document.AssemblyConstraints.Add(id,constraint)};
     });
 
-    public static ICadDocumentCommand Remove(AssemblyConstraintId id)=>new EditDocumentCommand("Remove assembly relation",document=>
+    public static ICadDocumentCommand Remove(AssemblyConstraintId id)=>new EditDocumentCommand(CommandText.Of("AssemblyRemove","Remove assembly relation"),document=>
         document.AssemblyConstraints.ContainsKey(id)?document with
             {AssemblyConstraints=document.AssemblyConstraints.Remove(id)}:throw CadMessage.Failure("Commands.ConstraintDoesNotExist","Constraint does not exist."));
 
     /// <summary>Creates a relation between two independently picked analytic BRep datums.</summary>
     public static ICadDocumentCommand AddDatumPair(AssemblyConstraintId id,string name,AssemblyConstraintKind kind,
         AssemblyDatumReference primary,AssemblyDatumReference secondary,double target=0)=>
-        new VerifiedDatumCommand(new EditDocumentCommand("Add geometric assembly relation",document=>
+        new VerifiedDatumCommand(new EditDocumentCommand(CommandText.Of("AssemblyAddDatumRelation","Add geometric assembly relation"),document=>
     {
         if(document.AssemblyConstraints.ContainsKey(id)||kind==AssemblyConstraintKind.Fixed)
             throw new CadValidationException("Invalid geometric relation identity or kind.");
@@ -76,7 +76,7 @@ public static class AssemblyConstraintCommands
 
     public static ICadDocumentCommand ReselectDatums(AssemblyConstraintId id,
         AssemblyDatumReference primary,AssemblyDatumReference secondary)=>
-        new VerifiedDatumCommand(new EditDocumentCommand("Reselect assembly BRep datums",document=>
+        new VerifiedDatumCommand(new EditDocumentCommand(CommandText.Of("AssemblyReselectDatumRelation","Reselect assembly BRep datums"),document=>
     {
         var original=Get(document,id);
         if(original.Kind==AssemblyConstraintKind.Fixed||!original.PrimaryPath.Equals(primary.Path)||
@@ -101,7 +101,7 @@ public static class AssemblyConstraintCommands
     public static ICadDocumentCommand AddAxisPair(AssemblyConstraintId id,string name,AssemblyConstraintKind kind,
         OccurrencePath primary,OccurrencePath secondary,Vector3d primaryPoint,Vector3d secondaryPoint,
         Vector3d primaryAxis,Vector3d secondaryAxis,double targetAngleRad=0)=>
-        new EditDocumentCommand("Add assembly datum relation",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyAddDatumRelation","Add assembly datum relation"),document=>
     {
         CadGuard.Id(id);CadGuard.Name(name);
         if(document.AssemblyConstraints.ContainsKey(id))throw CadMessage.Failure("Commands.ConstraintIDUse","Constraint ID is already in use.");
@@ -118,7 +118,7 @@ public static class AssemblyConstraintCommands
     });
 
     public static ICadDocumentCommand SetAnchors(AssemblyConstraintId id,Vector3d primaryPoint,Vector3d secondaryPoint)=>
-        new EditDocumentCommand("Change assembly anchors",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyApplyAnchors","Change assembly anchors"),document=>
     {
         var constraint=Get(document,id);
         if(constraint.Kind==AssemblyConstraintKind.Fixed)throw CadMessage.Failure("Commands.FixedRelationPointPair","Fixed relation has no point pair.");
@@ -131,7 +131,7 @@ public static class AssemblyConstraintCommands
     });
 
     public static ICadDocumentCommand SetAxes(AssemblyConstraintId id,Vector3d primaryAxis,Vector3d secondaryAxis)=>
-        new EditDocumentCommand("Change assembly axes",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyApplyAxes","Change assembly axes"),document=>
     {
         var constraint=Get(document,id);
         if(constraint.Kind is not (AssemblyConstraintKind.ParallelAxes or AssemblyConstraintKind.Coaxial or
@@ -146,7 +146,7 @@ public static class AssemblyConstraintCommands
     });
 
     public static ICadDocumentCommand SetAngle(AssemblyConstraintId id,double angleRad)=>
-        new EditDocumentCommand("Change assembly datum angle",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyApplyAngle","Change assembly datum angle"),document=>
     {
         var constraint=Get(document,id);
         if(constraint.Kind!=AssemblyConstraintKind.AngleAxes||!double.IsFinite(angleRad)||
@@ -157,7 +157,7 @@ public static class AssemblyConstraintCommands
     });
 
     public static ICadDocumentCommand SetEnabled(AssemblyConstraintId id,bool enabled)=>
-        new EditDocumentCommand("Enable assembly relation",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyToggle","Enable assembly relation"),document=>
     {
         var constraint=Get(document,id);
         return constraint.IsEnabled==enabled?document:document with
@@ -165,7 +165,7 @@ public static class AssemblyConstraintCommands
     });
 
     public static ICadDocumentCommand SetDistance(AssemblyConstraintId id,double distanceMm)=>
-        new EditDocumentCommand("Change assembly distance",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyApplyDistance","Change assembly distance"),document=>
     {
         var constraint=Get(document,id);
         if(constraint.Kind!=AssemblyConstraintKind.Distance||!double.IsFinite(distanceMm)||distanceMm<0)
@@ -176,7 +176,7 @@ public static class AssemblyConstraintCommands
 
     /// <summary>Explicitly reselects full instance paths. Topology anchors require separate face/edge reselection.</summary>
     public static ICadDocumentCommand Retarget(AssemblyConstraintId id,OccurrencePath primary,OccurrencePath? secondary=null)=>
-        new EditDocumentCommand("Retarget assembly relation",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyRetarget","Retarget assembly relation"),document=>
     {
         var constraint=Get(document,id);
         if(constraint.PrimaryTopology is not null||constraint.SecondaryTopology is not null||
@@ -201,7 +201,7 @@ public static class AssemblyConstraintCommands
     });
 
     public static ICadDocumentCommand SetTopologyAnchor(AssemblyConstraintId id,bool primary,TopologyReference? reference)=>
-        new EditDocumentCommand("Set exact assembly anchor",document=>
+        new EditDocumentCommand(CommandText.Of("AssemblyApplyAnchors","Set exact assembly anchor"),document=>
     {
         var constraint=Get(document,id);
         if(!primary&&constraint.Kind==AssemblyConstraintKind.Fixed)
@@ -214,7 +214,7 @@ public static class AssemblyConstraintCommands
     /// <summary>Adjusts one relation only. Point pairs translate (a point contact turns too when translating cannot reach it); axis pairs rotate about their anchor,
     /// then coaxial pairs remove radial offset while preserving axial slide.</summary>
     public static ICadDocumentCommand AdjustPair(AssemblyConstraintId id)=>
-        new EditDocumentCommand("Adjust assembly pair",document=>AdjustPairSnapshot(document,id));
+        new EditDocumentCommand(CommandText.Of("AssemblyAdjust","Adjust assembly pair"),document=>AdjustPairSnapshot(document,id));
 
     internal static DocumentSnapshot AdjustPairSnapshot(DocumentSnapshot document,AssemblyConstraintId id)
     {

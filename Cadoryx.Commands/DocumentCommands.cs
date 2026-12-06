@@ -142,13 +142,13 @@ public sealed class EditDocumentCommand(string name,Func<DocumentSnapshot,Docume
 }
 public static class DocumentEdits
 {
-    public static ICadDocumentCommand SetSettings(DocumentSettings settings) => new EditDocumentCommand("Set document settings", doc =>
+    public static ICadDocumentCommand SetSettings(DocumentSettings settings) => new EditDocumentCommand(CommandText.Of("DocumentSettingsTitle","Set document settings"), doc =>
     {
         ArgumentNullException.ThrowIfNull(settings);
         settings.Validate();
         return doc.Settings == settings ? doc : doc with { Settings = settings };
     });
-    public static ICadDocumentCommand SetGrid(DocumentGridSettings grid) => new EditDocumentCommand("Set document grid", doc =>
+    public static ICadDocumentCommand SetGrid(DocumentGridSettings grid) => new EditDocumentCommand(CommandText.Of("SetDocumentGrid","Set document grid"), doc =>
     {
         ArgumentNullException.ThrowIfNull(grid);
         grid.Validate();

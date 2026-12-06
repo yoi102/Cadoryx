@@ -82,15 +82,17 @@
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionOffset}}">
      <mah:NumericUpDown Value="{Binding SectionOffsetMm}" Minimum="-1000000000" Maximum="1000000000"/>
     </HeaderedContentControl>
-    <!-- 2026-12-04: the fill of the cut faces is one setting for every plane, in the section plane options. -->
-    <CheckBox Content="{I18N {x:Static r:LangKeys.SectionFillEnabled}}" IsChecked="{Binding SectionFillEnabled}" Margin="0,2"/>
+    <!-- 2026-12-04: the fill of the cut faces is one setting for every plane, in the section plane options. 2026-12-06: its
+         switch is on the ribbon's section group and in the options, not a third time here. -->
     <Button x:Name="SectionSettingsButton" HorizontalAlignment="Left" Content="{I18N {x:Static r:LangKeys.SectionSettingsTitle}}" Click="OnSectionSettingsClicked" Margin="0,2"/>
     <CheckBox Content="{I18N {x:Static r:LangKeys.SectionSlab}}" IsChecked="{Binding SlabEnabled}" Margin="0,2"/>
     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SectionThickness}}">
      <mah:NumericUpDown Value="{Binding SlabThicknessMm}" Minimum="0.001" Maximum="1000000000" IsEnabled="{Binding SlabEnabled}"/>
     </HeaderedContentControl>
     <WrapPanel Margin="0,4,0,0">
-     <Button x:Name="ApplySectionButton" Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.SectionApply}}" Command="{Binding ApplySectionCommand}"/>
+     <!-- 2026-12-06: the values apply as they are changed, in the section mode or not; "Apply section" is not shown (kept for
+          the diagnostics runners, which run it as a key would). -->
+     <Button x:Name="ApplySectionButton" Visibility="Collapsed" Style="{StaticResource MainAction}" Content="{I18N {x:Static r:LangKeys.SectionApply}}" Command="{Binding ApplySectionCommand}"/>
      <Button Content="{I18N {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}"/>
     </WrapPanel>
     <Expander Header="{I18N {x:Static r:LangKeys.CreateSection}}" Margin="0,4,0,0">

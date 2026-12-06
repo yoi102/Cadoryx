@@ -123,20 +123,17 @@ public sealed class DialogService : IDialogService, IApplicationSettingsDialogSe
 
     public void ShowApplicationSettingsDialog(
         CadoryxApplicationSettings settings,
-        Action<CadoryxApplicationSettings> applySettings)
+        Action<CadoryxApplicationSettings> applySettings,
+        string? page = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(applySettings);
 
         InvokeOnUi(() =>
         {
-            var dialog = new ApplicationSettingsWindow
-            {
-                DataContext = new ApplicationSettingsViewModel(
-                    settings,
-                    _settingsStore,
-                    applySettings)
-            };
+            var editor = new ApplicationSettingsViewModel(settings, _settingsStore, applySettings);
+            editor.ShowPage(page);
+            var dialog = new ApplicationSettingsWindow { DataContext = editor };
             _ = ShowDialogAsync(dialog);
         });
     }

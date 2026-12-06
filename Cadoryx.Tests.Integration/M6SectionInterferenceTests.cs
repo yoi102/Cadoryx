@@ -155,9 +155,20 @@ public sealed class M6SectionInterferenceTests
         try
         {
             vm.Selection.Replace(Inputs(session.Snapshot).Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)));
-            await vm.Review.CheckInterferenceAsync();var pair=Assert.Single(vm.Review.InterferenceRows);vm.Review.SelectedInterference=pair;
+            await vm.Review.CheckInterferenceAsync();var pair=Assert.Single(vm.Review.InterferenceRows);
+            // A click on the row shows the pair at once (2026-12-06), without "Locate".
+            Assert.False(vm.Review.IsFiltered);vm.Review.SelectedInterference=pair;Assert.True(vm.Review.IsFiltered);Assert.Equal(2,vm.Selection.Items.Length);Assert.Single(vm.Review.InterferenceRows);
+            vm.Review.SelectedInterference=null;vm.Review.SelectedInterference=pair;
             vm.Review.LocateInterferenceCommand.Execute(null);Assert.Equal(2,vm.Selection.Items.Length);Assert.Single(vm.Review.InterferenceRows);
             await session.ExecuteAsync(DocumentEdits.RenameBody(pair.Finding.First.BodyId,"Renamed"));Assert.Empty(vm.Review.InterferenceRows);
+            // A new bookmark is numbered; a typed name is kept for that one, and the next is numbered again.
+            vm.Camera=new CadCamera(new(0,0,100),Vector3d.Zero,new(0,1,0),.5,100,45,.1,1000,false,true);
+            string Mark(int n)=>Cadoryx.Lang.Strings.Strings.ReviewBookmark+" "+n;
+            Assert.Equal(Mark(1),vm.Review.BookmarkName);
+            await vm.Review.SaveBookmarkCommand.ExecuteAsync(null);Assert.Equal(Mark(2),vm.Review.BookmarkName);
+            vm.Review.BookmarkName="Front";await vm.Review.SaveBookmarkCommand.ExecuteAsync(null);Assert.Equal(Mark(3),vm.Review.BookmarkName);
+            Assert.Equal(2,vm.Review.BookmarkRows.Count);Assert.Contains(vm.Review.BookmarkRows,b=>b.Name==Mark(1));Assert.Contains(vm.Review.BookmarkRows,b=>b.Name=="Front");
+            await session.UndoAsync();await session.UndoAsync();Assert.Empty(vm.Review.BookmarkRows);Assert.Equal(Mark(1),vm.Review.BookmarkName);
         }
         finally{vm.Detach();}
     }

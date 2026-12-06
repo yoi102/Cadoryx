@@ -30,7 +30,8 @@ public sealed class CamEditorTests
     {
         await using var p=await Pocketed();using var files=new TestFiles();var target=files.PathFor("program.nc");
         var document=new CadDocumentViewModel(p.Session,Kernel,new CadMessageLog());
-        await using(var editor=new CamEditorViewModel(document,Kernel,_=>target))
+        string? offered=null;
+        await using(var editor=new CamEditorViewModel(document,Kernel,name=>{offered=name;return target;}))
         {
             Assert.False(editor.HasSetup);editor.AddSetupCommand.Execute(null);Assert.True(editor.HasSetup);
             editor.AddMillCommand.Execute(null);editor.AddDrillToolCommand.Execute(null);
@@ -55,6 +56,8 @@ public sealed class CamEditorTests
             editor.SelectedOperation=editor.SelectedSetup.Operations[0];await editor.GenerateCommand.ExecuteAsync(null);
             Assert.StartsWith("M",editor.CutData);Assert.NotEqual("",editor.PlungeData);Assert.NotEqual("",editor.BoundaryData);Assert.NotEqual("",editor.StockData);
             await editor.ExportCommand.ExecuteAsync(null);Assert.Contains(target,editor.Status);
+            // The file is offered under the document's own name (2026-12-06: before, the name stored in the document, which a saved file does not change).
+            Assert.Equal(document.DisplayName+" "+editor.SelectedSetup.Name,offered);
             var read=CamGCodeReader.Read(await File.ReadAllTextAsync(target));Assert.Equal([1,2],read.ToolChanges);
             // Coordinates are those of the setup: the stock corner is the origin.
             Assert.InRange(read.Motions.Min(m=>m.To.X),-2,0);Assert.Equal(-9,read.Motions.Take(read.Starts[1]).Min(m=>m.To.Z),9);

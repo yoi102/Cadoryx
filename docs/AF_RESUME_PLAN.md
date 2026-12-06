@@ -1410,3 +1410,58 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 没有在真实桌面上点开下拉看过（隐藏桌面上只设了 `SelectedItem`）；29 项加文档材料的下拉在小屏上的样子没有截图看。
 
 验证（Debug，各 0 警告 0 错误）：单元 1312（`final-unit-5.log`）、UI 489（`final-ui-6.log`）、窗口全量 168（`final-window-10.log`，10 分 56 秒）全过；集成 `DocumentResourcesTests` 和 `MaterialEngineeringTests` 25 项全过（`material-library-integration.log`）。分批全量集成在这一节提交之后跑，结果记在最终回归一节。
+
+### 9.34 2026-12-06 第三轮检查（用户：“再看看有无不足之处把”）
+
+两路只读检查：一路独立审查 `8bae3fcf` 和 `397b6d0a` 这两步自己的改动；一路找中文界面里还露出英文或原始枚举名的地方（这一路中途因用量上限停过一次，之后接着做完）。另外在隐藏桌面上截图看了改过的界面。每条都在代码里核对过才改。
+
+**两步改动里的问题（已修）：**
+
+- **功能区“配合”绕过编辑器锁。** 孔/阵列编辑器开着时也能配合并移动零件，编辑器的预览因此作废；编辑器等边拾取时，配合还会把视图改成只拾取面。现在编辑器占用文档时“配合”被拒绝（主窗口说明原因并显示编辑器）；正在进行的工具或视图草图先结束再开始配合。
+- **配合一直挂着。** 点了“配合”后去做别的，之后任意两次点面都会加关系并移动零件。现在开始工具、打开编辑器、在视图里画草图、文档只读或正在关闭时，等待中的配合或逐步拾取自动放弃；Esc 在主窗口任何地方都能放弃它（原来只有键盘在三维视图里时才行，而点完功能区按钮后键盘在按钮上）。点到非解析面（不是平面、圆柱等）时，配合继续等待并说明原因，不再整个放弃并弹错误。
+- **实例名称和位置“离开即生效”在点模型树时会丢。** 原来延后执行，执行时面板已按新选中的实例重新载入，改动悄悄丢掉。现在在离开输入框的那一刻同步执行（`LostFocus` 时数字框已经接收了输入的文字）；在同一组的 X/Y/Z 之间切换不算离开。
+- **阵列换来源后“重复源孔”的默认值不跟着变。** 现在新建阵列时换来源，默认值跟着来源走（孔做的实体重复孔，其余复制实体、输出回到“组合副本”）。
+- **材料库：选中时与正在进行的编辑竞争，可能加给新的选择。** 现在在选中那一刻记下要指定的实体；等到轮到它时选择已变就不加。
+- **材料库：键盘在收起的下拉上按方向键会每停一行就往文档里加一种材料。** 现在收起的下拉上按方向键是展开列表（展开后方向键只移动高亮，Enter 才选）；关掉了按字母选行。
+- **草图切除取唯一实体时要求已选零件**，从草图编辑器画的草图或刚打开的文件没有选零件：现在也取文档里唯一的零件。
+
+**中文界面里的英文和原始名称（已修）：**
+
+- 装配关系：新关系叫“PlanarMate 3”“Coaxial 4”，状态显示“Satisfied”，拾取的面显示“PlaneFace · 3f2a…/7c1e… · #12”，参考实例下拉显示“名称 · GUID/GUID”，逐步添加里的两个下拉显示“Face/Edge”“PlanarMate/Tangent…”。现在都是中文名称（`AssemblyConstraintsViewModel.RelationName/StatusName/GeometryName`，新增“相切”“固定”、七种状态、六种面/边的文字），拾取的面写“平面 · 实例名 · #12”，参考实例只写实例名。
+- 撤销列表：“Edit sketch”“Remove sketch”、装配的 14 个命令名、“Solve assembly relations”“Confirm assembly positions”“Set document settings”“Set document grid”都改用已有或新增的中文文字（`Cadoryx.Commands/CommandText`）；配合的撤销步骤叫“配合”，不再是按钮上的“配合：点两个面”。
+- 编辑带嵌套区域的拉伸时显示的“N nested root regions”改用已有的“嵌套区域”文字。
+- 草图画布上的尺寸标注加了单位：角度“45°”，长度“20 mm”（原来只有数字）。
+- 工具表单的绘制提示补了一句“也可以直接在下面输入尺寸后按 Enter”（上一轮修好了输入数值的功能，提示没跟上）。
+
+**没改、留给下一轮的（都是英文或原始标识，均在检查报告里有位置）：**
+
+- 装配关系的说明文字（“Constraint is disabled.”“The faces touch at a point.”等）来自 Db 层，要改成消息键，量较大。
+- 新文档的默认图层名“Default”存在文档里，改名会影响已有文件，没有动。
+- 实例面板的外部零件状态（“SourceChanged”等）、依赖列表里的 GUID、“(root)”；局部特征窗口的已存引用“a1b2c3d4 · Edge · XMax”；面编辑窗口只显示面编号数字；基准窗口的“Cylinder · #12 · 3fa2b1c0”和铰链“U/V”；草图约束列表的“= 45”缺单位。
+- 测试缺口（审查指出、没有补）：求解冲突时“加关系+求解”整体回滚这条路径没有测；`IsKeyboardFocusWithin` 触发结束绘制的路径没有测（隐藏桌面没有键盘焦点）。
+
+测试：
+- 集成 `AssemblyMateTests` 新增 `AMateThatWaitsIsGivenUpByAToolAnEditorOrASketchAndIsRefusedWhileAnEditorHoldsTheDocument`，并在原用例里核对了关系名、状态、撤销步骤名、拾取标签和下拉文字；`HolePatternEditorTests.TheHoleDefaultFollowsTheSourceChosenForANewPattern`。
+- 窗口 `EnterInTheInstancePlacementMovesAndRenamesWithoutAButton` 加了“离开输入框后立即换选择，改动仍生效”；`AMaterialOfTheLibraryIsChosenInThePropertiesPanel` 加了“收起的下拉上按↓只展开、不加材料”。
+- 截图（`shots-20261206-final`）看了属性面板、装配选项卡、各工具表单。
+
+**同一轮里接着做的简化（用户：“跑的期间再看看操作繁杂可以简化的，UI复杂的看看简化”）：**
+
+- **审阅面板的剖切：** 原来只有在剖切模式里改值才立即生效，模式外要点“应用剖切”。现在改了就生效，“应用剖切”不再显示（留在 XAML 里折叠着给诊断运行器）。面板里的“剖面填充”勾选去掉了——功能区的剖切组和剖切选项对话框里各有一个，不再出现第三处。
+- **剖切选项对话框：** 改填充颜色、透明度、图案时所有剖切面立即跟着变；按钮从“确定 / 关闭 / 应用”变成一个“关闭”（Enter 和 Esc 都是它）。代价：没有“改了一半不要”的取消，改回去或撤销即可。
+- **属性面板没有材料时的两行长说明**（“不可用：需要为全部体积对象指定材料；曲面和网格不计实体质量。”“指定材料后才能计算惯量。”）缩成“选材料后显示”。
+- **开始页的“设置”按钮**原来打开设置的第一页（常规），按钮旁边写的却是鼠标操作方式：现在直接打开“交互”页（`IDialogService.ShowApplicationSettingsDialog` 多了一个可选的页名）。其他地方打开设置仍从第一页开始。
+- **设置窗口里一直写着“设置已保存。”**，其实点“确定”或“应用”之前什么都没保存：这行去掉了，文字也删了。
+- **导出的默认文件名**：工程图 PDF、CAM 的 G 代码和配置族的文件夹原来用文档里存的名字（新建时的“未命名”之类，另存为之后也不变），现在用标题栏上的文档名（保存过的就是文件名）。
+- **新加的工程图纸**叫“图纸 2”（日文“図面 2”），原来在任何语言下都是“Sheet 2”。
+- **审阅面板的干涉列表**：点一行就选中并隔离显示这对实体（和模型树搜索结果一样），原来要再点“隔离并定位此对实例”；这个按钮留着，用于改了视图后再定位同一对。
+- **审阅视图（书签）**：新存的视图自动叫“审阅视图 1”“审阅视图 2”…，原来不改名字的话每个都叫“审阅视图”；输入的名字只用于那一个，保存后框里换成下一个编号。
+- **模型树的特征历史**：展开零件时特征历史一起展开（原来是一个折叠的“特征历史”行，每次都要多点一下）；用户折叠过的历史在树重建后保持折叠。
+
+测试：UI `SimplerFlowsXamlTests.TheSectionValuesApplyAsTheyChangeAndTheOptionsHaveOneClose`；集成 `SectionCapAppearanceTests` 改为“每次改动立即生效”；窗口 `SectionGizmoWindowTests` 改为改值后立即看到、只有一个“关闭”。
+
+后面几项的测试：单元 `NotificationSettingsTests.TheSettingsOpenOnTheNamedPageAndOnTheFirstOtherwise`、`MainWindowStartPageTests` 加了“按页名打开”；UI `StartPageXamlTests` 核对按钮带 `Interaction`；集成 `InterferenceUiLocatesPairAndInvalidatesAfterEditing` 加了“点行即隔离”和书签编号（含撤销后回到 1）、`TreeNestsSketchesUnderFeaturesAndDragsFeaturesAndTheRollbackBar` 加了“历史随零件展开、折叠后重建仍折叠”、`CamEditorTests` 核对 G 代码默认名用文档名。工程图 PDF 和配置族的默认名、图纸名没有单独的测试（工程图窗口的保存对话框在窗口代码里，族导出的默认文件夹只在没有选择器时用）。
+
+检查里提到、这轮没有做的（量较大或要先定方向）：草图里点尺寸和“智能尺寸”两条路重复；草图圆角会删掉相关约束（是缺陷，要单独修）；三视图按钮；两处“隐藏”命令是否合并；CAM 新建刀具的默认值；审阅测量是否随选择自动计算。
+
+结果：单元 1313（`final-unit-8.log`）、UI 490（`final-ui-9.log`）全过；集成里改到的审阅、模型树、CAM、配置、工程图相关 54 项全过（`simplify-integration-1.log`）；窗口全量 168 项：剖切简化后 `final-window-13.log` 全过，这一节全部改动后 `final-window-14.log`（9 分 44 秒）全过。分批全量集成在这一节提交之后跑，结果记在最终回归一节。

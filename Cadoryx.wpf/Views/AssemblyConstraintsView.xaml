@@ -106,14 +106,14 @@
    <TextBlock Text="{Binding SolvePreviewSummary}" Style="{StaticResource PanelHint}"/>
    <Expander x:Name="StepByStepExpander" Header="{Binding MoreRelationsLabel}" IsExpanded="False" Margin="0,4,0,0">
     <StackPanel Margin="0,2,0,4">
-     <ComboBox x:Name="DatumKindInput" ItemsSource="{Binding DatumKinds}" SelectedItem="{Binding DatumPickKind}" Margin="0,0,0,2"/>
+     <ComboBox x:Name="DatumKindInput" ItemsSource="{Binding DatumKindChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DatumPickKind}" Margin="0,0,0,2"/>
      <Button x:Name="PickReferenceDatumButton" HorizontalAlignment="Left" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}"/>
      <TextBlock Text="{Binding ReferenceDatumLabel}" Style="{StaticResource PanelHint}"/>
      <Button x:Name="PickMovingDatumButton" HorizontalAlignment="Left" Content="{Binding PickMovingDatumLabel}" Command="{Binding PickMovingDatumCommand}"/>
      <TextBlock Text="{Binding MovingDatumLabel}" Style="{StaticResource PanelHint}"/>
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <ComboBox x:Name="DatumRelationInput" ItemsSource="{Binding DatumRelationKinds}" SelectedItem="{Binding DatumRelationKind}" VerticalAlignment="Center"/>
+      <ComboBox x:Name="DatumRelationInput" ItemsSource="{Binding DatumRelationChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DatumRelationKind}" VerticalAlignment="Center"/>
       <Button x:Name="AddDatumRelationButton" Grid.Column="1" Margin="6,3,0,3" Content="{Binding AddDatumRelationLabel}" Command="{Binding AddDatumRelationCommand}"/>
      </Grid>
      <WrapPanel IsEnabled="{Binding CanEditSelected}">

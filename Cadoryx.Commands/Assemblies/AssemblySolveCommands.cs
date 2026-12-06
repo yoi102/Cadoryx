@@ -57,7 +57,7 @@ public static class AssemblySolveCommands
         private readonly long generation;
         public DocumentSnapshot Candidate {get;}
         public AssemblySolveReport Report {get;}
-        public string Name=>"Confirm assembly positions";
+        public string Name=>CommandText.Of("AssemblyConfirmSolve","Confirm assembly positions");
         internal PreparedAssemblySolveCommand(DocumentSnapshot baseline,long generation,AssemblySolvePlan plan)
         {this.baseline=baseline;this.generation=generation;Candidate=plan.Candidate;Report=plan.Report;}
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
@@ -100,7 +100,7 @@ public static class AssemblySolveCommands
     }
     public sealed class SolveAssemblyCommand : ICadDocumentCommand
     {
-        public string Name=>"Solve assembly relations";
+        public string Name=>CommandText.Of("AssemblySolveAll","Solve assembly relations");
         public AssemblySolveReport? Report {get;private set;}
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
         {

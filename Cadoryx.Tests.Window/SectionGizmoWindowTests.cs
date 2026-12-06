@@ -124,14 +124,16 @@ public sealed partial class EditorWindowTests
         await Press(ribbon,"SectionFillToggle");Assert.False(review.SectionCap.Fill);Assert.All(review.SectionSnapshots,s=>Assert.False(s.Cap!.Fill));
         await Press(ribbon,"SectionFillToggle");Assert.True(review.SectionCap.Fill);
 
-        // The options (shown modeless here so the test can reach them): a half-transparent fill and a checkerboard; OK applies and closes.
+        // The options (shown modeless here so the test can reach them): a half-transparent fill and a checkerboard, seen at once
+        // (2026-12-06: there is one Close, where OK, Close and Apply were).
         var options=new Cadoryx.wpf.Views.SectionSettingsWindow(new Cadoryx.ViewModels.SectionCapSettingsViewModel(review)){Owner=window,ShowActivated=false};
         options.Show();await HiddenDesktop.Settle(80);
         ((MahApps.Metro.Controls.NumericUpDown)options.FindName("FillAlphaInput")).Value=128;
         ((System.Windows.Controls.CheckBox)options.FindName("PatternEnabledCheck")).IsChecked=true;
         ((System.Windows.Controls.ComboBox)options.FindName("PatternStyleCombo")).SelectedValue=SectionHatch.Checkerboard;
-        await HiddenDesktop.Settle(50);Assert.Equal(0xFFu,review.SectionCap.FillAlpha);
-        await Press(options,"OkButton");
+        await HiddenDesktop.Settle(50);Assert.Equal(128,review.SectionCap.FillAlpha);
+        Assert.Null(options.FindName("OkButton"));Assert.Null(options.FindName("ApplyButton"));
+        await Press(options,"CloseButton");
         Assert.False(options.IsVisible);Assert.Equal(128,review.SectionCap.FillAlpha);Assert.True(review.SectionCap.Pattern);
         Assert.Equal(SectionHatch.Checkerboard,review.SectionCap.Hatch);Assert.All(review.SectionSnapshots,s=>Assert.Equal(review.SectionCap,s.Cap));
 

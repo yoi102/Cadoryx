@@ -717,7 +717,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         SelectedSketchProfile=feature.SketchSource is {} source?SketchProfiles.FirstOrDefault(p=>SameProfileSource(p.Source,source)):null;
         if(feature.SketchSource is {} linked&&SelectedSketchProfile is null){var choice=new SketchProfileChoice(Session.Snapshot.Sketches[linked.SketchId].Name,linked);SketchProfiles.Add(choice);SelectedSketchProfile=choice;}
         if(feature.SketchSource is {Regions.IsEmpty:false} nested)
-        {autoNestedSource=nested;AutoNestStatus=$"{nested.Regions.Length} nested root regions";}
+        {autoNestedSource=nested;AutoNestStatus=string.Format(Strings.ResourceManager.GetString("NestedRegionsCount",Strings.Culture)??"{0} nested sketch regions",nested.Regions.Length);}
         // The values just loaded are the feature's own: nothing is to be previewed until the user changes one.
         IsPreviewWanted=false;
     }
