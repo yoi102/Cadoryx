@@ -1,0 +1,117 @@
+<!-- The start page (2026-12-04, as FreeCAD's start page and Blender's splash screen): a new document, a file to open and the recent files, with
+     how the mouse navigates the 3D view. The main window shows it in place of the documents while none is open (Cadoryx.wpf/Views/StartPageView). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.StartPageView"
+             x:DataType="vm:MainWindowViewModel"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+             AutomationProperties.AutomationId="StartPage" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.StartPageTitle}}">
+    <UserControl.Styles>
+        <Style Selector="Button.StartAction">
+            <!-- As high as its texts need: the hint wraps in a narrow window. -->
+            <Setter Property="MinHeight" Value="76" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        </Style>
+        <Style Selector="TextBlock.StartHeading">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,28,0,8" />
+        </Style>
+        <Style Selector="Button.Flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel MaxWidth="760" Margin="32,28,32,32">
+            <TextBlock Text="Cadoryx" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.StartPageTitle}}" FontSize="15" Opacity="0.7" Margin="0,2,0,20" />
+
+            <UniformGrid Columns="2">
+                <Button Classes="StartAction" Margin="0,0,8,0" Command="{Binding NewCommand}"
+                        AutomationProperties.AutomationId="StartPageNew" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.StartPageNew}}">
+                    <DockPanel>
+                        <mi:MaterialIcon DockPanel.Dock="Left" Kind="FilePlusOutline" Width="30" Height="30" VerticalAlignment="Center" />
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.StartPageNew}}" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock Text="Ctrl+N" FontSize="12" Opacity="0.6" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.StartPageNewHint}}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Classes="StartAction" Margin="8,0,0,0" Command="{Binding OpenFileCommand}"
+                        AutomationProperties.AutomationId="StartPageOpen" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.StartPageOpen}}">
+                    <DockPanel>
+                        <mi:MaterialIcon DockPanel.Dock="Left" Kind="FolderOpenOutline" Width="30" Height="30" VerticalAlignment="Center" />
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.StartPageOpen}}" FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock Text="Ctrl+O" FontSize="12" Opacity="0.6" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.StartPageOpenHint}}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+            </UniformGrid>
+
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.RecentFiles}}" Classes="StartHeading" />
+            <!-- Newest first; a file that is gone is taken off the list when it is clicked, and the status bar says so. -->
+            <ItemsControl Name="RecentList" ItemsSource="{Binding Recent.Items}" Focusable="False"
+                          AutomationProperties.AutomationId="StartPageRecent" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.RecentFiles}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecentFile">
+                        <Button Classes="Flat" Height="34" Padding="8,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Name}">
+                            <DockPanel LastChildFill="True">
+                                <mi:MaterialIcon DockPanel.Dock="Left" Kind="FileOutline" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" FontWeight="SemiBold" Margin="10,0,14,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Folder}" Opacity="0.6" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Name="NoRecent" Text="{l:Tr {x:Static r:LangKeys.StartPageNoRecent}}" Opacity="0.6" Margin="8,2,0,0"
+                       IsVisible="{Binding !Recent.Items.Count}" />
+
+            <!-- What the buttons do in the 3D view in the chosen navigation style, as the status bar shows it once a view is open. -->
+            <TextBlock Name="NavigationTitle" Text="{Binding StartNavigationTitle}" Classes="StartHeading" />
+            <ItemsControl Name="NavigationHints" ItemsSource="{Binding StartNavigationHints}" Focusable="False" Margin="8,0,0,0"
+                          AutomationProperties.AutomationId="StartPageNavigation">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InputHint">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,6" VerticalAlignment="Center">
+                            <Border CornerRadius="3" BorderThickness="1" Padding="5,1" VerticalAlignment="Center" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                                <TextBlock Text="{Binding Keys}" FontSize="12" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding Action}" FontSize="13" Margin="6,0,0,0" Opacity="0.75" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Margin="8,2,0,0">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.StartPageNavigationChange}}" Opacity="0.6" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button Classes="Flat" Height="28" Padding="8,0" Margin="6,0,0,0" Command="{Binding OpenApplicationSettingsCommand}" CommandParameter="Interaction"
+                        Content="{l:Tr {x:Static r:LangKeys.ApplicationSettings}}" AutomationProperties.AutomationId="StartPageSettings" />
+            </StackPanel>
+
+            <CheckBox Content="{l:Tr {x:Static r:LangKeys.ShowStartPage}}" IsChecked="{Binding ShowStartPage}" Margin="0,28,0,0"
+                      ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ShowStartPageHint}}" AutomationProperties.AutomationId="StartPageShowAtStart" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

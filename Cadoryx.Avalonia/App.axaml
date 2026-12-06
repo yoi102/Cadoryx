@@ -1,0 +1,27 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:views="using:Cadoryx.Ava.Views"
+             x:Class="Cadoryx.Ava.App"
+             RequestedThemeVariant="Dark">
+    <!-- The look of the WPF interface (Material Design on MahApps, dark by default, blue accent): Fluent with the accent set by the theme
+         service, and the panel styles of Cadoryx.wpf/App.xaml under the same names as classes and control themes. -->
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+        <mi:MaterialIconStyles />
+        <StyleInclude Source="avares://Cadoryx.Avalonia/Themes/Panels.axaml" />
+    </Application.Styles>
+    <!-- Every view model finds its view through the registry (Views/ViewRegistry.cs), as WPF's implicit DataTemplates did. -->
+    <Application.DataTemplates>
+        <views:ViewLocator />
+    </Application.DataTemplates>
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Cadoryx.Avalonia/Themes/PanelThemes.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

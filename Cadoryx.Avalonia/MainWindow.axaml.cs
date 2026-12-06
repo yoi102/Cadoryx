@@ -1,0 +1,217 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using AvalonDock.DependencyInjection;
+using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Services.Application;
+using Cadoryx.Ava.Services.Dialogs;
+using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Services.Platform.Settings;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cadoryx.Ava;
+
+/// <summary>
+/// The main window (Cadoryx.wpf/MainWindow.xaml.cs): the File menu, the ribbon, the documents between the side panels, the start page and
+/// the status bar; the keys of the shortcut table; the panels' layout kept between runs; the 3D view on the whole window and the window on
+/// the whole screen; dropping files to open them; the drawing windows; and the question about unsaved work when it closes.
+/// </summary>
+public partial class MainWindow : Window
+{
+    private readonly MainWindowViewModel viewModel=null!;
+    private readonly ToolboxLayoutStore layoutStore=null!;
+    private readonly DispatcherTimer layoutSaveTimer=new(){Interval=TimeSpan.FromMilliseconds(600)};
+    private bool isExitConfirmationRunning,isLayoutPersistenceActive,allowWindowClose;
+    private ICommand? searchCommand;
+
+    public MainWindow(){InitializeComponent();}
+    public MainWindow(MainWindowViewModel viewModel,ToggleDockOptions dockOptions,ToolboxLayoutStore layoutStore,IApplicationThemeService theme)
+    {
+        InitializeComponent();
+        this.viewModel=viewModel;this.layoutStore=layoutStore;
+        DialogHosts.Root=RootDialogs;
+        viewModel.PropertyChanged+=OnScreenModeChanged;
+        viewModel.InitializeWorkspaceTools();
+        // Esc gives a mate that waits for its clicks up wherever the keyboard is (review of 2026-12-06).
+        AddHandler(KeyDownEvent,(_,e)=>
+        {
+            if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument?.AssemblyConstraints is not {IsPickPending:true} relations)return;
+            relations.CancelPick();e.Handled=true;
+        },Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
+        viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
+        DataContext=viewModel;
+        Dock.ButtonSize=dockOptions.ButtonSize;Dock.DefaultDockWidth=dockOptions.DefaultDockWidth;Dock.DefaultDockHeight=dockOptions.DefaultDockHeight;
+        Dock.Attach(viewModel.LayoutService);
+        Dock.LayoutChanged+=(_,_)=>ScheduleLayoutSave();
+        viewModel.LayoutService.AnchorableStateChanged+=OnAnchorableStateChanged;
+        layoutSaveTimer.Tick+=(_,_)=>{layoutSaveTimer.Stop();PersistLayout();};
+        ApplyShortcuts();
+        Opened+=(_,_)=>OnWindowOpened();
+        Deactivated+=(_,_)=>{if(isLayoutPersistenceActive&&!allowWindowClose)PersistLayout();};
+        Closing+=OnWindowClosing;
+        Closed+=OnWindowClosed;
+        AddHandler(DragDrop.DragOverEvent,OnFileDragOver);
+        AddHandler(DragDrop.DropEvent,OnFileDrop);
+    }
+
+    /// <summary>Set before the window is shown: it opens with an empty document whatever the start page's setting is.</summary>
+    internal bool OpensWithDocument {get;set;}
+    internal void CloseAfterSmoke(){allowWindowClose=true;Close();}
+
+    private void OnWindowOpened()
+    {
+        if(layoutStore.Load() is {} state)Dock.Restore(state);
+        isLayoutPersistenceActive=true;
+        // The program opens on its start page (2026-12-04); with that turned off, or in a diagnostic run, on an empty document as before.
+        if(viewModel.Documents.Count==0&&(OpensWithDocument||!viewModel.ShowStartPage))viewModel.NewCommand.Execute(null);
+    }
+
+    private readonly Dictionary<Guid,Window> drawingWindows=[];
+    private void OnTechnicalDrawingRequested(object? sender,CadDocumentViewModel document)
+    {
+        if(drawingWindows.TryGetValue(document.Session.SessionId,out var existing)){existing.Activate();return;}
+        if(Views.DrawingWindows.Create?.Invoke(document) is not {} window)
+        {
+            _=DialogHosts.Require().Show(new Views.Dialogs.MessageDialog("Cadoryx","Technical drawings: not available in the Avalonia interface yet."));
+            return;
+        }
+        drawingWindows.Add(document.Session.SessionId,window);
+        window.Closed+=(_,_)=>drawingWindows.Remove(document.Session.SessionId);
+        window.Show(this);
+    }
+
+    private void OnAnchorableStateChanged(object? sender,EventArgs e)=>ScheduleLayoutSave();
+    private void OnWindowLayoutResetRequested(object? sender,EventArgs e)
+    {
+        // The default layout is that of the panels in view: they come back first.
+        if(viewModel.IsViewMaximized)viewModel.ToggleViewMaximizedCommand.Execute(null);
+        Dock.Reset();ScheduleLayoutSave();
+    }
+    private void ScheduleLayoutSave(){if(!isLayoutPersistenceActive||allowWindowClose)return;layoutSaveTimer.Stop();layoutSaveTimer.Start();}
+    private void PersistLayout()
+    {
+        // While the 3D view has the whole window the panels are only put away: the layout that is kept is the one before.
+        if(beforeViewMaximized is null)layoutStore.Save(Dock.State);
+    }
+
+    private void OnWindowClosing(object? sender,WindowClosingEventArgs e)
+    {
+        if(allowWindowClose)return;
+        e.Cancel=true;
+        layoutSaveTimer.Stop();PersistLayout();
+        if(viewModel.IsBusy||isExitConfirmationRunning)return;
+        isExitConfirmationRunning=true;
+        _=HandleExitConfirmationAsync();
+    }
+    private async Task HandleExitConfirmationAsync()
+    {
+        try
+        {
+            if(!await viewModel.CloseAllAsync(askAboutUnkeptWork:true))return;
+            if(Application.Current is App app)await app.StopRecoveryAsync();
+            allowWindowClose=true;Closing-=OnWindowClosing;Close();
+        }
+        catch(Exception ex){viewModel.Report(ex);}
+        finally{isExitConfirmationRunning=false;}
+    }
+    private void OnWindowClosed(object? sender,EventArgs e)
+    {
+        allowWindowClose=true;isLayoutPersistenceActive=false;layoutSaveTimer.Stop();
+        viewModel.LayoutService.AnchorableStateChanged-=OnAnchorableStateChanged;
+        viewModel.WindowLayoutResetRequested-=OnWindowLayoutResetRequested;
+        viewModel.TechnicalDrawingRequested-=OnTechnicalDrawingRequested;
+        DialogHosts.Root=null;
+    }
+
+    // The panels that were open, kept while the 3D view has the whole window.
+    private AvalonDock.Core.IToolbox[]? beforeViewMaximized;
+    /// <summary>
+    /// Gives the 3D view the whole window (2026-12-05; FreeCAD's "Fullscreen view", Blender's "Toggle Maximize Area"): the ribbon, the
+    /// open side panels and the strips of their buttons are put away, and come back as they were. The status bar stays.
+    /// </summary>
+    private void ApplyViewMaximized(bool maximized)
+    {
+        if(maximized==(beforeViewMaximized is not null))return;
+        if(maximized)
+        {
+            layoutSaveTimer.Stop();if(isLayoutPersistenceActive&&!allowWindowClose)PersistLayout();
+            var open=viewModel.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>().Where(t=>t.IsOpen).ToArray();
+            beforeViewMaximized=open;
+            foreach(var panel in open)panel.IsOpen=false;
+            Dock.StripsVisible=false;Ribbon.IsVisible=false;
+        }
+        else
+        {
+            var open=beforeViewMaximized!;
+            Ribbon.IsVisible=true;Dock.StripsVisible=true;
+            foreach(var panel in open)panel.IsOpen=true;
+            beforeViewMaximized=null;
+        }
+    }
+    // What the window was before it took the whole screen.
+    private WindowState? beforeFullScreen;
+    /// <summary>The window covers the screen without its title bar (FreeCAD's "Fullscreen"), and goes back to what it was.</summary>
+    private void ApplyFullScreen(bool fullScreen)
+    {
+        if(fullScreen==(beforeFullScreen is not null))return;
+        if(fullScreen){beforeFullScreen=WindowState;WindowState=WindowState.FullScreen;}
+        else{var before=beforeFullScreen!.Value;beforeFullScreen=null;WindowState=before;}
+    }
+    private void OnScreenModeChanged(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName==nameof(MainWindowViewModel.IsViewMaximized))ApplyViewMaximized(viewModel.IsViewMaximized);
+        // The settings were applied: the shortcuts may be others now.
+        else if(e.PropertyName==nameof(MainWindowViewModel.ApplicationSettings))ApplyShortcuts();
+        else if(e.PropertyName==nameof(MainWindowViewModel.IsFullScreen))ApplyFullScreen(viewModel.IsFullScreen);
+    }
+
+    /// <summary>
+    /// Opens the search of the commands (Ctrl+Shift+P, and F3 as in Blender): those of the ribbon and of its buttons' menus, of the File menu
+    /// and of the status bar, each with its keys.
+    /// </summary>
+    internal void SearchCommands()=>CommandPalette.Show(this,SearchRoots,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands",Cadoryx.Lang.Strings.Strings.Culture)??"Search commands",KeysOf);
+    internal IEnumerable<Control> SearchRoots=>[Ribbon,FileMenuBar,MainStatusBar];
+    private IReadOnlyList<(WindowShortcut Shortcut,ShortcutKeys Keys)> bound=[];
+    /// <summary>
+    /// Binds the window's keys from the table of its shortcuts and the user's choices (at start, and whenever the settings are applied),
+    /// tells the 3D views which keys to pass on, and writes the keys into the tooltips and the File menu.
+    /// </summary>
+    internal void ApplyShortcuts()
+    {
+        searchCommand??=new RelayCommand(SearchCommands);
+        bound=WindowShortcutBindings.Apply(this,viewModel,viewModel.ApplicationSettings.Shortcuts,searchCommand);
+        OcctViewportHost.WindowKeys=WindowShortcutBindings.VirtualKeys(bound);
+        ShortcutHint.ShowKeys(SearchRoots,bound);
+    }
+    /// <summary>The window's keys for a command, as "Ctrl+B"; null when it has none.</summary>
+    internal string? KeysOf(ICommand command,object? parameter)=>
+        bound.FirstOrDefault(b=>WindowShortcutBindings.Commands.TryGetValue(b.Shortcut.Command,out var get)&&ReferenceEquals(get(viewModel),command)&&Equals(b.Shortcut.Parameter,parameter as string)) is {Shortcut:not null} match
+            ?match.Keys.ToString():null;
+
+    private void IconClicked(object? sender,RoutedEventArgs e)=>
+        Process.Start(new ProcessStartInfo("https://github.com/yoi102/Cadoryx"){UseShellExecute=true});
+
+    // Dropping supported files on the window opens them, as in other desktop CAD applications.
+    private static string[] DroppedFiles(DragEventArgs e)=>e.DataTransfer.TryGetFiles() is {} files?[..files.Select(f=>f.TryGetLocalPath()).OfType<string>()]:[];
+    private void OnFileDragOver(object? sender,DragEventArgs e)
+    {
+        var paths=DroppedFiles(e);
+        if(paths.Length==0)return;
+        e.DragEffects=paths.Any(MainWindowViewModel.CanOpenExtension)?DragDropEffects.Copy:DragDropEffects.None;
+        e.Handled=true;
+    }
+    private async void OnFileDrop(object? sender,DragEventArgs e)
+    {
+        var paths=DroppedFiles(e);
+        if(paths.Length==0)return;
+        e.Handled=true;Activate();
+        await viewModel.OpenDroppedAsync(paths);
+    }
+}

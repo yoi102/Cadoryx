@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:local="using:Cadoryx.Ava.Views.Dialogs"
+             x:Class="Cadoryx.Ava.Views.Dialogs.UnsavedDocumentsDialog"
+             x:DataType="local:UnsavedDocumentsDialog"
+             Width="680" MaxHeight="520">
+    <Grid Margin="24" RowDefinitions="Auto,Auto,*,Auto">
+        <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12" Text="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsTitle}}" />
+        <TextBlock Grid.Row="1" TextWrapping="Wrap" Margin="0,0,0,16" Text="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsHint}}" />
+        <DataGrid Grid.Row="2" Name="DocumentsGrid" AutomationProperties.AutomationId="UnsavedDocumentsList" ItemsSource="{Binding Rows}"
+                  AutoGenerateColumns="False" CanUserReorderColumns="False" MinHeight="100" MaxHeight="300" SelectionMode="Single"
+                  HeadersVisibility="Column" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="70" Header="{l:Tr {x:Static r:LangKeys.Save}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:UnsavedDocumentRow">
+                            <CheckBox IsChecked="{Binding Save, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="180" Header="{l:Tr {x:Static r:LangKeys.RecoveryName}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:UnsavedDocumentRow">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.RecoveryOriginalPath}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="local:UnsavedDocumentRow">
+                            <TextBlock Text="{Binding DisplayPath}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayPath}" VerticalAlignment="Center" Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsSaveSelected}}" IsDefault="True" Classes="accent"
+                    AutomationProperties.AutomationId="UnsavedDocumentsSaveSelected" Click="SaveSelectedClicked" Margin="0,0,8,8" />
+            <Button Content="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsDiscardAll}}" AutomationProperties.AutomationId="UnsavedDocumentsDiscardAll"
+                    Click="DiscardAllClicked" Margin="0,0,8,8" />
+            <Button Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" AutomationProperties.AutomationId="UnsavedDocumentsCancel"
+                    Click="CancelClicked" Margin="0,0,0,8" />
+        </WrapPanel>
+    </Grid>
+</UserControl>

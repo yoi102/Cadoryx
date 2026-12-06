@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- One value of a panel (Cadoryx.wpf/App.xaml, PanelField): its name on the left, the field on the right; the names of a panel share
+         one width (Grid.IsSharedSizeScope="True" on the panel). Used as Theme="{StaticResource PanelField}" on a HeaderedContentControl. -->
+    <ControlTheme x:Key="PanelField" TargetType="HeaderedContentControl">
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HeaderTemplate">
+            <DataTemplate x:DataType="x:Object"><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="100" FontSize="12" Opacity="0.75" /></DataTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="PanelFieldName" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <ContentPresenter Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                      VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ContentPresenter Name="PART_ContentPresenter" Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      VerticalAlignment="Center" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- A value that needs the whole width (three coordinates): its name above it (PanelFieldStacked). -->
+    <ControlTheme x:Key="PanelFieldStacked" TargetType="HeaderedContentControl">
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HeaderTemplate">
+            <DataTemplate x:DataType="x:Object"><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,0,0,2" /></DataTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel>
+                    <ContentPresenter Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

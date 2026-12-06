@@ -1,0 +1,146 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Cadoryx.Ava.Localization;
+using Cadoryx.Editor;
+using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Services.Events;
+using Cadoryx.ViewModels.Services.Platform.Settings;
+using MessagePipe;
+
+namespace Cadoryx.Ava.Services.Application;
+
+/// <summary>
+/// Where the application keeps what belongs to the user: settings, layout, recent files, recovery and the asset cache — the same folders as
+/// the WPF interface (Cadoryx.wpf/Services/Application/UserData.cs), so both read the same settings. Everything moves together into the
+/// folder named in CADORYX_USER_DATA, so that a test or a portable copy never reads or writes the files of the installed application.
+/// </summary>
+public static class UserData
+{
+    private static string Root(Environment.SpecialFolder folder)=>Environment.GetEnvironmentVariable("CADORYX_USER_DATA") is {Length:>0} own?Path.GetFullPath(own):
+        Path.Combine(Environment.GetFolderPath(folder),"Cadoryx");
+    public static string Roaming=>Root(Environment.SpecialFolder.ApplicationData);
+    public static string Local=>Root(Environment.SpecialFolder.LocalApplicationData);
+}
+
+/// <summary>The application settings in application-settings.json, written as the WPF interface writes them (source-generated JSON).</summary>
+internal sealed class JsonApplicationSettingsStore : IApplicationSettingsStore
+{
+    private readonly string filePath=Path.Combine(UserData.Roaming,"application-settings.json");
+    public CadoryxApplicationSettings Load()
+    {
+        if(!File.Exists(filePath))return CreateDefault();
+        try
+        {
+            var settings=JsonSerializer.Deserialize(File.ReadAllText(filePath),ApplicationSettingsJson.Default.CadoryxApplicationSettings);
+            if(settings is null)return CreateDefault();
+            settings.Normalize();return settings;
+        }
+        catch(Exception ex) when(ex is JsonException or IOException or UnauthorizedAccessException){return CreateDefault();}
+    }
+    public void Save(CadoryxApplicationSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        settings.Normalize();
+        var directory=Path.GetDirectoryName(filePath);
+        if(!string.IsNullOrWhiteSpace(directory))Directory.CreateDirectory(directory);
+        var temporary=$"{filePath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(temporary,JsonSerializer.Serialize(settings,ApplicationSettingsJson.Default.CadoryxApplicationSettings));
+            File.Move(temporary,filePath,overwrite:true);
+        }
+        finally{if(File.Exists(temporary))File.Delete(temporary);}
+    }
+    private static CadoryxApplicationSettings CreateDefault(){var settings=CadoryxApplicationSettings.CreateDefault();settings.Normalize();return settings;}
+}
+
+/// <summary>The settings file's JSON: indented, default names, as the WPF store's reflection-based options write it.</summary>
+[JsonSourceGenerationOptions(WriteIndented=true)]
+[JsonSerializable(typeof(CadoryxApplicationSettings))]
+internal sealed partial class ApplicationSettingsJson : JsonSerializerContext;
+
+/// <summary>Switches the interface language: the threads' cultures, the resources of Cadoryx.Lang and every text of the interface.</summary>
+internal sealed class ApplicationCultureService : IApplicationCultureService
+{
+    public void ChangeCulture(string language)=>Apply(new System.Globalization.CultureInfo(language));
+    public void ChangeCulture(int lcid)=>Apply(new System.Globalization.CultureInfo(lcid));
+    public int GetCurrentCultureLCID()=>Thread.CurrentThread.CurrentUICulture.LCID;
+    private static void Apply(System.Globalization.CultureInfo culture)
+    {
+        Thread.CurrentThread.CurrentCulture=culture;Thread.CurrentThread.CurrentUICulture=culture;
+        // Threads and async flows that did not run this call take the same culture (2026-11-30 in the WPF interface).
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture=culture;System.Globalization.CultureInfo.DefaultThreadCurrentUICulture=culture;
+        Cadoryx.Lang.Strings.Strings.Culture=culture;
+        // The panels refresh their rows right after this call and must read the new language; the texts of the views follow here.
+        if(Dispatcher.UIThread.CheckAccess())Localizer.Refresh();else Dispatcher.UIThread.Post(Localizer.Refresh);
+    }
+}
+
+/// <summary>
+/// Light or dark, and the accent colour: Fluent's theme variant and accent palette in place of the WPF interface's Material Design palette.
+/// </summary>
+internal sealed class ApplicationThemeService(IPublisher<ThemeChangedEvent> publisher) : IApplicationThemeService
+{
+    private uint primary=0xFF2196F3,secondary=0xFF03A9F4;
+    public bool IsDarkTheme=>Avalonia.Application.Current?.ActualThemeVariant==ThemeVariant.Dark;
+    public uint PrimaryColor=>primary;
+    public uint SecondaryColor=>secondary;
+    public void ToggleThemeLightDark()=>ApplyThemeLightDark(!IsDarkTheme);
+    public void ApplyThemeLightDark(bool isDarkTheme){SetVariant(isDarkTheme);publisher.Publish(new ThemeChangedEvent(isDarkTheme));}
+    public void ApplyThemeColors(uint primaryColor,uint secondaryColor){SetColors(primaryColor,secondaryColor);publisher.Publish(new ThemeChangedEvent(IsDarkTheme));}
+    public void ApplyTheme(bool isDarkTheme,uint primaryColor,uint secondaryColor)
+    {SetVariant(isDarkTheme);SetColors(primaryColor,secondaryColor);publisher.Publish(new ThemeChangedEvent(isDarkTheme));}
+    private static void SetVariant(bool dark){if(Avalonia.Application.Current is {} app)app.RequestedThemeVariant=dark?ThemeVariant.Dark:ThemeVariant.Light;}
+    private void SetColors(uint primaryColor,uint secondaryColor)
+    {
+        primary=primaryColor;secondary=secondaryColor;
+        if(Avalonia.Application.Current is not {} app)return;
+        var accent=Color.FromUInt32(primaryColor);
+        // Fluent reads its accent from SystemAccentColor and its shades.
+        app.Resources["SystemAccentColor"]=accent;
+        app.Resources["SystemAccentColorDark1"]=Shade(accent,-0.15);app.Resources["SystemAccentColorDark2"]=Shade(accent,-0.3);app.Resources["SystemAccentColorDark3"]=Shade(accent,-0.45);
+        app.Resources["SystemAccentColorLight1"]=Shade(accent,0.15);app.Resources["SystemAccentColorLight2"]=Shade(accent,0.3);app.Resources["SystemAccentColorLight3"]=Shade(accent,0.45);
+    }
+    private static Color Shade(Color color,double amount)
+    {
+        byte Mix(byte c)=>(byte)Math.Clamp(amount<0?c*(1+amount):c+(255-c)*amount,0,255);
+        return Color.FromArgb(color.A,Mix(color.R),Mix(color.G),Mix(color.B));
+    }
+}
+
+/// <summary>Runs an action of a document session on the UI thread (the WPF interface's WpfSessionDispatcher).</summary>
+public sealed class AvaloniaSessionDispatcher : ISessionDispatcher
+{
+    public Task InvokeAsync(Action action)
+    {
+        if(Dispatcher.UIThread.CheckAccess()){action();return Task.CompletedTask;}
+        return Dispatcher.UIThread.InvokeAsync(action).GetTask();
+    }
+}
+
+/// <summary>Writes recovery checkpoints of the open documents every 30 seconds (Cadoryx.wpf/Services/Application/RecoveryHost.cs).</summary>
+public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
+{
+    private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(30)};
+    private readonly CancellationTokenSource lifetime=new();
+    private MainWindowViewModel? workspace;
+    private Task tick=Task.CompletedTask;
+    public void Start(MainWindowViewModel workspace)
+    {
+        this.workspace=workspace;
+        recovery.Failed+=OnFailure;timer.Tick+=OnTick;timer.Start();
+    }
+    private void OnFailure(object? sender,Exception ex)=>Dispatcher.UIThread.Post(()=>workspace?.ReportRecoveryFailure(ex));
+    private void OnTick(object? sender,EventArgs e){if(!tick.IsCompleted)return;tick=CheckpointAsync();}
+    private async Task CheckpointAsync()
+    {
+        try{await recovery.CheckpointAllAsync(lifetime.Token);}
+        catch(OperationCanceledException) when(lifetime.IsCancellationRequested){}
+        catch(Exception ex){workspace?.ReportRecoveryFailure(ex);}
+    }
+    public async Task StopAsync(){timer.Stop();lifetime.Cancel();await tick;await recovery.DrainAsync();}
+    public void Dispose(){timer.Stop();timer.Tick-=OnTick;recovery.Failed-=OnFailure;lifetime.Cancel();}
+}

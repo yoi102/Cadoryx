@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:mi="using:Material.Icons.Avalonia"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:views="using:Cadoryx.Ava.Views"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="1450" d:DesignHeight="900"
+        x:Class="Cadoryx.Ava.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.Cadoryx}}"
+        Icon="/Assets/Cadoryx.ico"
+        Topmost="{Binding Topmost}"
+        WindowStartupLocation="CenterScreen"
+        AutomationProperties.AutomationId="Cadoryx.MainWindow"
+        DragDrop.AllowDrop="True"
+        Width="1450" Height="900" MinWidth="980" MinHeight="620">
+    <!-- The WPF interface's MetroWindow puts the File menu and the pin, theme and language buttons into its title bar; here they are a
+         slim bar at the top of the window, under the system's title bar. -->
+    <c:DialogHost Name="RootDialogs">
+        <c:DialogHost.HostedContent>
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <DockPanel Name="CommandBar" Grid.Row="0" Height="30" LastChildFill="False">
+                    <Button DockPanel.Dock="Left" Margin="8,0,2,0" Padding="4" Background="Transparent" BorderThickness="0"
+                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CadoryxGitHub}}" Click="IconClicked">
+                        <mi:MaterialIcon Kind="Github" Width="18" Height="18" />
+                    </Button>
+                    <Menu Name="FileMenuBar" DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <MenuItem Name="FileMenu" Header="{l:Tr {x:Static r:LangKeys.File}}">
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewCommand}" InputGesture="Ctrl+N">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.OpenImport}}" Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="FolderOpenOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Name="RecentFilesMenu" Header="{l:Tr {x:Static r:LangKeys.RecentFiles}}" ItemsSource="{Binding Recent.Items}">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="History" /></MenuItem.Icon>
+                                <MenuItem.ItemContainerTheme>
+                                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:RecentFile">
+                                        <Setter Property="Header" Value="{Binding Name}" />
+                                        <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
+                                        <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}" />
+                                        <Setter Property="CommandParameter" Value="{Binding}" />
+                                    </ControlTheme>
+                                </MenuItem.ItemContainerTheme>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Save}}" Command="{Binding SaveCommand}" InputGesture="Ctrl+S">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="ContentSaveOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SaveAs}}" Command="{Binding SaveAsCommand}" InputGesture="Ctrl+Shift+S">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="ContentSaveEditOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                            <Separator />
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Export}}" Command="{Binding ExportCommand}">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="FileExportOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.EngineeringDelivery}}" Command="{Binding DeliveryCommand}" AutomationProperties.AutomationId="FileDelivery">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="PackageVariantClosed" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ExportViewPdf}}" Command="{Binding ExportViewPdfCommand}" AutomationProperties.AutomationId="FileExportViewPdf">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="FilePdfBox" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.PrintView}}" Command="{Binding PrintViewCommand}" InputGesture="Ctrl+P" AutomationProperties.AutomationId="FilePrintView">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="PrinterOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Vault}}" Command="{Binding OpenVaultCommand}" AutomationProperties.AutomationId="OpenVault">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="SourceBranch" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.RecoveryTitle}}" Command="{Binding OpenRecoveryCommand}" />
+                            <Separator />
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ApplicationSettings}}" Command="{Binding OpenApplicationSettingsCommand}">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="CogOutline" /></MenuItem.Icon>
+                            </MenuItem>
+                        </MenuItem>
+                    </Menu>
+                    <Menu DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <MenuItem Header="{Binding CurrentCultureLCID, Converter={x:Static cv:LcidToStringConverter.Instance}}" AutomationProperties.AutomationId="LanguageMenu">
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.English}}" Command="{Binding ChangeCultureCommand}" CommandParameter="1033" />
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Japanese}}" Command="{Binding ChangeCultureCommand}" CommandParameter="1041" />
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Chinese}}" Command="{Binding ChangeCultureCommand}" CommandParameter="2052" />
+                        </MenuItem>
+                    </Menu>
+                    <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding IsDarkTheme}" Background="Transparent" BorderThickness="0" Padding="4"
+                                  ToolTip.Tip="{l:Tr {x:Static r:LangKeys.UseDarkTheme}}" AutomationProperties.AutomationId="DarkThemeToggle">
+                        <Panel>
+                            <mi:MaterialIcon Kind="WhiteBalanceSunny" Width="18" Height="18" IsVisible="{Binding !IsDarkTheme}" />
+                            <mi:MaterialIcon Kind="WeatherNight" Width="18" Height="18" IsVisible="{Binding IsDarkTheme}" />
+                        </Panel>
+                    </ToggleButton>
+                    <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding Topmost}" Background="Transparent" BorderThickness="0" Padding="4"
+                                  ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AlwaysOnTop}}" AutomationProperties.AutomationId="TopmostToggle">
+                        <Panel>
+                            <mi:MaterialIcon Kind="PinOff" Width="18" Height="18" IsVisible="{Binding !Topmost}" />
+                            <mi:MaterialIcon Kind="Pin" Width="18" Height="18" IsVisible="{Binding Topmost}" />
+                        </Panel>
+                    </ToggleButton>
+                </DockPanel>
+
+                <views:MainRibbonView Name="Ribbon" Grid.Row="1" />
+
+                <c:ToggleDockHost Name="Dock" Grid.Row="2">
+                    <c:ToggleDockHost.Documents>
+                        <c:DocumentTabs Name="DocumentTabs" />
+                    </c:ToggleDockHost.Documents>
+                </c:ToggleDockHost>
+
+                <!-- The start page stands in place of the documents and their panels while no document is open (2026-12-04). -->
+                <views:StartPageView Name="StartPage" Grid.Row="2" IsVisible="{Binding IsStartPageVisible}" />
+
+                <views:MainStatusBarView Name="MainStatusBar" Grid.Row="3" />
+            </Grid>
+        </c:DialogHost.HostedContent>
+    </c:DialogHost>
+</Window>

@@ -21,6 +21,7 @@
     <Project Path="Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" Id="a82748ea-fde8-472e-91aa-63001f76689f" />
     <Project Path="Cadoryx.wpf.Controls/Cadoryx.wpf.Controls.csproj" Id="874c5bc2-1509-4ee7-b779-9edec329faf8" />
     <Project Path="Cadoryx.wpf/Cadoryx.wpf.csproj" />
+    <Project Path="Cadoryx.Avalonia/Cadoryx.Avalonia.csproj" />
   </Folder>
   <Folder Name="/cli/">
     <Project Path="Cadoryx.CommandLine/Cadoryx.CommandLine.csproj" />
@@ -39,5 +40,6 @@
     <Project Path="Cadoryx.Tests.Integration/Cadoryx.Tests.Integration.csproj" />
     <Project Path="Cadoryx.Tests.UI/Cadoryx.Tests.UI.csproj" />
     <Project Path="Cadoryx.Tests.Window/Cadoryx.Tests.Window.csproj" />
+    <Project Path="Cadoryx.Tests.Avalonia/Cadoryx.Tests.Avalonia.csproj" />
   </Folder>
 </Solution>

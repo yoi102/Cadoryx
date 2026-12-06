@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             x:Class="Cadoryx.Ava.Views.Dialogs.ExportOptionsDialog"
+             Width="480">
+    <StackPanel Margin="24">
+        <TextBlock Name="FormatText" FontSize="22" Margin="0,0,0,12" />
+        <TextBlock Name="SemanticsText" TextWrapping="Wrap" Margin="0,0,0,16" />
+        <CheckBox Name="VisibleCheck" Content="{l:Tr {x:Static r:LangKeys.OnlyVisibleObjects}}" IsChecked="True" Margin="0,0,0,16" />
+        <StackPanel Name="StlSettings">
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.LinearDeviation}}" />
+            <NumericUpDown Name="LinearInput" AutomationProperties.AutomationId="ExportLinearDeviation" Minimum="0.0001" Maximum="1000" Value="0.1" Increment="0.05" FormatString="0.####" Margin="0,4,0,12" />
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.AngularDeviation}}" />
+            <NumericUpDown Name="AngleInput" AutomationProperties.AutomationId="ExportAngularDeviation" Minimum="0.01" Maximum="180" Value="30" Increment="5" FormatString="0.##" Margin="0,4,0,12" />
+            <CheckBox Name="BinaryCheck" Content="{l:Tr {x:Static r:LangKeys.BinaryStl}}" IsChecked="True" Margin="0,0,0,16" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" />
+            <Button Name="ExportButton" AutomationProperties.AutomationId="ExportOptionsExport" Content="{l:Tr {x:Static r:LangKeys.Export}}" IsDefault="True" Classes="accent" Click="ExportClicked" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

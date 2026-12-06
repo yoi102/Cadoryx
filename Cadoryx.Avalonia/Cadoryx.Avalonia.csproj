@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Avalonia interface of Cadoryx, beside the WPF one (Cadoryx.wpf), on the same view models, editor, kernel and storage.
+       Published with NativeAOT: compiled XAML and compiled bindings only, no reflection-based serialization in its own code.
+       The 3D view is the native OCCT viewer in a Win32 child window (NativeControlHost), as the WPF interface hosts it, so the
+       application is Windows x64 only. The namespace is Cadoryx.Ava: a namespace Cadoryx.Avalonia would hide the Avalonia
+       namespace from every Cadoryx.* namespace. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Cadoryx.Avalonia</AssemblyName>
+    <RootNamespace>Cadoryx.Ava</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/Cadoryx.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en;zh-CN;ja-JP</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Win32" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Dirkster.AvalonDock.DependencyInjection" Version="5.0.1-preview.127" />
+    <PackageReference Include="Dirkster.AvalonDock.Serializer.Json" Version="5.0.1-preview.127" />
+    <PackageReference Include="MessagePipe" Version="1.8.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Cadoryx.Lang/Cadoryx.Lang.csproj" />
+    <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" />
+    <ProjectReference Include="../Cadoryx.Rendering.Occt/Cadoryx.Rendering.Occt.csproj" />
+    <ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cadoryx.Tests.Avalonia" />
+  </ItemGroup>
+
+  <!-- OCCT.Wrapper's runtime checks every file its deployment manifests list (occt/manifests/*.json) against the package's SHA-256
+       before OCCT is used. NativeAOT compiles the wrapper's managed assemblies (kind "managed") into Cadoryx.Avalonia.exe, so they are
+       not published as files: the published manifests leave those entries out and keep every native, toolkit, third-party and
+       resource entry with its hash. Only the copies in the publish folder change; the packages and the build output keep theirs. -->
+  <UsingTask TaskName="CadoryxDropManagedOcctManifestFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Manifests ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.Json" />
+      <Using Namespace="System.Text.Json.Nodes" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        foreach (var item in Manifests)
+        {
+            var path = item.ItemSpec;
+            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            var files = root["files"]!.AsArray();
+            int removed = 0;
+            for (int i = files.Count - 1; i >= 0; i--)
+                if ((string?)files[i]!["kind"] == "managed") { files.RemoveAt(i); removed++; }
+            if (removed == 0) continue;
+            root["native_aot"] = "The managed wrapper assemblies of this module are compiled into the NativeAOT executable.";
+            File.WriteAllText(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            Log.LogMessage(MessageImportance.Normal, $"{Path.GetFileName(path)}: {removed} managed entries left out for NativeAOT.");
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CadoryxNativeAotOcctManifests" AfterTargets="Publish" Condition="'$(PublishAot)' == 'true'">
+    <ItemGroup>
+      <_CadoryxOcctManifest Include="$(PublishDir)occt/manifests/*.json" />
+    </ItemGroup>
+    <CadoryxDropManagedOcctManifestFiles Manifests="@(_CadoryxOcctManifest)" />
+  </Target>
+</Project>

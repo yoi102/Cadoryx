@@ -1,0 +1,6 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.MainRibbonView"
+             x:DataType="vm:MainWindowViewModel">
+</UserControl>

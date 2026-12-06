@@ -1,0 +1,57 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- The panel styles of the WPF interface (Cadoryx.wpf/App.xaml), as style classes. -->
+
+    <!-- A section of a panel or window (2026-12-02): a thin rule and a small semibold heading instead of a tall filled header. Every
+         Expander takes it. -->
+    <Style Selector="Expander">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="HeaderTemplate">
+            <DataTemplate x:DataType="x:Object"><TextBlock Text="{Binding}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap" /></DataTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="0,3" />
+    </Style>
+
+    <!-- A short explanation under a field or button. -->
+    <Style Selector="TextBlock.PanelHint">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Opacity" Value="0.65" />
+        <Setter Property="Margin" Value="0,2,0,6" />
+    </Style>
+
+    <!-- A secondary action beside a field or next to the main button: outlined, not filled. -->
+    <Style Selector="Button.PanelSecondary">
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- The main button of a window or panel is filled with the accent colour: Fluent's class "accent" (Classes="accent"). -->
+
+    <!-- A heading of a window's section. -->
+    <Style Selector="TextBlock.SectionTitle">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,8,0,4" />
+    </Style>
+
+    <!-- A number field (MahApps' NumericUpDown in the WPF interface): the value right-aligned. -->
+    <Style Selector="NumericUpDown">
+        <Setter Property="MinWidth" Value="70" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+</Styles>

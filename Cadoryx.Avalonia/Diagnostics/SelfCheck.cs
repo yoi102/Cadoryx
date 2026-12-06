@@ -1,0 +1,99 @@
+using System.Diagnostics;
+using System.Text.Json.Serialization;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
+using Cadoryx.Ava.Controls;
+using Cadoryx.Commands;
+using Cadoryx.Db;
+using Cadoryx.Db.Features;
+using Cadoryx.Editor;
+using Cadoryx.IO;
+using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Occt;
+using Cadoryx.Rendering;
+
+namespace Cadoryx.Ava.Diagnostics;
+
+/// <summary>
+/// <c>--self-check &lt;folder&gt; [exchange file]</c>: what the published (NativeAOT) application must be able to do with the kernel, the
+/// storage and the native view, checked in the application itself and written to <c>self-check.json</c> in the folder, with a picture of
+/// the view (<c>viewport.bmp</c>). A box is made, saved and read back (the document format), an exchange file is read through the
+/// import worker (this executable started again), and the box is drawn in the native viewer in a window. The exit code is 0 when every
+/// step passed. Run by the tests on a desktop of their own; never by the user.
+/// </summary>
+internal static class SelfCheck
+{
+    public static Window Start(IClassicDesktopStyleApplicationLifetime desktop,string output,string? exchange)
+    {
+        Directory.CreateDirectory(output);
+        var report=new SelfCheckReport{ProcessPath=Environment.ProcessPath??"",IsDynamicCodeSupported=System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported};
+        var assets=new MemoryAssetStore();
+        var host=new OcctViewportHost(assets);
+        var window=new Window{Width=640,Height=480,Content=host,Title="Cadoryx self-check",ShowActivated=false};
+        var clock=Stopwatch.StartNew();
+        async Task RunAsync()
+        {
+            var kernel=new OcctGeometryKernel();
+            await using var session=new CadDocumentSession(DocumentSnapshot.Create("Self-check"),assets,kernel,new InlineSessionDispatcher());
+            await Step(report,"box",async ()=>
+            {
+                await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,20,RigidTransform3d.Identity),"Block"));
+                return $"{session.Snapshot.Bodies.Count} body";
+            });
+            await Step(report,"save-and-read",async ()=>
+            {
+                var path=Path.Combine(output,"self-check.cadoryx");var storage=new CadDocumentStorage();
+                await storage.SaveAsync(session.Snapshot,assets,path);
+                using var loaded=await storage.LoadAsync(path,new MemoryAssetStore());
+                if(loaded.Snapshot.Bodies.Count!=session.Snapshot.Bodies.Count)throw new InvalidOperationException($"{loaded.Snapshot.Bodies.Count} bodies read back.");
+                return $"{new FileInfo(path).Length} bytes, {loaded.Snapshot.Bodies.Count} body read back";
+            });
+            if(exchange is not null)
+                await Step(report,"import-worker",async ()=>
+                {
+                    using var loaded=await new Services.IO.IsolatedExchangeImporter(new CadDocumentStorage()).ImportAsync(exchange,new MemoryAssetStore());
+                    if(loaded.Snapshot.Bodies.Count==0)throw new InvalidOperationException("Nothing was read.");
+                    return $"{loaded.Snapshot.Bodies.Count} bodies, {loaded.Diagnostics.Length} diagnostics";
+                });
+            await Step(report,"viewport",async ()=>
+            {
+                for(int i=0;i<400&&host.Viewport is null;i++)await Task.Delay(25);
+                var viewport=host.Viewport??throw new InvalidOperationException("The native view was not made.");
+                viewport.SetScene(CadScene.FromDocument(session.Snapshot));viewport.FitAll();viewport.Redraw();
+                await Task.Delay(200);
+                var picture=Path.Combine(output,"viewport.bmp");viewport.SaveScreenshot(picture);
+                if(viewport.VisibleBodyCount!=1)throw new InvalidOperationException($"{viewport.VisibleBodyCount} bodies shown.");
+                return $"{viewport.VisibleBodyCount} body shown, picture {new FileInfo(picture).Length} bytes";
+            });
+        }
+        window.Opened+=async (_,_)=>
+        {
+            try{await RunAsync();}
+            catch(Exception error){report.Steps.Add(new("run",false,error.ToString()));}
+            report.Passed=report.Steps.Count>0&&report.Steps.TrueForAll(s=>s.Passed);report.ElapsedMs=clock.Elapsed.TotalMilliseconds;
+            await File.WriteAllTextAsync(Path.Combine(output,"self-check.json"),System.Text.Json.JsonSerializer.Serialize(report,SelfCheckJson.Default.SelfCheckReport));
+            Dispatcher.UIThread.Post(()=>{window.Close();desktop.Shutdown(report.Passed?0:1);});
+        };
+        return window;
+    }
+    private static async Task Step(SelfCheckReport report,string name,Func<Task<string>> step)
+    {
+        try{report.Steps.Add(new(name,true,await step()));}
+        catch(Exception error){report.Steps.Add(new(name,false,error.ToString()));}
+    }
+}
+
+internal sealed class SelfCheckReport
+{
+    public string ProcessPath {get;set;}="";
+    public bool IsDynamicCodeSupported {get;set;}
+    public bool Passed {get;set;}
+    public double ElapsedMs {get;set;}
+    public List<SelfCheckStep> Steps {get;set;}=[];
+}
+internal sealed record SelfCheckStep(string Name,bool Passed,string Detail);
+
+[JsonSourceGenerationOptions(WriteIndented=true)]
+[JsonSerializable(typeof(SelfCheckReport))]
+internal sealed partial class SelfCheckJson:JsonSerializerContext;
