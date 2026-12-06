@@ -1,0 +1,60 @@
+<!-- The datum axes of the datum editor (Cadoryx.wpf/Views/DatumAxisEditorPanel.xaml): the list, and the recipe of the selected axis. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             x:Class="Cadoryx.Ava.Views.DatumAxisEditorPanel"
+             x:DataType="vm:DatumEditorViewModel">
+    <Grid Margin="8" ColumnDefinitions="*,16,350">
+        <DataGrid Name="AxisList" ItemsSource="{Binding Axes}" SelectedItem="{Binding SelectedAxis}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                  CanUserReorderColumns="False" HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.DatumConstructionKind}}" Binding="{Binding Kind}" Width="190" />
+                <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.DatumCoordinates}}" Binding="{Binding Frame}" Width="200" />
+                <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.DatumState}}" Binding="{Binding State}" Width="100" />
+            </DataGrid.Columns>
+        </DataGrid>
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <Button Name="NewAxisButton" Content="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewAxisCommand}" HorizontalAlignment="Left" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Part}}" Margin="0,8,0,3" />
+                <ComboBox Name="AxisPartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,3" />
+                <TextBox Name="AxisNameInput" Text="{Binding AxisName}" />
+                <ComboBox Name="AxisKindInput" ItemsSource="{Binding AxisKinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding AxisKind}" DisplayMemberBinding="{Binding Label}"
+                          HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                <ComboBox Name="BasisAxisPicker" ItemsSource="{Binding BasisAxes}" SelectedItem="{Binding BasisAxis}" IsEnabled="{Binding AxisNeedsBasis}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumFirstSource}}" Margin="0,8,0,3" />
+                <ComboBox Name="AxisFirstPicker" ItemsSource="{Binding AxisFirstSources}" SelectedItem="{Binding AxisFirst}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding AxisNeedsFirst}"
+                          HorizontalAlignment="Stretch" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumSecondSource}}" Margin="0,8,0,3" />
+                <ComboBox Name="AxisSecondPicker" ItemsSource="{Binding AxisSecondSources}" SelectedItem="{Binding AxisSecond}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding AxisNeedsSecond}"
+                          HorizontalAlignment="Stretch" />
+                <TextBlock Text="{Binding AxisEvidence}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumCoordinates}}" Margin="0,8,0,3" />
+                <UniformGrid Columns="3" IsEnabled="{Binding AxisNeedsOrigin}">
+                    <NumericUpDown Name="AxisXInput" Value="{Binding AxisX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                    <NumericUpDown Name="AxisYInput" Value="{Binding AxisY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                    <NumericUpDown Name="AxisZInput" Value="{Binding AxisZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumDirection}}" Margin="0,8,0,3" />
+                <UniformGrid Columns="3" IsEnabled="{Binding AxisNeedsDirection}">
+                    <NumericUpDown Name="AxisDxInput" Value="{Binding AxisDx, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                    <NumericUpDown Name="AxisDyInput" Value="{Binding AxisDy, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                    <NumericUpDown Name="AxisDzInput" Value="{Binding AxisDz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumAxisOffset}}" Margin="0,8,0,3" />
+                <NumericUpDown Name="AxisOffsetInput" Value="{Binding AxisOffset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
+                <CheckBox Name="AxisReverseInput" Content="{l:Tr {x:Static r:LangKeys.DatumReverse}}" IsChecked="{Binding AxisReverse}" Margin="0,8,0,4" />
+                <WrapPanel Margin="0,8,0,8">
+                    <Button Name="ApplyAxisButton" Content="{l:Tr {x:Static r:LangKeys.DatumApplyRecipe}}" Command="{Binding ApplyAxisCommand}" Margin="0,0,8,0" />
+                    <Button Name="DeleteAxisButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteAxisCommand}" />
+                </WrapPanel>
+                <Button Name="DetachAxisButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachAxisCommand}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

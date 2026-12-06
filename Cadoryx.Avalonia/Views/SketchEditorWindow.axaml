@@ -1,0 +1,365 @@
+<!-- The sketch editor (Cadoryx.wpf/Views/SketchEditorWindow.xaml): the tools above the canvas, the canvas, the relations, dimensions and
+     exact geometry beside it, the solver's state below, and Solve and preview / Confirm / Cancel. Enter previews, Esc steps back (the
+     window handles both itself, as in WPF). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:e="using:Cadoryx.Ava.Views.EditorsA"
+        xmlns:mi="using:Material.Icons.Avalonia"
+        x:Class="Cadoryx.Ava.Views.SketchEditorWindow"
+        x:DataType="vm:SketchEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.SketchEditorTitle}}"
+        Width="1160" Height="790" MinWidth="900" MinHeight="600">
+    <Window.Styles>
+        <!-- A tool button: framed and darker while it is the tool. -->
+        <Style Selector="ToggleButton.QuickTool">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Name="Frame" CornerRadius="3" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ToggleButton.QuickTool:pointerover">
+            <Setter Property="Background" Value="#20808080" />
+        </Style>
+        <Style Selector="ToggleButton.QuickTool:checked">
+            <Setter Property="Background" Value="#40808080" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+        </Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="Auto,*,Auto,Auto">
+        <WrapPanel Margin="0,0,0,10">
+            <!-- The tools used most as buttons (2026-12-01: every tool was only in the drop-down); the drop-down still has all of them. -->
+            <ItemsControl Name="QuickToolBar" ItemsSource="{Binding QuickTools}" VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SketchToolButton">
+                        <ToggleButton Classes="QuickTool" IsChecked="{Binding IsSelected, Mode=TwoWay}" ToolTip.Tip="{Binding Label}" AutomationProperties.Name="{Binding Label}">
+                            <StackPanel Orientation="Horizontal">
+                                <mi:MaterialIcon Kind="{Binding Icon, Converter={x:Static e:IconKindConverter.Instance}}" Width="16" Height="16" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Label}" Margin="4,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.MoreSketchTools}}" VerticalAlignment="Center" Margin="8,0,6,4" Opacity="0.75" />
+            <ComboBox Name="ToolPicker" Width="200" ItemsSource="{Binding Tools}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
+                      SelectedValue="{Binding Tool}" Margin="0,0,0,4" />
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=SplineRegion}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineControlCount}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <NumericUpDown Name="SplineControlCountInput" Width="84" Minimum="4" Maximum="1024" Increment="1"
+                               Value="{Binding SplineControlCount, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </StackPanel>
+            <!-- Options of the shape tools: polygon sides, pattern count, text and its height. -->
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Polygon}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchPolygonSides}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <NumericUpDown Name="PolygonSidesInput" Width="80" Minimum="3" Maximum="64" Increment="1"
+                               Value="{Binding PolygonSides, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=LinearPattern|CircularPattern}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchPatternCount}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <NumericUpDown Name="PatternCountInput" Width="80" Minimum="2" Maximum="256" Increment="1"
+                               Value="{Binding PatternCount, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Text}">
+                <TextBox Name="SketchTextInput" Width="160" Text="{Binding SketchText}" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchTextHeight}}" VerticalAlignment="Center" Margin="8,0,6,0" />
+                <NumericUpDown Name="TextHeightInput" Width="80" Minimum="0.1" Maximum="1000"
+                               Value="{Binding TextHeight, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </StackPanel>
+            <CheckBox Content="{l:Tr {x:Static r:LangKeys.ConstructionGeometry}}" IsChecked="{Binding Construction}" Margin="12,0" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=OffsetCurve|OffsetLoop|OffsetRegions}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.OffsetDistance}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <NumericUpDown Name="OffsetDistanceInput" Width="90" Value="{Binding OffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                <StackPanel Orientation="Horizontal" Margin="6,0,0,0"
+                            IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=OffsetLoop|OffsetRegions}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.OffsetJoinLabel}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox Name="OffsetJoinPicker" Width="100" ItemsSource="{Binding OffsetJoins}" DisplayMemberBinding="{Binding Label}"
+                              SelectedValueBinding="{Binding Key}" SelectedValue="{Binding OffsetJoin}" />
+                    <Button Name="SetCornerJoinButton" Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinSet}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchCornerJoinHint}}"
+                            Command="{Binding SetCornerJoinCommand}" Margin="6,0,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="6,0,0,0" IsVisible="{Binding HasCornerJoins}">
+                        <ComboBox Name="CornerJoinList" Width="150" ItemsSource="{Binding CornerJoins}" DisplayMemberBinding="{Binding Label}" SelectedIndex="0" />
+                        <Button Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinClear}}" Command="{Binding ClearCornerJoinsCommand}" Margin="6,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Name="ApplyRegionOffsetButton" Content="{l:Tr {x:Static r:LangKeys.ApplyRegionOffset}}" Command="{Binding ApplyRegionOffsetCommand}" Margin="6,0,0,0"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=OffsetRegions}" />
+            </StackPanel>
+            <CheckBox Content="{l:Tr {x:Static r:LangKeys.SnapGridEndpoints}}" IsChecked="{Binding Snap}" Margin="0,0,6,0" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,0"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Fillet|FilletCorners}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.FilletRadius}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <NumericUpDown Name="FilletRadiusInput" Width="90" Minimum="0.001" Value="{Binding FilletRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                <Button Name="ApplyFilletButton" Content="{l:Tr {x:Static r:LangKeys.ApplyFillet}}" Command="{Binding ApplyFilletCommand}" Margin="6,0,0,0" />
+                <CheckBox Name="ConstrainRadiusCheck" Content="{l:Tr {x:Static r:LangKeys.ConstrainArcRadius}}" IsChecked="{Binding ConstrainFilletRadius}" Margin="6,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,10,0"
+                        IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Chamfer|ChamferCorners}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ChamferDistances}}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <NumericUpDown Name="ChamferDistanceAInput" Width="85" Minimum="0.001" Value="{Binding ChamferDistanceA, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                <NumericUpDown Name="ChamferDistanceBInput" Width="85" Minimum="0.001" Value="{Binding ChamferDistanceB, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="4,0,0,0" />
+                <Button Name="ApplyChamferButton" Content="{l:Tr {x:Static r:LangKeys.ApplyChamfer}}" Command="{Binding ApplyChamferCommand}" Margin="6,0,0,0" />
+            </StackPanel>
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchGridStep}}" VerticalAlignment="Center" Margin="10,0,6,0" />
+            <NumericUpDown Name="GridStepInput" Width="90" Value="{Binding GridStep, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="100000"
+                           ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchGridStepHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SketchGridStep}}" />
+            <Button Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="10,0" />
+            <Button Name="ImportDxfButton" Content="{l:Tr {x:Static r:LangKeys.SketchImportDxf}}" Click="OnImportDxf" Margin="0,0,10,0" />
+            <Button Name="UndoButton" Content="{l:Tr {x:Static r:LangKeys.Undo}}" Command="{Binding UndoCommand}" Margin="0,0,8,0" />
+            <Button Name="RedoButton" Content="{l:Tr {x:Static r:LangKeys.Redo}}" Command="{Binding RedoCommand}" />
+        </WrapPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,12,340">
+            <Border CornerRadius="4" BorderBrush="#54677D" BorderThickness="1" ClipToBounds="True"><c:SketchCanvas Name="Canvas" /></Border>
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                    <TextBox Name="SketchName" Text="{Binding Name}" Margin="0,4,0,8" />
+                    <StackPanel IsEnabled="{Binding CanChangePlane}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.PartPlane}}" />
+                        <ComboBox Name="PlanePicker" ItemsSource="{Binding Planes}" SelectedItem="{Binding Plane}" HorizontalAlignment="Stretch" Margin="0,4,0,6" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.PlaneOrigin}}" />
+                        <UniformGrid Columns="3" Margin="0,4,0,8">
+                            <NumericUpDown Name="OriginXInput" Value="{Binding OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                            <NumericUpDown Name="OriginYInput" Value="{Binding OriginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                            <NumericUpDown Name="OriginZInput" Value="{Binding OriginZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                        </UniformGrid>
+                    </StackPanel>
+                    <!-- Constraints and dimensions first, the advanced geometry below (2026-12-01: six expanders came before them). -->
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6" />
+                    <ListBox Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style></ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SketchConstraintItem"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip.Tip="{Binding Label}" /></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4" />
+                    <UniformGrid Columns="2">
+                        <NumericUpDown Name="DimensionInput" Value="{Binding DimensionValue, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                        <NumericUpDown Name="DimensionYInput" Value="{Binding DimensionY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                    </UniformGrid>
+                    <WrapPanel Margin="0,6">
+                        <Button Name="ApplyDimensionButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4" />
+                        <Button Name="ToggleConstraintButton" Content="{l:Tr {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4" />
+                    </WrapPanel>
+                    <Button Name="DeleteConstraintButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8" />
+                    <ComboBox Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
+                              SelectedValue="{Binding ConstraintKind}" HorizontalAlignment="Stretch" />
+                    <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <StackPanel Margin="0,6,0,0" IsVisible="{Binding ShowContactBranch}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CircularContactBranch}}" Margin="0,0,0,4" />
+                        <ComboBox Name="ContactBranchPicker" ItemsSource="{Binding ContactBranches}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
+                                  SelectedValue="{Binding ContactBranch}" HorizontalAlignment="Stretch" />
+                        <Button Name="ApplyContactBranchButton" Content="{l:Tr {x:Static r:LangKeys.ContactApplyBranch}}" Command="{Binding ApplyContactBranchCommand}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Name="AddConstraintButton" Content="{l:Tr {x:Static r:LangKeys.AddConstraint}}" Command="{Binding AddConstraintCommand}" Margin="0,6,0,0" />
+                    <StackPanel Name="FiniteContactInputs" Margin="0,6,0,0" IsVisible="{Binding ShowFiniteContact}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactMode}}" TextWrapping="Wrap" />
+                        <ComboBox Name="ContactParameterModePicker" ItemsSource="{Binding FiniteContactParameterModes}" DisplayMemberBinding="{Binding Label}"
+                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactParameterMode}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactResult}}" TextWrapping="Wrap" />
+                        <UniformGrid Columns="2" Margin="0,4,0,4">
+                            <NumericUpDown Name="ContactParameterAInput" IsEnabled="{Binding ContactParameterAWritable}" FormatString="0.########"
+                                           Value="{Binding ContactParameterA, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
+                                           ToolTip.Tip="{Binding ContactParameterA}" ToolTip.ShowOnDisabled="True" Minimum="0" Maximum="1" Increment="0.01" />
+                            <NumericUpDown Name="ContactParameterBInput" IsEnabled="{Binding ContactParameterBWritable}" FormatString="0.########"
+                                           Value="{Binding ContactParameterB, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
+                                           ToolTip.Tip="{Binding ContactParameterB}" ToolTip.ShowOnDisabled="True" Minimum="0" Maximum="1" Increment="0.01" />
+                        </UniformGrid>
+                        <StackPanel Name="SlidingContactAInputs" Margin="0,4,0,4" IsVisible="{Binding HasSlidingContactA}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactAuthorsA}}" TextWrapping="Wrap" />
+                            <UniformGrid Columns="3" Margin="0,4,0,0">
+                                <NumericUpDown Name="ContactSeedAInput" Value="{Binding ContactSeedA, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" />
+                                <NumericUpDown Name="ContactLowerAInput" Value="{Binding ContactLowerA, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" />
+                                <NumericUpDown Name="ContactUpperAInput" Value="{Binding ContactUpperA, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" />
+                            </UniformGrid>
+                        </StackPanel>
+                        <StackPanel Name="SlidingContactBInputs" Margin="0,4,0,4" IsVisible="{Binding HasSlidingContactB}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactAuthorsB}}" TextWrapping="Wrap" />
+                            <UniformGrid Columns="3" Margin="0,4,0,0">
+                                <NumericUpDown Name="ContactSeedBInput" Value="{Binding ContactSeedB, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" />
+                                <NumericUpDown Name="ContactLowerBInput" Value="{Binding ContactLowerB, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" />
+                                <NumericUpDown Name="ContactUpperBInput" Value="{Binding ContactUpperB, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" />
+                            </UniformGrid>
+                        </StackPanel>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactHint}}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                        <ComboBox Name="FiniteContactBranchPicker" ItemsSource="{Binding FiniteContactBranches}" DisplayMemberBinding="{Binding Label}"
+                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding FiniteContactBranch}" HorizontalAlignment="Stretch" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.FiniteContactContinuity}}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <ComboBox Name="FiniteContactContinuityPicker" ItemsSource="{Binding FiniteContactContinuities}" DisplayMemberBinding="{Binding Label}"
+                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactContinuity}" HorizontalAlignment="Stretch" />
+                        <Button Name="ApplyFiniteContactButton" Content="{l:Tr {x:Static r:LangKeys.FiniteContactApply}}" Command="{Binding ApplyFiniteContactCommand}" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Expander Name="GeometrySection" Header="{l:Tr {x:Static r:LangKeys.Geometry}}" IsExpanded="False">
+                        <StackPanel Margin="0,6,0,8">
+                            <ListBox Name="EntityList" ItemsSource="{Binding Entities}" DisplayMemberBinding="{Binding Label}" SelectionMode="Multiple"
+                                     SelectionChanged="OnEntitySelection" Height="110" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SelectedCoordinates}}" TextWrapping="Wrap" Margin="0,6,0,4" />
+                            <UniformGrid Columns="3">
+                                <NumericUpDown Name="PointXInput" IsEnabled="{Binding HasSelectedPoint}" Value="{Binding PointX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                                <NumericUpDown Name="PointYInput" IsEnabled="{Binding HasSelectedPoint}" Value="{Binding PointY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
+                                <NumericUpDown Name="CircleRadiusInput" IsEnabled="{Binding HasSelectedCircle}" Value="{Binding CircleRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" ShowButtonSpinner="False" />
+                            </UniformGrid>
+                            <Button Name="ApplyCoordinatesButton" Content="{l:Tr {x:Static r:LangKeys.ApplyCoordinates}}" Command="{Binding ApplyCoordinatesCommand}" Margin="0,6,0,4" />
+                            <Button Name="ToggleConstructionButton" Content="{l:Tr {x:Static r:LangKeys.ConstructionGeometry}}" Command="{Binding ToggleConstructionCommand}" Margin="0,0,0,4" />
+                            <Button Name="DeleteEntitiesButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteEntitiesCommand}" />
+                            <StackPanel Name="ExactSplineInputs" IsEnabled="{Binding HasSelectedSpline}" Margin="0,10,0,0">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineKnotsHint}}" TextWrapping="Wrap" />
+                                <TextBox Name="SplineKnotsInput" Text="{Binding SplineKnotsText}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="120"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto" Margin="0,4,0,4" />
+                                <Button Name="ApplySplineKnotsButton" Content="{l:Tr {x:Static r:LangKeys.ApplySplineKnots}}" Command="{Binding ApplySplineKnotsCommand}" />
+                            </StackPanel>
+                            <StackPanel Name="ExactCurveIntervalInputs" IsEnabled="{Binding HasSelectedExactCurve}">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineNormalizedInterval}}" Margin="0,8,0,4" TextWrapping="Wrap" />
+                                <UniformGrid Columns="2">
+                                    <NumericUpDown Name="SplineFirstInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding SplineFirstParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                    <NumericUpDown Name="SplineLastInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding SplineLastParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                </UniformGrid>
+                                <Button Name="KeepSplineIntervalButton" Content="{l:Tr {x:Static r:LangKeys.KeepSplineInterval}}" Command="{Binding KeepSplineIntervalCommand}" Margin="0,4,0,4" />
+                                <Button Name="RemoveCurveIntervalButton" Content="{l:Tr {x:Static r:LangKeys.RemoveCurveInterval}}" Command="{Binding RemoveCurveIntervalCommand}" Margin="0,0,0,4" />
+                                <CheckBox Name="SplineExtendStartInput" Content="{l:Tr {x:Static r:LangKeys.SplineExtendStart}}" IsChecked="{Binding SplineExtendStart}" />
+                                <NumericUpDown Name="SplineExtensionInput" Minimum="0.000001" Maximum="4" Increment="0.1" Value="{Binding SplineExtensionAmount, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="0,4,0,4" />
+                                <Button Name="ExtendSplinePolynomialButton" Content="{l:Tr {x:Static r:LangKeys.ExtendSplinePolynomial}}" Command="{Binding ExtendSplinePolynomialCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Name="EllipseSection" Header="{l:Tr {x:Static r:LangKeys.ExactEllipse}}" Margin="0,8,0,4">
+                        <StackPanel Margin="0,6,0,4">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExactEllipseHint}}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.EllipseCenter}}" Margin="0,6,0,2" />
+                            <UniformGrid Columns="2">
+                                <NumericUpDown Name="EllipseCenterXInput" FormatString="0.######" Value="{Binding EllipseCenterX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <NumericUpDown Name="EllipseCenterYInput" FormatString="0.######" Value="{Binding EllipseCenterY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </UniformGrid>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.EllipseCosineAxis}}" Margin="0,6,0,2" />
+                            <UniformGrid Columns="2">
+                                <NumericUpDown Name="EllipseCosineXInput" FormatString="0.######" Value="{Binding EllipseCosineX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <NumericUpDown Name="EllipseCosineYInput" FormatString="0.######" Value="{Binding EllipseCosineY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </UniformGrid>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.EllipseSineAxis}}" Margin="0,6,0,2" />
+                            <UniformGrid Columns="2">
+                                <NumericUpDown Name="EllipseSineXInput" FormatString="0.######" Value="{Binding EllipseSineX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <NumericUpDown Name="EllipseSineYInput" FormatString="0.######" Value="{Binding EllipseSineY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </UniformGrid>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.EllipseInterval}}" Margin="0,6,0,2" />
+                            <UniformGrid Columns="2">
+                                <NumericUpDown Name="EllipseStartInput" FormatString="0.######" Value="{Binding EllipseStartDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <NumericUpDown Name="EllipseSweepInput" FormatString="0.######" Value="{Binding EllipseSweepDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </UniformGrid>
+                            <WrapPanel Margin="0,6">
+                                <Button Name="AddEllipseButton" Content="{l:Tr {x:Static r:LangKeys.AddExactEllipse}}" Command="{Binding AddEllipseCommand}" Margin="0,0,6,0" />
+                                <Button Name="ApplyEllipseButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyEllipseCommand}" IsEnabled="{Binding HasSelectedEllipse}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Expander>
+                    <Expander Name="FreeformSection" Header="{l:Tr {x:Static r:LangKeys.ExactFreeform}}" Margin="0,8,0,4">
+                        <StackPanel IsEnabled="{Binding HasSelectedFreeform}" Margin="0,6,0,4">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FreeformDefinitionHint}}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FreeformPolesHint}}" Margin="0,6,0,2" TextWrapping="Wrap" />
+                            <TextBox Name="FreeformPolesInput" Text="{Binding FreeformPolesText}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FreeformWeightsHint}}" Margin="0,6,0,2" TextWrapping="Wrap" />
+                            <TextBox Name="FreeformWeightsInput" Text="{Binding FreeformWeightsText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineKnotsHint}}" Margin="0,6,0,2" TextWrapping="Wrap" />
+                            <TextBox Name="FreeformKnotsInput" Text="{Binding FreeformKnotsText}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="100" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FreeformDegree}}" Margin="0,6,0,2" />
+                            <NumericUpDown Name="FreeformDegreeInput" Minimum="1" Maximum="25" Increment="1" Value="{Binding FreeformDegree, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            <CheckBox Name="FreeformPeriodicInput" Content="{l:Tr {x:Static r:LangKeys.FreeformPeriodic}}" IsChecked="{Binding FreeformPeriodic}" Margin="0,4,0,0" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FreeformNativeInterval}}" Margin="0,6,0,2" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.FreeformPeriodicIntervalHint}}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            <UniformGrid Columns="2">
+                                <NumericUpDown Name="FreeformFirstInput" FormatString="0.######" Value="{Binding FreeformFirstParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                <NumericUpDown Name="FreeformLastInput" FormatString="0.######" Value="{Binding FreeformLastParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                            </UniformGrid>
+                            <CheckBox Name="FreeformReverseInput" Content="{l:Tr {x:Static r:LangKeys.FreeformReverse}}" IsChecked="{Binding FreeformReversed}" Margin="0,4,0,0" />
+                            <Button Name="ApplyFreeformButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyFreeformCommand}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander Name="ExpressionSection" Header="{l:Tr {x:Static r:LangKeys.ExactAssociatedOffset}}" Margin="0,8,0,4">
+                        <StackPanel Margin="0,6,0,4">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExactOffsetHint}}" TextWrapping="Wrap" />
+                            <NumericUpDown Name="ExactOffsetDistanceInput" Value="{Binding OffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" Margin="0,4" />
+                            <Button Name="CreateExactOffsetButton" Content="{l:Tr {x:Static r:LangKeys.CreateExactOffset}}" Command="{Binding CreateExactOffsetCommand}" />
+                            <TextBlock Text="{Binding ExpressionSourceStatus}" TextWrapping="Wrap" Margin="0,6,0,4" />
+                            <StackPanel IsEnabled="{Binding HasSelectedExpression}">
+                                <NumericUpDown Name="ExpressionDistanceInput" IsEnabled="{Binding CanEditExpressionDistance}" Value="{Binding ExpressionDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" />
+                                <Button Name="ApplyExpressionDistanceButton" Content="{l:Tr {x:Static r:LangKeys.ApplyExpressionDistance}}" Command="{Binding ApplyExpressionDistanceCommand}"
+                                        IsEnabled="{Binding CanEditExpressionDistance}" Margin="0,4" />
+                                <Button Name="ReverseExpressionButton" Content="{l:Tr {x:Static r:LangKeys.FreeformReverse}}" Command="{Binding ReverseExpressionCommand}" IsEnabled="{Binding CanEditIndividualExpression}" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineNormalizedInterval}}" TextWrapping="Wrap" Margin="0,6,0,4" />
+                                <UniformGrid Columns="2" IsEnabled="{Binding CanEditIndividualExpression}">
+                                    <NumericUpDown Name="ExpressionFirstInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding ExpressionFirstParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                    <NumericUpDown Name="ExpressionLastInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding ExpressionLastParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                                </UniformGrid>
+                                <Button Name="KeepExpressionIntervalButton" Content="{l:Tr {x:Static r:LangKeys.KeepSplineInterval}}" Command="{Binding KeepExpressionIntervalCommand}" Margin="0,4"
+                                        IsEnabled="{Binding CanEditIndividualExpression}" />
+                                <WrapPanel>
+                                    <Button Name="FreezeExpressionButton" Content="{l:Tr {x:Static r:LangKeys.FreezeExpression}}" Command="{Binding FreezeExpressionCommand}" />
+                                    <Button Name="ResumeExpressionButton" Content="{l:Tr {x:Static r:LangKeys.ResumeExpression}}" Command="{Binding ResumeExpressionCommand}" />
+                                    <Button Name="DetachExpressionButton" Content="{l:Tr {x:Static r:LangKeys.DetachExpression}}" Command="{Binding DetachExpressionCommand}" />
+                                </WrapPanel>
+                                <Button Name="RemoveRegionButton" Content="{l:Tr {x:Static r:LangKeys.RemoveRegionGroup}}" Command="{Binding RemoveRegionCommand}" IsEnabled="{Binding HasSelectedRegion}" Margin="0,4" />
+                                <Button Name="ReselectRegionSourcesButton" Content="{l:Tr {x:Static r:LangKeys.RegionReselectSources}}" Command="{Binding ReselectRegionSourcesCommand}" Margin="0,4" />
+                            </StackPanel>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.AssociativeEndpointsHint}}" TextWrapping="Wrap" Margin="0,8,0,4" />
+                            <Button Name="AttachAssociativeEndpointsButton" Content="{l:Tr {x:Static r:LangKeys.AttachAssociativeEndpoints}}" Command="{Binding AttachAssociativeEndpointsCommand}" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander Name="ProjectionSection" Header="{l:Tr {x:Static r:LangKeys.LinkedSketchProjection}}" Margin="0,8,0,4">
+                        <StackPanel Margin="0,6,0,4">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ProjectionHint}}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <ComboBox Name="ProjectionSourcePicker" ItemsSource="{Binding ProjectionSources}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding SelectedProjectionSource}"
+                                      HorizontalAlignment="Stretch" />
+                            <Button Name="ProjectGeometryButton" Content="{l:Tr {x:Static r:LangKeys.ProjectGeometry}}" Command="{Binding ProjectGeometryCommand}" Margin="0,6,0,4" />
+                            <Button Name="DetachProjectionButton" Content="{l:Tr {x:Static r:LangKeys.DetachProjection}}" Command="{Binding DetachProjectionCommand}" />
+                            <Button Name="ProjectNativeEdgeButton" Content="{l:Tr {x:Static r:LangKeys.NativeEdgeProjection}}" Command="{Binding ProjectNativeEdgeCommand}" Margin="0,6,0,0" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExactEndpointHint}}" TextWrapping="Wrap" Margin="0,8,0,4" />
+                            <Button Name="ExposeCurveEndpointsButton" Content="{l:Tr {x:Static r:LangKeys.ExposeCurveEndpoints}}" Command="{Binding ExposeCurveEndpointsCommand}" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander Name="CornerProfilesSection" Header="{l:Tr {x:Static r:LangKeys.UpdateCornerProfiles}}" Margin="0,8,0,4">
+                        <StackPanel Margin="0,6,0,4">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.CornerProfileHint}}" TextWrapping="Wrap" />
+                            <ItemsControl Name="CornerProfileList" ItemsSource="{Binding FeatureProfileUpdates}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SketchFeatureUpdateChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,4" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding CornerSelectionSummary}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+            <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <TextBlock Name="ConstraintStateText" Text="{Binding ConstraintStateText}" FontWeight="SemiBold" Margin="0,2,0,0" />
+            <TextBlock Name="DiagnosticText" Text="{Binding DiagnosticText}" TextWrapping="Wrap" Margin="0,2,0,0"
+                       IsVisible="{Binding DiagnosticText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Name="LineEditingHintText" Text="{Binding LineEditingHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4" />
+        </StackPanel>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Name="PreviewButton" Content="{l:Tr {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Name="ConfirmButton" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+    </Grid>
+</Window>

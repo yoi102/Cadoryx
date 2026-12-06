@@ -1,0 +1,29 @@
+<!-- The choice of a model edge to project into the sketch (Cadoryx.wpf/Views/SketchNativeProjectionWindow.xaml): the source body in a
+     native 3D view of its own, where an edge is clicked, and whether the projection stays linked or replaces the selected one. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.SketchNativeProjectionWindow"
+        x:DataType="vm:SketchNativeProjectionPickerViewModel"
+        Title="{Binding Title}" WindowStartupLocation="CenterOwner"
+        Width="1120" Height="740" MinWidth="850" MinHeight="570">
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,310">
+        <Border Name="ViewportContainer" Margin="0,0,14,0" />
+        <StackPanel Grid.Column="1">
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.NativeEdgeProjectionHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+            <ComboBox Name="NativeSourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberBinding="{Binding Label}"
+                      HorizontalAlignment="Stretch" Margin="0,0,0,12" />
+            <CheckBox Name="LinkProjectionInput" Content="{l:Tr {x:Static r:LangKeys.LinkNativeProjection}}" IsChecked="{Binding Linked}" Margin="0,0,0,10" />
+            <CheckBox Name="ReplaceProjectionInput" Content="{l:Tr {x:Static r:LangKeys.ReplaceNativeProjection}}" IsChecked="{Binding ReplaceSelected}" IsEnabled="{Binding CanReplace}" Margin="0,0,0,10" />
+            <TextBlock Name="CurveSummaryText" Text="{Binding CurveSummary}" TextWrapping="Wrap" Margin="0,4" />
+            <Button Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" HorizontalAlignment="Left" Margin="0,12,0,0" />
+        </StackPanel>
+        <TextBlock Name="StatusText" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10" />
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Name="UseProjectionButton" Content="{l:Tr {x:Static r:LangKeys.UseEdgeProjection}}" Command="{Binding UseCommand}" Margin="0,0,8,0" />
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

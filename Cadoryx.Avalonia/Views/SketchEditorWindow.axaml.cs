@@ -1,0 +1,102 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Views.EditorsA;
+using Cadoryx.ViewModels;
+
+namespace Cadoryx.Ava.Views;
+
+/// <summary>The sketch editor's window (Cadoryx.wpf/Views/SketchEditorWindow.xaml.cs).</summary>
+public partial class SketchEditorWindow : Window
+{
+    private readonly EditorClosing closing;
+    private bool syncing;
+    public SketchEditorViewModel Editor {get;}
+    /// <summary>For the XAML previewer only.</summary>
+    public SketchEditorWindow(){InitializeComponent();Editor=null!;closing=null!;}
+    public SketchEditorWindow(SketchEditorViewModel editor)
+    {
+        Editor=editor;InitializeComponent();DataContext=editor;
+        Editor.NativeProjectionHost=new SketchNativeProjectionHost(this);
+        Editor.RegionSourceSelectionHost=new SketchRegionSourceSelectionHost(this);
+        closing=EditorClosing.Attach(this,()=>Editor.DisposeAsync(),before:()=>Canvas.CancelGesture(),
+            after:()=>{Editor.CloseRequested-=OnCloseRequested;Editor.DrawingChanged-=OnDrawingChanged;});
+        editor.CloseRequested+=OnCloseRequested;editor.DrawingChanged+=OnDrawingChanged;
+        AddHandler(KeyDownEvent,OnKey,RoutingStrategies.Tunnel);
+        Loaded+=(_,_)=>Canvas.Fit();
+        // A dimension added by clicking is edited straight away in its value box.
+        editor.DimensionAdded+=(_,_)=>Dispatcher.UIThread.Post(()=>DimensionInput.Focus());
+        editor.TextOutlines=SketchTextOutlines.Of;
+    }
+    private void OnFit(object? sender,RoutedEventArgs e)=>Canvas.Fit();
+    private async void OnImportDxf(object? sender,RoutedEventArgs e)
+    {
+        var files=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple=false,FileTypeFilter=[new FilePickerFileType("DXF / DWG"){Patterns=["*.dxf","*.dwg"]}]
+        });
+        if(files.Count>0&&files[0].TryGetLocalPath() is {} path&&File.Exists(path)){Editor.ImportDxf(path);Canvas.Fit();}
+    }
+    private void OnDrawingChanged(object? sender,EventArgs e)
+    {
+        syncing=true;
+        try
+        {
+            var selected=EntityList.SelectedItems;
+            if(selected is null)return;
+            selected.Clear();foreach(var item in Editor.Entities.Where(x=>Editor.SelectedEntities.Contains(x.Id)))selected.Add(item);
+        }
+        finally{syncing=false;}
+    }
+    private void OnEntitySelection(object? sender,SelectionChangedEventArgs e)
+    {
+        if(syncing||!IsLoaded||EntityList.SelectedItems is not {} selected)return;
+        // Collection rebuild removals must not erase the independent model selection.
+        if(e.AddedItems.Count==0&&(Editor.Tool!="OffsetRegions"||e.RemovedItems.Cast<SketchEntityItem>().Any(item=>!Editor.Entities.Contains(item))))return;
+        var ids=selected.Cast<SketchEntityItem>().Select(x=>x.Id).ToArray();Editor.Select(null);foreach(var id in ids)Editor.SelectedEntities.Add(id);
+    }
+    private async void OnKey(object? sender,KeyEventArgs e)
+    {
+        var focused=FocusManager?.GetFocusedElement() as Control;
+        // An open drop-down and a multi-line box keep their own Esc and Enter.
+        if(e.Key is Key.Escape or Key.Enter&&OwnsKeys(focused))return;
+        // Esc steps back one level: the gesture, then the drawing tool, then the selection. It never discards the
+        // sketch; that is the Cancel button (before 2026-11-26 a second Esc closed the editor and lost the draft).
+        if(e.Key==Key.Escape)
+        {
+            if(!Canvas.CancelGesture())
+            {
+                if(Editor.Tool!="Select")Editor.Tool="Select";
+                else Editor.Select(null);
+            }
+            e.Handled=true;
+        }
+        else if(e.Key==Key.Enter&&Editor.CanEdit)
+        {
+            // The value being typed reaches the editor before the sketch is solved (WPF's boxes had it already).
+            e.Handled=true;DialogKeys.CommitFocused(focused);
+            await Editor.PreviewCommand.ExecuteAsync(null);
+        }
+        else if((e.KeyModifiers&KeyModifiers.Control)!=0&&focused is not TextBox)
+        {if(e.Key==Key.Z){Editor.UndoCommand.Execute(null);e.Handled=true;}if(e.Key==Key.Y){Editor.RedoCommand.Execute(null);e.Handled=true;}}
+        else if(e.Key==Key.Delete&&ReferenceEquals(focused,Canvas)){Editor.DeleteEntitiesCommand.Execute(null);e.Handled=true;}
+    }
+    /// <summary>Whether Esc and Enter belong to the control that has the focus: a multi-line box, or an open drop-down.</summary>
+    internal static bool OwnsKeys(Control? focused)
+    {
+        if(focused is TextBox{AcceptsReturn:true})return true;
+        return focused?.FindLogicalAncestorOfType<ComboBox>(true) is {IsDropDownOpen:true};
+    }
+    private void OnCloseRequested(object? sender,EventArgs e)=>closing.RequestClose();
+}
+
+/// <summary>Opens the sketch editor beside the 3D view (Cadoryx.wpf/Views/SketchEditorWindow.xaml.cs, SketchEditorHost).</summary>
+public sealed class SketchEditorHost : ISketchEditorHost
+{
+    public Task ShowAsync(SketchEditorViewModel editor)=>EditorWindows.ShowAsync(new SketchEditorWindow(editor));
+}

@@ -1,0 +1,64 @@
+<!-- An assembly pattern of instances (Cadoryx.wpf/Views/AssemblyRepetitionEditorWindow.xaml): the instance to repeat, linear, circular or
+     mirrored, how many and how far, and the frame it follows. Changes are previewed by themselves; Enter keeps them, Esc cancels. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        x:Class="Cadoryx.Ava.Views.AssemblyRepetitionEditorWindow"
+        x:DataType="vm:AssemblyRepetitionEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.AssemblyPattern}}"
+        Width="820" Height="780" MinWidth="700" MinHeight="650">
+    <Grid Margin="18" RowDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.AssemblyPatternHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding CanEdit}">
+            <StackPanel>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AssemblyPatternLayout}}" />
+                <ComboBox Name="LayoutPicker" ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AssemblyPatternSource}}" />
+                <ComboBox Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseSource}"
+                          HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                <TextBox Name="NameInput" Text="{Binding ObjectName}" Margin="0,4,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.RepetitionKind}}" />
+                <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Kind}" DisplayMemberBinding="{Binding Label}"
+                          IsEnabled="{Binding CanChangeKind}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,12,10"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap" />
+                        <NumericUpDown Name="CountInput" Value="{Binding Count, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" IsEnabled="{Binding CanSetCount}" Minimum="2" Maximum="256"
+                                       Increment="1" ParsingNumberStyle="Integer" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,10"><TextBlock Text="{Binding StepLabel}" />
+                        <NumericUpDown Name="StepInput" Value="{Binding Step, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" IsEnabled="{Binding CanSetStep}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </UniformGrid>
+                <CheckBox Name="FullCircleInput" Content="{l:Tr {x:Static r:LangKeys.RepetitionFullCircle}}" IsChecked="{Binding FullCircle}" IsVisible="{Binding IsCircular}" Margin="0,0,0,12" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.RepetitionFrame}}" />
+                <ComboBox Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AssemblyPatternFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" ToolTip.Tip="{Binding PickHint}">
+                    <TextBlock Text="{Binding PickLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Name="PickEdgeButton" Content="{l:Tr {x:Static r:LangKeys.PickEdge}}" Command="{Binding PickReferenceCommand}" CommandParameter="Edge" Margin="0,0,8,0" />
+                    <Button Name="PickFaceButton" Content="{l:Tr {x:Static r:LangKeys.PickFace}}" Command="{Binding PickReferenceCommand}" CommandParameter="Face" />
+                </StackPanel>
+                <UniformGrid Columns="3" IsEnabled="{Binding CanSetFrame}">
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="OriginXInput" Value="{Binding OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="OriginYInput" Value="{Binding OriginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)" /><NumericUpDown Name="OriginZInput" Value="{Binding OriginZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="Rx (°)" /><NumericUpDown Name="RotationXInput" Value="{Binding RotationX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="Ry (°)" /><NumericUpDown Name="RotationYInput" Value="{Binding RotationY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                    <StackPanel Margin="0,0,0,10"><TextBlock Text="Rz (°)" /><NumericUpDown Name="RotationZInput" Value="{Binding RotationZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                </UniformGrid>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" />
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Right">
+            <Button Name="DetachButton" Content="{l:Tr {x:Static r:LangKeys.AssemblyPatternDetach}}" Command="{Binding DetachCommand}" Margin="0,0,8,0" />
+            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+        </WrapPanel>
+    </Grid>
+</Window>
