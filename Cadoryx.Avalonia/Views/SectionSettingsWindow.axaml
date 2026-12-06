@@ -1,0 +1,48 @@
+<!-- The section plane options (Cadoryx.wpf/Views/SectionSettingsWindow.xaml). 2026-12-04: one fill for the cut faces of every section plane,
+     set apart from the planes (the user's reference: a cutting plane options dialog). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.SectionSettingsWindow"
+        x:DataType="vm:SectionCapSettingsViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.SectionSettingsTitle}}"
+        Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        AutomationProperties.AutomationId="SectionSettingsWindow">
+    <StackPanel Margin="16">
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionFillGroup}}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <CheckBox Name="FillEnabledCheck" Content="{l:Tr {x:Static r:LangKeys.SectionFillEnabled}}" IsChecked="{Binding FillEnabled}" Margin="0,0,0,8" />
+        <Grid IsEnabled="{Binding FillEnabled}" Margin="0,0,0,16" ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionFillColorLabel}}" VerticalAlignment="Center" Margin="0,0,12,8" />
+            <ColorPicker Grid.Column="1" Name="FillColorPicker" IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,0,0,8" HorizontalAlignment="Left"
+                         Color="{Binding FillColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+            <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.SectionFillAlpha}}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Name="FillAlphaInput" Minimum="0" Maximum="255" Increment="5" FormatString="0"
+                           Value="{Binding Alpha, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </Grid>
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionPatternGroup}}" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <CheckBox Name="PatternEnabledCheck" Content="{l:Tr {x:Static r:LangKeys.SectionPatternEnabled}}" IsChecked="{Binding PatternEnabled}" Margin="0,0,0,8" />
+        <Grid IsEnabled="{Binding PatternEnabled}" Margin="0,0,0,16" ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
+            <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionPatternStyle}}" VerticalAlignment="Center" Margin="0,0,12,8" />
+            <ComboBox Grid.Column="1" Name="PatternStyleCombo" ItemsSource="{Binding PatternChoices}" HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                      SelectedValueBinding="{Binding Value, x:DataType=vm:SectionHatchChoice}" SelectedValue="{Binding Pattern, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SectionHatchChoice">
+                        <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.SectionPatternColor}}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ColorPicker Grid.Row="1" Grid.Column="1" Name="PatternColorPicker" IsAlphaEnabled="False" IsAlphaVisible="False" HorizontalAlignment="Left"
+                         Color="{Binding PatternColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <!-- 2026-12-06: a change applies at once to every section plane; one Close, where OK, Close and Apply were. -->
+            <Button Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" IsCancel="True" IsDefault="True" Click="CloseClicked" MinWidth="80"
+                    AutomationProperties.AutomationId="CloseButton" />
+        </StackPanel>
+    </StackPanel>
+</Window>

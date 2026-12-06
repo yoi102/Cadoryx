@@ -1,6 +1,208 @@
+<!-- The status bar of the main window (Cadoryx.wpf/Views/MainStatusBarView.xaml): the latest message, what the mouse and the keys do in the
+     3D view, the active document's grid, selection level, pointer switches and unit, and the screen toggles. -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:rb="using:Cadoryx.Ava.Views.Ribbon"
              xmlns:vm="using:Cadoryx.ViewModels"
              x:Class="Cadoryx.Ava.Views.MainStatusBarView"
-             x:DataType="vm:MainWindowViewModel">
+             x:DataType="vm:MainWindowViewModel"
+             AutomationProperties.AutomationId="MainStatusBar">
+    <UserControl.Resources>
+        <!-- Small icon toggle: highlighted while on, outlined on hover/focus, like the toggles in other CAD status bars. -->
+        <ControlTheme x:Key="StatusToggle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Border Name="Highlight" CornerRadius="3" Opacity="0" Background="{DynamicResource AccentFillColorDefaultBrush}" />
+                        <Border Name="Chrome" CornerRadius="3" BorderThickness="1" BorderBrush="Transparent" Background="{TemplateBinding Background}">
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#Chrome">
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            </Style>
+            <Style Selector="^:focus-visible /template/ Border#Chrome">
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            </Style>
+            <Style Selector="^:checked /template/ Border#Highlight">
+                <Setter Property="Opacity" Value="0.22" />
+            </Style>
+            <Style Selector="^:checked">
+                <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.4" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <!-- Thin vertical divider between status groups. -->
+        <Style Selector="Rectangle.StatusDivider">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Margin" Value="10,5" />
+            <Setter Property="Fill" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+        </Style>
+        <Style Selector="TextBlock.StatusInfo">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Styles>
+    <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0" Padding="8,0" Height="30">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="120" />
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Latest status message: takes the free width and trims instead of pushing the document controls away. -->
+            <DockPanel VerticalAlignment="Center">
+                <mi:MaterialIcon Kind="InformationOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Opacity="0.75" />
+                <TextBlock Name="StatusMessage" Text="{Binding StatusText}" ToolTip.Tip="{Binding StatusText}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <!-- What the mouse and the keys do in the 3D view now (2026-12-04, as Blender's status bar): the current mode's click first,
+                 then the navigation. One row: the hints that do not fit wrap below the bar's edge and are not shown, the least needed last. -->
+            <ItemsControl Name="InputHints" Grid.Column="1" ItemsSource="{Binding InputHints}" Height="20" Margin="10,0,0,0"
+                          VerticalAlignment="Center" ClipToBounds="True" Focusable="False" IsTabStop="False"
+                          AutomationProperties.AutomationId="InputHints" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.InputHints}}"
+                          ToolTip.Tip="{l:Tr {x:Static r:LangKeys.InputHints}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" ItemHeight="20" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InputHint">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <Border CornerRadius="3" BorderThickness="1" Padding="4,0" VerticalAlignment="Center" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+                                <TextBlock Text="{Binding Keys}" FontSize="11" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding Action}" FontSize="12" Margin="5,0,0,0" Opacity="0.75" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Active document: shown only while a document is open, so no empty fields or dangling separators remain. -->
+            <StackPanel Name="DocumentStatus" Grid.Column="2" Orientation="Horizontal"
+                        IsVisible="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}">
+                <!-- 2026-12-06: the counts of definitions, instances and assets ("2 definitions · 1 instance · 1 unique asset
+                     (0.0 MiB)") stood here all the time and took the room of the key hints; they are the unit's tooltip now. -->
+                <Rectangle Classes="StatusDivider" />
+                <!-- A read-only document (an extension or a rolled-back history) keeps its grid. -->
+                <StackPanel Name="GridControls" Orientation="Horizontal" VerticalAlignment="Center"
+                            IsEnabled="{Binding !ActiveDocument.IsReadOnly, FallbackValue={x:True}}">
+                    <ToggleButton Name="GridVisibleInput" Theme="{StaticResource StatusToggle}"
+                                  ToolTip.Tip="{Binding GridVisibleLabel}"
+                                  IsChecked="{Binding ActiveDocument.GridVisible, Mode=OneWay, FallbackValue={x:False}}"
+                                  Click="GridVisibleClicked">
+                        <mi:MaterialIcon Kind="Grid" Width="16" Height="16" />
+                    </ToggleButton>
+                    <NumericUpDown Name="GridSpacingInput" Width="62" Height="22" MinHeight="22" MinWidth="0"
+                                   Margin="4,0,0,0" Padding="2,0" VerticalContentAlignment="Center"
+                                   ShowButtonSpinner="False" FormatString="0.###"
+                                   Minimum="0.1" Maximum="1000" Increment="1"
+                                   AutomationProperties.Name="{Binding GridSpacingLabel}"
+                                   Value="{Binding ActiveDocument.GridSpacingMm, Mode=OneWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}">
+                        <ToolTip.Tip>
+                            <StackPanel MaxWidth="360">
+                                <TextBlock Text="{Binding GridSpacingLabel}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding GridDisplayHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </ToolTip.Tip>
+                    </NumericUpDown>
+                    <TextBlock Text="mm" Margin="4,0,6,0" Classes="StatusInfo" />
+                    <ToggleButton Name="GridSnapInput" Theme="{StaticResource StatusToggle}"
+                                  ToolTip.Tip="{Binding GridSnapLabel}"
+                                  IsChecked="{Binding ActiveDocument.SnapToGrid, Mode=OneWay, FallbackValue={x:False}}"
+                                  Click="GridSnapClicked">
+                        <mi:MaterialIcon Kind="Magnet" Width="16" Height="16" />
+                    </ToggleButton>
+                </StackPanel>
+                <Rectangle Classes="StatusDivider" />
+                <!-- Selection filter: whole bodies, faces or edges (also in the viewport menu). -->
+                <StackPanel Name="SelectionLevelInputs" Orientation="Horizontal" VerticalAlignment="Center"
+                            IsEnabled="{Binding ActiveDocument.CanChangeSelectionLevel, FallbackValue={x:False}}">
+                    <RadioButton GroupName="SelectionLevel" Theme="{StaticResource StatusToggle}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SelectionEntity}}"
+                                 AutomationProperties.AutomationId="StatusSelectionEntity"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Mode=TwoWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Entity}">
+                        <mi:MaterialIcon Kind="CubeOutline" Width="16" Height="16" />
+                    </RadioButton>
+                    <RadioButton GroupName="SelectionLevel" Theme="{StaticResource StatusToggle}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SelectionFace}}"
+                                 AutomationProperties.AutomationId="StatusSelectionFace"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Mode=TwoWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Face}">
+                        <mi:MaterialIcon Kind="SquareRoundedOutline" Width="16" Height="16" />
+                    </RadioButton>
+                    <RadioButton GroupName="SelectionLevel" Theme="{StaticResource StatusToggle}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SelectionEdge}}"
+                                 AutomationProperties.AutomationId="StatusSelectionEdge"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Mode=TwoWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Edge}">
+                        <mi:MaterialIcon Kind="VectorLine" Width="16" Height="16" />
+                    </RadioButton>
+                </StackPanel>
+                <Rectangle Classes="StatusDivider" />
+                <!-- 2026-12-04: what the mouse does to a body before and after it is picked. The body under the mouse lights up
+                     (this switch was in the 3D view's menu), and a selected body or instance gets the gizmo that moves it. Both
+                     are settings of the application. -->
+                <StackPanel Name="PointerToggles" Orientation="Horizontal" VerticalAlignment="Center">
+                    <rb:CommandToggle Name="HoverHighlightInput" Theme="{StaticResource StatusToggle}"
+                                      ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HighlightWhileHover}}"
+                                      AutomationProperties.AutomationId="StatusHoverHighlight"
+                                      IsChecked="{Binding HoverHighlight, Mode=OneWay}" Command="{Binding ToggleHoverHighlightCommand}">
+                        <mi:MaterialIcon Kind="CursorDefaultOutline" Width="16" Height="16" />
+                    </rb:CommandToggle>
+                    <rb:CommandToggle Name="MoveGizmoInput" Theme="{StaticResource StatusToggle}"
+                                      ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MoveGizmoToggle}}"
+                                      AutomationProperties.AutomationId="StatusMoveGizmo"
+                                      IsChecked="{Binding ShowMoveGizmo, Mode=OneWay}" Command="{Binding ToggleMoveGizmoCommand}">
+                        <mi:MaterialIcon Kind="AxisArrow" Width="16" Height="16" />
+                    </rb:CommandToggle>
+                </StackPanel>
+                <Rectangle Classes="StatusDivider" />
+                <TextBlock Name="DisplayUnitText" Text="{Binding ActiveDocument.DisplayUnitSymbol}" MinWidth="22" TextAlignment="Center" Classes="StatusInfo">
+                    <ToolTip.Tip>
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DocumentDisplayUnit}}" />
+                            <TextBlock Name="ScaleSummaryText" Text="{Binding ActiveDocument.ScaleSummary}" Opacity="0.75" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </ToolTip.Tip>
+                </TextBlock>
+            </StackPanel>
+
+            <!-- 2026-12-05: the 3D view takes the whole window (the ribbon and the panels are put away), the window takes the whole
+                 screen. Here, where they stay in reach when the ribbon is not shown; with or without a document. -->
+            <StackPanel Name="ScreenToggles" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                <rb:CommandToggle Name="ViewMaximizedInput" Theme="{StaticResource StatusToggle}"
+                                  ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MaximizeViewHint}}"
+                                  AutomationProperties.AutomationId="StatusMaximizeView"
+                                  AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.MaximizeView}}"
+                                  IsChecked="{Binding IsViewMaximized, Mode=OneWay}" Command="{Binding ToggleViewMaximizedCommand}">
+                    <mi:MaterialIcon Kind="WindowMaximize" Width="16" Height="16" />
+                </rb:CommandToggle>
+                <rb:CommandToggle Name="FullScreenInput" Theme="{StaticResource StatusToggle}"
+                                  ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FullScreenHint}}"
+                                  AutomationProperties.AutomationId="StatusFullScreen"
+                                  AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.FullScreen}}"
+                                  IsChecked="{Binding IsFullScreen, Mode=OneWay}" Command="{Binding ToggleFullScreenCommand}">
+                    <mi:MaterialIcon Kind="Fullscreen" Width="16" Height="16" />
+                </rb:CommandToggle>
+            </StackPanel>
+        </Grid>
+    </Border>
 </UserControl>
