@@ -3,6 +3,8 @@ using Avalonia.Headless;
 using Cadoryx.Ava;
 
 [assembly: AvaloniaTestApplication(typeof(Cadoryx.Tests.Ava.TestAppBuilder))]
+// One test at a time: the headless platform has one UI thread, and TestUserData sets process-wide variables (the user's folder).
+[assembly: Xunit.CollectionBehavior(DisableTestParallelization=true)]
 
 namespace Cadoryx.Tests.Ava;
 

@@ -72,6 +72,46 @@ public sealed class MainWindowTests
         }
     }
 
+    /// <summary>
+    /// The 3D view on the whole window puts the panels and their strips away and brings them back; a panel moved to another zone keeps its
+    /// button. Both rebuild the dock, which once added the side bars to the new strips while the old ones still held them.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheViewTakesTheWholeWindowAndGivesItBackAndAPanelMovesToAnotherZone()
+    {
+        using var data=new TestUserData();
+        var (services,window,main)=Open();
+        await using(services)
+        {
+            try
+            {
+                main.NewCommand.Execute(null);Dispatcher.UIThread.RunJobs();
+                var open=main.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>().Where(t=>t.IsOpen).Select(t=>t.Id).ToArray();
+                main.ToggleViewMaximizedCommand.Execute(null);Dispatcher.UIThread.RunJobs();
+                Assert.True(main.IsViewMaximized);
+                Assert.DoesNotContain(main.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>(),t=>t.IsOpen);
+                main.ToggleViewMaximizedCommand.Execute(null);Dispatcher.UIThread.RunJobs();
+                Assert.Equal(open,main.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>().Where(t=>t.IsOpen).Select(t=>t.Id).ToArray());
+                var dock=window.GetLogicalDescendants().OfType<ToggleDockHost>().Single();
+                var messages=main.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>().Single(t=>t.Id=="toolbox.messages");
+                dock.MoveTo(messages,AvalonDock.Core.DockZone.RightBottom);Dispatcher.UIThread.RunJobs();
+                Assert.Equal(AvalonDock.Core.DockZone.RightBottom,messages.Zone);
+                Assert.True(messages.IsOpen);
+                Assert.Single(window.GetLogicalDescendants().OfType<ToggleButton>(),b=>AutomationProperties.GetAutomationId(b)=="ToggleDockButton_toolbox.messages");
+            }
+            finally{window.CloseAfterSmoke();}
+        }
+    }
+
+    [Fact]
+    public void AShortcutWithTheKeyBelowEscapeGetsAMenuGesture()
+    {
+        var gesture=ShortcutHint.Gesture("Ctrl+`");
+        Assert.NotNull(gesture);
+        Assert.Equal(Avalonia.Input.Key.OemTilde,gesture!.Key);
+        Assert.Null(ShortcutHint.Gesture(null));
+    }
+
     [Fact]
     public void EveryCommandOfTheShortcutTableHasACommandOfTheMainViewModel()
     {

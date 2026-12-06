@@ -123,6 +123,12 @@ public static class ShortcutHint
     }
     internal static string Format(string tip,string gesture)=>tip+"  ("+gesture+")";
     /// <summary>
+    /// The menu gesture of a shortcut's text ("Ctrl+`"), made from the key table rather than parsed by Avalonia, which does not know every
+    /// key name of the shortcuts (the key below Esc); null when there are no keys.
+    /// </summary>
+    internal static KeyGesture? Gesture(string? text)=>
+        ShortcutText.TryParse(text,out var keys)&&WindowShortcutBindings.TryKey(keys.Key,out var key)?new KeyGesture(key,WindowShortcutBindings.Modifiers(keys)):null;
+    /// <summary>
     /// Writes the keys into what shows them: the tooltip's hint of every button and the gesture of every menu item under
     /// <paramref name="roots"/> whose command is one of the table's. A command without keys shows none. Controls of other commands are left.
     /// </summary>
@@ -142,7 +148,7 @@ public static class ShortcutHint
                     SetGesture(button,bound.Where(b=>b.Shortcut.Command=="SearchCommands").Select(b=>b.Keys.ToString()).FirstOrDefault());
             }
             else if(node is MenuItem item&&Of(item.Command,item.CommandParameter) is {} menuShortcut)
-                item.InputGesture=Keys(menuShortcut) is {} text&&KeyGesture.Parse(text) is var gesture?gesture:null;
+                item.InputGesture=Gesture(Keys(menuShortcut));
             if(node is Control {ContextMenu:{} menu})foreach(var entry in menu.Items.OfType<ILogical>())Walk(entry);
             foreach(var child in node.LogicalChildren)Walk(child);
         }

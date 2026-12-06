@@ -175,6 +175,8 @@ public sealed class ToggleDockHost : UserControl
     private Control Strip(Control[] top,Control bottom,bool left)
     {
         var strip=new DockPanel{Width=ButtonSize+10,Margin=new(2,2,2,2)};
+        // The bars are kept across rebuilds: each leaves the strip it was in before it joins the new one.
+        Detach(bottom);foreach(var part in top)Detach(part);
         DockPanel.SetDock(bottom,Dock.Bottom);strip.Children.Add(bottom);
         if(left)
         {
