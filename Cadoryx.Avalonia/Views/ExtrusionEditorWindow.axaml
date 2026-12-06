@@ -1,0 +1,134 @@
+<!-- The extrusion's options (Cadoryx.wpf/Views/ExtrusionEditorWindow.xaml): profile, operation and target, direction, how each side ends
+     (a distance, a plane, a vertex, a face or a surface) and where it starts. Changes are previewed by themselves; Enter keeps them,
+     Esc cancels. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:e="using:Cadoryx.Ava.Views.EditorsA"
+        x:Class="Cadoryx.Ava.Views.ExtrusionEditorWindow"
+        x:DataType="vm:ExtrusionEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.ExtrusionAdvanced}}"
+        Width="760" Height="850" MinWidth="620" MinHeight="450">
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,10" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Margin="0,0,8,0" />
+                <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Margin="0,0,8,0" />
+                <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" MinWidth="100" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFeatureLabel}}" />
+                <ComboBox Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,12,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                        <TextBox Name="NameInput" Text="{Binding ObjectName}" IsEnabled="{Binding IsNew}" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,0,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.Part}}" />
+                        <ComboBox Name="PartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding IsNew}"
+                                  HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                </UniformGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionProfile}}" />
+                <ComboBox Name="ProfilePicker" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseProfile}"
+                          HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,12,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionOperation}}" />
+                        <ComboBox Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation}" DisplayMemberBinding="{Binding Label}"
+                                  IsEnabled="{Binding IsNew}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,0,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionTargetBody}}" />
+                        <ComboBox Name="TargetPicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseTarget}"
+                                  IsVisible="{Binding IsNew}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding SourceDescription}" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,12,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionDirection}}" />
+                        <ComboBox Name="DirectionPicker" ItemsSource="{Binding Directions}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Side}" DisplayMemberBinding="{Binding Label}"
+                                  HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,0,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionTermination}}" />
+                        <ComboBox Name="TerminationPicker" ItemsSource="{Binding Terminations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Termination}" DisplayMemberBinding="{Binding Label}"
+                                  HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,12,12" IsVisible="{Binding CanSetDistance}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionDistance}}" />
+                        <NumericUpDown Name="DistanceInput" Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,12,12" IsVisible="{Binding CanSetBackward}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionBackward}}" />
+                        <NumericUpDown Name="BackwardInput" Value="{Binding Backward, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
+                    <StackPanel Margin="0,0,12,12" IsVisible="{Binding IsTwoSided}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionBackwardTermination}}" />
+                        <ComboBox Name="BackwardTerminationPicker" ItemsSource="{Binding BackwardTerminations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding BackwardTermination}"
+                                  DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                </UniformGrid>
+                <!-- What the chosen direction and end do not use is not shown (2026-12-06: before, it stood greyed out). -->
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionStartFrame}}" Margin="0,0,0,4" IsVisible="{Binding CanSetStart}" />
+                <UniformGrid Columns="3" IsVisible="{Binding CanSetStart}">
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="StartXInput" Value="{Binding StartX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="StartYInput" Value="{Binding StartY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)" /><NumericUpDown Name="StartZInput" Value="{Binding StartZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="RX (°)" /><NumericUpDown Name="StartRxInput" Value="{Binding StartRx, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                    <StackPanel Margin="0,0,10,10"><TextBlock Text="RY (°)" /><NumericUpDown Name="StartRyInput" Value="{Binding StartRy, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                    <StackPanel Margin="0,0,0,10"><TextBlock Text="RZ (°)" /><NumericUpDown Name="StartRzInput" Value="{Binding StartRz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                </UniformGrid>
+                <StackPanel Name="PlaneLimitFields" IsVisible="{Binding Termination, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Plane}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionLimitFrame}}" />
+                    <ComboBox Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
+                    <UniformGrid Columns="3" IsVisible="{Binding CanSetLimit}">
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="LimitXInput" Value="{Binding LimitX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="LimitYInput" Value="{Binding LimitY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)" /><NumericUpDown Name="LimitZInput" Value="{Binding LimitZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="RX (°)" /><NumericUpDown Name="LimitRxInput" Value="{Binding LimitRx, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="RY (°)" /><NumericUpDown Name="LimitRyInput" Value="{Binding LimitRy, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                        <StackPanel Margin="0,0,0,10"><TextBlock Text="RZ (°)" /><NumericUpDown Name="LimitRzInput" Value="{Binding LimitRz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel Name="VertexLimitFields" IsVisible="{Binding Termination, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Vertex}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionVertexPoint}}" />
+                    <UniformGrid Columns="3" Margin="0,4,0,0">
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="VertexXInput" Value="{Binding LimitX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="VertexYInput" Value="{Binding LimitY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)" /><NumericUpDown Name="VertexZInput" Value="{Binding LimitZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel Name="BackwardVertexFields" IsVisible="{Binding CanSetBackwardVertex}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionBackwardVertexPoint}}" />
+                    <UniformGrid Columns="3" Margin="0,4,0,0">
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="BackwardVertexXInput" Value="{Binding BackwardX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="BackwardVertexYInput" Value="{Binding BackwardY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                        <StackPanel Margin="0,0,0,10"><TextBlock Text="Z (mm)" /><NumericUpDown Name="BackwardVertexZInput" Value="{Binding BackwardZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+                <StackPanel Name="StartReferenceFields" Margin="0,4,0,12" IsVisible="{Binding ShowStartReference}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionStartReference}}" />
+                    <ComboBox Name="StartReferencePicker" ItemsSource="{Binding StartReferences}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding StartReference}"
+                              DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <StackPanel IsVisible="{Binding StartReference, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=FiniteSurface}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFromHint}}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFromSurface}}" />
+                        <ComboBox Name="FromSurfacePicker" ItemsSource="{Binding FromSurfaces}" SelectedItem="{Binding SelectedFromSurface}" DisplayMemberBinding="{Binding Label}"
+                                  HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFromBranch}}" />
+                        <ComboBox Name="FromSurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FromSurfaceBranch}"
+                                  DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Name="FaceLimitFields" IsVisible="{Binding Termination, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=PlanarFace}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFaceHint}}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                    <Button Name="LoadFacesButton" Content="{l:Tr {x:Static r:LangKeys.ExtrusionLoadFaces}}" Command="{Binding LoadFacesCommand}" HorizontalAlignment="Left" />
+                    <ComboBox Name="FacePicker" ItemsSource="{Binding Faces}" SelectedItem="{Binding SelectedFace}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,6,0,12" />
+                </StackPanel>
+                <StackPanel Name="SurfaceLimitFields" IsVisible="{Binding Termination, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=FiniteSurface}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurfaceHint}}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                    <Button Name="LoadSurfacesButton" Content="{l:Tr {x:Static r:LangKeys.ExtrusionLoadFaces}}" Command="{Binding LoadFacesCommand}" HorizontalAlignment="Left" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurfaceSupport}}" Margin="0,8,0,4" />
+                    <ComboBox Name="SupportPicker" IsEnabled="{Binding CanChooseSupport}" ItemsSource="{Binding Supports}" SelectedItem="{Binding SelectedSupport}" DisplayMemberBinding="{Binding Label}"
+                              HorizontalAlignment="Stretch" Margin="0,0,0,12" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurface}}" Margin="0,0,0,4" />
+                    <ComboBox Name="SurfacePicker" ItemsSource="{Binding Surfaces}" SelectedItem="{Binding SelectedSurface}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,12" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurfaceBranch}}" Margin="0,0,0,4" />
+                    <ComboBox Name="SurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SurfaceBranch}"
+                              DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,12" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

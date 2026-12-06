@@ -1,0 +1,48 @@
+<!-- New source curves for the loops of a region offset (Cadoryx.wpf/Views/SketchRegionSourceSelectionWindow.xaml): the sketch as it would
+     be, and for each slot of each loop the curve that takes its place. Enter previews and applies, Esc cancels. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        x:Class="Cadoryx.Ava.Views.SketchRegionSourceSelectionWindow"
+        x:DataType="vm:SketchRegionSourceSelectionViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.RegionReselectSources}}" WindowStartupLocation="CenterOwner"
+        Width="1180" Height="740" MinWidth="940" MinHeight="600">
+    <Grid Margin="14" RowDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.RegionReselectHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,16,520">
+            <c:SketchCanvas Name="Canvas" DataContext="{Binding PreviewEditor}" IsHitTestVisible="False" />
+            <DataGrid Name="SourceRows" Grid.Column="2" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsEnabled="{Binding CanEdit}"
+                      CanUserReorderColumns="False" HeadersVisibility="Column">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.RegionReselectLoopHeader}}" Binding="{Binding LoopLabel}" Width="96" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.RegionReselectSlot}}" Binding="{Binding SlotNumber}" Width="64" IsReadOnly="True" />
+                    <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.RegionReselectSource}}" Width="*" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RegionSourceSlotRow">
+                                <TextBlock Text="{Binding OriginalLabel}" ToolTip.Tip="{Binding OriginalIdentity}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.RegionReselectReplacement}}" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RegionSourceSlotRow">
+                                <ComboBox ItemsSource="{Binding Choices}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding Replacement}"
+                                          ToolTip.Tip="{Binding Replacement.Identity, FallbackValue={x:Null}}" HorizontalAlignment="Stretch" Margin="2" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+        <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" ToolTip.Tip="{Binding Details}" TextWrapping="Wrap" Margin="0,12" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="0,0,8,0" />
+            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Name="ApplyButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyCommand}" Margin="0,0,8,0" />
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,74 @@
+<!-- The document's parameters (Cadoryx.wpf/Views/ParameterEditorWindow.xaml): the table of parameters and the dimensions they drive, the
+     row being edited and the dimension to bind. Changes are previewed by themselves; Enter keeps them, Esc cancels. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        x:Class="Cadoryx.Ava.Views.ParameterEditorWindow"
+        x:DataType="vm:ParameterEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.DocumentParameters}}"
+        Width="1120" Height="790" MinWidth="900" MinHeight="650">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterSyntaxHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <Grid Grid.Row="1" IsEnabled="{Binding CanEdit}" ColumnDefinitions="*,16,370">
+            <Grid RowDefinitions="*,Auto,160,Auto">
+                <DataGrid Name="ParameterList" ItemsSource="{Binding Parameters}" SelectedItem="{Binding SelectedParameter}" AutoGenerateColumns="False"
+                          IsReadOnly="True" SelectionMode="Single" CanUserReorderColumns="False" HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ParameterDimension}}" Binding="{Binding Dimension}" Width="110" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ParameterExpression}}" Binding="{Binding Expression}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ParameterValue}}" Binding="{Binding Value}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.ParameterBindings}}" Margin="0,12,0,6" />
+                <ListBox Name="BindingList" Grid.Row="2" ItemsSource="{Binding Bindings}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding SelectedBinding}" />
+                <Button Name="DetachBindingButton" Grid.Row="3" Content="{l:Tr {x:Static r:LangKeys.ParameterDetach}}" Command="{Binding DetachBindingCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
+            </Grid>
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Button Name="NewParameterButton" Content="{l:Tr {x:Static r:LangKeys.ParameterNew}}" Command="{Binding NewParameterCommand}" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                    <TextBox Name="ParameterNameInput" Text="{Binding ParameterName}" Margin="0,4,0,10" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterDimension}}" />
+                    <ComboBox Name="DimensionPicker" ItemsSource="{Binding Dimensions}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}"
+                              SelectedValue="{Binding Dimension}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                    <CheckBox Name="ReferenceMode" Content="{l:Tr {x:Static r:LangKeys.ParameterReferenceMode}}" IsChecked="{Binding IsReference}" Margin="0,4,0,10" />
+                    <ComboBox Name="ReferencePicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding ReferenceTarget}" ToolTip.Tip="{Binding ReferenceTarget.Label, FallbackValue={x:Null}}"
+                              IsEnabled="{Binding IsReference}" HorizontalAlignment="Stretch" Margin="0,0,0,10">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ParameterTargetChoice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterExpression}}" />
+                    <TextBox Name="ExpressionInput" Text="{Binding Expression}" IsEnabled="{Binding !IsReference}" Margin="0,4,0,10" />
+                    <WrapPanel>
+                        <!-- Not shown since 2026-12-06: the row being typed is applied by itself before the preview. Kept for the diagnostics runners. -->
+                        <Button Name="ApplyParameterButton" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.ParameterApply}}" Command="{Binding ApplyParameterCommand}" Margin="0,0,8,8" />
+                        <Button Name="DeleteParameterButton" Content="{l:Tr {x:Static r:LangKeys.ParameterDelete}}" Command="{Binding DeleteParameterCommand}" Margin="0,0,0,8" />
+                    </WrapPanel>
+                    <Separator Margin="0,12" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterBindTarget}}" TextWrapping="Wrap" />
+                    <ComboBox Name="DrivingPicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding DrivingTarget}" ToolTip.Tip="{Binding DrivingTarget.Label, FallbackValue={x:Null}}"
+                              HorizontalAlignment="Stretch" Margin="0,6,0,10">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ParameterTargetChoice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Name="BindDimensionButton" Content="{l:Tr {x:Static r:LangKeys.ParameterBind}}" Command="{Binding BindDimensionCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <!-- Not shown: says which command hands the form over before the preview is calculated by itself or by Enter (2026-12-06:
+                 before, "Apply this row" had to be clicked first, and the status asked for it). -->
+            <Button Name="ApplyPendingMarker" c:DialogKeys.BeforePreview="True" IsVisible="False" Command="{Binding ApplyPendingCommand}" />
+            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+        </StackPanel>
+    </Grid>
+</Window>
