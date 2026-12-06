@@ -62,21 +62,27 @@
       <Manifests ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
     </ParameterGroup>
     <Task>
+      <!-- The code task compiles against netstandard only (no System.Text.Json): a file entry is a flat object, so a pattern finds it,
+           with the comma that joins it to its neighbour. OCCT's runtime parses the result when it starts. -->
       <Using Namespace="System.IO" />
-      <Using Namespace="System.Text.Json" />
-      <Using Namespace="System.Text.Json.Nodes" />
+      <Using Namespace="System.Text.RegularExpressions" />
       <Code Type="Fragment" Language="cs"><![CDATA[
+        const string Entry = "\\{[^{}]*\"kind\"\\s*:\\s*\"managed\"[^{}]*\\}";
         foreach (var item in Manifests)
         {
             var path = item.ItemSpec;
-            var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-            var files = root["files"]!.AsArray();
-            int removed = 0;
-            for (int i = files.Count - 1; i >= 0; i--)
-                if ((string?)files[i]!["kind"] == "managed") { files.RemoveAt(i); removed++; }
+            var text = File.ReadAllText(path);
+            int removed = Regex.Matches(text, Entry).Count;
             if (removed == 0) continue;
-            root["native_aot"] = "The managed wrapper assemblies of this module are compiled into the NativeAOT executable.";
-            File.WriteAllText(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            text = Regex.Replace(text, ",\\s*" + Entry, "");
+            text = Regex.Replace(text, Entry + "\\s*,", "");
+            text = Regex.Replace(text, Entry, "");
+            if (Regex.IsMatch(text, "\"managed\""))
+            {
+                Log.LogError($"{Path.GetFileName(path)}: a managed entry could not be left out.");
+                continue;
+            }
+            File.WriteAllText(path, text);
             Log.LogMessage(MessageImportance.Normal, $"{Path.GetFileName(path)}: {removed} managed entries left out for NativeAOT.");
         }
       ]]></Code>
