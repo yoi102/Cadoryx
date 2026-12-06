@@ -52,6 +52,13 @@
     <InternalsVisibleTo Include="Cadoryx.Tests.Avalonia" />
   </ItemGroup>
 
+  <!-- Before a body or feature is deleted, Cadoryx.Commands' DocumentReferences walks every field of the document snapshot by reflection to
+       find what still names it. NativeAOT keeps no field metadata it cannot see used, and the walk then finds nothing and lets a referenced
+       body go (the self-check's "delete-referenced" step failed so). The document model's assembly is kept whole, with its metadata. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Cadoryx.Db" />
+  </ItemGroup>
+
   <!-- OCCT.Wrapper's runtime checks every file its deployment manifests list (occt/manifests/*.json) against the package's SHA-256
        before OCCT is used. NativeAOT compiles the wrapper's managed assemblies (kind "managed") into Cadoryx.Avalonia.exe, so they are
        not published as files: the published manifests leave those entries out and keep every native, toolkit, third-party and

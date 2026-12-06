@@ -8,6 +8,7 @@ using Cadoryx.Ava.Controls;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 using Cadoryx.Editor;
 using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions.Assets;
@@ -70,6 +71,24 @@ internal static class SelfCheck
                 return $"{viewport.VisibleBodyCount} body shown, picture {new FileInfo(picture).Length} bytes";
             });
             await Step(report,"main-window",()=>MainWindowAsync(output));
+            // Deleting a body that something still names is refused, and the refusal says what names it. The check walks the document's
+            // fields by reflection (Cadoryx.Commands DocumentReferences): without their metadata it would find nothing and let the body go.
+            await Step(report,"delete-referenced",async ()=>
+            {
+                await using var held=new CadDocumentSession(DocumentSnapshot.Create("References"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+                await held.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Identity),"Block"));
+                var block=held.Snapshot.Features.Values.Single(f=>f.Name=="Block");
+                var face=TopologyReference.Box(held.Snapshot,block.Id,BoxBoundary.ZMax);
+                await held.ExecuteAsync(new EditDocumentCommand("Reference",s=>s with{TopologyReferences=s.TopologyReferences.Add(face.Id,face)}));
+                var before=held.Snapshot;
+                try{await held.ExecuteAsync(new Cadoryx.Commands.History.DeleteBodyCommand(block.OutputBodyId));}
+                catch(CadValidationException refused) when(refused.Message.Contains("TopologyReferences",StringComparison.Ordinal))
+                {
+                    if(!ReferenceEquals(before,held.Snapshot))throw new InvalidOperationException("The refused deletion changed the document.");
+                    return refused.Message;
+                }
+                throw new InvalidOperationException("The referenced body was deleted.");
+            });
         }
         window.Opened+=async (_,_)=>
         {

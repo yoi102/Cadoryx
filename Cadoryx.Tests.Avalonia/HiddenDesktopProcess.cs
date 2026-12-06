@@ -42,6 +42,9 @@ internal static class HiddenDesktopProcess
             if(environment is not null)
             {
                 var variables=Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>().ToDictionary(e=>(string)e.Key,e=>(string?)e.Value??"",StringComparer.OrdinalIgnoreCase);
+                // OCCT's resource variables of this test process (set when a test here used OCCT) point into the test's folder; the program
+                // started sets its own from its deployment and refuses ones that point elsewhere.
+                foreach(var occt in variables.Keys.Where(k=>k.StartsWith("CSF_",StringComparison.OrdinalIgnoreCase)).ToList())variables.Remove(occt);
                 foreach(var (key,value) in environment)variables[key]=value;
                 block=string.Concat(variables.OrderBy(v=>v.Key,StringComparer.OrdinalIgnoreCase).Select(v=>v.Key+"="+v.Value+"\0"))+"\0";
             }

@@ -127,13 +127,22 @@ internal static class DocumentReferences
             var type=value.GetType();
             if(type.IsPrimitive||type.IsEnum||depth>256)return false;
             if(!type.IsValueType&&!visited.Add(value))return false;
+            // A dictionary's keys and values, through the non-generic interface every immutable dictionary has: no reflection on KeyValuePair's
+            // fields, which a NativeAOT build (the Avalonia interface) does not keep.
+            if(value is IDictionary dictionary)
+            {
+                foreach(DictionaryEntry entry in dictionary)if(Visit(entry.Key,depth+1)||Visit(entry.Value,depth+1))return true;
+                return false;
+            }
             if(value is IEnumerable items)
             {
                 if(ElementIsScalar(type))return false;
-                // A default (never initialised) ImmutableArray holds nothing but throws when enumerated.
-                if(type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(ImmutableArray<>)&&
-                    (bool)type.GetProperty(nameof(ImmutableArray<int>.IsDefault))!.GetValue(value)!)return false;
-                foreach(var item in items)if(Visit(item,depth+1))return true;
+                // A default (never initialised) ImmutableArray holds nothing but throws when enumerated (asked without reflecting on its
+                // IsDefault, which a NativeAOT build cannot do on every instantiation).
+                IEnumerator enumerator;
+                try{enumerator=items.GetEnumerator();}
+                catch(Exception error) when(error is InvalidOperationException or NullReferenceException&&IsImmutableArray(type)){return false;}
+                while(enumerator.MoveNext())if(Visit(enumerator.Current,depth+1))return true;
                 return false;
             }
             if(type.Namespace?.StartsWith("Cadoryx",StringComparison.Ordinal)!=true&&
@@ -156,6 +165,8 @@ internal static class DocumentReferences
                 .Where(f=>!typeof(Delegate).IsAssignableFrom(f.FieldType)));
         return all.ToArray();
     }
+
+    private static bool IsImmutableArray(Type type)=>type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(ImmutableArray<>);
 
     private static bool ElementIsScalar(Type type)
     {

@@ -41,7 +41,7 @@ public sealed class PublishedApplicationTests
             using var report=JsonDocument.Parse(File.ReadAllText(reportPath));
             var steps=report.RootElement.GetProperty("Steps").EnumerateArray().Select(s=>(Name:s.GetProperty("Name").GetString(),Passed:s.GetProperty("Passed").GetBoolean(),Detail:s.GetProperty("Detail").GetString())).ToArray();
             Assert.All(steps,s=>Assert.True(s.Passed,$"{s.Name}: {s.Detail}"));
-            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window"],steps.Select(s=>s.Name??"").ToArray());
+            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced"],steps.Select(s=>s.Name??"").ToArray());
             Assert.Equal(0,code);
             // The published application has no JIT: what passed above passed without dynamic code.
             Assert.False(report.RootElement.GetProperty("IsDynamicCodeSupported").GetBoolean());
