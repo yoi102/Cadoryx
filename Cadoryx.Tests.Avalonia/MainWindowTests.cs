@@ -103,6 +103,52 @@ public sealed class MainWindowTests
         }
     }
 
+    /// <summary>
+    /// Closing everything asks about the unsaved documents in the main window's dialog (the shared view model counts a new document as
+    /// unsaved): Cancel keeps them open, "Discard all" closes them. Waiting for that answer is not a hang.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ClosingEverythingAsksAboutTheUnsavedDocumentsAndDiscardingClosesThem()
+    {
+        using var data=new TestUserData();
+        var (services,window,main)=Open();
+        await using(services)
+        {
+            try
+            {
+                main.NewCommand.Execute(null);Dispatcher.UIThread.RunJobs();
+                var document=Assert.Single(main.Documents);
+                Assert.True(document.Session.IsDirty);
+                async Task<Cadoryx.Ava.Views.Dialogs.UnsavedDocumentsDialog> Question()
+                {
+                    for(int i=0;i<200;i++)
+                    {
+                        Dispatcher.UIThread.RunJobs();
+                        if(Cadoryx.Ava.Services.Dialogs.DialogHosts.Root?.CurrentContent is Cadoryx.Ava.Views.Dialogs.UnsavedDocumentsDialog shown)return shown;
+                        await Task.Delay(10);
+                    }
+                    throw new Xunit.Sdk.XunitException("The question about the unsaved documents did not appear.");
+                }
+                async Task<bool> Answer(Task<bool> closing,string button)
+                {
+                    var question=await Question();
+                    Assert.False(closing.IsCompleted);
+                    question.GetLogicalDescendants().OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)==button)
+                        .RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                    for(int i=0;i<200&&!closing.IsCompleted;i++){Dispatcher.UIThread.RunJobs();await Task.Delay(10);}
+                    Assert.True(closing.IsCompleted,"Closing did not finish after the answer.");
+                    return await closing;
+                }
+                Assert.False(await Answer(main.CloseAllAsync(),"UnsavedDocumentsCancel"));
+                Assert.Same(document,Assert.Single(main.Documents));
+                Assert.True(await Answer(main.CloseAllAsync(),"UnsavedDocumentsDiscardAll"));
+                Assert.Empty(main.Documents);
+                Assert.True(main.IsStartPageVisible);
+            }
+            finally{window.CloseAfterSmoke();}
+        }
+    }
+
     /// <summary>Every host of the main view model, required or optional in its constructor, is registered by the group that ports its window.</summary>
     [Fact]
     public void EveryEditorHostOfTheMainViewModelIsRegistered()
