@@ -102,4 +102,18 @@
     </ItemGroup>
     <CadoryxDropManagedOcctManifestFiles Manifests="@(_CadoryxOcctManifest)" />
   </Target>
+  <!-- The interface's texts in Chinese and Japanese are the satellite assemblies of Cadoryx.Lang. Under NativeAOT the ResourceManager cannot
+       load a satellite from disk: the compiler must build it into the executable (its satellite inputs). Its targets take only the satellites of
+       NuGet packages (AssetType resources) and the project's own, not those of referenced projects, so without this the published application
+       stayed in English whatever language was chosen (the self-check's look pictures in Chinese showed it, 2026-12-08). -->
+  <Target Name="CadoryxIlcReferencedSatellites" AfterTargets="_ComputeIlcCompileInputs" BeforeTargets="ComputeIlcCompileInputs"
+          Condition="'$(PublishAot)' == 'true'">
+    <ItemGroup>
+      <_CadoryxReferencedSatellite Include="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.AssetType)' != 'resources' and '%(ResolvedFileToPublish.Extension)' == '.dll' and $([System.String]::Copy('%(ResolvedFileToPublish.Filename)').EndsWith('.resources'))" />
+      <IlcSatelliteAssembly Include="@(_CadoryxReferencedSatellite)" Exclude="@(IlcSatelliteAssembly)" />
+    </ItemGroup>
+    <Error Condition="'@(_CadoryxReferencedSatellite)' == ''" Text="No satellite assemblies of the referenced projects were found for the NativeAOT compiler; the interface would stay in English." />
+    <Message Importance="normal" Text="Satellites for the NativeAOT compiler: @(IlcSatelliteAssembly)" />
+  </Target>
 </Project>
