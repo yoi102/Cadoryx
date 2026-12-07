@@ -147,6 +147,8 @@ public partial class ViewportPane : UserControl
         host.Destroying+=OnHostDestroying;
         host.ShortcutPressed+=OnShortcut;
         host.ContextMenuRequested+=OnContextMenu;
+        // A press in a 3D view while this view's menu is open only closes the menu (WPF's menu holds the mouse).
+        host.IsMenuOpen=IsReviewMenuOpen;host.MenuDismissRequested+=OnMenuDismissRequested;
         host.DoubleClicked+=OnDoubleClicked;host.MiddleDoubleClicked+=OnMiddleDoubleClicked;
         host.RadialStarted+=OnRadialStarted;host.RadialMoved+=OnRadialMoved;
         host.FocusLost+=OnHostFocusLost;
@@ -296,6 +298,7 @@ public partial class ViewportPane : UserControl
             Retire(()=>closing.Destroying-=OnHostDestroying);
             Retire(()=>closing.ShortcutPressed-=OnShortcut);
             Retire(()=>closing.ContextMenuRequested-=OnContextMenu);
+            Retire(()=>{closing.IsMenuOpen=null;closing.MenuDismissRequested-=OnMenuDismissRequested;});
             Retire(()=>closing.DoubleClicked-=OnDoubleClicked);
             Retire(()=>closing.MiddleDoubleClicked-=OnMiddleDoubleClicked);
             Retire(()=>closing.RadialStarted-=OnRadialStarted);
@@ -515,6 +518,10 @@ public partial class ViewportPane : UserControl
     /// </summary>
     internal bool ReviewMenuCreated=>reviewMenu is not null;
     private void CloseReviewMenu(){if(reviewMenu is {} menu)menu.Close();}
+    /// <summary>Whether the view's menu is open; asked by the native view when a button is pressed in a 3D view.</summary>
+    internal bool IsReviewMenuOpen()=>reviewMenu?.IsOpen==true;
+    // The press only closes the menu; the view does not see it (OcctViewportHost.IsMenuOpen).
+    private void OnMenuDismissRequested(object? sender,EventArgs e)=>CloseReviewMenu();
     /// <summary>
     /// "Select other" (2026-12-04): the bodies under the right click, nearest first, each by its name and, in an assembly, its
     /// instance; the one that is selected is checked. Hidden unless bodies lie behind one another there, and while the view picks

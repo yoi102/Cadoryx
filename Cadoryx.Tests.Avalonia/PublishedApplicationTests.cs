@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Cadoryx.Tests.Ava.Viewport;
 using Xunit;
 
 namespace Cadoryx.Tests.Ava;
@@ -6,7 +7,10 @@ namespace Cadoryx.Tests.Ava;
 /// <summary>
 /// The application as it is shipped: Cadoryx.Avalonia.exe in the folder named by CADORYX_AVALONIA_APP (the NativeAOT publish
 /// output), started on a desktop of its own with Mesa's software OpenGL (the native view draws nothing there with the real driver).
-/// Skipped when no application folder is named or Mesa is not on this machine.
+/// Skipped when no application folder is named or Mesa is not on this machine. Since 2026-12-08 the self-check also drives the main
+/// window's 3D view with the mouse's and the keys' window messages (<see cref="PublishedViewportTests"/>) and draws the windows to pictures
+/// in both themes and two languages (<see cref="PublishedLook"/>); the report and the pictures are kept in the test's folder
+/// (published-evidence).
 /// </summary>
 public sealed class PublishedApplicationTests
 {
@@ -33,23 +37,52 @@ public sealed class PublishedApplicationTests
         try
         {
             var step=Path.Combine(AppContext.BaseDirectory,"Fixtures","rotated-colors.step");
-            var code=HiddenDesktopProcess.Run(Path.Combine(folder!,"Cadoryx.Avalonia.exe"),["--self-check",output,step],TimeSpan.FromMinutes(5),
+            var code=HiddenDesktopProcess.Run(Path.Combine(folder!,"Cadoryx.Avalonia.exe"),["--self-check",output,step],TimeSpan.FromMinutes(10),
                 new Dictionary<string,string>{["CADORYX_MESA"]=mesa!,["CADORYX_USER_DATA"]=Path.Combine(output,"user")});
             var reportPath=Path.Combine(output,"self-check.json");
             var crash=Path.Combine(output,"crash.txt");
             Assert.True(File.Exists(reportPath),$"No report was written (exit code {code}).{(File.Exists(crash)?" "+File.ReadAllText(crash):"")}");
             using var report=JsonDocument.Parse(File.ReadAllText(reportPath));
             var steps=report.RootElement.GetProperty("Steps").EnumerateArray().Select(s=>(Name:s.GetProperty("Name").GetString(),Passed:s.GetProperty("Passed").GetBoolean(),Detail:s.GetProperty("Detail").GetString())).ToArray();
+            foreach(var s in steps)TestContext.Current.TestOutputHelper?.WriteLine($"{s.Name}: {(s.Passed?"passed":"failed")}: {s.Detail?.Split('\n')[0]}");
+            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced",..PublishedViewportTests.InputSteps,..PublishedLook.Steps],
+                steps.Select(s=>s.Name??"").ToArray());
+            // The windows' pictures, whatever the other steps say: opaque, their texts and icons drawn, the dialog's card covering, the theme
+            // and the language asked for.
+            if(steps.Where(s=>PublishedLook.Steps.Contains(s.Name)).All(s=>s.Passed))
+                foreach(var line in PublishedLook.Check(Path.Combine(output,"look")))TestContext.Current.TestOutputHelper?.WriteLine(line);
             Assert.All(steps,s=>Assert.True(s.Passed,$"{s.Name}: {s.Detail}"));
-            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced"],steps.Select(s=>s.Name??"").ToArray());
             Assert.Equal(0,code);
             // The published application has no JIT: what passed above passed without dynamic code.
             Assert.False(report.RootElement.GetProperty("IsDynamicCodeSupported").GetBoolean());
             AssertDrawsTheBox(Path.Combine(output,"viewport.bmp"));
             // The main window made from the application's services draws the box of its new document in its 3D view (ViewportPane).
             AssertDrawsTheBox(Path.Combine(output,"main-window.bmp"));
+            PublishedViewportTests.AssertInputPictures(Path.Combine(output,"input"));
         }
-        finally{try{Directory.Delete(output,true);}catch(IOException){}}
+        finally
+        {
+            Keep(output,"published-evidence");
+            try{Directory.Delete(output,true);}catch(IOException){}
+        }
+    }
+    /// <summary>
+    /// Copies the self-check's report and pictures (the input steps' pictures of the view, the look steps' pictures of the windows) into the
+    /// test's folder under <paramref name="name"/>, over those of the run before.
+    /// </summary>
+    internal static void Keep(string output,string name)
+    {
+        var kept=Path.Combine(AppContext.BaseDirectory,name);
+        Directory.CreateDirectory(kept);
+        foreach(var file in new[]{"self-check.json","viewport.bmp","main-window.bmp"})
+            if(File.Exists(Path.Combine(output,file)))File.Copy(Path.Combine(output,file),Path.Combine(kept,file),true);
+        foreach(var part in new[]{"input","look"})
+        {
+            var from=Path.Combine(output,part);
+            if(!Directory.Exists(from))continue;
+            Directory.CreateDirectory(Path.Combine(kept,part));
+            foreach(var file in Directory.GetFiles(from))File.Copy(file,Path.Combine(kept,part,Path.GetFileName(file)),true);
+        }
     }
 
     /// <summary>The box is drawn: the middle of the view is not the background of its corners, and there are shades of it.</summary>
