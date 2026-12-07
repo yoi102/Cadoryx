@@ -12,7 +12,7 @@ namespace Cadoryx.AI.LmStudio;
 /// </summary>
 internal static class LmStudioJson
 {
-    internal static JsonSerializerOptions Nodes {get;}=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>LmStudioJsonContext.Default.Options);
+    internal static JsonSerializerOptions Nodes {get;}=CadJsonMetadata.UseReflection?JsonSerializerOptions.Default:LmStudioJsonContext.Default.Options;
 }
 
 /// <summary>Default settings: a narrowed or expanded tool schema.</summary>

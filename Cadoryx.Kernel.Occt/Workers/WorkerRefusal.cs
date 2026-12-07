@@ -21,7 +21,7 @@ internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Argume
         null or string or bool or sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal=>argument,
         System.Collections.IEnumerable items=>string.Join("; ",items.Cast<object?>()),
         _=>argument.ToString()
-    },Json))]);
+    },Json.TypeInfo<object?>()))]);
     /// <summary>The refusal the host raises for a worker's validation error: with its message when the worker carried one for that very text.</summary>
     internal static CadValidationException Failure(WorkerRefusal? carried,string text)=>
         carried is not null&&carried.Text==text&&carried.Message() is {} message?message.Failure():new CadValidationException(text);
@@ -36,8 +36,8 @@ internal sealed record WorkerRefusal(string Key,string Text,JsonElement[] Argume
         JsonValueKind.String=>value.GetString()!,
         JsonValueKind.True=>true,
         JsonValueKind.False=>false,
-        JsonValueKind.Object=>value.Deserialize<WorkerRefusal>(Json)!.Message()??throw new FormatException(),
-        JsonValueKind.Array=>value.EnumerateArray().Select(item=>item.Deserialize<WorkerRefusal>(Json)!.Message()??throw new FormatException()).ToArray(),
+        JsonValueKind.Object=>value.Deserialize(Json.TypeInfo<WorkerRefusal>())!.Message()??throw new FormatException(),
+        JsonValueKind.Array=>value.EnumerateArray().Select(item=>item.Deserialize(Json.TypeInfo<WorkerRefusal>())!.Message()??throw new FormatException()).ToArray(),
         _=>value.ToString()
     };
 }

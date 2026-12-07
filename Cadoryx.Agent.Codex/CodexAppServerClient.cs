@@ -14,7 +14,9 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     private const string TruncatedContentMarker =
         "\n[content truncated to fit the model context window]";
     internal static JsonSerializerOptions JsonOptions { get; } =
-        CadJsonMetadata.Choose(() => new JsonSerializerOptions(JsonSerializerDefaults.Web), () => CodexJsonContext.Default.Options);
+        CadJsonMetadata.UseReflection
+            ? CadJsonMetadata.Reflection(new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            : CodexJsonContext.Default.Options;
 
     private readonly ICodexAppServerTransportFactory _transportFactory;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
@@ -458,7 +460,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     {
         var transport = _transport ??
                         throw new CadMessage("Ui.CodexNotConnected","Codex app-server is not connected.").On(new InvalidOperationException("Codex app-server is not connected."));
-        var json = JsonSerializer.Serialize(message, JsonOptions);
+        var json = JsonSerializer.Serialize(message, JsonOptions.TypeInfo<object>());
         await _writeGate.WaitAsync(cancellationToken);
         try
         {
@@ -526,7 +528,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         completion.TrySetResult(
             message.TryGetProperty("result", out var result)
                 ? result.Clone()
-                : JsonSerializer.SerializeToElement(new CodexEmptyObject(), JsonOptions));
+                : JsonSerializer.SerializeToElement(new CodexEmptyObject(), JsonOptions.TypeInfo<CodexEmptyObject>()));
     }
 
     private async Task HandleServerRequestAsync(

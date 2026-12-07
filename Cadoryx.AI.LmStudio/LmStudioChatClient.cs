@@ -9,10 +9,12 @@ namespace Cadoryx.AI.LmStudio;
 
 public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
 {
-    internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.Choose(() => new JsonSerializerOptions(JsonSerializerDefaults.Web)
-    {
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-    }, () => LmStudioChatJsonContext.Default.Options);
+    internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.UseReflection
+        ? CadJsonMetadata.Reflection(new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        })
+        : LmStudioChatJsonContext.Default.Options;
 
     public async Task<IReadOnlyList<string>> GetModelsAsync(
         string endpoint,
@@ -62,9 +64,9 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         using var response = await httpClient.PostAsJsonAsync(
             BuildEndpoint(request.Endpoint, "chat/completions"),
             payload,
-            // These options carry the generated contract where only generated metadata may be used; PostAsJsonAsync resolves the body's
-            // type through them, so no reflection-based default options are involved.
-            SerializerOptions,
+            // The body's metadata from these options (the generated contract where only generated metadata may be used), the same that
+            // PostAsJsonAsync with the options would resolve, so no reflection-based default options are involved.
+            SerializerOptions.TypeInfo<ChatCompletionRequestPayload>(),
             cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 

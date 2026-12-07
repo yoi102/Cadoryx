@@ -18,8 +18,9 @@ public sealed class CadRecoveryStore : IRecoveryStore
     private bool disposed;
     public Guid RunId { get; } = Guid.NewGuid();
     private const int MaxRuns = 1000, MaxSessions = 1000, MaxRecords = 100;
-    private static readonly JsonSerializerOptions Json = CadJsonMetadata.Choose(
-        () => new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, MaxDepth = 16 }, () => CadRecoveryJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions Json = CadJsonMetadata.UseReflection
+        ? CadJsonMetadata.Reflection(new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, MaxDepth = 16 })
+        : CadRecoveryJsonContext.Default.Options;
 
     public CadRecoveryStore(string root, IDocumentStorage storage)
     {
@@ -48,7 +49,7 @@ public sealed class CadRecoveryStore : IRecoveryStore
                 long sequence = checked(ReadRecords(directory, new(RunId, sessionId), []).Select(r => r.Sequence).DefaultIfEmpty().Max() + 1);
                 var record = new RecoveryRecord(1, sequence, RunId, sessionId, revision, snapshot.Id, snapshot.StateId,
                     snapshot.Name, originalPath, DateTimeOffset.UtcNow);
-                await WriteDurableAsync(temp, JsonSerializer.SerializeToUtf8Bytes(record, Json), cancellationToken).ConfigureAwait(false);
+                await WriteDurableAsync(temp, JsonSerializer.SerializeToUtf8Bytes(record, Json.TypeInfo<RecoveryRecord>()), cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
                 File.Move(temp, metadata);
                 DeleteFile(Path.Combine(directory, "inactive"));
@@ -191,7 +192,7 @@ public sealed class CadRecoveryStore : IRecoveryStore
                 CheckPath(file);
                 if (!Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out var revision)) continue;
                 if (new FileInfo(file).Length > 65536) throw new CadMessage("IO.RecoveryMetadataExceedsLimit","Recovery metadata exceeds its limit.").Corrupt();
-                var record = JsonSerializer.Deserialize<RecoveryRecord>(File.ReadAllBytes(file), Json) ?? throw new CadMessage("IO.NullRecoveryMetadata","Null recovery metadata.").Corrupt();
+                var record = JsonSerializer.Deserialize<RecoveryRecord>(File.ReadAllBytes(file), Json.TypeInfo<RecoveryRecord>()) ?? throw new CadMessage("IO.NullRecoveryMetadata","Null recovery metadata.").Corrupt();
                 if (record.Version != 1 || record.Sequence <= 0 || record.RunId != key.RunId || record.SessionId != key.SessionId || record.Revision != revision)
                     throw new CadMessage("IO.InvalidRecoveryMetadataIdentityVersion","Invalid recovery metadata identity or version.").Corrupt();
                 CadGuard.Id(record.DocumentId); CadGuard.Id(record.StateId); CadGuard.Name(record.Name);

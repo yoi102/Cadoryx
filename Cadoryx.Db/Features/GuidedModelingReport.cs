@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -84,16 +85,18 @@ public sealed record GuidedModelingReport(int SchemaVersion,string AdapterVersio
     public const int MaximumStages=16384;
     /// <summary>Reflection-based with the JIT, as always; the same settings over <see cref="GuidedModelingJsonContext"/> when only
     /// source-generated metadata may be used (<see cref="CadJsonMetadata"/>). <see cref="RecipeHash"/> hashes the text either one writes.</summary>
-    public static JsonSerializerOptions JsonOptions {get;}=CadJsonMetadata.Choose(CreateJsonOptions,()=>GuidedModelingJsonContext.Default.Options);
+    public static JsonSerializerOptions JsonOptions {get;}=CadJsonMetadata.UseReflection?CreateJsonOptions():GuidedModelingJsonContext.Default.Options;
+    [RequiresUnreferencedCode(CadJsonMetadata.ReflectionOnly)]
+    [RequiresDynamicCode(CadJsonMetadata.ReflectionOnly)]
     private static JsonSerializerOptions CreateJsonOptions()
     {
         var options=new JsonSerializerOptions{PropertyNamingPolicy=JsonNamingPolicy.CamelCase,WriteIndented=true,MaxDepth=128,
             UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow};options.Converters.Add(new JsonStringEnumConverter());
-        options.MakeReadOnly(populateMissingResolver:true);return options;
+        return CadJsonMetadata.Reflection(options);
     }
     public static bool IsHash(string? value)=>value is {Length:64}&&value.All(c=>c is >= '0' and <= '9' or >= 'a' and <= 'f');
     public static string RecipeHash(GeometryRecipe recipe)=>Convert.ToHexStringLower(SHA256.HashData(
-        Encoding.UTF8.GetBytes(JsonSerializer.Serialize(recipe,JsonOptions))));
+        Encoding.UTF8.GetBytes(JsonSerializer.Serialize(recipe,JsonOptions.TypeInfo<GeometryRecipe>()))));
     public void ValidateFor(GeometryAssetRef result)
     {
         if(SchemaVersion!=1||AdapterVersion!=CurrentAdapterVersion||BuiltRecipe is not (SweepRecipe or LoftRecipe)||

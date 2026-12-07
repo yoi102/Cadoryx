@@ -49,15 +49,15 @@ internal static class VaultRecords
 {
     private const string Opening="{\"sha256\":\"",Middle="\",\"body\":";
     // The hash is over these bytes, so the generated metadata must write exactly what the reflection-based one writes.
-    internal static JsonSerializerOptions Json {get;}=CadJsonMetadata.Choose(()=>new JsonSerializerOptions
+    internal static JsonSerializerOptions Json {get;}=CadJsonMetadata.UseReflection?CadJsonMetadata.Reflection(new JsonSerializerOptions
     {
         PropertyNamingPolicy=JsonNamingPolicy.CamelCase,MaxDepth=16,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
         RespectNullableAnnotations=true,RespectRequiredConstructorParameters=true,
         Converters={new JsonStringEnumConverter(null,allowIntegerValues:false)}
-    },()=>PdmJsonContext.Default.Options);
+    }):PdmJsonContext.Default.Options;
     public static (byte[] Bytes,string Hash) Encode<T>(T value)
     {
-        var body=JsonSerializer.SerializeToUtf8Bytes(value,Json);var hash=Convert.ToHexStringLower(SHA256.HashData(body));
+        var body=JsonSerializer.SerializeToUtf8Bytes(value,Json.TypeInfo<T>());var hash=Convert.ToHexStringLower(SHA256.HashData(body));
         return ([..Encoding.ASCII.GetBytes(Opening+hash+Middle),..body,(byte)'}'],hash);
     }
     public static (T Value,string Hash) Decode<T>(byte[] bytes)
@@ -68,7 +68,7 @@ internal static class VaultRecords
         if(head!=Opening+hash+Middle||!VaultText.IsHash(hash))throw new CadMessage("IO.MalformedRecord","Malformed record.").Corrupt();
         var body=bytes.AsSpan(prefix,bytes.Length-prefix-1);
         if(Convert.ToHexStringLower(SHA256.HashData(body))!=hash)throw new CadMessage("IO.RecordSha256Mismatch","Record SHA-256 mismatch.").Corrupt();
-        try{return (JsonSerializer.Deserialize<T>(body,Json)??throw new CadMessage("IO.EmptyRecord","Empty record.").Corrupt(),hash);}
+        try{return (JsonSerializer.Deserialize<T>(body,Json.TypeInfo<T>())??throw new CadMessage("IO.EmptyRecord","Empty record.").Corrupt(),hash);}
         catch(Exception e) when(e is JsonException or NotSupportedException or ArgumentException)
         {throw new CadMessage("IO.UnreadableRecord","Unreadable record: "+e.Message,e.Message).Corrupt(e);}
     }

@@ -76,7 +76,7 @@ public static class CamService
         static CamHeight Level(CamHeight h)=>h.Face is {} f?h with{Face=Bare(f)}:h;
         var bytes=JsonSerializer.SerializeToUtf8Bytes(new CamInputs(Algorithm,setup.Body,setup.Frame,setup.Stock,setup.SafeHeight,setup.RetractHeight,geometry?.AssetId,geometry?.Revision,
             tool is null?null:tool with{Name="-",Number=1},op with{Name="-",IsEnabled=true,Generated=null,Faces=[..op.Faces.Select(Bare)],Top=Level(op.Top),Bottom=Level(op.Bottom)}),
-            EditorJson.Default);
+            EditorJson.Default.TypeInfo<CamInputs>());
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
     /// <summary>What a path is made from, hashed as this text: the names and their order are part of every stored hash.</summary>

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cadoryx.Db;
@@ -23,13 +24,15 @@ public static class CadJson
 {
     /// <summary>The reflection-based options below with the JIT, as always; the same settings over <see cref="CadIoJsonContext"/> when only
     /// source-generated metadata may be used (<see cref="CadJsonMetadata"/>).</summary>
-    public static JsonSerializerOptions Options { get; }=CadJsonMetadata.Choose(Create,()=>CadIoJsonContext.Default.Options);
-    private static JsonSerializerOptions Create()=>new()
+    public static JsonSerializerOptions Options { get; }=CadJsonMetadata.UseReflection?Create():CadIoJsonContext.Default.Options;
+    [RequiresUnreferencedCode(CadJsonMetadata.ReflectionOnly)]
+    [RequiresDynamicCode(CadJsonMetadata.ReflectionOnly)]
+    private static JsonSerializerOptions Create()=>CadJsonMetadata.Reflection(new()
     {
         PropertyNamingPolicy=JsonNamingPolicy.CamelCase,
         WriteIndented=true,MaxDepth=128,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,
         Converters={new JsonStringEnumConverter()}
-    };
+    });
 }
 /// <summary>Explicit, ordered migrations; a missing step never silently treats old bytes as current.</summary>
 public sealed partial class CadSectionMigrationRegistry
@@ -50,6 +53,6 @@ public sealed partial class CadSectionMigrationRegistry
             if(!migrations.TryGetValue((kind,version),out var migrate))throw new CadMessage("IO.MissingMigration",$"Missing {kind} migration from {version}.",kind,version).Unsupported();
             value=migrate(value).Clone();version++;
         }
-        return value.Deserialize<T>(CadJson.Options)??throw new CadMessage("IO.NullSection","Null section.").Corrupt();
+        return value.Deserialize(CadJson.Options.TypeInfo<T>())??throw new CadMessage("IO.NullSection","Null section.").Corrupt();
     }
 }

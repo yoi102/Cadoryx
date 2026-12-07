@@ -367,7 +367,7 @@ public sealed partial class CadSectionMigrationRegistry
         RegisterStep("local-box-edge-recipes",[new("features",4,"messagepack")],[new("features",6,"messagepack")],input=>
             [new(new("features",6,"messagepack"),MessagePackSections.UpgradeLocalFeatures(input["features"].Bytes))]);
     }
-    private static T Json<T>(SectionPayload input)=>JsonSerializer.Deserialize<T>(input.Bytes.Span,CadJson.Options)??throw new CadMessage("IO.NullJSONSection","Null JSON section.").Corrupt();
+    private static T Json<T>(SectionPayload input)=>JsonSerializer.Deserialize<T>(input.Bytes.Span,CadJson.Options.TypeInfo<T>())??throw new CadMessage("IO.NullJSONSection","Null JSON section.").Corrupt();
 
     public void RegisterStep(string name,IEnumerable<SectionFormat> inputs,IEnumerable<SectionFormat> outputs,
         Func<IReadOnlyDictionary<string,SectionPayload>,IReadOnlyList<SectionPayload>> migrate)

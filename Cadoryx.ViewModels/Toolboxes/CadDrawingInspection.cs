@@ -13,7 +13,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 
 internal static partial class CadDrawingAuthoring
 {
-    private static readonly JsonSerializerOptions AuthorOptions=new(CadModelJson.Options){DefaultIgnoreCondition=System.Text.Json.Serialization.JsonIgnoreCondition.Never};
+    private static readonly JsonSerializerOptions AuthorOptions=CadJsonMetadata.ReadOnly(new(CadModelJson.Options){DefaultIgnoreCondition=System.Text.Json.Serialization.JsonIgnoreCondition.Never});
     private static JsonElement WriteAuthor(object value)=>CadAgentJson.SerializeToElement(value,AuthorOptions);
     private static readonly Dictionary<string,Type> AuthorTypes=new()
     {

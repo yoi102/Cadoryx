@@ -6,10 +6,12 @@ namespace Cadoryx.AI.LmStudio;
 
 public sealed class JsonAiAssistantSettingsStore : IAiAssistantSettingsStore
 {
-    internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.Choose(() => new JsonSerializerOptions(JsonSerializerDefaults.Web)
-    {
-        WriteIndented = true
-    }, () => LmStudioSettingsJsonContext.Default.Options);
+    internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.UseReflection
+        ? CadJsonMetadata.Reflection(new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            WriteIndented = true
+        })
+        : LmStudioSettingsJsonContext.Default.Options;
 
     private readonly string _filePath;
 
@@ -33,9 +35,9 @@ public sealed class JsonAiAssistantSettingsStore : IAiAssistantSettingsStore
         {
             if (File.Exists(_filePath))
             {
-                var settings = JsonSerializer.Deserialize<AiAssistantSettings>(
+                var settings = JsonSerializer.Deserialize(
                     File.ReadAllText(_filePath),
-                    SerializerOptions);
+                    SerializerOptions.TypeInfo<AiAssistantSettings>());
                 if (settings is not null)
                 {
                     settings.Normalize();
@@ -66,6 +68,6 @@ public sealed class JsonAiAssistantSettingsStore : IAiAssistantSettingsStore
 
         File.WriteAllText(
             _filePath,
-            JsonSerializer.Serialize(settings, SerializerOptions));
+            JsonSerializer.Serialize(settings, SerializerOptions.TypeInfo<AiAssistantSettings>()));
     }
 }

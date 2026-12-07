@@ -10,7 +10,7 @@ namespace Cadoryx.CommandLine;
 /// </summary>
 internal static class CommandLineJson
 {
-    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>CommandLineJsonContext.Default.Options);
+    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.UseReflection?JsonSerializerOptions.Default:CommandLineJsonContext.Default.Options;
 }
 
 /// <summary>Default settings: the DATUM requests.</summary>

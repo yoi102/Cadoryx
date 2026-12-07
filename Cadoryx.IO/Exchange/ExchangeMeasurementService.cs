@@ -12,8 +12,9 @@ namespace Cadoryx.IO.Exchange;
 /// Re-import differences are report content, not an import success guarantee.</summary>
 public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
 {
-    private static readonly JsonSerializerOptions Json=CadJsonMetadata.Choose(
-        ()=>new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase},()=>CadDeliveryJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.UseReflection
+        ?CadJsonMetadata.Reflection(new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase})
+        :CadDeliveryJsonContext.Default.Options;
     private static string[] Formats(DeliveryOptions options)=>new[]{(options.IncludeStep,"STEP"),(options.IncludeIges,"IGES"),(options.IncludeStl,"STL")}
         .Where(p=>p.Item1).Select(p=>p.Item2).ToArray();
     public async Task<DeliveryResult> WriteAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,DeliveryOptions options,
@@ -52,7 +53,7 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                     kernel.Version,ExchangeMeasuredReport.LocalBasis,options,[..snapshot.ReferencedAssets().Select(a=>a.Sha256).Distinct().Order()],source,measured.ToImmutable(),
                     ["External CAD reader/writer results","Per-face color assignment, transparency and full style semantics","PMI presentation (placement and text) and PMI in other readers",
                      "Complete geometric equivalence or maximum mesh approximation error","Feature history, sketch constraints, drawing sheets and assembly mate transfer"]);
-                await File.WriteAllTextAsync(Path.Combine(work,"report.json"),JsonSerializer.Serialize(report,Json),token);
+                await File.WriteAllTextAsync(Path.Combine(work,"report.json"),JsonSerializer.Serialize(report,Json.TypeInfo<ExchangeMeasuredReport>()),token);
                 Stage("Archive and verify");string archive=Path.Combine(work,"output.zip");
                 using(var zip=ZipFile.Open(archive,ZipArchiveMode.Create))
                     foreach(string entryName in measured.Select(m=>m.Entry).Prepend("report.json"))
@@ -83,7 +84,7 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
         try
         {
             await using var input=entry.Open();
-            report=await JsonSerializer.DeserializeAsync<ExchangeMeasuredReport>(input,Json,token)??throw new CadMessage("IO.EmptyMeasurementReport","Empty measurement report.").Corrupt();
+            report=await JsonSerializer.DeserializeAsync<ExchangeMeasuredReport>(input,Json.TypeInfo<ExchangeMeasuredReport>(),token)??throw new CadMessage("IO.EmptyMeasurementReport","Empty measurement report.").Corrupt();
         }
         catch(JsonException ex){throw new CadMessage("IO.InvalidMeasurementReportJSON","Invalid measurement report JSON.").Corrupt(ex);}
         if(report.SchemaVersion is <1 or >ExchangeMeasuredReport.CurrentSchema||report.Basis!=ExchangeMeasuredReport.LocalBasis||string.IsNullOrWhiteSpace(report.Kernel)||report.Options is null||

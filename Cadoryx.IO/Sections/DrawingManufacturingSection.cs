@@ -26,12 +26,12 @@ public static class DrawingManufacturingSection
             [..s.WeldSymbols.Where(w=>w.Detail is not null).Select(w=>new WeldData(w.Id,w.Detail!))],
             [..s.CentreMarks],[..s.Revisions],s.RevisionTablePositionMm)).ToArray();
         if(rows.Length==0)throw new CadMessage("IO.DrawingManufacturingPartitionRequiresContent","Drawing manufacturing partition requires content.").Corrupt();
-        return JsonSerializer.SerializeToUtf8Bytes(new ManufacturingData(rows),Json);
+        return JsonSerializer.SerializeToUtf8Bytes(new ManufacturingData(rows),Json.TypeInfo<ManufacturingData>());
     }
     public static ImmutableDictionary<Guid,TechnicalDrawingSheet> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,ImmutableDictionary<Guid,TechnicalDrawingSheet> sheets)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedDrawingManufacturingPartition","Unsupported drawing manufacturing partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<ManufacturingData>(bytes.Span,Json);
+        var data=JsonSerializer.Deserialize<ManufacturingData>(bytes.Span,Json.TypeInfo<ManufacturingData>());
         if(data?.Sheets is not {Length:>0} rows||rows.Any(r=>r?.Gaps is null||r.Fits is null||r.Welds is null||r.CentreMarks is null||r.Revisions is null||
             r.Gaps.Any(g=>g?.Gaps is not {Length:>0})||r.Fits.Any(x=>x?.Fit is null)||r.Welds.Any(w=>w?.Detail is null))||rows.Select(r=>r.Sheet).Distinct().Count()!=rows.Length)
             throw new CadMessage("IO.MalformedDrawingManufacturingPartition","Malformed drawing manufacturing partition.").Corrupt();
@@ -59,16 +59,16 @@ public static class DrawingManufacturingSection
         }
         return sheets;
     }
-    private static readonly JsonSerializerOptions Json=new(CadJson.Options){Converters={new PathConverter()}};
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.ReadOnly(new(CadJson.Options){Converters={new PathConverter()}});
     private sealed class PathConverter:JsonConverter<OccurrencePath>
     {
         public override OccurrencePath Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options)
         {
-            var data=JsonSerializer.Deserialize<PathData>(ref reader,CadJson.Options);
+            var data=JsonSerializer.Deserialize<PathData>(ref reader,CadJson.Options.TypeInfo<PathData>());
             return data?.Slots is {Length:>0} slots?new(new DocumentId(data.Document),slots.Select(s=>new ComponentSlotId(s))):throw new CadMessage("IO.MalformedInstancePath","Malformed instance path.").As(t=>new JsonException(t));
         }
         public override void Write(Utf8JsonWriter writer,OccurrencePath value,JsonSerializerOptions options)=>
-            JsonSerializer.Serialize(writer,new PathData(value.DocumentId.Value,[..value.Slots.Select(s=>s.Value)]),CadJson.Options);
+            JsonSerializer.Serialize(writer,new PathData(value.DocumentId.Value,[..value.Slots.Select(s=>s.Value)]),CadJson.Options.TypeInfo<PathData>());
     }
     internal sealed record PathData(Guid Document,Guid[] Slots);
     internal sealed record GapData(Guid View,DrawingViewGap[] Gaps);

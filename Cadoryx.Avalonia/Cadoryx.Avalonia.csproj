@@ -21,6 +21,15 @@
     <SatelliteResourceLanguages>en;zh-CN;ja-JP</SatelliteResourceLanguages>
     <!-- IL2001: TrimmerRoots.xml keeps the fields of every type of Cadoryx.Db, also of static classes that have none. -->
     <NoWarn>$(NoWarn);IL2001</NoWarn>
+    <!-- IL2104 and IL3053 are the one-line summaries the publish gives for a package assembly whose code has trim or AOT analysis
+         warnings; the SDK never summarises the application's own assemblies or its project references (Cadoryx.*), whose warnings are
+         always shown one by one, so these two codes leave every Cadoryx warning visible. The packages that give them and what shows
+         that the paths Cadoryx uses work in the published application (Diagnostics/SelfCheck.cs, run by PublishedApplicationTests):
+         MessagePack (the document sections: "save-and-read"), ACadSharp with CSMath and CSUtilities (ACadSharp is kept whole below;
+         "dwg" writes a drawing as DWG and DXF and reads both back), Avalonia.Controls.DataGrid (row types kept in TrimmerRoots.xml; "datagrid" checks which columns
+         are editable and sorts), AvalonDock.DependencyInjection (the side panels of the main window: "main-window"). A publish with
+         -p:TrimmerSingleWarn=false lists the warnings behind the summaries. -->
+    <NoWarn>$(NoWarn);IL2104;IL3053</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -59,6 +68,14 @@
        body go (the self-check's "delete-referenced" step failed so). TrimmerRoots.xml keeps the fields of the document model (Cadoryx.Db). -->
   <ItemGroup>
     <TrimmerRootDescriptor Include="TrimmerRoots.xml" />
+  </ItemGroup>
+
+  <!-- ACadSharp (the DWG export of the drawing window and the DWG import of the sketch editor, through Cadoryx.Dwg) makes the default
+       table entries of a new drawing (application ids, line types, styles, ...) with Activator.CreateInstance and maps its objects by
+       reflection. NativeAOT keeps none of that unless the whole assembly is kept: the self-check's "dwg" step failed with "No
+       parameterless constructor defined for type 'ACadSharp.Tables.AppId'" before. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="ACadSharp" />
   </ItemGroup>
 
   <!-- OCCT.Wrapper's runtime checks every file its deployment manifests list (occt/manifests/*.json) against the package's SHA-256

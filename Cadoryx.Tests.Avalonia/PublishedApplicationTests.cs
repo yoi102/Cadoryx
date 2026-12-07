@@ -41,13 +41,15 @@ public sealed class PublishedApplicationTests
             using var report=JsonDocument.Parse(File.ReadAllText(reportPath));
             var steps=report.RootElement.GetProperty("Steps").EnumerateArray().Select(s=>(Name:s.GetProperty("Name").GetString(),Passed:s.GetProperty("Passed").GetBoolean(),Detail:s.GetProperty("Detail").GetString())).ToArray();
             Assert.All(steps,s=>Assert.True(s.Passed,$"{s.Name}: {s.Detail}"));
-            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced"],steps.Select(s=>s.Name??"").ToArray());
+            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced","dwg","datagrid"],steps.Select(s=>s.Name??"").ToArray());
             Assert.Equal(0,code);
             // The published application has no JIT: what passed above passed without dynamic code.
             Assert.False(report.RootElement.GetProperty("IsDynamicCodeSupported").GetBoolean());
             AssertDrawsTheBox(Path.Combine(output,"viewport.bmp"));
             // The main window made from the application's services draws the box of its new document in its 3D view (ViewportPane).
             AssertDrawsTheBox(Path.Combine(output,"main-window.bmp"));
+            // The drawing sheet exported through ACadSharp (DWG) and as DXF; the "dwg" step read both back.
+            Assert.All(new[]{"self-check.dwg","self-check.dxf"},name=>Assert.True(new FileInfo(Path.Combine(output,name)) is {Exists:true,Length:>0},name+" was not written."));
         }
         finally{try{Directory.Delete(output,true);}catch(IOException){}}
     }

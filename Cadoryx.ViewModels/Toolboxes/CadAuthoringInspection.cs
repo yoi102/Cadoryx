@@ -8,11 +8,11 @@ namespace Cadoryx.ViewModels.Toolboxes;
 
 internal static class CadAuthoringInspection
 {
-    internal static readonly JsonSerializerOptions JsonOptions = CadJsonMetadata.Choose(() => new(JsonSerializerDefaults.Web)
+    internal static readonly JsonSerializerOptions JsonOptions = CadJsonMetadata.UseReflection ? CadJsonMetadata.Reflection(new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() },
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-    }, () => CadAuthoringJsonContext.Default.Options);
+    }) : CadAuthoringJsonContext.Default.Options;
 
     internal static bool Supports(string area) => area is "parameters" or "parameter_bindings" or
         "parameter_targets" or "datums" or "datum_associations" or "timeline" or "recipes" or "sketch_geometry" or "assembly_patterns";

@@ -16,14 +16,14 @@ public static class StaticStudySectionStorage
         if(snapshot.StaticStudies.IsEmpty)throw new CadMessage("IO.StaticStudyPartitionRequiresStudies","Static study partition requires studies.").Corrupt();
         return JsonSerializer.SerializeToUtf8Bytes(new StaticStudiesData([..snapshot.StaticStudies.Values.OrderBy(s=>s.Id).Select(s=>new StaticStudyData(s.Id,s.Name,s.Body.Value,s.MeshSizeMm,
             [..s.Fixtures.Select(f=>new StudyFixtureData(f.Id,f.X,f.Y,f.Z,Faces(f.Faces)))],
-            [..s.Loads.Select(l=>new StudyLoadData(l.Id,(int)l.Kind,l.Vector.X,l.Vector.Y,l.Vector.Z,l.PressureMPa,Faces(l.Faces)))]))]),CadJson.Options);
+            [..s.Loads.Select(l=>new StudyLoadData(l.Id,(int)l.Kind,l.Vector.X,l.Vector.Y,l.Vector.Z,l.PressureMPa,Faces(l.Faces)))]))]),CadJson.Options.TypeInfo<StaticStudiesData>());
     }
     private static StudyFaceData[] Faces(ImmutableArray<ExactTopologySelection> faces)=>
         [..faces.Select(f=>new StudyFaceData(f.FeatureId.Value,f.Revision.Value,f.Asset.Sha256,f.Fingerprint,f.FullTopologyIndex,f.AdapterVersion))];
     public static ImmutableDictionary<Guid,StaticStudy> Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentId document)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedStaticStudyPartition","Unsupported static study partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<StaticStudiesData>(bytes.Span,CadJson.Options);
+        var data=JsonSerializer.Deserialize<StaticStudiesData>(bytes.Span,CadJson.Options.TypeInfo<StaticStudiesData>());
         if(data?.Studies is not {Length:>0 and <=StaticStudy.MaximumStudies} rows||rows.Any(s=>s?.Name is null||s.Fixtures is null||s.Loads is null||
             s.Fixtures.Any(f=>f?.Faces is null||f.Faces.Any(Bad))||s.Loads.Any(l=>l?.Faces is null||l.Faces.Any(Bad)))||rows.Select(s=>s.Id).Distinct().Count()!=rows.Length)
             throw new CadMessage("IO.MalformedStaticStudyPartition","Malformed static study partition.").Corrupt();

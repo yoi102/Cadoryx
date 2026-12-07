@@ -9,18 +9,18 @@ namespace Cadoryx.Kernel.Occt;
 
 /// <summary>
 /// The JSON options of the kernel that are not the worker files': the reflection-based ones as before, or, where only generated metadata may
-/// be used (<see cref="CadJsonMetadata.SourceGenerationOnly"/>), options of a context below with the same settings.
+/// be used (<see cref="CadJsonMetadata.UseReflection"/> is false), options of a context below with the same settings.
 /// </summary>
 internal static class KernelOcctJson
 {
     /// <summary>What <see cref="JsonSerializer"/> uses without options: the import profile lines and a worker's refusal.</summary>
-    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>KernelOcctJsonContext.Default.Options);
+    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.UseReflection?JsonSerializerOptions.Default:KernelOcctJsonContext.Default.Options;
     /// <summary>
     /// The native options a guided modeling stage records, written as <see cref="GuidedModelingReport.JsonOptions"/> writes them. Their types
     /// belong to the kernel and the native layer, which the report's own context cannot know, so the generated settings are repeated here.
     /// </summary>
-    internal static JsonSerializerOptions GuidedNativeOptions {get;}=CadJsonMetadata.Choose(()=>GuidedModelingReport.JsonOptions,
-        ()=>KernelOcctGuidedJsonContext.Default.Options);
+    internal static JsonSerializerOptions GuidedNativeOptions {get;}=CadJsonMetadata.UseReflection?GuidedModelingReport.JsonOptions:
+        KernelOcctGuidedJsonContext.Default.Options;
 }
 
 /// <summary>Default settings: the import profile and a worker's refusal with every value one of its arguments can be carried as.</summary>

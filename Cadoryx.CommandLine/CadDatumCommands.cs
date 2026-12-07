@@ -19,14 +19,14 @@ public sealed partial class CadCommandLineService
             if(args.Length==1&&args[0].Equals("CONTRACT",StringComparison.OrdinalIgnoreCase))json="{\"action\":\"contract\"}";
             else if(args.Length==1&&args[0].StartsWith('{'))json=args[0];
             else if(args.Length==3&&(args[0].Equals("DELETE",StringComparison.OrdinalIgnoreCase)||args[0].Equals("DETACH",StringComparison.OrdinalIgnoreCase)))
-                json=JsonSerializer.Serialize(new DatumTarget(args[0].ToLowerInvariant(),ExactId(args[1]),ExactId(args[2])),CommandLineJson.Default);
+                json=JsonSerializer.Serialize(new DatumTarget(args[0].ToLowerInvariant(),ExactId(args[1]),ExactId(args[2])),CommandLineJson.Default.TypeInfo<DatumTarget>());
             else if(args.Length==5&&(args[0].Equals("BIND_SKETCH",StringComparison.OrdinalIgnoreCase)||args[0].Equals("UNBIND_SKETCH",StringComparison.OrdinalIgnoreCase)))
                 json=JsonSerializer.Serialize(new DatumSketchBinding(args[0].ToLowerInvariant(),ExactId(args[1]),ExactId(args[2]),ExactId(args[3]),ExactId(args[4])),
-                    CommandLineJson.Default);
+                    CommandLineJson.Default.TypeInfo<DatumSketchBinding>());
             else if(args.Length==4&&(args[0].Equals("BIND_WORKPLANE",StringComparison.OrdinalIgnoreCase)||args[0].Equals("UNBIND_WORKPLANE",StringComparison.OrdinalIgnoreCase)))
-                json=JsonSerializer.Serialize(new DatumWorkplaneBinding(args[0].ToLowerInvariant(),ExactId(args[1]),ExactId(args[2]),args[3]),CommandLineJson.Default);
+                json=JsonSerializer.Serialize(new DatumWorkplaneBinding(args[0].ToLowerInvariant(),ExactId(args[1]),ExactId(args[2]),args[3]),CommandLineJson.Default.TypeInfo<DatumWorkplaneBinding>());
             else if(args.Length>=3&&args[0].Equals("SOURCES",StringComparison.OrdinalIgnoreCase)&&TryPage(args[3..],out var offset,out var limit))
-                json=JsonSerializer.Serialize(new DatumSourcesPage("inspect_sources",ExactId(args[1]),ExactId(args[2]),offset,limit),CommandLineJson.Default);
+                json=JsonSerializer.Serialize(new DatumSourcesPage("inspect_sources",ExactId(args[1]),ExactId(args[2]),offset,limit),CommandLineJson.Default.TypeInfo<DatumSourcesPage>());
             else throw new CadMessage("Commands.InvalidDatumSyntax","Invalid DATUM syntax. Type HELP DATUM. Read DATUMS and DATUM_BINDINGS for exact identities.").On(new ArgumentException("Invalid DATUM syntax. Type HELP DATUM. Read DATUMS and DATUM_BINDINGS for exact identities."));
             return await context!.EditDatumAsync(json,token);
         });

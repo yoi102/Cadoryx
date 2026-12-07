@@ -11,7 +11,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 
 internal static class CadTimelineAuthoring
 {
-    private static readonly JsonSerializerOptions OutputJson = CadJsonMetadata.Choose(() => new(JsonSerializerDefaults.Web), () => CadAgentWebJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions OutputJson = CadJsonMetadata.UseReflection ? CadJsonMetadata.Reflection(new(JsonSerializerDefaults.Web)) : CadAgentWebJsonContext.Default.Options;
     internal static async Task<string> ApplyAsync(CadDocumentViewModel document, DocumentHistoryExpectation expectation,
         CadTimelineEditRequest request, CancellationToken token)
     {

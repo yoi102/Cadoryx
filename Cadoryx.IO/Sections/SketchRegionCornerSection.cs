@@ -12,11 +12,11 @@ public static class SketchRegionCornerSection
     public static SectionFormat Format {get;}=new(Kind,1,"json");
     public static bool Uses(CadSketch sketch)=>sketch.RegionOffsets.Any(g=>g.Sources.Any(l=>l.Any(s=>s.CornerJoin is not null)));
     public static byte[] Encode(IEnumerable<CadSketch> sketches)=>JsonSerializer.SerializeToUtf8Bytes(sketches.OrderBy(s=>s.Id.Value).SelectMany(s=>s.RegionOffsets.SelectMany(g=>
-        g.Sources.SelectMany((l,i)=>l.Select((source,j)=>(source.CornerJoin,j)).Where(c=>c.CornerJoin is not null).Select(c=>new CornerData(s.Id.Value,g.Id,i,c.j,c.CornerJoin!.Value))))).ToArray(),CadJson.Options);
+        g.Sources.SelectMany((l,i)=>l.Select((source,j)=>(source.CornerJoin,j)).Where(c=>c.CornerJoin is not null).Select(c=>new CornerData(s.Id.Value,g.Id,i,c.j,c.CornerJoin!.Value))))).ToArray(),CadJson.Options.TypeInfo<CornerData[]>());
     public static ImmutableDictionary<SketchId,CadSketch> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,ImmutableDictionary<SketchId,CadSketch> sketches)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedRegionCornerPartition","Unsupported region corner partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<CornerData[]>(bytes.Span,CadJson.Options);
+        var data=JsonSerializer.Deserialize<CornerData[]>(bytes.Span,CadJson.Options.TypeInfo<CornerData[]>());
         if(data is not {Length:>0 and <=40960}||data.Any(c=>c is null||!Enum.IsDefined(c.Join)))throw new CadMessage("IO.MalformedRegionCornerPartition","Malformed region corner partition.").Corrupt();
         foreach(var corner in data)
         {

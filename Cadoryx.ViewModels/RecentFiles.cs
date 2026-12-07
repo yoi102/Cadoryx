@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using Cadoryx.Db;
 
 namespace Cadoryx.ViewModels;
@@ -27,7 +26,7 @@ public sealed class RecentFiles
 {
     public const int Limit=10;
     /// <summary>The default options as before; the same settings from generated metadata without dynamic code (NativeAOT).</summary>
-    private static readonly JsonSerializerOptions JsonOptions=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>RecentFilesJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions JsonOptions=CadJsonMetadata.UseReflection?JsonSerializerOptions.Default:RecentFilesJsonContext.Default.Options;
     private string? storePath;
     public ObservableCollection<RecentFile> Items {get;}=[];
 
@@ -37,7 +36,7 @@ public sealed class RecentFiles
         try
         {
             if(!File.Exists(path))return;
-            foreach(var file in JsonSerializer.Deserialize(File.ReadAllText(path),(JsonTypeInfo<string[]>)JsonOptions.GetTypeInfo(typeof(string[])))??[])
+            foreach(var file in JsonSerializer.Deserialize(File.ReadAllText(path),JsonOptions.TypeInfo<string[]>())??[])
                 if(Items.Count<Limit&&IsUsable(file)&&!Contains(file))Items.Add(new(file));
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException){}
@@ -66,7 +65,7 @@ public sealed class RecentFiles
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(storePath)!);
             var temp=storePath+".tmp";
-            File.WriteAllText(temp,JsonSerializer.Serialize(Items.Select(i=>i.Path),(JsonTypeInfo<IEnumerable<string>>)JsonOptions.GetTypeInfo(typeof(IEnumerable<string>))));
+            File.WriteAllText(temp,JsonSerializer.Serialize(Items.Select(i=>i.Path),JsonOptions.TypeInfo<IEnumerable<string>>()));
             File.Move(temp,storePath,true);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){}

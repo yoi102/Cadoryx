@@ -11,7 +11,7 @@ namespace Cadoryx.Agent;
 /// </summary>
 internal static class AgentJson
 {
-    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>AgentJsonContext.Default.Options);
+    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.UseReflection?JsonSerializerOptions.Default:AgentJsonContext.Default.Options;
 }
 
 /// <summary>

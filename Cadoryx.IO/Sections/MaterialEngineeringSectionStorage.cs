@@ -14,12 +14,12 @@ public static class MaterialEngineeringSectionStorage
     {
         var rows=materials.Where(m=>m.Engineering is not null).OrderBy(m=>m.Id.Value).Select(m=>new MaterialEngineeringData(m.Id.Value,m.Engineering!)).ToArray();
         if(rows.Length==0)throw new CadMessage("IO.MaterialEngineeringPartitionRequiresProperties","Material engineering partition requires properties.").Corrupt();
-        return JsonSerializer.SerializeToUtf8Bytes(new MaterialEngineeringTable(rows),CadJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(new MaterialEngineeringTable(rows),CadJson.Options.TypeInfo<MaterialEngineeringTable>());
     }
     public static ImmutableDictionary<MaterialId,CadMaterial> Attach(ReadOnlyMemory<byte> bytes,string encoding,int version,ImmutableDictionary<MaterialId,CadMaterial> materials)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedMaterialEngineeringPartition","Unsupported material engineering partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<MaterialEngineeringTable>(bytes.Span,CadJson.Options);
+        var data=JsonSerializer.Deserialize<MaterialEngineeringTable>(bytes.Span,CadJson.Options.TypeInfo<MaterialEngineeringTable>());
         if(data?.Materials is not {Length:>0} rows||rows.Any(r=>r?.Engineering is null)||rows.Select(r=>r.Material).Distinct().Count()!=rows.Length)
             throw new CadMessage("IO.MalformedMaterialEngineeringPartition","Malformed material engineering partition.").Corrupt();
         foreach(var row in rows)

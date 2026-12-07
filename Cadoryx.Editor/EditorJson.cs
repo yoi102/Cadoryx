@@ -7,11 +7,11 @@ namespace Cadoryx.Editor;
 
 /// <summary>
 /// The options of the editor's JSON that <see cref="JsonSerializer"/> used without options: the default ones as before, or, where only
-/// generated metadata may be used (<see cref="CadJsonMetadata.SourceGenerationOnly"/>), those of <see cref="EditorJsonContext"/>.
+/// generated metadata may be used (<see cref="CadJsonMetadata.UseReflection"/> is false), those of <see cref="EditorJsonContext"/>.
 /// </summary>
 internal static class EditorJson
 {
-    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.Choose(()=>JsonSerializerOptions.Default,()=>EditorJsonContext.Default.Options);
+    internal static JsonSerializerOptions Default {get;}=CadJsonMetadata.UseReflection?JsonSerializerOptions.Default:EditorJsonContext.Default.Options;
 }
 
 /// <summary>Writes an enumeration as its name and refuses integers, as <c>new JsonStringEnumConverter(allowIntegerValues: false)</c> does.</summary>

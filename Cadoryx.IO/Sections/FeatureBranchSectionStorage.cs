@@ -14,12 +14,12 @@ public static class FeatureBranchSectionStorage
     {
         if(snapshot.FeatureBranches.IsEmpty)throw new CadMessage("IO.FeatureBranchPartitionRequiresBranches","Feature branch partition requires branches.").Corrupt();
         return JsonSerializer.SerializeToUtf8Bytes(new FeatureBranchesData([..snapshot.FeatureBranches.Values.OrderBy(b=>b.Id).Select(b=>
-            new FeatureBranchData(b.Id,b.Name,b.Part.Value,b.Upstream.Value,[..b.Features.Select(f=>f.Value)]))]),CadJson.Options);
+            new FeatureBranchData(b.Id,b.Name,b.Part.Value,b.Upstream.Value,[..b.Features.Select(f=>f.Value)]))]),CadJson.Options.TypeInfo<FeatureBranchesData>());
     }
     public static ImmutableDictionary<Guid,FeatureBranch> Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentSnapshot snapshot)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedFeatureBranchPartition","Unsupported feature branch partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<FeatureBranchesData>(bytes.Span,CadJson.Options);
+        var data=JsonSerializer.Deserialize<FeatureBranchesData>(bytes.Span,CadJson.Options.TypeInfo<FeatureBranchesData>());
         if(data?.Branches is not {Length:>0} rows||rows.Any(b=>b?.Features is null||b.Name is null)||rows.Select(b=>b.Id).Distinct().Count()!=rows.Length)
             throw new CadMessage("IO.MalformedFeatureBranchPartition","Malformed feature branch partition.").Corrupt();
         var result=rows.Select(b=>new FeatureBranch(b.Id,b.Name,new(b.Part),new(b.Upstream),[..b.Features.Select(f=>new FeatureId(f))])).ToImmutableDictionary(b=>b.Id);

@@ -22,6 +22,9 @@ internal static class CadModelJson
     private static readonly object MissingFieldsKey=new();
     internal sealed record MissingAuthorFields(Type RootType,Type ObjectType,string ObjectPointer,ImmutableArray<string> Names);
     internal static MissingAuthorFields? MissingFields(Exception error)=>error.Data[MissingFieldsKey] as MissingAuthorFields;
+    /// <summary>The reflection-based options of the JIT (made for <see cref="Options"/> only when <see cref="CadJsonMetadata.UseReflection"/>).</summary>
+    [RequiresUnreferencedCode(CadJsonMetadata.ReflectionOnly)]
+    [RequiresDynamicCode(CadJsonMetadata.ReflectionOnly)]
     internal static JsonSerializerOptions CreateOptions()
     {
         var resolver=new DefaultJsonTypeInfoResolver();
@@ -58,8 +61,9 @@ internal static class CadModelJson
     private static Type? Element(Type type)=>type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(ImmutableArray<>)?type.GetGenericArguments()[0]:null;
     /// <summary>A settable author property: its camel-case name, type, whether the constructor requires it and its nullability.</summary>
     internal readonly record struct AuthorProperty(string Name,Type Type,bool Required,NullabilityState ReadState);
-    private static AuthorProperty[] Properties(Type type)=>CadJsonMetadata.SourceGenerationOnly?GeneratedProperties(type,Options):ReflectedProperties(type);
+    private static AuthorProperty[] Properties(Type type)=>CadJsonMetadata.UseReflection?ReflectedProperties(type):GeneratedProperties(type,Options);
     /// <summary>The author properties as reflection finds them (the JIT): settable, not ignored, required when the widest constructor has no default.</summary>
+    [RequiresUnreferencedCode(CadJsonMetadata.ReflectionOnly)]
     internal static AuthorProperty[] ReflectedProperties(Type type)
     {
         var required=ConstructorRequired(type);
@@ -251,8 +255,9 @@ internal static class CadModelJson
         new JsonStringEnumConverter<SketchCurveExpressionKind>(allowIntegerValues:false),new JsonStringEnumConverter<SketchFreeformKind>(allowIntegerValues:false),
         new JsonStringEnumConverter<SketchPointOrigin>(allowIntegerValues:false)
     ];
-    // After the converter tables the generated options take: static fields are initialized in this order.
-    internal static readonly JsonSerializerOptions Options=CadJsonMetadata.Choose(CreateOptions,CreateGeneratedOptions);
+    // After the converter tables the generated options take: static fields are initialized in this order. Read-only from the start, as
+    // their first use made them before.
+    internal static readonly JsonSerializerOptions Options=CadJsonMetadata.ReadOnly(CadJsonMetadata.UseReflection?CreateOptions():CreateGeneratedOptions());
     internal sealed record MaxLengthSchema(string type,int maxLength);
     internal sealed record UnsignedSchema(string type,long minimum,long maximum);
     internal sealed record BoundedArraySchema(string type,object items,int maxItems);

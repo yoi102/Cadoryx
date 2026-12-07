@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Cadoryx.AI.Contracts;
+using Cadoryx.Db;
 
 namespace Cadoryx.Agent;
 
@@ -115,7 +116,7 @@ internal static class AgentToolResultCompactor
                 // Put read navigation ahead of lengthy topology rows. Neither
                 // query identities nor original rows are rewritten or executed.
                 page["items"] = items[..retained];
-                return JsonSerializer.Serialize(page, AgentJson.Default);
+                return JsonSerializer.Serialize(page, AgentJson.Default.TypeInfo<Dictionary<string, object>>());
             }
             var full = Page(items.Length);
             if (Fits(full)) { compacted = full; return true; }
@@ -127,7 +128,7 @@ internal static class AgentToolResultCompactor
             var maximumPrefix = 0;
             for (var index = 0; index < items.Length - 1; index++)
             {
-                prefixCharacters += JsonSerializer.Serialize(items[index], AgentJson.Default).Length + (index > 0 ? 1 : 0);
+                prefixCharacters += JsonSerializer.Serialize(items[index], AgentJson.Default.TypeInfo<JsonElement>()).Length + (index > 0 ? 1 : 0);
                 if (prefixCharacters > maximumCharacters) break;
                 maximumPrefix = index + 1;
             }

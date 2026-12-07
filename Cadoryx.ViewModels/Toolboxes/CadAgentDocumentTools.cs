@@ -20,7 +20,7 @@ namespace Cadoryx.ViewModels.Toolboxes;
 /// <summary>Small, identity-bound surface for structured CAD agent calls.</summary>
 internal static class CadAgentDocumentTools
 {
-    private static readonly JsonSerializerOptions InspectJsonOptions = CadJsonMetadata.Choose(() => new(JsonSerializerDefaults.Web), () => CadAgentWebJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions InspectJsonOptions = CadJsonMetadata.UseReflection ? CadJsonMetadata.Reflection(new(JsonSerializerDefaults.Web)) : CadAgentWebJsonContext.Default.Options;
 
     public static async Task<string> ExecuteAsync(AiToolCall call, CadDocumentViewModel? document,
         CancellationToken cancellationToken)

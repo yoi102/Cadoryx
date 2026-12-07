@@ -25,7 +25,7 @@ public static class MaterialAppearanceSectionStorage
         var entries = materials.Where(m => m.Appearance is not null).OrderBy(m => m.Id.Value).Select(m =>
         {
             m.Appearance!.Validate();
-            return new PackMaterialAppearanceEntry(m.Id.Value, JsonSerializer.SerializeToUtf8Bytes(m.Appearance, CadJson.Options));
+            return new PackMaterialAppearanceEntry(m.Id.Value, JsonSerializer.SerializeToUtf8Bytes(m.Appearance, CadJson.Options.TypeInfo<CadMaterialAppearance>()));
         }).ToArray();
         if (entries.Length == 0) throw new CadMessage("IO.MaterialAppearancePartitionRequiresActual","Material appearance partition requires actual appearances.").Corrupt();
         return MessagePackSerializer.Serialize(new PackMaterialAppearances(entries), Options);
@@ -42,7 +42,7 @@ public static class MaterialAppearanceSectionStorage
         {
             if (e.Material == Guid.Empty || e.AppearanceJson.Length is < 2 or > 65536)
                 throw new CadMessage("IO.InvalidMaterialAppearanceIdentityLength","Invalid material appearance identity or length.").Corrupt();
-            var value = JsonSerializer.Deserialize<CadMaterialAppearance>(e.AppearanceJson, CadJson.Options)
+            var value = JsonSerializer.Deserialize<CadMaterialAppearance>(e.AppearanceJson, CadJson.Options.TypeInfo<CadMaterialAppearance>())
                 ?? throw new CadMessage("IO.MissingMaterialAppearance","Missing material appearance.").Corrupt();
             value.Validate(); return new MaterialAppearanceEntry(new(e.Material), value);
         }).ToArray();
