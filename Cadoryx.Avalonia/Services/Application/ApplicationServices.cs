@@ -72,8 +72,10 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
         // Threads and async flows that did not run this call take the same culture (2026-11-30 in the WPF interface).
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture=culture;System.Globalization.CultureInfo.DefaultThreadCurrentUICulture=culture;
         Cadoryx.Lang.Strings.Strings.Culture=culture;
-        // The panels refresh their rows right after this call and must read the new language; the texts of the views follow here.
-        if(Dispatcher.UIThread.CheckAccess())Localizer.Refresh();else Dispatcher.UIThread.Post(Localizer.Refresh);
+        // The panels refresh their rows right after this call and must read the new language; the texts of the views and the interface's
+        // font for the language (Themes/UiFonts.cs) follow here.
+        void Refresh(){Themes.UiFonts.Apply(culture);Localizer.Refresh();}
+        if(Dispatcher.UIThread.CheckAccess())Refresh();else Dispatcher.UIThread.Post(Refresh);
     }
 }
 

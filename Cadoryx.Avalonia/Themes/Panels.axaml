@@ -8,6 +8,13 @@
         <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
     </Style>
 
+    <!-- Windows, menus and tooltips take a font named for the interface's language (Themes/UiFonts.cs), so that their text is laid out
+         again in the language's fallback fonts when the language changes. -->
+
+    <Style Selector=":is(TopLevel)">
+        <Setter Property="FontFamily" Value="{DynamicResource CadoryxUiFontFamily}" />
+    </Style>
+
     <!-- A number box's text keeps more of its width (with its narrow up and down buttons, Themes/NumberBoxes.cs); its template gives its
          padding to its text box. -->
     <Style Selector="NumericUpDown">

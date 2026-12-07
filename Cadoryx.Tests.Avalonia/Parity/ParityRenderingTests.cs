@@ -35,10 +35,10 @@ public sealed class ParityRenderingProcessTests
             string report=await output+await errors;
             Assert.True(process.ExitCode==0,report);
             int count=typeof(ParityRenderingTests).GetMethods().Count(m=>m.GetCustomAttributes(typeof(FactAttribute),false).Length>0);
-            // Only the real printer's test may be left out, on a machine without the printer.
-            if(report.Contains(ParityRenderingTests.PdfPrinter+" is not installed.",StringComparison.Ordinal))
-                Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 1",report);
-            else Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 0",report);
+            // Only the real printer's test and the fonts' test may be left out, on a machine without the printer or the fonts.
+            int skipped=(report.Contains(ParityRenderingTests.PdfPrinter+" is not installed.",StringComparison.Ordinal)?1:0)+
+                (report.Contains(ParityRenderingTests.FontsMissing,StringComparison.Ordinal)?1:0);
+            Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: {skipped}",report);
             TestContext.Current.TestOutputHelper?.WriteLine(report);
         }
         finally{if(!process.HasExited)process.Kill(entireProcessTree:true);}
@@ -222,6 +222,50 @@ public sealed class ParityRenderingTests(DrawingRenderingSession skia):IClassFix
             Assert.True(Math.Abs(mm[1].Width-420)<2&&Math.Abs(mm[1].Height-297)<2,$"The second page is {mm[1].Width:0.#} × {mm[1].Height:0.#} mm.");
         }
         finally{try{File.Delete(pdf);}catch(IOException){}}
+    }
+
+    public const string FontsMissing="Segoe UI, Microsoft YaHei UI or Yu Gothic UI is not installed.";
+    /// <summary>The fonts the text of a line was shaped in, each run with its text.</summary>
+    private static List<(string Text,string Font)> Runs(string text,Avalonia.Media.FontFamily family)
+    {
+        var layout=new Avalonia.Media.TextFormatting.TextLayout(text,new Avalonia.Media.Typeface(family),12,Avalonia.Media.Brushes.Black);
+        return [..layout.TextLines.SelectMany(l=>l.TextRuns).OfType<Avalonia.Media.TextFormatting.ShapedTextRun>()
+            .Select(r=>(r.Text.ToString().Trim(),r.GlyphRun.GlyphTypeface.FamilyName)).Where(r=>r.Item1.Length>0)];
+    }
+
+    /// <summary>
+    /// The text is shaped as WPF draws it with the interface's language: the Latin letters in Segoe UI, the Chinese interface's ideographs in
+    /// Microsoft YaHei UI and the Japanese interface's kana and kanji in Yu Gothic UI, the whole line in one font each. Without the language's
+    /// fallback fonts (Themes/UiFonts.cs) the system's fallback put a Chinese line in Meiryo and one ideograph in the traditional Chinese
+    /// Microsoft JhengHei UI (2026-12-08). Changing the language changes the fonts of the text laid out afterwards.
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void ChineseAndJapaneseTextIsShapedInTheFontsOfTheInterfacesLanguage()
+    {
+        var installed=skia.Run(()=>Avalonia.Media.FontManager.Current.SystemFonts.Select(f=>f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
+        Assert.SkipUnless(installed.Contains("Segoe UI")&&installed.Contains("Microsoft YaHei UI")&&installed.Contains("Yu Gothic UI"),FontsMissing);
+        var before=System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            var (chinese,japanese,english)=skia.Run(()=>
+            {
+                var zh=new System.Globalization.CultureInfo("zh-CN");Cadoryx.Ava.Themes.UiFonts.Apply(zh);
+                var a=Runs("使用深色主题 Dark theme",Cadoryx.Ava.Themes.UiFonts.For(zh));
+                var ja=new System.Globalization.CultureInfo("ja-JP");Cadoryx.Ava.Themes.UiFonts.Apply(ja);
+                var b=Runs("ダークテーマを使用 Dark theme",Cadoryx.Ava.Themes.UiFonts.For(ja));
+                Cadoryx.Ava.Themes.UiFonts.Apply(new System.Globalization.CultureInfo("en-US"));
+                return(a,b,Cadoryx.Ava.Themes.UiFonts.Fallbacks.Count);
+            });
+            string Of(List<(string Text,string Font)> runs)=>string.Join(" ",runs.Select(r=>$"[{r.Text}]={r.Font}"));
+            Assert.True(chinese.Where(r=>!r.Text.Contains("Dark")).All(r=>r.Font=="Microsoft YaHei UI"),Of(chinese));
+            Assert.Contains(chinese,r=>r.Text.Contains('题'));
+            Assert.True(chinese.Where(r=>r.Text.Contains("Dark")).Select(r=>r.Font).SequenceEqual(["Segoe UI"]),Of(chinese));
+            Assert.True(japanese.Where(r=>!r.Text.Contains("Dark")).All(r=>r.Font=="Yu Gothic UI"),Of(japanese));
+            Assert.Contains(japanese,r=>r.Text.Contains('を'));
+            Assert.True(japanese.Where(r=>r.Text.Contains("Dark")).Select(r=>r.Font).SequenceEqual(["Segoe UI"]),Of(japanese));
+            Assert.Equal(0,english);
+        }
+        finally{skia.Run(()=>{Cadoryx.Ava.Themes.UiFonts.Apply(before);return 0;});}
     }
 }
 

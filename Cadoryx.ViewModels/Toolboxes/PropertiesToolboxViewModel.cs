@@ -117,7 +117,19 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         if(SelectedMaterialChoice?.Id!=value)SelectedMaterialChoice=MaterialChoices.FirstOrDefault(c=>c.Id is {} id&&id==value);
         QueueApply(TimeSpan.Zero);
     }
-    partial void OnSelectedLayerChanged(LayerId? value)=>QueueApply(TimeSpan.Zero);
+    partial void OnSelectedLayerChanged(LayerId? value)
+    {
+        // A body always has a layer: a list that lost its choice is not an edit. The Avalonia panel's layer list, made again for a new
+        // language, set none for a moment before its layer, and that was applied and refused ("Select a valid layer.", 2026-12-08). The
+        // body's layer comes back, with nothing applied or reported.
+        if(value is null)
+        {
+            if(!refreshing&&HasSelection&&target is {} selection&&document?.Session.Snapshot.Bodies.TryGetValue(selection.BodyId,out var body)==true)
+                SelectedLayer=body.LayerId;
+            return;
+        }
+        QueueApply(TimeSpan.Zero);
+    }
     partial void OnArgbChanged(uint value)=>QueueApply(ColorSettleDelay);
     private void QueueApply(TimeSpan delay)
     {

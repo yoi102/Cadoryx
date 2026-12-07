@@ -171,4 +171,47 @@ public sealed class PropertiesPanelTests
         await PanelSession.Until(()=>!vm.HasPlacementChanges,"the placement to be the instance's");
         Assert.Equal(25,vm.X,6);
     }
+
+    /// <summary>
+    /// Changing the language with a body selected changes nothing in the body and reports nothing: the panel's view is made again for the
+    /// new language, and the old one's layer list, emptied as it went, set the layer to none, which was applied and refused ("Select a valid
+    /// layer." in the status bar after each change, 2026-12-08, the self-check's pictures).
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ChangingTheLanguageWithABodySelectedReportsNothing()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.AddBoxAsync("Block");
+        var properties=session.Main.Properties;
+        session.Document.Selection.Replace([session.Target("Block")]);
+        await PanelSession.Until(()=>properties.ShowsSelection,"the selection's properties");
+        await PanelSession.Settle();
+        var layer=session.Body("Block").LayerId;
+        int steps=session.Document.Session.UndoNames.Count;
+        var cleared=new List<string>();
+        void Watch(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if(e.PropertyName==nameof(properties.SelectedLayer)&&properties.SelectedLayer is null)cleared.Add(Environment.StackTrace);
+        }
+        properties.PropertyChanged+=Watch;
+        var before=session.Main.CurrentCultureLCID;
+        try
+        {
+            foreach(var lcid in new[]{"2052","1041",before.ToString(System.Globalization.CultureInfo.InvariantCulture)})
+            {
+                session.Document.ToolStatus="";
+                try{session.Main.ChangeCultureCommand.Execute(lcid);await PanelSession.Settle();await properties.PendingApply;await PanelSession.Settle();}
+                catch(Exception error){Assert.Fail($"{lcid}: {error}\nThe layer was set to none at:\n"+string.Join("\n----\n",cleared));}
+                Assert.True(session.Document.ToolStatus=="",$"{lcid}: \"{session.Document.ToolStatus}\"; the layer was set to none at:\n"+string.Join("\n----\n",cleared));
+                Assert.Equal(layer,properties.SelectedLayer);
+                Assert.Equal(layer,session.Body("Block").LayerId);
+                Assert.Equal(steps,session.Document.Session.UndoNames.Count);
+            }
+        }
+        finally
+        {
+            properties.PropertyChanged-=Watch;
+            if(session.Main.CurrentCultureLCID!=before)session.Main.ChangeCultureCommand.Execute(before.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
 }

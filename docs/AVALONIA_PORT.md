@@ -21,8 +21,11 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   这相当于 WPF 版“每个视图都有 d:DataContext”的规则，而且绑定路径错误会变成编译错误。
 - 不用反射：不用 `Activator`、`Type.GetType(string)`、`MakeGenericType`、`dynamic`、按名字找属性或命令。需要按名字找命令时写显式表
   （例：`Controls/WindowShortcutBindings.Commands`）。
-- JSON 一律用源生成上下文（`JsonSerializerContext`）。共享项目里的 JSON 通过 `Cadoryx.Db.CadJsonMetadata` 选择：AOT 下只用源生成元数据，
-  JIT 下行为不变；设 `CADORYX_JSON_SOURCE_GENERATION_ONLY=1` 可以让现有 WPF 测试在 JIT 下跑源生成路径。
+- JSON 一律用源生成上下文（`JsonSerializerContext`）。共享项目里的选项写成
+  `CadJsonMetadata.UseReflection ? CadJsonMetadata.Reflection(new JsonSerializerOptions{…}) : 某Context.Default.Options`，读写都走
+  `JsonTypeInfo<T>` 重载（`CadJsonMetadata.TypeInfo<T>(options)`）。`UseReflection` 是特性守卫：AOT 下恒为假，分析器知道反射分支不存在；
+  JIT 下行为不变。设 `CADORYX_JSON_SOURCE_GENERATION_ONLY=1` 可以让现有 WPF 测试在 JIT 下跑源生成路径。
+- 新加的 DataGrid 要把行类型写进 `Cadoryx.Avalonia/TrimmerRoots.xml`：DataGrid 靠反射读行的属性，不保留时 AOT 版的列全变只读、表头不能排序。
 - P/Invoke 优先 `LibraryImport`；回调用 `UnmanagedCallersOnly`。
 
 ## XAML 对照
@@ -44,7 +47,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | `RelativeSource AncestorType` 取上层 DataContext | `{Binding $parent[ItemsControl].((vm:T)DataContext).X}` |
 | `ToolTip="..."` | `ToolTip.Tip="..."` |
 | `AutomationProperties.AutomationId` | 原样保留同样的 Id（测试按 Id 找控件） |
-| 打印（PrintDialog） | Avalonia 没有打印接口：先导出 PDF，再交给 Windows 的打印（见各视图说明） |
+| 打印（PrintDialog） | Avalonia 没有打印接口：系统打印对话框 + GDI（`Controls/Win32Printing.cs`） |
+| `InputGestureText="Alt+←"` | `InputGesture` 留给命令搜索，显示的文字用 `sh:MenuGesture.Text="Alt+←"`（`Controls/Shell/MenuGesture.cs`） |
 
 ## 登记
 
@@ -59,39 +63,98 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 每个移植的视图在 `Cadoryx.Tests.Avalonia` 里有无头测试（`[AvaloniaFact]`）：用真实视图模型构造视图、显示在窗口里，检查关键控件和
   WPF 版 `Cadoryx.Tests.UI`、`Cadoryx.Tests.Window`、`Cadoryx.Tests.Unit` 里对同一视图测过的行为。
 - 发布版测试 `PublishedApplicationTests` 和 `Viewport/PublishedViewportTests`：`CADORYX_AVALONIA_APP` 指向 NativeAOT 发布目录时，
-  在隐藏桌面上用 Mesa 软件 OpenGL 启动 `Cadoryx.Avalonia.exe --self-check`，六步：建方块、存盘读回、导入工作进程读 STEP、原生视口
-  画出方块、用真实服务组装主窗口并在文档的 3D 视图窗格画出方块、删除仍被引用的实体被拒绝。截图逐像素检查。
-- 3D 视图（原生 OCCT 子窗口）在无头平台上不创建；它的行为由发布版自检覆盖，视口里的真实点选没有自动化测试。
+  在隐藏桌面上用 Mesa 软件 OpenGL 启动 `Cadoryx.Avalonia.exe --self-check`（`Diagnostics/SelfCheck*.cs`、`TitleBarCheck.cs`）：
+  - 建方块、存盘读回、导入工作进程读 STEP、原生视口画出方块、用真实服务组装主窗口并在 3D 视图窗格画出方块、删除仍被引用的实体被拒绝；
+  - `dwg`：工程图经 ACadSharp 写 DWG、写 DXF 再读回；`datagrid`：参数表的可编辑列和按列排序；
+  - `title-bar`：Windows 对标题栏各点的命中（空白处与标题是标题栏，命令是内容，系统按钮不是标题栏）、双击最大化与还原、全屏铺满显示器；
+  - `input-*`：向主窗口 3D 视图的原生窗口发鼠标和键盘消息：点选、点空处清除、右拖旋转、中拖平移、滚轮缩放、双击编辑、右键菜单、
+    菜单打开时按键只关菜单、F 适配、H/Alt+H、Delete（被引用时拒绝）、G 键盘移动；
+  - `look-*`：主窗口、设置对话框、草图编辑器、工程图窗口按明暗两种主题、中英两种语言（另加浅色日文）画成 PNG，逐像素检查（不透明、
+    文字和图标画出、对话框卡片盖住底下、主题与语言对），并核对中日文字实际排版用的字体。截图和 `look.json`（文字被截的地方、字体）
+    留在测试输出的 `published-evidence` 下；
+  - `mcp`：启动发布目录里的 `Cadoryx.Mcp.exe`（NativeAOT），经它向主窗口的 MCP 服务（自检专用管道，不碰用户自己的，HTTP 关闭）发
+    initialize、tools/list、cad_status；服务未开时与停掉后都回错误，关闭输入后桥接程序正常退出。
+- 3D 视图（原生 OCCT 子窗口）在无头平台上不创建；它的行为由发布版自检覆盖。
+- 要 Skia 真正画出像素或排版的测试（工程图画布、打印条带、应力图、经 Microsoft Print to PDF 的真实驱动打印、中日文实际用到的字体）
+  在单独的测试进程里跑（`DrawingRenderingProcessTests`、`ParityRenderingProcessTests` 启动它们）；没装该打印机或这些字体的机器上那一项跳过。
+  无头测试只能核对字体属性，不能核对排版实际取的字体（2026-12-08 字体链在无头测试里对、在发布版里不对）。
+- 发布目录里要有的文件（`Cadoryx.Mcp.exe` 且无 `Cadoryx.Mcp.dll`、`LICENSE`、`licenses/`）由 `PublishedApplicationTests` 检查；
+  `Parity/ThirdPartyNoticesTests` 核对 Avalonia 的第三方声明与它的锁文件一致。
 - 测试一次跑一个（程序集级关闭并行）：无头平台只有一个 UI 线程，`TestUserData` 改的是进程级环境变量。
 - 发布：`dotnet publish Cadoryx.Avalonia/Cadoryx.Avalonia.csproj -c Release -r win-x64 -o <G 盘目录>`。发布带运行时还原，会给被引用项目的
   `packages.lock.json` 临时加上 win-x64 段，这些不入库（与 WPF 和 Debug 构建一致），发布后用 `git restore` 还原。
 
 ## NativeAOT 下的共享层处理
 
-- JSON：各共享项目都有源生成上下文，由 `CadJsonMetadata.Choose` 在 AOT 下选用；JIT 下仍是原来的反射选项。等价测试保证两种写法逐字节相同
-  （`Cadoryx.Tests.Unit/Storage/JsonSourceGenerationEquivalenceTests.cs`、`Agents/ViewModelJsonEquivalenceTests.cs`、`Json/`）。
+- JSON：各共享项目都有源生成上下文，AOT 下只用它们（`CadJsonMetadata.UseReflection` 为假）；JIT 下仍是原来的反射选项，只是在创建处
+  就设为只读（`MakeReadOnly(populateMissingResolver:true)`，与第一次使用时一样，写出的文字不变）。等价测试保证两种写法逐字节相同，
+  也与改成 `JsonTypeInfo` 重载之前（`a26b12e1`）写出的相同（`Cadoryx.Tests.Unit/Storage/JsonSourceGenerationEquivalenceTests.cs`、
+  `Agents/ViewModelJsonEquivalenceTests.cs`、`Json/`，含 `JsonMetadataEquivalenceTests.cs`）。
 - 删除前的引用检查（`Cadoryx.Commands` 的 `DocumentReferences`）靠反射遍历文档快照的字段：字典改走 `IDictionary`，默认的
   `ImmutableArray` 用枚举异常判断（JIT 结果不变）；文档模型 `Cadoryx.Db` 的字段元数据由 `Cadoryx.Avalonia/TrimmerRoots.xml` 保留。
   不保留时，AOT 版会把仍被引用的实体删掉（自检 delete-referenced 曾失败）。
 - MessagePipe：依赖注入在 AOT 下造不出它的开放泛型消息代理，共享视图模型也不用主题消息，Avalonia 版不引用 MessagePipe，主题服务改发普通事件。
-- 发布仍有约 220 条裁剪/AOT 分析警告，主要是共享项目里仍走“选项”重载的 JSON 调用（选项里已是源生成元数据，运行时不受影响）以及第三方包。
-- exe 约 127 MB（含全部视图和 OCCT 托管封装编译结果）；OCCT 原生库另在发布目录。
+- 裁剪/AOT 分析警告：Cadoryx 自己的代码 0 条。第三方包的一行汇总（IL2104/IL3053）在各自用到的路径被自检证明之后才关掉：
+  MessagePack（save-and-read）、ACadSharp 及 CSMath/CSUtilities（dwg；ACadSharp 整个保留，`TrimmerRootAssembly`，否则写 DWG 时找不到
+  无参构造函数）、Avalonia.Controls.DataGrid（datagrid；行类型在 `TrimmerRoots.xml`）、AvalonDock.DependencyInjection（main-window）。
+  `-p:TrimmerSingleWarn=false` 能列出汇总后面的明细。
+- 界面文字：中文和日文是 `Cadoryx.Lang` 的卫星程序集。NativeAOT 下资源管理器不能从磁盘加载卫星程序集，必须编进 exe；编译器的目标只收
+  NuGet 包的卫星，不收被引用项目的，所以项目里的 `CadoryxIlcReferencedSatellites` 目标把它们交给编译器（2026-12-08 之前发布版切到中文
+  仍是英文，是 look 截图发现的）。
+- MCP 桥接：WPF 用项目引用把 `Cadoryx.Mcp.exe` 带到程序旁边；NativeAOT 下项目引用会把它编进主 exe，所以 `CadoryxPublishMcpBridge`
+  目标在发布后把 `Cadoryx.Mcp` 单独以 NativeAOT 发布到同一目录（设置页给出的注册命令指向它）。它唯一一处反射序列化改用源生成的
+  `McpBridgeJson`（默认选项下写出的文字相同），项目开了 `IsAotCompatible`。共享视图模型的 `StartMcpService` 可传管道名，只给自检用，
+  WPF 照旧用默认名。
+- exe 的大小见“进度”；OCCT 原生库另在发布目录。
 
 ## 已知差异
 
-- 面板停靠：WPF 用 AvalonDock 拖动面板换区；Avalonia 版用侧栏按钮的右键菜单“移到……/隐藏”，模型相同（`IDockLayoutService`）。
-  布局文件不同：WPF 是 `toolbox-layout-2.json`，Avalonia 是 `avalonia-toolbox-layout.json`。
-- 标题栏：WPF 的 MetroWindow 把“文件”菜单、置顶、主题、语言放在标题栏里；Avalonia 版放在系统标题栏下的一行。
+2026-12-08 补齐了停靠拖动、标题栏、菜单快捷键文字、菜单占住鼠标、逐页纸张打印、应力图渐变、草图字距、最近颜色、暗色配色、发布版的
+中日文界面（卫星程序集）、按语言的字体、随程序发布的 MCP 桥接程序和许可证/第三方声明。还剩的差异：
+
+- 面板停靠：侧栏按钮或面板标题拖到六个区之一（`ToggleDockHost`），右键菜单“移到……/隐藏”也保留。六个区都在侧栏和面板上，文档区
+  不是放置区（WPF 相同）；但拖过 3D 视图时，跟随指针的面板名被原生子窗口挡住（WPF 的覆盖层是单独的窗口）。区名跟界面语言（WPF 的
+  AvalonDock 只有英文）。布局文件不同：WPF 是 `toolbox-layout-2.json`，
+  Avalonia 是 `avalonia-toolbox-layout.json`。
+- 标题栏：窗口自己画 30 px 的标题栏（`ExtendClientAreaToDecorationsHint`），左边图标、GitHub、文件菜单，中间标题，右边置顶、主题、语言，
+  再右是系统按钮（给它们留了固定的 140 px）。全屏时 Avalonia 可能在顶边弹出带关闭按钮的条，WPF 全屏没有标题栏。
 - OCCT 封装的部署清单：NativeAOT 把托管封装编进 exe，发布后步骤只从发布目录的清单里去掉 `kind: managed` 条目，原生文件照常校验 SHA256。
-- 打印：没有 Avalonia 打印接口，走系统打印对话框 + GDI（`Controls/Win32Printing.cs`）。工程图一个打印任务只用一种纸张，方向不同的
-  图纸转 90°；单页位图上限约 4800 万像素，超大图纸高分辨率时降分辨率。
-- 菜单：视口右键菜单在点击处打开，不像 WPF 那样占住鼠标；导航开始时自行关闭。菜单快捷键文字用键名（Alt+Left、Delete、NumPad9）。
-- 静力分析结果图用软件投影，每个三角形一种颜色（WPF 是平滑渐变）；草图文字轮廓由 SkiaSharp 生成，没有字距调整。
-- 纹理导入只收 PNG 和 JPEG（与 WPF 相同），用 SkiaSharp 解码。颜色选择器没有“最近使用的颜色”。
-- 主题：Fluent 的明暗加强调色代替 Material Design 调色板；Avalonia 12 的 Fluent 缺的几个 WinUI 画刷名在 `App.axaml` 里补上。
+- 打印：系统打印对话框 + GDI（`Controls/Win32Printing.cs`）。每张图纸用自己的纸张和方向（每页前用对话框返回的设置的副本 `ResetDC`），
+  按条带以打印机全分辨率输出；“缺纸”提问与 WPF 相同。经真实驱动只试过 Microsoft Print to PDF（测试：A4 竖、A3 横两张图纸出成两页、
+  各用自己的纸），没在实体打印机上试过；选了“缩放到纸张”时每张都用对话框的纸，只按图纸转方向。
+- 静力分析结果图：软件光栅化，逐顶点颜色插值加深度测试；边缘 2×2 超采样（拖动时 1 个），颜色取自 1024 级的色表，与 WPF 的 3D 渲染
+  在像素上不完全相同。
+- 草图文字：HarfBuzz 排版（含字距）后由 SkiaSharp 取字形轮廓，不是 WPF 的文字排版；只核对过 Arial 的 AV、VA、HH。
+- 最近颜色：会话内一张表，所有取色器共用（最新在前、最多十个）；在取色器旁边一行色块，不在下拉里面；没有“最近颜色”标题
+  （WPF 的 MahApps 标题是英文，也没翻译）。设置里四个取色器颜色一变就记，其他的在下拉关闭时记，与 WPF 各处的设定相同。
+- 主题：Fluent 加强调色代替 Material Design 调色板。暗色的窗口、对话框、功能区、状态栏（#323232）、停靠背景（#252729）、面板卡片
+  （#1C1E21，边 #141517）取自 WPF 版的截图；浅色没有 WPF 截图可比，保持 Fluent 的白和 #F3F3F3。Fluent 的字比 MahApps 的大，
+  个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按 MahApps 改成 22 px 宽。
+- 字体：WPF 按元素的 `Language`（界面语言，`InterfaceLanguage.cs`）取中日文字体；Avalonia 的文字没有语言，缺字时交给系统回退，
+  中文一行曾排成 Meiryo 夹一个繁体 JhengHei UI 的字，日文曾用中文字体。FontFamily 里写的逗号字体链在 Avalonia 12 不参与回退。现在
+  应用的 `FontManagerOptions.FontFallbacks` 是随界面语言变的表（`Themes/UiFonts.cs`：中文 Microsoft YaHei UI → Microsoft YaHei → SimSun，
+  日文 Yu Gothic UI → Meiryo UI → Meiryo → MS UI Gothic，英文为空即照旧），拉丁字母仍是 Segoe UI；顶层窗口的字体名也随语言变，好让
+  已开的窗口换语言后重新排版。Skia 排版测试和发布版截图都核对实际用到的字体。日文界面里只有简体才有的字（如“题”）仍由系统回退取字。
+  字形排版仍是 HarfBuzz，与 WPF 的 DirectWrite 在像素上不同。
+- 纹理导入只收 PNG 和 JPEG（与 WPF 相同），用 SkiaSharp 解码。
 - 新文档在共享视图模型里算“未保存”，所以关闭全部时会先问（WPF 相同）。
 
 ## 进度
+
+2026-12-08：补齐“已知差异”开头列出的各项，并用 NativeAOT 发布版逐项核对。证据在 `.local/evidence/avalonia-parity-20261208`（不入库）。
+
+- Avalonia：Debug 编译 0 警告；NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 129,630,720 字节，`Cadoryx.Mcp.exe` 2,757,120 字节）；
+  `Cadoryx.Tests.Avalonia` 162 个全过（含发布版自检：标题栏、原生视口输入、中英日截图、MCP；Skia 进程里的打印、真实驱动打印和字体测试）。
+- 发布版截图找出并修好两处：中日文字体（见“已知差异”的字体条）；选中实体时切换界面语言，状态栏误报“请选择有效图层”。
+  后者是 Avalonia 的停靠区为新语言重建属性面板时，图层下拉框先置空再选回图层；共享的 `PropertiesToolboxViewModel`
+  现在把置空当作不是编辑，换回实体的图层，不应用也不报告（WPF 共用这个视图模型，行为相同；集成测试原有的“置空后文档不变、
+  面板回到实体的图层”照旧成立）。
+- WPF 回归（提交 `fe6769a8` 上，改共享视图模型之前）：四个测试项目 Debug 与 `Cadoryx.wpf` Release 编译通过；单元 1386 全过；
+  `CADORYX_JSON_SOURCE_GENERATION_ONLY=1` 下单元也是 1386 全过（12-07 那个失败已修）；UI 490 全过；窗口 168 全过；集成分 8 批
+  第一次就全过，共 7511 通过、9 跳过（需外部程序的 CalculiX、FreeCAD、DWG 对比和显式的性能、原生压力测试）、0 失败。
+- 改共享视图模型之后又跑了：单元 1386、UI 490、窗口 168 全过；集成里用到属性面板和切换语言的 58 个全过。其余集成批次在这个改动后没有重跑。
+- 仍没做或没验证的：实体打印机上打印；浅色主题与 WPF 的对比（没有 WPF 浅色截图）；高于 96 dpi 的缩放；3D 视图、菜单和提示框
+  不在截图里。
 
 2026-12-07：WPF 全部视图已移植（主窗口、功能区、状态栏、停靠面板及其内部视图、3D 视图窗格与径向菜单、全部编辑器窗口、对话框与设置、
 工程图窗口、交付与库）。证据在 `.local/evidence/avalonia-port-20261206`（不入库）。

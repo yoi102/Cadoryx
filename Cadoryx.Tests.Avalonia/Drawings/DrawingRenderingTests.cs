@@ -8,11 +8,11 @@ using Xunit;
 
 namespace Cadoryx.Tests.Ava.Drawings;
 
-/// <summary>A headless application drawn by Skia (and shaped by HarfBuzz), as the published application draws.</summary>
+/// <summary>A headless application drawn by Skia (and shaped by HarfBuzz) with the application's fallback fonts, as the published application draws.</summary>
 public static class SkiaHeadlessApp
 {
     public static AppBuilder BuildAvaloniaApp()=>AppBuilder.Configure<Application>().UseSkia().UseHarfBuzz()
-        .UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=false});
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=false}).With(Cadoryx.Ava.Themes.UiFonts.Options());
 }
 
 /// <summary>A headless session of its own on Skia, for the tests of one class.</summary>

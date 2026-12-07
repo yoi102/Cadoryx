@@ -157,11 +157,13 @@ internal sealed class LookSession : IAsyncDisposable
             if(picture.ZeroSized.Count>0)throw new InvalidOperationException($"{file}: laid out with no size: "+string.Join("; ",picture.ZeroSized));
             if(picture.Areas.Count==0||picture.Areas.Any(a=>a.Rect.Width<=0||a.Rect.Height<=0))
                 throw new InvalidOperationException($"{file}: a part has no size: "+string.Join(", ",picture.Areas.Where(a=>a.Rect.Width<=0||a.Rect.Height<=0).Select(a=>a.Name)));
-            made.Add($"{file} {picture.Width}x{picture.Height} ({picture.Areas.Count} parts, {picture.Areas.Sum(a=>a.Texts.Count)} texts, {picture.Icons.Count} icons)");
+            CheckFonts(file,variant.Language,picture);
+            made.Add($"{file} {picture.Width}x{picture.Height} ({picture.Areas.Count} parts, {picture.Areas.Sum(a=>a.Texts.Count)} texts, {picture.Icons.Count} icons"+
+                (picture.Fonts.Count>0?$", CJK in {string.Join("/",picture.Fonts)}":"")+")");
         }
         return string.Join("; ",made);
     }
-    /// <summary>Draws <paramref name="target"/> as it is now to <paramref name="file"/>.</summary>
+    /// <summary>Draws <paramref name="target"/> as it is now to <paramref name="file"/>, with the fonts of its Chinese and Japanese characters.</summary>
     private LookPicture Draw(Window target,string file)
     {
         var size=target.ClientSize;
@@ -171,7 +173,50 @@ internal sealed class LookSession : IAsyncDisposable
             bitmap.Render(target);
             bitmap.Save(Path.Combine(folder,file),PngBitmapEncoderOptions.Default);
         }
-        return new LookPicture{Window=target.GetType().Name,Width=pixels.Width,Height=pixels.Height};
+        var (fonts,texts)=FontsOf(target);
+        return new LookPicture{Window=target.GetType().Name,Width=pixels.Width,Height=pixels.Height,Fonts=fonts,FontTexts=texts};
+    }
+    private static bool IsCjk(char c)=>c is >= '぀' and <= 'ヿ' or >= '一' and <= '鿿';
+    /// <summary>
+    /// The font families the shown texts' Chinese and Japanese characters were laid out in, and a few texts of each. A weight of a family
+    /// ("Yu Gothic UI Semibold") counts as its family.
+    /// </summary>
+    private static (List<string> Fonts,List<string> Texts) FontsOf(Visual root)
+    {
+        var texts=new SortedDictionary<string,List<string>>(StringComparer.Ordinal);
+        foreach(var text in root.GetSelfAndVisualDescendants().OfType<TextBlock>())
+        {
+            if(string.IsNullOrEmpty(text.Text)||!text.IsEffectivelyVisible||!text.Text.Any(IsCjk))continue;
+            foreach(var line in text.TextLayout.TextLines)
+                foreach(var run in line.TextRuns.OfType<Avalonia.Media.TextFormatting.ShapedTextRun>())
+                    if(run.Text.Span.IndexOfAnyInRange('぀','ヿ')>=0||run.Text.Span.IndexOfAnyInRange('一','鿿')>=0)
+                    {
+                        var typeface=run.GlyphRun.GlyphTypeface;
+                        string family=string.IsNullOrEmpty(typeface.TypographicFamilyName)?typeface.FamilyName:typeface.TypographicFamilyName;
+                        if(!texts.TryGetValue(family,out var list))texts[family]=list=[];
+                        string sample=run.Text.ToString().Trim();
+                        if(sample.Length>24)sample=sample[..24]+"…";
+                        if(list.Count<3&&!list.Contains(sample))list.Add(sample);
+                    }
+        }
+        return([..texts.Keys],[..texts.SelectMany(t=>t.Value.Select(s=>$"{t.Key}: {s}"))]);
+    }
+    /// <summary>
+    /// The Chinese interface's characters are in a Chinese font and the Japanese one's in a Japanese font, as WPF takes them by the elements'
+    /// language (Themes/UiFonts.cs), when such a font is installed; the English interface has none of them.
+    /// </summary>
+    private static void CheckFonts(string file,string language,LookPicture picture)
+    {
+        if(language is not ("zh" or "ja"))return;
+        string[] wanted=language=="ja"?Themes.UiFonts.Japanese:Themes.UiFonts.Chinese,other=language=="ja"?Themes.UiFonts.Chinese:Themes.UiFonts.Japanese;
+        var installed=Avalonia.Media.FontManager.Current.SystemFonts.Select(f=>f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if(!wanted.Any(installed.Contains))return;
+        static bool In(string font,string[] names)=>names.Any(n=>font.Equals(n,StringComparison.OrdinalIgnoreCase)||font.StartsWith(n+" ",StringComparison.OrdinalIgnoreCase));
+        var fonts=picture.Fonts;
+        if(fonts.Count==0||!fonts.All(f=>In(f,wanted)))
+            throw new InvalidOperationException($"{file}: the {(language=="ja"?"Japanese":"Chinese")} characters are in {string.Join(", ",fonts)}, not in {string.Join(" or ",wanted.Where(installed.Contains))}"+
+                (fonts.Any(f=>In(f,other))?" (the other language's font)":"")+"; "+
+                string.Join("; ",picture.FontTexts.Where(t=>!In(t[..t.IndexOf(": ",StringComparison.Ordinal)],wanted)))+".");
     }
 
     // ---- The windows ----
@@ -395,6 +440,10 @@ internal sealed class LookPicture
     public List<string> ZeroSized {get;set;}=[];
     /// <summary>Texts shown only in part (told, not refused).</summary>
     public List<string> Cut {get;set;}=[];
+    /// <summary>The fonts the window's Chinese and Japanese characters were laid out in (their glyph runs' font families).</summary>
+    public List<string> Fonts {get;set;}=[];
+    /// <summary>For each of <see cref="Fonts"/>, a few of the texts laid out in it ("font: text").</summary>
+    public List<string> FontTexts {get;set;}=[];
 }
 internal sealed class LookArea
 {

@@ -70,4 +70,31 @@ public sealed class ThemeLookTests
         }
         finally{window.Close();}
     }
+
+    /// <summary>
+    /// Windows and menus take the font of the interface's language, as WPF's composite font does: in Japanese the kana and kanji come from a
+    /// Japanese font, not from the Chinese one Avalonia's fallback found (the published application's Japanese pictures, 2026-12-08).
+    /// </summary>
+    [AvaloniaFact]
+    public void TheWindowsTakeTheFontOfTheInterfacesLanguage()
+    {
+        var culture=System.Globalization.CultureInfo.CurrentUICulture;
+        var window=new Window{Width=300,Height=120,Content=new TextBlock{Text="ダークテーマを使用"}};
+        window.Show();Ui.Settle(window);
+        try
+        {
+            Cadoryx.Ava.Themes.UiFonts.Apply(new System.Globalization.CultureInfo("ja-JP"));Ui.Settle(window);
+            Assert.Equal(["Segoe UI","Yu Gothic UI","Meiryo UI","Meiryo","MS UI Gothic"],window.FontFamily.FamilyNames.ToArray());
+            Assert.Equal(window.FontFamily,((TextBlock)window.Content!).FontFamily);
+            // The font manager's fallbacks decide the font of the characters Segoe UI lacks (shaped with Skia in ParityRenderingTests).
+            Assert.Equal(["Yu Gothic UI","Meiryo UI","Meiryo","MS UI Gothic"],Cadoryx.Ava.Themes.UiFonts.Fallbacks.Select(f=>f.FontFamily.Name).ToArray());
+            Cadoryx.Ava.Themes.UiFonts.Apply(new System.Globalization.CultureInfo("zh-CN"));Ui.Settle(window);
+            Assert.Equal(["Segoe UI","Microsoft YaHei UI","Microsoft YaHei","SimSun"],window.FontFamily.FamilyNames.ToArray());
+            Assert.Equal(["Microsoft YaHei UI","Microsoft YaHei","SimSun"],Cadoryx.Ava.Themes.UiFonts.Fallbacks.Select(f=>f.FontFamily.Name).ToArray());
+            Cadoryx.Ava.Themes.UiFonts.Apply(new System.Globalization.CultureInfo("en-US"));Ui.Settle(window);
+            Assert.Equal(FontFamily.Default,window.FontFamily);
+            Assert.Empty(Cadoryx.Ava.Themes.UiFonts.Fallbacks);
+        }
+        finally{Cadoryx.Ava.Themes.UiFonts.Apply(culture);window.Close();}
+    }
 }

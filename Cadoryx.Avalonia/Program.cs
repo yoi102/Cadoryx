@@ -29,9 +29,12 @@ internal static partial class Program
         }
     }
 
-    /// <summary>Also used by the visual designer. The headless tests configure the application with their own platform.</summary>
+    /// <summary>
+    /// Also used by the visual designer. The headless tests configure the application with their own platform. The fonts tried for the
+    /// Chinese and Japanese characters follow the interface's language (Themes/UiFonts.cs).
+    /// </summary>
     public static AppBuilder BuildAvaloniaApp()=>
-        AppBuilder.Configure<App>().UseWin32().UseSkia().UseHarfBuzz().LogToTrace();
+        AppBuilder.Configure<App>().UseWin32().UseSkia().UseHarfBuzz().With(Themes.UiFonts.Options()).LogToTrace();
 
     /// <summary>
     /// The software OpenGL of the window tests (Mesa's llvmpipe), for a run on a desktop of its own where the graphics driver draws

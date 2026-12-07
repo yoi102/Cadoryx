@@ -18,7 +18,11 @@ public partial class App : Application
     private ServiceProvider? services;
     internal IServiceProvider? Services=>services;
 
-    public override void Initialize(){AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();}
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();
+        Themes.UiFonts.Apply(System.Globalization.CultureInfo.CurrentUICulture);
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
