@@ -46,14 +46,14 @@
                                     <ColorPicker Name="PrimaryColorPicker" DockPanel.Dock="Left" Color="{Binding PrimaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
                                                  IsAlphaEnabled="False" IsAlphaVisible="False" Width="220" HorizontalAlignment="Left"
                                                  AutomationProperties.AutomationId="PrimaryColor" />
-                                    <pk:RecentColorRow Picker="{Binding #PrimaryColorPicker}" Margin="8,0,0,0" />
+                                    <pk:RecentColorRow Picker="{Binding #PrimaryColorPicker}" Trigger="ColorChanged" Margin="8,0,0,0" />
                                 </DockPanel>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SecondaryColor}}" Opacity="0.75" />
                                 <DockPanel Margin="0,4,0,14">
                                     <ColorPicker Name="SecondaryColorPicker" DockPanel.Dock="Left" Color="{Binding SecondaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
                                                  IsAlphaEnabled="False" IsAlphaVisible="False" Width="220" HorizontalAlignment="Left"
                                                  AutomationProperties.AutomationId="SecondaryColor" />
-                                    <pk:RecentColorRow Picker="{Binding #SecondaryColorPicker}" Margin="8,0,0,0" />
+                                    <pk:RecentColorRow Picker="{Binding #SecondaryColorPicker}" Trigger="ColorChanged" Margin="8,0,0,0" />
                                 </DockPanel>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.NotificationPosition}}" Opacity="0.75" />
                                 <ComboBox ItemsSource="{Binding NotificationAnchorOptions}" SelectedItem="{Binding SelectedNotificationAnchor}"

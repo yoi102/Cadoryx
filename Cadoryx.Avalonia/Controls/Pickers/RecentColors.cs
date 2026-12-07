@@ -35,16 +35,28 @@ public static class RecentColors
     }
 }
 
+/// <summary>When a picker's colour goes into the recent colours (MahApps' AddToRecentColorsTrigger).</summary>
+public enum RecentColorTrigger
+{
+    /// <summary>When the picker's drop-down closes (MahApps' default, ColorPickerDropDownClosed).</summary>
+    DropDownClosed,
+    /// <summary>Whenever the picker's colour changes, the colour it shows first included (SelectedColorChanged: the WPF settings' pickers).</summary>
+    ColorChanged,
+}
+
 /// <summary>
 /// A row of the recent colours beside a <see cref="ColorPicker"/> (Avalonia's picker has none; MahApps' shows them in its drop-down). The
-/// picker's colour is added when its drop-down closes; a click on a colour gives it to the picker. The row is empty and hidden until a
-/// colour has been chosen in this session; each colour's tip is its hexadecimal value.
+/// picker's colour is added when its drop-down closes, or whenever it changes (<see cref="Trigger"/>); a click on a colour gives it to the
+/// picker. The row is empty and hidden until a colour has been added in this session; each colour's tip is its hexadecimal value.
 /// </summary>
 public sealed class RecentColorRow : WrapPanel
 {
     public static readonly StyledProperty<ColorPicker?> PickerProperty=AvaloniaProperty.Register<RecentColorRow,ColorPicker?>(nameof(Picker));
     /// <summary>The picker the row belongs to.</summary>
     public ColorPicker? Picker{get=>GetValue(PickerProperty);set=>SetValue(PickerProperty,value);}
+    public static readonly StyledProperty<RecentColorTrigger> TriggerProperty=AvaloniaProperty.Register<RecentColorRow,RecentColorTrigger>(nameof(Trigger));
+    /// <summary>When the picker's colour is added: as the WPF picker beside which the row stands has it.</summary>
+    public RecentColorTrigger Trigger{get=>GetValue(TriggerProperty);set=>SetValue(TriggerProperty,value);}
     private FlyoutBase? flyout;
     private bool attached;
 
@@ -63,7 +75,7 @@ public sealed class RecentColorRow : WrapPanel
         base.OnAttachedToVisualTree(e);
         if(!attached){RecentColors.Items.CollectionChanged+=OnRecentChanged;attached=true;}
         Refresh();
-        if(Picker is {} picker)HookDropDown(picker);
+        if(Picker is {} picker){HookDropDown(picker);AddShown(picker);}
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -74,11 +86,21 @@ public sealed class RecentColorRow : WrapPanel
 
     private void Hook(ColorPicker? old,ColorPicker? picker)
     {
-        if(old is not null)old.TemplateApplied-=OnTemplateApplied;
+        if(old is not null){old.TemplateApplied-=OnTemplateApplied;old.ColorChanged-=OnColorChanged;}
         SetFlyout(null);
         if(picker is null)return;
-        picker.TemplateApplied+=OnTemplateApplied;
+        picker.TemplateApplied+=OnTemplateApplied;picker.ColorChanged+=OnColorChanged;
         HookDropDown(picker);
+        AddShown(picker);
+    }
+    /// <summary>The colour a picker shows when its row meets it, which MahApps' SelectedColorChanged adds as the binding gives it.</summary>
+    private void AddShown(ColorPicker picker)
+    {
+        if(Trigger==RecentColorTrigger.ColorChanged&&attached)RecentColors.Add(picker.Color);
+    }
+    private void OnColorChanged(object? sender,ColorChangedEventArgs e)
+    {
+        if(Trigger==RecentColorTrigger.ColorChanged&&attached)RecentColors.Add(e.NewColor);
     }
     private void OnTemplateApplied(object? sender,TemplateAppliedEventArgs e)
     {
@@ -95,7 +117,7 @@ public sealed class RecentColorRow : WrapPanel
     }
     private void OnDropDownClosed(object? sender,EventArgs e)
     {
-        if(Picker is {} picker)RecentColors.Add(picker.Color);
+        if(Trigger==RecentColorTrigger.DropDownClosed&&Picker is {} picker)RecentColors.Add(picker.Color);
     }
 
     private void OnRecentChanged(object? sender,NotifyCollectionChangedEventArgs e)=>Refresh();

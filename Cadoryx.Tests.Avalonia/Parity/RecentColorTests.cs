@@ -150,11 +150,20 @@ public sealed class RecentColorTests
         try
         {
             var primary=Ui.ById<ColorPicker>(view,"PrimaryColor");var secondary=Ui.ById<ColorPicker>(view,"SecondaryColor");
-            Choose(primary,Blue);
+            // The WPF settings' pickers add on every change (AddToRecentColorsTrigger SelectedColorChanged): the colours they show are
+            // offered from the start, and a colour set in a picker is added without its drop-down.
+            Assert.All(Ui.Logical<RecentColorRow>(view),r=>Assert.Equal(RecentColorTrigger.ColorChanged,r.Trigger));
+            Assert.Contains(Color.FromUInt32(general.PrimaryColor),RecentColors.Items);Assert.Contains(Color.FromUInt32(general.SecondaryColor),RecentColors.Items);
+            primary.Color=Blue;Ui.Settle(window);
+            Assert.Equal(Blue,RecentColors.Items[0]);
             Assert.Equal(0xFF336699u,general.PrimaryColor);
             var row=Ui.Logical<RecentColorRow>(view).Single(r=>ReferenceEquals(r.Picker,secondary));
-            Ui.Click(Assert.Single(Swatches(row)));
+            Ui.Click(Swatches(row).Single(s=>(string?)ToolTip.GetTip(s)=="#336699"));
             Assert.Equal(0xFF336699u,general.SecondaryColor);
+            // Closing the drop-down adds nothing more there (MahApps adds on the one trigger chosen).
+            RecentColors.Items.Clear();
+            var dropDown=DropDown(primary);Ui.Click(dropDown);dropDown.Flyout!.Hide();Ui.Settle(window);
+            Assert.Empty(RecentColors.Items);
         }
         finally{window.Close();RecentColors.Items.Clear();}
     }

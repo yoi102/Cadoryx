@@ -55,14 +55,14 @@
                             <TextBlock Text="{Binding Labels.BackgroundTop}" VerticalAlignment="Center" Margin="0,0,16,12" />
                             <!-- The colours chosen in this session beside each picker (MahApps' picker showed them in its drop-down). -->
                             <DockPanel Grid.Column="1" Margin="0,0,0,12">
-                                <pk:RecentColorRow DockPanel.Dock="Right" Picker="{Binding #BackgroundTopPicker}" Margin="8,0,0,0" />
+                                <pk:RecentColorRow DockPanel.Dock="Right" Picker="{Binding #BackgroundTopPicker}" Trigger="ColorChanged" Margin="8,0,0,0" />
                                 <ColorPicker Name="BackgroundTopPicker" AutomationProperties.AutomationId="DocumentBackgroundTop" MinWidth="190"
                                              HorizontalAlignment="Stretch" IsAlphaEnabled="False" IsAlphaVisible="False"
                                              Color="{Binding BackgroundTopArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
                             </DockPanel>
                             <TextBlock Grid.Row="1" Text="{Binding Labels.BackgroundBottom}" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <DockPanel Grid.Row="1" Grid.Column="1">
-                                <pk:RecentColorRow DockPanel.Dock="Right" Picker="{Binding #BackgroundBottomPicker}" Margin="8,0,0,0" />
+                                <pk:RecentColorRow DockPanel.Dock="Right" Picker="{Binding #BackgroundBottomPicker}" Trigger="ColorChanged" Margin="8,0,0,0" />
                                 <ColorPicker Name="BackgroundBottomPicker" AutomationProperties.AutomationId="DocumentBackgroundBottom" MinWidth="190"
                                              HorizontalAlignment="Stretch" IsAlphaEnabled="False" IsAlphaVisible="False"
                                              Color="{Binding BackgroundBottomArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
