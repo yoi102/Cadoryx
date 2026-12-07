@@ -24,16 +24,26 @@
             </ResourceDictionary.MergedDictionaries>
             <!-- The WinUI brush names the views use, which Avalonia's Fluent theme does not define: the base background of windows and cards,
                  the strokes of dividers and outlines, and the accent (from SystemAccentColor, which the theme service sets). -->
+            <!-- SolidBackgroundFillColorBaseBrush stands for the WPF interface's MaterialDesign.Brush.Background (the ribbon, the status bar,
+                 the start page, the dialogs and setting windows); the dock brushes for its docking theme: the window behind the panels and the
+                 panels' cards with their edge. The dark values are the WPF interface's as drawn (its pictures of 2026-12-06: #323232,
+                 #252729, #1C1E21 edged #141517); before, the dark windows and panels were Fluent's black. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#F3F3F3" />
                     <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#29000000" />
                     <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#E4000000" />
+                    <SolidColorBrush x:Key="CadoryxDockBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CadoryxPanelBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CadoryxPanelBorderBrush" Color="#1F000000" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#202020" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#323232" />
                     <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#33FFFFFF" />
                     <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CadoryxDockBackgroundBrush" Color="#252729" />
+                    <SolidColorBrush x:Key="CadoryxPanelBackgroundBrush" Color="#1C1E21" />
+                    <SolidColorBrush x:Key="CadoryxPanelBorderBrush" Color="#141517" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{DynamicResource SystemAccentColor}" />

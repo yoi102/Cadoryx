@@ -18,6 +18,7 @@
         Topmost="{Binding Topmost}"
         WindowStartupLocation="CenterScreen"
         AutomationProperties.AutomationId="Cadoryx.MainWindow"
+        Background="{DynamicResource CadoryxDockBackgroundBrush}"
         DragDrop.AllowDrop="True"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="30"

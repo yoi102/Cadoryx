@@ -12,7 +12,7 @@
              x:Class="Cadoryx.Ava.Views.Dialogs.RecoveryDialog"
              x:DataType="vm:RecoveryCenterViewModel"
              Width="900" Height="450" MinWidth="650" MinHeight="350"
-             Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
              AutomationProperties.AutomationId="RecoveryDialog">
     <c:DialogHost Name="QuestionHost" SuspendsNativeViews="False">
         <c:DialogHost.HostedContent>

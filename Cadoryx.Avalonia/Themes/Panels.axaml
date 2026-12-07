@@ -2,6 +2,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- The panel styles of the WPF interface (Cadoryx.wpf/App.xaml), as style classes. -->
 
+    <!-- Every window stands on the WPF interface's MaterialDesign.Brush.Background, as its dialog windows do (Cadoryx.DialogWindowStyle),
+         not on Fluent's black or white; the main window sets the docking theme's background itself. -->
+    <Style Selector=":is(Window)">
+        <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+    </Style>
+
+    <!-- A number box's text keeps more of its width (with its narrow up and down buttons, Themes/NumberBoxes.cs); its template gives its
+         padding to its text box. -->
+    <Style Selector="NumericUpDown">
+        <Setter Property="Padding" Value="4,5,2,6" />
+    </Style>
+
     <!-- A section of a panel or window (2026-12-02): a thin rule and a small semibold heading instead of a tall filled header. Every
          Expander takes it. -->
     <Style Selector="Expander">

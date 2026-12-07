@@ -9,7 +9,7 @@
              x:Class="Cadoryx.Ava.Views.Settings.ApplicationSettingsWindow"
              x:DataType="vm:ApplicationSettingsViewModel"
              Width="860" Height="740" MinWidth="760" MinHeight="560"
-             Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
              AutomationProperties.AutomationId="ApplicationSettingsWindow">
     <Grid Margin="16" RowDefinitions="*,Auto,Auto">
         <local:ApplicationSettingsView Name="SettingsView" />

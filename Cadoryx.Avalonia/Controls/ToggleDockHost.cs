@@ -74,7 +74,11 @@ public sealed class ToggleDockHost : UserControl
             var pane=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};
             panes[zone]=pane;
             var body=new DockPanel();DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);body.Children.Add(pane);
-            frames[zone]=new Border{Child=body,ClipToBounds=true,IsVisible=false};
+            // A card on the window's background, as the WPF docking theme draws its panels (an edge, rounded corners, a gap between two).
+            var frame=new Border{Child=body,ClipToBounds=true,IsVisible=false,BorderThickness=new(1),CornerRadius=new(4),Margin=new(1)};
+            frame.Bind(Border.BackgroundProperty,frame.GetResourceObservable("CadoryxPanelBackgroundBrush"));
+            frame.Bind(Border.BorderBrushProperty,frame.GetResourceObservable("CadoryxPanelBorderBrush"));
+            frames[zone]=frame;
         }
         documentsPresenter.HorizontalContentAlignment=HorizontalAlignment.Stretch;documentsPresenter.VerticalContentAlignment=VerticalAlignment.Stretch;
         // The drop zones are drawn over the panels while a panel is dragged; the pointer goes through them to what is under it.

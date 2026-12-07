@@ -18,7 +18,7 @@ public partial class App : Application
     private ServiceProvider? services;
     internal IServiceProvider? Services=>services;
 
-    public override void Initialize()=>AvaloniaXamlLoader.Load(this);
+    public override void Initialize(){AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();}
 
     public override void OnFrameworkInitializationCompleted()
     {

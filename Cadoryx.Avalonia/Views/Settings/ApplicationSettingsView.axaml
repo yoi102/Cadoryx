@@ -56,8 +56,9 @@
                                     <pk:RecentColorRow Picker="{Binding #SecondaryColorPicker}" Trigger="ColorChanged" Margin="8,0,0,0" />
                                 </DockPanel>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.NotificationPosition}}" Opacity="0.75" />
+                                <!-- 300 where WPF has 260: Fluent's text is larger, and at 260 "Current application window (default)" lost its end. -->
                                 <ComboBox ItemsSource="{Binding NotificationAnchorOptions}" SelectedItem="{Binding SelectedNotificationAnchor}"
-                                          Width="260" HorizontalAlignment="Left" Margin="0,4,0,14" AutomationProperties.AutomationId="NotificationAnchor">
+                                          Width="300" HorizontalAlignment="Left" Margin="0,4,0,14" AutomationProperties.AutomationId="NotificationAnchor">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:NotificationAnchorOption"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
                                     </ComboBox.ItemTemplate>

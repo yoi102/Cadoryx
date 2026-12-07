@@ -12,7 +12,7 @@
              x:Class="Cadoryx.Ava.Views.Dialogs.DocumentResourcesDialog"
              x:DataType="vm:DocumentResourcesViewModel"
              Width="920" Height="620" MinWidth="820" MinHeight="580"
-             Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
              AutomationProperties.AutomationId="DocumentResourcesDialog">
     <Grid Margin="20" RowDefinitions="Auto,Auto,*,Auto,Auto">
         <TextBlock Name="DocumentNameText" Text="{Binding DocumentName}" FontSize="20" Margin="0,0,0,8" />
