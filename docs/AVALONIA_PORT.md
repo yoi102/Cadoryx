@@ -152,7 +152,12 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - WPF 回归（提交 `fe6769a8` 上，改共享视图模型之前）：四个测试项目 Debug 与 `Cadoryx.wpf` Release 编译通过；单元 1386 全过；
   `CADORYX_JSON_SOURCE_GENERATION_ONLY=1` 下单元也是 1386 全过（12-07 那个失败已修）；UI 490 全过；窗口 168 全过；集成分 8 批
   第一次就全过，共 7511 通过、9 跳过（需外部程序的 CalculiX、FreeCAD、DWG 对比和显式的性能、原生压力测试）、0 失败。
-- 改共享视图模型之后又跑了：单元 1386、UI 490、窗口 168 全过；集成里用到属性面板和切换语言的 58 个全过。其余集成批次在这个改动后没有重跑。
+- 改共享视图模型之后（提交 `128d17af` 上）又跑了：单元 1386、UI 490、窗口 168 全过；集成里用到属性面板和切换语言的 58 个全过；
+  集成 8 批也重跑了，第一次就全过，同样 7511 通过、9 跳过、0 失败。
+- run `avalonia-parity-20261208` 已 Complete（Passed，回执在证据目录 `receipt.json`）；清理 Plan 为零目标（avalonia 类只有两个 run，都受保护），
+  Verify 0 个目录，没有 Apply。
+- 发布时被引用项目的 Release 输出按 MSBuild 默认写进了各项目自己的 bin/obj（在 C 盘），没有进 G 盘；本 worktree 的 bin/obj 共约 2.37 GB，
+  其中 `Cadoryx.Avalonia` 的 Release 约 1.9 GB。已列出（证据目录 `c-drive-build-output-20261208.json`），没有删除。
 - 仍没做或没验证的：实体打印机上打印；浅色主题与 WPF 的对比（没有 WPF 浅色截图）；高于 96 dpi 的缩放；3D 视图、菜单和提示框
   不在截图里。
 
