@@ -6,6 +6,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:pk="using:Cadoryx.Ava.Controls.Pickers"
              xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
              xmlns:db="using:Cadoryx.Db"
              xmlns:views="using:Cadoryx.Ava.Views"
@@ -39,8 +40,12 @@
                         <TextBox Name="NameInput" Text="{Binding ObjectName, UpdateSourceTrigger=LostFocus}" />
                     </HeaderedContentControl>
                     <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Color}}">
-                        <ColorPicker Name="ColorInput" HorizontalAlignment="Left" IsAlphaEnabled="False" IsAlphaVisible="False"
-                                     Color="{Binding Argb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                        <!-- The colours chosen in this session beside the picker (MahApps' picker showed them in its drop-down). -->
+                        <DockPanel>
+                            <ColorPicker Name="ColorInput" DockPanel.Dock="Left" HorizontalAlignment="Left" IsAlphaEnabled="False" IsAlphaVisible="False"
+                                         Color="{Binding Argb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                            <pk:RecentColorRow Picker="{Binding #ColorInput}" Margin="6,0,0,0" />
+                        </DockPanel>
                     </HeaderedContentControl>
                     <WrapPanel Margin="0,2">
                         <CheckBox Content="{l:Tr {x:Static r:LangKeys.ByLayer}}" IsChecked="{Binding ByLayer}" Margin="0,0,16,0" />

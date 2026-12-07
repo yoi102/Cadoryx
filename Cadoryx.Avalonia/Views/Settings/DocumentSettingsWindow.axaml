@@ -3,6 +3,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:pk="using:Cadoryx.Ava.Controls.Pickers"
         xmlns:local="using:Cadoryx.Ava.Views.Settings"
         xmlns:vm="using:Cadoryx.ViewModels.Settings"
         x:Class="Cadoryx.Ava.Views.Settings.DocumentSettingsWindow"
@@ -52,13 +53,20 @@
                         </Border>
                         <Grid ColumnDefinitions="190,*" RowDefinitions="Auto,Auto">
                             <TextBlock Text="{Binding Labels.BackgroundTop}" VerticalAlignment="Center" Margin="0,0,16,12" />
-                            <ColorPicker Grid.Column="1" Name="BackgroundTopPicker" AutomationProperties.AutomationId="DocumentBackgroundTop" MinWidth="190" Margin="0,0,0,12"
-                                         HorizontalAlignment="Stretch" IsAlphaEnabled="False" IsAlphaVisible="False"
-                                         Color="{Binding BackgroundTopArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                            <!-- The colours chosen in this session beside each picker (MahApps' picker showed them in its drop-down). -->
+                            <DockPanel Grid.Column="1" Margin="0,0,0,12">
+                                <pk:RecentColorRow DockPanel.Dock="Right" Picker="{Binding #BackgroundTopPicker}" Margin="8,0,0,0" />
+                                <ColorPicker Name="BackgroundTopPicker" AutomationProperties.AutomationId="DocumentBackgroundTop" MinWidth="190"
+                                             HorizontalAlignment="Stretch" IsAlphaEnabled="False" IsAlphaVisible="False"
+                                             Color="{Binding BackgroundTopArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                            </DockPanel>
                             <TextBlock Grid.Row="1" Text="{Binding Labels.BackgroundBottom}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                            <ColorPicker Grid.Row="1" Grid.Column="1" Name="BackgroundBottomPicker" AutomationProperties.AutomationId="DocumentBackgroundBottom" MinWidth="190"
-                                         HorizontalAlignment="Stretch" IsAlphaEnabled="False" IsAlphaVisible="False"
-                                         Color="{Binding BackgroundBottomArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                            <DockPanel Grid.Row="1" Grid.Column="1">
+                                <pk:RecentColorRow DockPanel.Dock="Right" Picker="{Binding #BackgroundBottomPicker}" Margin="8,0,0,0" />
+                                <ColorPicker Name="BackgroundBottomPicker" AutomationProperties.AutomationId="DocumentBackgroundBottom" MinWidth="190"
+                                             HorizontalAlignment="Stretch" IsAlphaEnabled="False" IsAlphaVisible="False"
+                                             Color="{Binding BackgroundBottomArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                            </DockPanel>
                         </Grid>
                     </StackPanel>
                 </ScrollViewer>

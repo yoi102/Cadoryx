@@ -5,6 +5,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:pk="using:Cadoryx.Ava.Controls.Pickers"
              xmlns:local="using:Cadoryx.Ava.Views.Dialogs"
              xmlns:vm="using:Cadoryx.ViewModels"
              x:Class="Cadoryx.Ava.Views.Dialogs.MaterialAppearanceEditor"
@@ -13,8 +14,12 @@
         <DataTemplate x:Key="SurfaceEditor" x:DataType="vm:RenderMaterialEditorViewModel">
             <StackPanel>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Color}}" />
-                <ColorPicker Color="{Binding ColorArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" IsAlphaEnabled="False" IsAlphaVisible="False"
-                             Margin="0,6,0,12" HorizontalAlignment="Left" />
+                <!-- The colours chosen in this session beside the picker (MahApps' picker showed them in its drop-down). -->
+                <DockPanel Margin="0,6,0,12">
+                    <ColorPicker Name="SurfaceColorPicker" DockPanel.Dock="Left" Color="{Binding ColorArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                 IsAlphaEnabled="False" IsAlphaVisible="False" HorizontalAlignment="Left" />
+                    <pk:RecentColorRow Picker="{Binding #SurfaceColorPicker}" Margin="8,0,0,0" />
+                </DockPanel>
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,6,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialOpacity}}" />
                         <NumericUpDown Value="{Binding Alpha, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.05" /></StackPanel>

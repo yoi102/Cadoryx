@@ -5,6 +5,7 @@
         xmlns:l="using:Cadoryx.Ava.Localization"
         xmlns:r="using:Cadoryx.Lang"
         xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:pk="using:Cadoryx.Ava.Controls.Pickers"
         xmlns:vm="using:Cadoryx.ViewModels"
         x:Class="Cadoryx.Ava.Views.SectionSettingsWindow"
         x:DataType="vm:SectionCapSettingsViewModel"
@@ -17,8 +18,12 @@
         <CheckBox Name="FillEnabledCheck" Content="{l:Tr {x:Static r:LangKeys.SectionFillEnabled}}" IsChecked="{Binding FillEnabled}" Margin="0,0,0,8" />
         <Grid IsEnabled="{Binding FillEnabled}" Margin="0,0,0,16" ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionFillColorLabel}}" VerticalAlignment="Center" Margin="0,0,12,8" />
-            <ColorPicker Grid.Column="1" Name="FillColorPicker" IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,0,0,8" HorizontalAlignment="Left"
-                         Color="{Binding FillColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+            <!-- The colours chosen in this session beside each picker (MahApps' picker showed them in its drop-down). -->
+            <DockPanel Grid.Column="1" Margin="0,0,0,8">
+                <ColorPicker Name="FillColorPicker" DockPanel.Dock="Left" IsAlphaEnabled="False" IsAlphaVisible="False" HorizontalAlignment="Left"
+                             Color="{Binding FillColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                <pk:RecentColorRow Picker="{Binding #FillColorPicker}" Margin="8,0,0,0" />
+            </DockPanel>
             <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.SectionFillAlpha}}" VerticalAlignment="Center" Margin="0,0,12,0" />
             <NumericUpDown Grid.Row="1" Grid.Column="1" Name="FillAlphaInput" Minimum="0" Maximum="255" Increment="5" FormatString="0"
                            Value="{Binding Alpha, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
@@ -36,8 +41,11 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
             <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.SectionPatternColor}}" VerticalAlignment="Center" Margin="0,0,12,0" />
-            <ColorPicker Grid.Row="1" Grid.Column="1" Name="PatternColorPicker" IsAlphaEnabled="False" IsAlphaVisible="False" HorizontalAlignment="Left"
-                         Color="{Binding PatternColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+            <DockPanel Grid.Row="1" Grid.Column="1">
+                <ColorPicker Name="PatternColorPicker" DockPanel.Dock="Left" IsAlphaEnabled="False" IsAlphaVisible="False" HorizontalAlignment="Left"
+                             Color="{Binding PatternColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}" />
+                <pk:RecentColorRow Picker="{Binding #PatternColorPicker}" Margin="8,0,0,0" />
+            </DockPanel>
         </Grid>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <!-- 2026-12-06: a change applies at once to every section plane; one Close, where OK, Close and Apply were. -->
