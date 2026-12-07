@@ -43,7 +43,7 @@ public static class CommandPalette
         void Walk(ILogical node)
         {
             if(node is Button button)Add(NameOf(button),button.Command,button.CommandParameter,ShortcutHint.GetGesture(button));
-            else if(node is MenuItem item)Add(item.Header as string,item.Command,item.CommandParameter,item.InputGesture?.ToString());
+            else if(node is MenuItem item)Add(item.Header as string,item.Command,item.CommandParameter,Shell.MenuGesture.Shown(item));
             if(node is Control {ContextMenu:{} menu})foreach(var entry in menu.Items.OfType<ILogical>())Walk(entry);
             if(node is Button {Flyout:MenuFlyout flyout})foreach(var entry in flyout.Items.OfType<ILogical>())Walk(entry);
             foreach(var child in node.LogicalChildren)Walk(child);

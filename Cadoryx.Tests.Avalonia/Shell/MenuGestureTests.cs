@@ -133,5 +133,8 @@ public sealed class MenuGestureTests
         var row=new MenuItem{InputGesture=new KeyGesture(Key.Left,KeyModifiers.Alt)};
         MenuGesture.SetText(row,"Alt+←");
         Assert.Equal("Alt+←",MenuGesture.Shown(row));
+        // The search of the commands lists a menu row with the keys the row shows (WPF lists its InputGestureText).
+        row.Header="Back";row.Command=new CommunityToolkit.Mvvm.Input.RelayCommand(()=>{});
+        Assert.Equal("Alt+←",Assert.Single(CommandPalette.Collect([new ContextMenu{Items={row}}],null)).Gesture);
     }
 }

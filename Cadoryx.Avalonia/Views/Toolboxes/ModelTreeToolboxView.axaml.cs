@@ -320,12 +320,12 @@ public partial class ModelTreeToolboxView : UserControl
         if(menu.Items.Count>0)menu.Items.Add(new Separator());
         if(rename)
         {
-            var item=new MenuItem{Header=Strings.Rename,InputGesture=new KeyGesture(Key.F2)};
+            var item=new MenuItem{Header=Strings.Rename,InputGesture=new KeyGesture(Key.F2)};Cadoryx.Ava.Controls.Shell.MenuGesture.SetText(item,"F2");
             item.Click+=(_,_)=>vm.BeginRename(row);menu.Items.Add(item);
         }
         if(delete)
         {
-            var item=new MenuItem{Header=Strings.Delete,InputGesture=new KeyGesture(Key.Delete)};
+            var item=new MenuItem{Header=Strings.Delete,InputGesture=new KeyGesture(Key.Delete)};Cadoryx.Ava.Controls.Shell.MenuGesture.SetText(item,"Del");
             item.Click+=async (_,_)=>await vm.DeleteAsync(row);menu.Items.Add(item);
         }
     }

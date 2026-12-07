@@ -142,6 +142,9 @@ public sealed class ModelTreePanelTests
             Assert.Contains(Strings.ReviewFocus,headers);Assert.Contains(Strings.ReviewIsolate,headers);Assert.Contains(Strings.ReviewHide,headers);
             Assert.Contains(Strings.Rename,headers);Assert.Contains(Strings.Delete,headers);
             Assert.Equal(new KeyGesture(Key.F2),items.Single(i=>(string?)i.Header==Strings.Rename).InputGesture);
+            // The keys are written as the WPF tree writes them (its InputGestureText "F2" and "Del", not Avalonia's "Delete").
+            Assert.Equal("F2",Cadoryx.Ava.Controls.Shell.MenuGesture.Shown(items.Single(i=>(string?)i.Header==Strings.Rename)));
+            Assert.Equal("Del",Cadoryx.Ava.Controls.Shell.MenuGesture.Shown(items.Single(i=>(string?)i.Header==Strings.Delete)));
 
             // Isolate acts on the row clicked, which becomes the selection first.
             items.Single(i=>(string?)i.Header==Strings.ReviewIsolate).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
