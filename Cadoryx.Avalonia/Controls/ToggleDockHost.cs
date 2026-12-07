@@ -313,7 +313,12 @@ public sealed class ToggleDockHost : UserControl
         var label=new TextBlock{FontSize=11,LineHeight=13,Margin=new(0,4,0,0),HorizontalAlignment=HorizontalAlignment.Center,TextAlignment=TextAlignment.Center};
         var title=toolbox.Title??"";
         label.Text=SideLabel.Text(title);
-        Control labelHost=SideLabel.Upright(title)?label:new LayoutTransformControl{LayoutTransform=new RotateTransform(90),Child=label,HorizontalAlignment=HorizontalAlignment.Center};
+        // A turned label has neither margin nor alignment of its own: the turned box (which clips) moves its child by them without turning
+        // the move, so the label's gap to the icon and its centring pushed its last letters out of the box (2026-12-08: "Mode", "Propertie"
+        // in the published application's pictures). The box keeps the gap and is centred in the button.
+        if(!SideLabel.Upright(title)){label.HorizontalAlignment=HorizontalAlignment.Left;label.Margin=default;}
+        Control labelHost=SideLabel.Upright(title)?label:new LayoutTransformControl{LayoutTransform=new RotateTransform(90),Child=label,
+            HorizontalAlignment=HorizontalAlignment.Center,Margin=new(0,4,0,0)};
         var content=new StackPanel{HorizontalAlignment=HorizontalAlignment.Center};
         content.Children.Add(icon);content.Children.Add(labelHost);
         var button=new ToggleButton{Content=content,Tag=toolbox,Padding=new(3,5,3,6),Width=ButtonSize+6,HorizontalAlignment=HorizontalAlignment.Center,

@@ -157,6 +157,47 @@ public sealed class ModelTreePanelTests
         }
     }
 
+    /// <summary>
+    /// The rows made in code follow a language change (2026-12-08: "Feature history" and "Rollback bar" stayed English in the Chinese
+    /// pictures until the document changed), and a folded history stays folded.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheRowsFollowALanguageChangeAndAFoldedHistoryStaysFolded()
+    {
+        var (session,view,_,vm)=await OpenAsync();
+        await using(session)
+        {
+            var before=session.Main.CurrentCultureLCID;
+            var other=before==2052?"1033":"2052";
+            try
+            {
+                var history=All(vm.Items).Single(r=>r.IsFeatureHistory);
+                var oldName=history.Name;
+                history.IsExpanded=false;await PanelSession.Settle();
+                session.Main.ChangeCultureCommand.Execute(other);await PanelSession.Settle();
+                var now=All(vm.Items).Single(r=>r.IsFeatureHistory);
+                Assert.NotEqual(oldName,now.Name);
+                Assert.Equal(Strings.FeatureHistory,now.Name);
+                Assert.False(now.IsExpanded);
+                // Opened, it holds the rollback bar in the new language; the tree shows the new texts and none of the old.
+                now.IsExpanded=true;await PanelSession.Settle();
+                Assert.Equal(Strings.ResourceManager.GetString("RollbackBar",Strings.Culture),All(now.Children).Single(r=>r.IsRollbackBar).Name);
+                // The panel's view is made again for the new language (the panel's title changed); the tree's rows are the view model's.
+                ModelTreeToolboxView Shown()=>session.View<ModelTreeToolboxView>();
+                await PanelSession.Until(()=>Shown().GetVisualDescendants().OfType<TextBlock>().Any(t=>t.Text==Strings.FeatureHistory),
+                    ()=>$"the tree to show \"{Strings.FeatureHistory}\" (shown: {string.Join(", ",Shown().GetVisualDescendants().OfType<TextBlock>().Select(t=>t.Text))})");
+                Assert.DoesNotContain(Shown().GetVisualDescendants().OfType<TextBlock>(),t=>t.Text==oldName);
+                // An opened history stays open through a second change.
+                session.Main.ChangeCultureCommand.Execute(before.ToString(System.Globalization.CultureInfo.InvariantCulture));await PanelSession.Settle();
+                Assert.True(All(vm.Items).Single(r=>r.IsFeatureHistory).IsExpanded);
+            }
+            finally
+            {
+                if(session.Main.CurrentCultureLCID!=before)session.Main.ChangeCultureCommand.Execute(before.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+    }
+
     [AvaloniaFact]
     public async Task AFeatureRowsMenuIsBoundAndDoubleClickEditsTheFeature()
     {

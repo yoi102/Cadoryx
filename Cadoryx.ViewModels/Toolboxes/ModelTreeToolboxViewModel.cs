@@ -55,11 +55,16 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     [RelayCommand] private void Refresh()
     {
         InvalidateSearch();
-        foreach(var history in All(Items).Where(n=>n.Path is not null&&n.Kind==Strings.FeatureHistory))
+        Rebuild();
+    }
+    /// <summary>The rows made again from the document, the folded histories and the opened rows kept.</summary>
+    private void Rebuild()
+    {
+        foreach(var history in All(Items).Where(n=>n.Path is not null&&n.IsFeatureHistory))
             if(history.IsExpanded)foldedHistories.Remove(history.Path!);else foldedHistories.Add(history.Path!);
         var expandedFeatures=All(Items).Where(n=>n.IsExpanded&&n.Feature is not null).Select(n=>n.Feature!.Value).ToHashSet();
         var expanded=All(Items).Where(n=>n.IsExpanded&&n.Path is not null&&n.Target is null&&n.Feature is null&&
-            n.Kind!=Strings.FeatureHistory)
+            !n.IsFeatureHistory)
             .Select(n=>n.Path!).ToHashSet();
         Items.Clear();occurrenceNodes.Clear();if(document is null)return;
         var snapshot=document.Session.DisplaySnapshot;var root=(AssemblyDefinition)snapshot.Definitions[snapshot.RootAssemblyId];
@@ -97,7 +102,12 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         catch(Exception ex){doc.Report(ex);}
         finally{if(ReferenceEquals(searchCancellation,cancel))searchCancellation=null;}
     }
-    public void RefreshLanguage(){Retitle(Strings.Model);RefreshSearchSummary();}
+    /// <summary>
+    /// The title, the search's summary and the rows in the new language: the rows' texts (the feature history, the rollback bar, the
+    /// features' kinds) are made with the rows, which stayed in the old language until the document next changed (2026-12-08, seen in the
+    /// Avalonia interface's pictures in Chinese). A search that is open stays open.
+    /// </summary>
+    public void RefreshLanguage(){Retitle(Strings.Model);Rebuild();RefreshSearchSummary();}
     private void RefreshSearchSummary()=>SearchSummary=searchState is null?"":string.Format(
         Strings.ResourceManager.GetString(searchTruncated?"ModelSearchLimitedFormat":"ModelSearchCountFormat",Strings.Culture)!,SearchResults.Count);
     private bool CanLocateSearchResult=>document is not null&&SelectedSearchHit is not null;
@@ -181,7 +191,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                 .Where(id=>snapshot.Sketches.ContainsKey(id)&&consumed.Add(id)).ToArray());
             if(!part.Features.IsEmpty)
                 yield return new ModelTreeItemViewModel(Strings.FeatureHistory,Strings.FeatureHistory,path:path,
-                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path))){Icon="History",IsExpanded=!foldedHistories.Contains(path)};
+                    loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path))){Icon="History",IsFeatureHistory=true,IsExpanded=!foldedHistories.Contains(path)};
             foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
         }
@@ -349,7 +359,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     // Rename and delete from the tree. Rows are bodies, instances, features and sketches; the "feature history"
     // group row has a path but is none of these. Features and bodies cannot be deleted: there is no command for it.
     public static bool IsInstanceRow(ModelTreeItemViewModel row)=>
-        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&row.Kind!=Strings.FeatureHistory&&row.Kind!=RollbackBarKind&&row.Branch is null;
+        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&!row.IsFeatureHistory&&row.Kind!=RollbackBarKind&&row.Branch is null;
     private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
     public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
     public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||row.Branch is not null||IsInstanceRow(row));
@@ -512,6 +522,8 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     private Func<IEnumerable<ModelTreeItemViewModel>>? loader=loadChildren;
     public string Name {get;}=name;
     public string Kind {get;}=kind;
+    /// <summary>The row that holds a part's features (its name and kind are the words "feature history", in the language of the moment).</summary>
+    public bool IsFeatureHistory {get;init;}
     private readonly string? icon;
     /// <summary>
     /// The row's type icon, a Material Design icon name (2026-12-01: rows were names only, and a body, a feature and a
