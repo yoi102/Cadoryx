@@ -26,7 +26,7 @@ namespace Cadoryx.Ava.Diagnostics;
 /// from the application's services and draws a box made in a new document in its 3D view (<c>main-window.bmp</c>). The exit code is 0 when every
 /// step passed. Run by the tests on a desktop of their own; never by the user.
 /// </summary>
-internal static class SelfCheck
+internal static partial class SelfCheck
 {
     public static Window Start(IClassicDesktopStyleApplicationLifetime desktop,string output,string? exchange)
     {
@@ -89,6 +89,10 @@ internal static class SelfCheck
                 }
                 throw new InvalidOperationException("The referenced body was deleted.");
             });
+            // The mouse and the keys in the main window's 3D view, as window messages to the native view (SelfCheck.ViewportInput.cs).
+            await ViewportInputAsync(report,output);
+            // The look of the main window and of the key windows, drawn to pictures in both themes and two languages (SelfCheck.Look.cs).
+            await LookAsync(report,output);
         }
         window.Opened+=async (_,_)=>
         {

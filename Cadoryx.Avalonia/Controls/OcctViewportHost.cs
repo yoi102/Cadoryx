@@ -241,6 +241,27 @@ public sealed partial class OcctViewportHost(IAssetStore assets) : NativeControl
         viewport.RebaseWalk(width/2,height/2);
     }
     public event EventHandler<Avalonia.Point>? ContextMenuRequested;
+    /// <summary>
+    /// Whether a menu of this view is open; the pane that owns the view says so. In the WPF interface the view's menu holds the mouse while
+    /// it is open, so a click in the 3D view only closes the menu. Here the view is a window of its own and the press reached the viewer as
+    /// well: it selected what was under it, or started a drag, while the menu went away (2026-12-08). Now a button pressed in any 3D view
+    /// while a menu of a view is open only closes that menu (<see cref="MenuDismissRequested"/>): neither the press, nor the moves while
+    /// the button is held, nor its release reach the viewer.
+    /// </summary>
+    public Func<bool>? IsMenuOpen {get;set;}
+    /// <summary>A button was pressed in a 3D view while this view's menu was open: the owner closes the menu, and that is all the press does.</summary>
+    public event EventHandler? MenuDismissRequested;
+    // The buttons (1 left, 2 middle, 4 right, as WM_MOUSEMOVE's buttons below) whose press only closed a menu, until they are released.
+    private int swallowedButtons;
+    /// <summary>
+    /// Closes the open menus of the views for a button pressed in one of them; true when there was one, and the press is then taken.
+    /// </summary>
+    private static bool DismissMenus()
+    {
+        var open=Hosts.Values.Where(h=>h.IsMenuOpen?.Invoke()==true).ToArray();
+        foreach(var owner in open)owner.MenuDismissRequested?.Invoke(owner,EventArgs.Empty);
+        return open.Length>0;
+    }
     /// <summary>A left double-click without dragging, at client coordinates; the clicks have already selected as usual.</summary>
     public event EventHandler<Avalonia.Point>? DoubleClicked;
     /// <summary>A double click with the middle button without dragging: fit all, as other CAD programs do.</summary>
@@ -403,6 +424,8 @@ public sealed partial class OcctViewportHost(IAssetStore assets) : NativeControl
                         host.mouseTracking=Native.TrackMouseEvent(ref tracking);
                     }
                     int buttons=((w&1)!=0?1:0)|((w&0x10)!=0?2:0)|((w&2)!=0?4:0);
+                    // A button whose press closed a menu stays the menu's until it comes up (its release may have gone elsewhere).
+                    host.swallowedButtons&=buttons;buttons&=~host.swallowedButtons;
                     if(host.radialActive)
                     {host.contextX=x;host.contextY=y;host.RadialMoved?.Invoke(host,host.RadialPoint(x,y,host.radialModifiers));return 0;}
                     if(host.contextClick)
@@ -418,6 +441,17 @@ public sealed partial class OcctViewportHost(IAssetStore assets) : NativeControl
                 // middle and right buttons it was not handled (before 2026-12-04), so a drag begun with it did not navigate; the middle
                 // one, released where it was pressed, also fits the view, as in SolidWorks and FreeCAD.
                 case 0x201:case 0x203:case 0x207:case 0x209:case 0x204:case 0x206:
+                {
+                    int pressed=message is 0x201 or 0x203?1:message is 0x207 or 0x209?2:4;
+                    host.swallowedButtons&=~pressed;
+                    // With a menu of a view open the press only closes it, as WPF's menu, which holds the mouse, does.
+                    if(DismissMenus())
+                    {
+                        host.swallowedButtons|=pressed;
+                        host.contextClick=false;host.doubleClick=false;host.middleDouble=false;host.inputSequence++;
+                        return 0;
+                    }
+                }
                     host.CancelRadial();
                     host.inputSequence++;
                     host.doubleClick=message==0x203;
@@ -431,6 +465,10 @@ public sealed partial class OcctViewportHost(IAssetStore assets) : NativeControl
                     if(Native.GetCapture()!=hwnd)Native.SetCapture(hwnd);
                     viewer.PointerPressed(message is 0x201 or 0x203?0:message is 0x207 or 0x209?1:2,x,y,modifiers);return 0;
                 case 0x202:case 0x208:case 0x205:
+                {
+                    int released=message==0x202?1:message==0x208?2:4;
+                    if((host.swallowedButtons&released)!=0){host.swallowedButtons&=~released;return 0;}
+                }
                     bool showMenu=message==0x205&&host.contextClick&&host.WithinContextSlop(x,y)&&modifiers==0;
                     bool doubleClicked=message==0x202&&host.doubleClick&&Math.Abs(x-host.doubleClickX)<=4&&Math.Abs(y-host.doubleClickY)<=4;
                     bool middleDoubleClicked=message==0x208&&host.middleDouble&&Math.Abs(x-host.middleDoubleX)<=4&&Math.Abs(y-host.middleDoubleY)<=4;
