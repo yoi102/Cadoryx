@@ -3,6 +3,7 @@
              xmlns:vm="using:Cadoryx.ViewModels"
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
+             xmlns:sh="using:Cadoryx.Ava.Controls.Shell"
              x:Class="Cadoryx.Ava.Views.ViewportPane"
              x:DataType="vm:CadDocumentViewModel">
     <!-- One 3D view of a document (Cadoryx.wpf/Views/ViewportPane.xaml): the native OCCT viewer (OcctViewportHost) in the Grid HostPanel,
@@ -23,8 +24,8 @@
                       AutomationProperties.AutomationId="ViewportSelectOther" />
             <Separator />
             <!-- With a selection: what is done to the selected bodies. -->
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewHide}}" Tag="Selected:Hide" InputGesture="H" Command="{Binding HideCommand}" />
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewIsolate}}" Tag="Selected:Isolate" InputGesture="Shift+H" Command="{Binding IsolateCommand}" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewHide}}" Tag="Selected:Hide" InputGesture="H" sh:MenuGesture.Text="H" Command="{Binding HideCommand}" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewIsolate}}" Tag="Selected:Isolate" InputGesture="Shift+H" sh:MenuGesture.Text="Shift+H" Command="{Binding IsolateCommand}" />
             <!-- 2026-12-04, FreeCAD's "Toggle transparency". -->
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewSeeThrough}}" Tag="Selected:SeeThrough" Command="{Binding ToggleSeeThroughCommand}"
                       ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ReviewSeeThroughHint}}" AutomationProperties.AutomationId="ViewportSeeThrough" />
@@ -33,12 +34,12 @@
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.GizmoScale}}" Tag="GizmoScale" ToggleType="CheckBox" Click="OnGizmoModeClicked"
                       AutomationProperties.AutomationId="ViewportGizmoScale" />
             <!-- A move along, or a turn about, one of the gizmo's axes steered from the keyboard (Blender's G and R). -->
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.KeyedMoveMenu}}" Tag="KeyedMove" InputGesture="G" Click="OnKeyedMenuClicked"
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.KeyedMoveMenu}}" Tag="KeyedMove" InputGesture="G" sh:MenuGesture.Text="G" Click="OnKeyedMenuClicked"
                       AutomationProperties.AutomationId="ViewportKeyedMove" />
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.KeyedTurnMenu}}" Tag="KeyedTurn" InputGesture="R" Click="OnKeyedMenuClicked"
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.KeyedTurnMenu}}" Tag="KeyedTurn" InputGesture="R" sh:MenuGesture.Text="R" Click="OnKeyedMenuClicked"
                       AutomationProperties.AutomationId="ViewportKeyedTurn" />
             <!-- Shift+D: the selected bodies copied in place, the copies selected, and a move of the one copy started. -->
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.DuplicateBodies}}" Tag="DuplicateBodies" InputGesture="Shift+D" Click="OnDuplicateClicked"
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.DuplicateBodies}}" Tag="DuplicateBodies" InputGesture="Shift+D" sh:MenuGesture.Text="Shift+D" Click="OnDuplicateClicked"
                       ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DuplicateBodiesHint}}" AutomationProperties.AutomationId="ViewportDuplicate" />
             <!-- 2026-12-04 ("布尔运算的、应该选中多个后右键菜单点击按钮吧"): with two or more bodies selected, their union, difference or
                  intersection, done at once (2026-12-05). The ribbon has the same three. -->
@@ -60,23 +61,23 @@
                 <MenuItem Header="{l:Tr {x:Static r:LangKeys.Rib}}" Tag="BodyEdit:Rib" Click="OnBodyEditClicked" />
             </MenuItem>
             <Separator />
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGesture="Delete" Click="OnDeleteSelectionClicked"
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGesture="Delete" sh:MenuGesture.Text="Del" Click="OnDeleteSelectionClicked"
                       AutomationProperties.AutomationId="ViewportDeleteSelection" />
             <Separator />
             <!-- Always: the view. -->
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Fit}}" Tag="Fit" InputGesture="F" Click="OnFitClicked" AutomationProperties.AutomationId="ViewportFit" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Fit}}" Tag="Fit" InputGesture="F" sh:MenuGesture.Text="F" Click="OnFitClicked" AutomationProperties.AutomationId="ViewportFit" />
             <!-- The next click on a flat face turns the view to look straight at it (FreeCAD's "Align to selection"). -->
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.AlignView}}" Tag="AlignView" Command="{Binding StartViewportMeasurementCommand}" CommandParameter="AlignView"
                       ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AlignViewHint}}" AutomationProperties.AutomationId="ViewportAlignView" />
             <!-- What was selected before, and after it (FreeCAD's selection back and forward); each only when there is one to go to. -->
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SelectionBack}}" Tag="SelectionBack" InputGesture="Alt+Left" Click="OnSelectionHistoryClicked"
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SelectionBack}}" Tag="SelectionBack" InputGesture="Alt+Left" sh:MenuGesture.Text="Alt+←" Click="OnSelectionHistoryClicked"
                       AutomationProperties.AutomationId="ViewportSelectionBack" />
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SelectionForward}}" Tag="SelectionForward" InputGesture="Alt+Right" Click="OnSelectionHistoryClicked"
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SelectionForward}}" Tag="SelectionForward" InputGesture="Alt+Right" sh:MenuGesture.Text="Alt+→" Click="OnSelectionHistoryClicked"
                       AutomationProperties.AutomationId="ViewportSelectionForward" />
             <Separator />
             <!-- The whole scene: each only while it would change something. FreeCAD's "Hide all objects" and "Toggle all objects" with
                  nothing selected (with a selection, Hide and Isolate above are what is wanted). -->
-            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewShowAll}}" Tag="Scene:ShowAll" InputGesture="Alt+H" Command="{Binding ShowAllCommand}" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewShowAll}}" Tag="Scene:ShowAll" InputGesture="Alt+H" sh:MenuGesture.Text="Alt+H" Command="{Binding ShowAllCommand}" />
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewInvertVisibility}}" Tag="Scene:Invert" Command="{Binding InvertVisibilityCommand}"
                       AutomationProperties.AutomationId="ViewportInvertVisibility" />
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.ReviewHideAll}}" Tag="Scene:HideAll" Command="{Binding HideAllCommand}"

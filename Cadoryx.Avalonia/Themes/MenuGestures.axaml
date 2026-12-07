@@ -1,0 +1,16 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sh="using:Cadoryx.Ava.Controls.Shell">
+    <!-- The keys of a menu item as the WPF interface writes them (Controls/Shell/MenuGesture.cs): "Alt+←", "Num 9", "Del" where Avalonia's
+         gesture shows "Alt+Left Arrow", "NumPad9", "Delete". The text takes the place of the gesture's in Fluent's menu item template.
+         A style without a condition cannot outrank what the template binds itself; the :not() gives it one (a menu item with the class
+         AvaloniaKeyNames keeps Avalonia's text). -->
+    <Style Selector="MenuItem:not(.AvaloniaKeyNames) /template/ TextBlock#PART_InputGestureText">
+        <Setter Property="Text">
+            <MultiBinding Converter="{x:Static sh:MenuGesture.ShownText}">
+                <Binding Path="$parent[MenuItem].InputGesture" />
+                <Binding Path="$parent[MenuItem].(sh:MenuGesture.Text)" />
+            </MultiBinding>
+        </Setter>
+    </Style>
+</Styles>

@@ -10,6 +10,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:c="using:Cadoryx.Ava.Controls"
+             xmlns:sh="using:Cadoryx.Ava.Controls.Shell"
              xmlns:cv="using:Cadoryx.Ava.Converters"
              xmlns:rb="using:Cadoryx.Ava.Views.Ribbon"
              xmlns:vm="using:Cadoryx.ViewModels"
@@ -466,12 +467,12 @@
                                                  by a quarter (FreeCAD's Shift+Left and Shift+Right) and one remembered view (FreeCAD's Shift+End and End). -->
                                             <Separator />
                                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.AlignView}}" Command="{Binding AlignViewCommand}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AlignViewHint}}" />
-                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewOpposite}}" InputGesture="NumPad9" Command="{Binding OppositeViewCommand}" />
-                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewRollLeft}}" InputGesture="Shift+Left" Command="{Binding RollViewCommand}" CommandParameter="Left" />
-                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewRollRight}}" InputGesture="Shift+Right" Command="{Binding RollViewCommand}" CommandParameter="Right" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewOpposite}}" InputGesture="NumPad9" sh:MenuGesture.Text="Num 9" Command="{Binding OppositeViewCommand}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewRollLeft}}" InputGesture="Shift+Left" sh:MenuGesture.Text="Shift+←" Command="{Binding RollViewCommand}" CommandParameter="Left" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ViewRollRight}}" InputGesture="Shift+Right" sh:MenuGesture.Text="Shift+→" Command="{Binding RollViewCommand}" CommandParameter="Right" />
                                             <Separator />
-                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.WorkingViewStore}}" InputGesture="Shift+End" Command="{Binding StoreViewCommand}" />
-                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.WorkingViewRecall}}" InputGesture="End" Command="{Binding RecallViewCommand}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.WorkingViewStore}}" InputGesture="Shift+End" sh:MenuGesture.Text="Shift+End" Command="{Binding StoreViewCommand}" />
+                                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.WorkingViewRecall}}" InputGesture="End" sh:MenuGesture.Text="End" Command="{Binding RecallViewCommand}" />
                                             <Separator />
                                             <!-- FreeCAD's turntable: the view turns by itself until it is stopped. -->
                                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.Turntable}}" ToggleType="CheckBox" Command="{Binding ToggleTurntableCommand}"

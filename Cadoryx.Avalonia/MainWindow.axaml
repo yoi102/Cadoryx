@@ -3,6 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:mi="using:Material.Icons.Avalonia"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
         xmlns:l="using:Cadoryx.Ava.Localization"
         xmlns:r="using:Cadoryx.Lang"
         xmlns:c="using:Cadoryx.Ava.Controls"
@@ -18,19 +19,32 @@
         WindowStartupLocation="CenterScreen"
         AutomationProperties.AutomationId="Cadoryx.MainWindow"
         DragDrop.AllowDrop="True"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="30"
         Width="1450" Height="900" MinWidth="980" MinHeight="620">
-    <!-- The WPF interface's MetroWindow puts the File menu and the pin, theme and language buttons into its title bar; here they are a
-         slim bar at the top of the window, under the system's title bar. -->
-    <c:DialogHost Name="RootDialogs">
-        <c:DialogHost.HostedContent>
-            <Grid RowDefinitions="Auto,Auto,*,Auto">
-                <DockPanel Name="CommandBar" Grid.Row="0" Height="30" LastChildFill="False">
-                    <Button DockPanel.Dock="Left" Margin="8,0,2,0" Padding="4" Background="Transparent" BorderThickness="0"
-                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CadoryxGitHub}}" Click="IconClicked">
+    <!-- The title bar is the window's own, as the WPF interface's MetroWindow has it: the window's content reaches into it
+         (ExtendClientAreaToDecorationsHint) and holds, left, the icon, the GitHub button and the File menu, in the middle the title, and,
+         right, the pin, theme and language buttons, beside the minimize, maximize and close buttons Avalonia draws for the system there
+         (Window.WindowDecorations, 30 px high like MetroWindow's). The free part of the bar is the system's title bar
+         (WindowDecorationProperties.ElementRole TitleBar: Windows drags the window by it and maximizes or restores it on a double click);
+         the commands take their clicks (role User). It is outside the dialogs' host, as the MetroWindow's title bar is outside Material
+         Design's DialogHost, and goes away while the window covers the screen. -->
+    <Grid RowDefinitions="Auto,*">
+        <Panel Name="TitleBar" Height="30" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar"
+               AutomationProperties.AutomationId="TitleBar">
+            <TextBlock Name="TitleText" Text="{Binding $parent[Window].Title}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="13" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+            <!-- The right margin keeps the commands off the three caption buttons (Fluent's are 45 px wide, 2 px apart, 1 px in). -->
+            <DockPanel Name="TitleCommands" LastChildFill="False" Margin="0,0,140,0">
+                <Image DockPanel.Dock="Left" Source="/Assets/Cadoryx.ico" Width="16" Height="16" Margin="10,0,2,0" VerticalAlignment="Center" />
+                <StackPanel Name="LeftWindowCommands" DockPanel.Dock="Left" Orientation="Horizontal" chrome:WindowDecorationProperties.ElementRole="User">
+                    <Button Margin="6,0,2,0" Padding="4" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CadoryxGitHub}}" Click="IconClicked" AutomationProperties.AutomationId="GitHubButton">
                         <mi:MaterialIcon Kind="Github" Width="18" Height="18" />
                     </Button>
-                    <Menu Name="FileMenuBar" DockPanel.Dock="Left" VerticalAlignment="Center">
-                        <MenuItem Name="FileMenu" Header="{l:Tr {x:Static r:LangKeys.File}}">
+                    <!-- The menus' top items 25 px high in the 30 px bar, as the WPF menus' (MenuAssist.TopLevelMenuItemHeight). -->
+                    <Menu Name="FileMenuBar" VerticalAlignment="Center">
+                        <MenuItem Name="FileMenu" Header="{l:Tr {x:Static r:LangKeys.File}}" Height="25" AutomationProperties.AutomationId="FileMenu">
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewCommand}" InputGesture="Ctrl+N">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
                             </MenuItem>
@@ -77,42 +91,50 @@
                             </MenuItem>
                         </MenuItem>
                     </Menu>
-                    <Menu DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
-                        <MenuItem Header="{Binding CurrentCultureLCID, Converter={x:Static cv:LcidToStringConverter.Instance}}" AutomationProperties.AutomationId="LanguageMenu">
-                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.English}}" Command="{Binding ChangeCultureCommand}" CommandParameter="1033" />
-                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Japanese}}" Command="{Binding ChangeCultureCommand}" CommandParameter="1041" />
-                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Chinese}}" Command="{Binding ChangeCultureCommand}" CommandParameter="2052" />
-                        </MenuItem>
-                    </Menu>
-                    <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding IsDarkTheme}" Background="Transparent" BorderThickness="0" Padding="4"
-                                  ToolTip.Tip="{l:Tr {x:Static r:LangKeys.UseDarkTheme}}" AutomationProperties.AutomationId="DarkThemeToggle">
-                        <Panel>
-                            <mi:MaterialIcon Kind="WhiteBalanceSunny" Width="18" Height="18" IsVisible="{Binding !IsDarkTheme}" />
-                            <mi:MaterialIcon Kind="WeatherNight" Width="18" Height="18" IsVisible="{Binding IsDarkTheme}" />
-                        </Panel>
-                    </ToggleButton>
-                    <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding Topmost}" Background="Transparent" BorderThickness="0" Padding="4"
+                </StackPanel>
+                <StackPanel Name="RightWindowCommands" DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" chrome:WindowDecorationProperties.ElementRole="User">
+                    <ToggleButton IsChecked="{Binding Topmost}" Background="Transparent" BorderThickness="0" Padding="4" VerticalAlignment="Center"
                                   ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AlwaysOnTop}}" AutomationProperties.AutomationId="TopmostToggle">
                         <Panel>
                             <mi:MaterialIcon Kind="PinOff" Width="18" Height="18" IsVisible="{Binding !Topmost}" />
                             <mi:MaterialIcon Kind="Pin" Width="18" Height="18" IsVisible="{Binding Topmost}" />
                         </Panel>
                     </ToggleButton>
-                </DockPanel>
+                    <ToggleButton IsChecked="{Binding IsDarkTheme}" Background="Transparent" BorderThickness="0" Padding="4" VerticalAlignment="Center"
+                                  ToolTip.Tip="{l:Tr {x:Static r:LangKeys.UseDarkTheme}}" AutomationProperties.AutomationId="DarkThemeToggle">
+                        <Panel>
+                            <mi:MaterialIcon Kind="WhiteBalanceSunny" Width="18" Height="18" IsVisible="{Binding !IsDarkTheme}" />
+                            <mi:MaterialIcon Kind="WeatherNight" Width="18" Height="18" IsVisible="{Binding IsDarkTheme}" />
+                        </Panel>
+                    </ToggleButton>
+                    <Menu VerticalAlignment="Center" MinWidth="70">
+                        <MenuItem Header="{Binding CurrentCultureLCID, Converter={x:Static cv:LcidToStringConverter.Instance}}" Height="25" AutomationProperties.AutomationId="LanguageMenu">
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.English}}" Command="{Binding ChangeCultureCommand}" CommandParameter="1033" />
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Japanese}}" Command="{Binding ChangeCultureCommand}" CommandParameter="1041" />
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.Chinese}}" Command="{Binding ChangeCultureCommand}" CommandParameter="2052" />
+                        </MenuItem>
+                    </Menu>
+                </StackPanel>
+            </DockPanel>
+        </Panel>
 
-                <views:MainRibbonView Name="Ribbon" Grid.Row="1" />
+        <c:DialogHost Name="RootDialogs" Grid.Row="1">
+            <c:DialogHost.HostedContent>
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <views:MainRibbonView Name="Ribbon" Grid.Row="0" />
 
-                <c:ToggleDockHost Name="Dock" Grid.Row="2">
-                    <c:ToggleDockHost.Documents>
-                        <c:DocumentTabs Name="DocumentTabs" />
-                    </c:ToggleDockHost.Documents>
-                </c:ToggleDockHost>
+                    <c:ToggleDockHost Name="Dock" Grid.Row="1">
+                        <c:ToggleDockHost.Documents>
+                            <c:DocumentTabs Name="DocumentTabs" />
+                        </c:ToggleDockHost.Documents>
+                    </c:ToggleDockHost>
 
-                <!-- The start page stands in place of the documents and their panels while no document is open (2026-12-04). -->
-                <views:StartPageView Name="StartPage" Grid.Row="2" IsVisible="{Binding IsStartPageVisible}" />
+                    <!-- The start page stands in place of the documents and their panels while no document is open (2026-12-04). -->
+                    <views:StartPageView Name="StartPage" Grid.Row="1" IsVisible="{Binding IsStartPageVisible}" />
 
-                <views:MainStatusBarView Name="MainStatusBar" Grid.Row="3" />
-            </Grid>
-        </c:DialogHost.HostedContent>
-    </c:DialogHost>
+                    <views:MainStatusBarView Name="MainStatusBar" Grid.Row="2" />
+                </Grid>
+            </c:DialogHost.HostedContent>
+        </c:DialogHost>
+    </Grid>
 </Window>

@@ -3,10 +3,12 @@ using System.Diagnostics;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AvalonDock.DependencyInjection;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Ava.Services.Application;
@@ -30,10 +32,10 @@ public partial class MainWindow : Window
     private bool isExitConfirmationRunning,isLayoutPersistenceActive,allowWindowClose;
     private ICommand? searchCommand;
 
-    public MainWindow(){InitializeComponent();}
+    public MainWindow(){InitializeComponent();SetUpTitleBar();}
     public MainWindow(MainWindowViewModel viewModel,ToggleDockOptions dockOptions,ToolboxLayoutStore layoutStore,IApplicationThemeService theme)
     {
-        InitializeComponent();
+        InitializeComponent();SetUpTitleBar();
         this.viewModel=viewModel;this.layoutStore=layoutStore;
         DialogHosts.Root=RootDialogs;
         viewModel.PropertyChanged+=OnScreenModeChanged;
@@ -164,6 +166,42 @@ public partial class MainWindow : Window
         if(fullScreen==(beforeFullScreen is not null))return;
         if(fullScreen){beforeFullScreen=WindowState;WindowState=WindowState.FullScreen;}
         else{var before=beforeFullScreen!.Value;beforeFullScreen=null;WindowState=before;}
+    }
+
+    /// <summary>
+    /// The title bar in the window (MainWindow.axaml): Avalonia draws the minimize, maximize and close buttons at its right, as MetroWindow
+    /// has them; not its title (the window's own is centred, MetroWindow's TitleAlignment) nor a full screen button (F11 and Alt+F11 do it).
+    /// </summary>
+    private void SetUpTitleBar()
+    {
+        WindowDrawnDecorations.SetTitleBarDecorations(this,TitleBarDecorations.MinimizeButton|TitleBarDecorations.MaximizeButton|TitleBarDecorations.CloseButton);
+        TitleBar.AddHandler(PointerPressedEvent,OnTitleBarPressed);
+    }
+    /// <summary>
+    /// Where the platform does not take the title bar for the window's own (the window is not extended into its decorations, as on the
+    /// headless platform), its free part still moves the window and a double click there maximizes or restores it. On Windows the system
+    /// does both: the bar's role makes it the caption, whose clicks never reach the window's content.
+    /// </summary>
+    private void OnTitleBarPressed(object? sender,PointerPressedEventArgs e)
+    {
+        if(IsExtendedIntoWindowDecorations||!e.GetCurrentPoint(TitleBar).Properties.IsLeftButtonPressed)return;
+        for(var element=e.Source as Visual;element is not null&&!ReferenceEquals(element,TitleBar);element=element.GetVisualParent())
+            if(WindowDecorationProperties.GetElementRole(element)!=WindowDecorationsElementRole.None)return;
+        e.Handled=true;
+        if(e.ClickCount==2)ToggleMaximized();
+        else BeginMoveDrag(e);
+    }
+    /// <summary>What a double click on the title bar does: a maximized window is restored, another maximized; a window on the whole screen stays.</summary>
+    internal void ToggleMaximized()
+    {
+        if(WindowState==WindowState.FullScreen)return;
+        WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
+    }
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        // The title bar goes with the window's (MetroWindow's ShowTitleBar=false on the whole screen) and comes back with it.
+        if(change.Property==WindowStateProperty&&TitleBar is not null)TitleBar.IsVisible=WindowState!=WindowState.FullScreen;
     }
     private void OnScreenModeChanged(object? sender,PropertyChangedEventArgs e)
     {

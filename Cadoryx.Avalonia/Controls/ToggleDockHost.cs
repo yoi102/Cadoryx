@@ -4,6 +4,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Shapes=Avalonia.Controls.Shapes;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvalonDock.Core;
@@ -18,8 +20,9 @@ namespace Cadoryx.Ava.Controls;
 /// (<see cref="IDockLayoutService"/>): six zones (left top and bottom, right top and bottom, bottom left and right) with one panel open per
 /// zone, a strip of buttons on each side that open and close them (left: left top, left bottom and, at its foot, bottom left; right:
 /// right top, right bottom and bottom right), the side columns running the full height and the bottom panels under the documents only
-/// (the "SidesFullHeight" priority). A panel's button has a menu to move it to another zone or hide it, in place of AvalonDock's dragging.
-/// Columns and rows are resized with splitters and kept by <see cref="State"/>.
+/// (the "SidesFullHeight" priority). A panel is moved to another zone by dragging its button or its header onto the zone (a section of a
+/// strip, or the half of an open column or of the bottom row), as AvalonDock's drag overlay does, or with its button's menu, which also
+/// hides it. Columns and rows are resized with splitters and kept by <see cref="State"/>.
 /// </summary>
 public sealed class ToggleDockHost : UserControl
 {
@@ -31,13 +34,16 @@ public sealed class ToggleDockHost : UserControl
     public double DefaultDockHeight {get;set;}=160;
 
     private static readonly DockZone[] AllZones=[DockZone.LeftTop,DockZone.LeftBottom,DockZone.RightTop,DockZone.RightBottom,DockZone.BottomLeft,DockZone.BottomRight];
+    private readonly Panel host=new();
     private readonly Grid root=new();
     private readonly Grid leftColumn=new(),rightColumn=new(),centre=new(),bottomRow=new();
     private readonly Dictionary<DockZone,StackPanel> bars=[];
     private readonly Dictionary<DockZone,ContentControl> panes=[];
     private readonly Dictionary<DockZone,TextBlock> titles=[];
     private readonly Dictionary<DockZone,Border> frames=[];
+    private readonly Dictionary<DockZone,DockPanel> headers=[];
     private readonly ContentControl documentsPresenter=new();
+    private Control? leftStrip,rightStrip,leftSeparator,rightSeparator;
     private IDockLayoutService? layout;
     private List<IToolbox> toolboxes=[];
     private readonly HashSet<IToolbox> hidden=[];
@@ -57,14 +63,30 @@ public sealed class ToggleDockHost : UserControl
             close.Click+=(_,_)=>{if(OpenIn(captured) is {} open)open.IsOpen=false;};
             ToolTip.SetTip(close,Localizer.Get("Close"));
             var header=new DockPanel{Height=28,Background=new SolidColorBrush(Color.FromArgb(0x18,0x80,0x80,0x80))};
+            AutomationProperties.SetAutomationId(header,"ToggleDockHeader_"+zone);
             DockPanel.SetDock(close,Dock.Right);header.Children.Add(close);header.Children.Add(title);
+            headers[zone]=header;
+            // The header drags its panel (the close button takes its own press).
+            header.PointerPressed+=(_,e)=>{if(OpenIn(captured) is {} open)Press(e,open,header);};
+            header.PointerMoved+=OnPressMoved;
+            header.PointerReleased+=(_,e)=>{if(ReferenceEquals(e.Pointer.Captured,header))e.Pointer.Capture(null);ForgetPress();};
+            header.PointerCaptureLost+=(_,_)=>ForgetPress();
             var pane=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};
             panes[zone]=pane;
             var body=new DockPanel();DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);body.Children.Add(pane);
             frames[zone]=new Border{Child=body,ClipToBounds=true,IsVisible=false};
         }
         documentsPresenter.HorizontalContentAlignment=HorizontalAlignment.Stretch;documentsPresenter.VerticalContentAlignment=VerticalAlignment.Stretch;
-        Content=root;
+        // The drop zones are drawn over the panels while a panel is dragged; the pointer goes through them to what is under it.
+        host.Children.Add(root);host.Children.Add(dropLayer);
+        Content=host;
+        // Every point of the host is a place a drag passes over (the gaps of the strips too), so the host hears it.
+        Background=Brushes.Transparent;
+        DragDrop.SetAllowDrop(this,true);
+        AddHandler(DragDrop.DragEnterEvent,OnDragOver);
+        AddHandler(DragDrop.DragOverEvent,OnDragOver);
+        AddHandler(DragDrop.DragLeaveEvent,OnDragLeave);
+        AddHandler(DragDrop.DropEvent,OnDrop);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -103,10 +125,10 @@ public sealed class ToggleDockHost : UserControl
         else if(e.PropertyName is nameof(IToolbox.Zone) or nameof(IDockable.Title))Build();
     }
 
-    /// <summary>Moves a panel to another zone, open there.</summary>
+    /// <summary>Moves a panel to another zone, open there; a panel put on its own zone opens (AvalonDock's MoveAnchorableToZone).</summary>
     public void MoveTo(IToolbox toolbox,DockZone zone)
     {
-        if(toolbox.Zone==zone)return;
+        if(toolbox.Zone==zone){toolbox.IsOpen=true;return;}
         arranging=true;
         try{toolbox.Zone=zone;foreach(var other in toolboxes.Where(t=>!ReferenceEquals(t,toolbox)&&t.Zone==zone&&t.IsOpen))other.IsOpen=false;}
         finally{arranging=false;}
@@ -142,8 +164,11 @@ public sealed class ToggleDockHost : UserControl
         root.ColumnDefinitions.Add(new(new GridLength(double.IsNaN(rightWidth)?DefaultDockWidth:rightWidth)){MinWidth=0});
         root.ColumnDefinitions.Add(new(GridLength.Auto));
 
-        var leftStrip=Strip([bars[DockZone.LeftTop],Separator(),bars[DockZone.LeftBottom]],bars[DockZone.BottomLeft],true);
-        var rightStrip=Strip([bars[DockZone.RightTop],Separator(),bars[DockZone.RightBottom]],bars[DockZone.BottomRight],false);
+        Control leftRule=Separator(),rightRule=Separator();
+        var leftStrip=Strip([bars[DockZone.LeftTop],leftRule,bars[DockZone.LeftBottom]],bars[DockZone.BottomLeft],true);
+        var rightStrip=Strip([bars[DockZone.RightTop],rightRule,bars[DockZone.RightBottom]],bars[DockZone.BottomRight],false);
+        // Kept for the drop zones of a dragged panel: a strip's sections part at its rule.
+        this.leftStrip=leftStrip;this.rightStrip=rightStrip;leftSeparator=leftRule;rightSeparator=rightRule;
         Grid.SetColumn(leftStrip,0);Grid.SetColumn(rightStrip,6);
         leftStrip.IsVisible=rightStrip.IsVisible=stripsVisible;
 
@@ -298,7 +323,17 @@ public sealed class ToggleDockHost : UserControl
         ToolTip.SetTip(button,toolbox.ToolTipText??title);
         AutomationProperties.SetAutomationId(button,"ToggleDockButton_"+((toolbox as ViewModels.Toolboxes.CadToolboxViewModelBase)?.ContentId??toolbox.Id));
         AutomationProperties.SetName(button,title);
-        button.Click+=(_,_)=>{toolbox.IsOpen=!toolbox.IsOpen;button.IsChecked=toolbox.IsOpen;};
+        button.Click+=(_,_)=>
+        {
+            // The release that ends a drag of the button is no click (AvalonDock's ToggleDockButton.OnClick).
+            if(ReferenceEquals(draggedButton,button)){draggedButton=null;button.IsChecked=toolbox.IsOpen&&!hidden.Contains(toolbox);return;}
+            toolbox.IsOpen=!toolbox.IsOpen;button.IsChecked=toolbox.IsOpen;
+        };
+        // Dragged further than a click moves, the button drags its panel to another zone. The button takes the press for its click
+        // (and the pointer with it), so its press and release are heard though handled.
+        button.AddHandler(PointerPressedEvent,(_,e)=>{draggedButton=null;Press(e,toolbox,button);},RoutingStrategies.Bubble,handledEventsToo:true);
+        button.PointerMoved+=OnPressMoved;
+        button.AddHandler(PointerReleasedEvent,(_,_)=>ForgetPress(),RoutingStrategies.Bubble,handledEventsToo:true);
         var menu=new ContextMenu();
         foreach(var zone in AllZones)
         {
@@ -310,6 +345,187 @@ public sealed class ToggleDockHost : UserControl
         var hide=new MenuItem{Header=DockTexts.Hide};hide.Click+=(_,_)=>Hide(toolbox);menu.Items.Add(hide);
         button.ContextMenu=menu;
         return button;
+    }
+
+    // ---- Dragging a panel to another zone (AvalonDock's ToggleDockButton and ToggleDockDragOverlay) ----
+
+    /// <summary>What a drag of a panel carries: the panel itself, in the process only.</summary>
+    internal static readonly DataFormat<IToolbox> DragFormat=DataFormat.CreateInProcessFormat<IToolbox>("Cadoryx.ToggleDockPanel");
+    /// <summary>How far the pointer moves with the button down before a panel is dragged (the system's least drag distance).</summary>
+    private const double DragDistance=4;
+    /// <summary>A zone a dragged panel can be dropped on, in the host's coordinates: a section of a strip, or a half of an open column or row.</summary>
+    internal readonly record struct DropTarget(Rect Rect,DockZone Zone,bool OnPanel);
+    private (Point Start,IToolbox Toolbox,PointerPressedEventArgs Press,Control Source)? press;
+    private ToggleButton? draggedButton;
+    private readonly Canvas dropLayer=new(){IsHitTestVisible=false,IsVisible=false};
+    private readonly List<(DropTarget Target,Border Visual,TextBlock? Label)> dropVisuals=[];
+    private Border? ghost;
+    private IToolbox? dropShownFor,dragging;
+    /// <summary>Raised when a drag of a panel starts (the headless platform has no drag source to carry it on).</summary>
+    internal event EventHandler<IToolbox>? DragStarted;
+    /// <summary>Whether the drop zones are shown (a panel is dragged over the host).</summary>
+    internal bool ShowsDropZones=>dropLayer.IsVisible;
+    /// <summary>The zone under the dragged panel, outlined more strongly than the others; null when it is over none.</summary>
+    internal DropTarget? HoveredTarget {get;private set;}
+    internal Canvas DropLayer=>dropLayer;
+    internal Control Header(DockZone zone)=>headers[zone];
+
+    private void Press(PointerPressedEventArgs e,IToolbox toolbox,Control source)
+    {
+        var point=e.GetCurrentPoint(this);
+        if(!point.Properties.IsLeftButtonPressed){press=null;return;}
+        press=(point.Position,toolbox,e,source);
+        // A header takes the pointer so that it hears the moves outside it; a button has taken it for its click already.
+        if(source is not ToggleButton)e.Pointer.Capture(source);
+    }
+    private void ForgetPress()=>press=null;
+    private void OnPressMoved(object? sender,PointerEventArgs e)
+    {
+        if(press is not {} pressed)return;
+        var point=e.GetCurrentPoint(this);
+        if(!point.Properties.IsLeftButtonPressed){press=null;return;}
+        if(Math.Abs(point.Position.X-pressed.Start.X)<DragDistance&&Math.Abs(point.Position.Y-pressed.Start.Y)<DragDistance)return;
+        press=null;
+        if(pressed.Source is ToggleButton button)draggedButton=button;
+        _=DragAsync(pressed.Press,pressed.Toolbox);
+    }
+    private async Task DragAsync(PointerPressedEventArgs pressed,IToolbox toolbox)
+    {
+        var transfer=new DataTransfer();
+        transfer.Add(DataTransferItem.Create(DragFormat,toolbox));
+        dragging=toolbox;ShowDropZones(toolbox);
+        DragStarted?.Invoke(this,toolbox);
+        try{await DragDrop.DoDragDropAsync(pressed,transfer,DragDropEffects.Move);}
+        finally{dragging=null;HideDropZones();}
+    }
+
+    private void OnDragOver(object? sender,DragEventArgs e)
+    {
+        if(e.DataTransfer.TryGetValue(DragFormat) is not {} toolbox)return;
+        ShowDropZones(toolbox);
+        var at=e.GetPosition(this);
+        var target=TargetAt(at);
+        Hover(target,at);
+        e.DragEffects=target is null?DragDropEffects.None:DragDropEffects.Move;
+        e.Handled=true;
+    }
+    private void OnDragLeave(object? sender,DragEventArgs e)
+    {
+        if(!e.DataTransfer.Contains(DragFormat))return;
+        Hover(null,null);
+        // A drag that did not start here (none but the tests') ends for the host when it leaves it.
+        if(dragging is null&&!new Rect(Bounds.Size).Contains(e.GetPosition(this)))HideDropZones();
+    }
+    private void OnDrop(object? sender,DragEventArgs e)
+    {
+        if(e.DataTransfer.TryGetValue(DragFormat) is not {} toolbox)return;
+        var target=TargetAt(e.GetPosition(this));
+        HideDropZones();
+        e.DragEffects=target is null?DragDropEffects.None:DragDropEffects.Move;
+        e.Handled=true;
+        if(target is {} drop)MoveTo(toolbox,drop.Zone);
+    }
+
+    /// <summary>
+    /// Where a dragged panel can go, as AvalonDock's overlay has them: each strip in three sections (above its separator, below it, and its
+    /// foot), and each open side column in its two zones (at the splitter between them, or halfway) and the open bottom row in its two.
+    /// The documents between them are no zone: the 3D view is a window of its own there, which nothing can be drawn over.
+    /// </summary>
+    internal IReadOnlyList<DropTarget> DropTargets()
+    {
+        var targets=new List<DropTarget>();
+        Rect? RectOf(Control? control)=>control is {IsEffectivelyVisible:true}&&control.TranslatePoint(default,this) is {} at?new Rect(at,control.Bounds.Size):null;
+        void Sections(Control? strip,Control? separator,Control foot,DockZone top,DockZone bottom,DockZone footZone)
+        {
+            if(RectOf(strip) is not {} s||s.Height<3*ButtonSize)return;
+            // Each section at least a button high: the foot as high as its buttons, the rule where the side's two parts meet.
+            double footTop=Math.Max(s.Top+2*ButtonSize,RectOf(foot) is {Height:>0} f?Math.Min(f.Top,s.Bottom-ButtonSize):s.Bottom-ButtonSize);
+            double split=Math.Clamp(RectOf(separator)?.Center.Y??s.Top+(footTop-s.Top)/2,s.Top+ButtonSize,footTop-ButtonSize);
+            targets.Add(new(new Rect(s.X,s.Top,s.Width,split-s.Top),top,false));
+            targets.Add(new(new Rect(s.X,split,s.Width,footTop-split),bottom,false));
+            targets.Add(new(new Rect(s.X,footTop,s.Width,s.Bottom-footTop),footZone,false));
+        }
+        void Halves(Panel area,DockZone first,DockZone second,bool across)
+        {
+            if(!area.IsVisible||RectOf(area) is not {Width:>=1,Height:>=1} a)return;
+            bool both=frames[first].IsVisible&&frames[second].IsVisible;
+            var splitter=both?RectOf(area.Children.OfType<GridSplitter>().FirstOrDefault()):null;
+            if(across)
+            {
+                double split=splitter?.Center.X??a.X+a.Width/2;
+                targets.Add(new(new Rect(a.X,a.Y,split-a.X,a.Height),first,true));
+                targets.Add(new(new Rect(split,a.Y,a.Right-split,a.Height),second,true));
+            }
+            else
+            {
+                double split=splitter?.Center.Y??a.Y+a.Height/2;
+                targets.Add(new(new Rect(a.X,a.Y,a.Width,split-a.Y),first,true));
+                targets.Add(new(new Rect(a.X,split,a.Width,a.Bottom-split),second,true));
+            }
+        }
+        if(stripsVisible)
+        {
+            Sections(leftStrip,leftSeparator,bars[DockZone.BottomLeft],DockZone.LeftTop,DockZone.LeftBottom,DockZone.BottomLeft);
+            Sections(rightStrip,rightSeparator,bars[DockZone.BottomRight],DockZone.RightTop,DockZone.RightBottom,DockZone.BottomRight);
+        }
+        Halves(leftColumn,DockZone.LeftTop,DockZone.LeftBottom,false);
+        Halves(rightColumn,DockZone.RightTop,DockZone.RightBottom,false);
+        Halves(bottomRow,DockZone.BottomLeft,DockZone.BottomRight,true);
+        return targets;
+    }
+    private DropTarget? TargetAt(Point point)
+    {
+        foreach(var target in dropVisuals.Count>0?dropVisuals.Select(v=>v.Target):DropTargets())
+            if(target.Rect.Contains(point))return target;
+        return null;
+    }
+
+    private static readonly IBrush ZoneFill=new SolidColorBrush(Color.FromArgb(0x30,0x00,0x7A,0xCC)),ZoneHoverFill=new SolidColorBrush(Color.FromArgb(0x60,0x00,0x7A,0xCC)),
+        ZoneStroke=new SolidColorBrush(Color.FromArgb(0x80,0x00,0x7A,0xCC)),ZoneLabel=new SolidColorBrush(Color.FromArgb(0x99,0x00,0x7A,0xCC)),
+        ZoneHoverLabel=new SolidColorBrush(Color.FromArgb(0xCC,0x00,0x7A,0xCC)),GhostFill=new SolidColorBrush(Color.FromArgb(0xC0,0x00,0x7A,0xCC));
+    /// <summary>
+    /// Shows where <paramref name="toolbox"/> can be dropped, as AvalonDock's overlay draws it: the zones of the open columns and row
+    /// always, with their names; a strip's section when the panel is over it; the panel's name beside the pointer.
+    /// </summary>
+    private void ShowDropZones(IToolbox toolbox)
+    {
+        if(ReferenceEquals(dropShownFor,toolbox)&&dropLayer.IsVisible)return;
+        HideDropZones();
+        dropShownFor=toolbox;
+        foreach(var target in DropTargets())
+        {
+            var label=target.OnPanel?new TextBlock{Text=DockTexts.Zone(target.Zone),FontSize=14,Foreground=ZoneLabel,HorizontalAlignment=HorizontalAlignment.Center,
+                VerticalAlignment=VerticalAlignment.Center,TextAlignment=TextAlignment.Center,TextWrapping=TextWrapping.Wrap}:null;
+            var inset=target.OnPanel?2:1;
+            var visual=new Border{Width=Math.Max(0,target.Rect.Width-2*inset),Height=Math.Max(0,target.Rect.Height-2*inset),CornerRadius=new(target.OnPanel?4:2),
+                Background=ZoneFill,BorderBrush=ZoneStroke,BorderThickness=new(1.5),Child=label,IsVisible=target.OnPanel};
+            AutomationProperties.SetAutomationId(visual,$"ToggleDockDropZone_{target.Zone}_{(target.OnPanel?"Panel":"Strip")}");
+            Canvas.SetLeft(visual,target.Rect.X+inset);Canvas.SetTop(visual,target.Rect.Y+inset);
+            dropLayer.Children.Add(visual);dropVisuals.Add((target,visual,label));
+        }
+        ghost=new Border{Background=GhostFill,CornerRadius=new(3),Padding=new(6,2),IsVisible=false,
+            Child=new TextBlock{Text=toolbox.Title??"",Foreground=Brushes.White,FontSize=12}};
+        dropLayer.Children.Add(ghost);
+        dropLayer.IsVisible=true;
+    }
+    private void Hover(DropTarget? target,Point? pointer)
+    {
+        HoveredTarget=target;
+        foreach(var (zone,visual,label) in dropVisuals)
+        {
+            bool over=target is {} hovered&&hovered==zone;
+            visual.Background=over?ZoneHoverFill:ZoneFill;
+            if(!zone.OnPanel)visual.IsVisible=over;
+            if(label is not null)label.Foreground=over?ZoneHoverLabel:ZoneLabel;
+        }
+        if(ghost is null)return;
+        ghost.IsVisible=pointer is not null;
+        if(pointer is {} at){Canvas.SetLeft(ghost,at.X+12);Canvas.SetTop(ghost,at.Y-10);}
+    }
+    private void HideDropZones()
+    {
+        dropLayer.IsVisible=false;dropLayer.Children.Clear();dropVisuals.Clear();
+        ghost=null;dropShownFor=null;HoveredTarget=null;
     }
 
     /// <summary>The arrangement of the panels, for the layout file: each panel's zone and whether it is open, and the sizes.</summary>
@@ -408,6 +624,16 @@ internal static class DockTexts
     private static string Pick(string en,string zh,string ja)=>Language switch{"zh"=>zh,"ja"=>ja,_=>en};
     public static string Hide=>Pick("Hide","隐藏","非表示");
     public static string ShowHidden=>Pick("Show hidden panels","显示隐藏的面板","非表示のパネルを表示");
+    /// <summary>A zone's name on its drop zone while a panel is dragged (AvalonDock's overlay labels: "Left Top" and so on).</summary>
+    public static string Zone(DockZone zone)=>zone switch
+    {
+        DockZone.LeftTop=>Pick("Left, top","左侧上方","左上"),
+        DockZone.LeftBottom=>Pick("Left, bottom","左侧下方","左下"),
+        DockZone.RightTop=>Pick("Right, top","右侧上方","右上"),
+        DockZone.RightBottom=>Pick("Right, bottom","右侧下方","右下"),
+        DockZone.BottomLeft=>Pick("Bottom, left","底部左侧","下左"),
+        _=>Pick("Bottom, right","底部右侧","下右")
+    };
     public static string MoveTo(DockZone zone)=>zone switch
     {
         DockZone.LeftTop=>Pick("Move to left, top","移到左侧上方","左上へ移動"),

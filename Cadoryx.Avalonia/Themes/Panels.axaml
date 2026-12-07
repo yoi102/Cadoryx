@@ -54,4 +54,7 @@
         <Setter Property="MinWidth" Value="70" />
         <Setter Property="HorizontalContentAlignment" Value="Right" />
     </Style>
+
+    <!-- The keys in the menus written as the WPF interface writes them ("Alt+←", "Num 9", "Del"). -->
+    <StyleInclude Source="avares://Cadoryx.Avalonia/Themes/MenuGestures.axaml" />
 </Styles>
