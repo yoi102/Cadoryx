@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -6,6 +5,7 @@ using System.Text.Json.Nodes;
 using Cadoryx.AI.Contracts;
 using Cadoryx.AI.LmStudio;
 using Cadoryx.CommandLine;
+using Cadoryx.Db.Features;
 using Cadoryx.ViewModels.Toolboxes;
 using Xunit;
 
@@ -65,15 +65,16 @@ public sealed partial class AgentToolRetryProtocolTests
     [Fact]
     public void CodecKeepsTheExactArgumentExceptionAndArrayElementPointer()
     {
-        using var json=JsonDocument.Parse("{\"children\":[{}]}");
-        var error=Assert.Throws<ArgumentException>(()=>CadModelJson.Read<Batch>(json.RootElement));
-        Assert.Equal("Missing author field: name.",error.Message);
+        // An author type the codec reads, whose generated metadata it has too (so this holds with CADORYX_JSON_SOURCE_GENERATION_ONLY=1):
+        // a sweep path whose first edge lacks its entity.
+        using var json=JsonDocument.Parse($"{{\"sketch\":\"{Guid.NewGuid()}\",\"revision\":\"{Guid.NewGuid()}\",\"edges\":[{{}}]}}");
+        var error=Assert.Throws<ArgumentException>(()=>CadModelJson.Read<SketchPathReference>(json.RootElement));
+        Assert.Equal("Missing author field: entity.",error.Message);
         var missing=Assert.IsType<CadModelJson.MissingAuthorFields>(CadModelJson.MissingFields(error));
-        Assert.Equal(typeof(Batch),missing.RootType);Assert.Equal("/children/0",missing.ObjectPointer);Assert.Equal(new[]{"name"},missing.Names);
+        Assert.Equal(typeof(SketchPathReference),missing.RootType);Assert.Equal(typeof(SketchPathEdge),missing.ObjectType);
+        Assert.Equal("/edges/0",missing.ObjectPointer);Assert.Equal(new[]{"entity"},missing.Names);
         Assert.Null(CadModelJson.MissingFields(new ArgumentException(error.Message)));
     }
-    public sealed record Batch(ImmutableArray<Child> Children);
-    public sealed record Child(string Name);
 
     [Fact]
     public async Task OnlyAnExplicitCallerRepairCanCreateTheSheetAndUndoStillRestoresTheInput()

@@ -1,9 +1,54 @@
-<!-- What NativeAOT keeps for reflection beyond what it sees used. Before a body or feature is deleted, Cadoryx.Commands' DocumentReferences
-     walks every field of the document snapshot by reflection to find what still names it; without the fields' metadata it finds nothing
-     and lets a referenced body go (the self-check's "delete-referenced" step). The document model is Cadoryx.Db: its fields are kept, its
-     methods only where they are used. -->
+<!-- What NativeAOT keeps for reflection beyond what it sees used.
+
+     Before a body or feature is deleted, Cadoryx.Commands' DocumentReferences walks every field of the document snapshot by reflection to
+     find what still names it; without the fields' metadata it finds nothing and lets a referenced body go (the self-check's
+     "delete-referenced" step). The document model is Cadoryx.Db: its fields are kept, its methods only where they are used.
+
+     The DataGrid (Avalonia.Controls.DataGrid) reads the rows of its bound columns by reflection, not through the compiled bindings: a
+     column is read-only when the row type has no public setter for its property (and when the property is not found at all), and a
+     click on a column header sorts by the property's value (nothing is sorted when it is not found). Without the row types' property
+     metadata every column of every grid was read-only and no header sorted (the self-check's "datagrid" step). The row types of every
+     grid with bound columns are kept whole: they are small view models and records. Grids whose columns are only templates (BOM,
+     recovery, vault, unsaved documents) sort through their own comparers or not at all and need nothing. -->
 <linker>
   <assembly fullname="Cadoryx.Db">
     <type fullname="*" preserve="fields" />
+    <!-- The chain of a contour program (ContourLocalEditorWindow, ChainGrid). -->
+    <type fullname="Cadoryx.Db.Features.ContourChainMember" preserve="all" />
+  </assembly>
+  <assembly fullname="Cadoryx.ViewModels">
+    <!-- CamEditorWindow -->
+    <type fullname="Cadoryx.ViewModels.CamToolRow" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.CamOperationRow" preserve="all" />
+    <!-- ConfigurationEditorWindow -->
+    <type fullname="Cadoryx.ViewModels.ConfigurationValueViewModel" preserve="all" />
+    <!-- ContourLocalEditorWindow -->
+    <type fullname="Cadoryx.ViewModels.ContourSampleViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.ContourPoleViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.ContourKnotViewModel" preserve="all" />
+    <!-- DatumAxisEditorPanel, DatumEditorWindow, DatumPointEditorPanel -->
+    <type fullname="Cadoryx.ViewModels.DatumAxisRow" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.DatumPlaneRow" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.DatumPointRow" preserve="all" />
+    <!-- MechanismEditorWindow -->
+    <type fullname="Cadoryx.ViewModels.MechanismJointViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.MechanismCoordinateViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.MechanismRelationViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.MechanismLoopViewModel" preserve="all" />
+    <!-- ParameterEditorWindow -->
+    <type fullname="Cadoryx.ViewModels.ParameterRow" preserve="all" />
+    <!-- Coordinate tables (sheet metal, weldment paths) -->
+    <type fullname="Cadoryx.ViewModels.CoordinateRow" preserve="all" />
+    <!-- SheetMetalEditorWindow -->
+    <type fullname="Cadoryx.ViewModels.SheetMetalFlangeViewModel" preserve="all" />
+    <!-- SketchRegionSourceSelectionWindow -->
+    <type fullname="Cadoryx.ViewModels.RegionSourceSlotRow" preserve="all" />
+    <!-- StaticStudyWindow -->
+    <type fullname="Cadoryx.ViewModels.StaticFixtureViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.StaticLoadViewModel" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.StaticStudyValue" preserve="all" />
+    <type fullname="Cadoryx.ViewModels.StaticConvergenceRow" preserve="all" />
+    <!-- The profile points of the modeling panel (ModelingToolboxView) -->
+    <type fullname="Cadoryx.ViewModels.ProfilePointViewModel" preserve="all" />
   </assembly>
 </linker>

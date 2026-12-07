@@ -68,6 +68,31 @@ public sealed class PartEditorWindowTests
         Assert.Equal("plate_width",parameter.Name);Assert.NotSame(baseline,h.Document.Session.Snapshot);
     }
 
+    /// <summary>
+    /// The table of parameters sorts by a column both ways, as a click on the column's header sorts it (the grid reads the column's binding
+    /// path from the rows by reflection; the published application's self-check sorts the same table without the JIT).
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheParameterTableSortsByItsNameColumn()
+    {
+        await using var h=await StartAsync((Block,"Block"));
+        var window=await h.OpenAsync<ParameterEditorWindow>(()=>h.Main.EditParametersCommand.ExecuteAsync(null));
+        var editor=window.Editor;
+        foreach(var name in new[]{"height","width","depth"}){editor.NewParameterCommand.Execute(null);editor.ParameterName=name;editor.ApplyParameterCommand.Execute(null);}
+        await Settle();
+        Assert.Equal(["height","width","depth"],editor.Parameters.Select(p=>p.Name));
+        var grid=window.FindControl<DataGrid>("ParameterList")!;
+        // Whether a bound column can be edited is read from its row property by reflection too: only the value has a setter.
+        Assert.Equal([true,true,true,false],grid.Columns.Select(c=>c.IsReadOnly));
+        string[] Order()=>[..grid.CollectionView.Cast<ParameterRow>().Select(r=>r.Name)];
+        grid.Columns[0].Sort(System.ComponentModel.ListSortDirection.Ascending);await Settle();
+        Assert.Equal(["depth","height","width"],Order());
+        grid.Columns[0].Sort(System.ComponentModel.ListSortDirection.Descending);await Settle();
+        Assert.Equal(["width","height","depth"],Order());
+        Assert.True(await EditorWindows.CloseAsync());
+        await h.ClosedAsync(window);
+    }
+
     [AvaloniaFact]
     public async Task EscCancelsTheParametersAndClosingTheWindowAsksNothing()
     {

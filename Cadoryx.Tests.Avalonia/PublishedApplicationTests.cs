@@ -45,7 +45,8 @@ public sealed class PublishedApplicationTests
             using var report=JsonDocument.Parse(File.ReadAllText(reportPath));
             var steps=report.RootElement.GetProperty("Steps").EnumerateArray().Select(s=>(Name:s.GetProperty("Name").GetString(),Passed:s.GetProperty("Passed").GetBoolean(),Detail:s.GetProperty("Detail").GetString())).ToArray();
             foreach(var s in steps)TestContext.Current.TestOutputHelper?.WriteLine($"{s.Name}: {(s.Passed?"passed":"failed")}: {s.Detail?.Split('\n')[0]}");
-            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced",..PublishedViewportTests.InputSteps,..PublishedLook.Steps],
+            Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced","dwg","datagrid","title-bar",
+                    ..PublishedViewportTests.InputSteps,..PublishedLook.Steps],
                 steps.Select(s=>s.Name??"").ToArray());
             // The windows' pictures, whatever the other steps say: opaque, their texts and icons drawn, the dialog's card covering, the theme
             // and the language asked for.
@@ -58,6 +59,8 @@ public sealed class PublishedApplicationTests
             AssertDrawsTheBox(Path.Combine(output,"viewport.bmp"));
             // The main window made from the application's services draws the box of its new document in its 3D view (ViewportPane).
             AssertDrawsTheBox(Path.Combine(output,"main-window.bmp"));
+            // The drawing sheet exported through ACadSharp (DWG) and as DXF; the "dwg" step read both back.
+            Assert.All(new[]{"self-check.dwg","self-check.dxf"},name=>Assert.True(new FileInfo(Path.Combine(output,name)) is {Exists:true,Length:>0},name+" was not written."));
             PublishedViewportTests.AssertInputPictures(Path.Combine(output,"input"));
         }
         finally

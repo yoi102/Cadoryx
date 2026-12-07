@@ -33,16 +33,16 @@ public static partial class SketchRegionSectionStorage
     public const int MaximumBytes=32*1024*1024;
     private static readonly MessagePackSerializerOptions Options=MessagePackSerializerOptions.Standard.WithSecurity(MessagePackSecurity.UntrustedData);
     public static byte[] EncodeMessagePack(IEnumerable<CadSketch> sketches)=>Check(MessagePackSerializer.Serialize(Pack(sketches),Options));
-    public static byte[] EncodeJson(IEnumerable<CadSketch> sketches)=>Check(JsonSerializer.SerializeToUtf8Bytes(Pack(sketches) with{Version=JsonSchemaVersion},CadJson.Options));
+    public static byte[] EncodeJson(IEnumerable<CadSketch> sketches)=>Check(JsonSerializer.SerializeToUtf8Bytes(Pack(sketches) with{Version=JsonSchemaVersion},CadJson.Options.TypeInfo<PackSketchRegionSection>()));
     public static ImmutableDictionary<SketchId,CadSketch> AttachMessagePack(ReadOnlyMemory<byte> bytes,ImmutableDictionary<SketchId,CadSketch> sketches)=>Decode(()=>
     {CheckShape(Check(bytes));return Attach(MessagePackSerializer.Deserialize<PackSketchRegionSection>(bytes,Options),sketches);});
     public static ImmutableDictionary<SketchId,CadSketch> AttachJson(ReadOnlyMemory<byte> bytes,ImmutableDictionary<SketchId,CadSketch> sketches)=>Decode(()=>
-        Attach(JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??throw new CadMessage("IO.NullRegionAuthorSection","Null region author section.").Corrupt(),sketches,JsonSchemaVersion));
+        Attach(JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchRegionSection>())??throw new CadMessage("IO.NullRegionAuthorSection","Null region author section.").Corrupt(),sketches,JsonSchemaVersion));
     internal static byte[] JsonToMessagePack(ReadOnlyMemory<byte> bytes,int version=JsonSchemaVersion)=>Decode(()=>
     {
         if(version==1)return UpgradeLegacyJson(bytes);
         if(version!=JsonSchemaVersion)throw new CadMessage("IO.UnknownRegionJSONSchema","Unknown region JSON schema.").Corrupt();
-        var value=JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??throw new CadMessage("IO.NullRegionAuthorSection","Null region author section.").Corrupt();
+        var value=JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchRegionSection>())??throw new CadMessage("IO.NullRegionAuthorSection","Null region author section.").Corrupt();
         ValidateTables(value,JsonSchemaVersion);return Check(MessagePackSerializer.Serialize(value with{Version=SchemaVersion},Options));
     });
     private static PackSketchRegionSection Pack(IEnumerable<CadSketch> sketches)

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Cadoryx.AI.Contracts;
+using Cadoryx.Db;
 
 namespace Cadoryx.Agent.Mcp;
 
@@ -96,7 +97,7 @@ public sealed class McpToolServer
     {
         var list=new JsonArray();
         foreach(var tool in definitions())
-            list.Add(new JsonObject
+            list.Add((JsonNode)new JsonObject
             {
                 ["name"]=tool.Name,
                 ["description"]=tool.Description,
@@ -123,7 +124,7 @@ public sealed class McpToolServer
             catch(Exception error)
             {
                 // A tool that throws is a tool error for the model to read, not a protocol failure.
-                receipt=JsonSerializer.Serialize(new ToolFailure(false,error.Message),AgentJson.Default);
+                receipt=JsonSerializer.Serialize(new ToolFailure(false,error.Message),AgentJson.Default.TypeInfo<ToolFailure>());
             }
             return new JsonObject
             {

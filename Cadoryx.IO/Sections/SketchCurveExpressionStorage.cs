@@ -29,9 +29,9 @@ public static class SketchCurveExpressionStorage
     public const int SchemaVersion=1;
     public const int MaximumBytes=1024*1024;
     public static byte[] EncodeJson(SketchCurveExpressionGeometry expression)=>
-        CheckSize(JsonSerializer.SerializeToUtf8Bytes(MessagePackSections.PackExpression(expression),CadJson.Options));
+        CheckSize(JsonSerializer.SerializeToUtf8Bytes(MessagePackSections.PackExpression(expression),CadJson.Options.TypeInfo<PackSketchCurveExpression>()));
     public static SketchCurveExpressionGeometry DecodeJson(ReadOnlyMemory<byte> bytes)=>Decode(()=>
-        MessagePackSections.ReadExpression(JsonSerializer.Deserialize<PackSketchCurveExpression>(CheckSize(bytes).Span,CadJson.Options)??
+        MessagePackSections.ReadExpression(JsonSerializer.Deserialize<PackSketchCurveExpression>(CheckSize(bytes).Span,CadJson.Options.TypeInfo<PackSketchCurveExpression>())??
             throw new CadMessage("IO.NullCurveExpressionPayload","Null curve expression payload.").Corrupt()));
     public static byte[] EncodeMessagePack(SketchCurveExpressionGeometry expression)=>
         CheckSize(MessagePackSections.EncodeExpression(expression));

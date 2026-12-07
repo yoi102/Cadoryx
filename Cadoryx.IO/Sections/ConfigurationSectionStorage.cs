@@ -15,12 +15,12 @@ public static class ConfigurationSectionStorage
         snapshot.Configurations.Validate(snapshot.Parameters);
         var book=snapshot.Configurations;
         var data=new ConfigurationTableData(book.Configurations.Select(c=>new ConfigurationData(c.Id,c.Name,c.Values.Select(v=>new ConfigurationValueData(v.Parameter,v.Expression)).ToArray())).ToArray(),book.Active);
-        return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options.TypeInfo<ConfigurationTableData>());
     }
     public static ConfigurationBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,ParameterBook parameters)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedConfigurationPartition","Unsupported configuration partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<ConfigurationTableData>(bytes.Span,CadJson.Options);
+        var data=JsonSerializer.Deserialize<ConfigurationTableData>(bytes.Span,CadJson.Options.TypeInfo<ConfigurationTableData>());
         if(data?.Configurations is null||data.Configurations.Any(c=>c?.Values is null||c.Name is null||c.Values.Any(v=>v?.Expression is null)))
             throw new CadMessage("IO.MalformedConfigurationPartition","Malformed configuration partition.").Corrupt();
         var book=new ConfigurationBook([..data.Configurations.Select(c=>new ParameterConfiguration(c.Id,c.Name,[..c.Values.Select(v=>new ConfigurationValue(v.Parameter,v.Expression))]))],data.Active);

@@ -61,10 +61,10 @@ public static class SketchExpressionSectionStorage
     public const int JsonSchemaVersion=3;
     public const int SchemaVersion=4;
     public const int MaximumBytes=32*1024*1024;
-    public static byte[] EncodeJson(IEnumerable<CadSketch> sketches)=>Check(JsonSerializer.SerializeToUtf8Bytes(Pack(sketches) with{SchemaVersion=JsonSchemaVersion},CadJson.Options));
+    public static byte[] EncodeJson(IEnumerable<CadSketch> sketches)=>Check(JsonSerializer.SerializeToUtf8Bytes(Pack(sketches) with{SchemaVersion=JsonSchemaVersion},CadJson.Options.TypeInfo<PackSketchExpressionSection>()));
     public static byte[] EncodeMessagePack(IEnumerable<CadSketch> sketches)=>Check(MessagePackSerializer.Serialize(Pack(sketches)));
     public static ImmutableDictionary<SketchId,CadSketch> AttachJson(ReadOnlyMemory<byte> bytes,ImmutableDictionary<SketchId,CadSketch> sketches)=>
-        Decode(()=>Attach(JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options)??
+        Decode(()=>Attach(JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchExpressionSection>())??
             throw new CadMessage("IO.NullExpressionSection","Null expression section.").Corrupt(),sketches,JsonSchemaVersion));
     public static ImmutableDictionary<SketchId,CadSketch> AttachMessagePack(ReadOnlyMemory<byte> bytes,ImmutableDictionary<SketchId,CadSketch> sketches)=>Decode(()=>
     {
@@ -73,9 +73,9 @@ public static class SketchExpressionSectionStorage
     });
     internal static byte[] JsonToMessagePack(ReadOnlyMemory<byte> bytes,int version=JsonSchemaVersion)=>Decode(()=>
     {
-        var value=version==1?UpgradeLegacy(JsonSerializer.Deserialize<PackLegacySketchExpressionSection>(Check(bytes).Span,CadJson.Options)!,1):
-            version==2?UpgradeLegacyContacts(JsonSerializer.Deserialize<PackLegacySketchExpressionContactSection>(Check(bytes).Span,CadJson.Options)!,2):
-            JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options)??throw new CadMessage("IO.NullExpressionSection","Null expression section.").Corrupt();
+        var value=version==1?UpgradeLegacy(JsonSerializer.Deserialize<PackLegacySketchExpressionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackLegacySketchExpressionSection>())!,1):
+            version==2?UpgradeLegacyContacts(JsonSerializer.Deserialize<PackLegacySketchExpressionContactSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackLegacySketchExpressionContactSection>())!,2):
+            JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchExpressionSection>())??throw new CadMessage("IO.NullExpressionSection","Null expression section.").Corrupt();
         _=Read(value,version<=2?SchemaVersion:JsonSchemaVersion);return Check(MessagePackSerializer.Serialize(value with{SchemaVersion=SchemaVersion}));
     });
     internal static byte[] UpgradeMessagePack(ReadOnlyMemory<byte> bytes,int version=2)=>Decode(()=>
@@ -111,12 +111,12 @@ public static class SketchExpressionSectionStorage
         {CheckShape(Check(bytes),3);return Read(UpgradeLegacyContacts(MessagePackSerializer.Deserialize<PackLegacySketchExpressionContactSection>(bytes,
             MessagePackSerializerOptions.Standard.WithSecurity(MessagePackSecurity.UntrustedData)),3)).Values.Any(t=>!t.Contacts.IsEmpty);}
         if(encoding=="json"&&version==2)
-            return Read(UpgradeLegacyContacts(JsonSerializer.Deserialize<PackLegacySketchExpressionContactSection>(Check(bytes).Span,CadJson.Options)!,2)).Values.Any(t=>!t.Contacts.IsEmpty);
+            return Read(UpgradeLegacyContacts(JsonSerializer.Deserialize<PackLegacySketchExpressionContactSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackLegacySketchExpressionContactSection>())!,2)).Values.Any(t=>!t.Contacts.IsEmpty);
         if(encoding=="messagepack"&&version==SchemaVersion)
         {CheckShape(Check(bytes));return Read(MessagePackSerializer.Deserialize<PackSketchExpressionSection>(bytes,
             MessagePackSerializerOptions.Standard.WithSecurity(MessagePackSecurity.UntrustedData))).Values.Any(t=>!t.Contacts.IsEmpty);}
         if(encoding=="json"&&version==JsonSchemaVersion)
-            return Read(JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options)!,JsonSchemaVersion).Values.Any(t=>!t.Contacts.IsEmpty);
+            return Read(JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchExpressionSection>())!,JsonSchemaVersion).Values.Any(t=>!t.Contacts.IsEmpty);
         return false;
     });
     internal static bool HasEndpoints(ReadOnlyMemory<byte> bytes,string encoding,int version)=>Decode(()=>
@@ -124,7 +124,7 @@ public static class SketchExpressionSectionStorage
         PackSketchExpressionSection? value=null;
         if(encoding=="messagepack"&&version==SchemaVersion)
         {CheckShape(Check(bytes));value=MessagePackSerializer.Deserialize<PackSketchExpressionSection>(bytes,MessagePackSerializerOptions.Standard.WithSecurity(MessagePackSecurity.UntrustedData));}
-        else if(encoding=="json"&&version==JsonSchemaVersion)value=JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options);
+        else if(encoding=="json"&&version==JsonSchemaVersion)value=JsonSerializer.Deserialize<PackSketchExpressionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchExpressionSection>());
         return value is not null&&Read(value,encoding=="json"?JsonSchemaVersion:SchemaVersion).Values.Any(t=>
             t.Curves.Any(c=>c.Endpoints is not null)||t.Contacts.Any(c=>c.Constraint is EndpointTangentConstraint or EndpointCurvatureConstraint));
     });

@@ -104,7 +104,8 @@ public sealed partial class ViewMarkupViewModel : ObservableObject
     public string Save()
     {
         if(Sheet is not {} sheet)throw new CadValidationException("MarkupNothingToSave");
-        static JsonArray Vector(Vector3d v)=>[v.X,v.Y,v.Z];
+        // Each coordinate through JsonNode's conversion from double (as the points below), not JsonArray.Add<double>, which needs reflection.
+        static JsonArray Vector(Vector3d v)=>new(v.X,v.Y,v.Z);
         var camera=sheet.Camera;
         var root=new JsonObject
         {

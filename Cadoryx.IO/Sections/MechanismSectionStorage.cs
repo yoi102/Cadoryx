@@ -22,12 +22,12 @@ public static class MechanismSectionStorage
                 j.Base?.Slots.Select(s=>s.Value).ToArray(),j.Passive,j.Pitch,j.Direction,j.More.IsEmpty?null:j.More.Select(c=>new CoordinateData(c.Id,c.Min,c.Max,c.Passive)).ToArray())).ToArray(),
             book.Relations.Select(r=>new RelationData(r.Id,r.Name,r.Kind,r.Driver,r.Follower,r.Ratio,r.Cam.ToArray())).ToArray(),
             book.Loops.IsEmpty?null:book.Loops.Select(l=>new LoopData(l.Id,l.Name,l.Kind,l.First.Slots.Select(s=>s.Value).ToArray(),l.Second?.Slots.Select(s=>s.Value).ToArray(),l.Origin,l.Axis)).ToArray());
-        return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options.TypeInfo<MechanismData>());
     }
     public static MechanismBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentId document)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedMechanismPartition","Unsupported mechanism partition.").Unsupported();
-        var data=JsonSerializer.Deserialize<MechanismData>(bytes.Span,CadJson.Options);
+        var data=JsonSerializer.Deserialize<MechanismData>(bytes.Span,CadJson.Options.TypeInfo<MechanismData>());
         if(data?.Joints is null||data.Relations is null||data.Joints.Any(j=>j?.Slots is null)||data.Relations.Any(r=>r?.Cam is null)||
             data.Joints.Any(j=>j.More is {} more&&(more.Length==0||more.Any(c=>c is null)))||data.Loops is {Length:0}||data.Loops?.Any(l=>l?.First is null)==true)
             throw new CadMessage("IO.MalformedMechanismPartition","Malformed mechanism partition.").Corrupt();

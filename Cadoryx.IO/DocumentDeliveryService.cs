@@ -18,8 +18,9 @@ public sealed record DeliveryManifest(int SchemaVersion,string DocumentId,string
 /// <summary>Snapshot in, sibling temporary files out. Publishing is the only operation touching the target.</summary>
 public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKernel kernel):IDocumentDeliveryService
 {
-    private static readonly JsonSerializerOptions Json=CadJsonMetadata.Choose(
-        ()=>new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase},()=>CadDeliveryJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.UseReflection
+        ?CadJsonMetadata.Reflection(new(){WriteIndented=true,PropertyNamingPolicy=JsonNamingPolicy.CamelCase})
+        :CadDeliveryJsonContext.Default.Options;
     public async Task<DeliveryResult> WriteAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,DeliveryOptions options,
         bool overwrite=false,IProgress<DeliveryProgress>? progress=null,CancellationToken token=default)
     {
@@ -53,7 +54,7 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                     Stage("Native document");await storage.SaveAsync(snapshot,assets,Path.Combine(payload,"model.cadoryx"),token);
                     Stage("BOM and review");
                     await File.WriteAllTextAsync(Path.Combine(payload,"bom.csv"),EngineeringReport.Csv(bom),new UTF8Encoding(true),token);
-                    await File.WriteAllTextAsync(Path.Combine(payload,"bom.json"),JsonSerializer.Serialize(bom,Json),token);
+                    await File.WriteAllTextAsync(Path.Combine(payload,"bom.json"),JsonSerializer.Serialize(bom,Json.TypeInfo<BillOfMaterials>()),token);
                     await File.WriteAllTextAsync(Path.Combine(payload,"review.html"),EngineeringReport.Html(snapshot,bom,token),token);
                     foreach(var format in new[]{(options.IncludeStep,"step"),(options.IncludeIges,"iges"),(options.IncludeStl,"stl")}.Where(x=>x.Item1))
                     {
@@ -64,14 +65,14 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                     }
                     Stage("Exchange capability report");
                     await File.WriteAllTextAsync(Path.Combine(payload,"exchange-loss.json"),
-                        JsonSerializer.Serialize(ExchangeLossReport.Create(snapshot,options),Json),token);
+                        JsonSerializer.Serialize(ExchangeLossReport.Create(snapshot,options),Json.TypeInfo<ExchangeLossReport>()),token);
                     Stage("Manifest");var entries=new List<DeliveryFile>();
                     foreach(var file in Directory.GetFiles(payload).Order(StringComparer.Ordinal))
                     {
                         await using var stream=File.OpenRead(file);entries.Add(new(Path.GetFileName(file),stream.Length,Convert.ToHexStringLower(await SHA256.HashDataAsync(stream,token))));
                     }
                     var manifest=new DeliveryManifest(2,snapshot.Id.ToString(),snapshot.StateId.ToString(),snapshot.Name,DateTimeOffset.UtcNow,options,kernel.Version,entries.ToArray(),diagnostics.ToArray());
-                    await File.WriteAllTextAsync(Path.Combine(payload,"manifest.json"),JsonSerializer.Serialize(manifest,Json),token);
+                    await File.WriteAllTextAsync(Path.Combine(payload,"manifest.json"),JsonSerializer.Serialize(manifest,Json.TypeInfo<DeliveryManifest>()),token);
                     Stage("Archive");
                     using(var zip=ZipFile.Open(temp,ZipArchiveMode.Create))
                         foreach(var file in Directory.GetFiles(payload).Order(StringComparer.Ordinal))
@@ -103,7 +104,7 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
         var manifestEntry=zip.GetEntry("manifest.json")??throw new CadMessage("IO.MissingDeliveryManifest","Missing delivery manifest.").Corrupt();
         if(manifestEntry.Length>1024*1024)throw new CadMessage("IO.ManifestTooLarge","Manifest too large.").Corrupt();
         DeliveryManifest manifest;
-        await using(var input=manifestEntry.Open())manifest=await JsonSerializer.DeserializeAsync<DeliveryManifest>(input,Json,token)??throw new CadMessage("IO.EmptyManifest","Empty manifest.").Corrupt();
+        await using(var input=manifestEntry.Open())manifest=await JsonSerializer.DeserializeAsync<DeliveryManifest>(input,Json.TypeInfo<DeliveryManifest>(),token)??throw new CadMessage("IO.EmptyManifest","Empty manifest.").Corrupt();
         if(manifest.SchemaVersion is not (1 or 2)||manifest.Options is null||manifest.Files is null||manifest.Diagnostics is null||
             !Guid.TryParse(manifest.DocumentId,out var docId)||docId==Guid.Empty||!Guid.TryParse(manifest.StateId,out var stateId)||stateId==Guid.Empty||
             manifest.Files.Length!=zip.Entries.Count-1||manifest.Files.Any(f=>f is null)||manifest.Files.Select(f=>f.Name).Distinct(StringComparer.Ordinal).Count()!=manifest.Files.Length)
@@ -119,7 +120,7 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
             if(reportEntry.Length>65536)throw new CadMessage("IO.ExchangeReportTooLarge","Exchange report is too large.").Corrupt();
             ExchangeLossReport report;
             await using(var input=reportEntry.Open())
-                report=await JsonSerializer.DeserializeAsync<ExchangeLossReport>(input,Json,token)??
+                report=await JsonSerializer.DeserializeAsync<ExchangeLossReport>(input,Json.TypeInfo<ExchangeLossReport>(),token)??
                     throw new CadMessage("IO.EmptyExchangeReport","Empty exchange report.").Corrupt();
             var formats=new HashSet<string>(StringComparer.Ordinal);
             if(manifest.Options.IncludeStep)formats.Add("STEP");

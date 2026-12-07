@@ -18,8 +18,8 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
     private const long MaximumAssetBytes=512L*1024*1024,MaximumJsonBytes=32L*1024*1024;
     private static readonly string WorkRoot=Path.Combine(Path.GetTempPath(),"Cadoryx","ThreadJobs");
     // Host and worker read each other's files, so the generated metadata writes the very text the reflection-based one does.
-    private static readonly JsonSerializerOptions Json=CadJsonMetadata.Choose(()=>new JsonSerializerOptions{MaxDepth=64,
-        UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,Converters={new PathConverter()}},()=>KernelOcctWorkerJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions Json=CadJsonMetadata.UseReflection?CadJsonMetadata.Reflection(new JsonSerializerOptions{MaxDepth=64,
+        UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,Converters={new PathConverter()}}):KernelOcctWorkerJsonContext.Default.Options;
     internal static JsonSerializerOptions SharedJson=>Json;
     private readonly string executable;
     private readonly TimeSpan budget;
@@ -86,7 +86,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
                     throw CadMessage.Failure("Kernel.ThreadInputExceedsTransferBudget","Native thread input exceeds the bounded asset transfer budget.");
                 await File.WriteAllBytesAsync(Path.Combine(directory,id.Sha256+".brep"),hold.Content.ToArray(),token).ConfigureAwait(false);
             }
-            await File.WriteAllTextAsync(Path.Combine(directory,"request.json"),JsonSerializer.Serialize(new Request(Contract,recipe,inputs,current,selected,references),Json),token).ConfigureAwait(false);
+            await File.WriteAllTextAsync(Path.Combine(directory,"request.json"),JsonSerializer.Serialize(new Request(Contract,recipe,inputs,current,selected,references),Json.TypeInfo<Request>()),token).ConfigureAwait(false);
             var start=new ProcessStartInfo(executable){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,
                 WorkingDirectory=directory,RedirectStandardOutput=true,RedirectStandardError=true};
             start.ArgumentList.Add("--native-thread-worker");start.ArgumentList.Add(directory);
@@ -102,7 +102,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
             catch(OperationCanceledException) when(!token.IsCancellationRequested)
             {throw CadMessage.Failure("Kernel.ThreadWorkTimedOut",$"Native thread work exceeded {budget.TotalSeconds:0} seconds. Reduce its length/count or use symbolic representation; no document change was committed.",budget.TotalSeconds);}
             await drain.ConfigureAwait(false);token.ThrowIfCancellationRequested();
-            var response=JsonSerializer.Deserialize<Response>(await ReadBoundedAsync(Path.Combine(directory,"response.json"),MaximumJsonBytes,token).ConfigureAwait(false),Json)
+            var response=JsonSerializer.Deserialize<Response>(await ReadBoundedAsync(Path.Combine(directory,"response.json"),MaximumJsonBytes,token).ConfigureAwait(false),Json.TypeInfo<Response>())
                 ??throw new InvalidDataException("Native thread worker returned no response.");
             if(response.Contract!=Contract||response.Kernel!=new OcctGeometryKernel().Version)throw new InvalidDataException("Native thread worker contract or kernel version differs.");
             if(process.ExitCode!=0||response.Error is not null)
@@ -132,7 +132,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
         var holds=new List<IAssetLease>();var assets=new MemoryAssetStore();
         try
         {
-            var request=JsonSerializer.Deserialize<Request>(await ReadBoundedAsync(Path.Combine(directory,"request.json"),MaximumJsonBytes,CancellationToken.None),Json)
+            var request=JsonSerializer.Deserialize<Request>(await ReadBoundedAsync(Path.Combine(directory,"request.json"),MaximumJsonBytes,CancellationToken.None),Json.TypeInfo<Request>())
                 ??throw new InvalidDataException("Missing native thread request.");
             if(request.Contract!=Contract||request.Assets is not {Length:>=1 and <=3}||request.Assets.Distinct().Count()!=request.Assets.Length)
                 throw new InvalidDataException("Invalid native thread request contract or assets.");
@@ -162,12 +162,12 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
                 response=new(Contract,kernel.Version,result.Geometry,result.TopologyHistory,result.Diagnostics);
             }
             else throw new InvalidDataException("Incomplete native thread proof request.");
-            await File.WriteAllTextAsync(Path.Combine(directory,"response.json"),JsonSerializer.Serialize(response,Json));return 0;
+            await File.WriteAllTextAsync(Path.Combine(directory,"response.json"),JsonSerializer.Serialize(response,Json.TypeInfo<Response>()));return 0;
         }
         catch(Exception error)
         {
             await File.WriteAllTextAsync(Path.Combine(directory,"response.json"),JsonSerializer.Serialize(new Response(Contract,kernel.Version,
-                Diagnostics:[],Error:error.Message,Validation:error is CadValidationException,Refusal:WorkerRefusal.Of(error)),Json));return 1;
+                Diagnostics:[],Error:error.Message,Validation:error is CadValidationException,Refusal:WorkerRefusal.Of(error)),Json.TypeInfo<Response>()));return 1;
         }
         finally{foreach(var hold in holds)hold.Dispose();}
     }
@@ -192,8 +192,8 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
     internal sealed class PathConverter:JsonConverter<OccurrencePath>
     {
         public override OccurrencePath Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options)
-        {var value=JsonSerializer.Deserialize<PathData>(ref reader,options)??throw new JsonException("Missing occurrence path.");return new(value.DocumentId,value.Slots);}
+        {var value=JsonSerializer.Deserialize<PathData>(ref reader,options.TypeInfo<PathData>())??throw new JsonException("Missing occurrence path.");return new(value.DocumentId,value.Slots);}
         public override void Write(Utf8JsonWriter writer,OccurrencePath value,JsonSerializerOptions options)
-            =>JsonSerializer.Serialize(writer,new PathData(value.DocumentId,value.Slots),options);
+            =>JsonSerializer.Serialize(writer,new PathData(value.DocumentId,value.Slots),options.TypeInfo<PathData>());
     }
 }

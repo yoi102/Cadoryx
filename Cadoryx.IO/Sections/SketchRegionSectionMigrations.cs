@@ -26,7 +26,7 @@ public static partial class SketchRegionSectionStorage
         return UpgradeLegacy(MessagePackSerializer.Deserialize<LegacyPackSketchRegionSection>(bytes,Options),2);
     });
     private static byte[] UpgradeLegacyJson(ReadOnlyMemory<byte> bytes)
-        =>UpgradeLegacy(JsonSerializer.Deserialize<LegacyPackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??
+        =>UpgradeLegacy(JsonSerializer.Deserialize<LegacyPackSketchRegionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<LegacyPackSketchRegionSection>())??
             throw new CadMessage("IO.NullLegacyRegionSection","Null legacy region section.").Corrupt(),1);
 
     private static byte[] UpgradeLegacy(LegacyPackSketchRegionSection value,int version)
@@ -62,7 +62,7 @@ public static partial class SketchRegionSectionStorage
         if(encoding=="messagepack"&&version==SchemaVersion)
         {CheckShape(Check(bytes));section=MessagePackSerializer.Deserialize<PackSketchRegionSection>(bytes,Options);ValidateTables(section);}
         else if(encoding=="json"&&version==JsonSchemaVersion)
-        {section=JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options)??throw new CadMessage("IO.NullRegionSection","Null region section.").Corrupt();ValidateTables(section,JsonSchemaVersion);}
+        {section=JsonSerializer.Deserialize<PackSketchRegionSection>(Check(bytes).Span,CadJson.Options.TypeInfo<PackSketchRegionSection>())??throw new CadMessage("IO.NullRegionSection","Null region section.").Corrupt();ValidateTables(section,JsonSchemaVersion);}
         else throw new CadMessage("IO.UnknownRegionConnectionSectionEncoding","Unknown region connection section encoding or version.").Corrupt();
         return section.Sketches.Any(t=>t.Groups.Any(g=>g.Algorithm!=SketchRegionJointAuthors.LegacyAlgorithm||g.Loops.Any(l=>l.Joints.Length!=0)));
     });

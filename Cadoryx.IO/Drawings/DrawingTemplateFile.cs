@@ -9,15 +9,15 @@ namespace Cadoryx.IO.Drawings;
 public static class DrawingTemplateFile
 {
     internal sealed record Envelope(int Version,DrawingTemplateDefinition Template);
-    private static readonly JsonSerializerOptions Options=CadJsonMetadata.Choose(()=>new()
-        {WriteIndented=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=16},()=>DrawingTemplateJsonContext.Default.Options);
+    private static readonly JsonSerializerOptions Options=CadJsonMetadata.UseReflection?CadJsonMetadata.Reflection(new()
+        {WriteIndented=true,UnmappedMemberHandling=JsonUnmappedMemberHandling.Disallow,MaxDepth=16}):DrawingTemplateJsonContext.Default.Options;
     public static DrawingTemplateDefinition Read(string path)
     {
         using var stream=File.OpenRead(path);
         if(stream.Length>128*1024)throw new CadMessage("IO.DrawingTemplateExceeds128KiB","Drawing template exceeds 128 KiB.").Corrupt();
         try
         {
-            var envelope=JsonSerializer.Deserialize<Envelope>(stream,Options)??throw new CadMessage("IO.EmptyDrawingTemplate","Empty drawing template.").Corrupt();
+            var envelope=JsonSerializer.Deserialize<Envelope>(stream,Options.TypeInfo<Envelope>())??throw new CadMessage("IO.EmptyDrawingTemplate","Empty drawing template.").Corrupt();
             if(envelope.Version!=1||envelope.Template is null)throw new CadMessage("IO.UnsupportedDrawingTemplateVersion","Unsupported drawing template version.").Corrupt();
             envelope.Template.Validate();return envelope.Template;
         }
@@ -26,7 +26,7 @@ public static class DrawingTemplateFile
     }
     public static void Write(DrawingTemplateDefinition entry,string path)
     {
-        entry.Validate();var bytes=JsonSerializer.SerializeToUtf8Bytes(new Envelope(1,entry),Options);
+        entry.Validate();var bytes=JsonSerializer.SerializeToUtf8Bytes(new Envelope(1,entry),Options.TypeInfo<Envelope>());
         if(bytes.Length>128*1024)throw new CadMessage("IO.DrawingTemplateExceeds128KiB","Drawing template exceeds 128 KiB.").Corrupt();
         var full=Path.GetFullPath(path);var temporary=full+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{File.WriteAllBytes(temporary,bytes);File.Move(temporary,full,true);}

@@ -13,12 +13,12 @@ public static class CamSectionStorage
     {
         if(snapshot.Cam.IsEmpty)throw new CadMessage("IO.MachiningPartitionRequiresToolsSetups","Machining partition requires tools or setups.").Corrupt();
         snapshot.Cam.Validate(snapshot.Id);
-        return JsonSerializer.SerializeToUtf8Bytes(snapshot.Cam,CadJson.Options);
+        return JsonSerializer.SerializeToUtf8Bytes(snapshot.Cam,CadJson.Options.TypeInfo<CamBook>());
     }
     public static CamBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,DocumentId document)
     {
         if(version!=1||encoding!="json")throw new CadMessage("IO.UnsupportedMachiningPartition","Unsupported machining partition.").Unsupported();
-        var book=JsonSerializer.Deserialize<CamBook>(bytes.Span,CadJson.Options)??throw new CadMessage("IO.MalformedMachiningPartition","Malformed machining partition.").Corrupt();
+        var book=JsonSerializer.Deserialize<CamBook>(bytes.Span,CadJson.Options.TypeInfo<CamBook>())??throw new CadMessage("IO.MalformedMachiningPartition","Malformed machining partition.").Corrupt();
         book.Validate(document);
         if(book.IsEmpty)throw new CadMessage("IO.EmptyMachiningPartition","Empty machining partition.").Corrupt();
         return book;

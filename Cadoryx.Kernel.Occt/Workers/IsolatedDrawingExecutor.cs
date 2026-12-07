@@ -47,7 +47,7 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
                     throw CadMessage.Failure("Kernel.DrawingInputExceedsTransferBudget","Native drawing input exceeds the bounded asset transfer budget.");
                 await File.WriteAllBytesAsync(Path.Combine(directory,id.Sha256+".brep"),hold.Content.ToArray(),token).ConfigureAwait(false);
             }
-            var json=JsonSerializer.SerializeToUtf8Bytes(request,Json);
+            var json=JsonSerializer.SerializeToUtf8Bytes(request,Json.TypeInfo<Request>());
             if(json.LongLength>MaximumJsonBytes)throw CadMessage.Failure("Kernel.DrawingRequestExceedsJsonBudget","Drawing author request exceeds its JSON transfer budget.");
             await File.WriteAllBytesAsync(Path.Combine(directory,"request.json"),json,token).ConfigureAwait(false);
             var start=new ProcessStartInfo(executable){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,
@@ -64,7 +64,7 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
             catch(OperationCanceledException) when(!token.IsCancellationRequested)
             {throw CadMessage.Failure("Kernel.DrawingWorkTimedOut",$"Native drawing work exceeded {budget.TotalSeconds:0} seconds. Reduce its source scope; no drawing change was committed.",budget.TotalSeconds);}
             await drain.ConfigureAwait(false);token.ThrowIfCancellationRequested();
-            var response=JsonSerializer.Deserialize<Response>(await ReadBounded(Path.Combine(directory,"response.json"),MaximumJsonBytes,token).ConfigureAwait(false),Json)
+            var response=JsonSerializer.Deserialize<Response>(await ReadBounded(Path.Combine(directory,"response.json"),MaximumJsonBytes,token).ConfigureAwait(false),Json.TypeInfo<Response>())
                 ??throw new InvalidDataException("Native drawing worker returned no response.");
             if(response.Contract!=Contract||response.Kernel!=new OcctGeometryKernel().Version)throw new InvalidDataException("Native drawing worker contract or kernel version differs.");
             if(process.ExitCode!=0||response.Error is not null)
@@ -93,7 +93,7 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
         var kernel=new OcctGeometryKernel();var assets=new MemoryAssetStore();var holds=new List<IAssetLease>();
         try
         {
-            var request=JsonSerializer.Deserialize<Request>(await ReadBounded(Path.Combine(directory,"request.json"),MaximumJsonBytes,CancellationToken.None),Json)
+            var request=JsonSerializer.Deserialize<Request>(await ReadBounded(Path.Combine(directory,"request.json"),MaximumJsonBytes,CancellationToken.None),Json.TypeInfo<Request>())
                 ??throw new InvalidDataException("Missing native drawing request.");
             if(request.Contract!=Contract||request.Instances is not {Length:>=1 and <=256}||request.Assets is not {Length:>=1 and <=256}||
                 request.Assets.Distinct().Count()!=request.Assets.Length||!request.Instances.Select(i=>i.Geometry.AssetId).ToHashSet().SetEquals(request.Assets))
@@ -112,14 +112,14 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
             kernel.DrawingNativeStarted=()=>NativeWorkerStartedMarker.Publish(directory);
             var projection=await kernel.ProjectAsync(request.Instances,request.Kind,request.SectionNormal,request.SectionOffsetMm,assets,
                 sectionHatchSpacingMm:request.HatchSpacingMm,sectionHatchPatterns:request.Patterns);
-            ValidateResult(projection);var json=JsonSerializer.SerializeToUtf8Bytes(new Response(Contract,kernel.Version,projection),Json);
+            ValidateResult(projection);var json=JsonSerializer.SerializeToUtf8Bytes(new Response(Contract,kernel.Version,projection),Json.TypeInfo<Response>());
             if(json.LongLength>MaximumJsonBytes)throw CadMessage.Failure("Kernel.ProjectionExceedsJsonBudget","Native projection exceeds its JSON transfer budget.");
             await File.WriteAllBytesAsync(Path.Combine(directory,"response.json"),json);return 0;
         }
         catch(Exception error)
         {
             await File.WriteAllTextAsync(Path.Combine(directory,"response.json"),JsonSerializer.Serialize(new Response(Contract,kernel.Version,
-                Error:error.Message,Validation:error is CadValidationException,Refusal:WorkerRefusal.Of(error)),Json));return 1;
+                Error:error.Message,Validation:error is CadValidationException,Refusal:WorkerRefusal.Of(error)),Json.TypeInfo<Response>()));return 1;
         }
         finally{foreach(var hold in holds)hold.Dispose();}
     }

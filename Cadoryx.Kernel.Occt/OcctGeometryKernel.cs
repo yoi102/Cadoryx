@@ -367,7 +367,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 try{File.AppendAllText(profilePath,JsonSerializer.Serialize(new ImportProfile(Path.GetFullPath(path),quickHealing,nativeReadMs,
                     contextSaveMs,contextStageMs,transferMs,shapeStoreMs,colorMs,partCount,
                     topologyMs,validityMs,boundsMs,volumeMs,writeMs,stageMs,
-                    validateAndLeaseMs,DateTimeOffset.UtcNow),KernelOcctJson.Default)+Environment.NewLine);}
+                    validateAndLeaseMs,DateTimeOffset.UtcNow),KernelOcctJson.Default.TypeInfo<ImportProfile>())+Environment.NewLine);}
                 catch(IOException){}catch(UnauthorizedAccessException){}
             var loaded=new LoadedDocument(doc,leases,[new("IMPORT.UNITS","OCCT exchange uses its transferred millimeter geometry; no second unit scale is applied."),
                 new("IMPORT.METADATA","XDE source context is embedded for supported display styles. CAD business projection currently includes definitions, placements, names and overall colors."),..pmi.IsEmpty?[]:new[]{new CadDiagnostic("IMPORT.PMI",$"The file carries {pmi.Length} semantic PMI items; they stay with the imported model and are listed here, but are not placed on drawing sheets: "+string.Join("; ",pmi.Take(50)))}]);

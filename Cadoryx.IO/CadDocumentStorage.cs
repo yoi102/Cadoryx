@@ -138,7 +138,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                         (c!=MechanismSectionStorage.Capability||hasMechanisms)&&(c!=CamSectionStorage.Capability||hasCam)&&(c!=FeatureBranchSectionStorage.Capability||hasBranches)&&(c!=StaticStudySectionStorage.Capability||hasStudies)&&(c!=DrawingManufacturingSection.Capability||hasDrawingDetails)&&(c!=MaterialEngineeringSectionStorage.Capability||hasEngineering)&&(c!=ExtendedModelingCapability.Name||hasExtendedModeling)&&(c!=ConfigurationSectionStorage.Capability||hasConfigurations)&&(c!=ExtendedModelingCapability.WeldSymbols||hasWeldSymbols)&&
                         (c!=ExtendedModelingCapability.SurfaceFinishSymbols||hasSurfaceFinishes)&&(c!=ExtendedModelingCapability.BodyFeatures||hasBodyFeatures)&&
                         (c!=ExtendedModelingCapability.TangentMates||hasTangentMates)&&(c!=ExtendedModelingCapability.DrawingViewKinds||hasViewKinds)&&(c!=ExtendedModelingCapability.RoundDatums||hasRoundDatums)&&(c!=ExtendedModelingCapability.DimensionCallouts||hasCallouts)&&(c!=ExtendedModelingCapability.PointContacts||hasPointContacts)&&(c!=ExtendedModelingCapability.SketchRelations||hasSketchRelations)&&(c!=SketchRegionCornerSection.Capability||hasCornerJoins)&&(c!=ExtendedModelingCapability.GuidedOptions||hasGuidedOptions)&&(c!=ExtendedModelingCapability.ExtendedHistory||hasExtendedHistory)&&(c!=ExtendedModelingCapability.MechanismJoints||hasMechanismJoints)&&(c!=ExtendedModelingCapability.FaceMoves||hasFaceMoves)&&(c!=ExtendedModelingCapability.Sketch3DRelations||hasSketch3DRelations)&&(c!=ExtendedModelingCapability.FlangeRadii||hasFlangeRadii)&&(c!=ExtendedModelingCapability.GuidedSurfaces||hasGuidedSurfaces)&&(c!=ExtendedModelingCapability.GuidedSurfaces2||hasGuidedSurfaces2)&&(c!=ExtendedModelingCapability.SurfaceHistory||hasSurfaceHistory)&&(c!=ExtendedModelingCapability.LaterSurfaceHistory||hasLaterSurfaceHistory))],1);
-                await WriteEntry(zip,"manifest.json",JsonSerializer.SerializeToUtf8Bytes(manifest,CadJson.Options),token);
+                await WriteEntry(zip,"manifest.json",JsonSerializer.SerializeToUtf8Bytes(manifest,CadJson.Options.TypeInfo<CadManifest>()),token);
             }
             await stream.FlushAsync(token);stream.Flush(true);
         }
@@ -558,7 +558,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
     {
         if(!entries.TryGetValue("manifest.json",out var entry))throw new CadMessage("IO.MissingManifest","Missing manifest.").Corrupt();
         var bytes=await ReadBounded(entry,limits.MaxManifestBytes,token).ConfigureAwait(false);
-        var manifest=JsonSerializer.Deserialize<CadManifest>(bytes,CadJson.Options)??throw new CadMessage("IO.NullManifest","Null manifest.").Corrupt();
+        var manifest=JsonSerializer.Deserialize<CadManifest>(bytes,CadJson.Options.TypeInfo<CadManifest>())??throw new CadMessage("IO.NullManifest","Null manifest.").Corrupt();
         if(manifest.Format!="Cadoryx"||manifest.ContainerVersion!=1)throw new CadMessage("IO.UnsupportedDocumentContainer","Unsupported document container.").Unsupported();
         CadGuard.Id(manifest.DocumentId);CadGuard.Id(manifest.StateId);
         if(manifest.AssetCatalogVersion is <0 or >1)throw new CadMessage("IO.UnsupportedAssetCatalogVersion","Unsupported asset catalog version.").Unsupported();

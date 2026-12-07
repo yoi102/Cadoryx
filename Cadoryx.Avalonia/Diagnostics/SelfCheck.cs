@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json.Serialization;
 using Avalonia.Controls;
@@ -6,14 +7,19 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Commands;
+using Cadoryx.Commands.Drawings;
 using Cadoryx.Db;
+using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Editor;
+using Cadoryx.Editor.Sketches;
 using Cadoryx.IO;
+using Cadoryx.IO.Drawings;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.Rendering;
+using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cadoryx.Ava.Diagnostics;
@@ -23,7 +29,9 @@ namespace Cadoryx.Ava.Diagnostics;
 /// storage and the native view, checked in the application itself and written to <c>self-check.json</c> in the folder, with a picture of
 /// the view (<c>viewport.bmp</c>). A box is made, saved and read back (the document format), an exchange file is read through the
 /// import worker (this executable started again), and the box is drawn in the native viewer in a window; then the main window is made
-/// from the application's services and draws a box made in a new document in its 3D view (<c>main-window.bmp</c>). The exit code is 0 when every
+/// from the application's services and draws a box made in a new document in its 3D view (<c>main-window.bmp</c>). The deletion of a body
+/// something still names is refused; a drawing sheet is exported to DWG (ACadSharp) and DXF and both are read again; the parameter editor's
+/// table (Avalonia.Controls.DataGrid) is sorted by a column. The exit code is 0 when every
 /// step passed. Run by the tests on a desktop of their own; never by the user.
 /// </summary>
 internal static partial class SelfCheck
@@ -89,6 +97,29 @@ internal static partial class SelfCheck
                 }
                 throw new InvalidOperationException("The referenced body was deleted.");
             });
+            // A drawing sheet exported as the drawing window exports it: DWG through ACadSharp (Cadoryx.Dwg writes the file, reads it back
+            // and compares every line and text before it saves it) and DXF; both files then read as the sketch editor imports them.
+            await Step(report,"dwg",async ()=>
+            {
+                await using var drawn=new CadDocumentSession(DocumentSnapshot.Create("Drawing"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+                await drawn.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,20,RigidTransform3d.Identity),"Block"));
+                var sheet=DrawingSheetTemplate.Create("Self-check");await drawn.ExecuteAsync(TechnicalDrawingCommands.AddSheet(sheet));
+                await drawn.ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),"Top",DrawingViewKind.Top,new(100,75),1));
+                var layout=DrawingPageLayout.Create(drawn.Snapshot.DrawingSheets[sheet.Id],1,1);
+                var dwg=Path.Combine(output,"self-check.dwg");var dxf=Path.Combine(output,"self-check.dxf");
+                Cadoryx.Dwg.TechnicalDrawingDwg.Write(drawn.Snapshot,dwg);TechnicalDrawingDxf.Write(drawn.Snapshot,dxf);
+                var fromDwg=Cadoryx.Dwg.SketchDwgImport.Read(dwg);var fromDxf=SketchDxfImport.Read(File.ReadAllText(dxf));
+                // The DWG states millimetres ($INSUNITS); the drawing's DXF writes no header, so the reader takes its millimetre default.
+                if(fromDwg.Entities.IsDefaultOrEmpty||fromDwg.Entities.Length>layout.Lines.Length||fromDwg.Entities.Length!=fromDxf.Entities.Length||
+                   fromDwg.Unit!="mm"||fromDxf.Unit!="mm (not stated)")
+                    throw new InvalidOperationException($"{layout.Lines.Length} lines drawn; DWG read as {fromDwg.Entities.Length} entities ({fromDwg.Unit}; left out: {fromDwg.SkippedText}), "+
+                        $"DXF as {fromDxf.Entities.Length} ({fromDxf.Unit}; left out: {fromDxf.SkippedText}).");
+                return $"{layout.Lines.Length} lines and {layout.Labels.Count(l=>!string.IsNullOrWhiteSpace(l.Text))} texts drawn; DWG {new FileInfo(dwg).Length} bytes read as "+
+                    $"{fromDwg.Entities.Length} entities (left out: {fromDwg.SkippedText}), DXF {new FileInfo(dxf).Length} bytes as {fromDxf.Entities.Length} (left out: {fromDxf.SkippedText})";
+            });
+            await Step(report,"datagrid",()=>DataGridAsync(kernel));
+            // The main window's own title bar as Windows takes it: caption, commands, double click, full screen (TitleBarCheck.cs).
+            await Step(report,"title-bar",TitleBarCheck.RunAsync);
             // The mouse and the keys in the main window's 3D view, as window messages to the native view (SelfCheck.ViewportInput.cs).
             await ViewportInputAsync(report,output);
             // The look of the main window and of the key windows, drawn to pictures in both themes and two languages (SelfCheck.Look.cs).
@@ -139,7 +170,14 @@ internal static partial class SelfCheck
             await Task.Delay(200);
             var picture=Path.Combine(output,"main-window.bmp");
             if(!document.SaveViewImage(picture))throw new InvalidOperationException("The 3D view did not take the request for its picture.");
-            return $"{viewport.VisibleBodyCount} body shown in the main window's 3D view ({pane.HostsBuilt} native view), picture {new FileInfo(picture).Length} bytes";
+            // The side panels: the toolboxes AppComposition registers through AvalonDock.DependencyInjection (AddToolbox, made by the
+            // service provider from their constructors).
+            var toolboxes=main.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>().Select(t=>t.GetType().Name).ToArray();
+            string[] expected=["ModelTreeToolboxViewModel","PropertiesToolboxViewModel","ReviewToolboxViewModel","AiAssistantToolboxViewModel",
+                "CommandLineToolboxViewModel","MessagesToolboxViewModel"];
+            if(!expected.All(toolboxes.Contains))throw new InvalidOperationException("The side panels are "+string.Join(", ",toolboxes)+".");
+            return $"{viewport.VisibleBodyCount} body shown in the main window's 3D view ({pane.HostsBuilt} native view), picture {new FileInfo(picture).Length} bytes, "+
+                $"{toolboxes.Length} side panels";
         }
         finally
         {
@@ -147,6 +185,54 @@ internal static partial class SelfCheck
             // The views let go of their native windows after the window has gone.
             await Task.Delay(200);
             await services.DisposeAsync();
+        }
+    }
+    /// <summary>
+    /// The tables of the editors (Avalonia.Controls.DataGrid): the parameter editor's window with three parameters in its table, sorted by
+    /// the name column both ways as a click on the column's header sorts it. The grid sorts by the path of the column's binding, which it
+    /// reads from the rows by reflection, and finds by reflection which bound columns can be edited; the rows are those of the shared view
+    /// models.
+    /// </summary>
+    private static async Task<string> DataGridAsync(OcctGeometryKernel kernel)
+    {
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Parameters"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        var document=new global::Cadoryx.ViewModels.CadDocumentViewModel(session,kernel,new CadMessageLog());
+        var editor=new global::Cadoryx.ViewModels.ParameterEditorViewModel(document,kernel);
+        string[] names=["height","width","depth"];
+        foreach(var name in names){editor.NewParameterCommand.Execute(null);editor.ParameterName=name;editor.ApplyParameterCommand.Execute(null);}
+        if(!editor.Parameters.Select(p=>p.Name).SequenceEqual(names))throw new InvalidOperationException("The parameters were not added: "+editor.Status);
+        var window=new Views.ParameterEditorWindow(editor){ShowActivated=false};
+        try
+        {
+            window.Show();
+            var grid=window.FindControl<DataGrid>("ParameterList")??throw new InvalidOperationException("The parameter editor has no table.");
+            for(int i=0;i<400&&grid.GetVisualDescendants().OfType<DataGridRow>().Count()<names.Length;i++)await Task.Delay(25);
+            string[] Order()=>grid.CollectionView.Cast<global::Cadoryx.ViewModels.ParameterRow>().Select(r=>r.Name).ToArray();
+            string[] Shown()=>grid.GetVisualDescendants().OfType<DataGridRow>().Where(r=>r.IsVisible).OrderBy(r=>r.Index)
+                .Select(r=>((global::Cadoryx.ViewModels.ParameterRow)r.DataContext!).Name).ToArray();
+            // Whether a bound column can be edited is read from the row's property by reflection too: of the four, only the value has a
+            // setter (without the property the grid takes every column as read-only, and an editable table could not be edited).
+            bool[] readOnly=[..grid.Columns.Select(c=>c.IsReadOnly)];
+            if(!readOnly.SequenceEqual([true,true,true,false]))throw new InvalidOperationException("Read-only columns: "+string.Join(", ",readOnly)+".");
+            var column=grid.Columns[0];
+            column.Sort(ListSortDirection.Ascending);await Task.Delay(100);
+            string[] ascending=Order(),shownAscending=Shown();
+            column.Sort(ListSortDirection.Descending);await Task.Delay(100);
+            string[] descending=Order(),shownDescending=Shown();
+            string[] expected=[..names.Order(StringComparer.Ordinal)];
+            if(!ascending.SequenceEqual(expected)||!shownAscending.SequenceEqual(expected)||
+               !descending.SequenceEqual(Enumerable.Reverse(expected))||!shownDescending.SequenceEqual(Enumerable.Reverse(expected)))
+                throw new InvalidOperationException($"Sorted by {column.Header}: [{string.Join(", ",ascending)}] shown [{string.Join(", ",shownAscending)}], "+
+                    $"then [{string.Join(", ",descending)}] shown [{string.Join(", ",shownDescending)}].");
+            return $"{names.Length} rows sorted by the {column.Header} column: {string.Join(", ",ascending)}, then {string.Join(", ",descending)}; "+
+                $"read-only columns {string.Join(", ",readOnly)}";
+        }
+        finally
+        {
+            // Closing the window disposes the editor (EditorClosing); disposing it again does nothing.
+            window.Close();
+            for(int i=0;i<200&&window.IsVisible;i++)await Task.Delay(25);
+            await editor.DisposeAsync();document.Detach();
         }
     }
     private static async Task Step(SelfCheckReport report,string name,Func<Task<string>> step)

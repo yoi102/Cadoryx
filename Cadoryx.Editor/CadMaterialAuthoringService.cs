@@ -8,12 +8,12 @@ namespace Cadoryx.Editor;
 /// <summary>Shared headless material authoring; explicit identity and atomic session commands are common to GUI, Agent and CLI.</summary>
 public static class CadMaterialAuthoringService
 {
-    internal static JsonSerializerOptions AppearanceJson { get; } = CadJsonMetadata.Choose(() => new JsonSerializerOptions
+    internal static JsonSerializerOptions AppearanceJson { get; } = CadJsonMetadata.UseReflection ? CadJsonMetadata.Reflection(new JsonSerializerOptions
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase, MaxDepth = 32,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
-    }, () => EditorMaterialJsonContext.Default.Options);
+    }) : EditorMaterialJsonContext.Default.Options;
     // The receipts, written with these names in this order.
     internal sealed record BodyRow(string id, string Name, string revision, string? materialId, bool IsVisible);
     internal sealed record BodyPage(bool success, string documentId, string stateId, string collection, int total, int offset, IEnumerable<BodyRow> bodies);
@@ -83,12 +83,12 @@ public static class CadMaterialAuthoringService
                 var bodies = before.Bodies.Values.Where(b => id is null || b.Id.Value == id).OrderBy(b => b.Name).ThenBy(b => b.Id.Value).ToArray();
                 return JsonSerializer.Serialize(new BodyPage(true, before.Id.ToString(), before.StateId.ToString(),
                     collection, bodies.Length, offset, bodies.Skip(offset).Take(limit).Select(b => new BodyRow(b.Id.ToString(),
-                        b.Name, b.Geometry.Revision.ToString(), b.MaterialId?.ToString(), b.IsVisible))), AppearanceJson);
+                        b.Name, b.Geometry.Revision.ToString(), b.MaterialId?.ToString(), b.IsVisible))), AppearanceJson.TypeInfo<BodyPage>());
             }
             var all = before.Materials.Values.Where(m => id is null || m.Id.Value == id).OrderBy(m => m.Name).ThenBy(m => m.Id.Value).ToArray();
             return JsonSerializer.Serialize(new MaterialPage(true, before.Id.ToString(), before.StateId.ToString(),
                 collection, all.Length, offset, all.Skip(offset).Take(limit).Select(m => new MaterialRow(m.Id.ToString(), m.Name,
-                    m.DensityKgPerMm3 * 1e9, m.Appearance, m.Engineering))), AppearanceJson);
+                    m.DensityKgPerMm3 * 1e9, m.Appearance, m.Engineering))), AppearanceJson.TypeInfo<MaterialPage>());
         }
         if (!before.Extensions.IsDefaultOrEmpty || session.IsRolledBack) throw new CadMessage("Commands.DocumentCannotBeEdited","The document cannot be edited.").On(new InvalidOperationException("The document cannot be edited."));
         ICadDocumentCommand command; MaterialId? resultId = null; bool created = false;
@@ -102,7 +102,7 @@ public static class CadMaterialAuthoringService
                 // Full replacement is explicit. Missing appearance preserves an existing appearance; null clears it.
                 var appearance = created ? null : before.Materials[resultId.Value].Appearance;
                 if (args.TryGetProperty("appearance", out var value)) appearance = value.ValueKind == JsonValueKind.Null ? null :
-                    value.Deserialize<CadMaterialAppearance>(AppearanceJson) ?? throw new CadMessage("Commands.MissingMaterialAppearance","Missing material appearance.").On(new ArgumentException("Missing material appearance."));
+                    value.Deserialize(AppearanceJson.TypeInfo<CadMaterialAppearance>()) ?? throw new CadMessage("Commands.MissingMaterialAppearance","Missing material appearance.").On(new ArgumentException("Missing material appearance."));
                 appearance?.Validate();
                 if (appearance?.Texture is { } texture && !before.MaterialTextures().Contains(texture))
                     throw CadMessage.Failure("Commands.CopyCompleteTextureDescriptor","Copy a complete texture descriptor from this document, or import pixels explicitly.");
@@ -125,7 +125,7 @@ public static class CadMaterialAuthoringService
         await session.ExecuteAsync(command, token, expected);
         var after = session.Snapshot;
         return JsonSerializer.Serialize(new EditReceipt(true, action, resultId?.ToString(), after.Id.ToString(), after.StateId.ToString(),
-            before.StateId != after.StateId, created ? new[] { resultId!.Value.ToString() } : Array.Empty<string>()), EditorJson.Default);
+            before.StateId != after.StateId, created ? new[] { resultId!.Value.ToString() } : Array.Empty<string>()), EditorJson.Default.TypeInfo<EditReceipt>());
     }
     private static int Integer(JsonElement args, string key, int minimum, int maximum, int? fallback = null)
     {
@@ -151,5 +151,5 @@ public static class CadMaterialAuthoringService
         appearance: new CadMaterialAppearance(), densityUnit: "kg/m3", color: "Opaque sRGB uint ARGB; Alpha is separate. Named enum strings only.",
         texture: "Copy complete descriptors only from this document's inspect. texture_pixels uses top-down unpremultiplied RGBA8 and width/height; max 12000 base64 characters. The material appearance must already be enabled. GUI PNG/JPEG import supports the full pixel budget.",
         replacement: "Omitted appearance preserves existing values; explicit null clears. A supplied appearance replaces the complete profile. Imported face styles remain unless OverrideSourceStyles is true. Instance color overrides take priority."
-    ), AppearanceJson);
+    ), AppearanceJson.TypeInfo<ContractReceipt>());
 }

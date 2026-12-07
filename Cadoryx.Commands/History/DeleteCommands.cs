@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Cadoryx.Db;
 using Cadoryx.Lang.Strings;
@@ -157,6 +158,10 @@ internal static class DocumentReferences
         return null;
     }
 
+    // The walk reaches only the document model (types of Cadoryx namespaces and the KeyValuePairs between them), whose fields the
+    // NativeAOT publish keeps through Cadoryx.Avalonia/TrimmerRoots.xml (every field of Cadoryx.Db); the published self-check's
+    // "delete-referenced" step shows a referenced body is still found and refused there. With the JIT every field is there anyway.
+    [UnconditionalSuppressMessage("Trimming","IL2070",Justification="Fields of the document model, kept for NativeAOT by Cadoryx.Avalonia/TrimmerRoots.xml.")]
     private static FieldInfo[] FieldsOf(Type type)
     {
         var all=new List<FieldInfo>();
@@ -168,6 +173,9 @@ internal static class DocumentReferences
 
     private static bool IsImmutableArray(Type type)=>type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(ImmutableArray<>);
 
+    // Only a shortcut: a collection whose IEnumerable<T> interface a trimmed build no longer lists is enumerated instead, and scalar
+    // elements (primitive, enum, string, Guid, decimal) never name a feature or body, so the answer is the same.
+    [UnconditionalSuppressMessage("Trimming","IL2070",Justification="Skipping scalar collections is only a shortcut; without the interface their elements are visited and never match.")]
     private static bool ElementIsScalar(Type type)
     {
         var element=type.IsArray?type.GetElementType():type.GetInterfaces().Append(type)
