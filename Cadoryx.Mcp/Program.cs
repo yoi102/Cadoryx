@@ -124,6 +124,11 @@ sealed class McpBridge(string pipeName)
         catch(JsonException){return null;}
     }
 
+    // The source-generated string type: the same text as the reflection-based default, and the bridge needs no reflection, so it is published
+    // with NativeAOT beside the Avalonia interface.
     private static string ErrorReply(string rawId,string message)=>
-        $"{{\"jsonrpc\":\"2.0\",\"id\":{rawId},\"error\":{{\"code\":-32000,\"message\":{JsonSerializer.Serialize(message)}}}}}";
+        $"{{\"jsonrpc\":\"2.0\",\"id\":{rawId},\"error\":{{\"code\":-32000,\"message\":{JsonSerializer.Serialize(message,McpBridgeJson.Default.String)}}}}}";
 }
+
+[System.Text.Json.Serialization.JsonSerializable(typeof(string))]
+internal sealed partial class McpBridgeJson:System.Text.Json.Serialization.JsonSerializerContext;

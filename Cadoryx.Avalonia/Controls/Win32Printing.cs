@@ -17,6 +17,7 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
 {
     private nint dc;
     private readonly string title;
+    private string? outputFile;
     private bool started,pageOpen;
     /// <summary>The printer's name.</summary>
     public string PrinterName {get;}
@@ -72,6 +73,34 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
         Free(dialog.DevMode);Free(dialog.DevNames);
         if(dialog.Dc==0)throw new InvalidOperationException("The printer gave no device context.");
         return new Win32PrintJob(dialog.Dc,printer,settings,title);
+    }
+
+    /// <summary>
+    /// A job on <paramref name="printer"/> with the printer's own default settings, without the dialog, written to <paramref name="outputFile"/>
+    /// (a printer that writes files, such as Microsoft Print to PDF, then asks for no name); null when there is no such printer. For the
+    /// tests, which print through a real printer's driver what the drawing window prints after its dialog.
+    /// </summary>
+    internal static Win32PrintJob? ForPrinter(string printer,string title,string outputFile)
+    {
+        if(!OpenPrinterW(printer,out nint handle,0))return null;
+        byte[] settings;
+        try
+        {
+            int size;
+            unsafe{size=DocumentPropertiesW(0,handle,printer,null,null,0);}
+            if(size<PrinterDevMode.PublicSize)return null;
+            settings=new byte[size];
+            unsafe
+            {
+                fixed(byte* o=settings)
+                    if(DocumentPropertiesW(0,handle,printer,o,null,0x2)!=1)return null;// DM_OUT_BUFFER; IDOK
+            }
+        }
+        finally{ClosePrinter(handle);}
+        nint dc;
+        unsafe{fixed(byte* mode=settings)dc=CreateDCW("WINSPOOL",printer,null,mode);}
+        if(dc==0)return null;
+        return new Win32PrintJob(dc,printer,new PrinterDevMode(settings),title){outputFile=outputFile};
     }
 
     /// <summary>
@@ -137,7 +166,7 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
         if(pageOpen)throw new InvalidOperationException("A page is being printed.");
         if(!started)
         {
-            var info=new DocInfo{Size=Marshal.SizeOf<DocInfo>(),Name=title};
+            var info=new DocInfo{Size=Marshal.SizeOf<DocInfo>(),Name=title,Output=outputFile};
             if(StartDocW(dc,ref info)<=0)throw new InvalidOperationException("The print job could not start.");
             started=true;
         }
@@ -238,6 +267,8 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
     [LibraryImport("gdi32.dll")]private static partial int EndDoc(nint dc);
     [LibraryImport("gdi32.dll")]private static partial int AbortDoc(nint dc);
     [LibraryImport("gdi32.dll")][return:MarshalAs(UnmanagedType.Bool)]private static partial bool DeleteDC(nint dc);
+    [LibraryImport("gdi32.dll",EntryPoint="CreateDCW",StringMarshalling=StringMarshalling.Utf16)]
+    private static unsafe partial nint CreateDCW(string driver,string device,string? port,byte* devMode);
     [LibraryImport("gdi32.dll")]private static partial int GetDeviceCaps(nint dc,int index);
     [LibraryImport("gdi32.dll")]private static unsafe partial nint ResetDCW(nint dc,byte* devMode);
     [LibraryImport("gdi32.dll")]private static partial int SetStretchBltMode(nint dc,int mode);

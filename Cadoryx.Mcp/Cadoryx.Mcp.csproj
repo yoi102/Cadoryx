@@ -6,6 +6,10 @@
     <Platforms>AnyCPU;x64</Platforms>
     <!-- The self-contained installation restores it for win-x64 in locked mode. -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <!-- The Avalonia interface publishes it with NativeAOT next to Cadoryx.Avalonia.exe (Cadoryx.Avalonia.csproj); the analyzers keep it so.
+         PublishAot is set here on its request, not given as a global property, which would reach every referenced project too. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot Condition="'$(CadoryxMcpNativeAot)' == 'true'">true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cadoryx.Agent\Cadoryx.Agent.csproj" />

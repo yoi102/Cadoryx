@@ -6,7 +6,7 @@ namespace Cadoryx.Tests.Ava.Viewport;
 /// <summary>
 /// The pictures the published application draws of its windows (the self-check's look steps, <c>look/*.png</c> with <c>look/look.json</c>):
 /// the main window, the application settings dialog, a sketch editor and the drawing window, in the light and the dark theme, in English
-/// and in Chinese. Read by their pixels: nothing is see-through, the texts of the ribbon, the status bar, the panels, the side buttons and
+/// and in Chinese, and light in Japanese (the satellite assemblies compiled into the executable). Read by their pixels: nothing is see-through, the texts of the ribbon, the status bar, the panels, the side buttons and
 /// the windows are drawn, the side buttons show their icons, the dialog's card covers what is under it, the theme and the language are
 /// the ones asked for, and no control was laid out with no width or height.
 /// </summary>
@@ -14,9 +14,9 @@ internal static class PublishedLook
 {
     public static readonly string[] Steps=["look-main-window","look-settings-dialog","look-editor-window","look-drawing-window"];
     private static readonly string[] Kinds=["main","settings","editor","drawing"];
-    private static readonly string[] Variants=["light-en","dark-en","light-zh","dark-zh"];
+    private static readonly string[] Variants=["light-en","dark-en","light-zh","dark-zh","light-ja"];
     /// <summary>The parts whose texts must be there (the panels' texts are checked when they have some).</summary>
-    private static readonly string[] Texted=["CommandBar","Ribbon","StatusBar","DocumentTabs","SideStrips","Card","Editor","Drawing"];
+    private static readonly string[] Texted=["TitleBar","Ribbon","StatusBar","DocumentTabs","SideStrips","Card","Editor","Drawing"];
 
     public sealed record Rect(int X,int Y,int Width,int Height);
     public sealed record Area(string Name,Rect Rect,List<LookText> Texts);
@@ -109,15 +109,21 @@ internal static class PublishedLook
         backgrounds.Sort();
         double median=backgrounds[backgrounds.Count/2];
         Assert.True(picture.Theme=="dark"?median<128:median>128,$"{name}: the texts stand on colours of median luminance {median:0} in the {picture.Theme} theme.");
-        // The language asked for: Chinese texts in Chinese, hardly any in English.
+        // The language asked for: Chinese texts in Chinese, Japanese ones (kana) in Japanese, hardly any of either in English.
         var all=picture.Areas.SelectMany(a=>a.Texts).ToArray();
         int chinese=all.Count(t=>t.Text.Any(c=>c is >= '一' and <= '鿿'));
-        if(picture.Language=="zh")Assert.True(chinese>=all.Length*0.25,$"{name}: {chinese} of {all.Length} texts are Chinese.");
-        else Assert.True(chinese<=all.Length*0.05,$"{name}: {chinese} of {all.Length} texts are Chinese: {string.Join(" | ",all.Where(t=>t.Text.Any(c=>c is >= '一' and <= '鿿')).Take(8).Select(t=>t.Text))}");
+        int kana=all.Count(t=>t.Text.Any(c=>c is >= '぀' and <= 'ヿ'));
+        if(picture.Language=="zh")
+        {
+            Assert.True(chinese>=all.Length*0.25,$"{name}: {chinese} of {all.Length} texts are Chinese.");
+            Assert.True(kana<=all.Length*0.05,$"{name}: {kana} of {all.Length} texts have kana.");
+        }
+        else if(picture.Language=="ja")Assert.True(kana>=all.Length*0.2,$"{name}: {kana} of {all.Length} texts have kana.");
+        else Assert.True(chinese+kana<=all.Length*0.05,$"{name}: {chinese+kana} of {all.Length} texts are Chinese or Japanese: {string.Join(" | ",all.Where(t=>t.Text.Any(c=>c is >= '一' and <= '鿿' or >= '぀' and <= 'ヿ')).Take(8).Select(t=>t.Text))}");
         // Texts shown only in part are told, not refused (the windows' layout is not this test's).
         var cut=picture.Cut is {Count:>0} parts?$"; cut texts: {string.Join(" | ",parts)}":"";
         return $"{name}: {png.Width}x{png.Height}, opaque, {picture.Areas.Count} parts, {inked} of {texts} texts drawn, {picture.Icons.Count} icons drawn, "+
-            $"text background median luminance {median:0}, {chinese} of {all.Length} texts Chinese{card}{cut}";
+            $"text background median luminance {median:0}, {chinese} of {all.Length} texts Chinese, {kana} with kana{card}{cut}";
     }
 
     private static double Luminance(uint argb)=>0.2126*(argb>>16&0xFF)+0.7152*(argb>>8&0xFF)+0.0722*(argb&0xFF);

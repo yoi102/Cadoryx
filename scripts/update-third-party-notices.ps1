@@ -1,10 +1,13 @@
 # Writes licenses/THIRD-PARTY-NOTICES.md: every package whose files are shipped with the application, its version, licence and copyright, and the licence
 # texts that the packages carry. Reads the restored application only, so restore Cadoryx.wpf first. Runs on Windows PowerShell 5.1 and PowerShell 7.
-param([switch]$Check)
+# -Application Cadoryx.Avalonia writes licenses/THIRD-PARTY-NOTICES.Avalonia.md for the Avalonia interface (its packages are not the WPF ones) and adds
+# the notices of the .NET runtime that NativeAOT compiles into its executables.
+param([switch]$Check,[ValidateSet('Cadoryx.wpf','Cadoryx.Avalonia')][string]$Application='Cadoryx.wpf')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-$assetsPath=Join-Path $root 'Cadoryx.wpf/obj/project.assets.json'
-if(!(Test-Path -LiteralPath $assetsPath)){throw 'Restore Cadoryx.wpf first.'}
+$avalonia=$Application -eq 'Cadoryx.Avalonia'
+$assetsPath=Join-Path $root "$Application/obj/project.assets.json"
+if(!(Test-Path -LiteralPath $assetsPath)){throw "Restore $Application first."}
 $assets=[IO.File]::ReadAllText($assetsPath)|ConvertFrom-Json
 $target=@($assets.targets.PSObject.Properties|Where-Object{$_.Name -like '*/win-x64'})
 if($target.Count -ne 1){throw 'The restored application has no win-x64 target.'}
@@ -54,13 +57,27 @@ foreach($entry in @($target[0].Value.PSObject.Properties|Where-Object{$_.Value.t
 }
 if(!$rows.Count){throw 'No shipped packages were found.'}
 $out=New-Object Text.StringBuilder
+if($avalonia){
+    # NativeAOT compiles the .NET runtime into Cadoryx.Avalonia.exe and Cadoryx.Mcp.exe; its notices come with the compiler's runtime package.
+    $compiler=@($assets.libraries.PSObject.Properties|Where-Object{$_.Name -like 'runtime.win-x64.Microsoft.DotNet.ILCompiler/*'})
+    if($compiler.Count -ne 1){throw 'The restored application has no NativeAOT compiler for win-x64.'}
+    $compilerFolder=$null
+    foreach($f in $folders){$candidate=Join-Path $f $compiler[0].Value.path;if(Test-Path -LiteralPath $candidate){$compilerFolder=$candidate;break}}
+    if(!$compilerFolder){throw "Package folder is missing: $($compiler[0].Name)"}
+    $runtimeNotices=Join-Path $compilerFolder 'THIRD-PARTY-NOTICES.TXT'
+    if(!(Test-Path -LiteralPath $runtimeNotices)){throw "The compiler's runtime package has no THIRD-PARTY-NOTICES.TXT: $compilerFolder"}
+    $runtimeVersion=$compiler[0].Name.Split('/')[1]
+    $null=$out.Append("# Third-party notices (Avalonia interface)`n`nWritten by scripts/update-third-party-notices.ps1 -Application Cadoryx.Avalonia from the restored application. Packages that only take part in the build are not listed. The .NET runtime $runtimeVersion (MIT, Copyright (c) .NET Foundation and Contributors) is compiled into Cadoryx.Avalonia.exe and Cadoryx.Mcp.exe with NativeAOT; its own third-party notices are at the end.`n`n| Package | Version | Licence | Copyright or authors |`n|---|---|---|---|`n")
+}else{
 $null=$out.Append("# Third-party notices`n`nWritten by scripts/update-third-party-notices.ps1 from the restored application. Packages that only take part in the build are not listed. A self-contained installation also ships the .NET runtime and Windows Desktop runtime (MIT, Copyright (c) .NET Foundation and Contributors), whose own notices are installed with them.`n`n| Package | Version | Licence | Copyright or authors |`n|---|---|---|---|`n")
+}
 foreach($row in $rows){$null=$out.Append($row+"`n")}
 $null=$out.Append("`n## MIT licence`n`nFor the packages above whose licence is MIT, with their copyright lines:`n`n"+$mit.Replace("`r`n","`n").Trim()+"`n")
 foreach($key in $texts.Keys){$null=$out.Append("`n## "+(($texts[$key]|Sort-Object -Unique) -join ', ')+"`n`n``````text`n"+$key.Replace('```',"'''")+"`n```````n")}
-$path=Join-Path $root 'licenses/THIRD-PARTY-NOTICES.md'
+if($avalonia){$null=$out.Append("`n## .NET runtime $runtimeVersion (THIRD-PARTY-NOTICES.TXT of runtime.win-x64.Microsoft.DotNet.ILCompiler)`n`n``````text`n"+([IO.File]::ReadAllText($runtimeNotices)).Replace("`r`n","`n").Trim().Replace('```',"'''")+"`n```````n")}
+$path=Join-Path $root $(if($avalonia){'licenses/THIRD-PARTY-NOTICES.Avalonia.md'}else{'licenses/THIRD-PARTY-NOTICES.md'})
 if($Check){
-    if(!(Test-Path -LiteralPath $path)-or ([IO.File]::ReadAllText($path)).Replace("`r`n","`n") -cne $out.ToString()){throw 'licenses/THIRD-PARTY-NOTICES.md is out of date; run scripts/update-third-party-notices.ps1.'}
+    if(!(Test-Path -LiteralPath $path)-or ([IO.File]::ReadAllText($path)).Replace("`r`n","`n") -cne $out.ToString()){throw "$($path.Substring($root.Length+1).Replace('\','/')) is out of date; run scripts/update-third-party-notices.ps1$(if($avalonia){' -Application Cadoryx.Avalonia'})."}
     Write-Output "Up to date: $($rows.Count) packages."
 }else{
     [IO.File]::WriteAllText($path,$out.ToString(),(New-Object Text.UTF8Encoding($false)))

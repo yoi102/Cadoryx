@@ -10,7 +10,8 @@ namespace Cadoryx.Tests.Ava;
 /// Skipped when no application folder is named or Mesa is not on this machine. Since 2026-12-08 the self-check also drives the main
 /// window's 3D view with the mouse's and the keys' window messages (<see cref="PublishedViewportTests"/>) and draws the windows to pictures
 /// in both themes and two languages (<see cref="PublishedLook"/>); the report and the pictures are kept in the test's folder
-/// (published-evidence).
+/// (published-evidence). Its last step speaks MCP through the published Cadoryx.Mcp.exe (NativeAOT, next to the application) to the main
+/// window's CAD tools.
 /// </summary>
 public sealed class PublishedApplicationTests
 {
@@ -33,6 +34,13 @@ public sealed class PublishedApplicationTests
         var folder=ApplicationFolder;var mesa=MesaFolder;
         Assert.SkipWhen(folder is null,"CADORYX_AVALONIA_APP does not name a folder with Cadoryx.Avalonia.exe.");
         Assert.SkipWhen(mesa is null,"Software OpenGL (Mesa) is not on this machine.");
+        // What is shipped next to the application, as next to Cadoryx.wpf.exe: the MCP bridge (NativeAOT, no managed assembly), the licence and
+        // the notices of the Avalonia interface's own packages and of the runtime compiled in.
+        Assert.True(File.Exists(Path.Combine(folder!,"Cadoryx.Mcp.exe")),"Cadoryx.Mcp.exe is not published.");
+        Assert.False(File.Exists(Path.Combine(folder!,"Cadoryx.Mcp.dll")),"Cadoryx.Mcp is published as a managed assembly.");
+        foreach(var file in new[]{"LICENSE",Path.Combine("licenses","MathNet.Numerics","LICENSE.md"),Path.Combine("licenses","THIRD-PARTY-NOTICES.md")})
+            Assert.True(new FileInfo(Path.Combine(folder!,file)) is {Exists:true,Length:>0},file+" is not published.");
+        Assert.StartsWith("# Third-party notices (Avalonia interface)",File.ReadAllText(Path.Combine(folder!,"licenses","THIRD-PARTY-NOTICES.md")));
         var output=Path.Combine(Path.GetTempPath(),"cadoryx-avalonia-self-check-"+Guid.NewGuid().ToString("N"));
         try
         {
@@ -46,7 +54,7 @@ public sealed class PublishedApplicationTests
             var steps=report.RootElement.GetProperty("Steps").EnumerateArray().Select(s=>(Name:s.GetProperty("Name").GetString(),Passed:s.GetProperty("Passed").GetBoolean(),Detail:s.GetProperty("Detail").GetString())).ToArray();
             foreach(var s in steps)TestContext.Current.TestOutputHelper?.WriteLine($"{s.Name}: {(s.Passed?"passed":"failed")}: {s.Detail?.Split('\n')[0]}");
             Assert.Equal(["box","save-and-read","import-worker","viewport","main-window","delete-referenced","dwg","datagrid","title-bar",
-                    ..PublishedViewportTests.InputSteps,..PublishedLook.Steps],
+                    ..PublishedViewportTests.InputSteps,..PublishedLook.Steps,"mcp"],
                 steps.Select(s=>s.Name??"").ToArray());
             // The windows' pictures, whatever the other steps say: opaque, their texts and icons drawn, the dialog's card covering, the theme
             // and the language asked for.

@@ -70,7 +70,7 @@ internal sealed class LookSession : IAsyncDisposable
         initialDark=main.IsDarkTheme;initialCulture=main.CurrentCultureLCID;
     }
     private static readonly (string Theme,string Language,bool Dark,string Lcid)[] Variants=
-        [("light","en",false,"1033"),("dark","en",true,"1033"),("light","zh",false,"2052"),("dark","zh",true,"2052")];
+        [("light","en",false,"1033"),("dark","en",true,"1033"),("light","zh",false,"2052"),("dark","zh",true,"2052"),("light","ja",false,"1041")];
 
     public static async Task<LookSession> OpenAsync(string folder)
     {
@@ -185,7 +185,7 @@ internal sealed class LookSession : IAsyncDisposable
             if(control is null||!control.IsEffectivelyVisible)throw new InvalidOperationException($"The main window's {name} is not shown.");
             picture.Areas.Add(Area(name,control,window));
         }
-        Add("CommandBar",window.FindControl<Control>("CommandBar"));
+        Add("TitleBar",window.TitleBar);
         Add("Ribbon",window.FindControl<Control>("Ribbon"));
         Add("DocumentTabs",window.FindControl<Control>("DocumentTabs"));
         Add("StatusBar",window.FindControl<Control>("MainStatusBar"));

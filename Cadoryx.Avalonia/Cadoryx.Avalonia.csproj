@@ -59,6 +59,15 @@
     <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
 
+  <!-- The licence and the notices shipped next to the application, as next to Cadoryx.wpf.exe. The notices are this interface's own
+       (scripts/update-third-party-notices.ps1 -Application Cadoryx.Avalonia): its packages are not the WPF ones, and NativeAOT compiles
+       the .NET runtime in. -->
+  <ItemGroup>
+    <Content Include="../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../licenses/MathNet.Numerics/LICENSE.md" Link="licenses/MathNet.Numerics/LICENSE.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../licenses/THIRD-PARTY-NOTICES.Avalonia.md" Link="licenses/THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Cadoryx.Tests.Avalonia" />
   </ItemGroup>
@@ -132,5 +141,18 @@
     </ItemGroup>
     <Error Condition="'@(_CadoryxReferencedSatellite)' == ''" Text="No satellite assemblies of the referenced projects were found for the NativeAOT compiler; the interface would stay in English." />
     <Message Importance="normal" Text="Satellites for the NativeAOT compiler: @(IlcSatelliteAssembly)" />
+  </Target>
+  <!-- Cadoryx.Mcp.exe, the MCP stdio bridge external agents start (the settings show the command that registers it), stands next to the
+       application as it does next to Cadoryx.wpf.exe. A project reference would compile its code into this executable and leave no
+       Cadoryx.Mcp.exe, so it is published on its own, with NativeAOT, into the same folder. The self-check's "mcp" step runs it. -->
+  <Target Name="CadoryxPublishMcpBridge" AfterTargets="Publish" Condition="'$(PublishAot)' == 'true'">
+    <PropertyGroup>
+      <_CadoryxDotnet>$(DOTNET_HOST_PATH)</_CadoryxDotnet>
+      <_CadoryxDotnet Condition="'$(_CadoryxDotnet)' == ''">dotnet</_CadoryxDotnet>
+      <_CadoryxPublishFolder>$([System.IO.Path]::GetFullPath('$(PublishDir)').TrimEnd('\'))</_CadoryxPublishFolder>
+    </PropertyGroup>
+    <Exec Command="&quot;$(_CadoryxDotnet)&quot; publish &quot;$(MSBuildThisFileDirectory)..\Cadoryx.Mcp\Cadoryx.Mcp.csproj&quot; -c $(Configuration) -r $(RuntimeIdentifier) -p:CadoryxMcpNativeAot=true -o &quot;$(_CadoryxPublishFolder)&quot; -nologo --disable-build-servers" />
+    <Error Condition="!Exists('$(_CadoryxPublishFolder)\Cadoryx.Mcp.exe') or Exists('$(_CadoryxPublishFolder)\Cadoryx.Mcp.dll')"
+           Text="Cadoryx.Mcp.exe was not published with NativeAOT into $(_CadoryxPublishFolder)." />
   </Target>
 </Project>

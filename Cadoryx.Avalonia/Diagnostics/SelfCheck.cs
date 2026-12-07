@@ -124,6 +124,9 @@ internal static partial class SelfCheck
             await ViewportInputAsync(report,output);
             // The look of the main window and of the key windows, drawn to pictures in both themes and two languages (SelfCheck.Look.cs).
             await LookAsync(report,output);
+            // An agent's MCP requests through the published Cadoryx.Mcp.exe to the main window's CAD tools (McpCheck.cs). Last: it turns the
+            // settings' HTTP service off, which the settings pictures above show on.
+            await Step(report,"mcp",McpCheck.RunAsync);
         }
         window.Opened+=async (_,_)=>
         {

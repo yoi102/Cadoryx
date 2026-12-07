@@ -24,14 +24,18 @@ public partial class MainWindowViewModel
     private (int Port,string Token)? mcpHttpConfig;
     private CadAgentToolset? mcpTools;
     private bool mcpServiceAllowed;
+    private string? mcpPipeName;
 
     /// <summary>The pipe while the stdio service runs; null when it is off or another Cadoryx window already serves it.</summary>
     public string? McpPipeName=>mcpPipe?.PipeName;
     /// <summary>The HTTP endpoint while it runs.</summary>
     public string? McpHttpUrl=>mcpHttp?.Url;
 
-    /// <summary>Starts serving MCP as the settings allow. Call on the UI thread once the window is set up.</summary>
-    public void StartMcpService(){mcpServiceAllowed=true;UpdateMcpService();}
+    /// <summary>
+    /// Starts serving MCP as the settings allow. Call on the UI thread once the window is set up. <paramref name="pipeName"/> names the pipe
+    /// instead of the user's own (<see cref="McpPipeHost.DefaultPipeName"/>), for a check that must not reach a Cadoryx window the user runs.
+    /// </summary>
+    public void StartMcpService(string? pipeName=null){mcpServiceAllowed=true;mcpPipeName=pipeName;UpdateMcpService();}
 
     public async Task StopMcpServiceAsync()
     {
@@ -62,7 +66,7 @@ public partial class MainWindowViewModel
 
         if(general.EnableMcpServer&&mcpPipe is null)
         {
-            var host=new McpPipeHost(CreateMcpServer);
+            var host=new McpPipeHost(CreateMcpServer,mcpPipeName);
             try{host.Start();mcpPipe=host;log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpPipeStartedFormat,host.PipeName),CadMessageLevel.Information,"Mcp");}
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
             {

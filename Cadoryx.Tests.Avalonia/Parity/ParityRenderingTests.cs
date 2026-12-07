@@ -35,7 +35,11 @@ public sealed class ParityRenderingProcessTests
             string report=await output+await errors;
             Assert.True(process.ExitCode==0,report);
             int count=typeof(ParityRenderingTests).GetMethods().Count(m=>m.GetCustomAttributes(typeof(FactAttribute),false).Length>0);
-            Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 0",report);
+            // Only the real printer's test may be left out, on a machine without the printer.
+            if(report.Contains(ParityRenderingTests.PdfPrinter+" is not installed.",StringComparison.Ordinal))
+                Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 1",report);
+            else Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 0",report);
+            TestContext.Current.TestOutputHelper?.WriteLine(report);
         }
         finally{if(!process.HasExited)process.Kill(entireProcessTree:true);}
     }
@@ -179,5 +183,107 @@ public sealed class ParityRenderingTests(DrawingRenderingSession skia):IClassFix
         }
         StudyPlotGradientTests.Near(StudyPlotGradientTests.Lit(StudyPlotView.Interpolate(.3)),
             Avalonia.Media.Color.FromRgb(screen[((int)points[1].Y*400+(int)points[1].X)*4+2],screen[((int)points[1].Y*400+(int)points[1].X)*4+1],screen[((int)points[1].Y*400+(int)points[1].X)*4]),3,"the value 0.3 on the screen");
+    }
+
+    /// <summary>The printer whose driver <see cref="TwoSheetsComeOutOfARealPrintersDriverEachOnItsOwnPaper"/> prints through.</summary>
+    internal const string PdfPrinter="Microsoft Print to PDF";
+
+    /// <summary>
+    /// Through a real printer's driver, as the drawing window prints after its dialog (<see cref="Win32PrintJob"/>: settings merged by the
+    /// driver, ResetDC before each page, bands by StretchDIBits): an A4 sheet upright and an A3 sheet lying come out of Microsoft Print to PDF,
+    /// which writes a file and needs no paper, as two pages, each on its own paper, with the drawing's frame on it.
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void TwoSheetsComeOutOfARealPrintersDriverEachOnItsOwnPaper()
+    {
+        var pdf=Path.Combine(Path.GetTempPath(),"cadoryx-print-"+Guid.NewGuid().ToString("N")+".pdf");
+        using var job=Win32PrintJob.ForPrinter(PdfPrinter,"Cadoryx print test",pdf);
+        Assert.SkipWhen(job is null,PdfPrinter+" is not installed.");
+        try
+        {
+            var pages=new[]{DrawingPrintPlacementTests.Page(210,297),DrawingPrintPlacementTests.Page(420,297)};
+            var plan=DrawingPrintDocument.Plan(pages,job!.Settings,new DrawingPrintOptions(),job.Prepare);
+            Assert.All(plan,p=>Assert.True(p.HasPaper,$"{PdfPrinter} has no {p.Page.WidthMm} × {p.Page.HeightMm} mm paper."));
+            skia.Run(()=>{DrawingPrintDocument.Print(job,plan);job.End();return 0;});
+            // The spooler writes the file after the job is sent: wait until it is there and stops growing.
+            var clock=Stopwatch.StartNew();long last=-1;
+            while(clock.Elapsed<TimeSpan.FromSeconds(90))
+            {
+                long length=File.Exists(pdf)?new FileInfo(pdf).Length:-1;
+                if(length>0&&length==last)break;
+                last=length;Thread.Sleep(1000);
+            }
+            Assert.True(File.Exists(pdf),$"{PdfPrinter} wrote no file.");
+            var sizes=PdfPages.Sizes(File.ReadAllBytes(pdf));
+            Assert.Equal(2,sizes.Count);
+            // In order: A4 upright, then A3 lying (points of 1/72 inch to millimetres).
+            var mm=sizes.Select(s=>(Width:s.Width*25.4/72,Height:s.Height*25.4/72)).ToArray();
+            Assert.True(Math.Abs(mm[0].Width-210)<2&&Math.Abs(mm[0].Height-297)<2,$"The first page is {mm[0].Width:0.#} × {mm[0].Height:0.#} mm.");
+            Assert.True(Math.Abs(mm[1].Width-420)<2&&Math.Abs(mm[1].Height-297)<2,$"The second page is {mm[1].Width:0.#} × {mm[1].Height:0.#} mm.");
+        }
+        finally{try{File.Delete(pdf);}catch(IOException){}}
+    }
+}
+
+/// <summary>The pages of a PDF file and their sizes in points, in the order of the page tree, page objects in object streams included.</summary>
+internal static class PdfPages
+{
+    public static IReadOnlyList<(double Width,double Height)> Sizes(byte[] file)
+    {
+        // Every object's dictionary: those written plainly, and those in compressed object streams.
+        var text=System.Text.Encoding.Latin1.GetString(file);
+        var objects=new Dictionary<int,string>();
+        foreach(System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text,@"(\d+)\s+0\s+obj(.*?)endobj",System.Text.RegularExpressions.RegexOptions.Singleline))
+            objects[int.Parse(m.Groups[1].Value,System.Globalization.CultureInfo.InvariantCulture)]=m.Groups[2].Value;
+        foreach(var (number,body) in objects.ToArray())
+        {
+            if(!body.Contains("/ObjStm",StringComparison.Ordinal))continue;
+            var data=Inflate(file,text,body);
+            if(data is null)continue;
+            int count=Int(body,"/N"),first=Int(body,"/First");
+            var header=data[..first].Split((char[])[' ','\r','\n'],StringSplitOptions.RemoveEmptyEntries);
+            for(int i=0;i<count;i++)
+            {
+                int id=int.Parse(header[2*i],System.Globalization.CultureInfo.InvariantCulture),offset=int.Parse(header[2*i+1],System.Globalization.CultureInfo.InvariantCulture);
+                int end=i+1<count?int.Parse(header[2*i+3],System.Globalization.CultureInfo.InvariantCulture):data.Length-first;
+                objects[id]=data.Substring(first+offset,end-offset);
+            }
+        }
+        // The page tree from its root, in order.
+        var root=objects.Values.First(o=>System.Text.RegularExpressions.Regex.IsMatch(o,@"/Type\s*/Pages\b")&&!System.Text.RegularExpressions.Regex.IsMatch(o,@"/Parent\s+\d"));
+        var sizes=new List<(double,double)>();
+        void Walk(string node,string? inheritedBox)
+        {
+            var box=System.Text.RegularExpressions.Regex.Match(node,@"/MediaBox\s*\[([^\]]*)\]") is {Success:true} b?b.Groups[1].Value:inheritedBox;
+            if(System.Text.RegularExpressions.Regex.IsMatch(node,@"/Type\s*/Pages\b"))
+            {
+                var kids=System.Text.RegularExpressions.Regex.Match(node,@"/Kids\s*\[([^\]]*)\]").Groups[1].Value;
+                foreach(System.Text.RegularExpressions.Match kid in System.Text.RegularExpressions.Regex.Matches(kids,@"(\d+)\s+0\s+R"))
+                    Walk(objects[int.Parse(kid.Groups[1].Value,System.Globalization.CultureInfo.InvariantCulture)],box);
+                return;
+            }
+            var v=box!.Split((char[])[' ','\r','\n'],StringSplitOptions.RemoveEmptyEntries).Select(s=>double.Parse(s,System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            double w=v[2]-v[0],h=v[3]-v[1];
+            int rotate=System.Text.RegularExpressions.Regex.Match(node,@"/Rotate\s+(-?\d+)") is {Success:true} r?int.Parse(r.Groups[1].Value,System.Globalization.CultureInfo.InvariantCulture):0;
+            sizes.Add(Math.Abs(rotate%180)==90?(h,w):(w,h));
+        }
+        Walk(root,null);
+        return sizes;
+    }
+    private static int Int(string body,string key)=>int.Parse(System.Text.RegularExpressions.Regex.Match(body,System.Text.RegularExpressions.Regex.Escape(key)+@"\s+(\d+)").Groups[1].Value,System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>The stream of the object whose dictionary is <paramref name="body"/>, inflated (FlateDecode).</summary>
+    private static string? Inflate(byte[] file,string text,string body)
+    {
+        int at=text.IndexOf(body,StringComparison.Ordinal);
+        int start=at<0?-1:text.IndexOf("stream",at,StringComparison.Ordinal);
+        if(start<0)return null;
+        start+="stream".Length;if(text[start]=='\r')start++;if(text[start]=='\n')start++;
+        // Up to "endstream" (the length may be an indirect object); the inflater stops at the end of its data.
+        int end=text.IndexOf("endstream",start,StringComparison.Ordinal);
+        if(end<0)return null;
+        using var input=new MemoryStream(file,start,end-start);
+        using var inflater=new System.IO.Compression.ZLibStream(input,System.IO.Compression.CompressionMode.Decompress);
+        using var output=new MemoryStream();inflater.CopyTo(output);
+        return System.Text.Encoding.Latin1.GetString(output.ToArray());
     }
 }
