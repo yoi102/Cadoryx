@@ -5,6 +5,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:pk="using:Cadoryx.Ava.Controls.Pickers"
              xmlns:local="using:Cadoryx.Ava.Views.Dialogs"
              xmlns:db="using:Cadoryx.Db"
              xmlns:vm="using:Cadoryx.ViewModels"
@@ -51,8 +52,12 @@
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
                         <TextBox Name="LayerNameInput" Text="{Binding LayerName}" Margin="0,6,0,12" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.Color}}" />
-                        <ColorPicker Name="LayerColorPicker" Color="{Binding LayerArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
-                                     IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,6,0,12" HorizontalAlignment="Left" />
+                        <!-- The colours chosen in this session beside the picker (MahApps' picker showed them in its drop-down). -->
+                        <DockPanel Margin="0,6,0,12">
+                            <ColorPicker Name="LayerColorPicker" DockPanel.Dock="Left" Color="{Binding LayerArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                         IsAlphaEnabled="False" IsAlphaVisible="False" HorizontalAlignment="Left" />
+                            <pk:RecentColorRow Picker="{Binding #LayerColorPicker}" Margin="8,0,0,0" />
+                        </DockPanel>
                         <WrapPanel Margin="0,0,0,12">
                             <CheckBox Name="LayerVisibleCheck" Content="{l:Tr {x:Static r:LangKeys.Visible}}" IsChecked="{Binding LayerVisible}" Margin="0,0,20,0" />
                             <CheckBox Name="LayerLockedCheck" Content="{l:Tr {x:Static r:LangKeys.Locked}}" IsChecked="{Binding LayerLocked}" />

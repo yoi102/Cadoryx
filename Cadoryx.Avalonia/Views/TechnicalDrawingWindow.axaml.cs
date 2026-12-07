@@ -591,9 +591,10 @@ public partial class TechnicalDrawingWindow : Window
         return sheets.Select((sheet,index)=>DrawingPageLayout.Create(sheet,index+1,sheets.Length)).ToArray();
     }
     /// <summary>
-    /// Prints the sheets through the system's print dialog (WPF: PrintDialog and XPS). The job has the paper chosen in the dialog, which
-    /// starts lying as the first sheet does. Before printing, the window asks when that paper is not a sheet's own at a chosen scale (the
-    /// drawing scale may be wrong on paper) and when part of a sheet lies outside the printable area.
+    /// Prints the sheets through the system's print dialog (WPF: PrintDialog and XPS, a print ticket per page). The dialog starts lying as
+    /// the first sheet does; each sheet is then printed on its own paper and lying as it lies, with the rest of the dialog's settings. Before
+    /// printing, the printer is asked what it makes of each sheet, and the window asks when it does not have a sheet's paper at a chosen
+    /// scale (the drawing scale may be wrong on paper) and when part of a sheet lies outside the printable area.
     /// </summary>
     private async void Print(object? sender,RoutedEventArgs e)
     {
@@ -605,16 +606,14 @@ public partial class TechnicalDrawingWindow : Window
             if(pages.Length==0)return;
             using var job=Win32PrintJob.Begin(this,snapshot.Name,DrawingPrintDocument.PaperFor(pages[0]).Landscape);
             if(job is null)return;
-            var printer=DrawingPrinterPaper.Of(job);
-            var print=printer.Options(percent,fit,offsetX,offsetY);
             // Ask what the printer makes of each page before printing: paper it does not have comes out scaled or cut off.
             // At a chosen scale the sheet keeps its paper; fitting uses the paper chosen in the dialog.
-            var missing=print.FitToPaper?[]:pages.Where(p=>!DrawingPrintDocument.HasPaper(print.PaperWidthMm,print.PaperHeightMm,p)).ToArray();
+            var plan=DrawingPrintDocument.Plan(pages,job.Settings,new DrawingPrintOptions(percent,fit,offsetX,offsetY),job.Prepare);
+            var missing=plan.Where(p=>!p.HasPaper).Select(p=>p.Page).ToArray();
             if(missing.Length>0&&!await AskAsync(string.Format(CultureInfo.CurrentCulture,Text("DrawingPrintPaperMissing","{0} cannot print these sheets on their paper at full size: {1}. The drawing scale may be wrong on paper. Print anyway?"),job.PrinterName,
                 string.Join(", ",missing.Select(p=>$"{p.WidthMm:0.#} × {p.HeightMm:0.#} mm").Distinct()))))return;
-            var cut=pages.Where(p=>!DrawingPrintDocument.FitsPrintableArea(p,print)).ToArray();
-            if(cut.Length>0&&!await AskAsync(Text("DrawingPrintCutOff","Part of the drawing lies outside the area this printer can print and will be cut off. Print anyway?")))return;
-            DrawingPrintDocument.Print(job,pages,print);
+            if(plan.Any(p=>!p.FitsPrintableArea)&&!await AskAsync(Text("DrawingPrintCutOff","Part of the drawing lies outside the area this printer can print and will be cut off. Print anyway?")))return;
+            DrawingPrintDocument.Print(job,plan);
             job.End();
         }
         catch(Exception error){Status.Text=CadMessageText.Of(error);}

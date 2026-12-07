@@ -1,5 +1,7 @@
+using System.Runtime.InteropServices;
 using Avalonia.Media;
 using Cadoryx.Db.Features;
+using HarfBuzzSharp;
 using SkiaSharp;
 
 namespace Cadoryx.Ava.Views.EditorsA;
@@ -8,16 +10,19 @@ namespace Cadoryx.Ava.Views.EditorsA;
 /// The glyph outlines of a sketch text (Cadoryx.wpf/Views/SketchEditorWindow.xaml.cs, TextOutlines): closed polylines in sketch millimetres,
 /// cap height <c>height</c>, baseline at 0. WPF built them with FormattedText.BuildGeometry and flattened them to 0.5 at an em of 100;
 /// Avalonia has no public way to read a geometry's figures, so the outlines come from Skia (which Avalonia draws with): the interface's
-/// font, each character from the first font that has it, flattened to the same tolerance at the same em.
+/// font, each character from the first font that has it, flattened to the same tolerance at the same em. The glyphs and where they go
+/// come from HarfBuzz (which Avalonia shapes its text with), as WPF's text layout gives them: the font's kerning, ligatures and marks.
 /// </summary>
 public static class SketchTextOutlines
 {
     private const float Em=100;
     private const double Tolerance=0.5;
 
-    public static IReadOnlyList<IReadOnlyList<Point2d>> Of(string text,double height)
+    public static IReadOnlyList<IReadOnlyList<Point2d>> Of(string text,double height)=>Of(text,height,FamilyName());
+
+    /// <summary>The outlines in the font family <paramref name="family"/> (the default font when it is not installed).</summary>
+    internal static IReadOnlyList<IReadOnlyList<Point2d>> Of(string text,double height,string family)
     {
-        var family=FamilyName();
         using var primary=SKTypeface.FromFamilyName(family,SKFontStyle.Normal)??SKTypeface.Default;
         using var font=new SKFont(primary,Em);
         // The baseline of the first line below its top, as WPF's FormattedText.Baseline: the font's ascent.
@@ -28,18 +33,62 @@ public static class SketchTextOutlines
         var fallbacks=new List<SKTypeface>();
         try
         {
-            float x=0;
+            double x=0;
             foreach(var (run,typeface) in Runs(text,primary,family,fallbacks))
             {
                 using var runFont=ReferenceEquals(typeface,primary)?null:new SKFont(typeface,Em);
                 var used=runFont??font;
-                using var path=used.GetTextPath(run,new SKPoint(x,0));
-                if(path is not null)Flatten(path,outlines,scale);
-                x+=used.MeasureText(run);
+                foreach(var glyph in Shape(run,typeface))
+                {
+                    using var path=used.GetGlyphPath(glyph.Glyph);
+                    if(path is {IsEmpty:false})
+                    {
+                        // HarfBuzz's y grows upward, Skia's downward.
+                        path.Offset((float)(x+glyph.OffsetX),(float)-glyph.OffsetY);
+                        Flatten(path,outlines,scale);
+                    }
+                    x+=glyph.Advance;
+                }
             }
         }
         finally{foreach(var fallback in fallbacks)fallback.Dispose();}
         return outlines;
+    }
+
+    /// <summary>A glyph as HarfBuzz places it: the glyph's number in its font, its advance and its offset, at an em of 100.</summary>
+    internal readonly record struct ShapedGlyph(ushort Glyph,double Advance,double OffsetX,double OffsetY);
+
+    /// <summary>
+    /// The glyphs of <paramref name="run"/> in <paramref name="typeface"/>, shaped by HarfBuzz with the font's OpenType tables (kerning,
+    /// ligatures, marks; an old 'kern' table too) and <paramref name="features"/>, at an em of 100.
+    /// </summary>
+    internal static ShapedGlyph[] Shape(string run,SKTypeface typeface,params Feature[] features)
+    {
+        if(run.Length==0)return [];
+        using var face=new Face((_,tag)=>Table(typeface,tag));
+        int unitsPerEm=typeface.UnitsPerEm>0?typeface.UnitsPerEm:face.UnitsPerEm;
+        using var font=new HarfBuzzSharp.Font(face);
+        font.SetFunctionsOpenType();
+        font.SetScale(unitsPerEm,unitsPerEm);
+        using var buffer=new HarfBuzzSharp.Buffer();
+        buffer.AddUtf16(run);
+        buffer.GuessSegmentProperties();
+        font.Shape(buffer,features);
+        var infos=buffer.GlyphInfos;var positions=buffer.GlyphPositions;
+        double unit=Em/(double)unitsPerEm;
+        var glyphs=new ShapedGlyph[infos.Length];
+        for(int i=0;i<glyphs.Length;i++)
+            glyphs[i]=new((ushort)infos[i].Codepoint,positions[i].XAdvance*unit,positions[i].XOffset*unit,positions[i].YOffset*unit);
+        return glyphs;
+    }
+    /// <summary>A table of the font for HarfBuzz, in memory of its own that HarfBuzz frees; null when the font has no such table.</summary>
+    private static Blob? Table(SKTypeface typeface,Tag tag)
+    {
+        int size=typeface.GetTableSize(tag);
+        if(size<=0)return null;
+        var memory=Marshal.AllocCoTaskMem(size);
+        if(!typeface.TryGetTableData(tag,0,size,memory)){Marshal.FreeCoTaskMem(memory);return null;}
+        return new Blob(memory,size,MemoryMode.ReadOnly,()=>Marshal.FreeCoTaskMem(memory));
     }
 
     /// <summary>The family of the interface's text (WPF: the system's message font).</summary>

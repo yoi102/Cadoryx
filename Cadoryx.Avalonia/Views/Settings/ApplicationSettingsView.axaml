@@ -6,6 +6,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:pk="using:Cadoryx.Ava.Controls.Pickers"
              xmlns:local="using:Cadoryx.Ava.Views.Settings"
              xmlns:vm="using:Cadoryx.ViewModels.Settings"
              x:Class="Cadoryx.Ava.Views.Settings.ApplicationSettingsView"
@@ -40,13 +41,20 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.PrimaryColor}}" Opacity="0.75" />
-                                <ColorPicker Color="{Binding PrimaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
-                                             IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,4,0,14" Width="220" HorizontalAlignment="Left"
-                                             AutomationProperties.AutomationId="PrimaryColor" />
+                                <!-- The colours chosen in this session beside each picker (MahApps' picker showed them in its drop-down). -->
+                                <DockPanel Margin="0,4,0,14">
+                                    <ColorPicker Name="PrimaryColorPicker" DockPanel.Dock="Left" Color="{Binding PrimaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                                 IsAlphaEnabled="False" IsAlphaVisible="False" Width="220" HorizontalAlignment="Left"
+                                                 AutomationProperties.AutomationId="PrimaryColor" />
+                                    <pk:RecentColorRow Picker="{Binding #PrimaryColorPicker}" Margin="8,0,0,0" />
+                                </DockPanel>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SecondaryColor}}" Opacity="0.75" />
-                                <ColorPicker Color="{Binding SecondaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
-                                             IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,4,0,14" Width="220" HorizontalAlignment="Left"
-                                             AutomationProperties.AutomationId="SecondaryColor" />
+                                <DockPanel Margin="0,4,0,14">
+                                    <ColorPicker Name="SecondaryColorPicker" DockPanel.Dock="Left" Color="{Binding SecondaryColor, Mode=TwoWay, Converter={x:Static cv:UIntColorConverter.Instance}}"
+                                                 IsAlphaEnabled="False" IsAlphaVisible="False" Width="220" HorizontalAlignment="Left"
+                                                 AutomationProperties.AutomationId="SecondaryColor" />
+                                    <pk:RecentColorRow Picker="{Binding #SecondaryColorPicker}" Margin="8,0,0,0" />
+                                </DockPanel>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.NotificationPosition}}" Opacity="0.75" />
                                 <ComboBox ItemsSource="{Binding NotificationAnchorOptions}" SelectedItem="{Binding SelectedNotificationAnchor}"
                                           Width="260" HorizontalAlignment="Left" Margin="0,4,0,14" AutomationProperties.AutomationId="NotificationAnchor">

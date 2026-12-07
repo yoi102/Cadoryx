@@ -2,7 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Cadoryx.ViewModels;
 
 namespace Cadoryx.Ava.Views.EditorsB;
@@ -10,25 +11,36 @@ namespace Cadoryx.Ava.Views.EditorsB;
 /// <summary>
 /// The picture of a static study: the body's mesh, one shape per face so that a click finds its face, coloured by value when there is a
 /// result. The WPF interface draws it with WPF 3D (a Viewport3D with an orthographic camera, an ambient and a directional light;
-/// Cadoryx.wpf/Views/StaticStudyWindow.xaml.cs); Avalonia has no 3D, so the triangles are projected here with the same camera, sorted far
-/// to near and filled with the same lighting. The value is interpolated over each triangle in WPF; here each triangle takes the value of
-/// its corners' mean, which on a study mesh is close. Left drag turns, right drag pans, the wheel zooms, a click without dragging chooses
-/// or releases a face.
+/// Cadoryx.wpf/Views/StaticStudyWindow.xaml.cs); Avalonia has no 3D, so the triangles are projected here with the same camera and
+/// rasterized into a bitmap (<see cref="Picture"/>) with a depth buffer. As in WPF 3D, the value is interpolated over each triangle from
+/// its corners (WPF: a texture coordinate per node into the scale's gradient) and the light is worked out at the corners and interpolated
+/// (Gouraud), with normals averaged over the triangles of a face that share a node (WPF's normals of a mesh without its own) and the back
+/// lit as the front. The picture is drawn at the screen's pixels with 2×2 samples a pixel (one while turning or panning). Left drag turns,
+/// right drag pans, the wheel zooms, a click without dragging chooses or releases a face.
 /// </summary>
 public sealed class StudyPlotView : Control
 {
     /// <summary>The colour scale of the values, low to high (as the WPF window's).</summary>
     public static readonly Color[] Scale=[Color.FromRgb(0x30,0x3F,0x9F),Color.FromRgb(0x1E,0x88,0xE5),Color.FromRgb(0x26,0xC6,0xDA),Color.FromRgb(0x66,0xBB,0x6A),Color.FromRgb(0xFD,0xD8,0x35),Color.FromRgb(0xFB,0x8C,0x00),Color.FromRgb(0xE5,0x39,0x35)];
     private static readonly Color Plain=Color.FromRgb(0x94,0xB8,0xD8),Picked=Color.FromRgb(0xFF,0xB3,0x00);
-    private static readonly IBrush Background=new ImmutableSolidColorBrush(Color.FromRgb(0x2B,0x30,0x38));
-    private readonly Dictionary<uint,ImmutableSolidColorBrush> brushes=[];
+    /// <summary>The background of the picture.</summary>
+    public static readonly Color Background=Color.FromRgb(0x2B,0x30,0x38);
+    /// <summary>The ambient and the directional light, each #8C8C8C (the WPF window's lights).</summary>
+    private const double LightLevel=0x8C/255.0;
+    /// <summary>The scale's colours at this many values, for the pixels.</summary>
+    private const int ScaleSteps=1024;
+    private static readonly Color[] ScaleTable=[..Enumerable.Range(0,ScaleSteps).Select(i=>Interpolate(i/(double)(ScaleSteps-1)))];
     private StaticStudyPlot? plot;
+    private (double X,double Y,double Z)[] cornerNormals=[];
     private HashSet<int> chosen=[];
     private double yaw=-35,pitch=25,width=100;
     private (double X,double Y,double Z) target;
     private bool fitted;
     private Point pressed,last;
     private bool dragging,panning;
+    private WriteableBitmap? bitmap;
+    private uint[] samples=[],pixels=[];
+    private float[] depths=[];
 
     /// <summary>The faces the picture has a shape for (WPF: the models of the group).</summary>
     public int FaceCount {get;private set;}
@@ -38,6 +50,7 @@ public sealed class StudyPlotView : Control
     /// <summary>Shows <paramref name="value"/> with the faces in <paramref name="picked"/> highlighted; the first picture is fitted.</summary>
     public void Show(StaticStudyPlot? value,IEnumerable<int> picked)
     {
+        if(!ReferenceEquals(plot,value))cornerNormals=value is null?[]:CornerNormals(value);
         plot=value;chosen=[..picked];
         FaceCount=plot is null?0:plot.TriangleFaces.Distinct().Count();
         if(!fitted&&FaceCount>0)Fit();
@@ -69,6 +82,29 @@ public sealed class StudyPlotView : Control
     private static (double X,double Y,double Z) Cross((double X,double Y,double Z) a,(double X,double Y,double Z) b)=>(a.Y*b.Z-a.Z*b.Y,a.Z*b.X-a.X*b.Z,a.X*b.Y-a.Y*b.X);
     private static double Dot((double X,double Y,double Z) a,(double X,double Y,double Z) b)=>a.X*b.X+a.Y*b.Y+a.Z*b.Z;
     private static (double X,double Y,double Z) Normalize((double X,double Y,double Z) v){double l=Math.Sqrt(Dot(v,v));return l<1e-12?(0,0,0):(v.X/l,v.Y/l,v.Z/l);}
+    private static (double X,double Y,double Z) Normal(StaticStudyPlot shown,int triangle)
+    {
+        var p0=shown.Points[shown.Triangles[3*triangle]];var p1=shown.Points[shown.Triangles[3*triangle+1]];var p2=shown.Points[shown.Triangles[3*triangle+2]];
+        return Normalize(Cross((p1.X-p0.X,p1.Y-p0.Y,p1.Z-p0.Z),(p2.X-p0.X,p2.Y-p0.Y,p2.Z-p0.Z)));
+    }
+    /// <summary>The normal at each corner of each triangle: the mean of the normals of the triangles of its face that share the node.</summary>
+    private static (double X,double Y,double Z)[] CornerNormals(StaticStudyPlot shown)
+    {
+        var sums=new Dictionary<long,(double X,double Y,double Z)>();
+        long Key(int corner)=>((long)shown.TriangleFaces[corner/3]<<32)|(uint)shown.Triangles[corner];
+        for(int t=0;t<shown.TriangleFaces.Length;t++)
+        {
+            var n=Normal(shown,t);
+            for(int k=0;k<3;k++)
+            {
+                var sum=sums.GetValueOrDefault(Key(3*t+k));
+                sums[Key(3*t+k)]=(sum.X+n.X,sum.Y+n.Y,sum.Z+n.Z);
+            }
+        }
+        var normals=new (double X,double Y,double Z)[3*shown.TriangleFaces.Length];
+        for(int corner=0;corner<normals.Length;corner++)normals[corner]=Normalize(sums[Key(corner)]);
+        return normals;
+    }
 
     private readonly record struct Projected(Point A,Point B,Point C,double DepthA,double DepthB,double DepthC,int Face,int Triangle)
     {
@@ -79,53 +115,118 @@ public sealed class StudyPlotView : Control
     {
         var result=new List<Projected>();
         if(plot is not {} shown||Bounds.Width<=0||Bounds.Height<=0)return result;
-        var (away,right,up)=Camera();double scale=Bounds.Width/width;var centre=new Point(Bounds.Width/2,Bounds.Height/2);
-        (Point Point,double Depth) At(int node)
-        {
-            var p=shown.Points[node];var d=(X:p.X-target.X,Y:p.Y-target.Y,Z:p.Z-target.Z);
-            return(new(centre.X+Dot(d,right)*scale,centre.Y-Dot(d,up)*scale),Dot(d,away));
-        }
+        var camera=Camera();
         for(int t=0;t<shown.TriangleFaces.Length;t++)
         {
-            var (a,da)=At(shown.Triangles[3*t]);var (b,db)=At(shown.Triangles[3*t+1]);var (c,dc)=At(shown.Triangles[3*t+2]);
+            var (a,da)=At(shown.Triangles[3*t],camera);var (b,db)=At(shown.Triangles[3*t+1],camera);var (c,dc)=At(shown.Triangles[3*t+2],camera);
             result.Add(new(a,b,c,da,db,dc,shown.TriangleFaces[t],t));
         }
         result.Sort((x,y)=>x.Depth.CompareTo(y.Depth));
         return result;
     }
+    /// <summary>Where a node of the plot is on the picture (device-independent pixels) and its depth, which grows toward the camera.</summary>
+    private (Point Point,double Depth) At(int node,((double X,double Y,double Z) Away,(double X,double Y,double Z) Right,(double X,double Y,double Z) Up) camera)
+    {
+        double scale=Bounds.Width/width;
+        var p=plot!.Points[node];var d=(X:p.X-target.X,Y:p.Y-target.Y,Z:p.Z-target.Z);
+        return(new(Bounds.Width/2+Dot(d,camera.Right)*scale,Bounds.Height/2-Dot(d,camera.Up)*scale),Dot(d,camera.Away));
+    }
+    /// <summary>Where node <paramref name="node"/> of the plot shown is on the picture, in device-independent pixels.</summary>
+    internal Point PointOf(int node)=>At(node,Camera()).Point;
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Background,new Rect(Bounds.Size));
-        if(plot is not {} shown)return;
-        var (away,_,_)=Camera();
-        using(context.PushClip(new Rect(Bounds.Size)))
-            foreach(var triangle in Project())
-            {
-                var colour=Colour(shown,triangle,away);
-                if(!brushes.TryGetValue(colour.ToUInt32(),out var brush))brushes[colour.ToUInt32()]=brush=new ImmutableSolidColorBrush(colour);
-                var geometry=new StreamGeometry();
-                using(var g=geometry.Open()){g.BeginFigure(triangle.A,true);g.LineTo(triangle.B);g.LineTo(triangle.C);g.EndFigure(true);}
-                // A hairline of the same colour closes the seams between neighbouring triangles.
-                context.DrawGeometry(brush,new ImmutablePen(brush,0.6),geometry);
-            }
-    }
-    /// <summary>The colour of a triangle: chosen faces amber, plain without a result, else the scale; lit as WPF lights it.</summary>
-    private Color Colour(StaticStudyPlot shown,Projected triangle,(double X,double Y,double Z) away)
-    {
-        Color basis;
-        if(chosen.Contains(triangle.Face))basis=Picked;
-        else if(shown.Values is not {} values||shown.Maximum<=shown.Minimum)basis=Plain;
-        else
+        if(Bounds.Width<=0||Bounds.Height<=0)return;
+        double scaling=TopLevel.GetTopLevel(this)?.RenderScaling??1;
+        var (picture,w,h)=Picture(scaling);
+        if(bitmap is null||bitmap.PixelSize.Width!=w||bitmap.PixelSize.Height!=h)
         {
-            double v=0;for(int k=0;k<3;k++)v+=values[shown.Triangles[3*triangle.Triangle+k]];
-            basis=Interpolate(Math.Clamp((v/3-shown.Minimum)/(shown.Maximum-shown.Minimum),0,1));
+            bitmap?.Dispose();
+            bitmap=new WriteableBitmap(new PixelSize(w,h),new Vector(96*scaling,96*scaling),PixelFormat.Bgra8888,AlphaFormat.Premul);
         }
-        var p0=shown.Points[shown.Triangles[3*triangle.Triangle]];var p1=shown.Points[shown.Triangles[3*triangle.Triangle+1]];var p2=shown.Points[shown.Triangles[3*triangle.Triangle+2]];
-        var normal=Normalize(Cross((p1.X-p0.X,p1.Y-p0.Y,p1.Z-p0.Z),(p2.X-p0.X,p2.Y-p0.Y,p2.Z-p0.Z)));
-        // Ambient #8C8C8C and a directional #8C8C8C from the camera; the back material is lit too.
-        double light=Math.Min(1,0x8C/255.0*(1+Math.Abs(Dot(normal,away))));
-        return Color.FromRgb((byte)Math.Round(basis.R*light),(byte)Math.Round(basis.G*light),(byte)Math.Round(basis.B*light));
+        using(var frame=bitmap.Lock())
+        {
+            bool rgba=frame.Format==PixelFormats.Rgba8888;
+            for(int y=0;y<h;y++)
+            {
+                Span<uint> row;
+                unsafe{row=new Span<uint>((void*)(frame.Address+y*frame.RowBytes),w);}
+                picture.AsSpan(y*w,w).CopyTo(row);
+                if(rgba)for(int x=0;x<w;x++){uint p=row[x];row[x]=p&0xFF00FF00|(p&0xFF)<<16|(p>>16)&0xFF;}
+            }
+        }
+        context.DrawImage(bitmap,new Rect(0,0,w/scaling,h/scaling));
+    }
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        bitmap?.Dispose();bitmap=null;
+    }
+
+    /// <summary>
+    /// The picture at <paramref name="scaling"/> device pixels a device-independent pixel: <c>Width</c> by <c>Height</c> pixels, rows from
+    /// the top, each 0xAARRGGBB (BGRA in memory). The array is the view's own and is drawn into again by the next picture.
+    /// </summary>
+    internal (uint[] Pixels,int Width,int Height) Picture(double scaling=1)
+    {
+        int w=Math.Max(1,(int)Math.Ceiling(Bounds.Width*scaling)),h=Math.Max(1,(int)Math.Ceiling(Bounds.Height*scaling));
+        int s=dragging?1:2,sw=w*s,sh=h*s;
+        if(samples.Length!=sw*sh){samples=new uint[sw*sh];depths=new float[sw*sh];}
+        if(pixels.Length!=w*h)pixels=new uint[w*h];
+        samples.AsSpan().Fill(Pack(Background,1));depths.AsSpan().Fill(float.NegativeInfinity);
+        if(plot is {} shown&&Bounds.Width>0&&Bounds.Height>0)Rasterize(shown,sw,sh,scaling*s);
+        // Each pixel is the mean of its samples.
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+        {
+            uint r=0,g=0,b=0;
+            for(int j=0;j<s;j++)for(int i=0;i<s;i++){uint p=samples[(y*s+j)*sw+x*s+i];r+=p>>16&0xFF;g+=p>>8&0xFF;b+=p&0xFF;}
+            uint n=(uint)(s*s),half=n/2;
+            pixels[y*w+x]=0xFF000000u|(r+half)/n<<16|(g+half)/n<<8|(b+half)/n;
+        }
+        return(pixels,w,h);
+    }
+    private static uint Pack(Color colour,double light)=>
+        0xFF000000u|(uint)Math.Round(colour.R*light)<<16|(uint)Math.Round(colour.G*light)<<8|(uint)Math.Round(colour.B*light);
+
+    /// <summary>The triangles into the samples (<paramref name="sw"/> by <paramref name="sh"/>, <paramref name="scale"/> a device-independent pixel), nearest kept.</summary>
+    private void Rasterize(StaticStudyPlot shown,int sw,int sh,double scale)
+    {
+        var camera=Camera();var away=camera.Away;
+        bool values=shown.Values is not null;double range=shown.Maximum-shown.Minimum;
+        Span<double> x=stackalloc double[3],y=stackalloc double[3],z=stackalloc double[3],u=stackalloc double[3],light=stackalloc double[3];
+        for(int t=0;t<shown.TriangleFaces.Length;t++)
+        {
+            for(int k=0;k<3;k++)
+            {
+                int node=shown.Triangles[3*t+k];var (point,depth)=At(node,camera);
+                x[k]=point.X*scale;y[k]=point.Y*scale;z[k]=depth;
+                u[k]=values&&range>0?Math.Clamp((shown.Values![node]-shown.Minimum)/range,0,1):0;
+            }
+            double area=(x[1]-x[0])*(y[2]-y[0])-(x[2]-x[0])*(y[1]-y[0]);
+            if(Math.Abs(area)<1e-12)continue;
+            // The side the camera sees is lit; WPF lights the back material with the normal turned round.
+            double facing=Dot(Normal(shown,t),away)>=0?1:-1;
+            for(int k=0;k<3;k++)light[k]=Math.Min(1,LightLevel*(1+Math.Max(0,facing*Dot(cornerNormals[3*t+k],away))));
+            int face=shown.TriangleFaces[t];
+            Color? solid=chosen.Contains(face)?Picked:!values?Plain:(Color?)null;
+            int x0=Math.Max(0,(int)Math.Floor(Math.Min(x[0],Math.Min(x[1],x[2])))),x1=Math.Min(sw-1,(int)Math.Ceiling(Math.Max(x[0],Math.Max(x[1],x[2]))));
+            int y0=Math.Max(0,(int)Math.Floor(Math.Min(y[0],Math.Min(y[1],y[2])))),y1=Math.Min(sh-1,(int)Math.Ceiling(Math.Max(y[0],Math.Max(y[1],y[2]))));
+            for(int py=y0;py<=y1;py++)
+            {
+                double cy=py+.5;
+                for(int px=x0;px<=x1;px++)
+                {
+                    double cx=px+.5;
+                    double w0=((x[1]-cx)*(y[2]-cy)-(x[2]-cx)*(y[1]-cy))/area,w1=((x[2]-cx)*(y[0]-cy)-(x[0]-cx)*(y[2]-cy))/area,w2=1-w0-w1;
+                    if(w0<-1e-7||w1<-1e-7||w2<-1e-7)continue;
+                    int at=py*sw+px;float depth=(float)(w0*z[0]+w1*z[1]+w2*z[2]);
+                    if(depth<=depths[at])continue;
+                    depths[at]=depth;
+                    var colour=solid??ScaleTable[(int)Math.Round(Math.Clamp(w0*u[0]+w1*u[1]+w2*u[2],0,1)*(ScaleSteps-1))];
+                    samples[at]=Pack(colour,w0*light[0]+w1*light[1]+w2*light[2]);
+                }
+            }
+        }
     }
     /// <summary>The colour of the scale at <paramref name="value"/> (0 to 1).</summary>
     public static Color Interpolate(double value)
@@ -175,6 +276,8 @@ public sealed class StudyPlotView : Control
         dragging=false;e.Pointer.Capture(null);
         var at=e.GetPosition(this);
         if(e.InitialPressMouseButton==MouseButton.Left&&Distance(at,pressed)<4&&FaceAt(at) is {} face)FacePicked?.Invoke(this,face);
+        // The picture drawn while dragging had a sample a pixel; the still one has four again.
+        InvalidateVisual();
         e.Handled=true;
     }
     protected override void OnPointerMoved(PointerEventArgs e)

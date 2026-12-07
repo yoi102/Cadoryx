@@ -1,0 +1,183 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Views.EditorsB;
+using Cadoryx.Tests.Ava.Drawings;
+using Xunit;
+
+namespace Cadoryx.Tests.Ava.Parity;
+
+/// <summary>
+/// The parity tests that need pixels drawn by Skia run in a test process of their own, as the drawing tests do
+/// (<see cref="DrawingRenderingProcessTests"/>): <see cref="ParityRenderingTests"/> are explicit and this test starts them.
+/// </summary>
+public sealed class ParityRenderingProcessTests
+{
+    [Fact]
+    public async Task ThePrintedBandsAndTheStudyPictureAreDrawnWithSkiaInATestProcessOfTheirOwn()
+    {
+        var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Cadoryx.Tests.Avalonia.exe"))
+        {
+            UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,WorkingDirectory=AppContext.BaseDirectory
+        };
+        foreach(var argument in new[]{"-class",typeof(ParityRenderingTests).FullName!,"-explicit","only","-noColor","-parallel","none"})start.ArgumentList.Add(argument);
+        start.Environment["AVALONIA_TELEMETRY_OPTOUT"]="1";
+        using var deadline=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromMinutes(5));
+        using var process=Process.Start(start)!;
+        try
+        {
+            var output=process.StandardOutput.ReadToEndAsync(deadline.Token);var errors=process.StandardError.ReadToEndAsync(deadline.Token);
+            await process.WaitForExitAsync(deadline.Token);
+            string report=await output+await errors;
+            Assert.True(process.ExitCode==0,report);
+            int count=typeof(ParityRenderingTests).GetMethods().Count(m=>m.GetCustomAttributes(typeof(FactAttribute),false).Length>0);
+            Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 0",report);
+        }
+        finally{if(!process.HasExited)process.Kill(entireProcessTree:true);}
+    }
+}
+
+/// <summary>Started by <see cref="ParityRenderingProcessTests"/>, in a process whose only renderer is Skia.</summary>
+public sealed class ParityRenderingTests(DrawingRenderingSession skia):IClassFixture<DrawingRenderingSession>
+{
+    /// <summary>What a printer was given: the settings before each page, and each page's bands.</summary>
+    private sealed class Recorder(Func<PrinterDevMode?,DrawingPrinterPaper> printer,bool keep=true):IDrawingPrintTarget
+    {
+        public List<string> Calls {get;}=[];
+        public List<PrinterDevMode?> Settings {get;}=[];
+        public List<List<(byte[]? Bgra,int Width,int Height,int X,int Y,int TargetWidth,int TargetHeight)>> Pages {get;}=[];
+        public DrawingPrinterPaper Prepare(PrinterDevMode? settings){Calls.Add("prepare");Settings.Add(settings?.Clone());return printer(settings);}
+        public void BeginPage(){Calls.Add("begin");Pages.Add([]);}
+        public void DrawBand(ReadOnlySpan<byte> bgra,int width,int height,int x,int y,int targetWidth,int targetHeight)
+        {
+            Calls.Add("band");
+            Assert.Equal((long)width*height*4,bgra.Length);
+            Pages[^1].Add((keep?bgra.ToArray():null,width,height,x,y,targetWidth,targetHeight));
+        }
+        public void EndPage()=>Calls.Add("end");
+    }
+    private static int Darkest(byte[] bgra,int width,int height,double x,double y,int radius=2)
+    {
+        int darkest=255;
+        for(int j=(int)y-radius;j<=(int)y+radius;j++)for(int i=(int)x-radius;i<=(int)x+radius;i++)
+        {
+            if(i<0||j<0||i>=width||j>=height)continue;
+            int at=(j*width+i)*4;darkest=Math.Min(darkest,Math.Min(bgra[at],Math.Min(bgra[at+1],bgra[at+2])));
+        }
+        return darkest;
+    }
+
+    /// <summary>
+    /// Two sheets on their own papers, printed in small bands: before each page the printer is given that page's settings, the bands tile
+    /// the sheet's place on the paper row after row, and put together they are the sheet drawn whole at the printer's resolution.
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void EachPageIsGivenItsSettingsAndDrawnInBandsThatMakeTheWholeSheet()
+    {
+        var pages=new[]{DrawingPrintPlacementTests.Page(297,210),DrawingPrintPlacementTests.Page(297,420)};
+        var printer=new DrawingSheetPaperTests.Printer(dpi:100);
+        var plan=DrawingPrintDocument.Plan(pages,DrawingSheetPaperTests.Dialog(),new DrawingPrintOptions(100,false,2,3),printer.Prepare);
+        var target=new Recorder(printer.Prepare);
+        skia.Run(()=>{DrawingPrintDocument.Print(target,plan,bandPixels:40_000);return 0;});
+        Assert.Equal(2,target.Pages.Count);
+        // Prepare, begin, the bands, end — a page at a time, each prepared with its own settings.
+        var expected=new List<string>();
+        foreach(var page in target.Pages){expected.Add("prepare");expected.Add("begin");expected.AddRange(page.Select(_=>"band"));expected.Add("end");}
+        Assert.Equal(expected,target.Calls);
+        for(int p=0;p<2;p++)
+        {
+            Assert.Equal(plan[p].Settings!.ToArray(),target.Settings[p]!.ToArray());
+            var at=plan[p].Target;var bands=target.Pages[p];
+            Assert.True(bands.Count>1,$"{bands.Count} bands.");
+            int row=0;var whole=new byte[at.Width*at.Height*4];
+            foreach(var band in bands)
+            {
+                Assert.Equal((at.Width,at.Width,at.X,at.Y+row),(band.Width,band.TargetWidth,band.X,band.Y));
+                Assert.Equal(band.Height,band.TargetHeight);Assert.True((long)band.Width*band.Height<=40_000);
+                band.Bgra!.CopyTo(whole,row*at.Width*4);row+=band.Height;
+            }
+            Assert.Equal(at.Height,row);
+            var drawn=skia.Run(()=>DrawingPrintDocument.RasterizeBand(pages[p],at.Width,at.Height,0,at.Height,at.Turned));
+            int different=0;
+            for(int i=0;i<whole.Length;i++)if(Math.Abs(whole[i]-drawn[i])>8)different++;
+            Assert.True(different<=whole.Length/1000,$"{different} of {whole.Length} bytes differ from the sheet drawn whole.");
+            // The frame's left line, 8 mm in, at the printer's resolution.
+            double mm=100/25.4;
+            Assert.True(Darkest(whole,at.Width,at.Height,8*mm,at.Height/2.0)<100,"no frame line");
+        }
+    }
+
+    /// <summary>
+    /// An A0 sheet at 250 dpi has 97 million pixels, twice what one bitmap was allowed (<see cref="DrawingPrintDocument.PixelBudget"/>): it
+    /// is printed in bands at the printer's full resolution, not drawn smaller for the printer to stretch.
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void ALargeSheetIsPrintedAtFullResolution()
+    {
+        var page=DrawingPrintPlacementTests.Page(1189,841);
+        var printer=new DrawingSheetPaperTests.Printer(dpi:250);
+        var plan=DrawingPrintDocument.Plan([page],DrawingSheetPaperTests.Dialog(),new DrawingPrintOptions(),printer.Prepare);
+        var at=plan[0].Target;
+        Assert.True((long)at.Width*at.Height>DrawingPrintDocument.PixelBudget);
+        double mm=250/25.4;int frameRow=(int)(at.Height/2.0);bool frameSeen=false;
+        var target=new Recorder(printer.Prepare,keep:false);
+        // Each band is looked at as it is printed; none is kept.
+        var looking=new LookingTarget(target,(bgra,width,height,top)=>
+        {
+            if(frameRow>=top&&frameRow<top+height)frameSeen=Darkest(bgra,width,height,8*mm,frameRow-top)<100;
+        });
+        skia.Run(()=>{DrawingPrintDocument.Print(looking,plan);return 0;});
+        var bands=target.Pages.Single();
+        Assert.True(bands.Count>=6,$"{bands.Count} bands.");
+        Assert.All(bands,b=>Assert.Equal((at.Width,at.Width),(b.Width,b.TargetWidth)));
+        Assert.All(bands,b=>Assert.True((long)b.Width*b.Height<=DrawingPrintDocument.BandPixels));
+        Assert.Equal(at.Height,bands.Sum(b=>b.Height));
+        Assert.True(frameSeen,"The frame's line 8 mm in is not in its band at 250 dpi.");
+    }
+    private sealed class LookingTarget(Recorder inner,Action<byte[],int,int,int> look):IDrawingPrintTarget
+    {
+        private int top;
+        public DrawingPrinterPaper Prepare(PrinterDevMode? settings)=>inner.Prepare(settings);
+        public void BeginPage(){top=0;inner.BeginPage();}
+        public void DrawBand(ReadOnlySpan<byte> bgra,int width,int height,int x,int y,int targetWidth,int targetHeight)
+        {
+            look(bgra.ToArray(),width,height,top);top+=height;
+            inner.DrawBand(bgra,width,height,x,y,targetWidth,targetHeight);
+        }
+        public void EndPage()=>inner.EndPage();
+    }
+
+    /// <summary>The study's picture reaches the screen: the view drawn by Skia shows the pixels it rasterized, the gradient included.</summary>
+    [Fact(Explicit=true)]
+    public void TheStudyPictureIsDrawnThroughItsBitmap()
+    {
+        var (screen,picture,points)=skia.Run(()=>
+        {
+            var view=new StudyPlotView{Width=400,Height=300};
+            view.Measure(new Size(400,300));view.Arrange(new Rect(0,0,400,300));
+            view.Show(StudyPlotGradientTests.Plate(),[]);
+            using var bitmap=new RenderTargetBitmap(new PixelSize(400,300),new Vector(96,96));
+            bitmap.Render(view);
+            var bgra=new byte[400*300*4];
+            var pinned=GCHandle.Alloc(bgra,GCHandleType.Pinned);
+            try{bitmap.CopyPixels(new PixelRect(0,0,400,300),pinned.AddrOfPinnedObject(),bgra.Length,400*4);}
+            finally{pinned.Free();}
+            if(bitmap.Format is {} format&&format==PixelFormats.Rgba8888)for(int i=0;i<bgra.Length;i+=4)(bgra[i],bgra[i+2])=(bgra[i+2],bgra[i]);
+            var (pixels,_,_)=view.Picture();
+            Point Mix(double x,double y){var p0=view.PointOf(4);var p1=view.PointOf(5);var p3=view.PointOf(7);return new(p0.X+(p1.X-p0.X)*x/100+(p3.X-p0.X)*y/50,p0.Y+(p1.Y-p0.Y)*x/100+(p3.Y-p0.Y)*y/50);}
+            return(bgra,pixels.ToArray(),new[]{Mix(10,45),Mix(30,45),Mix(50,45),new Point(1,1)});
+        });
+        foreach(var point in points)
+        {
+            int at=(int)point.Y*400+(int)point.X;
+            var drawn=Avalonia.Media.Color.FromRgb(screen[at*4+2],screen[at*4+1],screen[at*4]);
+            StudyPlotGradientTests.Near(Avalonia.Media.Color.FromUInt32(picture[at]),drawn,2,$"the screen at {point}");
+        }
+        StudyPlotGradientTests.Near(StudyPlotGradientTests.Lit(StudyPlotView.Interpolate(.3)),
+            Avalonia.Media.Color.FromRgb(screen[((int)points[1].Y*400+(int)points[1].X)*4+2],screen[((int)points[1].Y*400+(int)points[1].X)*4+1],screen[((int)points[1].Y*400+(int)points[1].X)*4]),3,"the value 0.3 on the screen");
+    }
+}
