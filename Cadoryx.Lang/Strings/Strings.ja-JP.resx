@@ -5793,6 +5793,36 @@
   <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>球面</value></data>
   <data name="AssemblyDatumConeFace" xml:space="preserve"><value>円錐面</value></data>
   <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>トーラス面</value></data>
+  <data name="AssemblyFlipStep" xml:space="preserve"><value>合致を反転</value></data>
+  <data name="AssemblyOffsetStep" xml:space="preserve"><value>合致のオフセットを変更</value></data>
+  <data name="AssemblyRenameMateStep" xml:space="preserve"><value>合致の名前を変更</value></data>
+  <data name="AssemblySuppressMate" xml:space="preserve"><value>合致を抑制</value></data>
+  <data name="AssemblyRestoreMate" xml:space="preserve"><value>合致を復元</value></data>
+  <data name="AssemblyMatesGroup" xml:space="preserve"><value>合致</value></data>
+  <data name="AssemblyMateFlip" xml:space="preserve"><value>反転</value></data>
+  <data name="AssemblyMateFlipHint" xml:space="preserve"><value>動かす部品を裏返します。平面は同じ向きに、軸は逆向きになります（もう一度で元に戻ります）。</value></data>
+  <data name="AssemblyMateDistance" xml:space="preserve"><value>距離 (mm)</value></data>
+  <data name="AssemblyMateOffsetHint" xml:space="preserve"><value>動かす面が動かさない面から法線方向に離れる距離。負の値は裏側になります。</value></data>
+  <data name="AssemblyMateDistanceHint" xml:space="preserve"><value>2 点の間に保つ距離。</value></data>
+  <data name="AssemblyMateAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="AssemblyMateKeysHint" xml:space="preserve"><value>Enter で適用して解く · Esc で今の値に戻す · Ctrl+Z で元に戻す</value></data>
+  <data name="AssemblyMateFacesAligned" xml:space="preserve"><value>2 つの面は同じ向きです。</value></data>
+  <data name="AssemblyMateFacesOpposed" xml:space="preserve"><value>2 つの面は向かい合っています。</value></data>
+  <data name="AssemblyMateAxesAligned" xml:space="preserve"><value>軸は同じ向きです。</value></data>
+  <data name="AssemblyMateAxesOpposed" xml:space="preserve"><value>軸は逆向きです。</value></data>
+  <data name="AssemblyMateAxesEither" xml:space="preserve"><value>軸は今の向きのままです。</value></data>
+  <data name="InsertComponent" xml:space="preserve"><value>構成部品を挿入</value></data>
+  <data name="InsertComponentStep" xml:space="preserve"><value>構成部品を挿入</value></data>
+  <data name="InsertComponentHint" xml:space="preserve"><value>プロパティパネルでパーツまたはアセンブリを選び、ビューで置く位置をクリックします。クリックするたびに 1 つ置き、Esc で終わります。</value></data>
+  <data name="InsertComponentChoices" xml:space="preserve"><value>挿入するもの</value></data>
+  <data name="InsertComponentFromFile" xml:space="preserve"><value>ファイルから…</value></data>
+  <data name="InsertComponentFromFileHint" xml:space="preserve"><value>別の .cadoryx ファイルのパーツをリンクします。置き方は他と同じです。</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>構成部品を置く面、またはモデルの横の場所をクリックします。クリックするたびに 1 つ置きます。Esc で終わります。</value></data>
+  <data name="InsertComponentIntoFormat" xml:space="preserve"><value>挿入先：{0}</value></data>
+  <data name="InsertComponentTopAssembly" xml:space="preserve"><value>最上位アセンブリ</value></data>
+  <data name="InsertComponentNothing" xml:space="preserve"><value>挿入できるパーツやアセンブリがまだありません。先にパーツを作るか、「ファイルから…」を選んでください。</value></data>
+  <data name="InsertComponentChooseFirst" xml:space="preserve"><value>先に挿入するものを選んでください。</value></data>
+  <data name="InsertComponentPlacedFormat" xml:space="preserve"><value>{0} を置きました。続けてクリックするともう 1 つ置きます。Esc で終わります。</value></data>
   <data name="RibbonMoveCopyBody" xml:space="preserve"><value>移動/コピー</value></data>
   <data name="RibbonScaleBody" xml:space="preserve"><value>尺度変更</value></data>
   <data name="RibbonSplitBody" xml:space="preserve"><value>分割</value></data>

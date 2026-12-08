@@ -1,0 +1,42 @@
+<UserControl x:Class="Cadoryx.wpf.Views.AssemblyMateOptionsView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:AssemblyMateOptionsViewModel}"
+ AutomationProperties.AutomationId="MateOptions">
+ <!-- 2026-12-09 (A2 of the comparison with other CAD): the selected mate's flip and its distance or angle, at the top of the
+      Properties panel while the mate is selected; right after the one-step mate the new mate is selected, so they are here at once.
+      What does not apply to the mate is not shown. Enter in a box, or leaving it, applies and solves; Esc shows the mate as it is. -->
+ <UserControl.Style><Style TargetType="UserControl">
+  <Setter Property="Visibility" Value="Collapsed"/>
+  <Style.Triggers><DataTrigger Binding="{Binding IsVisible}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+ </Style></UserControl.Style>
+ <UserControl.Resources>
+  <Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
+   <Setter Property="StringFormat" Value="0.######"/>
+   <Setter Property="HideUpDownButtons" Value="True"/>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel Margin="0,0,0,8">
+  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+  <Grid Visibility="{Binding CanFlip,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}" Margin="0,0,0,2">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="DirectionText" Text="{Binding DirectionText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
+   <Button x:Name="FlipButton" Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" AutomationProperties.AutomationId="MateFlip"
+           Content="{Binding FlipLabel}" ToolTip="{Binding FlipHint}" Command="{Binding FlipCommand}"/>
+  </Grid>
+  <HeaderedContentControl x:Name="DistanceField" Style="{StaticResource PanelField}" Header="{Binding DistanceLabel}"
+                          Visibility="{Binding ShowsDistance,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="DistanceInput" AutomationProperties.AutomationId="MateDistance" ToolTip="{Binding DistanceHint}"
+                      Value="{Binding DistanceMm,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="AngleField" Style="{StaticResource PanelField}" Header="{Binding AngleLabel}"
+                          Visibility="{Binding ShowsAngle,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="AngleInput" AutomationProperties.AutomationId="MateAngle"
+                      Value="{Binding AngleDegrees,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <TextBlock Text="{Binding KeysHint}" Style="{StaticResource PanelHint}"/>
+ </StackPanel>
+</UserControl>

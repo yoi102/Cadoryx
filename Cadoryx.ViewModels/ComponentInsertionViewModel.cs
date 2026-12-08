@@ -1,0 +1,210 @@
+using System.Collections.ObjectModel;
+using Cadoryx.Commands;
+using Cadoryx.Commands.Assemblies;
+using Cadoryx.Db;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.History;
+using Cadoryx.Lang.Strings;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Cadoryx.ViewModels;
+
+/// <summary>
+/// Insert component (2026-12-09, A1 of the comparison with other CAD): one button of the assembly tab, then what to insert is chosen in
+/// the Properties panel (a part or an assembly of the document, or a part of another file) and every click in the view places one more,
+/// at the clicked point of a face, or on the work plane under a click beside the model. Before, a component was inserted from the
+/// instance's closed "Structure" section of the Properties panel, which only showed with an instance selected, at the parent's origin,
+/// and moved by typing its numbers. The component goes into the assembly instance that is selected when the command starts, or else
+/// into the top assembly; it is placed with the assembly's axes, and its mates are added with Mate afterwards. Each placement is one
+/// step, which Ctrl+Z takes back; Esc ends. The view shows no preview of the component under the pointer: its placement is the click.
+/// </summary>
+public partial class ComponentInsertionViewModel : ObservableObject
+{
+    private readonly CadDocumentViewModel document;
+    private OccurrencePath? target;
+    /// <summary>A point on the work plane the view gave for a click beside the model; the waiting pick is ended so that it is placed.</summary>
+    private Vector3d? pending;
+    private bool waiting;
+    private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
+    public ComponentInsertionViewModel(CadDocumentViewModel document)
+    {
+        this.document=document;
+        document.PropertyChanged+=OnDocumentProperty;
+    }
+    /// <summary>The command is running: the Properties panel shows what to insert, and clicks in the view place it.</summary>
+    [ObservableProperty] private bool isActive;
+    [ObservableProperty] private ComponentChoice? selectedChoice;
+    /// <summary>The assembly the components go into, in words.</summary>
+    [ObservableProperty] private string targetText="";
+    /// <summary>What the last click did, or why nothing can be placed.</summary>
+    [ObservableProperty] private string status="";
+    public ObservableCollection<ComponentChoice> Choices {get;}=[];
+    /// <summary>How many components this run of the command has placed.</summary>
+    public int Placed {get;private set;}
+    public string Title=>Label("InsertComponent","Insert component");
+    public string ChoicesLabel=>Label("InsertComponentChoices","What to insert");
+    public string FromFileLabel=>Label("InsertComponentFromFile","From file…");
+    public string FromFileHint=>Label("InsertComponentFromFileHint","Link a part of another .cadoryx file; it is placed as the others are.");
+    public string PickHint=>Label("InsertComponentPick","Click a face, or a place beside the model, where the component goes; each click places one more. Esc ends.");
+    public bool CanChooseFile=>document.ExternalPartStorage is not null&&document.ExternalPartFiles is not null;
+    public void RefreshLanguage(){OnPropertyChanged(string.Empty);if(IsActive)LoadChoices(null);}
+
+    /// <summary>The run of the command now going on, or the last one (tests wait for it).</summary>
+    public Task Running {get;private set;}=Task.CompletedTask;
+    /// <summary>
+    /// Starts the command: the choices are listed, and the view waits for the clicks that place them. The button stays usable while
+    /// the command runs: a second click leaves the command as it is.
+    /// </summary>
+    [RelayCommand] private void Start()
+    {
+        if(IsActive||document.IsReadOnly||document.IsClosingRequested)return;
+        if(document.RefuseEdit())return;
+        if(document.IsViewportSketching)document.CancelViewportSketch();
+        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
+        document.AssemblyConstraints.CancelPick();
+        if(document.Session.IsRolledBack){document.ToolStatus=Strings.HistoryEditRequiresEnd;return;}
+        var snapshot=document.Session.Snapshot;
+        target=TargetOf(snapshot,document.Selection.Occurrence);
+        TargetText=string.Format(Label("InsertComponentIntoFormat","Into: {0}"),TargetName(snapshot,target));
+        Placed=0;Status="";
+        LoadChoices(null);
+        IsActive=true;
+        Running=RunGuardedAsync();
+    }
+    private async Task RunGuardedAsync()
+    {
+        try{await RunAsync();}
+        catch(Exception ex){document.Report(ex);}
+        finally{waiting=false;pending=null;IsActive=false;}
+    }
+    partial void OnIsActiveChanged(bool value)=>document.RaiseInsertingComponent();
+    /// <summary>Ends the command (Esc, another command that takes the view's clicks).</summary>
+    public void Stop()
+    {
+        if(!IsActive)return;
+        pending=null;IsActive=false;
+        if(waiting)document.CancelModelPick();
+    }
+    /// <summary>
+    /// The view's point for a click that hit no face of the model: the work plane under the click. The component is placed there as it is
+    /// at a clicked face.
+    /// </summary>
+    public void PlaceAt(Vector3d world)
+    {
+        if(!IsActive||!waiting)return;
+        pending=world;document.CancelModelPick();
+    }
+    private async Task RunAsync()
+    {
+        while(IsActive&&!document.IsDetached)
+        {
+            if(Choices.Count==0)Status=Label("InsertComponentNothing","There is no part or assembly to insert yet: make a part first, or choose From file…");
+            waiting=true;
+            var pick=await document.PickModelAsync(TopologyKind.Face,PickHint);
+            waiting=false;
+            Vector3d? at=pick?.WorldPoint??pending;pending=null;
+            // Esc, or another pick that took the view: the command ends.
+            if(at is not {} point)
+            {
+                if(pick is null)break;
+                continue;
+            }
+            if(!IsActive)break;
+            await PlaceAsync(point);
+        }
+    }
+    private async Task PlaceAsync(Vector3d world)
+    {
+        if(SelectedChoice is not {} choice){Status=document.ToolStatus=Label("InsertComponentChooseFirst","Choose what to insert first.");return;}
+        if(document.IsReadOnly||document.IsClosingRequested||document.IsLockedByEditor){Stop();return;}
+        try
+        {
+            var snapshot=document.Session.Snapshot;var parent=target??new OccurrencePath(snapshot.Id,[]);
+            // The clicked point in the coordinates of the assembly it goes into, with the assembly's axes.
+            var local=AssemblyComponentCommands.WorldOf(snapshot,parent).Inverse()*RigidTransform3d.Translate(world.X,world.Y,world.Z);
+            if(choice.SourcePath is {} file)
+            {
+                if(document.ExternalPartStorage is not {} storage)return;
+                var definition=DefinitionId.New();
+                var link=ExternalPartCommands.Link(storage,file,parent,definition,ComponentSlotId.New(),choice.Name,choice.Id,document.Session.FilePath);
+                await document.Session.ExecuteAsync(AssemblyComponentCommands.PlaceLinked(link,local));
+                // The part is in the document now: the next clicks place more of the same definition, not more links.
+                LoadChoices(definition);
+            }
+            else
+            {
+                if(!AssemblyComponentCommands.CanGoInto(snapshot,choice.Id,parent))
+                    throw CadMessage.Failure("Ui.ComponentCannotGoInto","{0} cannot go into {1}: an assembly cannot hold itself.",choice.Name,TargetName(snapshot,parent));
+                await document.Session.ExecuteAsync(AssemblyComponentCommands.Place(parent,choice.Id,ComponentSlotId.New(),choice.Name,local));
+            }
+            Placed++;
+            Status=document.ToolStatus=string.Format(Label("InsertComponentPlacedFormat","{0} placed. Click again for another; Esc ends."),choice.Name);
+        }
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
+    }
+    partial void OnSelectedChoiceChanged(ComponentChoice? value){if(value is not null&&Status==Label("InsertComponentChooseFirst","Choose what to insert first."))Status="";}
+
+    /// <summary>Lists a part of another file to insert: its first click links it, as the instance's section does.</summary>
+    [RelayCommand] private async Task FromFileAsync()
+    {
+        if(!IsActive||document.ExternalPartStorage is not {} storage||document.ExternalPartFiles?.OpenDocument() is not {} file)return;
+        try
+        {
+            using var source=await storage.LoadAsync(file,document.Session.Assets);
+            var parts=source.Snapshot.Definitions.Values.OfType<PartDefinition>().Where(p=>!p.Bodies.IsEmpty).OrderBy(p=>p.Name).ToArray();
+            if(parts.Length==0){Status=Strings.ExternalPartNoSource;return;}
+            var name=Path.GetFileName(file);ComponentChoice? first=null;
+            foreach(var part in parts)
+            {
+                var choice=new ComponentChoice(part.Id,part.Name,part.Name+" · "+name,file);
+                Choices.Add(choice);first??=choice;
+            }
+            SelectedChoice=first;Status="";
+        }
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
+    }
+
+    /// <summary>The parts and assemblies of the document that can go into the target, then the parts of files listed in this run.</summary>
+    private void LoadChoices(DefinitionId? select)
+    {
+        var snapshot=document.Session.Snapshot;var parent=target??new OccurrencePath(snapshot.Id,[]);
+        var previous=SelectedChoice;var files=Choices.Where(c=>c.SourcePath is not null).ToArray();
+        Choices.Clear();
+        foreach(var definition in snapshot.Definitions.Values.Where(d=>d.Id!=snapshot.RootAssemblyId&&AssemblyComponentCommands.CanGoInto(snapshot,d.Id,parent))
+                    .OrderBy(d=>d is AssemblyDefinition).ThenBy(d=>d.Name,StringComparer.CurrentCultureIgnoreCase))
+            Choices.Add(new(definition.Id,definition.Name,definition.Name+" · "+(definition is PartDefinition?Strings.Part:Strings.Assembly)));
+        // A part of a file just linked is now one of the document's: its file choice goes.
+        foreach(var file in files)if(select is null||!ReferenceEquals(file,previous))Choices.Add(file);
+        SelectedChoice=select is {} id?Choices.FirstOrDefault(c=>c.SourcePath is null&&c.Id==id):
+            previous is not null?Choices.FirstOrDefault(c=>c.Id==previous.Id&&c.SourcePath==previous.SourcePath):null;
+        SelectedChoice??=Choices.FirstOrDefault();
+    }
+    /// <summary>The selected instance when it is an assembly that can be changed here, else the top assembly (null).</summary>
+    private static OccurrencePath? TargetOf(DocumentSnapshot snapshot,OccurrencePath? selected)
+    {
+        if(selected is null||selected.Slots.IsEmpty)return null;
+        try
+        {
+            var placement=OccurrencePlacement.Resolve(snapshot,selected);
+            return snapshot.Definitions[placement.Slot.DefinitionId] is AssemblyDefinition&&!snapshot.ExternalParts.ContainsKey(placement.Slot.DefinitionId)?selected:null;
+        }
+        catch(CadValidationException){return null;}
+    }
+    private static string TargetName(DocumentSnapshot snapshot,OccurrencePath? path)
+    {
+        if(path is null||path.Slots.IsEmpty)return Label("InsertComponentTopAssembly","the top assembly");
+        try{return OccurrencePlacement.Resolve(snapshot,path).Slot.Name;}
+        catch(CadValidationException){return Label("InsertComponentTopAssembly","the top assembly");}
+    }
+    private void OnDocumentProperty(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // A tool, an editor or a sketch drawn in the view takes the view's clicks: the insertion ends (as the mate does).
+        if(IsActive&&e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or
+               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested)&&
+           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested))Stop();
+    }
+}
+
+/// <summary>A part or an assembly to insert: one of the document's definitions, or a part of another file (<see cref="SourcePath"/>).</summary>
+public sealed record ComponentChoice(DefinitionId Id,string Name,string Text,string? SourcePath=null);

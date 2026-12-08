@@ -28,6 +28,10 @@
         intersection waited here to be confirmed; it is done at once now.) -->
    <toolboxes:ModelingToolboxView x:Name="ModelingParameters" AutomationProperties.AutomationId="ModelingParameters"
                                   Visibility="{Binding IsModeling,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+   <!-- 2026-12-09 (A2): the selected mate's flip and distance or angle, above what is selected, while the mate is selected. -->
+   <views:AssemblyMateOptionsView x:Name="MateOptions" DataContext="{Binding MateOptions}"/>
+   <!-- 2026-12-09 (A1): what Insert component inserts, while it runs; the selection's properties step aside meanwhile. -->
+   <views:ComponentInsertionView x:Name="ComponentInsertion" DataContext="{Binding ComponentInsertion}"/>
    <StackPanel x:Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties"
                Visibility="{Binding ShowsSelection,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>

@@ -52,7 +52,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     private AssemblySolveCommands.PreparedAssemblySolveCommand? preparedSolve;
     private bool disposed;
     public AssemblySolveReport? LastSolveReport {get;private set;}
-    public void RefreshLanguage(){OnPropertyChanged(string.Empty);Refresh(this,EventArgs.Empty);}
+    public void RefreshLanguage(){OnPropertyChanged(string.Empty);Options.RefreshLanguage();Refresh(this,EventArgs.Empty);}
     private bool pickingReference;
     public event EventHandler<TopologyKind?>? DatumPickRequested;
     public IReadOnlyList<TopologyKind> DatumKinds {get;}=[TopologyKind.Face,TopologyKind.Edge];
@@ -95,9 +95,12 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     public string AddDatumRelationLabel=>Label("AssemblyAddDatumRelation","Add geometric relation");
     public string ReselectDatumRelationLabel=>Label("AssemblyReselectDatumRelation","Reselect selected relation datums");
 
+    /// <summary>What can be changed on the selected mate (2026-12-09, A2): shown at the top of the Properties panel while a mate is selected.</summary>
+    public AssemblyMateOptionsViewModel Options {get;}
     public AssemblyConstraintsViewModel(CadDocumentViewModel document)
     {
-        this.document=document;document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;
+        this.document=document;Options=new(this,document);document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;
+        document.Selection.Changed+=(_,_)=>Options.Dismiss();
         document.PropertyChanged+=OnDocumentProperty;Refresh(this,EventArgs.Empty);
     }
     private void OnDocumentProperty(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
@@ -108,6 +111,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         if(e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or nameof(CadDocumentViewModel.IsViewportConstructing)
            or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested)
            &&(document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested))CancelPick();
+        if(e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsReadOnly))Options.Load(SelectedConstraint);
     }
     private void Refresh(object? sender,EventArgs e)
     {
@@ -130,6 +134,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
                 evaluation.Status,evaluation.ErrorMm,evaluation.Explanation,evaluation.AngleErrorRad));
         }
         SelectedConstraint=Constraints.FirstOrDefault(c=>c.Id==selectedId);
+        Options.Load(SelectedConstraint);
         var selectedPath=document.Selection.Occurrence;
         foreach(var occurrence in occurrences)
             if(selectedPath is null||!occurrence.Path.Equals(selectedPath))
@@ -141,6 +146,7 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     }
     partial void OnSelectedConstraintChanged(AssemblyConstraintRow? value)
     {
+        Options.Choose(value);
         CanEditSelected=value is not null&&!document.IsReadOnly&&!document.IsClosingRequested&&!document.Session.IsClosing;
         if(value is {} row&&document.Session.Snapshot.AssemblyConstraints.TryGetValue(row.Id,out var constraint))
         {
@@ -234,6 +240,8 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         if(IsBusy||document.IsReadOnly||document.IsClosingRequested)return;
         // An editor holds the document: the main window says so and shows it (review of 2026-12-06: the ribbon's Mate went past it).
         if(document.RefuseEdit())return;
+        // Insert component takes the view's clicks too: the mate ends it (2026-12-09).
+        if(document.IsInsertingComponent)document.ComponentInsertion.Stop();
         if(document.IsViewportSketching)document.CancelViewportSketch();
         if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
         if(document.Session.IsRolledBack){Status=Strings.HistoryEditRequiresEnd;return;}
@@ -260,10 +268,31 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         if(referenceDatum is not {} first||movingDatum is not {} second)return;
         DatumRelationKind=ProposeRelation(first.Geometry,second.Geometry);
         // The relation and the solve in one edit: a relation that cannot be added, or a solve that conflicts, changes nothing.
-        var mate=AssemblySolveCommands.AddAndSolve(AssemblyConstraintCommands.AddDatumPair(AssemblyConstraintId.New(),
+        var id=AssemblyConstraintId.New();
+        var mate=AssemblySolveCommands.AddAndSolve(AssemblyConstraintCommands.AddDatumPair(id,
             RelationName(DatumRelationKind)+" "+(Constraints.Count+1),DatumRelationKind,first,second),Label("AssemblyMateStep","Mate"));
         await ExecuteAsync(mate);
+        // The new mate is selected: its flip and distance are at the top of the Properties panel at once (2026-12-09, A2).
+        if(Status==""&&Constraints.FirstOrDefault(c=>c.Id==id) is {} made){SelectedConstraint=made;Options.Show(made);}
         Tell(Status!=""?Status:mate.Report?.Explanation??"");
+    }
+    /// <summary>Selects a mate (from the model tree): its options show at the top of the Properties panel.</summary>
+    public void SelectMate(AssemblyConstraintId? id)
+    {
+        SelectedConstraint=id is {} value?Constraints.FirstOrDefault(c=>c.Id==value):null;
+        Options.Show(SelectedConstraint);
+    }
+    /// <summary>
+    /// A change to a mate and the solve after it, as one step (2026-12-09): what the solve says, or why the change was refused, goes to
+    /// the status bar. A change the assembly cannot meet changes nothing.
+    /// </summary>
+    internal async Task<bool> EditMateAsync(ICadDocumentCommand edit,string name)
+    {
+        var command=AssemblySolveCommands.AddAndSolve(edit,name);
+        await ExecuteAsync(command);
+        bool done=Status=="";
+        Tell(done?command.Report?.Explanation??"":Status);
+        return done;
     }
     [RelayCommand] private void PickReferenceDatum()
     {

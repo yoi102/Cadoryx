@@ -48,6 +48,12 @@
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>アセンブリ ID はすでに使用されています。</value>
   </data>
+  <data name="Commands.AssemblyMateCannotFlip" xml:space="preserve">
+    <value>反転できるのは平面、同軸、平行の合致だけです。</value>
+  </data>
+  <data name="Commands.AssemblyOffsetPlaneMate" xml:space="preserve">
+    <value>オフセットを保てるのは平面の合致だけで、有限の長さでなければなりません。</value>
+  </data>
   <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
     <value>溶接記号はすみ肉溶接ビードに付けてください。</value>
   </data>

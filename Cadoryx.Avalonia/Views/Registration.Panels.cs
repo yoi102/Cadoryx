@@ -24,5 +24,7 @@ internal static class PanelsRegistration
         ViewRegistry.Add<DocumentReviewViewModel,DocumentReviewView>();
         ViewRegistry.Add<InstancePlacementViewModel,InstancePlacementView>();
         ViewRegistry.Add<AssemblyConstraintsViewModel,AssemblyConstraintsView>();
+        ViewRegistry.Add<AssemblyMateOptionsViewModel,AssemblyMateOptionsView>();
+        ViewRegistry.Add<ComponentInsertionViewModel,ComponentInsertionView>();
     }
 }

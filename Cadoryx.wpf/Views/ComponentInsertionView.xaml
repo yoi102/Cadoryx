@@ -1,0 +1,27 @@
+<UserControl x:Class="Cadoryx.wpf.Views.ComponentInsertionView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ComponentInsertionViewModel}"
+ AutomationProperties.AutomationId="ComponentInsertion">
+ <!-- 2026-12-09 (A1 of the comparison with other CAD): while Insert component runs, the Properties panel shows what to insert, as a tool
+      shows its values; every click in the view places one more of the chosen part or assembly. No buttons to confirm: Esc ends. -->
+ <UserControl.Style><Style TargetType="UserControl">
+  <Setter Property="Visibility" Value="Collapsed"/>
+  <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+ </Style></UserControl.Style>
+ <StackPanel Margin="0,0,0,8">
+  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+  <TextBlock Text="{Binding TargetText}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+  <TextBlock Text="{Binding ChoicesLabel}" FontSize="12" Opacity="0.75" Margin="0,0,0,2"/>
+  <ListBox x:Name="ChoiceList" AutomationProperties.AutomationId="ComponentChoices" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}"
+           DisplayMemberPath="Text" MaxHeight="240"/>
+  <Button x:Name="FromFileButton" Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left" Margin="0,6,0,0"
+          AutomationProperties.AutomationId="InsertComponentFromFile" Content="{Binding FromFileLabel}" ToolTip="{Binding FromFileHint}"
+          Command="{Binding FromFileCommand}"
+          Visibility="{Binding CanChooseFile,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+  <TextBlock Text="{Binding PickHint}" Style="{StaticResource PanelHint}"/>
+ </StackPanel>
+</UserControl>

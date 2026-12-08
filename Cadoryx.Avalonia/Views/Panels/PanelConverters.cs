@@ -24,6 +24,8 @@ public sealed class TreeIconConverter : IValueConverter
         "CogOutline"=>MaterialIconKind.CogOutline,
         "VectorPolyline"=>MaterialIconKind.VectorPolyline,
         "SourceBranch"=>MaterialIconKind.SourceBranch,
+        "Magnet"=>MaterialIconKind.Magnet,
+        "AlertCircleOutline"=>MaterialIconKind.AlertCircleOutline,
         _=>MaterialIconKind.FolderOutline
     };
     public object? Convert(object? value,Type targetType,object? parameter,CultureInfo culture)=>Kind(value as string);

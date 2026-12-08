@@ -70,6 +70,8 @@ public sealed partial class EditorBindingTests
         {"DocumentReviewView",typeof(DocumentReviewViewModel)},
         {"InstancePlacementView",typeof(InstancePlacementViewModel)},
         {"AssemblyConstraintsView",typeof(AssemblyConstraintsViewModel)},
+        {"AssemblyMateOptionsView",typeof(AssemblyMateOptionsViewModel)},
+        {"ComponentInsertionView",typeof(ComponentInsertionViewModel)},
         {"SectionSettingsWindow",typeof(SectionCapSettingsViewModel)},
         {"TextPromptWindow",typeof(TextPromptViewModel)},
         {"Toolboxes/ModelTreeToolboxView",typeof(ModelTreeToolboxViewModel)},

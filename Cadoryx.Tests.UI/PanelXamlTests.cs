@@ -15,6 +15,7 @@ public sealed class PanelXamlTests
     private static readonly XNamespace X="http://schemas.microsoft.com/winfx/2006/xaml";
     private static readonly XNamespace Design="http://schemas.microsoft.com/expression/blend/2008";
     private static readonly XNamespace Toolboxes="clr-namespace:Cadoryx.wpf.Views.Toolboxes";
+    private static readonly XNamespace Views="clr-namespace:Cadoryx.wpf.Views";
     private static string Path(string relative,[CallerFilePath] string source="")=>
         System.IO.Path.Combine(System.IO.Path.GetDirectoryName(source)!,"..","Cadoryx.wpf",relative);
     private static XDocument Xaml(string relative)=>XDocument.Load(Path(relative));
@@ -31,9 +32,13 @@ public sealed class PanelXamlTests
 
         var properties=Xaml(System.IO.Path.Combine("Views","Toolboxes","PropertiesToolboxView.xaml"));
         var panel=Assert.Single(properties.Root!.Descendants(Presentation+"ScrollViewer")).Elements(Presentation+"StackPanel").Single();
-        // Two things take the panel in turn, in this order from the top, each shown by one switch of the view model.
-        var parts=panel.Elements().ToList();
-        Assert.Equal(new[]{"ModelingParameters","SelectionProperties"},parts.Select(Name));
+        // Two things take the panel in turn, in this order from the top, each shown by one switch of the view model. Between them since
+        // 2026-12-09: the selected mate's options and what Insert component inserts, each shown by its own view model while it applies.
+        var all=panel.Elements().ToList();
+        Assert.Equal(new[]{"ModelingParameters","MateOptions","ComponentInsertion","SelectionProperties"},all.Select(Name));
+        Assert.Equal(Views+"AssemblyMateOptionsView",all[1].Name);Assert.Equal(Views+"ComponentInsertionView",all[2].Name);
+        Assert.Equal(new[]{"{Binding MateOptions}","{Binding ComponentInsertion}"},all.Skip(1).Take(2).Select(p=>(string?)p.Attribute("DataContext")));
+        var parts=new List<XElement>{all[0],all[3]};
         Assert.Equal(Toolboxes+"ModelingToolboxView",parts[0].Name);
         Assert.Equal(new[]{"IsModeling","ShowsSelection"},
             parts.Select(p=>((string)p.Attribute("Visibility")!).Split(',')[0]["{Binding ".Length..]));

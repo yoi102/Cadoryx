@@ -48,6 +48,12 @@
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>装配体 ID 已被使用。</value>
   </data>
+  <data name="Commands.AssemblyMateCannotFlip" xml:space="preserve">
+    <value>只有平面、同轴或平行配合可以翻转。</value>
+  </data>
+  <data name="Commands.AssemblyOffsetPlaneMate" xml:space="preserve">
+    <value>只有平面配合可以保持偏距，且偏距必须是有限的长度。</value>
+  </data>
   <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
     <value>请将焊缝符号附着到角焊缝上。</value>
   </data>

@@ -196,6 +196,7 @@
          <DataTrigger Binding="{Binding IsSuppressed}" Value="True">
           <Setter Property="Opacity" Value="0.55"/><Setter Property="FontStyle" Value="Italic"/>
          </DataTrigger>
+         <DataTrigger Binding="{Binding IsMateFailing}" Value="True"><Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.ValidationError}"/></DataTrigger>
          <DataTrigger Binding="{Binding IsAfterCursor}" Value="True"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
          <DataTrigger Binding="{Binding IsShown}" Value="False"><Setter Property="Opacity" Value="0.5"/></DataTrigger>
          <DataTrigger Binding="{Binding IsRollbackBar}" Value="True">

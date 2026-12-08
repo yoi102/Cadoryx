@@ -838,10 +838,20 @@ public partial class ViewportPane
     }
     private void OnAssemblyDatumPickRejected(object? sender,string message)
     {
-        if(document?.IsModelPickPending==true)document.RejectModelPick();
+        // Insert component (2026-12-09, A1): a click beside the model places the component on the work plane under the click.
+        if(document?.IsModelPickPending==true&&document.IsInsertingComponent&&WorkplanePointUnderClick() is {} point)document.ComponentInsertion.PlaceAt(point);
+        else if(document?.IsModelPickPending==true)document.RejectModelPick();
         else if(document?.IsSketchFacePickPending==true)document.RejectSketchFacePick(message);
         else if(document?.IsDrawingDatumPickPending==true)document.RejectDrawingDatumPick(message);
         else document?.AssemblyConstraints.ReportDatumPickFailure(message);
+    }
+    /// <summary>The point of the document's work plane under the last click (snapped to the grid when the grid snaps), or null.</summary>
+    private Vector3d? WorkplanePointUnderClick()
+    {
+        if(host?.Viewport is not {} viewport||document is not {} vm)return null;
+        Vector3d? result=null;
+        Guard(()=>{var (x,y)=viewport.LastPointer;if(viewport.TryWorkplanePoint(x,y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var point))result=point;});
+        return result;
     }
     private void OnCubeOrientation(object? sender,ViewerCubeOrientation orientation)=>Guard(()=>StartCameraAnimation(host!.Viewport!.CaptureCubeTarget(orientation)));
     private void OnCubeTurn(object? sender,ViewerCubeTurn turn)=>Guard(()=>

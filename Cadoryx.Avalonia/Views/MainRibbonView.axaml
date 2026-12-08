@@ -450,6 +450,11 @@
                     <StackPanel Orientation="Horizontal">
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonAssembly}}">
                             <StackPanel Orientation="Horizontal">
+                                <!-- 2026-12-09 (A1): a component was inserted from the instance's closed "Structure" section, at the origin. One click
+                                     here, what to insert is chosen in the Properties panel, and every click in the view places one more. -->
+                                <rb:RibbonButton IsLarge="True" Icon="PackageVariantPlus" Label="{l:Tr {x:Static r:LangKeys.InsertComponent}}" Command="{Binding ActiveDocument.ComponentInsertion.StartCommand}"
+                                                 AutomationProperties.AutomationId="InsertComponent"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.InsertComponent}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.InsertComponentHint}}" />
                                 <!-- 2026-12-06: the mate was only in the Properties panel's closed "Assembly relations" section. One click here,
                                      then the two faces in the view; what to click is told in the status bar. -->
                                 <rb:RibbonButton IsLarge="True" Icon="Magnet" Label="{l:Tr {x:Static r:LangKeys.RibbonMate}}" Command="{Binding ActiveDocument.AssemblyConstraints.StartMateCommand}"

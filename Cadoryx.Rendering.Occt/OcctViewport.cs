@@ -172,6 +172,11 @@ public sealed partial class OcctViewport : ICadViewport
     public event EventHandler<(int X,int Y)>? ConstructionPressed;
     public event EventHandler? NavigationStarted;
     public void SetConstructionMode(bool enabled){CancelSelectionRectangleGesture();constructing=enabled;if(!enabled)SetConstructionGhost(null);viewer.ClearSelection();}
+    /// <summary>
+    /// Where the pointer last was in the view, in pixels: at a click's release, the click's own place (2026-12-09: a component inserted by a
+    /// click beside the model goes to the work plane under that click).
+    /// </summary>
+    public (int X,int Y) LastPointer=>(lastX,lastY);
     public bool TryWorkplanePoint(int x,int y,double spacing,bool snap,out Vector3d point) =>
         TryWorkplanePoint(x,y,spacing,snap,new DocumentWorkPlaneSettings(),out point);
     public bool TryWorkplanePoint(int x,int y,double spacing,bool snap,DocumentWorkPlaneSettings plane,out Vector3d point)

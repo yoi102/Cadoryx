@@ -48,6 +48,12 @@
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>Assembly ID is already in use.</value>
   </data>
+  <data name="Commands.AssemblyMateCannotFlip" xml:space="preserve">
+    <value>Only a plane, coaxial or parallel mate can be flipped.</value>
+  </data>
+  <data name="Commands.AssemblyOffsetPlaneMate" xml:space="preserve">
+    <value>Only a plane mate keeps an offset, and it must be a finite length.</value>
+  </data>
   <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
     <value>Attach weld symbols to a fillet weld bead.</value>
   </data>

@@ -5793,6 +5793,36 @@
   <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>球面</value></data>
   <data name="AssemblyDatumConeFace" xml:space="preserve"><value>圆锥面</value></data>
   <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>圆环面</value></data>
+  <data name="AssemblyFlipStep" xml:space="preserve"><value>翻转配合</value></data>
+  <data name="AssemblyOffsetStep" xml:space="preserve"><value>更改配合偏距</value></data>
+  <data name="AssemblyRenameMateStep" xml:space="preserve"><value>重命名配合</value></data>
+  <data name="AssemblySuppressMate" xml:space="preserve"><value>抑制配合</value></data>
+  <data name="AssemblyRestoreMate" xml:space="preserve"><value>恢复配合</value></data>
+  <data name="AssemblyMatesGroup" xml:space="preserve"><value>配合</value></data>
+  <data name="AssemblyMateFlip" xml:space="preserve"><value>翻转</value></data>
+  <data name="AssemblyMateFlipHint" xml:space="preserve"><value>翻转移动的零件：两个平面改为同向，两条轴线改为反向（再点一次恢复）。</value></data>
+  <data name="AssemblyMateDistance" xml:space="preserve"><value>距离 (mm)</value></data>
+  <data name="AssemblyMateOffsetHint" xml:space="preserve"><value>移动的面离开不动的面的距离，沿不动的面的法向；负值表示在其后方。</value></data>
+  <data name="AssemblyMateDistanceHint" xml:space="preserve"><value>两点之间保持的距离。</value></data>
+  <data name="AssemblyMateAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="AssemblyMateKeysHint" xml:space="preserve"><value>Enter 应用并求解 · Esc 恢复为当前值 · Ctrl+Z 撤销</value></data>
+  <data name="AssemblyMateFacesAligned" xml:space="preserve"><value>两个面朝向相同。</value></data>
+  <data name="AssemblyMateFacesOpposed" xml:space="preserve"><value>两个面相对。</value></data>
+  <data name="AssemblyMateAxesAligned" xml:space="preserve"><value>两条轴线同向。</value></data>
+  <data name="AssemblyMateAxesOpposed" xml:space="preserve"><value>两条轴线反向。</value></data>
+  <data name="AssemblyMateAxesEither" xml:space="preserve"><value>两条轴线保持现在的方向。</value></data>
+  <data name="InsertComponent" xml:space="preserve"><value>插入零部件</value></data>
+  <data name="InsertComponentStep" xml:space="preserve"><value>插入零部件</value></data>
+  <data name="InsertComponentHint" xml:space="preserve"><value>在属性面板中选择零件或装配体，然后在视图中单击要放置的位置；每单击一次放置一个，Esc 结束。</value></data>
+  <data name="InsertComponentChoices" xml:space="preserve"><value>要插入的内容</value></data>
+  <data name="InsertComponentFromFile" xml:space="preserve"><value>从文件…</value></data>
+  <data name="InsertComponentFromFileHint" xml:space="preserve"><value>链接另一个 .cadoryx 文件中的零件；放置方式与其他相同。</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>单击一个面或模型旁的位置来放置零部件；每单击一次放置一个。Esc 结束。</value></data>
+  <data name="InsertComponentIntoFormat" xml:space="preserve"><value>插入到：{0}</value></data>
+  <data name="InsertComponentTopAssembly" xml:space="preserve"><value>顶层装配体</value></data>
+  <data name="InsertComponentNothing" xml:space="preserve"><value>还没有可插入的零件或装配体：请先创建零件，或选择“从文件…”。</value></data>
+  <data name="InsertComponentChooseFirst" xml:space="preserve"><value>请先选择要插入的内容。</value></data>
+  <data name="InsertComponentPlacedFormat" xml:space="preserve"><value>已放置 {0}。再次单击继续放置；Esc 结束。</value></data>
   <data name="RibbonMoveCopyBody" xml:space="preserve"><value>移动/复制</value></data>
   <data name="RibbonScaleBody" xml:space="preserve"><value>缩放</value></data>
   <data name="RibbonSplitBody" xml:space="preserve"><value>分割</value></data>

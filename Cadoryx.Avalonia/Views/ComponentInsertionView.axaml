@@ -1,0 +1,25 @@
+<!-- What Insert component inserts (Cadoryx.wpf/Views/ComponentInsertionView), in the Properties panel while the command runs (2026-12-09, A1):
+     every click in the view places one more of the chosen part or assembly. No buttons to confirm: Esc ends. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.ComponentInsertionView"
+             x:DataType="vm:ComponentInsertionViewModel"
+             AutomationProperties.AutomationId="ComponentInsertion"
+             IsVisible="{Binding IsActive, FallbackValue=False}">
+    <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding TargetText}" TextWrapping="Wrap" Margin="0,2,0,6" />
+        <TextBlock Text="{Binding ChoicesLabel}" FontSize="12" Opacity="0.75" Margin="0,0,0,2" />
+        <ListBox Name="ChoiceList" AutomationProperties.AutomationId="ComponentChoices" ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedChoice}" MaxHeight="240">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ComponentChoice"><TextBlock Text="{Binding Text}" /></DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Name="FromFileButton" Classes="PanelSecondary" HorizontalAlignment="Left" Margin="0,6,0,0"
+                AutomationProperties.AutomationId="InsertComponentFromFile" Content="{Binding FromFileLabel}" ToolTip.Tip="{Binding FromFileHint}"
+                Command="{Binding FromFileCommand}" IsVisible="{Binding CanChooseFile}" />
+        <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <TextBlock Text="{Binding PickHint}" Classes="PanelHint" />
+    </StackPanel>
+</UserControl>

@@ -5813,6 +5813,36 @@
   <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>Spherical face</value></data>
   <data name="AssemblyDatumConeFace" xml:space="preserve"><value>Conical face</value></data>
   <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>Toroidal face</value></data>
+  <data name="AssemblyFlipStep" xml:space="preserve"><value>Flip mate</value></data>
+  <data name="AssemblyOffsetStep" xml:space="preserve"><value>Change mate offset</value></data>
+  <data name="AssemblyRenameMateStep" xml:space="preserve"><value>Rename mate</value></data>
+  <data name="AssemblySuppressMate" xml:space="preserve"><value>Suppress mate</value></data>
+  <data name="AssemblyRestoreMate" xml:space="preserve"><value>Restore mate</value></data>
+  <data name="AssemblyMatesGroup" xml:space="preserve"><value>Mates</value></data>
+  <data name="AssemblyMateFlip" xml:space="preserve"><value>Flip</value></data>
+  <data name="AssemblyMateFlipHint" xml:space="preserve"><value>Turn the moving part over: flat faces then face the same way, axes point against each other (or back again).</value></data>
+  <data name="AssemblyMateDistance" xml:space="preserve"><value>Distance (mm)</value></data>
+  <data name="AssemblyMateOffsetHint" xml:space="preserve"><value>How far the moving face stands off the face that stays, out along its normal; negative puts it behind.</value></data>
+  <data name="AssemblyMateDistanceHint" xml:space="preserve"><value>How far apart the two points are kept.</value></data>
+  <data name="AssemblyMateAngle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="AssemblyMateKeysHint" xml:space="preserve"><value>Enter applies and solves · Esc shows the mate as it is · Ctrl+Z takes it back</value></data>
+  <data name="AssemblyMateFacesAligned" xml:space="preserve"><value>The faces face the same way.</value></data>
+  <data name="AssemblyMateFacesOpposed" xml:space="preserve"><value>The faces face each other.</value></data>
+  <data name="AssemblyMateAxesAligned" xml:space="preserve"><value>The axes point the same way.</value></data>
+  <data name="AssemblyMateAxesOpposed" xml:space="preserve"><value>The axes point against each other.</value></data>
+  <data name="AssemblyMateAxesEither" xml:space="preserve"><value>The axes keep the way they point now.</value></data>
+  <data name="InsertComponent" xml:space="preserve"><value>Insert component</value></data>
+  <data name="InsertComponentStep" xml:space="preserve"><value>Insert component</value></data>
+  <data name="InsertComponentHint" xml:space="preserve"><value>Choose a part or an assembly in the Properties panel, then click in the view where it goes; each click places one more, Esc ends.</value></data>
+  <data name="InsertComponentChoices" xml:space="preserve"><value>What to insert</value></data>
+  <data name="InsertComponentFromFile" xml:space="preserve"><value>From file…</value></data>
+  <data name="InsertComponentFromFileHint" xml:space="preserve"><value>Link a part of another .cadoryx file; it is placed as the others are.</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>Click a face, or a place beside the model, where the component goes; each click places one more. Esc ends.</value></data>
+  <data name="InsertComponentIntoFormat" xml:space="preserve"><value>Into: {0}</value></data>
+  <data name="InsertComponentTopAssembly" xml:space="preserve"><value>the top assembly</value></data>
+  <data name="InsertComponentNothing" xml:space="preserve"><value>There is no part or assembly to insert yet: make a part first, or choose From file…</value></data>
+  <data name="InsertComponentChooseFirst" xml:space="preserve"><value>Choose what to insert first.</value></data>
+  <data name="InsertComponentPlacedFormat" xml:space="preserve"><value>{0} placed. Click again for another; Esc ends.</value></data>
   <data name="RibbonMoveCopyBody" xml:space="preserve"><value>Move / copy</value></data>
   <data name="RibbonScaleBody" xml:space="preserve"><value>Scale</value></data>
   <data name="RibbonSplitBody" xml:space="preserve"><value>Split</value></data>

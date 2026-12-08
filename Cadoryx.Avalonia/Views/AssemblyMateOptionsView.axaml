@@ -1,0 +1,35 @@
+<!-- The selected mate's flip and its distance or angle (Cadoryx.wpf/Views/AssemblyMateOptionsView), at the top of the Properties panel while
+     the mate is selected (2026-12-09, A2). What does not apply to the mate is not shown. Enter in a box, or leaving it, applies and solves;
+     Esc shows the mate as it is. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.AssemblyMateOptionsView"
+             x:DataType="vm:AssemblyMateOptionsViewModel"
+             AutomationProperties.AutomationId="MateOptions"
+             IsVisible="{Binding IsVisible, FallbackValue=False}">
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown">
+            <Setter Property="FormatString" Value="0.######" />
+            <Setter Property="ShowButtonSpinner" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4" />
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanFlip}" Margin="0,0,0,2">
+            <TextBlock Name="DirectionText" Text="{Binding DirectionText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Button Name="FlipButton" Grid.Column="1" Classes="PanelSecondary" AutomationProperties.AutomationId="MateFlip"
+                    Content="{Binding FlipLabel}" ToolTip.Tip="{Binding FlipHint}" Command="{Binding FlipCommand}" />
+        </Grid>
+        <HeaderedContentControl Name="DistanceField" Theme="{StaticResource PanelField}" Header="{Binding DistanceLabel}" IsVisible="{Binding ShowsDistance}">
+            <NumericUpDown Name="DistanceInput" AutomationProperties.AutomationId="MateDistance" ToolTip.Tip="{Binding DistanceHint}"
+                           Value="{Binding DistanceMm, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="AngleField" Theme="{StaticResource PanelField}" Header="{Binding AngleLabel}" IsVisible="{Binding ShowsAngle}">
+            <NumericUpDown Name="AngleInput" AutomationProperties.AutomationId="MateAngle"
+                           Value="{Binding AngleDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <TextBlock Text="{Binding KeysHint}" Classes="PanelHint" />
+    </StackPanel>
+</UserControl>

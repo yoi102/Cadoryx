@@ -38,7 +38,8 @@ public sealed record PackAssemblyConstraint(
     [property:Key(15)] double[]? PrimaryAxis=null,[property:Key(16)] double[]? SecondaryAxis=null,
     [property:Key(17)] double TargetAngleRad=0,
     [property:Key(18)] PackAssemblyDatum? PrimaryDatum=null,
-    [property:Key(19)] PackAssemblyDatum? SecondaryDatum=null);
+    [property:Key(19)] PackAssemblyDatum? SecondaryDatum=null,
+    [property:Key(20)] double OffsetMm=0,[property:Key(21)] int Alignment=0);
 
 [MessagePackObject]
 public sealed record PackAssemblyDatum(
