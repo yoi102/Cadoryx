@@ -928,6 +928,14 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonInstanceArray}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
+                                <!-- 2026-12-09 (A8): the bill of materials was only in File, engineering delivery. Its panel beside the model. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ShowBomCommand}" AutomationProperties.AutomationId="ShowBom"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.BomPanel}}" ToolTip="{I18N {x:Static r:LangKeys.BomPanelHint}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="ClipboardListOutline" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.BomPanel}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                     </StackPanel>

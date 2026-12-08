@@ -5412,6 +5412,11 @@
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>円形パターンには軸が必要です。円筒面、円形エッジまたは直線エッジを選択してください。</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>回転 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>部品はクリックした平面上に立ち、軸は面の法線方向です。「挿入」でそこに配置します。</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>メインビューでモデルの面をクリックすると部品をそこに置き、穴の内壁をクリックすると穴に入れます。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="StandardPickedHole" xml:space="preserve"><value>部品は穴（⌀{0:0.###} mm）に入り、穴の周りの面に当たります。「挿入」でそこに置き、穴に合致させます。</value></data>
+  <data name="StandardHoleRefused" xml:space="preserve"><value>部品をこの穴に入れられません：{0} 位置はクリックした点です。</value></data>
+  <data name="StandardInsertedInHole" xml:space="preserve"><value>{0} を穴に挿入し、そこで合致させました。</value></data>
+  <data name="StandardInsertedShared" xml:space="preserve"><value>{0} をもう一つ挿入しました：文書に既にある部品のインスタンスです。</value></data>
   <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>；</value></data>
   <data name="CommandHelpHISTORY" xml:space="preserve"><value>正確なフィーチャー順序、またはこのセッションだけのロールバックプレビューを編集します。依存関係と現在のカーソルは保護されます。</value></data>
   <data name="CommandHelpDATUM" xml:space="preserve"><value>正確な基準平面・軸・点を作成/編集し、スケッチと作業平面をバインド/解除します。JSON は documentId/stateId を除き cad_datum の作成フィールドと同じです。単位は mm/rad、部品ローカル座標です。ソースページは元の完全マップ番号を保持します。</value></data>
@@ -5814,6 +5819,10 @@
   <data name="InsertComponent" xml:space="preserve"><value>構成部品を挿入</value></data>
   <data name="InsertComponentStep" xml:space="preserve"><value>構成部品を挿入</value></data>
   <data name="InsertComponentHint" xml:space="preserve"><value>プロパティパネルでパーツまたはアセンブリを選び、ビューで置く位置をクリックします。クリックするたびに 1 つ置き、Esc で終わります。</value></data>
+  <data name="BomPanel" xml:space="preserve"><value>部品表</value></data>
+  <data name="BomPanelHint" xml:space="preserve"><value>アセンブリの部品と各部品の数をサイド パネルに表示し、変更のたびに更新します。行をクリックすると、その部品がビューで選択されます。</value></data>
+  <data name="BomNoDocument" xml:space="preserve"><value>ドキュメントを開くか新規作成すると、部品表が表示されます。</value></data>
+  <data name="BomEmpty" xml:space="preserve"><value>ドキュメントに表示されている部品はありません。</value></data>
   <data name="InsertComponentChoices" xml:space="preserve"><value>挿入するもの</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>ファイルから…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>別の .cadoryx ファイルのパーツをリンクします。置き方は他と同じです。</value></data>

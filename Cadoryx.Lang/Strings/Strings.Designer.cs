@@ -5606,6 +5606,11 @@ namespace Cadoryx.Lang.Strings {
         public static string RepetitionPickNeedsAxis => ResourceManager.GetString("RepetitionPickNeedsAxis", resourceCulture)!;
         public static string RotationXYZ => ResourceManager.GetString("RotationXYZ", resourceCulture)!;
         public static string StandardPickedOnPlane => ResourceManager.GetString("StandardPickedOnPlane", resourceCulture)!;
+        public static string StandardPickHoleHint => ResourceManager.GetString("StandardPickHoleHint", resourceCulture)!;
+        public static string StandardPickedHole => ResourceManager.GetString("StandardPickedHole", resourceCulture)!;
+        public static string StandardHoleRefused => ResourceManager.GetString("StandardHoleRefused", resourceCulture)!;
+        public static string StandardInsertedInHole => ResourceManager.GetString("StandardInsertedInHole", resourceCulture)!;
+        public static string StandardInsertedShared => ResourceManager.GetString("StandardInsertedShared", resourceCulture)!;
         public static string Sketch3DConstraintSeparator => ResourceManager.GetString("Sketch3DConstraintSeparator", resourceCulture)!;
         public static string HiddenLine => ResourceManager.GetString("HiddenLine", resourceCulture)!;
         public static string HiddenLineHint => ResourceManager.GetString("HiddenLineHint", resourceCulture)!;
@@ -5930,6 +5935,10 @@ namespace Cadoryx.Lang.Strings {
         public static string InsertComponent => ResourceManager.GetString("InsertComponent", resourceCulture)!;
         public static string InsertComponentStep => ResourceManager.GetString("InsertComponentStep", resourceCulture)!;
         public static string InsertComponentHint => ResourceManager.GetString("InsertComponentHint", resourceCulture)!;
+        public static string BomPanel => ResourceManager.GetString("BomPanel", resourceCulture)!;
+        public static string BomPanelHint => ResourceManager.GetString("BomPanelHint", resourceCulture)!;
+        public static string BomNoDocument => ResourceManager.GetString("BomNoDocument", resourceCulture)!;
+        public static string BomEmpty => ResourceManager.GetString("BomEmpty", resourceCulture)!;
         public static string InsertComponentChoices => ResourceManager.GetString("InsertComponentChoices", resourceCulture)!;
         public static string InsertComponentFromFile => ResourceManager.GetString("InsertComponentFromFile", resourceCulture)!;
         public static string InsertComponentFromFileHint => ResourceManager.GetString("InsertComponentFromFileHint", resourceCulture)!;

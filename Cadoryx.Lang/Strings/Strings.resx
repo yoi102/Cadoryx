@@ -5432,6 +5432,11 @@
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>A circular pattern needs an axis; pick a round face, a circular edge or a straight edge.</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>Rotation X, Y, Z (°)</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>The part stands on the clicked face, its axis along the face's normal; Insert places it there.</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>Click a face of the model in the main view to place the part there, or the wall of a hole to put it in the hole; Esc in the main view cancels.</value></data>
+  <data name="StandardPickedHole" xml:space="preserve"><value>The part goes in the hole (⌀{0:0.###} mm) against the face round it; Insert places it there and mates it to the hole.</value></data>
+  <data name="StandardHoleRefused" xml:space="preserve"><value>The part cannot go in this hole: {0} The position is the clicked point.</value></data>
+  <data name="StandardInsertedInHole" xml:space="preserve"><value>Inserted {0} in the hole and mated it there.</value></data>
+  <data name="StandardInsertedShared" xml:space="preserve"><value>Inserted one more {0}: it is an instance of the part the document has already.</value></data>
   <data name="Sketch3DConstraintSeparator" xml:space="preserve"><value>; </value></data>
   <data name="CommandHelpHISTORY" xml:space="preserve"><value>Edit exact feature chronology or the session-only rollback preview; dependencies and current cursor are guarded.</value></data>
   <data name="CommandHelpDATUM" xml:space="preserve"><value>Create/edit exact planes, axes and points; bind/detach sketches and the workplane. JSON matches cad_datum author fields without documentId/stateId. mm/rad and part-local coordinates; source pages preserve original full-map indices.</value></data>
@@ -5834,6 +5839,10 @@
   <data name="InsertComponent" xml:space="preserve"><value>Insert component</value></data>
   <data name="InsertComponentStep" xml:space="preserve"><value>Insert component</value></data>
   <data name="InsertComponentHint" xml:space="preserve"><value>Choose a part or an assembly in the Properties panel, then click in the view where it goes; each click places one more, Esc ends.</value></data>
+  <data name="BomPanel" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="BomPanelHint" xml:space="preserve"><value>Show the parts of the assembly with how many there are of each, in a side panel that follows every change; click a row to select those parts in the view.</value></data>
+  <data name="BomNoDocument" xml:space="preserve"><value>Open or create a document to see its bill of materials.</value></data>
+  <data name="BomEmpty" xml:space="preserve"><value>The document has no visible part.</value></data>
   <data name="InsertComponentChoices" xml:space="preserve"><value>What to insert</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>From file…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>Link a part of another .cadoryx file; it is placed as the others are.</value></data>

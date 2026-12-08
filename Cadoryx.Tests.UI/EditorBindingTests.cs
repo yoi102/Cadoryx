@@ -78,6 +78,7 @@ public sealed partial class EditorBindingTests
         {"Toolboxes/PropertiesToolboxView",typeof(PropertiesToolboxViewModel)},
         {"Toolboxes/ModelingToolboxView",typeof(PropertiesToolboxViewModel)},
         {"Toolboxes/ReviewToolboxView",typeof(ReviewToolboxViewModel)},
+        {"Toolboxes/BomToolboxView",typeof(BomToolboxViewModel)},
         {"Toolboxes/MessagesToolboxView",typeof(MessagesToolboxViewModel)},
         {"Toolboxes/CommandLineToolboxView",typeof(CommandLineToolboxViewModel)},
         {"Toolboxes/AiAssistantToolboxView",typeof(AiAssistantToolboxViewModel)},

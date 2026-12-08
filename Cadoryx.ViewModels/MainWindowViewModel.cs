@@ -148,6 +148,10 @@ public partial class MainWindowViewModel : ObservableObject
         _dockLayoutService.GetAnchorable<ReviewToolboxViewModel>()
         ?? throw new InvalidOperationException("The review toolbox is not registered.");
 
+    /// <summary>The bill of materials panel (2026-12-09, A8).</summary>
+    public BomToolboxViewModel Bom =>
+        _dockLayoutService.GetAnchorable<BomToolboxViewModel>()
+        ?? throw new InvalidOperationException("The bill of materials toolbox is not registered.");
 
     public MessagesToolboxViewModel Messages =>
         _dockLayoutService.GetAnchorable<MessagesToolboxViewModel>()
@@ -163,6 +167,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] private void ShowCommandLine() => _dockLayoutService.ShowAnchorable(CommandLine);
     [RelayCommand] private void ShowAiAssistant() => _dockLayoutService.ShowAnchorable(AiAssistant);
     [RelayCommand] private void ShowReview() => _dockLayoutService.ShowAnchorable(Review);
+    [RelayCommand] private void ShowBom() => _dockLayoutService.ShowAnchorable(Bom);
     /// <summary>Asks the window to put every side panel back in its default place, size and open state.</summary>
     public event EventHandler? WindowLayoutResetRequested;
     [RelayCommand] private void ResetWindowLayout() => WindowLayoutResetRequested?.Invoke(this, EventArgs.Empty);
@@ -223,7 +228,7 @@ public partial class MainWindowViewModel : ObservableObject
         // A status the documents only put into the new language is not news for the status bar.
         retranslating=true;try{foreach(var doc in Documents)doc.RefreshLanguage();}finally{retranslating=false;}
         RaiseStartPage();
-        ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();
+        ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();Bom.RefreshLanguage();
         Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
         RefreshInputHints();
     }
@@ -773,7 +778,7 @@ public partial class MainWindowViewModel : ObservableObject
             if(!ReferenceEquals(doc,value)){doc.IsActive=false;doc.InvalidatePreview();}
         }
         if(value is not null){value.IsActive=true;if(!ReferenceEquals(_dockLayoutService.ActiveDockable,value))_dockLayoutService.ActiveDockable=value;}
-        ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
+        ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);Bom.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
         RefreshCommandState();
         FollowInputHints(value);
     }

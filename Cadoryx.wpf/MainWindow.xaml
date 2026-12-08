@@ -285,6 +285,9 @@
             <DataTemplate DataType="{x:Type vmToolboxes:ReviewToolboxViewModel}">
                 <toolboxViews:ReviewToolboxView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vmToolboxes:BomToolboxViewModel}">
+                <toolboxViews:BomToolboxView />
+            </DataTemplate>
             <DataTemplate DataType="{x:Type vmToolboxes:MessagesToolboxViewModel}">
                 <toolboxViews:MessagesToolboxView />
             </DataTemplate>

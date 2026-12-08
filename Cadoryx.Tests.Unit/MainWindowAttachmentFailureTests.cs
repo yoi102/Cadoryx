@@ -277,6 +277,7 @@ public sealed partial class MainWindowAttachmentFailureTests
                 [typeof(ModelTreeToolboxViewModel)] = new ModelTreeToolboxViewModel(icons),
                 [typeof(PropertiesToolboxViewModel)] = new PropertiesToolboxViewModel(icons),
                 [typeof(ReviewToolboxViewModel)] = new ReviewToolboxViewModel(icons),
+                [typeof(BomToolboxViewModel)] = new BomToolboxViewModel(icons),
                 [typeof(CommandLineToolboxViewModel)] = new CommandLineToolboxViewModel(commands, icons, Log),
                 [typeof(AiAssistantToolboxViewModel)] = assistant,
                 [typeof(MessagesToolboxViewModel)] = new MessagesToolboxViewModel(Log, icons),
@@ -361,7 +362,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         }
         private readonly FixtureLeakCheck leaks=FixtureLeakCheck.Begin();
         public async ValueTask DisposeAsync()
-        { leaks.BeginDispose(); ((ModelTreeToolboxViewModel)anchorables[typeof(ModelTreeToolboxViewModel)]).Bind(null); ((PropertiesToolboxViewModel)anchorables[typeof(PropertiesToolboxViewModel)]).Bind(null); ((ReviewToolboxViewModel)anchorables[typeof(ReviewToolboxViewModel)]).Bind(null); assistant?.Dispose(); foreach (var document in Main.Documents) document.Detach(); await Workspace.DisposeAsync(); files?.Dispose(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Kernel.Calls",Kernel.Calls)); }
+        { leaks.BeginDispose(); ((ModelTreeToolboxViewModel)anchorables[typeof(ModelTreeToolboxViewModel)]).Bind(null); ((PropertiesToolboxViewModel)anchorables[typeof(PropertiesToolboxViewModel)]).Bind(null); ((ReviewToolboxViewModel)anchorables[typeof(ReviewToolboxViewModel)]).Bind(null); ((BomToolboxViewModel)anchorables[typeof(BomToolboxViewModel)]).Bind(null); assistant?.Dispose(); foreach (var document in Main.Documents) document.Detach(); await Workspace.DisposeAsync(); files?.Dispose(); leaks.AssertZero(("Assets.Count",Assets.Count), ("Kernel.Calls",Kernel.Calls)); }
     }
     private static T Unused<T>() where T : class => Proxy<T>((m, _) => throw new InvalidOperationException("Unexpected service call: " + m.Name));
     private static T Proxy<T>(Func<MethodInfo, object?[]?, object?> handler) where T : class

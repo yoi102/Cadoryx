@@ -45,6 +45,9 @@
   <data name="Commands.AssemblyDefinitionsMadeIndependent" xml:space="preserve">
     <value>ここで独立させられるのはアセンブリ定義だけです。</value>
   </data>
+  <data name="Commands.AssemblyHoleKernelMissing" xml:space="preserve">
+    <value>現在のジオメトリカーネルは穴を読み取れません。</value>
+  </data>
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>アセンブリ ID はすでに使用されています。</value>
   </data>
@@ -1667,6 +1670,9 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>単独の領域の参照元は閉じている必要があります。プロファイルを閉じる弦はユーザー定義の参照元ではありません。</value>
+  </data>
+  <data name="Commands.StandardPartHoleFastenersOnly" xml:space="preserve">
+    <value>穴に入れられるのはボルト、ナット、座金だけです。</value>
   </data>
   <data name="Commands.StartTangentArcEnd" xml:space="preserve">
     <value>接線円弧は直線の端点から始めてください。</value>

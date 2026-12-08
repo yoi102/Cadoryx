@@ -45,11 +45,13 @@ public sealed class MainWindowTests
                 Assert.True(main.IsStartPageVisible);
                 var start=window.GetLogicalDescendants().OfType<Control>().Single(c=>AutomationProperties.GetAutomationId(c)=="StartPage");
                 Assert.True(start.IsVisible);
-                // Every panel has its button on a side strip: the model tree, properties, review, assistant, command line and messages.
+                // Every panel has its button on a side strip: the model tree, properties, review, the bill of materials (2026-12-09), assistant,
+                // command line and messages.
                 var buttons=window.GetLogicalDescendants().OfType<ToggleButton>().Select(AutomationProperties.GetAutomationId).Where(id=>id?.StartsWith("ToggleDockButton_",StringComparison.Ordinal)==true).ToArray();
-                Assert.Equal(6,buttons.Length);
+                Assert.Equal(7,buttons.Length);
                 Assert.Contains("ToggleDockButton_toolbox.model-tree",buttons);
                 Assert.Contains("ToggleDockButton_toolbox.properties",buttons);
+                Assert.Contains("ToggleDockButton_toolbox.bom",buttons);
             }
             finally{window.CloseAfterSmoke();}
         }

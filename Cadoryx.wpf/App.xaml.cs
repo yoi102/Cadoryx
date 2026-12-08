@@ -310,11 +310,12 @@ public partial class App : Application
 
             // Register toolboxes — order determines the sidebar button order. One panel shows per zone at a time:
             // left: model tree above properties (both open, so a selection's properties are always in view);
-            // right: modeling parameters, review and AI assistant in turn, each the full height of the column;
+            // right: modeling parameters, review, the bill of materials and AI assistant in turn, each the full height of the column;
             // bottom: the command panel, or the messages instead.
             dock.AddToolbox<ModelTreeToolboxViewModel>();
             dock.AddToolbox<PropertiesToolboxViewModel>();
             dock.AddToolbox<ReviewToolboxViewModel>();
+            dock.AddToolbox<BomToolboxViewModel>();
             dock.AddToolbox<AiAssistantToolboxViewModel>();
             dock.AddToolbox<CommandLineToolboxViewModel>();
             dock.AddToolbox<MessagesToolboxViewModel>();

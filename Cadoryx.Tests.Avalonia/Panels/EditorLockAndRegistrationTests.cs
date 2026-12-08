@@ -74,6 +74,7 @@ public sealed class EditorLockAndRegistrationTests
         Assert.IsType<ModelTreeToolboxView>(ViewRegistry.Create(main.ModelTree));
         Assert.IsType<PropertiesToolboxView>(ViewRegistry.Create(main.Properties));
         Assert.IsType<ReviewToolboxView>(ViewRegistry.Create(main.Review));
+        Assert.IsType<BomToolboxView>(ViewRegistry.Create(main.Bom));
         Assert.IsType<MessagesToolboxView>(ViewRegistry.Create(main.Messages));
         Assert.IsType<CommandLineToolboxView>(ViewRegistry.Create(main.CommandLine));
         Assert.IsType<AiAssistantToolboxView>(ViewRegistry.Create(main.AiAssistant));

@@ -55,7 +55,7 @@ public sealed partial class EditorWindowTests
             var tree=Shown<ModelTreeToolboxView>();var properties=Shown<PropertiesToolboxView>();var commands=Shown<CommandLineToolboxView>();
             // 2026-12-04: no panel of modeling values takes the right column; they show in the Properties panel while a tool is at work.
             Hidden<ModelingToolboxView>();
-            Hidden<MessagesToolboxView>();Hidden<ReviewToolboxView>();Hidden<AiAssistantToolboxView>();
+            Hidden<MessagesToolboxView>();Hidden<ReviewToolboxView>();Hidden<BomToolboxView>();Hidden<AiAssistantToolboxView>();
             var t=At(tree);var p=At(properties);var c=At(commands);double right=dock.ActualWidth;
             Assert.True(t.Top<45&&t.Bottom<=p.Top+1&&p.Bottom>height-12&&Math.Abs(t.Left-p.Left)<2,$"Tree {t}, properties {p} in {height:0}."+Environment.NewLine+Where());
             // Three to two for the tree, which has its search and history above and below its rows (2026-12-01).

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -186,5 +187,37 @@ public sealed class AssemblyWorkflowPanelTests
         await insertion.Running;
         await PanelSession.Settle();
         Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));
+    }
+
+    /// <summary>
+    /// A8 (WPF: TheBillOfMaterialsPanelOpensFromTheAssemblyTabAndSelectsTheRowsInstances): the assembly tab's button opens the bill of
+    /// materials beside the model; two bolts of one specification are one row of two, a third is counted at once, and the row chosen
+    /// selects the three.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheBillOfMaterialsPanelOpensFromTheAssemblyTabAndSelectsTheRowsInstances()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        var document=session.Document;var bolt=new StandardPartSpec(StandardPartKind.HexBolt,"M8",30);
+        await document.Session.ExecuteAsync(new Cadoryx.Commands.InsertStandardPartCommand(bolt,RigidTransform3d.Identity));
+        await document.Session.ExecuteAsync(new Cadoryx.Commands.InsertStandardPartCommand(bolt,RigidTransform3d.Translate(20,0,0)));
+        Assert.False(session.Main.Bom.IsOpen);
+        var button=Shell.ShellUi.ById<Button>(session.Window,"ShowBom");
+        Assert.Same(session.Main.ShowBomCommand,button.Command);Assert.Equal(Strings.BomPanel,AutomationProperties.GetName(button));
+        button.Command!.Execute(null);
+        await PanelSession.Until(()=>session.Main.Bom.IsOpen,"the panel to open");
+        await PanelSession.Settle();
+        var view=session.View<BomToolboxView>();
+        Assert.True(PanelSession.Shown(view));Assert.Same(session.Main.Bom,view.DataContext);
+        var grid=PanelSession.Named<DataGrid>(view,"BomGrid");
+        BomPart Row()=>Assert.IsType<BomPart>(Assert.Single(grid.ItemsSource!.Cast<object>()));
+        Assert.True(PanelSession.Shown(grid));Assert.Equal(2,Row().Quantity);Assert.Equal(bolt.DisplayName,Row().Name);
+        Assert.Equal(string.Format(Strings.DeliverySummary,1,2),PanelSession.Named<TextBlock>(view,"SummaryText").Text);
+        Assert.False(PanelSession.Shown(PanelSession.Named<TextBlock>(view,"EmptyText")));
+        await document.Session.ExecuteAsync(new Cadoryx.Commands.InsertStandardPartCommand(bolt,RigidTransform3d.Translate(40,0,0)));
+        await PanelSession.Until(()=>Row().Quantity==3,"the third bolt to be counted");
+        grid.SelectedIndex=0;await PanelSession.Settle();
+        Assert.Equal(3,document.Selection.Items.Length);
+        Assert.Equal(3,document.Selection.Items.Select(i=>i.Path).Distinct().Count());
     }
 }

@@ -146,4 +146,33 @@ public sealed partial class EditorWindowTests
         var group=Assert.Single(tree.Items,r=>r.IsMateGroup);group.IsExpanded=true;await HiddenDesktop.Settle(50);
         Assert.Equal(mate,Assert.Single(group.Children).Mate);
     });
+
+    /// <summary>
+    /// A8: the button on the assembly tab opens the bill of materials beside the model; two bolts of one specification are one row of two,
+    /// a third inserted is counted at once, and the row clicked selects the three in the view.
+    /// </summary>
+    [ViewportFact]
+    public Task TheBillOfMaterialsPanelOpensFromTheAssemblyTabAndSelectsTheRowsInstances()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        var document=main.ActiveDocument!;await Ready(window);
+        var bolt=new StandardPartSpec(StandardPartKind.HexBolt,"M8",30);
+        await document.Session.ExecuteAsync(new InsertStandardPartCommand(bolt,RigidTransform3d.Identity));
+        await document.Session.ExecuteAsync(new InsertStandardPartCommand(bolt,RigidTransform3d.Translate(20,0,0)));
+        Assert.DoesNotContain(Tree(window).OfType<BomToolboxView>(),v=>v.IsVisible);
+        var ribbon=Tree(window).OfType<MainRibbonView>().Single();ribbon.AssemblyTab.IsSelected=true;await HiddenDesktop.Settle(80);
+        var button=Tree(ribbon).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="ShowBom");
+        Assert.Equal(Strings.BomPanel,AutomationProperties.GetName(button));
+        await Press(button);
+        await Until(()=>Tree(window).OfType<BomToolboxView>().Any(v=>v.IsVisible));
+        var panel=Tree(window).OfType<BomToolboxView>().Single(v=>v.IsVisible);
+        var grid=Tree(panel).OfType<DataGrid>().Single(g=>AutomationProperties.GetAutomationId(g)=="BomGrid");
+        BomPart Row()=>Assert.IsType<BomPart>(Assert.Single(grid.Items));
+        Assert.True(grid.IsVisible);Assert.Equal(2,Row().Quantity);Assert.Equal(bolt.DisplayName,Row().Name);
+        Assert.Equal(string.Format(Strings.DeliverySummary,1,2),Tree(panel).OfType<TextBlock>().Single(t=>AutomationProperties.GetAutomationId(t)=="BomSummary").Text);
+        await document.Session.ExecuteAsync(new InsertStandardPartCommand(bolt,RigidTransform3d.Translate(40,0,0)));
+        await Until(()=>grid.Items.Count==1&&Row().Quantity==3);
+        grid.SelectedIndex=0;await HiddenDesktop.Settle(50);
+        Assert.Equal(3,document.Selection.Items.Length);
+        Assert.Equal(3,document.Selection.Items.Select(i=>i.Path).Distinct().Count());
+    });
 }

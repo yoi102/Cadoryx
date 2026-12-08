@@ -1,0 +1,46 @@
+<!-- The bill of materials panel (Cadoryx.wpf/Views/Toolboxes/BomToolboxView, 2026-12-09, A8): the list of the engineering delivery
+     dialog beside the model; a row clicked selects its part's instances in the view. The columns are templates sorted by the delivery
+     window's comparers, so the rows need no reflection metadata (TrimmerRoots.xml). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
+             xmlns:local="using:Cadoryx.Ava.Views"
+             xmlns:dba="using:Cadoryx.Db.Assemblies"
+             xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
+             x:Class="Cadoryx.Ava.Views.Toolboxes.BomToolboxView"
+             x:DataType="vm:BomToolboxViewModel"
+             AutomationProperties.AutomationId="BomPanel">
+    <Grid Margin="10,8" RowDefinitions="Auto,*">
+        <StackPanel>
+            <TextBlock Name="NoDocumentText" Text="{l:Tr {x:Static r:LangKeys.BomNoDocument}}" TextWrapping="Wrap" Opacity="0.65" IsVisible="{Binding !HasDocument}"
+                       AutomationProperties.AutomationId="BomNoDocument" />
+            <TextBlock Name="EmptyText" Text="{l:Tr {x:Static r:LangKeys.BomEmpty}}" TextWrapping="Wrap" Opacity="0.65" IsVisible="{Binding IsEmpty}"
+                       AutomationProperties.AutomationId="BomEmpty" />
+            <TextBlock Name="SummaryText" Text="{Binding Summary}" Margin="0,0,0,8" IsVisible="{Binding HasParts}" AutomationProperties.AutomationId="BomSummary" />
+        </StackPanel>
+        <DataGrid Name="BomGrid" Grid.Row="1" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart, Mode=TwoWay}" AutoGenerateColumns="False"
+                  IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column" CanUserReorderColumns="False" IsVisible="{Binding HasParts}"
+                  AutomationProperties.AutomationId="BomGrid">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:DeliveryColumns.Name}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="dba:BomPart"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.BomQuantity}}" CustomSortComparer="{x:Static local:DeliveryColumns.Quantity}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="dba:BomPart"><TextBlock Text="{Binding Quantity}" VerticalAlignment="Center" Margin="4,0" /></DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.BomMass}}" CustomSortComparer="{x:Static local:DeliveryColumns.Mass}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="dba:BomPart">
+                            <TextBlock Text="{Binding TotalMassKg, StringFormat='{}{0:G6}', TargetNullValue='—'}" VerticalAlignment="Center" Margin="4,0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

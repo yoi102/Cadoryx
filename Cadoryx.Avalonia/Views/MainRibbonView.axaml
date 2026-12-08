@@ -464,6 +464,10 @@
                                                  AutomationProperties.AutomationId="StandardParts" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.StandardParts}}" />
                                 <rb:RibbonButton IsLarge="True" Icon="ContentDuplicate" Label="{l:Tr {x:Static r:LangKeys.RibbonInstanceArray}}" Command="{Binding EditAssemblyRepetitionsCommand}"
                                                  AutomationProperties.AutomationId="EditAssemblyRepetitions" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AssemblyPattern}}" />
+                                <!-- 2026-12-09 (A8): the bill of materials was only in File, engineering delivery. Its panel beside the model. -->
+                                <rb:RibbonButton IsLarge="True" Icon="ClipboardListOutline" Label="{l:Tr {x:Static r:LangKeys.BomPanel}}" Command="{Binding ShowBomCommand}"
+                                                 AutomationProperties.AutomationId="ShowBom"
+                                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.BomPanel}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.BomPanelHint}}" />
                             </StackPanel>
                         </HeaderedContentControl>
                     </StackPanel>

@@ -59,13 +59,29 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
             catch(Exception e){return CadMessageText.Of(e);}
         }
     }
+    /// <summary>
+    /// The hole a bolt, a nut or a washer goes in (2026-12-09, A5), with the placement it was given there: Insert puts the part in the hole
+    /// and mates it, unless the placement has been typed over since.
+    /// </summary>
+    private (StandardPartHole Hole,(double,double,double,double,double,double) Shown)? onHole;
+    private (double,double,double,double,double,double) Fields=>(PositionX,PositionY,PositionZ,RotationX,RotationY,RotationZ);
     [RelayCommand] private async Task InsertAsync()
     {
         if(IsWorking||document.IsReadOnly)return;IsWorking=true;
         try
         {
-            await document.Session.ExecuteAsync(new InsertStandardPartCommand(Spec,Placement));
-            document.RevealResult();Status=string.Format(L("StandardInserted","Inserted {0}."),Spec.DisplayName);
+            var target=IsFastener&&onHole is {} picked&&picked.Shown==Fields?picked.Hole:null;
+            // The two mates are named as a mate made with Mate is.
+            int count=document.Session.Snapshot.AssemblyConstraints.Count;
+            var command=new InsertStandardPartCommand(Spec,Placement,hole:target,
+                coaxialName:AssemblyConstraintsViewModel.RelationName(Db.Assemblies.AssemblyConstraintKind.Coaxial)+" "+(count+1),
+                seatName:AssemblyConstraintsViewModel.RelationName(Db.Assemblies.AssemblyConstraintKind.PlanarMate)+" "+(count+2));
+            await document.Session.ExecuteAsync(command);
+            document.RevealResult();
+            Status=string.Format(target is not null?L("StandardInsertedInHole","Inserted {0} in the hole and mated it there."):
+                command.Shared?L("StandardInsertedShared","Inserted one more {0}: it is an instance of the part the document has already."):
+                L("StandardInserted","Inserted {0}."),Spec.DisplayName);
+            if(target is not null)onHole=null;
         }
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{IsWorking=false;}
@@ -77,18 +93,40 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
     /// </summary>
     [RelayCommand(AllowConcurrentExecutions=true)] private async Task PickPositionAsync()
     {
-        var hint=L("StandardPickHint","Click a face of the model in the main view to place the part there; Esc in the main view cancels.");
+        // 2026-12-09 (A5): a bolt, a nut or a washer also goes in a hole whose wall is clicked.
+        var hint=IsFastener?L("StandardPickHoleHint","Click a face of the model in the main view to place the part there, or the wall of a hole to put it in the hole; Esc in the main view cancels."):
+            L("StandardPickHint","Click a face of the model in the main view to place the part there; Esc in the main view cancels.");
         IsPicking=true;Status=hint;ModelPick? pick;
         try{pick=await document.PickModelAsync(TopologyKind.Face,hint);}
         finally{IsPicking=false;}
         if(pick?.WorldPoint is not {} point){if(Status==hint)Status=L("StandardHint","Choose a part and its size; it is inserted as a new part instance.");return;}
+        onHole=null;
         PositionX=PickedFrames.Clicked(point.X);PositionY=PickedFrames.Clicked(point.Y);PositionZ=PickedFrames.Clicked(point.Z);
         try
         {
-            if(await NormalAsync(pick) is {} normal)
+            var geometry=await GeometryAsync(pick);
+            if(geometry?.Kind==PickedGeometryKind.Axis&&IsFastener&&document.GeometryKernel is IAssemblyHoleReader reader&&pick.LocalPoint is {} local)
             {
-                var rotation=PickedFrames.At(point,normal).Rotation;var e=rotation.ToEulerDegrees();
-                RotationX=PickedFrames.Shown(e.X);RotationY=PickedFrames.Shown(e.Y);RotationZ=PickedFrames.Shown(e.Z);pickedRotation=(rotation,(RotationX,RotationY,RotationZ));
+                // A round face: the part goes in the hole it is the wall of, or the reason it cannot is said and the clicked point stays.
+                var snapshot=document.Session.Snapshot;
+                try
+                {
+                    var hole=await reader.ReadAssemblyHoleAsync(snapshot,pick.Path,pick.Body,pick.Index,pick.Fingerprint,local,document.Session.Assets,closing.Token);
+                    if(document.Session.Snapshot.StateId!=snapshot.StateId)throw CadMessage.Failure("Ui.DocumentChangedWhilePickingDatum","The document changed while picking; reselect the datum.");
+                    var frame=StandardPartCommands.PlacementIn(Commands.Assemblies.AssemblyComponentCommands.WorldOf(snapshot,pick.Path),hole);
+                    Show(frame);
+                    onHole=(new StandardPartHole(pick.Path,pick.Body,pick.Index,pick.Fingerprint,local),Fields);
+                    Status=string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                        L("StandardPickedHole","The part goes in the hole (⌀{0:0.###} mm) against the face round it; Insert places it there and mates it to the hole."),hole.DiameterMm);
+                }
+                catch(Exception e) when(e is not OperationCanceledException)
+                {Status=string.Format(L("StandardHoleRefused","The part cannot go in this hole: {0} The position is the clicked point."),CadMessageText.Of(e));}
+                return;
+            }
+            if(geometry?.Kind==PickedGeometryKind.Plane)
+            {
+                var instance=document.Session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(pick.Path)).WorldTransform;
+                Show(PickedFrames.At(point,instance.Rotation.Rotate(geometry.Direction.Normalized())),keepPosition:true);
                 Status=L("StandardPickedOnPlane","The part stands on the clicked face, its axis along the face's normal; Insert places it there.");
             }
             else Status=L("StandardPicked","The position is the clicked point; Insert places the part there.");
@@ -96,15 +134,18 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
         catch(OperationCanceledException){}
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
     }
-    /// <summary>The outward normal of a picked planar face in the document's coordinates; null for any other face.</summary>
-    private async Task<Vector3d?> NormalAsync(ModelPick pick)
+    /// <summary>The plane, axis or line of a picked face, in the coordinates of its part; null for a face that is none of them.</summary>
+    private async Task<PickedGeometry?> GeometryAsync(ModelPick pick)
     {
-        PickedGeometry geometry;
-        try{geometry=await document.ResolveModelPickAsync(pick,closing.Token);}
+        try{return await document.ResolveModelPickAsync(pick,closing.Token);}
         catch(CadValidationException){return null;}
-        if(geometry.Kind!=PickedGeometryKind.Plane)return null;
-        var instance=document.Session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(pick.Path)).WorldTransform;
-        return instance.Rotation.Rotate(geometry.Direction.Normalized());
+    }
+    /// <summary>Shows a picked frame in the boxes; the exact rotation is kept while the rounded degrees shown are not changed.</summary>
+    private void Show(RigidTransform3d frame,bool keepPosition=false)
+    {
+        if(!keepPosition){PositionX=PickedFrames.Clicked(frame.Translation.X);PositionY=PickedFrames.Clicked(frame.Translation.Y);PositionZ=PickedFrames.Clicked(frame.Translation.Z);}
+        var e=frame.Rotation.ToEulerDegrees();
+        RotationX=PickedFrames.Shown(e.X);RotationY=PickedFrames.Shown(e.Y);RotationZ=PickedFrames.Shown(e.Z);pickedRotation=(frame.Rotation,(RotationX,RotationY,RotationZ));
     }
     /// <summary>Ends a pick still waiting in the main view (the window is closing).</summary>
     public void EndPick(){if(IsPicking)document.CancelModelPick();closing.Cancel();}

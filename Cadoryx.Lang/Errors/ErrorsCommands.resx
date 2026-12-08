@@ -45,6 +45,9 @@
   <data name="Commands.AssemblyDefinitionsMadeIndependent" xml:space="preserve">
     <value>Only assembly definitions can be made independent here.</value>
   </data>
+  <data name="Commands.AssemblyHoleKernelMissing" xml:space="preserve">
+    <value>The geometry kernel cannot read holes.</value>
+  </data>
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>Assembly ID is already in use.</value>
   </data>
@@ -1667,6 +1670,9 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>A standalone region source must be closed; its profile closing chord is not an authored source.</value>
+  </data>
+  <data name="Commands.StandardPartHoleFastenersOnly" xml:space="preserve">
+    <value>Only a bolt, a nut or a washer is put in a hole.</value>
   </data>
   <data name="Commands.StartTangentArcEnd" xml:space="preserve">
     <value>Start a tangent arc at the end of a line.</value>

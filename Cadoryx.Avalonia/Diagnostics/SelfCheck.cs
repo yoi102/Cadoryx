@@ -176,7 +176,7 @@ internal static partial class SelfCheck
             // The side panels: the toolboxes AppComposition registers through AvalonDock.DependencyInjection (AddToolbox, made by the
             // service provider from their constructors).
             var toolboxes=main.LayoutService.Anchorables.OfType<AvalonDock.Core.IToolbox>().Select(t=>t.GetType().Name).ToArray();
-            string[] expected=["ModelTreeToolboxViewModel","PropertiesToolboxViewModel","ReviewToolboxViewModel","AiAssistantToolboxViewModel",
+            string[] expected=["ModelTreeToolboxViewModel","PropertiesToolboxViewModel","ReviewToolboxViewModel","BomToolboxViewModel","AiAssistantToolboxViewModel",
                 "CommandLineToolboxViewModel","MessagesToolboxViewModel"];
             if(!expected.All(toolboxes.Contains))throw new InvalidOperationException("The side panels are "+string.Join(", ",toolboxes)+".");
             return $"{viewport.VisibleBodyCount} body shown in the main window's 3D view ({pane.HostsBuilt} native view), picture {new FileInfo(picture).Length} bytes, "+
