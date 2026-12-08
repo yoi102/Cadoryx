@@ -16,7 +16,7 @@
             <CheckBox Name="BinaryCheck" Content="{l:Tr {x:Static r:LangKeys.BinaryStl}}" IsChecked="True" Margin="0,0,0,16" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" />
+            <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" />
             <Button Name="ExportButton" AutomationProperties.AutomationId="ExportOptionsExport" Content="{l:Tr {x:Static r:LangKeys.Export}}" IsDefault="True" Classes="accent" Click="ExportClicked" />
         </StackPanel>
     </StackPanel>

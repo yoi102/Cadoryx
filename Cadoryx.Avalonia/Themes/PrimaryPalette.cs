@@ -7,9 +7,10 @@ namespace Cadoryx.Ava.Themes;
 /// colour adjustment (Cadoryx.wpf/App.xaml: ColorAdjustment Contrast Medium, DesiredContrastRatio 4.0), so that the same setting gives the
 /// same colours here (the WPF interface's own brushes as it resolved them, 2026-12-08: .local/evidence/avalonia-look-20261208/wpf-look):
 /// <list type="bullet">
-/// <item>the primary on a theme's background, lightened (on a dark background) or darkened (on a light one) in steps of 1.8 of CIELAB
-/// lightness until it stands out from the background by 4:1: #3F51B5 stays on the light #F1F1F1 and becomes #7F86F2 on the dark #323232
-/// (MaterialDesign.Brush.Primary), the colour of the flat buttons' text and of the filled buttons;</item>
+/// <item>the primary on a theme's background, lightened (on a dark background) or darkened (on a light one) in CIELAB lightness until it
+/// stands out from the background by 4:1: #3F51B5 stays on the light #F1F1F1 and becomes #7F86F2 on the dark #323232
+/// (MaterialDesign.Brush.Primary), the colour of the flat buttons' text and of the filled buttons; the secondary likewise: #03A9F4 becomes
+/// #007AC1 on the light background and stays on the dark (MaterialDesign.Brush.Secondary, the flat secondary buttons' text);</item>
 /// <item>the darker primary, 18 lower in lightness: #002984 (MaterialDesign.Brush.Primary.Dark, the main window's title bar);</item>
 /// <item>black or white on the primary, whichever stands out more (MaterialDesign.Brush.Primary.Foreground: white on #3F51B5, black on
 /// #7F86F2).</item>
@@ -19,20 +20,40 @@ public static class PrimaryPalette
 {
     /// <summary>The contrast the WPF interface asks of its primary against the theme's background.</summary>
     public const double DesiredContrast=4.0;
-    // Material Design's lightness step (ColorManipulation's Kn); the adjustment moves by a tenth of it at a time.
+    // How far past the desired contrast an adjusted colour may stand (Material Design's tolerance).
+    private const double ContrastTolerance=0.1;
+    // Material Design's lightness step (ColorManipulation's Kn).
     private const double LightnessStep=18;
 
-    /// <summary>The primary as it is shown on <paramref name="background"/>: unchanged where it stands out enough, else shifted in lightness until it does.</summary>
-    public static Color Adjusted(Color primary,Color background)
+    /// <summary>
+    /// A colour of the palette (the primary, the secondary) as it is shown on <paramref name="background"/>: unchanged where it stands out
+    /// enough, else shifted in lightness until it stands out by 4:1 to 4.1:1, as Material Design's EnsureContrastRatio searches: a whole
+    /// step of lightness away from the background, then half the last step back or on each time the contrast passes the range, every shift
+    /// taken from the colour as given. A plain search in tenths of a step found the same primaries (#7F86F2 on #323232) but #007BC2 for the
+    /// secondary #03A9F4 on #F1F1F1, which the WPF interface shows as #007AC1 (2026-12-08).
+    /// </summary>
+    public static Color Adjusted(Color colour,Color background)
     {
-        if(Contrast(primary,background)>DesiredContrast)return primary;
+        double ratio=Contrast(colour,background);
+        if(ratio>DesiredContrast)return colour;
         bool darken=Contrast(background,Colors.Black)>Contrast(background,Colors.White);
-        var lab=ToLab(primary);
-        var adjusted=primary;
-        for(int step=1;step<=100;step++)
+        var lab=ToLab(colour);
+        var adjusted=colour;
+        double offset=0;double? step=null;
+        for(int i=0;i<200&&(ratio<DesiredContrast||ratio>DesiredContrast+ContrastTolerance)&&adjusted!=Colors.White&&adjusted!=Colors.Black;i++)
         {
-            adjusted=FromLab(lab.L+(darken?-1:1)*LightnessStep*0.1*step,lab.A,lab.B,primary.A);
-            if(Contrast(adjusted,background)>=DesiredContrast)break;
+            // A positive step darkens, a negative one lightens; further from the background while the contrast is short of the range,
+            // back towards it (by half the last step) once it is past it.
+            if(ratio<DesiredContrast)
+            {
+                if(darken){if(step<0)step/=-2;else step??=1;}
+                else{if(step>0)step/=-2;else step??=-1;}
+            }
+            else if(darken){if(step>0)step/=-2;}
+            else if(step<0)step/=-2;
+            offset+=step!.Value;
+            adjusted=FromLab(lab.L-LightnessStep*offset,lab.A,lab.B,colour.A);
+            ratio=Contrast(adjusted,background);
         }
         return adjusted;
     }

@@ -93,6 +93,8 @@ public sealed partial class CadNotificationService : ICadNotificationService,IDi
             var working=new StackPanel{Orientation=Orientation.Horizontal,Margin=new(0,10,0,0)};
             working.Children.Add(new ProgressBar{IsIndeterminate=true,Width=60,VerticalAlignment=VerticalAlignment.Center,Foreground=accentBrush});
             cancel=new Button{Content=Strings.Cancel,Margin=new(10,0,0,0),Padding=new(10,2),Height=28};
+            // A flat button, as WPF's notification styles it (MaterialDesignFlatButton).
+            cancel.Classes.Add("Flat");
             AutomationProperties.SetAutomationId(cancel,"NotificationCancelImport");
             working.Children.Add(cancel);texts.Children.Add(working);
         }

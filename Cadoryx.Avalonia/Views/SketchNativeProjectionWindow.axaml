@@ -18,12 +18,12 @@
             <CheckBox Name="LinkProjectionInput" Content="{l:Tr {x:Static r:LangKeys.LinkNativeProjection}}" IsChecked="{Binding Linked}" Margin="0,0,0,10" />
             <CheckBox Name="ReplaceProjectionInput" Content="{l:Tr {x:Static r:LangKeys.ReplaceNativeProjection}}" IsChecked="{Binding ReplaceSelected}" IsEnabled="{Binding CanReplace}" Margin="0,0,0,10" />
             <TextBlock Name="CurveSummaryText" Text="{Binding CurveSummary}" TextWrapping="Wrap" Margin="0,4" />
-            <Button Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" HorizontalAlignment="Left" Margin="0,12,0,0" />
+            <Button Classes="Filled" Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" HorizontalAlignment="Left" Margin="0,12,0,0" />
         </StackPanel>
         <TextBlock Name="StatusText" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10" />
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Name="UseProjectionButton" Content="{l:Tr {x:Static r:LangKeys.UseEdgeProjection}}" Command="{Binding UseCommand}" Margin="0,0,8,0" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" />
+            <Button Classes="Filled" Name="UseProjectionButton" Content="{l:Tr {x:Static r:LangKeys.UseEdgeProjection}}" Command="{Binding UseCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" />
         </StackPanel>
     </Grid>
 </Window>

@@ -46,6 +46,9 @@ public sealed class PropertiesPanelTests
         PanelSession.Named<Expander>(relations,"RelationsExpander").IsExpanded=true;
         PanelSession.Named<Expander>(relations,"StepByStepExpander").IsExpanded=true;
         await PanelSession.Settle();
+        // The relations' actions are outlined as the WPF view's, the mate filled (2026-12-08: no longer by a style for every Button).
+        Shell.ButtonLooks.AssertWindowLooks(relations,new Dictionary<Shell.ButtonLook,int>{[Shell.ButtonLook.Filled]=1,[Shell.ButtonLook.Outlined]=5},
+            (PanelSession.Named<Button>(relations,"MateButton"),Shell.ButtonLook.Filled),(PanelSession.Named<Button>(relations,"FixButton"),Shell.ButtonLook.Outlined));
         var kind=Assert.IsType<LabeledChoice<Cadoryx.Db.History.TopologyKind>>(PanelSession.Named<ComboBox>(relations,"DatumKindInput").SelectedItem);
         Assert.Equal(session.Document.AssemblyConstraints.DatumPickKind,kind.Value);
         var relation=Assert.IsType<LabeledChoice<Cadoryx.Db.Assemblies.AssemblyConstraintKind>>(PanelSession.Named<ComboBox>(relations,"DatumRelationInput").SelectedItem);

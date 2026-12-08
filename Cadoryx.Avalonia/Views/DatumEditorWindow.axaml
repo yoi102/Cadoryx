@@ -34,7 +34,7 @@
                         </Grid>
                         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
-                                <Button Name="NewPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumNew}}" Command="{Binding NewPlaneCommand}" HorizontalAlignment="Left" />
+                                <Button Classes="Filled" Name="NewPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumNew}}" Command="{Binding NewPlaneCommand}" HorizontalAlignment="Left" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Part}}" Margin="0,8,0,3" />
                                 <ComboBox Name="PartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,3" />
@@ -55,21 +55,21 @@
                                 <ComboBox Name="AngularAxisPicker" ItemsSource="{Binding OptionalAxes}" SelectedItem="{Binding AngularAxis}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding IsAngle}"
                                           HorizontalAlignment="Stretch" />
                                 <WrapPanel Margin="0,10,0,12">
-                                    <Button Name="ApplyPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumApply}}" Command="{Binding ApplyPlaneCommand}" Margin="0,0,8,0" />
-                                    <Button Name="DeletePlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDelete}}" Command="{Binding DeletePlaneCommand}" />
+                                    <Button Classes="Filled" Name="ApplyPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumApply}}" Command="{Binding ApplyPlaneCommand}" Margin="0,0,8,0" />
+                                    <Button Classes="Filled" Name="DeletePlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDelete}}" Command="{Binding DeletePlaneCommand}" />
                                 </WrapPanel>
-                                <Button Name="DetachPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachPlaneCommand}" Margin="0,0,0,8" HorizontalAlignment="Left" />
+                                <Button Classes="Filled" Name="DetachPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachPlaneCommand}" Margin="0,0,0,8" HorizontalAlignment="Left" />
                                 <Separator />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch}}" Margin="0,10,0,3" />
                                 <ComboBox Name="SketchPicker" ItemsSource="{Binding Sketches}" SelectedItem="{Binding Sketch}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                                 <WrapPanel Margin="0,8,0,10">
-                                    <Button Name="BindSketchButton" Content="{l:Tr {x:Static r:LangKeys.DatumBindSketch}}" Command="{Binding BindSketchCommand}" Margin="0,0,8,4" />
-                                    <Button Name="DetachSketchButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetachSketch}}" Command="{Binding DetachSketchCommand}" Margin="0,0,0,4" />
+                                    <Button Classes="Filled" Name="BindSketchButton" Content="{l:Tr {x:Static r:LangKeys.DatumBindSketch}}" Command="{Binding BindSketchCommand}" Margin="0,0,8,4" />
+                                    <Button Classes="Filled" Name="DetachSketchButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetachSketch}}" Command="{Binding DetachSketchCommand}" Margin="0,0,0,4" />
                                 </WrapPanel>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumWorkPlaneOccurrence}}" Margin="0,0,0,3" />
                                 <ComboBox Name="OccurrencePicker" ItemsSource="{Binding Occurrences}" SelectedItem="{Binding Occurrence}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
-                                <Button Name="BindWorkPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumBindWorkPlane}}" Command="{Binding BindWorkPlaneCommand}" Margin="0,8,0,4" HorizontalAlignment="Left" />
-                                <Button Name="DetachWorkPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetachWorkPlane}}" Command="{Binding DetachWorkPlaneCommand}" Margin="0,4,0,6" HorizontalAlignment="Left" />
+                                <Button Classes="Filled" Name="BindWorkPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumBindWorkPlane}}" Command="{Binding BindWorkPlaneCommand}" Margin="0,8,0,4" HorizontalAlignment="Left" />
+                                <Button Classes="Filled" Name="DetachWorkPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetachWorkPlane}}" Command="{Binding DetachWorkPlaneCommand}" Margin="0,4,0,6" HorizontalAlignment="Left" />
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -101,13 +101,13 @@
                             <StackPanel Margin="0,0,6,0"><TextBlock Text="RY" /><NumericUpDown Name="PlaneFrameRyInput" Value="{Binding PlaneSourceFrame.Ry, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
                             <StackPanel Margin="0,0,6,0"><TextBlock Text="RZ" /><NumericUpDown Name="PlaneFrameRzInput" Value="{Binding PlaneSourceFrame.Rz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
                         </UniformGrid>
-                        <Button Name="UsePickedPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseFace}}" Command="{Binding UsePickedPlaneCommand}" Margin="0,8,0,4" />
-                        <Button Name="UseIndependentPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseIndependent}}" Command="{Binding UseIndependentPlaneCommand}" Margin="0,4,0,4" />
+                        <Button Classes="Filled" Name="UsePickedPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseFace}}" Command="{Binding UsePickedPlaneCommand}" Margin="0,8,0,4" />
+                        <Button Classes="Filled" Name="UseIndependentPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseIndependent}}" Command="{Binding UseIndependentPlaneCommand}" Margin="0,4,0,4" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumNormalAxisLabel}}" Margin="0,8,0,3" />
                         <ComboBox Name="NormalAxisPicker" ItemsSource="{Binding AxisReferences}" SelectedItem="{Binding NormalAxis}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,4" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumNormalPointLabel}}" Margin="0,4,0,3" />
                         <ComboBox Name="NormalPointPicker" ItemsSource="{Binding OptionalPoints}" SelectedItem="{Binding NormalPoint}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,4" />
-                        <Button Name="UseAxisNormalButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseAxisNormal}}" Command="{Binding UseAxisNormalCommand}" Margin="0,4,0,4" />
+                        <Button Classes="Filled" Name="UseAxisNormalButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseAxisNormal}}" Command="{Binding UseAxisNormalCommand}" Margin="0,4,0,4" />
                     </StackPanel>
                 </ScrollViewer>
                 <TextBlock Name="NativeEvidenceText" Grid.Row="2" Text="{Binding CurrentNativeEvidence}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding !IsPlaneConstruction}" />
@@ -117,10 +117,10 @@
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <!-- Not shown: says which command hands the form over before the preview is calculated by itself or by Enter (2026-12-06:
                  before, the Apply button of the plane, the axis or the point had to be clicked first, and the status asked for it). -->
-            <Button Name="ApplyPendingMarker" c:DialogKeys.BeforePreview="True" IsVisible="False" Command="{Binding ApplyPendingCommand}" />
-            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
-            <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+            <Button Classes="Filled" Name="ApplyPendingMarker" c:DialogKeys.BeforePreview="True" IsVisible="False" Command="{Binding ApplyPendingCommand}" />
+            <Button Classes="Filled" Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
         </StackPanel>
     </Grid>
 </Window>

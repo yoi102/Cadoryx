@@ -49,7 +49,7 @@
         </Grid>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <!-- 2026-12-06: a change applies at once to every section plane; one Close, where OK, Close and Apply were. -->
-            <Button Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" IsCancel="True" IsDefault="True" Click="CloseClicked" MinWidth="80"
+            <Button Classes="Filled" Name="CloseButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" IsCancel="True" IsDefault="True" Click="CloseClicked" MinWidth="80"
                     AutomationProperties.AutomationId="CloseButton" />
         </StackPanel>
     </StackPanel>

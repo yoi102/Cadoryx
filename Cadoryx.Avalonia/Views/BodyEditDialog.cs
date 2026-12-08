@@ -178,7 +178,8 @@ internal sealed class BodyEditForm : Window
         }
         OkButton=new Button{Content=Strings.Confirm,IsDefault=true,MinWidth=90,Margin=new(0,0,8,0),HorizontalContentAlignment=HorizontalAlignment.Center};
         CancelButton=new Button{Content=Strings.Cancel,IsCancel=true,MinWidth=90,HorizontalContentAlignment=HorizontalAlignment.Center};
-        OkButton.Classes.Add("accent");
+        // Filled as the WPF dialog's plain buttons are (Material Design's implicit button style); the confirmation is the main one.
+        OkButton.Classes.Add("accent");CancelButton.Classes.Add("Filled");
         AutomationProperties.SetAutomationId(OkButton,"BodyEditOk");AutomationProperties.SetAutomationId(CancelButton,"BodyEditCancel");
         var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new(16,0,16,16),Children={OkButton,CancelButton}};
         Title=kind switch

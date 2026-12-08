@@ -15,14 +15,9 @@
         <Style Selector="NumericUpDown">
             <Setter Property="FormatString" Value="0.######" />
         </Style>
-        <!-- 2026-12-02: the actions of a section are outlined and as wide as their text, one beside the other where they fit. -->
-        <Style Selector="Button">
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
+        <!-- 2026-12-02: the actions of a section are outlined (the class PanelSecondary, Themes/Panels.axaml, as the WPF view makes
+             PanelSecondaryButton the style of its buttons) and as wide as their text, one beside the other where they fit. -->
+        <Style Selector="Button.PanelSecondary">
             <Setter Property="Margin" Value="0,3,6,3" />
         </Style>
         <Style Selector="TextBlock.Caption">
@@ -68,7 +63,7 @@
                     <TextBlock Text="{Binding NewAssemblyNameLabel}" Classes="Caption" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Text="{Binding NewAssemblyName, Mode=TwoWay}" VerticalAlignment="Center" />
-                        <Button Name="CreateAssemblyButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding CreateAssemblyLabel}" Command="{Binding CreateAssemblyCommand}"
+                        <Button Classes="PanelSecondary" Name="CreateAssemblyButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding CreateAssemblyLabel}" Command="{Binding CreateAssemblyCommand}"
                                 IsEnabled="{Binding CanMove}" />
                     </Grid>
                     <TextBlock Text="{Binding DefinitionLabel}" Classes="Caption" />
@@ -78,11 +73,11 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <WrapPanel Margin="0,2,0,0">
-                        <Button Name="IndependentButton" Content="{Binding MakeIndependentLabel}" Command="{Binding MakeIndependentCommand}" IsEnabled="{Binding CanMakeIndependent}" />
-                        <Button Name="IndependentPartButton" Content="{Binding MakePartIndependentLabel}" Command="{Binding MakePartIndependentCommand}" IsEnabled="{Binding CanMakePartIndependent}" />
-                        <Button Name="InsertButton" Content="{Binding InsertLabel}" Command="{Binding InsertCommand}" IsEnabled="{Binding CanInsertChild}" />
-                        <Button Content="{Binding ReplaceLabel}" Command="{Binding ReplaceCommand}" IsEnabled="{Binding CanMove}" />
-                        <Button Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanMove}" />
+                        <Button Classes="PanelSecondary" Name="IndependentButton" Content="{Binding MakeIndependentLabel}" Command="{Binding MakeIndependentCommand}" IsEnabled="{Binding CanMakeIndependent}" />
+                        <Button Classes="PanelSecondary" Name="IndependentPartButton" Content="{Binding MakePartIndependentLabel}" Command="{Binding MakePartIndependentCommand}" IsEnabled="{Binding CanMakePartIndependent}" />
+                        <Button Classes="PanelSecondary" Name="InsertButton" Content="{Binding InsertLabel}" Command="{Binding InsertCommand}" IsEnabled="{Binding CanInsertChild}" />
+                        <Button Classes="PanelSecondary" Content="{Binding ReplaceLabel}" Command="{Binding ReplaceCommand}" IsEnabled="{Binding CanMove}" />
+                        <Button Classes="PanelSecondary" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" IsEnabled="{Binding CanMove}" />
                     </WrapPanel>
                     <TextBlock Text="{Binding DestinationLabel}" Classes="Caption" />
                     <Grid ColumnDefinitions="*,Auto">
@@ -91,7 +86,7 @@
                                 <DataTemplate x:DataType="vm:AssemblyParentChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Name="ReparentButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ReparentLabel}" Command="{Binding ReparentCommand}" IsEnabled="{Binding CanMove}" />
+                        <Button Classes="PanelSecondary" Name="ReparentButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ReparentLabel}" Command="{Binding ReparentCommand}" IsEnabled="{Binding CanMove}" />
                     </Grid>
                 </StackPanel>
             </Expander>
@@ -100,7 +95,7 @@
                     <TextBlock Text="{Binding ExternalSourceLabel}" Classes="Caption" />
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBox Name="ExternalSourceInput" Text="{Binding ExternalSourcePath, Mode=TwoWay}" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Margin="6,0,0,0" Content="{Binding ExternalBrowseLabel}" Command="{Binding BrowseExternalCommand}" />
+                        <Button Classes="PanelSecondary" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ExternalBrowseLabel}" Command="{Binding BrowseExternalCommand}" />
                     </Grid>
                     <Grid Margin="0,4,0,0" ColumnDefinitions="*,Auto">
                         <ComboBox ItemsSource="{Binding ExternalSourceParts}" SelectedItem="{Binding SelectedExternalPart}" HorizontalAlignment="Stretch" VerticalAlignment="Center">
@@ -108,23 +103,23 @@
                                 <DataTemplate x:DataType="vm:ExternalPartChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Name="InspectExternalButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ExternalInspectLabel}" Command="{Binding InspectExternalCommand}" />
+                        <Button Classes="PanelSecondary" Name="InspectExternalButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding ExternalInspectLabel}" Command="{Binding InspectExternalCommand}" />
                     </Grid>
-                    <Button Name="LinkExternalButton" HorizontalAlignment="Left" Content="{Binding ExternalLinkLabel}" Command="{Binding LinkExternalCommand}" IsEnabled="{Binding CanLinkExternal}" />
+                    <Button Classes="PanelSecondary" Name="LinkExternalButton" HorizontalAlignment="Left" Content="{Binding ExternalLinkLabel}" Command="{Binding LinkExternalCommand}" IsEnabled="{Binding CanLinkExternal}" />
                     <TextBlock Text="{Binding ExternalStatus}" Classes="PanelHint" />
                     <WrapPanel IsEnabled="{Binding HasExternalLink}">
-                        <Button Content="{Binding ExternalCheckLabel}" Command="{Binding CheckExternalCommand}" />
-                        <Button Name="RefreshExternalButton" Content="{Binding ExternalRefreshLabel}" Command="{Binding RefreshExternalCommand}" />
-                        <Button Content="{Binding ExternalDetachLabel}" Command="{Binding DetachExternalCommand}" />
-                        <Button Content="{Binding ExternalRelocateLabel}" Command="{Binding RelocateExternalCommand}" />
+                        <Button Classes="PanelSecondary" Content="{Binding ExternalCheckLabel}" Command="{Binding CheckExternalCommand}" />
+                        <Button Classes="PanelSecondary" Name="RefreshExternalButton" Content="{Binding ExternalRefreshLabel}" Command="{Binding RefreshExternalCommand}" />
+                        <Button Classes="PanelSecondary" Content="{Binding ExternalDetachLabel}" Command="{Binding DetachExternalCommand}" />
+                        <Button Classes="PanelSecondary" Content="{Binding ExternalRelocateLabel}" Command="{Binding RelocateExternalCommand}" />
                     </WrapPanel>
-                    <Button HorizontalAlignment="Left" Content="{Binding ExternalPreviewLabel}" Command="{Binding PreviewExternalCommand}" />
+                    <Button Classes="PanelSecondary" HorizontalAlignment="Left" Content="{Binding ExternalPreviewLabel}" Command="{Binding PreviewExternalCommand}" />
                     <ListBox ItemsSource="{Binding DependencyRows}" MaxHeight="110">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="sys:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <Button Name="PruneUnusedButton" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{Binding PruneUnusedLabel}" Command="{Binding PruneUnusedCommand}"
+                    <Button Classes="PanelSecondary" Name="PruneUnusedButton" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{Binding PruneUnusedLabel}" Command="{Binding PruneUnusedCommand}"
                             IsEnabled="{Binding CanPruneUnused}" />
                 </StackPanel>
             </Expander>

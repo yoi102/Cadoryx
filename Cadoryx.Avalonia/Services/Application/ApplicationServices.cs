@@ -110,14 +110,16 @@ internal sealed class ApplicationThemeService : IApplicationThemeService
         app.Resources["SystemAccentColorDark1"]=Shade(accent,-0.15);app.Resources["SystemAccentColorDark2"]=Shade(accent,-0.3);app.Resources["SystemAccentColorDark3"]=Shade(accent,-0.45);
         app.Resources["SystemAccentColorLight1"]=Shade(accent,0.15);app.Resources["SystemAccentColorLight2"]=Shade(accent,0.3);app.Resources["SystemAccentColorLight3"]=Shade(accent,0.45);
         app.Resources["CadoryxSecondaryBrush"]=new SolidColorBrush(Color.FromUInt32(secondaryColor));
-        ApplyPalette(app,accent);
+        ApplyPalette(app,accent,Color.FromUInt32(secondaryColor));
     }
     /// <summary>
-    /// The colours the WPF interface derives from its primary, for each theme (Themes/PrimaryPalette.cs): the primary as it stands on the
-    /// theme's background (the flat buttons' text, the filled buttons, the outlines: CadoryxPrimaryBrush and AccentFillColorDefaultBrush),
-    /// black or white on it, Fluent's accent buttons in them, and the darker primary of the main window's title bar.
+    /// The colours the WPF interface derives from its primary and secondary, for each theme (Themes/PrimaryPalette.cs): the primary as it
+    /// stands on the theme's background (the flat buttons' text, the filled buttons, the outlines: CadoryxPrimaryBrush and
+    /// AccentFillColorDefaultBrush), black or white on it, Fluent's accent buttons in them, a flat or outlined button on the pointer (its
+    /// text colour at 16 %, as Material Design's flat and outlined buttons shade), the darker primary of the main window's title bar, and the
+    /// secondary as it stands on the background (MaterialDesign.Brush.Secondary: a flat secondary button's text, CadoryxThemeSecondaryBrush).
     /// </summary>
-    internal static void ApplyPalette(Avalonia.Application app,Color accent)
+    internal static void ApplyPalette(Avalonia.Application app,Color accent,Color secondary)
     {
         foreach(var variant in new[]{ThemeVariant.Light,ThemeVariant.Dark})
         {
@@ -135,6 +137,10 @@ internal sealed class ApplicationThemeService : IApplicationThemeService
             theme["AccentButtonForegroundPointerOver"]=new SolidColorBrush(on);
             theme["AccentButtonForegroundPressed"]=new SolidColorBrush(on,0.8);
             theme["CadoryxTitleBarBrush"]=new SolidColorBrush(Themes.PrimaryPalette.Darker(accent));
+            theme["CadoryxPrimaryHoverBrush"]=new SolidColorBrush(primary,0.16);
+            var shownSecondary=Themes.PrimaryPalette.Adjusted(secondary,ground);
+            theme["CadoryxThemeSecondaryBrush"]=new SolidColorBrush(shownSecondary);
+            theme["CadoryxThemeSecondaryHoverBrush"]=new SolidColorBrush(shownSecondary,0.16);
         }
     }
     private static Color Shade(Color color,double amount)

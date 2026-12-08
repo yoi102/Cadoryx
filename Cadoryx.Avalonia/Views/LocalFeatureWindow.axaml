@@ -63,23 +63,23 @@
                 </ItemsControl>
             </ScrollViewer>
             <WrapPanel>
-                <Button x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0" />
-                <Button x:Name="ReselectButton" Content="{l:Tr {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}" IsVisible="{Binding !IsEditing}" />
+                <Button Classes="Filled" x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0" />
+                <Button Classes="Filled" x:Name="ReselectButton" Content="{l:Tr {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}" IsVisible="{Binding !IsEditing}" />
             </WrapPanel>
             <StackPanel IsVisible="{Binding !IsEditing}">
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SavedReferences}}" TextWrapping="Wrap" Margin="0,18,0,4" />
                 <ListBox x:Name="ReferenceList" ItemsSource="{Binding References}" SelectedItem="{Binding SelectedReference}" DisplayMemberBinding="{Binding Label}" Height="110" IsEnabled="{Binding CanEdit}" />
                 <WrapPanel Margin="0,8,0,0">
-                    <Button Content="{l:Tr {x:Static r:LangKeys.InspectReference}}" Command="{Binding InspectReferenceCommand}" Margin="0,0,6,6" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.SaveReference}}" Command="{Binding SaveReferenceCommand}" Margin="0,0,0,6" />
+                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.InspectReference}}" Command="{Binding InspectReferenceCommand}" Margin="0,0,6,6" />
+                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.SaveReference}}" Command="{Binding SaveReferenceCommand}" Margin="0,0,0,6" />
                 </WrapPanel>
             </StackPanel>
         </StackPanel>
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MinHeight="32" />
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,10,0" />
-            <Button x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,10,0" />
-            <Button x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+            <Button Classes="Filled" x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,10,0" />
+            <Button Classes="Filled" x:Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,10,0" />
+            <Button Classes="Filled" x:Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
         </StackPanel>
     </Grid>
 </Window>

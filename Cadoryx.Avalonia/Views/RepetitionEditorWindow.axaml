@@ -71,8 +71,8 @@
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.RepetitionFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10" ToolTip.Tip="{Binding PickHint}">
                     <TextBlock Text="{Binding PickLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <Button Name="PickEdgeButton" Content="{l:Tr {x:Static r:LangKeys.PickEdge}}" Command="{Binding PickReferenceCommand}" CommandParameter="Edge" Margin="0,0,8,0" />
-                    <Button Name="PickFaceButton" Content="{l:Tr {x:Static r:LangKeys.PickFace}}" Command="{Binding PickReferenceCommand}" CommandParameter="Face" />
+                    <Button Classes="Filled" Name="PickEdgeButton" Content="{l:Tr {x:Static r:LangKeys.PickEdge}}" Command="{Binding PickReferenceCommand}" CommandParameter="Edge" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="PickFaceButton" Content="{l:Tr {x:Static r:LangKeys.PickFace}}" Command="{Binding PickReferenceCommand}" CommandParameter="Face" />
                 </StackPanel>
                 <UniformGrid Columns="3" IsVisible="{Binding CanSetFrame}">
                     <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="OriginXInput" Value="{Binding OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
@@ -86,9 +86,9 @@
         </ScrollViewer>
         <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" />
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
-            <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+            <Button Classes="Filled" Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
         </StackPanel>
     </Grid>
 </Window>

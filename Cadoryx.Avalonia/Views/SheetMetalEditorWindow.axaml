@@ -32,10 +32,10 @@
                     </DataGrid.Columns>
                 </DataGrid>
                 <WrapPanel Margin="0,0,0,4">
-                    <Button x:Name="AddOutlinePointButton" Content="{l:Tr {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddOutlinePointCommand}" Margin="0,0,8,4" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemoveOutlinePointCommand}" Margin="0,0,8,4" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveOutlinePointUpCommand}" Margin="0,0,8,4" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveOutlinePointDownCommand}" Margin="0,0,0,4" />
+                    <Button Classes="Filled" x:Name="AddOutlinePointButton" Content="{l:Tr {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddOutlinePointCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemoveOutlinePointCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveOutlinePointUpCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveOutlinePointDownCommand}" Margin="0,0,0,4" />
                 </WrapPanel>
                 <Expander Header="{l:Tr {x:Static r:LangKeys.EditAsText}}" Margin="0,0,0,8">
                     <StackPanel Margin="8">

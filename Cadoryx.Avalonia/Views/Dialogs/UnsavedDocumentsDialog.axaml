@@ -39,9 +39,9 @@
         <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,20,0,0">
             <Button Content="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsSaveSelected}}" IsDefault="True" Classes="accent"
                     AutomationProperties.AutomationId="UnsavedDocumentsSaveSelected" Click="SaveSelectedClicked" Margin="0,0,8,8" />
-            <Button Content="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsDiscardAll}}" AutomationProperties.AutomationId="UnsavedDocumentsDiscardAll"
+            <Button Classes="FlatSecondary" Content="{l:Tr {x:Static r:LangKeys.UnsavedDocumentsDiscardAll}}" AutomationProperties.AutomationId="UnsavedDocumentsDiscardAll"
                     Click="DiscardAllClicked" Margin="0,0,8,8" />
-            <Button Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" AutomationProperties.AutomationId="UnsavedDocumentsCancel"
+            <Button Classes="FlatSecondary" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" AutomationProperties.AutomationId="UnsavedDocumentsCancel"
                     Click="CancelClicked" Margin="0,0,0,8" />
         </WrapPanel>
     </Grid>

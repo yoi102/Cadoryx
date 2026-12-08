@@ -10,15 +10,14 @@
              x:Class="Cadoryx.Ava.Views.AssemblyConstraintsView"
              x:DataType="vm:AssemblyConstraintsViewModel">
     <UserControl.Styles>
-        <!-- 2026-12-02: the many actions of this section are outlined and as wide as their text, side by side where they fit; a long label still
-             wraps instead of being cut. -->
-        <Style Selector="Button">
+        <!-- 2026-12-02: the many actions of this section are outlined (the class PanelSecondary, Themes/Panels.axaml, as the WPF view makes
+             PanelSecondaryButton the style of its buttons) and as wide as their text, side by side where they fit; a long label still wraps
+             instead of being cut. Before 2026-12-08 this was a style for every Button, also those inside other controls' templates. -->
+        <Style Selector="Button.PanelSecondary, Button.accent">
+            <Setter Property="Height" Value="NaN" />
             <Setter Property="MinHeight" Value="30" />
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Margin" Value="0,3,6,3" />
             <Setter Property="ContentTemplate">
                 <DataTemplate x:DataType="sys:String">
@@ -45,7 +44,7 @@
                  clicked, added, and the assembly solved at once. -->
             <Button Name="MateButton" Classes="accent" HorizontalAlignment="Left" Content="{Binding MateLabel}" ToolTip.Tip="{Binding MateHint}"
                     Command="{Binding StartMateCommand}" AutomationProperties.AutomationId="AssemblyMate" />
-            <Button Name="FixButton" HorizontalAlignment="Left" Content="{Binding FixLabel}" Command="{Binding AddFixedCommand}" IsEnabled="{Binding CanCreate}" />
+            <Button Classes="PanelSecondary" Name="FixButton" HorizontalAlignment="Left" Content="{Binding FixLabel}" Command="{Binding AddFixedCommand}" IsEnabled="{Binding CanCreate}" />
             <Expander Header="{l:Tr {x:Static r:LangKeys.AssemblyManualCoordinates}}" Margin="0,4,0,0">
                 <StackPanel Margin="0,2,0,4">
                     <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding ReferenceLabel}">
@@ -69,11 +68,11 @@
                             <NumericUpDown Margin="3,0,0,0" Value="{Binding SecondaryZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                         </UniformGrid>
                     </HeaderedContentControl>
-                    <Button Name="CoincidentButton" HorizontalAlignment="Left" Content="{Binding CoincidentLabel}" Command="{Binding AddCoincidentCommand}" IsEnabled="{Binding CanCreate}" />
+                    <Button Classes="PanelSecondary" Name="CoincidentButton" HorizontalAlignment="Left" Content="{Binding CoincidentLabel}" Command="{Binding AddCoincidentCommand}" IsEnabled="{Binding CanCreate}" />
                     <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding DistanceLabel}">
                         <Grid ColumnDefinitions="*,Auto">
                             <NumericUpDown Name="DistanceInput" Minimum="0" ShowButtonSpinner="True" Value="{Binding DistanceMm, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
-                            <Button Name="AddDistanceButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding AddDistanceLabel}" Command="{Binding AddDistanceCommand}" IsEnabled="{Binding CanCreate}" />
+                            <Button Classes="PanelSecondary" Name="AddDistanceButton" Grid.Column="1" Margin="6,0,0,0" Content="{Binding AddDistanceLabel}" Command="{Binding AddDistanceCommand}" IsEnabled="{Binding CanCreate}" />
                         </Grid>
                     </HeaderedContentControl>
                     <HeaderedContentControl Theme="{StaticResource PanelFieldStacked}" Header="{Binding PrimaryAxisLabel}">
@@ -91,15 +90,15 @@
                         </UniformGrid>
                     </HeaderedContentControl>
                     <WrapPanel IsEnabled="{Binding CanCreate}">
-                        <Button Name="ParallelButton" Content="{Binding ParallelLabel}" Command="{Binding AddParallelCommand}" />
-                        <Button Name="CoaxialButton" Content="{Binding CoaxialLabel}" Command="{Binding AddCoaxialCommand}" />
+                        <Button Classes="PanelSecondary" Name="ParallelButton" Content="{Binding ParallelLabel}" Command="{Binding AddParallelCommand}" />
+                        <Button Classes="PanelSecondary" Name="CoaxialButton" Content="{Binding CoaxialLabel}" Command="{Binding AddCoaxialCommand}" />
                     </WrapPanel>
                     <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding AngleLabel}">
                         <NumericUpDown Name="AngleRelationInput" Minimum="0" Maximum="180" ShowButtonSpinner="True" Value="{Binding AngleDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                     </HeaderedContentControl>
                     <WrapPanel IsEnabled="{Binding CanCreate}">
-                        <Button Name="AngleRelationButton" Content="{Binding AddAngleLabel}" Command="{Binding AddAngleCommand}" />
-                        <Button Name="PlaneRelationButton" Content="{Binding AddPlaneLabel}" Command="{Binding AddPlaneCommand}" />
+                        <Button Classes="PanelSecondary" Name="AngleRelationButton" Content="{Binding AddAngleLabel}" Command="{Binding AddAngleCommand}" />
+                        <Button Classes="PanelSecondary" Name="PlaneRelationButton" Content="{Binding AddPlaneLabel}" Command="{Binding AddPlaneCommand}" />
                     </WrapPanel>
                 </StackPanel>
             </Expander>
@@ -110,37 +109,37 @@
             </ListBox>
             <TextBlock Text="{Binding SelectedConstraint.Explanation, FallbackValue=''}" Classes="PanelHint" />
             <WrapPanel IsEnabled="{Binding CanEditSelected}">
-                <Button Name="AdjustButton" Content="{Binding AdjustLabel}" Command="{Binding AdjustCommand}" />
-                <Button Content="{Binding ApplyDistanceLabel}" Command="{Binding ApplyDistanceCommand}" />
-                <Button Content="{Binding ApplyAngleLabel}" Command="{Binding ApplyAngleCommand}" />
-                <Button Content="{Binding RetargetLabel}" Command="{Binding RetargetCommand}" />
-                <Button Name="ToggleButton" Content="{Binding ToggleLabel}" Command="{Binding ToggleCommand}" />
-                <Button Name="RemoveButton" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" />
+                <Button Classes="PanelSecondary" Name="AdjustButton" Content="{Binding AdjustLabel}" Command="{Binding AdjustCommand}" />
+                <Button Classes="PanelSecondary" Content="{Binding ApplyDistanceLabel}" Command="{Binding ApplyDistanceCommand}" />
+                <Button Classes="PanelSecondary" Content="{Binding ApplyAngleLabel}" Command="{Binding ApplyAngleCommand}" />
+                <Button Classes="PanelSecondary" Content="{Binding RetargetLabel}" Command="{Binding RetargetCommand}" />
+                <Button Classes="PanelSecondary" Name="ToggleButton" Content="{Binding ToggleLabel}" Command="{Binding ToggleCommand}" />
+                <Button Classes="PanelSecondary" Name="RemoveButton" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}" />
             </WrapPanel>
             <!-- Solving is done at once, and Undo takes it back (2026-12-06). Preview, confirm and cancel stay here, not shown: the diagnostics
                  runners run them as the keys would. -->
             <WrapPanel Margin="0,4,0,0">
-                <Button Name="SolveButton" Content="{Binding SolveAllLabel}" Command="{Binding SolveAllCommand}" AutomationProperties.AutomationId="AssemblySolve" />
-                <Button Name="PreviewSolveButton" IsVisible="False" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}" />
-                <Button Name="ConfirmSolveButton" IsVisible="False" Content="{Binding ConfirmSolveLabel}" Command="{Binding ConfirmSolveCommand}" IsEnabled="{Binding HasSolvePreview}" />
-                <Button Name="CancelSolveButton" IsVisible="False" Content="{Binding CancelSolveLabel}" Command="{Binding CancelSolvePreviewCommand}" />
+                <Button Classes="PanelSecondary" Name="SolveButton" Content="{Binding SolveAllLabel}" Command="{Binding SolveAllCommand}" AutomationProperties.AutomationId="AssemblySolve" />
+                <Button Classes="PanelSecondary" Name="PreviewSolveButton" IsVisible="False" Content="{Binding PreviewSolveLabel}" Command="{Binding PreviewSolveCommand}" />
+                <Button Classes="PanelSecondary" Name="ConfirmSolveButton" IsVisible="False" Content="{Binding ConfirmSolveLabel}" Command="{Binding ConfirmSolveCommand}" IsEnabled="{Binding HasSolvePreview}" />
+                <Button Classes="PanelSecondary" Name="CancelSolveButton" IsVisible="False" Content="{Binding CancelSolveLabel}" Command="{Binding CancelSolvePreviewCommand}" />
             </WrapPanel>
             <TextBlock Text="{Binding SolvePreviewSummary}" Classes="PanelHint" />
             <Expander Name="StepByStepExpander" Header="{Binding MoreRelationsLabel}" IsExpanded="False" Margin="0,4,0,0">
                 <StackPanel Margin="0,2,0,4">
                     <ComboBox Name="DatumKindInput" ItemsSource="{Binding DatumKindChoices}" SelectedValue="{Binding DatumPickKind}" HorizontalAlignment="Stretch" Margin="0,0,0,2" />
-                    <Button Name="PickReferenceDatumButton" HorizontalAlignment="Left" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}" />
+                    <Button Classes="PanelSecondary" Name="PickReferenceDatumButton" HorizontalAlignment="Left" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}" />
                     <TextBlock Text="{Binding ReferenceDatumLabel}" Classes="PanelHint" />
-                    <Button Name="PickMovingDatumButton" HorizontalAlignment="Left" Content="{Binding PickMovingDatumLabel}" Command="{Binding PickMovingDatumCommand}" />
+                    <Button Classes="PanelSecondary" Name="PickMovingDatumButton" HorizontalAlignment="Left" Content="{Binding PickMovingDatumLabel}" Command="{Binding PickMovingDatumCommand}" />
                     <TextBlock Text="{Binding MovingDatumLabel}" Classes="PanelHint" />
                     <Grid ColumnDefinitions="*,Auto">
                         <ComboBox Name="DatumRelationInput" ItemsSource="{Binding DatumRelationChoices}" SelectedValue="{Binding DatumRelationKind}" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-                        <Button Name="AddDatumRelationButton" Grid.Column="1" Margin="6,3,0,3" Content="{Binding AddDatumRelationLabel}" Command="{Binding AddDatumRelationCommand}" />
+                        <Button Classes="PanelSecondary" Name="AddDatumRelationButton" Grid.Column="1" Margin="6,3,0,3" Content="{Binding AddDatumRelationLabel}" Command="{Binding AddDatumRelationCommand}" />
                     </Grid>
                     <WrapPanel IsEnabled="{Binding CanEditSelected}">
-                        <Button Content="{Binding ReselectDatumRelationLabel}" Command="{Binding ReselectDatumRelationCommand}" />
-                        <Button Name="ApplyAnchorsButton" Content="{Binding ApplyAnchorsLabel}" Command="{Binding ApplyAnchorsCommand}" />
-                        <Button Name="ApplyAxesButton" Content="{Binding ApplyAxesLabel}" Command="{Binding ApplyAxesCommand}" />
+                        <Button Classes="PanelSecondary" Content="{Binding ReselectDatumRelationLabel}" Command="{Binding ReselectDatumRelationCommand}" />
+                        <Button Classes="PanelSecondary" Name="ApplyAnchorsButton" Content="{Binding ApplyAnchorsLabel}" Command="{Binding ApplyAnchorsCommand}" />
+                        <Button Classes="PanelSecondary" Name="ApplyAxesButton" Content="{Binding ApplyAxesLabel}" Command="{Binding ApplyAxesCommand}" />
                     </WrapPanel>
                 </StackPanel>
             </Expander>

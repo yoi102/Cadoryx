@@ -19,7 +19,7 @@
         </DataGrid>
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
-                <Button Name="NewPointButton" Content="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewPointCommand}" HorizontalAlignment="Left" />
+                <Button Classes="Filled" Name="NewPointButton" Content="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewPointCommand}" HorizontalAlignment="Left" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Part}}" Margin="0,8,0,3" />
                 <ComboBox Name="PointPartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,3" />
@@ -43,10 +43,10 @@
                     <NumericUpDown Name="PointZInput" Value="{Binding PointZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
                 </UniformGrid>
                 <WrapPanel Margin="0,8,0,8">
-                    <Button Name="ApplyPointButton" Content="{l:Tr {x:Static r:LangKeys.DatumApplyRecipe}}" Command="{Binding ApplyPointCommand}" Margin="0,0,8,0" />
-                    <Button Name="DeletePointButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeletePointCommand}" />
+                    <Button Classes="Filled" Name="ApplyPointButton" Content="{l:Tr {x:Static r:LangKeys.DatumApplyRecipe}}" Command="{Binding ApplyPointCommand}" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="DeletePointButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeletePointCommand}" />
                 </WrapPanel>
-                <Button Name="DetachPointButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachPointCommand}" />
+                <Button Classes="Filled" Name="DetachPointButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachPointCommand}" />
             </StackPanel>
         </ScrollViewer>
     </Grid>

@@ -34,7 +34,7 @@
                                 <Slider Minimum="{Binding SectionMinimum}" Maximum="{Binding SectionMaximum}" Value="{Binding SectionOffsetMm, Mode=TwoWay}"
                                         AutomationProperties.AutomationId="ViewportSectionOffset" VerticalAlignment="Center" MinWidth="120" Margin="0,0,12,0" />
                             </DockPanel>
-                            <Button Content="{l:Tr {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                            <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
                         </StackPanel>
                         <StackPanel IsVisible="{Binding IsViewportMeasurement}">
                             <TextBlock Text="{Binding MeasurementStatus}" TextWrapping="Wrap" />
@@ -52,7 +52,7 @@
                             </ScrollViewer>
                         </StackPanel>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding EndViewportReviewCommand}" VerticalAlignment="Top"
+                    <Button Classes="Filled" Grid.Column="1" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding EndViewportReviewCommand}" VerticalAlignment="Top"
                             AutomationProperties.AutomationId="ViewportReviewDone" />
                 </Grid>
             </Panel>

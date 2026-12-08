@@ -89,6 +89,12 @@ public sealed class SketchEditorWindowTests
             Assert.Equal((decimal)editor.GridStep,window.GridStepInput.Value);Assert.Equal(editor.ConstraintKinds.Count,window.ConstraintKindPicker.ItemCount);
             Assert.True(window.PreviewButton.IsVisible&&window.ConfirmButton.IsVisible&&window.CancelButton.IsVisible);
             Assert.False(window.ConfirmButton.IsEffectivelyEnabled);
+            // Its buttons have the WPF editor's looks (2026-12-08; they were Fluent's grey ones): filled, Confirm at 38 % until there is a preview.
+            Cadoryx.Tests.Ava.Shell.ButtonLooks.AssertWindowLooks(window,new Dictionary<Cadoryx.Tests.Ava.Shell.ButtonLook,int>{[Cadoryx.Tests.Ava.Shell.ButtonLook.Filled]=7},
+                (window.FitButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),(window.ImportDxfButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),
+                (window.UndoButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),(window.RedoButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),
+                (window.PreviewButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),(window.ConfirmButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),
+                (window.CancelButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled));
         }
     }
 

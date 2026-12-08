@@ -39,10 +39,10 @@
         </Grid>
         <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" ToolTip.Tip="{Binding Details}" TextWrapping="Wrap" Margin="0,12" />
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="0,0,8,0" />
-            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
-            <Button Name="ApplyButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyCommand}" Margin="0,0,8,0" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+            <Button Classes="Filled" Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="ApplyButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
         </StackPanel>
     </Grid>
 </Window>

@@ -10,8 +10,8 @@
         <StackPanel Margin="0,0,16,0">
             <TextBlock Text="{Binding Labels.Saved}" Margin="0,0,0,8" />
             <ListBox x:Name="QueryList" ItemsSource="{Binding Queries}" SelectedItem="{Binding SelectedQuery}" DisplayMemberBinding="{Binding Name}" MinHeight="250" />
-            <Button x:Name="NewQueryButton" Content="{Binding Labels.New}" Command="{Binding NewQueryCommand}" Margin="0,10,0,0" />
-            <Button x:Name="DeleteQueryButton" Content="{Binding Labels.Delete}" Command="{Binding DeleteCommand}" Margin="0,10,0,0" />
+            <Button Classes="Filled" x:Name="NewQueryButton" Content="{Binding Labels.New}" Command="{Binding NewQueryCommand}" Margin="0,10,0,0" />
+            <Button Classes="Filled" x:Name="DeleteQueryButton" Content="{Binding Labels.Delete}" Command="{Binding DeleteCommand}" Margin="0,10,0,0" />
         </StackPanel>
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,0">
@@ -20,23 +20,23 @@
                 <TextBlock Text="{Binding Labels.Source}" />
                 <TextBlock Text="{Binding DraftSourceLabel}" Margin="0,4,0,5" TextWrapping="Wrap" />
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{Binding Labels.Reselect}" Command="{Binding ReselectSourceCommand}" Margin="8,0,0,0" />
+                    <Button Classes="Filled" DockPanel.Dock="Right" Content="{Binding Labels.Reselect}" Command="{Binding ReselectSourceCommand}" Margin="8,0,0,0" />
                     <ComboBox x:Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                 </DockPanel>
                 <TextBlock Text="{Binding Labels.Target}" Margin="0,14,0,0" />
                 <TextBlock Text="{Binding DraftTargetLabel}" Margin="0,4,0,5" TextWrapping="Wrap" />
                 <ComboBox x:Name="TargetPicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                 <WrapPanel Margin="0,14,0,10">
-                    <Button x:Name="SaveQueryButton" Content="{Binding Labels.Save}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
-                    <Button x:Name="AnalyzeButton" Content="{Binding Labels.Analyze}" Command="{Binding AnalyzeCommand}" />
+                    <Button Classes="Filled" x:Name="SaveQueryButton" Content="{Binding Labels.Save}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+                    <Button Classes="Filled" x:Name="AnalyzeButton" Content="{Binding Labels.Analyze}" Command="{Binding AnalyzeCommand}" />
                 </WrapPanel>
                 <TextBlock x:Name="ResultSummaryText" Text="{Binding ResultSummary}" TextWrapping="Wrap" MinHeight="48" />
                 <TextBlock Text="{Binding Labels.Radius}" Margin="0,8,0,4" />
                 <TextBox x:Name="RadiusInput" Text="{Binding Radius}" Width="100" HorizontalAlignment="Left" />
-                <Button x:Name="CreateFilletButton" Content="{Binding Labels.CreateFillet}" Command="{Binding CreateFilletCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                <Button Classes="Filled" x:Name="CreateFilletButton" Content="{Binding Labels.CreateFillet}" Command="{Binding CreateFilletCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                 <TextBlock Text="{Binding Labels.StaleConsumer}" Margin="0,10,0,4" />
                 <ComboBox x:Name="StaleConsumerPicker" ItemsSource="{Binding StaleConsumers}" SelectedItem="{Binding SelectedStaleConsumer}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
-                <Button x:Name="RebindButton" Content="{Binding Labels.Rebind}" Command="{Binding RebindFilletCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                <Button Classes="Filled" x:Name="RebindButton" Content="{Binding Labels.Rebind}" Command="{Binding RebindFilletCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                 <TextBlock Text="{Binding Labels.Steps}" Margin="0,10,0,4" />
                 <ListBox x:Name="StepList" ItemsSource="{Binding Steps}" Height="120">
                     <ListBox.ItemTemplate>

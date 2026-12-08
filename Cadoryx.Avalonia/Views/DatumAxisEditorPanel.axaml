@@ -19,7 +19,7 @@
         </DataGrid>
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
-                <Button Name="NewAxisButton" Content="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewAxisCommand}" HorizontalAlignment="Left" />
+                <Button Classes="Filled" Name="NewAxisButton" Content="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewAxisCommand}" HorizontalAlignment="Left" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Part}}" Margin="0,8,0,3" />
                 <ComboBox Name="AxisPartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,3" />
@@ -50,10 +50,10 @@
                 <NumericUpDown Name="AxisOffsetInput" Value="{Binding AxisOffset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" />
                 <CheckBox Name="AxisReverseInput" Content="{l:Tr {x:Static r:LangKeys.DatumReverse}}" IsChecked="{Binding AxisReverse}" Margin="0,8,0,4" />
                 <WrapPanel Margin="0,8,0,8">
-                    <Button Name="ApplyAxisButton" Content="{l:Tr {x:Static r:LangKeys.DatumApplyRecipe}}" Command="{Binding ApplyAxisCommand}" Margin="0,0,8,0" />
-                    <Button Name="DeleteAxisButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteAxisCommand}" />
+                    <Button Classes="Filled" Name="ApplyAxisButton" Content="{l:Tr {x:Static r:LangKeys.DatumApplyRecipe}}" Command="{Binding ApplyAxisCommand}" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="DeleteAxisButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteAxisCommand}" />
                 </WrapPanel>
-                <Button Name="DetachAxisButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachAxisCommand}" />
+                <Button Classes="Filled" Name="DetachAxisButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding DetachAxisCommand}" />
             </StackPanel>
         </ScrollViewer>
     </Grid>

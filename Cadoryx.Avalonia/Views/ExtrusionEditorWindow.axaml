@@ -17,9 +17,9 @@
         <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,10" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Margin="0,0,8,0" />
-                <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Margin="0,0,8,0" />
-                <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" MinWidth="100" />
+                <Button Classes="Filled" Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" MinWidth="100" Margin="0,0,8,0" />
+                <Button Classes="Filled" Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" MinWidth="100" Margin="0,0,8,0" />
+                <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" MinWidth="100" />
             </StackPanel>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -113,12 +113,12 @@
                 </StackPanel>
                 <StackPanel Name="FaceLimitFields" IsVisible="{Binding Termination, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=PlanarFace}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFaceHint}}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                    <Button Name="LoadFacesButton" Content="{l:Tr {x:Static r:LangKeys.ExtrusionLoadFaces}}" Command="{Binding LoadFacesCommand}" HorizontalAlignment="Left" />
+                    <Button Classes="Filled" Name="LoadFacesButton" Content="{l:Tr {x:Static r:LangKeys.ExtrusionLoadFaces}}" Command="{Binding LoadFacesCommand}" HorizontalAlignment="Left" />
                     <ComboBox Name="FacePicker" ItemsSource="{Binding Faces}" SelectedItem="{Binding SelectedFace}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,6,0,12" />
                 </StackPanel>
                 <StackPanel Name="SurfaceLimitFields" IsVisible="{Binding Termination, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=FiniteSurface}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurfaceHint}}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                    <Button Name="LoadSurfacesButton" Content="{l:Tr {x:Static r:LangKeys.ExtrusionLoadFaces}}" Command="{Binding LoadFacesCommand}" HorizontalAlignment="Left" />
+                    <Button Classes="Filled" Name="LoadSurfacesButton" Content="{l:Tr {x:Static r:LangKeys.ExtrusionLoadFaces}}" Command="{Binding LoadFacesCommand}" HorizontalAlignment="Left" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurfaceSupport}}" Margin="0,8,0,4" />
                     <ComboBox Name="SupportPicker" IsEnabled="{Binding CanChooseSupport}" ItemsSource="{Binding Supports}" SelectedItem="{Binding SelectedSupport}" DisplayMemberBinding="{Binding Label}"
                               HorizontalAlignment="Stretch" Margin="0,0,0,12" />

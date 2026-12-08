@@ -67,8 +67,8 @@
         <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTexture}}" />
         <TextBlock Name="TextureSummaryText" Text="{Binding MaterialAppearance.TextureSummary}" Margin="0,4,0,6" />
         <UniformGrid Columns="2" Margin="0,0,0,12">
-            <Button Name="ImportTextureButton" Content="{l:Tr {x:Static r:LangKeys.MaterialImportTexture}}" Command="{Binding ImportMaterialTextureCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
-            <Button Name="ClearTextureButton" Content="{l:Tr {x:Static r:LangKeys.MaterialClearTexture}}" Command="{Binding ClearMaterialTextureCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
+            <Button Classes="Filled" Name="ImportTextureButton" Content="{l:Tr {x:Static r:LangKeys.MaterialImportTexture}}" Command="{Binding ImportMaterialTextureCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch" />
+            <Button Classes="Filled" Name="ClearTextureButton" Content="{l:Tr {x:Static r:LangKeys.MaterialClearTexture}}" Command="{Binding ClearMaterialTextureCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch" />
         </UniformGrid>
         <Expander Header="{l:Tr {x:Static r:LangKeys.MaterialTextureMapping}}" DataContext="{Binding MaterialAppearance}" x:DataType="vm:MaterialAppearanceEditorViewModel"
                   IsEnabled="{Binding Enabled}" Margin="0,0,0,12" HorizontalAlignment="Stretch">

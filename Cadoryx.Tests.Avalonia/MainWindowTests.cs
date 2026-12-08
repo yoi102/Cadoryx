@@ -136,6 +136,8 @@ public sealed class MainWindowTests
                 {
                     var question=await Question();
                     Assert.False(closing.IsCompleted);
+                    // Save is the filled main button, Discard all and Cancel flat in the secondary colour, as in the WPF dialog (2026-12-08).
+                    Shell.ButtonLooks.AssertWindowLooks(question,new Dictionary<Shell.ButtonLook,int>{[Shell.ButtonLook.Filled]=1,[Shell.ButtonLook.FlatSecondary]=2});
                     question.GetLogicalDescendants().OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)==button)
                         .RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
                     for(int i=0;i<200&&!closing.IsCompleted;i++){Dispatcher.UIThread.RunJobs();await Task.Delay(10);}

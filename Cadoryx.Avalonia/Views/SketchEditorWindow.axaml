@@ -94,14 +94,14 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.OffsetJoinLabel}}" VerticalAlignment="Center" Margin="0,0,6,0" />
                     <ComboBox Name="OffsetJoinPicker" Width="100" ItemsSource="{Binding OffsetJoins}" DisplayMemberBinding="{Binding Label}"
                               SelectedValueBinding="{Binding Key}" SelectedValue="{Binding OffsetJoin}" />
-                    <Button Name="SetCornerJoinButton" Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinSet}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchCornerJoinHint}}"
+                    <Button Classes="Filled" Name="SetCornerJoinButton" Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinSet}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchCornerJoinHint}}"
                             Command="{Binding SetCornerJoinCommand}" Margin="6,0,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="6,0,0,0" IsVisible="{Binding HasCornerJoins}">
                         <ComboBox Name="CornerJoinList" Width="150" ItemsSource="{Binding CornerJoins}" DisplayMemberBinding="{Binding Label}" SelectedIndex="0" />
-                        <Button Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinClear}}" Command="{Binding ClearCornerJoinsCommand}" Margin="6,0,0,0" />
+                        <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinClear}}" Command="{Binding ClearCornerJoinsCommand}" Margin="6,0,0,0" />
                     </StackPanel>
                 </StackPanel>
-                <Button Name="ApplyRegionOffsetButton" Content="{l:Tr {x:Static r:LangKeys.ApplyRegionOffset}}" Command="{Binding ApplyRegionOffsetCommand}" Margin="6,0,0,0"
+                <Button Classes="Filled" Name="ApplyRegionOffsetButton" Content="{l:Tr {x:Static r:LangKeys.ApplyRegionOffset}}" Command="{Binding ApplyRegionOffsetCommand}" Margin="6,0,0,0"
                         IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=OffsetRegions}" />
             </StackPanel>
             <CheckBox Content="{l:Tr {x:Static r:LangKeys.SnapGridEndpoints}}" IsChecked="{Binding Snap}" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -109,7 +109,7 @@
                         IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Fillet|FilletCorners}">
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.FilletRadius}}" VerticalAlignment="Center" Margin="0,0,6,0" />
                 <NumericUpDown Name="FilletRadiusInput" Width="90" Minimum="0.001" Value="{Binding FilletRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
-                <Button Name="ApplyFilletButton" Content="{l:Tr {x:Static r:LangKeys.ApplyFillet}}" Command="{Binding ApplyFilletCommand}" Margin="6,0,0,0" />
+                <Button Classes="Filled" Name="ApplyFilletButton" Content="{l:Tr {x:Static r:LangKeys.ApplyFillet}}" Command="{Binding ApplyFilletCommand}" Margin="6,0,0,0" />
                 <CheckBox Name="ConstrainRadiusCheck" Content="{l:Tr {x:Static r:LangKeys.ConstrainArcRadius}}" IsChecked="{Binding ConstrainFilletRadius}" Margin="6,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,10,0"
@@ -117,15 +117,15 @@
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.ChamferDistances}}" VerticalAlignment="Center" Margin="0,0,6,0" />
                 <NumericUpDown Name="ChamferDistanceAInput" Width="85" Minimum="0.001" Value="{Binding ChamferDistanceA, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                 <NumericUpDown Name="ChamferDistanceBInput" Width="85" Minimum="0.001" Value="{Binding ChamferDistanceB, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="4,0,0,0" />
-                <Button Name="ApplyChamferButton" Content="{l:Tr {x:Static r:LangKeys.ApplyChamfer}}" Command="{Binding ApplyChamferCommand}" Margin="6,0,0,0" />
+                <Button Classes="Filled" Name="ApplyChamferButton" Content="{l:Tr {x:Static r:LangKeys.ApplyChamfer}}" Command="{Binding ApplyChamferCommand}" Margin="6,0,0,0" />
             </StackPanel>
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchGridStep}}" VerticalAlignment="Center" Margin="10,0,6,0" />
             <NumericUpDown Name="GridStepInput" Width="90" Value="{Binding GridStep, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="100000"
                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchGridStepHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SketchGridStep}}" />
-            <Button Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="10,0" />
-            <Button Name="ImportDxfButton" Content="{l:Tr {x:Static r:LangKeys.SketchImportDxf}}" Click="OnImportDxf" Margin="0,0,10,0" />
-            <Button Name="UndoButton" Content="{l:Tr {x:Static r:LangKeys.Undo}}" Command="{Binding UndoCommand}" Margin="0,0,8,0" />
-            <Button Name="RedoButton" Content="{l:Tr {x:Static r:LangKeys.Redo}}" Command="{Binding RedoCommand}" />
+            <Button Classes="Filled" Name="FitButton" Content="{l:Tr {x:Static r:LangKeys.FitSketch}}" Click="OnFit" Margin="10,0" />
+            <Button Classes="Filled" Name="ImportDxfButton" Content="{l:Tr {x:Static r:LangKeys.SketchImportDxf}}" Click="OnImportDxf" Margin="0,0,10,0" />
+            <Button Classes="Filled" Name="UndoButton" Content="{l:Tr {x:Static r:LangKeys.Undo}}" Command="{Binding UndoCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="RedoButton" Content="{l:Tr {x:Static r:LangKeys.Redo}}" Command="{Binding RedoCommand}" />
         </WrapPanel>
         <Grid Grid.Row="1" ColumnDefinitions="*,12,340">
             <Border CornerRadius="4" BorderBrush="#54677D" BorderThickness="1" ClipToBounds="True"><c:SketchCanvas Name="Canvas" /></Border>
@@ -158,10 +158,10 @@
                         <NumericUpDown Name="DimensionYInput" Value="{Binding DimensionY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                     </UniformGrid>
                     <WrapPanel Margin="0,6">
-                        <Button Name="ApplyDimensionButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4" />
-                        <Button Name="ToggleConstraintButton" Content="{l:Tr {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4" />
+                        <Button Classes="Filled" Name="ApplyDimensionButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4" />
+                        <Button Classes="Filled" Name="ToggleConstraintButton" Content="{l:Tr {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4" />
                     </WrapPanel>
-                    <Button Name="DeleteConstraintButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8" />
+                    <Button Classes="Filled" Name="DeleteConstraintButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8" />
                     <ComboBox Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
                               SelectedValue="{Binding ConstraintKind}" HorizontalAlignment="Stretch" />
                     <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
@@ -169,9 +169,9 @@
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CircularContactBranch}}" Margin="0,0,0,4" />
                         <ComboBox Name="ContactBranchPicker" ItemsSource="{Binding ContactBranches}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
                                   SelectedValue="{Binding ContactBranch}" HorizontalAlignment="Stretch" />
-                        <Button Name="ApplyContactBranchButton" Content="{l:Tr {x:Static r:LangKeys.ContactApplyBranch}}" Command="{Binding ApplyContactBranchCommand}" Margin="0,4,0,0" />
+                        <Button Classes="Filled" Name="ApplyContactBranchButton" Content="{l:Tr {x:Static r:LangKeys.ContactApplyBranch}}" Command="{Binding ApplyContactBranchCommand}" Margin="0,4,0,0" />
                     </StackPanel>
-                    <Button Name="AddConstraintButton" Content="{l:Tr {x:Static r:LangKeys.AddConstraint}}" Command="{Binding AddConstraintCommand}" Margin="0,6,0,0" />
+                    <Button Classes="Filled" Name="AddConstraintButton" Content="{l:Tr {x:Static r:LangKeys.AddConstraint}}" Command="{Binding AddConstraintCommand}" Margin="0,6,0,0" />
                     <StackPanel Name="FiniteContactInputs" Margin="0,6,0,0" IsVisible="{Binding ShowFiniteContact}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactMode}}" TextWrapping="Wrap" />
                         <ComboBox Name="ContactParameterModePicker" ItemsSource="{Binding FiniteContactParameterModes}" DisplayMemberBinding="{Binding Label}"
@@ -207,7 +207,7 @@
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.FiniteContactContinuity}}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         <ComboBox Name="FiniteContactContinuityPicker" ItemsSource="{Binding FiniteContactContinuities}" DisplayMemberBinding="{Binding Label}"
                                   SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactContinuity}" HorizontalAlignment="Stretch" />
-                        <Button Name="ApplyFiniteContactButton" Content="{l:Tr {x:Static r:LangKeys.FiniteContactApply}}" Command="{Binding ApplyFiniteContactCommand}" Margin="0,4,0,0" />
+                        <Button Classes="Filled" Name="ApplyFiniteContactButton" Content="{l:Tr {x:Static r:LangKeys.FiniteContactApply}}" Command="{Binding ApplyFiniteContactCommand}" Margin="0,4,0,0" />
                     </StackPanel>
                     <Expander Name="GeometrySection" Header="{l:Tr {x:Static r:LangKeys.Geometry}}" IsExpanded="False">
                         <StackPanel Margin="0,6,0,8">
@@ -219,14 +219,14 @@
                                 <NumericUpDown Name="PointYInput" IsEnabled="{Binding HasSelectedPoint}" Value="{Binding PointY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
                                 <NumericUpDown Name="CircleRadiusInput" IsEnabled="{Binding HasSelectedCircle}" Value="{Binding CircleRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" ShowButtonSpinner="False" />
                             </UniformGrid>
-                            <Button Name="ApplyCoordinatesButton" Content="{l:Tr {x:Static r:LangKeys.ApplyCoordinates}}" Command="{Binding ApplyCoordinatesCommand}" Margin="0,6,0,4" />
-                            <Button Name="ToggleConstructionButton" Content="{l:Tr {x:Static r:LangKeys.ConstructionGeometry}}" Command="{Binding ToggleConstructionCommand}" Margin="0,0,0,4" />
-                            <Button Name="DeleteEntitiesButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteEntitiesCommand}" />
+                            <Button Classes="Filled" Name="ApplyCoordinatesButton" Content="{l:Tr {x:Static r:LangKeys.ApplyCoordinates}}" Command="{Binding ApplyCoordinatesCommand}" Margin="0,6,0,4" />
+                            <Button Classes="Filled" Name="ToggleConstructionButton" Content="{l:Tr {x:Static r:LangKeys.ConstructionGeometry}}" Command="{Binding ToggleConstructionCommand}" Margin="0,0,0,4" />
+                            <Button Classes="Filled" Name="DeleteEntitiesButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteEntitiesCommand}" />
                             <StackPanel Name="ExactSplineInputs" IsEnabled="{Binding HasSelectedSpline}" Margin="0,10,0,0">
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineKnotsHint}}" TextWrapping="Wrap" />
                                 <TextBox Name="SplineKnotsInput" Text="{Binding SplineKnotsText}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="120"
                                          ScrollViewer.VerticalScrollBarVisibility="Auto" Margin="0,4,0,4" />
-                                <Button Name="ApplySplineKnotsButton" Content="{l:Tr {x:Static r:LangKeys.ApplySplineKnots}}" Command="{Binding ApplySplineKnotsCommand}" />
+                                <Button Classes="Filled" Name="ApplySplineKnotsButton" Content="{l:Tr {x:Static r:LangKeys.ApplySplineKnots}}" Command="{Binding ApplySplineKnotsCommand}" />
                             </StackPanel>
                             <StackPanel Name="ExactCurveIntervalInputs" IsEnabled="{Binding HasSelectedExactCurve}">
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineNormalizedInterval}}" Margin="0,8,0,4" TextWrapping="Wrap" />
@@ -234,11 +234,11 @@
                                     <NumericUpDown Name="SplineFirstInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding SplineFirstParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                                     <NumericUpDown Name="SplineLastInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding SplineLastParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                                 </UniformGrid>
-                                <Button Name="KeepSplineIntervalButton" Content="{l:Tr {x:Static r:LangKeys.KeepSplineInterval}}" Command="{Binding KeepSplineIntervalCommand}" Margin="0,4,0,4" />
-                                <Button Name="RemoveCurveIntervalButton" Content="{l:Tr {x:Static r:LangKeys.RemoveCurveInterval}}" Command="{Binding RemoveCurveIntervalCommand}" Margin="0,0,0,4" />
+                                <Button Classes="Filled" Name="KeepSplineIntervalButton" Content="{l:Tr {x:Static r:LangKeys.KeepSplineInterval}}" Command="{Binding KeepSplineIntervalCommand}" Margin="0,4,0,4" />
+                                <Button Classes="Filled" Name="RemoveCurveIntervalButton" Content="{l:Tr {x:Static r:LangKeys.RemoveCurveInterval}}" Command="{Binding RemoveCurveIntervalCommand}" Margin="0,0,0,4" />
                                 <CheckBox Name="SplineExtendStartInput" Content="{l:Tr {x:Static r:LangKeys.SplineExtendStart}}" IsChecked="{Binding SplineExtendStart}" />
                                 <NumericUpDown Name="SplineExtensionInput" Minimum="0.000001" Maximum="4" Increment="0.1" Value="{Binding SplineExtensionAmount, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="0,4,0,4" />
-                                <Button Name="ExtendSplinePolynomialButton" Content="{l:Tr {x:Static r:LangKeys.ExtendSplinePolynomial}}" Command="{Binding ExtendSplinePolynomialCommand}" />
+                                <Button Classes="Filled" Name="ExtendSplinePolynomialButton" Content="{l:Tr {x:Static r:LangKeys.ExtendSplinePolynomial}}" Command="{Binding ExtendSplinePolynomialCommand}" />
                             </StackPanel>
                         </StackPanel>
                     </Expander>
@@ -266,8 +266,8 @@
                                 <NumericUpDown Name="EllipseSweepInput" FormatString="0.######" Value="{Binding EllipseSweepDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                             </UniformGrid>
                             <WrapPanel Margin="0,6">
-                                <Button Name="AddEllipseButton" Content="{l:Tr {x:Static r:LangKeys.AddExactEllipse}}" Command="{Binding AddEllipseCommand}" Margin="0,0,6,0" />
-                                <Button Name="ApplyEllipseButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyEllipseCommand}" IsEnabled="{Binding HasSelectedEllipse}" />
+                                <Button Classes="Filled" Name="AddEllipseButton" Content="{l:Tr {x:Static r:LangKeys.AddExactEllipse}}" Command="{Binding AddEllipseCommand}" Margin="0,0,6,0" />
+                                <Button Classes="Filled" Name="ApplyEllipseButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyEllipseCommand}" IsEnabled="{Binding HasSelectedEllipse}" />
                             </WrapPanel>
                         </StackPanel>
                     </Expander>
@@ -290,37 +290,37 @@
                                 <NumericUpDown Name="FreeformLastInput" FormatString="0.######" Value="{Binding FreeformLastParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                             </UniformGrid>
                             <CheckBox Name="FreeformReverseInput" Content="{l:Tr {x:Static r:LangKeys.FreeformReverse}}" IsChecked="{Binding FreeformReversed}" Margin="0,4,0,0" />
-                            <Button Name="ApplyFreeformButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyFreeformCommand}" Margin="0,6,0,0" />
+                            <Button Classes="Filled" Name="ApplyFreeformButton" Content="{l:Tr {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyFreeformCommand}" Margin="0,6,0,0" />
                         </StackPanel>
                     </Expander>
                     <Expander Name="ExpressionSection" Header="{l:Tr {x:Static r:LangKeys.ExactAssociatedOffset}}" Margin="0,8,0,4">
                         <StackPanel Margin="0,6,0,4">
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExactOffsetHint}}" TextWrapping="Wrap" />
                             <NumericUpDown Name="ExactOffsetDistanceInput" Value="{Binding OffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" Margin="0,4" />
-                            <Button Name="CreateExactOffsetButton" Content="{l:Tr {x:Static r:LangKeys.CreateExactOffset}}" Command="{Binding CreateExactOffsetCommand}" />
+                            <Button Classes="Filled" Name="CreateExactOffsetButton" Content="{l:Tr {x:Static r:LangKeys.CreateExactOffset}}" Command="{Binding CreateExactOffsetCommand}" />
                             <TextBlock Text="{Binding ExpressionSourceStatus}" TextWrapping="Wrap" Margin="0,6,0,4" />
                             <StackPanel IsEnabled="{Binding HasSelectedExpression}">
                                 <NumericUpDown Name="ExpressionDistanceInput" IsEnabled="{Binding CanEditExpressionDistance}" Value="{Binding ExpressionDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" FormatString="0.######" />
-                                <Button Name="ApplyExpressionDistanceButton" Content="{l:Tr {x:Static r:LangKeys.ApplyExpressionDistance}}" Command="{Binding ApplyExpressionDistanceCommand}"
+                                <Button Classes="Filled" Name="ApplyExpressionDistanceButton" Content="{l:Tr {x:Static r:LangKeys.ApplyExpressionDistance}}" Command="{Binding ApplyExpressionDistanceCommand}"
                                         IsEnabled="{Binding CanEditExpressionDistance}" Margin="0,4" />
-                                <Button Name="ReverseExpressionButton" Content="{l:Tr {x:Static r:LangKeys.FreeformReverse}}" Command="{Binding ReverseExpressionCommand}" IsEnabled="{Binding CanEditIndividualExpression}" />
+                                <Button Classes="Filled" Name="ReverseExpressionButton" Content="{l:Tr {x:Static r:LangKeys.FreeformReverse}}" Command="{Binding ReverseExpressionCommand}" IsEnabled="{Binding CanEditIndividualExpression}" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineNormalizedInterval}}" TextWrapping="Wrap" Margin="0,6,0,4" />
                                 <UniformGrid Columns="2" IsEnabled="{Binding CanEditIndividualExpression}">
                                     <NumericUpDown Name="ExpressionFirstInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding ExpressionFirstParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                                     <NumericUpDown Name="ExpressionLastInput" Minimum="0" Maximum="1" Increment="0.05" Value="{Binding ExpressionLastParameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                                 </UniformGrid>
-                                <Button Name="KeepExpressionIntervalButton" Content="{l:Tr {x:Static r:LangKeys.KeepSplineInterval}}" Command="{Binding KeepExpressionIntervalCommand}" Margin="0,4"
+                                <Button Classes="Filled" Name="KeepExpressionIntervalButton" Content="{l:Tr {x:Static r:LangKeys.KeepSplineInterval}}" Command="{Binding KeepExpressionIntervalCommand}" Margin="0,4"
                                         IsEnabled="{Binding CanEditIndividualExpression}" />
                                 <WrapPanel>
-                                    <Button Name="FreezeExpressionButton" Content="{l:Tr {x:Static r:LangKeys.FreezeExpression}}" Command="{Binding FreezeExpressionCommand}" />
-                                    <Button Name="ResumeExpressionButton" Content="{l:Tr {x:Static r:LangKeys.ResumeExpression}}" Command="{Binding ResumeExpressionCommand}" />
-                                    <Button Name="DetachExpressionButton" Content="{l:Tr {x:Static r:LangKeys.DetachExpression}}" Command="{Binding DetachExpressionCommand}" />
+                                    <Button Classes="Filled" Name="FreezeExpressionButton" Content="{l:Tr {x:Static r:LangKeys.FreezeExpression}}" Command="{Binding FreezeExpressionCommand}" />
+                                    <Button Classes="Filled" Name="ResumeExpressionButton" Content="{l:Tr {x:Static r:LangKeys.ResumeExpression}}" Command="{Binding ResumeExpressionCommand}" />
+                                    <Button Classes="Filled" Name="DetachExpressionButton" Content="{l:Tr {x:Static r:LangKeys.DetachExpression}}" Command="{Binding DetachExpressionCommand}" />
                                 </WrapPanel>
-                                <Button Name="RemoveRegionButton" Content="{l:Tr {x:Static r:LangKeys.RemoveRegionGroup}}" Command="{Binding RemoveRegionCommand}" IsEnabled="{Binding HasSelectedRegion}" Margin="0,4" />
-                                <Button Name="ReselectRegionSourcesButton" Content="{l:Tr {x:Static r:LangKeys.RegionReselectSources}}" Command="{Binding ReselectRegionSourcesCommand}" Margin="0,4" />
+                                <Button Classes="Filled" Name="RemoveRegionButton" Content="{l:Tr {x:Static r:LangKeys.RemoveRegionGroup}}" Command="{Binding RemoveRegionCommand}" IsEnabled="{Binding HasSelectedRegion}" Margin="0,4" />
+                                <Button Classes="Filled" Name="ReselectRegionSourcesButton" Content="{l:Tr {x:Static r:LangKeys.RegionReselectSources}}" Command="{Binding ReselectRegionSourcesCommand}" Margin="0,4" />
                             </StackPanel>
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.AssociativeEndpointsHint}}" TextWrapping="Wrap" Margin="0,8,0,4" />
-                            <Button Name="AttachAssociativeEndpointsButton" Content="{l:Tr {x:Static r:LangKeys.AttachAssociativeEndpoints}}" Command="{Binding AttachAssociativeEndpointsCommand}" />
+                            <Button Classes="Filled" Name="AttachAssociativeEndpointsButton" Content="{l:Tr {x:Static r:LangKeys.AttachAssociativeEndpoints}}" Command="{Binding AttachAssociativeEndpointsCommand}" />
                         </StackPanel>
                     </Expander>
                     <Expander Name="ProjectionSection" Header="{l:Tr {x:Static r:LangKeys.LinkedSketchProjection}}" Margin="0,8,0,4">
@@ -328,11 +328,11 @@
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.ProjectionHint}}" TextWrapping="Wrap" Margin="0,0,0,6" />
                             <ComboBox Name="ProjectionSourcePicker" ItemsSource="{Binding ProjectionSources}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding SelectedProjectionSource}"
                                       HorizontalAlignment="Stretch" />
-                            <Button Name="ProjectGeometryButton" Content="{l:Tr {x:Static r:LangKeys.ProjectGeometry}}" Command="{Binding ProjectGeometryCommand}" Margin="0,6,0,4" />
-                            <Button Name="DetachProjectionButton" Content="{l:Tr {x:Static r:LangKeys.DetachProjection}}" Command="{Binding DetachProjectionCommand}" />
-                            <Button Name="ProjectNativeEdgeButton" Content="{l:Tr {x:Static r:LangKeys.NativeEdgeProjection}}" Command="{Binding ProjectNativeEdgeCommand}" Margin="0,6,0,0" />
+                            <Button Classes="Filled" Name="ProjectGeometryButton" Content="{l:Tr {x:Static r:LangKeys.ProjectGeometry}}" Command="{Binding ProjectGeometryCommand}" Margin="0,6,0,4" />
+                            <Button Classes="Filled" Name="DetachProjectionButton" Content="{l:Tr {x:Static r:LangKeys.DetachProjection}}" Command="{Binding DetachProjectionCommand}" />
+                            <Button Classes="Filled" Name="ProjectNativeEdgeButton" Content="{l:Tr {x:Static r:LangKeys.NativeEdgeProjection}}" Command="{Binding ProjectNativeEdgeCommand}" Margin="0,6,0,0" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExactEndpointHint}}" TextWrapping="Wrap" Margin="0,8,0,4" />
-                            <Button Name="ExposeCurveEndpointsButton" Content="{l:Tr {x:Static r:LangKeys.ExposeCurveEndpoints}}" Command="{Binding ExposeCurveEndpointsCommand}" />
+                            <Button Classes="Filled" Name="ExposeCurveEndpointsButton" Content="{l:Tr {x:Static r:LangKeys.ExposeCurveEndpoints}}" Command="{Binding ExposeCurveEndpointsCommand}" />
                         </StackPanel>
                     </Expander>
                     <Expander Name="CornerProfilesSection" Header="{l:Tr {x:Static r:LangKeys.UpdateCornerProfiles}}" Margin="0,8,0,4">
@@ -357,9 +357,9 @@
             <TextBlock Name="LineEditingHintText" Text="{Binding LineEditingHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4" />
         </StackPanel>
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Name="PreviewButton" Content="{l:Tr {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
-            <Button Name="ConfirmButton" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" />
+            <Button Classes="Filled" Name="PreviewButton" Content="{l:Tr {x:Static r:LangKeys.SolveAndPreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="ConfirmButton" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" />
         </StackPanel>
     </Grid>
 </Window>

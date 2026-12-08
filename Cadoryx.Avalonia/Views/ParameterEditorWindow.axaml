@@ -25,11 +25,11 @@
                 </DataGrid>
                 <TextBlock Grid.Row="1" Text="{l:Tr {x:Static r:LangKeys.ParameterBindings}}" Margin="0,12,0,6" />
                 <ListBox Name="BindingList" Grid.Row="2" ItemsSource="{Binding Bindings}" DisplayMemberBinding="{Binding Label}" SelectedItem="{Binding SelectedBinding}" />
-                <Button Name="DetachBindingButton" Grid.Row="3" Content="{l:Tr {x:Static r:LangKeys.ParameterDetach}}" Command="{Binding DetachBindingCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
+                <Button Classes="Filled" Name="DetachBindingButton" Grid.Row="3" Content="{l:Tr {x:Static r:LangKeys.ParameterDetach}}" Command="{Binding DetachBindingCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
             </Grid>
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
-                    <Button Name="NewParameterButton" Content="{l:Tr {x:Static r:LangKeys.ParameterNew}}" Command="{Binding NewParameterCommand}" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                    <Button Classes="Filled" Name="NewParameterButton" Content="{l:Tr {x:Static r:LangKeys.ParameterNew}}" Command="{Binding NewParameterCommand}" HorizontalAlignment="Left" Margin="0,0,0,10" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
                     <TextBox Name="ParameterNameInput" Text="{Binding ParameterName}" Margin="0,4,0,10" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterDimension}}" />
@@ -46,8 +46,8 @@
                     <TextBox Name="ExpressionInput" Text="{Binding Expression}" IsEnabled="{Binding !IsReference}" Margin="0,4,0,10" />
                     <WrapPanel>
                         <!-- Not shown since 2026-12-06: the row being typed is applied by itself before the preview. Kept for the diagnostics runners. -->
-                        <Button Name="ApplyParameterButton" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.ParameterApply}}" Command="{Binding ApplyParameterCommand}" Margin="0,0,8,8" />
-                        <Button Name="DeleteParameterButton" Content="{l:Tr {x:Static r:LangKeys.ParameterDelete}}" Command="{Binding DeleteParameterCommand}" Margin="0,0,0,8" />
+                        <Button Classes="Filled" Name="ApplyParameterButton" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.ParameterApply}}" Command="{Binding ApplyParameterCommand}" Margin="0,0,8,8" />
+                        <Button Classes="Filled" Name="DeleteParameterButton" Content="{l:Tr {x:Static r:LangKeys.ParameterDelete}}" Command="{Binding DeleteParameterCommand}" Margin="0,0,0,8" />
                     </WrapPanel>
                     <Separator Margin="0,12" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterBindTarget}}" TextWrapping="Wrap" />
@@ -57,7 +57,7 @@
                             <DataTemplate x:DataType="vm:ParameterTargetChoice"><TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Label}" /></DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button Name="BindDimensionButton" Content="{l:Tr {x:Static r:LangKeys.ParameterBind}}" Command="{Binding BindDimensionCommand}" HorizontalAlignment="Left" />
+                    <Button Classes="Filled" Name="BindDimensionButton" Content="{l:Tr {x:Static r:LangKeys.ParameterBind}}" Command="{Binding BindDimensionCommand}" HorizontalAlignment="Left" />
                 </StackPanel>
             </ScrollViewer>
         </Grid>
@@ -65,10 +65,10 @@
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
             <!-- Not shown: says which command hands the form over before the preview is calculated by itself or by Enter (2026-12-06:
                  before, "Apply this row" had to be clicked first, and the status asked for it). -->
-            <Button Name="ApplyPendingMarker" c:DialogKeys.BeforePreview="True" IsVisible="False" Command="{Binding ApplyPendingCommand}" />
-            <Button Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
-            <Button Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+            <Button Classes="Filled" Name="ApplyPendingMarker" c:DialogKeys.BeforePreview="True" IsVisible="False" Command="{Binding ApplyPendingCommand}" />
+            <Button Classes="Filled" Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
         </StackPanel>
     </Grid>
 </Window>

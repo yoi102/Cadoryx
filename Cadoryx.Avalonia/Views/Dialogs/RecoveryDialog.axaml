@@ -54,10 +54,10 @@
                 </DataGrid>
                 <TextBlock Grid.Row="2" Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MaxHeight="70" />
                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Name="RefreshButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryRefresh}}" Command="{Binding RefreshCommand}" Margin="0,0,8,0" />
-                    <Button Name="DiscardButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryDiscard}}" Command="{Binding DiscardCommand}" Margin="0,0,8,0" />
-                    <Button Name="DiscardAllButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryDiscardAll}}" Command="{Binding DiscardAllCommand}" Margin="0,0,8,0" />
-                    <Button Name="LaterButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryLater}}" IsCancel="True" Click="LaterClicked" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="RefreshButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryRefresh}}" Command="{Binding RefreshCommand}" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="DiscardButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryDiscard}}" Command="{Binding DiscardCommand}" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="DiscardAllButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryDiscardAll}}" Command="{Binding DiscardAllCommand}" Margin="0,0,8,0" />
+                    <Button Classes="Filled" Name="LaterButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryLater}}" IsCancel="True" Click="LaterClicked" Margin="0,0,8,0" />
                     <Button Name="RestoreButton" Content="{l:Tr {x:Static r:LangKeys.RecoveryRestore}}" Command="{Binding RestoreCommand}" Classes="accent" />
                 </StackPanel>
             </Grid>

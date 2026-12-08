@@ -36,6 +36,8 @@ public sealed class MessagesAndReviewPanelTests
         Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(),t=>t.Text==level);
         Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(),t=>t.Text=="Panel warning 79");
 
+        // The clear button is flat, as the WPF panel's (2026-12-08).
+        Shell.ButtonLooks.AssertWindowLooks(view,new Dictionary<Shell.ButtonLook,int>{[Shell.ButtonLook.Flat]=1},(PanelSession.Named<Button>(view,"ClearButton"),Shell.ButtonLook.Flat));
         await session.ClickAsync(PanelSession.Named<Button>(view,"ClearButton"));
         Assert.Empty(log.Entries);
         Assert.Equal(0,list.ItemCount);
@@ -62,6 +64,9 @@ public sealed class MessagesAndReviewPanelTests
         var section=PanelSession.Named<Expander>(review,"SectionExpander");
         Assert.False(section.IsExpanded);
         Assert.False(PanelSession.Named<Button>(review,"ApplySectionButton").IsVisible);
+        // Its actions are outlined as the WPF view's (2026-12-08: no longer by a style for every Button), the measurement filled.
+        Shell.ButtonLooks.AssertWindowLooks(review,new Dictionary<Shell.ButtonLook,int>{[Shell.ButtonLook.Filled]=1,[Shell.ButtonLook.Outlined]=1},
+            (PanelSession.Named<Button>(review,"MeasureButton"),Shell.ButtonLook.Filled));
 
         // "+ Z" adds a section plane and starts the section mode; the section view opens.
         var addZ=PanelSession.Named<WrapPanel>(review,"AddSectionPlaneButtons").Children.OfType<Button>().Single(b=>(string?)b.Content=="+ Z");

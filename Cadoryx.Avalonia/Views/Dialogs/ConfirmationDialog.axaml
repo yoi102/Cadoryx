@@ -8,8 +8,8 @@
         <TextBlock Name="MessageText" TextWrapping="Wrap" Margin="0,0,0,24" />
         <WrapPanel Grid.Row="1" Margin="0,20,0,0" HorizontalAlignment="Right" VerticalAlignment="Bottom">
             <Button Name="AcceptButton" AutomationProperties.AutomationId="ConfirmationAcceptButton" Classes="accent" IsDefault="True" Click="AcceptClicked" Margin="0,0,8,8" />
-            <Button Name="DiscardButton" AutomationProperties.AutomationId="ConfirmationDiscardButton" Click="DiscardClicked" Margin="0,0,8,8" />
-            <Button AutomationProperties.AutomationId="ConfirmationCancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,0,8" />
+            <Button Classes="FlatSecondary" Name="DiscardButton" AutomationProperties.AutomationId="ConfirmationDiscardButton" Click="DiscardClicked" Margin="0,0,8,8" />
+            <Button Classes="FlatSecondary" AutomationProperties.AutomationId="ConfirmationCancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,0,8" />
         </WrapPanel>
     </Grid>
 </UserControl>

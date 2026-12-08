@@ -31,13 +31,13 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.AiReasoning}}" />
                     <ComboBox ItemsSource="{Binding ReasoningEffortOptions}" SelectedItem="{Binding ReasoningEffort, Mode=TwoWay}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                 </StackPanel>
-                <Button Content="{l:Tr {x:Static r:LangKeys.AiLoadModels}}" Command="{Binding LoadModelsCommand}" HorizontalAlignment="Left" Margin="0,3,0,14" />
+                <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.AiLoadModels}}" Command="{Binding LoadModelsCommand}" HorizontalAlignment="Left" Margin="0,3,0,14" />
                 <CheckBox Content="{l:Tr {x:Static r:LangKeys.AiEnableCadTools}}" IsChecked="{Binding EnableCadTools}" />
                 <TextBlock Text="{Binding ConnectionStatus}" Margin="0,12,0,0" TextWrapping="Wrap" Opacity="0.7" />
             </StackPanel>
         </ScrollViewer>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" MinWidth="84" Margin="0,0,8,0" Click="OnCancelClick" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" MinWidth="84" Margin="0,0,8,0" Click="OnCancelClick" />
             <Button Name="SaveButton" Content="{l:Tr {x:Static r:LangKeys.Save}}" Classes="accent" MinWidth="84" Click="OnSaveClick" />
         </StackPanel>
     </Grid>

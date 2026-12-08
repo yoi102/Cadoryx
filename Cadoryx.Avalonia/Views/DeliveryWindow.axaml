@@ -79,7 +79,7 @@
         <Grid Grid.Row="2" Margin="0,16,0,0" ColumnDefinitions="*,Auto">
             <TextBlock Name="ErrorText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource SystemControlHighlightAccentBrush}" />
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,12,0" />
+                <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,12,0" />
                 <Button Name="WriteButton" Content="{l:Tr {x:Static r:LangKeys.Export}}" Click="WriteClicked" IsDefault="True" Classes="accent"
                         AutomationProperties.AutomationId="DeliveryExport" />
             </StackPanel>

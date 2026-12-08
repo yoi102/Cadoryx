@@ -32,8 +32,10 @@
                  the dark ones since 2026-12-06). Before, the dark windows and panels were Fluent's black, and the light window behind the
                  panels white (#F2F2F2), the ribbon and dialogs #F3F3F3 (#F1F1F1), the cards' edge #E0E0E0 (#D1D1D1).
                  The colours derived from the primary colour (CadoryxPrimaryBrush, CadoryxOnPrimaryBrush, AccentFillColorDefaultBrush, Fluent's
-                 AccentButton…, CadoryxTitleBarBrush) are set again by the theme service for the primary of the settings
-                 (Services/Application/ApplicationServices.cs, Themes/PrimaryPalette.cs); the values here are those of the default #3F51B5. -->
+                 AccentButton…, CadoryxTitleBarBrush, CadoryxPrimaryHoverBrush: a flat or outlined button on the pointer) and from the secondary
+                 (CadoryxThemeSecondaryBrush, Material Design's secondary on the theme's background: a flat secondary button's text, and its
+                 hover) are set again by the theme service for the colours of the settings (Services/Application/ApplicationServices.cs,
+                 Themes/PrimaryPalette.cs); the values here are those of the default #3F51B5 and #03A9F4. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#F1F1F1" />
@@ -68,6 +70,9 @@
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" Opacity="0.8" />
                     <SolidColorBrush x:Key="CadoryxTitleBarBrush" Color="#002984" />
+                    <SolidColorBrush x:Key="CadoryxPrimaryHoverBrush" Color="#3F51B5" Opacity="0.16" />
+                    <SolidColorBrush x:Key="CadoryxThemeSecondaryBrush" Color="#007AC1" />
+                    <SolidColorBrush x:Key="CadoryxThemeSecondaryHoverBrush" Color="#007AC1" Opacity="0.16" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#323232" />
@@ -102,6 +107,9 @@
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#000000" />
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#000000" Opacity="0.8" />
                     <SolidColorBrush x:Key="CadoryxTitleBarBrush" Color="#002984" />
+                    <SolidColorBrush x:Key="CadoryxPrimaryHoverBrush" Color="#7F86F2" Opacity="0.16" />
+                    <SolidColorBrush x:Key="CadoryxThemeSecondaryBrush" Color="#03A9F4" />
+                    <SolidColorBrush x:Key="CadoryxThemeSecondaryHoverBrush" Color="#03A9F4" Opacity="0.16" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <!-- The docking theme's accent (a side button whose panel has the focus), MahApps' title bar of an inactive window, the edge of

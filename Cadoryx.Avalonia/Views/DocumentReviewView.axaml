@@ -12,13 +12,13 @@
              x:Class="Cadoryx.Ava.Views.DocumentReviewView"
              x:DataType="vm:DocumentReviewViewModel">
     <UserControl.Styles>
-        <Style Selector="Button">
+        <!-- The actions of a section are outlined (the class PanelSecondary, Themes/Panels.axaml, as the WPF view makes PanelSecondaryButton
+             the style of its buttons) and as wide as their text; the one that starts the section's work is filled (MainAction). Before
+             2026-12-08 this was a style for every Button, also those inside other controls' templates. -->
+        <Style Selector="Button.PanelSecondary, Button.MainAction">
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="Height" Value="30" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Margin" Value="0,3,6,3" />
         </Style>
         <Style Selector="Button.MainAction">
@@ -39,7 +39,7 @@
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExactSelectionHint}}" Classes="PanelHint" />
                 <WrapPanel>
                     <Button Name="MeasureButton" Classes="MainAction accent" Content="{l:Tr {x:Static r:LangKeys.ExactMeasure}}" Command="{Binding MeasureCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelMeasurementCommand}" IsEnabled="{Binding IsMeasuring}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelMeasurementCommand}" IsEnabled="{Binding IsMeasuring}" />
                 </WrapPanel>
                 <TextBlock Text="{Binding MeasurementStatus}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Rows}">
@@ -61,7 +61,7 @@
                 <CheckBox Content="{l:Tr {x:Static r:LangKeys.BroadPhaseCheck}}" IsChecked="{Binding InterferenceBroadPhase}" Margin="0,2" />
                 <WrapPanel>
                     <Button Name="CheckInterferenceButton" Classes="MainAction accent" Content="{l:Tr {x:Static r:LangKeys.InterferenceCheck}}" Command="{Binding CheckInterferenceCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.LocateInterference}}" Command="{Binding LocateInterferenceCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.LocateInterference}}" Command="{Binding LocateInterferenceCommand}" />
                 </WrapPanel>
                 <ListBox ItemsSource="{Binding InterferenceRows}" SelectedItem="{Binding SelectedInterference}" MaxHeight="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
@@ -84,10 +84,10 @@
                 <!-- Adding a plane starts the section mode itself, as the ribbon's same buttons do (2026-12-06: here they were greyed out until the
                      mode was switched on first). -->
                 <WrapPanel Name="AddSectionPlaneButtons">
-                    <Button Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X" />
-                    <Button Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y" />
-                    <Button Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}" IsEnabled="{Binding IsViewportSection}" />
+                    <Button Classes="PanelSecondary" Content="+ X" Command="{Binding AddViewportSectionCommand}" CommandParameter="X" />
+                    <Button Classes="PanelSecondary" Content="+ Y" Command="{Binding AddViewportSectionCommand}" CommandParameter="Y" />
+                    <Button Classes="PanelSecondary" Content="+ Z" Command="{Binding AddViewportSectionCommand}" CommandParameter="Z" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.RemoveSectionPlane}}" Command="{Binding RemoveViewportSectionCommand}" IsEnabled="{Binding IsViewportSection}" />
                 </WrapPanel>
                 <StackPanel IsEnabled="{Binding IsViewportSection}">
                     <ListBox ItemsSource="{Binding SectionPlanes}" SelectedItem="{Binding ActiveSectionPlane}" MaxHeight="150" AutomationProperties.AutomationId="ViewportSectionPlanes">
@@ -114,7 +114,7 @@
                 </HeaderedContentControl>
                 <!-- 2026-12-04: the fill of the cut faces is one setting for every plane, in the section plane options. 2026-12-06: its switch is on the
                      ribbon's section group and in the options, not a third time here. -->
-                <Button Name="SectionSettingsButton" HorizontalAlignment="Left" Content="{l:Tr {x:Static r:LangKeys.SectionSettingsTitle}}" Click="OnSectionSettingsClicked" Margin="0,2" />
+                <Button Classes="PanelSecondary" Name="SectionSettingsButton" HorizontalAlignment="Left" Content="{l:Tr {x:Static r:LangKeys.SectionSettingsTitle}}" Click="OnSectionSettingsClicked" Margin="0,2" />
                 <CheckBox Content="{l:Tr {x:Static r:LangKeys.SectionSlab}}" IsChecked="{Binding SlabEnabled}" Margin="0,2" />
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SectionThickness}}">
                     <NumericUpDown Minimum="0.001" Maximum="1000000000" IsEnabled="{Binding SlabEnabled}"
@@ -124,7 +124,7 @@
                     <!-- 2026-12-06: the values apply as they are changed, in the section mode or not; "Apply section" is not shown (kept for the
                          diagnostics runners, which run it as a key would). -->
                     <Button Name="ApplySectionButton" IsVisible="False" Classes="MainAction accent" Content="{l:Tr {x:Static r:LangKeys.SectionApply}}" Command="{Binding ApplySectionCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.SectionReset}}" Command="{Binding ResetSectionCommand}" />
                 </WrapPanel>
                 <Expander Header="{l:Tr {x:Static r:LangKeys.CreateSection}}" Margin="0,4,0,0">
                     <StackPanel Margin="0,2,0,4">
@@ -134,7 +134,7 @@
                         </HeaderedContentControl>
                         <CheckBox Content="{l:Tr {x:Static r:LangKeys.AssociativeSection}}" IsChecked="{Binding AssociativeSection}" Margin="0,2" />
                         <CheckBox Content="{l:Tr {x:Static r:LangKeys.SectionFaces}}" IsChecked="{Binding SectionFaces}" Margin="0,2" />
-                        <Button Name="CreateSectionButton" HorizontalAlignment="Left" Content="{l:Tr {x:Static r:LangKeys.CreateSection}}" Command="{Binding CreateSectionCommand}" />
+                        <Button Classes="PanelSecondary" Name="CreateSectionButton" HorizontalAlignment="Left" Content="{l:Tr {x:Static r:LangKeys.CreateSection}}" Command="{Binding CreateSectionCommand}" />
                         <ListBox ItemsSource="{Binding AssociatedSectionRows}" SelectedItem="{Binding SelectedSection}" MaxHeight="160" Margin="0,4">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:AssociatedSectionRow">
@@ -146,8 +146,8 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <WrapPanel>
-                            <Button Content="{l:Tr {x:Static r:LangKeys.UpdateSection}}" Command="{Binding RefreshAssociatedSectionCommand}" />
-                            <Button Content="{l:Tr {x:Static r:LangKeys.DetachSection}}" Command="{Binding DetachAssociatedSectionCommand}" />
+                            <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.UpdateSection}}" Command="{Binding RefreshAssociatedSectionCommand}" />
+                            <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.DetachSection}}" Command="{Binding DetachAssociatedSectionCommand}" />
                         </WrapPanel>
                     </StackPanel>
                 </Expander>
@@ -162,8 +162,8 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
                 <WrapPanel>
-                    <Button Content="{l:Tr {x:Static r:LangKeys.NewDimension}}" Command="{Binding NewDimensionCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.UseMeasuredDimension}}" Command="{Binding UseMeasuredDimensionCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.NewDimension}}" Command="{Binding NewDimensionCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.UseMeasuredDimension}}" Command="{Binding UseMeasuredDimensionCommand}" />
                 </WrapPanel>
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Name}}">
                     <TextBox Text="{Binding DimensionName}" />
@@ -178,8 +178,8 @@
                 </HeaderedContentControl>
                 <WrapPanel Margin="0,4,0,0">
                     <Button Classes="MainAction accent" Content="{l:Tr {x:Static r:LangKeys.SaveDimension}}" Command="{Binding SaveDimensionCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.ToggleDimension}}" Command="{Binding ToggleDimensionCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteDimensionCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.ToggleDimension}}" Command="{Binding ToggleDimensionCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteDimensionCommand}" />
                 </WrapPanel>
             </StackPanel>
         </Expander>
@@ -187,7 +187,7 @@
             <StackPanel Margin="0,2,0,4">
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBox Text="{Binding BookmarkName}" VerticalAlignment="Center" />
-                    <Button Grid.Column="1" Margin="6,3,0,3" Content="{l:Tr {x:Static r:LangKeys.SaveBookmark}}" Command="{Binding SaveBookmarkCommand}" />
+                    <Button Classes="PanelSecondary" Grid.Column="1" Margin="6,3,0,3" Content="{l:Tr {x:Static r:LangKeys.SaveBookmark}}" Command="{Binding SaveBookmarkCommand}" />
                 </Grid>
                 <ListBox ItemsSource="{Binding BookmarkRows}" SelectedItem="{Binding SelectedBookmark}" MaxHeight="160">
                     <ListBox.ItemTemplate>
@@ -195,14 +195,14 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
                 <WrapPanel>
-                    <Button Content="{l:Tr {x:Static r:LangKeys.RestoreBookmark}}" Command="{Binding RestoreBookmarkCommand}" />
-                    <Button Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteBookmarkCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.RestoreBookmark}}" Command="{Binding RestoreBookmarkCommand}" />
+                    <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteBookmarkCommand}" />
                 </WrapPanel>
             </StackPanel>
         </Expander>
         <TextBlock Name="ReviewStatusText" Text="{Binding ReviewStatus}" TextWrapping="Wrap" Margin="0,6,0,0" />
         <!-- Cancels a running interference, section or annotation calculation; shown only while one runs. -->
-        <Button Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelReviewOperationCommand}" IsEnabled="{Binding IsReviewBusy}" HorizontalAlignment="Left"
+        <Button Classes="PanelSecondary" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelReviewOperationCommand}" IsEnabled="{Binding IsReviewBusy}" HorizontalAlignment="Left"
                 IsVisible="{Binding IsReviewBusy}" />
     </StackPanel>
 </UserControl>

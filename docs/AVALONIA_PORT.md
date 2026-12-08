@@ -43,6 +43,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | `DataTrigger` 样式 | 绑定加转换器，或 `Classes.x="{Binding B}"` 配合选择器样式 |
 | `Style="{StaticResource PanelField}"`（HeaderedContentControl） | `Theme="{StaticResource PanelField}"`；`PanelFieldStacked` 同理 |
 | `Style="{StaticResource PanelHint}"` | `Classes="PanelHint"`；`PanelSecondaryButton` → `Classes="PanelSecondary"`；主按钮 → `Classes="accent"` |
+| 没有样式的 `Button`（Material Design 的隐式样式） | `Classes="Filled"`；`MaterialDesignFlatButton` → `Flat`，`MaterialDesignFlatSecondaryButton` → `FlatSecondary`；不要写对所有 Button 的样式（全局的或视图里只写 `Button` 的选择器，会改到别的控件模板里的按钮），`Shell/ButtonClassParityTests` 核对每个按钮 |
 | `dk:DialogKeys.EnterAction="Confirm"` | `c:DialogKeys.EnterAction="Confirm"`（`xmlns:c="using:Cadoryx.Ava.Controls"`），`BeforePreview` 同理 |
 | `RelativeSource AncestorType` 取上层 DataContext | `{Binding $parent[ItemsControl].((vm:T)DataContext).X}` |
 | `ToolTip="..."` | `ToolTip.Tip="..."` |
@@ -141,10 +142,24 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   设 `CADORYX_WPF_LOOK` 时在隐藏桌面上画 WPF 的主窗口、设置、草图编辑器、工程图窗口两种主题，并记下 WPF 实际解析出的画刷）：窗口底色
   #F2F2F2、功能区和对话框 #F1F1F1、正文 #E5000000、卡片边 #D1D1D1、文档区是卡片；面板标题栏、侧边按钮、文档标签用 WPF 的灰色各状态
   而不是强调色填满；主窗口标题栏 #002984（失去焦点 #808080）白字，两种主题相同；功能区标签 48 高、整宽下划线，功能区按钮文字用主色；
-  编辑器、行、主操作和设置对话框的按钮（及 Fluent 的 accent 按钮）用主色填满，文字居中、半粗；暗色的主色是 Material Design 按对比度调过的 #7F86F2 配黑字（`Themes/PrimaryPalette.cs`）；
-  对话框遮罩黑 0x50；模型树选中行 #1F808080 加主色标记（`Shell/LightThemeLookTests.cs` 按属性值核对）。还不同的：没有类的普通按钮
-  （约 236 个，如工程图窗口的“新建图纸”“导出 PDF”）仍是 Fluent 灰，WPF 的默认按钮是主色填满，给 Button 加全局样式会改到别的控件
-  模板里的按钮，要逐个视图加类核对；文本框、下拉框、数字框、复选框的外形是模板不同（Material Design 是下划线式）；编辑器和工程图窗口
+  暗色的主色是 Material Design 按对比度调过的 #7F86F2 配黑字（`Themes/PrimaryPalette.cs`）；对话框遮罩黑 0x50；模型树选中行
+  #1F808080 加主色标记（`Shell/LightThemeLookTests.cs` 按属性值核对）。
+  按钮 2026-12-08 按 WPF 视图逐个对过（run `avalonia-buttons-20261208`）。WPF 的隐式按钮样式是 Material Design 的凸起按钮（主色填满），
+  Avalonia 的普通按钮是 Fluent 灰；给 Button 加全局样式又会改到别的控件模板里的按钮（标题栏、日历、日期选择、SplitButton、文本框清除），
+  所以视图里每个按钮都写明类（`Themes/Panels.axaml`），各样式的值从 Material Design 的样式和模板读出（MaterialDesignThemes 5.4.0）：
+  填满 `Filled`（及 `EditorButton`、`RowButton`、`MainAction`、Fluent 的 `accent`）主色白字（暗色黑字），文字居中半粗，不能用时仍是主色、
+  整个按钮 38 %（WPF 截图里不能用的“添加视图”浅色 #ADB4DA、暗色 #4F527B；原来是 Fluent 的灰色禁用按钮）；描边 `PanelSecondary`
+  （PanelSecondaryButton，即 MaterialDesignOutlinedButton；装配关系、审阅、实例三个 WPF 视图把它设为全部按钮的隐式样式）边和字都是主色
+  （原来字是黑/白）；扁平 `Flat`（及 `SecondaryAction`、`TreeSearchAction`）字为主色、半粗；扁平次色 `FlatSecondary`
+  （MaterialDesignFlatSecondaryButton：确认、未保存、进度对话框的放弃和取消）字为按背景调过的次色（浅色 #007AC1、暗色 #03A9F4）；
+  扁平和描边按钮在指针下用字色的 16 % 打底。原来没有类的 236 个按钮现在 171 个填满、58 个描边、5 个扁平次色、1 个扁平（消息面板的
+  清除），只剩主窗口标题栏的图标（WPF 是 MahApps 的窗口命令）；代码里建的实体编辑对话框“取消”填满、导入通知的“取消”扁平。三个描边
+  视图原来对所有 Button 的局部样式改成只对它们的类。`Shell/ButtonClassParityTests` 把每个 Avalonia 视图的按钮与同名 WPF 视图的按钮配对
+  （自动化 Id、名字、命令、点击处理，再按文字），经 BasedOn 链和视图的隐式样式求出 WPF 的外观，与类对应的外观逐个比；`Shell/ButtonLooks`
+  在工程图窗口、草图编辑器、审阅、消息、装配关系面板和未保存文档对话框里按两种主题核对每个显示的按钮画出的颜色和透明度。按对比度调整
+  颜色改成 Material Design 的查找（`PrimaryPalette.Adjusted`：原来按十分之一步逐步找，主色结果相同，次色得 #007BC2 而 WPF 是 #007AC1）。
+  还不同的：按钮的高度和内边距仍是 Fluent 的（Material Design 32 px 高、左右 16），凸起按钮没有阴影，填满按钮在指针下是主色 90 %
+  （Material Design 加深阴影）；文本框、下拉框、数字框、复选框的外形是模板不同（Material Design 是下划线式）；编辑器和工程图窗口
   用系统标题栏，WPF 是蓝条；文档标签没有“活动”状态（3D 视图是原生子窗口，跟踪不到它的焦点）；选中行的底色从最左边铺起；面板宽度等
   布局尺寸有几像素的差。Fluent 的字比 MahApps 的大，个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按
   MahApps 改成 22 px 宽。
@@ -166,6 +181,20 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 新文档在共享视图模型里算“未保存”，所以关闭全部时会先问（WPF 相同）。
 
 ## 进度
+
+2026-12-08（第三轮，run `avalonia-buttons-20261208`）：普通按钮按 WPF 视图逐个给了填满、描边或扁平的类（见“已知差异”的主题条），
+用 NativeAOT 发布版核对。构建输出全部在 G 盘，证据在 `.local/evidence/avalonia-buttons-20261208`（不入库）。
+
+- Avalonia：Debug 编译 0 警告；NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 129,853,952 字节，`Cadoryx.Mcp.exe` 2,757,120 字节）；
+  `Cadoryx.Tests.Avalonia` 对发布版 169 个全过（新增的按钮配对测试一个；9 个显式的 Skia 测试照旧不在主进程里跑，由各自进程里的
+  两个测试跑过）。发布版自检的 49 张截图看过：工程图窗口、草图编辑器、主窗口属性面板的按钮在两种主题下与 WPF 截图一样是主色填满、
+  描边或扁平，不能用的按钮是浅主色。
+- 配对测试改错一个类（去掉文字提示框的一个 `Filled`、把装配关系的“固定”改成 `Filled`）时失败并指出文件和行；改回后逐字节相同。
+- WPF 和共享层这一轮没改，WPF 的单元、UI、窗口、集成测试没有重跑。发布和测试编译后本 worktree 在 C 盘没有 bin/obj。
+- run `avalonia-buttons-20261208` 已 Complete（Passed，回执在证据目录 `receipt.json`，测过的源码是 `3e0fad88` 加证据目录的
+  `source.patch`）；清理 Plan 为零目标（avalonia 类四个 run 都受保护），Verify 0 个目录，没有 Apply。
+- 仍没做或没验证的：按钮高度、内边距和凸起阴影（见“已知差异”）；真实的高 dpi 显示器；截图里还看到草图编辑器的“删除所选”不像 WPF
+  那样拉满宽度、下半在滚动区外（之前的截图里也是这样，是布局问题，不在本轮）。
 
 2026-12-08（第二轮，run `avalonia-look-20261208`）：截图补上 3D 视图、右键菜单、文件菜单、提示框和 125 %/150 % 缩放，浅色主题
 与 WPF 的截图对齐，构建输出全部在 G 盘。证据在 `.local/evidence/avalonia-look-20261208`（不入库）。

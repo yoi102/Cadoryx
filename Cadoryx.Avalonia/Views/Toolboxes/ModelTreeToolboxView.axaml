@@ -101,7 +101,7 @@
             <Panel DataContext="{Binding History}">
                 <StackPanel x:DataType="hist:SessionHistoryViewModel">
                     <TextBlock Text="{Binding CursorSummary}" TextWrapping="Wrap" />
-                    <Button Name="ReturnHistoryEndButton" Content="{l:Tr {x:Static r:LangKeys.ReturnHistoryEnd}}" Command="{Binding ReturnToEndCommand}"
+                    <Button Classes="Filled" Name="ReturnHistoryEndButton" Content="{l:Tr {x:Static r:LangKeys.ReturnHistoryEnd}}" Command="{Binding ReturnToEndCommand}"
                             IsVisible="{Binding IsRolledBack, FallbackValue=False}" Margin="0,4,0,6" />
                 </StackPanel>
             </Panel>
@@ -160,7 +160,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                        <Button Content="{l:Tr {x:Static r:LangKeys.ClearSessionHistory}}" Command="{Binding ClearCommand}" Margin="0,0,0,6" />
+                        <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.ClearSessionHistory}}" Command="{Binding ClearCommand}" Margin="0,0,0,6" />
                         <!-- The limits are settings, not history: folded away under their own heading (2026-12-01). -->
                         <Expander Name="HistoryLimitsExpander" Header="{l:Tr {x:Static r:LangKeys.HistoryLimits}}">
                             <StackPanel Margin="8,8,8,10">
@@ -171,7 +171,7 @@
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HistoryAssetBudget}}" Margin="0,0,0,4" />
                                 <NumericUpDown Name="HistoryBudgetInput" Minimum="0" Maximum="32768" Increment="64" Margin="0,0,0,10"
                                                Value="{Binding AssetBudgetMiB, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
-                                <Button Name="ApplyHistoryButton" Content="{l:Tr {x:Static r:LangKeys.ApplyHistoryBudget}}" Command="{Binding ApplyCommand}" />
+                                <Button Classes="Filled" Name="ApplyHistoryButton" Content="{l:Tr {x:Static r:LangKeys.ApplyHistoryBudget}}" Command="{Binding ApplyCommand}" />
                             </StackPanel>
                         </Expander>
                     </StackPanel>

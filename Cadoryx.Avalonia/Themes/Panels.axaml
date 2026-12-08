@@ -52,7 +52,17 @@
         <Setter Property="Margin" Value="0,2,0,6" />
     </Style>
 
-    <!-- A secondary action beside a field or next to the main button: outlined, not filled. -->
+    <!-- The WPF interface's buttons (2026-12-08, from its pictures and from Material Design's styles as it resolves them): every button is
+         Material Design's, its text in the middle, Medium (drawn semibold here: Segoe UI has no 500, WPF drew it semibold, and Skia would take
+         regular for 500), and all of it at 38 % while it cannot run; on the pointer a flat or outlined button is shaded with its text colour at
+         16 %. Avalonia's plain button is Fluent's grey one and a style for every Button would also reach the buttons inside other controls'
+         templates (the title bar's, the calendar's, the date picker's, SplitButton's, the text box's clear button), so each button of a view
+         names the class whose look its WPF counterpart has (2026-12-08: every button of Views, each checked against its WPF view;
+         Shell/ButtonClassParityTests). -->
+
+    <!-- An outlined button: the WPF interface's PanelSecondaryButton (MaterialDesignOutlinedButton), a secondary action beside a field or next
+         to the main button, and every plain button of the assembly relations, the review and the instance panels, whose WPF views make it
+         their buttons' style. Its edge and text in the primary colour. Before, its text was Fluent's black or white. -->
     <Style Selector="Button.PanelSecondary">
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="Height" Value="30" />
@@ -61,12 +71,19 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
+    <Style Selector="Button.PanelSecondary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CadoryxPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.PanelSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.PanelSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxPrimaryHoverBrush}" />
+    </Style>
 
-    <!-- The main button of a window or panel is filled with the accent colour: Fluent's class "accent" (Classes="accent").
-         The WPF interface's other buttons (2026-12-08, from its pictures and brushes): a plain button there is Material Design's filled one, in
-         the primary colour with white text (black on the dark theme's lighter primary), as Fluent's accent button is here (App.axaml gives
-         it those colours): its EditorButton and RowButton (BasedOn the default button), MainAction (the raised one), and the plain buttons of
-         its dialogs, which take the class Filled here. Before, they were Fluent's grey buttons. -->
+    <!-- A filled button: Material Design's raised button, the WPF interface's implicit Button style, in the primary colour with white text
+         (black on the dark theme's lighter primary), as Fluent's accent button is here (App.axaml and the theme service give it those
+         colours). Its EditorButton and RowButton (BasedOn the default button), MainAction (the raised one) and every plain button take it;
+         the class Filled here, or "accent" for the main button of a window. Before, they were Fluent's grey buttons. -->
     <Style Selector="Button.EditorButton /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction /template/ ContentPresenter#PART_ContentPresenter, Button.Filled /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
@@ -80,25 +97,49 @@
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPressed}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPressed}" />
     </Style>
-    <Style Selector="Button.EditorButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:disabled /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundDisabled}" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundDisabled}" />
+    <!-- While it cannot run: still the primary with its text, the whole button at 38 % (the WPF pictures: the drawing window's Add view is
+         #ADB4DA on #F1F1F1 and #4F527B on #323232). Before, Fluent's grey disabled accent button. -->
+    <Style Selector="Button.EditorButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <!-- Their text in the middle and heavier, as Material Design's button has it (2026-12-08, the settings dialog's OK, Apply and Cancel in
-         both interfaces' pictures: Fluent put it at the left in regular weight). Material Design asks for Medium; Segoe UI has no 500, and
-         WPF drew it semibold, which is what is asked for here (Skia would take regular for 500). -->
-    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent">
+    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent, Button.PanelSecondary, Button.FlatSecondary">
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="Button.EditorButton:disabled, Button.RowButton:disabled, Button.MainAction:disabled, Button.Filled:disabled, Button.accent:disabled, Button.PanelSecondary:disabled">
+        <Setter Property="Opacity" Value="0.38" />
+    </Style>
 
     <!-- A flat button (the WPF interface's MaterialDesignFlatButton: SecondaryAction, TreeSearchAction and the class Flat here, and the ribbon's
-         buttons, MainRibbonView.axaml): its text and icon in the primary colour, all of it at 38 % while it cannot run, as Material Design
-         dims it. Before, Fluent's black or white text. -->
+         buttons, MainRibbonView.axaml): its text and icon in the primary colour, semibold. Before, Fluent's black or white text on its grey
+         ground on the pointer. -->
     <Style Selector="Button.SecondaryAction /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction /template/ ContentPresenter#PART_ContentPresenter, Button.Flat /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.SecondaryAction:disabled, Button.TreeSearchAction:disabled, Button.Flat:disabled">
+    <Style Selector="Button.SecondaryAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.SecondaryAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxPrimaryHoverBrush}" />
+    </Style>
+    <Style Selector="Button.SecondaryAction, Button.TreeSearchAction, Button.Flat">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- A flat secondary button (MaterialDesignFlatSecondaryButton: the questions' Discard and Cancel, the progress's Cancel): its text in
+         Material Design's secondary as it stands on the theme's background (#007AC1 on the light theme's #F1F1F1, #03A9F4 on the dark one).
+         Before, a Fluent grey button. -->
+    <Style Selector="Button.FlatSecondary">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.FlatSecondary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxThemeSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.FlatSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.FlatSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxThemeSecondaryHoverBrush}" />
+    </Style>
+    <Style Selector="Button.SecondaryAction:disabled, Button.TreeSearchAction:disabled, Button.Flat:disabled, Button.FlatSecondary:disabled">
         <Setter Property="Opacity" Value="0.38" />
     </Style>
     <Style Selector="Button.SecondaryAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:disabled /template/ ContentPresenter#PART_ContentPresenter">

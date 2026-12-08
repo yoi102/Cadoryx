@@ -16,7 +16,7 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
             <Button Name="OkButton" Classes="accent" Content="{l:Tr {x:Static r:LangKeys.Ok}}" IsDefault="True" IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="80"
                     HorizontalContentAlignment="Center" AutomationProperties.AutomationId="TextPromptOk" />
-            <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="Cancel_Click" MinWidth="80"
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="Cancel_Click" MinWidth="80"
                     HorizontalContentAlignment="Center" AutomationProperties.AutomationId="TextPromptCancel" />
         </StackPanel>
     </StackPanel>

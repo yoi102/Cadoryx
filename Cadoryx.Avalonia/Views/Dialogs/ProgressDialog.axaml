@@ -9,7 +9,7 @@
         <ProgressBar IsIndeterminate="True" Width="160" Margin="16" HorizontalAlignment="Center" />
         <TextBlock Text="{Binding Message, RelativeSource={RelativeSource AncestorType=local:ProgressDialog}}"
                    TextWrapping="Wrap" TextAlignment="Center" Margin="4,0,4,8" />
-        <Button Name="CancelButton" AutomationProperties.AutomationId="ProgressCancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}"
+        <Button Classes="FlatSecondary" Name="CancelButton" AutomationProperties.AutomationId="ProgressCancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}"
                 HorizontalAlignment="Center" Margin="5" IsCancel="True"
                 IsVisible="{Binding ShowCancelButton, RelativeSource={RelativeSource AncestorType=local:ProgressDialog}}"
                 Command="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=local:ProgressDialog}}" />

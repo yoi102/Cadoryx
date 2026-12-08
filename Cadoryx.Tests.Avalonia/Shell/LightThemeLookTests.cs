@@ -3,7 +3,9 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -33,6 +35,7 @@ public sealed class LightThemeLookTests
     private static Color ColourOf(IBrush? brush)=>Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
     private static ContentPresenter Presenter(Visual button)=>button.GetVisualDescendants().OfType<ContentPresenter>().First(p=>p.Name=="PART_ContentPresenter");
     private static readonly Color Primary=Color.Parse("#3F51B5");
+    private static readonly Color Secondary=Color.Parse("#03A9F4");
 
     [Fact]
     public void ThePrimaryColourGivesTheColoursTheWpfInterfaceDerivesFromIt()
@@ -49,43 +52,73 @@ public sealed class LightThemeLookTests
         Assert.True(PrimaryPalette.Contrast(onLight,Color.Parse("#F1F1F1"))>=PrimaryPalette.DesiredContrast,onLight.ToString());
         Assert.True(onLight.R+onLight.G+onLight.B<amber.R+amber.G+amber.B,onLight.ToString());
         Assert.Equal(amber,PrimaryPalette.Adjusted(amber,Color.Parse("#323232")));
+        // The secondary as MaterialDesign.Brush.Secondary was resolved: darkened on the light background (Material Design's search, which a plain
+        // search in tenths of a step missed by one: #007BC2), kept on the dark one.
+        Assert.Equal(Color.Parse("#007AC1"),PrimaryPalette.Adjusted(Secondary,Color.Parse("#F1F1F1")));
+        Assert.Equal(Secondary,PrimaryPalette.Adjusted(Secondary,Color.Parse("#323232")));
+        Assert.InRange(PrimaryPalette.Contrast(onLight,Color.Parse("#F1F1F1")),PrimaryPalette.DesiredContrast,PrimaryPalette.DesiredContrast+0.1);
     }
 
     [AvaloniaFact]
-    public void TheButtonsAreFilledOrFlatInThePrimaryColourAsTheWpfOnesAre()
+    public void TheButtonsAreFilledOutlinedOrFlatInThePrimaryColourAsTheWpfOnesAre()
     {
         var filled=new[]{"EditorButton","RowButton","MainAction","Filled","accent"}.Select(c=>new Button{Content=c,Classes={c}}).ToArray();
         var flat=new[]{"SecondaryAction","Flat","TreeSearchAction"}.Select(c=>new Button{Content=c,Classes={c}}).ToArray();
-        var panel=new StackPanel();foreach(var b in filled.Concat(flat))panel.Children.Add(b);
-        var window=new Window{Width=400,Height=500,Content=panel};
+        var outlined=new Button{Content="PanelSecondary",Classes={"PanelSecondary"}};
+        var flatSecondary=new Button{Content="FlatSecondary",Classes={"FlatSecondary"}};
+        var panel=new StackPanel();foreach(var b in filled.Concat(flat).Append(outlined).Append(flatSecondary))panel.Children.Add(b);
+        var window=new Window{Width=400,Height=600,Content=panel};
         var app=Application.Current!;var before=app.RequestedThemeVariant;
         window.Show();
         try
         {
-            void Expect(string fill,string text)
+            void Expect(string fill,string text,string secondary)
             {
                 Ui.Settle(window);
                 Assert.All(filled,b=>{Assert.Equal(Color.Parse(fill),ColourOf(Presenter(b).Background));Assert.Equal(Color.Parse(text),ColourOf(Presenter(b).Foreground));});
                 Assert.All(flat,b=>Assert.Equal(Color.Parse(fill),ColourOf(Presenter(b).Foreground)));
+                // Outlined (PanelSecondaryButton, MaterialDesignOutlinedButton): the primary's edge and text on nothing.
+                Assert.Equal(0,ColourOf(Presenter(outlined).Background).A);
+                Assert.Equal(Color.Parse(fill),ColourOf(Presenter(outlined).BorderBrush));Assert.Equal(Color.Parse(fill),ColourOf(Presenter(outlined).Foreground));
+                // Flat secondary (MaterialDesignFlatSecondaryButton): Material Design's secondary on the theme's background.
+                Assert.Equal(Color.Parse(secondary),ColourOf(Presenter(flatSecondary).Foreground));Assert.Equal(0,ColourOf(Presenter(flatSecondary).Background).A);
             }
-            app.RequestedThemeVariant=ThemeVariant.Light;Expect("#3F51B5","#FFFFFF");
+            app.RequestedThemeVariant=ThemeVariant.Light;Expect("#3F51B5","#FFFFFF","#007AC1");
             // Their text in the middle and semibold, as Material Design's buttons draw it in the WPF interface's pictures.
-            Assert.All(filled,b=>{Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center,b.HorizontalContentAlignment);Assert.Equal(Avalonia.Media.FontWeight.SemiBold,b.FontWeight);});
-            app.RequestedThemeVariant=ThemeVariant.Dark;Expect("#7F86F2","#000000");
-            // Another primary of the settings: the theme service derives the same colours from it in both themes.
-            var teal=Color.Parse("#009688");
-            ApplicationThemeService.ApplyPalette(app,teal);
+            Assert.All(filled.Append(outlined).Append(flatSecondary),b=>{Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center,b.HorizontalContentAlignment);Assert.Equal(FontWeight.SemiBold,b.FontWeight);});
+            Assert.All(flat,b=>Assert.Equal(FontWeight.SemiBold,b.FontWeight));
+            // On the pointer a flat or outlined button is shaded with its text colour at 16 %, as Material Design's are.
+            foreach(var (button,colour) in new[]{(outlined,"#3F51B5"),(flat[1],"#3F51B5"),(flatSecondary,"#007AC1")})
+            {
+                var middle=button.TranslatePoint(new Point(button.Bounds.Width/2,button.Bounds.Height/2),window)!.Value;
+                window.MouseMove(middle,RawInputModifiers.None);Ui.Settle(window);
+                Assert.True(button.IsPointerOver);
+                var shade=Assert.IsAssignableFrom<ISolidColorBrush>(Presenter(button).Background);
+                Assert.Equal(Color.Parse(colour),shade.Color);Assert.Equal(0.16,shade.Opacity,3);
+                Assert.Equal(Color.Parse(colour),ColourOf(Presenter(button).Foreground));
+            }
+            window.MouseMove(new Point(390,590),RawInputModifiers.None);Ui.Settle(window);
+            app.RequestedThemeVariant=ThemeVariant.Dark;Expect("#7F86F2","#000000","#03A9F4");
+            // Other colours of the settings: the theme service derives the same colours from them in both themes.
+            var teal=Color.Parse("#009688");var amber=Color.Parse("#FFC107");
+            ApplicationThemeService.ApplyPalette(app,teal,amber);
             app.RequestedThemeVariant=ThemeVariant.Light;
             var light=PrimaryPalette.Adjusted(teal,Color.Parse("#F1F1F1"));
-            Expect(light.ToString(),PrimaryPalette.On(light).ToString());
+            Expect(light.ToString(),PrimaryPalette.On(light).ToString(),PrimaryPalette.Adjusted(amber,Color.Parse("#F1F1F1")).ToString());
             app.RequestedThemeVariant=ThemeVariant.Dark;
             var dark=PrimaryPalette.Adjusted(teal,Color.Parse("#323232"));
-            Expect(dark.ToString(),PrimaryPalette.On(dark).ToString());
-            // A button that cannot run is drawn at 38 % when it is flat.
-            flat[0].IsEnabled=false;Ui.Settle(window);
-            Assert.Equal(0.38,flat[0].Opacity,3);
+            Expect(dark.ToString(),PrimaryPalette.On(dark).ToString(),amber.ToString());
+            ApplicationThemeService.ApplyPalette(app,Primary,Secondary);
+            // A button that cannot run is drawn at 38 %, a filled one still in the primary with its text (the WPF pictures: the drawing
+            // window's Add view is #ADB4DA on the light #F1F1F1), not Fluent's grey disabled button.
+            app.RequestedThemeVariant=ThemeVariant.Light;
+            foreach(var b in filled.Concat(flat).Append(outlined).Append(flatSecondary))b.IsEnabled=false;
+            Ui.Settle(window);
+            Assert.All(filled.Concat(flat).Append(outlined).Append(flatSecondary),b=>Assert.Equal(0.38,b.Opacity,3));
+            Assert.All(filled,b=>{Assert.Equal(Primary,ColourOf(Presenter(b).Background));Assert.Equal(Colors.White,ColourOf(Presenter(b).Foreground));});
+            Assert.Equal(Primary,ColourOf(Presenter(outlined).BorderBrush));Assert.Equal(Primary,ColourOf(Presenter(outlined).Foreground));
         }
-        finally{ApplicationThemeService.ApplyPalette(app,Primary);app.RequestedThemeVariant=before;window.Close();}
+        finally{ApplicationThemeService.ApplyPalette(app,Primary,Secondary);app.RequestedThemeVariant=before;window.Close();}
     }
 
     [AvaloniaFact]

@@ -10,7 +10,7 @@
         <StackPanel Name="ButtonStackPanel" Grid.Row="2" Margin="0,24,0,0" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
             <Button Name="OkButton" AutomationProperties.AutomationId="MessageDialogOkButton" Classes="accent" MinWidth="80"
                     Content="{l:Tr {x:Static r:LangKeys.Ok}}" IsDefault="True" IsCancel="True" Click="OnOk" />
-            <Button Name="CancelButton" AutomationProperties.AutomationId="MessageDialogCancelButton" MinWidth="80" IsVisible="False"
+            <Button Classes="Filled" Name="CancelButton" AutomationProperties.AutomationId="MessageDialogCancelButton" MinWidth="80" IsVisible="False"
                     Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Click="OnCancel" />
         </StackPanel>
     </Grid>

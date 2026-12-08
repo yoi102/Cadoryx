@@ -107,6 +107,12 @@ public sealed class DrawingWindowTests
             main.OpenTechnicalDrawingCommand.Execute(null);Dispatcher.UIThread.RunJobs();
             Assert.Single(window.OwnedWindows.OfType<TechnicalDrawingWindow>());
             Assert.Empty(drawing.SheetList.Items);Assert.Null(drawing.PaperHost.Child);
+            // Its buttons have the WPF window's looks (2026-12-08; they were Fluent's grey ones): New sheet and Export PDF filled, Add view filled
+            // at 38 % while there is no sheet, Refresh projections and Print flat.
+            Assert.False(drawing.AddViewButton.IsEffectivelyEnabled);
+            Shell.ButtonLooks.AssertWindowLooks(drawing,new Dictionary<Shell.ButtonLook,int>{[Shell.ButtonLook.Filled]=3,[Shell.ButtonLook.Flat]=2},
+                (drawing.AddSheetButton,Shell.ButtonLook.Filled),(drawing.AddViewButton,Shell.ButtonLook.Filled),(drawing.ExportPdfButton,Shell.ButtonLook.Filled),
+                (drawing.RefreshButton,Shell.ButtonLook.Flat),(drawing.PrintButton,Shell.ButtonLook.Flat));
 
             Press(drawing.AddSheetButton);
             await Until(()=>document.Session.Snapshot.DrawingSheets.Count==1,drawing);

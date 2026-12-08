@@ -48,7 +48,7 @@
                     <NumericUpDown x:Name="RotationYInput" Value="{Binding RotationY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" ShowButtonSpinner="False" />
                     <NumericUpDown x:Name="RotationZInput" Value="{Binding RotationZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" ShowButtonSpinner="False" />
                 </UniformGrid>
-                <Button x:Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
+                <Button Classes="Filled" x:Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
                         ToolTip.Tip="{l:Tr {x:Static r:LangKeys.StandardPickTip}}" HorizontalAlignment="Left" Margin="0,0,0,8" />
                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Opacity="0.8" />
             </StackPanel>
