@@ -157,7 +157,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - run `avalonia-parity-20261208` 已 Complete（Passed，回执在证据目录 `receipt.json`）；清理 Plan 为零目标（avalonia 类只有两个 run，都受保护），
   Verify 0 个目录，没有 Apply。
 - 发布时被引用项目的 Release 输出按 MSBuild 默认写进了各项目自己的 bin/obj（在 C 盘），没有进 G 盘；本 worktree 的 bin/obj 共约 2.37 GB，
-  其中 `Cadoryx.Avalonia` 的 Release 约 1.9 GB。已列出（证据目录 `c-drive-build-output-20261208.json`），没有删除。
+  其中 `Cadoryx.Avalonia` 的 Release 约 1.9 GB。先列出（证据目录 `c-drive-build-output-20261208.json`），用户同意后删除了这 52 个
+  bin/obj 目录（2,378,530,527 字节，记录 `c-drive-build-output-removed-20261208.json`）；之后的编译或重放会重新还原和编译。
 - 仍没做或没验证的：实体打印机上打印；浅色主题与 WPF 的对比（没有 WPF 浅色截图）；高于 96 dpi 的缩放；3D 视图、菜单和提示框
   不在截图里。
 
