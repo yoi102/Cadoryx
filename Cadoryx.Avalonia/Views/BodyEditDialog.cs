@@ -36,6 +36,14 @@ internal static class BodyEditDialog
     internal static string T(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     internal static string F(double value)=>value.ToString("0.######",CultureInfo.CurrentCulture);
 
+    /// <summary>
+    /// Asks for a body feature's numbers in its dialog over the window; tests replace it. WPF's dialog was modal and synchronous; Avalonia's
+    /// modal dialog completes a task. The ribbon's and the menu's body edits (<see cref="BodyEditHost"/>) and the edit of an existing body
+    /// feature (the 3D view) ask through it.
+    /// </summary>
+    internal static Func<Window,string,GeometryRecipe?,IReadOnlyList<BodyEditSketch>,Task<BodyEditRequest?>> Ask {get;set;}=
+        (owner,kind,current,sketches)=>ShowAsync(owner,kind,current,sketches);
+
     /// <summary>Shows the dialog over <paramref name="owner"/>; the request, or null when it was cancelled.</summary>
     public static async Task<BodyEditRequest?> ShowAsync(Window owner,string kind,GeometryRecipe? current=null,IReadOnlyList<BodyEditSketch>? sketches=null)
     {
@@ -196,8 +204,16 @@ internal sealed class BodyEditForm : Window
         Opened+=(_,_)=>{if(Inputs.Values.FirstOrDefault() is {} first){first.Focus();first.SelectAll();}};
     }
 
-    private double N(string key)=>double.TryParse(Inputs[key].Text,NumberStyles.Float,CultureInfo.CurrentCulture,out var v)&&double.IsFinite(v)?v:
-        double.TryParse(Inputs[key].Text,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&double.IsFinite(v)?v:throw new FormatException(Inputs[key].Text);
+    // A plain number as before, or a formula with units and parameters as in every number box (2026-12-08); the reason a text is not one
+    // is shown as it is.
+    private double N(string key)
+    {
+        string text=Inputs[key].Text??"";
+        if(double.TryParse(text,NumberStyles.Float,CultureInfo.CurrentCulture,out var v)&&double.IsFinite(v))return v;
+        if(double.TryParse(text,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&double.IsFinite(v))return v;
+        var quantity=key switch{"angle"=>Cadoryx.ViewModels.NumberQuantity.Angle,"factor" or "count"=>Cadoryx.ViewModels.NumberQuantity.Plain,_=>Cadoryx.ViewModels.NumberQuantity.Length};
+        return Cadoryx.ViewModels.NumberExpression.TryEvaluate(text,quantity,out v,out string why)?v:throw new FormatException(why);
+    }
     private SketchId Sketch()=>(SketchChoice?.SelectedItem as BodyEditSketch)?.Id??throw new InvalidOperationException(T("ChoosePathSketch","Draw the curve in a sketch of this part, then choose it."));
 
     /// <summary>Makes the request of the numbers as they are; false, with the reason under the fields, when they make none.</summary>
@@ -219,8 +235,41 @@ internal sealed class BodyEditForm : Window
             if(BodyEditDialog.Invalid(result) is {} message){Result=null;Error.Text=message;return false;}
             Result=result;Error.Text="";return true;
         }
-        catch(FormatException ex){Error.Text=string.Format(T("InvalidNumberFormat","\"{0}\" is not a number."),ex.Message);}
+        catch(FormatException ex){Error.Text=ex.Message;}
         catch(InvalidOperationException ex){Error.Text=Cadoryx.ViewModels.CadMessageText.Of(ex);}
         Result=null;return false;
+    }
+}
+
+/// <summary>
+/// The body edits of one body: asks for the numbers in <see cref="BodyEditDialog"/> and makes the feature as one undo step
+/// (Cadoryx.wpf/Views/BodyEditDialog.cs, BodyEditHost). The ribbon's Body group and the 3D view's menu "Edit body" both come here through
+/// <see cref="Cadoryx.ViewModels.MainWindowViewModel.BodyEditCommand"/> (2026-12-08; before, only the menu had them).
+/// </summary>
+public sealed class BodyEditHost : Cadoryx.ViewModels.IBodyEditHost
+{
+    internal static IReadOnlyList<BodyEditSketch> PartSketches(DocumentSnapshot snapshot,DefinitionId part)=>
+        snapshot.Sketches.Values.Where(s=>s.PartId==part).Select(s=>new BodyEditSketch(s.Id,s.Name)).ToArray();
+
+    public async Task EditAsync(Cadoryx.ViewModels.CadDocumentViewModel document,BodyId body,string kind)
+    {
+        if(Cadoryx.Ava.Controls.MainWindows.Main is not {} owner)return;
+        var snapshot=document.Session.Snapshot;if(!snapshot.Bodies.TryGetValue(body,out var selected))return;
+        try
+        {
+            var request=await BodyEditDialog.Ask(owner,kind,null,PartSketches(snapshot,selected.PartId));
+            if(request is null||document.IsReadOnly||document.IsClosingRequested)return;
+            await document.Session.ExecuteAsync(request switch
+            {
+                MoveBodyRequest move=>Cadoryx.Commands.Features.BodyEditCommands.Move(body,move.Delta,move.Copy),
+                ScaleBodyRequest scale=>Cadoryx.Commands.Features.BodyEditCommands.Scale(body,scale.Factor,scale.Center),
+                SplitBodyRequest split=>Cadoryx.Commands.Features.BodyEditCommands.Split(body,split.Plane),
+                ThickenBodyRequest thicken=>Cadoryx.Commands.Features.BodyEditCommands.Thicken(body,thicken.Thickness),
+                CurvePatternBodyRequest pattern=>Cadoryx.Commands.Features.BodyEditCommands.CurvePattern(body,pattern.Sketch,pattern.Count,pattern.AlignToCurve,pattern.Fuse),
+                RibBodyRequest rib=>Cadoryx.Commands.Features.BodyEditCommands.Rib(body,rib.Sketch,rib.Thickness,rib.Flip),
+                _=>throw new InvalidOperationException()
+            });
+        }
+        catch(Exception ex){document.Report(ex);}
     }
 }

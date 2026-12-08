@@ -33,6 +33,15 @@ public sealed class ViewportDialogTests
         Assert.True(move.Copy);Near(new(10,-5,2.5),move.Delta.Translation);
         // A quarter turn about X takes Y to Z.
         Near(new(0,0,1),move.Delta.Rotation.Rotate(new Vector3d(0,1,0)));
+        // Formulas with units as in every number box (2026-12-08): lengths in millimetres, the angle in degrees; one that is not a length
+        // says why and makes no request.
+        form.Inputs["dx"].Text="=2*5";form.Inputs["dy"].Text="1 in";form.Inputs["dz"].Text="0.5+2";form.Inputs["angle"].Text="pi/2*1rad";
+        Assert.True(form.TryAccept());
+        move=Assert.IsType<MoveBodyRequest>(form.Result);
+        Near(new(10,25.4,2.5),move.Delta.Translation);Near(new(0,0,1),move.Delta.Rotation.Rotate(new Vector3d(0,1,0)));
+        form.Inputs["dz"].Text="5deg";
+        Assert.False(form.TryAccept());Assert.Null(form.Result);
+        Assert.Equal(string.Format(Cadoryx.Lang.Strings.Strings.NumberExpressionNotLengthFormat,"5deg"),form.Error.Text);
     }
 
     [AvaloniaFact]

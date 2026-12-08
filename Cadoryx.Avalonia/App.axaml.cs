@@ -20,7 +20,7 @@ public partial class App : Application
 
     public override void Initialize()
     {
-        AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();Controls.ListValues.Register();
+        AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();Controls.ListValues.Register();Controls.NumberBoxExpressions.Register();
         Themes.UiFonts.Apply(System.Globalization.CultureInfo.CurrentUICulture);
     }
 
@@ -47,6 +47,8 @@ public partial class App : Application
         var mainWindow=services.GetRequiredService<MainWindow>();
         var main=(MainWindowViewModel)mainWindow.DataContext!;
         main.VaultHost=services.GetService<Cadoryx.ViewModels.IPdmVaultHost>();
+        // A parameter's name typed in a number box is the value it has now in the active document (Cadoryx.wpf/App.xaml.cs).
+        NumberExpression.Parameters=name=>main.ActiveDocument is {} document?NumberExpression.Lookup(document.Session.Snapshot,name):null;
         // A diagnostic run (its first argument is an option) works on the empty document the window used to open with.
         mainWindow.OpensWithDocument=args.Length>0&&args[0].StartsWith("--",StringComparison.Ordinal);
         desktop.MainWindow=mainWindow;

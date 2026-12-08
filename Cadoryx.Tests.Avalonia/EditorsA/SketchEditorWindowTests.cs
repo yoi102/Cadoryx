@@ -330,4 +330,230 @@ public sealed class SketchEditorWindowTests
         Assert.Equal(original.ExpressionCurves.Select(c=>c.Id),editor.Sketch.ExpressionCurves.Select(c=>c.Id));
         Assert.Same(window,EditorWindows.Current);
     }
+
+    /// <summary>The text box of a number box, focused with its text selected, and <paramref name="text"/> typed into it as the keyboard does.</summary>
+    private static async Task<TextBox> Typed(Window window,NumericUpDown number,string text)
+    {
+        var box=Assert.Single(number.GetVisualDescendants().OfType<TextBox>());
+        Assert.True(box.Focus());box.SelectAll();window.KeyTextInput(text);await Settle();
+        return box;
+    }
+    // A press of the left button and a move of the pointer at a point of the sketch through the canvas's own gestures (as the WPF tests call
+    // the canvas): the points of these tests are not all in the part of the sketch the headless window shows. A click waits for the
+    // solve of the one before (the canvas ignores clicks while the editor solves), and for its own.
+    private static async Task Put(SketchCanvas canvas,Point2d world)
+    {
+        var editor=Assert.IsType<SketchEditorViewModel>(canvas.DataContext);
+        await Until(()=>editor.CanEdit,()=>editor.Status);
+        canvas.Press(canvas.ToScreen(world),MouseButton.Left,KeyModifiers.None);await Settle();
+        await Idle(editor);
+    }
+    private static Task Idle(SketchEditorViewModel editor)=>Until(()=>!editor.IsWorking,()=>editor.Status);
+    private static async Task MoveTo(SketchCanvas canvas,Point2d world){canvas.MoveTo(canvas.ToScreen(world));await Settle();}
+    private static async Task DrawRectangleAt(SketchEditorWindow window,Point2d a,Point2d b)
+    {
+        window.Editor.Tool="Rectangle";await Settle();
+        await Put(window.Canvas,a);await Put(window.Canvas,b);
+    }
+    private static bool Near(Point2d p,double x,double y)=>Math.Abs(p.X-x)<1e-6&&Math.Abs(p.Y-y)<1e-6;
+    /// <summary>
+    /// The texts the canvas draws with their colours (the values beside the pointer, the dimensions, the coordinates), one per place:
+    /// the glyph runs of a line of text are drawn from where the line is put, through the transform of the group they are in.
+    /// </summary>
+    private static IReadOnlyList<(string Text,Color Color)> Texts(SketchCanvas canvas)
+    {
+        var group=new DrawingGroup();
+        using(var context=group.Open())canvas.Render(context);
+        static IEnumerable<(GlyphRun Run,IBrush? Foreground,Matrix Place)> Runs(Drawing drawing,Matrix outer)=>drawing switch
+        {
+            GlyphRunDrawing {GlyphRun:{} run} glyphs=>[(run,glyphs.Foreground,outer)],
+            DrawingGroup inner=>inner.Children.SelectMany(child=>Runs(child,(inner.Transform?.Value??Matrix.Identity)*outer)),
+            _=>[]
+        };
+        return [..group.Children.SelectMany(child=>Runs(child,Matrix.Identity)).GroupBy(r=>(Math.Round(r.Place.M31,1),Math.Round(r.Place.M32,1)))
+            .Select(text=>(string.Concat(text.OrderBy(r=>r.Run.BaselineOrigin.X).Select(r=>r.Run.Characters.ToString())),
+                text.First().Foreground is ISolidColorBrush {Color:var c}?c:default))];
+    }
+
+    /// <summary>
+    /// A number box takes a formula with units (2026-12-08, Cadoryx.Tests.Window ANumberBoxTakesAFormula): the box keeps it while it is typed,
+    /// Enter puts its value in its place before the window previews it, and one that cannot be read marks the box, says why in the status
+    /// bar, changes nothing and keeps the editor from going on. Leaving the box does what Enter does.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ANumberBoxTakesAFormula()
+    {
+        var (h,window)=await NewSketchAsync();
+        await using(h)
+        {
+            var editor=window.Editor;var number=window.OriginZInput;
+            await DrawRectangleAt(window,new(0,0),new(50,40));
+            async Task Entered(double z)
+            {
+                await Press(window,Key.Enter);
+                await Until(()=>!editor.IsWorking&&editor.Sketch.Plane.Translation.Z==z,()=>$"{editor.OriginZ} {editor.Sketch.Plane.Translation.Z} {editor.Status}");
+            }
+            var box=await Typed(window,number,"=2*3+1");Assert.Equal("=2*3+1",box.Text);Assert.Equal(0,editor.OriginZ);
+            await Entered(7);
+            Assert.Equal(7,editor.OriginZ);Assert.Equal("7",box.Text);Assert.Equal(7m,number.Value);
+            await Typed(window,number,"1 in + 2 mm");Assert.Equal("1 in + 2 mm",box.Text);
+            await Entered(27.4);
+            Assert.Equal(27.4,editor.OriginZ,9);Assert.Equal("27.4",box.Text);
+            // Not a value: the box is marked, the status bar says why, Enter does nothing else and the text stays selected to be typed over.
+            h.Main.StatusText="";
+            await Typed(window,number,"2*");await Press(window,Key.Enter);
+            Assert.Equal(27.4,editor.OriginZ,9);Assert.Equal("2*",box.Text);Assert.Equal("2*",box.SelectedText);
+            Assert.True(NumberBoxExpressions.IsMarked(number));Assert.True(DataValidationErrors.GetHasErrors(number));
+            Assert.Equal(string.Format(Strings.NumberExpressionInvalidFormat,"2*"),h.Main.StatusText);
+            await Typed(window,number,"5");
+            Assert.False(NumberBoxExpressions.IsMarked(number));Assert.False(DataValidationErrors.GetHasErrors(number));
+            await Entered(5);
+            Assert.Equal(5,editor.OriginZ);
+            // Leaving the box turns the formula into its value (the box would otherwise put its old value back); one that is not a value
+            // marks the box, and the box shows its value again.
+            await Typed(window,number,"=10/4");window.SketchName.Focus();await Settle();
+            Assert.Equal(2.5,editor.OriginZ);Assert.Equal("2.5",box.Text);
+            await Typed(window,number,"3 parsecs");window.SketchName.Focus();await Settle();
+            Assert.Equal(2.5,editor.OriginZ);Assert.True(NumberBoxExpressions.IsMarked(number));Assert.Equal("2.5",box.Text);
+        }
+    }
+
+    /// <summary>
+    /// A box of whole numbers (it reads no decimal point) takes a formula's value rounded, on Enter and when it is left, as WPF's boxes
+    /// without decimals do; otherwise it could not read the value and would keep its old one.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AWholeNumberBoxTakesAFormulasValueRounded()
+    {
+        var number=new NumericUpDown{ParsingNumberStyle=System.Globalization.NumberStyles.Integer,FormatString="0",Value=1};
+        var other=new TextBox();
+        var window=new Window{Width=300,Height=200,Content=new StackPanel{Children={number,other}}};
+        window.Show();
+        try
+        {
+            await Settle();
+            var box=await Typed(window,number,"=2*3.4");await Press(window,Key.Enter);
+            Assert.Equal(7m,number.Value);Assert.False(NumberBoxExpressions.IsMarked(number));
+            await Typed(window,number,"=10/3");other.Focus();await Settle();
+            Assert.Equal(3m,number.Value);Assert.Equal("3",box.Text);
+        }
+        finally{window.Close();}
+    }
+
+    /// <summary>
+    /// Values typed on the canvas while drawing (2026-12-08, Cadoryx.Tests.Window ValuesTypedWhileDrawingPlaceTheNextPoint): a line's length
+    /// and angle (Tab between them) with its length dimension, a circle's radius as a formula; Enter in the window places the point instead
+    /// of previewing, Esc clears what is typed before it steps back, and what is not a value says why and draws nothing. The values are shown
+    /// beside the pointer, with how to type them until something is typed.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ValuesTypedWhileDrawingPlaceTheNextPoint()
+    {
+        var (h,window)=await NewSketchAsync();
+        await using(h)
+        {
+            var editor=window.Editor;var canvas=window.Canvas;
+            editor.Snap=false;editor.Tool="Line";await Settle();
+            int lines=editor.Sketch.Lines.Length;
+            await Put(canvas,new(-20,-20));await MoveTo(canvas,new(-10,-20));
+            Assert.Same(canvas,window.FocusManager?.GetFocusedElement());
+            // Beside the pointer: the values as the pointer gives them, the one being typed in brackets, and how to type them.
+            var shown=Texts(canvas);
+            Assert.True(shown.Any(t=>t.Text.StartsWith($"[{Strings.SketchTypedLength} 10 mm|]",StringComparison.Ordinal)&&t.Color==Colors.Gold),string.Join(" / ",shown));
+            Assert.Contains(shown,t=>t.Text==Strings.SketchTypedHint&&t.Color==Colors.Gray);
+
+            window.KeyTextInput("25");await Press(window,Key.Tab);window.KeyTextInput("30");await Settle();
+            Assert.Same(canvas,window.FocusManager?.GetFocusedElement());
+            Assert.Contains(Texts(canvas),t=>t.Text==$"{Strings.SketchTypedLength} 25   [{Strings.SketchTypedAngle} 30|]"&&t.Color==Colors.Gold);
+            Assert.DoesNotContain(Texts(canvas),t=>t.Text==Strings.SketchTypedHint);
+            await Press(window,Key.Enter);await Idle(editor);
+            Assert.Equal(lines+1,editor.Sketch.Lines.Length);Assert.False(editor.CanConfirm);
+            var line=editor.Sketch.Lines[^1];
+            Assert.Equal(-20+25*Math.Cos(Math.PI/6),At(editor,line.End).X,6);Assert.Equal(-20+25*Math.Sin(Math.PI/6),At(editor,line.End).Y,6);
+            Assert.Equal(25,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Line==line.Id).Length,12);
+            Assert.DoesNotContain(editor.Sketch.Constraints,c=>c is HorizontalConstraint hc&&hc.Line==line.Id||c is VerticalConstraint vc&&vc.Line==line.Id);
+            // The chain goes on from the end, and Backspace takes a character back: "100" becomes "10".
+            await MoveTo(canvas,new(50,10));
+            window.KeyTextInput("100");await Press(window,Key.Back);await Press(window,Key.Enter);await Idle(editor);
+            Assert.Equal(lines+2,editor.Sketch.Lines.Length);Assert.Equal(line.End,editor.Sketch.Lines[^1].Start);
+            Assert.Equal(10,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Line==editor.Sketch.Lines[^1].Id).Length,12);
+            // Esc clears what is typed and keeps the line being drawn; the next Esc ends it.
+            window.KeyTextInput("3");await Press(window,Key.Escape);
+            Assert.Equal("Line",editor.Tool);Assert.True(canvas.CancelGesture());
+
+            // Not a length: the reason is shown and nothing is drawn.
+            await Put(canvas,new(-60,-60));window.KeyTextInput("5deg");await Settle();
+            Assert.Contains(Texts(canvas),t=>t.Text.Contains("5deg",StringComparison.Ordinal)&&t.Color==Colors.OrangeRed);
+            await Press(window,Key.Enter);await Idle(editor);
+            Assert.Equal(string.Format(Strings.NumberExpressionNotLengthFormat,"5deg"),editor.Status);Assert.Equal(lines+2,editor.Sketch.Lines.Length);
+            canvas.CancelGesture();
+
+            // A click with something typed places the point as typed, wherever the pointer is.
+            editor.Tool="Circle";await Settle();
+            await Put(canvas,new(100,100));await MoveTo(canvas,new(101,100));window.KeyTextInput("=2*4 mm");await Press(window,Key.Enter);await Idle(editor);
+            var circle=editor.Sketch.Circles[^1];Assert.Equal(8,circle.Radius,9);Assert.Equal(100,At(editor,circle.Center).X,6);Assert.Equal(100,At(editor,circle.Center).Y,6);
+            editor.Tool="Rectangle";await Settle();
+            await Put(canvas,new(-100,0));window.KeyTextInput("30");await Press(window,Key.Tab);window.KeyTextInput("12");await Settle();
+            await Put(canvas,new(-200,-50));
+            Assert.Contains(editor.Sketch.Points,p=>Math.Abs(p.Position.X- -130)<1e-6&&Math.Abs(p.Position.Y- -12)<1e-6);
+        }
+    }
+
+    /// <summary>
+    /// The canvas draws a circle through three clicks and an ellipse from its centre and axes, and moves (here copies) the selection by a
+    /// base point and a target (2026-12-08, Cadoryx.Tests.Window CanvasClicksDrawThreePointCirclesAndEllipsesAndCopyTheSelection), each shown
+    /// before its last click. Move with nothing selected says what to do instead of collecting clicks; "Keep the original" is shown only
+    /// for move, turn and scale; a turn takes its angle typed.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task CanvasClicksDrawThreePointCirclesAndEllipsesAndCopyTheSelection()
+    {
+        var (h,window)=await NewSketchAsync();
+        await using(h)
+        {
+            var editor=window.Editor;var canvas=window.Canvas;
+            await DrawRectangleAt(window,new(0,0),new(50,40));Assert.Equal(4,editor.Sketch.Lines.Length);
+            editor.Snap=false;Assert.False(window.KeepOriginalInput.IsEffectivelyVisible);
+            // What is shown before the last click: thin white dashes (the drawing group keeps the platform's geometry, so by its bounds).
+            static bool Preview(GeometryDrawing d)=>d.Pen is {Thickness:1,DashStyle:not null,Brush:ISolidColorBrush {Color:var c}}&&c==Colors.White;
+
+            editor.Tool="ThreePointCircle";await Settle();
+            await Put(canvas,new(-30,0));await Put(canvas,new(-10,0));await MoveTo(canvas,new(-20,10));
+            var circleBox=new Rect(canvas.ToScreen(new(-30,10)),canvas.ToScreen(new(-10,-10)));
+            Assert.Contains(Drawn(canvas),d=>Preview(d)&&d.Geometry is {Bounds:var b}&&Math.Abs(b.Left-circleBox.Left)<1&&Math.Abs(b.Top-circleBox.Top)<1
+                &&Math.Abs(b.Width-circleBox.Width)<1&&Math.Abs(b.Height-circleBox.Height)<1);
+            await Put(canvas,new(-20,10));
+            Assert.Equal(10,Assert.Single(editor.Sketch.Circles).Radius,6);
+            editor.Tool="Ellipse";await Settle();
+            await Put(canvas,new(80,0));await Put(canvas,new(95,0));await Put(canvas,new(85,6));
+            var ellipse=Assert.Single(editor.Sketch.Ellipses).Geometry;Assert.Equal(15,ellipse.Cosine.X,6);Assert.Equal(6,ellipse.Sine.Y,6);
+
+            editor.Tool="MoveEntities";editor.Select(null);await Settle();
+            Assert.True(window.KeepOriginalInput.IsEffectivelyVisible);
+            await Put(canvas,new(0,0));
+            Assert.Equal(CadMessageText.Of(CadMessage.Failure("Commands.SelectSketchGeometryToTransform","")),editor.Status);
+            Assert.False(canvas.CancelGesture(),"The click without a selection was kept.");
+            foreach(var line in editor.Sketch.Lines)editor.Select(line.Id,true);
+            window.KeepOriginalInput.IsChecked=true;await Settle();Assert.True(editor.KeepOriginal);
+            await Put(canvas,new(0,0));await MoveTo(canvas,new(0,100));
+            // The four sides where they will go, before the second click: white dashed lines between y=100 and y=140 (the line from the
+            // base point to the pointer starts at y=0 and the grid is not white).
+            double bottom=canvas.ToScreen(new(0,100)).Y,top=canvas.ToScreen(new(0,140)).Y;
+            bool AtSide(double y)=>Math.Abs(y-bottom)<0.5||Math.Abs(y-top)<0.5;
+            Assert.Equal(4,Drawn(canvas).Count(d=>Preview(d)&&d.Geometry is {Bounds:var b}&&AtSide(b.Top)&&AtSide(b.Bottom)));
+            await Put(canvas,new(0,100));
+            Assert.Equal(8,editor.Sketch.Lines.Length);
+            Assert.Contains(editor.Sketch.Points,p=>Near(p.Position,50,140));Assert.Contains(editor.Sketch.Points,p=>Near(p.Position,50,40));
+
+            // A turn of the copy about the origin by a typed 90°: its corner (50,140) goes to (-140,50), and with Keep the original off
+            // nothing is added.
+            editor.Tool="RotateEntities";window.KeepOriginalInput.IsChecked=false;editor.Select(null);await Settle();
+            foreach(var line in editor.Sketch.Lines.Where(l=>At(editor,l.Start).Y>99&&At(editor,l.End).Y>99))editor.Select(line.Id,true);
+            Assert.Equal(4,editor.SelectedEntities.Count);
+            await Put(canvas,new(0,0));await Put(canvas,new(50,0));window.KeyTextInput("90");await Press(window,Key.Enter);await Idle(editor);
+            Assert.Equal(8,editor.Sketch.Lines.Length);
+            Assert.Contains(editor.Sketch.Points,p=>Near(p.Position,-140,50));Assert.DoesNotContain(editor.Sketch.Points,p=>Near(p.Position,50,140));
+            Assert.Contains(editor.Sketch.Points,p=>Near(p.Position,50,40));
+        }
+    }
 }

@@ -65,6 +65,10 @@ public partial class SketchEditorWindow : Window
         var focused=FocusManager?.GetFocusedElement() as Control;
         // An open drop-down and a multi-line box keep their own Esc and Enter.
         if(e.Key is Key.Escape or Key.Enter&&OwnsKeys(focused))return;
+        // Values typed on the canvas while drawing (2026-12-08) take Backspace, Tab, Esc and Enter first: Esc clears them before it
+        // steps back, and Enter places the point as typed instead of previewing. Tab does not move the focus off the canvas then.
+        if(ReferenceEquals(focused,Canvas)&&e.Key is Key.Back or Key.Tab or Key.Escape or Key.Enter&&Canvas.TypedKey(e.Key))
+        {e.Handled=true;return;}
         // Esc steps back one level: the gesture, then the drawing tool, then the selection. It never discards the
         // sketch; that is the Cancel button (before 2026-11-26 a second Esc closed the editor and lost the draft).
         if(e.Key==Key.Escape)

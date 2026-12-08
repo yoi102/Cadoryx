@@ -374,6 +374,29 @@
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <!-- 2026-12-08 (the comparison with other CAD: "右键里的特征上功能区"): the edits of one selected body were only in the 3D view's
+                             menu "Edit body ▸", where a user who does not right-click never finds them. Each asks its numbers in the same dialog; with
+                             no body or several selected the status bar says to select one. -->
+                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.BodyEditMenu}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="CursorMove" Label="{l:Tr {x:Static r:LangKeys.RibbonMoveCopyBody}}" Command="{Binding BodyEditCommand}" CommandParameter="Move"
+                                                     AutomationProperties.AutomationId="BodyMoveCopy" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MoveCopyBody}}" />
+                                    <rb:RibbonButton Icon="ResizeBottomRight" Label="{l:Tr {x:Static r:LangKeys.RibbonScaleBody}}" Command="{Binding BodyEditCommand}" CommandParameter="Scale"
+                                                     AutomationProperties.AutomationId="BodyScale" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ScaleBody}}" />
+                                    <rb:RibbonButton Icon="SetSplit" Label="{l:Tr {x:Static r:LangKeys.RibbonSplitBody}}" Command="{Binding BodyEditCommand}" CommandParameter="Split"
+                                                     AutomationProperties.AutomationId="BodySplit" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SplitBody}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="FormatLineWeight" Label="{l:Tr {x:Static r:LangKeys.RibbonThicken}}" Command="{Binding BodyEditCommand}" CommandParameter="Thicken"
+                                                     AutomationProperties.AutomationId="BodyThicken" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ThickenBody}}" />
+                                    <rb:RibbonButton Icon="VectorPolylineEdit" Label="{l:Tr {x:Static r:LangKeys.CurvePattern}}" Command="{Binding BodyEditCommand}" CommandParameter="CurvePattern"
+                                                     AutomationProperties.AutomationId="BodyCurvePattern" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CurvePattern}}" />
+                                    <rb:RibbonButton Icon="Wall" Label="{l:Tr {x:Static r:LangKeys.Rib}}" Command="{Binding BodyEditCommand}" CommandParameter="Rib"
+                                                     AutomationProperties.AutomationId="BodyRib" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Rib}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonSurfaces}}">
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel>

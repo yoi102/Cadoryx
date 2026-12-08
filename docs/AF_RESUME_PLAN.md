@@ -1517,7 +1517,7 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 没有覆盖到的：
 - 都没有在真实桌面上手动操作过，界面由隐藏桌面上的窗口测试检查；输入行和预览的样子没有截图看。
 - 失去键盘焦点时换成数值这条路（如点到别的窗口）没有单独的测试；粘贴算式没有测试。
-- Avalonia 界面（`work/avalonia` 分支）没有跟着改，要另做。
+- Avalonia 界面（`work/avalonia` 分支）没有跟着改，要另做（已在 9.37 移植）。
 
 验证（构建目录 `G:\proCache\Cadoryx\runs\cad-reference-20261208\build\final`，证据目录 `.local/evidence/cad-reference-20261208/final`；跑在提交前的工作区上，代码和这一节所在的提交相同，`source-final.txt` 记着 HEAD、改动的 SHA256 和新文件的 SHA256）：
 
@@ -1526,3 +1526,30 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - 集成全量按命名空间分 8 批（`run-integration.sh`）：每批第一次就跑完，没有原生崩溃，也没有重跑。共通过 7505、跳过 9、失败 0。各批通过数：草图表达式 1657，草图区域 861，其他草图 1424，特征 944，代理 593，曲面 491，工程图/历史/交换 743（跳过 2），其余 792（跳过 7）。比 9.35 多出的两项是这一节新加的两个草图集成测试。
 
 重放：检出这一节所在的提交，设好新的 B、E 后在仓库根目录运行 `.local/evidence/cad-reference-20261208/run-final.sh`（先编译，再跑单元、UI、窗口，最后调用 `run-integration.sh` 分批跑集成）。
+
+### 9.37 2026-12-08 9.36 移植到 Avalonia 界面（`work/avalonia` 分支）
+
+9.36 的提交 `f9d6b3ac` 原样拣选到 `work/avalonia`（`8b223f74`）上，共享层（`NumberExpression`、`SketchTypedInput`、`SketchTransforms`、`SketchShapes` 的新形状、`IBodyEditHost` 和 `BodyEditCommand`、新的草图工具和文字）照用；WPF 部分也在提交里，没有改。Avalonia 界面补上对应的部分：
+
+- **画草图时直接输入尺寸**（`Cadoryx.Avalonia/Controls/SketchCanvas.cs`）：和 WPF 一样，直线、圆、矩形、移动、旋转、缩放在第一次点击之后可以打字；指针右下方是输入行（金色，输入错误时橙红色），没输入时下面一行灰色提示；Tab、Backspace、Esc、Enter 在画布有焦点时由草图编辑器窗口先交给画布；Enter 或点一下都按输入放点。三点圆、椭圆在最后一次点击之前显示预览，移动、旋转、缩放把选中的图元画到变换后的位置；没选图元时，这三个工具的第一次点击在状态栏说明要先选。
+- **“保留原图元”**勾选加在草图编辑器的工具栏上，只在移动、旋转、缩放时显示。
+- **数值框写算式**（新文件 `Cadoryx.Avalonia/Controls/NumberBoxExpressions.cs`，启动时登记类级事件）：所有可编辑的 `NumericUpDown` 在按 Enter（在窗口自己的 Enter 处理之前）或离开输入框时把算式换成数值；整数框（`ParsingNumberStyle` 不含小数点）取整；算不出来时数值框标红（`DataValidationErrors`），主窗口状态栏说明原因，Enter 不再往下执行，文字保持选中；再输入或粘贴时红框去掉。启动时 `NumberExpression.Parameters` 取当前文档的参数。实体编辑对话框的文本框也认算式，错误时显示原因。
+- **实体编辑上功能区**：“高级建模”选项卡加“实体编辑”组（移动/复制、缩放、分割、加厚、曲线驱动阵列、筋，图标、文字、提示、自动化 ID 和 WPF 一致）；Avalonia 的 `BodyEditHost` 登记为 `IBodyEditHost`，对话框以主窗口为所有者；三维视图右键菜单的“编辑实体 ▸”改为调用 `BodyEditCommand`；功能区按过以后在三维视图里按空格或 Enter 重复（`RibbonCommands.Repeatable` 加了这个命令）。
+
+测试（`Cadoryx.Tests.Avalonia`，对应 WPF 的窗口测试）：
+- `EditorsA.SketchEditorWindowTests.ANumberBoxTakesAFormula`：“=2*3+1”回车后为 7 并预览；“1 in + 2 mm”为 27.4；“2*”标红、状态栏说明原因、值不变、文字选中；输入“5”红框去掉；离开输入框时“=10/4”换成 2.5，“3 parsecs”标红并回到 2.5。
+- `AWholeNumberBoxTakesAFormulasValueRounded`（新加，WPF 没有）：整数框“=2*3.4”回车为 7，“=10/3”离开时为 3。
+- `ValuesTypedWhileDrawingPlaceTheNextPoint`：输入行的文字和颜色、提示行、长度 25 和角度 30（终点、长度约束、没有水平/竖直约束）、连续画线和 Backspace、Esc、“5deg”的拒绝和原因、圆半径“=2*4 mm”、矩形宽高。
+- `CanvasClicksDrawThreePointCirclesAndEllipsesAndCopyTheSelection`：三点圆的预览和结果、椭圆、没选图元时移动的说明、“保留原图元”只在变换工具时显示、复制的预览（四条边）和结果、输入 90° 旋转复制出来的矩形。
+- `Viewport.ViewportPaneTests.TheRibbonBodyEditsAskForOneSelectedBody`：宿主是 Avalonia 的 `BodyEditHost`；没选实体时六个命令都在状态栏说明、不弹对话框；六个按钮的命令和参数；选中一个实体后按钮以主窗口为所有者弹对话框，重复上一个命令再弹一次。
+- `ViewportDialogTests.TheNumbersOfAMoveMakeItsRequest` 加了算式（“=2*5”“1 in”“pi/2*1rad”）和“不是长度”的原因。原有的 `RibbonTests`（和 WPF 功能区逐项对照）、`ButtonClassParityTests` 等照旧覆盖新组和新勾选。
+
+验证：run `avalonia-firstbatch-20261208`，构建输出全部在 G 盘（本 checkout 自己的缓存 `G:\proCache\Cadoryx-nostalgic-mccarthy\runs\avalonia-firstbatch-20261208\build`），证据在 `.local/evidence/avalonia-firstbatch-20261208`（不入库）。
+- Avalonia：Debug 编译 0 警告 0 错误；NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 130,004,992 字节，`Cadoryx.Mcp.exe` 2,757,120 字节）；`Cadoryx.Tests.Avalonia` 对发布版 176 个全过（上面的新测试都在里面；发布版自检的 49 张截图照旧由 `PublishedLook` 逐张检查；11 个显式的 Skia 测试照旧由各自进程里的两个测试跑过）。看过发布版截图里的草图编辑器，工具栏排得下。
+- WPF（在 `e9e3ae73` 上；Avalonia 的改动不涉及 WPF 项目）：Release 编译通过；单元 1399 个全过（只用源生成 JSON 时也是 1399）；UI 491 个全过；窗口 172 过 1 跳过（`EditorWindowTests.TheWindowsAreDrawnToPicturesInBothThemesForTheComparisonWithAvalonia`，只在要对照截图时跑）；集成按命名空间分 8 批共 7,522 个，7,513 过、9 跳过（外部程序的 DWG 往返 2 个、CalculiX 对比 4 个、FreeCAD CAM 对比 1 个、原生 64 轮压力 1 个、大装配性能样本 1 个），8 批都一次过，没有用到重试。
+- 发布和测试编译后本 worktree 在 C 盘没有 bin/obj。
+
+没有验证的：
+- 都没在真实桌面上手动操作；输入行、预览和标红数值框的样子没有截图看（发布版自检的截图里没有这些状态），只由无头测试检查画了什么、什么颜色。
+- 粘贴算式、全角字符的输入只有共享层的单元测试，没有 Avalonia 界面测试；三维视图里的视图草图没有尺寸输入（WPF 也没有）。
+- 数值框标红用的是 Avalonia 的 `DataValidationErrors`（红框和下方的错误文字），和 WPF Material Design 的标记外观没有对照。

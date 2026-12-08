@@ -88,6 +88,9 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 发布目录里要有的文件（`Cadoryx.Mcp.exe` 且无 `Cadoryx.Mcp.dll`、`LICENSE`、`licenses/`）由 `PublishedApplicationTests` 检查；
   `Parity/ThirdPartyNoticesTests` 核对 Avalonia 的第三方声明与它的锁文件一致。
 - 测试一次跑一个（程序集级关闭并行）：无头平台只有一个 UI 线程，`TestUserData` 改的是进程级环境变量。
+- 画布画了什么，把 `Render` 画进 `DrawingGroup` 来看：Avalonia 12 记下的几何是 `PlatformGeometry`（不是 `LineGeometry`、`EllipseGeometry`），
+  按笔和 `Bounds` 判断；文字是 `GlyphRunDrawing`，放在带平移变换的组里，字形的基线位置是相对于组的，要按组的变换分开各段文字
+  （`SketchEditorWindowTests.Texts`）。草图编辑器在后台求解时（`IsWorking`）画布不收点击，连续点击之间要等它空闲。
 - 发布：`dotnet publish Cadoryx.Avalonia/Cadoryx.Avalonia.csproj -c Release -r win-x64 --artifacts-path <G 盘目录>/ap -o <G 盘目录>/AvaAot`。
   只用 `-o` 时被引用项目的 bin/obj 仍写进各项目自己的目录（C 盘），加 `--artifacts-path` 才全部落在 G 盘；`CadoryxPublishMcpBridge`
   另起的 `Cadoryx.Mcp` 发布也带上同一个目录。编译测试同样：`dotnet build ... --artifacts-path <G 盘目录>/ap -o <G 盘目录>/TestsAva`。
@@ -204,6 +207,25 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 新文档在共享视图模型里算“未保存”，所以关闭全部时会先问（WPF 相同）。
 
 ## 进度
+
+2026-12-08（第五轮，run `avalonia-firstbatch-20261208`）：WPF 分支“与其他 CAD 对比后的第一批”（`f9d6b3ac`，AF_RESUME_PLAN 9.36）拣选过来，
+Avalonia 界面补上对应部分（AF_RESUME_PLAN 9.37）：草图画布上直接输入尺寸和三点圆、椭圆、移动/旋转/缩放的预览，“保留原图元”勾选，
+数值框写算式（`Controls/NumberBoxExpressions.cs`），实体编辑的对话框认算式、上功能区（`BodyEditHost` 登记为 `IBodyEditHost`）。
+构建输出全部在 G 盘（本 checkout 自己的缓存 `G:\proCache\Cadoryx-nostalgic-mccarthy`），证据在 `.local/evidence/avalonia-firstbatch-20261208`
+（不入库）。
+
+- Avalonia：Debug 编译 0 警告 0 错误；NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 130,004,992 字节，`Cadoryx.Mcp.exe` 2,757,120 字节）；
+  `Cadoryx.Tests.Avalonia` 对发布版 176 个全过（比第四轮多 5 个新测试，另扩充 1 个，见 AF_RESUME_PLAN 9.37；11 个显式的 Skia 测试照旧由各自进程里的两个
+  测试跑过）。发布版自检的 49 张截图由 `PublishedLook` 逐张检查，看过其中的草图编辑器：工具栏排得下（“保留原图元”只在变换工具时显示，
+  截图里是“选择”工具）。发布和测试编译后本 worktree 在 C 盘没有 bin/obj。
+- 自查时补上：整数的数值框（`ParsingNumberStyle` 不含小数点）把算式的值取整再写回（原先写回小数），和 WPF 不带小数的数值框一样，并加了测试。
+- WPF 在 `e9e3ae73` 上重跑（输出在 G 盘）：Release 编译通过；单元 1399 个全过（只用源生成 JSON 时也是 1399）、UI 491 个全过、
+  窗口 172 过 1 跳过（`EditorWindowTests.TheWindowsAreDrawnToPicturesInBothThemesForTheComparisonWithAvalonia`，只在要对照截图时跑）、
+  集成按命名空间分 8 批共 7,522 个，7,513 过、9 跳过（与第四轮相同的 9 个），8 批都是第一次就过。
+- run `avalonia-firstbatch-20261208` 已 Complete（Passed，回执在证据目录 `receipt.json`，测过的源码是 `e9e3ae73` 加证据目录的
+  `source.patch`）；清理 Plan 没有目标（本 checkout 的缓存里只有这一个 run，受保护），Verify 0 个目录，没有 Apply，没有删除任何东西。
+- 仍没做或没验证的：输入行、预览和标红数值框的样子没有截图对照；粘贴算式和全角字符只有共享层的单元测试；数值框标红的外观
+  （Avalonia `DataValidationErrors`）没有和 WPF 对照；没有在真实桌面上手动操作。
 
 2026-12-08（第四轮，run `avalonia-buttonsize-20261208`）：补上第三轮没做的按钮高度、内边距、阴影和状态，输入框的高度和草图编辑器的
 “删除所选”（见“已知差异”的主题条），并重跑 WPF 的全部回归。构建输出全部在 G 盘，证据在 `.local/evidence/avalonia-buttonsize-20261208`

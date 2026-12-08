@@ -101,7 +101,8 @@ internal sealed class EditorHarness : IAsyncDisposable
     /// <summary>A key pressed and released on <paramref name="window"/>, as the keyboard does it (to the focused control, or the window).</summary>
     public static async Task Press(Window window,Key key,RawInputModifiers modifiers=RawInputModifiers.None)
     {
-        var physical=key switch{Key.Enter=>PhysicalKey.Enter,Key.Escape=>PhysicalKey.Escape,Key.Delete=>PhysicalKey.Delete,Key.Z=>PhysicalKey.Z,Key.Y=>PhysicalKey.Y,_=>PhysicalKey.None};
+        var physical=key switch{Key.Enter=>PhysicalKey.Enter,Key.Escape=>PhysicalKey.Escape,Key.Delete=>PhysicalKey.Delete,Key.Z=>PhysicalKey.Z,Key.Y=>PhysicalKey.Y,
+            Key.Tab=>PhysicalKey.Tab,Key.Back=>PhysicalKey.Backspace,_=>PhysicalKey.None};
         window.KeyPress(key,modifiers,physical,null);
         // The key may have closed the window (Enter kept the editor, Esc cancelled it): then there is nothing to release it on.
         if(window.PlatformImpl is not null)window.KeyRelease(key,modifiers,physical,null);

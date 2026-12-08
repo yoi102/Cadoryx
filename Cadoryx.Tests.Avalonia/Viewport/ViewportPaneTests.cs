@@ -11,7 +11,9 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.Editor;
+using Cadoryx.Tests.Ava.Shell;
 using Cadoryx.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Cadoryx.Tests.Ava.Viewport;
@@ -56,7 +58,9 @@ public sealed class ViewportPaneTests
     }
     private static MenuItem Row(ViewportPane pane,string tag)=>pane.ReviewMenu.Items.OfType<MenuItem>().Single(row=>Equals(row.Tag,tag));
 
-    private static async Task InMainWindow(Func<MainWindow,MainWindowViewModel,CadDocumentViewModel,Task> test)
+    private static Task InMainWindow(Func<MainWindow,MainWindowViewModel,CadDocumentViewModel,Task> test)=>
+        InMainWindow((window,main,document,_)=>test(window,main,document));
+    private static async Task InMainWindow(Func<MainWindow,MainWindowViewModel,CadDocumentViewModel,IServiceProvider,Task> test)
     {
         using var data=new TestUserData();
         var (services,window,main)=MainWindowTests.Open();
@@ -66,11 +70,65 @@ public sealed class ViewportPaneTests
             {
                 main.NewCommand.Execute(null);
                 await Until(()=>main.ActiveDocument is not null);
-                await test(window,main,main.ActiveDocument!);
+                await test(window,main,main.ActiveDocument!,services);
             }
             finally{window.CloseAfterSmoke();Dispatcher.UIThread.RunJobs();}
         }
     }
+
+    /// <summary>
+    /// The body edits of the advanced tab (2026-12-08, Cadoryx.Tests.Window TheRibbonBodyEditsAskForOneSelectedBody; before, only this
+    /// view's menu "Edit body ▸" had them) ask for one selected body: with none the status bar says so and no dialog is asked for; with
+    /// one, the application's dialog is asked for over the main window, and Space or Enter can run the same edit again.
+    /// </summary>
+    [AvaloniaFact]
+    public Task TheRibbonBodyEditsAskForOneSelectedBody()=>InMainWindow(async (window,main,document,services)=>
+    {
+        Assert.IsType<BodyEditHost>(services.GetRequiredService<IBodyEditHost>());
+        var asked=new List<string>();
+        var asking=BodyEditDialog.Ask;
+        try
+        {
+            BodyEditDialog.Ask=(owner,kind,current,sketches)=>
+            {
+                Assert.Same(window,owner);asked.Add(kind);Assert.Null(current);
+                return Task.FromResult<BodyEditRequest?>(null);
+            };
+            Assert.Empty(document.Selection.Items);
+            foreach(var kind in MainWindowViewModel.BodyEditKinds)
+            {
+                Assert.True(main.BodyEditCommand.CanExecute(kind),kind);
+                main.StatusText="";await main.BodyEditCommand.ExecuteAsync(kind);
+                Assert.Equal(Cadoryx.Lang.Strings.Strings.BodyEditNeedsOneBody,main.StatusText);
+            }
+            Assert.Empty(asked);
+
+            // The six buttons of the group run the command with the menu's kinds; one clicked without a body says so too.
+            var ribbon=window.GetVisualDescendants().OfType<MainRibbonView>().Single();
+            ribbon.AdvancedTab.IsSelected=true;ShellUi.Settle(window);
+            string[] ids=["BodyMoveCopy","BodyScale","BodySplit","BodyThicken","BodyCurvePattern","BodyRib"];
+            Assert.Equal(MainWindowViewModel.BodyEditKinds,ids.Select(id=>
+            {
+                var button=ShellUi.ById<Button>(ribbon,id);Assert.Same(main.BodyEditCommand,button.Command);
+                return (string)button.CommandParameter!;
+            }));
+            main.StatusText="";ShellUi.Click(window,ShellUi.ById<Button>(ribbon,"BodyMoveCopy"));
+            await Until(()=>main.StatusText.Length>0);
+            Assert.Equal(Cadoryx.Lang.Strings.Strings.BodyEditNeedsOneBody,main.StatusText);Assert.Empty(asked);
+
+            var body=await AddBox(document,"Edited",0);
+            document.Selection.Replace([Pick(document,body)]);Dispatcher.UIThread.RunJobs();
+            int features=document.Session.Snapshot.Features.Count;
+            ShellUi.Click(window,ShellUi.ById<Button>(ribbon,"BodyScale"));
+            await Until(()=>asked.Count==1);
+            Assert.Equal(["Scale"],asked);Assert.Equal(features,document.Session.Snapshot.Features.Count);
+            Assert.True(main.RepeatLastCommandCommand.CanExecute(null));
+            main.RepeatLastCommandCommand.Execute(null);
+            await Until(()=>asked.Count==2);
+            Assert.Equal(["Scale","Scale"],asked);
+        }
+        finally{BodyEditDialog.Ask=asking;}
+    });
 
     [AvaloniaFact]
     public Task ADocumentIsShownInItsViewportViewWithOnePaneHoldingTheNativeViewsHost()=>InMainWindow((window,main,document)=>
@@ -190,10 +248,10 @@ public sealed class ViewportPaneTests
         var body=await AddBox(document,"Moved",0);
         document.Selection.Replace([Pick(document,body)]);Dispatcher.UIThread.RunJobs();
         var asked=new List<string>();
-        var asking=ViewportPane.AskBodyEdit;
+        var asking=BodyEditDialog.Ask;
         try
         {
-            ViewportPane.AskBodyEdit=(owner,kind,current,sketches)=>
+            BodyEditDialog.Ask=(owner,kind,current,sketches)=>
             {
                 Assert.Same(window,owner);asked.Add(kind);Assert.Null(current);Assert.Empty(sketches);
                 return Task.FromResult<BodyEditRequest?>(kind=="Move"?new MoveBodyRequest(RigidTransform3d.Translate(50,0,0),false):null);
@@ -213,7 +271,7 @@ public sealed class ViewportPaneTests
             var moved=document.Session.Snapshot.Features.Values.Single(f=>f.Recipe is TransformRecipe);
             Assert.Equal(new Vector3d(50,0,0),((TransformRecipe)moved.Recipe).Transform.Translation);
         }
-        finally{ViewportPane.AskBodyEdit=asking;}
+        finally{BodyEditDialog.Ask=asking;}
     });
 
     [AvaloniaFact]

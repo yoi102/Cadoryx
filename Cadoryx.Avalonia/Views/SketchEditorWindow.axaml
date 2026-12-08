@@ -77,6 +77,10 @@
                 <NumericUpDown Name="PatternCountInput" Width="80" Minimum="2" Maximum="256" Increment="1"
                                Value="{Binding PatternCount, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
             </StackPanel>
+            <!-- 2026-12-08: move, rotate and scale move the selected geometry, or with this ticked leave it and place a copy. -->
+            <CheckBox Name="KeepOriginalInput" Margin="10,0,0,0" VerticalAlignment="Center" IsChecked="{Binding KeepOriginal}"
+                      Content="{l:Tr {x:Static r:LangKeys.SketchKeepOriginal}}"
+                      IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=MoveEntities|RotateEntities|ScaleEntities}" />
             <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
                         IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=Text}">
                 <TextBox Name="SketchTextInput" Width="160" Text="{Binding SketchText}" />

@@ -660,35 +660,13 @@ public partial class ViewportPane : UserControl
            vm.Review.HasViewportReview||vm.SelectedBodyFeature is not {} feature)return;
         vm.EditFeature(feature);
     }
-    private static IReadOnlyList<BodyEditSketch> PartSketches(DocumentSnapshot snapshot,DefinitionId part)=>
-        snapshot.Sketches.Values.Where(s=>s.PartId==part).Select(s=>new BodyEditSketch(s.Id,s.Name)).ToArray();
-    /// <summary>
-    /// Asks for a body feature's numbers in its dialog over the window; tests replace it. WPF's dialog was modal and synchronous; Avalonia's
-    /// modal dialog completes a task.
-    /// </summary>
-    internal static Func<Window,string,GeometryRecipe?,IReadOnlyList<BodyEditSketch>,Task<BodyEditRequest?>> AskBodyEdit {get;set;}=
-        (owner,kind,current,sketches)=>BodyEditDialog.ShowAsync(owner,kind,current,sketches);
-    // Move/copy, scale, split, thicken, curve pattern or rib of the one selected body, through a small numeric dialog.
-    private async void OnBodyEditClicked(object? sender,RoutedEventArgs e)
+    private static IReadOnlyList<BodyEditSketch> PartSketches(DocumentSnapshot snapshot,DefinitionId part)=>BodyEditHost.PartSketches(snapshot,part);
+    // Move/copy, scale, split, thicken, curve pattern or rib of the one selected body, through a small numeric dialog: the same
+    // command as the ribbon's Body group (2026-12-08).
+    private void OnBodyEditClicked(object? sender,RoutedEventArgs e)
     {
-        if(sender is not MenuItem {Tag:string tag}||document is not {} vm||vm.RefuseEdit()||OwnerWindow is not {} owner)return;
-        var bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();if(bodies.Length!=1)return;
-        var snapshot=vm.Session.Snapshot;if(!snapshot.Bodies.TryGetValue(bodies[0],out var selected))return;
-        try
-        {
-            var request=await AskBodyEdit(owner,tag["BodyEdit:".Length..],null,PartSketches(snapshot,selected.PartId));if(request is null)return;
-            await vm.Session.ExecuteAsync(request switch
-            {
-                MoveBodyRequest move=>BodyEditCommands.Move(bodies[0],move.Delta,move.Copy),
-                ScaleBodyRequest scale=>BodyEditCommands.Scale(bodies[0],scale.Factor,scale.Center),
-                SplitBodyRequest split=>BodyEditCommands.Split(bodies[0],split.Plane),
-                ThickenBodyRequest thicken=>BodyEditCommands.Thicken(bodies[0],thicken.Thickness),
-                CurvePatternBodyRequest pattern=>BodyEditCommands.CurvePattern(bodies[0],pattern.Sketch,pattern.Count,pattern.AlignToCurve,pattern.Fuse),
-                RibBodyRequest rib=>BodyEditCommands.Rib(bodies[0],rib.Sketch,rib.Thickness,rib.Flip),
-                _=>throw new InvalidOperationException()
-            });
-        }
-        catch(Exception ex){vm.Report(ex);}
+        if(sender is not MenuItem {Tag:string tag}||main?.BodyEditCommand is not {} command)return;
+        string kind=tag["BodyEdit:".Length..];if(command.CanExecute(kind))command.Execute(kind);
     }
     // Editing a body feature reopens its dialog with its numbers and recomputes it (and what follows) in place.
     private async void OnBodyFeatureEditRequested(object? sender,FeatureId id)
@@ -705,7 +683,7 @@ public partial class ViewportPane : UserControl
         if(kind.Length==0)return;
         try
         {
-            var request=await AskBodyEdit(owner,kind,recipe,PartSketches(snapshot,feature.PartId));if(request is null)return;
+            var request=await BodyEditDialog.Ask(owner,kind,recipe,PartSketches(snapshot,feature.PartId));if(request is null)return;
             var current=vm.Session.Snapshot;
             GeometryRecipe updated=(recipe,request) switch
             {
