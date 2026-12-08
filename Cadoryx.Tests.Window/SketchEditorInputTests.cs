@@ -178,4 +178,42 @@ public sealed partial class EditorWindowTests
         editor.Tool="Circle";Click(100,100);canvas.PointerMoved(canvas.ToScreen(new(101,100)));canvas.TypeText("=2*4 mm");Assert.True(canvas.TypedKey(Key.Enter));
         var circle=editor.Sketch.Circles[^1];Assert.Equal(8,circle.Radius,9);Assert.Equal(100,At(circle.Center).X,6);Assert.Equal(100,At(circle.Center).Y,6);
     });
+    /// <summary>
+    /// Relations offered for the selection (P4, 2026-12-09): with one line selected the editor shows a button for each relation that fits
+    /// it; Length adds the dimension with the length the line has and opens its value beside it on the canvas, where a formula and Enter
+    /// set it; Esc in that box takes a typed value back; a double click on the value opens it again and a single click selects it.
+    /// </summary>
+    [Fact]
+    public Task TheRelationsOfTheSelectionAreButtonsAndADimensionIsTypedBesideIt()=>Show(()=>SketchWindow(false),async (window,_)=>
+    {
+        var editor=((SketchEditorWindow)window).Editor;var canvas=Find<SketchCanvas>(window,"Canvas");
+        await Until(()=>!editor.IsWorking,()=>editor.Status);editor.Tool="Select";
+        Point2d At(SketchEntityId id)=>editor.Sketch.Points.Single(p=>p.Id==id).Position;
+        Button Relation(string key)=>Tree(window).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="Relation"+key);
+        Assert.DoesNotContain(Tree(window).OfType<Button>(),b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)?.StartsWith("Relation",StringComparison.Ordinal)==true);
+        var line=editor.Sketch.Lines.Single(l=>Math.Abs(At(l.Start).Y)<1e-9&&Math.Abs(At(l.End).Y)<1e-9);
+        editor.Select(line.Id);await HiddenDesktop.Settle();
+        Relation("Horizontal");Relation("Vertical");
+        int before=editor.Sketch.Constraints.Length;
+        await Press(Relation("Length"));
+        Assert.Equal(before+1,editor.Sketch.Constraints.Length);
+        var length=Assert.IsType<LengthConstraint>(editor.Sketch.Constraints[^1]);Assert.Equal(50,length.Length,9);
+        var inline=Find<NumericUpDown>(window,"InlineDimensionInput");
+        await Until(()=>inline.IsVisible&&inline.IsKeyboardFocusWithin,()=>"The value box did not open beside the dimension.");
+        // Esc takes the typed value back and closes the box.
+        Typed(inline,"70");PressKey(window,Key.Escape);await HiddenDesktop.Settle();
+        Assert.False(inline.IsVisible);Assert.Equal(50,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Id==length.Id).Length,9);
+        // A double click on the value opens it again; a formula and Enter set it.
+        var label=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
+        editor.SelectedConstraint=null;Assert.True(canvas.PressLabel(label,2));
+        await Until(()=>inline.IsVisible&&inline.IsKeyboardFocusWithin,()=>"A double click did not open the value.");
+        Typed(inline,"=50+10");PressKey(window,Key.Enter);await Until(()=>!editor.IsWorking,()=>editor.Status);
+        Assert.False(inline.IsVisible);
+        Assert.Equal(60,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Id==length.Id).Length,9);
+        // A single click selects it, and a click away from any value is not taken.
+        editor.SelectedConstraint=null;await HiddenDesktop.Settle();
+        var moved=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
+        Assert.True(canvas.PressLabel(moved,1));Assert.Equal(length.Id,editor.SelectedConstraint?.Id);Assert.False(inline.IsVisible);
+        Assert.False(canvas.PressLabel(new Point(2,2),1));
+    });
 }

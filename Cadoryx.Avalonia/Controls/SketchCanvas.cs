@@ -256,6 +256,7 @@ public sealed class SketchCanvas : Control
                 dc.DrawLine(Closing(ellipse.Id),ToScreen(ellipse.Geometry.At(1)),ToScreen(ellipse.Geometry.At(0)));
         }
         foreach(var p in s.Points){double r=editor.SelectedEntities.Contains(p.Id)?5:3.5;dc.DrawEllipse(ColorFor(p.Id),null,ToScreen(points[p.Id]),r,r);}
+        dimensionLabels.Clear();
         foreach(var c in s.Constraints.Where(c=>c.IsEnabled))
         {
             var value=SketchConstraintEditing.Value(c);
@@ -264,7 +265,10 @@ public sealed class SketchCanvas : Control
             string prefix=c switch{RadiusConstraint=>"R ",OffsetXConstraint=>"X ",OffsetYConstraint=>"Y ",EllipseAxisConstraint {Axis:EllipseAxis.Major}=>"A ",EllipseAxisConstraint=>"B ",_=>""};
             // With its unit (2026-12-06: "45" stood beside an angle, "20" beside a length).
             string unit=c is AngleConstraint?"°":" mm";
-            Text(dc,prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture)+unit,anchor+new Vector(6,-22),conflicts.Contains(c.Id)?Brushes.OrangeRed:Brushes.LightGreen);
+            // The value can be double-clicked to be typed again (P4, 2026-12-09); the selected one is drawn gold.
+            var label=new FormattedText(prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture)+unit,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,Typeface.Default,12,
+                conflicts.Contains(c.Id)?Brushes.OrangeRed:editor.SelectedConstraint?.Id==c.Id?Brushes.Gold:Brushes.LightGreen);
+            var labelAt=anchor+new Vector(6,-22);dc.DrawText(label,labelAt);dimensionLabels.Add((c.Id,new Rect(labelAt,new Size(label.Width,label.Height))));
         }
         if(pending is {} firstWorld)
         {
@@ -337,6 +341,34 @@ public sealed class SketchCanvas : Control
             if(!values.IsTyped)Text(dc,Cadoryx.Lang.Strings.Strings.SketchTypedHint,at+new Vector(0,16),Brushes.Gray);
         }
         var world=ToWorld(pointer);Text(dc,$"X {world.X:F3}   Y {world.Y:F3} mm",new(12,Math.Max(0,height-26)),Brushes.LightGray);
+    }
+    // Where each dimension value was drawn, for a click on it (P4, 2026-12-09).
+    private readonly List<(SketchConstraintId Id,Rect Bounds)> dimensionLabels=[];
+    private SketchConstraintId? LabelAt(Point at)
+    {
+        for(int index=dimensionLabels.Count-1;index>=0;index--)
+        {
+            var bounds=dimensionLabels[index].Bounds;
+            if(at.X>=bounds.X-3&&at.X<=bounds.X+bounds.Width+3&&at.Y>=bounds.Y-3&&at.Y<=bounds.Y+bounds.Height+3)return dimensionLabels[index].Id;
+        }
+        return null;
+    }
+    /// <summary>Where the value of a dimension is drawn on the canvas (its top left corner), or null when it has none or is off the canvas.</summary>
+    public Point? DimensionLabelPoint(SketchConstraintId id)
+    {
+        if(editor?.Sketch is not {} s||s.Constraints.FirstOrDefault(c=>c.Id==id) is not {IsEnabled:true} constraint)return null;
+        var positions=s.Points.ToDictionary(p=>p.Id,p=>p.Position);
+        if(SketchConstraintEditing.Value(constraint) is null||SketchRelationAuthoring.DimensionAnchor(s,constraint,p=>positions[p]) is not {} at)return null;
+        var label=ToScreen(at)+new Vector(6,-22);
+        return label.X>=0&&label.Y>=-20&&label.X<=Bounds.Width&&label.Y<=Bounds.Height?label:null;
+    }
+    /// <summary>In the select tool a click on a dimension's value selects the dimension, and a double click opens the value to be typed.</summary>
+    internal bool PressLabel(Point at,int clicks)
+    {
+        if(editor is not {CanEdit:true,Tool:"Select"}||LabelAt(at) is not {} label)return false;
+        Focus();CancelGesture();
+        if(clicks>=2)editor.EditDimension(label);else editor.SelectDimension(label);
+        InvalidateVisual();return true;
     }
     private static void Text(DrawingContext dc,string text,Point at,IBrush brush)=>
         dc.DrawText(new FormattedText(text,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,Typeface.Default,12,brush),at);
@@ -476,6 +508,7 @@ public sealed class SketchCanvas : Control
             PointerUpdateKind.XButton2Pressed=>MouseButton.XButton2,_=>MouseButton.None
         };
         gesturePointer=e.Pointer;
+        if(button==MouseButton.Left&&PressLabel(point.Position,e.ClickCount)){e.Handled=true;return;}
         Press(point.Position,button,e.KeyModifiers);
         if(button is MouseButton.Left or MouseButton.Middle)e.Handled=true;
     }

@@ -25,6 +25,7 @@ namespace Cadoryx.Ava.Services.Notifications;
 public sealed partial class CadNotificationService : ICadNotificationService,IDisposable
 {
     private readonly ICadMessageLog log;
+    private readonly CadNotificationPolicy policy=new();
     private NotificationHostWindow? host;
     private bool disposed;
     internal CadNotificationAnchor Anchor {get;private set;}=CadNotificationAnchor.ApplicationWindow;
@@ -40,7 +41,8 @@ public sealed partial class CadNotificationService : ICadNotificationService,IDi
     private void OnMessageAdded(object? sender,CadMessageEntry entry)
     {
         // Detailed exchange diagnostics remain in the log; one completion card summarizes the open.
-        if(entry.Level==CadMessageLevel.Information&&entry.Source?.StartsWith("IMPORT.",StringComparison.Ordinal)==true)return;
+        // Errors, warnings and the card that a file opened (G7, 2026-12-09); the rest is in the Messages panel. An import's details were already held back.
+        if(!policy.PopsUp(entry))return;
         void Show()
         {
             try{if(!disposed)ShowMessage(entry);}

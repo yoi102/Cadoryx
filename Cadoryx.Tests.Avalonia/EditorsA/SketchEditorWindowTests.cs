@@ -556,4 +556,57 @@ public sealed class SketchEditorWindowTests
             Assert.Contains(editor.Sketch.Points,p=>Near(p.Position,50,40));
         }
     }
+    /// <summary>
+    /// Relations offered for the selection (P4, 2026-12-09), as in WPF: one line selected shows a button for each relation that fits it;
+    /// Length adds the dimension with the length the line has and opens its value beside it on the canvas, where a formula and Enter set
+    /// it; Esc takes a typed value back; a double click on the value opens it again and a single click selects it.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheRelationsOfTheSelectionAreButtonsAndADimensionIsTypedBesideIt()
+    {
+        var (h,window)=await NewSketchAsync();
+        await using(h)
+        {
+            var editor=window.Editor;var canvas=window.Canvas;
+            await DrawRectangleAt(window,new(0,0),new(50,40));
+            editor.Tool="Select";editor.Select(null);canvas.Fit();await Settle();
+            Button? Find(string key)=>window.GetVisualDescendants().OfType<Button>().SingleOrDefault(b=>Avalonia.Automation.AutomationProperties.GetAutomationId(b)=="Relation"+key);
+            Assert.Null(Find("Length"));
+            var line=editor.Sketch.Lines.Single(l=>Math.Abs(At(editor,l.Start).Y)<1e-9&&Math.Abs(At(editor,l.End).Y)<1e-9);
+            editor.Select(line.Id);await Settle();
+            Assert.NotNull(Find("Horizontal"));Assert.NotNull(Find("Vertical"));
+            int before=editor.Sketch.Constraints.Length;
+            await Click(Assert.IsType<Button>(Find("Length")),new(4,4));
+            Assert.Equal(before+1,editor.Sketch.Constraints.Length);
+            var length=Assert.IsType<LengthConstraint>(editor.Sketch.Constraints[^1]);Assert.Equal(50,length.Length,9);
+            var inline=window.InlineDimensionInput;
+            await Until(()=>inline.IsVisible&&inline.IsKeyboardFocusWithin,()=>"The value box did not open beside the dimension.");
+            // Esc takes the typed value back and closes the box.
+            await Typed(window,inline,"70");await Press(window,Key.Escape);
+            Assert.False(inline.IsVisible);Assert.Equal(50,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Id==length.Id).Length,9);
+            Assert.Same(window,EditorWindows.Current);
+            // A double click on the value opens it again; a formula and Enter set it.
+            editor.SelectedConstraint=null;Drawn(canvas);
+            var label=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
+            await DoubleClick(canvas,label);
+            await Until(()=>inline.IsVisible&&inline.IsKeyboardFocusWithin,()=>"A double click did not open the value.");
+            await Typed(window,inline,"=50+10");await Press(window,Key.Enter);await Idle(editor);
+            Assert.False(inline.IsVisible);
+            Assert.Equal(60,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Id==length.Id).Length,9);
+            // A single click selects it, and a click away from any value is not taken.
+            editor.SelectedConstraint=null;await Settle();Drawn(canvas);
+            var moved=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
+            Assert.True(canvas.PressLabel(moved,1));Assert.Equal(length.Id,editor.SelectedConstraint?.Id);Assert.False(inline.IsVisible);
+            Assert.False(canvas.PressLabel(new Point(2,2),1));
+        }
+    }
+    private static async Task DoubleClick(Control control,Point at)
+    {
+        var top=TopLevel.GetTopLevel(control)??throw new InvalidOperationException("The control is not in a window.");
+        var point=control.TranslatePoint(at,top)??throw new InvalidOperationException("The point is not in the window.");
+        var window=Assert.IsAssignableFrom<Window>(top);
+        window.MouseMove(point,RawInputModifiers.None);
+        for(int i=0;i<2;i++){window.MouseDown(point,MouseButton.Left,RawInputModifiers.None);window.MouseUp(point,MouseButton.Left,RawInputModifiers.None);}
+        await Settle();
+    }
 }

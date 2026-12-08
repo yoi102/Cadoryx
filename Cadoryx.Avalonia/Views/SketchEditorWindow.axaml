@@ -132,7 +132,16 @@
             <Button Classes="Filled" Name="RedoButton" Content="{l:Tr {x:Static r:LangKeys.Redo}}" Command="{Binding RedoCommand}" />
         </WrapPanel>
         <Grid Grid.Row="1" ColumnDefinitions="*,12,340">
-            <Border CornerRadius="4" BorderBrush="#54677D" BorderThickness="1" ClipToBounds="True"><c:SketchCanvas Name="Canvas" /></Border>
+            <Border CornerRadius="4" BorderBrush="#54677D" BorderThickness="1" ClipToBounds="True"><Grid>
+                <c:SketchCanvas Name="Canvas" />
+                <!-- P4 (2026-12-09): the value of a dimension is typed beside it on the canvas, after it is placed or when it is double-clicked. -->
+                <Canvas Name="DimensionOverlay" ClipToBounds="True">
+                    <NumericUpDown Name="InlineDimensionInput" IsVisible="False" Width="120" ShowButtonSpinner="False" FormatString="0.######"
+                                   Value="{Binding DimensionValue, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
+                                   ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchDimensionValueTip}}"
+                                   AutomationProperties.AutomationId="InlineDimensionInput" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ConstraintValue}}" />
+                </Canvas>
+            </Grid></Border>
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel IsEnabled="{Binding CanEdit}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
@@ -149,6 +158,18 @@
                     </StackPanel>
                     <!-- Constraints and dimensions first, the advanced geometry below (2026-12-01: six expanders came before them). -->
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6" />
+                    <!-- P3 (2026-12-09): the relations and dimensions that fit the selection, one button each. -->
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchRelationsTitle}}" Margin="0,0,0,4" />
+                    <ItemsControl Name="RelationButtons" ItemsSource="{Binding RelationChoices}" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SketchRelationChoice">
+                                <Button Classes="Filled" Content="{Binding Label}" Margin="0,0,4,4" Padding="6,2" AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}"
+                                        Command="{Binding $parent[Window].((vm:SketchEditorViewModel)DataContext).AddRelationCommand}" CommandParameter="{Binding Key}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Name="RelationChoicesHint" Text="{Binding RelationChoicesHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
                     <ListBox Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style></ListBox.Styles>
@@ -166,6 +187,7 @@
                         <Button Classes="Filled" Name="ToggleConstraintButton" Content="{l:Tr {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4" />
                     </WrapPanel>
                     <Button Classes="Filled" Name="DeleteConstraintButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchAllRelations}}" Margin="0,0,0,4" />
                     <ComboBox Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
                               SelectedValue="{Binding ConstraintKind}" HorizontalAlignment="Stretch" />
                     <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0" />

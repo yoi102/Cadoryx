@@ -223,9 +223,16 @@
                                 </Panel>
                             </ToggleButton>
                             <mi:MaterialIcon DockPanel.Dock="Left" Kind="{Binding Icon, Converter={x:Static p:TreeIconConverter.Instance}}" IsVisible="{Binding HasIcon}"
-                                             Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.7" ToolTip.Tip="{Binding Kind}" />
+                                             Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" Opacity="0.7" ToolTip.Tip="{Binding Tip}" />
+                            <!-- A feature that could not be rebuilt (red) or is built on one (yellow), with the reason as its tip (G1, 2026-12-09). -->
+                            <mi:MaterialIcon DockPanel.Dock="Right" Kind="AlertCircle" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#E53935"
+                                             IsVisible="{Binding IsFailed}" ToolTip.Tip="{Binding ProblemText}" AutomationProperties.AutomationId="FeatureFailed"
+                                             AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ModelTreeProblemTip}}" />
+                            <mi:MaterialIcon DockPanel.Dock="Right" Kind="Alert" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#F9A825"
+                                             IsVisible="{Binding IsWarned}" ToolTip.Tip="{Binding ProblemText}" AutomationProperties.AutomationId="FeatureWarned"
+                                             AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ModelTreeProblemTip}}" />
                             <Panel>
-                                <TextBlock Name="RowName" Text="{Binding Name}" ToolTip.Tip="{Binding Kind}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"
+                                <TextBlock Name="RowName" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"
                                            Classes.suppressed="{Binding IsSuppressed}" Classes.after="{Binding IsAfterCursor}" Classes.shownOff="{Binding !IsShown}"
                                            Classes.bar="{Binding IsRollbackBar}" Classes.renaming="{Binding IsRenaming}" />
                                 <Border Height="3" VerticalAlignment="Bottom" Margin="0,0,6,2" CornerRadius="1" IsHitTestVisible="False"

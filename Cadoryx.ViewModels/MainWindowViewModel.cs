@@ -558,6 +558,8 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanStartOperation))] private async Task NewSketchAsync()
     {
         if(ActiveDocument is null)await NewAsync();if(ActiveDocument is not {} doc||doc.IsReadOnly)return;
+        // P2 (2026-12-09): a planar face selected in the main view first is where the sketch goes, as in other CAD programs.
+        if(doc.PreselectedSketchFace is {} face){if(!RefuseWhileEditing())await SketchOnFaceAsync(doc,face);return;}
         var part=doc.SelectedTargetPart??Cadoryx.Db.DefinitionId.New();
         var workPlane=doc.WorkPlaneSettings;
         var link=doc.Session.Snapshot.Datums.WorkPlane;
@@ -571,12 +573,24 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SketchOnFaceAsync()
     {
         if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
-        if(await doc.PickSketchFaceAsync() is not {} id||doc.IsDetached||!doc.Session.Snapshot.Datums.Planes.TryGetValue(id,out var datum))return;
+        await SketchOnFaceAsync(doc,doc.PreselectedSketchFace);
+    }
+    /// <summary>The sketch opens on the face selected in the main view, or on the face picked now; a face that has its plane already uses it.</summary>
+    private async Task SketchOnFaceAsync(CadDocumentViewModel doc,ModelSubshape? preselected)
+    {
+        var before=doc.Session.Snapshot.StateId;Guid? id;
+        if(preselected is {} face)
+        {
+            try{id=await doc.CreateFaceDatumAsync(face.Path,face.Body,face.Index,face.Fingerprint);}
+            catch(Exception e){doc.ToolStatus=CadMessageText.Of(e);return;}
+        }
+        else id=await doc.PickSketchFaceAsync();
+        if(id is not {} plane||doc.IsDetached||!doc.Session.Snapshot.Datums.Planes.TryGetValue(plane,out var datum))return;
         var withDatum=doc.Session.Snapshot.StateId;
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(datum.PartId,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),datum.Frame);
         await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
-        // Cancelling the sketch also takes back the face plane made for it, as if the command never ran.
-        if(!doc.IsDetached&&doc.Session.Snapshot.StateId==withDatum&&doc.Session.CanUndo)await RunAsync(()=>doc.Session.UndoAsync());
+        // Cancelling the sketch also takes back the face plane made for it, as if the command never ran (not one that was there before).
+        if(!doc.IsDetached&&withDatum!=before&&doc.Session.Snapshot.StateId==withDatum&&doc.Session.CanUndo)await RunAsync(()=>doc.Session.UndoAsync());
     }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditParametersAsync()
     {

@@ -370,6 +370,7 @@ public partial class ViewportPane
         {
             if(document is not {} vm||host?.Viewport is not {} viewport)return;
             viewport.SetHighlightWhileHover(vm.Review.HighlightWhileHover);
+            if(viewport.SelectionLevel!=vm.Review.SelectionLevel)vm.ClearPreselection();
             viewport.SetReviewSelectionLevel(vm.Review.SelectionLevel);
             RefreshSolidHandles();RefreshOccurrenceHandles();
         });
@@ -379,6 +380,9 @@ public partial class ViewportPane
         if(main is null)return;
         string key=selected.Level==CadSelectionLevel.Edge?"SelectionEdge":"SelectionFace";
         main.StatusText=string.Format(Strings.GeometrySelectionCount,selected.Count,Strings.ResourceManager.GetString(key,Strings.Culture));
+        // P9 (2026-12-09): the faces or edges themselves, for a fillet, chamfer, shell or draft started after them or open now.
+        if(document is {} vm&&host?.Viewport is {} viewport)Guard(()=>vm.ReceivePreselection(viewport.ReadSelectedSubshapes()
+            .Select(p=>new ModelSubshape(p.Path,p.Body,p.FullTopologyIndex,p.Fingerprint,p.Kind,p.AdapterVersion,p.AdjacentFace))));
     }
     private void ShowScene(CadScene scene,bool fit=false)
     {
@@ -605,12 +609,15 @@ public partial class ViewportPane
         if(await vm.FinishViewportSketchAsync()||!vm.IsViewportSketching)Guard(()=>host?.Viewport?.SetSketchOverlay([]));
         Guard(()=>host?.Viewport?.SetConstructionMode(false));
     }
-    // Double-clicking a body opens the feature that made it, as in other CAD applications.
+    // Double-clicking a body opens the feature that made it, as in other CAD applications; double-clicking one of its faces, the feature
+    // that made that face (P10, 2026-12-09).
     private void OnDoubleClicked(object? sender,Point point)
     {
         if(document?.IsViewportSketching==true){_=FinishViewportSketchAsync();return;}
         if(document is not {} vm||vm.IsReadOnly||vm.IsClosingRequested||vm.EditingFeature is not null||vm.IsViewportConstructing||
            vm.Review.HasViewportReview||vm.SelectedBodyFeature is not {} feature)return;
+        if(host?.Viewport?.BodyPointAt((int)Math.Round(point.X),(int)Math.Round(point.Y)) is {} hit&&vm.Selection.Items.Any(i=>i.BodyId==hit.Body))
+        {_=vm.EditFeatureAtAsync(hit.Body,hit.Local);return;}
         vm.EditFeature(feature);
     }
     private static IReadOnlyList<BodyEditSketch> PartSketches(Cadoryx.Db.DocumentSnapshot snapshot,Cadoryx.Db.DefinitionId part)=>BodyEditHost.PartSketches(snapshot,part);
@@ -1200,6 +1207,11 @@ public partial class ViewportPane
         if(e.PropertyName is nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind) or
            nameof(CadDocumentViewModel.IsViewportSketching)&&document?.IsViewportSketching!=true)
             Guard(()=>host?.Viewport?.SetSketchOverlay([]));
+        // The sketch regions (and lines) extrude and revolve can take, while they wait for their first click (2026-12-09).
+        if(e.PropertyName is nameof(CadDocumentViewModel.ProfileOverlay) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)&&
+           document is {IsViewportSketching:false} sketchless&&(sketchless.ProfileOverlay.Count>0||e.PropertyName==nameof(CadDocumentViewModel.ProfileOverlay)))
+            Guard(()=>host?.Viewport?.SetSketchOverlay([..sketchless.ProfileOverlay.Select(l=>(IReadOnlyList<Cadoryx.Db.Vector3d>)(l.Closed?[..l.Points,l.Points[0]]:[..l.Points]))],
+                [..sketchless.ProfileOverlay.Select(l=>l.Emphasized)]));
         if(e.PropertyName!=nameof(CadDocumentViewModel.IsViewportConstructing))return;
         StopGhostTimer();
         if(document?.IsViewportConstructing==true)lastGhostTick=0;
@@ -1231,6 +1243,9 @@ public partial class ViewportPane
             if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable",Cadoryx.Lang.Strings.Strings.Culture)??"Switch to a top or axonometric view.";return;}
             if(!hit)point=vm.WorkPlaneSettings.Origin;
+            // The first click of extrude or revolve takes the sketch region under it, or a sketch line as the revolve axis (2026-12-09).
+            if(sample.Click&&vm.WantsProfilePick&&vm.PickProfileUnder(plane=>
+                viewport.TryWorkplanePoint(sample.X,sample.Y,1,false,plane,out var onPlane)?(onPlane,viewport.PixelsPerMillimeter(onPlane,plane)):null))return;
             var update=vm.ConstructionPointer(point,sample.X,sample.Y,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings),sample.Click);
             long since=Environment.TickCount64-lastGhostTick;
             if(sample.Click||since>=40)

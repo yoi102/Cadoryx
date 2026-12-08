@@ -1328,6 +1328,9 @@ public sealed partial class OcctViewport : ICadViewport
             if(source is not null){if(!sourceTessellated){owner.Tessellate(source.Shape);sourceTessellated=true;}}
             else if(!tessellated){owner.Tessellate(Shape);tessellated=true;}
         }
+        private SubshapeTable? displaySubshapes,bindingSubshapes;
+        /// <summary>The topology map of the shown shape (or of the binding shape), made once, for the faces and edges selected in the view.</summary>
+        public SubshapeTable Subshapes(bool binding)=>binding?bindingSubshapes??=new(GetBindingShape()):displaySubshapes??=new(Shape);
         public ViewerSource GetSharedSource(NativeViewer owner)
             =>sharedSource??=Label is {} label?owner.CreateSource(label):owner.CreateSource(Shape);
         public void RestoreSharedSourceStyles()
@@ -1338,6 +1341,7 @@ public sealed partial class OcctViewport : ICadViewport
         {
             Exception? failure=null;
             DisposeOwnedResource(sharedSource,ref failure);sharedSource=null;
+            DisposeOwnedResource(displaySubshapes,ref failure);displaySubshapes=null;DisposeOwnedResource(bindingSubshapes,ref failure);bindingSubshapes=null;
             DisposeOwnedResource(bindingShape,ref failure);bindingShape=null;
             DisposeOwnedResource(Shape,ref failure);DisposeOwnedResource(lease,ref failure);
             ThrowCleanupFailure(failure);

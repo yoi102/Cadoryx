@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Ava.Views.EditorsA;
 using Cadoryx.ViewModels;
@@ -29,11 +30,33 @@ public partial class SketchEditorWindow : Window
         editor.CloseRequested+=OnCloseRequested;editor.DrawingChanged+=OnDrawingChanged;
         AddHandler(KeyDownEvent,OnKey,RoutingStrategies.Tunnel);
         Loaded+=(_,_)=>Canvas.Fit();
-        // A dimension added by clicking is edited straight away in its value box.
-        editor.DimensionAdded+=(_,_)=>Dispatcher.UIThread.Post(()=>DimensionInput.Focus());
+        // A dimension added by clicking or from the relation buttons, and one double-clicked, is typed beside it on the canvas (P4, 2026-12-09).
+        editor.DimensionAdded+=(_,_)=>Dispatcher.UIThread.Post(()=>{if(Editor.SelectedConstraint is {} added)ShowInlineDimension(added.Id);else DimensionInput.Focus();});
+        editor.DimensionEditRequested+=(_,id)=>Dispatcher.UIThread.Post(()=>ShowInlineDimension(id));
+        InlineDimensionInput.LostFocus+=(_,_)=>Dispatcher.UIThread.Post(()=>{if(!InlineDimensionInput.IsKeyboardFocusWithin)InlineDimensionInput.IsVisible=false;});
         editor.TextOutlines=SketchTextOutlines.Of;
     }
     private void OnFit(object? sender,RoutedEventArgs e)=>Canvas.Fit();
+    /// <summary>Opens the value box beside the dimension on the canvas, its value selected to be typed over.</summary>
+    internal void ShowInlineDimension(Cadoryx.Db.Sketches.SketchConstraintId id)
+    {
+        if(Canvas.DimensionLabelPoint(id) is not {} at){DimensionInput.Focus();return;}
+        double x=Math.Clamp(at.X,0,Math.Max(0,Canvas.Bounds.Width-InlineDimensionInput.Width)),y=Math.Clamp(at.Y-4,0,Math.Max(0,Canvas.Bounds.Height-30));
+        Avalonia.Controls.Canvas.SetLeft(InlineDimensionInput,x);Avalonia.Controls.Canvas.SetTop(InlineDimensionInput,y);
+        InlineDimensionInput.IsVisible=true;
+        Dispatcher.UIThread.Post(()=>
+        {
+            if(!InlineDimensionInput.IsVisible)return;
+            if(InlineDimensionInput.GetVisualDescendants().OfType<TextBox>().FirstOrDefault() is {} box){box.Focus();box.SelectAll();}
+            else InlineDimensionInput.Focus();
+        },DispatcherPriority.Input);
+    }
+    private void HideInlineDimension()
+    {
+        bool focused=InlineDimensionInput.IsKeyboardFocusWithin;
+        InlineDimensionInput.IsVisible=false;
+        if(focused)Canvas.Focus();
+    }
     private async void OnImportDxf(object? sender,RoutedEventArgs e)
     {
         var files=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -62,6 +85,13 @@ public partial class SketchEditorWindow : Window
     }
     private async void OnKey(object? sender,KeyEventArgs e)
     {
+        // The value box on the canvas: Enter keeps the value (a formula has been turned into its number already), Esc takes it back.
+        if(InlineDimensionInput.IsVisible&&InlineDimensionInput.IsKeyboardFocusWithin&&e.Key is Key.Enter or Key.Escape)
+        {
+            if(e.Key==Key.Escape)Editor.RevertDimensionInput();
+            else if(Editor.ApplyDimensionCommand.CanExecute(null))Editor.ApplyDimensionCommand.Execute(null);
+            HideInlineDimension();e.Handled=true;return;
+        }
         var focused=FocusManager?.GetFocusedElement() as Control;
         // An open drop-down and a multi-line box keep their own Esc and Enter.
         if(e.Key is Key.Escape or Key.Enter&&OwnsKeys(focused))return;

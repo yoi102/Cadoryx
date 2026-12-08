@@ -5823,4 +5823,48 @@
   <data name="SketchTypedDistance" xml:space="preserve"><value>距离</value></data>
   <data name="SketchTypedFactor" xml:space="preserve"><value>比例</value></data>
   <data name="SketchTypedHint" xml:space="preserve"><value>可直接输入数值（也可用算式、单位和参数），Tab 切换下一项，回车确定</value></data>
+  <data name="ExtrusionEndBlind" xml:space="preserve"><value>给定深度</value></data>
+  <data name="ExtrusionEndSymmetric" xml:space="preserve"><value>两侧对称</value></data>
+  <data name="ExtrusionEndTwoSides" xml:space="preserve"><value>两个方向</value></data>
+  <data name="ExtrusionEndThrough" xml:space="preserve"><value>完全贯穿</value></data>
+  <data name="ExtrusionEndNext" xml:space="preserve"><value>到下一面</value></data>
+  <data name="ExtrusionEndFace" xml:space="preserve"><value>到面</value></data>
+  <data name="ExtrusionEndPoint" xml:space="preserve"><value>到点</value></data>
+  <data name="ExtrusionEndPlane" xml:space="preserve"><value>到基准面</value></data>
+  <data name="ExtrusionEnd" xml:space="preserve"><value>终止条件</value></data>
+  <data name="ExtrusionSecondDepth" xml:space="preserve"><value>第二方向深度</value></data>
+  <data name="ExtrusionReverse" xml:space="preserve"><value>反向</value></data>
+  <data name="ExtrusionTotalDepth" xml:space="preserve"><value>总深度</value></data>
+  <data name="ExtrusionPickFaceHint" xml:space="preserve"><value>在视图里点选要拉伸到的面。</value></data>
+  <data name="ExtrusionPickPointHint" xml:space="preserve"><value>在视图里点选要拉伸到的点（面或边上）。</value></data>
+  <data name="ExtrusionLimitFaceText" xml:space="preserve"><value>{0} 的面</value></data>
+  <data name="ExtrusionLimitPointText" xml:space="preserve"><value>点 ({0:0.###}, {1:0.###}, {2:0.###}) mm</value></data>
+  <data name="ExtrusionFaceNotPlanar" xml:space="preserve"><value>请选平面：拉伸到该面所在的平面为止。</value></data>
+  <data name="ExtrusionChooseDatum" xml:space="preserve"><value>请选择要拉伸到的基准面。</value></data>
+  <data name="ExtrusionBackwardInvalid" xml:space="preserve"><value>请输入第二方向的深度。</value></data>
+  <data name="ExtrusionExtrasNeedBlind" xml:space="preserve"><value>拔模和薄壁只用于沿草图方向的给定深度。</value></data>
+  <data name="ExtrusionPickAgain" xml:space="preserve"><value>重新点选</value></data>
+  <data name="ProfileToolNoSketch" xml:space="preserve"><value>这个零件还没有草图：在视图里点一下放下下面表格里的轮廓，再移动指针定深度；也可以先画草图。</value></data>
+  <data name="ProfileToolPickRegion" xml:space="preserve"><value>在视图里点要用的草图区域，再移动指针定深度并单击；也可以直接输入数值。</value></data>
+  <data name="RevolveAxisFromSketchLine" xml:space="preserve"><value>已用这条草图直线作旋转轴。再点要旋转的区域。</value></data>
+  <data name="RevolveAxisPickHint" xml:space="preserve"><value>在视图里点选作为旋转轴的直边。</value></data>
+  <data name="RevolveAxisNeedsLine" xml:space="preserve"><value>请选直边或圆边：平面没有轴。</value></data>
+  <data name="RevolveAxisFromEdge" xml:space="preserve"><value>已用点选的边作旋转轴。</value></data>
+  <data name="RevolveAxisPickEdge" xml:space="preserve"><value>点选边作轴</value></data>
+  <data name="ExtrudeTip" xml:space="preserve"><value>拉伸草图区域；没有草图时拉伸在视图里放下的轮廓</value></data>
+  <data name="RevolveTip" xml:space="preserve"><value>将草图区域绕轴旋转；没有草图时旋转在视图里放下的轮廓</value></data>
+  <data name="EditFaceFeature" xml:space="preserve"><value>正在编辑 {0}：这个面由它生成。</value></data>
+  <data name="SketchRelationsTitle" xml:space="preserve"><value>适用于所选图元的关系</value></data>
+  <data name="SketchRelationsSelectHint" xml:space="preserve"><value>选择点、直线或曲线：适用的关系和尺寸会在这里显示为按钮。</value></data>
+  <data name="SketchRelationsNone" xml:space="preserve"><value>没有适用于此选择的关系；下面的列表里有全部种类。</value></data>
+  <data name="SketchAllRelations" xml:space="preserve"><value>全部关系</value></data>
+  <data name="SketchDimensionValueTip" xml:space="preserve"><value>输入数值（也可输入带单位的公式）；Enter 确定，Esc 关闭。</value></data>
+  <data name="FeatureProblemInputSuppressedFormat" xml:space="preserve"><value>未重建：它基于“{0}”，该特征已被压缩。</value></data>
+  <data name="FeatureProblemInputFailedFormat" xml:space="preserve"><value>未重建：它基于“{0}”，该特征重建失败。</value></data>
+  <data name="FeatureProblemDatum" xml:space="preserve"><value>未重建：它使用的基准面或基准轴已不存在或重建失败。请编辑该特征并另选一个。</value></data>
+  <data name="FeatureProblemSketch" xml:space="preserve"><value>未重建：它使用的草图几何已被删除或修改。请编辑该特征并重新选择轮廓。</value></data>
+  <data name="FeatureProblemGeometry" xml:space="preserve"><value>未重建：它使用的面、边或其他参照已不存在，或用这些数值无法生成几何。请编辑该特征重新选取或修改。</value></data>
+  <data name="DeleteFeatureWithDependentsFormat" xml:space="preserve"><value>“{0}”被 {1} 使用。要一起删除这些特征吗？</value></data>
+  <data name="DeleteAll" xml:space="preserve"><value>全部删除</value></data>
+  <data name="ModelTreeProblemTip" xml:space="preserve"><value>重建失败</value></data>
 </root>

@@ -236,13 +236,14 @@
                                                  AutomationProperties.AutomationId="PrimitiveWedge" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Wedge}}" />
                             </StackPanel>
                         </HeaderedContentControl>
-                        <!-- Extrude and revolve here draw a polygon in the viewport; the sketch tab's extrude and revolve take a sketch profile. -->
+                        <!-- 2026-12-09: one extrude and one revolve (WPF MainRibbonView.xaml). They take a sketch region (clicked in the view);
+                             a part with no sketch gets the outline placed in the view, as the polygon tools here did. The sketch tab had a second pair. -->
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonProfiles}}">
                             <StackPanel Orientation="Horizontal">
-                                <rb:RibbonButton IsLarge="True" Icon="VectorArrangeAbove" Label="{l:Tr {x:Static r:LangKeys.PolygonExtrude}}" Command="{Binding StartToolCommand}" CommandParameter="Extrude"
-                                                 AutomationProperties.AutomationId="PolygonExtrude" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.PolygonExtrude}}" />
-                                <rb:RibbonButton IsLarge="True" Icon="Rotate3dVariant" Label="{l:Tr {x:Static r:LangKeys.PolygonRevolve}}" Command="{Binding StartToolCommand}" CommandParameter="Revolve"
-                                                 AutomationProperties.AutomationId="PolygonRevolve" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.PolygonRevolve}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="ArrowUpBoldBoxOutline" Label="{l:Tr {x:Static r:LangKeys.Extrude}}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Extrude"
+                                                 AutomationProperties.AutomationId="Extrude" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExtrudeTip}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="Rotate360" Label="{l:Tr {x:Static r:LangKeys.Revolve}}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Revolve"
+                                                 AutomationProperties.AutomationId="Revolve" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RevolveTip}}" />
                                 <rb:RibbonButton IsLarge="True" Icon="TransitConnectionVariant" Label="{l:Tr {x:Static r:LangKeys.GuidedSweep}}" Command="{Binding SweepCommand}"
                                                  AutomationProperties.AutomationId="Sweep" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.GuidedSweep}}" />
                                 <rb:RibbonButton IsLarge="True" Icon="LayersOutline" Label="{l:Tr {x:Static r:LangKeys.GuidedLoft}}" Command="{Binding LoftCommand}"
@@ -341,14 +342,6 @@
                                     <rb:RibbonButton Icon="VectorBezier" Label="{l:Tr {x:Static r:LangKeys.RibbonSpline}}" Command="{Binding ActiveDocument.StartViewportSketchCommand}" CommandParameter="Spline"
                                                      ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ViewportSketchSpline}}" />
                                 </StackPanel>
-                            </StackPanel>
-                        </HeaderedContentControl>
-                        <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonProfiles}}">
-                            <StackPanel Orientation="Horizontal">
-                                <rb:RibbonButton IsLarge="True" Icon="ArrowUpBoldBoxOutline" Label="{l:Tr {x:Static r:LangKeys.SketchExtrude}}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Extrude"
-                                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchExtrude}}" />
-                                <rb:RibbonButton IsLarge="True" Icon="Rotate360" Label="{l:Tr {x:Static r:LangKeys.SketchRevolve}}" Command="{Binding StartSketchFeatureCommand}" CommandParameter="Revolve"
-                                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchRevolve}}" />
                             </StackPanel>
                         </HeaderedContentControl>
                     </StackPanel>

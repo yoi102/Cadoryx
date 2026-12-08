@@ -2,7 +2,13 @@ using Cadoryx.Db;
 
 namespace Cadoryx.Editor;
 
-public sealed record ModelSearchHit(string Name,string Breadcrumb,OccurrencePath Path,SelectionTarget? Body);
+public sealed record ModelSearchHit(string Name,string Breadcrumb,OccurrencePath Path,SelectionTarget? Body)
+{
+    /// <summary>A feature of the part found by its name (G3, 2026-12-09: the search found only instances, definitions and bodies).</summary>
+    public FeatureId? Feature {get;init;}
+    /// <summary>A sketch of the part found by its name.</summary>
+    public SketchId? Sketch {get;init;}
+}
 public sealed record ModelSearchResult(IReadOnlyList<ModelSearchHit> Hits,bool Truncated);
 
 /// <summary>Search immutable definitions/instances without creating UI tree rows or loading geometry.</summary>
@@ -30,6 +36,21 @@ public static class ModelTreeSearch
                 var body=snapshot.Bodies[id];if(!Matches(body.Name))continue;
                 if(hits.Count==limit)return new(hits,true);
                 hits.Add(new(body.Name,breadcrumb+" / "+body.Name,path,new(path,id,body.Geometry.Revision)));
+            }
+            if(definition is PartDefinition features)
+            {
+                foreach(var id in features.Features)
+                {
+                    var feature=snapshot.Features[id];if(!Matches(feature.Name))continue;
+                    if(hits.Count==limit)return new(hits,true);
+                    hits.Add(new(feature.Name,breadcrumb+" / "+feature.Name,path,null){Feature=id});
+                }
+                foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==features.Id).OrderBy(s=>s.Name,StringComparer.CurrentCultureIgnoreCase))
+                {
+                    if(!Matches(sketch.Name))continue;
+                    if(hits.Count==limit)return new(hits,true);
+                    hits.Add(new(sketch.Name,breadcrumb+" / "+sketch.Name,path,null){Sketch=sketch.Id});
+                }
             }
         }
         return new(hits,false);

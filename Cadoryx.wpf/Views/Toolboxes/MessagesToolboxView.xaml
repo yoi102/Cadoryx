@@ -26,12 +26,15 @@
                                 Padding="2,5">
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
                                     <ColumnDefinition Width="72" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Level, Converter={x:Static cv:MessageLevelConverter.Instance}}"
+                                <!-- When the message came (G7, 2026-12-09). -->
+                                <TextBlock Text="{Binding Timestamp, StringFormat=HH:mm:ss}" Opacity="0.55" />
+                                <TextBlock Text="{Binding Level, Converter={x:Static cv:MessageLevelConverter.Instance}}" Grid.Column="1"
                                            Opacity="0.7" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" />
                             </Grid>
                         </Border>
                     </DataTemplate>

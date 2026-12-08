@@ -5843,4 +5843,48 @@
   <data name="SketchTypedDistance" xml:space="preserve"><value>Distance</value></data>
   <data name="SketchTypedFactor" xml:space="preserve"><value>Scale</value></data>
   <data name="SketchTypedHint" xml:space="preserve"><value>Type a value (formulas, units and parameters too), Tab for the next, Enter to place</value></data>
+  <data name="ExtrusionEndBlind" xml:space="preserve"><value>Blind</value></data>
+  <data name="ExtrusionEndSymmetric" xml:space="preserve"><value>Mid-plane</value></data>
+  <data name="ExtrusionEndTwoSides" xml:space="preserve"><value>Two directions</value></data>
+  <data name="ExtrusionEndThrough" xml:space="preserve"><value>Through all</value></data>
+  <data name="ExtrusionEndNext" xml:space="preserve"><value>Up to next</value></data>
+  <data name="ExtrusionEndFace" xml:space="preserve"><value>Up to face</value></data>
+  <data name="ExtrusionEndPoint" xml:space="preserve"><value>Up to point</value></data>
+  <data name="ExtrusionEndPlane" xml:space="preserve"><value>Up to datum plane</value></data>
+  <data name="ExtrusionEnd" xml:space="preserve"><value>End condition</value></data>
+  <data name="ExtrusionSecondDepth" xml:space="preserve"><value>Second direction</value></data>
+  <data name="ExtrusionReverse" xml:space="preserve"><value>Reverse direction</value></data>
+  <data name="ExtrusionTotalDepth" xml:space="preserve"><value>Total depth</value></data>
+  <data name="ExtrusionPickFaceHint" xml:space="preserve"><value>Click the face to stop at in the view.</value></data>
+  <data name="ExtrusionPickPointHint" xml:space="preserve"><value>Click the point to stop at in the view (on a face or an edge).</value></data>
+  <data name="ExtrusionLimitFaceText" xml:space="preserve"><value>Face of {0}</value></data>
+  <data name="ExtrusionLimitPointText" xml:space="preserve"><value>Point ({0:0.###}, {1:0.###}, {2:0.###}) mm</value></data>
+  <data name="ExtrusionFaceNotPlanar" xml:space="preserve"><value>Pick a flat face: the extrusion stops on the face's plane.</value></data>
+  <data name="ExtrusionChooseDatum" xml:space="preserve"><value>Choose the datum plane to stop at.</value></data>
+  <data name="ExtrusionBackwardInvalid" xml:space="preserve"><value>Enter the depth of the second direction.</value></data>
+  <data name="ExtrusionExtrasNeedBlind" xml:space="preserve"><value>Draft and thin wall go with a blind depth in the sketch's direction.</value></data>
+  <data name="ExtrusionPickAgain" xml:space="preserve"><value>Pick again</value></data>
+  <data name="ProfileToolNoSketch" xml:space="preserve"><value>This part has no sketch: click in the view to place the outline of the table below and move the pointer for the depth, or draw a sketch first.</value></data>
+  <data name="ProfileToolPickRegion" xml:space="preserve"><value>Click the sketch region to use, then move the pointer for the depth and click; or type the values.</value></data>
+  <data name="RevolveAxisFromSketchLine" xml:space="preserve"><value>The sketch line is the axis. Click the region to turn.</value></data>
+  <data name="RevolveAxisPickHint" xml:space="preserve"><value>Click the straight edge to turn about.</value></data>
+  <data name="RevolveAxisNeedsLine" xml:space="preserve"><value>Pick a straight edge or a round edge: a face has no axis.</value></data>
+  <data name="RevolveAxisFromEdge" xml:space="preserve"><value>The picked edge is the axis.</value></data>
+  <data name="RevolveAxisPickEdge" xml:space="preserve"><value>Pick edge as axis</value></data>
+  <data name="ExtrudeTip" xml:space="preserve"><value>Extrude a sketch region; with no sketch, an outline placed in the view</value></data>
+  <data name="RevolveTip" xml:space="preserve"><value>Revolve a sketch region about an axis; with no sketch, an outline placed in the view</value></data>
+  <data name="EditFaceFeature" xml:space="preserve"><value>Editing {0}, the feature that made this face.</value></data>
+  <data name="SketchRelationsTitle" xml:space="preserve"><value>Relations for the selection</value></data>
+  <data name="SketchRelationsSelectHint" xml:space="preserve"><value>Select points, lines or curves: the relations and dimensions that fit them appear here as buttons.</value></data>
+  <data name="SketchRelationsNone" xml:space="preserve"><value>No relation fits this selection; the list below has every kind.</value></data>
+  <data name="SketchAllRelations" xml:space="preserve"><value>All relations</value></data>
+  <data name="SketchDimensionValueTip" xml:space="preserve"><value>Type the value (a formula with units works too); Enter keeps it, Esc closes.</value></data>
+  <data name="FeatureProblemInputSuppressedFormat" xml:space="preserve"><value>Not rebuilt: it is built on "{0}", which is suppressed.</value></data>
+  <data name="FeatureProblemInputFailedFormat" xml:space="preserve"><value>Not rebuilt: it is built on "{0}", which could not be rebuilt.</value></data>
+  <data name="FeatureProblemDatum" xml:space="preserve"><value>Not rebuilt: the datum plane or axis it uses is missing or could not be rebuilt. Edit the feature and choose another.</value></data>
+  <data name="FeatureProblemSketch" xml:space="preserve"><value>Not rebuilt: sketch geometry it uses has been deleted or changed. Edit the feature and choose the profile again.</value></data>
+  <data name="FeatureProblemGeometry" xml:space="preserve"><value>Not rebuilt: a face, edge or other reference it uses no longer exists, or the geometry cannot be made with these values. Edit the feature to pick or change them.</value></data>
+  <data name="DeleteFeatureWithDependentsFormat" xml:space="preserve"><value>"{0}" is used by {1}. Delete these features too?</value></data>
+  <data name="DeleteAll" xml:space="preserve"><value>Delete all</value></data>
+  <data name="ModelTreeProblemTip" xml:space="preserve"><value>Could not be rebuilt</value></data>
 </root>

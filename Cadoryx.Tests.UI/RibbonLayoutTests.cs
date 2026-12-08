@@ -104,7 +104,8 @@ public sealed class RibbonLayoutTests
             "MechanismCommand","StandardPartsCommand","CamCommand","StaticStudyCommand",
             "StartToolCommand Box","StartToolCommand Cylinder","StartToolCommand Sphere","StartToolCommand Cone","StartToolCommand Torus","StartToolCommand Wedge",
             // 2026-12-06: "Fillet / chamfer" (LocalFeatureCommand) left the ribbon; a fillet and a chamfer are the two contour commands above.
-            "StartToolCommand Extrude","StartToolCommand Revolve","HistoryQueryCommand",
+            // 2026-12-09: one extrude and one revolve (StartSketchFeatureCommand, below); the polygon pair and the sketch tab's pair are gone.
+            "HistoryQueryCommand",
             "NewSketchCommand","SketchOnFaceCommand","ActiveDocument.StartViewportSketchCommand Line","ActiveDocument.StartViewportSketchCommand Arc",
             "ActiveDocument.StartViewportSketchCommand Circle","ActiveDocument.StartViewportSketchCommand Rectangle","ActiveDocument.StartViewportSketchCommand Ellipse",
             "ActiveDocument.StartViewportSketchCommand Spline","EditSketchCommand","DeleteSketchCommand","StartSketchFeatureCommand Extrude","StartSketchFeatureCommand Revolve",
@@ -188,7 +189,7 @@ public sealed class RibbonLayoutTests
     /// <summary>The commands used most show their name under a large icon; the others show it beside a small icon.</summary>
     [Theory]
     [InlineData("StartToolCommand","Box")][InlineData("StartToolCommand","Cylinder")][InlineData("StartToolCommand","Sphere")][InlineData("StartToolCommand","Cone")]
-    [InlineData("StartToolCommand","Torus")][InlineData("StartToolCommand","Wedge")][InlineData("StartToolCommand","Extrude")][InlineData("StartToolCommand","Revolve")]
+    [InlineData("StartToolCommand","Torus")][InlineData("StartToolCommand","Wedge")]
     [InlineData("SweepCommand",null)][InlineData("LoftCommand",null)][InlineData("EditHolesCommand",null)][InlineData("EditRepetitionsCommand",null)]
     [InlineData("ContourFilletCommand",null)][InlineData("ContourChamferCommand",null)][InlineData("ShellCommand",null)][InlineData("NewSketchCommand",null)][InlineData("SketchOnFaceCommand",null)]
     [InlineData("StartSketchFeatureCommand","Extrude")][InlineData("StartSketchFeatureCommand","Revolve")][InlineData("EditDatumsCommand",null)]
@@ -226,7 +227,7 @@ public sealed class RibbonLayoutTests
     [InlineData("ModelingTab","ContourChamferCommand")][InlineData("SketchTab","EditDatumsCommand")][InlineData("ModelingTab","StartBooleanCommand")]
     [InlineData("AdvancedTab","PlanarPushPullCommand")][InlineData("AdvancedTab","SurfaceEditCommand")][InlineData("AdvancedTab","SheetMetalCommand")][InlineData("AdvancedTab","WeldmentCommand")]
     [InlineData("AssemblyTab","StandardPartsCommand")][InlineData("AssemblyTab","EditAssemblyRepetitionsCommand")]
-    [InlineData("SketchTab","NewSketchCommand")][InlineData("SketchTab","StartSketchFeatureCommand")]
+    [InlineData("SketchTab","NewSketchCommand")][InlineData("ModelingTab","StartSketchFeatureCommand")]
     [InlineData("AnalysisTab","MechanismCommand")][InlineData("AnalysisTab","StaticStudyCommand")][InlineData("AnalysisTab","CamCommand")]
     [InlineData("ViewTab","SetDisplayCommand")]
     [InlineData("ViewTab","ZoomWindowCommand")][InlineData("ViewTab","TogglePerspectiveCommand")]

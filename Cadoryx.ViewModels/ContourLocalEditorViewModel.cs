@@ -75,9 +75,12 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
                 ObjectName=Title;Status="";
             // The selected body, or the only one, is the source already (2026-11-30).
             var selected=document.Selection.Items.Select(i=>i.BodyId).ToHashSet();
-            SelectedSource=Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
+            // P9 (2026-12-09): the body of the edges selected in the main view comes first, and those edges become the first rows.
+            var preselected=document.PreselectedBody(TopologyKind.Edge);
+            SelectedSource=Sources.FirstOrDefault(s=>s.Body==preselected)??Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
             }
-            document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();
+            document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;document.PreselectionAdded+=OnPreselectionAdded;ShowSource();
+            if(feature is null&&document.PreselectedSubshapes is {Length:>0} edges)selectionTask=SeedAsync(null,edges);
         }
         catch{foreach(var row in Programs)row.Dispose();baseline.Dispose();throw;}
         finally{loading=false;}
@@ -105,6 +108,28 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     public void ShowSource()
     {Scene=SelectedSource is {} source?new(Snapshot.Id,Snapshot.StateId,[new(new OccurrencePath(Snapshot.Id,[]),source.Body,Snapshot.Features[source.Feature].Result,RigidTransform3d.Identity,0xFF94B8D8)]):new(Snapshot.Id,Snapshot.StateId,[]);SceneChanged?.Invoke(this,EventArgs.Empty);}
     public void RejectPick(string message)=>Status=message;
+    // An edge selected in the main view while the editor is open joins it as a picked one would (2026-12-09).
+    private void OnPreselectionAdded(object? sender,IReadOnlyList<ModelSubshape> added)
+    {
+        if(disposed||IsStale)return;
+        if(SelectedSource is null&&added.Where(s=>s.Kind==TopologyKind.Edge).Select(s=>s.Body).Distinct().ToArray() is [var body]&&Sources.FirstOrDefault(s=>s.Body==body) is {} choice)
+            SelectedSource=choice;
+        selectionTask=SeedAsync(selectionTask,added);
+    }
+    /// <summary>Main-view edges on the chosen body become rows, one after the other; a chamfer takes a face next to each edge as its support.</summary>
+    private async Task SeedAsync(Task? before,IEnumerable<ModelSubshape> subshapes)
+    {
+        if(before is not null)try{await before;}catch{}
+        foreach(var edge in subshapes.Where(s=>s.Kind==TopologyKind.Edge&&s.Body==SelectedSource?.Body).ToArray())
+        {
+            if(!CanEdit||document.ExactOf(edge) is not {} exact)return;
+            if(Programs.Any(p=>p.Chain.Members.Any(m=>m.EdgeIndex==exact.FullTopologyIndex)))continue;
+            replacement=null;pendingSeed=null;WantsSupportFace=false;
+            if(!IsChamfer){await PickCoreAsync(exact);continue;}
+            if(document.AdjacentFaceOf(edge) is not {} support)continue;
+            await PickCoreAsync(exact);if(WantsSupportFace)await PickCoreAsync(support);
+        }
+    }
     public Task PickExactAsync(ExactTopologySelection pick)
     {if(!CanEdit)return Task.CompletedTask;return selectionTask=PickCoreAsync(pick);}
     private async Task PickCoreAsync(ExactTopologySelection pick)
@@ -191,7 +216,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;foreach(var row in Programs){row.Changed-=OnRowChanged;row.Dispose();}
+        disposed=true;Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;document.PreselectionAdded-=OnPreselectionAdded;foreach(var row in Programs){row.Changed-=OnRowChanged;row.Dispose();}
         try{await Task.WhenAll(new[]{selectionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }
 }

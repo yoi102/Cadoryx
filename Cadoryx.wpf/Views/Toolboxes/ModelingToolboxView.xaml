@@ -49,11 +49,9 @@
                         <ComboBox x:Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}" DisplayMemberPath="Label" IsEnabled="{Binding Document.CanChooseSketchProfile}" />
                     </HeaderedContentControl>
                     <CheckBox Content="{I18N {x:Static r:LangKeys.AssociateSketch}}" IsChecked="{Binding Document.UseLinkedSketch}" IsEnabled="{Binding Document.CanChangeSketchAssociation}" Margin="0,4,0,2" />
-                    <!-- Extrusion options: draft angle of the side faces and a thin wall instead of a solid. -->
-                    <StackPanel>
-                        <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
-                            <DataTrigger Binding="{Binding Document.ToolKind}" Value="Extrude"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
-                        </Style.Triggers></Style></StackPanel.Style>
+                    <!-- Extrusion options: draft angle of the side faces and a thin wall instead of a solid; made after a blind extrusion,
+                         so only offered with that end (2026-12-09). -->
+                    <StackPanel x:Name="ExtrusionExtras" Visibility="{Binding Document.CanUseExtrusionExtras, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                         <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.DraftAngleDegrees}}">
                             <mah:NumericUpDown x:Name="ExtrusionDraftInput" Minimum="-89" Maximum="89" Interval="1" Value="{Binding Document.ExtrusionDraftDegrees}" />
                         </HeaderedContentControl>
@@ -101,6 +99,30 @@
             <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.Name}}">
                 <TextBox x:Name="ModelingNameInput" Text="{Binding Document.ObjectName, UpdateSourceTrigger=PropertyChanged}" />
             </HeaderedContentControl>
+            <!-- 2026-12-09: how far an extrusion goes, as in the extrusion editor but here in the tool, with the face or point
+                 clicked on the model in the view and a datum plane chosen by name. Only the boxes the chosen end uses are shown. -->
+            <StackPanel x:Name="ExtrusionEndSection" Visibility="{Binding Document.IsExtrudeTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.ExtrusionEnd}}">
+                    <ComboBox x:Name="ExtrusionEndInput" ItemsSource="{Binding Document.ExtrusionEnds}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Document.ExtrusionEnd}" AutomationProperties.AutomationId="ExtrusionEnd" />
+                </HeaderedContentControl>
+                <CheckBox x:Name="ExtrusionReverseInput" Content="{I18N {x:Static r:LangKeys.ExtrusionReverse}}" IsChecked="{Binding Document.ExtrusionReversed}" Margin="0,2"
+                          Visibility="{Binding Document.CanReverseExtrusion, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.ExtrusionSecondDepth}}"
+                                        Visibility="{Binding Document.UsesExtrusionBackward, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="ExtrusionBackwardInput" Value="{Binding Document.ExtrusionBackward, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <Grid Visibility="{Binding Document.UsesExtrusionLimitPick, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" Margin="0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ExtrusionLimitText" Text="{Binding Document.ExtrusionLimitText}" Style="{StaticResource PanelHint}" VerticalAlignment="Center" />
+                    <Button x:Name="ExtrusionPickLimitButton" Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Margin="6,0,0,0"
+                            Content="{I18N {x:Static r:LangKeys.ExtrusionPickAgain}}" Command="{Binding Document.PickExtrusionLimitCommand}" />
+                </Grid>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.ExtrusionEndPlane}}"
+                                        Visibility="{Binding Document.UsesExtrusionDatum, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <ComboBox x:Name="ExtrusionDatumInput" ItemsSource="{Binding Document.ExtrusionDatums}" DisplayMemberPath="Label" SelectedItem="{Binding Document.SelectedExtrusionDatum}" />
+                </HeaderedContentControl>
+            </StackPanel>
             <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeXLabel}"
                                     Visibility="{Binding Document.HasSizeX, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                 <mah:NumericUpDown x:Name="ModelingSizeXInput" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
@@ -131,6 +153,8 @@
                     <ComboBox x:Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis}" DisplayMemberPath="Label" />
                 </HeaderedContentControl>
                 <WrapPanel Margin="0,2">
+                    <Button x:Name="PickRevolveAxisEdgeButton" Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0"
+                            Content="{I18N {x:Static r:LangKeys.RevolveAxisPickEdge}}" Command="{Binding Document.PickRevolveAxisEdgeCommand}" />
                     <Button x:Name="UseLocalRevolveAxisButton" Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0"
                             Content="{I18N {x:Static r:LangKeys.RevolveLocalAxis}}" Command="{Binding Document.UseLocalRevolveAxisCommand}" />
                     <Button x:Name="DetachRevolveAxisButton" Style="{StaticResource PanelSecondaryButton}"

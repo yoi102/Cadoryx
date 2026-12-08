@@ -20,7 +20,6 @@ public partial class CadDocumentViewModel
     ];
     /// <summary>"NewBody", "Add" or "Cut" (boss / cut extrude and revolve, applied to the one selected body).</summary>
     [ObservableProperty] private string sketchFeatureResult="NewBody";
-    partial void OnSketchFeatureResultChanged(string value)=>InvalidatePreview();
 
     /// <summary>Extrusion draft angle in degrees (0: none); the side faces taper from the sketch plane.</summary>
     [ObservableProperty] private double extrusionDraftDegrees;
@@ -50,20 +49,7 @@ public partial class CadDocumentViewModel
     /// <summary>Wraps a new extrusion or revolution so it adds to or cuts from the selected body, when chosen.</summary>
     private ICadDocumentCommand WithSketchFeatureResult(ICadDocumentCommand command)
     {
-        if(SketchFeatureResult=="NewBody"||!IsProfileTool)return command;var create=command;
-        var bodies=Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();
-        // Nothing selected and one solid in the part the shape is made in: that one (2026-12-06: the cut failed, and the body
-        // could not be selected while the tool was at work; Esc, select and start again was the way).
-        // The part: the chosen one, or the document's only part (review of 2026-12-06: a sketch from the sketch editor, or a
-        // document just opened, has no part chosen).
-        var parts=Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Select(p=>p.Id).Take(2).ToArray();
-        if(bodies.Length==0&&(SelectedTargetPart??(parts.Length==1?parts[0]:null)) is {} part)
-        {
-            var only=Session.Snapshot.Bodies.Values.Where(b=>b.PartId==part&&b.Geometry.Kind==BodyKind.Solid).Select(b=>b.Id).Take(2).ToArray();
-            if(only.Length==1)bodies=only;
-        }
-        if(bodies.Length!=1)throw new CadValidationException(Strings.ResourceManager.GetString("FeatureResultNeedsBody",Strings.Culture)??
-            "Select the one body to add to or cut from.");
-        return new SketchFeatureBooleanCommand(create,SketchFeatureResult=="Cut"?BooleanOperation.Cut:BooleanOperation.Fuse,bodies[0]);
+        if(SketchFeatureResult=="NewBody"||!IsProfileTool)return command;
+        return new SketchFeatureBooleanCommand(command,SketchFeatureResult=="Cut"?BooleanOperation.Cut:BooleanOperation.Fuse,ResultTargetBody());
     }
 }

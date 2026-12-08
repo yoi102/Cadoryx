@@ -38,9 +38,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     /// </summary>
     private readonly HashSet<OccurrencePath> foldedHistories=[];
     public ObservableCollection<ModelTreeItemViewModel> Items {get;}=[];
-    public ModelTreeToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.model-tree",Strings.Model,DockZone.LeftTop,"",true)
+    private readonly IDialogService? dialogs;
+    public ModelTreeToolboxViewModel(IToolboxIconProvider iconProvider,IDialogService? dialogs=null):base("toolbox.model-tree",Strings.Model,DockZone.LeftTop,"",true)
     {
-        ArgumentNullException.ThrowIfNull(iconProvider);
+        ArgumentNullException.ThrowIfNull(iconProvider);this.dialogs=dialogs;
         Icon=iconProvider.ModelTree;
     }
     public void Bind(CadDocumentViewModel? value)
@@ -125,8 +126,39 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         if(document is null)return;
         if(searchState!=document.Session.Snapshot.StateId){InvalidateSearch();return;}
         if(!keepList)ShowSearchResults=false;
+        if(hit.Feature is not null||hit.Sketch is not null){RevealHistoryRow(hit);return;}
         Reveal(hit.Path,hit.Body);
         if(hit.Body is {} body)document.Selection.Replace([body]);else document.Selection.SelectOccurrence(hit.Path);
+    }
+    /// <summary>
+    /// Shows and selects the row of a feature or sketch found by the search (G3, 2026-12-09): the part is opened, its feature history and,
+    /// for a sketch that sits under the feature made from it, that feature; the row is selected as a click on it selects it.
+    /// </summary>
+    private void RevealHistoryRow(ModelSearchHit hit)
+    {
+        var doc=document!;var snapshot=doc.Session.DisplaySnapshot;
+        doc.Selection.SelectOccurrence(hit.Path);
+        if(Reveal(hit.Path) is not {} occurrence)return;
+        occurrence.IsExpanded=true;
+        var history=occurrence.Children.FirstOrDefault(r=>r.IsFeatureHistory);
+        if(history is not null)history.IsExpanded=true;
+        var rows=history?.Children.Where(r=>r.Feature is not null).ToArray()??[];
+        ModelTreeItemViewModel? row=null;
+        if(hit.Feature is {} feature)row=rows.FirstOrDefault(r=>r.Feature==feature);
+        else if(hit.Sketch is {} sketch)
+        {
+            row=occurrence.Children.FirstOrDefault(r=>r.Sketch==sketch);
+            if(row is null&&rows.FirstOrDefault(r=>snapshot.Features.TryGetValue(r.Feature!.Value,out var f)&&
+                (GuidedAuthoringSources.Sketches(f).Contains(sketch))) is {} owner)
+            {owner.IsExpanded=true;row=owner.Children.FirstOrDefault(r=>r.Sketch==sketch);}
+        }
+        if(row is null)return;
+        doc.SelectedSketchId=hit.Sketch;
+        if(row.Part is {} part)doc.SelectedTargetPart=part;
+        else if(hit.Sketch is {} id&&snapshot.Sketches.TryGetValue(id,out var s))doc.SelectedTargetPart=s.PartId;
+        revealedRow=row;
+        foreach(var r in All(Items))r.IsSelected=ReferenceEquals(r,row);
+        RevealRequested?.Invoke(this,row);
     }
     [RelayCommand] private void LocateSelection()
     {
@@ -253,9 +285,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             if(index==part.Features.Length)break;
             var fid=part.Features[index];var f=snapshot.Features[fid];bool beyond=index>=cursor;
             var used=sketches.GetValueOrDefault(fid)??[];
+            var (problem,problemText)=ModelTreeFeatureProblem.Of(snapshot,f);
             yield return new ModelTreeItemViewModel(f.Name,RecipeText(f.Recipe)+(f.IsStale?" · "+Strings.Stale:"")+(beyond?" · "+Strings.HistoryAfterCursor:""),
                 null,fid,path,isSuppressed:f.IsSuppressed,isAfterCursor:beyond,part:part.Id,
-                loadChildren:used.Length==0?null:()=>used.Select(id=>new ModelTreeItemViewModel(snapshot.Sketches[id].Name,Strings.Sketch,path:path,sketch:id)));
+                loadChildren:used.Length==0?null:()=>used.Select(id=>new ModelTreeItemViewModel(snapshot.Sketches[id].Name,Strings.Sketch,path:path,sketch:id))){Problem=problem,ProblemText=problemText};
         }
     }
     /// <summary>The named branches of a part, below its features.</summary>
@@ -407,10 +440,21 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     public async Task<bool> DeleteAsync(ModelTreeItemViewModel row)
     {
         if(!CanDelete(row)||document is not {} doc)return false;
+        // A feature other features are built on (G2, 2026-12-09): asked whether they go with it, instead of only the refusal.
+        bool withDependents=false;
+        if(row.Feature is {} used&&DeleteFeatureWithDependentsCommand.Dependents(doc.Session.Snapshot,used) is {Count:>0} dependents&&dialogs is not null)
+        {
+            var snapshot=doc.Session.Snapshot;
+            var message=string.Format(Strings.ResourceManager.GetString("DeleteFeatureWithDependentsFormat",Strings.Culture)??"\"{0}\" is used by {1}. Delete these features too?",
+                snapshot.Features[used].Name,string.Join(", ",dependents.Select(id=>"\""+snapshot.Features[id].Name+"\"")));
+            if(!await dialogs.ConfirmAsync(message,Strings.ResourceManager.GetString("DeleteAll",Strings.Culture)??"Delete all"))return false;
+            if(document!=doc||doc.Session.Snapshot.StateId!=snapshot.StateId)return false;
+            withDependents=true;
+        }
         ICadDocumentCommand command=row switch
         {
             {Target:{} target}=>new DeleteBodyCommand(target.BodyId),
-            {Feature:{} feature}=>new DeleteFeatureCommand(feature),
+            {Feature:{} feature}=>withDependents?new DeleteFeatureWithDependentsCommand(feature):new DeleteFeatureCommand(feature),
             {Sketch:{} sketch}=>new RemoveSketchCommand(sketch),
             {Branch:{} branch}=>new SetFeatureBranchCommand(branch,null),
             _=>AssemblyOccurrenceCommands.Remove(row.Path!)
@@ -522,6 +566,13 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     private Func<IEnumerable<ModelTreeItemViewModel>>? loader=loadChildren;
     public string Name {get;}=name;
     public string Kind {get;}=kind;
+    /// <summary>A feature that could not be rebuilt (red) or is built on one (yellow), and why (G1, 2026-12-09).</summary>
+    public FeatureProblemKind Problem {get;init;}
+    public string ProblemText {get;init;}="";
+    public bool IsFailed=>Problem==FeatureProblemKind.Error;
+    public bool IsWarned=>Problem==FeatureProblemKind.Warning;
+    /// <summary>The row's tip: its kind, and for a feature that could not be rebuilt, why.</summary>
+    public string Tip=>ProblemText.Length==0?Kind:Kind+Environment.NewLine+ProblemText;
     /// <summary>The row that holds a part's features (its name and kind are the words "feature history", in the language of the moment).</summary>
     public bool IsFeatureHistory {get;init;}
     private readonly string? icon;

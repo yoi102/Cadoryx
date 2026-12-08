@@ -75,7 +75,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     };
     public string? SizeZLabel=>ToolKind switch
     {
-        "Box" or "Wedge" or "Cylinder" or "Cone"=>Label("PrimitiveHeight","Height Z"),"Extrude"=>Label("SizeZDistance","Distance"),_=>null
+        "Box" or "Wedge" or "Cylinder" or "Cone"=>Label("PrimitiveHeight","Height Z"),
+        "Extrude"=>ExtrusionEnd=="Symmetric"?Label("ExtrusionTotalDepth","Total depth"):Label("SizeZDistance","Distance"),_=>null
     };
     public string? SizeWLabel=>ToolKind=="Wedge"?Label("PrimitiveTopWidth","Top width (0 = ridge)"):null;
     /// <summary>Only a cone may have a zero second size (its top radius); a box depth or a torus tube must stay positive.</summary>
@@ -116,7 +117,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     public bool HasSizeX=>IsPrimitiveKind(ToolKind);
     public bool HasSizeY=>SizeYLabel is not null;
-    public bool HasSizeZ=>SizeZLabel is not null;
+    public bool HasSizeZ=>SizeZLabel is not null&&UsesExtrusionDistance;
     public bool HasSizeW=>SizeWLabel is not null;
     public string ViewportDrawingHint=>Strings.ResourceManager.GetString(ToolKind is "Extrude" or "Revolve"?"ViewportProfileDrawingHint":ToolKind is "Sphere" or "Torus"?"ViewportSingleStageDrawingHint":"ViewportDrawingHint",Strings.Culture)??"Click to set the dimensions.";
     /// <summary>
@@ -322,7 +323,9 @@ public partial class CadDocumentViewModel : ObservableDocument
     /// </summary>
     [ObservableProperty] private CadModelingMode modelingMode;
     /// <summary>The name of the tool whose values the panel shows: "Box", or "Edit: Box" for a feature that is being edited.</summary>
-    public string ModelingTitle=>EditingFeature is null?ToolName(ToolKind):string.Format(Strings.ModelingEditTitleFormat,ToolName(ToolKind));
+    public string ModelingTitle=>EditingFeature is null?ToolTitle:string.Format(Strings.ModelingEditTitleFormat,ToolTitle);
+    /// <summary>An extrusion or revolution of a sketch is "Extrude" / "Revolve"; of a shape drawn in the view, "Polygon extrude" / "Polygon revolve".</summary>
+    private string ToolTitle=>UseLinkedSketch&&IsProfileTool?Strings.ResourceManager.GetString(ToolKind,Strings.Culture)??ToolKind:ToolName(ToolKind);
     [ObservableProperty] private string objectName=ToolName("Box");
     [ObservableProperty] private double sizeX=40;
     [ObservableProperty] private double sizeY=30;
@@ -556,6 +559,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
         if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
         else if(Selection.Occurrence is {} path&&Session.Snapshot.Definitions[OccurrencePlacement.Resolve(Session.Snapshot,path).Slot.DefinitionId] is PartDefinition part)SelectedTargetPart=part.Id;
+        ResetExtrusionEnd();
         BeginViewportConstruction();
         // A document that cannot be changed gets no tool; one whose history is rolled back takes a body typed in at the cursor.
         ModelingMode=IsViewportConstructing||CanPreview()?CadModelingMode.Tool:CadModelingMode.None;
@@ -592,7 +596,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(constructionStage==0)
         {
             if(!click)return(null,false);
-            constructionAnchor=point;constructionBaseY=y;constructionStartX=x;constructionScale=pixelsPerMm;constructionStage=1;
+            constructionAnchor=point;constructionBaseY=y;constructionStartX=x;constructionScale=pixelsPerMm;constructionStage=1;RefreshProfileOverlay();
             constructionOccurrence=TargetOccurrenceTransform();
             if(!UseLinkedSketch){SetConstructionPosition(point);placementRotation=constructionOccurrence.Rotation.Inverse()*WorkPlaneSettings.Rotation;}
             return(null,false);
@@ -686,7 +690,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.Recipe is ScaleRecipe or SplitRecipe or ThickenRecipe or SideDraftRecipe or ThinWallRecipe or CurvePatternRecipe or RibRecipe)
         {EditingFeature=null;BodyFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SweepRecipe or LoftRecipe){EditingFeature=null;GuidedEditRequested?.Invoke(this,id);return;}
-        if(feature.Recipe is ExtrudeRecipe frozenExtrusion&&(frozenExtrusion.Options is not null||feature.SketchSource is null&&
+        if(feature.Recipe is ExtrudeRecipe frozenExtrusion&&(frozenExtrusion.Options is {} frozenOptions&&!FormCanEdit(frozenOptions)||feature.SketchSource is null&&
             (frozenExtrusion.Profile.Circle is not null||frozenExtrusion.Profile.Arc is not null||frozenExtrusion.Profile.Bezier is not null||frozenExtrusion.Profile.Spline is not null||
              !frozenExtrusion.Profile.BoundaryCurves.IsEmpty||!frozenExtrusion.Profile.Holes.IsEmpty||!frozenExtrusion.Profile.PolygonHoles.IsEmpty||!frozenExtrusion.Profile.MixedHoles.IsEmpty||!frozenExtrusion.Profile.SplineHoles.IsEmpty||!frozenExtrusion.Profile.Islands.IsEmpty)))
         {EditingFeature=null;ExtrusionEditRequested?.Invoke(this,id);return;}
@@ -704,7 +708,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             case ConeRecipe k:ToolKind="Cone";SizeX=k.BottomRadius;SizeY=k.TopRadius;SizeZ=k.Height;SetPosition(k.Placement);break;
             case TorusRecipe t:ToolKind="Torus";SizeX=t.MajorRadius;SizeY=t.MinorRadius;SetPosition(t.Placement);break;
             case WedgeRecipe w:ToolKind="Wedge";SizeX=w.X;SizeY=w.Y;SizeZ=w.Z;SizeW=w.TopX;SetPosition(w.Placement);break;
-            case ExtrudeRecipe e:ToolKind="Extrude";SizeZ=e.Distance;SetPosition(e.Placement);LoadProfile(e.Profile);break;
+            case ExtrudeRecipe e:ToolKind="Extrude";if(e.Distance>0)SizeZ=e.Distance;SetPosition(e.Placement);LoadProfile(e.Profile);LoadExtrusionEnd(e.Options);break;
             case RevolveRecipe r:ToolKind="Revolve";originalRevolveAngle=r.AngleRadians;AngleDegrees=r.AngleRadians*180/Math.PI;SetPosition(r.Placement);LoadProfile(r.Profile);LoadRevolveAxis(r.Axis);break;
             default:EditingFeature=null;ToolStatus=Strings.UnsupportedFeatureEdit;return;
         }
@@ -724,9 +728,14 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void StartSketchFeature(string kind)
     {
         if(RefuseEdit())return;
-        var sketch=SelectedSketchId;StartTool(kind);UseLinkedSketch=true;SetAutomaticObjectName();
+        var sketch=SelectedSketchId;StartTool(kind);
+        // One extrude and one revolve (2026-12-09): with a sketch to take the profile from, the tool takes it (the one selected in the
+        // tree, otherwise the first; another is clicked in the view); with none, the profile is drawn in the view as the polygon tools
+        // did, which were a second pair of buttons before.
+        if(SketchProfiles.Count==0){ToolStatus=Text("ProfileToolNoSketch","This part has no sketch: click in the view to place the outline of the table below and move the pointer for the depth, or draw a sketch first.");return;}
+        UseLinkedSketch=true;SetAutomaticObjectName();
         SelectedSketchProfile=SketchProfiles.FirstOrDefault(p=>p.Source.SketchId==sketch)??SketchProfiles.FirstOrDefault();
-        ToolStatus=SelectedSketchProfile is null?Strings.PickProfile:Strings.LinkedSketchHint;
+        ToolStatus=Text("ProfileToolPickRegion","Click the sketch region to use, then move the pointer for the depth and click; or type the values.");
     }
     private void SetPosition(RigidTransform3d p){PositionX=p.Translation.X;PositionY=p.Translation.Y;PositionZ=p.Translation.Z;placementRotation=p.Rotation;}
     private void LoadProfile(SketchProfile profile)
@@ -748,7 +757,10 @@ public partial class CadDocumentViewModel : ObservableDocument
             "Cone"=>new ConeRecipe(SizeX,SizeY,SizeZ,placement),
             "Torus"=>new TorusRecipe(SizeX,SizeY,placement),
             "Wedge"=>new WedgeRecipe(SizeX,SizeY,SizeZ,SizeW,placement),
-            "Extrude"=>new ExtrudeRecipe(profile,SizeZ,placement),
+            // The depth is the extrusion's only for the ends that are a distance; an extrusion up to a face, a point, a plane or the
+            // next face, or through all, has none (2026-12-09). Its options: those of the feature being edited, or of a new body.
+            "Extrude"=>new ExtrudeRecipe(profile,UsesExtrusionDistance?SizeZ:0,placement,EditingFeature is {} edited&&Session.Snapshot.Features.TryGetValue(edited,out var editedFeature)?
+                EditedExtrusionOptions(editedFeature):SketchFeatureResult=="NewBody"?ExtrusionEndOptions(ExtrusionOperation.NewBody,null):null),
             "Revolve"=>new RevolveRecipe(profile,RevolveAngleValue,placement){Axis=CurrentRevolveAxis()},
             _=>throw CadMessage.Failure("Ui.ChooseSupportedModelingTool","Choose a supported modeling tool.")
         };
@@ -765,7 +777,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(IsReadOnly||IsWorking||IsViewportConstructing||EditingFeature is not {} id||
             !Session.Snapshot.Features.TryGetValue(id,out var feature)||feature.IsStale||
             !Session.Snapshot.Bodies.ContainsKey(feature.OutputBodyId))return null;
-        if(feature.Recipe is ExtrudeRecipe {Options:not null}||feature.Recipe is not (BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe or RevolveRecipe)||
+        if(feature.Recipe is ExtrudeRecipe {Options:{} handleOptions}&&!(handleOptions.Termination==ExtrusionTermination.Distance&&handleOptions.Side==ExtrusionSide.Positive)||feature.Recipe is not (BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe or RevolveRecipe)||
             feature.Recipe is BoxRecipe&&ToolKind!="Box"||
             feature.Recipe is CylinderRecipe&&ToolKind!="Cylinder"||
             feature.Recipe is SphereRecipe&&ToolKind!="Sphere"||
@@ -821,11 +833,12 @@ public partial class CadDocumentViewModel : ObservableDocument
     private ICadDocumentCommand ToolCommand()=>EditingFeature is {} feature?new RecomputeCommand(feature,Recipe(),
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null):
         CreateToolCommand(Recipe());
-    private ICadDocumentCommand CreateToolCommand(GeometryRecipe recipe)=>WithSketchFeatureResult(WithExtrusionOptions(
+    private ICadDocumentCommand CreateToolCommand(GeometryRecipe recipe)=>ToolKind=="Extrude"&&recipe is ExtrudeRecipe extrusion&&SingleExtrusionCommand(extrusion) is {} single?single:
+        WithSketchFeatureResult(WithExtrusionOptions(
         new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
-    partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
-    partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(ModelingTitle));foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
+    partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(ModelingTitle));RefreshProfileOverlay();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
+    partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(ModelingTitle));foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));NotifyExtrusionEndChanged();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
         // A new tool for a new object (not while a feature is reopened with its own numbers): its default sizes, and its name unless the user typed one.
         if(EditingFeature is null)
         {
@@ -833,7 +846,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             if(HasAutomaticObjectName)SetAutomaticObjectName();
         }
         RefreshSketchProfiles();}
-    partial void OnSelectedSketchProfileChanged(SketchProfileChoice? value){autoNestedSource=null;AutoNestStatus=string.Empty;RefreshHoleChoices();InvalidatePreview();OnPropertyChanged(nameof(CanChooseSketchHoles));}
+    partial void OnSelectedSketchProfileChanged(SketchProfileChoice? value){autoNestedSource=null;RefreshProfileOverlay();AutoNestStatus=string.Empty;RefreshHoleChoices();InvalidatePreview();OnPropertyChanged(nameof(CanChooseSketchHoles));}
     partial void OnSelectedTargetPartChanged(DefinitionId? value){if(!refreshingTargets){RefreshSketchProfiles();RefreshRevolveAxes();}}
     private void RefreshSketchProfiles()
     {
@@ -877,6 +890,7 @@ public partial class CadDocumentViewModel : ObservableDocument
                 source.Regions.Length);
         }
         OnPropertyChanged(nameof(CanChooseSketchHoles));
+        profileCandidates=[];axisCandidates=[];RefreshProfileOverlay();
     }
     private void RefreshHoleChoices()
     {

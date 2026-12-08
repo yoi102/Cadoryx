@@ -5823,4 +5823,48 @@
   <data name="SketchTypedDistance" xml:space="preserve"><value>距離</value></data>
   <data name="SketchTypedFactor" xml:space="preserve"><value>倍率</value></data>
   <data name="SketchTypedHint" xml:space="preserve"><value>値を入力（式・単位・パラメーターも可）、Tab で次へ、Enter で確定</value></data>
+  <data name="ExtrusionEndBlind" xml:space="preserve"><value>ブラインド</value></data>
+  <data name="ExtrusionEndSymmetric" xml:space="preserve"><value>中間平面</value></data>
+  <data name="ExtrusionEndTwoSides" xml:space="preserve"><value>2 方向</value></data>
+  <data name="ExtrusionEndThrough" xml:space="preserve"><value>すべて貫通</value></data>
+  <data name="ExtrusionEndNext" xml:space="preserve"><value>次まで</value></data>
+  <data name="ExtrusionEndFace" xml:space="preserve"><value>面まで</value></data>
+  <data name="ExtrusionEndPoint" xml:space="preserve"><value>点まで</value></data>
+  <data name="ExtrusionEndPlane" xml:space="preserve"><value>基準平面まで</value></data>
+  <data name="ExtrusionEnd" xml:space="preserve"><value>終端条件</value></data>
+  <data name="ExtrusionSecondDepth" xml:space="preserve"><value>方向 2 の深さ</value></data>
+  <data name="ExtrusionReverse" xml:space="preserve"><value>反対方向</value></data>
+  <data name="ExtrusionTotalDepth" xml:space="preserve"><value>合計深さ</value></data>
+  <data name="ExtrusionPickFaceHint" xml:space="preserve"><value>終端にする面をビューでクリックしてください。</value></data>
+  <data name="ExtrusionPickPointHint" xml:space="preserve"><value>終端にする点（面かエッジ上）をビューでクリックしてください。</value></data>
+  <data name="ExtrusionLimitFaceText" xml:space="preserve"><value>{0} の面</value></data>
+  <data name="ExtrusionLimitPointText" xml:space="preserve"><value>点 ({0:0.###}, {1:0.###}, {2:0.###}) mm</value></data>
+  <data name="ExtrusionFaceNotPlanar" xml:space="preserve"><value>平らな面を選んでください。押し出しはその面の平面で止まります。</value></data>
+  <data name="ExtrusionChooseDatum" xml:space="preserve"><value>終端にする基準平面を選んでください。</value></data>
+  <data name="ExtrusionBackwardInvalid" xml:space="preserve"><value>方向 2 の深さを入力してください。</value></data>
+  <data name="ExtrusionExtrasNeedBlind" xml:space="preserve"><value>抜き勾配と薄肉はスケッチ方向のブラインド深さでのみ使えます。</value></data>
+  <data name="ExtrusionPickAgain" xml:space="preserve"><value>選び直す</value></data>
+  <data name="ProfileToolNoSketch" xml:space="preserve"><value>この部品にはスケッチがありません。ビューをクリックして下の表の輪郭を置き、ポインターで深さを決めます。先にスケッチを描くこともできます。</value></data>
+  <data name="ProfileToolPickRegion" xml:space="preserve"><value>使うスケッチ領域をクリックし、ポインターを動かして深さを決めてクリックします。値を入力することもできます。</value></data>
+  <data name="RevolveAxisFromSketchLine" xml:space="preserve"><value>このスケッチ線を軸にしました。回転する領域をクリックしてください。</value></data>
+  <data name="RevolveAxisPickHint" xml:space="preserve"><value>回転軸にする直線エッジをクリックしてください。</value></data>
+  <data name="RevolveAxisNeedsLine" xml:space="preserve"><value>直線エッジか円形エッジを選んでください。平面には軸がありません。</value></data>
+  <data name="RevolveAxisFromEdge" xml:space="preserve"><value>選んだエッジを軸にしました。</value></data>
+  <data name="RevolveAxisPickEdge" xml:space="preserve"><value>エッジを軸に選択</value></data>
+  <data name="ExtrudeTip" xml:space="preserve"><value>スケッチ領域を押し出し（スケッチがなければビューに置いた輪郭）</value></data>
+  <data name="RevolveTip" xml:space="preserve"><value>スケッチ領域を軸の周りに回転（スケッチがなければビューに置いた輪郭）</value></data>
+  <data name="EditFaceFeature" xml:space="preserve"><value>{0} を編集しています（この面を作ったフィーチャ）。</value></data>
+  <data name="SketchRelationsTitle" xml:space="preserve"><value>選択に使える拘束</value></data>
+  <data name="SketchRelationsSelectHint" xml:space="preserve"><value>点・線・曲線を選ぶと、使える拘束と寸法がここにボタンで出ます。</value></data>
+  <data name="SketchRelationsNone" xml:space="preserve"><value>この選択に使える拘束はありません。下の一覧にすべての種類があります。</value></data>
+  <data name="SketchAllRelations" xml:space="preserve"><value>すべての拘束</value></data>
+  <data name="SketchDimensionValueTip" xml:space="preserve"><value>値を入力（単位付きの式も可）。Enter で確定、Esc で閉じます。</value></data>
+  <data name="FeatureProblemInputSuppressedFormat" xml:space="preserve"><value>再構築されていません：抑制されている「{0}」に基づいています。</value></data>
+  <data name="FeatureProblemInputFailedFormat" xml:space="preserve"><value>再構築されていません：再構築できなかった「{0}」に基づいています。</value></data>
+  <data name="FeatureProblemDatum" xml:space="preserve"><value>再構築されていません：使用している参照平面または参照軸がないか、再構築できませんでした。フィーチャーを編集して別のものを選んでください。</value></data>
+  <data name="FeatureProblemSketch" xml:space="preserve"><value>再構築されていません：使用しているスケッチの形状が削除または変更されました。フィーチャーを編集してプロファイルを選び直してください。</value></data>
+  <data name="FeatureProblemGeometry" xml:space="preserve"><value>再構築されていません：使用している面・エッジなどの参照がなくなったか、この値では形状を作れません。フィーチャーを編集して選び直すか変更してください。</value></data>
+  <data name="DeleteFeatureWithDependentsFormat" xml:space="preserve"><value>「{0}」は {1} で使われています。これらのフィーチャーも削除しますか？</value></data>
+  <data name="DeleteAll" xml:space="preserve"><value>すべて削除</value></data>
+  <data name="ModelTreeProblemTip" xml:space="preserve"><value>再構築できませんでした</value></data>
 </root>

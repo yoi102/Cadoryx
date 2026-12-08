@@ -50,6 +50,44 @@ public sealed class DeleteFeatureCommand(FeatureId featureId) : ICadDocumentComm
 }
 
 /// <summary>
+/// Deletes a feature with every feature built on it (G2, 2026-12-09), as other CAD applications offer when a feature with
+/// children is deleted: the features go from the last of the history to the first, each as <see cref="DeleteFeatureCommand"/>
+/// does it, in one undoable step; anything else still naming one of them refuses the whole step.
+/// </summary>
+public sealed class DeleteFeatureWithDependentsCommand(FeatureId featureId) : ICadDocumentCommand
+{
+    public string Name=>Strings.ResourceManager.GetString("DeleteFeature",Strings.Culture)??"Delete feature";
+    /// <summary>The features of the same part built on <paramref name="feature"/>, directly or through others, in history order.</summary>
+    public static IReadOnlyList<FeatureId> Dependents(DocumentSnapshot doc,FeatureId feature)
+    {
+        if(!doc.Features.TryGetValue(feature,out var definition))return [];
+        var dependencies=DatumPlanes.FeatureDependencies(doc);var found=new HashSet<FeatureId>{feature};
+        var history=((PartDefinition)doc.Definitions[definition.PartId]).Features;
+        bool added;
+        do{added=false;foreach(var id in history)if(!found.Contains(id)&&dependencies[id].Any(found.Contains))added|=found.Add(id);}while(added);
+        return [..history.Where(id=>id!=feature&&found.Contains(id))];
+    }
+    public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
+    {
+        var doc=context.Snapshot;
+        if(!doc.Features.ContainsKey(featureId))throw CadMessage.Failure("Commands.FeatureLongerExists","Feature no longer exists.");
+        var order=Dependents(doc,featureId).Reverse().Append(featureId).ToArray();
+        var steps=new List<PreparedDocumentEdit>();
+        try
+        {
+            var current=context;
+            foreach(var id in order)
+            {
+                var step=await new DeleteFeatureCommand(id).PrepareAsync(current,cancellationToken).ConfigureAwait(false);
+                steps.Add(step);current=context with{Snapshot=step.Snapshot};
+            }
+            return PreparedDocumentEdit.Combine(current.Snapshot,steps);
+        }
+        catch{foreach(var step in steps)step.Dispose();throw;}
+    }
+}
+
+/// <summary>
 /// Deletes a body. A body made by a feature with no upstream input goes with that feature; a body built from earlier
 /// features is history, so the user deletes its features from the tree instead. A body without a producer (an imported
 /// or frozen result) is removed when nothing else names it.

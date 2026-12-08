@@ -21,8 +21,10 @@ public partial class SketchEditorWindow:MetroWindow
         Editor.RegionSourceSelectionHost=new SketchRegionSourceSelectionHost(this);
         editor.CloseRequested+=OnCloseRequested;editor.DrawingChanged+=OnDrawingChanged;Closing+=OnClosing;PreviewKeyDown+=OnKey;
         Loaded+=(_,_)=>Canvas.Fit();
-        // A dimension added by clicking is edited straight away in its value box.
-        editor.DimensionAdded+=(_,_)=>Dispatcher.BeginInvoke(()=>{DimensionInput.Focus();});
+        // A dimension added by clicking or from the relation buttons, and one double-clicked, is typed beside it on the canvas (P4, 2026-12-09).
+        editor.DimensionAdded+=(_,_)=>Dispatcher.BeginInvoke(()=>{if(Editor.SelectedConstraint is {} added)ShowInlineDimension(added.Id);else DimensionInput.Focus();});
+        editor.DimensionEditRequested+=(_,id)=>Dispatcher.BeginInvoke(()=>ShowInlineDimension(id));
+        InlineDimensionInput.IsKeyboardFocusWithinChanged+=(_,e)=>{if(e.NewValue is false)InlineDimensionInput.Visibility=Visibility.Collapsed;};
         editor.TextOutlines=TextOutlines;
     }
     /// <summary>The text's glyph outlines as closed polylines in sketch millimetres (cap height <paramref name="height"/>, baseline at 0).</summary>
@@ -45,6 +47,23 @@ public partial class SketchEditorWindow:MetroWindow
             .Select(p=>new Cadoryx.Db.Features.Point2d(p.X*scale,(baseline-p.Y)*scale)).ToArray()).ToArray();
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Canvas.Fit();
+    /// <summary>Opens the value box beside the dimension on the canvas, its value selected to be typed over.</summary>
+    internal void ShowInlineDimension(Cadoryx.Db.Sketches.SketchConstraintId id)
+    {
+        Canvas.UpdateLayout();
+        if(Canvas.DimensionLabelPoint(id) is not {} at){DimensionInput.Focus();return;}
+        double x=Math.Clamp(at.X,0,Math.Max(0,Canvas.ActualWidth-InlineDimensionInput.Width)),y=Math.Clamp(at.Y-4,0,Math.Max(0,Canvas.ActualHeight-30));
+        System.Windows.Controls.Canvas.SetLeft(InlineDimensionInput,x);System.Windows.Controls.Canvas.SetTop(InlineDimensionInput,y);
+        InlineDimensionInput.Visibility=Visibility.Visible;InlineDimensionInput.UpdateLayout();
+        if(InlineDimensionInput.Template?.FindName("PART_TextBox",InlineDimensionInput) is TextBox box){box.Focus();Keyboard.Focus(box);box.SelectAll();}
+        else InlineDimensionInput.Focus();
+    }
+    private void HideInlineDimension()
+    {
+        bool focused=InlineDimensionInput.IsKeyboardFocusWithin;
+        InlineDimensionInput.Visibility=Visibility.Collapsed;
+        if(focused)Canvas.Focus();
+    }
     private void OnImportDxf(object sender,RoutedEventArgs e)
     {
         var dialog=new Microsoft.Win32.OpenFileDialog{Filter="DXF / DWG|*.dxf;*.dwg",CheckFileExists=true};
@@ -65,6 +84,13 @@ public partial class SketchEditorWindow:MetroWindow
     }
     private async void OnKey(object sender,KeyEventArgs e)
     {
+        // The value box on the canvas: Enter keeps the value (a formula has been turned into its number already), Esc takes it back.
+        if(InlineDimensionInput.IsVisible&&InlineDimensionInput.IsKeyboardFocusWithin&&e.Key is Key.Enter or Key.Escape)
+        {
+            if(e.Key==Key.Escape)Editor.RevertDimensionInput();
+            else if(Editor.ApplyDimensionCommand.CanExecute(null))Editor.ApplyDimensionCommand.Execute(null);
+            HideInlineDimension();e.Handled=true;return;
+        }
         // An open drop-down and a multi-line box keep their own Esc and Enter.
         if(e.Key is Key.Escape or Key.Enter&&OwnsKeys(Keyboard.FocusedElement as DependencyObject))return;
         // Values typed on the canvas while drawing (2026-12-08) take Backspace, Tab, Esc and Enter first: Esc clears them before it

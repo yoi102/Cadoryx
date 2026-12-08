@@ -208,6 +208,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-09（run `cad-workflow-20261209`，在 master 上两套界面一起改）：工作流对比（`docs/CAD_WORKFLOW_COMPARISON.md`）的第一批 P2–P10（AF_RESUME_PLAN 9.38）和第三批的 G1、G2、G3、G7（9.39）。Avalonia 部分和 WPF 同时写，自动化 ID 相同：功能区合并后的“拉伸”“旋转”、工具表单的终止条件、草图编辑器的关系按钮和画布上的尺寸数值框、模型树的失败图标、消息面板的时间。新加 Avalonia 测试 `EditorsA.SketchEditorWindowTests.TheRelationsOfTheSelectionAreButtonsAndADimensionIsTypedBesideIt`。NativeAOT 发布留到这一轮最后做。
+
 2026-12-08（第五轮，run `avalonia-firstbatch-20261208`）：WPF 分支“与其他 CAD 对比后的第一批”（`f9d6b3ac`，AF_RESUME_PLAN 9.36）拣选过来，
 Avalonia 界面补上对应部分（AF_RESUME_PLAN 9.37）：草图画布上直接输入尺寸和三点圆、椭圆、移动/旋转/缩放的预览，“保留原图元”勾选，
 数值框写算式（`Controls/NumberBoxExpressions.cs`），实体编辑的对话框认算式、上功能区（`BodyEditHost` 登记为 `IBodyEditHost`）。

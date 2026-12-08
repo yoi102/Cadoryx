@@ -134,10 +134,13 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 ObjectName=Title;Status="";
                 // The selected body, or the only one, is the source already: choosing it from the list was a needless first step (2026-11-30).
                 var selected=document.Selection.Items.Select(i=>i.BodyId).ToHashSet();
-                SelectedSource=Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
+                // P9 (2026-12-09): the body of the faces selected in the main view comes first, and those faces become the first rows.
+                var preselected=document.PreselectedBody(TopologyKind.Face);
+                SelectedSource=Sources.FirstOrDefault(s=>s.Body==preselected)??Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
             }
             ClosingFaces.CollectionChanged+=(_,_)=>{Edited();LoadControlPoints();};Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();FillDatums();
-            document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;ShowSource();LoadControlPoints();
+            document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;document.PreselectionAdded+=OnPreselectionAdded;ShowSource();LoadControlPoints();
+            if(feature is null)TakePreselection(document.PreselectedSubshapes);
         }
         catch{baseline.Dispose();throw;}
         finally{loading=false;}
@@ -176,6 +179,22 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         SceneChanged?.Invoke(this,EventArgs.Empty);
     }
     public void RejectPick(string message)=>Status=message;
+    // A face selected in the main view while the editor is open joins it as a picked one would (2026-12-09).
+    private void OnPreselectionAdded(object? sender,IReadOnlyList<ModelSubshape> added)
+    {
+        if(disposed||IsStale)return;
+        if(SelectedSource is null&&added.Where(s=>s.Kind==TopologyKind.Face).Select(s=>s.Body).Distinct().ToArray() is [var body]&&Sources.FirstOrDefault(s=>s.Body==body) is {} choice)
+            SelectedSource=choice;
+        TakePreselection(added);
+    }
+    /// <summary>Main-view faces on the chosen body become rows; a push or pull takes the last of them, a solid offset none.</summary>
+    private void TakePreselection(IEnumerable<ModelSubshape> subshapes)
+    {
+        if(IsOffset)return;
+        var faces=subshapes.Where(s=>s.Kind==TopologyKind.Face&&s.Body==SelectedSource?.Body).Select(document.ExactOf).OfType<ExactTopologySelection>().ToArray();
+        if(IsPushPull){if(faces.Length>0)_=InspectFaceCommand.ExecuteAsync(faces[^1]);return;}
+        foreach(var face in faces)if(!Faces.Contains(face))PickExact(face);
+    }
     public Task PickExactAsync(ExactTopologySelection face)
     {if(IsPushPull)return InspectFaceCommand.ExecuteAsync(face);PickExact(face);return Task.CompletedTask;}
     private void ValidatePick(ExactTopologySelection face)
@@ -287,7 +306,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;StopControlPoints();Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;foreach(var row in Programs)Unsubscribe(row);
+        disposed=true;StopControlPoints();Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;document.PreselectionAdded-=OnPreselectionAdded;foreach(var row in Programs)Unsubscribe(row);
         try{await Task.WhenAll(new[]{InspectFaceCommand.ExecutionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }
 }

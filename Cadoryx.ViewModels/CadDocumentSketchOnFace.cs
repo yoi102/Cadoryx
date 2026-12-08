@@ -46,6 +46,8 @@ public partial class CadDocumentViewModel
         catch(Exception ex){Report(ex);pending.TrySetResult(null);}
     }
     public void RejectSketchFacePick(string message){CancelSketchFacePick();ToolStatus=message;}
+    /// <summary>The one face selected in the main view, where "New sketch" and "Sketch on face" put the sketch without asking for a face (P2, 2026-12-09).</summary>
+    public ModelSubshape? PreselectedSketchFace=>PreselectedSubshapes is [{Kind:TopologyKind.Face} face]?face:null;
 
     /// <summary>Creates a datum plane on the exact planar face <paramref name="index"/> of <paramref name="body"/>.</summary>
     public async Task<Guid> CreateFaceDatumAsync(OccurrencePath path,BodyId body,int index,string fingerprint,CancellationToken token=default)
@@ -62,6 +64,9 @@ public partial class CadDocumentViewModel
         if(slot is not {Selection:{} selection,Geometry:{Kind:ExactDatumKind.Plane} geometry}||selection.Fingerprint!=fingerprint)
             throw slot?.Diagnostic is {} diagnostic?new CadValidationException(diagnostic):CadMessage.Failure("Ui.PickedFaceChanged","The picked face changed; pick it again.");
         if(Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
+        // A face that has a plane at no offset already gives that plane (P2, 2026-12-09): each sketch on the same face made one more.
+        if(current.Datums.Planes.Values.FirstOrDefault(p=>!p.IsStale&&p.Kind==DatumPlaneKind.Offset&&p.Value==0&&p.Secondary is null&&
+            p.Primary.Kind==DatumSourceKind.ExactFace&&p.Primary.Exact?.Selection==geometry.Selection) is {} existing)return existing.Id;
         var normal=geometry.Direction.Normalized();
         var u=Math.Abs(normal.Dot(new Vector3d(1,0,0)))<0.9?new Vector3d(1,0,0):new Vector3d(0,1,0);
         var part=current.Features[feature].PartId;

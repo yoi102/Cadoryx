@@ -47,7 +47,9 @@ public sealed partial class ErrorTextTests
         var known=Areas.SelectMany(a=>Texts(a,"").Keys).ToHashSet(StringComparer.Ordinal);
         var missing=Directory.EnumerateFiles(Root(),"*.cs",SearchOption.AllDirectories)
             .Where(f=>!f.Contains(Path.DirectorySeparatorChar+"bin"+Path.DirectorySeparatorChar)&&!f.Contains(Path.DirectorySeparatorChar+"obj"+Path.DirectorySeparatorChar)
-                &&!f.Contains(Path.DirectorySeparatorChar+"tools"+Path.DirectorySeparatorChar)&&!Path.GetFileName(Path.GetDirectoryName(f)!).StartsWith("Cadoryx.Tests",StringComparison.Ordinal))
+                &&!f.Contains(Path.DirectorySeparatorChar+"tools"+Path.DirectorySeparatorChar)
+                // Other checkouts (agent worktrees under .claude, evidence copies under .local) are not this one.
+                &&!f.Contains(Path.DirectorySeparatorChar+".claude"+Path.DirectorySeparatorChar)&&!f.Contains(Path.DirectorySeparatorChar+".local"+Path.DirectorySeparatorChar)&&!Path.GetFileName(Path.GetDirectoryName(f)!).StartsWith("Cadoryx.Tests",StringComparison.Ordinal))
             .SelectMany(f=>RaisedKey().Matches(File.ReadAllText(f)).Select(m=>(File:Path.GetRelativePath(Root(),f),Key:m.Groups[1].Value)))
             .Where(x=>!known.Contains(x.Key)).Select(x=>x.File+": "+x.Key).Distinct().ToArray();
         Assert.True(missing.Length==0,"Error keys without a text:\n"+string.Join("\n",missing.Take(40)));

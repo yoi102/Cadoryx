@@ -166,7 +166,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         originX=sketch.Plane.Translation.X;originY=sketch.Plane.Translation.Y;originZ=sketch.Plane.Translation.Z;
         newPartName=baseline.Snapshot.Definitions.ContainsKey(sketch.PartId)?null:Cadoryx.Lang.Strings.Strings.Part;
         document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
-        SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DeleteEntitiesCommand.NotifyCanExecuteChanged();DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
+        SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DeleteEntitiesCommand.NotifyCanExecuteChanged();RefreshRelationChoices();DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
     }
     partial void OnIsWorkingChanged(bool value)=>NotifyState();
     partial void OnIsStaleChanged(bool value)=>NotifyState();
@@ -509,7 +509,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         // Refreshing diagnostic rows must not replace the user's canvas selection.
         refreshingSelection=true;SelectedConstraint=Constraints.FirstOrDefault(c=>c.Id==selected);refreshingSelection=false;
         foreach(var id in SelectedEntities.Where(id=>!Entities.Any(e=>e.Id==id)).ToArray())SelectedEntities.Remove(id);
-        OnPropertyChanged(nameof(Sketch));OnPropertyChanged(nameof(CornerSelectionSummary));UpdateCoordinates();DrawingChanged?.Invoke(this,EventArgs.Empty);NotifyState();
+        OnPropertyChanged(nameof(Sketch));OnPropertyChanged(nameof(CornerSelectionSummary));UpdateCoordinates();RefreshRelationChoices();DrawingChanged?.Invoke(this,EventArgs.Empty);NotifyState();
     }
     private static string ToolLabel(string key)=>key switch
     {
