@@ -227,7 +227,9 @@ internal static class DrawingAnnotationLayout
         {
             string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch
                 {DrawingCaptionLanguage.Chinese=>zh,DrawingCaptionLanguage.Japanese=>ja,_=>en};
-            var rows=sheet.Balloons.GroupBy(b=>b.ItemNumber).OrderBy(g=>g.Key).Select(g=>g.First()).ToArray();
+            // The parts list from the bill of materials when the sheet has one (2026-12-09), else one row per balloon number.
+            var rows=!sheet.PartsList.IsDefaultOrEmpty?sheet.PartsList.Select(r=>(ItemNumber:r.ItemNumber,PartName:r.Name,Quantity:r.Quantity)).ToArray():
+                sheet.Balloons.GroupBy(b=>b.ItemNumber).OrderBy(g=>g.Key).Select(g=>g.First()).Select(b=>(b.ItemNumber,b.PartName,b.Quantity)).ToArray();
             Rect(table.X,table.Y,70,7*(rows.Length+1));Line(table.X+10,table.Y,table.X+10,table.Y+7*(rows.Length+1));Line(table.X+58,table.Y,table.X+58,table.Y+7*(rows.Length+1));
             labels.Add(new(new(table.X+1,table.Y+5),Caption("Item","序号","番号"),2.4,MaxWidthMm:8));
             labels.Add(new(new(table.X+12,table.Y+5),Caption("Part","零件","部品"),2.4,MaxWidthMm:44));

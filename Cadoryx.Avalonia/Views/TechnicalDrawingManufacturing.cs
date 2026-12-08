@@ -46,35 +46,29 @@ public partial class TechnicalDrawingWindow
         RevisionRows.Text=DrawingRevision.Format(sheet.Revisions);
         if(sheet.RevisionTablePositionMm is {} p){RevisionTableX.Text=p.X.ToString(CultureInfo.CurrentCulture);RevisionTableY.Text=p.Y.ToString(CultureInfo.CurrentCulture);}
     }
-    private async void ApplyRevisions(object? sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: the revision rows and the table's place take effect as they are changed.</summary>
+    private async Task CommitRevisions()
     {
-        try
-        {
-            if(Sheet is not {} sheet)return;
-            var rows=DrawingRevision.Parse(RevisionRows.Text??"");
-            await ExecuteAsync(DrawingAnnotationCommands.SetRevisions(sheet.Id,rows,rows.IsEmpty?null:new Point2d(Number(RevisionTableX),Number(RevisionTableY))));
-        }
-        catch(Exception error){Status.Text=CadMessageText.Of(error);}
+        if(Sheet is not {} sheet)return;
+        var rows=DrawingRevision.Parse(RevisionRows.Text??"");Point2d? at=rows.IsEmpty?null:new Point2d(Number(RevisionTableX),Number(RevisionTableY));
+        if(rows.SequenceEqual(sheet.Revisions)&&at==(sheet.Revisions.IsEmpty?null:sheet.RevisionTablePositionMm))return;
+        await ExecuteAsync(DrawingAnnotationCommands.SetRevisions(sheet.Id,rows,at));
     }
-    private async void ApplyGaps(object? sender,RoutedEventArgs e)
+    private async Task CommitGaps()
     {
-        try{if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(TechnicalDrawingCommands.SetViewGaps(sheet.Id,view.Id,DrawingViewGap.Parse(ViewGaps.Text??"")));}
-        catch(Exception error){Status.Text=CadMessageText.Of(error);}
+        if(Sheet is {} sheet&&View is {} view&&DrawingViewGap.Parse(ViewGaps.Text??"") is var gaps&&!gaps.SequenceEqual(view.Gaps))
+            await ExecuteAsync(TechnicalDrawingCommands.SetViewGaps(sheet.Id,view.Id,gaps));
     }
-    private async void ApplyFit(object? sender,RoutedEventArgs e)
+    private async Task CommitFit()
     {
-        try{if(Sheet is {} sheet&&Dimension is {} dimension)await ExecuteAsync(TechnicalDrawingCommands.SetDimensionFit(sheet.Id,dimension.Id,DimensionFit.Text??""));}
-        catch(Exception error){Status.Text=CadMessageText.Of(error);}
+        if(Sheet is {} sheet&&Dimension is {} dimension&&(dimension.Fit??"")!=(DimensionFit.Text??"").Trim())
+            await ExecuteAsync(TechnicalDrawingCommands.SetDimensionFit(sheet.Id,dimension.Id,DimensionFit.Text??""));
     }
-    private async void ContinueSet(object? sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: each line clicked on the sheet next adds the selected size's set member measured to it, until Esc.</summary>
+    private void ContinueSet(object? sender,RoutedEventArgs e)
     {
-        try
-        {
-            if(Sheet is not {} sheet||Dimension is not {} member||second is null||second==member.Second)
-                throw new CadValidationException(Text("DrawingContinueSetHint","Select a horizontal, vertical or ordinate dimension and pick another second datum."));
-            await ExecuteAsync(TechnicalDrawingCommands.AddDimension(sheet.Id,TechnicalDrawingCommands.NextInSet(sheet,member,second,
-                DrawingLinearDimensions.IsAlongX(member.Kind)?Number(DimensionX):Number(DimensionY))));
-        }
+        if(Dimension is not {} member)return;
+        try{sheetTool.StartContinue(member);Status.Text=sheetTool.Hint??"";ShowCurrentPage();}
         catch(Exception error){Status.Text=CadMessageText.Of(error);}
     }
     private async void AutoCentreLines(object? sender,RoutedEventArgs e)

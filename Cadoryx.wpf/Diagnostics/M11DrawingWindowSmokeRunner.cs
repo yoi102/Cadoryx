@@ -61,12 +61,13 @@ internal static class M11DrawingWindowSmokeRunner
             drawing.SurfaceFinishText.Text="Ra 1.6";drawing.GeneralToleranceText.Text="ISO 2768-m";
             drawing.DrawnByText.Text="Design";drawing.CheckedByText.Text="Check";drawing.ApprovedByText.Text="Approve";
             drawing.IssueDateText.Text="2026-10-03";
-            drawing.ApplySheetButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            // 2026-12-09: the sheet's fields are kept as one change when a box is left or Enter is pressed.
+            await drawing.CommitAsync(drawing.SheetTitle);
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Title=="工程图纸");
             if(document.Session.Snapshot.DrawingSheets.Values.Single().Template?.TitleBlock.DrawingNumber!="CAD-F2-001")
                 throw new InvalidOperationException("Production sheet controls did not save the title block.");
-            drawing.ViewX.Text="115";drawing.ViewY.Text="90";drawing.ViewScale.Text="1";
-            drawing.AddViewButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.ViewScale.Text="1";
+            drawing.AddViewButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await drawing.ClickPaperAsync(new(115,90));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Length==1);
             drawing.ViewList.SelectedIndex=0;
             var sheet=document.Session.Snapshot.DrawingSheets.Values.Single();
@@ -75,20 +76,15 @@ internal static class M11DrawingWindowSmokeRunner
             var viewport=Find<OcctViewportHost>(window)?.Viewport??
                 throw new InvalidOperationException("Native viewport unavailable for dimension selection.");
             viewport.SetProjection(CadProjection.Top);viewport.FitAll();await Idle();
-            async Task Pick(bool first,Vector3d world)
-            {
-                (first?drawing.PickFirstButton:drawing.PickSecondButton)
-                    .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-                var pixel=viewport.WorldToScreen(world);
-                viewport.PointerPressed(0,pixel.X,pixel.Y,0);
-                viewport.PointerReleased(0,pixel.X,pixel.Y,0);
-                try{await Wait(()=>(first?drawing.FirstEvidence:drawing.SecondEvidence).Text!="—");}
-                catch(TimeoutException error){throw new TimeoutException($"Datum pick {(first?1:2)} failed: {drawing.Status.Text}; first={drawing.FirstEvidence.Text}; second={drawing.SecondEvidence.Text}",error);}
-            }
-            await Pick(true,new(5,10,30));
-            await Pick(false,new(45,10,30));
-            drawing.DimensionX.Text="145";drawing.DimensionY.Text="45";
+            // 2026-12-09: the size is picked on the sheet: the outer left line of the first box, the outer right line of the second, then its text's place.
+            var front=sheet.Views[0];var frontMap=DrawingViewMap.Create(front)??throw new InvalidOperationException("The front view has no drawn extent.");
+            double middle=(frontMap.Minimum.Y+frontMap.Maximum.Y)/2;
             drawing.AddDimensionButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await drawing.ClickPaperAsync(frontMap.ToPage(new(frontMap.Minimum.X,middle)));
+            if(drawing.FirstEvidence.Text=="—")throw new InvalidOperationException("First line pick failed: "+drawing.Status.Text);
+            await drawing.ClickPaperAsync(frontMap.ToPage(new(frontMap.Maximum.X,middle)));
+            if(drawing.SecondEvidence.Text=="—")throw new InvalidOperationException("Second line pick failed: "+drawing.Status.Text);
+            await drawing.ClickPaperAsync(new(145,45));
             try{await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Dimensions.Length==1);}
             catch(TimeoutException error){throw new TimeoutException("Dimension entry failed: "+drawing.Status.Text,error);}
             if(document.Session.Snapshot.DrawingSheets.Values.Single().Dimensions[0].Value<=0)
@@ -102,7 +98,7 @@ internal static class M11DrawingWindowSmokeRunner
             drawing.AnnotationX.Text="35";drawing.AnnotationY.Text="30";
             drawing.AddAnnotationButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().DatumSymbols.Length==1);
-            drawing.AnnotationType.SelectedIndex=1;drawing.Characteristic.SelectedIndex=(int)DrawingGeometricCharacteristic.Perpendicularity;
+            drawing.AnnotationList.SelectedIndex=-1;drawing.AnnotationType.SelectedIndex=1;drawing.Characteristic.SelectedIndex=(int)DrawingGeometricCharacteristic.Perpendicularity;
             // Control a different original face on the same occurrence as datum A.
             var annotationDoc=document.Session.Snapshot;var annotationDatum=annotationDoc.DrawingSheets.Values.Single().DatumSymbols[0].Source;
             using(var annotationShape=Cadoryx.Kernel.Occt.OcctGeometryBridge.ReadShape(annotationDoc.Bodies[annotationDatum.BodyId].Geometry,document.Session.Assets))
@@ -117,44 +113,44 @@ internal static class M11DrawingWindowSmokeRunner
             drawing.AnnotationX.Text="65";drawing.AnnotationY.Text="30";
             drawing.AddAnnotationButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Length==1);
-            drawing.AnnotationType.SelectedIndex=2;drawing.AnnotationName.Text="1";
+            drawing.AnnotationList.SelectedIndex=-1;drawing.AnnotationType.SelectedIndex=2;drawing.AnnotationName.Text="1";
             drawing.AnnotationX.Text="70";drawing.AnnotationY.Text="65";
             drawing.AddAnnotationButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Balloons.Length==1);
             drawing.PartsTableX.Text="30";drawing.PartsTableY.Text="140";
-            drawing.PartsTableButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.PartsTableButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await drawing.ClickPaperAsync(new(30,140));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().PartsTablePositionMm is not null);
             if(document.Session.Snapshot.DrawingSheets.Values.Single().Balloons[0].Quantity!=2)
                 throw new InvalidOperationException("Parts table did not count shared instances by exact paths.");
-            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Section;
-            drawing.NormalX.Text="0";drawing.NormalY.Text="0";drawing.NormalZ.Text="1";drawing.SectionOffset.Text="15";
-            drawing.ViewX.Text="200";drawing.ViewY.Text="125";drawing.ViewScale.Text="1";
+            // 2026-12-09: the section's cutting line is drawn across the front view at half its height (z = 15), and the section placed below it.
+            drawing.InspectorTabs.SelectedIndex=1;drawing.ViewList.SelectedIndex=0;drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Section;
             drawing.AddViewButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await drawing.ClickPaperAsync(frontMap.ToPage(new(frontMap.Minimum.X-5,middle)));await drawing.ClickPaperAsync(frontMap.ToPage(new(frontMap.Maximum.X+5,middle)));
+            await drawing.ClickPaperAsync(new(200,125));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Length==2);
             var section=document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Kind==DrawingViewKind.Section);
             int hatchCount=section.Strokes.Count(line=>line.Kind==DrawingLineKind.SectionHatch);
             if(hatchCount==0||section.StaleReason is not null)
                 throw new InvalidOperationException("Production drawing controls did not create current exact section hatching.");
-            drawing.ViewList.SelectedItem=section;drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Detail;
-            drawing.DetailX.Text="5";drawing.DetailY.Text="10";drawing.DetailRadius.Text="6";
-            drawing.ViewX.Text="215";drawing.ViewY.Text="65";drawing.ViewScale.Text="2";
+            // The detail's centre and a point on its circle are clicked on the section, and the detail placed.
+            drawing.ViewList.SelectedItem=section;drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Detail;drawing.ViewScale.Text="2";
+            var sectionMap=DrawingViewMap.Create(section)??throw new InvalidOperationException("The section has no drawn extent.");
             drawing.AddViewButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await drawing.ClickPaperAsync(sectionMap.ToPage(new(5,10)));await drawing.ClickPaperAsync(sectionMap.ToPage(new(11,10)));
+            await drawing.ClickPaperAsync(new(215,65));
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Length==3);
             var detail=document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Kind==DrawingViewKind.Detail);
             int detailHatchesBefore=detail.Strokes.Count(line=>line.Kind==DrawingLineKind.SectionHatch);
-            drawing.ViewList.SelectedItem=detail;drawing.ViewScale.Text="3";
-            drawing.EditViewButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.ViewList.SelectedItem=detail;drawing.ViewScale.Text="3";await drawing.CommitAsync(drawing.ViewScale);
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Id==detail.Id).Scale==3);
             detail=document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Id==detail.Id);
             int detailHatchCount=detail.Strokes.Count(line=>line.Kind==DrawingLineKind.SectionHatch);
             if(detailHatchCount<=detailHatchesBefore||detail.StaleReason is not null||!detail.Sources.SequenceEqual(section.Sources))
                 throw new InvalidOperationException("Production detail scale did not reclip its own associated section hatching.");
             drawing.ViewList.SelectedItem=section;drawing.HatchAngle.Text="30";drawing.HatchSpacing.Text="3.5";
-            drawing.HatchAlternate.IsChecked=false;
-            drawing.ApplyHatchButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.HatchAlternate.IsChecked=false;await Wait(()=>true);await drawing.CommitAsync(drawing.HatchAngle);
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Id==section.Id).Hatching?.Default.AngleDegrees==30);
-            drawing.HatchMaterialChoice.SelectedIndex=1;drawing.HatchEnabled.IsChecked=false;
-            drawing.ApplyHatchButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.HatchMaterialChoice.SelectedIndex=1;drawing.HatchEnabled.IsChecked=false;await Wait(()=>true);
             await Wait(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Id==section.Id).Strokes
                 .All(s=>s.Kind!=DrawingLineKind.SectionHatch));
             if(document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single(v=>v.Id==detail.Id).Strokes
@@ -195,16 +191,14 @@ internal static class M11DrawingWindowSmokeRunner
             drawing.SheetContentX.Text="30";drawing.SheetContentY.Text="170";drawing.SheetContentWidth.Text="70";
             drawing.AddSheetContentButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             await Wait(()=>!drawing.IsCalculating&&document.Session.Snapshot.DrawingSheets.Values.Single().Template?.Notes.Length==1);
-            drawing.FrameZonesEnabled.IsChecked=true;drawing.FrameZoneColumns.Text="8";drawing.FrameZoneRows.Text="6";
-            drawing.ApplyFrameZonesButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.FrameZoneColumns.Text="8";drawing.FrameZoneRows.Text="6";drawing.FrameZonesEnabled.IsChecked=true;
             await Wait(()=>!drawing.IsCalculating&&document.Session.Snapshot.DrawingSheets.Values.Single().Template?.Zones is not null);
             drawing.TemplateLibraryName.Text="Workshop";drawing.SaveTemplateButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             await Wait(()=>!drawing.IsCalculating&&document.Session.Snapshot.DrawingTemplates.Count==1);
-            drawing.SheetContentList.SelectedIndex=0;drawing.SheetContentText.Text="Turning";
-            drawing.ApplySheetContentButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            drawing.SheetContentList.SelectedIndex=0;drawing.SheetContentText.Text="Turning";await drawing.CommitAsync(drawing.SheetContentText);
             await Wait(()=>!drawing.IsCalculating&&document.Session.Snapshot.DrawingSheets.Values.Single().Template?.CustomFields[0].Value=="Turning");
             var sheetBeforeTemplate=document.Session.Snapshot.DrawingSheets.Values.Single();
-            drawing.ApplyTemplateButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            await drawing.CommitAsync(drawing.TemplateLibraryChoice);
             await Wait(()=>!drawing.IsCalculating&&document.Session.Snapshot.DrawingSheets.Values.Single().Template?.CustomFields[0].Value=="Milling");
             var appliedTemplate=document.Session.Snapshot.DrawingSheets.Values.Single();
             if(!appliedTemplate.Views.SequenceEqual(sheetBeforeTemplate.Views)||!appliedTemplate.DatumSymbols.SequenceEqual(sheetBeforeTemplate.DatumSymbols)||
@@ -226,11 +220,10 @@ internal static class M11DrawingWindowSmokeRunner
             drawing.InspectorTabs.SelectedIndex=0;drawing.TitleBlockOptions.IsExpanded=true;
             foreach(var standard in Enum.GetValues<DrawingStandard>())
             {
-                drawing.StandardChoice.SelectedItem=standard;
-                drawing.PaperPresetChoice.SelectedIndex=(int)(standard==DrawingStandard.ASME?DrawingPaperFormat.AnsiB:DrawingPaperFormat.A4)+1;
-                drawing.LandscapeCheck.IsChecked=true;drawing.ProjectionChoice.SelectedIndex=standard==DrawingStandard.ASME?1:0;
+                drawing.StandardChoice.SelectedItem=standard;await Wait(()=>true);
+                drawing.PaperPresetChoice.SelectedIndex=(int)(standard==DrawingStandard.ASME?DrawingPaperFormat.AnsiB:DrawingPaperFormat.A4)+1;await Wait(()=>true);
+                drawing.LandscapeCheck.IsChecked=true;await Wait(()=>true);drawing.ProjectionChoice.SelectedIndex=standard==DrawingStandard.ASME?1:0;await Wait(()=>true);
                 drawing.CaptionLanguageChoice.SelectedIndex=standard switch{DrawingStandard.ISO=>0,DrawingStandard.GB=>1,_=>2};
-                drawing.ApplySheetButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 var expectedLanguage=standard switch{DrawingStandard.ISO=>DrawingCaptionLanguage.English,
                     DrawingStandard.GB=>DrawingCaptionLanguage.Chinese,_=>DrawingCaptionLanguage.Japanese};
                 await Wait(()=>!drawing.IsCalculating&&document.Session.Snapshot.DrawingSheets.Values.Single().Standard==standard&&
@@ -288,7 +281,7 @@ internal static class M11DrawingWindowSmokeRunner
                 drawing.OrderedDatums.BringIntoView();await Capture("control-frame-"+language);drawing.Close();
                 drawing=new TechnicalDrawingWindow(document){Owner=window};drawing.Show();await Idle();drawing.ZoomSlider.Value=.37;
                 drawing.InspectorTabs.SelectedIndex=0;drawing.TemplateLibraryOptions.IsExpanded=true;
-                drawing.TemplateLibraryChoice.SelectedIndex=0;await Reveal(drawing.TemplateLibraryChoice,"template-library-"+language);
+                drawing.TemplateLibraryChoice.SelectedIndex=0;await Wait(()=>true);await Reveal(drawing.TemplateLibraryChoice,"template-library-"+language);
                 drawing.SheetContentOptions.IsExpanded=true;drawing.SheetContentList.SelectedIndex=1;
                 await Reveal(drawing.SheetContentList,"sheet-content-"+language);
                 drawing.FrameZonesOptions.IsExpanded=true;await Reveal(drawing.FrameZonesEnabled,"frame-zones-"+language);

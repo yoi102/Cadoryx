@@ -73,7 +73,13 @@ public partial class TechnicalDrawingWindow
     }
     private void AnnotationChanged(object sender,SelectionChangedEventArgs e)
     {
+        filling++;
+        try{ShowAnnotationFields();}
+        finally{filling--;}
         if(document is not null)UpdateActions();
+    }
+    private void ShowAnnotationFields()
+    {
         if(AnnotationList.SelectedItem is not AnnotationRow row)return;AnnotationType.SelectedIndex=row.Kind;
         var (view,source,position)=row.Value switch
         {
@@ -118,17 +124,44 @@ public partial class TechnicalDrawingWindow
     {annotationGeneration++;pickingOppositeAnnotation=false;document.CancelDrawingDatumPick();}
     private static string Evidence(DrawingTopologyReference reference)=>reference.HistoryOrigin is not null?Strings.DrawingAttachmentContinued:
         $"{reference.Geometry} · {reference.FullTopologyIndex} · {reference.Fingerprint[..12]}";
-    private void OnAnnotationPicked(object? sender,DrawingTopologyReference reference)
+    /// <summary>
+    /// A picked attachment is the next annotation's; 2026-12-09: with an annotation of the chosen type selected, it moves that
+    /// annotation there at once (Add first to attach a copy elsewhere).
+    /// </summary>
+    private async void OnAnnotationPicked(object? sender,DrawingTopologyReference reference)
     {
         if(holePicking)return;annotationGeneration++;
         if(pickingOppositeAnnotation){annotationOpposite=reference;OppositeAnnotationEvidence.Text=Evidence(reference);pickingOppositeAnnotation=false;}
         else{annotationSource=reference;AnnotationEvidence.Text=Evidence(reference);}
         Status.Text=string.Empty;Activate();
+        // A size's middle plane waits for its opposite face.
+        if(NeedsOppositeFace()&&annotationOpposite is null)return;
+        try{await CommitAnnotationFields();}
+        catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
+    }
+    private bool NeedsOppositeFace()=>AnnotationType.SelectedIndex==0?(ManufacturingDatumType.SelectedItem as ManufacturingDatumChoice)?.Kind==DrawingDatumFeatureType.PlanarSizeMedianPlane:
+        AnnotationType.SelectedIndex==1&&(ToleranceTarget.SelectedItem as TargetChoice)?.Kind==DrawingToleranceTarget.MedianPlane;
+    /// <summary>2026-12-09: the selected annotation takes the fields of its type as they are changed.</summary>
+    private async Task CommitAnnotationFields()
+    {
+        if(AnnotationList.SelectedItem is AnnotationRow row&&row.Kind==AnnotationType.SelectedIndex)await StoreAnnotation(true);
+    }
+    private async Task CommitAnnotationPosition()
+    {
+        if(Sheet is not {} sheet||AnnotationList.SelectedItem is not AnnotationRow {Kind:not 5} row)return;
+        await ExecuteAsync(DrawingAnnotationCommands.Move(sheet.Id,row.Id,new(Number(AnnotationX),Number(AnnotationY))));
+    }
+    /// <summary>A datum's letter is renamed in every frame that names it; a balloon's number is typed only without a parts list.</summary>
+    private async Task CommitAnnotationName()
+    {
+        if(Sheet is not {} sheet||AnnotationList.SelectedItem is not AnnotationRow row)return;
+        if(row.Kind==0&&row.Value is DrawingDatumSymbol datum&&datum.Name!=AnnotationName.Text)await ExecuteAsync(DrawingAnnotationCommands.RenameDatum(sheet.Id,row.Id,AnnotationName.Text));
+        else if(row.Kind==2&&sheet.PartsList.IsEmpty)await StoreAnnotation(true);
     }
     private async Task StoreAnnotation(bool replace)
     {
         if(annotationPreparing)return;
-        annotationPreparing=true;AddAnnotationButton.IsEnabled=false;ApplyAnnotationButton.IsEnabled=false;
+        annotationPreparing=true;AddAnnotationButton.IsEnabled=false;
         try
         {
         await ExecutePreparedAsync(async token=>
@@ -150,7 +183,8 @@ public partial class TechnicalDrawingWindow
         }
         if(kind==0)command=DrawingAnnotationCommands.PutDatum(sheet.Id,new DrawingDatumSymbol(id,view.Id,AnnotationName.Text,annotationSource,position)
             {FeatureType=((ManufacturingDatumChoice)ManufacturingDatumType.SelectedItem).Kind,PlanarSizeEvidence=proof},replace);
-        else if(kind==2)command=DrawingAnnotationCommands.PutBalloon(sheet.Id,new(id,view.Id,annotationSource,position,int.Parse(AnnotationName.Text,CultureInfo.CurrentCulture)),replace);
+        else if(kind==2)command=DrawingAnnotationCommands.PutBalloon(sheet.Id,new(id,view.Id,annotationSource,position,
+            sheet.PartsList.IsEmpty?int.Parse(AnnotationName.Text,CultureInfo.CurrentCulture):1),replace);
         else if(kind==3)command=DrawingAnnotationCommands.PutWeldSymbol(sheet.Id,new DrawingWeldSymbol(id,view.Id,annotationSource,position,ReadWeld() is {Kind:not DrawingWeldKind.Fillet}?Number(WeldSize):1,WeldAllAround.IsChecked==true){Detail=ReadWeld()},replace);
         else if(kind==5)command=DrawingAnnotationCommands.PutCentreMark(sheet.Id,new DrawingCentreMark(id,view.Id,annotationSource,null){StaleReason="Not measured yet."},replace);
         else if(kind==4)command=DrawingAnnotationCommands.PutSurfaceFinish(sheet.Id,new DrawingSurfaceFinishSymbol(id,view.Id,annotationSource,position,
@@ -162,23 +196,19 @@ public partial class TechnicalDrawingWindow
                 ((CharacteristicChoice)Characteristic.SelectedItem).Kind,Number(AnnotationTolerance),((TargetChoice)ToleranceTarget.SelectedItem).Kind,
                 DiameterZone.IsChecked==true,((ConditionChoice)MaterialCondition.SelectedItem).Kind){DatumSystem=datums,PlanarSizeEvidence=proof},replace);
         }
+        added=replace?null:id;
         return command;
         });
         }
-        finally{annotationPreparing=false;if(!closed){AddAnnotationButton.IsEnabled=true;ApplyAnnotationButton.IsEnabled=true;}}
+        finally{annotationPreparing=false;if(!closed)AddAnnotationButton.IsEnabled=true;}
+        // The added annotation is the one its fields now change.
+        if(added is {} made&&!closed&&AnnotationList.Items.OfType<AnnotationRow>().FirstOrDefault(r=>r.Id==made) is {} madeRow)AnnotationList.SelectedItem=madeRow;
     }
+    private Guid? added;
     private async void AddAnnotation(object sender,RoutedEventArgs e)
-    {try{await StoreAnnotation(false);}catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
-    private async void ApplyAnnotation(object sender,RoutedEventArgs e)
-    {try{await StoreAnnotation(true);}catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
-    private async void MoveAnnotation(object sender,RoutedEventArgs e)
-    {try{if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow row)await ExecuteAsync(DrawingAnnotationCommands.Move(sheet.Id,row.Id,new(Number(AnnotationX),Number(AnnotationY))));}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
-    private async void RenameAnnotationDatum(object sender,RoutedEventArgs e)
-    {if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow {Kind:0} row)await ExecuteAsync(DrawingAnnotationCommands.RenameDatum(sheet.Id,row.Id,AnnotationName.Text));}
+    {try{added=null;await StoreAnnotation(false);}catch(Exception error){if(!closed)Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void DeleteAnnotation(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&AnnotationList.SelectedItem is AnnotationRow row)await ExecuteAsync(DrawingAnnotationCommands.Delete(sheet.Id,row.Id));}
-    private async void PlacePartsTable(object sender,RoutedEventArgs e)
-    {try{if(Sheet is {} sheet)await ExecuteAsync(DrawingAnnotationCommands.SetPartsTable(sheet.Id,new(Number(PartsTableX),Number(PartsTableY))));}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void RemovePartsTable(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet)await ExecuteAsync(DrawingAnnotationCommands.SetPartsTable(sheet.Id,null));}
 }

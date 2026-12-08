@@ -15,6 +15,12 @@
   <data name="Db.ActiveConfigurationMissing" xml:space="preserve">
     <value>当前配置不存在。</value>
   </data>
+  <data name="Db.AlignedViewNeedsParent" xml:space="preserve">
+    <value>只有带父视图的基本投影视图才能与父视图对齐。</value>
+  </data>
+  <data name="Db.ArcLengthOneCircularEdge" xml:space="preserve">
+    <value>弧长只标注一条圆弧边。</value>
+  </data>
   <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
     <value>解析轴需要圆柱面、圆锥面或圆形边。</value>
   </data>
@@ -137,6 +143,12 @@
   </data>
   <data name="Db.BallJointLimitsCannotKept" xml:space="preserve">
     <value>球副“{0}”带有限位，无法在新的初始位置下保留。</value>
+  </data>
+  <data name="Db.BalloonNumberFollowsPartsList" xml:space="preserve">
+    <value>零件序号取自明细表。</value>
+  </data>
+  <data name="Db.BalloonPartNotInPartsList" xml:space="preserve">
+    <value>该零件不在图纸的明细表中；请先在视图中绘出它。</value>
   </data>
   <data name="Db.BaseOutlineEnclosesNoArea" xml:space="preserve">
     <value>基础轮廓未围成任何面积。</value>
@@ -1623,6 +1635,9 @@
   <data name="Db.InvalidParameterTargetIdentity" xml:space="preserve">
     <value>参数目标标识无效。</value>
   </data>
+  <data name="Db.InvalidPartsList" xml:space="preserve">
+    <value>明细表无效。</value>
+  </data>
   <data name="Db.InvalidProjectionAnchors" xml:space="preserve">
     <value>投影锚点无效。</value>
   </data>
@@ -2259,6 +2274,12 @@
   <data name="Db.ParametricCurveTakesParameter" xml:space="preserve">
     <value>只有参数曲线才能指定参数。</value>
   </data>
+  <data name="Db.PartsListNeedsPosition" xml:space="preserve">
+    <value>明细表需要在图纸上的位置。</value>
+  </data>
+  <data name="Db.PartsListTooLong" xml:space="preserve">
+    <value>明细表最多包含 512 个零件。</value>
+  </data>
   <data name="Db.PartsTableFitPhysicalSheet" xml:space="preserve">
     <value>明细表必须能放入实际图纸内。</value>
   </data>
@@ -2636,6 +2657,12 @@
   </data>
   <data name="Db.SectionHatchingNeedsSectionView" xml:space="preserve">
     <value>剖面线需要剖切视图或其局部视图。</value>
+  </data>
+  <data name="Db.SectionLineNeedsFlatView" xml:space="preserve">
+    <value>请在正投影视图（主视、俯视、侧视、剖视或辅助视图）上画剖切线。</value>
+  </data>
+  <data name="Db.SectionLineTooShort" xml:space="preserve">
+    <value>剖切线需要两个不同的点。</value>
   </data>
   <data name="Db.SectionRotationBetween360360" xml:space="preserve">
     <value>截面旋转角度必须在 −360° 到 360° 之间。</value>

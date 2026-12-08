@@ -1,0 +1,316 @@
+using System.Collections.Immutable;
+using Cadoryx.Commands;
+using Cadoryx.Commands.Drawings;
+using Cadoryx.Db;
+using Cadoryx.Db.Assemblies;
+using Cadoryx.Db.Drawings;
+using Cadoryx.Db.Features;
+using Strings=Cadoryx.Lang.Strings.Strings;
+
+namespace Cadoryx.ViewModels;
+
+/// <summary>What a click on the sheet does in the drawing window.</summary>
+public enum DrawingSheetTool { None,Place,Projected,Line,Detail,Dimension,Continue }
+
+/// <summary>
+/// 2026-12-09: working on the drawing sheet with the pointer, as other CAD drawings do (comparison D1, D2, D5), shared by the WPF
+/// and Avalonia drawing windows: a view or a size's text is dragged to its place (a view lined up with its parent only along its
+/// row or column), a new view is placed by a click, a projected view by a click beside its parent, a section or auxiliary view by
+/// drawing its line on the parent (ends and circle centres snap, the line snaps square to the page) and a click on the side it is
+/// seen from, a detail by its centre and radius, and a size by clicking the lines it measures and then where its text goes. Esc
+/// stops a tool; what a step makes is one command, undone as one.
+/// </summary>
+public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
+{
+    /// <summary>How near a point or line a click snaps or picks, on paper.</summary>
+    public const double SnapMm=2;
+    /// <summary>A press that moves less than this is a click.</summary>
+    public const double DragMm=.5;
+    private readonly List<Point2d> clicks=[];
+    private Func<Point2d,ICadDocumentCommand>? place;
+    private Func<Point2d,double,Point2d,ICadDocumentCommand>? detail;
+    private Guid? parent;private DrawingViewKind lineKind;
+    private DrawingMeasureKind measure;private bool chamfer;private uint argb=0xFF202020;private TechnicalDrawingDimension? replacing,member;
+    private Point2d? pointer;
+    private Point2d grabbedAt;private Guid? grabbedView,grabbedDimension;private bool dragging;
+    private ImmutableArray<DrawingPageLine> picked=[];
+
+    public DrawingSheetTool Tool {get;private set;}
+    public AssemblyDatumReference? First {get;private set;}
+    public AssemblyDatumReference? Second {get;private set;}
+    /// <summary>The view the picked datums belong to.</summary>
+    public Guid? DatumView {get;private set;}
+    public bool IsDragging=>dragging;
+    public bool IsBusy=>Tool!=DrawingSheetTool.None||grabbedView is not null||grabbedDimension is not null;
+
+    /// <summary>What the current step asks for, or null without a tool.</summary>
+    public string? Hint=>Tool switch
+    {
+        DrawingSheetTool.Place=>Strings.DrawingPlaceViewHint,
+        DrawingSheetTool.Projected=>Strings.DrawingProjectedViewHint,
+        DrawingSheetTool.Line=>clicks.Count==0?Strings.DrawingLineStartHint:clicks.Count==1?Strings.DrawingLineEndHint:Strings.DrawingCutViewPlaceHint,
+        DrawingSheetTool.Detail=>clicks.Count==0?Strings.DrawingDetailCentreHint:clicks.Count==1?Strings.DrawingDetailRadiusHint:Strings.DrawingPlaceViewHint,
+        DrawingSheetTool.Dimension=>First is null?(chamfer?Strings.DrawingPickChamferNeighbourHint:Strings.DrawingPickFirstLineHint):
+            NeedsSecond(measure)&&Second is null?(chamfer?Strings.DrawingPickChamferHint:Strings.DrawingPickSecondLineHint):Strings.DrawingPlaceDimensionTextHint,
+        DrawingSheetTool.Continue=>Strings.DrawingContinueSetPickHint,
+        _=>null
+    };
+
+    public static bool NeedsSecond(DrawingMeasureKind kind)=>kind is DrawingMeasureKind.Length or DrawingMeasureKind.Angle||DrawingLinearDimensions.IsDirectional(kind);
+
+    /// <summary>Stops the tool or the drag; the picked datums stay for the next size.</summary>
+    public void Cancel()
+    {
+        Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;
+        grabbedView=null;grabbedDimension=null;dragging=false;
+    }
+
+    /// <summary>The next click places what <paramref name="make"/> makes there (a view, the parts list).</summary>
+    public void StartPlace(Func<Point2d,ICadDocumentCommand> make){Cancel();Tool=DrawingSheetTool.Place;place=make;}
+
+    /// <summary>Clicks beside <paramref name="from"/> add the views seen from those sides.</summary>
+    public void StartProjected(TechnicalDrawingView from)
+    {
+        if(!DrawingProjectionAxes.IsOrthographic(from.Kind))throw CadMessage.Failure("Commands.ProjectedViewNeedsBoxView","Project from a front, top, side, bottom or back view.");
+        Cancel();Tool=DrawingSheetTool.Projected;parent=from.Id;
+    }
+
+    /// <summary>Two clicks draw the line of a section or auxiliary view on <paramref name="from"/>, a third places the view.</summary>
+    public void StartLine(TechnicalDrawingView from,DrawingViewKind kind)
+    {
+        if(from.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)
+            throw CadMessage.Failure("Db.SectionLineNeedsFlatView","Draw the cutting line on a flat view (front, top, side, section or auxiliary).");
+        if(kind is not (DrawingViewKind.Section or DrawingViewKind.Auxiliary))throw CadMessage.Failure("Commands.CutViewKind","Only a section or an auxiliary view is made from a line.");
+        Cancel();Tool=DrawingSheetTool.Line;parent=from.Id;lineKind=kind;
+    }
+
+    /// <summary>A click on <paramref name="from"/> sets a detail's centre, a second its radius and a third places it.</summary>
+    public void StartDetail(TechnicalDrawingView from,Func<Point2d,double,Point2d,ICadDocumentCommand> make)
+    {
+        if(from.Kind==DrawingViewKind.Detail)throw CadMessage.Failure("Commands.DetailViewsRequireCurrent","Detail views require a current base projection.");
+        Cancel();Tool=DrawingSheetTool.Detail;parent=from.Id;detail=make;
+    }
+
+    /// <summary>
+    /// Clicks on the lines a size of <paramref name="kind"/> measures, then where its text goes; with <paramref name="replace"/> the
+    /// picks replace its datums at once. 2026-12-09: with <paramref name="chamferSize"/> (an angle) the face beside a chamfer and then
+    /// the chamfer are clicked, and the size gives the chamfer's legs too.
+    /// </summary>
+    public void StartDimension(DrawingMeasureKind kind,uint color,TechnicalDrawingDimension? replace=null,bool chamferSize=false)
+    {
+        if(chamferSize&&kind!=DrawingMeasureKind.Angle)throw CadMessage.Failure("Db.AngleDimensionGivesChamferLength","Only an angle dimension gives a chamfer length.");
+        Cancel();Tool=DrawingSheetTool.Dimension;measure=replace?.Kind??kind;chamfer=replace?.Chamfer??chamferSize;argb=color;replacing=replace;First=null;Second=null;DatumView=null;
+    }
+
+    /// <summary>Each click on a line adds the next size of <paramref name="from"/>'s baseline or ordinate set, measured to that line.</summary>
+    public void StartContinue(TechnicalDrawingDimension from)
+    {
+        if(!DrawingLinearDimensions.IsDirectional(from.Kind))throw CadMessage.Failure("Commands.ChooseHorizontalVerticalOrdinate","Choose a horizontal, vertical or ordinate dimension to continue from.");
+        Cancel();Tool=DrawingSheetTool.Continue;member=from;measure=from.Kind;
+    }
+
+    /// <summary>A press on the sheet without a tool: grabs the size text or the view under the pointer; false on empty paper.</summary>
+    public bool Press(TechnicalDrawingSheet sheet,DrawingPageLayout page,Point2d at)
+    {
+        if(Tool!=DrawingSheetTool.None)return false;
+        grabbedAt=at;dragging=false;grabbedDimension=DimensionAt(page,at);
+        grabbedView=grabbedDimension is null?DrawingSheetPicks.ViewAt(sheet,at)?.Id:null;
+        return grabbedView is not null||grabbedDimension is not null;
+    }
+
+    /// <summary>The pointer moved (pressed or not).</summary>
+    public void Move(Point2d at)
+    {
+        pointer=at;
+        if((grabbedView is not null||grabbedDimension is not null)&&!dragging&&double.Hypot(at.X-grabbedAt.X,at.Y-grabbedAt.Y)>=DragMm)dragging=true;
+    }
+
+    /// <summary>
+    /// The press ended: a drag moves the view (with the views that hang on it) or the size's text; a click chooses what it was on.
+    /// </summary>
+    public (Guid? View,Guid? Dimension,ICadDocumentCommand? Command) Release(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        var (view,dimension,moved)=(grabbedView,grabbedDimension,dragging);
+        grabbedView=null;grabbedDimension=null;dragging=false;pointer=at;
+        if(!moved)return(view,dimension,null);
+        var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
+        if(dimension is {} d&&sheet.Dimensions.FirstOrDefault(x=>x.Id==d) is {} size)
+            return(null,d,TechnicalDrawingCommands.MoveDimension(sheet.Id,d,new(size.TextPositionMm.X+delta.X,size.TextPositionMm.Y+delta.Y)));
+        if(view is {} v&&sheet.Views.FirstOrDefault(x=>x.Id==v) is {} drawn)
+            return(v,null,TechnicalDrawingCommands.EditView(sheet.Id,v,new(drawn.CenterMm.X+delta.X,drawn.CenterMm.Y+delta.Y),drawn.Scale));
+        return(view,dimension,null);
+    }
+
+    /// <summary>The sheet as it is shown while something is dragged: the view (and its dependants) or the size's text moved.</summary>
+    public TechnicalDrawingSheet Shown(TechnicalDrawingSheet sheet)
+    {
+        if(!dragging||pointer is not {} at)return sheet;
+        var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
+        if(grabbedDimension is {} d)
+            return sheet with{Dimensions=[..sheet.Dimensions.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)]};
+        if(grabbedView is not {} v)return sheet;
+        var moving=new HashSet<Guid>{v};
+        for(bool grew=true;grew;)grew=sheet.Views.Where(x=>x.ParentView is {} p&&moving.Contains(p)).Select(x=>moving.Add(x.Id)).ToArray().Any(added=>added);
+        return DrawingViewAlignment.Align(sheet with{Views=[..sheet.Views.Select(x=>moving.Contains(x.Id)?x with{CenterMm=new(x.CenterMm.X+delta.X,x.CenterMm.Y+delta.Y)}:x)]});
+    }
+
+    /// <summary>A click with a tool. Returns the command its last step makes, or null while more clicks are needed.</summary>
+    public async Task<ICadDocumentCommand?> ClickAsync(TechnicalDrawingSheet sheet,Point2d at,CancellationToken token)
+    {
+        pointer=at;
+        switch(Tool)
+        {
+            case DrawingSheetTool.Place:
+            {
+                var make=place!;Cancel();return make(at);
+            }
+            case DrawingSheetTool.Projected:
+                return DrawingViewWorkflow.AddProjectedView(sheet.Id,parent!.Value,at);
+            case DrawingSheetTool.Line:
+            {
+                var from=Parent(sheet);
+                clicks.Add(clicks.Count==2?at:Snap(sheet,from,at,clicks.Count==1?clicks[0]:null));
+                if(clicks.Count<3)return null;
+                // A place that is refused (on the line itself) is clicked again; the line stays.
+                ICadDocumentCommand command;
+                try{command=DrawingViewWorkflow.AddCutView(sheet.Id,from.Id,lineKind,clicks[0],clicks[1],clicks[2]);}
+                catch{clicks.RemoveAt(2);throw;}
+                Cancel();return command;
+            }
+            case DrawingSheetTool.Detail:
+            {
+                var from=Parent(sheet);var map=DrawingViewMap.Create(from)??throw CadMessage.Failure("Commands.ProjectedViewNeedsCurrentParent","Refresh the parent view before projecting from it.");
+                clicks.Add(clicks.Count==0?Snap(sheet,from,at,null):at);
+                if(clicks.Count<3)return null;
+                var centre=map.ToView(clicks[0]);var edge=map.ToView(clicks[1]);
+                ICadDocumentCommand command;
+                try{command=detail!(centre,double.Hypot(edge.X-centre.X,edge.Y-centre.Y),clicks[2]);}
+                catch{clicks.RemoveAt(2);throw;}
+                Cancel();return command;
+            }
+            case DrawingSheetTool.Dimension:
+            {
+                if(First is not null&&(!NeedsSecond(measure)||Second is not null))
+                {
+                    var made=new TechnicalDrawingDimension(Guid.NewGuid(),DatumView!.Value,measure,First,Second,at,0,argb){Chamfer=chamfer};
+                    First=null;Second=null;picked=[];
+                    return TechnicalDrawingCommands.AddDimension(sheet.Id,made);
+                }
+                var pick=await document.PickDrawingDatumOnSheetAsync(sheet.Id,at,measure,token).ConfigureAwait(true);
+                if(First is null){First=pick.Datum;DatumView=pick.ViewId;Second=null;picked=PickedLines(sheet,at);}
+                else
+                {
+                    if(pick.ViewId!=DatumView)throw CadMessage.Failure("Ui.DrawingSecondLineSameView","Pick the second line in the same view.");
+                    if(measure==DrawingMeasureKind.Length)DrawingSheetPicks.CheckLength(document.Session.Snapshot,First,pick.Datum);
+                    Second=pick.Datum;picked=picked.AddRange(PickedLines(sheet,at));
+                }
+                if(replacing is {} old&&(!NeedsSecond(measure)||Second is not null))
+                {
+                    var command=TechnicalDrawingCommands.ReselectDimension(sheet.Id,old with{ViewId=DatumView!.Value,First=First,Second=Second});
+                    Cancel();return command;
+                }
+                return null;
+            }
+            case DrawingSheetTool.Continue:
+            {
+                var pick=await document.PickDrawingDatumOnSheetAsync(sheet.Id,at,measure,token).ConfigureAwait(true);
+                if(pick.ViewId!=member!.ViewId)throw CadMessage.Failure("Ui.DrawingSecondLineSameView","Pick the second line in the same view.");
+                Second=pick.Datum;
+                var next=TechnicalDrawingCommands.NextInSet(sheet,member,pick.Datum,DrawingLinearDimensions.IsAlongX(member.Kind)?at.X:at.Y);
+                member=next;return TechnicalDrawingCommands.AddDimension(sheet.Id,next);
+            }
+            default:return null;
+        }
+    }
+
+    /// <summary>What the tool draws over the sheet: the line being drawn, the detail circle, the lines picked for a size.</summary>
+    public ImmutableArray<DrawingPageLine> Preview(TechnicalDrawingSheet sheet)
+    {
+        var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();lines.AddRange(picked);
+        void Mark(Point2d p){lines.Add(new(new(p.X-1.2,p.Y),new(p.X+1.2,p.Y),false,.25));lines.Add(new(new(p.X,p.Y-1.2),new(p.X,p.Y+1.2),false,.25));}
+        if(pointer is not {} at||sheet.Views.FirstOrDefault(v=>v.Id==parent) is not {} from)return lines.ToImmutable();
+        if(Tool==DrawingSheetTool.Line)
+        {
+            var next=clicks.Count<2?Snap(sheet,from,at,clicks.Count==1?clicks[0]:null):at;
+            if(clicks.Count==0)Mark(next);
+            if(clicks.Count>=1)lines.Add(new(clicks[0],clicks.Count==1?next:clicks[1],false,.35,true));
+            if(clicks.Count==2)Mark(at);
+        }
+        else if(Tool==DrawingSheetTool.Detail)
+        {
+            var centre=clicks.Count>0?clicks[0]:Snap(sheet,from,at,null);Mark(centre);
+            if(clicks.Count>=1)
+            {
+                var edge=clicks.Count>=2?clicks[1]:at;double r=double.Hypot(edge.X-centre.X,edge.Y-centre.Y);
+                for(int i=0;i<48;i++){double a=i*Math.Tau/48,b=(i+1)*Math.Tau/48;lines.Add(new(new(centre.X+r*Math.Cos(a),centre.Y+r*Math.Sin(a)),new(centre.X+r*Math.Cos(b),centre.Y+r*Math.Sin(b)),false,.25));}
+            }
+        }
+        return lines.ToImmutable();
+    }
+
+    private TechnicalDrawingView Parent(TechnicalDrawingSheet sheet)=>sheet.Views.FirstOrDefault(v=>v.Id==parent)??
+        throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
+
+    /// <summary>The stroke under the click, in page coordinates, to show what was picked.</summary>
+    private static ImmutableArray<DrawingPageLine> PickedLines(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        if(DrawingSheetPicks.StrokeAt(sheet,at) is not {} hit||DrawingViewMap.Create(hit.View) is not {} map)return[];
+        var points=hit.Stroke.Points.Select(map.ToPage).ToArray();
+        var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();
+        for(int i=1;i<points.Length;i++)lines.Add(new(points[i-1],points[i],false,.6));
+        if(hit.Stroke.Closed)lines.Add(new(points[^1],points[0],false,.6));
+        return lines.ToImmutable();
+    }
+
+    /// <summary>
+    /// A point of a line drawn on <paramref name="view"/>: the nearest end of a drawn line or centre of a drawn circle or arc within
+    /// <see cref="SnapMm"/>; otherwise, for the second point of a line, square to the page when within 1° of it.
+    /// </summary>
+    public static Point2d Snap(TechnicalDrawingSheet sheet,TechnicalDrawingView view,Point2d at,Point2d? from)
+    {
+        if(DrawingViewMap.Create(view) is not {} map)return at;
+        Point2d? best=null;double nearest=SnapMm;
+        void Try(Point2d projected){var p=map.ToPage(projected);double d=double.Hypot(p.X-at.X,p.Y-at.Y);if(d<nearest){nearest=d;best=p;}}
+        foreach(var stroke in view.Strokes.Where(s=>s.Kind!=DrawingLineKind.SectionHatch))
+        {
+            if(!stroke.Closed){Try(stroke.Points[0]);Try(stroke.Points[^1]);}
+            if(Centre(stroke.Points) is {} centre)Try(centre);
+        }
+        if(best is {} snapped)return snapped;
+        if(from is {} a)
+        {
+            double dx=at.X-a.X,dy=at.Y-a.Y,slope=Math.Tan(Math.PI/180);
+            if(Math.Abs(dy)<=slope*Math.Abs(dx))return new(at.X,a.Y);
+            if(Math.Abs(dx)<=slope*Math.Abs(dy))return new(a.X,at.Y);
+        }
+        return at;
+    }
+
+    /// <summary>The centre of a stroke drawn along a circle (every point at one distance from the circle through three of them), else null.</summary>
+    private static Point2d? Centre(ImmutableArray<Point2d> points)
+    {
+        if(points.Length<8)return null;
+        Point2d a=points[0],b=points[points.Length/3],c=points[2*points.Length/3];
+        double d=2*(a.X*(b.Y-c.Y)+b.X*(c.Y-a.Y)+c.X*(a.Y-b.Y));if(Math.Abs(d)<1e-12)return null;
+        double a2=a.X*a.X+a.Y*a.Y,b2=b.X*b.X+b.Y*b.Y,c2=c.X*c.X+c.Y*c.Y;
+        var centre=new Point2d((a2*(b.Y-c.Y)+b2*(c.Y-a.Y)+c2*(a.Y-b.Y))/d,(a2*(c.X-b.X)+b2*(a.X-c.X)+c2*(b.X-a.X))/d);
+        double r=double.Hypot(a.X-centre.X,a.Y-centre.Y);
+        return r>1e-9&&points.All(p=>Math.Abs(double.Hypot(p.X-centre.X,p.Y-centre.Y)-r)<=1e-6*Math.Max(1,r))?centre:null;
+    }
+
+    /// <summary>The size whose text or lines are under the pointer.</summary>
+    private static Guid? DimensionAt(DrawingPageLayout page,Point2d at)
+    {
+        foreach(var label in page.Labels.Reverse())
+            if(label.Dimension is {} id&&at.X>=label.Position.X-.5&&at.X<=label.Position.X+label.Text.Length*label.SizeMm*.6+.5&&
+               at.Y>=label.Position.Y-label.SizeMm-.5&&at.Y<=label.Position.Y+.5)return id;
+        foreach(var line in page.Lines)
+            if(line.Dimension is {} id)
+            {
+                double dx=line.B.X-line.A.X,dy=line.B.Y-line.A.Y,length=dx*dx+dy*dy;
+                double t=length<1e-24?0:Math.Clamp(((at.X-line.A.X)*dx+(at.Y-line.A.Y)*dy)/length,0,1);
+                if(double.Hypot(line.A.X+dx*t-at.X,line.A.Y+dy*t-at.Y)<=.8)return id;
+            }
+        return null;
+    }
+}

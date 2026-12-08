@@ -14,7 +14,7 @@ namespace Cadoryx.Tests.Drawings;
 public sealed class DrawingAuxiliaryViewTests
 {
     /// <summary>Unicode character to glyph number, from every ToUnicode map (bfchar and bfrange) in a PDF's Flate streams.</summary>
-    private static Dictionary<char,int> PdfGlyphs(byte[] pdf)
+    internal static Dictionary<char,int> PdfGlyphs(byte[] pdf)
     {
         var text=System.Text.Encoding.Latin1.GetString(pdf);var glyphs=new Dictionary<char,int>();
         for(int at=text.IndexOf("stream",StringComparison.Ordinal);at>=0;at=text.IndexOf("stream",at+6,StringComparison.Ordinal))

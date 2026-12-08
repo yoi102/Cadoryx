@@ -9,11 +9,14 @@ namespace Cadoryx.Db.Drawings;
 /// <see cref="BrokenOut"/> (appended, as files store the number): a view along <c>SectionNormal</c> with the material inside a circle
 /// (<c>DetailCenter</c>, <c>DetailRadius</c>, in projected millimetres) or inside the polygon <c>BreakBoundary</c> when it has one,
 /// cut away down to the plane at <c>SectionOffsetMm</c>, its cut face hatched.
+/// <see cref="Left"/>, <see cref="Bottom"/> and <see cref="Back"/> (appended 2026-12-09) complete the six views of a box: seen from
+/// -X, from below (with the front at the top, so it lines up with the front view) and from +Y (see <see cref="DrawingProjectionAxes"/>).
 /// </summary>
-public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut }
+public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut,Left,Bottom,Back }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
-/// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view.</summary>
-public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY }
+/// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view. <see cref="ArcLength"/> (appended
+/// 2026-12-09, as files store the number) is the length of a circular edge drawn as an arc: its radius times the angle it sweeps.</summary>
+public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY,ArcLength }
 public enum DrawingStandard { ISO,GB,ASME }
 
 /// <summary>Persisted 2D geometry is a cache. Source identity, not the polyline order, controls refresh.</summary>
@@ -58,6 +61,11 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
     public const int MaximumBreakCorners=256;
     /// <summary>Stretches of the projection left out of the drawing (an interrupted view); sizes are unaffected.</summary>
     public ImmutableArray<DrawingViewGap> Gaps {get;init;}=[];
+    /// <summary>
+    /// 2026-12-09: a projected view kept in line with its parent (both views of a box), with the parent's scale; only its free
+    /// coordinate can be moved (see <see cref="DrawingViewAlignment"/>).
+    /// </summary>
+    public bool AlignedToParent {get;init;}
 
     /// <summary>Rejects a break polygon that is too small, too large, not finite or crossing itself.</summary>
     public static void ValidateBreakBoundary(IReadOnlyList<Point2d> corners)
@@ -142,6 +150,8 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
            !double.IsFinite(DetailRadius))
             throw CadMessage.Failure("Db.InvalidDrawingView","Invalid drawing view.");
         if(StaleReason is {Length:>2048})throw CadMessage.Failure("Db.DrawingDiagnosticTooLong","Drawing diagnostic is too long.");
+        if(AlignedToParent&&(ParentView is null||!DrawingProjectionAxes.IsOrthographic(Kind)))
+            throw CadMessage.Failure("Db.AlignedViewNeedsParent","Only a projected view of a box with a parent view lines up with it.");
         CadGuard.Name(Name);
         if(Hatching is not null)
         {
@@ -217,6 +227,9 @@ public sealed record TechnicalDrawingDimension(Guid Id,Guid ViewId,DrawingMeasur
         if(StaleReason is {Length:>2048})throw CadMessage.Failure("Db.DimensionDiagnosticTooLong","Dimension diagnostic is too long.");
         First.Validate(document);Second?.Validate(document);
         if(Chamfer&&Kind!=DrawingMeasureKind.Angle)throw CadMessage.Failure("Db.AngleDimensionGivesChamferLength","Only an angle dimension gives a chamfer length.");
+        // 2026-12-09: an arc length is the length of one circular edge, whose sweep the kernel gives exactly.
+        if(Kind==DrawingMeasureKind.ArcLength&&(Second is not null||First.Geometry!=Cadoryx.Db.Assemblies.AssemblyDatumGeometry.CircleEdge||First.RadiusMm<=0))
+            throw CadMessage.Failure("Db.ArcLengthOneCircularEdge","An arc length measures one circular edge.");
         if(Hole is {} hole)
         {
             hole.Validate(document);
@@ -240,6 +253,13 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingWeldSymbol> WeldSymbols {get;init;}=[];
     public ImmutableArray<DrawingSurfaceFinishSymbol> SurfaceFinishSymbols {get;init;}=[];
     public Point2d? PartsTablePositionMm {get;init;}
+    /// <summary>
+    /// 2026-12-09: the parts list's rows from the bill of materials (see <see cref="DrawingPartsLists"/>), drawn at
+    /// <see cref="PartsTablePositionMm"/>; empty for the older table that lists the balloons' numbers.
+    /// </summary>
+    public ImmutableArray<DrawingPartsListRow> PartsList {get;init;}=[];
+    /// <summary>The rows the parts table shows: the parts list's, else one for each balloon number.</summary>
+    public int PartsTableRows=>PartsList.IsDefaultOrEmpty?Balloons.Select(b=>b.ItemNumber).Distinct().Count():PartsList.Length;
     public ImmutableArray<DrawingCentreMark> CentreMarks {get;init;}=[];
     public ImmutableArray<DrawingRevision> Revisions {get;init;}=[];
     /// <summary>Top left of the revision table; shown when there are revisions.</summary>
@@ -266,6 +286,9 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
         {view.Validate(document);if(!ids.Add(view.Id))throw CadMessage.Failure("Db.DuplicateDrawingViewID","Duplicate drawing view ID.");}
         foreach(var view in Views)if(view.ParentView is {} parent&&(!ids.Contains(parent)||parent==view.Id))
             throw CadMessage.Failure("Db.DrawingParentViewMissing","Drawing parent view is missing.");
+        foreach(var view in Views.Where(v=>v.AlignedToParent))
+            if(DrawingViewAlignment.SharedColumn(Views.First(v=>v.Id==view.ParentView).Kind,view.Kind) is null)
+                throw CadMessage.Failure("Db.AlignedViewNeedsParent","Only a projected view of a box with a parent view lines up with it.");
         foreach(var view in Views.Where(v=>v.Kind==DrawingViewKind.Detail))
         {
             var parent=Views.Single(v=>v.Id==view.ParentView);
@@ -327,14 +350,29 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
             if(HoleTables.Any(t=>t.Id!=holeTable.Id&&Overlaps(t.PositionMm,150,7*(t.Rows.Length+2)))||
                 Template is {} content&&(content.CustomFields.Any(f=>Overlaps(f.PositionMm,f.WidthMm,f.HeightMm))||
                     content.Notes.Any(n=>Overlaps(n.PositionMm,n.WidthMm,Math.Max(8,n.Text.Split('\n').Length*4+2))))||
-                PartsTablePositionMm is {} parts&&Overlaps(parts,70,7*(Balloons.Select(b=>b.ItemNumber).Distinct().Count()+1)))
+                PartsTablePositionMm is {} parts&&Overlaps(parts,70,7*(PartsTableRows+1)))
                 throw CadMessage.Failure("Db.HoleTablesNotOverlapOther","Hole tables must not overlap other tables, custom fields or manufacturing notes.");
         }
         if(Balloons.GroupBy(b=>b.ItemNumber).Any(g=>g.Select(b=>b.Source.DefinitionId).Distinct().Count()!=1)||
            Balloons.GroupBy(b=>b.Source.DefinitionId).Any(g=>g.Select(b=>b.ItemNumber).Distinct().Count()!=1)||
            Balloons.Select(b=>(b.ViewId,b.Source.Path)).Distinct().Count()!=Balloons.Length)
             throw CadMessage.Failure("Db.AssemblyItemNumbersIdentifyExplicit","Assembly item numbers must identify one explicit definition; one balloon per occurrence per view.");
-        if(PartsTablePositionMm is {} table&&(!double.IsFinite(table.X)||!double.IsFinite(table.Y)||table.X<0||table.Y<0||table.X+70>WidthMm||table.Y+7*(Balloons.Select(b=>b.ItemNumber).Distinct().Count()+1)>HeightMm))
+        if(PartsList.IsDefault||PartsList.Length>DrawingPartsListRow.MaximumRows)throw CadMessage.Failure("Db.InvalidPartsList","Invalid parts list.");
+        if(!PartsList.IsEmpty)
+        {
+            if(PartsTablePositionMm is null)throw CadMessage.Failure("Db.PartsListNeedsPosition","A parts list needs its place on the sheet.");
+            for(int i=0;i<PartsList.Length;i++)
+            {
+                var row=PartsList[i]??throw CadMessage.Failure("Db.InvalidPartsList","Invalid parts list.");CadGuard.Id(row.Definition);
+                if(row.ItemNumber!=i+1||row.Quantity is <1 or >100000||string.IsNullOrWhiteSpace(row.Name)||row.Name.Length>128||row.Name.Any(char.IsControl))
+                    throw CadMessage.Failure("Db.InvalidPartsList","Invalid parts list.");
+            }
+            if(PartsList.Select(r=>r.Definition).Distinct().Count()!=PartsList.Length)throw CadMessage.Failure("Db.InvalidPartsList","Invalid parts list.");
+            if(Balloons.Any(b=>PartsList.FirstOrDefault(r=>r.Definition==b.Source.DefinitionId) is {} row?row.ItemNumber!=b.ItemNumber:
+                b.StaleReason is null||b.ItemNumber<=PartsList.Length))
+                throw CadMessage.Failure("Db.BalloonNumberFollowsPartsList","A balloon takes its number from the parts list.");
+        }
+        if(PartsTablePositionMm is {} table&&(!double.IsFinite(table.X)||!double.IsFinite(table.Y)||table.X<0||table.Y<0||table.X+70>WidthMm||table.Y+7*(PartsTableRows+1)>HeightMm))
             throw CadMessage.Failure("Db.PartsTableFitPhysicalSheet","Parts table must fit on the physical sheet.");
         bool ParentCycle(Guid id)
         {

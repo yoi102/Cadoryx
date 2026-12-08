@@ -75,6 +75,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             labels.Add(new(new(view.CenterMm.X,Math.Max(10,view.CenterMm.Y+map.HeightMm/2+4)),
                 $"{view.Name}  {DrawingScale.Format(view.Scale)}"+(view.StaleReason is null?"":"  [STALE]"),2.6));
         }
+        AddSectionLines(sheet,maps,lines,labels);
         foreach(var dimension in sheet.Dimensions)
         {
             int firstLine=lines.Count,firstLabel=labels.Count;
@@ -89,6 +90,12 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     var projection=view.Kind==DrawingViewKind.Detail?
                         sheet.Views.Single(v=>v.Id==view.ParentView):view;
                     var point=ProjectDatum(projection,source.WorldTransform.Apply(datum.LocalPoint));
+                    // 2026-12-09: an arc length's leader ends on the arc's circle, on the side of its text, not at the centre.
+                    if(dimension.Kind==DrawingMeasureKind.ArcLength)
+                    {
+                        var text=viewMap.ToView(dimension.TextPositionMm);double reach=double.Hypot(text.X-point.X,text.Y-point.Y);
+                        if(reach>1e-9)point=new(point.X+(text.X-point.X)/reach*datum.RadiusMm,point.Y+(text.Y-point.Y)/reach*datum.RadiusMm);
+                    }
                     lines.Add(new(viewMap.ToPage(point),dimension.TextPositionMm,false,.13));
                 }
                 Leader(dimension.First);if(dimension.Second is {} other)Leader(other);
@@ -98,7 +105,8 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             var amount=dimension.Kind==DrawingMeasureKind.Angle?dimension.Value:sheet.Unit switch
             {LengthUnit.Centimeter=>dimension.Value/10,LengthUnit.Meter=>dimension.Value/1000,
              LengthUnit.Inch=>dimension.Value/25.4,_=>dimension.Value};
-            var prefix=dimension.Kind switch{DrawingMeasureKind.Radius=>"R",DrawingMeasureKind.Diameter=>"⌀",_=>""};
+            // 2026-12-09: an arc length is written after the arc symbol of ISO 129-1.
+            var prefix=dimension.Kind switch{DrawingMeasureKind.Radius=>"R",DrawingMeasureKind.Diameter=>"⌀",DrawingMeasureKind.ArcLength=>"⌒",_=>""};
             var conversion=dimension.Kind==DrawingMeasureKind.Angle?1:sheet.Unit switch
             {LengthUnit.Centimeter=>.1,LengthUnit.Meter=>.001,LengthUnit.Inch=>1/25.4,_=>1};
             var tolerance=dimension.Fit is {} fit&&dimension.Value>0&&dimension.StaleReason is null?IsoFits.Text(fit,dimension.Value,conversion):dimension.UpperTolerance==0&&dimension.LowerTolerance==0?"":
@@ -161,20 +169,39 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         return DrawingViewMap.Create(view)?.ToPage(point);
     }
 
-    public static Point2d ProjectDatum(TechnicalDrawingView view,Vector3d point)
+    public static Point2d ProjectDatum(TechnicalDrawingView view,Vector3d point)=>DrawingProjectionAxes.Of(view).Project(point);
+
+    /// <summary>
+    /// 2026-12-09: the cutting line of each section view on the view it was cut from, as drawings show it: a thin chain line with
+    /// thick ends, arrows pointing the way the section is seen and the section's letter at each end. A plane that does not cut
+    /// the parent edge-on has no line there and none is drawn.
+    /// </summary>
+    private static void AddSectionLines(TechnicalDrawingSheet sheet,Dictionary<Guid,DrawingViewMap> maps,
+        ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {
-        var direction=view.Kind switch
+        foreach(var section in sheet.Views.Where(v=>v.Kind==DrawingViewKind.Section&&v.ParentView is not null))
         {
-            DrawingViewKind.Front=>new Vector3d(0,-1,0),
-            DrawingViewKind.Top=>Vector3d.UnitZ,
-            DrawingViewKind.Right=>new Vector3d(1,0,0),
-            DrawingViewKind.Isometric=>new Vector3d(1,-1,1).Normalized(),
-            DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut=>view.SectionNormal!.Value,
-            _=>Vector3d.UnitZ
-        };
-        var up=view.Kind==DrawingViewKind.Top||view.Kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut&&Math.Abs(direction.Z)>=.9?
-            new Vector3d(0,1,0):Vector3d.UnitZ;
-        var right=up.Cross(direction).Normalized();var vertical=direction.Cross(right).Normalized();
-        return new(point.Dot(right),point.Dot(vertical));
+            var parent=sheet.Views.FirstOrDefault(v=>v.Id==section.ParentView);
+            if(parent is null||parent.Kind==DrawingViewKind.Detail||!maps.TryGetValue(parent.Id,out var map)||
+               DrawingSectionLines.Line(parent,section) is not {} line)continue;
+            var a=map.ToPage(line.Start);var b=map.ToPage(line.End);
+            double dx=b.X-a.X,dy=b.Y-a.Y,length=double.Hypot(dx,dy);if(length<1e-6)continue;
+            dx/=length;dy/=length;
+            // The page runs down where the projection runs up.
+            var sight=new Point2d(line.Sight.X,-line.Sight.Y);
+            lines.Add(new(a,b,false,.18,true));
+            string letter=DrawingSectionLines.Letter(section.Name);
+            foreach(var (end,inward) in new[]{(a,1.0),(b,-1.0)})
+            {
+                lines.Add(new(end,new(end.X+dx*inward*5,end.Y+dy*inward*5),false,.5));
+                var tip=new Point2d(end.X+sight.X*7,end.Y+sight.Y*7);lines.Add(new(end,tip,false,.25));
+                foreach(var turn in new[]{.42,-.42})
+                {
+                    double c=Math.Cos(turn),s=Math.Sin(turn);var back=new Point2d(-sight.X,-sight.Y);
+                    lines.Add(new(tip,new(tip.X+(back.X*c-back.Y*s)*2.5,tip.Y+(back.X*s+back.Y*c)*2.5),false,.25));
+                }
+                labels.Add(new(new(tip.X+sight.X*2-1.5,tip.Y+sight.Y*2+1.5),letter,3.5));
+            }
+        }
     }
 }

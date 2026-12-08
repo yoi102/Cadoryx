@@ -111,6 +111,15 @@
   <data name="Ui.DrawingAttachmentResolverUnavailable" xml:space="preserve">
     <value>正確な図面関連付けリゾルバーは使用できません。</value>
   </data>
+  <data name="Ui.DrawingBrokenOutParent" xml:space="preserve">
+    <value>部分断面図は選択したビューの方向から見ます。正面、上面、側面、背面、等角、断面または補助ビューを選択してください。</value>
+  </data>
+  <data name="Ui.DrawingSecondLineSameView" xml:space="preserve">
+    <value>2本目の線は同じビューで選択してください。</value>
+  </data>
+  <data name="Ui.DrawingSelectParentView" xml:space="preserve">
+    <value>先に基準にするビューを選択してください。</value>
+  </data>
   <data name="Ui.DxfFileTooLarge" xml:space="preserve">
     <value>DXF ファイルが大きすぎます。</value>
   </data>
@@ -276,9 +285,6 @@
   </data>
   <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
     <value>ビューと正確な関連付け先を選択してください。</value>
-  </data>
-  <data name="Ui.SelectViewAndFirstDatum" xml:space="preserve">
-    <value>ビューと 1 つ目の基準を選択してください。</value>
   </data>
   <data name="Ui.SelectWorkPlane" xml:space="preserve">
     <value>作業平面を選択してください。</value>

@@ -72,7 +72,8 @@ public static class UpdateTechnicalDrawings
                 {views.Add(view with{StaleReason="Projection failed: "+error.Message});}
             }
             var byId=views.ToImmutableDictionary(v=>v.Id);
-            var resolvedViews=sheet.Views.Select(v=>byId[v.Id]).ToImmutableArray();
+            // 2026-12-09: a new projection may have a new extent, and so a new middle: aligned views are put back in line.
+            var resolvedViews=DrawingViewAlignment.Align(sheet with{Views=sheet.Views.Select(v=>byId[v.Id]).ToImmutableArray()}).Views;
             var dimensions=ImmutableArray.CreateBuilder<TechnicalDrawingDimension>(sheet.Dimensions.Length);
             foreach(var dimension in sheet.Dimensions)
             {
@@ -86,7 +87,8 @@ public static class UpdateTechnicalDrawings
                     if(dimension.Second is {} second)
                         await DrawingInputs.VerifyDatumAsync(current,second,view,token).ConfigureAwait(false);
                     var hole=dimension.Hole is {} callout?await DrawingInputs.VerifyHoleAsync(current,callout,token).ConfigureAwait(false):null;
-                    dimensions.Add(dimension with{Value=DrawingInputs.Measure(next,dimension,sheet with{Views=resolvedViews}),StaleReason=null,Hole=hole});
+                    var value=await DrawingInputs.ValueAsync(current,next,dimension,sheet with{Views=resolvedViews},token).ConfigureAwait(false);
+                    dimensions.Add(dimension with{Value=value,StaleReason=null,Hole=hole});
                 }
                 catch(Exception error) when(error is not OperationCanceledException)
                 {dimensions.Add(dimension with{StaleReason="Dimension reference is stale: "+error.Message});}
@@ -96,6 +98,12 @@ public static class UpdateTechnicalDrawings
                 sheet with{Views=resolvedViews,Dimensions=dimensions.ToImmutable()},token).ConfigureAwait(false);
             sheets[sheet.Id]=await DrawingHoleTableCommands.UpdateAsync(new(next,context.Generation,context.Assets,context.Kernel),annotated,token).ConfigureAwait(false);
         }
+        // 2026-12-09: a parts list from the bill of materials follows the model (parts drawn or no longer drawn, renamed or counted
+        // again), read once every sheet is up to date, as the bill of materials reads a whole valid document; an edit after which
+        // the list cannot be made (more parts than it holds) is refused rather than leaving an old list on the sheet.
+        var drawn=next with{DrawingSheets=sheets.ToImmutable()};
+        foreach(var sheet in drawn.DrawingSheets.Values.Where(s=>!s.PartsList.IsEmpty))
+            sheets[sheet.Id]=DrawingPartsLists.With(sheet,DrawingPartsLists.FromBom(drawn,sheet));
         return new(next with{DrawingSheets=sheets.ToImmutable()});
     }
 }

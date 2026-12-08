@@ -3,6 +3,14 @@ using Cadoryx.Db.Features;
 
 namespace Cadoryx.Db.Drawings;
 
+/// <summary>2026-12-09: whether a chamfer dimension can give its legs, so one placed by hand is refused rather than drawn as a bare angle.</summary>
+public static class DrawingChamfers
+{
+    /// <summary>True when <paramref name="dimension"/> (the face beside the chamfer, then the chamfer) shows both legs on <paramref name="view"/>.</summary>
+    public static bool ShowsLegs(TechnicalDrawingSheet sheet,TechnicalDrawingView view,TechnicalDrawingDimension dimension)=>
+        dimension.Kind==DrawingMeasureKind.Angle&&DrawingCallouts.ChamferLegs(sheet,view,dimension) is not null;
+}
+
 /// <summary>The text of hole callouts and chamfer dimensions on a drawing page.</summary>
 internal static class DrawingCallouts
 {
@@ -33,7 +41,8 @@ internal static class DrawingCallouts
     /// The two legs of a chamfer, measured on the view as drawn: the chamfer face is seen edge-on as a line, and the drawn edge
     /// along that line through the face is its width. That width is split along the two faces it joins: the neighbouring face of
     /// the angle dimension (its first datum) and the face drawn on from the chamfer's other end (square to the first when nothing
-    /// is drawn there). Null when the faces are not seen edge-on or no drawn edge lies along the chamfer.
+    /// is drawn there). Null when the faces are not seen edge-on, no drawn edge lies along the chamfer, or (2026-12-09) the first
+    /// face does not meet it.
     /// </summary>
     internal static (double AlongFirst,double AlongOther)? ChamferLegs(TechnicalDrawingSheet sheet,TechnicalDrawingView view,TechnicalDrawingDimension dimension)
     {
@@ -78,6 +87,8 @@ internal static class DrawingCallouts
         // The end on the first face's line is shared with it; the other end turns onto the other face.
         double OffFirst(Point2d p)=>Math.Abs((p.X-firstPoint.X)*first.Y-(p.Y-firstPoint.Y)*first.X);
         var (shared,far)=OffFirst(End(from))<=OffFirst(End(to))?(End(from),End(to)):(End(to),End(from));
+        // 2026-12-09: the first face must meet the chamfer; a face picked elsewhere gives no legs.
+        if(OffFirst(shared)>tolerance)return null;
         var width=new Point2d(far.X-shared.X,far.Y-shared.Y);
         Point2d other=new(-first.Y,first.X);
         foreach(var (a,b) in segments)

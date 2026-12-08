@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
@@ -11,31 +12,49 @@ namespace Cadoryx.wpf.Controls;
 public sealed class DrawingSheetCanvas : FrameworkElement
 {
     public const double PixelsPerMm=96d/25.4;
+    private static readonly Brush OverlayBrush=Freeze(new SolidColorBrush(Color.FromRgb(0x1E,0x6F,0xD9)));
     public DrawingPageLayout? Page {get;set;}
+    /// <summary>2026-12-09: what a sheet tool draws over the page (a line being drawn, the lines picked for a size), in the accent colour.</summary>
+    public ImmutableArray<DrawingPageLine> Overlay {get;set;}=[];
+    /// <summary>The press ended (in millimetres on the paper); a click is a press and a release in one place.</summary>
     public event EventHandler<Point2d>? PaperClicked;
+    /// <summary>2026-12-09: the left button went down on the paper, to drag a view or a size's text.</summary>
+    public event EventHandler<Point2d>? PaperPressed;
+    /// <summary>2026-12-09: the pointer moved over the paper, pressed or not.</summary>
+    public event EventHandler<Point2d>? PaperMoved;
     public DrawingSheetCanvas(DrawingPageLayout page)
     {
         Page=page;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;
     }
+    private static Brush Freeze(Brush brush){brush.Freeze();return brush;}
+    private static Point2d Millimetres(Point point)=>new(point.X/PixelsPerMm,point.Y/PixelsPerMm);
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        CaptureMouse();PaperPressed?.Invoke(this,Millimetres(e.GetPosition(this)));
+    }
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        PaperMoved?.Invoke(this,Millimetres(e.GetPosition(this)));
+    }
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        var point=e.GetPosition(this);
-        PaperClicked?.Invoke(this,new(point.X/PixelsPerMm,point.Y/PixelsPerMm));
+        if(IsMouseCaptured)ReleaseMouseCapture();
+        PaperClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
+    }
+    /// <summary>Shows another state of the same page without replacing the control (a drag keeps its pointer).</summary>
+    public void Show(DrawingPageLayout page,ImmutableArray<DrawingPageLine> overlay)
+    {
+        Page=page;Overlay=overlay;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;InvalidateVisual();
     }
     protected override void OnRender(DrawingContext dc)
     {
         if(Page is not {} page)return;
         dc.DrawRectangle(Brushes.White,null,new Rect(0,0,Width,Height));
         dc.PushClip(new RectangleGeometry(new Rect(0,0,Width,Height)));
-        foreach(var line in page.Lines)
-        {
-            var pen=new Pen(Brushes.Black,Math.Max(.35,line.WidthMm*PixelsPerMm));
-            if(line.Hidden)pen.DashStyle=DashStyles.Dash;else if(line.Centre)pen.DashStyle=DashStyles.DashDot;
-            pen.Freeze();
-            dc.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),
-                new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));
-        }
+        foreach(var line in page.Lines)Draw(line,Brushes.Black);
         foreach(var label in page.Labels)
         {
             var text=new FormattedText(label.Text,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,
@@ -46,6 +65,14 @@ public sealed class DrawingSheetCanvas : FrameworkElement
                 text.SetFontSize(label.SizeMm*PixelsPerMm*maxWidth*PixelsPerMm/text.WidthIncludingTrailingWhitespace);
             dc.DrawText(text,new(label.Position.X*PixelsPerMm,label.Position.Y*PixelsPerMm-text.Baseline));
         }
+        foreach(var line in Overlay)Draw(line,OverlayBrush);
         dc.Pop();
+        void Draw(DrawingPageLine line,Brush brush)
+        {
+            var pen=new Pen(brush,Math.Max(.35,line.WidthMm*PixelsPerMm));
+            if(line.Hidden)pen.DashStyle=DashStyles.Dash;else if(line.Centre)pen.DashStyle=DashStyles.DashDot;
+            pen.Freeze();
+            dc.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));
+        }
     }
 }

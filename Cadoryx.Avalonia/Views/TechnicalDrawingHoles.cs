@@ -39,6 +39,12 @@ public partial class TechnicalDrawingWindow
     private void HoleTableChanged(object? sender,SelectionChangedEventArgs e)
     {
         if(document is null)return;
+        filling++;
+        try{ShowHoleTableFields();}
+        finally{filling--;}
+    }
+    private void ShowHoleTableFields()
+    {
         UpdateActions();
         HoleRowList.ItemsSource=HoleTable?.Rows.ToArray()??[];
         if(HoleTable is not {} table)return;
@@ -91,7 +97,11 @@ public partial class TechnicalDrawingWindow
     {
         if(holeChoiceRefresh||HoleCoordinateOriginChoice is null)return;
         if(ReadHoleCoordinateBinding() is null)
-        {HoleCoordinateOriginChoice.SelectedIndex=0;HoleCoordinateAxisChoice.SelectedIndex=0;HoleCoordinateReverseX.IsChecked=false;}
+        {
+            filling++;
+            try{HoleCoordinateOriginChoice.SelectedIndex=0;HoleCoordinateAxisChoice.SelectedIndex=0;HoleCoordinateReverseX.IsChecked=false;}
+            finally{filling--;}
+        }
         UpdateHoleCoordinateMode();
     }
     private void UpdateHoleCoordinateMode()
@@ -126,12 +136,13 @@ public partial class TechnicalDrawingWindow
         }
         catch(Exception error){if(IsLoaded)Status.Text=CadMessageText.Of(error);}
     }
-    private async void ApplyHoleTable(object? sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: the selected hole table takes its name, place and coordinate frame as they are changed.</summary>
+    private async Task CommitHoleTable()
     {
-        try{if(Sheet is {} sheet&&HoleTable is {} table)
-            await ExecuteAsync(DrawingHoleTableCommands.Put(sheet.Id,table with{Name=HoleTableName.Text??"",CoordinateBinding=ReadHoleCoordinateBinding(),LocalFrame=ReadHoleFrame(),
-                PositionMm=new(Number(HoleTableX),Number(HoleTableY))},true));}
-        catch(Exception error){if(IsLoaded)Status.Text=CadMessageText.Of(error);}
+        if(Sheet is not {} sheet||HoleTable is not {} table)return;
+        var changed=table with{Name=HoleTableName.Text??"",CoordinateBinding=ReadHoleCoordinateBinding(),LocalFrame=ReadHoleFrame(),PositionMm=new(Number(HoleTableX),Number(HoleTableY))};
+        if(changed.Name!=table.Name||changed.CoordinateBinding!=table.CoordinateBinding||changed.LocalFrame!=table.LocalFrame||changed.PositionMm!=table.PositionMm)
+            await ExecuteAsync(DrawingHoleTableCommands.Put(sheet.Id,changed,true));
     }
     private async Task StoreHoleRow(bool replace)
     {

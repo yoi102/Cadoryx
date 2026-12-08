@@ -60,6 +60,9 @@ public sealed partial class EditorWindowTests
 
     private static readonly MethodInfo DrawingNumber=typeof(TechnicalDrawingWindow).GetMethod("Number",BindingFlags.NonPublic|BindingFlags.Static)!;
     private static readonly MethodInfo DrawingScale=typeof(TechnicalDrawingWindow).GetMethod("Scale",BindingFlags.NonPublic|BindingFlags.Static)!;
+    /// <summary>A press and release on the drawing window's sheet at <paramref name="at"/> (sheet millimetres), as the pointer makes them.</summary>
+    private static Task ClickPaper(Window window,Point2d at)=>
+        (Task)typeof(TechnicalDrawingWindow).GetMethod("ClickPaperAsync",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(window,[at])!;
     private static object? Call(MethodInfo method,TextBox box)
     {
         try{return method.Invoke(null,[box]);}
@@ -81,7 +84,8 @@ public sealed partial class EditorWindowTests
             {
                 await Press(Find<Button>(window,"AddSheetButton"));await Until(()=>document.Session.Snapshot.DrawingSheets.Count==1);await HiddenDesktop.Settle(100);
                 var kinds=Find<ComboBox>(window,"KindChoice");kinds.SelectedIndex=0;await HiddenDesktop.Settle();
-                await Press(Find<Button>(window,"AddViewButton"));
+                // 2026-12-09: the view is placed with a click on the sheet.
+                await Press(Find<Button>(window,"AddViewButton"));await ClickPaper(window,new(140,100));
                 await Until(()=>document.Session.Snapshot.DrawingSheets.Values.Single().Views.Length==1,()=>Find<TextBlock>(window,"Status").Text);
                 var view=document.Session.Snapshot.DrawingSheets.Values.Single().Views.Single();
                 Assert.Equal(Strings.ResourceManager.GetString("DrawingView"+view.Kind,CultureInfo.GetCultureInfo("zh-CN"))+" 1",view.Name);

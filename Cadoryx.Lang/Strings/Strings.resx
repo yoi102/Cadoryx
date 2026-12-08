@@ -2060,6 +2060,84 @@
   <data name="DrawingViewDetail" xml:space="preserve">
     <value>Detail</value>
   </data>
+  <data name="DrawingFieldsTakeEffect" xml:space="preserve">
+    <value>Changes take effect at once: Enter or leaving a box keeps a value, Esc gives it up, Undo goes back.</value>
+  </data>
+  <data name="DrawingAutoBalloonHint" xml:space="preserve">
+    <value>Adds a balloon, numbered from the parts list, to every part seen in the selected view that has none there.</value>
+  </data>
+  <data name="DrawingAutoBalloon" xml:space="preserve">
+    <value>Auto balloons</value>
+  </data>
+  <data name="DrawingPlacePartsListHint" xml:space="preserve">
+    <value>Makes the parts list from the assembly's bill of materials; click on the sheet where it goes.</value>
+  </data>
+  <data name="DrawingInsertPartsList" xml:space="preserve">
+    <value>Insert parts list</value>
+  </data>
+  <data name="DrawingContinueSetPickHint" xml:space="preserve">
+    <value>Click the next line of the set in the same view; Esc stops.</value>
+  </data>
+  <data name="DrawingPlaceDimensionTextHint" xml:space="preserve">
+    <value>Click where the size's text goes.</value>
+  </data>
+  <data name="DrawingPickSecondLineHint" xml:space="preserve">
+    <value>Click the second line in the same view.</value>
+  </data>
+  <data name="DrawingPickChamferNeighbourHint" xml:space="preserve">
+    <value>Click the line of the face beside the chamfer.</value>
+  </data>
+  <data name="DrawingPickChamferHint" xml:space="preserve">
+    <value>Click the line of the chamfer in the same view.</value>
+  </data>
+  <data name="DrawingMeasureChamfer" xml:space="preserve">
+    <value>Chamfer</value>
+  </data>
+  <data name="DrawingMeasureArcLength" xml:space="preserve">
+    <value>Arc length</value>
+  </data>
+  <data name="DrawingPickFirstLineHint" xml:space="preserve">
+    <value>Click a line of a view on the sheet for the size; Esc stops.</value>
+  </data>
+  <data name="DrawingDetailRadiusHint" xml:space="preserve">
+    <value>Click on the detail's circle to set its radius.</value>
+  </data>
+  <data name="DrawingDetailCentreHint" xml:space="preserve">
+    <value>Click the centre of the detail on the selected view.</value>
+  </data>
+  <data name="DrawingCutViewPlaceHint" xml:space="preserve">
+    <value>Click on the side the view is seen from, where it goes.</value>
+  </data>
+  <data name="DrawingLineEndHint" xml:space="preserve">
+    <value>Click the other end of the line (near level or upright, it is squared to the sheet).</value>
+  </data>
+  <data name="DrawingLineStartHint" xml:space="preserve">
+    <value>Click the first end of the cutting line on the selected view (ends and circle centres snap).</value>
+  </data>
+  <data name="DrawingPlaceViewHint" xml:space="preserve">
+    <value>Click on the sheet where it goes; Esc stops.</value>
+  </data>
+  <data name="DrawingProjectedViewHint" xml:space="preserve">
+    <value>Click beside the selected view to add the view seen from that side; Esc stops.</value>
+  </data>
+  <data name="DrawingProjectedView" xml:space="preserve">
+    <value>Projected view</value>
+  </data>
+  <data name="DrawingStandardViewsHint" xml:space="preserve">
+    <value>Adds the front view with the top and side views of the sheet's projection method, at a standard scale that fits the sheet.</value>
+  </data>
+  <data name="DrawingStandardViews" xml:space="preserve">
+    <value>Standard views</value>
+  </data>
+  <data name="DrawingViewBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="DrawingViewBottom" xml:space="preserve">
+    <value>Bottom</value>
+  </data>
+  <data name="DrawingViewLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
   <data name="DrawingStandard" xml:space="preserve">
     <value>Drawing convention</value>
   </data>

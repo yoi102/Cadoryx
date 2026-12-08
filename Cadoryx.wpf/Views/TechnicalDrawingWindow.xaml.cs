@@ -25,12 +25,12 @@ public partial class TechnicalDrawingWindow
 {
     private readonly CadDocumentViewModel document;
     private AssemblyDatumReference? first,second;
-    private bool pickingFirst;
     private CancellationTokenSource? calculation;
     private bool closed;
     internal bool IsCalculating=>calculation is not null||annotationPreparing;
     private sealed record ViewChoice(DrawingViewKind Kind,string Name);
-    private sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name);
+    /// <summary>A kind of size to add; 2026-12-09: the chamfer choice is an angle that gives the chamfer's legs too.</summary>
+    private sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name,bool Chamfer=false);
     private sealed record DatumChoice(TopologyKind Kind,string Name);
     private sealed record UnitChoiceItem(LengthUnit Unit,string Name);
     private sealed record HatchRuleChoice(MaterialId? Material,string Name);
@@ -40,15 +40,14 @@ public partial class TechnicalDrawingWindow
     public TechnicalDrawingWindow(CadDocumentViewModel document)
     {
         // The window is driven from its code; the document it works on is its data context, as the designer is told.
-        InitializeComponent();this.document=document;DataContext=document;
+        InitializeComponent();this.document=document;DataContext=document;sheetTool=new(document);
         PaperHost.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
         var strings=Cadoryx.Lang.Strings.Strings.ResourceManager;
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
             strings.GetString("DrawingView"+kind)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
         MeasureChoice.ItemsSource=Enum.GetValues<DrawingMeasureKind>().Select(kind=>new MeasureChoiceItem(kind,
-            strings.GetString("DrawingMeasure"+kind)??kind.ToString())).ToArray();MeasureChoice.SelectedIndex=0;
-        DatumKindChoice.ItemsSource=new[]{new DatumChoice(TopologyKind.Face,strings.GetString("DrawingDatumFace")??"Face"),
-            new DatumChoice(TopologyKind.Edge,strings.GetString("DrawingDatumEdge")??"Edge")};DatumKindChoice.SelectedIndex=0;
+            strings.GetString("DrawingMeasure"+kind)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer")??"Chamfer",true)).ToArray();
+        MeasureChoice.SelectedIndex=0;
         InitializeManufacturing();
         UnitChoice.ItemsSource=new[]{new UnitChoiceItem(LengthUnit.Millimeter,"mm"),
             new UnitChoiceItem(LengthUnit.Centimeter,"cm"),new UnitChoiceItem(LengthUnit.Meter,"m"),
@@ -66,9 +65,9 @@ public partial class TechnicalDrawingWindow
         HoleOriginChoice.ItemsSource=DrawingHoleOriginOptions.All;HoleOriginChoice.SelectedIndex=0;
         InitializeAnnotations();
         InitializeHoles();
+        InitializeSheetTools();
         document.Session.Changed+=OnDocumentChanged;
         document.Detaching+=OnDocumentDetaching;
-        document.DrawingDatumPicked+=OnDatumPicked;
         document.DrawingDatumPickFailed+=OnDatumFailed;
         Closed+=(_,_)=>
         {
@@ -77,7 +76,6 @@ public partial class TechnicalDrawingWindow
             document.CancelDrawingDatumPick();
             document.Session.Changed-=OnDocumentChanged;
             document.Detaching-=OnDocumentDetaching;
-            document.DrawingDatumPicked-=OnDatumPicked;
             document.DrawingDatumPickFailed-=OnDatumFailed;
         };
         RenderBook();
@@ -88,6 +86,12 @@ public partial class TechnicalDrawingWindow
     private void OnDocumentDetaching(object? sender,EventArgs e)=>Close();
     private void OnDocumentChanged(object? sender,DocumentChangeSet change)=>Dispatcher.Invoke(()=>{if(!closed)RenderBook();});
     private void RenderBook()
+    {
+        filling++;
+        try{RenderBookFields();}
+        finally{filling--;}
+    }
+    private void RenderBookFields()
     {
         var hatchMaterial=(HatchMaterialChoice.SelectedItem as HatchRuleChoice)?.Material;
         HatchMaterialChoice.ItemsSource=new[]{new HatchRuleChoice(null,
@@ -123,25 +127,31 @@ public partial class TechnicalDrawingWindow
     }
     private void UpdateActions()
     {
-        AddViewButton.IsEnabled=Sheet is not null;
-        ApplySheetButton.IsEnabled=Sheet is not null;
-        PickFirstButton.IsEnabled=View is not null;
-        PickSecondButton.IsEnabled=View is not null;
-        AddDimensionButton.IsEnabled=View is not null;
-        ApplyHatchButton.IsEnabled=View?.Kind==DrawingViewKind.Section;
-        RemoveHatchRuleButton.IsEnabled=ApplyHatchButton.IsEnabled&&
+        AddViewButton.IsEnabled=StandardViewsButton.IsEnabled=Sheet is not null;
+        ProjectedViewButton.IsEnabled=View is {} parent&&DrawingProjectionAxes.IsOrthographic(parent.Kind);
+        AddDimensionButton.IsEnabled=Sheet is {Views.IsEmpty:false};
+        RemoveHatchRuleButton.IsEnabled=View?.Kind==DrawingViewKind.Section&&
             (HatchMaterialChoice.SelectedItem as HatchRuleChoice)?.Material is not null;
         // Buttons for the chosen row do nothing without one (2026-12-03 review): off until a row is chosen.
         DeleteSheetButton.IsEnabled=Sheet is not null;
         ReselectViewSourceButton.IsEnabled=DeleteViewButton.IsEnabled=View is not null;
-        ApplyDimensionButton.IsEnabled=DeleteDimensionButton.IsEnabled=Dimension is not null;
+        ReselectDimensionButton.IsEnabled=DeleteDimensionButton.IsEnabled=Dimension is not null;
+        ContinueSetButton.IsEnabled=Dimension is {} member&&DrawingLinearDimensions.IsDirectional(member.Kind);
         var annotation=AnnotationList.SelectedItem as AnnotationRow;
-        MoveAnnotationButton.IsEnabled=DeleteAnnotationButton.IsEnabled=annotation is not null;
-        RenameAnnotationDatumButton.IsEnabled=annotation is {Kind:0};
-        ApplyHoleTableButton.IsEnabled=DeleteHoleTableButton.IsEnabled=HoleTable is not null;
+        DeleteAnnotationButton.IsEnabled=annotation is not null;
+        AutoBalloonButton.IsEnabled=View is not null&&Sheet is {PartsList.IsEmpty:false};
+        DeleteHoleTableButton.IsEnabled=HoleTable is not null;
         DeleteHoleRowButton.IsEnabled=HoleRow is not null;
+        // 2026-12-09: a balloon takes its number from the parts list when the sheet has one; no number is typed then.
+        AnnotationNamePanel.Visibility=AnnotationType.SelectedIndex==0||AnnotationType.SelectedIndex==2&&Sheet is not {PartsList.IsEmpty:false}?Visibility.Visible:Visibility.Collapsed;
     }
     private void SheetChanged(object sender,SelectionChangedEventArgs e)
+    {
+        filling++;
+        try{ShowSheetFields();}
+        finally{filling--;}
+    }
+    private void ShowSheetFields()
     {
         if(Sheet is not {} sheet){PaperHost.Child=null;return;}
         // An outline being clicked belongs to its view: choosing a sheet without that view drops it.
@@ -165,6 +175,7 @@ public partial class TechnicalDrawingWindow
         DrawnByText.Text=titleBlock.DrawnBy;CheckedByText.Text=titleBlock.CheckedBy;ApprovedByText.Text=titleBlock.ApprovedBy;IssueDateText.Text=titleBlock.IssueDate;
         PaperWidth.Text=sheet.WidthMm.ToString(CultureInfo.CurrentCulture);
         PaperHeight.Text=sheet.HeightMm.ToString(CultureInfo.CurrentCulture);
+        ShowPartsTable(sheet);
         ViewList.ItemsSource=sheet.Views;DimensionList.ItemsSource=sheet.Dimensions;
         if(sheet.Views.IsEmpty)
         {
@@ -184,15 +195,22 @@ public partial class TechnicalDrawingWindow
     }
     private void ViewChanged(object sender,SelectionChangedEventArgs e)
     {
+        filling++;
+        try{ShowViewFields();}
+        finally{filling--;}
+    }
+    private void ShowViewFields()
+    {
         // Choosing another view drops an outline being clicked on the previous one (a refresh briefly clears the selection: kept).
         if(outlineSketch is {} outlining&&View is {} chosen&&chosen.Id!=outlining.ViewId)outlineSketch=null;
         annotationGeneration++;
         RefreshHoleDatumChoices();
-        if(View is not {} view)return;
+        if(View is not {} view){UpdateKindFields();return;}
         if(ViewList.IsKeyboardFocusWithin||ViewList.IsMouseOver)InspectorTabs.SelectedIndex=1;
         ViewX.Text=view.CenterMm.X.ToString(CultureInfo.CurrentCulture);
         ViewY.Text=view.CenterMm.Y.ToString(CultureInfo.CurrentCulture);
         ViewScale.Text=view.Scale.ToString(CultureInfo.CurrentCulture);
+        SectionOffset.Text=view.SectionOffsetMm.ToString(CultureInfo.CurrentCulture);
         LoadHatchStyle();
         KindChoice.SelectedItem=KindChoice.Items.OfType<ViewChoice>().First(choice=>choice.Kind==view.Kind);
         if(view.DetailCenter is {} focus)
@@ -203,29 +221,43 @@ public partial class TechnicalDrawingWindow
         }
         ViewGaps.Text=DrawingViewGap.Format(view.Gaps);
         BreakOutline.Text=string.Join("; ",view.BreakBoundary.Select(p=>FormattableString.Invariant($"{p.X:0.###},{p.Y:0.###}")));
-        UpdateActions();
+        UpdateKindFields();UpdateActions();
+        if(shownPage is {} page)ShowPage(page.Sheet,page.Number,page.Count);
     }
-    private void KindChanged(object sender,SelectionChangedEventArgs e)
+    private void KindChanged(object sender,SelectionChangedEventArgs e)=>UpdateKindFields();
+    /// <summary>
+    /// 2026-12-09: only the fields the chosen kind (or the selected view) uses are shown. A section or auxiliary view is made by
+    /// drawing its line on the selected view, so neither takes a typed direction; a section keeps its depth, and a broken-out view
+    /// looks along the selected view with its depth and break circle or outline. An aligned view has its parent's scale.
+    /// </summary>
+    private void UpdateKindFields()
     {
-        if(SectionOptions is null)return;
-        // An auxiliary view takes the same direction inputs as a section, without its cut and hatching.
-        var chosen=(KindChoice.SelectedItem as ViewChoice)?.Kind;
-        // A broken-out section takes the direction and depth of a section and the circle of a detail (in projected millimetres).
-        SectionOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
+        if(SectionOptions is null||KindChoice is null)return;
+        var chosen=(KindChoice.SelectedItem as ViewChoice)?.Kind;var view=View;
+        SectionOptions.Visibility=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Section&&view?.Kind==DrawingViewKind.Section?Visibility.Visible:Visibility.Collapsed;
         HatchOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
-        DetailOptions.Visibility=chosen is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
+        DetailOptions.Visibility=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Detail&&view?.Kind==DrawingViewKind.Detail?Visibility.Visible:Visibility.Collapsed;
         BreakOutlineOptions.Visibility=chosen==DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
+        LinkParentCheck.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Visibility.Collapsed:Visibility.Visible;
+        ViewScale.Visibility=view is {AlignedToParent:true}?Visibility.Collapsed:Visibility.Visible;
     }
     private void MeasureChanged(object sender,SelectionChangedEventArgs e)
     {
-        if(PickSecondButton is null||SecondEvidence is null)return;
-        var needsSecond=(MeasureChoice.SelectedItem as MeasureChoiceItem)?.Kind is
-            DrawingMeasureKind.Length or DrawingMeasureKind.Angle or >=DrawingMeasureKind.Horizontal;
-        PickSecondButton.Visibility=needsSecond?Visibility.Visible:Visibility.Collapsed;
-        SecondEvidence.Visibility=PickSecondButton.Visibility;
+        if(SecondEvidence is null)return;
+        var needsSecond=DrawingSheetInteraction.NeedsSecond((MeasureChoice.SelectedItem as MeasureChoiceItem)?.Kind??DrawingMeasureKind.Length);
+        SecondEvidence.Visibility=needsSecond?Visibility.Visible:Visibility.Collapsed;
         if(!needsSecond){second=null;SecondEvidence.Text="—";}
+        // A size tool already started measures the newly chosen kind from its next pick.
+        if(filling==0&&sheetTool.Tool==DrawingSheetTool.Dimension&&MeasureChoice.SelectedItem is MeasureChoiceItem item)
+        {sheetTool.StartDimension(item.Kind,DimensionArgb(),chamferSize:item.Chamfer);Status.Text=sheetTool.Hint??"";}
     }
     private void DimensionChanged(object sender,SelectionChangedEventArgs e)
+    {
+        filling++;
+        try{ShowDimensionFields();}
+        finally{filling--;}
+    }
+    private void ShowDimensionFields()
     {
         if(document is not null)UpdateActions();
         if(Dimension is not {} dimension)return;
@@ -235,7 +267,7 @@ public partial class TechnicalDrawingWindow
         DimensionX.Text=dimension.TextPositionMm.X.ToString(CultureInfo.CurrentCulture);
         DimensionY.Text=dimension.TextPositionMm.Y.ToString(CultureInfo.CurrentCulture);
         DimensionColor.Text=$"#{dimension.Argb:X8}";
-        MeasureChoice.SelectedItem=MeasureChoice.Items.OfType<MeasureChoiceItem>().First(choice=>choice.Kind==dimension.Kind);
+        MeasureChoice.SelectedItem=MeasureChoice.Items.OfType<MeasureChoiceItem>().First(choice=>choice.Kind==dimension.Kind&&choice.Chamfer==dimension.Chamfer);
         ToleranceUpper.Text=dimension.UpperTolerance.ToString(CultureInfo.CurrentCulture);
         ToleranceLower.Text=dimension.LowerTolerance.ToString(CultureInfo.CurrentCulture);
         DimensionFit.Text=dimension.Fit??"";
@@ -276,18 +308,31 @@ public partial class TechnicalDrawingWindow
     private (TechnicalDrawingSheet Sheet,int Number,int Count)? shownPage;
     /// <summary>A broken-out outline being clicked corner by corner on the selected view (shown on the page while drawn).</summary>
     private DrawingBreakOutlineSketch? outlineSketch;
+    private DrawingPageLayout? shownLayout;
     private void ShowPage(TechnicalDrawingSheet sheet,int number,int count)
     {
         shownPage=(sheet,number,count);
-        var layout=DrawingPageLayout.Create(sheet,number,count);
+        // 2026-12-09: a view or size text being dragged, or a value being typed, is shown where it would go before it is kept.
+        var shown=sheetTool.Shown(fieldPreview?.Invoke(sheet)??sheet);
+        var layout=DrawingPageLayout.Create(shown,number,count);shownLayout=layout;
+        var overlay=sheetTool.Preview(shown).ToBuilder();
         if(outlineSketch?.PagePoints(sheet) is {Count:>0} outline)
         {
-            var marks=outline.Zip(outline.Skip(1),(a,b)=>new DrawingPageLine(a,b,false,.35)).ToList();
-            foreach(var corner in outline)marks.Add(new(new(corner.X-.8,corner.Y),new(corner.X+.8,corner.Y),false,.35));
-            layout=layout with{Lines=layout.Lines.AddRange(marks)};
+            overlay.AddRange(outline.Zip(outline.Skip(1),(a,b)=>new DrawingPageLine(a,b,false,.35)));
+            foreach(var corner in outline)overlay.Add(new(new(corner.X-.8,corner.Y),new(corner.X+.8,corner.Y),false,.35));
         }
-        var canvas=new DrawingSheetCanvas(layout);
-        canvas.PaperClicked+=OnPaperClicked;PaperHost.Child=canvas;
+        // The chosen view is framed, so a click on the sheet shows what it chose.
+        if(View is {} chosen&&shown.Views.FirstOrDefault(v=>v.Id==chosen.Id) is {} framed&&DrawingViewMap.Create(framed) is {} map&&framed.Kind!=DrawingViewKind.Detail)
+        {
+            var a=map.ToPage(map.Minimum);var b=map.ToPage(map.Maximum);
+            double left=Math.Min(a.X,b.X)-2,right=Math.Max(a.X,b.X)+2,top=Math.Min(a.Y,b.Y)-2,bottom=Math.Max(a.Y,b.Y)+2;
+            overlay.Add(new(new(left,top),new(right,top),true,.18));overlay.Add(new(new(right,top),new(right,bottom),true,.18));
+            overlay.Add(new(new(right,bottom),new(left,bottom),true,.18));overlay.Add(new(new(left,bottom),new(left,top),true,.18));
+        }
+        if(PaperHost.Child is DrawingSheetCanvas existing&&existing.Page?.WidthMm==layout.WidthMm&&existing.Page?.HeightMm==layout.HeightMm)
+        {existing.Show(layout,overlay.ToImmutable());return;}
+        var canvas=new DrawingSheetCanvas(layout){Overlay=overlay.ToImmutable()};
+        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;PaperHost.Child=canvas;
     }
     /// <summary>Starts clicking a broken-out outline on the selected drawn view (clicking the first corner again closes it); while
     /// an outline is being clicked, the button cancels it.</summary>
@@ -304,7 +349,8 @@ public partial class TechnicalDrawingWindow
         Status.Text=Cadoryx.Lang.Strings.Strings.DrawingBreakOutlineDrawHint;
         if(shownPage is {} page)ShowPage(page.Sheet,page.Number,page.Count);
     }
-    private async void OnPaperClicked(object? sender,Point2d point)
+    private async void OnPaperClicked(object? sender,Point2d point)=>await PaperReleasedAsync(point);
+    private async Task PaperReleasedAsync(Point2d point)
     {
         if(outlineSketch is {IsClosed:false} sketch&&shownPage is {} shownSheet&&sketch.ViewOn(shownSheet.Sheet) is not null)
         {
@@ -313,13 +359,15 @@ public partial class TechnicalDrawingWindow
             if(shownPage is {} page)ShowPage(page.Sheet,page.Number,page.Count);
             return;
         }
-        DimensionX.Text=point.X.ToString("0.##",CultureInfo.CurrentCulture);
-        DimensionY.Text=point.Y.ToString("0.##",CultureInfo.CurrentCulture);
-        if(Sheet is {} sheet&&Dimension is {} dimension)
-            await ExecuteAsync(TechnicalDrawingCommands.MoveDimension(sheet.Id,dimension.Id,point));
+        await ReleasePaperAsync(point);
     }
-    private Task ExecuteAsync(ICadDocumentCommand command)=>ExecutePreparedAsync(_=>Task.FromResult(command));
-    private async Task ExecutePreparedAsync(Func<CancellationToken,Task<ICadDocumentCommand>> prepare)
+    /// <summary>A press and release at <paramref name="at"/> on the shown sheet, as the pointer makes them (for tests and the smoke runners).</summary>
+    internal Task ClickPaperAsync(Point2d at){OnPaperPressed(null,at);return PaperReleasedAsync(at);}
+    /// <summary>A press at <paramref name="from"/> dragged to <paramref name="to"/> and released there.</summary>
+    internal Task DragPaperAsync(Point2d from,Point2d to){OnPaperPressed(null,from);OnPaperMoved(null,to);return PaperReleasedAsync(to);}
+    private Task ExecuteAsync(ICadDocumentCommand command)=>ExecutePreparedAsync(_=>Task.FromResult<ICadDocumentCommand?>(command));
+    /// <summary>Runs a command made by <paramref name="prepare"/>; a step of a sheet tool that makes none only shows its next hint.</summary>
+    private async Task ExecutePreparedAsync(Func<CancellationToken,Task<ICadDocumentCommand?>> prepare)
     {
         if(closed||calculation is not null)return;
         using var cancel=new CancellationTokenSource();calculation=cancel;
@@ -330,8 +378,9 @@ public partial class TechnicalDrawingWindow
             Status.Text="…";
             var command=await prepare(cancel.Token);
             cancel.Token.ThrowIfCancellationRequested();
+            if(command is null){if(!closed){Status.Text=sheetTool.Hint??"";ShowToolEvidence();}return;}
             await document.Session.ExecuteAsync(command,cancel.Token);outlineSketch=null;
-            if(!closed)RenderBook();
+            if(!closed){RenderBook();if(sheetTool.Hint is {} hint)Status.Text=hint;}
         }
         catch(OperationCanceledException) when(cancel.IsCancellationRequested)
         {if(!closed)Status.Text=Cadoryx.Lang.Strings.Strings.CanceledStatus;}
@@ -363,13 +412,16 @@ public partial class TechnicalDrawingWindow
     }
     private async void DeleteSheet(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet)await ExecuteAsync(TechnicalDrawingCommands.DeleteSheet(sheet.Id));}
-    private async void ApplySheet(object sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: the sheet's fields take effect as they are changed (Enter or leaving a box), one undo step each.</summary>
+    private async Task CommitSheet()
     {
-        try{if(Sheet is {} sheet)await ExecuteAsync(TechnicalDrawingCommands.EditSheet(sheet.Id,SheetName.Text,
-            Number(PaperWidth),Number(PaperHeight),((UnitChoiceItem)UnitChoice.SelectedItem).Unit,SheetTitle.Text,SheetAuthor.Text,
-            (DrawingStandard)StandardChoice.SelectedItem,ReadTemplate(),
-            useLegacyTemplate:(PaperPresetChoice.SelectedItem as PaperChoiceItem)?.Paper is null));}
-        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
+        if(Sheet is not {} sheet)return;
+        var template=ReadTemplate();var unit=((UnitChoiceItem)UnitChoice.SelectedItem).Unit;var standard=(DrawingStandard)StandardChoice.SelectedItem;
+        double width=Number(PaperWidth),height=Number(PaperHeight);bool legacy=(PaperPresetChoice.SelectedItem as PaperChoiceItem)?.Paper is null;
+        if(sheet.Name==SheetName.Text&&sheet.Title==SheetTitle.Text&&(sheet.Author??"")==SheetAuthor.Text&&sheet.Unit==unit&&sheet.Standard==standard&&
+           sheet.WidthMm==width&&sheet.HeightMm==height&&(legacy?sheet.Template is null:Equals(template,sheet.Template)))return;
+        await ExecuteAsync(TechnicalDrawingCommands.EditSheet(sheet.Id,SheetName.Text,width,height,unit,SheetTitle.Text,SheetAuthor.Text,
+            standard,template,useLegacyTemplate:legacy));
     }
     private void PaperFormatChanged(object sender,SelectionChangedEventArgs e)=>SetPresetPaperSize();
     private void PaperOrientationChanged(object sender,RoutedEventArgs e)=>SetPresetPaperSize();
@@ -388,27 +440,46 @@ public partial class TechnicalDrawingWindow
                 SurfaceFinishText.Text,GeneralToleranceText.Text,DrawnByText.Text,CheckedByText.Text,
                 ApprovedByText.Text,IssueDateText.Text))
         {CustomFields=Sheet?.Template?.CustomFields??[],Notes=Sheet?.Template?.Notes??[],Zones=Sheet?.Template?.Zones}:null;
-    private async void AddView(object sender,RoutedEventArgs e)
+    /// <summary>
+    /// 2026-12-09: a view is added on the sheet itself: a view of the model is placed with a click; a section or auxiliary view is
+    /// drawn as a line on the selected view and placed on the side it is seen from; a detail is its centre and radius clicked on the
+    /// selected view and then placed; a broken-out view looks along the selected view.
+    /// </summary>
+    private void AddView(object sender,RoutedEventArgs e)
     {
         if(Sheet is not {} sheet)return;
         InspectorTabs.SelectedIndex=1;
         try
         {
             var choice=(ViewChoice)KindChoice.SelectedItem;var kind=choice.Kind;
-            var center=new Point2d(string.IsNullOrWhiteSpace(ViewX.Text)?sheet.WidthMm/2:Number(ViewX),
-                string.IsNullOrWhiteSpace(ViewY.Text)?sheet.HeightMm/2:Number(ViewY));
             var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Scale(ViewScale);
-            Guid? parent=kind==DrawingViewKind.Detail||LinkParentCheck.IsChecked==true?
-                View?.Id??throw new CadValidationException(Strings.DrawingParentViewRequired):null;
-            Vector3d? normal=kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.BrokenOut?
-                new Vector3d(Number(NormalX),Number(NormalY),Number(NormalZ)).Normalized():null;
-            await ExecuteAsync(TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),
-                $"{choice.Name} {sheet.Views.Length+1}",kind,center,scale,document.Selection.Occurrence,
-                parentView:parent,sectionNormal:normal,sectionOffsetMm:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Number(SectionOffset):0,
-                detailCenter:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?new(Number(DetailX),Number(DetailY)):null,
-                detailRadius:kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Number(DetailRadius):0,
-                hatching:kind is DrawingViewKind.Section or DrawingViewKind.BrokenOut?ReadHatching():null,
-                breakBoundary:kind==DrawingViewKind.BrokenOut?TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text):null));
+            var selected=View;
+            if(kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary)
+                sheetTool.StartLine(selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first."),kind);
+            else if(kind==DrawingViewKind.Detail)
+            {
+                var parent=selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first.");
+                sheetTool.StartDetail(parent,(centre,radius,at)=>TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),$"{choice.Name} {sheet.Views.Length+1}",kind,at,
+                    scale,parentView:parent.Id,detailCenter:centre,detailRadius:radius));
+            }
+            else
+            {
+                Guid? parent=LinkParentCheck.IsChecked==true&&kind!=DrawingViewKind.BrokenOut?selected?.Id??throw new CadValidationException(Strings.DrawingParentViewRequired):null;
+                Vector3d? normal=null;double depth=0;Point2d? focus=null;double reach=0;DrawingSectionHatching? hatching=null;IReadOnlyList<Point2d>? outline=null;
+                if(kind==DrawingViewKind.BrokenOut)
+                {
+                    // A broken-out view looks along the selected view, with its up (a bottom view, upside down to it, and a detail have none of their own).
+                    if(selected is null||selected.Kind is DrawingViewKind.Detail or DrawingViewKind.Bottom)
+                        throw CadMessage.Failure("Ui.DrawingBrokenOutParent","A broken-out view looks along the selected view: select a front, top, side, back, pictorial, section or auxiliary view.");
+                    normal=DrawingProjectionAxes.Of(selected).Direction;depth=Number(SectionOffset);
+                    focus=new(Number(DetailX),Number(DetailY));reach=Number(DetailRadius);hatching=ReadHatching();
+                    outline=TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text);
+                }
+                var source=document.Selection.Occurrence;
+                sheetTool.StartPlace(at=>TechnicalDrawingCommands.AddView(sheet.Id,Guid.NewGuid(),$"{choice.Name} {sheet.Views.Length+1}",kind,at,scale,source,
+                    parentView:parent,sectionNormal:normal,sectionOffsetMm:depth,detailCenter:focus,detailRadius:reach,hatching:hatching,breakBoundary:outline));
+            }
+            Status.Text=sheetTool.Hint??"";ShowCurrentPage();
         }
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
@@ -424,22 +495,43 @@ public partial class TechnicalDrawingWindow
         }
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
-    private async void EditView(object sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: the selected view's place and scale take effect as typed (Enter or leaving the box); dragging it on the sheet does the same.</summary>
+    private async Task CommitView()
     {
-        try
+        if(Sheet is not {} sheet||View is not {} view)return;
+        var center=new Point2d(Number(ViewX),Number(ViewY));var scale=view.AlignedToParent?view.Scale:Scale(ViewScale);
+        if(center==view.CenterMm&&scale==view.Scale)return;
+        await ExecuteAsync(TechnicalDrawingCommands.EditView(sheet.Id,view.Id,center,scale));
+    }
+    /// <summary>A detail's crop circle, a broken-out view's break (its outline when one is typed, else its circle) and a section's depth.</summary>
+    private async Task CommitViewCut()
+    {
+        if(Sheet is not {} sheet||View is not {} view)return;
+        if(view.Kind==DrawingViewKind.BrokenOut)
         {
-            if(Sheet is not {} sheet||View is not {} view)return;
-            await ExecuteAsync(TechnicalDrawingCommands.EditView(sheet.Id,view.Id,new(Number(ViewX),Number(ViewY)),Scale(ViewScale)));
-            // A broken-out view also takes its break from the boxes: the outline when one is typed, else the circle.
-            if(view.Kind==DrawingViewKind.BrokenOut)
-            {
-                await ExecuteAsync(TechnicalDrawingCommands.EditBreakOutline(sheet.Id,view.Id,TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text),
-                    new(Number(DetailX),Number(DetailY)),Number(DetailRadius)));
-            }
+            await ExecuteAsync(TechnicalDrawingCommands.EditBreakOutline(sheet.Id,view.Id,TechnicalDrawingView.ParseBreakOutline(BreakOutline.Text),
+                new(Number(DetailX),Number(DetailY)),Number(DetailRadius)));
+            if(Sheet?.Views.FirstOrDefault(v=>v.Id==view.Id) is {} current&&Number(SectionOffset)!=current.SectionOffsetMm)
+                await ExecuteAsync(TechnicalDrawingCommands.EditViewAuthor(sheet.Id,view.Id,current.Name,current.CenterMm,current.Scale,current.SectionNormal,
+                    Number(SectionOffset),current.DetailCenter,current.DetailRadius,current.Hatching));
         }
-        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
+        else if(view.Kind==DrawingViewKind.Detail)
+        {
+            var focus=new Point2d(Number(DetailX),Number(DetailY));double radius=Number(DetailRadius);
+            if(focus!=view.DetailCenter||radius!=view.DetailRadius)
+                await ExecuteAsync(TechnicalDrawingCommands.EditViewAuthor(sheet.Id,view.Id,view.Name,view.CenterMm,view.Scale,null,0,focus,radius,null));
+        }
+        else if(view.Kind==DrawingViewKind.Section&&Number(SectionOffset)!=view.SectionOffsetMm)
+            await ExecuteAsync(TechnicalDrawingCommands.EditViewAuthor(sheet.Id,view.Id,view.Name,view.CenterMm,view.Scale,view.SectionNormal,
+                Number(SectionOffset),null,0,view.Hatching));
     }
     private void LoadHatchStyle()
+    {
+        filling++;
+        try{ShowHatchStyle();}
+        finally{filling--;}
+    }
+    private void ShowHatchStyle()
     {
         if(HatchAngle is null||HatchMaterialChoice.SelectedItem is not HatchRuleChoice choice)return;
         var settings=View?.Hatching??DrawingSectionHatching.Automatic;
@@ -460,11 +552,11 @@ public partial class TechnicalDrawingWindow
             settings with{Materials=[..settings.Materials.Where(r=>r.Material!=material),new(material,style)]}:
             settings with{Default=style,AlternateSources=HatchAlternate.IsChecked==true};
     }
-    private async void ApplyHatching(object sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: a section's hatching takes effect as its fields change.</summary>
+    private async Task CommitHatching()
     {
-        try{if(Sheet is {} sheet&&View is {} view)
-            await ExecuteAsync(TechnicalDrawingCommands.SetSectionHatching(sheet.Id,view.Id,ReadHatching()));}
-        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
+        if(Sheet is {} sheet&&View is {Kind:DrawingViewKind.Section} view&&ReadHatching() is var hatching&&hatching!=(view.Hatching??DrawingSectionHatching.Automatic))
+            await ExecuteAsync(TechnicalDrawingCommands.SetSectionHatching(sheet.Id,view.Id,hatching));
     }
     private async void RemoveHatchRule(object sender,RoutedEventArgs e)
     {
@@ -481,50 +573,37 @@ public partial class TechnicalDrawingWindow
     private async void DeleteView(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&View is {} view)await ExecuteAsync(TechnicalDrawingCommands.DeleteView(sheet.Id,view.Id));}
     private async void RefreshViews(object sender,RoutedEventArgs e)=>await ExecuteAsync(TechnicalDrawingCommands.Refresh());
-    private void PickFirst(object sender,RoutedEventArgs e)=>Pick(true);
-    private void PickSecond(object sender,RoutedEventArgs e)=>Pick(false);
-    private void Pick(bool isFirst)
+    private void OnDatumFailed(object? sender,string message){Status.Text=message;Activate();}
+    /// <summary>2026-12-09: a size is added by clicking the lines it measures on the sheet and then where its text goes (Esc stops).</summary>
+    private void AddDimension(object sender,RoutedEventArgs e)
     {
         InspectorTabs.SelectedIndex=2;
-        pickingFirst=isFirst;Status.Text=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DrawingStatusPick",Cadoryx.Lang.Strings.Strings.Culture)??"Pick a face or edge.";
-        document.RequestDrawingDatumPick(((DatumChoice)DatumKindChoice.SelectedItem).Kind);
-        Owner?.Activate();
+        try{var item=(MeasureChoiceItem)MeasureChoice.SelectedItem;sheetTool.StartDimension(item.Kind,DimensionArgb(),chamferSize:item.Chamfer);Status.Text=sheetTool.Hint??"";ShowCurrentPage();}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
-    private void OnDatumPicked(object? sender,AssemblyDatumReference datum)
+    /// <summary>The selected size measures the lines clicked next, in place of its own.</summary>
+    private void ReselectDimension(object sender,RoutedEventArgs e)
     {
-        if(pickingFirst){first=datum;FirstEvidence.Text=Evidence(datum);}
-        else{second=datum;SecondEvidence.Text=Evidence(datum);}
-        Status.Text=string.Empty;Activate();
+        if(Dimension is not {} dimension)return;
+        try{sheetTool.StartDimension(dimension.Kind,dimension.Argb,dimension);Status.Text=sheetTool.Hint??"";ShowCurrentPage();}
+        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
-    private void OnDatumFailed(object? sender,string message){Status.Text=message;Activate();}
-    private async Task StoreDimension(bool replace)
-    {
-        if(Sheet is not {} sheet||View is not {} view||first is null)throw CadMessage.Failure("Ui.SelectViewAndFirstDatum","Select a view and first datum.");
-        var kind=((MeasureChoiceItem)MeasureChoice.SelectedItem).Kind;
-        var dimension=new TechnicalDrawingDimension(replace?Dimension?.Id??throw CadMessage.Failure("Ui.SelectDimension","Select a dimension."):Guid.NewGuid(),
-            view.Id,kind,first,second,new(Number(DimensionX),Number(DimensionY)),0,ColorValue());
-        await ExecuteAsync(replace?TechnicalDrawingCommands.ReselectDimension(sheet.Id,dimension):
-            TechnicalDrawingCommands.AddDimension(sheet.Id,dimension));
-    }
-    private async void AddDimension(object sender,RoutedEventArgs e)
-    {InspectorTabs.SelectedIndex=2;try{await StoreDimension(false);}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
-    private async void ReselectDimension(object sender,RoutedEventArgs e)
-    {try{await StoreDimension(true);}catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}}
     private async void DeleteDimension(object sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&Dimension is {} dimension)await ExecuteAsync(TechnicalDrawingCommands.DeleteDimension(sheet.Id,dimension.Id));}
-    private async void ApplyDimension(object sender,RoutedEventArgs e)
+    private uint DimensionArgb(){try{return ColorValue();}catch(CadValidationException){return 0xFF202020;}}
+    /// <summary>2026-12-09: the selected size's text place and colour take effect as typed; dragging its text on the sheet does the same.</summary>
+    private async Task CommitDimensionPlacement()
     {
-        try{if(Sheet is {} sheet&&Dimension is {} dimension)
-            await ExecuteAsync(TechnicalDrawingCommands.MoveDimension(sheet.Id,dimension.Id,
-                new(Number(DimensionX),Number(DimensionY)),ColorValue()));}
-        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
+        if(Sheet is not {} sheet||Dimension is not {} dimension)return;
+        var at=new Point2d(Number(DimensionX),Number(DimensionY));var argb=ColorValue();
+        if(at!=dimension.TextPositionMm||argb!=dimension.Argb)await ExecuteAsync(TechnicalDrawingCommands.MoveDimension(sheet.Id,dimension.Id,at,argb));
     }
-    private async void ApplyTolerance(object sender,RoutedEventArgs e)
+    private async Task CommitTolerance()
     {
-        try{if(Sheet is {} sheet&&Dimension is {} dimension)
-            await ExecuteAsync(TechnicalDrawingCommands.SetDimensionTolerance(sheet.Id,dimension.Id,
-                Number(ToleranceUpper),Number(ToleranceLower)));}
-        catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
+        if(Sheet is not {} sheet||Dimension is not {} dimension)return;
+        double upper=Number(ToleranceUpper),lower=Number(ToleranceLower);
+        if(upper!=dimension.UpperTolerance||lower!=dimension.LowerTolerance)
+            await ExecuteAsync(TechnicalDrawingCommands.SetDimensionTolerance(sheet.Id,dimension.Id,upper,lower));
     }
     private static void EnsureCurrent(DocumentSnapshot snapshot)
     {

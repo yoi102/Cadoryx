@@ -66,6 +66,15 @@
   <data name="Commands.AuthoringInspectionUnavailable" xml:space="preserve">
     <value>この環境では設計データを確認できません。</value>
   </data>
+  <data name="Commands.AutoBalloonDetailView" xml:space="preserve">
+    <value>詳細図の元の図に部品番号を付けてください。</value>
+  </data>
+  <data name="Commands.AutoBalloonNeedsPartsList" xml:space="preserve">
+    <value>先に部品表を挿入してください。自動の部品番号は部品表から番号を取ります。</value>
+  </data>
+  <data name="Commands.AutoBalloonNothingToAdd" xml:space="preserve">
+    <value>この図の部品にはすでに番号が付いているか、引き出せる見える稜線がありません。</value>
+  </data>
   <data name="Commands.AutoDimensionWorksFront" xml:space="preserve">
     <value>自動寸法は正面図、平面図、側面図、断面図、補助投影図、部分断面図で使用できます。</value>
   </data>
@@ -269,6 +278,12 @@
   </data>
   <data name="Commands.CurveParametersIncrease" xml:space="preserve">
     <value>曲線パラメーターは増加する必要があります。</value>
+  </data>
+  <data name="Commands.CutViewKind" xml:space="preserve">
+    <value>線から作れるのは断面図と補助投影図だけです。</value>
+  </data>
+  <data name="Commands.CutViewPlaceBeside" xml:space="preserve">
+    <value>図は線の横、見る側に置いてください。</value>
   </data>
   <data name="Commands.DXFFileENTITIESSection" xml:space="preserve">
     <value>DXF ファイルに ENTITIES セクションがありません。</value>
@@ -1149,6 +1164,12 @@
   <data name="Commands.PartUsedInstance" xml:space="preserve">
     <value>このパーツはすでに 1 つのインスタンスでのみ使用されています。</value>
   </data>
+  <data name="Commands.PartsListNeedsViews" xml:space="preserve">
+    <value>先に図を追加してください。部品表はシートに描かれた部品を並べます。</value>
+  </data>
+  <data name="Commands.PartsListNoParts" xml:space="preserve">
+    <value>シートの図に並べる部品がありません。</value>
+  </data>
   <data name="Commands.PathBodyLongerExists" xml:space="preserve">
     <value>パスのボディはもう存在しません。</value>
   </data>
@@ -1217,6 +1238,15 @@
   </data>
   <data name="Commands.Polygon364Sides" xml:space="preserve">
     <value>多角形の辺の数は 3～64 です。</value>
+  </data>
+  <data name="Commands.ProjectedViewNeedsBoxView" xml:space="preserve">
+    <value>正面図、平面図、側面図、下面図または背面図から投影してください。</value>
+  </data>
+  <data name="Commands.ProjectedViewNeedsCurrentParent" xml:space="preserve">
+    <value>投影する前に親の図を更新してください。</value>
+  </data>
+  <data name="Commands.ProjectedViewNoKind" xml:space="preserve">
+    <value>その側にはこの図と揃う図がありません。正面図の上、下または横に置いてください。</value>
   </data>
   <data name="Commands.ProvedFullNaturalParallel" xml:space="preserve">
     <value>ライブの方程式に派生できるのは、証明された完全な自然平行の設計だけです。</value>
@@ -1575,6 +1605,33 @@
   <data name="Commands.SheetContentRequiresManufacturing" xml:space="preserve">
     <value>シートの内容には製造図枠が必要です。</value>
   </data>
+  <data name="Commands.SheetPickAmbiguous" xml:space="preserve">
+    <value>この線は異なる面が描いています。一つの面だけが描く線を選んでください。</value>
+  </data>
+  <data name="Commands.SheetPickFlatView" xml:space="preserve">
+    <value>寸法は平らな図（正面、平面、側面、断面、補助投影）で選んでください。</value>
+  </data>
+  <data name="Commands.SheetPickLengthNotExact" xml:space="preserve">
+    <value>この二つには両方に直角な寸法がありません。水平または垂直の寸法で測ってください。</value>
+  </data>
+  <data name="Commands.SheetPickNoExactDatum" xml:space="preserve">
+    <value>この線は真横から見た平面、円筒面、円のどれでもありません。別の線を選んでください。</value>
+  </data>
+  <data name="Commands.SheetPickNoLine" xml:space="preserve">
+    <value>図の線をクリックしてください。</value>
+  </data>
+  <data name="Commands.SheetPickArcNeedsEdge" xml:space="preserve">
+    <value>モデルの円弧エッジが軸方向から見て描く円弧をクリックしてください。</value>
+  </data>
+  <data name="Commands.SheetPickArcAmbiguous" xml:space="preserve">
+    <value>この円弧は長さの異なる円弧エッジが描いています。一本のエッジだけが描く円弧を選んでください。</value>
+  </data>
+  <data name="Commands.ArcLengthWholeCircle" xml:space="preserve">
+    <value>全円には弧長がありません。直径を記入してください。</value>
+  </data>
+  <data name="Commands.ChamferNotDrawn" xml:space="preserve">
+    <value>面取りの隣の面、次に面取りを選んでください。どちらも線として真横から見え、その間に面取りが描かれている必要があります。</value>
+  </data>
   <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
     <value>単一関係の調整では、選択した関係を満たせませんでした。</value>
   </data>
@@ -1664,6 +1721,12 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>単独の領域の参照元は閉じている必要があります。プロファイルを閉じる弦はユーザー定義の参照元ではありません。</value>
+  </data>
+  <data name="Commands.StandardViewsDoNotFit" xml:space="preserve">
+    <value>三つの図はどの推奨尺度でもシートに収まりません。大きな用紙を選んでください。</value>
+  </data>
+  <data name="Commands.StandardViewsNothingDrawn" xml:space="preserve">
+    <value>モデルはこれらの図に何も描きません。</value>
   </data>
   <data name="Commands.StartTangentArcEnd" xml:space="preserve">
     <value>接線円弧は直線の端点から始めてください。</value>

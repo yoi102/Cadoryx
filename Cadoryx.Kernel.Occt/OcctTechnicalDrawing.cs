@@ -49,6 +49,10 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
                     DrawingViewKind.Top=>DrawingProjection.Top,
                     DrawingViewKind.Right=>DrawingProjection.Right,
                     DrawingViewKind.Isometric=>DrawingProjection.Isometric,
+                    // 2026-12-09: the other three views of a box, with the axes of DrawingProjectionAxes (a bottom view keeps the front at its top).
+                    DrawingViewKind.Left=>new(new(0,0,0),new(-1,0,0),new(0,0,1)),
+                    DrawingViewKind.Bottom=>new(new(0,0,0),new(0,0,-1),new(0,-1,0)),
+                    DrawingViewKind.Back=>new(new(0,0,0),new(0,1,0),new(0,0,1)),
                     DrawingViewKind.Section or DrawingViewKind.Auxiliary=>new(new(0,0,0),new(sectionNormal!.Value.X,sectionNormal.Value.Y,sectionNormal.Value.Z),
                         Math.Abs(sectionNormal.Value.Z)<.9?new(0,0,1):new(0,1,0)),
                     _=>throw CadMessage.Failure("Kernel.DrawingProjectionUnsupported","Unsupported drawing projection.")

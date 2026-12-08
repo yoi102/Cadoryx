@@ -66,6 +66,15 @@
   <data name="Commands.AuthoringInspectionUnavailable" xml:space="preserve">
     <value>Authoring inspection is unavailable in this context.</value>
   </data>
+  <data name="Commands.AutoBalloonDetailView" xml:space="preserve">
+    <value>Put balloons on the view the detail is taken from.</value>
+  </data>
+  <data name="Commands.AutoBalloonNeedsPartsList" xml:space="preserve">
+    <value>Insert the parts list first: automatic balloons take their numbers from it.</value>
+  </data>
+  <data name="Commands.AutoBalloonNothingToAdd" xml:space="preserve">
+    <value>Every part drawn in this view already has a balloon, or none shows a visible edge to attach one to.</value>
+  </data>
   <data name="Commands.AutoDimensionWorksFront" xml:space="preserve">
     <value>Auto-dimension works on front, top, side, section, auxiliary and broken-out views.</value>
   </data>
@@ -269,6 +278,12 @@
   </data>
   <data name="Commands.CurveParametersIncrease" xml:space="preserve">
     <value>Curve parameters must increase.</value>
+  </data>
+  <data name="Commands.CutViewKind" xml:space="preserve">
+    <value>Only a section or an auxiliary view is made from a line.</value>
+  </data>
+  <data name="Commands.CutViewPlaceBeside" xml:space="preserve">
+    <value>Place the view beside the line, on the side it is seen from.</value>
   </data>
   <data name="Commands.DXFFileENTITIESSection" xml:space="preserve">
     <value>The DXF file has no ENTITIES section.</value>
@@ -1149,6 +1164,12 @@
   <data name="Commands.PartUsedInstance" xml:space="preserve">
     <value>Part is already used by only one instance.</value>
   </data>
+  <data name="Commands.PartsListNeedsViews" xml:space="preserve">
+    <value>Add a view first: the parts list lists the parts drawn on the sheet.</value>
+  </data>
+  <data name="Commands.PartsListNoParts" xml:space="preserve">
+    <value>The sheet's views show no parts to list.</value>
+  </data>
   <data name="Commands.PathBodyLongerExists" xml:space="preserve">
     <value>The path body no longer exists.</value>
   </data>
@@ -1217,6 +1238,15 @@
   </data>
   <data name="Commands.Polygon364Sides" xml:space="preserve">
     <value>A polygon has 3 to 64 sides.</value>
+  </data>
+  <data name="Commands.ProjectedViewNeedsBoxView" xml:space="preserve">
+    <value>Project from a front, top, side, bottom or back view.</value>
+  </data>
+  <data name="Commands.ProjectedViewNeedsCurrentParent" xml:space="preserve">
+    <value>Refresh the parent view before projecting from it.</value>
+  </data>
+  <data name="Commands.ProjectedViewNoKind" xml:space="preserve">
+    <value>No view of the model lines up with this view on that side; place it above, below or beside a front view.</value>
   </data>
   <data name="Commands.ProvedFullNaturalParallel" xml:space="preserve">
     <value>Only proved full natural parallel authors may be derived for live equations.</value>
@@ -1575,6 +1605,33 @@
   <data name="Commands.SheetContentRequiresManufacturing" xml:space="preserve">
     <value>Sheet content requires a manufacturing frame.</value>
   </data>
+  <data name="Commands.SheetPickAmbiguous" xml:space="preserve">
+    <value>Different faces draw this line; pick a line only one face draws.</value>
+  </data>
+  <data name="Commands.SheetPickFlatView" xml:space="preserve">
+    <value>Pick sizes on a flat view (front, top, side, section or auxiliary).</value>
+  </data>
+  <data name="Commands.SheetPickLengthNotExact" xml:space="preserve">
+    <value>These two have no size square to both; measure them with a horizontal or vertical size.</value>
+  </data>
+  <data name="Commands.SheetPickNoExactDatum" xml:space="preserve">
+    <value>No flat face seen edge-on, round face or circle draws this line; pick another line.</value>
+  </data>
+  <data name="Commands.SheetPickNoLine" xml:space="preserve">
+    <value>Click on a line of a view.</value>
+  </data>
+  <data name="Commands.SheetPickArcNeedsEdge" xml:space="preserve">
+    <value>Click an arc drawn by a circular edge of the model, seen along its axis.</value>
+  </data>
+  <data name="Commands.SheetPickArcAmbiguous" xml:space="preserve">
+    <value>Circular edges of different lengths draw this arc; pick an arc only one edge draws.</value>
+  </data>
+  <data name="Commands.ArcLengthWholeCircle" xml:space="preserve">
+    <value>A whole circle has no arc length; give its diameter.</value>
+  </data>
+  <data name="Commands.ChamferNotDrawn" xml:space="preserve">
+    <value>Pick the face beside the chamfer, then the chamfer, both seen edge-on as lines with the chamfer drawn between them.</value>
+  </data>
   <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
     <value>Single-relation adjustment did not satisfy the selected relation.</value>
   </data>
@@ -1664,6 +1721,12 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>A standalone region source must be closed; its profile closing chord is not an authored source.</value>
+  </data>
+  <data name="Commands.StandardViewsDoNotFit" xml:space="preserve">
+    <value>The three views do not fit the sheet at any preferred scale; choose larger paper.</value>
+  </data>
+  <data name="Commands.StandardViewsNothingDrawn" xml:space="preserve">
+    <value>The model draws nothing in these views.</value>
   </data>
   <data name="Commands.StartTangentArcEnd" xml:space="preserve">
     <value>Start a tangent arc at the end of a line.</value>

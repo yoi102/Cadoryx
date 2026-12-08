@@ -2040,6 +2040,84 @@
   <data name="DrawingViewDetail" xml:space="preserve">
     <value>詳細図</value>
   </data>
+  <data name="DrawingFieldsTakeEffect" xml:space="preserve">
+    <value>変更はすぐに反映されます。Enter または入力欄を離れると確定、Esc で取り消し、元に戻すで戻せます。</value>
+  </data>
+  <data name="DrawingAutoBalloonHint" xml:space="preserve">
+    <value>選択したビューに見えていてバルーンのない部品すべてに、部品表の番号でバルーンを付けます。</value>
+  </data>
+  <data name="DrawingAutoBalloon" xml:space="preserve">
+    <value>自動バルーン</value>
+  </data>
+  <data name="DrawingPlacePartsListHint" xml:space="preserve">
+    <value>アセンブリの部品構成から部品表を作ります。図面上で置く位置をクリックします。</value>
+  </data>
+  <data name="DrawingInsertPartsList" xml:space="preserve">
+    <value>部品表を挿入</value>
+  </data>
+  <data name="DrawingContinueSetPickHint" xml:space="preserve">
+    <value>同じビューで、組の次の線をクリックします。Esc で終了します。</value>
+  </data>
+  <data name="DrawingPlaceDimensionTextHint" xml:space="preserve">
+    <value>寸法値を置く位置をクリックします。</value>
+  </data>
+  <data name="DrawingPickSecondLineHint" xml:space="preserve">
+    <value>同じビューで2本目の線をクリックします。</value>
+  </data>
+  <data name="DrawingPickChamferNeighbourHint" xml:space="preserve">
+    <value>面取りの隣の面の線をクリックします。</value>
+  </data>
+  <data name="DrawingPickChamferHint" xml:space="preserve">
+    <value>同じビューで面取りの線をクリックします。</value>
+  </data>
+  <data name="DrawingMeasureChamfer" xml:space="preserve">
+    <value>面取り</value>
+  </data>
+  <data name="DrawingMeasureArcLength" xml:space="preserve">
+    <value>弧長</value>
+  </data>
+  <data name="DrawingPickFirstLineHint" xml:space="preserve">
+    <value>寸法を付けるビューの線を図面上でクリックします。Esc で終了します。</value>
+  </data>
+  <data name="DrawingDetailRadiusHint" xml:space="preserve">
+    <value>詳細図の円上をクリックして半径を決めます。</value>
+  </data>
+  <data name="DrawingDetailCentreHint" xml:space="preserve">
+    <value>選択したビュー上で詳細図の中心をクリックします。</value>
+  </data>
+  <data name="DrawingCutViewPlaceHint" xml:space="preserve">
+    <value>見る側の、ビューを置く位置をクリックします。</value>
+  </data>
+  <data name="DrawingLineEndHint" xml:space="preserve">
+    <value>線のもう一方の端をクリックします（水平・垂直に近いと図面に揃えます）。</value>
+  </data>
+  <data name="DrawingLineStartHint" xml:space="preserve">
+    <value>選択したビュー上で切断線の始点をクリックします（端点と円の中心にスナップします）。</value>
+  </data>
+  <data name="DrawingPlaceViewHint" xml:space="preserve">
+    <value>図面上で置く位置をクリックします。Esc で取り消します。</value>
+  </data>
+  <data name="DrawingProjectedViewHint" xml:space="preserve">
+    <value>選択したビューの横をクリックすると、その側から見たビューを追加します。Esc で終了します。</value>
+  </data>
+  <data name="DrawingProjectedView" xml:space="preserve">
+    <value>投影ビュー</value>
+  </data>
+  <data name="DrawingStandardViewsHint" xml:space="preserve">
+    <value>図面の投影法に従って正面図と上面図・側面図を追加し、用紙に収まる標準尺度を選びます。</value>
+  </data>
+  <data name="DrawingStandardViews" xml:space="preserve">
+    <value>標準三面図</value>
+  </data>
+  <data name="DrawingViewBack" xml:space="preserve">
+    <value>背面</value>
+  </data>
+  <data name="DrawingViewBottom" xml:space="preserve">
+    <value>下面</value>
+  </data>
+  <data name="DrawingViewLeft" xml:space="preserve">
+    <value>左側</value>
+  </data>
   <data name="DrawingStandard" xml:space="preserve">
     <value>製図規格</value>
   </data>

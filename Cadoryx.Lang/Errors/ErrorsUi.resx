@@ -111,6 +111,15 @@
   <data name="Ui.DrawingAttachmentResolverUnavailable" xml:space="preserve">
     <value>Exact drawing attachment resolver unavailable.</value>
   </data>
+  <data name="Ui.DrawingBrokenOutParent" xml:space="preserve">
+    <value>A broken-out view looks along the selected view: select a front, top, side, back, pictorial, section or auxiliary view.</value>
+  </data>
+  <data name="Ui.DrawingSecondLineSameView" xml:space="preserve">
+    <value>Pick the second line in the same view.</value>
+  </data>
+  <data name="Ui.DrawingSelectParentView" xml:space="preserve">
+    <value>Select the view to work from first.</value>
+  </data>
   <data name="Ui.DxfFileTooLarge" xml:space="preserve">
     <value>The DXF file is too large.</value>
   </data>
@@ -276,9 +285,6 @@
   </data>
   <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
     <value>Select a view and exact attachment.</value>
-  </data>
-  <data name="Ui.SelectViewAndFirstDatum" xml:space="preserve">
-    <value>Select a view and first datum.</value>
   </data>
   <data name="Ui.SelectWorkPlane" xml:space="preserve">
     <value>Select a work plane.</value>

@@ -174,8 +174,8 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
     [Fact]
     public Task TheDrawingRowButtonsWaitForARow()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new TechnicalDrawingWindow(d),d);},async (window,_)=>
     {
-        string[] rows=["DeleteSheetButton","ReselectViewSourceButton","DeleteViewButton","ApplyDimensionButton","DeleteDimensionButton","MoveAnnotationButton",
-            "RenameAnnotationDatumButton","DeleteAnnotationButton","ApplyHoleTableButton","DeleteHoleTableButton","DeleteHoleRowButton"];
+        string[] rows=["DeleteSheetButton","ReselectViewSourceButton","DeleteViewButton","ReselectDimensionButton","DeleteDimensionButton","ContinueSetButton",
+            "ProjectedViewButton","AutoBalloonButton","DeleteAnnotationButton","DeleteHoleTableButton","DeleteHoleRowButton"];
         Assert.Empty(Find<ListBox>(window,"SheetList").Items);
         foreach(var name in rows)Assert.False(Find<Button>(window,name).IsEnabled,name+" is enabled without a row");
         await Press(Find<Button>(window,"AddSheetButton"));await Until(()=>Find<ListBox>(window,"SheetList").SelectedItem is not null);

@@ -15,6 +15,12 @@
   <data name="Db.ActiveConfigurationMissing" xml:space="preserve">
     <value>The active configuration is missing.</value>
   </data>
+  <data name="Db.AlignedViewNeedsParent" xml:space="preserve">
+    <value>Only a projected view of a box with a parent view lines up with it.</value>
+  </data>
+  <data name="Db.ArcLengthOneCircularEdge" xml:space="preserve">
+    <value>An arc length measures one circular edge.</value>
+  </data>
   <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
     <value>An analytic axis requires a cylinder, cone or circular edge.</value>
   </data>
@@ -137,6 +143,12 @@
   </data>
   <data name="Db.BallJointLimitsCannotKept" xml:space="preserve">
     <value>Ball joint '{0}' has limits, which cannot be kept from a new home position.</value>
+  </data>
+  <data name="Db.BalloonNumberFollowsPartsList" xml:space="preserve">
+    <value>A balloon takes its number from the parts list.</value>
+  </data>
+  <data name="Db.BalloonPartNotInPartsList" xml:space="preserve">
+    <value>The part is not in the sheet's parts list; draw it in a view first.</value>
   </data>
   <data name="Db.BaseOutlineEnclosesNoArea" xml:space="preserve">
     <value>The base outline encloses no area.</value>
@@ -1623,6 +1635,9 @@
   <data name="Db.InvalidParameterTargetIdentity" xml:space="preserve">
     <value>Invalid parameter target identity.</value>
   </data>
+  <data name="Db.InvalidPartsList" xml:space="preserve">
+    <value>Invalid parts list.</value>
+  </data>
   <data name="Db.InvalidProjectionAnchors" xml:space="preserve">
     <value>Invalid projection anchors.</value>
   </data>
@@ -2259,6 +2274,12 @@
   <data name="Db.ParametricCurveTakesParameter" xml:space="preserve">
     <value>Only a parametric curve takes a parameter.</value>
   </data>
+  <data name="Db.PartsListNeedsPosition" xml:space="preserve">
+    <value>A parts list needs its place on the sheet.</value>
+  </data>
+  <data name="Db.PartsListTooLong" xml:space="preserve">
+    <value>A parts list holds at most 512 parts.</value>
+  </data>
   <data name="Db.PartsTableFitPhysicalSheet" xml:space="preserve">
     <value>Parts table must fit on the physical sheet.</value>
   </data>
@@ -2636,6 +2657,12 @@
   </data>
   <data name="Db.SectionHatchingNeedsSectionView" xml:space="preserve">
     <value>Section hatching needs a section view or its detail view.</value>
+  </data>
+  <data name="Db.SectionLineNeedsFlatView" xml:space="preserve">
+    <value>Draw the cutting line on a flat view (front, top, side, section or auxiliary).</value>
+  </data>
+  <data name="Db.SectionLineTooShort" xml:space="preserve">
+    <value>The cutting line needs two different points.</value>
   </data>
   <data name="Db.SectionRotationBetween360360" xml:space="preserve">
     <value>The section rotation must be between −360° and 360°.</value>

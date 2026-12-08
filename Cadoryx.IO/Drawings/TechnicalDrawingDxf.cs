@@ -73,7 +73,8 @@ public static class TechnicalDrawingDxf
             {
                 // A dimension is its drawing in an anonymous block, as R12 has it, with its text spelled out: the sheet is on paper scale.
                 var lines=layout.Lines.Where(l=>l.Dimension==dimension.Id).ToArray();var labels=layout.Labels.Where(l=>l.Dimension==dimension.Id&&!string.IsNullOrWhiteSpace(l.Text)).ToArray();
-                if(lines.Length==0||labels.Length==0){foreach(var line in lines)Line(line);foreach(var label in labels)Text(label);continue;}
+                // 2026-12-09: R12 has no arc length among its dimension types, so an arc length is written as it is drawn, not as a linear one.
+                if(lines.Length==0||labels.Length==0||dimension.Kind==DrawingMeasureKind.ArcLength){foreach(var line in lines)Line(line);foreach(var label in labels)Text(label);continue;}
                 string block="*D"+(++dimensionNumber).ToString(CultureInfo.InvariantCulture);var entities=dxf;dxf=blocks;
                 G(0,"BLOCK");G(8,"VISIBLE");G(2,block);G(70,"1");N(10,0);N(20,0);N(30,0);G(3,block);
                 foreach(var line in lines)Line(line);foreach(var label in labels)Text(label);

@@ -50,11 +50,13 @@ public sealed partial class EditorWindowTests
             CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo("zh-CN");Cadoryx.Lang.Strings.Strings.Culture=CultureInfo.CurrentUICulture;
             try
             {
-                // Without a sheet, view and first datum the dimension is refused before any command runs.
-                Find<Button>(window,"AddDimensionButton").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await HiddenDesktop.Settle();
+                // 2026-12-09: a section is drawn on a view, so without a view chosen it is refused before any command runs.
+                await Press(Find<Button>(window,"AddSheetButton"));await Until(()=>document.Session.Snapshot.DrawingSheets.Count==1);await HiddenDesktop.Settle(100);
+                Find<ComboBox>(window,"KindChoice").SelectedIndex=(int)Cadoryx.Db.Drawings.DrawingViewKind.Section;await HiddenDesktop.Settle();
+                Find<Button>(window,"AddViewButton").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await HiddenDesktop.Settle();
                 await Until(()=>Find<TextBlock>(window,"Status").Text.Length>0);
-                Assert.Equal("请选择视图和第一个基准。",Find<TextBlock>(window,"Status").Text);
-                Assert.Empty(document.Session.Snapshot.DrawingSheets);
+                Assert.Equal("请先选择作为基础的视图。",Find<TextBlock>(window,"Status").Text);
+                Assert.Empty(document.Session.Snapshot.DrawingSheets.Values.Single().Views);
             }
             finally{CultureInfo.CurrentUICulture=previous;Cadoryx.Lang.Strings.Strings.Culture=strings;}
         });

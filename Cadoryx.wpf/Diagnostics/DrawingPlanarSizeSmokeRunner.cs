@@ -55,8 +55,8 @@ internal static class DrawingPlanarSizeSmokeRunner
             var slotBody=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Slot");
             main.OpenTechnicalDrawingCommand.Execute(null);await Idle();var drawing=Application.Current.Windows.OfType<TechnicalDrawingWindow>().Single();
             drawing.AddSheetButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>session.Snapshot.DrawingSheets.Count==1&&!drawing.IsCalculating);
-            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Front;drawing.ViewX.Text="140";drawing.ViewY.Text="80";drawing.ViewScale.Text="2";
-            drawing.AddViewButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().Views.Length==1&&!drawing.IsCalculating);
+            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Front;drawing.ViewScale.Text="2";
+            drawing.AddViewButton.RaiseEvent(new(ButtonBase.ClickEvent));await drawing.ClickPaperAsync(new(140,80));await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().Views.Length==1&&!drawing.IsCalculating);
             drawing.ViewList.SelectedIndex=0;drawing.InspectorTabs.SelectedIndex=3;
             async Task<(int First,int Second,string Fingerprint)> Pair(BodyId bodyId,Vector3d axis,bool inner)
             {
@@ -94,21 +94,21 @@ internal static class DrawingPlanarSizeSmokeRunner
             {
                 var p=map.Topology.First(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);var s=face.GetFaceSurfaceSnapshot();
                     return Math.Abs(face.EvaluateFace((s.FirstUParameter+s.LastUParameter)/2,(s.FirstVParameter+s.LastVParameter)/2).Normal.X)>1-1e-8;});
-                drawing.AnnotationType.SelectedIndex=0;drawing.ManufacturingDatumType.SelectedIndex=0;drawing.PickAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
+                drawing.AnnotationList.SelectedIndex=-1;drawing.AnnotationType.SelectedIndex=0;drawing.ManufacturingDatumType.SelectedIndex=0;drawing.PickAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
                 await document.ReceiveDrawingDatumPickAsync(doc0.EnumerateOccurrences().Single().Path,plate.Id,p.Selection.Index,map.Fingerprint);
             }
             drawing.AnnotationName.Text="C";drawing.AnnotationX.Text="85";drawing.AnnotationY.Text="25";drawing.AddAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
             await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().DatumSymbols.Length==3,drawing);
-            drawing.AnnotationType.SelectedIndex=1;drawing.ControlFrameOptions.IsExpanded=true;drawing.ToleranceTarget.SelectedIndex=2;
+            drawing.AnnotationList.SelectedIndex=-1;drawing.AnnotationType.SelectedIndex=1;drawing.ControlFrameOptions.IsExpanded=true;drawing.ToleranceTarget.SelectedIndex=2;
             await PickPair(plate.Id,false);drawing.Characteristic.SelectedIndex=(int)DrawingGeometricCharacteristic.Position;
             drawing.DiameterZone.IsChecked=false;drawing.MaterialCondition.SelectedIndex=1;drawing.AnnotationTolerance.Text="0.025";drawing.OrderedDatums.Text="B(M),C";
             drawing.AnnotationX.Text="25";drawing.AnnotationY.Text="55";drawing.AddAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
             await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Length==1,drawing);
             var author=session.Snapshot.DrawingSheets.Values.Single();var before=session.Snapshot;
-            drawing.DiameterZone.IsChecked=true;drawing.AnnotationList.SelectedIndex=3;drawing.DiameterZone.IsChecked=true;
-            drawing.ApplyAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>!drawing.IsCalculating&&!string.IsNullOrWhiteSpace(drawing.Status.Text),drawing);
+            drawing.AnnotationList.SelectedIndex=3;drawing.DiameterZone.IsChecked=true;
+            await Wait(()=>!drawing.IsCalculating&&!string.IsNullOrWhiteSpace(drawing.Status.Text),drawing);
             if(!ReferenceEquals(before,session.Snapshot))throw new InvalidOperationException("A median plane accepted a diameter zone.");
-            drawing.DiameterZone.IsChecked=false;
+            drawing.DiameterZone.IsChecked=false;await Wait(()=>!drawing.IsCalculating,drawing);
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(4,4,6,RigidTransform3d.Translate(18,10,-1)),"Corner cutter",part));
             var cutter=session.Snapshot.Bodies.Values.Single(b=>b.Name=="Corner cutter");
             await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[plate.Id,cutter.Id]));
@@ -136,8 +136,10 @@ internal static class DrawingPlanarSizeSmokeRunner
                 drawing=new(document){Owner=window};drawing.Show();await Idle();drawing.SheetList.SelectedIndex=0;drawing.ViewList.SelectedIndex=0;
                 var standard=language switch{"zh-CN"=>DrawingStandard.GB,"ja-JP"=>DrawingStandard.ASME,_=>DrawingStandard.ISO};
                 var captions=language switch{"zh-CN"=>DrawingCaptionLanguage.Chinese,"ja-JP"=>DrawingCaptionLanguage.Japanese,_=>DrawingCaptionLanguage.English};
-                drawing.StandardChoice.SelectedItem=standard;drawing.CaptionLanguageChoice.SelectedIndex=(int)captions;drawing.ProjectionChoice.SelectedIndex=standard==DrawingStandard.ASME?1:0;
-                drawing.ApplySheetButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().Standard==standard&&session.Snapshot.DrawingSheets.Values.Single().Template?.Language==captions,drawing);
+                // 2026-12-09: each choice takes effect as it is made.
+                drawing.StandardChoice.SelectedItem=standard;await Wait(()=>!drawing.IsCalculating,drawing);
+                drawing.CaptionLanguageChoice.SelectedIndex=(int)captions;await Wait(()=>!drawing.IsCalculating,drawing);
+                drawing.ProjectionChoice.SelectedIndex=standard==DrawingStandard.ASME?1:0;await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().Standard==standard&&session.Snapshot.DrawingSheets.Values.Single().Template?.Language==captions,drawing);
                 drawing.InspectorTabs.SelectedIndex=3;drawing.AnnotationList.SelectedIndex=1;drawing.AnnotationInspectorScroll.ScrollToTop();await Capture(drawing,"median-"+language);
                 if(drawing.ManufacturingDatumType.SelectedIndex!=2||drawing.PlanarSizeKind.SelectedIndex!=1||drawing.PickOppositeAnnotationButton.Content?.ToString()!=Strings.DrawingPickOppositeSizeFace)
                     throw new InvalidOperationException("Two-face median datum controls are missing or not localized.");
@@ -149,9 +151,10 @@ internal static class DrawingPlanarSizeSmokeRunner
                 string pdf=Path.Combine(output,"planar-"+language+".pdf");TechnicalDrawingPdf.Write(session.Snapshot,pdf);languages.Add(new{language,standard=standard.ToString(),pdf});drawing.Close();
             }
             drawing=new(document){Owner=window};drawing.Show();await Idle();drawing.SheetList.SelectedIndex=0;drawing.ViewList.SelectedIndex=0;drawing.InspectorTabs.SelectedIndex=3;drawing.AnnotationList.SelectedIndex=1;
-            await PickPair(slotBody.Id,true,true);drawing.ApplyAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
+            // 2026-12-09: the picked faces re-attach the selected datum at once; Enter in a field of the frame stores it again.
+            await PickPair(slotBody.Id,true,true);
             await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Single().StaleReason is not null,drawing);
-            drawing.AnnotationList.SelectedIndex=3;drawing.ApplyAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
+            drawing.AnnotationList.SelectedIndex=3;await drawing.CommitAsync(drawing.OrderedDatums);
             await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Single().StaleReason is null,drawing);
             drawing.Close();await session.SaveAsync(storage,Path.Combine(output,"reselected.cadoryx"));
             bindings.Flush();if(new FileInfo(Path.Combine(output,"bindings.log")).Length!=0)throw new InvalidOperationException("Binding errors.");
