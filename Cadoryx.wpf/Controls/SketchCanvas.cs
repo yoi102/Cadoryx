@@ -42,6 +42,8 @@ public sealed class SketchCanvas:FrameworkElement
     private bool initialized;
     private CadSketch? mixedCacheSketch;
     private HashSet<SketchEntityId> mixedCacheIds=[];
+    // The values typed while drawing (2026-12-08); null until the first character, dropped at every click and cancel.
+    private SketchTypedInput? typed;
     public SketchCanvas()
     {
         Focusable=true;ClipToBounds=true;
@@ -55,6 +57,88 @@ public sealed class SketchCanvas:FrameworkElement
     }
     private void Detach(){if(editor is not null){editor.DrawingChanged-=OnChanged;editor.PropertyChanged-=OnPropertyChanged;}editor=null;mixedCacheSketch=null;mixedCacheIds.Clear();CancelGesture();}
     private void OnChanged(object? sender,EventArgs e)=>InvalidateVisual();
+
+    /// <summary>The clicks of the gesture in progress that takes typed values (a line, circle or rectangle after its first click, a shape tool's clicks); null when none is.</summary>
+    private IReadOnlyList<Point2d>? GestureClicks()
+    {
+        if(editor is null)return null;
+        if(editor.Tool is "Line" or "Circle" or "Rectangle")return pending is {} first?[first]:null;
+        return shapeClicks.Count>0&&SketchEditorViewModel.ClicksFor(editor.Tool)>0?shapeClicks.Select(c=>c.Position).ToArray():null;
+    }
+    /// <summary>The typed input of the gesture in progress, made on demand; null while the gesture takes no typed values.</summary>
+    private SketchTypedInput? TypedInput(bool create)
+    {
+        if(editor is null||GestureClicks() is not {} clicks)return null;
+        if(typed is {} current&&current.Tool==editor.Tool&&SketchTypedInput.FieldsFor(editor.Tool,clicks.Count).SequenceEqual(current.Fields))return current;
+        return typed=create?SketchTypedInput.For(editor.Tool,clicks.Count):null;
+    }
+    /// <summary>Where the gesture's next point is: as typed, or the pointer snapped.</summary>
+    private (Point2d Position,SketchEntityId? Id) GesturePoint()=>
+        typed is {IsTyped:true} input&&GestureClicks() is {} clicks&&TypedInput(false) is not null?(input.Target(clicks,ToWorld(pointer)),null):SnapPoint(pointer);
+
+    /// <summary>Characters typed on the canvas while a gesture is in progress go to its value being typed.</summary>
+    internal bool TypeText(string text)
+    {
+        if(TypedInput(true) is not {} input||!input.Type(text))return false;
+        InvalidateVisual();return true;
+    }
+    /// <summary>Backspace, Tab, Esc and Enter of the typed values; false when there is nothing typed for the key to act on.</summary>
+    internal bool TypedKey(Key key)
+    {
+        if(TypedInput(key==Key.Tab) is not {} input)return false;
+        bool handled=key switch
+        {
+            Key.Back=>input.Backspace(),Key.Tab=>input.Next(),Key.Escape=>input.Clear(),
+            Key.Enter=>input.IsTyped&&ConfirmTyped(),
+            _=>false
+        };
+        if(handled)InvalidateVisual();
+        return handled;
+    }
+    /// <summary>Places the gesture's next point as typed (Enter, or a click while something is typed).</summary>
+    private bool ConfirmTyped()
+    {
+        if(editor is null||typed is not {IsTyped:true} input||GestureClicks() is not {} clicks)return false;
+        if(input.Error is {} error){editor.Status=error;return true;}
+        var target=input.Target(clicks,ToWorld(pointer));typed=null;
+        switch(editor.Tool)
+        {
+            case "Line":
+            {
+                // A typed angle that is not a whole number of quarter turns stays as typed instead of snapping to an axis.
+                bool infer=input.ValueOf(1) is not {} angle||Math.Abs(angle/90-Math.Round(angle/90))<1e-9;
+                var end=editor.DrawLine(pending!.Value,target,pendingId,null,input.ValueOf(0),infer);
+                if(end is {} next){pending=editor.Sketch.Points.Single(p=>p.Id==next).Position;pendingId=next;}
+                else{pending=null;pendingId=null;}
+                break;
+            }
+            case "Rectangle":
+            {
+                var start=pending!.Value;editor.Mutate(d=>d.AddRectangle(start,target,editor.Construction));pending=null;pendingId=null;break;
+            }
+            case "Circle":
+            {
+                var center=pending!.Value;var centerId=pendingId;
+                editor.Mutate(d=>d.AddCircle(center,double.Hypot(target.X-center.X,target.Y-center.Y),centerId,editor.Construction));pending=null;pendingId=null;break;
+            }
+            default:
+            {
+                shapeClicks.Add((target,null));
+                if(shapeClicks.Count>=SketchEditorViewModel.ClicksFor(editor.Tool))
+                {
+                    var all=shapeClicks.ToArray();shapeClicks.Clear();
+                    editor.ApplyShape(all.Select(c=>c.Position).ToArray(),all.Select(c=>c.Id).ToArray());
+                }
+                break;
+            }
+        }
+        InvalidateVisual();return true;
+    }
+    protected override void OnTextInput(TextCompositionEventArgs e)
+    {
+        base.OnTextInput(e);
+        if(!e.Handled&&TypeText(e.Text))e.Handled=true;
+    }
     private void OnPropertyChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName is nameof(SketchEditorViewModel.Tool) or nameof(SketchEditorViewModel.SplineControlCount))CancelGesture();
@@ -183,7 +267,7 @@ public sealed class SketchCanvas:FrameworkElement
         }
         if(pending is {} firstWorld)
         {
-            var first=ToScreen(firstWorld);var pen=new Pen(Brushes.White,1){DashStyle=DashStyles.Dash};var end=ToScreen(SnapPoint(pointer).Position);
+            var first=ToScreen(firstWorld);var pen=new Pen(Brushes.White,1){DashStyle=DashStyles.Dash};var end=ToScreen(GesturePoint().Position);
             if(editor.Tool=="Circle"){double radius=(end-first).Length;dc.DrawEllipse(null,pen,first,radius,radius);}
             else if(editor.Tool=="ArcSegment"&&arcMiddle is {} middleWorld)
             {
@@ -203,8 +287,8 @@ public sealed class SketchCanvas:FrameworkElement
             else if(editor.Tool=="Line")
             {
                 // Show the horizontal / vertical the line will snap to, as the sketcher will add that relation.
-                var snapped=SnapPoint(pointer);
-                var (target,relation)=SketchEditorViewModel.InferLine(firstWorld,snapped.Position,snapped.Id is not null);
+                var snapped=GesturePoint();bool infer=typed is not {IsTyped:true} input||input.ValueOf(1) is not {} angle||Math.Abs(angle/90-Math.Round(angle/90))<1e-9;
+                var (target,relation)=infer?SketchEditorViewModel.InferLine(firstWorld,snapped.Position,snapped.Id is not null):(snapped.Position,null);
                 var at=ToScreen(target);dc.DrawLine(pen,first,at);
                 if(relation is not null)Text(dc,relation=="Horizontal"?"—":"|",at+new Vector(10,-18),Brushes.LightGreen);
             }
@@ -214,10 +298,23 @@ public sealed class SketchCanvas:FrameworkElement
         {
             // Shape tools in progress: the clicks so far joined to the pointer.
             var pen=new Pen(Brushes.White,1){DashStyle=DashStyles.Dash};
-            var trail=shapeClicks.Select(c=>ToScreen(c.Position)).Append(ToScreen(SnapPoint(pointer).Position)).ToArray();
+            var trail=shapeClicks.Select(c=>ToScreen(c.Position)).Append(ToScreen(GesturePoint().Position)).ToArray();
             for(int i=1;i<trail.Length;i++)dc.DrawLine(pen,trail[i-1],trail[i]);
             if(editor.Tool is "CenterArc" or "Polygon")
             {double radius=(trail[1]-trail[0]).Length;dc.DrawEllipse(null,new Pen(Brushes.Gray,1){DashStyle=DashStyles.Dot},trail[0],radius,radius);}
+            // 2026-12-08: the circle through three points, the ellipse and the moved, turned or scaled selection show before the last click.
+            var clicked=shapeClicks.Select(c=>c.Position).Append(GesturePoint().Position).ToArray();
+            try
+            {
+                if(editor.Tool=="ThreePointCircle"&&clicked.Length==3)
+                {
+                    var (center,radius)=SketchShapes.CircleThrough(clicked[0],clicked[1],clicked[2]);
+                    dc.DrawEllipse(null,pen,ToScreen(center),radius*scale,radius*scale);
+                }
+                else if(editor.Tool=="Ellipse"&&clicked.Length==3)DrawEllipse(dc,SketchShapes.CenterEllipse(clicked[0],clicked[1],clicked[2]),pen);
+            }
+            catch(CadValidationException){}
+            if(SketchEditorViewModel.TransformFor(editor.Tool,clicked) is {} map)DrawTransformed(dc,s,points,map,pen);
         }
         if(editor.Tool=="SplineRegion"&&splinePoints.Count>0)
         {
@@ -229,6 +326,14 @@ public sealed class SketchCanvas:FrameworkElement
                 catch(CadValidationException){for(int i=1;i<proposed.Length;i++)dc.DrawLine(pen,ToScreen(proposed[i-1]),ToScreen(proposed[i]));}
             }
             else for(int i=1;i<proposed.Length;i++)dc.DrawLine(pen,ToScreen(proposed[i-1]),ToScreen(proposed[i]));
+        }
+        // The values of the gesture in progress beside the pointer (2026-12-08): the typed ones as typed, the others as the pointer gives
+        // them; with nothing typed yet, how to type them.
+        if(GestureClicks() is {} gesture&&(TypedInput(false)??SketchTypedInput.For(editor.Tool,gesture.Count)) is {} values)
+        {
+            var at=pointer+new Vector(18,16);
+            Text(dc,values.Describe(gesture,ToWorld(pointer)),at,values.Error is null?Brushes.Gold:Brushes.OrangeRed);
+            if(!values.IsTyped)Text(dc,Cadoryx.Lang.Strings.Strings.SketchTypedHint,at+new Vector(0,16),Brushes.Gray);
         }
         var world=ToWorld(pointer);Text(dc,$"X {world.X:F3}   Y {world.Y:F3} mm",new(12,Math.Max(0,ActualHeight-26)),Brushes.LightGray);
     }
@@ -262,6 +367,32 @@ public sealed class SketchCanvas:FrameworkElement
             for(int i=1;i<=64;i++)context.LineTo(ToScreen(SketchSplineGeometry.At(controls,i/64d,knots)),true,false);
         }
         geometry.Freeze();dc.DrawGeometry(null,pen,geometry);
+    }
+    private void DrawEllipse(DrawingContext dc,SketchEllipseGeometry ellipse,Pen pen)
+    {
+        var geometry=new StreamGeometry();
+        using(var context=geometry.Open())
+        {
+            context.BeginFigure(ToScreen(ellipse.At(0)),false,false);
+            for(int i=1;i<=96;i++)context.LineTo(ToScreen(ellipse.At(i/96d)),true,false);
+        }
+        geometry.Freeze();dc.DrawGeometry(null,pen,geometry);
+    }
+    /// <summary>Where the selected geometry would go: its lines, circles, arcs, Beziers, splines, ellipses and points carried by <paramref name="map"/>.</summary>
+    private void DrawTransformed(DrawingContext dc,CadSketch s,IReadOnlyDictionary<SketchEntityId,Point2d> points,SketchSimilarity map,Pen pen)
+    {
+        if(editor is null)return;var selected=editor.SelectedEntities.ToHashSet();
+        Point2d P(SketchEntityId id)=>map.Apply(points[id]);
+        foreach(var l in s.Lines.Where(l=>selected.Contains(l.Id)))dc.DrawLine(pen,ToScreen(P(l.Start)),ToScreen(P(l.End)));
+        foreach(var c in s.Circles.Where(c=>selected.Contains(c.Id))){double r=c.Radius*map.Factor*scale;dc.DrawEllipse(null,pen,ToScreen(P(c.Center)),r,r);}
+        foreach(var a in s.Arcs.Where(a=>selected.Contains(a.Id)))
+            try{DrawArc(dc,SketchArcGeometry.Through(P(a.Start),P(a.Middle),P(a.End)),pen);}catch(CadValidationException){}
+        foreach(var b in s.Beziers.Where(b=>selected.Contains(b.Id)))DrawBezier(dc,P(b.Start),P(b.Control),P(b.End),pen);
+        foreach(var b in s.Splines.Where(b=>selected.Contains(b.Id)&&b.Controls.Length>=4))
+            try{DrawSpline(dc,b.Controls.Select(P).ToImmutableArray(),pen,b.Knots);}catch(CadValidationException){}
+        foreach(var e in s.Ellipses.Where(e=>selected.Contains(e.Id)))
+            DrawEllipse(dc,e.Geometry with{Center=map.Apply(e.Geometry.Center),Cosine=map.ApplyVector(e.Geometry.Cosine),Sine=map.ApplyVector(e.Geometry.Sine)},pen);
+        foreach(var p in s.Points.Where(p=>selected.Contains(p.Id)))dc.DrawEllipse(null,pen,ToScreen(P(p.Id)),3.5,3.5);
     }
     private (Point2d Position,SketchEntityId? Id) SnapPoint(Point screen)
     {
@@ -340,6 +471,9 @@ public sealed class SketchCanvas:FrameworkElement
         Focus();pointer=position;
         if(button==MouseButton.Middle){panning=true;panStart=pointer;CaptureMouse();return;}
         if(button!=MouseButton.Left||editor is not {CanEdit:true})return;
+        // With values typed, the click places the point as typed (the pointer gives only what is not typed).
+        if(typed is {IsTyped:true}&&TypedInput(false) is not null&&ConfirmTyped())return;
+        typed=null;
         if(editor.Tool is "Fillet" or "Chamfer")
         {
             CancelGesture();editor.Select(HitLine(pointer),true);InvalidateVisual();return;
@@ -383,7 +517,10 @@ public sealed class SketchCanvas:FrameworkElement
         if(editor.Tool=="Split"){CancelGesture();editor.SplitAt(HitLine(pointer),ToWorld(pointer));InvalidateVisual();return;}
         if(SketchEditorViewModel.ClicksFor(editor.Tool) is >0 and var needed)
         {
-            // Shape tools collect their clicks (each snapped), then build the shape on the last one.
+            // Shape tools collect their clicks (each snapped), then build the shape on the last one. Move, rotate and scale need
+            // something selected first: their first click says so instead of starting.
+            if(shapeClicks.Count==0&&SketchEditorViewModel.IsTransformTool(editor.Tool)&&editor.SelectedEntities.Count==0)
+            {editor.Status=CadMessageText.Of(CadMessage.Failure("Commands.SelectSketchGeometryToTransform","Select the sketch geometry to move, rotate or scale first."));return;}
             var snapped=SnapPoint(pointer);shapeClicks.Add(snapped);
             if(shapeClicks.Count>=needed)
             {
@@ -542,7 +679,7 @@ public sealed class SketchCanvas:FrameworkElement
     private void EndDragSolve(){dragSolve?.Cancel();dragSolve=null;dragSolution=null;dragQueued=false;}
     public bool CancelGesture()
     {
-        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;
+        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;typed=null;
         if(IsMouseCaptured)ReleaseMouseCapture();InvalidateVisual();return active;
     }
 }

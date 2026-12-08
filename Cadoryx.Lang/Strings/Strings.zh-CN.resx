@@ -2334,9 +2334,6 @@
   <data name="PlaneOffset" xml:space="preserve">
     <value>偏移 (mm)</value>
   </data>
-  <data name="InvalidNumberFormat" xml:space="preserve">
-    <value>“{0}”不是数字。</value>
-  </data>
   <data name="CenterOfMass" xml:space="preserve">
     <value>重心（零件坐标）</value>
   </data>
@@ -5796,4 +5793,34 @@
   <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>球面</value></data>
   <data name="AssemblyDatumConeFace" xml:space="preserve"><value>圆锥面</value></data>
   <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>圆环面</value></data>
+  <data name="RibbonMoveCopyBody" xml:space="preserve"><value>移动/复制</value></data>
+  <data name="RibbonScaleBody" xml:space="preserve"><value>缩放</value></data>
+  <data name="RibbonSplitBody" xml:space="preserve"><value>分割</value></data>
+  <data name="RibbonThicken" xml:space="preserve"><value>加厚</value></data>
+  <data name="BodyEditNeedsOneBody" xml:space="preserve"><value>请先选中一个实体，再选择实体编辑。</value></data>
+  <data name="SketchToolThreePointCircle" xml:space="preserve"><value>三点圆</value></data>
+  <data name="SketchToolEllipse" xml:space="preserve"><value>椭圆</value></data>
+  <data name="SketchToolMoveEntities" xml:space="preserve"><value>移动/复制</value></data>
+  <data name="SketchToolRotateEntities" xml:space="preserve"><value>旋转</value></data>
+  <data name="SketchToolScaleEntities" xml:space="preserve"><value>缩放</value></data>
+  <data name="SketchThreePointCircleHint" xml:space="preserve"><value>依次点击圆经过的三个点。点在已有的点上时，该点会保持在圆上。</value></data>
+  <data name="SketchEllipseToolHint" xml:space="preserve"><value>依次点击中心、一条轴的端点，再点击另一条轴到达的位置。</value></data>
+  <data name="SketchMoveEntitiesHint" xml:space="preserve"><value>先选中图元，再点击基点和目标位置。勾选“保留原图元”则为复制。</value></data>
+  <data name="SketchRotateEntitiesHint" xml:space="preserve"><value>先选中图元，再依次点击旋转中心、起始方向上的一点和终止方向上的一点。</value></data>
+  <data name="SketchScaleEntitiesHint" xml:space="preserve"><value>先选中图元，再依次点击基点、参考点，以及参考点缩放后的位置。</value></data>
+  <data name="SketchKeepOriginal" xml:space="preserve"><value>保留原图元</value></data>
+  <data name="SketchTransformDroppedRelationsFormat" xml:space="preserve"><value>所选图元的 {0} 个关系未保留。</value></data>
+  <data name="NumberExpressionInvalidFormat" xml:space="preserve"><value>“{0}”不是数值，也不是由数值、单位和参数组成的算式。</value></data>
+  <data name="NumberExpressionNotPlainFormat" xml:space="preserve"><value>“{0}”在这里必须是不带单位的数。</value></data>
+  <data name="NumberExpressionNotLengthFormat" xml:space="preserve"><value>“{0}”不是长度。</value></data>
+  <data name="NumberExpressionNotAngleFormat" xml:space="preserve"><value>“{0}”不是角度。</value></data>
+  <data name="NumberExpressionNoUnitFormat" xml:space="preserve"><value>“{0}”得到的是面积或其他数值框不接受的单位。</value></data>
+  <data name="SketchTypedLength" xml:space="preserve"><value>长度</value></data>
+  <data name="SketchTypedAngle" xml:space="preserve"><value>角度</value></data>
+  <data name="SketchTypedRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="SketchTypedWidth" xml:space="preserve"><value>宽度</value></data>
+  <data name="SketchTypedHeight" xml:space="preserve"><value>高度</value></data>
+  <data name="SketchTypedDistance" xml:space="preserve"><value>距离</value></data>
+  <data name="SketchTypedFactor" xml:space="preserve"><value>比例</value></data>
+  <data name="SketchTypedHint" xml:space="preserve"><value>可直接输入数值（也可用算式、单位和参数），Tab 切换下一项，回车确定</value></data>
 </root>

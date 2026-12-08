@@ -128,8 +128,15 @@ internal static class BodyEditDialog
         window.SetResourceReference(Control.BackgroundProperty,"MaterialDesign.Brush.Background");
         window.SetResourceReference(Control.ForegroundProperty,"MaterialDesign.Brush.Foreground");
         BodyEditRequest? result=null;
-        double N(string key)=>double.TryParse(inputs[key].Text,NumberStyles.Float,CultureInfo.CurrentCulture,out var v)&&double.IsFinite(v)?v:
-            double.TryParse(inputs[key].Text,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&double.IsFinite(v)?v:throw new FormatException(inputs[key].Text);
+        // A plain number as before, or a formula with units and parameters as in every number box.
+        double N(string key)
+        {
+            string text=inputs[key].Text;
+            if(double.TryParse(text,NumberStyles.Float,CultureInfo.CurrentCulture,out var v)&&double.IsFinite(v))return v;
+            if(double.TryParse(text,NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&double.IsFinite(v))return v;
+            var quantity=key switch{"angle"=>Cadoryx.ViewModels.NumberQuantity.Angle,"factor" or "count"=>Cadoryx.ViewModels.NumberQuantity.Plain,_=>Cadoryx.ViewModels.NumberQuantity.Length};
+            return Cadoryx.ViewModels.NumberExpression.TryEvaluate(text,quantity,out v,out string why)?v:throw new FormatException(why);
+        }
         SketchId Sketch()=>(sketch?.SelectedItem as BodyEditSketch)?.Id??throw new InvalidOperationException(T("ChoosePathSketch","Draw the curve in a sketch of this part, then choose it."));
         ok.Click+=(_,_)=>
         {
@@ -149,7 +156,7 @@ internal static class BodyEditDialog
                 if(Invalid(result) is {} message){result=null;error.Text=message;return;}
                 window.DialogResult=true;
             }
-            catch(FormatException ex){error.Text=string.Format(T("InvalidNumberFormat","\"{0}\" is not a number."),ex.Message);}
+            catch(FormatException ex){error.Text=ex.Message;}
             catch(InvalidOperationException ex){error.Text=Cadoryx.ViewModels.CadMessageText.Of(ex);}
         };
         window.Loaded+=(_,_)=>{if(inputs.Values.FirstOrDefault() is {} first){first.Focus();first.SelectAll();}};
@@ -184,5 +191,37 @@ internal static class BodyEditDialog
         if(Math.Abs(normal.Y)>0.99)return (1,plane.Translation.Y);
         if(Math.Abs(normal.X)>0.99)return (2,plane.Translation.X);
         return (0,plane.Translation.Z);
+    }
+}
+
+/// <summary>
+/// The body edits of one body: asks for the numbers in <see cref="BodyEditDialog"/> and makes the feature as one undo step. The
+/// ribbon's Body group and the 3D view's menu "Edit body" both come here through <see cref="Cadoryx.ViewModels.MainWindowViewModel.BodyEditCommand"/>.
+/// </summary>
+public sealed class BodyEditHost:Cadoryx.ViewModels.IBodyEditHost
+{
+    internal static IReadOnlyList<BodyEditSketch> PartSketches(DocumentSnapshot snapshot,DefinitionId part)=>
+        snapshot.Sketches.Values.Where(s=>s.PartId==part).Select(s=>new BodyEditSketch(s.Id,s.Name)).ToArray();
+
+    public async Task EditAsync(Cadoryx.ViewModels.CadDocumentViewModel document,BodyId body,string kind)
+    {
+        if(Application.Current?.MainWindow is not {} owner)return;
+        var snapshot=document.Session.Snapshot;if(!snapshot.Bodies.TryGetValue(body,out var selected))return;
+        var request=BodyEditDialog.Show(owner,kind,sketches:PartSketches(snapshot,selected.PartId));
+        if(request is null||document.IsReadOnly||document.IsClosingRequested)return;
+        try
+        {
+            await document.Session.ExecuteAsync(request switch
+            {
+                MoveBodyRequest move=>Cadoryx.Commands.Features.BodyEditCommands.Move(body,move.Delta,move.Copy),
+                ScaleBodyRequest scale=>Cadoryx.Commands.Features.BodyEditCommands.Scale(body,scale.Factor,scale.Center),
+                SplitBodyRequest split=>Cadoryx.Commands.Features.BodyEditCommands.Split(body,split.Plane),
+                ThickenBodyRequest thicken=>Cadoryx.Commands.Features.BodyEditCommands.Thicken(body,thicken.Thickness),
+                CurvePatternBodyRequest pattern=>Cadoryx.Commands.Features.BodyEditCommands.CurvePattern(body,pattern.Sketch,pattern.Count,pattern.AlignToCurve,pattern.Fuse),
+                RibBodyRequest rib=>Cadoryx.Commands.Features.BodyEditCommands.Rib(body,rib.Sketch,rib.Thickness,rib.Flip),
+                _=>throw new InvalidOperationException()
+            });
+        }
+        catch(Exception ex){document.Report(ex);}
     }
 }

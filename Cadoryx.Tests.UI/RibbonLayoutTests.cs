@@ -157,6 +157,25 @@ public sealed class RibbonLayoutTests
         Assert.Equal("{I18N {x:Static r:LangKeys."+tip+"}}",(string?)button.Attribute("ToolTip"));
     }
 
+    /// <summary>
+    /// The edits of one body that were only in the 3D view's menu "Edit body ▸" (2026-12-08) are a group of the advanced modeling tab, in
+    /// the menu's order, through the same command as the menu; the menu's rows still offer them.
+    /// </summary>
+    [Fact]
+    public void TheBodyEditsAreOnTheAdvancedTabAsInTheMenu()
+    {
+        var buttons=Ribbon().Descendants().Where(c=>IsControl(c)&&(string?)c.Attribute("Command")=="{Binding BodyEditCommand}").ToList();
+        Assert.Equal(new[]{"Move","Scale","Split","Thicken","CurvePattern","Rib"},buttons.Select(b=>(string?)b.Attribute("CommandParameter")));
+        Assert.All(buttons,b=>Assert.Equal("AdvancedTab",(string?)b.Ancestors(Presentation+"TabItem").Single().Attribute(Xaml+"Name")));
+        Assert.Single(buttons.Select(b=>b.Ancestors(Presentation+"HeaderedContentControl").First()).Distinct());
+        var menu=XDocument.Load(Path.Combine(Path.GetDirectoryName(Source())!,"..","Cadoryx.wpf","Views","ViewportPane.xaml"));
+        Assert.Equal(new[]{"BodyEdit:Move","BodyEdit:Scale","BodyEdit:Split","BodyEdit:Thicken","BodyEdit:CurvePattern","BodyEdit:Rib"},
+            menu.Descendants(Presentation+"MenuItem").Where(m=>(string?)m.Attribute("Click")=="OnBodyEditClicked").Select(m=>(string?)m.Attribute("Tag")));
+        // Space or Enter in the view runs it again, as the other ribbon commands that start an editor.
+        Assert.Contains("\"BodyEditCommand\"",File.ReadAllText(Path.Combine(Path.GetDirectoryName(Source())!,"..","Cadoryx.wpf","Views","MainRibbonView.xaml.cs")));
+    }
+    private static string Source([CallerFilePath] string source="")=>source;
+
     /// <summary>The standard views are named alike in each language (2026-12-01: "前视" and "后视" beside a bare "顶" and "右").</summary>
     [Theory][InlineData("zh-CN","视")][InlineData("ja-JP","面")]
     public void TheStandardViewsAreNamedAlike(string culture,string ending)

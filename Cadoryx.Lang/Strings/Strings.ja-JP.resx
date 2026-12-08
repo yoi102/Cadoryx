@@ -2334,9 +2334,6 @@
   <data name="PlaneOffset" xml:space="preserve">
     <value>オフセット (mm)</value>
   </data>
-  <data name="InvalidNumberFormat" xml:space="preserve">
-    <value>「{0}」は数値ではありません。</value>
-  </data>
   <data name="CenterOfMass" xml:space="preserve">
     <value>重心（部品座標）</value>
   </data>
@@ -5796,4 +5793,34 @@
   <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>球面</value></data>
   <data name="AssemblyDatumConeFace" xml:space="preserve"><value>円錐面</value></data>
   <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>トーラス面</value></data>
+  <data name="RibbonMoveCopyBody" xml:space="preserve"><value>移動/コピー</value></data>
+  <data name="RibbonScaleBody" xml:space="preserve"><value>尺度変更</value></data>
+  <data name="RibbonSplitBody" xml:space="preserve"><value>分割</value></data>
+  <data name="RibbonThicken" xml:space="preserve"><value>厚み付け</value></data>
+  <data name="BodyEditNeedsOneBody" xml:space="preserve"><value>先にボディを 1 つ選択してから、ボディ編集を選んでください。</value></data>
+  <data name="SketchToolThreePointCircle" xml:space="preserve"><value>3 点円</value></data>
+  <data name="SketchToolEllipse" xml:space="preserve"><value>楕円</value></data>
+  <data name="SketchToolMoveEntities" xml:space="preserve"><value>移動/コピー</value></data>
+  <data name="SketchToolRotateEntities" xml:space="preserve"><value>回転</value></data>
+  <data name="SketchToolScaleEntities" xml:space="preserve"><value>尺度変更</value></data>
+  <data name="SketchThreePointCircleHint" xml:space="preserve"><value>円が通る 3 点を順にクリックします。既存の点をクリックすると、その点は円上に保たれます。</value></data>
+  <data name="SketchEllipseToolHint" xml:space="preserve"><value>中心、一方の軸の端点、もう一方の軸が届く位置の順にクリックします。</value></data>
+  <data name="SketchMoveEntitiesHint" xml:space="preserve"><value>図形を選択してから、基点と移動先をクリックします。「元を残す」をオンにするとコピーになります。</value></data>
+  <data name="SketchRotateEntitiesHint" xml:space="preserve"><value>図形を選択してから、中心、開始方向の点、終了方向の点の順にクリックします。</value></data>
+  <data name="SketchScaleEntitiesHint" xml:space="preserve"><value>図形を選択してから、基点、参照点、参照点の移動先の順にクリックします。</value></data>
+  <data name="SketchKeepOriginal" xml:space="preserve"><value>元を残す</value></data>
+  <data name="SketchTransformDroppedRelationsFormat" xml:space="preserve"><value>選択した図形の拘束 {0} 個は保持されませんでした。</value></data>
+  <data name="NumberExpressionInvalidFormat" xml:space="preserve"><value>「{0}」は数値でも、数値・単位・パラメーターの式でもありません。</value></data>
+  <data name="NumberExpressionNotPlainFormat" xml:space="preserve"><value>「{0}」はここでは単位のない数にしてください。</value></data>
+  <data name="NumberExpressionNotLengthFormat" xml:space="preserve"><value>「{0}」は長さではありません。</value></data>
+  <data name="NumberExpressionNotAngleFormat" xml:space="preserve"><value>「{0}」は角度ではありません。</value></data>
+  <data name="NumberExpressionNoUnitFormat" xml:space="preserve"><value>「{0}」は面積など、値の欄が受け付けない単位になります。</value></data>
+  <data name="SketchTypedLength" xml:space="preserve"><value>長さ</value></data>
+  <data name="SketchTypedAngle" xml:space="preserve"><value>角度</value></data>
+  <data name="SketchTypedRadius" xml:space="preserve"><value>半径</value></data>
+  <data name="SketchTypedWidth" xml:space="preserve"><value>幅</value></data>
+  <data name="SketchTypedHeight" xml:space="preserve"><value>高さ</value></data>
+  <data name="SketchTypedDistance" xml:space="preserve"><value>距離</value></data>
+  <data name="SketchTypedFactor" xml:space="preserve"><value>倍率</value></data>
+  <data name="SketchTypedHint" xml:space="preserve"><value>値を入力（式・単位・パラメーターも可）、Tab で次へ、Enter で確定</value></data>
 </root>

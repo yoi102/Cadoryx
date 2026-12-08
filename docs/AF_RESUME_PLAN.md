@@ -1478,3 +1478,51 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 重放：`git checkout cbe93501`（分离头），设好新的 B、E 后运行 `run-final-3.sh`；集成按 `run-integration-final-6.sh` 分批跑，跑之前把脚本顶部的 B、E 改成新目录。`source-final-3.txt` 记着提交号。
 
 没有覆盖到的：工程图 PDF 和配置族的默认文件名、新图纸的名字，没有单独的测试（见 9.34）。界面在隐藏桌面上由窗口测试检查；这一节的改动没有再截图逐项看过。
+
+### 9.36 2026-12-08 与其他 CAD 对比后的第一批（用户：“要参考其他CAD 吧、看看有什么不足之处”，之后“先做第一批”）
+
+对比 FreeCAD、SOLIDWORKS、Fusion、Onshape 等后列出的不足分 A–E 五档，这一节做的是 A 档五项。
+
+**1. 画草图时直接输入尺寸。**
+- 草图编辑器画布上，直线、圆、矩形、移动、旋转、缩放这几个工具在第一次点击之后可以直接打字：画布上指针旁边出现“[长度 20|] 角度 …”这样的输入行，Tab 换到下一项，Backspace 删字，Esc 先清掉输入、再按才退出工具，Enter 或在画布上点一下都按输入的数值放下这一点（没输入的项仍跟着指针）。什么都没输入时，指针旁边是一行灰色提示。
+- 直线：长度和角度（只输入长度时方向跟着指针，离坐标轴 3° 以内按轴方向）；输入的长度作为长度约束加进草图；输入了不是 90° 整数倍的角度时，不再自动加水平/竖直约束。连续画线时接着下一段。圆：半径。矩形：宽和高（方向看指针在第一点的哪一侧）。移动：距离和角度；旋转：角度；缩放：比例。
+- 输入的值可以是算式、带单位、用参数名（见第 2 项）。输入错误时输入行变成橙红色并说明原因，这一点不放下。
+- 三维视图里直接画草图（视图草图）没有做，那里没有尺寸输入。
+
+**2. 数值框可以写算式、单位和参数。**
+- 全软件的数值框（MahApps `NumericUpDown`，`Cadoryx.wpf/Controls/NumberBoxExpressions.cs` 用类级事件统一处理）和实体编辑对话框的文本框都可以输入：开头可写“=”；+ − × ÷、括号；数值后面跟单位 mm、cm、m、in、ft、deg（或 °）、rad；pi 和 abs、sqrt、sin、cos、tan、min、max；当前文档的参数名。全角数字和符号（中文、日文输入法）也认。
+- 长度结果按 mm，角度按 °；只写数值的角度按度。整数框（个数等）取整。
+- 正在输入算式时数值框不再拒绝这些字符，也不会把它改回旧值；按 Enter 或离开输入框时算出结果并替换成数值，然后编辑器照常预览或确认。算不出来时数值框标红，主窗口状态栏说明原因，Enter 不再往下执行（不会用旧值确认）。
+- 参数名只取它现在的值：数值框里放的是数值，不和参数保持关联（要关联请用参数表的绑定）。
+
+**3. 草图图元的移动、旋转、缩放、复制。**
+- 草图编辑器的工具里加了“移动/复制”“旋转”“缩放”，另有“保留原图元”勾选（勾上就是复制）。先选图元，再选工具：移动点起点和终点；旋转点中心、起始方向、终止方向；缩放点基点、参考点、目标点。三者都可以在第一次点击之后直接输入数值。预览随指针显示。
+- 选中图元之间的关系跟着走：长度、半径、距离按比例缩放；水平/竖直和 X/Y 偏移只在转 90° 的整数倍时跟着换（不是的话去掉，状态栏说去掉了几个）；固定点的位置跟着移。复制带上选中图元内部的关系，不带固定约束，也不带和没选中的图元之间的关系。投影来的几何不能移动。
+- 实现：`Cadoryx.Editor/Sketches/SketchTransforms.cs`（`SketchSimilarity`、`SketchTransforms.Transform`）。
+
+**4. 三点圆，画布上画椭圆。**
+- 草图编辑器的工具里加了“三点圆”“椭圆”。三点圆依次点圆经过的三个点，点在已有点上时该点用“点在曲线上”约束留在圆上；三点共线或重合时说明原因。椭圆点中心、长轴端点、再点一下定短轴（取到长轴的距离）。
+- 实现：`SketchShapes.CircleThrough/AddThreePointCircle/CenterEllipse/AddCenterEllipse`。
+
+**5. 实体编辑上功能区。**
+- “高级建模”选项卡加了“实体编辑”组：移动/复制、缩放、分割、加厚、曲线驱动阵列、筋，和视图右键菜单里的同名命令走同一条路（`MainWindowViewModel.BodyEditCommand` + `IBodyEditHost`），右键菜单改为调用这个命令。没有选中恰好一个实体时，状态栏说“请先选中一个实体，再选择实体编辑。”，不弹对话框。和其他打开编辑窗口的功能区命令一样，在三维视图里按空格或 Enter 重复上一次。
+
+测试：
+- 单元 `NumberExpressionTests`（算式、单位、角度、全角字符；拒绝的原因用界面语言；参数名取当前值；`IsExpression`；输入尺寸放下下一点）、`MainWindowBodyEditTests.TheBodyEditsAskForOneSelectedBody`。
+- UI `RibbonLayoutTests.TheBodyEditsAreOnTheAdvancedTabAsInTheMenu`（六个按钮在“高级建模”的同一组里，顺序和命令参数与右键菜单一致，可重复）。
+- 集成 `SketchShapesTests.ThreePointCirclesAndCentreEllipses`、`SelectedGeometryMovesTurnsAndScalesWithItsRelations`。
+- 窗口 `CanvasClicksDrawThreePointCirclesAndEllipsesAndCopyTheSelection`、`ValuesTypedWhileDrawingPlaceTheNextPoint`、`ANumberBoxTakesAFormula`（“=2*3+1”回车后为 7 并预览；“1 in + 2 mm”为 27.4；“2*”标红、值不变、Enter 不往下执行；再输入时红框消失）、`TheRibbonBodyEditsAskForOneSelectedBody`。
+- 旧的“不是数值”文字（`InvalidNumberFormat`）不再使用，已删除。
+
+没有覆盖到的：
+- 都没有在真实桌面上手动操作过，界面由隐藏桌面上的窗口测试检查；输入行和预览的样子没有截图看。
+- 失去键盘焦点时换成数值这条路（如点到别的窗口）没有单独的测试；粘贴算式没有测试。
+- Avalonia 界面（`work/avalonia` 分支）没有跟着改，要另做。
+
+验证（构建目录 `G:\proCache\Cadoryx\runs\cad-reference-20261208\build\final`，证据目录 `.local/evidence/cad-reference-20261208/final`；跑在提交前的工作区上，代码和这一节所在的提交相同，`source-final.txt` 记着 HEAD、改动的 SHA256 和新文件的 SHA256）：
+
+- Debug 四个测试项目和 `Cadoryx.wpf` Release 编译 0 警告 0 错误。
+- 单元 1326 全过；UI 491 全过；窗口全量 172 全过（7 分 54 秒，不含两个不提交的截图和计时探针文件）。比 9.35 多出的 13、1、4 项都是这一节新加的测试。
+- 集成全量按命名空间分 8 批（`run-integration.sh`）：每批第一次就跑完，没有原生崩溃，也没有重跑。共通过 7505、跳过 9、失败 0。各批通过数：草图表达式 1657，草图区域 861，其他草图 1424，特征 944，代理 593，曲面 491，工程图/历史/交换 743（跳过 2），其余 792（跳过 7）。比 9.35 多出的两项是这一节新加的两个草图集成测试。
+
+重放：检出这一节所在的提交，设好新的 B、E 后在仓库根目录运行 `.local/evidence/cad-reference-20261208/run-final.sh`（先编译，再跑单元、UI、窗口，最后调用 `run-integration.sh` 分批跑集成）。

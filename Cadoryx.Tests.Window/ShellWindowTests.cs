@@ -193,4 +193,23 @@ public sealed partial class EditorWindowTests
         }
         finally{Strings.Culture=ui;}
     }
+
+    /// <summary>
+    /// The ribbon's body edits (2026-12-08; before, only the 3D view's menu "Edit body ▸" had them) ask for one selected body: with none
+    /// the status bar says so and no dialog opens. The dialog is the application's.
+    /// </summary>
+    [ViewportFact]
+    public Task TheRibbonBodyEditsAskForOneSelectedBody()=>InMainWindow(_=>{},async (window,main,provider)=>
+    {
+        Assert.IsType<BodyEditHost>(provider.GetRequiredService<IBodyEditHost>());
+        var document=main.ActiveDocument!;Assert.Empty(document.Selection.Items);int owned=window.OwnedWindows.Count;
+        foreach(var kind in MainWindowViewModel.BodyEditKinds)
+        {
+            Assert.True(main.BodyEditCommand.CanExecute(kind),kind);
+            main.StatusText="";await main.BodyEditCommand.ExecuteAsync(kind);
+            Assert.Equal(Strings.BodyEditNeedsOneBody,main.StatusText);
+        }
+        // The docking manager keeps an overlay window of its own.
+        Assert.Equal(owned,window.OwnedWindows.Count);
+    });
 }

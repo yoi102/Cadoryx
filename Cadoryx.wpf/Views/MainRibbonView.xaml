@@ -760,6 +760,48 @@
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
+                        <!-- 2026-12-08 (the comparison with other CAD: "右键里的特征上功能区"): the edits of one selected body were only in the 3D view's
+                             menu "Edit body ▸", where a user who does not right-click never finds them. Each asks its numbers in the same dialog; with
+                             no body or several selected the status bar says to select one. -->
+                        <HeaderedContentControl Style="{StaticResource RibbonGroup}"
+                                                Header="{I18N {x:Static r:LangKeys.BodyEditMenu}}">
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding BodyEditCommand}" CommandParameter="Move" AutomationProperties.AutomationId="BodyMoveCopy"
+                                            ToolTip="{I18N {x:Static r:LangKeys.MoveCopyBody}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CursorMove" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonMoveCopyBody}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding BodyEditCommand}" CommandParameter="Scale" AutomationProperties.AutomationId="BodyScale"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ScaleBody}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ResizeBottomRight" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonScaleBody}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding BodyEditCommand}" CommandParameter="Split" AutomationProperties.AutomationId="BodySplit"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SplitBody}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SetSplit" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonSplitBody}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding BodyEditCommand}" CommandParameter="Thicken" AutomationProperties.AutomationId="BodyThicken"
+                                            ToolTip="{I18N {x:Static r:LangKeys.ThickenBody}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FormatLineWeight" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonThicken}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding BodyEditCommand}" CommandParameter="CurvePattern" AutomationProperties.AutomationId="BodyCurvePattern"
+                                            ToolTip="{I18N {x:Static r:LangKeys.CurvePattern}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="VectorPolylineEdit" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.CurvePattern}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding BodyEditCommand}" CommandParameter="Rib" AutomationProperties.AutomationId="BodyRib"
+                                            ToolTip="{I18N {x:Static r:LangKeys.Rib}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Wall" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Rib}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonSurfaces}}">
                             <StackPanel Orientation="Horizontal">

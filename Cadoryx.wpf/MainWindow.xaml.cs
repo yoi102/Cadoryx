@@ -36,6 +36,7 @@ public partial class MainWindow
         Controls.ShortcutHint.Register();
         Controls.EditorLock.Register();
         Controls.DockChromeText.Register();
+        Controls.NumberBoxExpressions.Register();
         InitializeComponent();
         Controls.TextSafeKeyGesture.Apply(this);
         // The key bindings are made from the table of the shortcuts and the keys the user gave them (2026-12-05); the XAML lists the defaults.

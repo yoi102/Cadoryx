@@ -197,4 +197,51 @@ public static class SketchShapes
         if(a is null||b is null||a.Id==b.Id)throw CadMessage.Failure("Commands.ConcentricNeedsTwoCircles","Concentric needs two circles.");
         return s with{Constraints=s.Constraints.Add(new CoincidentConstraint(C(),a.Center,b.Center))};
     });
+
+    /// <summary>The centre and radius of the circle through three points; refused for points that coincide or lie on one line.</summary>
+    public static (Point2d Center,double Radius) CircleThrough(Point2d a,Point2d b,Point2d c)
+    {
+        CadGuard.Finite(a.X,a.Y,b.X,b.Y,c.X,c.Y);
+        double bx=b.X-a.X,by=b.Y-a.Y,cx=c.X-a.X,cy=c.Y-a.Y,d=2*(bx*cy-by*cx);
+        double size=Math.Max(double.Hypot(bx,by),double.Hypot(cx,cy));
+        if(size<=1e-7||Math.Abs(d)<=1e-9*size*size)
+            throw CadMessage.Failure("Commands.ThreePointCircleNeedsDistinct","A circle through three points needs three different points that are not on one line.");
+        double ux=((bx*bx+by*by)*cy-(cx*cx+cy*cy)*by)/d,uy=((cx*cx+cy*cy)*bx-(bx*bx+by*by)*cx)/d;
+        return (new(a.X+ux,a.Y+uy),double.Hypot(ux,uy));
+    }
+
+    /// <summary>
+    /// A circle through three clicked points (the 3-point circle of other sketchers, 2026-12-08). A click that landed on an existing
+    /// point (<paramref name="snapped"/>) keeps that point on the circle.
+    /// </summary>
+    public static void AddThreePointCircle(this SketchDraft draft,Point2d a,Point2d b,Point2d c,IReadOnlyList<SketchEntityId?>? snapped=null,bool construction=false)
+    {
+        var (center,radius)=CircleThrough(a,b,c);
+        draft.Change(s=>
+        {
+            var centre=NewPoint(center);var circle=SketchEntityId.New();
+            var constraints=s.Constraints.Add(new RadiusConstraint(C(),circle,radius));
+            foreach(var point in (snapped??[]).OfType<SketchEntityId>().Distinct().Where(p=>s.Points.Any(x=>x.Id==p)))
+                constraints=constraints.Add(new PointOnCurveConstraint(C(),point,circle));
+            return s with{Points=s.Points.Add(centre),Circles=s.Circles.Add(new(circle,centre.Id,radius,construction)),Constraints=constraints};
+        });
+    }
+
+    /// <summary>
+    /// The ellipse with its centre at <paramref name="center"/>, one axis ending at <paramref name="axisEnd"/> and the other reaching
+    /// as far as <paramref name="side"/> lies from the first axis (the centre ellipse of other sketchers).
+    /// </summary>
+    public static SketchEllipseGeometry CenterEllipse(Point2d center,Point2d axisEnd,Point2d side)
+    {
+        CadGuard.Finite(center.X,center.Y,axisEnd.X,axisEnd.Y,side.X,side.Y);
+        double ux=axisEnd.X-center.X,uy=axisEnd.Y-center.Y,a=double.Hypot(ux,uy);
+        if(a<=1e-7)throw CadMessage.Failure("Commands.EllipseAxisAwayFromCentre","Pick the end of the first axis away from the centre.");
+        double nx=-uy/a,ny=ux/a,b=Math.Abs((side.X-center.X)*nx+(side.Y-center.Y)*ny);
+        if(b<=1e-7)throw CadMessage.Failure("Commands.EllipseSideOffAxis","Pick the third point beside the first axis, not on it.");
+        var geometry=new SketchEllipseGeometry(center,new(ux,uy),new(nx*b,ny*b),0,Math.Tau);geometry.Validate();
+        return geometry;
+    }
+    /// <summary>A whole ellipse drawn by its centre, the end of one axis and a point the other axis reaches.</summary>
+    public static void AddCenterEllipse(this SketchDraft draft,Point2d center,Point2d axisEnd,Point2d side,bool construction=false)=>
+        draft.AddEllipse(CenterEllipse(center,axisEnd,side),construction);
 }

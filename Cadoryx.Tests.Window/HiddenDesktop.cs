@@ -63,6 +63,8 @@ public sealed class HiddenDesktop:IDisposable
         var merged=resources.Elements().Single(e=>e.Name.LocalName=="ResourceDictionary.MergedDictionaries");merged.Remove();
         foreach(var dictionary in merged.Elements().ToArray())app.Resources.MergedDictionaries.Add(Parse(dictionary));
         app.Resources.MergedDictionaries.Add(Parse(resources));
+        // What the main window registers when it is made, for the windows the tests open without it.
+        Cadoryx.wpf.Controls.NumberBoxExpressions.Register();
     }
     public Task Run(Func<Task> action)=>Dispatcher.InvokeAsync(action).Task.Unwrap();
     public Task Run(Action action)=>Dispatcher.InvokeAsync(action).Task;
