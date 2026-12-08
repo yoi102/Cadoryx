@@ -111,6 +111,15 @@
   <data name="Ui.DrawingAttachmentResolverUnavailable" xml:space="preserve">
     <value>精确工程图关联解析器不可用。</value>
   </data>
+  <data name="Ui.DrawingBrokenOutParent" xml:space="preserve">
+    <value>局部剖视沿所选视图的方向观察：请选择前视、顶视、侧视、后视、轴测、剖视或辅助视图。</value>
+  </data>
+  <data name="Ui.DrawingSecondLineSameView" xml:space="preserve">
+    <value>请在同一视图中选取第二条线。</value>
+  </data>
+  <data name="Ui.DrawingSelectParentView" xml:space="preserve">
+    <value>请先选择作为基础的视图。</value>
+  </data>
   <data name="Ui.DxfFileTooLarge" xml:space="preserve">
     <value>DXF 文件过大。</value>
   </data>
@@ -276,9 +285,6 @@
   </data>
   <data name="Ui.SelectViewAndAttachment" xml:space="preserve">
     <value>请选择视图和精确的关联对象。</value>
-  </data>
-  <data name="Ui.SelectViewAndFirstDatum" xml:space="preserve">
-    <value>请选择视图和第一个基准。</value>
   </data>
   <data name="Ui.SelectWorkPlane" xml:space="preserve">
     <value>请选择工作平面。</value>

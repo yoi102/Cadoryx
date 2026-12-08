@@ -15,6 +15,9 @@
   <data name="Db.ActiveConfigurationMissing" xml:space="preserve">
     <value>アクティブなコンフィギュレーションが見つかりません。</value>
   </data>
+  <data name="Db.AlignedViewNeedsParent" xml:space="preserve">
+    <value>親の図を持つ基本投影図だけが親と揃います。</value>
+  </data>
   <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
     <value>解析的な軸には円筒面、円錐面、または円形エッジが必要です。</value>
   </data>
@@ -137,6 +140,12 @@
   </data>
   <data name="Db.BallJointLimitsCannotKept" xml:space="preserve">
     <value>ボール ジョイント「{0}」には制限があり、新しいホーム位置からは維持できません。</value>
+  </data>
+  <data name="Db.BalloonNumberFollowsPartsList" xml:space="preserve">
+    <value>部品番号は部品表から取ります。</value>
+  </data>
+  <data name="Db.BalloonPartNotInPartsList" xml:space="preserve">
+    <value>この部品はシートの部品表にありません。先に図に描いてください。</value>
   </data>
   <data name="Db.BaseOutlineEnclosesNoArea" xml:space="preserve">
     <value>ベース輪郭が面積を囲んでいません。</value>
@@ -1623,6 +1632,9 @@
   <data name="Db.InvalidParameterTargetIdentity" xml:space="preserve">
     <value>パラメーターの対象 ID が無効です。</value>
   </data>
+  <data name="Db.InvalidPartsList" xml:space="preserve">
+    <value>部品表が無効です。</value>
+  </data>
   <data name="Db.InvalidProjectionAnchors" xml:space="preserve">
     <value>投影のアンカーが無効です。</value>
   </data>
@@ -2259,6 +2271,12 @@
   <data name="Db.ParametricCurveTakesParameter" xml:space="preserve">
     <value>パラメーターを指定できるのはパラメトリック曲線だけです。</value>
   </data>
+  <data name="Db.PartsListNeedsPosition" xml:space="preserve">
+    <value>部品表にはシート上の位置が必要です。</value>
+  </data>
+  <data name="Db.PartsListTooLong" xml:space="preserve">
+    <value>部品表に入る部品は最大 512 個です。</value>
+  </data>
   <data name="Db.PartsTableFitPhysicalSheet" xml:space="preserve">
     <value>部品表は、物理的な図面シート内に収まる必要があります。</value>
   </data>
@@ -2633,6 +2651,12 @@
   </data>
   <data name="Db.SectionHatchingNeedsSectionView" xml:space="preserve">
     <value>断面ハッチングには、断面ビューまたはその詳細ビューが必要です。</value>
+  </data>
+  <data name="Db.SectionLineNeedsFlatView" xml:space="preserve">
+    <value>切断線は平らな図（正面、平面、側面、断面、補助投影）に描いてください。</value>
+  </data>
+  <data name="Db.SectionLineTooShort" xml:space="preserve">
+    <value>切断線には異なる二点が必要です。</value>
   </data>
   <data name="Db.SectionRotationBetween360360" xml:space="preserve">
     <value>断面の回転角度は −360°～360° である必要があります。</value>

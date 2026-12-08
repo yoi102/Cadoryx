@@ -35,9 +35,9 @@ public static class TechnicalDrawingCommands
     public static ICadDocumentCommand AddView(Guid sheetId,Guid viewId,string name,DrawingViewKind kind,
         Point2d centerMm,double scale,OccurrencePath? sourcePath=null,Guid? parentView=null,
         Vector3d? sectionNormal=null,double sectionOffsetMm=0,Point2d? detailCenter=null,double detailRadius=0,
-        DrawingSectionHatching? hatching=null,IReadOnlyList<Point2d>? breakBoundary=null)=>
+        DrawingSectionHatching? hatching=null,IReadOnlyList<Point2d>? breakBoundary=null,TechnicalDrawingView? sourceFrom=null)=>
         new AddDrawingViewCommand(sheetId,viewId,name,kind,centerMm,scale,sourcePath,parentView,sectionNormal,sectionOffsetMm,
-            detailCenter,detailRadius,hatching,breakBoundary);
+            detailCenter,detailRadius,hatching,breakBoundary,sourceFrom);
 
     public static ICadDocumentCommand EditView(Guid sheetId,Guid viewId,Point2d centerMm,double scale)=>
         new EditDocumentCommand("Edit drawing view",document=>
@@ -64,8 +64,9 @@ public static class TechnicalDrawingCommands
                 }
             }
             MoveChildren(viewId,old.CenterMm,centerMm,scale/old.Scale);
+            // 2026-12-09: a view lined up with its parent moves only along its row or column and keeps the parent's scale.
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,
-                sheet with{Views=views.ToImmutable()})};
+                DrawingViewAlignment.Align(sheet with{Views=views.ToImmutable()}))};
         });
 
     public static ICadDocumentCommand ReselectView(Guid sheetId,Guid viewId,OccurrencePath? sourcePath)=>
@@ -124,7 +125,7 @@ public static class TechnicalDrawingCommands
                 }
             }
             MoveChildren(viewId,old.CenterMm,centerMm,scale/old.Scale);
-            var updated=sheet with{Views=views.ToImmutable()};updated.Validate(document.Id);
+            var updated=DrawingViewAlignment.Align(sheet with{Views=views.ToImmutable()});updated.Validate(document.Id);
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)};
         });
 
@@ -264,7 +265,7 @@ public static class TechnicalDrawingCommands
 
     private sealed class AddDrawingViewCommand(Guid sheetId,Guid viewId,string name,DrawingViewKind kind,
         Point2d center,double scale,OccurrencePath? sourcePath,Guid? parentView,
-        Vector3d? normal,double offset,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching,IReadOnlyList<Point2d>? breakBoundary=null):ICadDocumentCommand
+        Vector3d? normal,double offset,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching,IReadOnlyList<Point2d>? breakBoundary=null,TechnicalDrawingView? sourceFrom=null):ICadDocumentCommand
     {
         public string Name=>"Create drawing view";
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
@@ -290,7 +291,8 @@ public static class TechnicalDrawingCommands
             }
             else
             {
-                var inputs=DrawingInputs.Capture(document,sourcePath);
+                // 2026-12-09: a view cut from a line on its parent draws what the parent draws.
+                var inputs=sourceFrom is null?DrawingInputs.Capture(document,sourcePath):DrawingInputs.Current(document,sourceFrom);
                 if(!double.IsFinite(scale)||scale is <.0001 or >10000)
                     throw CadMessage.Failure("Commands.InvalidDrawingViewScale","Invalid drawing view scale.");
                 view=new(viewId,name,kind,parentView,center,scale,
@@ -406,6 +408,16 @@ internal static class DrawingInputs
         }
         if(inputs.Count==0)throw CadMessage.Failure("Commands.DrawingSourceModelGeometry","Drawing source has no model geometry.");
         GeometryInstanceGuard.Validate(document,inputs.ToArray());return inputs.ToImmutable();
+    }
+
+    /// <summary>2026-12-09: the current instances of what <paramref name="view"/> draws, refused when one of them has gone.</summary>
+    public static ImmutableArray<GeometryInstance> Current(DocumentSnapshot document,TechnicalDrawingView view)
+    {
+        var inputs=ImmutableArray.CreateBuilder<GeometryInstance>(view.Sources.Length);
+        foreach(var source in view.Sources)
+            inputs.Add(Resolve(document,source,out var input)&&input is not null?input:
+                throw CadMessage.Failure("Commands.ProjectedViewNeedsCurrentParent","Refresh the parent view before projecting from it."));
+        return inputs.MoveToImmutable();
     }
 
     public static DrawingSource Source(DocumentSnapshot document,GeometryInstance input)=>new(input.Path,input.BodyId,

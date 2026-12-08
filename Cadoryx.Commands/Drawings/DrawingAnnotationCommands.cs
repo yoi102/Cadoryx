@@ -59,10 +59,27 @@ public static class DrawingAnnotationCommands
         var next=sheet with{DatumSymbols=sheet.DatumSymbols.SetItem(index,sheet.DatumSymbols[index] with{Name=name})};next.Validate(document.Id);
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
     });
+    /// <summary>Places, moves or (null) removes the parts table; removing it removes a parts list from the bill of materials too.</summary>
     public static ICadDocumentCommand SetPartsTable(Guid sheetId,Point2d? position)=>new EditDocumentCommand("Place assembly parts table",document=>
     {
-        var sheet=document.DrawingSheets[sheetId] with{PartsTablePositionMm=position};sheet.Validate(document.Id);
+        var sheet=document.DrawingSheets[sheetId] with{PartsTablePositionMm=position};
+        if(position is null)sheet=sheet with{PartsList=[]};
+        sheet.Validate(document.Id);
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet)};
+    });
+    /// <summary>
+    /// 2026-12-09: the parts list from the bill of materials, as other CAD drawings insert one: a row for each part drawn on the
+    /// sheet, numbered in the order of the bill of materials, placed at <paramref name="position"/> (top left); the sheet's balloons
+    /// take their numbers from it. Placed again, it is moved and made anew.
+    /// </summary>
+    public static ICadDocumentCommand InsertPartsList(Guid sheetId,Point2d position)=>new EditDocumentCommand("Insert parts list",document=>
+    {
+        var sheet=document.DrawingSheets[sheetId];
+        if(sheet.Views.IsEmpty)throw CadMessage.Failure("Commands.PartsListNeedsViews","Add a view first: the parts list lists the parts drawn on the sheet.");
+        var rows=DrawingPartsLists.FromBom(document,sheet);
+        if(rows.IsEmpty)throw CadMessage.Failure("Commands.PartsListNoParts","The sheet's views show no parts to list.");
+        var next=DrawingPartsLists.With(sheet with{PartsTablePositionMm=position},rows);next.Validate(document.Id);
+        return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
     });
 
     internal static async Task VerifyAsync(DocumentCommandContext context,TechnicalDrawingView view,DrawingTopologyReference reference,CancellationToken token)
@@ -161,7 +178,8 @@ public static class DrawingAnnotationCommands
             token.ThrowIfCancellationRequested();
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)}).WithNewState());
             DrawingWeldSymbol Weld(DrawingWeldSymbol w)=>w with{StaleReason=null,LegMm=w.IsFillet?WeldLeg(document,w.Source):w.LegMm};
-            DrawingAssemblyBalloon Balloon(DrawingAssemblyBalloon b)=>b with{StaleReason=null,
+            // 2026-12-09: with a parts list from the bill of materials the balloon's number is the part's row there, not a typed one.
+            DrawingAssemblyBalloon Balloon(DrawingAssemblyBalloon b)=>b with{StaleReason=null,ItemNumber=DrawingPartsLists.ItemNumber(sheet,b.Source.DefinitionId)??b.ItemNumber,
                 Quantity=DrawingAssemblyParts.Quantity(document,sheet,b.Source.DefinitionId),PartName=document.Definitions[b.Source.DefinitionId].Name};
         }
     }

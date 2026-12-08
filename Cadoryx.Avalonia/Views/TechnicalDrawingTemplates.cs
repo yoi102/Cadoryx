@@ -41,7 +41,7 @@ public partial class TechnicalDrawingWindow
             FrameZonesReverseColumns.IsChecked=template?.Zones?.ReverseColumns==true;
             FrameZonesReverseRows.IsChecked=template?.Zones?.ReverseRows==true;
             SaveTemplateButton.IsEnabled=template is not null;
-            AddSheetContentButton.IsEnabled=ApplyFrameZonesButton.IsEnabled=template is not null;
+            AddSheetContentButton.IsEnabled=FrameZonesOptions.IsEnabled=template is not null;
         }
         finally{renderingTemplate=false;}
         UpdateTemplateActions();
@@ -49,10 +49,9 @@ public partial class TechnicalDrawingWindow
     private void UpdateTemplateActions()
     {
         bool selected=TemplateLibraryChoice.SelectedItem is DrawingTemplateDefinition;
-        ApplyTemplateButton.IsEnabled=selected&&Sheet is not null;
         ReplaceTemplateButton.IsEnabled=selected&&Sheet?.Template is not null;
         DeleteTemplateButton.IsEnabled=ExportTemplateButton.IsEnabled=selected;
-        ApplySheetContentButton.IsEnabled=DeleteSheetContentButton.IsEnabled=SheetContentList.SelectedItem is ContentChoice;
+        DeleteSheetContentButton.IsEnabled=SheetContentList.SelectedItem is ContentChoice;
         bool note=(SheetContentKind.SelectedItem as ContentKindChoice)?.Note==true;
         SheetContentCaption.IsEnabled=SheetContentHeight.IsEnabled=!note;
     }
@@ -66,11 +65,14 @@ public partial class TechnicalDrawingWindow
     {
         if(Sheet is not {} sheet)return;var id=Guid.NewGuid();
         await ExecuteAsync(DrawingTemplateCommands.Save(sheet.Id,id,TemplateLibraryName.Text??""));
-        TemplateLibraryChoice.SelectedItem=TemplateLibraryChoice.Items.OfType<DrawingTemplateDefinition>().FirstOrDefault(t=>t.Id==id);
+        filling++;
+        try{TemplateLibraryChoice.SelectedItem=TemplateLibraryChoice.Items.OfType<DrawingTemplateDefinition>().FirstOrDefault(t=>t.Id==id);}
+        finally{filling--;}
     }
     private async void ReplaceTemplate(object? sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&TemplateLibraryChoice.SelectedItem is DrawingTemplateDefinition entry)await ExecuteAsync(DrawingTemplateCommands.Save(sheet.Id,entry.Id,TemplateLibraryName.Text??"",true));}
-    private async void ApplyLibraryTemplate(object? sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: a template chosen from the library is put on the sheet at once (Undo takes it off again).</summary>
+    private async Task CommitLibraryTemplate()
     {if(Sheet is {} sheet&&TemplateLibraryChoice.SelectedItem is DrawingTemplateDefinition entry)await ExecuteAsync(DrawingTemplateCommands.Apply(sheet.Id,entry.Id));}
     private async void DeleteLibraryTemplate(object? sender,RoutedEventArgs e)
     {if(TemplateLibraryChoice.SelectedItem is DrawingTemplateDefinition entry)await ExecuteAsync(DrawingTemplateCommands.Delete(entry.Id));}
@@ -103,6 +105,13 @@ public partial class TechnicalDrawingWindow
     private void SheetContentSelected(object? sender,SelectionChangedEventArgs e)
     {
         if(document is null||renderingTemplate||Sheet?.Template is not {} template)return;
+        filling++;
+        try{ShowSheetContent(template);}
+        finally{filling--;}
+        UpdateTemplateActions();
+    }
+    private void ShowSheetContent(DrawingSheetTemplate template)
+    {
         if(SheetContentList.SelectedItem is ContentChoice content)
         {
             SheetContentKind.SelectedIndex=content.Note?1:0;
@@ -115,7 +124,6 @@ public partial class TechnicalDrawingWindow
             SheetContentX.Text=position.X.ToString(CultureInfo.CurrentCulture);SheetContentY.Text=position.Y.ToString(CultureInfo.CurrentCulture);
             SheetContentWidth.Text=width.ToString(CultureInfo.CurrentCulture);SheetContentHeight.Text=height.ToString(CultureInfo.CurrentCulture);
         }
-        UpdateTemplateActions();
     }
     private async Task PutSheetContent(bool replace)
     {
@@ -134,18 +142,16 @@ public partial class TechnicalDrawingWindow
         catch(Exception error){Status.Text=CadMessageText.Of(error);}
     }
     private async void AddSheetContent(object? sender,RoutedEventArgs e)=>await PutSheetContent(false);
-    private async void ApplySheetContent(object? sender,RoutedEventArgs e)=>await PutSheetContent(true);
+    /// <summary>2026-12-09: the chosen field or note takes its typed text, place and size as they are changed.</summary>
+    private async Task CommitSheetContent(){if(SheetContentList.SelectedItem is ContentChoice)await PutSheetContent(true);}
     private async void DeleteSheetContent(object? sender,RoutedEventArgs e)
     {if(Sheet is {} sheet&&SheetContentList.SelectedItem is ContentChoice content)await ExecuteAsync(DrawingTemplateCommands.DeleteContent(sheet.Id,content.Id));}
-    private async void ApplyFrameZones(object? sender,RoutedEventArgs e)
+    /// <summary>2026-12-09: the frame's zones take effect as their fields change.</summary>
+    private async Task CommitFrameZones()
     {
-        if(Sheet is not {} sheet)return;
-        try
-        {
-            int Count(TextBox field){double number=Number(field);if(number!=Math.Truncate(number)||number is <1 or >32)throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,Strings.CadItemProblemFormat,FieldName(field),Strings.DrawingZoneCountsWhole));return (int)number;}
-            await ExecuteAsync(DrawingTemplateCommands.SetZones(sheet.Id,FrameZonesEnabled.IsChecked==true?
-                new(Count(FrameZoneColumns),Count(FrameZoneRows),FrameZonesReverseColumns.IsChecked==true,FrameZonesReverseRows.IsChecked==true):null));
-        }
-        catch(Exception error){Status.Text=CadMessageText.Of(error);}
+        if(Sheet is not {Template:{} template} sheet)return;
+        int Count(TextBox field){double number=Number(field);if(number!=Math.Truncate(number)||number is <1 or >32)throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,Strings.CadItemProblemFormat,FieldName(field),Strings.DrawingZoneCountsWhole));return (int)number;}
+        DrawingFrameZones? zones=FrameZonesEnabled.IsChecked==true?new(Count(FrameZoneColumns),Count(FrameZoneRows),FrameZonesReverseColumns.IsChecked==true,FrameZonesReverseRows.IsChecked==true):null;
+        if(zones!=template.Zones)await ExecuteAsync(DrawingTemplateCommands.SetZones(sheet.Id,zones));
     }
 }

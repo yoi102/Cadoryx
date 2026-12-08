@@ -66,6 +66,15 @@
   <data name="Commands.AuthoringInspectionUnavailable" xml:space="preserve">
     <value>当前环境下无法检查设计数据。</value>
   </data>
+  <data name="Commands.AutoBalloonDetailView" xml:space="preserve">
+    <value>请在局部视图所取自的视图上放置零件序号。</value>
+  </data>
+  <data name="Commands.AutoBalloonNeedsPartsList" xml:space="preserve">
+    <value>请先插入明细表：自动序号按明细表编号。</value>
+  </data>
+  <data name="Commands.AutoBalloonNothingToAdd" xml:space="preserve">
+    <value>此视图中的零件都已有序号，或没有可见的边可供引出。</value>
+  </data>
   <data name="Commands.AutoDimensionWorksFront" xml:space="preserve">
     <value>自动标注尺寸适用于主视图、俯视图、侧视图、剖视图、辅助视图和局部剖视图。</value>
   </data>
@@ -266,6 +275,12 @@
   </data>
   <data name="Commands.CurveParametersIncrease" xml:space="preserve">
     <value>曲线参数必须递增。</value>
+  </data>
+  <data name="Commands.CutViewKind" xml:space="preserve">
+    <value>只有剖视图和辅助视图由画线生成。</value>
+  </data>
+  <data name="Commands.CutViewPlaceBeside" xml:space="preserve">
+    <value>请把视图放在线的一侧，即观察的那一侧。</value>
   </data>
   <data name="Commands.DXFFileENTITIESSection" xml:space="preserve">
     <value>DXF 文件没有 ENTITIES 段。</value>
@@ -1146,6 +1161,12 @@
   <data name="Commands.PartUsedInstance" xml:space="preserve">
     <value>该零件已只被一个实例使用。</value>
   </data>
+  <data name="Commands.PartsListNeedsViews" xml:space="preserve">
+    <value>请先添加视图：明细表列出图纸上绘出的零件。</value>
+  </data>
+  <data name="Commands.PartsListNoParts" xml:space="preserve">
+    <value>图纸的视图中没有可列出的零件。</value>
+  </data>
   <data name="Commands.PathBodyLongerExists" xml:space="preserve">
     <value>路径实体已不存在。</value>
   </data>
@@ -1214,6 +1235,15 @@
   </data>
   <data name="Commands.Polygon364Sides" xml:space="preserve">
     <value>多边形的边数为 3 到 64。</value>
+  </data>
+  <data name="Commands.ProjectedViewNeedsBoxView" xml:space="preserve">
+    <value>请从主视图、俯视图、侧视图、仰视图或后视图投影。</value>
+  </data>
+  <data name="Commands.ProjectedViewNeedsCurrentParent" xml:space="preserve">
+    <value>请先刷新父视图再从它投影。</value>
+  </data>
+  <data name="Commands.ProjectedViewNoKind" xml:space="preserve">
+    <value>在这一侧没有与此视图对齐的模型视图；请放在主视图的上方、下方或旁边。</value>
   </data>
   <data name="Commands.ProvedFullNaturalParallel" xml:space="preserve">
     <value>只有经过证明的完整自然平行设计才能为实时方程派生。</value>
@@ -1572,6 +1602,21 @@
   <data name="Commands.SheetContentRequiresManufacturing" xml:space="preserve">
     <value>图纸内容需要制造图框。</value>
   </data>
+  <data name="Commands.SheetPickAmbiguous" xml:space="preserve">
+    <value>这条线由不同的面绘出；请拾取只由一个面绘出的线。</value>
+  </data>
+  <data name="Commands.SheetPickFlatView" xml:space="preserve">
+    <value>请在正投影视图（主视、俯视、侧视、剖视或辅助视图）上拾取尺寸。</value>
+  </data>
+  <data name="Commands.SheetPickLengthNotExact" xml:space="preserve">
+    <value>这两者之间没有同时垂直于二者的尺寸；请用水平或竖直尺寸测量。</value>
+  </data>
+  <data name="Commands.SheetPickNoExactDatum" xml:space="preserve">
+    <value>这条线不是侧向可见的平面、圆柱面或圆所绘；请拾取其他线。</value>
+  </data>
+  <data name="Commands.SheetPickNoLine" xml:space="preserve">
+    <value>请单击视图中的一条线。</value>
+  </data>
   <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
     <value>单关系调整未能满足所选关系。</value>
   </data>
@@ -1661,6 +1706,12 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>独立的区域来源必须闭合；其轮廓的闭合弦不是用户定义的来源。</value>
+  </data>
+  <data name="Commands.StandardViewsDoNotFit" xml:space="preserve">
+    <value>三个视图在任何优先比例下都放不进图纸；请选择更大的图幅。</value>
+  </data>
+  <data name="Commands.StandardViewsNothingDrawn" xml:space="preserve">
+    <value>模型在这些视图中没有可绘制的内容。</value>
   </data>
   <data name="Commands.StartTangentArcEnd" xml:space="preserve">
     <value>请从直线的端点开始绘制相切圆弧。</value>

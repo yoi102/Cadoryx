@@ -140,6 +140,12 @@ public static class ExtendedModelingCapability
     public static bool UsesExtendedHistory(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.TopologyHistory is not null&&Cadoryx.Db.History.TopologyHistory.IsExtended(f.Recipe));
     public static bool UsesDrawingViewKinds(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
+    /// <summary>2026-12-09: capability declared when a drawing sheet carries a left, bottom or back view (older readers know three views of a box).</summary>
+    public const string ProjectedViews="cadoryx.drawing-projected-views.1";
+    /// <summary>Written when a sheet carries left, bottom or back views, aligned projected views or a parts list from the bill of materials (see DrawingWorkflowSection).</summary>
+    public const string DrawingWorkflowVersion="0.7.24";
+    public static bool UsesProjectedViews(DocumentSnapshot snapshot)=>
+        snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Left or Cadoryx.Db.Drawings.DrawingViewKind.Bottom or Cadoryx.Db.Drawings.DrawingViewKind.Back));
     /// <summary>
     /// Application version written whenever body features, tangent mates, auxiliary/broken-out views, round datums or dimension
     /// callouts are present. From this version on every one of those capabilities must be declared exactly when it is used.
@@ -167,6 +173,7 @@ public static class ExtendedModelingCapability
         Check(DrawingViewKinds,UsesDrawingViewKinds(snapshot),
             snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>!v.BreakBoundary.IsDefaultOrEmpty)));
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
+        Check(ProjectedViews,UsesProjectedViews(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
         Check(FlangeRadii,UsesFlangeRadii(snapshot),true);

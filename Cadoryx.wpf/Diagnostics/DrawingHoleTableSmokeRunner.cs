@@ -73,8 +73,8 @@ internal static class DrawingHoleTableSmokeRunner
             main.OpenTechnicalDrawingCommand.Execute(null);await Idle();var drawing=Application.Current.Windows.OfType<TechnicalDrawingWindow>().Single();
             Observe(drawing);
             Click(drawing.AddSheetButton);await Wait(()=>session.Snapshot.DrawingSheets.Count==1);
-            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Top;drawing.ViewX.Text="105";drawing.ViewY.Text="55";drawing.ViewScale.Text="2";
-            Click(drawing.AddViewButton);await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().Views.Length==1);
+            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Top;drawing.ViewScale.Text="2";
+            Click(drawing.AddViewButton);await drawing.ClickPaperAsync(new(105,55));await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().Views.Length==1);
             drawing.ViewList.SelectedIndex=0;drawing.HoleTableTab.IsSelected=true;
             drawing.HoleTableName.Text="Manufacturing holes";drawing.HoleOriginZ.Text="15";drawing.HoleTableY.Text="85";
             Click(drawing.CreateHoleTableButton);await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables.Length==1&&!drawing.IsCalculating);
@@ -99,7 +99,7 @@ internal static class DrawingHoleTableSmokeRunner
             await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].Rows.Length==1&&!drawing.IsCalculating);
             await Pick(new(session.Snapshot.Id,[second]));drawing.HoleNumber.Text="2";Click(drawing.AddHoleRowButton);
             await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].Rows.Length==2&&!drawing.IsCalculating);
-            drawing.HoleOriginX.Text="1";drawing.HoleOriginY.Text="2";Click(drawing.ApplyHoleTableButton);
+            drawing.HoleOriginX.Text="1";drawing.HoleOriginY.Text="2";await drawing.CommitAsync(drawing.HoleOriginX);
             await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].LocalFrame.Translation.X==1&&!drawing.IsCalculating);
             table=session.Snapshot.DrawingSheets.Values.Single().HoleTables[0];
             if(table.Rows[0].CoordinatesMm!=new Point2d(4,4)||table.Rows[1].CoordinatesMm!=new Point2d(34,4)||
@@ -118,8 +118,8 @@ internal static class DrawingHoleTableSmokeRunner
             var book=session.Snapshot.Datums;
             await session.ExecuteAsync(new SetDatumsCommand(book with{Planes=book.Planes.Add(plane.Id,plane),Points=book.Points.Add(point.Id,point),Axes=book.Axes.Add(axis.Id,axis)}));await Idle();
             drawing.HoleTableList.SelectedIndex=0;
-            drawing.HoleCoordinatePlaneChoice.SelectedValue=plane.Id;drawing.HoleCoordinateOriginChoice.SelectedValue=point.Id;drawing.HoleCoordinateAxisChoice.SelectedValue=axis.Id;
-            Click(drawing.ApplyHoleTableButton);
+            drawing.HoleCoordinatePlaneChoice.SelectedValue=plane.Id;await Wait(()=>!drawing.IsCalculating);
+            drawing.HoleCoordinateOriginChoice.SelectedValue=point.Id;await Wait(()=>!drawing.IsCalculating);drawing.HoleCoordinateAxisChoice.SelectedValue=axis.Id;
             await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].CoordinateBinding?.Plane==plane.Id&&!drawing.IsCalculating);
             if(drawing.HoleOriginX.IsEnabled||drawing.HoleAxisZ.IsEnabled)throw new InvalidOperationException("Bound numeric coordinate controls remained editable.");
             book=session.Snapshot.Datums;
@@ -127,10 +127,10 @@ internal static class DrawingHoleTableSmokeRunner
             table=session.Snapshot.DrawingSheets.Values.Single().HoleTables[0];
             if(table.Rows[0].CoordinatesMm!=new Point2d(3,3)||table.Rows[1].CoordinatesMm!=new Point2d(33,3)||table.CoordinateRevisions.Length!=3)
                 throw new InvalidOperationException("Named datum transaction did not refresh coordinates.");
-            drawing.HoleCoordinateReverseX.IsChecked=true;Click(drawing.ApplyHoleTableButton);
+            drawing.HoleCoordinateReverseX.IsChecked=true;
             await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].CoordinateBinding?.ReverseX==true&&!drawing.IsCalculating);
             if(session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].Rows[0].CoordinatesMm!=new Point2d(-3,-3))throw new InvalidOperationException("Reverse X control did not reverse the right-handed frame.");
-            drawing.HoleCoordinateReverseX.IsChecked=false;Click(drawing.ApplyHoleTableButton);
+            drawing.HoleCoordinateReverseX.IsChecked=false;
             await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().HoleTables[0].CoordinateBinding?.ReverseX==false&&!drawing.IsCalculating);
             drawing.Close();
             var languages=new List<object>();

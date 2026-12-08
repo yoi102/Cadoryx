@@ -56,7 +56,7 @@ internal static class DrawingCancellationSmokeRunner
                 var drawing=Application.Current.Windows.OfType<TechnicalDrawingWindow>().Single();
                 drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Top;
                 var previous=Jobs(sourceHash);Progress($"{language} {(close?"close":"cancel")} start");
-                await ClickButton(drawing.AddViewButton);
+                await ClickButton(drawing.AddViewButton);_=drawing.ClickPaperAsync(Centre(drawing));
                 var(directory,pid)=await Started(sourceHash,previous,drawing);
                 using var process=Process.GetProcessById(pid);
                 Check(Path.GetFullPath(process.MainModule!.FileName)==Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe"),"Worker is not frozen WPF executable");
@@ -89,7 +89,7 @@ internal static class DrawingCancellationSmokeRunner
             main.OpenTechnicalDrawingCommand.Execute(null);await Idle();
             var detaching=Application.Current.Windows.OfType<TechnicalDrawingWindow>().Single();
             detaching.KindChoice.SelectedIndex=(int)DrawingViewKind.Top;var detachJobs=Jobs(sourceHash);
-            await ClickButton(detaching.AddViewButton);var(detachDirectory,detachPid)=await Started(sourceHash,detachJobs,detaching);
+            await ClickButton(detaching.AddViewButton);_=detaching.ClickPaperAsync(Centre(detaching));var(detachDirectory,detachPid)=await Started(sourceHash,detachJobs,detaching);
             using(var detachProcess=Process.GetProcessById(detachPid))
             {
                 await Task.Delay(300);Check(!detachProcess.HasExited&&detaching.IsCalculating,"Detach must cancel running native HLR");
@@ -139,4 +139,6 @@ internal static class DrawingCancellationSmokeRunner
     {var watch=Stopwatch.StartNew();while(!ready()){Check(watch.Elapsed<budget,"Drawing cancellation deadline exceeded");await Task.Delay(25);}await Idle();}
     private static Task Idle([System.Runtime.CompilerServices.CallerFilePath] string file="",[System.Runtime.CompilerServices.CallerLineNumber] int line=0)=>SmokeIdle.WaitAt(file,line);
     private static void Check(bool value,string message){if(!value)throw new InvalidOperationException(message);}
+    /// <summary>2026-12-09: a view is placed with a click on the sheet; the middle of the shown sheet (the click's command runs on while the runner goes on).</summary>
+    private static Point2d Centre(TechnicalDrawingWindow drawing)=>drawing.SheetList.SelectedItem is TechnicalDrawingSheet sheet?new(sheet.WidthMm/2,sheet.HeightMm/2):new(100,100);
 }

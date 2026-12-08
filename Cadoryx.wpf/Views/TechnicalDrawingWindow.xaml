@@ -25,6 +25,8 @@
    <StackPanel x:Name="AuthorActions" DockPanel.Dock="Left" Orientation="Horizontal">
     <Button x:Name="AddSheetButton" Content="{I18N {x:Static r:LangKeys.DrawingAddSheet}}" Click="AddSheet" Margin="0,0,8,0"/>
     <Button x:Name="AddViewButton" Content="{I18N {x:Static r:LangKeys.DrawingAddView}}" Click="AddView"/>
+    <Button x:Name="StandardViewsButton" Content="{I18N {x:Static r:LangKeys.DrawingStandardViews}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingStandardViewsHint}}" Click="AddStandardViews" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingStandardViews"/>
+    <Button x:Name="ProjectedViewButton" Content="{I18N {x:Static r:LangKeys.DrawingProjectedView}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingProjectedViewHint}}" Click="StartProjectedView" Style="{StaticResource SecondaryAction}" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingProjectedView"/>
    </StackPanel>
    <Button x:Name="CancelCalculationButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Cancel}}"
            Click="CancelCalculation" Visibility="Collapsed" Margin="8,0,0,0"
@@ -112,7 +114,6 @@
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingRevisionHint}}" TextWrapping="Wrap" Opacity="0.72"/>
          <TextBox x:Name="RevisionRows" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="70" MaxHeight="160" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Margin="0,6,0,0"/>
          <UniformGrid Columns="2" Margin="0,6,0,0"><TextBox x:Name="RevisionTableX" Text="30" Margin="0,0,4,0" ToolTip="X"/><TextBox x:Name="RevisionTableY" Text="15" ToolTip="Y"/></UniformGrid>
-         <Button x:Name="ApplyRevisionsButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyRevisions" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
         </StackPanel>
        </Expander>
        <Expander x:Name="TemplateLibraryOptions" Header="{I18N {x:Static r:LangKeys.DrawingTemplateLibrary}}" Margin="0,12,0,0">
@@ -122,7 +123,6 @@
          <TextBox x:Name="TemplateLibraryName"/>
          <Button x:Name="SaveTemplateButton" Content="{I18N {x:Static r:LangKeys.DrawingSaveTemplate}}" Click="SaveTemplate" Margin="0,10,0,0"/>
          <Button x:Name="ReplaceTemplateButton" Content="{I18N {x:Static r:LangKeys.DrawingReplaceTemplate}}" Click="ReplaceTemplate" Style="{StaticResource SecondaryAction}"/>
-         <Button x:Name="ApplyTemplateButton" Content="{I18N {x:Static r:LangKeys.DrawingApplyTemplate}}" Click="ApplyLibraryTemplate" Margin="0,8,0,0"/>
          <Button x:Name="DeleteTemplateButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteTemplate}}" Click="DeleteLibraryTemplate" Style="{StaticResource SecondaryAction}"/>
          <UniformGrid Columns="2" Margin="0,8,0,0">
           <Button Content="{I18N {x:Static r:LangKeys.DrawingImportTemplate}}" Click="ImportTemplate" Style="{StaticResource SecondaryAction}"/>
@@ -143,7 +143,6 @@
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingContentSize}}" Style="{StaticResource FieldLabel}"/>
          <UniformGrid Columns="2"><TextBox x:Name="SheetContentWidth" Text="70" ToolTip="{I18N {x:Static r:LangKeys.DrawingFieldWidth}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFieldWidth}}" Margin="0,0,4,0"/><TextBox x:Name="SheetContentHeight" Text="12" ToolTip="{I18N {x:Static r:LangKeys.DrawingFieldHeight}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFieldHeight}}"/></UniformGrid>
          <Button x:Name="AddSheetContentButton" Content="{I18N {x:Static r:LangKeys.DrawingAddSheetContent}}" Click="AddSheetContent" Margin="0,12,0,0"/>
-         <Button x:Name="ApplySheetContentButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplySheetContent" Style="{StaticResource SecondaryAction}"/>
          <Button x:Name="DeleteSheetContentButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteSheetContent}}" Click="DeleteSheetContent" Style="{StaticResource SecondaryAction}"/>
         </StackPanel>
        </Expander>
@@ -154,10 +153,8 @@
          <UniformGrid Columns="2"><TextBox x:Name="FrameZoneColumns" Text="8" ToolTip="{I18N {x:Static r:LangKeys.DrawingZoneColumns}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingZoneColumns}}" Margin="0,0,4,0"/><TextBox x:Name="FrameZoneRows" Text="6" ToolTip="{I18N {x:Static r:LangKeys.DrawingZoneRows}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingZoneRows}}"/></UniformGrid>
          <CheckBox x:Name="FrameZonesReverseColumns" Content="{I18N {x:Static r:LangKeys.DrawingZonesReverseColumns}}" Margin="0,10,0,0"/>
          <CheckBox x:Name="FrameZonesReverseRows" Content="{I18N {x:Static r:LangKeys.DrawingZonesReverseRows}}" Margin="0,10,0,0"/>
-         <Button x:Name="ApplyFrameZonesButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyFrameZones" Margin="0,12,0,0"/>
         </StackPanel>
        </Expander>
-       <Button x:Name="ApplySheetButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplySheet" Margin="0,16,0,0"/>
        <Button x:Name="DeleteSheetButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteSheet}}" Click="DeleteSheet" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
       </StackPanel>
      </ScrollViewer>
@@ -169,12 +166,10 @@
        <ComboBox x:Name="KindChoice" DisplayMemberPath="Name" SelectionChanged="KindChanged"/>
        <CheckBox x:Name="LinkParentCheck" Content="{I18N {x:Static r:LangKeys.DrawingLinkParent}}" Margin="0,12,0,4"/>
        <Expander x:Name="SectionOptions" Header="{I18N {x:Static r:LangKeys.DrawingSectionPlane}}" Margin="0,8,0,0">
-        <UniformGrid Columns="4" Margin="8,8,8,10">
-         <TextBox x:Name="NormalX" Text="0" ToolTip="X" AutomationProperties.Name="X" Margin="0,0,4,0"/>
-         <TextBox x:Name="NormalY" Text="0" ToolTip="Y" AutomationProperties.Name="Y" Margin="0,0,4,0"/>
-         <TextBox x:Name="NormalZ" Text="1" ToolTip="Z" AutomationProperties.Name="Z" Margin="0,0,4,0"/>
+        <StackPanel Margin="8,8,8,10">
+         <TextBlock Text="{I18N {x:Static r:LangKeys.SectionOffset}}" Style="{StaticResource FieldLabel}"/>
          <TextBox x:Name="SectionOffset" Text="15" ToolTip="{I18N {x:Static r:LangKeys.SectionOffset}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.SectionOffset}}"/>
-        </UniformGrid>
+        </StackPanel>
        </Expander>
        <Expander x:Name="HatchOptions" Header="{I18N {x:Static r:LangKeys.DrawingSectionHatching}}" Margin="0,8,0,0" Visibility="Collapsed">
         <StackPanel Margin="8,8,8,10">
@@ -191,7 +186,6 @@
           </StackPanel>
          </UniformGrid>
          <CheckBox x:Name="HatchAlternate" Content="{I18N {x:Static r:LangKeys.DrawingHatchAlternate}}" IsChecked="True" Margin="0,10,0,0"/>
-         <Button x:Name="ApplyHatchButton" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyHatching" Margin="0,12,0,0"/>
          <Button x:Name="RemoveHatchRuleButton" Content="{I18N {x:Static r:LangKeys.DrawingHatchRemoveRule}}" Click="RemoveHatchRule" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
         </StackPanel>
        </Expander>
@@ -217,11 +211,8 @@
         <TextBox x:Name="ViewScale" ToolTip="{I18N {x:Static r:LangKeys.DrawingScaleHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingScale}}"/>
        </UniformGrid>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingViewGaps}}" Style="{StaticResource FieldLabel}"/>
-       <DockPanel>
-        <Button x:Name="ApplyGapsButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyGaps" Style="{StaticResource SecondaryAction}" Margin="6,0,0,0"/>
-        <TextBox x:Name="ViewGaps" ToolTip="{I18N {x:Static r:LangKeys.DrawingViewGapsHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingViewGaps}}"/>
-       </DockPanel>
-       <Button x:Name="EditViewButton" Content="{I18N {x:Static r:LangKeys.DrawingEditView}}" Click="EditView" Margin="0,14,0,0"/>
+       <TextBox x:Name="ViewGaps" ToolTip="{I18N {x:Static r:LangKeys.DrawingViewGapsHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingViewGaps}}"/>
+       <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingFieldsTakeEffect}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,10,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSelectSource}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,16,0,6"/>
        <Button x:Name="ReselectViewSourceButton" Content="{I18N {x:Static r:LangKeys.DrawingReselectSource}}" Click="ReselectView" Style="{StaticResource SecondaryAction}"/>
        <Button x:Name="DeleteViewButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteView}}" Click="DeleteView" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
@@ -234,13 +225,9 @@
        <ListBox x:Name="DimensionList" Height="105" SelectionChanged="DimensionChanged" DisplayMemberPath="Value" AutomationProperties.AutomationId="DrawingDimensionList"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingMeasureKind}}" Style="{StaticResource FieldLabel}"/>
        <ComboBox x:Name="MeasureChoice" DisplayMemberPath="Name" SelectionChanged="MeasureChanged"/>
-       <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingDatumKind}}" Style="{StaticResource FieldLabel}"/>
-       <ComboBox x:Name="DatumKindChoice" DisplayMemberPath="Name"/>
-       <Button x:Name="PickFirstButton" Content="{I18N {x:Static r:LangKeys.DrawingPickFirst}}" Click="PickFirst" Margin="0,12,0,4"/>
+       <Button x:Name="AddDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingAddDimension}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingPickFirstLineHint}}" Click="AddDimension" Margin="0,12,0,4"/>
        <TextBlock x:Name="FirstEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72"/>
-       <Button x:Name="PickSecondButton" Content="{I18N {x:Static r:LangKeys.DrawingPickSecond}}" Click="PickSecond" Margin="0,12,0,4"/>
-       <TextBlock x:Name="SecondEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72"/>
-       <Button x:Name="AddDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingAddDimension}}" Click="AddDimension" Margin="0,16,0,0"/>
+       <TextBlock x:Name="SecondEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72" Margin="0,4,0,0"/>
        <Button x:Name="ContinueSetButton" Content="{I18N {x:Static r:LangKeys.DrawingContinueSet}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingContinueSetHint}}" Click="ContinueSet" Style="{StaticResource SecondaryAction}" Margin="0,6,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.AutoDimensionHoleOrigin}}" Style="{StaticResource FieldLabel}"/>
        <ComboBox x:Name="HoleOriginChoice" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingAutoDimensionHoleOrigin"/>
@@ -254,21 +241,16 @@
          </UniformGrid>
          <TextBlock Text="{I18N {x:Static r:LangKeys.Color}}" Style="{StaticResource FieldLabel}"/>
          <TextBox x:Name="DimensionColor" Text="#FF202020" ToolTip="ARGB"/>
-         <Button x:Name="ApplyDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingApplyDimension}}" Click="ApplyDimension" Style="{StaticResource SecondaryAction}" Margin="0,10,0,0"/>
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingTolerance}}" Style="{StaticResource FieldLabel}"/>
          <UniformGrid Columns="2">
           <TextBox x:Name="ToleranceUpper" Text="0" ToolTip="{I18N {x:Static r:LangKeys.DrawingToleranceUpper}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingToleranceUpper}}" Margin="0,0,4,0"/>
           <TextBox x:Name="ToleranceLower" Text="0" ToolTip="{I18N {x:Static r:LangKeys.DrawingToleranceLower}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingToleranceLower}}" Margin="4,0,0,0"/>
          </UniformGrid>
-         <Button Content="{I18N {x:Static r:LangKeys.DrawingApplyTolerance}}" Click="ApplyTolerance" Style="{StaticResource SecondaryAction}" Margin="0,10,0,0"/>
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingFit}}" Style="{StaticResource FieldLabel}"/>
-         <DockPanel>
-          <Button x:Name="ApplyFitButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Apply}}" Click="ApplyFit" Style="{StaticResource SecondaryAction}" Margin="6,0,0,0"/>
-          <TextBox x:Name="DimensionFit" ToolTip="H7, g6, H7/g6" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFit}}"/>
-         </DockPanel>
+         <TextBox x:Name="DimensionFit" ToolTip="H7, g6, H7/g6" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFit}}"/>
         </StackPanel>
        </Expander>
-       <Button Content="{I18N {x:Static r:LangKeys.DrawingReselectDimension}}" Click="ReselectDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
+       <Button x:Name="ReselectDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingReselectDimension}}" Click="ReselectDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
        <Button x:Name="DeleteDimensionButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteDimension}}" Click="DeleteDimension" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0"/>
       </StackPanel>
      </ScrollViewer>
@@ -290,7 +272,7 @@
         <TextBlock x:Name="PlanarSizeEvidence" Text="—" TextWrapping="Wrap" Margin="0,6,0,0"/>
         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPlanarSizeRequirements}}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.8"/>
        </StackPanel>
-       <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingAnnotationName}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="AnnotationName" Text="A"/>
+       <StackPanel x:Name="AnnotationNamePanel"><TextBlock Text="{I18N {x:Static r:LangKeys.DrawingAnnotationName}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="AnnotationName" Text="A"/></StackPanel>
        <CheckBox x:Name="WeldAllAround" Content="{I18N {x:Static r:LangKeys.DrawingWeldAllAround}}" IsChecked="True" Margin="0,6,0,0"/>
        <StackPanel x:Name="WeldPanel" Visibility="Collapsed">
         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingWeldKind}}" Style="{StaticResource FieldLabel}"/>
@@ -325,13 +307,11 @@
         </StackPanel>
        </Expander>
        <Button x:Name="AddAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingAddAnnotation}}" Click="AddAnnotation" Margin="0,12,0,0"/>
-       <Button x:Name="ApplyAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingApplyAnnotation}}" Click="ApplyAnnotation" Style="{StaticResource SecondaryAction}"/>
-       <Button x:Name="MoveAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingMoveAnnotation}}" Click="MoveAnnotation" Style="{StaticResource SecondaryAction}"/>
-       <Button x:Name="RenameAnnotationDatumButton" Content="{I18N {x:Static r:LangKeys.DrawingRenameDatum}}" Click="RenameAnnotationDatum" Style="{StaticResource SecondaryAction}"/>
        <Button x:Name="DeleteAnnotationButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteAnnotation}}" Click="DeleteAnnotation" Style="{StaticResource SecondaryAction}"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsTable}}" Style="{StaticResource FieldLabel}"/>
        <UniformGrid Columns="2"><TextBox x:Name="PartsTableX" Text="30" ToolTip="{I18N {x:Static r:LangKeys.DrawingFieldX}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFieldX}}" Margin="0,0,4,0"/><TextBox x:Name="PartsTableY" Text="115" ToolTip="{I18N {x:Static r:LangKeys.DrawingFieldY}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingFieldY}}"/></UniformGrid>
-       <Button x:Name="PartsTableButton" Content="{I18N {x:Static r:LangKeys.DrawingPlacePartsTable}}" Click="PlacePartsTable" Style="{StaticResource SecondaryAction}"/>
+       <Button x:Name="PartsTableButton" Content="{I18N {x:Static r:LangKeys.DrawingInsertPartsList}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingPlacePartsListHint}}" Click="InsertPartsList" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingInsertPartsList"/>
+       <Button x:Name="AutoBalloonButton" Content="{I18N {x:Static r:LangKeys.DrawingAutoBalloon}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingAutoBalloonHint}}" Click="AutoBalloon" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingAutoBalloon"/>
        <Button Content="{I18N {x:Static r:LangKeys.DrawingRemovePartsTable}}" Click="RemovePartsTable" Style="{StaticResource SecondaryAction}"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingAnnotationRequirements}}" TextWrapping="Wrap" Margin="0,12,0,12" Opacity="0.72"/>
       </StackPanel>
@@ -356,7 +336,6 @@
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingHoleAxes}}" Style="{StaticResource FieldLabel}"/>
        <UniformGrid Columns="3"><TextBox x:Name="HoleAxisX" Text="0" ToolTip="X"/><TextBox x:Name="HoleAxisY" Text="0" ToolTip="Y"/><TextBox x:Name="HoleAxisZ" Text="0" ToolTip="Z"/></UniformGrid>
        <Button x:Name="CreateHoleTableButton" Content="{I18N {x:Static r:LangKeys.DrawingHoleCreateTable}}" Click="CreateHoleTable" Margin="0,10,0,0"/>
-       <Button x:Name="ApplyHoleTableButton" Content="{I18N {x:Static r:LangKeys.DrawingHoleApplyTable}}" Click="ApplyHoleTable" Style="{StaticResource SecondaryAction}"/>
        <Button x:Name="DeleteHoleTableButton" Content="{I18N {x:Static r:LangKeys.DrawingHoleDeleteTable}}" Click="DeleteHoleTable" Style="{StaticResource SecondaryAction}"/>
        <ListBox x:Name="HoleRowList" Height="90" DisplayMemberPath="Number" SelectionChanged="HoleRowChanged" Margin="0,12,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingHoleNumber}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="HoleNumber" Text="1"/>

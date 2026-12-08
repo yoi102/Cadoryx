@@ -243,6 +243,18 @@
   <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
     <value>Drawing weld symbols require their explicit capability declaration.</value>
   </data>
+  <data name="IO.DrawingWorkflowDataNotMatch" xml:space="preserve">
+    <value>Drawing workflow data does not match its declaration.</value>
+  </data>
+  <data name="IO.DrawingWorkflowDataRefersMissing" xml:space="preserve">
+    <value>Drawing workflow data refers to a missing sheet or view.</value>
+  </data>
+  <data name="IO.DrawingWorkflowDataRequiresDeclared" xml:space="preserve">
+    <value>Drawing workflow data requires its declared capability and required section.</value>
+  </data>
+  <data name="IO.DrawingWorkflowPartitionRequiresContent" xml:space="preserve">
+    <value>Drawing workflow partition requires content.</value>
+  </data>
   <data name="IO.DuplicateDrawingSheetID" xml:space="preserve">
     <value>Duplicate drawing sheet ID.</value>
   </data>
@@ -926,6 +938,9 @@
   </data>
   <data name="IO.MalformedDrawingViewArrays" xml:space="preserve">
     <value>Malformed drawing view arrays.</value>
+  </data>
+  <data name="IO.MalformedDrawingWorkflowPartition" xml:space="preserve">
+    <value>Malformed drawing workflow partition.</value>
   </data>
   <data name="IO.MalformedEngineeringReviewTable" xml:space="preserve">
     <value>Malformed engineering review table.</value>
@@ -1889,6 +1904,9 @@
   </data>
   <data name="IO.UnsupportedDrawingTemplateVersion" xml:space="preserve">
     <value>Unsupported drawing template version.</value>
+  </data>
+  <data name="IO.UnsupportedDrawingWorkflowPartition" xml:space="preserve">
+    <value>Unsupported drawing workflow partition.</value>
   </data>
   <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
     <value>Unsupported ellipse axis.</value>

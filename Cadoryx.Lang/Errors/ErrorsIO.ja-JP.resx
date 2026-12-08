@@ -243,6 +243,18 @@
   <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
     <value>図面の溶接記号には、明示的な機能宣言が必要です。</value>
   </data>
+  <data name="IO.DrawingWorkflowDataNotMatch" xml:space="preserve">
+    <value>図面ワークフローのデータが宣言と一致しません。</value>
+  </data>
+  <data name="IO.DrawingWorkflowDataRefersMissing" xml:space="preserve">
+    <value>図面ワークフローのデータが存在しないシートまたは図を参照しています。</value>
+  </data>
+  <data name="IO.DrawingWorkflowDataRequiresDeclared" xml:space="preserve">
+    <value>図面ワークフローのデータには宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.DrawingWorkflowPartitionRequiresContent" xml:space="preserve">
+    <value>図面ワークフローのセクションには内容が必要です。</value>
+  </data>
   <data name="IO.DuplicateDrawingSheetID" xml:space="preserve">
     <value>図面シート ID が重複しています。</value>
   </data>
@@ -926,6 +938,9 @@
   </data>
   <data name="IO.MalformedDrawingViewArrays" xml:space="preserve">
     <value>図面ビューの配列の形式が正しくありません。</value>
+  </data>
+  <data name="IO.MalformedDrawingWorkflowPartition" xml:space="preserve">
+    <value>図面ワークフローのセクションの形式が不正です。</value>
   </data>
   <data name="IO.MalformedEngineeringReviewTable" xml:space="preserve">
     <value>エンジニアリング レビュー テーブルの形式が正しくありません。</value>
@@ -1889,6 +1904,9 @@
   </data>
   <data name="IO.UnsupportedDrawingTemplateVersion" xml:space="preserve">
     <value>この図面テンプレートのバージョンはサポートされていません。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingWorkflowPartition" xml:space="preserve">
+    <value>サポートされていない図面ワークフローのセクションです。</value>
   </data>
   <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
     <value>この楕円軸はサポートされていません。</value>

@@ -30,6 +30,7 @@ namespace Cadoryx.IO;
 [JsonSerializable(typeof(ConfigurationTableData))]
 [JsonSerializable(typeof(DrawingManufacturingSection.ManufacturingData))]
 [JsonSerializable(typeof(DrawingManufacturingSection.PathData))]
+[JsonSerializable(typeof(DrawingWorkflowSection.WorkflowData))]
 [JsonSerializable(typeof(FeatureBranchesData))]
 [JsonSerializable(typeof(MaterialEngineeringTable))]
 [JsonSerializable(typeof(MechanismData))]

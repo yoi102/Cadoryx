@@ -1,8 +1,10 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 
@@ -10,24 +12,49 @@ namespace Cadoryx.Ava.Controls;
 
 /// <summary>
 /// One drawing sheet as it is printed (Cadoryx.wpf/Controls/DrawingSheetCanvas.cs): the lines and labels of a <see cref="DrawingPageLayout"/>
-/// on white paper, a millimetre being 96/25.4 device-independent pixels; a click on the paper is reported in sheet millimetres.
+/// on white paper, a millimetre being 96/25.4 device-independent pixels; the pointer on the paper is reported in sheet millimetres.
 /// </summary>
 public sealed class DrawingSheetCanvas : Control
 {
     public const double PixelsPerMm=96d/25.4;
     private static readonly Typeface LabelFace=new("Segoe UI");
+    private static readonly IBrush OverlayBrush=new ImmutableSolidColorBrush(Color.FromRgb(0x1E,0x6F,0xD9));
     public DrawingPageLayout? Page {get;set;}
+    /// <summary>2026-12-09: what a sheet tool draws over the page (a line being drawn, the lines picked for a size), in the accent colour.</summary>
+    public ImmutableArray<DrawingPageLine> Overlay {get;set;}=[];
+    /// <summary>The press ended (in millimetres on the paper); a click is a press and a release in one place.</summary>
     public event EventHandler<Point2d>? PaperClicked;
+    /// <summary>2026-12-09: the left button went down on the paper, to drag a view or a size's text.</summary>
+    public event EventHandler<Point2d>? PaperPressed;
+    /// <summary>2026-12-09: the pointer moved over the paper, pressed or not.</summary>
+    public event EventHandler<Point2d>? PaperMoved;
     public DrawingSheetCanvas(DrawingPageLayout page)
     {
         Page=page;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;
+    }
+    private static Point2d Millimetres(Point point)=>new(point.X/PixelsPerMm,point.Y/PixelsPerMm);
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if(!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)return;
+        e.Pointer.Capture(this);PaperPressed?.Invoke(this,Millimetres(e.GetPosition(this)));
+    }
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        PaperMoved?.Invoke(this,Millimetres(e.GetPosition(this)));
     }
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
         if(e.InitialPressMouseButton!=MouseButton.Left)return;
-        var point=e.GetPosition(this);
-        PaperClicked?.Invoke(this,new(point.X/PixelsPerMm,point.Y/PixelsPerMm));
+        if(e.Pointer.Captured==this)e.Pointer.Capture(null);
+        PaperClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
+    }
+    /// <summary>Shows another state of the same page without replacing the control (a drag keeps its pointer).</summary>
+    public void Show(DrawingPageLayout page,ImmutableArray<DrawingPageLine> overlay)
+    {
+        Page=page;Overlay=overlay;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;InvalidateVisual();
     }
     public override void Render(DrawingContext context)
     {
@@ -35,12 +62,7 @@ public sealed class DrawingSheetCanvas : Control
         var paper=new Rect(0,0,page.WidthMm*PixelsPerMm,page.HeightMm*PixelsPerMm);
         context.DrawRectangle(Brushes.White,null,paper);
         using var clip=context.PushClip(paper);
-        foreach(var line in page.Lines)
-        {
-            // Hidden lines dashed, centre lines dash-dotted, as on the printed sheet; the thinnest line stays visible on screen.
-            var pen=new Pen(Brushes.Black,Math.Max(.35,line.WidthMm*PixelsPerMm),line.Hidden?DashStyle.Dash:line.Centre?DashStyle.DashDot:null);
-            context.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));
-        }
+        foreach(var line in page.Lines)Draw(line,Brushes.Black);
         foreach(var label in page.Labels)
         {
             var text=new FormattedText(label.Text,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,LabelFace,label.SizeMm*PixelsPerMm,
@@ -49,6 +71,13 @@ public sealed class DrawingSheetCanvas : Control
             if(label.MaxWidthMm is {} maxWidth&&text.WidthIncludingTrailingWhitespace>maxWidth*PixelsPerMm)
                 text.SetFontSize(label.SizeMm*PixelsPerMm*maxWidth*PixelsPerMm/text.WidthIncludingTrailingWhitespace);
             context.DrawText(text,new(label.Position.X*PixelsPerMm,label.Position.Y*PixelsPerMm-text.Baseline));
+        }
+        foreach(var line in Overlay)Draw(line,OverlayBrush);
+        void Draw(DrawingPageLine line,IBrush brush)
+        {
+            // Hidden lines dashed, centre lines dash-dotted, as on the printed sheet; the thinnest line stays visible on screen.
+            var pen=new Pen(brush,Math.Max(.35,line.WidthMm*PixelsPerMm),line.Hidden?DashStyle.Dash:line.Centre?DashStyle.DashDot:null);
+            context.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));
         }
     }
 }

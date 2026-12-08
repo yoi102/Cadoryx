@@ -57,6 +57,10 @@
             <StackPanel Name="AuthorActions" DockPanel.Dock="Left" Orientation="Horizontal">
                 <Button Classes="Filled" Name="AddSheetButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddSheet}}" Click="AddSheet" Margin="0,0,8,0" AutomationProperties.AutomationId="AddSheetButton" />
                 <Button Classes="Filled" Name="AddViewButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddView}}" Click="AddView" AutomationProperties.AutomationId="AddViewButton" />
+                <Button Classes="Filled" Name="StandardViewsButton" Content="{l:Tr {x:Static r:LangKeys.DrawingStandardViews}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingStandardViewsHint}}"
+                        Click="AddStandardViews" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingStandardViews" />
+                <Button Name="ProjectedViewButton" Content="{l:Tr {x:Static r:LangKeys.DrawingProjectedView}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingProjectedViewHint}}"
+                        Click="StartProjectedView" Classes="SecondaryAction" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingProjectedView" />
             </StackPanel>
             <Button Classes="Filled" Name="CancelCalculationButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Cancel}}"
                     Click="CancelCalculation" IsVisible="False" Margin="8,0,0,0"
@@ -148,7 +152,6 @@
                                         <TextBox Name="RevisionTableX" Text="30" Margin="0,0,4,0" ToolTip.Tip="X" />
                                         <TextBox Name="RevisionTableY" Text="15" ToolTip.Tip="Y" />
                                     </UniformGrid>
-                                    <Button Name="ApplyRevisionsButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyRevisions" Classes="SecondaryAction" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Expander>
                             <Expander Name="TemplateLibraryOptions" Header="{l:Tr {x:Static r:LangKeys.DrawingTemplateLibrary}}" Margin="0,12,0,0">
@@ -158,7 +161,6 @@
                                     <TextBox Name="TemplateLibraryName" />
                                     <Button Classes="Filled" Name="SaveTemplateButton" Content="{l:Tr {x:Static r:LangKeys.DrawingSaveTemplate}}" Click="SaveTemplate" Margin="0,10,0,0" />
                                     <Button Name="ReplaceTemplateButton" Content="{l:Tr {x:Static r:LangKeys.DrawingReplaceTemplate}}" Click="ReplaceTemplate" Classes="SecondaryAction" />
-                                    <Button Classes="Filled" Name="ApplyTemplateButton" Content="{l:Tr {x:Static r:LangKeys.DrawingApplyTemplate}}" Click="ApplyLibraryTemplate" Margin="0,8,0,0" />
                                     <Button Name="DeleteTemplateButton" Content="{l:Tr {x:Static r:LangKeys.DrawingDeleteTemplate}}" Click="DeleteLibraryTemplate" Classes="SecondaryAction" />
                                     <UniformGrid Columns="2" Margin="0,8,0,0">
                                         <Button Name="ImportTemplateButton" Content="{l:Tr {x:Static r:LangKeys.DrawingImportTemplate}}" Click="ImportTemplate" Classes="SecondaryAction" />
@@ -185,7 +187,6 @@
                                         <TextBox Name="SheetContentHeight" Text="12" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingFieldHeight}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingFieldHeight}}" />
                                     </UniformGrid>
                                     <Button Classes="Filled" Name="AddSheetContentButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddSheetContent}}" Click="AddSheetContent" Margin="0,12,0,0" />
-                                    <Button Name="ApplySheetContentButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplySheetContent" Classes="SecondaryAction" />
                                     <Button Name="DeleteSheetContentButton" Content="{l:Tr {x:Static r:LangKeys.DrawingDeleteSheetContent}}" Click="DeleteSheetContent" Classes="SecondaryAction" />
                                 </StackPanel>
                             </Expander>
@@ -199,10 +200,8 @@
                                     </UniformGrid>
                                     <CheckBox Name="FrameZonesReverseColumns" Content="{l:Tr {x:Static r:LangKeys.DrawingZonesReverseColumns}}" Margin="0,10,0,0" />
                                     <CheckBox Name="FrameZonesReverseRows" Content="{l:Tr {x:Static r:LangKeys.DrawingZonesReverseRows}}" Margin="0,10,0,0" />
-                                    <Button Classes="Filled" Name="ApplyFrameZonesButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyFrameZones" Margin="0,12,0,0" />
                                 </StackPanel>
                             </Expander>
-                            <Button Classes="Filled" Name="ApplySheetButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplySheet" Margin="0,16,0,0" />
                             <Button Name="DeleteSheetButton" Content="{l:Tr {x:Static r:LangKeys.DrawingDeleteSheet}}" Click="DeleteSheet" Classes="SecondaryAction" Margin="0,12,0,0" />
                         </StackPanel>
                     </ScrollViewer>
@@ -214,12 +213,10 @@
                             <ComboBox Name="KindChoice" SelectionChanged="KindChanged" />
                             <CheckBox Name="LinkParentCheck" Content="{l:Tr {x:Static r:LangKeys.DrawingLinkParent}}" Margin="0,12,0,4" />
                             <Expander Name="SectionOptions" Header="{l:Tr {x:Static r:LangKeys.DrawingSectionPlane}}" Margin="0,8,0,0">
-                                <UniformGrid Columns="4" Margin="8,8,8,10">
-                                    <TextBox Name="NormalX" Text="0" ToolTip.Tip="X" AutomationProperties.Name="X" Margin="0,0,4,0" />
-                                    <TextBox Name="NormalY" Text="0" ToolTip.Tip="Y" AutomationProperties.Name="Y" Margin="0,0,4,0" />
-                                    <TextBox Name="NormalZ" Text="1" ToolTip.Tip="Z" AutomationProperties.Name="Z" Margin="0,0,4,0" />
+                                <StackPanel Margin="8,8,8,10">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionOffset}}" Classes="FieldLabel" />
                                     <TextBox Name="SectionOffset" Text="15" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SectionOffset}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SectionOffset}}" />
-                                </UniformGrid>
+                                </StackPanel>
                             </Expander>
                             <Expander Name="HatchOptions" Header="{l:Tr {x:Static r:LangKeys.DrawingSectionHatching}}" Margin="0,8,0,0" IsVisible="False">
                                 <StackPanel Margin="8,8,8,10">
@@ -236,7 +233,6 @@
                                         </StackPanel>
                                     </UniformGrid>
                                     <CheckBox Name="HatchAlternate" Content="{l:Tr {x:Static r:LangKeys.DrawingHatchAlternate}}" IsChecked="True" Margin="0,10,0,0" />
-                                    <Button Classes="Filled" Name="ApplyHatchButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyHatching" Margin="0,12,0,0" />
                                     <Button Name="RemoveHatchRuleButton" Content="{l:Tr {x:Static r:LangKeys.DrawingHatchRemoveRule}}" Click="RemoveHatchRule" Classes="SecondaryAction" Margin="0,8,0,0" />
                                 </StackPanel>
                             </Expander>
@@ -262,11 +258,8 @@
                                 <TextBox Name="ViewScale" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingScaleHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingScale}}" />
                             </UniformGrid>
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingViewGaps}}" Classes="FieldLabel" />
-                            <DockPanel>
-                                <Button Name="ApplyGapsButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyGaps" Classes="SecondaryAction" Margin="6,0,0,0" />
-                                <TextBox Name="ViewGaps" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingViewGapsHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingViewGaps}}" />
-                            </DockPanel>
-                            <Button Classes="Filled" Name="EditViewButton" Content="{l:Tr {x:Static r:LangKeys.DrawingEditView}}" Click="EditView" Margin="0,14,0,0" />
+                            <TextBox Name="ViewGaps" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingViewGapsHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingViewGaps}}" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingFieldsTakeEffect}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,10,0,0" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingSelectSource}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,16,0,6" />
                             <Button Name="ReselectViewSourceButton" Content="{l:Tr {x:Static r:LangKeys.DrawingReselectSource}}" Click="ReselectView" Classes="SecondaryAction" />
                             <Button Name="DeleteViewButton" Content="{l:Tr {x:Static r:LangKeys.DrawingDeleteView}}" Click="DeleteView" Classes="SecondaryAction" Margin="0,12,0,0" />
@@ -279,13 +272,9 @@
                             <ListBox Name="DimensionList" Height="105" SelectionChanged="DimensionChanged" ItemTemplate="{StaticResource DimensionValue}" AutomationProperties.AutomationId="DrawingDimensionList" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingMeasureKind}}" Classes="FieldLabel" />
                             <ComboBox Name="MeasureChoice" SelectionChanged="MeasureChanged" />
-                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingDatumKind}}" Classes="FieldLabel" />
-                            <ComboBox Name="DatumKindChoice" />
-                            <Button Classes="Filled" Name="PickFirstButton" Content="{l:Tr {x:Static r:LangKeys.DrawingPickFirst}}" Click="PickFirst" Margin="0,12,0,4" />
+                            <Button Classes="Filled" Name="AddDimensionButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddDimension}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingPickFirstLineHint}}" Click="AddDimension" Margin="0,12,0,4" />
                             <TextBlock Name="FirstEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72" />
-                            <Button Classes="Filled" Name="PickSecondButton" Content="{l:Tr {x:Static r:LangKeys.DrawingPickSecond}}" Click="PickSecond" Margin="0,12,0,4" />
-                            <TextBlock Name="SecondEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72" />
-                            <Button Classes="Filled" Name="AddDimensionButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddDimension}}" Click="AddDimension" Margin="0,16,0,0" />
+                            <TextBlock Name="SecondEvidence" Text="—" TextWrapping="Wrap" Opacity="0.72" Margin="0,4,0,0" />
                             <Button Name="ContinueSetButton" Content="{l:Tr {x:Static r:LangKeys.DrawingContinueSet}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingContinueSetHint}}" Click="ContinueSet" Classes="SecondaryAction" Margin="0,6,0,0" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.AutoDimensionHoleOrigin}}" Classes="FieldLabel" />
                             <ComboBox Name="HoleOriginChoice" ItemTemplate="{StaticResource HoleOriginName}" AutomationProperties.AutomationId="DrawingAutoDimensionHoleOrigin" />
@@ -299,18 +288,13 @@
                                     </UniformGrid>
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.Color}}" Classes="FieldLabel" />
                                     <TextBox Name="DimensionColor" Text="#FF202020" ToolTip.Tip="ARGB" />
-                                    <Button Name="ApplyDimensionButton" Content="{l:Tr {x:Static r:LangKeys.DrawingApplyDimension}}" Click="ApplyDimension" Classes="SecondaryAction" Margin="0,10,0,0" />
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingTolerance}}" Classes="FieldLabel" />
                                     <UniformGrid Columns="2">
                                         <TextBox Name="ToleranceUpper" Text="0" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingToleranceUpper}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingToleranceUpper}}" Margin="0,0,4,0" />
                                         <TextBox Name="ToleranceLower" Text="0" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingToleranceLower}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingToleranceLower}}" Margin="4,0,0,0" />
                                     </UniformGrid>
-                                    <Button Name="ApplyToleranceButton" Content="{l:Tr {x:Static r:LangKeys.DrawingApplyTolerance}}" Click="ApplyTolerance" Classes="SecondaryAction" Margin="0,10,0,0" />
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingFit}}" Classes="FieldLabel" />
-                                    <DockPanel>
-                                        <Button Name="ApplyFitButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyFit" Classes="SecondaryAction" Margin="6,0,0,0" />
-                                        <TextBox Name="DimensionFit" ToolTip.Tip="H7, g6, H7/g6" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingFit}}" />
-                                    </DockPanel>
+                                    <TextBox Name="DimensionFit" ToolTip.Tip="H7, g6, H7/g6" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingFit}}" />
                                 </StackPanel>
                             </Expander>
                             <Button Name="ReselectDimensionButton" Content="{l:Tr {x:Static r:LangKeys.DrawingReselectDimension}}" Click="ReselectDimension" Classes="SecondaryAction" Margin="0,8,0,0" />
@@ -337,7 +321,7 @@
                                 <TextBlock Name="PlanarSizeEvidence" Text="—" TextWrapping="Wrap" Margin="0,6,0,0" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPlanarSizeRequirements}}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.8" />
                             </StackPanel>
-                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingAnnotationName}}" Classes="FieldLabel" /><TextBox Name="AnnotationName" Text="A" />
+                            <StackPanel Name="AnnotationNamePanel"><TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingAnnotationName}}" Classes="FieldLabel" /><TextBox Name="AnnotationName" Text="A" /></StackPanel>
                             <CheckBox Name="WeldAllAround" Content="{l:Tr {x:Static r:LangKeys.DrawingWeldAllAround}}" IsChecked="True" Margin="0,6,0,0" />
                             <StackPanel Name="WeldPanel" IsVisible="False">
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingWeldKind}}" Classes="FieldLabel" />
@@ -375,16 +359,16 @@
                                 </StackPanel>
                             </Expander>
                             <Button Classes="Filled" Name="AddAnnotationButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddAnnotation}}" Click="AddAnnotation" Margin="0,12,0,0" />
-                            <Button Name="ApplyAnnotationButton" Content="{l:Tr {x:Static r:LangKeys.DrawingApplyAnnotation}}" Click="ApplyAnnotation" Classes="SecondaryAction" />
-                            <Button Name="MoveAnnotationButton" Content="{l:Tr {x:Static r:LangKeys.DrawingMoveAnnotation}}" Click="MoveAnnotation" Classes="SecondaryAction" />
-                            <Button Name="RenameAnnotationDatumButton" Content="{l:Tr {x:Static r:LangKeys.DrawingRenameDatum}}" Click="RenameAnnotationDatum" Classes="SecondaryAction" />
                             <Button Name="DeleteAnnotationButton" Content="{l:Tr {x:Static r:LangKeys.DrawingDeleteAnnotation}}" Click="DeleteAnnotation" Classes="SecondaryAction" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsTable}}" Classes="FieldLabel" />
                             <UniformGrid Columns="2">
                                 <TextBox Name="PartsTableX" Text="30" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingFieldX}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingFieldX}}" Margin="0,0,4,0" />
                                 <TextBox Name="PartsTableY" Text="115" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingFieldY}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingFieldY}}" />
                             </UniformGrid>
-                            <Button Name="PartsTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingPlacePartsTable}}" Click="PlacePartsTable" Classes="SecondaryAction" />
+                            <Button Name="PartsTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingInsertPartsList}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingPlacePartsListHint}}" Click="InsertPartsList" Classes="SecondaryAction"
+                                    AutomationProperties.AutomationId="DrawingInsertPartsList" />
+                            <Button Name="AutoBalloonButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAutoBalloon}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingAutoBalloonHint}}" Click="AutoBalloon" Classes="SecondaryAction"
+                                    AutomationProperties.AutomationId="DrawingAutoBalloon" />
                             <Button Name="RemovePartsTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingRemovePartsTable}}" Click="RemovePartsTable" Classes="SecondaryAction" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingAnnotationRequirements}}" TextWrapping="Wrap" Margin="0,12,0,12" Opacity="0.72" />
                         </StackPanel>
@@ -409,7 +393,6 @@
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingHoleAxes}}" Classes="FieldLabel" />
                             <UniformGrid Columns="3"><TextBox Name="HoleAxisX" Text="0" ToolTip.Tip="X" /><TextBox Name="HoleAxisY" Text="0" ToolTip.Tip="Y" /><TextBox Name="HoleAxisZ" Text="0" ToolTip.Tip="Z" /></UniformGrid>
                             <Button Classes="Filled" Name="CreateHoleTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingHoleCreateTable}}" Click="CreateHoleTable" Margin="0,10,0,0" />
-                            <Button Name="ApplyHoleTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingHoleApplyTable}}" Click="ApplyHoleTable" Classes="SecondaryAction" />
                             <Button Name="DeleteHoleTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingHoleDeleteTable}}" Click="DeleteHoleTable" Classes="SecondaryAction" />
                             <ListBox Name="HoleRowList" Height="90" ItemTemplate="{StaticResource HoleRowNumber}" SelectionChanged="HoleRowChanged" Margin="0,12,0,0" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingHoleNumber}}" Classes="FieldLabel" /><TextBox Name="HoleNumber" Text="1" />

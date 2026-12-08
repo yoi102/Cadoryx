@@ -141,8 +141,9 @@ public sealed class ButtonClassParityTests
         }
         Assert.True(wrong.Count==0,"Buttons whose class is not the look of their WPF counterpart:\n"+string.Join("\n",wrong));
         Assert.True(unpaired.Count==0,"Buttons without a WPF counterpart:\n"+string.Join("\n",unpaired));
-        // Not a vacuous pairing: the views' 461 buttons, all but the main window's icon with a look of WPF's.
-        Assert.True(paired>=455&&looks>=450,$"{paired} paired, {looks} with a look");
+        // Not a vacuous pairing: the views' 447 buttons (2026-12-09: the drawing window's Apply and move buttons are gone, D3), all but the
+        // main window's icon with a look of WPF's.
+        Assert.True(paired>=441&&looks>=436,$"{paired} paired, {looks} with a look");
     }
 
     // ---- Sizes -------------------------------------------------------------------------------------------------------------------------

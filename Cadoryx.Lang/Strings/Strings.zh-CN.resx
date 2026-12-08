@@ -2040,6 +2040,72 @@
   <data name="DrawingViewDetail" xml:space="preserve">
     <value>局部放大</value>
   </data>
+  <data name="DrawingFieldsTakeEffect" xml:space="preserve">
+    <value>修改立即生效：按 Enter 或离开输入框即保留，按 Esc 放弃，撤销可返回。</value>
+  </data>
+  <data name="DrawingAutoBalloonHint" xml:space="preserve">
+    <value>为所选视图中可见且尚无序号的每个零件添加序号，编号取自零件表。</value>
+  </data>
+  <data name="DrawingAutoBalloon" xml:space="preserve">
+    <value>自动序号</value>
+  </data>
+  <data name="DrawingPlacePartsListHint" xml:space="preserve">
+    <value>按装配体的物料清单生成零件表；在图纸上单击放置位置。</value>
+  </data>
+  <data name="DrawingInsertPartsList" xml:space="preserve">
+    <value>插入零件表</value>
+  </data>
+  <data name="DrawingContinueSetPickHint" xml:space="preserve">
+    <value>在同一视图中单击该组的下一条线；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingPlaceDimensionTextHint" xml:space="preserve">
+    <value>单击放置尺寸文字的位置。</value>
+  </data>
+  <data name="DrawingPickSecondLineHint" xml:space="preserve">
+    <value>在同一视图中单击第二条线。</value>
+  </data>
+  <data name="DrawingPickFirstLineHint" xml:space="preserve">
+    <value>在图纸上单击视图中的线作为尺寸对象；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingDetailRadiusHint" xml:space="preserve">
+    <value>单击局部圆上的一点以确定半径。</value>
+  </data>
+  <data name="DrawingDetailCentreHint" xml:space="preserve">
+    <value>在所选视图上单击局部视图的中心。</value>
+  </data>
+  <data name="DrawingCutViewPlaceHint" xml:space="preserve">
+    <value>在观察方向的一侧单击，放置该视图。</value>
+  </data>
+  <data name="DrawingLineEndHint" xml:space="preserve">
+    <value>单击该线的另一端（接近水平或竖直时会对齐图纸）。</value>
+  </data>
+  <data name="DrawingLineStartHint" xml:space="preserve">
+    <value>在所选视图上单击剖切线的第一个端点（会捕捉端点和圆心）。</value>
+  </data>
+  <data name="DrawingPlaceViewHint" xml:space="preserve">
+    <value>在图纸上单击放置位置；按 Esc 取消。</value>
+  </data>
+  <data name="DrawingProjectedViewHint" xml:space="preserve">
+    <value>在所选视图旁单击，添加从该侧看到的视图；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingProjectedView" xml:space="preserve">
+    <value>投影视图</value>
+  </data>
+  <data name="DrawingStandardViewsHint" xml:space="preserve">
+    <value>按图纸的投影法添加前视图及其顶视图和侧视图，并选用能放入图纸的标准比例。</value>
+  </data>
+  <data name="DrawingStandardViews" xml:space="preserve">
+    <value>标准三视图</value>
+  </data>
+  <data name="DrawingViewBack" xml:space="preserve">
+    <value>后视</value>
+  </data>
+  <data name="DrawingViewBottom" xml:space="preserve">
+    <value>底视</value>
+  </data>
+  <data name="DrawingViewLeft" xml:space="preserve">
+    <value>左视</value>
+  </data>
   <data name="DrawingStandard" xml:space="preserve">
     <value>制图惯例</value>
   </data>

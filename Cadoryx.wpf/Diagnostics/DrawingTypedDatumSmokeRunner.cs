@@ -62,8 +62,8 @@ internal static class DrawingTypedDatumSmokeRunner
             main.OpenTechnicalDrawingCommand.Execute(null);await Idle();var drawing=Application.Current.Windows.OfType<TechnicalDrawingWindow>().Single();
             Observe(drawing);
             drawing.AddSheetButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>session.Snapshot.DrawingSheets.Count==1&&!drawing.IsCalculating);
-            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Front;drawing.ViewX.Text="135";drawing.ViewY.Text="78";drawing.ViewScale.Text="2";
-            drawing.AddViewButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().Views.Length==1&&!drawing.IsCalculating);
+            drawing.KindChoice.SelectedIndex=(int)DrawingViewKind.Front;drawing.ViewScale.Text="2";
+            drawing.AddViewButton.RaiseEvent(new(ButtonBase.ClickEvent));await drawing.ClickPaperAsync(new(135,78));await Wait(()=>session.Snapshot.DrawingSheets.Values.Single().Views.Length==1&&!drawing.IsCalculating);
             drawing.ViewList.SelectedIndex=0;drawing.InspectorTabs.SelectedIndex=3;
             async Task Pick(BodyId bodyId,bool cylinder=true)
             {
@@ -84,18 +84,18 @@ internal static class DrawingTypedDatumSmokeRunner
             await AddDatum("A",bodyA.Id,25,true);await AddDatum("B",bodyB.Id,50,true);await AddDatum("C",controlled.Id,75,false);
             var sheet=session.Snapshot.DrawingSheets.Values.Single();var a=sheet.DatumSymbols.Single(d=>d.Name=="A");
             if(sheet.DatumSymbols.Take(2).Any(d=>d.FeatureType!=DrawingDatumFeatureType.CylinderSizeAxis||d.SizeEvidence is null))throw new InvalidOperationException("Axis datum omitted original size proof.");
-            drawing.AnnotationType.SelectedIndex=1;drawing.ControlFrameOptions.IsExpanded=true;await Pick(controlled.Id);
+            drawing.AnnotationList.SelectedIndex=-1;drawing.AnnotationType.SelectedIndex=1;drawing.ControlFrameOptions.IsExpanded=true;await Pick(controlled.Id);
             drawing.Characteristic.SelectedIndex=(int)DrawingGeometricCharacteristic.Position;drawing.ToleranceTarget.SelectedIndex=1;drawing.DiameterZone.IsChecked=true;
             drawing.MaterialCondition.SelectedIndex=1;drawing.AnnotationTolerance.Text="0.025";drawing.OrderedDatums.Text="A(M)-B(L),C";
             drawing.AnnotationX.Text="25";drawing.AnnotationY.Text="55";drawing.AddAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
             await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Length==1);
             var frame=session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Single();
             if(frame.SizeEvidence is null||frame.DatumSystem.Length!=2||frame.DatumSystem[0].References.Length!=2)throw new InvalidOperationException("Common datum compartment or target size proof missing.");
-            drawing.AnnotationList.SelectedIndex=0;drawing.AnnotationName.Text="D";drawing.RenameAnnotationDatumButton.RaiseEvent(new(ButtonBase.ClickEvent));
+            drawing.AnnotationList.SelectedIndex=0;drawing.AnnotationName.Text="D";await drawing.CommitAsync(drawing.AnnotationName);
             await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().DatumSymbols.Any(d=>d.Id==a.Id&&d.Name=="D"));
             drawing.AnnotationList.SelectedIndex=3;
             if(drawing.OrderedDatums.Text!="D(M)-B(L),C")throw new InvalidOperationException("Rename changed reference identity or boundary placement.");
-            var before=session.Snapshot;drawing.OrderedDatums.Text="D(M),D";drawing.ApplyAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));
+            var before=session.Snapshot;drawing.OrderedDatums.Text="D(M),D";await drawing.CommitAsync(drawing.OrderedDatums);
             await Wait(()=>!drawing.IsCalculating&&!string.IsNullOrWhiteSpace(drawing.Status.Text));
             if(!ReferenceEquals(before,session.Snapshot))throw new InvalidOperationException("Invalid repeated datum partially committed.");
             drawing.OrderedDatums.Text="D(M)-B(L),C";
@@ -171,9 +171,9 @@ internal static class DrawingTypedDatumSmokeRunner
                 Observe(drawing);stage="apply sheet "+language;
                 var standard=language switch{"zh-CN"=>DrawingStandard.GB,"ja-JP"=>DrawingStandard.ASME,_=>DrawingStandard.ISO};
                 var captions=language switch{"zh-CN"=>DrawingCaptionLanguage.Chinese,"ja-JP"=>DrawingCaptionLanguage.Japanese,_=>DrawingCaptionLanguage.English};
-                drawing.StandardChoice.SelectedItem=standard;drawing.CaptionLanguageChoice.SelectedIndex=(int)captions;drawing.ProjectionChoice.SelectedIndex=standard==DrawingStandard.ASME?1:0;
-                Trace($"{State()}; requested={standard}/{captions}; selectedCaptionIndex={drawing.CaptionLanguageChoice.SelectedIndex}; enabled={drawing.ApplySheetButton.IsEnabled}");
-                drawing.ApplySheetButton.RaiseEvent(new(ButtonBase.ClickEvent));
+                drawing.StandardChoice.SelectedItem=standard;await Wait(()=>!drawing.IsCalculating);drawing.CaptionLanguageChoice.SelectedIndex=(int)captions;await Wait(()=>!drawing.IsCalculating);
+                Trace($"{State()}; requested={standard}/{captions}; selectedCaptionIndex={drawing.CaptionLanguageChoice.SelectedIndex}");
+                drawing.ProjectionChoice.SelectedIndex=standard==DrawingStandard.ASME?1:0;
                 await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().Standard==standard&&session.Snapshot.DrawingSheets.Values.Single().Template?.Language==captions,
                     details:()=>State()+$"; requested={standard}/{captions}");
                 Trace("sheet committed; "+State());
@@ -196,9 +196,9 @@ internal static class DrawingTypedDatumSmokeRunner
                 throw new InvalidOperationException("Changed original feature did not invalidate its typed datum system.");
             drawing=new(document){Owner=window};drawing.Show();await Idle();drawing.SheetList.SelectedIndex=0;drawing.ViewList.SelectedIndex=0;drawing.InspectorTabs.SelectedIndex=3;drawing.AnnotationList.SelectedIndex=0;
             Observe(drawing);stage="reselect changed datum and frame";Trace(State());
-            await Pick(bodyA.Id);drawing.ApplyAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().DatumSymbols.Single(d=>d.Id==a.Id).StaleReason is null);
+            await Pick(bodyA.Id);await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().DatumSymbols.Single(d=>d.Id==a.Id).StaleReason is null);
             if(session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Single().StaleReason is null)throw new InvalidOperationException("Datum reselect silently rebound its frame.");
-            drawing.AnnotationList.SelectedIndex=3;drawing.ApplyAnnotationButton.RaiseEvent(new(ButtonBase.ClickEvent));await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Single().StaleReason is null);
+            drawing.AnnotationList.SelectedIndex=3;await drawing.CommitAsync(drawing.OrderedDatums);await Wait(()=>!drawing.IsCalculating&&session.Snapshot.DrawingSheets.Values.Single().ControlFrames.Single().StaleReason is null);
             CloseExpected(drawing);await session.SaveAsync(storage,Path.Combine(output,"reselected.cadoryx"));
             bindings.Flush();if(new FileInfo(Path.Combine(output,"bindings.log")).Length!=0)throw new InvalidOperationException("Binding errors.");
             File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{passed=true,continuedHistory=continueHistory,composedDrilling,datums=3,commonMembers=2,precedenceGroups=2,languages,native,

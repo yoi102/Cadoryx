@@ -243,6 +243,18 @@
   <data name="IO.DrawingWeldSymbolsRequireExplicit" xml:space="preserve">
     <value>图纸焊接符号需要显式能力声明。</value>
   </data>
+  <data name="IO.DrawingWorkflowDataNotMatch" xml:space="preserve">
+    <value>工程图流程数据与其声明不符。</value>
+  </data>
+  <data name="IO.DrawingWorkflowDataRefersMissing" xml:space="preserve">
+    <value>工程图流程数据引用了不存在的图纸或视图。</value>
+  </data>
+  <data name="IO.DrawingWorkflowDataRequiresDeclared" xml:space="preserve">
+    <value>工程图流程数据需要已声明的能力和必需的分区。</value>
+  </data>
+  <data name="IO.DrawingWorkflowPartitionRequiresContent" xml:space="preserve">
+    <value>工程图流程分区需要内容。</value>
+  </data>
   <data name="IO.DuplicateDrawingSheetID" xml:space="preserve">
     <value>图纸 ID 重复。</value>
   </data>
@@ -926,6 +938,9 @@
   </data>
   <data name="IO.MalformedDrawingViewArrays" xml:space="preserve">
     <value>图纸视图数组格式错误。</value>
+  </data>
+  <data name="IO.MalformedDrawingWorkflowPartition" xml:space="preserve">
+    <value>工程图流程分区格式错误。</value>
   </data>
   <data name="IO.MalformedEngineeringReviewTable" xml:space="preserve">
     <value>工程审阅表格式错误。</value>
@@ -1889,6 +1904,9 @@
   </data>
   <data name="IO.UnsupportedDrawingTemplateVersion" xml:space="preserve">
     <value>不支持该图纸模板版本。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingWorkflowPartition" xml:space="preserve">
+    <value>不支持的工程图流程分区。</value>
   </data>
   <data name="IO.UnsupportedEllipseAxis" xml:space="preserve">
     <value>不支持的椭圆轴。</value>
