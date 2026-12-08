@@ -87,7 +87,8 @@ public static class UpdateTechnicalDrawings
                     if(dimension.Second is {} second)
                         await DrawingInputs.VerifyDatumAsync(current,second,view,token).ConfigureAwait(false);
                     var hole=dimension.Hole is {} callout?await DrawingInputs.VerifyHoleAsync(current,callout,token).ConfigureAwait(false):null;
-                    dimensions.Add(dimension with{Value=DrawingInputs.Measure(next,dimension,sheet with{Views=resolvedViews}),StaleReason=null,Hole=hole});
+                    var value=await DrawingInputs.ValueAsync(current,next,dimension,sheet with{Views=resolvedViews},token).ConfigureAwait(false);
+                    dimensions.Add(dimension with{Value=value,StaleReason=null,Hole=hole});
                 }
                 catch(Exception error) when(error is not OperationCanceledException)
                 {dimensions.Add(dimension with{StaleReason="Dimension reference is stale: "+error.Message});}

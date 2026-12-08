@@ -2064,6 +2064,18 @@
   <data name="DrawingPickSecondLineHint" xml:space="preserve">
     <value>同じビューで2本目の線をクリックします。</value>
   </data>
+  <data name="DrawingPickChamferNeighbourHint" xml:space="preserve">
+    <value>面取りの隣の面の線をクリックします。</value>
+  </data>
+  <data name="DrawingPickChamferHint" xml:space="preserve">
+    <value>同じビューで面取りの線をクリックします。</value>
+  </data>
+  <data name="DrawingMeasureChamfer" xml:space="preserve">
+    <value>面取り</value>
+  </data>
+  <data name="DrawingMeasureArcLength" xml:space="preserve">
+    <value>弧長</value>
+  </data>
   <data name="DrawingPickFirstLineHint" xml:space="preserve">
     <value>寸法を付けるビューの線を図面上でクリックします。Esc で終了します。</value>
   </data>

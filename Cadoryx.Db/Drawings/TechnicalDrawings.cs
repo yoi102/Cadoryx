@@ -14,8 +14,9 @@ namespace Cadoryx.Db.Drawings;
 /// </summary>
 public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut,Left,Bottom,Back }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
-/// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view.</summary>
-public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY }
+/// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view. <see cref="ArcLength"/> (appended
+/// 2026-12-09, as files store the number) is the length of a circular edge drawn as an arc: its radius times the angle it sweeps.</summary>
+public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY,ArcLength }
 public enum DrawingStandard { ISO,GB,ASME }
 
 /// <summary>Persisted 2D geometry is a cache. Source identity, not the polyline order, controls refresh.</summary>
@@ -226,6 +227,9 @@ public sealed record TechnicalDrawingDimension(Guid Id,Guid ViewId,DrawingMeasur
         if(StaleReason is {Length:>2048})throw CadMessage.Failure("Db.DimensionDiagnosticTooLong","Dimension diagnostic is too long.");
         First.Validate(document);Second?.Validate(document);
         if(Chamfer&&Kind!=DrawingMeasureKind.Angle)throw CadMessage.Failure("Db.AngleDimensionGivesChamferLength","Only an angle dimension gives a chamfer length.");
+        // 2026-12-09: an arc length is the length of one circular edge, whose sweep the kernel gives exactly.
+        if(Kind==DrawingMeasureKind.ArcLength&&(Second is not null||First.Geometry!=Cadoryx.Db.Assemblies.AssemblyDatumGeometry.CircleEdge||First.RadiusMm<=0))
+            throw CadMessage.Failure("Db.ArcLengthOneCircularEdge","An arc length measures one circular edge.");
         if(Hole is {} hole)
         {
             hole.Validate(document);

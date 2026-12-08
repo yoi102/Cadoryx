@@ -90,6 +90,12 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     var projection=view.Kind==DrawingViewKind.Detail?
                         sheet.Views.Single(v=>v.Id==view.ParentView):view;
                     var point=ProjectDatum(projection,source.WorldTransform.Apply(datum.LocalPoint));
+                    // 2026-12-09: an arc length's leader ends on the arc's circle, on the side of its text, not at the centre.
+                    if(dimension.Kind==DrawingMeasureKind.ArcLength)
+                    {
+                        var text=viewMap.ToView(dimension.TextPositionMm);double reach=double.Hypot(text.X-point.X,text.Y-point.Y);
+                        if(reach>1e-9)point=new(point.X+(text.X-point.X)/reach*datum.RadiusMm,point.Y+(text.Y-point.Y)/reach*datum.RadiusMm);
+                    }
                     lines.Add(new(viewMap.ToPage(point),dimension.TextPositionMm,false,.13));
                 }
                 Leader(dimension.First);if(dimension.Second is {} other)Leader(other);
@@ -99,7 +105,8 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             var amount=dimension.Kind==DrawingMeasureKind.Angle?dimension.Value:sheet.Unit switch
             {LengthUnit.Centimeter=>dimension.Value/10,LengthUnit.Meter=>dimension.Value/1000,
              LengthUnit.Inch=>dimension.Value/25.4,_=>dimension.Value};
-            var prefix=dimension.Kind switch{DrawingMeasureKind.Radius=>"R",DrawingMeasureKind.Diameter=>"⌀",_=>""};
+            // 2026-12-09: an arc length is written after the arc symbol of ISO 129-1.
+            var prefix=dimension.Kind switch{DrawingMeasureKind.Radius=>"R",DrawingMeasureKind.Diameter=>"⌀",DrawingMeasureKind.ArcLength=>"⌒",_=>""};
             var conversion=dimension.Kind==DrawingMeasureKind.Angle?1:sheet.Unit switch
             {LengthUnit.Centimeter=>.1,LengthUnit.Meter=>.001,LengthUnit.Inch=>1/25.4,_=>1};
             var tolerance=dimension.Fit is {} fit&&dimension.Value>0&&dimension.StaleReason is null?IsoFits.Text(fit,dimension.Value,conversion):dimension.UpperTolerance==0&&dimension.LowerTolerance==0?"":

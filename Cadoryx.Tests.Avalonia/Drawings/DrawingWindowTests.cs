@@ -505,6 +505,20 @@ public sealed class DrawingWindowTests
             var size=OnlySheet(document).Dimensions[0];
             Assert.Equal(DrawingMeasureKind.Length,size.Kind);Assert.Equal(front.Id,size.ViewId);Assert.Null(size.StaleReason);
             Assert.Equal(frontMap.Maximum.X-frontMap.Minimum.X,size.Value,6);
+            // 2026-12-09 (item 6): an arc length takes one arc, and a straight line is refused; the chamfer choice asks for the face
+            // beside the chamfer first.
+            drawing.MeasureChoice.SelectedItem=drawing.MeasureChoice.Items.OfType<MeasureChoiceItem>().Single(c=>c.Kind==DrawingMeasureKind.ArcLength);
+            Dispatcher.UIThread.RunJobs();Assert.False(drawing.SecondEvidence.IsVisible);
+            Assert.Equal(Strings.DrawingMeasureArcLength,((MeasureChoiceItem)drawing.MeasureChoice.SelectedItem!).Name);
+            Press(drawing.AddDimensionButton);Assert.Equal(Strings.DrawingPickFirstLineHint,drawing.Status.Text);
+            await drawing.ClickPaperAsync(new(box.TopLeft.X,box.Middle));
+            await Until(()=>drawing.Status.Text==CadMessageText.Of(CadMessage.Failure("Commands.SheetPickArcNeedsEdge","")),drawing);
+            Assert.Single(OnlySheet(document).Dimensions);
+            var chamferChoice=drawing.MeasureChoice.Items.OfType<MeasureChoiceItem>().Single(c=>c.Chamfer);
+            Assert.Equal((DrawingMeasureKind.Angle,Strings.DrawingMeasureChamfer),(chamferChoice.Kind,chamferChoice.Name));
+            drawing.MeasureChoice.SelectedItem=chamferChoice;Dispatcher.UIThread.RunJobs();
+            Assert.True(drawing.SecondEvidence.IsVisible);Assert.Equal(Strings.DrawingPickChamferNeighbourHint,drawing.Status.Text);
+            Ui.Key(drawing.ViewList,Key.Escape);Assert.Equal(Strings.CanceledStatus,drawing.Status.Text);
 
             // The parts list comes from the bill of materials; automatic balloons take their numbers from it, and none is typed.
             Assert.False(drawing.AutoBalloonButton.IsEffectivelyEnabled);

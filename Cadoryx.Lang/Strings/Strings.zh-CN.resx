@@ -2064,6 +2064,18 @@
   <data name="DrawingPickSecondLineHint" xml:space="preserve">
     <value>在同一视图中单击第二条线。</value>
   </data>
+  <data name="DrawingPickChamferNeighbourHint" xml:space="preserve">
+    <value>单击倒角旁边那个面的线。</value>
+  </data>
+  <data name="DrawingPickChamferHint" xml:space="preserve">
+    <value>在同一视图中单击倒角的线。</value>
+  </data>
+  <data name="DrawingMeasureChamfer" xml:space="preserve">
+    <value>倒角</value>
+  </data>
+  <data name="DrawingMeasureArcLength" xml:space="preserve">
+    <value>弧长</value>
+  </data>
   <data name="DrawingPickFirstLineHint" xml:space="preserve">
     <value>在图纸上单击视图中的线作为尺寸对象；按 Esc 结束。</value>
   </data>

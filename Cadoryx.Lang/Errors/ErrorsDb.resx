@@ -18,6 +18,9 @@
   <data name="Db.AlignedViewNeedsParent" xml:space="preserve">
     <value>Only a projected view of a box with a parent view lines up with it.</value>
   </data>
+  <data name="Db.ArcLengthOneCircularEdge" xml:space="preserve">
+    <value>An arc length measures one circular edge.</value>
+  </data>
   <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
     <value>An analytic axis requires a cylinder, cone or circular edge.</value>
   </data>

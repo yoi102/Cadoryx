@@ -30,7 +30,7 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
     private Func<Point2d,ICadDocumentCommand>? place;
     private Func<Point2d,double,Point2d,ICadDocumentCommand>? detail;
     private Guid? parent;private DrawingViewKind lineKind;
-    private DrawingMeasureKind measure;private uint argb=0xFF202020;private TechnicalDrawingDimension? replacing,member;
+    private DrawingMeasureKind measure;private bool chamfer;private uint argb=0xFF202020;private TechnicalDrawingDimension? replacing,member;
     private Point2d? pointer;
     private Point2d grabbedAt;private Guid? grabbedView,grabbedDimension;private bool dragging;
     private ImmutableArray<DrawingPageLine> picked=[];
@@ -50,17 +50,18 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
         DrawingSheetTool.Projected=>Strings.DrawingProjectedViewHint,
         DrawingSheetTool.Line=>clicks.Count==0?Strings.DrawingLineStartHint:clicks.Count==1?Strings.DrawingLineEndHint:Strings.DrawingCutViewPlaceHint,
         DrawingSheetTool.Detail=>clicks.Count==0?Strings.DrawingDetailCentreHint:clicks.Count==1?Strings.DrawingDetailRadiusHint:Strings.DrawingPlaceViewHint,
-        DrawingSheetTool.Dimension=>First is null?Strings.DrawingPickFirstLineHint:NeedsSecond(measure)&&Second is null?Strings.DrawingPickSecondLineHint:Strings.DrawingPlaceDimensionTextHint,
+        DrawingSheetTool.Dimension=>First is null?(chamfer?Strings.DrawingPickChamferNeighbourHint:Strings.DrawingPickFirstLineHint):
+            NeedsSecond(measure)&&Second is null?(chamfer?Strings.DrawingPickChamferHint:Strings.DrawingPickSecondLineHint):Strings.DrawingPlaceDimensionTextHint,
         DrawingSheetTool.Continue=>Strings.DrawingContinueSetPickHint,
         _=>null
     };
 
-    public static bool NeedsSecond(DrawingMeasureKind kind)=>kind is DrawingMeasureKind.Length or DrawingMeasureKind.Angle or >=DrawingMeasureKind.Horizontal;
+    public static bool NeedsSecond(DrawingMeasureKind kind)=>kind is DrawingMeasureKind.Length or DrawingMeasureKind.Angle||DrawingLinearDimensions.IsDirectional(kind);
 
     /// <summary>Stops the tool or the drag; the picked datums stay for the next size.</summary>
     public void Cancel()
     {
-        Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];
+        Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;
         grabbedView=null;grabbedDimension=null;dragging=false;
     }
 
@@ -90,10 +91,15 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
         Cancel();Tool=DrawingSheetTool.Detail;parent=from.Id;detail=make;
     }
 
-    /// <summary>Clicks on the lines a size of <paramref name="kind"/> measures, then where its text goes; with <paramref name="replace"/> the picks replace its datums at once.</summary>
-    public void StartDimension(DrawingMeasureKind kind,uint color,TechnicalDrawingDimension? replace=null)
+    /// <summary>
+    /// Clicks on the lines a size of <paramref name="kind"/> measures, then where its text goes; with <paramref name="replace"/> the
+    /// picks replace its datums at once. 2026-12-09: with <paramref name="chamferSize"/> (an angle) the face beside a chamfer and then
+    /// the chamfer are clicked, and the size gives the chamfer's legs too.
+    /// </summary>
+    public void StartDimension(DrawingMeasureKind kind,uint color,TechnicalDrawingDimension? replace=null,bool chamferSize=false)
     {
-        Cancel();Tool=DrawingSheetTool.Dimension;measure=replace?.Kind??kind;argb=color;replacing=replace;First=null;Second=null;DatumView=null;
+        if(chamferSize&&kind!=DrawingMeasureKind.Angle)throw CadMessage.Failure("Db.AngleDimensionGivesChamferLength","Only an angle dimension gives a chamfer length.");
+        Cancel();Tool=DrawingSheetTool.Dimension;measure=replace?.Kind??kind;chamfer=replace?.Chamfer??chamferSize;argb=color;replacing=replace;First=null;Second=null;DatumView=null;
     }
 
     /// <summary>Each click on a line adds the next size of <paramref name="from"/>'s baseline or ordinate set, measured to that line.</summary>
@@ -186,7 +192,7 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
             {
                 if(First is not null&&(!NeedsSecond(measure)||Second is not null))
                 {
-                    var made=new TechnicalDrawingDimension(Guid.NewGuid(),DatumView!.Value,measure,First,Second,at,0,argb);
+                    var made=new TechnicalDrawingDimension(Guid.NewGuid(),DatumView!.Value,measure,First,Second,at,0,argb){Chamfer=chamfer};
                     First=null;Second=null;picked=[];
                     return TechnicalDrawingCommands.AddDimension(sheet.Id,made);
                 }

@@ -29,7 +29,8 @@ public partial class TechnicalDrawingWindow
     private bool closed;
     internal bool IsCalculating=>calculation is not null||annotationPreparing;
     private sealed record ViewChoice(DrawingViewKind Kind,string Name);
-    private sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name);
+    /// <summary>A kind of size to add; 2026-12-09: the chamfer choice is an angle that gives the chamfer's legs too.</summary>
+    private sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name,bool Chamfer=false);
     private sealed record DatumChoice(TopologyKind Kind,string Name);
     private sealed record UnitChoiceItem(LengthUnit Unit,string Name);
     private sealed record HatchRuleChoice(MaterialId? Material,string Name);
@@ -45,7 +46,8 @@ public partial class TechnicalDrawingWindow
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
             strings.GetString("DrawingView"+kind)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
         MeasureChoice.ItemsSource=Enum.GetValues<DrawingMeasureKind>().Select(kind=>new MeasureChoiceItem(kind,
-            strings.GetString("DrawingMeasure"+kind)??kind.ToString())).ToArray();MeasureChoice.SelectedIndex=0;
+            strings.GetString("DrawingMeasure"+kind)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer")??"Chamfer",true)).ToArray();
+        MeasureChoice.SelectedIndex=0;
         InitializeManufacturing();
         UnitChoice.ItemsSource=new[]{new UnitChoiceItem(LengthUnit.Millimeter,"mm"),
             new UnitChoiceItem(LengthUnit.Centimeter,"cm"),new UnitChoiceItem(LengthUnit.Meter,"m"),
@@ -247,7 +249,7 @@ public partial class TechnicalDrawingWindow
         if(!needsSecond){second=null;SecondEvidence.Text="—";}
         // A size tool already started measures the newly chosen kind from its next pick.
         if(filling==0&&sheetTool.Tool==DrawingSheetTool.Dimension&&MeasureChoice.SelectedItem is MeasureChoiceItem item)
-        {sheetTool.StartDimension(item.Kind,DimensionArgb());Status.Text=sheetTool.Hint??"";}
+        {sheetTool.StartDimension(item.Kind,DimensionArgb(),chamferSize:item.Chamfer);Status.Text=sheetTool.Hint??"";}
     }
     private void DimensionChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -265,7 +267,7 @@ public partial class TechnicalDrawingWindow
         DimensionX.Text=dimension.TextPositionMm.X.ToString(CultureInfo.CurrentCulture);
         DimensionY.Text=dimension.TextPositionMm.Y.ToString(CultureInfo.CurrentCulture);
         DimensionColor.Text=$"#{dimension.Argb:X8}";
-        MeasureChoice.SelectedItem=MeasureChoice.Items.OfType<MeasureChoiceItem>().First(choice=>choice.Kind==dimension.Kind);
+        MeasureChoice.SelectedItem=MeasureChoice.Items.OfType<MeasureChoiceItem>().First(choice=>choice.Kind==dimension.Kind&&choice.Chamfer==dimension.Chamfer);
         ToleranceUpper.Text=dimension.UpperTolerance.ToString(CultureInfo.CurrentCulture);
         ToleranceLower.Text=dimension.LowerTolerance.ToString(CultureInfo.CurrentCulture);
         DimensionFit.Text=dimension.Fit??"";
@@ -576,7 +578,7 @@ public partial class TechnicalDrawingWindow
     private void AddDimension(object sender,RoutedEventArgs e)
     {
         InspectorTabs.SelectedIndex=2;
-        try{sheetTool.StartDimension(((MeasureChoiceItem)MeasureChoice.SelectedItem).Kind,DimensionArgb());Status.Text=sheetTool.Hint??"";ShowCurrentPage();}
+        try{var item=(MeasureChoiceItem)MeasureChoice.SelectedItem;sheetTool.StartDimension(item.Kind,DimensionArgb(),chamferSize:item.Chamfer);Status.Text=sheetTool.Hint??"";ShowCurrentPage();}
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
     /// <summary>The selected size measures the lines clicked next, in place of its own.</summary>

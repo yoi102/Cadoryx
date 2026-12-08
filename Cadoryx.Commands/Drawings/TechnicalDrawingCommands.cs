@@ -326,7 +326,7 @@ public static class TechnicalDrawingCommands
             await DrawingInputs.VerifyDatumAsync(context,dimension.First,view,token).ConfigureAwait(false);
             if(dimension.Second is {} second)
                 await DrawingInputs.VerifyDatumAsync(context,second,view,token).ConfigureAwait(false);
-            var value=DrawingInputs.Measure(document,dimension,sheet);
+            var value=await DrawingInputs.ValueAsync(context,document,dimension,sheet,token).ConfigureAwait(false);
             // A reselected dimension keeps what it was: a hole callout is proved again on the newly picked wall, a chamfer keeps its length.
             var previous=replace?sheet.Dimensions[index]:null;
             var verified=dimension with{Value=value,StaleReason=null,
@@ -339,6 +339,9 @@ public static class TechnicalDrawingCommands
                     Fit=previous.Fit is not null&&dimension.Kind is DrawingMeasureKind.Diameter or DrawingMeasureKind.Length or DrawingMeasureKind.Horizontal or DrawingMeasureKind.Vertical?previous.Fit:null};
             var updated=sheet with{Dimensions=replace?sheet.Dimensions.SetItem(index,verified):sheet.Dimensions.Add(verified)};
             updated.Validate(document.Id);
+            // 2026-12-09: a chamfer asked for by hand (or reselected) gives its legs, measured on the drawn view, or is refused.
+            if(verified.Chamfer&&!DrawingChamfers.ShowsLegs(updated,view,verified))
+                throw CadMessage.Failure("Commands.ChamferNotDrawn","Pick the face beside the chamfer, then the chamfer, both seen edge-on as lines with the chamfer drawn between them.");
             return new((document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)}).WithNewState());
         }
     }
@@ -346,6 +349,20 @@ public static class TechnicalDrawingCommands
 
 internal static class DrawingInputs
 {
+    /// <summary>
+    /// 2026-12-09: the value of a dimension: an arc length from the sweep the kernel reads on the BRep (refused for a whole circle,
+    /// which has a diameter instead), every other kind from its datums as <see cref="Measure"/> measures it.
+    /// </summary>
+    internal static async Task<double> ValueAsync(DocumentCommandContext context,DocumentSnapshot document,TechnicalDrawingDimension dimension,
+        TechnicalDrawingSheet sheet,CancellationToken token)
+    {
+        if(dimension.Kind!=DrawingMeasureKind.ArcLength)return Measure(document,dimension,sheet);
+        var arcs=context.Kernel as IDrawingArcResolver??throw new NotSupportedException("Drawing arc resolver unavailable.");
+        double sweep=await arcs.ResolveArcSweepAsync(document,dimension.First,context.Assets,token).ConfigureAwait(false);
+        if(sweep>=Math.Tau-1e-9)throw CadMessage.Failure("Commands.ArcLengthWholeCircle","A whole circle has no arc length; give its diameter.");
+        return dimension.First.RadiusMm*sweep;
+    }
+
     /// <summary>Projects <paramref name="view"/>'s kind: a broken-out view through its own kernel call, every other kind as before.</summary>
     internal static Task<DrawingProjectionResult> ProjectAsync(DocumentCommandContext context,DocumentSnapshot document,
         IReadOnlyList<GeometryInstance> inputs,TechnicalDrawingView view,double scale,CancellationToken token)

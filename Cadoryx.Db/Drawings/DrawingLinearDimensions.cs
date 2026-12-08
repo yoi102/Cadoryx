@@ -7,7 +7,7 @@ namespace Cadoryx.Db.Drawings;
 /// <summary>Dimensions measured along a page axis: horizontal and vertical ones with extension and dimension lines, and ordinates from a common zero.</summary>
 public static class DrawingLinearDimensions
 {
-    public static bool IsDirectional(DrawingMeasureKind kind)=>kind>=DrawingMeasureKind.Horizontal;
+    public static bool IsDirectional(DrawingMeasureKind kind)=>kind is >=DrawingMeasureKind.Horizontal and <=DrawingMeasureKind.OrdinateY;
     public static bool IsOrdinate(DrawingMeasureKind kind)=>kind is DrawingMeasureKind.OrdinateX or DrawingMeasureKind.OrdinateY;
     public static bool IsAlongX(DrawingMeasureKind kind)=>kind is DrawingMeasureKind.Horizontal or DrawingMeasureKind.OrdinateX;
 

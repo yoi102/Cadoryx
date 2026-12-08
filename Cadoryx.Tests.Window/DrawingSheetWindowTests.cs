@@ -114,6 +114,19 @@ public sealed partial class EditorWindowTests
         await Until(()=>OnlySheet(document).Dimensions.Length==1,()=>status.Text);
         var size=OnlySheet(document).Dimensions[0];
         Assert.Equal(front.Id,size.ViewId);Assert.Null(size.StaleReason);Assert.Equal(map.Maximum.X-map.Minimum.X,size.Value,6);
+        // 2026-12-09 (item 6): an arc length takes one arc, and a straight line is refused; the chamfer, last of the kinds, asks
+        // for the face beside the chamfer first.
+        var measures=Find<ComboBox>(window,"MeasureChoice");
+        measures.SelectedIndex=(int)DrawingMeasureKind.ArcLength;await HiddenDesktop.Settle();
+        Assert.Equal(Visibility.Collapsed,Find<TextBlock>(window,"SecondEvidence").Visibility);
+        await Press(Find<Button>(window,"AddDimensionButton"));Assert.Equal(Strings.DrawingPickFirstLineHint,status.Text);
+        await ClickPaper(window,new(box.TopLeft.X,box.Middle));
+        await Until(()=>status.Text==Cadoryx.ViewModels.CadMessageText.Of(CadMessage.Failure("Commands.SheetPickArcNeedsEdge","")),()=>status.Text);
+        Assert.Single(OnlySheet(document).Dimensions);
+        measures.SelectedIndex=measures.Items.Count-1;await HiddenDesktop.Settle();
+        Assert.Equal(Strings.DrawingMeasureChamfer,measures.Text);Assert.Equal(Visibility.Visible,Find<TextBlock>(window,"SecondEvidence").Visibility);
+        Assert.Equal(Strings.DrawingPickChamferNeighbourHint,status.Text);
+        await SendKey(views,Key.Escape);Assert.Equal(Strings.CanceledStatus,status.Text);
 
         // The parts list and the automatic balloons numbered from it; no balloon number is typed then.
         Assert.False(Find<Button>(window,"AutoBalloonButton").IsEnabled);

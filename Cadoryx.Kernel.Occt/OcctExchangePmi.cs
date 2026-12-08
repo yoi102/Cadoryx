@@ -41,7 +41,7 @@ internal static class ExchangePmi
                 XdePmiKind? kind=d.Kind switch{DrawingMeasureKind.Length or DrawingMeasureKind.Horizontal or DrawingMeasureKind.Vertical=>XdePmiKind.Length,DrawingMeasureKind.Angle=>XdePmiKind.Angle,
                     DrawingMeasureKind.Radius=>XdePmiKind.Radius,DrawingMeasureKind.Diameter=>XdePmiKind.Diameter,_=>null};
                 if(d.StaleReason is not null){Skip(what,"stale");continue;}
-                if(kind is null){Skip(what,"an ordinate is a drawing coordinate, not a size of the model");continue;}
+                if(kind is null){Skip(what,d.Kind==DrawingMeasureKind.ArcLength?"STEP PMI has no arc length size":"an ordinate is a drawing coordinate, not a size of the model");continue;}
                 if(d.Hole is not null){Skip(what,"a hole callout is written as its diameter only");}
                 if(d.Second is {} second&&(second.BodyId!=d.First.BodyId||!second.Path.Equals(d.First.Path))){Skip(what,"between two instances or bodies");continue;}
                 if(d.Fit is {} joined&&joined.Contains('/')){Skip(what,"a joined fit belongs to two parts; the size is written without it");}

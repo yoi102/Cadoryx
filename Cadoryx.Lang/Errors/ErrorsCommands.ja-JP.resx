@@ -1617,6 +1617,18 @@
   <data name="Commands.SheetPickNoLine" xml:space="preserve">
     <value>図の線をクリックしてください。</value>
   </data>
+  <data name="Commands.SheetPickArcNeedsEdge" xml:space="preserve">
+    <value>モデルの円弧エッジが軸方向から見て描く円弧をクリックしてください。</value>
+  </data>
+  <data name="Commands.SheetPickArcAmbiguous" xml:space="preserve">
+    <value>この円弧は長さの異なる円弧エッジが描いています。一本のエッジだけが描く円弧を選んでください。</value>
+  </data>
+  <data name="Commands.ArcLengthWholeCircle" xml:space="preserve">
+    <value>全円には弧長がありません。直径を記入してください。</value>
+  </data>
+  <data name="Commands.ChamferNotDrawn" xml:space="preserve">
+    <value>面取りの隣の面、次に面取りを選んでください。どちらも線として真横から見え、その間に面取りが描かれている必要があります。</value>
+  </data>
   <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
     <value>単一関係の調整では、選択した関係を満たせませんでした。</value>
   </data>

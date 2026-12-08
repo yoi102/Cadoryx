@@ -1617,6 +1617,18 @@
   <data name="Commands.SheetPickNoLine" xml:space="preserve">
     <value>请单击视图中的一条线。</value>
   </data>
+  <data name="Commands.SheetPickArcNeedsEdge" xml:space="preserve">
+    <value>请单击由模型圆弧边画出、沿其轴线看到的圆弧。</value>
+  </data>
+  <data name="Commands.SheetPickArcAmbiguous" xml:space="preserve">
+    <value>这段圆弧由长度不同的圆弧边画出；请拾取只由一条边画出的圆弧。</value>
+  </data>
+  <data name="Commands.ArcLengthWholeCircle" xml:space="preserve">
+    <value>整圆没有弧长；请标注它的直径。</value>
+  </data>
+  <data name="Commands.ChamferNotDrawn" xml:space="preserve">
+    <value>请先选倒角旁边的面，再选倒角：两者都须侧看成线，且倒角画在它们之间。</value>
+  </data>
   <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
     <value>单关系调整未能满足所选关系。</value>
   </data>

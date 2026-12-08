@@ -18,6 +18,9 @@
   <data name="Db.AlignedViewNeedsParent" xml:space="preserve">
     <value>只有带父视图的基本投影视图才能与父视图对齐。</value>
   </data>
+  <data name="Db.ArcLengthOneCircularEdge" xml:space="preserve">
+    <value>弧长只标注一条圆弧边。</value>
+  </data>
   <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
     <value>解析轴需要圆柱面、圆锥面或圆形边。</value>
   </data>

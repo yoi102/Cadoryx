@@ -1617,6 +1617,18 @@
   <data name="Commands.SheetPickNoLine" xml:space="preserve">
     <value>Click on a line of a view.</value>
   </data>
+  <data name="Commands.SheetPickArcNeedsEdge" xml:space="preserve">
+    <value>Click an arc drawn by a circular edge of the model, seen along its axis.</value>
+  </data>
+  <data name="Commands.SheetPickArcAmbiguous" xml:space="preserve">
+    <value>Circular edges of different lengths draw this arc; pick an arc only one edge draws.</value>
+  </data>
+  <data name="Commands.ArcLengthWholeCircle" xml:space="preserve">
+    <value>A whole circle has no arc length; give its diameter.</value>
+  </data>
+  <data name="Commands.ChamferNotDrawn" xml:space="preserve">
+    <value>Pick the face beside the chamfer, then the chamfer, both seen edge-on as lines with the chamfer drawn between them.</value>
+  </data>
   <data name="Commands.SingleRelationAdjustmentDid" xml:space="preserve">
     <value>Single-relation adjustment did not satisfy the selected relation.</value>
   </data>

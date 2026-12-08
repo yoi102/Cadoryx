@@ -142,7 +142,11 @@ public static class ExtendedModelingCapability
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Auxiliary or Cadoryx.Db.Drawings.DrawingViewKind.BrokenOut));
     /// <summary>2026-12-09: capability declared when a drawing sheet carries a left, bottom or back view (older readers know three views of a box).</summary>
     public const string ProjectedViews="cadoryx.drawing-projected-views.1";
-    /// <summary>Written when a sheet carries left, bottom or back views, aligned projected views or a parts list from the bill of materials (see DrawingWorkflowSection).</summary>
+    /// <summary>2026-12-09: capability declared when a drawing carries an arc length, a kind of size older readers do not know.</summary>
+    public const string ArcLengths="cadoryx.drawing-arc-lengths.1";
+    public static bool UsesArcLengths(DocumentSnapshot snapshot)=>
+        snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>d.Kind==Cadoryx.Db.Drawings.DrawingMeasureKind.ArcLength));
+    /// <summary>Written when a sheet carries left, bottom or back views, aligned projected views, a parts list from the bill of materials (see DrawingWorkflowSection) or arc lengths.</summary>
     public const string DrawingWorkflowVersion="0.7.24";
     public static bool UsesProjectedViews(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Left or Cadoryx.Db.Drawings.DrawingViewKind.Bottom or Cadoryx.Db.Drawings.DrawingViewKind.Back));
@@ -174,6 +178,7 @@ public static class ExtendedModelingCapability
             snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>!v.BreakBoundary.IsDefaultOrEmpty)));
         Check(RoundDatums,UsesRoundDatums(snapshot),true);
         Check(ProjectedViews,UsesProjectedViews(snapshot),true);
+        Check(ArcLengths,UsesArcLengths(snapshot),true);
         Check(DimensionCallouts,UsesDimensionCallouts(snapshot),true);
         Check(PointContacts,UsesPointContacts(snapshot),true);
         Check(FlangeRadii,UsesFlangeRadii(snapshot),true);

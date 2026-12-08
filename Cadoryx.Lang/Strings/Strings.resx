@@ -2084,6 +2084,18 @@
   <data name="DrawingPickSecondLineHint" xml:space="preserve">
     <value>Click the second line in the same view.</value>
   </data>
+  <data name="DrawingPickChamferNeighbourHint" xml:space="preserve">
+    <value>Click the line of the face beside the chamfer.</value>
+  </data>
+  <data name="DrawingPickChamferHint" xml:space="preserve">
+    <value>Click the line of the chamfer in the same view.</value>
+  </data>
+  <data name="DrawingMeasureChamfer" xml:space="preserve">
+    <value>Chamfer</value>
+  </data>
+  <data name="DrawingMeasureArcLength" xml:space="preserve">
+    <value>Arc length</value>
+  </data>
   <data name="DrawingPickFirstLineHint" xml:space="preserve">
     <value>Click a line of a view on the sheet for the size; Esc stops.</value>
   </data>

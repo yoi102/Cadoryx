@@ -6,6 +6,7 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
+using Cadoryx.Kernel.Abstractions.Drawings;
 
 namespace Cadoryx.Commands.Drawings;
 
@@ -98,6 +99,12 @@ public static class DrawingSheetPicks
                     matches.Add((source,selection,shape));
         }
         if(matches.Count==0)throw CadMessage.Failure("Commands.SheetPickNoExactDatum","No flat face seen edge-on, round face or circle draws this line; pick another line.");
+        // 2026-12-09: an arc length is the length of a circular edge seen along its axis, so only such an edge is taken.
+        if(kind==DrawingMeasureKind.ArcLength)
+        {
+            matches.RemoveAll(m=>m.Shape is not {Kind:ShapeKind.Circle,Face:false});
+            if(matches.Count==0)throw CadMessage.Failure("Commands.SheetPickArcNeedsEdge","Click an arc drawn by a circular edge of the model, seen along its axis.");
+        }
         bool round=kind is DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter;
         int Rank(Shape shape)=>shape.Kind switch
         {
@@ -108,6 +115,7 @@ public static class DrawingSheetPicks
         int bestRank=matches.Min(m=>Rank(m.Shape));var best=matches.Where(m=>Rank(m.Shape)==bestRank).ToList();
         if(best.Any(m=>!best[0].Shape.Same(m.Shape,tolerance)))
             throw CadMessage.Failure("Commands.SheetPickAmbiguous","Different faces draw this line; pick a line only one face draws.");
+        if(kind==DrawingMeasureKind.ArcLength)return new(view.Id,await ArcAsync(document,kernel,resolver,assets,best,points,hit.Stroke.Closed,tolerance,token).ConfigureAwait(false));
         var chosen=best.MaxBy(m=>m.Shape.Depth);
         var datum=await resolver.ResolveAssemblyDatumAsync(document,chosen.Source.Path,chosen.Source.Body,chosen.Selection.FullTopologyIndex,
             chosen.Selection.Fingerprint,assets,token).ConfigureAwait(false);
@@ -130,6 +138,36 @@ public static class DrawingSheetPicks
             Plane(first)&&second.Geometry==AssemblyDatumGeometry.SphereFace||Plane(second)&&first.Geometry==AssemblyDatumGeometry.SphereFace||
             Axis(first)&&Axis(second)&&dot>1-1e-9;
         if(!exact)throw CadMessage.Failure("Commands.SheetPickLengthNotExact","These two have no size square to both; measure them with a horizontal or vertical size.");
+    }
+
+    /// <summary>
+    /// 2026-12-09: the circular edge an arc is drawn by. Edges on the same circle at different depths draw over each other, so each
+    /// one's sweep is read from the BRep: an edge shorter than the drawn arc does not draw it, and of the rest the sweep must be
+    /// one, or the arc is refused rather than measured on the edge nearest the viewer.
+    /// </summary>
+    private static async Task<AssemblyDatumReference> ArcAsync(DocumentSnapshot document,IGeometryKernel kernel,IAssemblyDatumResolver resolver,
+        IAssetStore assets,List<(DrawingSource Source,ExactTopologySelection Selection,Shape Shape)> edges,ImmutableArray<Point2d> points,bool closed,
+        double tolerance,CancellationToken token)
+    {
+        var arcs=kernel as IDrawingArcResolver??throw new NotSupportedException("Drawing arc resolver unavailable.");
+        var centre=edges[0].Shape.Point;double radius=edges[0].Shape.Radius;
+        double Angle(Point2d p)=>Math.Atan2(p.Y-centre.Y,p.X-centre.X);
+        double drawn=0;
+        for(int i=1;i<points.Length;i++)drawn+=Math.IEEERemainder(Angle(points[i])-Angle(points[i-1]),Math.Tau);
+        drawn=closed?Math.Tau:Math.Abs(drawn);
+        double slack=Math.Max(1e-7,4*tolerance/radius);
+        var found=new List<(double Depth,double Sweep,AssemblyDatumReference Datum)>();
+        foreach(var edge in edges)
+        {
+            var datum=await resolver.ResolveAssemblyDatumAsync(document,edge.Source.Path,edge.Source.Body,edge.Selection.FullTopologyIndex,
+                edge.Selection.Fingerprint,assets,token).ConfigureAwait(false);
+            double sweep=await arcs.ResolveArcSweepAsync(document,datum,assets,token).ConfigureAwait(false);
+            if(sweep>=drawn-slack)found.Add((edge.Shape.Depth,sweep,datum));
+        }
+        if(found.Count==0)throw CadMessage.Failure("Commands.SheetPickArcNeedsEdge","Click an arc drawn by a circular edge of the model, seen along its axis.");
+        if(found.Any(f=>Math.Abs(f.Sweep-found[0].Sweep)>slack))
+            throw CadMessage.Failure("Commands.SheetPickArcAmbiguous","Circular edges of different lengths draw this arc; pick an arc only one edge draws.");
+        return found.MaxBy(f=>f.Depth).Datum;
     }
 
     private static double Distance(Point2d p,Point2d a,Point2d b)

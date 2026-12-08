@@ -18,6 +18,9 @@
   <data name="Db.AlignedViewNeedsParent" xml:space="preserve">
     <value>親の図を持つ基本投影図だけが親と揃います。</value>
   </data>
+  <data name="Db.ArcLengthOneCircularEdge" xml:space="preserve">
+    <value>弧長は1本の円弧エッジを測ります。</value>
+  </data>
   <data name="Db.AnalyticAxisRequiresCylinderCone" xml:space="preserve">
     <value>解析的な軸には円筒面、円錐面、または円形エッジが必要です。</value>
   </data>

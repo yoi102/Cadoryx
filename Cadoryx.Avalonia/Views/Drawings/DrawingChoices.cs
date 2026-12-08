@@ -15,7 +15,8 @@ public abstract record DrawingChoice(string Name)
     public sealed override string ToString()=>Name;
 }
 public sealed record ViewChoice(DrawingViewKind Kind,string Name):DrawingChoice(Name);
-public sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name):DrawingChoice(Name);
+/// <summary>A kind of size to add; 2026-12-09: the chamfer choice is an angle that gives the chamfer's legs too.</summary>
+public sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name,bool Chamfer=false):DrawingChoice(Name);
 public sealed record DatumChoice(TopologyKind Kind,string Name):DrawingChoice(Name);
 public sealed record UnitChoiceItem(LengthUnit Unit,string Name):DrawingChoice(Name);
 public sealed record HatchRuleChoice(MaterialId? Material,string Name):DrawingChoice(Name);

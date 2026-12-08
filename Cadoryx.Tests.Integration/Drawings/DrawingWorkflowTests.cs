@@ -20,7 +20,7 @@ namespace Cadoryx.Tests.Drawings;
 /// 2026-12-09 (comparison D1, D2, D4, D5): views, sizes and parts lists made as other CAD drawings make them, through the commands
 /// the drawing windows of both interfaces run: the three standard views in one step, a projected view from a click beside its
 /// parent, a section from a line drawn on its parent, a size from lines picked on the sheet, the parts list from the bill of
-/// materials with automatic balloons, and what of this a file keeps.
+/// materials with automatic balloons, and what of this a file keeps; and (item 6) a chamfer sized by hand and an arc length.
 /// </summary>
 public sealed class DrawingWorkflowTests
 {
@@ -305,6 +305,97 @@ public sealed class DrawingWorkflowTests
         // A partition of a later version is not read: the file is newer than this reader.
         var later=Copy("version.cadoryx",p=>CadoryxArchive.RewriteManifest(p,m=>m with{Sections=m.Sections.Select(s=>s.Kind==DrawingWorkflowSection.Kind?s with{SchemaVersion=2}:s).ToImmutableArray()}));
         await Assert.ThrowsAsync<NotSupportedException>(()=>storage.LoadAsync(later,d.Assets));
+    }
+
+    /// <summary>Where a model point is drawn on the page by a view.</summary>
+    private static Point2d Page(TechnicalDrawingView view,Vector3d world)=>DrawingViewMap.Create(view)!.ToPage(DrawingPageLayout.ProjectDatum(view,world));
+    private static string KeyOf(Exception error)=>((CadMessage)error.Data[CadMessage.DataKey]!).Key;
+    private static Task<DrawingSheetPick> Pick(Drawing on,TechnicalDrawingView view,Vector3d at,DrawingMeasureKind kind,DrawingDatumSlotCache cache)=>
+        DrawingSheetPicks.PickAsync(on.Session.Snapshot,on.Kernel,on.Assets,on.Value,Page(view,at),kind,cache,CancellationToken.None);
+    /// <summary>Cuts a tool body out of the drawing's one visible body, in its part.</summary>
+    private static async Task Cut(Drawing d,GeometryRecipe tool)
+    {
+        var target=d.Session.Snapshot.Bodies.Values.Single(b=>b.IsVisible);
+        await d.Session.ExecuteAsync(new AddBodyCommand(tool,"Tool",target.PartId));
+        await d.Session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[target.Id,d.Session.Snapshot.Bodies.Values.Single(b=>b.IsVisible&&b.Id!=target.Id).Id]));
+    }
+
+    [Fact]
+    public async Task AChamferIsSizedByPickingTheFaceBesideItThenTheChamferAndGivesItsLegs()
+    {
+        // A 45° chamfer on the corner at (30, 20) of a 30 × 20 × 10 plate: a 10 mm cube turned 45° about z, centred on that edge.
+        await using var d=await Drawing.Create(new BoxRecipe(30,20,10,RigidTransform3d.Identity));
+        var turn=Quaterniond.FromAxisAngle(Vector3d.UnitZ,Math.PI/4);var reach=turn.Rotate(new Vector3d(5,5,0));
+        await Cut(d,new BoxRecipe(10,10,12,new RigidTransform3d(new(30-reach.X,20-reach.Y,-1),turn)));
+        var top=await d.AddView(DrawingViewKind.Top,new(100,100));double leg=5*Math.Sqrt(2);var cache=new DrawingDatumSlotCache();
+        // As the window does with "Chamfer" chosen: the right face, then the chamfer, both lines of the top view.
+        var right=await Pick(d,top,new(30,5,10),DrawingMeasureKind.Angle,cache);var chamfer=await Pick(d,top,new(30-leg/2,20-leg/2,10),DrawingMeasureKind.Angle,cache);
+        Assert.Equal(AssemblyDatumGeometry.PlaneFace,right.Datum.Geometry);Assert.Equal(AssemblyDatumGeometry.PlaneFace,chamfer.Datum.Geometry);
+        await d.Session.ExecuteAsync(TechnicalDrawingCommands.AddDimension(d.Id,
+            new(Guid.NewGuid(),top.Id,DrawingMeasureKind.Angle,right.Datum,chamfer.Datum,new(150,60),0){Chamfer=true}));
+        var size=Assert.Single(d.Value.Dimensions);Assert.True(size.Chamfer);Assert.Equal(45,size.Value,9);Assert.Null(size.StaleReason);
+        Assert.Contains("7.071 x 7.071 mm, 45°",DrawingPageLayout.Create(d.Value,1,1).Labels.Select(l=>l.Text));
+        Assert.True(DrawingChamfers.ShowsLegs(d.Value,d.View(top.Id),size));
+        // The bottom face is a line of the view too, but it does not meet the chamfer: refused, nothing added.
+        var bottom=await Pick(d,top,new(15,0,10),DrawingMeasureKind.Angle,cache);var before=d.Session.Snapshot;
+        var error=await Assert.ThrowsAsync<CadValidationException>(()=>d.Session.ExecuteAsync(TechnicalDrawingCommands.AddDimension(d.Id,
+            new(Guid.NewGuid(),top.Id,DrawingMeasureKind.Angle,bottom.Datum,chamfer.Datum,new(150,80),0){Chamfer=true})));
+        Assert.Equal("Commands.ChamferNotDrawn",KeyOf(error));Assert.Same(before,d.Session.Snapshot);
+        // The same two faces as a plain angle are measured as before.
+        await d.Session.ExecuteAsync(TechnicalDrawingCommands.AddDimension(d.Id,new(Guid.NewGuid(),top.Id,DrawingMeasureKind.Angle,bottom.Datum,chamfer.Datum,new(150,80),0)));
+        Assert.Equal(2,d.Value.Dimensions.Length);Assert.False(d.Value.Dimensions[1].Chamfer);
+        // Only an angle gives a chamfer.
+        Assert.Throws<CadValidationException>(()=>new TechnicalDrawingDimension(Guid.NewGuid(),top.Id,DrawingMeasureKind.Length,right.Datum,chamfer.Datum,new(150,90),0){Chamfer=true}.Validate(d.Session.Snapshot.Id));
+    }
+
+    [Fact]
+    public async Task AnArcLengthIsTheRadiusOfItsEdgeTimesTheAngleTheEdgeSweepsAndIsKeptUnderItsCapability()
+    {
+        // A 40 × 20 × 10 block with a half-round notch of radius 5 in its front face and a 4 mm hole through it.
+        await using var d=await Drawing.Create(Block);
+        await Cut(d,new CylinderRecipe(5,12,RigidTransform3d.Translate(20,0,-1)));
+        await Cut(d,new CylinderRecipe(2,12,RigidTransform3d.Translate(8,12,-1)));
+        var top=await d.AddView(DrawingViewKind.Top,new(100,100));var cache=new DrawingDatumSlotCache();
+        // The notch is drawn by its top and bottom edges, one over the other, both half circles: the arc is the edge's.
+        var arc=await Pick(d,top,new(20,5,10),DrawingMeasureKind.ArcLength,cache);
+        Assert.Equal(AssemblyDatumGeometry.CircleEdge,arc.Datum.Geometry);Assert.Equal(5,arc.Datum.RadiusMm,9);
+        await d.Session.ExecuteAsync(TechnicalDrawingCommands.AddDimension(d.Id,new(Guid.NewGuid(),top.Id,DrawingMeasureKind.ArcLength,arc.Datum,null,new(150,60),0)));
+        var size=Assert.Single(d.Value.Dimensions);Assert.Equal(5*Math.PI,size.Value,9);Assert.Null(size.StaleReason);
+        Assert.Contains("⌒15.708 mm",DrawingPageLayout.Create(d.Value,1,1).Labels.Select(l=>l.Text));
+        // A straight line is no arc; a whole circle has a diameter instead; an arc length has one edge.
+        Assert.Equal("Commands.SheetPickArcNeedsEdge",KeyOf(await Assert.ThrowsAsync<CadValidationException>(()=>Pick(d,top,new(0,10,10),DrawingMeasureKind.ArcLength,cache))));
+        var hole=await Pick(d,top,new(10,12,10),DrawingMeasureKind.ArcLength,cache);var before=d.Session.Snapshot;
+        Assert.Equal("Commands.ArcLengthWholeCircle",KeyOf(await Assert.ThrowsAsync<CadValidationException>(()=>d.Session.ExecuteAsync(
+            TechnicalDrawingCommands.AddDimension(d.Id,new(Guid.NewGuid(),top.Id,DrawingMeasureKind.ArcLength,hole.Datum,null,new(150,80),0))))));
+        var face=await Pick(d,top,new(0,10,10),DrawingMeasureKind.Length,cache);
+        foreach(var wrong in new[]{new TechnicalDrawingDimension(Guid.NewGuid(),top.Id,DrawingMeasureKind.ArcLength,arc.Datum,face.Datum,new(150,80),0),
+                                   new TechnicalDrawingDimension(Guid.NewGuid(),top.Id,DrawingMeasureKind.ArcLength,face.Datum,null,new(150,80),0)})
+            Assert.Equal("Db.ArcLengthOneCircularEdge",KeyOf(await Assert.ThrowsAsync<CadValidationException>(()=>d.Session.ExecuteAsync(TechnicalDrawingCommands.AddDimension(d.Id,wrong)))));
+        Assert.Same(before,d.Session.Snapshot);
+        // The symbol is a real glyph of the exported PDF.
+        using var files=new TestFiles();
+        var pdf=files.PathFor("arc.pdf");Cadoryx.IO.Drawings.TechnicalDrawingPdf.Write(d.Session.Snapshot,pdf);
+        Assert.True(DrawingAuxiliaryViewTests.PdfGlyphs(File.ReadAllBytes(pdf)).TryGetValue('⌒',out int glyph)&&glyph!=0,"No glyph for U+2312");
+        // R12 DXF has no arc length dimension: it is written as drawn (its text and leader), not as a linear dimension.
+        var dxf=Cadoryx.IO.Drawings.TechnicalDrawingDxf.Create(d.Session.Snapshot);
+        Assert.Contains("\\U+231215.708 mm",dxf);Assert.DoesNotContain("\nDIMENSION\r",dxf);
+        // The leader ends on the arc's circle, on the side of the text.
+        var layout=DrawingPageLayout.Create(d.Value,1,1);var leader=Assert.Single(layout.Lines,l=>l.Dimension==size.Id);
+        var centre=Page(d.View(top.Id),new(20,0,10));Assert.Equal(5,double.Hypot(leader.A.X-centre.X,leader.A.Y-centre.Y),6);
+
+        // Kept under its own capability (older readers do not know the kind) and read back with its value.
+        var storage=new CadDocumentStorage();var path=files.PathFor("arc.cadoryx");await d.Session.SaveAsync(storage,path);
+        var manifest=CadoryxArchive.Manifest(path);
+        Assert.Contains(ExtendedModelingCapability.ArcLengths,manifest.RequiredCapabilities);Assert.Equal(ExtendedModelingCapability.DrawingWorkflowVersion,manifest.ApplicationVersion);
+        using(var loaded=await storage.LoadAsync(path,d.Assets))
+        {var read=Assert.Single(loaded.Snapshot.DrawingSheets[d.Id].Dimensions);Assert.Equal((size.Kind,size.First,size.Value),(read.Kind,read.First,read.Value));}
+        var undeclared=files.PathFor("undeclared.cadoryx");File.Copy(path,undeclared);
+        CadoryxArchive.RewriteManifest(undeclared,m=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove(ExtendedModelingCapability.ArcLengths)});
+        await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(undeclared,d.Assets));
+        // Without an arc length the capability is not declared.
+        await d.Session.UndoAsync();Assert.Empty(d.Value.Dimensions);
+        var plain=files.PathFor("plain.cadoryx");await d.Session.SaveAsync(storage,plain);
+        Assert.DoesNotContain(ExtendedModelingCapability.ArcLengths,CadoryxArchive.Manifest(plain).RequiredCapabilities);
     }
 
     private static byte[] Edit(byte[] json,Action<JsonNode> edit){var node=JsonNode.Parse(json)!;edit(node);return Encoding.UTF8.GetBytes(node.ToJsonString());}

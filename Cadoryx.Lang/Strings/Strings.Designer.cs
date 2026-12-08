@@ -3991,6 +3991,10 @@ namespace Cadoryx.Lang.Strings {
         public static string DrawingDetailRadiusHint => ResourceManager.GetString("DrawingDetailRadiusHint", resourceCulture);
         public static string DrawingPickFirstLineHint => ResourceManager.GetString("DrawingPickFirstLineHint", resourceCulture);
         public static string DrawingPickSecondLineHint => ResourceManager.GetString("DrawingPickSecondLineHint", resourceCulture);
+        public static string DrawingPickChamferNeighbourHint => ResourceManager.GetString("DrawingPickChamferNeighbourHint", resourceCulture);
+        public static string DrawingPickChamferHint => ResourceManager.GetString("DrawingPickChamferHint", resourceCulture);
+        public static string DrawingMeasureChamfer => ResourceManager.GetString("DrawingMeasureChamfer", resourceCulture);
+        public static string DrawingMeasureArcLength => ResourceManager.GetString("DrawingMeasureArcLength", resourceCulture);
         public static string DrawingPlaceDimensionTextHint => ResourceManager.GetString("DrawingPlaceDimensionTextHint", resourceCulture);
         public static string DrawingContinueSetPickHint => ResourceManager.GetString("DrawingContinueSetPickHint", resourceCulture);
         public static string DrawingInsertPartsList => ResourceManager.GetString("DrawingInsertPartsList", resourceCulture);
