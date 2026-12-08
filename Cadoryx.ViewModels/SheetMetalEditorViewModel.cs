@@ -82,14 +82,14 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
         finally{loading=false;}
         ShowBasePlate();
     }
-    private Quaterniond Rotation=>editing is {} id&&baseline.Snapshot.Features[id].Recipe is SheetMetalRecipe r?r.Placement.Rotation:Quaterniond.Identity;
+    private Quaterniond Rotation=>sketchRotation??(editing is {} id&&baseline.Snapshot.Features[id].Recipe is SheetMetalRecipe r?r.Placement.Rotation:Quaterniond.Identity);
     private void AddRow(SheetMetalFlangeViewModel row){row.PropertyChanged+=OnRowChanged;Flanges.Add(row);}
     private void OnRowChanged(object? sender,PropertyChangedEventArgs e){Edited();NotifyPicks();}
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
         OnPickPropertyChanged(e.PropertyName);
-        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange) or nameof(SelectedOutlinePoint)||IsPickNotification(e.PropertyName))return;
+        if(e.PropertyName is nameof(Status) or nameof(BendTable) or nameof(CanEdit) or nameof(CanConfirm) or nameof(SelectedFlange) or nameof(SelectedOutlinePoint) or nameof(SelectedOutlineSketch)||IsPickNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         Edited();
     }

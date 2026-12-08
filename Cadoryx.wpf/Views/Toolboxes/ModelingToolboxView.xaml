@@ -39,10 +39,11 @@
 
             <!-- Extrude and revolve: where the profile comes from. -->
             <StackPanel Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <!-- Boss or cut: the new solid can be added to or cut from the one selected body; an addition or a cut being edited can
+                     become the other (P11, 2026-12-09). -->
+                <ComboBox x:Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                          IsEnabled="{Binding Document.CanChooseSketchFeatureResult}" SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2" />
                 <StackPanel IsEnabled="{Binding Document.IsCreating}">
-                    <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
-                    <ComboBox x:Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" DisplayMemberPath="Label" SelectedValuePath="Key"
-                              SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2" />
                     <!-- The sketch's outline only while the shape follows a sketch (2026-12-06: it stood here greyed out for a shape drawn in the view). -->
                     <HeaderedContentControl x:Name="SketchProfileRow" Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SourceSketchLoop}}"
                                             Visibility="{Binding Document.UseLinkedSketch, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">

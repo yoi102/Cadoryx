@@ -2556,6 +2556,9 @@
   <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
     <value>旋转角度超过一整圈。</value>
   </data>
+  <data name="Db.RevolutionOperationNeedsSource" xml:space="preserve">
+    <value>旋转只有在加到或切除它唯一输入的结果时才有源实体。</value>
+  </data>
   <data name="Db.RevolutionRegionsRemainRadialHalf" xml:space="preserve">
     <value>旋转区域必须位于同一径向半平面内；孔和岛必须与轴线保持严格分离。</value>
   </data>

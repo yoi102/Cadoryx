@@ -5996,5 +5996,18 @@ namespace Cadoryx.Lang.Strings {
         public static string AutoSaveHint => ResourceManager.GetString("AutoSaveHint", resourceCulture)!;
         public static string AutoSavedFormat => ResourceManager.GetString("AutoSavedFormat", resourceCulture)!;
         public static string AutoSaveFailedFormat => ResourceManager.GetString("AutoSaveFailedFormat", resourceCulture)!;
+        public static string MechanismPickAxis => ResourceManager.GetString("MechanismPickAxis", resourceCulture)!;
+        public static string MechanismPickAxisHint => ResourceManager.GetString("MechanismPickAxisHint", resourceCulture)!;
+        public static string MechanismAxisPicked => ResourceManager.GetString("MechanismAxisPicked", resourceCulture)!;
+        public static string MechanismCamTable => ResourceManager.GetString("MechanismCamTable", resourceCulture)!;
+        public static string MechanismCamAngle => ResourceManager.GetString("MechanismCamAngle", resourceCulture)!;
+        public static string MechanismCamLift => ResourceManager.GetString("MechanismCamLift", resourceCulture)!;
+        public static string WeldmentPickPoints => ResourceManager.GetString("WeldmentPickPoints", resourceCulture)!;
+        public static string WeldmentPickPointsHint => ResourceManager.GetString("WeldmentPickPointsHint", resourceCulture)!;
+        public static string WeldmentPointPickedFormat => ResourceManager.GetString("WeldmentPointPickedFormat", resourceCulture)!;
+        public static string SheetMetalOutlineSketch => ResourceManager.GetString("SheetMetalOutlineSketch", resourceCulture)!;
+        public static string SheetMetalUseSketch => ResourceManager.GetString("SheetMetalUseSketch", resourceCulture)!;
+        public static string SheetMetalSketchNoOutline => ResourceManager.GetString("SheetMetalSketchNoOutline", resourceCulture)!;
+        public static string SheetMetalSketchOutlineFormat => ResourceManager.GetString("SheetMetalSketchOutlineFormat", resourceCulture)!;
     }
 }

@@ -50,6 +50,8 @@
      </DataGrid>
      <WrapPanel>
       <Button x:Name="AddPathPointButton" Content="{I18N {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddPathPointCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="PickPathPointsButton" Content="{I18N {x:Static r:LangKeys.WeldmentPickPoints}}" Command="{Binding PickPathPointsCommand}"
+              ToolTip="{I18N {x:Static r:LangKeys.WeldmentPickPointsHint}}" Style="{StaticResource EditorButton}"/>
       <Button x:Name="RemovePathPointButton" Content="{I18N {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemovePathPointCommand}" Style="{StaticResource EditorButton}"/>
       <Button Content="{I18N {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MovePathPointUpCommand}" Style="{StaticResource EditorButton}"/>
       <Button Content="{I18N {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MovePathPointDownCommand}" Style="{StaticResource EditorButton}"/>

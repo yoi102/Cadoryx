@@ -5900,4 +5900,17 @@
   <data name="AutoSaveHint" xml:space="preserve"><value>Documents that have a file and unsaved changes are saved to that file. A document that was never saved is kept by recovery only.</value></data>
   <data name="AutoSavedFormat" xml:space="preserve"><value>Saved {0} document(s) automatically at {1:HH:mm}.</value></data>
   <data name="AutoSaveFailedFormat" xml:space="preserve"><value>Could not save {0} automatically: {1}</value></data>
+  <data name="MechanismPickAxis" xml:space="preserve"><value>Pick axis</value></data>
+  <data name="MechanismPickAxisHint" xml:space="preserve"><value>Click a straight or round edge of the model for the origin and the axis; Esc gives it up.</value></data>
+  <data name="MechanismAxisPicked" xml:space="preserve"><value>The origin and the axis are those of the picked edge.</value></data>
+  <data name="MechanismCamTable" xml:space="preserve"><value>Cam lift table</value></data>
+  <data name="MechanismCamAngle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="MechanismCamLift" xml:space="preserve"><value>Lift (mm)</value></data>
+  <data name="WeldmentPickPoints" xml:space="preserve"><value>Pick points</value></data>
+  <data name="WeldmentPickPointsHint" xml:space="preserve"><value>Click edges of the model for the path: the nearer end of a straight edge, the centre of a round one. Esc ends.</value></data>
+  <data name="WeldmentPointPickedFormat" xml:space="preserve"><value>Point {0}: ({1:0.###}, {2:0.###}, {3:0.###}) mm. Click the next edge, or press Esc.</value></data>
+  <data name="SheetMetalOutlineSketch" xml:space="preserve"><value>Outline from a sketch</value></data>
+  <data name="SheetMetalUseSketch" xml:space="preserve"><value>Use sketch</value></data>
+  <data name="SheetMetalSketchNoOutline" xml:space="preserve"><value>The sketch has no closed outline of straight lines.</value></data>
+  <data name="SheetMetalSketchOutlineFormat" xml:space="preserve"><value>The outline ({0} points) and {1} cut-outs are those of sketch {2}; the sheet lies on its plane.</value></data>
 </root>

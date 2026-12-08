@@ -268,7 +268,7 @@ public partial class WeldmentEditorViewModel:ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        Invalidate();disposed=true;Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
+        Invalidate();disposed=true;if(IsPickingPoints)document.CancelModelPick();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
         try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }
 }

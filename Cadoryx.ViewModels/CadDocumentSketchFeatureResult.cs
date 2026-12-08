@@ -20,6 +20,12 @@ public partial class CadDocumentViewModel
     ];
     /// <summary>"NewBody", "Add" or "Cut" (boss / cut extrude and revolve, applied to the one selected body).</summary>
     [ObservableProperty] private string sketchFeatureResult="NewBody";
+    /// <summary>
+    /// Chosen for a new extrusion or revolution; in one being edited, an addition and a cut can become each other (P11, 2026-12-09), and one
+    /// that makes its own body keeps doing so.
+    /// </summary>
+    public bool CanChooseSketchFeatureResult=>EditingFeature is not {} id||Session.Snapshot.Features.TryGetValue(id,out var feature)&&
+        feature.Recipe is ExtrudeRecipe {Options.Operation:not ExtrusionOperation.NewBody} or RevolveRecipe {Operation:not ExtrusionOperation.NewBody};
 
     /// <summary>Extrusion draft angle in degrees (0: none); the side faces taper from the sketch plane.</summary>
     [ObservableProperty] private double extrusionDraftDegrees;
@@ -51,5 +57,29 @@ public partial class CadDocumentViewModel
     {
         if(SketchFeatureResult=="NewBody"||!IsProfileTool)return command;
         return new SketchFeatureBooleanCommand(command,SketchFeatureResult=="Cut"?BooleanOperation.Cut:BooleanOperation.Fuse,ResultTargetBody());
+    }
+
+    /// <summary>
+    /// A revolution added to or cut from a body is one feature (P11 of docs/CAD_WORKFLOW_COMPARISON.md, 2026-12-09), as an extrusion is; null
+    /// for a revolution that makes a body of its own.
+    /// </summary>
+    private ICadDocumentCommand? SingleRevolutionCommand(RevolveRecipe recipe)
+    {
+        if(SketchFeatureResult=="NewBody")return null;
+        return new AddRevolutionCommand(recipe,SketchFeatureResult=="Cut"?ExtrusionOperation.Cut:ExtrusionOperation.Fuse,ObjectName,ResultTargetBody(),
+            UseLinkedSketch?CurrentSketchSource():null);
+    }
+
+    /// <summary>
+    /// The revolution being edited: one added to or cut from a body takes the form's choice of the two and its input's current result
+    /// (P11: which it does is changed in the feature). Between that and a body of its own it cannot change: the inputs differ.
+    /// </summary>
+    private RevolveRecipe EditedRevolution(RevolveRecipe recipe)
+    {
+        if(EditingFeature is not {} id||!Session.Snapshot.Features.TryGetValue(id,out var feature)||feature.Recipe is not RevolveRecipe old)return recipe;
+        bool joined=old.Operation!=ExtrusionOperation.NewBody;
+        if(joined!=(SketchFeatureResult!="NewBody"))
+            throw CadMessage.Failure("Commands.ChangingRevolutionOperationRequires","A revolution that makes its own body and one added to or cut from a body are different features: delete it and make the other.");
+        return joined?recipe with{Operation=SketchFeatureResult=="Cut"?ExtrusionOperation.Cut:ExtrusionOperation.Fuse,Source=Session.Snapshot.Features[feature.Inputs.Single()].Result}:recipe;
     }
 }

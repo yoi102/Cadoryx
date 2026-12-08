@@ -780,6 +780,9 @@
   <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
     <value>镜像/阵列数据/类型无效。</value>
   </data>
+  <data name="IO.InvalidRevolutionOperation" xml:space="preserve">
+    <value>旋转的操作或源实体无效。</value>
+  </data>
   <data name="IO.InvalidScaleFeature" xml:space="preserve">
     <value>缩放特征无效。</value>
   </data>

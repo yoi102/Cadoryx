@@ -35,14 +35,16 @@
 
         <!-- Extrude and revolve: where the profile comes from. -->
         <StackPanel IsVisible="{Binding Document.IsProfileTool, FallbackValue=False}">
+            <!-- Boss or cut: the new solid can be added to or cut from the one selected body; an addition or a cut being edited can
+                 become the other (P11, 2026-12-09). -->
+            <ComboBox Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding Document.CanChooseSketchFeatureResult, FallbackValue=False}"
+                      SelectedValueBinding="{Binding Key, DataType=doc:SketchFeatureResultChoice}" SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="doc:SketchFeatureResultChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
             <StackPanel IsEnabled="{Binding Document.IsCreating, FallbackValue=False}">
-                <!-- Boss or cut: the new solid can be added to or cut from the one selected body. -->
-                <ComboBox Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" HorizontalAlignment="Stretch"
-                          SelectedValueBinding="{Binding Key, DataType=doc:SketchFeatureResultChoice}" SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="doc:SketchFeatureResultChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
                 <!-- The sketch's outline only while the shape follows a sketch (2026-12-06: it stood here greyed out for a shape drawn in the view). -->
                 <HeaderedContentControl Name="SketchProfileRow" Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SourceSketchLoop}}"
                                         IsVisible="{Binding Document.UseLinkedSketch, FallbackValue=False}">

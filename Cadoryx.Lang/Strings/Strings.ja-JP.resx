@@ -5880,4 +5880,17 @@
   <data name="AutoSaveHint" xml:space="preserve"><value>ファイルがあり未保存の変更があるドキュメントは、そのファイルに保存されます。一度も保存していないドキュメントは回復機能だけが保持します。</value></data>
   <data name="AutoSavedFormat" xml:space="preserve"><value>{1:HH:mm} に {0} 個のドキュメントを自動保存しました。</value></data>
   <data name="AutoSaveFailedFormat" xml:space="preserve"><value>{0} を自動保存できませんでした: {1}</value></data>
+  <data name="MechanismPickAxis" xml:space="preserve"><value>ビューで軸を指定</value></data>
+  <data name="MechanismPickAxisHint" xml:space="preserve"><value>モデルの直線エッジまたは円形エッジをクリックして原点と軸を指定します。Esc で中止します。</value></data>
+  <data name="MechanismAxisPicked" xml:space="preserve"><value>原点と軸を選択したエッジから取得しました。</value></data>
+  <data name="MechanismCamTable" xml:space="preserve"><value>カムのリフト表</value></data>
+  <data name="MechanismCamAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="MechanismCamLift" xml:space="preserve"><value>リフト (mm)</value></data>
+  <data name="WeldmentPickPoints" xml:space="preserve"><value>ビューで点を指定</value></data>
+  <data name="WeldmentPickPointsHint" xml:space="preserve"><value>モデルのエッジをクリックしてパスの点を指定します（直線エッジは近い方の端点、円形エッジは中心）。Esc で終了します。</value></data>
+  <data name="WeldmentPointPickedFormat" xml:space="preserve"><value>点 {0}: ({1:0.###}, {2:0.###}, {3:0.###}) mm。次のエッジをクリックするか、Esc を押します。</value></data>
+  <data name="SheetMetalOutlineSketch" xml:space="preserve"><value>スケッチから輪郭を取得</value></data>
+  <data name="SheetMetalUseSketch" xml:space="preserve"><value>スケッチを使用</value></data>
+  <data name="SheetMetalSketchNoOutline" xml:space="preserve"><value>このスケッチには直線で閉じた輪郭がありません。</value></data>
+  <data name="SheetMetalSketchOutlineFormat" xml:space="preserve"><value>輪郭（{0} 点）と {1} 個の切り欠きをスケッチ「{2}」から取得しました。板金はスケッチ平面上にあります。</value></data>
 </root>

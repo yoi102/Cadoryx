@@ -557,7 +557,13 @@
   <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>Review input no longer matches this document instance and geometry.</value></data>
   <data name="Kernel.ReviewInstanceCount" xml:space="preserve"><value>Select {0}–{1} body instances.</value></data>
   <data name="Kernel.RevolutionBoundaryNotOneSolid" xml:space="preserve"><value>One revolution boundary must produce exactly one solid.</value></data>
+  <data name="Kernel.RevolutionDidNotChangeTarget" xml:space="preserve">
+    <value>The revolution does not reach the body it is added to or cut from.</value>
+  </data>
   <data name="Kernel.RevolutionInvalidGeometry" xml:space="preserve"><value>Revolution produced invalid or self-interfering exact geometry.</value></data>
+  <data name="Kernel.RevolutionMustLeaveOneTarget" xml:space="preserve">
+    <value>A revolution added to or cut from a body must leave that body one solid.</value>
+  </data>
   <data name="Kernel.RevolutionMustMakeSolids" xml:space="preserve"><value>Revolution must produce valid solid material regions.</value></data>
   <data name="Kernel.RibLinesMustRunOutsideBody" xml:space="preserve"><value>The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.</value></data>
   <data name="Kernel.RibLinesNoLength" xml:space="preserve"><value>The rib lines have no length.</value></data>

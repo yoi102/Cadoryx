@@ -1,10 +1,12 @@
 using Cadoryx.Commands;
 using Cadoryx.Commands.Features;
+using Cadoryx.Commands.History;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Editor;
+using Cadoryx.IO;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Occt;
 using Cadoryx.NativeOcct;
@@ -18,7 +20,7 @@ namespace Cadoryx.Tests.Features;
 
 /// <summary>
 /// The first batch after the comparison with other CAD programs (2026-12-09, docs/CAD_WORKFLOW_COMPARISON.md): one extrude with its end
-/// conditions in the tool form (P5, P6), an added or cut extrusion as one feature (P11), faces and edges selected in the main view taken by
+/// conditions in the tool form (P5, P6), an added or cut extrusion or revolution as one feature (P11), faces and edges selected in the main view taken by
 /// the editors (P9), the feature of a face found for a double click (P10), a sketch on a selected face (P2), and the relation buttons and
 /// the value typed beside a dimension in the sketch editor (P3, P4).
 /// </summary>
@@ -190,5 +192,58 @@ public sealed class PartWorkflowBatchOneTests
         opened=null;editor.SelectedConstraint=null;editor.EditDimension(length.Id);
         Assert.Equal(length.Id,opened);Assert.Equal(length.Id,editor.SelectedConstraint?.Id);
         editor.CancelCommand.Execute(null);
+    }
+
+    [Fact]
+    public async Task ARevolutionCutFromABodyIsOneFeatureThatFollowsItsSource()
+    {
+        await using var p=new Part();await p.Block();await p.Square();
+        var block=p.Body.Producer!.Value;int before=p.Session.Snapshot.Features.Count;
+        // The square, 10 to 20 from the axis and 10 to 20 along it, turned all the way round: a ring about the Z axis, a quarter of it in the block.
+        double ring=Math.PI*(20*20-10*10)*10;
+        p.Document.StartSketchFeature("Revolve");p.Document.SketchFeatureResult="Cut";p.Document.UseTypedValues();
+        await p.Document.ApplyToolCommand.ExecuteAsync(null);
+        Assert.True(before+1==p.Session.Snapshot.Features.Count,p.Document.ToolStatus);
+        var revolution=p.Body.Producer!.Value;var feature=p.Session.Snapshot.Features[revolution];
+        var recipe=Assert.IsType<RevolveRecipe>(feature.Recipe);
+        Assert.Equal(ExtrusionOperation.Cut,recipe.Operation);Assert.Equal(block,Assert.Single(feature.Inputs));
+        Assert.Equal(p.Session.Snapshot.Features[block].Result,recipe.Source);
+        Assert.Equal(40*30*20-ring/4,p.Body.Geometry.VolumeMm3,3);
+        // The block's faces are followed through it: a wall it left is the block's, the ring's inner face is the revolution's.
+        var cut=p.Session.Snapshot;Assert.NotNull(cut.Features[revolution].TopologyHistory);
+        Assert.Equal(block,await p.Kernel.FindFaceOriginAsync(cut,p.Body.Id,new(0,25,5),p.Assets));
+        Assert.Equal(revolution,await p.Kernel.FindFaceOriginAsync(cut,p.Body.Id,new(6,8,15),p.Assets));
+        // Edited in the form, the cut becomes an addition in the same feature.
+        p.Document.EditFeature(revolution);Assert.Equal("Cut",p.Document.SketchFeatureResult);Assert.True(p.Document.CanChooseSketchFeatureResult);
+        p.Document.SketchFeatureResult="Add";
+        await p.Document.ApplyToolCommand.ExecuteAsync(null);
+        Assert.Equal(ExtrusionOperation.Fuse,((RevolveRecipe)p.Session.Snapshot.Features[revolution].Recipe).Operation);
+        Assert.Equal(revolution,p.Body.Producer);Assert.Equal(40*30*20+ring*3/4,p.Body.Geometry.VolumeMm3,3);
+        // A longer block is recomputed under it.
+        await p.Session.ExecuteAsync(new RecomputeCommand(block,new BoxRecipe(50,30,20,RigidTransform3d.Identity)));
+        var longer=p.Session.Snapshot;
+        Assert.Equal(longer.Features[block].Result,((RevolveRecipe)longer.Features[revolution].Recipe).Source);
+        Assert.Equal(50*30*20+ring*3/4,p.Body.Geometry.VolumeMm3,3);
+        // Between a body of its own and one added to or cut from a body it cannot change: the inputs differ.
+        var own=((RevolveRecipe)longer.Features[revolution].Recipe) with{Operation=ExtrusionOperation.NewBody,Source=null};
+        var refused=await Assert.ThrowsAsync<CadValidationException>(()=>p.Session.ExecuteAsync(new RecomputeCommand(revolution,own,longer.Features[revolution].SketchSource)));
+        Assert.Equal("Commands.ChangingRevolutionOperationRequires",Assert.IsType<CadMessage>(refused.Data[CadMessage.DataKey]).Key);Assert.Same(longer,p.Session.Snapshot);
+        p.Document.EditFeature(revolution);p.Document.SketchFeatureResult="NewBody";
+        await p.Document.ApplyToolCommand.ExecuteAsync(null);
+        Assert.Same(longer,p.Session.Snapshot);Assert.False(string.IsNullOrEmpty(p.Document.ToolStatus));
+        p.Document.CancelModeling();
+        // Saved and opened again, it keeps what it does and the result it is made from.
+        using var files=new TestFiles();var path=files.PathFor("revolution.cadoryx");var storage=new CadDocumentStorage();
+        await p.Session.SaveAsync(storage,path);
+        using(var loaded=await storage.LoadAsync(path,p.Assets))
+        {
+            loaded.Snapshot.Validate();var reopened=(RevolveRecipe)loaded.Snapshot.Features[revolution].Recipe;
+            Assert.Equal(ExtrusionOperation.Fuse,reopened.Operation);
+            Assert.Equal((longer.Features[block].Result.AssetId,longer.Features[block].Result.Revision),(reopened.Source!.AssetId,reopened.Source.Revision));
+            Assert.Equal(block,Assert.Single(loaded.Snapshot.Features[revolution].Inputs));
+        }
+        // Undo takes back the longer block, then the change to an addition.
+        await p.Session.UndoAsync();await p.Session.UndoAsync();Assert.Same(cut,p.Session.Snapshot);
+        Assert.Equal(40*30*20-ring/4,p.Body.Geometry.VolumeMm3,3);
     }
 }

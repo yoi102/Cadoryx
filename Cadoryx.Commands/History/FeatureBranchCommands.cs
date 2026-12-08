@@ -144,6 +144,8 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
                 recipe=extrude with{Options=options with{Source=options.Source is null?null:result,
                     LimitFace=options.LimitFace is {} limit?await Follow(limit).ConfigureAwait(false):null,
                     LimitGeometry=options.LimitFace is {} current&&current.FeatureId==from?result:options.LimitGeometry}};break;
+            // A revolution added to or cut from a body (P11, 2026-12-09) keeps its operation and takes the new source.
+            case RevolveRecipe {Source:not null} revolution:recipe=revolution with{Source=result};break;
             // These read their source from the feature they consume when they are recomputed.
             case BooleanRecipe or SurfaceEditRecipe or TransformRecipe or SolidOffsetRecipe or ScaleRecipe or SplitRecipe or SideDraftRecipe or ThinWallRecipe or ThickenRecipe or
                 CurvePatternRecipe or RibRecipe or RepetitionRecipe or HoleRecipe:break;

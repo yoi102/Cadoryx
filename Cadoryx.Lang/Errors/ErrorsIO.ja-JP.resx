@@ -780,6 +780,9 @@
   <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
     <value>コピーのデータ/種類が無効です。</value>
   </data>
+  <data name="IO.InvalidRevolutionOperation" xml:space="preserve">
+    <value>回転の操作またはソースが無効です。</value>
+  </data>
   <data name="IO.InvalidScaleFeature" xml:space="preserve">
     <value>スケール フィーチャーが無効です。</value>
   </data>

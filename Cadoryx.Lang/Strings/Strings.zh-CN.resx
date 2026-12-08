@@ -5880,4 +5880,17 @@
   <data name="AutoSaveHint" xml:space="preserve"><value>有文件且有未保存更改的文档会保存到该文件。从未保存过的文档只由恢复功能保留。</value></data>
   <data name="AutoSavedFormat" xml:space="preserve"><value>已于 {1:HH:mm} 自动保存 {0} 个文档。</value></data>
   <data name="AutoSaveFailedFormat" xml:space="preserve"><value>无法自动保存 {0}：{1}</value></data>
+  <data name="MechanismPickAxis" xml:space="preserve"><value>从视图取轴</value></data>
+  <data name="MechanismPickAxisHint" xml:space="preserve"><value>在模型上点一条直边或圆边作为原点和轴；按 Esc 放弃。</value></data>
+  <data name="MechanismAxisPicked" xml:space="preserve"><value>原点和轴取自所点的边。</value></data>
+  <data name="MechanismCamTable" xml:space="preserve"><value>凸轮升程表</value></data>
+  <data name="MechanismCamAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="MechanismCamLift" xml:space="preserve"><value>升程 (mm)</value></data>
+  <data name="WeldmentPickPoints" xml:space="preserve"><value>在视图中取点</value></data>
+  <data name="WeldmentPickPointsHint" xml:space="preserve"><value>在模型上点边作为路径点：直边取较近的端点，圆边取圆心。按 Esc 结束。</value></data>
+  <data name="WeldmentPointPickedFormat" xml:space="preserve"><value>第 {0} 点：({1:0.###}, {2:0.###}, {3:0.###}) mm。继续点下一条边，或按 Esc。</value></data>
+  <data name="SheetMetalOutlineSketch" xml:space="preserve"><value>从草图取轮廓</value></data>
+  <data name="SheetMetalUseSketch" xml:space="preserve"><value>使用草图</value></data>
+  <data name="SheetMetalSketchNoOutline" xml:space="preserve"><value>这个草图没有由直线组成的封闭轮廓。</value></data>
+  <data name="SheetMetalSketchOutlineFormat" xml:space="preserve"><value>轮廓（{0} 个点）和 {1} 个切口取自草图“{2}”，钣金放在草图平面上。</value></data>
 </root>

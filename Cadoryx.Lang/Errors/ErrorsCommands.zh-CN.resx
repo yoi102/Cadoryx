@@ -133,13 +133,16 @@
     <value>更改基准类型需要新的标识。</value>
   </data>
   <data name="Commands.ChangingExtrusionOperationRequires" xml:space="preserve">
-    <value>更改拉伸操作需要新的特征标识。</value>
+    <value>生成独立实体的拉伸和加到实体或从实体切除的拉伸是不同的特征：请删除它再做另一种。</value>
   </data>
   <data name="Commands.ChangingFeatureKindRequires" xml:space="preserve">
     <value>更改特征类型需要新的标识。</value>
   </data>
   <data name="Commands.ChangingRepetitionKindSurviving" xml:space="preserve">
     <value>更改重复类型或保留副本的标识需要新的特征。</value>
+  </data>
+  <data name="Commands.ChangingRevolutionOperationRequires" xml:space="preserve">
+    <value>生成独立实体的旋转和加到实体或从实体切除的旋转是不同的特征：请删除它再做另一种。</value>
   </data>
   <data name="Commands.ChangingSketchOwnershipRequires" xml:space="preserve">
     <value>更改草图的归属需要明确的移动操作。</value>

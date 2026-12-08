@@ -247,4 +247,46 @@ public sealed class PropertiesPanelTests
             if(session.Main.CurrentCultureLCID!=before)session.Main.ChangeCultureCommand.Execute(before.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
     }
+
+    /// <summary>
+    /// P11 (2026-12-09; WPF: EditorWindowTests.AnAdditionOrACutBeingEditedCanBecomeTheOtherAndABodyOfItsOwnStaysOne): a cut being edited can
+    /// become an addition in the form; an extrusion that made a body of its own keeps doing so, and its choice cannot be changed.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AnAdditionOrACutBeingEditedCanBecomeTheOtherAndABodyOfItsOwnStaysOne()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.AddBoxAsync("Block");
+        var document=session.Document;
+        // A 10 x 10 square on the XY plane, extruded 5 each way: half of it is in the block, so it can be cut from it or added to it.
+        document.StartViewportSketch("Rectangle");
+        document.ViewportSketchPointer(new(10,10,0),true);document.ViewportSketchPointer(new(20,20,0),true);
+        Assert.True(await document.FinishViewportSketchAsync(),document.ToolStatus);
+        document.Selection.Replace([]);
+        document.StartSketchFeature("Extrude");document.SketchFeatureResult="Cut";document.ExtrusionEnd="Symmetric";document.SizeZ=10;document.UseTypedValues();
+        await document.ApplyToolCommand.ExecuteAsync(null);
+        var cut=document.Session.Snapshot.Bodies.Values.Single().Producer!.Value;
+        Assert.Equal(ExtrusionOperation.Cut,((ExtrudeRecipe)document.Session.Snapshot.Features[cut].Recipe).Options!.Operation);
+        Assert.Equal(40*30*20-10*10*5,document.Session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,3);
+        var view=session.View<PropertiesToolboxView>();
+        var modeling=PanelSession.Named<ModelingToolboxView>(view,"ModelingParameters");
+        var result=PanelSession.Named<ComboBox>(modeling,"SketchFeatureResultInput");
+
+        // Opened for editing, the cut can be made an addition in the form.
+        document.EditFeature(cut);await PanelSession.Settle();
+        Assert.True(PanelSession.Shown(result));Assert.True(result.IsEffectivelyEnabled);Assert.Equal("Cut",result.SelectedValue);
+        result.SelectedIndex=document.SketchFeatureResults.ToList().FindIndex(c=>c.Key=="Add");
+        Assert.Equal("Add",document.SketchFeatureResult);
+        await document.ApplyToolCommand.ExecuteAsync(null);
+        Assert.Equal(ExtrusionOperation.Fuse,((ExtrudeRecipe)document.Session.Snapshot.Features[cut].Recipe).Options!.Operation);
+        Assert.Equal(40*30*20+10*10*5,document.Session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3,3);
+
+        // An extrusion that made a body of its own: the choice is shown and cannot be changed.
+        document.StartSketchFeature("Extrude");document.SketchFeatureResult="NewBody";document.SizeZ=5;document.UseTypedValues();
+        await document.ApplyToolCommand.ExecuteAsync(null);
+        var own=document.Session.Snapshot.Features.Values.Single(f=>f.Recipe is ExtrudeRecipe {Options:null or {Operation:ExtrusionOperation.NewBody}}).Id;
+        document.EditFeature(own);await PanelSession.Settle();
+        Assert.True(PanelSession.Shown(result));Assert.False(result.IsEffectivelyEnabled);Assert.Equal("NewBody",result.SelectedValue);
+        document.CancelModeling();
+    }
 }

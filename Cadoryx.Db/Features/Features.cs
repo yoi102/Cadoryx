@@ -316,9 +316,22 @@ public sealed record ExtrudeRecipe(SketchProfile Profile,double Distance,RigidTr
 public sealed record RevolveRecipe(SketchProfile Profile,double AngleRadians,RigidTransform3d Placement) : GeometryRecipe
 {
     public RevolveAxisReference? Axis {get;init;}
+    /// <summary>
+    /// P11 of docs/CAD_WORKFLOW_COMPARISON.md (2026-12-09): NewBody makes a body of its own, as before; Fuse adds the revolved solid to,
+    /// and Cut cuts it from, the body made by the feature's one input, whose current result is <see cref="Source"/>. One feature where a
+    /// revolution and a Boolean were two, so whether it adds or cuts is changed in the feature itself.
+    /// </summary>
+    public ExtrusionOperation Operation {get;init;}
+    public GeometryAssetRef? Source {get;init;}
+    public override IEnumerable<GeometryAssetRef> AssetInputs=>Source is {} source?[source]:[];
+    /// <summary>The revolved solid alone, as the kernel makes it before adding or cutting.</summary>
+    [JsonIgnore] public RevolveRecipe Tool=>Operation==ExtrusionOperation.NewBody?this:this with{Operation=ExtrusionOperation.NewBody,Source=null};
     public RevolveRecipe Refresh(DocumentSnapshot doc,DefinitionId part)=>Axis is null?this:this with{Axis=Axis.Refresh(doc,part)};
     public override void Validate()
     {
+        if(!Enum.IsDefined(Operation)||(Operation==ExtrusionOperation.NewBody)!=(Source is null))
+            throw CadMessage.Failure("Db.RevolutionOperationNeedsSource","A revolution is added to or cut from the result of its one input, and only then has a source.");
+        Source?.Validate();
         Profile.Validate();
         RevolveProfileValidation.Validate(this);
         CadGuard.Positive(AngleRadians);if(AngleRadians>Math.PI*2+1e-10)throw CadMessage.Failure("Db.RevolutionExceedsFullTurn","Revolution exceeds a full turn.");Placement.Validate();

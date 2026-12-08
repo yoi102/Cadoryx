@@ -76,7 +76,7 @@ public sealed partial class OcctGeometryKernel
         // Rebuilding is limited to the exact live producer and an unstyled author result.
         // In particular, there is no guessed face correspondence for imported subshape colors.
         if(body.Geometry.Source is not null||body.Producer is not {} producer||!snapshot.Features.TryGetValue(producer,out var feature)||
-            feature.Result!=body.Geometry||feature.Recipe is not (ExtrudeRecipe {Options:null} or RevolveRecipe))
+            feature.Result!=body.Geometry||feature.Recipe is not (ExtrudeRecipe {Options:null} or RevolveRecipe {Operation:ExtrusionOperation.NewBody}))
             return OcctGeometryBridge.ReadShape(body.Geometry,assets);
         var expressions=RecipeExpressions(feature.Recipe).ToArray();
         if(expressions.Length==0)return OcctGeometryBridge.ReadShape(body.Geometry,assets);

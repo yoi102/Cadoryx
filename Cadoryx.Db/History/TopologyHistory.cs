@@ -52,7 +52,7 @@ public sealed record TopologyHistory(GeometryRevisionId SourceRevision,AssetId S
             throw CadMessage.Failure("Db.InconsistentTopologyHistoryKind","Inconsistent topology history kind.");
     }
     /// <summary>The single-source operations whose history came later; files that carry it declare a capability.</summary>
-    public static bool IsExtended(GeometryRecipe recipe)=>recipe is ExtrudeRecipe {Options.Source:not null} or ShellRecipe or SolidOffsetRecipe or FaceOffsetRecipe or ScaleRecipe or SplitRecipe or
+    public static bool IsExtended(GeometryRecipe recipe)=>recipe is ExtrudeRecipe {Options.Source:not null} or RevolveRecipe {Source:not null} or ShellRecipe or SolidOffsetRecipe or FaceOffsetRecipe or ScaleRecipe or SplitRecipe or
         TransformRecipe or ThinWallRecipe or SideDraftRecipe;
     /// <summary>The operations whose history came last, also with several source bodies; files that carry it declare their own capability.</summary>
     public static bool IsSurfaceOrPath(GeometryRecipe recipe)=>recipe is RibRecipe or CurvePatternRecipe or ThickenRecipe or SurfaceEditRecipe;

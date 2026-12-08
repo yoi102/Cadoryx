@@ -122,6 +122,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 }
                 finally{foreach(var shape in shapes)shape?.Dispose();}
             }
+            if(recipe is RevolveRecipe {Operation:not ExtrusionOperation.NewBody} joined)return EvaluateJoinedRevolve(joined,assets,cancellationToken);
             using var result=Create(recipe,assets,cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if(recipe is RevolveRecipe&&(!result.GetValidationReport(geometryChecks:true,exact:true).IsValid||

@@ -36,12 +36,16 @@ public sealed class RecomputeCommand(FeatureId featureId,GeometryRecipe recipe,S
         {
             if(changedExtrusion.Options is {} selectedOptions&&!selectedOptions.HasCurrentFace(doc))
                 throw CadMessage.Failure("Commands.SelectedExtrusionFaceStale","The selected extrusion face is stale. Reselect the current face explicitly before editing.");
-            if((previousExtrusion.Options?.Operation??ExtrusionOperation.NewBody)!=(changedExtrusion.Options?.Operation??ExtrusionOperation.NewBody))
-                throw CadMessage.Failure("Commands.ChangingExtrusionOperationRequires","Changing extrusion operation requires a new feature identity.");
+            // Add and cut take the same input and change places in the feature (P11, 2026-12-09); a body of its own has no input.
+            if(((previousExtrusion.Options?.Operation??ExtrusionOperation.NewBody)==ExtrusionOperation.NewBody)!=((changedExtrusion.Options?.Operation??ExtrusionOperation.NewBody)==ExtrusionOperation.NewBody))
+                throw CadMessage.Failure("Commands.ChangingExtrusionOperationRequires","An extrusion that makes its own body and one added to or cut from a body are different features: delete it and make the other.");
             if(previousExtrusion.Options is {Datum:not null} oldOptions&&changedExtrusion.Options is {} changedOptions&&oldOptions.Datum==changedOptions.Datum&&
                 oldOptions.LimitPlane is {} a&&changedOptions.LimitPlane is {} b&&!DatumPlanes.SameFrame(a,b))
                 throw CadMessage.Failure("Commands.EditDetachDrivenExtrusion","Edit or detach the driven extrusion limit datum first.");
         }
+        if(original.Recipe is RevolveRecipe previousRevolution&&recipe is RevolveRecipe changedRevolution&&
+            (previousRevolution.Operation==ExtrusionOperation.NewBody)!=(changedRevolution.Operation==ExtrusionOperation.NewBody))
+            throw CadMessage.Failure("Commands.ChangingRevolutionOperationRequires","A revolution that makes its own body and one added to or cut from a body are different features: delete it and make the other.");
         if(original.Recipe is HoleRecipe oldHole&&recipe is HoleRecipe hole&&oldHole.Datum is not null&&
             oldHole.Datum==hole.Datum&&!DatumPlanes.SameFrame(oldHole.Frame,hole.Frame))
             throw CadMessage.Failure("Commands.HoleFrameDrivenDatum","Hole frame is driven by a datum; edit or explicitly detach its datum first.");
@@ -207,6 +211,9 @@ internal static class FeatureRecompute
                     if(extrusionOptions.FromSurface is {} fromSurface)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},fromSurface.Selection,cancellationToken);
                     if(extrusionOptions.SupportFace is {} support)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},support,cancellationToken);
                 }
+                // A revolution added to or cut from its input (P11) takes that input's current result, as an extrusion with an operation does.
+                if(current is RevolveRecipe {Operation:not ExtrusionOperation.NewBody} joined&&f.Inputs.Length==1)
+                    current=joined with{Source=doc.Features[f.Inputs[0]].Result};
                 if(current is LocalFeatureRecipe local&&f.Inputs.Length==1)
                     current=local with{Source=doc.Features[f.Inputs[0]].Result,Box=doc.Features[f.Inputs[0]].Recipe as BoxRecipe??throw CadMessage.Failure("Commands.LocalFeatureRequiresBox","Local feature requires a box source.")};
                 if(current is HistoryFilletRecipe or HistoryChamferRecipe)

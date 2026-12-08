@@ -29,6 +29,10 @@ public sealed class HiddenDesktop:IDisposable
             try
             {
                 if(!SetThreadDesktop(desktop))throw new Win32Exception(Marshal.GetLastWin32Error());
+                // Every window here may hold a 3D view (an editor with a view of its own does), and the first one loads OpenGL: Mesa has to be
+                // loaded before it, or the driver's library stays loaded and no later view gets a context (2026-12-09). Loaded before the
+                // thread is on its desktop, it keeps the thread from moving there.
+                SoftwareOpenGl.Load();
                 if(!Thread.CurrentThread.TrySetApartmentState(ApartmentState.STA))throw new InvalidOperationException("The thread cannot be single-threaded.");
                 SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
                 StartApplication();

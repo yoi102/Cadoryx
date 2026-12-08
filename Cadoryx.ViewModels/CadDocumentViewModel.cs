@@ -709,7 +709,8 @@ public partial class CadDocumentViewModel : ObservableDocument
             case TorusRecipe t:ToolKind="Torus";SizeX=t.MajorRadius;SizeY=t.MinorRadius;SetPosition(t.Placement);break;
             case WedgeRecipe w:ToolKind="Wedge";SizeX=w.X;SizeY=w.Y;SizeZ=w.Z;SizeW=w.TopX;SetPosition(w.Placement);break;
             case ExtrudeRecipe e:ToolKind="Extrude";if(e.Distance>0)SizeZ=e.Distance;SetPosition(e.Placement);LoadProfile(e.Profile);LoadExtrusionEnd(e.Options);break;
-            case RevolveRecipe r:ToolKind="Revolve";originalRevolveAngle=r.AngleRadians;AngleDegrees=r.AngleRadians*180/Math.PI;SetPosition(r.Placement);LoadProfile(r.Profile);LoadRevolveAxis(r.Axis);break;
+            case RevolveRecipe r:ToolKind="Revolve";originalRevolveAngle=r.AngleRadians;AngleDegrees=r.AngleRadians*180/Math.PI;SetPosition(r.Placement);LoadProfile(r.Profile);LoadRevolveAxis(r.Axis);
+                SketchFeatureResult=r.Operation switch{ExtrusionOperation.Fuse=>"Add",ExtrusionOperation.Cut=>"Cut",_=>"NewBody"};break;
             default:EditingFeature=null;ToolStatus=Strings.UnsupportedFeatureEdit;return;
         }
         // The values of the feature are edited in the Properties panel, as those of a body that is being made.
@@ -761,7 +762,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             // next face, or through all, has none (2026-12-09). Its options: those of the feature being edited, or of a new body.
             "Extrude"=>new ExtrudeRecipe(profile,UsesExtrusionDistance?SizeZ:0,placement,EditingFeature is {} edited&&Session.Snapshot.Features.TryGetValue(edited,out var editedFeature)?
                 EditedExtrusionOptions(editedFeature):SketchFeatureResult=="NewBody"?ExtrusionEndOptions(ExtrusionOperation.NewBody,null):null),
-            "Revolve"=>new RevolveRecipe(profile,RevolveAngleValue,placement){Axis=CurrentRevolveAxis()},
+            "Revolve"=>EditedRevolution(new RevolveRecipe(profile,RevolveAngleValue,placement){Axis=CurrentRevolveAxis()}),
             _=>throw CadMessage.Failure("Ui.ChooseSupportedModelingTool","Choose a supported modeling tool.")
         };
         if(UseLinkedSketch&&ToolKind is "Extrude" or "Revolve")
@@ -834,6 +835,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null):
         CreateToolCommand(Recipe());
     private ICadDocumentCommand CreateToolCommand(GeometryRecipe recipe)=>ToolKind=="Extrude"&&recipe is ExtrudeRecipe extrusion&&SingleExtrusionCommand(extrusion) is {} single?single:
+        ToolKind=="Revolve"&&recipe is RevolveRecipe revolution&&SingleRevolutionCommand(revolution) is {} joined?joined:
         WithSketchFeatureResult(WithExtrusionOptions(
         new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
@@ -1108,7 +1110,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             catch(CadValidationException) { }
         }
     }
-    partial void OnEditingFeatureChanged(FeatureId? value){OnPropertyChanged(nameof(ModelingTitle));OnPropertyChanged(nameof(IsCreating));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));OnPropertyChanged(nameof(CanChangeSketchAssociation));}
+    partial void OnEditingFeatureChanged(FeatureId? value){OnPropertyChanged(nameof(ModelingTitle));OnPropertyChanged(nameof(IsCreating));OnPropertyChanged(nameof(CanChooseSketchFeatureResult));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));OnPropertyChanged(nameof(CanChangeSketchAssociation));}
     [RelayCommand] private void ClearCreationMaterial()=>SelectedCreationMaterial=null;
     private void RefreshTargets()
     {

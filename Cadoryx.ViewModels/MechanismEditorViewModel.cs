@@ -118,6 +118,19 @@ public sealed partial class MechanismRelationViewModel:ObservableObject
     [ObservableProperty] private double ratio=-1;
     /// <summary>Cam lift table: "angle:lift" pairs separated by semicolons, angles in degrees.</summary>
     [ObservableProperty] private string cam="0:0; 90:10; 180:10; 270:0";
+    /// <summary>
+    /// G8 of docs/CAD_WORKFLOW_COMPARISON.md (2026-12-09): the cam's lift table as rows (X the angle in degrees, Y the lift in millimetres),
+    /// which write <see cref="Cam"/>; the text stays.
+    /// </summary>
+    public ObservableCollection<CoordinateRow> CamPoints {get;}=[];
+    private CoordinateTable? camTable;
+    internal CoordinateTable CamTable=>camTable??=new(CamPoints,
+        text=>{try{return ParseCam(text).Select(p=>new CoordinateRow{X=p.AngleDegrees,Y=p.Lift}).ToArray();}catch(CadValidationException){return null;}},
+        rows=>string.Join("; ",rows.Select(r=>string.Create(CultureInfo.InvariantCulture,$"{r.X:0.######}:{r.Y:0.######}"))),text=>Cam=text);
+    public MechanismRelationViewModel()=>CamTable.Load(Cam);
+    public bool IsCam=>Kind==MechanismRelationKind.Cam;
+    partial void OnKindChanged(MechanismRelationKind value)=>OnPropertyChanged(nameof(IsCam));
+    partial void OnCamChanged(string value)=>CamTable.Load(value);
     public MechanismRelation Value=>new(Id,Name.Trim(),Kind,Driver?.Id??Guid.Empty,Follower?.Id??Guid.Empty,Kind==MechanismRelationKind.Cam?1:Ratio,
         Kind==MechanismRelationKind.Cam?ParseCam(Cam):[]);
     public static ImmutableArray<CamPoint> ParseCam(string text)=>[..CoordinateText.Normalize(text).Split(';',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Select(pair=>
@@ -345,6 +358,6 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
     public ValueTask DisposeAsync()
     {
         if(disposed)return ValueTask.CompletedTask;
-        disposed=true;cancellation?.Cancel();document.Session.Changed-=OnDocumentChanged;document.SetSketchPreview(null);return ValueTask.CompletedTask;
+        disposed=true;cancellation?.Cancel();if(IsPicking)document.CancelModelPick();document.Session.Changed-=OnDocumentChanged;document.SetSketchPreview(null);return ValueTask.CompletedTask;
     }
 }

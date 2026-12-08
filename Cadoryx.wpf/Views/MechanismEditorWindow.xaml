@@ -25,6 +25,8 @@
      <DockPanel>
       <Button x:Name="RemoveJointButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveJointCommand}" Style="{StaticResource EditorButton}"/>
       <Button x:Name="AddJointButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.MechanismAddJoint}}" Command="{Binding AddJointCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="PickJointAxisButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.MechanismPickAxis}}" Command="{Binding PickJointAxisCommand}"
+              ToolTip="{I18N {x:Static r:LangKeys.MechanismPickAxisHint}}" Style="{StaticResource EditorButton}"/>
       <ComboBox x:Name="MechanismInstancePicker" ItemsSource="{Binding Occurrences}" SelectedItem="{Binding SelectedOccurrence}" DisplayMemberPath="Label" Margin="0,4,8,4"/>
      </DockPanel>
      <DataGrid x:Name="JointGrid" Grid.Row="1" ItemsSource="{Binding Joints}" SelectedItem="{Binding SelectedJoint}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
@@ -57,7 +59,7 @@
    </TabItem>
    <TabItem Header="{I18N {x:Static r:LangKeys.MechanismRelations}}">
     <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <WrapPanel>
       <Button x:Name="AddRelationButton" Content="{I18N {x:Static r:LangKeys.MechanismAddRelation}}" Command="{Binding AddRelationCommand}" Style="{StaticResource EditorButton}"/>
       <Button x:Name="RemoveRelationButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveRelationCommand}" Style="{StaticResource EditorButton}"/>
@@ -81,6 +83,22 @@
        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.MechanismCam}}" Binding="{Binding Cam,UpdateSourceTrigger=LostFocus}" Width="2*"/>
       </DataGrid.Columns>
      </DataGrid>
+     <!-- G8 (2026-12-09): the selected cam's lift table as rows, which write the line in its row. -->
+     <StackPanel x:Name="CamTablePanel" Grid.Row="2" Margin="0,8,0,0">
+      <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedRelation.IsCam}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.MechanismCamTable}}"/>
+      <DataGrid x:Name="CamTableGrid" ItemsSource="{Binding SelectedRelation.CamPoints}" SelectedItem="{Binding SelectedCamPoint}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                CanUserSortColumns="False" Height="140" Margin="0,4,0,4">
+       <DataGrid.Columns>
+        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.MechanismCamAngle}}" Binding="{Binding X}" Width="*"/>
+        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.MechanismCamLift}}" Binding="{Binding Y}" Width="*"/>
+       </DataGrid.Columns>
+      </DataGrid>
+      <WrapPanel>
+       <Button x:Name="AddCamPointButton" Content="{I18N {x:Static r:LangKeys.AddPoint}}" Command="{Binding AddCamPointCommand}" Style="{StaticResource EditorButton}"/>
+       <Button x:Name="RemoveCamPointButton" Content="{I18N {x:Static r:LangKeys.RemovePoint}}" Command="{Binding RemoveCamPointCommand}" Style="{StaticResource EditorButton}"/>
+      </WrapPanel>
+     </StackPanel>
     </Grid>
    </TabItem>
    <TabItem Header="{I18N {x:Static r:LangKeys.MechanismLoops}}">
@@ -89,6 +107,8 @@
      <WrapPanel>
       <Button x:Name="AddLoopButton" Content="{I18N {x:Static r:LangKeys.MechanismAddLoop}}" Command="{Binding AddLoopCommand}" Style="{StaticResource EditorButton}"/>
       <Button x:Name="RemoveLoopButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveLoopCommand}" Style="{StaticResource EditorButton}"/>
+      <Button x:Name="PickLoopAxisButton" Content="{I18N {x:Static r:LangKeys.MechanismPickAxis}}" Command="{Binding PickLoopAxisCommand}"
+              ToolTip="{I18N {x:Static r:LangKeys.MechanismPickAxisHint}}" Style="{StaticResource EditorButton}"/>
      </WrapPanel>
      <DataGrid x:Name="LoopGrid" Grid.Row="1" ItemsSource="{Binding Loops}" SelectedItem="{Binding SelectedLoop}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" Margin="0,4,0,0"
                HorizontalScrollBarVisibility="Auto">

@@ -67,4 +67,37 @@ public partial class CadDocumentViewModel
         if(IsDetached||Session.Snapshot.StateId!=current.StateId)throw new StaleDocumentException();
         return result;
     }
+
+    /// <summary>
+    /// A point picked on an edge of the model (G8 of docs/CAD_WORKFLOW_COMPARISON.md, 2026-12-09): the nearer end of a straight edge, the
+    /// centre of a round one. In the view's (world) coordinates and in those of the picked body's part; null when the pick is cancelled.
+    /// </summary>
+    public async Task<PickedModelPoint?> PickModelPointAsync(string hint,CancellationToken token=default)
+    {
+        var pick=await PickModelAsync(TopologyKind.Edge,hint);
+        if(pick is null)return null;
+        var picked=await ResolveModelPickAsync(pick,token);
+        var local=picked.Kind==PickedGeometryKind.Line&&picked.End is {} end&&pick.LocalPoint is {} at&&(at-end).Length<(at-picked.Point).Length?end:picked.Point;
+        return new(WorldOf(pick.Path).Apply(local),local,Session.Snapshot.Bodies[pick.Body].PartId);
+    }
+    /// <summary>An axis picked on an edge of the model: a straight edge from its start, or a round edge's axis through its centre; in the view's coordinates.</summary>
+    public async Task<(Vector3d Point,Vector3d Direction)?> PickModelAxisAsync(string hint,CancellationToken token=default)
+    {
+        var pick=await PickModelAsync(TopologyKind.Edge,hint);
+        if(pick is null)return null;
+        var picked=await ResolveModelPickAsync(pick,token);
+        if(picked.Kind==PickedGeometryKind.Plane)
+            throw new CadValidationException(Strings.ResourceManager.GetString("RevolveAxisNeedsLine",Strings.Culture)??"Pick a straight edge or a round edge: a face has no axis.");
+        var world=WorldOf(pick.Path);
+        return (world.Apply(picked.Point),world.Rotation.Rotate(picked.Direction).Normalized());
+    }
+    private RigidTransform3d WorldOf(OccurrencePath path)=>Session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(path)).WorldTransform;
+}
+
+/// <summary>A point picked on the model, in the view's coordinates and in those of the part of the body it is on.</summary>
+public sealed record PickedModelPoint(Vector3d World,Vector3d Local,DefinitionId Part)
+{
+    /// <summary>The point in the coordinates of a part: its own when it is on a body of that part, else through the part's first instance.</summary>
+    public Vector3d In(DocumentSnapshot snapshot,DefinitionId part)=>part==Part?Local:
+        snapshot.EnumerateOccurrences().FirstOrDefault(o=>o.DefinitionId==part) is {} occurrence?occurrence.WorldTransform.Inverse().Apply(World):Local;
 }

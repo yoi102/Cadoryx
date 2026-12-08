@@ -557,7 +557,13 @@
   <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>检查输入已与此文档实例及其几何不一致。</value></data>
   <data name="Kernel.ReviewInstanceCount" xml:space="preserve"><value>请选择 {0}–{1} 个实体实例。</value></data>
   <data name="Kernel.RevolutionBoundaryNotOneSolid" xml:space="preserve"><value>一个旋转边界必须恰好生成一个实体。</value></data>
+  <data name="Kernel.RevolutionDidNotChangeTarget" xml:space="preserve">
+    <value>旋转没有接触到要加到或切除的实体。</value>
+  </data>
   <data name="Kernel.RevolutionInvalidGeometry" xml:space="preserve"><value>旋转生成了无效或自干涉的精确几何。</value></data>
+  <data name="Kernel.RevolutionMustLeaveOneTarget" xml:space="preserve">
+    <value>加到实体或从实体切除的旋转必须让该实体仍是一个实体。</value>
+  </data>
   <data name="Kernel.RevolutionMustMakeSolids" xml:space="preserve"><value>旋转必须生成有效的实体材料区域。</value></data>
   <data name="Kernel.RibLinesMustRunOutsideBody" xml:space="preserve"><value>筋的直线必须位于实体外部，且实体位于筋的一侧；请翻转方向或移动直线。</value></data>
   <data name="Kernel.RibLinesNoLength" xml:space="preserve"><value>筋的直线没有长度。</value></data>

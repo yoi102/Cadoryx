@@ -1613,3 +1613,94 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 测试：单元 `MainWindowAttachmentFailureTests` 新增 2 个（新建用所选单位、设置窗口给出并应用这些值、从模板新建复制内容并换名字和标识、取消不变、模板文件不变、旧设置文件和越界值；有文件有更改的文档自动保存、无文件的不保存、编辑器打开时跳过再试）；UI `CommandPaletteTests.ARowShowsTheNameAndTheKeys` 改为三段文字（键、是否可用、名字）；WPF 窗口 `ViewAidsWindowTests`（顶点框选）、`ScreenModeWindowTests`（面板列出全部命令、不可用的在后、回车不关闭并说明）、`StartPageWindowTests`（单位下拉框、模板按钮、新建用所选单位）；Avalonia `StatusBarTests`（顶点）、新增 `Shell/CommandSearchTests`、`MainWindowTests`（开始页的单位和模板按钮）。在 G: 的 `build/main` 下 Debug 构建四个测试项目无警告；单元 1423 个、UI 489 个全部通过；窗口测试按名字选的 6 个、Avalonia 按类选的 40 个通过。整套回归还没有对这些改动跑。
 
 没有覆盖到的：从模板新建和自动保存在真实窗口里没有走文件对话框（测试替换了对话框）；定时器本身（30 秒一次、间隔到了才保存）没有测试，只测了它调用的 `AutoSaveAsync`。
+
+### 9.41 2026-12-09 工作流对比的第三批（三）：P11 旋转的添加/切除是一个特征，编辑时可在添加和切除之间切换
+
+**P11 旋转。** 9.38 只把草图拉伸的添加/切除做成了一个特征。现在旋转也一样：工具表单的“结果”选“添加”或“切除”时，只生成一个旋转特征，不再是“旋转 + 布尔”两行。`RevolveRecipe` 新增 `Operation`（`ExtrusionOperation`，新实体 / 添加 / 切除）和 `Source`（唯一输入实体当前的结果）。内核 `EvaluateJoinedRevolve`（`Cadoryx.Kernel.Occt/OcctJoinedRevolve.cs`）的处理如下：
+- 先按单独旋转的要求做出旋转体并检查。
+- 再与源实体合并或从中切除。结果必须仍是一个实体，而且确有改变，否则拒绝：`Kernel.RevolutionMustLeaveOneTarget`、`Kernel.RevolutionDidNotChangeTarget`。
+- 能证明原生历史时，源实体的面、边、顶点经过布尔运算继续被跟踪：`TopologyHistory.IsExtended`、`OcctHistoryResolver` 的重放、`FeatureBranchCommands` 换源时保留操作。
+- 不能证明时，保留结果但不带历史，并给出说明。
+
+源实体的特征改了以后，旋转按新的源重建；改成“新实体”会被拒绝（`Commands.ChangingRevolutionOperationRequires`），拉伸的对应说明也一并改写。文件里旋转记录带操作和源。这一版之前的读取器会把这样的记录当作无效拒绝，不会读错；格式不对时报 `IO.InvalidRevolutionOperation`。
+
+**编辑时在添加和切除之间切换。** 原来工具表单的“结果”下拉框只在新建时显示。现在编辑一个已加到或切除自实体的拉伸、旋转时，它照旧显示并可用，选另一项就改成另一种操作；编辑新实体特征时它不可用（`CadDocumentViewModel.CanChooseSketchFeatureResult`），因为新实体特征没有源实体。两套界面的 `SketchFeatureResultInput` 都移出了“仅新建时”面板。
+
+**G3 再改。** 9.40 的去重把“名字和实体相同的特征”一律不列，结果把把实体改了名的抽壳等特征也藏掉了（集成测试 `GeneralWorkflowTests.TheTreeSearchFindsFeaturesAndSketches` 失败）。现在只省去做出这个实体、本身没有输入、名字也相同的那个特征；改动过实体的特征照旧列出。实现：`Cadoryx.Editor/ModelTreeSearch.cs`。
+
+**窗口测试的隐藏桌面先加载 Mesa。** 编辑器窗口测试是普通的 `[Fact]`，有的编辑器（钣金、曲面、引导）带自己的三维视图。它若排在主窗口的视口测试前面，就先加载了显卡驱动的 OpenGL；之后隐藏桌面上的视口都拿不到上下文，`Ready` 等不到 `Viewport`。7ab12da1 的构建上也能复现，不是这一批引入的。现在 `HiddenDesktop` 的线程切到自己的桌面后立刻加载 Mesa（没有 Mesa 时什么也不做）。不能更早加载：Mesa 先载入的话，线程就切不到隐藏桌面（`SetThreadDesktop` 报资源正被使用）。
+
+测试：
+- 集成 `Features.PartWorkflowBatchOneTests.ARevolutionCutFromABodyIsOneFeatureThatFollowsItsSource`，依次检查：
+  - 方块上用正方形草图旋转切除，特征只多一个，操作为切除，唯一输入是方块，源为方块的结果，体积为 24000 − 环体/4。
+  - 拓扑历史存在；点下的面分别属于方块和旋转。
+  - 编辑时“结果”可用；改为添加后体积为 24000 + 环体·3/4。
+  - 方块改为 50×30×20 后按新源重建。
+  - 改成新实体被拒绝：命令和表单都拒绝，状态栏说明原因，文档不变。
+  - 保存再打开，操作和源保留。
+  - 撤销两次回到切除。
+- 窗口 `SketchFeatureResultWindowTests.AnAdditionOrACutBeingEditedCanBecomeTheOtherAndABodyOfItsOwnStaysOne`，Avalonia 同名测试（`Panels/PropertiesPanelTests.cs`）：对称拉伸 10 从方块切除，编辑时改为添加，体积从 24000 − 500 变为 24000 + 500；新实体拉伸的下拉框不可用。
+
+结果：
+| 套件 | 结果 |
+|---|---|
+| 单元 | 1423 个通过 |
+| UI | 489 个通过 |
+| 集成：旋转相关 | 69 个通过 |
+| 集成：features 批 | 959 个，唯一失败的是上面 G3 的搜索测试，改后通过 |
+| 集成：history / storage / exchange / commands / errors 批 | 607 个通过，3 个跳过 |
+| 窗口 | 这一批的 7 个一起跑通过 |
+
+没有覆盖到的：
+- 都没有在真实桌面上手动操作过。
+- 轮廓含曲线的旋转加到实体时，原生历史若证明不了就不带历史；这条路径没有专门测试。
+- 旧文件里已有的“旋转 + 布尔”两个特征不会被合并成一个。
+
+### 9.42 2026-12-09 工作流对比的第三批（四）：G8 编辑器里点选而不是输入坐标
+
+对比文档 G8 说机构、焊件、钣金和曲面编辑器要输入坐标。核对后发现，曲面编辑器早已在它自己的三维视图里点选面、边和控制点（`SurfaceEditorPicking.cs`），G8 这一条说多了。其余三个改为在主视图里点选，用的是编辑器已有的 `PickModelAsync`：Esc 取消，编辑器关闭时也取消。
+
+**机构。**
+- 关节和闭环各有一个“在主视图中选取轴”按钮（`PickJointAxisButton`、`PickLoopAxisButton`）：
+  - 点直边时，取这条边所在的直线。
+  - 点圆边或圆柱面时，取它的轴线。
+  - 点平面时拒绝，原因是轴必须是直线。
+- 选取的原点和方向换算到世界坐标，保留 6 位小数，并清掉旧的运动分析结果。
+- 凸轮关系的升程原来只能写成一行“角度:升程”文字，现在也显示为两列表格（`CamTablePanel`、`CamTableGrid`），可以增删行（至少保留两行）：
+  - 新行插在选中行之后，角度取到下一行的一半；没有下一行时加 30°，不超过 360°。
+  - 升程取前一行的值。
+  - 这一项本来就不需要点选，对比文档里也把它算作“要输入”。
+
+**焊件。** 新增“在主视图中选取路径点”按钮（`PickPathPointsButton`），可以连续点：
+- 点直边，取较近的那个端点；点圆边，取圆心。按 Esc 结束。
+- 新焊件的第一点会替换示例路径。
+- 之后的点插在选中点之后，并换算到所选目标零件的坐标。
+- 为此 `PickedGeometry` 新增直线的另一端 `End`，`OcctPickedGeometry` 填写它。
+
+**钣金。** 外形可以取自零件的草图：
+- 选一个草图（`SheetOutlineSketchPicker`），按“使用草图”（`UseSketchOutlineButton`）。
+- 草图里面积最大的封闭轮廓按逆时针方向成为外形。
+- 里面的其他封闭轮廓和圆成为切口（圆写作“x,y,r”）。
+- 位置和转角取自草图平面。
+- 草图没有封闭轮廓时，状态栏会说明。
+
+实现：`Cadoryx.ViewModels/CadDocumentModelPick.cs`（`PickModelPointAsync`、`PickModelAxisAsync`、`PickedModelPoint`）、`MechanismEditorPicking.cs`、`MechanismEditorCamTable.cs`、`WeldmentEditorPicking.cs`、`SheetMetalEditorSketchOutline.cs`。两套界面的自动化 ID 相同。
+
+测试：
+- 集成 `Editors.MainViewPickTests`，5 个：
+  - 关节轴：取自直边和圆边；按 Esc 取消。
+  - 闭环轴。
+  - 路径点 (40,0,0)、(100,0,10)、(0,0,0)，路径文字为“40,0,0; 100,0,10; 0,0,0”。
+  - 由草图得到钣金外形：底面积 80·50 − 20·10 − 25π，位于 z=5，切口里有“60,25,5”。
+  - 凸轮表格的行。
+- 窗口 `PickInsteadOfTypingWindowTests`（3 个）和 Avalonia `EditorsB.PickInsteadOfTypingTests`（同名 3 个）。
+
+结果：
+| 套件 | 结果 |
+|---|---|
+| UI | 489 个通过（`EditorBindingTests` 覆盖三个编辑器窗口） |
+| 集成：G8 和相关编辑器、GeneralWorkflow | 92 个通过 |
+| Avalonia 编辑器测试 | 26 个通过 |
+| 窗口 | 与 9.41 的 7 个一起通过 |
+
+没有覆盖到的：主视图里真实的鼠标点选，测试里由 `ReceiveModelPick` 代替。

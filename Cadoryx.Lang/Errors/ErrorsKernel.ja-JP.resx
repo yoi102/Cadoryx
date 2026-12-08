@@ -557,7 +557,13 @@
   <data name="Kernel.ReviewInputStale" xml:space="preserve"><value>レビュー入力がこのドキュメントのインスタンスと形状に一致しなくなりました。</value></data>
   <data name="Kernel.ReviewInstanceCount" xml:space="preserve"><value>ボディインスタンスを {0}～{1} 個選択してください。</value></data>
   <data name="Kernel.RevolutionBoundaryNotOneSolid" xml:space="preserve"><value>1 つの回転境界からはちょうど 1 つのソリッドを生成する必要があります。</value></data>
+  <data name="Kernel.RevolutionDidNotChangeTarget" xml:space="preserve">
+    <value>回転が追加先または切り取り先のボディに届いていません。</value>
+  </data>
   <data name="Kernel.RevolutionInvalidGeometry" xml:space="preserve"><value>回転で無効な、または自己干渉する正確な形状が生成されました。</value></data>
+  <data name="Kernel.RevolutionMustLeaveOneTarget" xml:space="preserve">
+    <value>ボディに追加または切り取る回転は、そのボディを一つのソリッドのまま残す必要があります。</value>
+  </data>
   <data name="Kernel.RevolutionMustMakeSolids" xml:space="preserve"><value>回転では有効なソリッドの材料領域を生成する必要があります。</value></data>
   <data name="Kernel.RibLinesMustRunOutsideBody" xml:space="preserve"><value>リブの線はボディの外側を通り、ボディがリブ側にある必要があります。向きを反転するか線を移動してください。</value></data>
   <data name="Kernel.RibLinesNoLength" xml:space="preserve"><value>リブの線に長さがありません。</value></data>

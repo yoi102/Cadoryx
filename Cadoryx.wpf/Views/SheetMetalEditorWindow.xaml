@@ -20,6 +20,12 @@
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/>
     <TextBox x:Name="SheetNameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+    <!-- G8 (2026-12-09): the outline and its cut-outs from a sketch of the part, on the sketch's plane. -->
+    <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalOutlineSketch}}"/>
+    <DockPanel Margin="0,4,0,8">
+     <Button x:Name="UseSketchOutlineButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.SheetMetalUseSketch}}" Command="{Binding UseSketchOutlineCommand}" Margin="8,0,0,0"/>
+     <ComboBox x:Name="SheetOutlineSketchPicker" ItemsSource="{Binding OutlineSketches}" SelectedItem="{Binding SelectedOutlineSketch}" DisplayMemberPath="Label"/>
+    </DockPanel>
     <!-- The outline point by point, each with the bulge of its edge to the next point (2026-12-01: one typed line of numbers). -->
     <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalOutlinePoints}}"/>
     <DataGrid x:Name="SheetOutlineGrid" ItemsSource="{Binding OutlinePoints}" SelectedItem="{Binding SelectedOutlinePoint}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"

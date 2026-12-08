@@ -2556,6 +2556,9 @@
   <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
     <value>Revolution exceeds a full turn.</value>
   </data>
+  <data name="Db.RevolutionOperationNeedsSource" xml:space="preserve">
+    <value>A revolution is added to or cut from the result of its one input, and only then has a source.</value>
+  </data>
   <data name="Db.RevolutionRegionsRemainRadialHalf" xml:space="preserve">
     <value>Revolution regions must remain in one radial half-plane; holes and islands must stay strictly away from the axis.</value>
   </data>

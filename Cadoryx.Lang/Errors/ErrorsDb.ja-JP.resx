@@ -2556,6 +2556,9 @@
   <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
     <value>回転が 1 回転を超えています。</value>
   </data>
+  <data name="Db.RevolutionOperationNeedsSource" xml:space="preserve">
+    <value>回転がソースを持つのは、ただ一つの入力の結果に追加または切り取るときだけです。</value>
+  </data>
   <data name="Db.RevolutionRegionsRemainRadialHalf" xml:space="preserve">
     <value>回転の領域は 1 つの半径方向の半平面内にある必要があります。穴と島は軸から完全に離れている必要があります。</value>
   </data>

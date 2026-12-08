@@ -208,6 +208,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-09（同一 run，接下一条）：P11 旋转的添加/切除是一个特征，编辑时结果可在添加和切除之间切换（AF_RESUME_PLAN 9.41；两套界面的 `SketchFeatureResultInput` 移出仅新建时的面板，由 `CanChooseSketchFeatureResult` 决定是否可用）；G8 编辑器里点选而不是输入坐标（9.42）：机构的 `PickJointAxisButton`、`PickLoopAxisButton` 和凸轮表格 `CamTablePanel`，焊件的 `PickPathPointsButton`，钣金的 `SheetOutlineSketchPicker`、`UseSketchOutlineButton`，两套界面自动化 ID 相同；Avalonia 新增 `EditorsB.PickInsteadOfTypingTests`（3 个）和 `PropertiesPanelTests` 的添加/切除切换测试，按类跑通过。NativeAOT 发布这一步没有跑。
+
 2026-12-09（同一 run，接下一条）：第三批的 G4、G5、G6（AF_RESUME_PLAN 9.40），同样两套界面一起改：状态栏的顶点选择级别（`StatusSelectionVertex`）；命令面板列出全部命令，不可用的在后并说明（`CommandPaletteHint`），从面板执行的可重复命令记为上一个命令；开始页的新文档单位（`StartPageNewUnit`）和从模板新建（`StartPageNewFromTemplate`，文件菜单 `FileNewFromTemplate`），设置的常规页有新文档单位、小数位数和自动保存间隔，Avalonia 的 `RecoveryHost` 和 WPF 的一样定时保存。新加 Avalonia 测试 `Shell.CommandSearchTests`；`MainWindowTests.ANewDocumentReplacesTheStartPageWithItsTab` 和 `StatusBarTests` 加了检查。
 
 2026-12-09（run `cad-workflow-20261209`，在 master 上两套界面一起改）：工作流对比（`docs/CAD_WORKFLOW_COMPARISON.md`）的第一批 P2–P10（AF_RESUME_PLAN 9.38）和第三批的 G1、G2、G3、G7（9.39）。Avalonia 部分和 WPF 同时写，自动化 ID 相同：功能区合并后的“拉伸”“旋转”、工具表单的终止条件、草图编辑器的关系按钮和画布上的尺寸数值框、模型树的失败图标、消息面板的时间。新加 Avalonia 测试 `EditorsA.SketchEditorWindowTests.TheRelationsOfTheSelectionAreButtonsAndADimensionIsTypedBesideIt`。NativeAOT 发布留到这一轮最后做。

@@ -133,13 +133,16 @@
     <value>Changing datum type requires a new identity.</value>
   </data>
   <data name="Commands.ChangingExtrusionOperationRequires" xml:space="preserve">
-    <value>Changing extrusion operation requires a new feature identity.</value>
+    <value>An extrusion that makes its own body and one added to or cut from a body are different features: delete it and make the other.</value>
   </data>
   <data name="Commands.ChangingFeatureKindRequires" xml:space="preserve">
     <value>Changing feature kind requires a new identity.</value>
   </data>
   <data name="Commands.ChangingRepetitionKindSurviving" xml:space="preserve">
     <value>Changing repetition kind or surviving copy identity requires a new feature.</value>
+  </data>
+  <data name="Commands.ChangingRevolutionOperationRequires" xml:space="preserve">
+    <value>A revolution that makes its own body and one added to or cut from a body are different features: delete it and make the other.</value>
   </data>
   <data name="Commands.ChangingSketchOwnershipRequires" xml:space="preserve">
     <value>Changing sketch ownership requires an explicit move operation.</value>

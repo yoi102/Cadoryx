@@ -780,6 +780,9 @@
   <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
     <value>Invalid repetition payload/kind.</value>
   </data>
+  <data name="IO.InvalidRevolutionOperation" xml:space="preserve">
+    <value>Invalid revolution operation or source.</value>
+  </data>
   <data name="IO.InvalidScaleFeature" xml:space="preserve">
     <value>Invalid scale feature.</value>
   </data>

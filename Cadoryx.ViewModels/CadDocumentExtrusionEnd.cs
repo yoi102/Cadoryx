@@ -183,7 +183,7 @@ public partial class CadDocumentViewModel
     private void LoadExtrusionEnd(ExtrusionOptions? options)
     {
         RefreshExtrusionDatums();extrusionLimitFace=null;extrusionLimitPoint=null;
-        if(options is null){ExtrusionEnd="Blind";ExtrusionReversed=false;return;}
+        if(options is null){ExtrusionEnd="Blind";ExtrusionReversed=false;SketchFeatureResult="NewBody";return;}
         SketchFeatureResult=options.Operation switch{ExtrusionOperation.Fuse=>"Add",ExtrusionOperation.Cut=>"Cut",_=>"NewBody"};
         ExtrusionReversed=options.Side==ExtrusionSide.Negative;
         if(options.LimitFace is {} face&&options.LimitGeometry is {} geometry)
@@ -255,11 +255,17 @@ public partial class CadDocumentViewModel
             UseLinkedSketch?CurrentSketchSource():null);
     }
 
-    /// <summary>The options of an extrusion feature being edited in the form: its operation and source stay, its end is the form's.</summary>
+    /// <summary>
+    /// The options of an extrusion feature being edited in the form: its source stays, its end is the form's, and one added to or cut from a
+    /// body takes the form's choice of the two (P11, 2026-12-09). Between that and a body of its own it cannot change: the inputs differ.
+    /// </summary>
     private ExtrusionOptions? EditedExtrusionOptions(FeatureDefinition feature)
     {
         var old=(feature.Recipe as ExtrudeRecipe)?.Options;
         var operation=old?.Operation??ExtrusionOperation.NewBody;
+        if((operation==ExtrusionOperation.NewBody)!=(SketchFeatureResult=="NewBody"))
+            throw CadMessage.Failure("Commands.ChangingExtrusionOperationRequires","An extrusion that makes its own body and one added to or cut from a body are different features: delete it and make the other.");
+        if(operation!=ExtrusionOperation.NewBody)operation=SketchFeatureResult=="Cut"?ExtrusionOperation.Cut:ExtrusionOperation.Fuse;
         var source=operation==ExtrusionOperation.NewBody?null:Session.Snapshot.Features[feature.Inputs.Single()].Result;
         var options=ExtrusionEndOptions(operation,source);
         return options is null?null:options.Refresh(Session.Snapshot,feature.PartId);

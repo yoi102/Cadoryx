@@ -34,7 +34,7 @@ public sealed partial class OcctGeometryKernel : IPickedGeometryResolver
             var start=P(edge.EvaluateEdge(curve.FirstParameter).Point);var end=P(edge.EvaluateEdge(curve.LastParameter).Point);
             if(edge.Orientation()==global::OCCT.TopAbs_Orientation.TopAbs_REVERSED)(start,end)=(end,start);
             if((end-start).Length<1e-7)throw CadMessage.Failure("Kernel.PickedLineTooShort","The picked straight edge is too short to give a direction.");
-            return new PickedGeometry(PickedGeometryKind.Line,start,(end-start).Normalized());
+            return new PickedGeometry(PickedGeometryKind.Line,start,(end-start).Normalized()){End=end};
         },token).ConfigureAwait(false);
         if(line is not null)return line;
         var datum=await ResolveAssemblyDatumAsync(document,path,bodyId,fullTopologyIndex,fingerprint,assets,token).ConfigureAwait(false);

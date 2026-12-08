@@ -321,7 +321,7 @@ internal static partial class MessagePackSections
             throw new CadMessage("IO.SplineKnotsWithoutControls","Spline knots without controls.").Corrupt();
         CheckHoleKnots(r.SplineHoles,r.SplineHoleKnots);
         if((r.Kind=="revolve"||r.Kind.StartsWith("revolve-",StringComparison.Ordinal))&&
-            (r.Operation!=0||r.Extrusion is not null||r.Guided is not null||r.FaceFeature is not null))
+            (r.Operation is not (0 or 1 or 2)||r.Extrusion is not null||r.Guided is not null||r.FaceFeature is not null))
             throw new CadMessage("IO.RevolutionCannotContainAnotherModeling","Revolution cannot contain another modeling operation's payload.").Corrupt();
         if((r.Kind=="extrusion-pattern")!=(r.ExtrusionPattern is not null))throw new CadMessage("IO.InvalidExtrusionReplayPayloadKind","Invalid extrusion replay payload/kind.").Corrupt();
         if(r.ExtrusionPattern is not null)return ReadExtrusionPatternRecipe(r);
@@ -336,8 +336,8 @@ internal static partial class MessagePackSections
                 new(axis.Direction[0],axis.Direction[1],axis.Direction[2]),axis.Datum,axis.DatumRevision);
             reference.Validate();
             // A custom-axis profile may cross the legacy Z axis. Decode its analytical shape as an extrusion first.
-            var profile=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],RevolveAxis=null});
-            var revolution=new RevolveRecipe(profile.Profile,profile.Distance,profile.Placement){Axis=reference};
+            var profile=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],RevolveAxis=null,Operation=0,Sources=[]});
+            var revolution=Joined(r,new RevolveRecipe(profile.Profile,profile.Distance,profile.Placement){Axis=reference});
             revolution.Validate();return revolution;
         }
         if((r.Kind is "shell" or "draft")!=(r.FaceFeature is not null))throw new CadMessage("IO.InvalidShellDraftPayloadKind","Invalid shell/draft payload/kind.").Corrupt();
@@ -349,8 +349,8 @@ internal static partial class MessagePackSections
         if((r.Kind=="hole")!=(r.Hole is not null))throw new CadMessage("IO.InvalidHolePayloadKind","Invalid hole payload/kind.").Corrupt();
         if(r.Kind is "revolve" or "revolve-circle" or "revolve-arc" or "revolve-mixed" or "revolve-bezier" or "revolve-spline")
         {
-            var extrusion=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..]});
-            var revolution=new RevolveRecipe(extrusion.Profile,extrusion.Distance,extrusion.Placement);
+            var extrusion=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],Operation=0,Sources=[]});
+            var revolution=Joined(r,new RevolveRecipe(extrusion.Profile,extrusion.Distance,extrusion.Placement));
             revolution.Validate();return revolution;
         }
         int numbers=r.Kind switch{"scale"=>4,"split"=>1,"side-draft"=>1,"thin-wall"=>1,"thicken"=>1,"local-box-edge"=>9,"history-edge-fillet"=>3,"history-edge-chamfer"=>4,"extrude-circle"=>4,"extrude-arc" or "extrude-bezier"=>7,"cylinder"=>2,"box"=>3,"sphere"=>1,"cone"=>3,"torus"=>2,"wedge"=>4,"extrude" or "extrude-mixed" or "extrude-spline" or "revolve"=>1,_=>0};
@@ -429,7 +429,16 @@ internal static partial class MessagePackSections
     {
         recipe.Validate();
         var packed=R(new ExtrudeRecipe(recipe.Profile,recipe.AngleRadians,recipe.Placement));
-        return packed with{Kind=packed.Kind=="extrude"?"revolve":"revolve-"+packed.Kind[8..],RevolveAxis=PackAxis(recipe.Axis)};
+        return packed with{Kind=packed.Kind=="extrude"?"revolve":"revolve-"+packed.Kind[8..],RevolveAxis=PackAxis(recipe.Axis),
+            Operation=(int)recipe.Operation,Sources=recipe.Source is {} source?[G(source)]:[]};
+    }
+    // P11 (2026-12-09): a revolution added to or cut from the result of its input carries the operation and that result; the profile is
+    // read as before. A file of an earlier version has neither.
+    private static RevolveRecipe Joined(PackRecipe r,RevolveRecipe revolution)
+    {
+        if(r.Operation==0&&r.Sources.Length==0)return revolution;
+        if(r.Operation is not (1 or 2)||r.Sources.Length!=1)throw new CadMessage("IO.InvalidRevolutionOperation","Invalid revolution operation or source.").Corrupt();
+        return revolution with{Operation=(ExtrusionOperation)r.Operation,Source=G(r.Sources[0])};
     }
     private static PackRevolveAxis? PackAxis(RevolveAxisReference? axis)=>axis is null?null:
         new([axis.Point.X,axis.Point.Y,axis.Point.Z],[axis.Direction.X,axis.Direction.Y,axis.Direction.Z],axis.Datum,axis.DatumRevision);

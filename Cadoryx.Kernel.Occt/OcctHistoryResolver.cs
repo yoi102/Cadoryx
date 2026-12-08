@@ -223,6 +223,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
             BooleanRecipe boolean=>EvaluateBoolean(boolean,assets,token),
             RepetitionRecipe repetition=>EvaluateRepetition(repetition,assets,token),
             ExtrudeRecipe {Options.Source:not null} extrusion=>EvaluateExtrusion(extrusion,assets,token),
+            RevolveRecipe {Source:not null} revolution=>EvaluateJoinedRevolve(revolution,assets,token),
             ShellRecipe shell=>EvaluateShell(shell,assets,token),
             SolidOffsetRecipe offset=>EvaluateSolidOffset(offset,assets,token),
             FaceOffsetRecipe faceOffset=>EvaluateFaceOffset(faceOffset,assets,token),

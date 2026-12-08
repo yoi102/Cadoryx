@@ -133,13 +133,16 @@
     <value>基準の種類を変更するには新しい ID が必要です。</value>
   </data>
   <data name="Commands.ChangingExtrusionOperationRequires" xml:space="preserve">
-    <value>押し出し操作を変更するには新しいフィーチャー ID が必要です。</value>
+    <value>独立したボディを作る押し出しと、ボディに追加または切り取る押し出しは別のフィーチャーです。削除してからもう一方を作成してください。</value>
   </data>
   <data name="Commands.ChangingFeatureKindRequires" xml:space="preserve">
     <value>フィーチャーの種類を変更するには新しい ID が必要です。</value>
   </data>
   <data name="Commands.ChangingRepetitionKindSurviving" xml:space="preserve">
     <value>繰り返しの種類や残すコピーの ID を変更するには新しいフィーチャーが必要です。</value>
+  </data>
+  <data name="Commands.ChangingRevolutionOperationRequires" xml:space="preserve">
+    <value>独立したボディを作る回転と、ボディに追加または切り取る回転は別のフィーチャーです。削除してからもう一方を作成してください。</value>
   </data>
   <data name="Commands.ChangingSketchOwnershipRequires" xml:space="preserve">
     <value>スケッチの所有者を変更するには明示的な移動操作が必要です。</value>
