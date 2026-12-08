@@ -172,14 +172,14 @@
         <TextBlock Grid.Row="1" Name="ValidationText" Text="{Binding ValidationError}" Margin="4,8,4,0" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
                    TextWrapping="Wrap" AutomationProperties.AutomationId="DocumentSettingsError" />
         <Grid Grid.Row="2" Margin="0,14,0,0">
-            <Button Name="ResetButton" Content="{Binding Labels.Reset}" AutomationProperties.AutomationId="ResetDocumentSettingsButton" HorizontalAlignment="Left"
+            <Button Name="ResetButton" Classes="Filled" Content="{Binding Labels.Reset}" AutomationProperties.AutomationId="ResetDocumentSettingsButton" HorizontalAlignment="Left"
                     MinWidth="88" Click="ResetClicked" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Name="OkButton" Content="{Binding Labels.Ok}" AutomationProperties.AutomationId="DocumentSettingsOk" MinWidth="88" Margin="0,0,8,0"
                         IsDefault="True" Classes="accent" Click="OkClicked" />
-                <Button Name="ApplyButton" Content="{Binding Labels.Apply}" AutomationProperties.AutomationId="DocumentSettingsApply" MinWidth="88" Margin="0,0,8,0"
+                <Button Name="ApplyButton" Classes="Filled" Content="{Binding Labels.Apply}" AutomationProperties.AutomationId="DocumentSettingsApply" MinWidth="88" Margin="0,0,8,0"
                         Click="ApplyClicked" />
-                <Button Name="CancelButton" Content="{Binding Labels.Cancel}" AutomationProperties.AutomationId="CancelDocumentSettingsButton" MinWidth="88"
+                <Button Name="CancelButton" Classes="Filled" Content="{Binding Labels.Cancel}" AutomationProperties.AutomationId="CancelDocumentSettingsButton" MinWidth="88"
                         IsCancel="True" Click="CancelClicked" />
             </StackPanel>
         </Grid>

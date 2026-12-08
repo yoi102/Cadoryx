@@ -18,6 +18,29 @@
              x:DataType="vm:MainWindowViewModel"
              AutomationProperties.AutomationId="MainRibbon">
     <UserControl.Resources>
+      <ResourceDictionary>
+        <!-- The tabs' names as the WPF ribbon's: the shown one and its rule in MaterialDesign.Brush.Foreground (90 % black or white), the
+             others at about 74 % (measured in its pictures: #404040 on #F1F1F1, #C6C6C6 on #323232). -->
+        <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+                <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#BC000000" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#E5000000" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPressed" Color="#E5000000" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#E5000000" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#E5000000" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPressed" Color="#E5000000" />
+                <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#E5000000" />
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+                <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#BCFFFFFF" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#E5FFFFFF" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPressed" Color="#E5FFFFFF" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="#E5FFFFFF" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="#E5FFFFFF" />
+                <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPressed" Color="#E5FFFFFF" />
+                <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="#E5FFFFFF" />
+            </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
         <!-- A group: its buttons in a 66 px row over its name, a thin rule on its right. -->
         <ControlTheme x:Key="RibbonGroup" TargetType="HeaderedContentControl">
             <Setter Property="Margin" Value="0,2,8,2" />
@@ -34,15 +57,30 @@
                 </ControlTemplate>
             </Setter>
         </ControlTheme>
+      </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
         <Style Selector="TabControl#RibbonTabs">
             <Setter Property="Padding" Value="0" />
         </Style>
+        <!-- The tabs as the WPF ribbon's (Material Design's tabs in a MahApps tab control, 2026-12-08 from its pictures): 48 px high, at
+             least 90 wide, their names in 14 px semibold, the shown one in the text colour over a 2 px rule of it across the whole tab, the
+             others a little lighter (the resources above). Before: 30 px high in 13 px, the accent's short rule under the name; the ribbon
+             was 19 px lower than WPF's. -->
         <Style Selector="TabControl#RibbonTabs > TabItem">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="MinWidth" Value="90" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TabControl#RibbonTabs > TabItem /template/ Border#PART_SelectedPipe">
+            <Setter Property="Height" Value="2" />
+            <Setter Property="Margin" Value="-16,0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
         </Style>
         <!-- Flat buttons that show their tooltip when they cannot run and are named by it, unless they have a name of their own. A button
              without a command (a command of a document while none is open) cannot run: it is disabled unless it sets IsEnabled itself. -->
@@ -71,16 +109,27 @@
             <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}" />
             <Setter Property="IsEnabled" Value="{Binding ActiveDocument, Converter={x:Static cv:IsSetConverter.Set}}" />
         </Style>
+        <!-- The WPF ribbon's buttons are Material Design's flat ones and its toggles take their colour (2026-12-08, from its pictures): the
+             icon and the name in the primary colour (the dark theme's lighter one), all of it at 38 % while it cannot run. Before, Fluent's
+             black or white. -->
+        <Style Selector=":is(Button):ribbon /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
+        </Style>
+        <Style Selector="ToggleButton:ribbon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#20808080" />
+        </Style>
         <Style Selector="ToggleButton:ribbon:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#40808080" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForeground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CadoryxPrimaryBrush}" />
         </Style>
         <Style Selector="ToggleButton:ribbon:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="#50808080" />
         </Style>
         <Style Selector=":is(Button):ribbon:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector=":is(Button):ribbon:disabled">
+            <Setter Property="Opacity" Value="0.38" />
         </Style>
         <!-- Large: a 22 px icon over its name, as Office ribbons show the most used commands. It fills the row alone. -->
         <Style Selector=":is(Button):ribbon:large">

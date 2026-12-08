@@ -45,9 +45,9 @@ public sealed class ThemeLookTests
                     Assert.Equal(Color.Parse("#323232"),ColourOf(settings.Background));
                 }
                 finally{other.Close();}
-                // The light theme keeps its own.
+                // The light theme keeps its own: the docking theme's light grey (2026-12-08; it was white, LightThemeLookTests).
                 Application.Current.RequestedThemeVariant=ThemeVariant.Light;Ui.Settle(window);
-                Assert.Equal(Colors.White,ColourOf(window.Background));
+                Assert.Equal(Color.Parse("#F2F2F2"),ColourOf(window.Background));
             }
             finally{Application.Current.RequestedThemeVariant=before;window.CloseAfterSmoke();}
         }

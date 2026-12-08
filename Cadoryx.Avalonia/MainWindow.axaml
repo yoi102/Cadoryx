@@ -30,8 +30,34 @@
          (WindowDecorationProperties.ElementRole TitleBar: Windows drags the window by it and maximizes or restores it on a double click);
          the commands take their clicks (role User). It is outside the dialogs' host, as the MetroWindow's title bar is outside Material
          Design's DialogHost, and goes away while the window covers the screen. -->
+    <!-- 2026-12-08: the title bar in the colours of the WPF interface's MetroWindow (MahApps.Brushes.WindowTitle, the darker primary #002984,
+         while the window is active; MahApps.Brushes.WindowTitle.NonActive, grey, while another is: class inactive, MainWindow.axaml.cs), its
+         title, commands and caption buttons white. Before, it was the window's background with black or white text. -->
+    <Window.Resources>
+        <SolidColorBrush x:Key="CaptionButtonForeground" Color="White" />
+    </Window.Resources>
+    <Window.Styles>
+        <Style Selector="Panel#TitleBar">
+            <Setter Property="Background" Value="{DynamicResource CadoryxTitleBarBrush}" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Panel#TitleBar.inactive">
+            <Setter Property="Background" Value="{DynamicResource CadoryxTitleBarInactiveBrush}" />
+        </Style>
+        <Style Selector="Panel#TitleBar Button /template/ ContentPresenter#PART_ContentPresenter, Panel#TitleBar ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Panel#TitleBar Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Panel#TitleBar ToggleButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#33FFFFFF" />
+        </Style>
+        <Style Selector="Panel#TitleBar Menu > MenuItem">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </Window.Styles>
     <Grid RowDefinitions="Auto,*">
-        <Panel Name="TitleBar" Height="30" Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar"
+        <Panel Name="TitleBar" Height="30" chrome:WindowDecorationProperties.ElementRole="TitleBar"
                AutomationProperties.AutomationId="TitleBar">
             <TextBlock Name="TitleText" Text="{Binding $parent[Window].Title}" HorizontalAlignment="Center" VerticalAlignment="Center"
                        FontSize="13" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />

@@ -21,7 +21,10 @@ public sealed class DialogHost : Panel
     /// <summary>The window's content under the dialogs.</summary>
     public Control? HostedContent {get=>GetValue(HostedContentProperty);set=>SetValue(HostedContentProperty,value);}
     private readonly ContentControl contentPresenter=new(){HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};
-    private readonly Border dim=new(){Background=new SolidColorBrush(Color.FromArgb(0x80,0,0,0)),IsVisible=false};
+    // Dimmed as Material Design's DialogHost leaves the window once it has faded in (2026-12-08, the WPF interface's pictures: white to
+    // #AFAFAF, #323232 to #222222, a black of 31 %); it was half black.
+    internal static readonly Color DimColour=Color.FromArgb(0x50,0,0,0);
+    private readonly Border dim=new(){Background=new SolidColorBrush(DimColour),IsVisible=false};
     private readonly Border card=new(){CornerRadius=new(6),Padding=new(0),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,
         BoxShadow=BoxShadows.Parse("0 4 24 0 #80000000"),MaxWidth=900};
     private readonly ContentControl dialogPresenter=new();

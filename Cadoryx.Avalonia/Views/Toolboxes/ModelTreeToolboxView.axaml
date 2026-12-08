@@ -182,6 +182,14 @@
         <!-- Drag a feature to reorder it, or the rollback bar to roll history back or forward. -->
         <TreeView Name="ModelTree" ItemsSource="{Binding Items}" BorderThickness="0" DragDrop.AllowDrop="True"
                   AutomationProperties.AutomationId="ModelTree">
+            <!-- The selected row in a faint grey under the primary marker, hovered rows fainter, as the WPF tree's template has them; not Fluent's accent fill. -->
+            <TreeView.Resources>
+                <SolidColorBrush x:Key="TreeViewItemBackgroundSelected" Color="#1F808080" />
+                <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="#1F808080" />
+                <SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="#1F808080" />
+                <SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="#12808080" />
+                <SolidColorBrush x:Key="TreeViewItemBackgroundPressed" Color="#1F808080" />
+            </TreeView.Resources>
             <TreeView.Styles>
                 <Style Selector="TreeViewItem" x:DataType="vm:ModelTreeItemViewModel">
                     <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />

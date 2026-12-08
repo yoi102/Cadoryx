@@ -176,6 +176,7 @@ public partial class MainWindow : Window
     {
         WindowDrawnDecorations.SetTitleBarDecorations(this,TitleBarDecorations.MinimizeButton|TitleBarDecorations.MaximizeButton|TitleBarDecorations.CloseButton);
         TitleBar.AddHandler(PointerPressedEvent,OnTitleBarPressed);
+        TitleBar.Classes.Set("inactive",!IsActive);
     }
     /// <summary>
     /// Where the platform does not take the title bar for the window's own (the window is not extended into its decorations, as on the
@@ -202,6 +203,8 @@ public partial class MainWindow : Window
         base.OnPropertyChanged(change);
         // The title bar goes with the window's (MetroWindow's ShowTitleBar=false on the whole screen) and comes back with it.
         if(change.Property==WindowStateProperty&&TitleBar is not null)TitleBar.IsVisible=WindowState!=WindowState.FullScreen;
+        // MetroWindow's title bar is grey while another window is active (MahApps.Brushes.WindowTitle.NonActive).
+        if(change.Property==IsActiveProperty&&TitleBar is not null)TitleBar.Classes.Set("inactive",!IsActive);
     }
     private void OnScreenModeChanged(object? sender,PropertyChangedEventArgs e)
     {
