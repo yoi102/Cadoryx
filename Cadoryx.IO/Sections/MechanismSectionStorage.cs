@@ -127,6 +127,13 @@ public static class ExtendedModelingCapability
     public const string GuidedSurfaces2Version="0.7.23";
     public static bool UsesGuidedSurfaces2(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is SweepRecipe {Options.Support.Kind:SweepSupportKind.Freeform}||
         f.Recipe is LoftRecipe {Options:{} options} loft&&options.CombinesGuides(loft));
+    /// <summary>
+    /// Capability declared when a mate keeps an offset or is flipped (2026-12-09, A2 of the comparison with other CAD): an older
+    /// reader would drop both without a word and lay the faces on each other again, so it refuses the file up front.
+    /// </summary>
+    public const string MateOptions="cadoryx.mate-options.1";
+    public const string MateOptionsVersion="0.7.24";
+    public static bool UsesMateOptions(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>c.HasMateOptions);
     /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
     public const string ExtendedHistory="cadoryx.extended-topology-history.1";
     public const string ExtendedHistoryVersion="0.7.17";
@@ -192,6 +199,7 @@ public static class ExtendedModelingCapability
         Check(ExtendedHistory,UsesExtendedHistory(snapshot),true);
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
+        Check(MateOptions,UsesMateOptions(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

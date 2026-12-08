@@ -45,8 +45,17 @@
   <data name="Commands.AssemblyDefinitionsMadeIndependent" xml:space="preserve">
     <value>此处只能使装配体定义独立。</value>
   </data>
+  <data name="Commands.AssemblyHoleKernelMissing" xml:space="preserve">
+    <value>当前几何内核无法读取孔。</value>
+  </data>
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>装配体 ID 已被使用。</value>
+  </data>
+  <data name="Commands.AssemblyMateCannotFlip" xml:space="preserve">
+    <value>只有平面、同轴或平行配合可以翻转。</value>
+  </data>
+  <data name="Commands.AssemblyOffsetPlaneMate" xml:space="preserve">
+    <value>只有平面配合可以保持偏距，且偏距必须是有限的长度。</value>
   </data>
   <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
     <value>请将焊缝符号附着到角焊缝上。</value>
@@ -1721,6 +1730,9 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>独立的区域来源必须闭合；其轮廓的闭合弦不是用户定义的来源。</value>
+  </data>
+  <data name="Commands.StandardPartHoleFastenersOnly" xml:space="preserve">
+    <value>只有螺栓、螺母或垫圈可以放入孔中。</value>
   </data>
   <data name="Commands.StandardViewsDoNotFit" xml:space="preserve">
     <value>三个视图在任何优先比例下都放不进图纸；请选择更大的图幅。</value>

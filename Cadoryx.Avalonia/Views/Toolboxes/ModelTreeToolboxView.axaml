@@ -91,6 +91,10 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="SizeNorthSouth" />
         </Style>
+        <!-- A mate that is not met (or has lost a face or an instance) is named in the error colour, its reason after its name. -->
+        <Style Selector="TextBlock.failing">
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlErrorTextForegroundBrush}" />
+        </Style>
         <Style Selector="TextBlock.renaming">
             <Setter Property="Opacity" Value="0" />
         </Style>
@@ -233,7 +237,7 @@
                                              AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ModelTreeProblemTip}}" />
                             <Panel>
                                 <TextBlock Name="RowName" Text="{Binding Name}" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"
-                                           Classes.suppressed="{Binding IsSuppressed}" Classes.after="{Binding IsAfterCursor}" Classes.shownOff="{Binding !IsShown}"
+                                           Classes.suppressed="{Binding IsSuppressed}" Classes.failing="{Binding IsMateFailing}" Classes.after="{Binding IsAfterCursor}" Classes.shownOff="{Binding !IsShown}"
                                            Classes.bar="{Binding IsRollbackBar}" Classes.renaming="{Binding IsRenaming}" />
                                 <Border Height="3" VerticalAlignment="Bottom" Margin="0,0,6,2" CornerRadius="1" IsHitTestVisible="False"
                                         Background="{DynamicResource AccentFillColorDefaultBrush}" IsVisible="{Binding IsRollbackBar}" />

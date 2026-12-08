@@ -45,8 +45,17 @@
   <data name="Commands.AssemblyDefinitionsMadeIndependent" xml:space="preserve">
     <value>Only assembly definitions can be made independent here.</value>
   </data>
+  <data name="Commands.AssemblyHoleKernelMissing" xml:space="preserve">
+    <value>The geometry kernel cannot read holes.</value>
+  </data>
   <data name="Commands.AssemblyIDUse" xml:space="preserve">
     <value>Assembly ID is already in use.</value>
+  </data>
+  <data name="Commands.AssemblyMateCannotFlip" xml:space="preserve">
+    <value>Only a plane, coaxial or parallel mate can be flipped.</value>
+  </data>
+  <data name="Commands.AssemblyOffsetPlaneMate" xml:space="preserve">
+    <value>Only a plane mate keeps an offset, and it must be a finite length.</value>
   </data>
   <data name="Commands.AttachWeldSymbolsFillet" xml:space="preserve">
     <value>Attach weld symbols to a fillet weld bead.</value>
@@ -1721,6 +1730,9 @@
   </data>
   <data name="Commands.StandaloneRegionSourceClosed" xml:space="preserve">
     <value>A standalone region source must be closed; its profile closing chord is not an authored source.</value>
+  </data>
+  <data name="Commands.StandardPartHoleFastenersOnly" xml:space="preserve">
+    <value>Only a bolt, a nut or a washer is put in a hole.</value>
   </data>
   <data name="Commands.StandardViewsDoNotFit" xml:space="preserve">
     <value>The three views do not fit the sheet at any preferred scale; choose larger paper.</value>

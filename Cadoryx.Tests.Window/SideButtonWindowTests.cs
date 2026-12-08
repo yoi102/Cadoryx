@@ -19,8 +19,8 @@ public sealed partial class EditorWindowTests
         void Check(bool upright)
         {
             var buttons=Tree(window).OfType<ToggleDockButton>().Where(b=>b.IsVisible).ToArray();
-            // Six since 2026-12-04: the modeling values have no panel of their own.
-            Assert.Equal(6,buttons.Length);
+            // Six since 2026-12-04: the modeling values have no panel of their own; seven since 2026-12-09 with the bill of materials.
+            Assert.Equal(7,buttons.Length);
             foreach(var b in buttons)
             {
                 var label=Label(b);

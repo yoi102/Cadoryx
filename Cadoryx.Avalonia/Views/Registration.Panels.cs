@@ -17,6 +17,7 @@ internal static class PanelsRegistration
         ViewRegistry.Add<ModelTreeToolboxViewModel,ModelTreeToolboxView>();
         ViewRegistry.Add<PropertiesToolboxViewModel,PropertiesToolboxView>();
         ViewRegistry.Add<ReviewToolboxViewModel,ReviewToolboxView>();
+        ViewRegistry.Add<BomToolboxViewModel,BomToolboxView>();
         ViewRegistry.Add<MessagesToolboxViewModel,MessagesToolboxView>();
         ViewRegistry.Add<CommandLineToolboxViewModel,CommandLineToolboxView>();
         ViewRegistry.Add<AiAssistantToolboxViewModel,AiAssistantToolboxView>();
@@ -24,5 +25,7 @@ internal static class PanelsRegistration
         ViewRegistry.Add<DocumentReviewViewModel,DocumentReviewView>();
         ViewRegistry.Add<InstancePlacementViewModel,InstancePlacementView>();
         ViewRegistry.Add<AssemblyConstraintsViewModel,AssemblyConstraintsView>();
+        ViewRegistry.Add<AssemblyMateOptionsViewModel,AssemblyMateOptionsView>();
+        ViewRegistry.Add<ComponentInsertionViewModel,ComponentInsertionView>();
     }
 }

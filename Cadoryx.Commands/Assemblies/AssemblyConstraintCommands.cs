@@ -164,6 +164,15 @@ public static class AssemblyConstraintCommands
             {AssemblyConstraints=document.AssemblyConstraints.SetItem(id,constraint with{IsEnabled=enabled})};
     });
 
+    /// <summary>Renames a relation (2026-12-09, A3: mates are rows of the model tree, renamed there with F2 like any row).</summary>
+    public static ICadDocumentCommand Rename(AssemblyConstraintId id,string name)=>
+        new EditDocumentCommand(CommandText.Of("AssemblyRenameMateStep","Rename mate"),document=>
+    {
+        CadGuard.Name(name);var constraint=Get(document,id);
+        return constraint.Name==name?document:document with
+            {AssemblyConstraints=document.AssemblyConstraints.SetItem(id,constraint with{Name=name})};
+    });
+
     public static ICadDocumentCommand SetDistance(AssemblyConstraintId id,double distanceMm)=>
         new EditDocumentCommand(CommandText.Of("AssemblyApplyDistance","Change assembly distance"),document=>
     {
@@ -216,7 +225,62 @@ public static class AssemblyConstraintCommands
     public static ICadDocumentCommand AdjustPair(AssemblyConstraintId id)=>
         new EditDocumentCommand(CommandText.Of("AssemblyAdjust","Adjust assembly pair"),document=>AdjustPairSnapshot(document,id));
 
-    internal static DocumentSnapshot AdjustPairSnapshot(DocumentSnapshot document,AssemblyConstraintId id)
+    /// <summary>
+    /// Flips a plane, coaxial or parallel mate (2026-12-09, A2): a plane mate's faces then lie facing the same way (or face each
+    /// other again), two axes point against each other (or the same way again; a mate that kept either way first takes the way
+    /// opposite to how the axes point now). The moving part is turned over about its face or axis at once, as other CAD
+    /// applications do, because the solver cannot start from exactly half a turn away (no direction there turns it less); the
+    /// other relations are left to the solve that follows in the same edit (<see cref="AssemblySolveCommands.AddAndSolve"/>).
+    /// A mate whose moving part cannot be moved on its own keeps its place and is left to the solve.
+    /// </summary>
+    public static ICadDocumentCommand Flip(AssemblyConstraintId id)=>
+        new EditDocumentCommand(CommandText.Of("AssemblyFlipStep","Flip mate"),document=>
+    {
+        var relation=Get(document,id);
+        if(!relation.CanFlip)throw CadMessage.Failure("Commands.AssemblyMateCannotFlip","Only a plane, coaxial or parallel mate can be flipped.");
+        AssemblyMateAlignment alignment;
+        if(relation.Kind==AssemblyConstraintKind.PlanarMate)
+            alignment=relation.Alignment==AssemblyMateAlignment.Aligned?AssemblyMateAlignment.Either:AssemblyMateAlignment.Aligned;
+        else if(relation.Alignment!=AssemblyMateAlignment.Either)
+            alignment=relation.Alignment==AssemblyMateAlignment.Aligned?AssemblyMateAlignment.Opposed:AssemblyMateAlignment.Aligned;
+        else
+        {
+            var a=Resolve(document,relation.PrimaryPath);var b=Resolve(document,relation.SecondaryPath!);
+            alignment=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis).Dot(b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis))>=0?
+                AssemblyMateAlignment.Opposed:AssemblyMateAlignment.Aligned;
+        }
+        var updated=relation with{Alignment=alignment};updated.Validate(document.Id);
+        var flipped=document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
+        return Placed(flipped,id);
+    });
+
+    /// <summary>
+    /// Sets how far a plane mate keeps its moving face out along the reference face's normal (2026-12-09, A2; negative: behind
+    /// it). The solve that follows in the same edit moves the parts.
+    /// </summary>
+    public static ICadDocumentCommand SetOffset(AssemblyConstraintId id,double offsetMm)=>
+        new EditDocumentCommand(CommandText.Of("AssemblyOffsetStep","Change mate offset"),document=>
+    {
+        var relation=Get(document,id);
+        if(relation.Kind!=AssemblyConstraintKind.PlanarMate||!double.IsFinite(offsetMm)||Math.Abs(offsetMm)>1e7)
+            throw CadMessage.Failure("Commands.AssemblyOffsetPlaneMate","Only a plane mate keeps an offset, and it must be a finite length.");
+        if(relation.OffsetMm==offsetMm)return document;
+        var updated=relation with{OffsetMm=offsetMm};updated.Validate(document.Id);
+        return document with{AssemblyConstraints=document.AssemblyConstraints.SetItem(id,updated)};
+    });
+
+    /// <summary>The document with the moving part of an enabled mate put where the mate wants it, when it can be moved on its own
+    /// and the mate's faces are current; otherwise unchanged (the solve decides).</summary>
+    private static DocumentSnapshot Placed(DocumentSnapshot document,AssemblyConstraintId id)
+    {
+        var relation=Get(document,id);
+        if(!relation.IsEnabled||relation.SecondaryPath is not {} second||relation.Evaluate(document).Status!=AssemblyConstraintStatus.Unsatisfied||
+           !OccurrencePlacement.Resolve(document,second).CanMoveIndependently)return document;
+        try{return AdjustPairSnapshot(document,id,false);}
+        catch(CadValidationException){return document;}
+    }
+
+    internal static DocumentSnapshot AdjustPairSnapshot(DocumentSnapshot document,AssemblyConstraintId id,bool keepOthers=true)
     {
         var relation=Get(document,id);
         if(!relation.IsEnabled||relation.Kind==AssemblyConstraintKind.Fixed||
@@ -388,12 +452,8 @@ public static class AssemblyConstraintCommands
         {
             var directionA=a.WorldTransform.Rotation.Rotate(relation.PrimaryLocalAxis);
             var directionB=b.WorldTransform.Rotation.Rotate(relation.SecondaryLocalAxis);
-            var targetDirection=relation.Kind switch
-            {
-                AssemblyConstraintKind.PlanarMate=>directionA*-1,
-                AssemblyConstraintKind.AngleAxes=>AngleTarget(directionA,directionB,relation.TargetAngleRad),
-                _=>directionA.Dot(directionB)>=0?directionA:directionA*-1
-            };
+            var targetDirection=relation.Kind==AssemblyConstraintKind.AngleAxes?AngleTarget(directionA,directionB,relation.TargetAngleRad):
+                relation.TargetDirection(directionA,directionB);
             var rotation=Align(directionB,targetDirection)*b.WorldTransform.Rotation;
             var translation=anchorB-rotation.Rotate(relation.SecondaryLocalPoint);
             if(relation.Kind==AssemblyConstraintKind.Coaxial)
@@ -402,7 +462,7 @@ public static class AssemblyConstraintCommands
                 translation-=between-directionA*between.Dot(directionA);
             }
             else if(relation.Kind==AssemblyConstraintKind.PlanarMate)
-                translation-=directionA*(anchorB-anchorA).Dot(directionA);
+                translation-=directionA*((anchorB-anchorA).Dot(directionA)-relation.OffsetMm);
             nextWorld=new(translation,rotation);
         }
         else
@@ -427,7 +487,7 @@ public static class AssemblyConstraintCommands
             {Children=owner.Children.SetItem(index,placement.Slot with{LocalTransform=local})})};
         if(relation.Evaluate(candidate).Status!=AssemblyConstraintStatus.Satisfied)
             throw CadMessage.Failure("Commands.SingleRelationAdjustmentDid","Single-relation adjustment did not satisfy the selected relation.");
-        foreach(var other in document.AssemblyConstraints.Values.Where(c=>c.Id!=id&&c.IsEnabled))
+        if(keepOthers)foreach(var other in document.AssemblyConstraints.Values.Where(c=>c.Id!=id&&c.IsEnabled))
             if(other.Evaluate(document).Status==AssemblyConstraintStatus.Satisfied&&
                other.Evaluate(candidate).Status==AssemblyConstraintStatus.Unsatisfied)
                 throw CadMessage.Failure("Commands.AdjustmentWouldBreakAnother","Adjustment would break another satisfied assembly relation.");

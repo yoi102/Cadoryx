@@ -18,6 +18,9 @@
   <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>解析停止面の UV 領域が縮退しています。</value></data>
   <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>選択したボディはこのインスタンスの定義にありません。</value></data>
   <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>選択した BRep の対応が変わりました。面またはエッジを再選択してください。</value></data>
+  <data name="Kernel.AssemblyHoleClickWall" xml:space="preserve"><value>穴の円筒の内壁をクリックしてください。</value></data>
+  <data name="Kernel.AssemblyHoleCountersunk" xml:space="preserve"><value>穴のこの端は皿穴です：六角頭、ナット、座金はそこに座れません。</value></data>
+  <data name="Kernel.AssemblyHoleNoFlatSeat" xml:space="preserve"><value>穴のこの端は一つの平面に開いていないため、部品をそこに座らせることはできません。</value></data>
   <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>選択したインスタンスのパスはもう存在しません。</value></data>
   <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>アタッチ先が元の BRep の根拠と異なります。</value></data>
   <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>製造アタッチ先に、証明された元の履歴チェーンが 1 本だけ存在しなくなりました：{0}</value></data>
@@ -262,6 +265,7 @@
   <data name="Kernel.FaceRemovalMutatedSource" xml:space="preserve"><value>ネイティブの面削除が元の表現を変更しました。</value></data>
   <data name="Kernel.FaceRemovalNoChange" xml:space="preserve"><value>面の削除で検証済みの形状変化が生じませんでした。</value></data>
   <data name="Kernel.FaceTooComplexForSupport" xml:space="preserve"><value>この面は複雑すぎて支持面としてコピーできません。</value></data>
+  <data name="Kernel.FastenerSeatNotFound" xml:space="preserve"><value>部品の底面と円形の面がそれぞれ一つに特定できません。</value></data>
   <data name="Kernel.FillBoundaryOutOfRange" xml:space="preserve"><value>このシートには閉じた自由境界が {0} 個あります。0 ～ {1} から選んでください。</value></data>
   <data name="Kernel.FillNeedsOpenSheet" xml:space="preserve"><value>塗りつぶしには、ソリッドではなく開いたシートが必要です。</value></data>
   <data name="Kernel.FillTangencyNotMet" xml:space="preserve"><value>塗りつぶしがここでシートとの接線連続を満たせません（角度誤差 {0:0.#}°）。G0 を使うか、傾斜の緩い境界にしてください。</value></data>

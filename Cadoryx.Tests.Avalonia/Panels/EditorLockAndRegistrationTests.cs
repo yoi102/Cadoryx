@@ -74,12 +74,15 @@ public sealed class EditorLockAndRegistrationTests
         Assert.IsType<ModelTreeToolboxView>(ViewRegistry.Create(main.ModelTree));
         Assert.IsType<PropertiesToolboxView>(ViewRegistry.Create(main.Properties));
         Assert.IsType<ReviewToolboxView>(ViewRegistry.Create(main.Review));
+        Assert.IsType<BomToolboxView>(ViewRegistry.Create(main.Bom));
         Assert.IsType<MessagesToolboxView>(ViewRegistry.Create(main.Messages));
         Assert.IsType<CommandLineToolboxView>(ViewRegistry.Create(main.CommandLine));
         Assert.IsType<AiAssistantToolboxView>(ViewRegistry.Create(main.AiAssistant));
         Assert.IsType<DocumentReviewView>(ViewRegistry.Create(session.Document.Review));
         Assert.IsType<InstancePlacementView>(ViewRegistry.Create(session.Document.Placement));
         Assert.IsType<AssemblyConstraintsView>(ViewRegistry.Create(session.Document.AssemblyConstraints));
+        Assert.IsType<AssemblyMateOptionsView>(ViewRegistry.Create(session.Document.AssemblyConstraints.Options));
+        Assert.IsType<ComponentInsertionView>(ViewRegistry.Create(session.Document.ComponentInsertion));
         // The panels open by default are shown in the window with their view models.
         Assert.Same(main.ModelTree,session.View<ModelTreeToolboxView>().DataContext);
         Assert.Same(main.Properties,session.View<PropertiesToolboxView>().DataContext);

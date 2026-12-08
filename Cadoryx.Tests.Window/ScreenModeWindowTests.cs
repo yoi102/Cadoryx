@@ -34,7 +34,7 @@ public sealed partial class EditorWindowTests
         // Two panels open on different sides, and the layout written as it stands.
         main.ShowCommandLineCommand.Execute(null);await HiddenDesktop.Settle(900);
         var open=OpenPanels();Assert.True(open.Length>=2,string.Join(", ",open.Select(p=>p.Title)));Assert.Contains(main.CommandLine,open);
-        Assert.Equal(6,SideButtons().Length);
+        Assert.Equal(7,SideButtons().Length);
         var before=(Width:host.ActualWidth,Height:host.ActualHeight);
         window.Activate();await HiddenDesktop.Settle(700);
         string saved=File.ReadAllText(LayoutFile());
@@ -63,7 +63,7 @@ public sealed partial class EditorWindowTests
         // Ctrl+Space, Blender's key for the same, brings everything back: the same panels, the same size of the view.
         pane.Shortcut(new(0x20,2));await HiddenDesktop.Settle(500);
         Assert.False(main.IsViewMaximized);Assert.Equal(Strings.ViewRestoredStatus,main.StatusText);
-        Assert.True(ribbon.IsVisible);Assert.Equal(6,SideButtons().Length);
+        Assert.True(ribbon.IsVisible);Assert.Equal(7,SideButtons().Length);
         Assert.Equal(open.Append(main.Properties).Distinct().Select(p=>p.Title).Order(),OpenPanels().Select(p=>p.Title).Order());
         Assert.InRange(host.ActualWidth,before.Width-2,before.Width+2);Assert.InRange(host.ActualHeight,before.Height-2,before.Height+2);
         Assert.False(((ToggleButton)bar.FindName("ViewMaximizedInput")).IsChecked);
@@ -73,7 +73,7 @@ public sealed partial class EditorWindowTests
         toggle.Command.Execute(null);await HiddenDesktop.Settle(300);Assert.True(main.IsViewMaximized);Assert.False(ribbon.IsVisible);
         // Resetting the layout from the search of the commands, the ribbon being away: the panels come back first.
         main.ResetWindowLayoutCommand.Execute(null);await HiddenDesktop.Settle(500);
-        Assert.False(main.IsViewMaximized);Assert.True(ribbon.IsVisible);Assert.Equal(6,SideButtons().Length);Assert.NotEmpty(OpenPanels());
+        Assert.False(main.IsViewMaximized);Assert.True(ribbon.IsVisible);Assert.Equal(7,SideButtons().Length);Assert.NotEmpty(OpenPanels());
     });
 
     private static IEnumerable<DependencyObject> Logical(DependencyObject root)

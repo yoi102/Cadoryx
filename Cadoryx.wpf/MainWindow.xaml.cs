@@ -45,12 +45,13 @@ public partial class MainWindow
         ApplyShortcuts();
         _viewModel.InitializeWorkspaceTools();
         // Esc gives a mate that waits for its clicks up wherever the keyboard is: after a click on the ribbon's Mate the keyboard
-        // is on that button, not in the 3D view, whose Esc ends it otherwise (review of 2026-12-06).
+        // is on that button, not in the 3D view, whose Esc ends it otherwise (review of 2026-12-06). So it ends Insert component, whose
+        // choice is made in the Properties panel (2026-12-09).
         PreviewKeyDown+=(_,e)=>
         {
-            if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||
-               _viewModel.ActiveDocument?.AssemblyConstraints is not {IsPickPending:true} relations)return;
-            relations.CancelPick();e.Handled=true;
+            if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||_viewModel.ActiveDocument is not {} document)return;
+            if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
+            else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}
         };
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;

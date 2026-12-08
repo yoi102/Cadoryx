@@ -37,6 +37,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     /// opening a part showed only a folded "Feature history" row, and every feature took a second click).
     /// </summary>
     private readonly HashSet<OccurrencePath> foldedHistories=[];
+    /// <summary>The assemblies whose mates the user has opened (a group of mates is folded until it is opened, as in other CAD trees).</summary>
+    private readonly HashSet<OccurrencePath> openedMates=[];
+    /// <summary>The mates of the document as the rows were last made, by the assembly instance they belong to (the empty path: the top assembly).</summary>
+    private IReadOnlyDictionary<OccurrencePath,(AssemblyConstraint Mate,AssemblyConstraintEvaluation State)[]> mateGroups=new Dictionary<OccurrencePath,(AssemblyConstraint,AssemblyConstraintEvaluation)[]>();
     public ObservableCollection<ModelTreeItemViewModel> Items {get;}=[];
     private readonly IDialogService? dialogs;
     public ModelTreeToolboxViewModel(IToolboxIconProvider iconProvider,IDialogService? dialogs=null):base("toolbox.model-tree",Strings.Model,DockZone.LeftTop,"",true)
@@ -63,14 +67,17 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     {
         foreach(var history in All(Items).Where(n=>n.Path is not null&&n.IsFeatureHistory))
             if(history.IsExpanded)foldedHistories.Remove(history.Path!);else foldedHistories.Add(history.Path!);
+        foreach(var group in All(Items).Where(n=>n is {IsMateGroup:true,MateOwner:not null}))
+            if(group.IsExpanded)openedMates.Add(group.MateOwner!);else openedMates.Remove(group.MateOwner!);
         var expandedFeatures=All(Items).Where(n=>n.IsExpanded&&n.Feature is not null).Select(n=>n.Feature!.Value).ToHashSet();
         var expanded=All(Items).Where(n=>n.IsExpanded&&n.Path is not null&&n.Target is null&&n.Feature is null&&
             !n.IsFeatureHistory)
             .Select(n=>n.Path!).ToHashSet();
         Items.Clear();occurrenceNodes.Clear();if(document is null)return;
         var snapshot=document.Session.DisplaySnapshot;var root=(AssemblyDefinition)snapshot.Definitions[snapshot.RootAssemblyId];
-        var rootPath=new OccurrencePath(snapshot.Id,[]);
+        var rootPath=new OccurrencePath(snapshot.Id,[]);mateGroups=MateGroups(snapshot);
         foreach(var slot in root.Children)Items.Add(OccurrenceNode(snapshot,slot,rootPath.Append(slot.Id)));
+        if(MateGroup(rootPath) is {} rootMates)Items.Add(rootMates);
         foreach(var path in expanded.OrderBy(p=>p.Slots.Length))
             if(occurrenceNodes.TryGetValue(path,out var node))node.IsExpanded=true;
         foreach(var row in All(Items).Where(n=>n.Feature is {} id&&expandedFeatures.Contains(id)).ToArray())row.IsExpanded=true;
@@ -194,12 +201,14 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     {
         var definition=snapshot.Definitions[slot.DefinitionId];
         var label=slot.Name==definition.Name?slot.Name:$"{slot.Name} [{definition.Name}]";
+        var mates=MateGroup(path);
         IEnumerable<ModelTreeItemViewModel> Load()
         {
             if(definition is AssemblyDefinition assembly)
             {
                 foreach(var child in assembly.Children)
                     yield return OccurrenceNode(snapshot,child,path.Append(child.Id));
+                if(mates is not null)yield return mates;
                 yield break;
             }
             var part=(PartDefinition)definition;
@@ -227,12 +236,80 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
         }
-        bool hasChildren=definition is AssemblyDefinition a?a.Children.Length>0:
+        bool hasChildren=definition is AssemblyDefinition a?a.Children.Length>0||mates is not null:
             definition is PartDefinition p&&(!p.Bodies.IsEmpty||!p.Features.IsEmpty||
                 snapshot.Sketches.Values.Any(s=>s.PartId==p.Id));
         var node=new ModelTreeItemViewModel(label,definition is PartDefinition?Strings.Part:Strings.Assembly,
             path:path,loadChildren:hasChildren?Load:null){Icon=definition is PartDefinition?"PackageVariantClosed":"PackageVariant"};
         occurrenceNodes.Add(path,node);return node;
+    }
+    /// <summary>
+    /// The mates of the document by the assembly instance they belong to (2026-12-09, A3 of the comparison with other CAD: mates were
+    /// only in the list of the Properties panel's closed "Assembly relations" section, so a mate that failed went unseen). A mate
+    /// belongs to the innermost assembly that holds both its instances (a fixed instance: the assembly that holds it).
+    /// </summary>
+    private static Dictionary<OccurrencePath,(AssemblyConstraint Mate,AssemblyConstraintEvaluation State)[]> MateGroups(DocumentSnapshot snapshot)
+    {
+        if(snapshot.AssemblyConstraints.IsEmpty)return [];
+        var occurrences=snapshot.EnumerateOccurrences().ToDictionary(o=>o.Path);
+        return snapshot.AssemblyConstraints.Values.OrderBy(c=>c.Name,StringComparer.CurrentCultureIgnoreCase).ThenBy(c=>c.Id.Value)
+            .Select(c=>(Mate:c,State:Evaluate(c,snapshot,occurrences))).GroupBy(m=>MateOwner(m.Mate)).ToDictionary(g=>g.Key,g=>g.ToArray());
+        static AssemblyConstraintEvaluation Evaluate(AssemblyConstraint c,DocumentSnapshot snapshot,Dictionary<OccurrencePath,CadOccurrence> occurrences)
+        {
+            try{return c.Evaluate(snapshot,occurrences);}
+            catch(CadValidationException error){return new(AssemblyConstraintStatus.MissingInstance,0,error.Message);}
+        }
+    }
+    /// <summary>The assembly instance a mate belongs to: the longest path both its instances lie inside (the empty path is the top assembly).</summary>
+    public static OccurrencePath MateOwner(AssemblyConstraint mate)
+    {
+        var a=mate.PrimaryPath.Slots;var b=mate.SecondaryPath?.Slots??a;
+        int length=0,most=Math.Min(a.Length,b.Length)-1;
+        while(length<most&&a[length]==b[length])length++;
+        return new(mate.PrimaryPath.DocumentId,a.Take(length));
+    }
+    /// <summary>The "Mates" row of an assembly instance with a row for each of its mates, or null when it has none.</summary>
+    private ModelTreeItemViewModel? MateGroup(OccurrencePath owner)
+    {
+        if(!mateGroups.TryGetValue(owner,out var mates))return null;
+        var title=Strings.ResourceManager.GetString("AssemblyMatesGroup",Strings.Culture)??"Mates";
+        return new ModelTreeItemViewModel(title,title,loadChildren:()=>mates.Select(m=>MateRow(m.Mate,m.State)))
+            {Icon="Magnet",IsMateGroup=true,MateOwner=owner,IsExpanded=openedMates.Contains(owner)};
+    }
+    /// <summary>
+    /// A mate's row: its name, and its state after it when the mate is not met (the row's icon then warns); a suppressed mate is shown
+    /// as a suppressed feature is. Its kind and state are the row's tooltip.
+    /// </summary>
+    private static ModelTreeItemViewModel MateRow(AssemblyConstraint mate,AssemblyConstraintEvaluation state)
+    {
+        bool failing=state.Status is not (AssemblyConstraintStatus.Satisfied or AssemblyConstraintStatus.Disabled);
+        var status=AssemblyConstraintsViewModel.StatusName(state.Status);
+        return new ModelTreeItemViewModel(failing?mate.Name+" · "+status:mate.Name,AssemblyConstraintsViewModel.RelationName(mate.Kind)+" · "+status,isSuppressed:!mate.IsEnabled)
+            {Mate=mate.Id,IsMateFailing=failing,Icon=failing?"AlertCircleOutline":"Magnet"};
+    }
+    /// <summary>Whether the mate of a row can be flipped (a plane, coaxial or parallel mate).</summary>
+    public bool CanFlipMate(ModelTreeItemViewModel row)=>CanChange&&row.Mate is {} id&&document!.Session.Snapshot.AssemblyConstraints.TryGetValue(id,out var mate)&&mate.CanFlip;
+    /// <summary>Flips the mate of a row and solves the assembly, as one step.</summary>
+    public async Task FlipMateAsync(ModelTreeItemViewModel row)
+    {
+        if(!CanFlipMate(row))return;
+        await document!.AssemblyConstraints.EditMateAsync(AssemblyConstraintCommands.Flip(row.Mate!.Value),
+            Strings.ResourceManager.GetString("AssemblyFlipStep",Strings.Culture)??"Flip mate");
+    }
+    /// <summary>
+    /// Suppresses a mate (it no longer holds the parts, and stays where it is) or restores it, which solves the assembly again in the
+    /// same step: a restored mate that cannot be met with the others is refused and stays suppressed.
+    /// </summary>
+    public async Task SetMateSuppressionAsync(ModelTreeItemViewModel row,bool suppressed)
+    {
+        if(document is not {} doc||row.Mate is not {} id||!CanChange)return;
+        var edit=AssemblyConstraintCommands.SetEnabled(id,!suppressed);
+        try
+        {
+            if(suppressed)await doc.Session.ExecuteAsync(edit);
+            else await doc.AssemblyConstraints.EditMateAsync(edit,Strings.ResourceManager.GetString("AssemblyRestoreMate",Strings.Culture)??"Restore mate");
+        }
+        catch(Exception ex){doc.Report(ex);}
     }
     /// <summary>Ctrl+click on a body row adds it to the selection or takes it out, as in other CAD trees.</summary>
     public void ToggleInSelection(ModelTreeItemViewModel item){if(item.Target is not null)item.IsChecked=!item.IsChecked;}
@@ -395,7 +472,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&!row.IsFeatureHistory&&row.Kind!=RollbackBarKind&&row.Branch is null;
     private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
     public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
-    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||row.Branch is not null||IsInstanceRow(row));
+    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||row.Branch is not null||row.Mate is not null||IsInstanceRow(row));
     private string? CurrentName(ModelTreeItemViewModel row)
     {
         if(document is null)return null;
@@ -406,6 +483,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             if(row.Feature is {} feature)return snapshot.Features.TryGetValue(feature,out var f)?f.Name:null;
             if(row.Sketch is {} sketch)return snapshot.Sketches.TryGetValue(sketch,out var s)?s.Name:null;
             if(row.Branch is {} branch)return snapshot.FeatureBranches.TryGetValue(branch,out var named)?named.Name:null;
+            if(row.Mate is {} mate)return snapshot.AssemblyConstraints.TryGetValue(mate,out var relation)?relation.Name:null;
             return IsInstanceRow(row)?OccurrencePlacement.Resolve(snapshot,row.Path!).Slot.Name:null;
         }
         catch(CadValidationException){return null;}
@@ -431,6 +509,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             {Feature:{} feature}=>DocumentEdits.RenameFeature(feature,name),
             {Sketch:{} sketch}=>DocumentEdits.RenameSketch(sketch,name),
             {Branch:{} branch}=>new SetFeatureBranchCommand(branch,doc.Session.Snapshot.FeatureBranches[branch] with{Name=name}),
+            {Mate:{} mate}=>AssemblyConstraintCommands.Rename(mate,name),
             _=>AssemblyOccurrenceCommands.RenameOccurrence(row.Path!,name)
         };
         try{await doc.Session.ExecuteAsync(command);}
@@ -457,6 +536,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             {Feature:{} feature}=>withDependents?new DeleteFeatureWithDependentsCommand(feature):new DeleteFeatureCommand(feature),
             {Sketch:{} sketch}=>new RemoveSketchCommand(sketch),
             {Branch:{} branch}=>new SetFeatureBranchCommand(branch,null),
+            {Mate:{} mate}=>AssemblyConstraintCommands.Remove(mate),
             _=>AssemblyOccurrenceCommands.Remove(row.Path!)
         };
         try
@@ -483,6 +563,9 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         if(programmatic)return;
         if(document is null||revealing)return;
         if(item.IsRollbackBar)return;
+        // A mate row selects the mate (its options show in the Properties panel); the group row selects nothing.
+        if(item.Mate is {} mate){document.AssemblyConstraints.SelectMate(mate);return;}
+        if(item.IsMateGroup)return;
         if(item.Target is {} target)document.Selection.Replace([target]);
         else
         {
@@ -591,6 +674,14 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     public SketchId? Sketch {get;}=sketch;
     /// <summary>A named feature branch row.</summary>
     public Guid? Branch {get;init;}
+    /// <summary>A mate row (2026-12-09, A3): selecting it selects the mate, and its menu flips, suppresses, renames or deletes it.</summary>
+    public AssemblyConstraintId? Mate {get;init;}
+    /// <summary>The "Mates" row of an assembly, which holds its mate rows and selects nothing.</summary>
+    public bool IsMateGroup {get;init;}
+    /// <summary>The assembly instance whose mates a "Mates" row holds (the empty path: the top assembly).</summary>
+    public OccurrencePath? MateOwner {get;init;}
+    /// <summary>The mate is not met, conflicts, or has lost a face or an instance; its row shows the reason and a warning icon.</summary>
+    public bool IsMateFailing {get;init;}
     public OccurrencePath? Path {get;}=path??target?.Path;
     public bool CanCheck=>Target is not null;
     public ObservableCollection<ModelTreeItemViewModel> Children {get;}=loadChildren is null?[]:[new("","")];

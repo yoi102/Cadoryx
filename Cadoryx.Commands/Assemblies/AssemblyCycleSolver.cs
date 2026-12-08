@@ -274,9 +274,11 @@ internal static class AssemblyCycleSolver
             values.AddRange(c.TangentResidual(a.Apply(c.PrimaryLocalPoint),u,b.Apply(c.SecondaryLocalPoint),v));
             return values;
         }
+        // A plane mate keeps its offset along the reference normal; a flipped mate (2026-12-09) points the moving face or axis the
+        // way its alignment says, in as many rows as before.
         if(c.Kind==AssemblyConstraintKind.PlanarMate)
-        {Add(values,u+v);values.Add(delta.Dot(u));return values;}
-        Add(values,u.Cross(v));
+        {Add(values,c.Alignment==AssemblyMateAlignment.Aligned?u-v:u+v);values.Add(delta.Dot(u)-c.OffsetMm);return values;}
+        Add(values,c.Alignment switch{AssemblyMateAlignment.Aligned=>u-v,AssemblyMateAlignment.Opposed=>u+v,_=>u.Cross(v)});
         if(c.Kind==AssemblyConstraintKind.Coaxial)Add(values,delta-u*delta.Dot(u));
         return values;
     }

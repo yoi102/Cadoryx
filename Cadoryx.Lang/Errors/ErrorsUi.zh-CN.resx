@@ -93,6 +93,9 @@
   <data name="Ui.CodexWriteFailed" xml:space="preserve">
     <value>无法写入 Codex app-server（退出代码：{0}）。{1}</value>
   </data>
+  <data name="Ui.ComponentCannotGoInto" xml:space="preserve">
+    <value>{0} 不能插入到 {1} 中：装配体不能包含它自身。</value>
+  </data>
   <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
     <value>基准请求超出了输入上限。</value>
   </data>

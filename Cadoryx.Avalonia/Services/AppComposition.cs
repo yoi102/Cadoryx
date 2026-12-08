@@ -88,10 +88,11 @@ public static class AppComposition
                 options.LayoutPriority="SidesFullHeight";
             });
             // The order of the side buttons; one panel per zone shows at a time: left, the model tree above the properties; right, the
-            // review and the AI assistant in turn; bottom, the command panel or the messages.
+            // review, the bill of materials and the AI assistant in turn; bottom, the command panel or the messages.
             dock.AddToolbox<ModelTreeToolboxViewModel>();
             dock.AddToolbox<PropertiesToolboxViewModel>();
             dock.AddToolbox<ReviewToolboxViewModel>();
+            dock.AddToolbox<BomToolboxViewModel>();
             dock.AddToolbox<AiAssistantToolboxViewModel>();
             dock.AddToolbox<CommandLineToolboxViewModel>();
             dock.AddToolbox<MessagesToolboxViewModel>();

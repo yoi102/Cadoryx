@@ -11,6 +11,14 @@ public enum AssemblyConstraintKind { Fixed=0, Coincident=1, Distance=2, Parallel
 public enum TangentContact { PlaneCylinder, PlaneSphere, PlaneCone, AxisAxis, AxisPoint, PointAxis, PointPoint,
     AxisCone, ConeAxis, ConeCone, PlaneTorus, AxisTorus, TorusAxis,
     PointCone, ConePoint, PointTorus, TorusPoint, ConeTorus, TorusCone, TorusTorus }
+/// <summary>
+/// Which way the faces or axes of a mate point (2026-12-09, after the comparison with other CAD, A2: a mate could not be flipped).
+/// <see cref="Either"/> is what every mate written before it means: a plane mate's faces face each other, the axes of a coaxial or
+/// parallel mate keep whichever way they start nearer to. <see cref="Aligned"/> points them the same way (a plane mate's faces
+/// then lie side by side, facing the same way); <see cref="Opposed"/> points two axes against each other. A plane mate is never
+/// <see cref="Opposed"/>: that is spelled <see cref="Either"/>, so a plane mate flipped twice is the mate it was.
+/// </summary>
+public enum AssemblyMateAlignment { Either=0, Aligned=1, Opposed=2 }
 public enum AssemblyConstraintStatus { Disabled=0, Satisfied=1, Unsatisfied=2, MissingInstance=3,
     DefinitionChanged=4, TopologyStale=5, TopologyAnchorUnsupported=6 }
 
@@ -18,7 +26,10 @@ public sealed record AssemblyConstraintEvaluation(AssemblyConstraintStatus Statu
     double AngleErrorRad=0);
 
 /// <summary>Definition IDs and exact paths bind an instance without silently selecting a replacement.
-/// Optional topology provenance is diagnostic until a geometric mate solver is implemented.</summary>
+/// Optional topology provenance is diagnostic until a geometric mate solver is implemented. A plane mate keeps its moving face
+/// <see cref="OffsetMm"/> out along the reference face's normal (negative: behind it), and a plane, coaxial or parallel mate points
+/// its faces or axes as <see cref="Alignment"/> says (both 2026-12-09; zero and <see cref="AssemblyMateAlignment.Either"/> are what
+/// older files mean).</summary>
 public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,AssemblyConstraintKind Kind,
     OccurrencePath PrimaryPath,DefinitionId PrimaryDefinitionId,
     OccurrencePath? SecondaryPath=null,DefinitionId? SecondaryDefinitionId=null,
@@ -27,8 +38,25 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
     TopologyReference? PrimaryTopology=null,TopologyReference? SecondaryTopology=null,
     bool IsEnabled=true,int SchemaVersion=1,
     Vector3d PrimaryLocalAxis=default,Vector3d SecondaryLocalAxis=default,double TargetAngleRad=0,
-    AssemblyDatumReference? PrimaryDatum=null,AssemblyDatumReference? SecondaryDatum=null)
+    AssemblyDatumReference? PrimaryDatum=null,AssemblyDatumReference? SecondaryDatum=null,
+    double OffsetMm=0,AssemblyMateAlignment Alignment=AssemblyMateAlignment.Either)
 {
+    /// <summary>Whether this mate can be flipped: a plane mate, or two axes kept coaxial or parallel.</summary>
+    public bool CanFlip=>Kind is AssemblyConstraintKind.PlanarMate or AssemblyConstraintKind.Coaxial or AssemblyConstraintKind.ParallelAxes;
+    /// <summary>Whether the mate carries an offset or a direction older readers do not know (written with the mate-options capability).</summary>
+    public bool HasMateOptions=>OffsetMm!=0||Alignment!=AssemblyMateAlignment.Either;
+    /// <summary>
+    /// The direction the moving face or axis is kept to, for the reference one <paramref name="reference"/> and the moving one
+    /// <paramref name="moving"/> now (both in world): a plane mate's faces face each other unless aligned; two axes point the way
+    /// their alignment says, or keep whichever way they start nearer to.
+    /// </summary>
+    public Vector3d TargetDirection(Vector3d reference,Vector3d moving)=>Alignment switch
+    {
+        AssemblyMateAlignment.Aligned=>reference,
+        AssemblyMateAlignment.Opposed=>reference*-1,
+        _=>Kind==AssemblyConstraintKind.PlanarMate||reference.Dot(moving)<0?reference*-1:reference
+    };
+
     /// <summary>A tangent mate between two cylinders (otherwise between a plane and a cylinder).</summary>
     public bool IsCylinderTangent=>Contact==TangentContact.AxisAxis;
     /// <summary>How the two faces of a tangent mate touch; null for other relations or a pair that cannot touch.</summary>
@@ -237,7 +265,9 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             PrimaryPath.Slots.IsEmpty||PrimaryPath.Slots.Length>128||!double.IsFinite(TargetDistanceMm)||TargetDistanceMm<0||
             !double.IsFinite(TargetAngleRad)||TargetAngleRad<0||TargetAngleRad>Math.PI||
             Kind!=AssemblyConstraintKind.AngleAxes&&TargetAngleRad!=0&&Contact is not (TangentContact.ConeCone or
-                TangentContact.PointCone or TangentContact.ConePoint or TangentContact.ConeTorus or TangentContact.TorusCone))
+                TangentContact.PointCone or TangentContact.ConePoint or TangentContact.ConeTorus or TangentContact.TorusCone)||
+            !double.IsFinite(OffsetMm)||Math.Abs(OffsetMm)>1e7||OffsetMm!=0&&Kind!=AssemblyConstraintKind.PlanarMate||!Enum.IsDefined(Alignment)||
+            Alignment!=AssemblyMateAlignment.Either&&!CanFlip||Kind==AssemblyConstraintKind.PlanarMate&&Alignment==AssemblyMateAlignment.Opposed)
             throw CadMessage.Failure("Db.InvalidAssemblyConstraint","Invalid assembly constraint.");
         if(Kind==AssemblyConstraintKind.Fixed)
         {
@@ -444,12 +474,8 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             var directionA=a.WorldTransform.Rotation.Rotate(PrimaryLocalAxis);
             var directionB=b!.WorldTransform.Rotation.Rotate(SecondaryLocalAxis);
             var dot=Math.Clamp(directionA.Dot(directionB),-1,1);
-            var angular=Kind switch
-            {
-                AssemblyConstraintKind.AngleAxes=>Math.Abs(Math.Acos(dot)-TargetAngleRad),
-                AssemblyConstraintKind.PlanarMate=>Math.Acos(-dot),
-                _=>Math.Acos(Math.Abs(dot))
-            };
+            var angular=Kind==AssemblyConstraintKind.AngleAxes?Math.Abs(Math.Acos(dot)-TargetAngleRad):
+                Math.Acos(Math.Clamp(directionB.Dot(TargetDirection(directionA,directionB)),-1,1));
             double radial=0;
             if(Kind==AssemblyConstraintKind.Coaxial)
             {
@@ -459,7 +485,7 @@ public sealed record AssemblyConstraint(AssemblyConstraintId Id,string Name,Asse
             else if(Kind==AssemblyConstraintKind.PlanarMate)
             {
                 var between=b.WorldTransform.Apply(SecondaryLocalPoint)-a.WorldTransform.Apply(PrimaryLocalPoint);
-                radial=Math.Abs(between.Dot(directionA));
+                radial=Math.Abs(between.Dot(directionA)-OffsetMm);
             }
             return angular<=1e-7&&radial<=1e-7
                 ?new(AssemblyConstraintStatus.Satisfied,radial,"Assembly datum relation is satisfied.",angular)

@@ -40,11 +40,13 @@ public partial class MainWindow : Window
         DialogHosts.Root=RootDialogs;
         viewModel.PropertyChanged+=OnScreenModeChanged;
         viewModel.InitializeWorkspaceTools();
-        // Esc gives a mate that waits for its clicks up wherever the keyboard is (review of 2026-12-06).
+        // Esc gives a mate that waits for its clicks up wherever the keyboard is (review of 2026-12-06), and ends Insert component, whose
+        // choice is made in the Properties panel (2026-12-09).
         AddHandler(KeyDownEvent,(_,e)=>
         {
-            if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument?.AssemblyConstraints is not {IsPickPending:true} relations)return;
-            relations.CancelPick();e.Handled=true;
+            if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
+            if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
+            else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}
         },Avalonia.Interactivity.RoutingStrategies.Tunnel);
         viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;

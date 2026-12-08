@@ -30,10 +30,14 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     /// Something is selected, a body or an instance of an assembly, and no tool has the panel: its properties are shown. With
     /// nothing selected and no tool the panel is empty (2026-12-04, "没选择且不是绘制时候属性的View里面的内容也不应该显示吧").
     /// </summary>
-    public bool ShowsSelection=>document is not null&&document.ModelingMode==CadModelingMode.None&&(HasSelection||document.Selection.Occurrence is not null);
-    private void RaiseShown(){OnPropertyChanged(nameof(IsModeling));OnPropertyChanged(nameof(ShowsSelection));}
+    public bool ShowsSelection=>document is not null&&document.ModelingMode==CadModelingMode.None&&!document.IsInsertingComponent&&(HasSelection||document.Selection.Occurrence is not null);
+    /// <summary>Insert component is running (2026-12-09, A1): the panel shows what to insert, as a tool shows its values.</summary>
+    public bool IsInsertingComponent=>document?.IsInsertingComponent==true;
+    /// <summary>What Insert component inserts; null without a document.</summary>
+    public ComponentInsertionViewModel? ComponentInsertion=>document?.ComponentInsertion;
+    private void RaiseShown(){OnPropertyChanged(nameof(IsModeling));OnPropertyChanged(nameof(ShowsSelection));OnPropertyChanged(nameof(IsInsertingComponent));}
     private void OnDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
-    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode))RaiseShown();}
+    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsInsertingComponent))RaiseShown();}
     /// <summary>More than one body is measured, so the note on what the sums and the centre distance leave out applies.</summary>
     [ObservableProperty] private bool measuresSeveral;
     /// <summary>
@@ -48,6 +52,8 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     [ObservableProperty] private LayerId? selectedLayer;
     public InstancePlacementViewModel? Instance=>document?.Placement;
     public AssemblyConstraintsViewModel? AssemblyRelations=>document?.AssemblyConstraints;
+    /// <summary>The selected mate's flip, distance or angle, at the top of the panel while the mate is selected (2026-12-09, A2).</summary>
+    public AssemblyMateOptionsViewModel? MateOptions=>document?.AssemblyConstraints.Options;
     public ObservableCollection<CadMaterial> Materials {get;}=[];
     /// <summary>
     /// What the material list offers (2026-12-06, user: "做材料库"): the document's materials, then the library's that the document
@@ -85,7 +91,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     public ObservableCollection<CadLayer> Layers {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Properties {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Measurements {get;}=[];
-    public void RefreshLanguage(){Retitle(Strings.Properties);document?.AssemblyConstraints.RefreshLanguage();Refresh(this,EventArgs.Empty);}
+    public void RefreshLanguage(){Retitle(Strings.Properties);document?.AssemblyConstraints.RefreshLanguage();document?.ComponentInsertion.RefreshLanguage();Refresh(this,EventArgs.Empty);}
     public PropertiesToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.properties",Strings.Properties,DockZone.LeftBottom,"",true)
     {
         ArgumentNullException.ThrowIfNull(iconProvider);
@@ -98,6 +104,8 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         OnPropertyChanged(nameof(Document));
         OnPropertyChanged(nameof(Instance));
         OnPropertyChanged(nameof(AssemblyRelations));
+        OnPropertyChanged(nameof(MateOptions));
+        OnPropertyChanged(nameof(ComponentInsertion));
         if(document is not null){document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;document.PropertyChanged+=OnDocumentChanged;}
         Refresh(this,EventArgs.Empty);
     }

@@ -28,6 +28,14 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="10,8" Grid.IsSharedSizeScope="True">
             <toolboxes:ModelingToolboxView Name="ModelingParameters" AutomationProperties.AutomationId="ModelingParameters" IsVisible="{Binding IsModeling}" />
+            <!-- 2026-12-09 (A2): the selected mate's flip and distance or angle, above what is selected, while the mate is selected. -->
+            <Panel DataContext="{Binding MateOptions}">
+                <views:AssemblyMateOptionsView Name="MateOptions" />
+            </Panel>
+            <!-- 2026-12-09 (A1): what Insert component inserts, while it runs; the selection's properties step aside meanwhile. -->
+            <Panel DataContext="{Binding ComponentInsertion}">
+                <views:ComponentInsertionView Name="ComponentInsertion" />
+            </Panel>
             <StackPanel Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties" IsVisible="{Binding ShowsSelection}">
                 <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <!-- What can be changed comes first; the measurements, with what they leave out, follow (2026-12-01). -->

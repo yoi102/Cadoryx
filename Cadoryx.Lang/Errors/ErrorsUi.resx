@@ -93,6 +93,9 @@
   <data name="Ui.CodexWriteFailed" xml:space="preserve">
     <value>Unable to write to Codex app-server (exit code: {0}). {1}</value>
   </data>
+  <data name="Ui.ComponentCannotGoInto" xml:space="preserve">
+    <value>{0} cannot go into {1}: an assembly cannot hold itself.</value>
+  </data>
   <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
     <value>Datum request exceeds its input budget.</value>
   </data>

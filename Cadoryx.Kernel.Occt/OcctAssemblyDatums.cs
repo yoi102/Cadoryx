@@ -5,6 +5,7 @@ using DocumentSnapshot=Cadoryx.Db.DocumentSnapshot;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.NativeOcct.Surfaces;
 
 namespace Cadoryx.Kernel.Occt;
 
@@ -34,12 +35,13 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         if(kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)
         {
             var surface=subshape.GetFaceSurfaceSnapshot();
-            if(surface.SurfaceType is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or
+            var type=surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion?Swept(subshape,surface):surface.SurfaceType;
+            if(type is not (global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder or
                global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus))
                 throw CadMessage.Failure("Kernel.DatumOnlyAnalyticFaces","Only analytic planar, cylindrical, spherical, conical or toroidal faces can be assembly datums.");
             var u=Mid(surface.FirstUParameter,surface.LastUParameter);
             var v=Mid(surface.FirstVParameter,surface.LastVParameter);
-            if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus)
+            if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Torus)
             {
                 // A circle round the main axis (constant v, u running round) gives the axis; a circle round the tube (constant u, v
                 // running round) gives the tube centre and the minor radius. The centre is the tube centre's foot on the axis.
@@ -57,7 +59,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                 if(radius<1e-6)throw CadMessage.Failure("Kernel.DatumTorusNoMajorRadius","Toroidal face has no measurable major radius.");
                 datumKind=AssemblyDatumGeometry.TorusFace;
             }
-            else if(surface.SurfaceType is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
+            else if(type is global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere or global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone)
             {
                 // Two circles round the axis (constant v, u running round) give the axis, and from their radii the sphere
                 // centre and radius or the cone apex and half-angle.
@@ -76,7 +78,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                 double d=(c2-c1).Length;
                 if(!double.IsFinite(d)||d<1e-7)throw CadMessage.Failure("Kernel.DatumRoundFaceTooShort","Round face is too short to identify its axis.");
                 var along=(c2-c1)/d;
-                if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere)
+                if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Sphere)
                 {
                     // On the axis, t from the first circle's centre: r1^2 + t^2 = r2^2 + (t-d)^2 = R^2.
                     double t=(r2*r2-r1*r1+d*d)/(2*d);
@@ -93,7 +95,7 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
                     datumKind=AssemblyDatumGeometry.ConeFace;
                 }
             }
-            else if(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
+            else if(type==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
             {
                 var evaluation=subshape.EvaluateFace(u,v);
                 point=P(evaluation.Point);axis=P(evaluation.Normal).Normalized();
@@ -139,6 +141,37 @@ public sealed partial class OcctGeometryKernel : IAssemblyDatumResolver
         if(!double.IsFinite(a)||!double.IsFinite(b)||b<a)
             throw CadMessage.Failure("Kernel.DatumSurfaceNoFiniteBounds","The selected analytic surface has no finite parameter bounds.");
         return a+(b-a)*0.5;
+    }
+    /// <summary>
+    /// 2026-12-09 (A5): a face swept straight from an exact circle along the circle's axis (the bore of an extruded nut or washer, an
+    /// extruded boss) is a cylinder exactly, and one swept from an exact line a plane. The native extrusion type proves every section is
+    /// the same basis moved along the generator, and the section and generator types are read, not sampled (as the size inspection does
+    /// for planes). A circle swept aslant is an elliptic cylinder, which is no datum.
+    /// </summary>
+    private static global::OCCT.GeomAbs_SurfaceType Swept(global::OCCT.TopoDS_Shape face,FaceGeometry surface)
+    {
+        double u=Mid(surface.FirstUParameter,surface.LastUParameter),v=Mid(surface.FirstVParameter,surface.LastVParameter);
+        try
+        {
+            using var section=SurfaceModeling.CreateIsoEdge(face,SurfaceIsoDirection.ConstantV,v,new(surface.FirstUParameter,surface.LastUParameter));
+            using var generator=SurfaceModeling.CreateIsoEdge(face,SurfaceIsoDirection.ConstantU,u,new(surface.FirstVParameter,surface.LastVParameter));
+            var curve=section.GetEdgeCurveSnapshot();
+            if(generator.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line)
+            {
+                if(curve.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line)return global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane;
+                double span=curve.LastParameter-curve.FirstParameter;
+                if(curve.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle&&span>=0.1)
+                {
+                    var (_,axis,_)=Circle(P(section.EvaluateEdge(curve.FirstParameter+span*0.2).Point),P(section.EvaluateEdge(curve.FirstParameter+span*0.5).Point),
+                        P(section.EvaluateEdge(curve.FirstParameter+span*0.8).Point));
+                    var along=P(face.EvaluateFaceDerivatives(u,v).VDerivative).Normalized();
+                    if(Math.Abs(Math.Abs(axis.Dot(along))-1)<1e-9)return global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder;
+                }
+            }
+        }
+        // An iso-curve OCCT cannot build or read proves nothing; the face is then refused as not analytic.
+        catch(Exception e) when(e is ArgumentException or InvalidOperationException&&e is not CadValidationException){}
+        return global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion;
     }
     private static Vector3d P(ModelPoint p)=>new(p.X,p.Y,p.Z);
     private static (Vector3d Center,Vector3d Axis,double Radius) Circle(Vector3d p,Vector3d q,Vector3d r)

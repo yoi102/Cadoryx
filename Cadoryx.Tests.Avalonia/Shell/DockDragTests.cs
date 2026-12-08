@@ -147,7 +147,8 @@ public sealed class DockDragTests
                 // A panel open in every zone: both columns and the bottom row show both their zones.
                 string[] ids=["toolbox.model-tree","toolbox.properties","toolbox.review","toolbox.ai-assistant","toolbox.command-line","toolbox.messages"];
                 var all=main.LayoutService.Anchorables.OfType<IToolbox>().ToArray();
-                Assert.Equal(ids.Order(),all.Select(t=>t.Id).Order());
+                // The bill of materials (2026-12-09) stays closed in its own place, the top of the right column.
+                Assert.Equal(ids.Append("toolbox.bom").Order(),all.Select(t=>t.Id).Order());
                 for(int i=0;i<Zones.Length;i++){dock.MoveTo(Toolbox(main,ids[i]),Zones[i]);Toolbox(main,ids[i]).IsOpen=true;}
                 Ui.Settle(window);
                 Assert.All(Zones,zone=>Assert.Single(all,t=>t.Zone==zone&&t.IsOpen));

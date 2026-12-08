@@ -9,4 +9,6 @@ public interface IToolboxIconProvider
     object CommandLine => Messages;
     object Assistant => Messages;
     object Review => Properties;
+    /// <summary>The bill of materials panel (2026-12-09).</summary>
+    object Bom => Properties;
 }

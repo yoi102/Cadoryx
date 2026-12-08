@@ -878,6 +878,15 @@
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.RibbonAssembly}}">
                             <StackPanel Orientation="Horizontal">
+                                <!-- 2026-12-09 (A1): a component was inserted from the instance's closed "Structure" section, at the origin. One click
+                                     here, what to insert is chosen in the Properties panel, and every click in the view places one more. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.ComponentInsertion.StartCommand}" AutomationProperties.AutomationId="InsertComponent"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.InsertComponent}}" ToolTip="{I18N {x:Static r:LangKeys.InsertComponentHint}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="PackageVariantPlus" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.InsertComponent}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                                 <!-- 2026-12-06: the mate was only in the Properties panel's closed "Assembly relations" section. One click here,
                                      then the two faces in the view; what to click is told in the status bar. -->
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.AssemblyConstraints.StartMateCommand}" AutomationProperties.AutomationId="RibbonMate"
@@ -899,6 +908,14 @@
                                     <StackPanel>
                                         <md:PackIcon Kind="ContentDuplicate" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonInstanceArray}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <!-- 2026-12-09 (A8): the bill of materials was only in File, engineering delivery. Its panel beside the model. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ShowBomCommand}" AutomationProperties.AutomationId="ShowBom"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.BomPanel}}" ToolTip="{I18N {x:Static r:LangKeys.BomPanelHint}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="ClipboardListOutline" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.BomPanel}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>

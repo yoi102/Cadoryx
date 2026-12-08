@@ -18,6 +18,9 @@
   <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>The analytic stop has a degenerate UV domain.</value></data>
   <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>The selected body is not in this instance definition.</value></data>
   <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>The picked BRep map changed; reselect the face or edge.</value></data>
+  <data name="Kernel.AssemblyHoleClickWall" xml:space="preserve"><value>Click the round wall of the hole.</value></data>
+  <data name="Kernel.AssemblyHoleCountersunk" xml:space="preserve"><value>The hole is countersunk at this end: a hex head, a nut or a washer cannot sit in it.</value></data>
+  <data name="Kernel.AssemblyHoleNoFlatSeat" xml:space="preserve"><value>The hole does not open onto one flat face at this end; the part cannot be seated on it.</value></data>
   <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>The selected instance path no longer exists.</value></data>
   <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>Attachment differs from its original BRep evidence.</value></data>
   <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>Manufacturing attachment no longer has one proven original history chain: {0}</value></data>
@@ -262,6 +265,7 @@
   <data name="Kernel.FaceRemovalMutatedSource" xml:space="preserve"><value>Native face removal mutated its source representation.</value></data>
   <data name="Kernel.FaceRemovalNoChange" xml:space="preserve"><value>Face removal produced no verified geometric change.</value></data>
   <data name="Kernel.FaceTooComplexForSupport" xml:space="preserve"><value>The face is too complex to copy as a support.</value></data>
+  <data name="Kernel.FastenerSeatNotFound" xml:space="preserve"><value>The underside and the round face of the part were not found exactly once.</value></data>
   <data name="Kernel.FillBoundaryOutOfRange" xml:space="preserve"><value>The sheet has {0} closed free boundaries; choose 0 to {1}.</value></data>
   <data name="Kernel.FillNeedsOpenSheet" xml:space="preserve"><value>Fill needs an open sheet, not a solid.</value></data>
   <data name="Kernel.FillTangencyNotMet" xml:space="preserve"><value>The fill cannot meet tangency with the sheet here (angle error {0:0.#}°); use G0 or a less steep boundary.</value></data>

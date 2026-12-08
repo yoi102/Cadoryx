@@ -93,6 +93,9 @@
   <data name="Ui.CodexWriteFailed" xml:space="preserve">
     <value>Codex app-server に書き込めません (終了コード: {0})。{1}</value>
   </data>
+  <data name="Ui.ComponentCannotGoInto" xml:space="preserve">
+    <value>{0} は {1} に挿入できません：アセンブリは自分自身を含めません。</value>
+  </data>
   <data name="Ui.DatumRequestTooLarge" xml:space="preserve">
     <value>基準の要求が入力の上限を超えています。</value>
   </data>

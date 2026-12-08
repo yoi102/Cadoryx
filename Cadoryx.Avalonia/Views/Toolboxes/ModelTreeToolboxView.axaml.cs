@@ -290,6 +290,7 @@ public partial class ModelTreeToolboxView : UserControl
             menu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
             array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
         }
+        else if(item.Mate is not null)menu=CreateMateMenu(vm,item);
         else if(item.Target is not null||item.Branch is not null)menu=new ContextMenu();
         // A body or an instance gets what the viewport menu offers for it: focus, isolate, hide, show all (2026-11-30).
         if(menu is not null&&(item.Target is not null||ModelTreeToolboxViewModel.IsInstanceRow(item))&&vm.Review is {} review)AddViewItems(menu,vm,review,item);
@@ -328,6 +329,26 @@ public partial class ModelTreeToolboxView : UserControl
             var item=new MenuItem{Header=Strings.Delete,InputGesture=new KeyGesture(Key.Delete)};Cadoryx.Ava.Controls.Shell.MenuGesture.SetText(item,"Del");
             item.Click+=async (_,_)=>await vm.DeleteAsync(row);menu.Items.Add(item);
         }
+    }
+    /// <summary>
+    /// A mate row's menu (2026-12-09, A3): flip it (a plane, coaxial or parallel mate), suppress or restore it, then rename and delete;
+    /// its distance or angle is changed in the Properties panel, which shows the mate once the row is selected.
+    /// </summary>
+    private static ContextMenu CreateMateMenu(ModelTreeToolboxViewModel vm,ModelTreeItemViewModel mate)
+    {
+        var menu=new ContextMenu();
+        if(vm.CanFlipMate(mate))
+        {
+            var flip=new MenuItem{Header=Strings.AssemblyMateFlip};
+            flip.Click+=async (_,_)=>{vm.Select(mate);await vm.FlipMateAsync(mate);};menu.Items.Add(flip);
+        }
+        if(vm.CanDelete(mate))
+        {
+            var suppressed=mate.IsSuppressed;
+            var action=new MenuItem{Header=suppressed?Strings.AssemblyRestoreMate:Strings.AssemblySuppressMate};
+            action.Click+=async (_,_)=>await vm.SetMateSuppressionAsync(mate,!suppressed);menu.Items.Add(action);
+        }
+        return menu;
     }
     internal ContextMenu CreateFeatureMenu(ModelTreeItemViewModel feature)
     {

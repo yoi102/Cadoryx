@@ -18,6 +18,9 @@
   <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>解析终止面的 UV 域退化。</value></data>
   <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>所选实体不在此实例定义中。</value></data>
   <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>所拾取的 BRep 映射已改变；请重新选择面或边。</value></data>
+  <data name="Kernel.AssemblyHoleClickWall" xml:space="preserve"><value>请单击孔的圆柱内壁。</value></data>
+  <data name="Kernel.AssemblyHoleCountersunk" xml:space="preserve"><value>孔的这一端是沉头孔：六角头、螺母或垫圈不能坐在其中。</value></data>
+  <data name="Kernel.AssemblyHoleNoFlatSeat" xml:space="preserve"><value>孔的这一端没有通向一个平面，零件无法贴合在上面。</value></data>
   <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>所选实例路径已不存在。</value></data>
   <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>附着对象与其原始 BRep 证据不一致。</value></data>
   <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>制造附着对象已不再有一条经过验证的原始历史链：{0}</value></data>
@@ -262,6 +265,7 @@
   <data name="Kernel.FaceRemovalMutatedSource" xml:space="preserve"><value>原生删除面修改了其源表示。</value></data>
   <data name="Kernel.FaceRemovalNoChange" xml:space="preserve"><value>删除面没有产生经过验证的几何变化。</value></data>
   <data name="Kernel.FaceTooComplexForSupport" xml:space="preserve"><value>该面过于复杂，无法复制为支撑面。</value></data>
+  <data name="Kernel.FastenerSeatNotFound" xml:space="preserve"><value>未能唯一地找到零件的底面和圆柱面。</value></data>
   <data name="Kernel.FillBoundaryOutOfRange" xml:space="preserve"><value>该片体有 {0} 条封闭的自由边界；请选择 0 到 {1}。</value></data>
   <data name="Kernel.FillNeedsOpenSheet" xml:space="preserve"><value>填充需要开放的片体，而不是实体。</value></data>
   <data name="Kernel.FillTangencyNotMet" xml:space="preserve"><value>填充在此处无法与片体保持相切（角度误差 {0:0.#}°）；请使用 G0 或坡度较缓的边界。</value></data>

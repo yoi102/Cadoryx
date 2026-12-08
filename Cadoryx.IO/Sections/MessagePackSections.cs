@@ -78,7 +78,7 @@ internal static partial class MessagePackSections
         c.PrimaryLocalAxis==Vector3d.Zero?null:[c.PrimaryLocalAxis.X,c.PrimaryLocalAxis.Y,c.PrimaryLocalAxis.Z],
         c.SecondaryLocalAxis==Vector3d.Zero?null:[c.SecondaryLocalAxis.X,c.SecondaryLocalAxis.Y,c.SecondaryLocalAxis.Z],
         c.TargetAngleRad,c.PrimaryDatum is {} first?D(first):null,
-        c.SecondaryDatum is {} second?D(second):null);
+        c.SecondaryDatum is {} second?D(second):null,c.OffsetMm,(int)c.Alignment);
     private static PackAssemblyDatum D(AssemblyDatumReference d)=>new(
         d.Path.Slots.Select(s=>s.Value).ToArray(),d.DefinitionId.Value,d.BodyId.Value,
         d.FeatureId?.Value,d.Revision.Value,d.Asset.Sha256,d.Fingerprint,d.FullTopologyIndex,
@@ -111,7 +111,7 @@ internal static partial class MessagePackSections
         c.PrimaryAxis is {} pa?new(pa[0],pa[1],pa[2]):Vector3d.Zero,
         c.SecondaryAxis is {} sa?new(sa[0],sa[1],sa[2]):Vector3d.Zero,c.TargetAngleRad,
         c.PrimaryDatum is {} first?D(first,document):null,
-        c.SecondaryDatum is {} second?D(second,document):null);
+        c.SecondaryDatum is {} second?D(second,document):null,c.OffsetMm,(AssemblyMateAlignment)c.Alignment);
     }
     public static byte[] UpgradeDocumentAssemblyAngles(ReadOnlyMemory<byte> bytes)
     {
