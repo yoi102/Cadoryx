@@ -69,6 +69,8 @@ public sealed class LightThemeLookTests
                 Assert.All(flat,b=>Assert.Equal(Color.Parse(fill),ColourOf(Presenter(b).Foreground)));
             }
             app.RequestedThemeVariant=ThemeVariant.Light;Expect("#3F51B5","#FFFFFF");
+            // Their text in the middle and semibold, as Material Design's buttons draw it in the WPF interface's pictures.
+            Assert.All(filled,b=>{Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center,b.HorizontalContentAlignment);Assert.Equal(Avalonia.Media.FontWeight.SemiBold,b.FontWeight);});
             app.RequestedThemeVariant=ThemeVariant.Dark;Expect("#7F86F2","#000000");
             // Another primary of the settings: the theme service derives the same colours from it in both themes.
             var teal=Color.Parse("#009688");

@@ -84,6 +84,13 @@
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundDisabled}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundDisabled}" />
     </Style>
+    <!-- Their text in the middle and heavier, as Material Design's button has it (2026-12-08, the settings dialog's OK, Apply and Cancel in
+         both interfaces' pictures: Fluent put it at the left in regular weight). Material Design asks for Medium; Segoe UI has no 500, and
+         WPF drew it semibold, which is what is asked for here (Skia would take regular for 500). -->
+    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
 
     <!-- A flat button (the WPF interface's MaterialDesignFlatButton: SecondaryAction, TreeSearchAction and the class Flat here, and the ribbon's
          buttons, MainRibbonView.axaml): its text and icon in the primary colour, all of it at 38 % while it cannot run, as Material Design

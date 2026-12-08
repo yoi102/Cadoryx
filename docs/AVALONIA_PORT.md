@@ -137,8 +137,17 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 最近颜色：会话内一张表，所有取色器共用（最新在前、最多十个）；在取色器旁边一行色块，不在下拉里面；没有“最近颜色”标题
   （WPF 的 MahApps 标题是英文，也没翻译）。设置里四个取色器颜色一变就记，其他的在下拉关闭时记，与 WPF 各处的设定相同。
 - 主题：Fluent 加强调色代替 Material Design 调色板。暗色的窗口、对话框、功能区、状态栏（#323232）、停靠背景（#252729）、面板卡片
-  （#1C1E21，边 #141517）取自 WPF 版的截图；浅色没有 WPF 截图可比，保持 Fluent 的白和 #F3F3F3。Fluent 的字比 MahApps 的大，
-  个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按 MahApps 改成 22 px 宽。
+  （#1C1E21，边 #141517）取自 WPF 版的截图。浅色 2026-12-08 与 WPF 的截图逐项对过（`Cadoryx.Tests.Window/LookPictureWindowTests.cs`
+  设 `CADORYX_WPF_LOOK` 时在隐藏桌面上画 WPF 的主窗口、设置、草图编辑器、工程图窗口两种主题，并记下 WPF 实际解析出的画刷）：窗口底色
+  #F2F2F2、功能区和对话框 #F1F1F1、正文 #E5000000、卡片边 #D1D1D1、文档区是卡片；面板标题栏、侧边按钮、文档标签用 WPF 的灰色各状态
+  而不是强调色填满；主窗口标题栏 #002984（失去焦点 #808080）白字，两种主题相同；功能区标签 48 高、整宽下划线，功能区按钮文字用主色；
+  编辑器、行、主操作和设置对话框的按钮（及 Fluent 的 accent 按钮）用主色填满，文字居中、半粗；暗色的主色是 Material Design 按对比度调过的 #7F86F2 配黑字（`Themes/PrimaryPalette.cs`）；
+  对话框遮罩黑 0x50；模型树选中行 #1F808080 加主色标记（`Shell/LightThemeLookTests.cs` 按属性值核对）。还不同的：没有类的普通按钮
+  （约 236 个，如工程图窗口的“新建图纸”“导出 PDF”）仍是 Fluent 灰，WPF 的默认按钮是主色填满，给 Button 加全局样式会改到别的控件
+  模板里的按钮，要逐个视图加类核对；文本框、下拉框、数字框、复选框的外形是模板不同（Material Design 是下划线式）；编辑器和工程图窗口
+  用系统标题栏，WPF 是蓝条；文档标签没有“活动”状态（3D 视图是原生子窗口，跟踪不到它的焦点）；选中行的底色从最左边铺起；面板宽度等
+  布局尺寸有几像素的差。Fluent 的字比 MahApps 的大，个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按
+  MahApps 改成 22 px 宽。
 - 字体：WPF 按元素的 `Language`（界面语言，`InterfaceLanguage.cs`）取中日文字体；Avalonia 的文字没有语言，缺字时交给系统回退，
   中文一行曾排成 Meiryo 夹一个繁体 JhengHei UI 的字，日文曾用中文字体。FontFamily 里写的逗号字体链在 Avalonia 12 不参与回退。现在
   应用的 `FontManagerOptions.FontFallbacks` 是随界面语言变的表（`Themes/UiFonts.cs`：中文 Microsoft YaHei UI → Microsoft YaHei → SimSun，
@@ -157,6 +166,21 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 新文档在共享视图模型里算“未保存”，所以关闭全部时会先问（WPF 相同）。
 
 ## 进度
+
+2026-12-08（第二轮，run `avalonia-look-20261208`）：截图补上 3D 视图、右键菜单、文件菜单、提示框和 125 %/150 % 缩放，浅色主题
+与 WPF 的截图对齐，构建输出全部在 G 盘。证据在 `.local/evidence/avalonia-look-20261208`（不入库）。
+
+- Avalonia：Debug 编译 0 警告；NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 129,826,304 字节，`Cadoryx.Mcp.exe` 2,757,120 字节）；
+  `Cadoryx.Tests.Avalonia` 168 个全过（含发布版自检的 7 种截图 × 7 种主题/语言/缩放共 49 张及其逐像素检查，Skia 进程里的 6 个测试）。
+- 截图找出并修好：属性面板重新选中方块后图层框是空的（下拉框，见“已知差异”）；150 % 的设置对话框内容被画大（是 `RenderTargetBitmap`
+  的问题，屏幕上没有，改用合成器快照取图）；提示框开在屏幕角上（自检移不动指针）；对话框按钮的文字靠左、常规粗细（WPF 居中半粗）。
+- 浅色主题对照 WPF 的截图改了 18 处（见“已知差异”的主题条，对比记录在证据目录 `wpf-look/comparison.md`）；改后重新取图看过浅色主窗口
+  和暗色设置对话框。WPF 只加了取图用的窗口测试（`LookPictureWindowTests`，不设 `CADORYX_WPF_LOOK` 时跳过），窗口测试 168 过、1 跳过；
+  WPF 和共享层的产品代码这一轮没改，单元、UI、集成没有重跑。
+- 发布时 `Cadoryx.Mcp` 的子发布也带上 `--artifacts-path`：之后两次发布 C 盘没有新的 bin/obj，原有的也没有被写。第一次发布（修正前）在
+  C 盘留下 8 个 bin/obj 目录（约 130 MB，证据目录 `c-drive-mcp-output-listed.json`），已列出，没有删除。
+- 仍没做或没验证的：实体打印机上打印；真实的高 dpi 显示器（125 %、150 % 是模拟的，系统按钮和边框不在其中）；普通按钮和控件外形等
+  主题差异（见“已知差异”）。
 
 2026-12-08：补齐“已知差异”开头列出的各项，并用 NativeAOT 发布版逐项核对。证据在 `.local/evidence/avalonia-parity-20261208`（不入库）。
 
