@@ -116,7 +116,8 @@ internal sealed class ApplicationThemeService : IApplicationThemeService
     /// The colours the WPF interface derives from its primary and secondary, for each theme (Themes/PrimaryPalette.cs): the primary as it
     /// stands on the theme's background (the flat buttons' text, the filled buttons, the outlines: CadoryxPrimaryBrush and
     /// AccentFillColorDefaultBrush), black or white on it, Fluent's accent buttons in them, a flat or outlined button on the pointer (its
-    /// text colour at 16 %, as Material Design's flat and outlined buttons shade), the darker primary of the main window's title bar, and the
+    /// text colour at 16 %, as Material Design's flat and outlined buttons shade, and pressed at 38 %, with its ripple of the text colour at 26 % over the
+    /// shade; a filled button pressed has the raised button's white ripple at 26 % over the primary), the darker primary of the main window's title bar, and the
     /// secondary as it stands on the background (MaterialDesign.Brush.Secondary: a flat secondary button's text, CadoryxThemeSecondaryBrush).
     /// </summary>
     internal static void ApplyPalette(Avalonia.Application app,Color accent,Color secondary)
@@ -131,16 +132,18 @@ internal sealed class ApplicationThemeService : IApplicationThemeService
             theme["CadoryxOnPrimaryBrush"]=new SolidColorBrush(on);
             theme["AccentFillColorDefaultBrush"]=new SolidColorBrush(primary);
             theme["AccentButtonBackground"]=new SolidColorBrush(primary);
-            theme["AccentButtonBackgroundPointerOver"]=new SolidColorBrush(primary,0.9);
-            theme["AccentButtonBackgroundPressed"]=new SolidColorBrush(primary,0.8);
+            theme["AccentButtonBackgroundPointerOver"]=new SolidColorBrush(primary);
+            theme["AccentButtonBackgroundPressed"]=new SolidColorBrush(Themes.PrimaryPalette.Pressed(primary));
             theme["AccentButtonForeground"]=new SolidColorBrush(on);
             theme["AccentButtonForegroundPointerOver"]=new SolidColorBrush(on);
-            theme["AccentButtonForegroundPressed"]=new SolidColorBrush(on,0.8);
+            theme["AccentButtonForegroundPressed"]=new SolidColorBrush(on);
             theme["CadoryxTitleBarBrush"]=new SolidColorBrush(Themes.PrimaryPalette.Darker(accent));
             theme["CadoryxPrimaryHoverBrush"]=new SolidColorBrush(primary,0.16);
+            theme["CadoryxPrimaryPressedBrush"]=new SolidColorBrush(primary,Themes.PrimaryPalette.PressedOpacity);
             var shownSecondary=Themes.PrimaryPalette.Adjusted(secondary,ground);
             theme["CadoryxThemeSecondaryBrush"]=new SolidColorBrush(shownSecondary);
             theme["CadoryxThemeSecondaryHoverBrush"]=new SolidColorBrush(shownSecondary,0.16);
+            theme["CadoryxThemeSecondaryPressedBrush"]=new SolidColorBrush(shownSecondary,Themes.PrimaryPalette.PressedOpacity);
         }
     }
     private static Color Shade(Color color,double amount)

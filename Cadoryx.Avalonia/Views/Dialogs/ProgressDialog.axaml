@@ -10,7 +10,7 @@
         <TextBlock Text="{Binding Message, RelativeSource={RelativeSource AncestorType=local:ProgressDialog}}"
                    TextWrapping="Wrap" TextAlignment="Center" Margin="4,0,4,8" />
         <Button Classes="FlatSecondary" Name="CancelButton" AutomationProperties.AutomationId="ProgressCancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}"
-                HorizontalAlignment="Center" Margin="5" IsCancel="True"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Margin="5" IsCancel="True"
                 IsVisible="{Binding ShowCancelButton, RelativeSource={RelativeSource AncestorType=local:ProgressDialog}}"
                 Command="{Binding CancelCommand, RelativeSource={RelativeSource AncestorType=local:ProgressDialog}}" />
     </StackPanel>

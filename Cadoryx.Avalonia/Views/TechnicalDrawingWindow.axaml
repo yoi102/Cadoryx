@@ -23,15 +23,8 @@
             <Setter Property="Margin" Value="0,10,0,4" />
             <Setter Property="Opacity" Value="0.78" />
         </Style>
-        <!-- The inspectors' buttons, lists and boxes take the column's width, as in the WPF window. -->
-        <Style Selector="TabControl#InspectorTabs StackPanel > Button">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="TabControl#InspectorTabs UniformGrid > Button">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-        </Style>
+        <!-- The inspectors' lists and boxes take the column's width, as in the WPF window (its buttons do as every WPF button does: the
+             classes of Themes/Panels.axaml stretch them). -->
         <Style Selector="TabControl#InspectorTabs ComboBox">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
         </Style>

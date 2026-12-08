@@ -43,7 +43,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | `DataTrigger` 样式 | 绑定加转换器，或 `Classes.x="{Binding B}"` 配合选择器样式 |
 | `Style="{StaticResource PanelField}"`（HeaderedContentControl） | `Theme="{StaticResource PanelField}"`；`PanelFieldStacked` 同理 |
 | `Style="{StaticResource PanelHint}"` | `Classes="PanelHint"`；`PanelSecondaryButton` → `Classes="PanelSecondary"`；主按钮 → `Classes="accent"` |
-| 没有样式的 `Button`（Material Design 的隐式样式） | `Classes="Filled"`；`MaterialDesignFlatButton` → `Flat`，`MaterialDesignFlatSecondaryButton` → `FlatSecondary`；不要写对所有 Button 的样式（全局的或视图里只写 `Button` 的选择器，会改到别的控件模板里的按钮），`Shell/ButtonClassParityTests` 核对每个按钮 |
+| 没有样式的 `Button`（Material Design 的隐式样式） | `Classes="Filled"`；`MaterialDesignFlatButton` → `Flat`，`MaterialDesignFlatSecondaryButton` → `FlatSecondary`；不要写对所有 Button 的样式（全局的或视图里只写 `Button` 的选择器，会改到别的控件模板里的按钮）；类已给 Material Design 的高度、内边距、圆角和拉满，按钮的大小、外边距和对齐照写 WPF 的属性，按钮之间的空用外边距而不是面板的 `Spacing`；`Shell/ButtonClassParityTests` 核对每个按钮的外观和大小 |
 | `dk:DialogKeys.EnterAction="Confirm"` | `c:DialogKeys.EnterAction="Confirm"`（`xmlns:c="using:Cadoryx.Ava.Controls"`），`BeforePreview` 同理 |
 | `RelativeSource AncestorType` 取上层 DataContext | `{Binding $parent[ItemsControl].((vm:T)DataContext).X}` |
 | `ToolTip="..."` | `ToolTip.Tip="..."` |
@@ -158,10 +158,33 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   （自动化 Id、名字、命令、点击处理，再按文字），经 BasedOn 链和视图的隐式样式求出 WPF 的外观，与类对应的外观逐个比；`Shell/ButtonLooks`
   在工程图窗口、草图编辑器、审阅、消息、装配关系面板和未保存文档对话框里按两种主题核对每个显示的按钮画出的颜色和透明度。按对比度调整
   颜色改成 Material Design 的查找（`PrimaryPalette.Adjusted`：原来按十分之一步逐步找，主色结果相同，次色得 #007BC2 而 WPF 是 #007AC1）。
-  还不同的：按钮的高度和内边距仍是 Fluent 的（Material Design 32 px 高、左右 16），凸起按钮没有阴影，填满按钮在指针下是主色 90 %
-  （Material Design 加深阴影）；文本框、下拉框、数字框、复选框的外形是模板不同（Material Design 是下划线式）；编辑器和工程图窗口
+  同日第二步（run `avalonia-buttonsize-20261208`）补上大小、阴影和状态：各类按 Material Design 给 32 高、内边距 16,4、圆角 2（原来是
+  Fluent 的 8,5,8,6、不定高、圆角 3），并像 WPF 的按钮一样在所在空间里横竖拉满、内容居中（Fluent 的按钮靠左、竖直居中，草图编辑器的
+  “删除所选”因此原来不拉满）；视图自己的样式和属性照 WPF 对应按钮的值。填满按钮带 Material Design Dp2 的阴影（`Themes/ButtonShadows.cs`：
+  Avalonia 的模糊和偏移的量法与 WPF 的 DropShadowEffect 不同，按 WPF 画出的像素取模糊 3、下移 1，每个像素与 WPF 差 7 以内），指针下或
+  键盘焦点时 180 ms 内加深为全黑、底色仍是主色（原来是主色 90 %、没有阴影）；按下时 Material Design 从按下点在 1.2 s 内扩出反馈色
+  26 % 的波纹，这里按下即整块叠上（填满按钮是主色上叠白 26 %，浅色 #717EC8；扁平和描边按钮是字色 38 %），也不像 Fluent 那样按下时
+  缩小。`Shell/ButtonClassParityTests` 的第二个测试按同样的配对逐个比高、最小高、宽、最小宽、内边距、外边距、对齐、内容对齐和圆角
+  （WPF 一侧经样式链到 Material Design 的值，Avalonia 一侧经类、视图样式和属性到 Fluent 的默认值，Fluent 的默认值由
+  `LightThemeLookTests` 核对），并且不许按钮所在的面板用 Spacing（WPF 用外边距）；为此改了消息、导出选项、文字提示对话框的间距和最小
+  宽度，装配关系“配合”的最小高度和换行，快捷键设置的工具按钮，起始页按钮的圆角和对齐，进度对话框“取消”的竖直对齐。
+  Fluent 的按钮把自己的内容裁在边界内，阴影因此原来一点也没画出来（发布版截图里按钮下面就是底色），这几类按钮现在不裁。应用经 ANGLE
+  在 GPU 上用 Skia 画，阴影比测试里 CPU 上的 Skia 四周小半个像素（截图里按钮下方比底色深 54 26 9 2，CPU 上 68 41 16 4，WPF 66 41 19 7），
+  所以阴影向外扩半个像素（`ButtonShadows.Spread`）。不能用的填满按钮不画自己的边：GPU 上的 Skia 把 38 % 分别用在
+  每样画的东西上，边叠在填充上，按钮四周比填充深一圈（#979FD1，WPF 是均匀的 #ADB4DA）。不画边时填充只盖到边上那个像素的一半，四周反而
+  浅一圈（#CACDE0，填充 #AEB4DA），这一点仍与 WPF 不同：让填充铺到边（BackgroundSizing）时 Avalonia 不画阴影，按 GPU 调的半透明边在 CPU
+  上又会变深。`Viewport/PublishedLook` 在发布版的浅色截图里把工程图窗口“新建图纸”上下的阴影与 WPF 的比（差 12 以内），并核对
+  “添加视图”（不能用）的填充是 WPF 的颜色、四周不比填充深；`Parity/ParityRenderingTests` 用 CPU 上的 Skia 把去掉那半个像素的阴影与 WPF 比，并经合成器
+  画一个填满按钮和一个不能用的：阴影与样式给的一样（没有被裁），不能用的是它的 38 %，（CPU 上）边与填充同色。
+  输入框同 WPF 一样高（同一 run）：WPF 窗口的字号 12 下 Material Design 的文本框、下拉框是 25 高，MahApps 的数字框（有无上下按钮）28
+  （`tools/mdinputs.ps1` 在 WPF 里量出，数字框按 WPF 截图里的位置推出），Fluent 的都是 32，草图编辑器右栏因此比 WPF 长约 35 像素，
+  “删除所选”下半截在滚动区外。现在 `App.axaml` 把 Fluent 的 TextControlThemeMinHeight、ComboBoxMinHeight 设为 25 并收小上下内边距，
+  数字框 28（`Themes/Panels.axaml`）；字仍是 Fluent 的 14，在框里放得下（`LightThemeLookTests` 核对高度和字的位置）。发布版自检记下
+  草图编辑器右栏的可见部分和“删除所选”，`PublishedLook` 核对它整个在可见部分里且与面板同宽。
+  还不同的：按下的波纹不从按下点扩散；不能用的填满按钮四周浅一圈（见上）；文本框、下拉框、数字框、复选框的外形是模板不同（Material Design 是下划线式，这里是框）；
+  标签的字比 WPF 大（见下），右栏仍比 WPF 长十来像素；编辑器和工程图窗口
   用系统标题栏，WPF 是蓝条；文档标签没有“活动”状态（3D 视图是原生子窗口，跟踪不到它的焦点）；选中行的底色从最左边铺起；面板宽度等
-  布局尺寸有几像素的差。Fluent 的字比 MahApps 的大，个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按
+  布局尺寸有几像素的差。Fluent 的字比 MahApps 的大（窗口的字 14，MahApps 是 12），个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按
   MahApps 改成 22 px 宽。
 - 字体：WPF 按元素的 `Language`（界面语言，`InterfaceLanguage.cs`）取中日文字体；Avalonia 的文字没有语言，缺字时交给系统回退，
   中文一行曾排成 Meiryo 夹一个繁体 JhengHei UI 的字，日文曾用中文字体。FontFamily 里写的逗号字体链在 Avalonia 12 不参与回退。现在
@@ -181,6 +204,27 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 新文档在共享视图模型里算“未保存”，所以关闭全部时会先问（WPF 相同）。
 
 ## 进度
+
+2026-12-08（第四轮，run `avalonia-buttonsize-20261208`）：补上第三轮没做的按钮高度、内边距、阴影和状态，输入框的高度和草图编辑器的
+“删除所选”（见“已知差异”的主题条），并重跑 WPF 的全部回归。构建输出全部在 G 盘，证据在 `.local/evidence/avalonia-buttonsize-20261208`
+（不入库）。
+
+- Avalonia：Debug 编译 0 警告；NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 129,873,920 字节，`Cadoryx.Mcp.exe` 2,757,120 字节）；
+  `Cadoryx.Tests.Avalonia` 对发布版 171 个全过（11 个显式的 Skia 测试照旧由各自进程里的两个测试跑过，新增的合成器阴影测试在其中）。
+  发布版自检的 49 张截图由 `PublishedLook` 逐张检查，看过其中的草图编辑器（浅色英文、暗色中文 150 %）、工程图窗口和设置对话框：
+  按钮 32 高、带阴影，“删除所选”拉满右栏且整个在可见部分里，输入框 25/28 高。发布和测试编译后本 worktree 在 C 盘没有 bin/obj。
+- 截图找出并修好：阴影原来一点也没画出来（Fluent 的按钮裁掉了）；应用在 GPU 上画的阴影比测试里浅（向外扩半个像素）；不能用的填满
+  按钮四周深一圈（现在是浅一圈，仍与 WPF 不同，见主题条）。
+- WPF 和共享层这一轮没改；在 `6d6669b6` 上重跑（输出在 G 盘）：单元 1386 个全过（只用源生成 JSON 时也是 1386）、UI 490 个全过、
+  窗口 168 过 1 跳过（`LookPictureWindowTests`，不设 `CADORYX_WPF_LOOK` 时跳过）、集成按命名空间分 8 批共 7,520 个，7,511 过、
+  9 跳过（外部程序的 DWG 往返 2 个、CalculiX 对比 4 个、FreeCAD CAM 对比 1 个、原生 64 轮压力 1 个、大装配性能样本 1 个），8 批都是
+  第一次跑过，0 失败。
+- run `avalonia-buttonsize-20261208` 已 Complete（Passed，回执在证据目录 `receipt.json`，测过的源码是 `6d6669b6` 加证据目录的
+  `source.patch`）；清理 Plan 有一个目标：最旧的 avalonia run `avalonia-port-20261206` 的 build 目录（只有可重建的编译输出），Verify
+  后 Apply 删除了它（9,979 个文件，9,458,286,523 字节，记录在 `.local/artifact-retention`），那个 run 要重放须重新编译；它的证据目录
+  和 build 外的 shell-dumps、shell-results 保留。
+- 仍没做或没验证的：真实的高 dpi 显示器（要改系统的显示缩放，没有改；125 %、150 % 仍是模拟的）；按下的波纹不从按下点扩散；输入框
+  外形（Material Design 是下划线式）；标签的字 14（WPF 12），右栏仍比 WPF 长十来像素；不能用的填满按钮四周浅一圈。
 
 2026-12-08（第三轮，run `avalonia-buttons-20261208`）：普通按钮按 WPF 视图逐个给了填满、描边或扁平的类（见“已知差异”的主题条），
 用 NativeAOT 发布版核对。构建输出全部在 G 盘，证据在 `.local/evidence/avalonia-buttons-20261208`（不入库）。

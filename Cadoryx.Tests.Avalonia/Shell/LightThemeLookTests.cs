@@ -66,7 +66,8 @@ public sealed class LightThemeLookTests
         var flat=new[]{"SecondaryAction","Flat","TreeSearchAction"}.Select(c=>new Button{Content=c,Classes={c}}).ToArray();
         var outlined=new Button{Content="PanelSecondary",Classes={"PanelSecondary"}};
         var flatSecondary=new Button{Content="FlatSecondary",Classes={"FlatSecondary"}};
-        var panel=new StackPanel();foreach(var b in filled.Concat(flat).Append(outlined).Append(flatSecondary))panel.Children.Add(b);
+        var plain=new Button{Content="plain"};
+        var panel=new StackPanel();foreach(var b in filled.Concat(flat).Append(outlined).Append(flatSecondary).Append(plain))panel.Children.Add(b);
         var window=new Window{Width=400,Height=600,Content=panel};
         var app=Application.Current!;var before=app.RequestedThemeVariant;
         window.Show();
@@ -86,7 +87,42 @@ public sealed class LightThemeLookTests
             app.RequestedThemeVariant=ThemeVariant.Light;Expect("#3F51B5","#FFFFFF","#007AC1");
             // Their text in the middle and semibold, as Material Design's buttons draw it in the WPF interface's pictures.
             Assert.All(filled.Append(outlined).Append(flatSecondary),b=>{Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center,b.HorizontalContentAlignment);Assert.Equal(FontWeight.SemiBold,b.FontWeight);});
-            Assert.All(flat,b=>Assert.Equal(FontWeight.SemiBold,b.FontWeight));
+            Assert.All(flat,b=>{Assert.Equal(FontWeight.SemiBold,b.FontWeight);Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center,b.HorizontalContentAlignment);});
+            // Material Design's size: 32 high with 16,4 inside (the outlined PanelSecondaryButton 30 with 10,0), corners of 2, as wide as the
+            // panel gives (WPF's button stretches). A button of no class keeps Fluent's, what ButtonClassParityTests takes for it.
+            foreach(var b in filled.Concat(flat).Append(flatSecondary))
+            {
+                Assert.Equal(32,b.Bounds.Height,3);Assert.Equal(new Thickness(16,4),b.Padding);
+                Assert.Equal(new CornerRadius(2),b.CornerRadius);Assert.Equal(panel.Bounds.Width,b.Bounds.Width,3);
+            }
+            Assert.Equal(30,outlined.Bounds.Height,3);Assert.Equal(new Thickness(10,0),outlined.Padding);Assert.Equal(new CornerRadius(2),outlined.CornerRadius);
+            Assert.Equal(panel.Bounds.Width,outlined.Bounds.Width,3);
+            Assert.Equal(new Thickness(8,5,8,6),plain.Padding);Assert.Equal(new CornerRadius(3),plain.CornerRadius);
+            Assert.Equal(Avalonia.Layout.HorizontalAlignment.Stretch,plain.HorizontalContentAlignment);Assert.Equal(Avalonia.Layout.VerticalAlignment.Stretch,plain.VerticalContentAlignment);
+            Assert.Equal(Avalonia.Layout.HorizontalAlignment.Left,plain.HorizontalAlignment);Assert.Equal(Avalonia.Layout.VerticalAlignment.Center,plain.VerticalAlignment);
+            Assert.True(plain.Bounds.Width<panel.Bounds.Width/2);
+            // A filled button stands on Material Design's raised shadow; on the pointer it keeps the primary and the shadow darkens to black
+            // (in 180 ms); pressed, the white ripple at 26 % over the primary (#717EC8 for #3F51B5), the text as it was, not made smaller.
+            Assert.All(filled,b=>Assert.Equal(ButtonShadows.Raised,Presenter(b).BoxShadow));
+            var pressedOne=filled[3];
+            var centre=pressedOne.TranslatePoint(new Point(pressedOne.Bounds.Width/2,pressedOne.Bounds.Height/2),window)!.Value;
+            window.MouseMove(centre,RawInputModifiers.None);Ui.Settle(window);
+            Assert.True(pressedOne.IsPointerOver);
+            Assert.Equal(Primary,ColourOf(Presenter(pressedOne).Background));Assert.Equal(1,Presenter(pressedOne).Background!.Opacity,3);
+            // The darker shadow is the style's value; the headless clock does not run the 180 ms transition to it.
+            Assert.Equal(ButtonShadows.Darkened,Presenter(pressedOne).GetBaseValue(ContentPresenter.BoxShadowProperty).Value);
+            window.MouseDown(centre,MouseButton.Left);Ui.Settle(window);
+            Assert.True(pressedOne.IsPressed);
+            Assert.Equal(Color.Parse("#717EC8"),ColourOf(Presenter(pressedOne).Background));Assert.Equal(Colors.White,ColourOf(Presenter(pressedOne).Foreground));
+            Assert.Equal(1,Presenter(pressedOne).Foreground!.Opacity,3);
+            Assert.True(pressedOne.RenderTransform is null||pressedOne.RenderTransform.Value.IsIdentity,"A pressed button is drawn smaller.");
+            window.MouseUp(centre,MouseButton.Left);Ui.Settle(window);
+            // A flat button pressed: its shade under the ripple of its text colour, 38 %.
+            var flatCentre=flat[1].TranslatePoint(new Point(flat[1].Bounds.Width/2,flat[1].Bounds.Height/2),window)!.Value;
+            window.MouseMove(flatCentre,RawInputModifiers.None);window.MouseDown(flatCentre,MouseButton.Left);Ui.Settle(window);
+            var ripple=Assert.IsAssignableFrom<ISolidColorBrush>(Presenter(flat[1]).Background);
+            Assert.Equal(Primary,ripple.Color);Assert.Equal(0.38,ripple.Opacity,3);
+            window.MouseUp(flatCentre,MouseButton.Left);Ui.Settle(window);
             // On the pointer a flat or outlined button is shaded with its text colour at 16 %, as Material Design's are.
             foreach(var (button,colour) in new[]{(outlined,"#3F51B5"),(flat[1],"#3F51B5"),(flatSecondary,"#007AC1")})
             {
@@ -119,6 +155,34 @@ public sealed class LightThemeLookTests
             Assert.Equal(Primary,ColourOf(Presenter(outlined).BorderBrush));Assert.Equal(Primary,ColourOf(Presenter(outlined).Foreground));
         }
         finally{ApplicationThemeService.ApplyPalette(app,Primary,Secondary);app.RequestedThemeVariant=before;window.Close();}
+    }
+
+    [AvaloniaFact]
+    public void TheInputsAreAsHighAsTheWpfOnes()
+    {
+        // Material Design's text box and combo box are 25 high at the WPF windows' font, MahApps' number box 28 with or without its buttons
+        // (2026-12-08); Fluent's were 32 (TextControlThemeMinHeight, ComboBoxMinHeight). The text keeps Fluent's size and fits in them.
+        var text=new TextBox{Text="Sketch 1"};
+        var combo=new ComboBox{ItemsSource=new[]{"Document work plane"},SelectedIndex=0};
+        var bare=new NumericUpDown{Value=0,ShowButtonSpinner=false};
+        var number=new NumericUpDown{Value=10};
+        var window=new Window{Width=400,Height=300,Content=new StackPanel{Width=323,Children={text,combo,bare,number}}};
+        window.Show();
+        try
+        {
+            Ui.Settle(window);
+            Assert.Equal([25d,25,28,28],new Control[]{text,combo,bare,number}.Select(c=>c.Bounds.Height));
+            var shown=new List<(Control Inner,Control Box)>();
+            foreach(var box in new[]{text,Ui.All<TextBox>(bare).Single(),Ui.All<TextBox>(number).Single()})
+                shown.Add((box.GetVisualDescendants().OfType<TextPresenter>().Single(),box));
+            shown.Add((combo.GetVisualDescendants().OfType<TextBlock>().Single(t=>t.Text=="Document work plane"),combo));
+            Assert.All(shown,s=>
+            {
+                var top=s.Inner.TranslatePoint(default,s.Box)!.Value.Y;
+                Assert.True(top>=1&&top+s.Inner.Bounds.Height<=s.Box.Bounds.Height-1,$"{s.Box.GetType().Name}: text at {top}, {s.Inner.Bounds.Height} high, in {s.Box.Bounds.Height}.");
+            });
+        }
+        finally{window.Close();}
     }
 
     [AvaloniaFact]

@@ -95,6 +95,11 @@ public sealed class SketchEditorWindowTests
                 (window.UndoButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),(window.RedoButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),
                 (window.PreviewButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),(window.ConfirmButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled),
                 (window.CancelButton,Cadoryx.Tests.Ava.Shell.ButtonLook.Filled));
+            // As in the WPF editor the panel's inputs are 25 and 28 high and its "Delete selected" as wide as the panel (2026-12-08: it kept to
+            // the left as Fluent's buttons do, and Fluent's 32-high inputs put it half below the scroll area). That it is in view is checked in
+            // the published application's pictures (PublishedLook): the headless font is wider, the tools wrap to more rows and the panel is lower.
+            Assert.Equal([25d,25,28,28],new Control[]{window.SketchName,window.PlanePicker,window.OriginXInput,window.DimensionInput}.Select(c=>c.Bounds.Height));
+            Assert.Equal(((Control)window.DeleteConstraintButton.Parent!).Bounds.Width,window.DeleteConstraintButton.Bounds.Width);
         }
     }
 

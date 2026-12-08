@@ -15,8 +15,8 @@
             <NumericUpDown Name="AngleInput" AutomationProperties.AutomationId="ExportAngularDeviation" Minimum="0.01" Maximum="180" Value="30" Increment="5" FormatString="0.##" Margin="0,4,0,12" />
             <CheckBox Name="BinaryCheck" Content="{l:Tr {x:Static r:LangKeys.BinaryStl}}" IsChecked="True" Margin="0,0,0,16" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,8,0" />
             <Button Name="ExportButton" AutomationProperties.AutomationId="ExportOptionsExport" Content="{l:Tr {x:Static r:LangKeys.Export}}" IsDefault="True" Classes="accent" Click="ExportClicked" />
         </StackPanel>
     </StackPanel>

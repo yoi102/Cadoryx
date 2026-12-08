@@ -551,6 +551,14 @@ internal sealed class LookSession : IAsyncDisposable
             var picture=new LookPicture();
             await DrawAsync(editor!,file,picture,[]);
             picture.Areas.Add(Area("Editor",editor!,editor!,Pixels(editor!)));
+            // The part of the constraint panel in view and its "Delete selected" (2026-12-08: it kept to the left, and Fluent's taller inputs put
+            // it half below the panel's scroll area; PublishedLook checks it is whole in view and as wide as the panel, as in the WPF editor).
+            if(editor is SketchEditorWindow sketch&&sketch.DeleteConstraintButton.FindAncestorOfType<ScrollViewer>() is {} panel&&
+               panel.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ScrollContentPresenter>().FirstOrDefault() is {} inView)
+            {
+                picture.Areas.Add(new LookArea{Name="ConstraintPanel",Rect=LookRect.Of(Pixels(editor!)(Bounds(inView,editor!)))});
+                picture.Areas.Add(new LookArea{Name="DeleteSelected",Rect=LookRect.Of(Pixels(editor!)(Bounds(sketch.DeleteConstraintButton,editor!)))});
+            }
             picture.ZeroSized.AddRange(ZeroSized(editor!));picture.Cut.AddRange(Cut(editor!,editor!));
             return picture;
         }
@@ -575,6 +583,11 @@ internal sealed class LookSession : IAsyncDisposable
             var picture=new LookPicture();
             await DrawAsync(drawing!,file,picture,[]);
             picture.Areas.Add(Area("Drawing",drawing!,drawing!,Pixels(drawing!)));
+            // A filled button and, while there is no sheet, a disabled one, whose shadow and edge PublishedLook checks against the WPF
+            // pictures' (2026-12-08: Fluent's button clipped the shadow away, and a disabled one's edge was darker than its fill).
+            picture.Areas.Add(new LookArea{Name="FilledButton",Rect=LookRect.Of(Pixels(drawing!)(Bounds(drawing!.AddSheetButton,drawing!)))});
+            if(!drawing!.AddViewButton.IsEffectivelyEnabled)
+                picture.Areas.Add(new LookArea{Name="DisabledFilledButton",Rect=LookRect.Of(Pixels(drawing!)(Bounds(drawing!.AddViewButton,drawing!)))});
             picture.ZeroSized.AddRange(ZeroSized(drawing!));picture.Cut.AddRange(Cut(drawing!,drawing!));
             return picture;
         }

@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:th="using:Cadoryx.Ava.Themes">
     <!-- The panel styles of the WPF interface (Cadoryx.wpf/App.xaml), as style classes. -->
 
     <!-- Every window stands on the WPF interface's MaterialDesign.Brush.Background, as its dialog windows do (Cadoryx.DialogWindowStyle),
@@ -18,9 +19,11 @@
     </Style>
 
     <!-- A number box's text keeps more of its width (with its narrow up and down buttons, Themes/NumberBoxes.cs); its template gives its
-         padding to its text box. -->
+         padding to its text box. 28 high as MahApps' NumericUpDown is in the WPF interface (with or without its buttons; Fluent's is 32,
+         the text boxes' height in App.axaml). -->
     <Style Selector="NumericUpDown">
-        <Setter Property="Padding" Value="4,5,2,6" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="4,3,2,4" />
     </Style>
 
     <!-- A section of a panel or window (2026-12-02): a thin rule and a small semibold heading instead of a tall filled header. Every
@@ -58,7 +61,21 @@
          16 %. Avalonia's plain button is Fluent's grey one and a style for every Button would also reach the buttons inside other controls'
          templates (the title bar's, the calendar's, the date picker's, SplitButton's, the text box's clear button), so each button of a view
          names the class whose look its WPF counterpart has (2026-12-08: every button of Views, each checked against its WPF view;
-         Shell/ButtonClassParityTests). -->
+         Shell/ButtonClassParityTests). The classes also give Material Design's size, 32 high with 16,4 inside, and corners of 2 (before,
+         Fluent's 8,5,8,6, no height and corners of 4); a view's own styles and a button's attributes give the sizes its WPF counterpart has
+         (checked by the same tests). Pressed, Material Design's ripple of the feedback colour at 26 % spreads from the pointer over the
+         button in 1.2 s; here the whole button takes it at once (Themes/PrimaryPalette.cs). -->
+
+    <!-- WPF's button fills its room as its panel gives it (a vertical panel's whole width), Fluent's stands left and in the middle; and
+         Fluent's shrinks a little while it is pressed, Material Design's does not (2026-12-08: before, the sketch editor's Delete selected
+         was as wide as its text, not the panel's width as in the WPF editor). -->
+    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent, Button.PanelSecondary, Button.SecondaryAction, Button.TreeSearchAction, Button.Flat, Button.FlatSecondary">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.EditorButton:pressed, Button.RowButton:pressed, Button.MainAction:pressed, Button.Filled:pressed, Button.accent:pressed, Button.PanelSecondary:pressed, Button.SecondaryAction:pressed, Button.TreeSearchAction:pressed, Button.Flat:pressed, Button.FlatSecondary:pressed">
+        <Setter Property="RenderTransform" Value="none" />
+    </Style>
 
     <!-- An outlined button: the WPF interface's PanelSecondaryButton (MaterialDesignOutlinedButton), a secondary action beside a field or next
          to the main button, and every plain button of the assembly relations, the review and the instance panels, whose WPF views make it
@@ -66,6 +83,7 @@
     <Style Selector="Button.PanelSecondary">
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="Height" Value="30" />
+        <Setter Property="CornerRadius" Value="2" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
@@ -76,36 +94,67 @@
         <Setter Property="BorderBrush" Value="{DynamicResource CadoryxPrimaryBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.PanelSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.PanelSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.PanelSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource CadoryxPrimaryHoverBrush}" />
+    </Style>
+    <Style Selector="Button.PanelSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxPrimaryPressedBrush}" />
     </Style>
 
     <!-- A filled button: Material Design's raised button, the WPF interface's implicit Button style, in the primary colour with white text
          (black on the dark theme's lighter primary), as Fluent's accent button is here (App.axaml and the theme service give it those
          colours). Its EditorButton and RowButton (BasedOn the default button), MainAction (the raised one) and every plain button take it;
          the class Filled here, or "accent" for the main button of a window. Before, they were Fluent's grey buttons. -->
-    <Style Selector="Button.EditorButton /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction /template/ ContentPresenter#PART_ContentPresenter, Button.Filled /template/ ContentPresenter#PART_ContentPresenter">
+    <!-- Material Design's raised button is 32 high with 16,4 inside and its edge (1) in the primary too; it stands on a shadow
+         (ButtonShadows.cs: Dp2, black at 45 % 1.5 below) that darkens to black in 180 ms on the pointer or the keyboard focus, and keeps
+         the primary there (before, 90 % of the primary and no shadow); pressed, its white ripple at 26 % over the primary. -->
+    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="16,4" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="2" />
+        <!-- Fluent's button clips to its bounds, which cut the shadow away (2026-12-08: the published pictures had none). -->
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="Button.EditorButton /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction /template/ ContentPresenter#PART_ContentPresenter, Button.Filled /template/ ContentPresenter#PART_ContentPresenter, Button.accent /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackground}" />
+        <Setter Property="BoxShadow" Value="{x:Static th:ButtonShadows.Raised}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="CubicEaseInOut" />
+            </Transitions>
+        </Setter>
     </Style>
-    <Style Selector="Button.EditorButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.EditorButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPointerOver}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+        <Setter Property="BoxShadow" Value="{x:Static th:ButtonShadows.Darkened}" />
     </Style>
-    <Style Selector="Button.EditorButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.EditorButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.accent:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{x:Static th:ButtonShadows.Darkened}" />
+    </Style>
+    <Style Selector="Button.EditorButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPressed}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackgroundPressed}" />
+        <Setter Property="BoxShadow" Value="{x:Static th:ButtonShadows.Darkened}" />
     </Style>
-    <!-- While it cannot run: still the primary with its text, the whole button at 38 % (the WPF pictures: the drawing window's Add view is
-         #ADB4DA on #F1F1F1 and #4F527B on #323232). Before, Fluent's grey disabled accent button. -->
+    <!-- While it cannot run: still the primary with its text and its shadow, the whole button at 38 % (the WPF pictures: the drawing
+         window's Add view is #ADB4DA on #F1F1F1 and #4F527B on #323232). Before, Fluent's grey disabled accent button.
+         No edge of its own: Skia on the GPU (the app) applies the 38 % to each thing drawn, so an edge drawn over the fill made a darker
+         line round the button where WPF's is even (the published pictures, 2026-12-08). Without it the fill reaches half the edge pixel,
+         a lighter line instead (still a difference, docs/AVALONIA_PORT.md); a fill out to the edge (BackgroundSizing) draws no shadow. -->
     <Style Selector="Button.EditorButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent, Button.PanelSecondary, Button.FlatSecondary">
+    <Style Selector="Button.EditorButton, Button.RowButton, Button.MainAction, Button.Filled, Button.accent, Button.PanelSecondary, Button.FlatSecondary, Button.SecondaryAction, Button.TreeSearchAction, Button.Flat">
         <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.EditorButton:disabled, Button.RowButton:disabled, Button.MainAction:disabled, Button.Filled:disabled, Button.accent:disabled, Button.PanelSecondary:disabled">
@@ -118,11 +167,21 @@
     <Style Selector="Button.SecondaryAction /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction /template/ ContentPresenter#PART_ContentPresenter, Button.Flat /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.SecondaryAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.SecondaryAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.SecondaryAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource CadoryxPrimaryHoverBrush}" />
+    </Style>
+    <Style Selector="Button.SecondaryAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxPrimaryPressedBrush}" />
     </Style>
     <Style Selector="Button.SecondaryAction, Button.TreeSearchAction, Button.Flat">
         <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- Material Design's flat buttons are 32 high with 16,4 inside, as its raised one. -->
+    <Style Selector="Button.SecondaryAction, Button.TreeSearchAction, Button.Flat, Button.FlatSecondary">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="16,4" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="2" />
     </Style>
     <!-- A flat secondary button (MaterialDesignFlatSecondaryButton: the questions' Discard and Cancel, the progress's Cancel): its text in
          Material Design's secondary as it stands on the theme's background (#007AC1 on the light theme's #F1F1F1, #03A9F4 on the dark one).
@@ -136,8 +195,11 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource CadoryxThemeSecondaryBrush}" />
     </Style>
-    <Style Selector="Button.FlatSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.FlatSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.FlatSecondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource CadoryxThemeSecondaryHoverBrush}" />
+    </Style>
+    <Style Selector="Button.FlatSecondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxThemeSecondaryPressedBrush}" />
     </Style>
     <Style Selector="Button.SecondaryAction:disabled, Button.TreeSearchAction:disabled, Button.Flat:disabled, Button.FlatSecondary:disabled">
         <Setter Property="Opacity" Value="0.38" />

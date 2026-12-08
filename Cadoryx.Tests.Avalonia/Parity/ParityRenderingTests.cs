@@ -269,6 +269,131 @@ public sealed class ParityRenderingTests(DrawingRenderingSession skia):IClassFix
     }
 
     /// <summary>
+    /// How dark WPF draws the raised button's shadow beside a white 100 x 32 border with corner radius 2 on white (255 less the blue): the
+    /// four pixels below its middle, above it (nearest first) and right of it, at rest (Material Design's Dp2 at 45 %) and darkened (100 %).
+    /// Measured 2026-12-08 from WPF's RenderTargetBitmap at 96 dpi (.local/evidence/avalonia-buttonsize-20261208/tools/mdshadowprofile.ps1).
+    /// </summary>
+    internal static readonly (string Name,int[] Below,int[] Above,int[] Right)[] WpfShadow=
+    [
+        ("at rest",[70,43,20,7],[20,7,1,0],[43,20,7,1]),
+        ("darkened",[156,96,45,15],[45,15,3,0],[96,45,15,3]),
+    ];
+
+    /// <summary>The same darkness beside a white border drawn with <paramref name="shadow"/> by Skia.</summary>
+    private static (int[] Below,int[] Above,int[] Right) ShadowBeside(Avalonia.Media.BoxShadows shadow)
+    {
+        var border=new Avalonia.Controls.Border{Width=100,Height=32,CornerRadius=new(2),Background=Avalonia.Media.Brushes.White,BoxShadow=shadow,
+            HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Center,VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center};
+        var ground=new Avalonia.Controls.Border{Width=140,Height=72,Background=Avalonia.Media.Brushes.White,Child=border};
+        ground.Measure(new Size(140,72));ground.Arrange(new Rect(0,0,140,72));
+        using var bitmap=new RenderTargetBitmap(new PixelSize(140,72),new Vector(96,96));
+        bitmap.Render(ground);
+        var bgra=new byte[140*72*4];
+        var pinned=GCHandle.Alloc(bgra,GCHandleType.Pinned);
+        try{bitmap.CopyPixels(new PixelRect(0,0,140,72),pinned.AddrOfPinnedObject(),bgra.Length,140*4);}finally{pinned.Free();}
+        bool rgba=bitmap.Format is {} format&&format==PixelFormats.Rgba8888;
+        int Dark(int x,int y)=>255-bgra[(y*140+x)*4+(rgba?2:0)];
+        // The border covers x 20..119 and y 20..51.
+        return ([..Enumerable.Range(52,4).Select(y=>Dark(70,y))],[..Enumerable.Range(16,4).Reverse().Select(y=>Dark(70,y))],[..Enumerable.Range(120,4).Select(x=>Dark(x,36))]);
+    }
+
+    /// <summary>
+    /// The filled buttons' shadow (<see cref="Cadoryx.Ava.Themes.ButtonShadows"/>, Themes/Panels.axaml) as the application draws it, Skia on
+    /// the GPU, is drawn as WPF draws Material Design's raised button's: each pixel below, above and beside the button within 12 of WPF's
+    /// darkness, at rest and darkened on the pointer. Skia here draws on the CPU, a box shadow half a pixel larger all round than on the GPU
+    /// (2026-12-08: the published pictures against this), so the shadow is drawn here without the half pixel it is spread by for the GPU.
+    /// Avalonia's blur and offset are not WPF's BlurRadius and ShadowDepth: with WPF's 5 and 1.5 the shadow reaches further and lies
+    /// lower than WPF draws it (blurs of 1 to 7 and offsets of 0.5 to 1.25 tried; 3 and 1 are within 7 everywhere). The published
+    /// pictures are checked against WPF's in Viewport/PublishedLook.
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void TheFilledButtonsShadowIsDrawnAsWpfDrawsTheRaisedButtons()
+    {
+        static Avalonia.Media.BoxShadows AsOnTheGpu(Avalonia.Media.BoxShadows shadows)
+        {
+            var shadow=shadows[0];
+            shadow.Spread-=Cadoryx.Ava.Themes.ButtonShadows.Spread;
+            return new(shadow);
+        }
+        var drawn=skia.Run(()=>new[]{ShadowBeside(AsOnTheGpu(Cadoryx.Ava.Themes.ButtonShadows.Raised)),ShadowBeside(AsOnTheGpu(Cadoryx.Ava.Themes.ButtonShadows.Darkened))});
+        var report=new List<string>();bool near=true;
+        for(int i=0;i<WpfShadow.Length;i++)
+        {
+            var (name,below,above,right)=WpfShadow[i];
+            foreach(var (side,wpf,here) in new[]{("below",below,drawn[i].Below),("above",above,drawn[i].Above),("right",right,drawn[i].Right)})
+            {
+                report.Add($"{name} {side}: WPF {string.Join(' ',wpf)}, here {string.Join(' ',here)}");
+                near&=wpf.Zip(here).All(p=>Math.Abs(p.First-p.Second)<=12);
+            }
+        }
+        TestContext.Current.TestOutputHelper?.WriteLine(string.Join("\n",report));
+        Assert.True(near,"The shadow is not drawn as WPF draws it:\n"+string.Join("\n",report));
+    }
+
+    /// <summary>
+    /// A filled button (Themes/Panels.axaml over Fluent) drawn by the compositor, as the screen and the published pictures are drawn, has the
+    /// shadow its style gives it below, above and beside it, as a border with that shadow is drawn, within 6; a disabled one at 38 % of it;
+    /// and the disabled one's edge is the colour of its fill, as in WPF (2026-12-08: the published pictures had no shadow, Fluent's button
+    /// clipping it to its bounds, and a disabled button's edge was darker than its fill).
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void TheCompositorDrawsTheFilledButtonsWithTheirShadow()
+    {
+        var (enabled,disabled,edges,border)=skia.Run(async ()=>
+        {
+            Avalonia.Controls.Button Filled(bool on)
+            {
+                var b=new Avalonia.Controls.Button{Content=on?"New sheet":"Add view",IsEnabled=on,Margin=new(20),VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center};
+                b.Classes.Add("Filled");
+                return b;
+            }
+            var (on,off)=(Filled(true),Filled(false));
+            var window=new Avalonia.Controls.Window{Width=320,Height=120,Background=Avalonia.Media.Brushes.White,
+                Content=new Avalonia.Controls.StackPanel{Orientation=Avalonia.Layout.Orientation.Horizontal,Children={on,off}}};
+            window.Styles.Add(new Avalonia.Themes.Fluent.FluentTheme());
+            window.Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://Cadoryx.Avalonia/"))
+                {Source=new Uri("avares://Cadoryx.Avalonia/Themes/Panels.axaml")});
+            window.Show();
+            try
+            {
+                Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)?.Dispose();
+                var visual=Avalonia.Rendering.Composition.ElementComposition.GetElementVisual(window)!;
+                using var shot=await visual.Compositor.CreateCompositionVisualSnapshot(visual,1);
+                using var copy=new RenderTargetBitmap(shot.PixelSize);
+                using(var context=copy.CreateDrawingContext())
+                    context.DrawImage(shot,new Rect(0,0,shot.PixelSize.Width,shot.PixelSize.Height),new Rect(0,0,shot.PixelSize.Width,shot.PixelSize.Height));
+                int w=copy.PixelSize.Width,h=copy.PixelSize.Height;
+                var bgra=new byte[w*h*4];
+                var pinned=GCHandle.Alloc(bgra,GCHandleType.Pinned);
+                try{copy.CopyPixels(new PixelRect(0,0,w,h),pinned.AddrOfPinnedObject(),bgra.Length,w*4);}finally{pinned.Free();}
+                bool rgba=copy.Format is {} format&&format==PixelFormats.Rgba8888;
+                (int R,int G,int B) Pixel(int x,int y){int i=(y*w+x)*4;return rgba?(bgra[i],bgra[i+1],bgra[i+2]):(bgra[i+2],bgra[i+1],bgra[i]);}
+                int Dark(int x,int y)=>255-Pixel(x,y).B;
+                (int[] Below,int[] Above,int[] Right) Shadow(Avalonia.Controls.Button b)
+                {
+                    var at=b.TranslatePoint(default,window)!.Value;
+                    int left=(int)Math.Round(at.X),top=(int)Math.Round(at.Y),right=left+(int)b.Bounds.Width,bottom=top+(int)b.Bounds.Height,x=(left+right)/2,y=(top+bottom)/2;
+                    return ([..Enumerable.Range(bottom,4).Select(r=>Dark(x,r))],[..Enumerable.Range(top-4,4).Reverse().Select(r=>Dark(x,r))],[..Enumerable.Range(right,4).Select(c=>Dark(c,y))]);
+                }
+                // The disabled button's top and bottom rows of pixels and its fill between them, above its text.
+                var offAt=off.TranslatePoint(default,window)!.Value;
+                int ox=(int)(offAt.X+off.Bounds.Width/2),oTop=(int)Math.Round(offAt.Y),oBottom=oTop+(int)off.Bounds.Height-1;
+                return (Shadow(on),Shadow(off),(Pixel(ox,oTop),Pixel(ox,oTop+3),Pixel(ox,oBottom)),ShadowBeside(Cadoryx.Ava.Themes.ButtonShadows.Raised));
+            }
+            finally{window.Close();}
+        });
+        string Of(int[] values)=>string.Join(' ',values);
+        string report=$"below {Of(enabled.Below)}, above {Of(enabled.Above)}, right {Of(enabled.Right)} (a border with the shadow: {Of(border.Below)}, {Of(border.Above)}, {Of(border.Right)}); "+
+            $"disabled below {Of(disabled.Below)}, above {Of(disabled.Above)}, right {Of(disabled.Right)}; disabled edge {edges.Item1}, fill {edges.Item2}, edge {edges.Item3}";
+        TestContext.Current.TestOutputHelper?.WriteLine(report);
+        bool Within(int[] expected,int[] here,double share)=>expected.Zip(here).All(p=>Math.Abs(p.First*share-p.Second)<=6);
+        Assert.True(Within(border.Below,enabled.Below,1)&&Within(border.Above,enabled.Above,1)&&Within(border.Right,enabled.Right,1),report);
+        Assert.True(Within(border.Below,disabled.Below,0.38)&&Within(border.Above,disabled.Above,0.38)&&Within(border.Right,disabled.Right,0.38),report);
+        static bool Same((int R,int G,int B) a,(int R,int G,int B) b)=>Math.Abs(a.R-b.R)<=4&&Math.Abs(a.G-b.G)<=4&&Math.Abs(a.B-b.B)<=4;
+        Assert.True(Same(edges.Item1,edges.Item2)&&Same(edges.Item3,edges.Item2),report);
+    }
+
+    /// <summary>
     /// At 150 % the compositor, which draws the screen and the published self-check's pictures, draws a dialog's content where the layout
     /// puts it. RenderTargetBitmap does not in Avalonia 12.2.1: inside a Border with a shadow (the dialog host's card) it scales the content a
     /// second time from the window's corner (2026-12-08, the settings dialog's pictures at 125 % and 150 %), so the pictures are not taken

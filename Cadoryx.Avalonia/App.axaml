@@ -64,15 +64,17 @@
                     <SolidColorBrush x:Key="CadoryxOnPrimaryBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#3F51B5" />
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="#3F51B5" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3F51B5" Opacity="0.9" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#3F51B5" Opacity="0.8" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3F51B5" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#717EC8" />
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" Opacity="0.8" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="CadoryxTitleBarBrush" Color="#002984" />
                     <SolidColorBrush x:Key="CadoryxPrimaryHoverBrush" Color="#3F51B5" Opacity="0.16" />
+                    <SolidColorBrush x:Key="CadoryxPrimaryPressedBrush" Color="#3F51B5" Opacity="0.38" />
                     <SolidColorBrush x:Key="CadoryxThemeSecondaryBrush" Color="#007AC1" />
                     <SolidColorBrush x:Key="CadoryxThemeSecondaryHoverBrush" Color="#007AC1" Opacity="0.16" />
+                    <SolidColorBrush x:Key="CadoryxThemeSecondaryPressedBrush" Color="#007AC1" Opacity="0.38" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#323232" />
@@ -101,15 +103,17 @@
                     <SolidColorBrush x:Key="CadoryxOnPrimaryBrush" Color="#000000" />
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#7F86F2" />
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="#7F86F2" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#7F86F2" Opacity="0.9" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#7F86F2" Opacity="0.8" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#7F86F2" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#A0A5F5" />
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="#000000" />
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#000000" />
-                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#000000" Opacity="0.8" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#000000" />
                     <SolidColorBrush x:Key="CadoryxTitleBarBrush" Color="#002984" />
                     <SolidColorBrush x:Key="CadoryxPrimaryHoverBrush" Color="#7F86F2" Opacity="0.16" />
+                    <SolidColorBrush x:Key="CadoryxPrimaryPressedBrush" Color="#7F86F2" Opacity="0.38" />
                     <SolidColorBrush x:Key="CadoryxThemeSecondaryBrush" Color="#03A9F4" />
                     <SolidColorBrush x:Key="CadoryxThemeSecondaryHoverBrush" Color="#03A9F4" Opacity="0.16" />
+                    <SolidColorBrush x:Key="CadoryxThemeSecondaryPressedBrush" Color="#03A9F4" Opacity="0.38" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <!-- The docking theme's accent (a side button whose panel has the focus), MahApps' title bar of an inactive window, the edge of
@@ -118,6 +122,14 @@
             <SolidColorBrush x:Key="CadoryxTitleBarInactiveBrush" Color="#808080" />
             <SolidColorBrush x:Key="CadoryxDocumentTabSelectedBorderBrush" Color="#6B6B6B" />
             <SolidColorBrush x:Key="CadoryxSecondaryBrush" Color="#03A9F4" />
+            <!-- The inputs as high as the WPF interface's (2026-12-08, run avalonia-buttonsize-20261208, measured: tools/mdinputs.ps1 and the WPF
+                 look pictures' positions): Material Design's text box and combo box are 25 high at the windows' font (4 above and below the text,
+                 a line under it), MahApps' number box 28 (Themes/Panels.axaml); Fluent's are 32, which put the sketch editor's "Delete selected"
+                 below its scroll area. The text keeps Fluent's size (14 where MahApps' windows have 12), so less room above and below it. -->
+            <x:Double x:Key="TextControlThemeMinHeight">25</x:Double>
+            <Thickness x:Key="TextControlThemePadding">10,2,6,2</Thickness>
+            <x:Double x:Key="ComboBoxMinHeight">25</x:Double>
+            <Thickness x:Key="ComboBoxPadding">12,1,0,2</Thickness>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

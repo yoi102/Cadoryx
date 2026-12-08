@@ -13,8 +13,8 @@
     <StackPanel Margin="16">
         <TextBox Name="NoteInput" Text="{Binding Text}" MaxLength="{Binding MaximumLength}"
                  AutomationProperties.AutomationId="TextPromptInput" AutomationProperties.Name="{Binding Title}" Margin="0,0,0,16" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Name="OkButton" Classes="accent" Content="{l:Tr {x:Static r:LangKeys.Ok}}" IsDefault="True" IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="80"
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Name="OkButton" Classes="accent" Content="{l:Tr {x:Static r:LangKeys.Ok}}" IsDefault="True" IsEnabled="{Binding CanAccept}" Click="Ok_Click" MinWidth="80" Margin="0,0,8,0"
                     HorizontalContentAlignment="Center" AutomationProperties.AutomationId="TextPromptOk" />
             <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="Cancel_Click" MinWidth="80"
                     HorizontalContentAlignment="Center" AutomationProperties.AutomationId="TextPromptCancel" />

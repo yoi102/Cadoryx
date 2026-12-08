@@ -73,13 +73,17 @@ internal static class PublishedLook
             // A menu is a stack of rows, each rounded to whole pixels at its scale: its far edges may move by 1.5 % of its size more
             // (the view menu at 125 %: 12 rows and 4 separators, 515 pixels high where 508 would be 100 % times 1.25).
             bool stack=area.Name is "Menu" or "FileMenu";
-            bool Far(int a,double b,int size)=>Math.Abs(a-b)<=4+(stack?0.015*size:0);
+            // So does the top of the sketch editor's "Delete selected", by 1.5 % of its distance from the top: it lies below the panel's rows,
+            // each rounded at its scale (at 125 % 759 where 754 would be 100 % times 1.25).
+            bool row=area.Name=="DeleteSelected";
+            bool Far(int a,double b,int size)=>Math.Abs(a-b)<=4+(stack||row?0.015*size:0);
             // The 3D view's menu opens down from the point clicked, or up to it where the screen has no room below: the screen does not grow
             // with the window's scale (at 150 % the menu ends at the point, 670 where it starts at 668 at 100 % times 1.5).
             bool up=area.Name=="Menu"&&Near(at.Rect.Y+at.Rect.Height,area.Rect.Y*s)&&!Near(at.Rect.Y,area.Rect.Y*s);
             bool placed=Near(at.Rect.X,area.Rect.X*s)&&Far(at.Rect.X+at.Rect.Width,(area.Rect.X+area.Rect.Width)*s,at.Rect.Width)&&(up
                 ?Math.Abs(at.Rect.Height-area.Rect.Height*s)<=4+0.015*at.Rect.Height
-                :Near(at.Rect.Y,area.Rect.Y*s)&&Far(at.Rect.Y+at.Rect.Height,(area.Rect.Y+area.Rect.Height)*s,at.Rect.Height));
+                :(row?Far(at.Rect.Y,area.Rect.Y*s,at.Rect.Y):Near(at.Rect.Y,area.Rect.Y*s))
+                    &&Far(at.Rect.Y+at.Rect.Height,(area.Rect.Y+area.Rect.Height)*s,row?at.Rect.Y+at.Rect.Height:at.Rect.Height));
             if(!placed)problems.Add($"{area.Name} at {at.Rect}, at 100 % times {s}: ({area.Rect.X*s:0},{area.Rect.Y*s:0}) {area.Rect.Width*s:0}x{area.Rect.Height*s:0}");
             else if(up)upward.Add(area.Name);
         }
@@ -154,6 +158,40 @@ internal static class PublishedLook
         Assert.True(picture.ZeroSized.Count==0,$"{name}: laid out with no size: {string.Join("; ",picture.ZeroSized)}");
         Assert.NotEmpty(picture.Areas);
         foreach(var area in picture.Areas)Assert.True(area.Rect.Width>0&&area.Rect.Height>0,$"{name}: {area.Name} has no size.");
+        // The sketch editor's panel shows its "Delete selected" whole and as wide as the panel, as the WPF editor does (2026-12-08: the button
+        // kept to the left as Fluent's do, and Fluent's 32-high inputs put it half below the panel's scroll area).
+        if(picture.Kind=="editor")
+        {
+            var panel=picture.Areas.Single(a=>a.Name=="ConstraintPanel").Rect;var delete=picture.Areas.Single(a=>a.Name=="DeleteSelected").Rect;
+            Assert.True(delete.Y>=panel.Y&&delete.Y+delete.Height<=panel.Y+panel.Height,$"{name}: Delete selected at {delete}, the panel's part in view {panel}.");
+            Assert.True(delete.Width>=panel.Width*0.9,$"{name}: Delete selected is {delete.Width} wide in a panel {panel.Width} wide.");
+        }
+        // A filled button's shadow below and above it as WPF draws its raised button's (Parity.ParityRenderingTests.WpfShadow, measured on
+        // white, here on the light theme's ground), within 12; a disabled one's fill WPF's (#ADB4DA on its #F1F1F1) and no darker edge
+        // round it (2026-12-08: there was no shadow at all, Fluent's button clipping it; Skia on the GPU draws it half a pixel smaller than
+        // the tests' Skia on the CPU; a disabled button's edge was darker than its fill. Its edge pixel is lighter now, where WPF's is
+        // even: docs/AVALONIA_PORT.md).
+        if(picture.Kind=="drawing"&&picture.Scale==1&&picture.Theme=="light")
+        {
+            var b=picture.Areas.Single(a=>a.Name=="FilledButton").Rect;
+            int x=b.X+b.Width/2,ground=(int)(png[x,b.Y+b.Height+7]&0xFF);
+            int Dark(int y)=>ground-(int)(png[x,y]&0xFF);
+            int[] below=[..Enumerable.Range(b.Y+b.Height,4).Select(Dark)],above=[..Enumerable.Range(b.Y-4,4).Reverse().Select(Dark)];
+            var (_,wpfBelow,wpfAbove,_)=Parity.ParityRenderingTests.WpfShadow[0];
+            string Of(IEnumerable<double> values)=>string.Join(' ',values.Select(v=>Math.Round(v)));
+            bool LikeWpf(int[] wpf,int[] here)=>wpf.Zip(here).All(p=>Math.Abs(p.First*ground/255.0-p.Second)<=12);
+            Assert.True(LikeWpf(wpfBelow,below)&&LikeWpf(wpfAbove,above),
+                $"{name}: the filled button at {b} has a shadow {Of(below.Select(v=>(double)v))} below and {Of(above.Select(v=>(double)v))} above darker than the ground; "+
+                $"WPF's {Of(wpfBelow.Select(v=>v*ground/255.0))} and {Of(wpfAbove.Select(v=>v*ground/255.0))}.");
+            if(picture.Areas.SingleOrDefault(a=>a.Name=="DisabledFilledButton") is {} off)
+            {
+                int ox=off.Rect.X+off.Rect.Width/2;
+                uint top=png[ox,off.Rect.Y],fill=png[ox,off.Rect.Y+3],bottom=png[ox,off.Rect.Y+off.Rect.Height-1];
+                static bool NotDarker(uint edge,uint fill)=>new[]{16,8,0}.All(shift=>(int)(edge>>shift&0xFF)>=(int)(fill>>shift&0xFF)-4);
+                Assert.True(Near(fill,0xADB4DA,6)&&NotDarker(top,fill)&&NotDarker(bottom,fill),
+                    $"{name}: the disabled button's edge #{top&0xFFFFFF:X6} and #{bottom&0xFFFFFF:X6}, its fill #{fill&0xFFFFFF:X6}; WPF's fill #ADB4DA.");
+            }
+        }
 
         // The texts are drawn: each stands out from the colour around it.
         int texts=0,inked=0;var backgrounds=new List<double>();string view="";

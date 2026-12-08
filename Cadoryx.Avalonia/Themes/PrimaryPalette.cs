@@ -62,6 +62,20 @@ public static class PrimaryPalette
     /// <summary>Black or white on <paramref name="colour"/>, whichever stands out more.</summary>
     public static Color On(Color colour)=>Contrast(colour,Colors.Black)>=Contrast(colour,Colors.White)?Colors.Black:Colors.White;
 
+    /// <summary>
+    /// How strong Material Design's ripple is (its Ripple's MousePressed state: the feedback at 26 %, spreading from the point pressed over
+    /// the button in 1.2 s); here the whole button takes it at once.
+    /// </summary>
+    public const double RippleOpacity=0.26;
+    /// <summary>A flat or outlined button pressed: its 16 % shade on the pointer under the ripple of its text colour, 1 − 0.84 × 0.74.</summary>
+    public const double PressedOpacity=0.38;
+    /// <summary>A filled button pressed: the raised button's white ripple (RippleAssist.Feedback #FFFFFF) at 26 % over the primary.</summary>
+    public static Color Pressed(Color primary)
+    {
+        byte Mix(byte c)=>(byte)Math.Round(c+(255-c)*RippleOpacity,MidpointRounding.AwayFromZero);
+        return Color.FromArgb(primary.A,Mix(primary.R),Mix(primary.G),Mix(primary.B));
+    }
+
     /// <summary>The contrast ratio of two colours (WCAG: (L1+0.05)/(L2+0.05) of their relative luminances).</summary>
     public static double Contrast(Color a,Color b)
     {

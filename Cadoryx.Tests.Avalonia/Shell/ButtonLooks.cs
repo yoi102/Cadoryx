@@ -106,6 +106,10 @@ public static class ButtonLooks
                 // Still the primary while it cannot run, the whole button at 38 %.
                 Assert.True(palette.Primary==ColourOf(presenter.Background),who+": "+presenter.Background);
                 Assert.True(palette.OnPrimary==ColourOf(presenter.Foreground),who+": "+presenter.Foreground);
+                // On Material Design's raised shadow (darkened on the pointer or the keyboard focus; the style's value, which a transition
+                // reaches in 180 ms).
+                var shadow=presenter.GetBaseValue(ContentPresenter.BoxShadowProperty).Value;
+                Assert.True(shadow==Cadoryx.Ava.Themes.ButtonShadows.Raised||shadow==Cadoryx.Ava.Themes.ButtonShadows.Darkened,who+": shadow "+shadow);
                 break;
             case ButtonLook.Outlined:
                 Assert.True(ColourOf(presenter.Background).A==0||button.IsPointerOver,who+": "+presenter.Background);

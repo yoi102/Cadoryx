@@ -10,9 +10,16 @@
              x:Class="Cadoryx.Ava.Views.Settings.ShortcutsSettingsView"
              x:DataType="vm:ShortcutsApplicationSettingsViewModel">
     <UserControl.Styles>
+        <!-- Material Design's tool button (the WPF view's MaterialDesignToolButton): no ground nor edge, corners of 2, its icon in the
+             middle of the room it fills (2026-12-08: before, Fluent's corners of 3 and left in its room). -->
         <Style Selector="Button.Tool">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
     </UserControl.Styles>
     <StackPanel>

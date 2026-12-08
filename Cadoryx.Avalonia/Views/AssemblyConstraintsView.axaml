@@ -13,7 +13,7 @@
         <!-- 2026-12-02: the many actions of this section are outlined (the class PanelSecondary, Themes/Panels.axaml, as the WPF view makes
              PanelSecondaryButton the style of its buttons) and as wide as their text, side by side where they fit; a long label still wraps
              instead of being cut. Before 2026-12-08 this was a style for every Button, also those inside other controls' templates. -->
-        <Style Selector="Button.PanelSecondary, Button.accent">
+        <Style Selector="Button.PanelSecondary">
             <Setter Property="Height" Value="NaN" />
             <Setter Property="MinHeight" Value="30" />
             <Setter Property="Padding" Value="10,0" />
@@ -25,12 +25,12 @@
                 </DataTemplate>
             </Setter>
         </Style>
-        <!-- The filled button of the section: the mate. -->
+        <!-- The filled button of the section: the mate, Material Design's raised button 30 high with 12,0 inside, its label on one line
+             (2026-12-08: before, it also had the outlined buttons' least height and wrapping label, which the WPF one has not). -->
         <Style Selector="Button.accent">
-            <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="0,3,6,3" />
         </Style>
         <Style Selector="NumericUpDown">
             <Setter Property="Minimum" Value="-1000000" />
