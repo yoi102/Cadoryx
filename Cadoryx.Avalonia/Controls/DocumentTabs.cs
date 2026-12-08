@@ -90,7 +90,7 @@ public sealed class DocumentTabs : UserControl
     }
     private Control Tab(CadDocumentViewModel document)
     {
-        var title=new TextBlock{Text=document.Title,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=220,VerticalAlignment=VerticalAlignment.Center};
+        var title=new TextBlock{Text=document.Title,FontSize=12,TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=220,VerticalAlignment=VerticalAlignment.Center};
         var close=new Button{Padding=new(2),Margin=new(6,0,0,0),Background=Brushes.Transparent,BorderThickness=new(0),VerticalAlignment=VerticalAlignment.Center,
             Content=new MaterialIcon{Kind=MaterialIconKind.Close,Width=12,Height=12}};
         ToolTip.SetTip(close,Localization.Localizer.Get("Close"));
@@ -100,7 +100,9 @@ public sealed class DocumentTabs : UserControl
         var content=new StackPanel{Orientation=Orientation.Horizontal,Spacing=0};
         content.Children.Add(new MaterialIcon{Kind=MaterialIconKind.CubeOutline,Width=14,Height=14,Margin=new(0,0,5,0),VerticalAlignment=VerticalAlignment.Center});
         content.Children.Add(title);content.Children.Add(close);
-        var tab=new ToggleButton{Content=content,Padding=new(10,4),Margin=new(0,0,1,0),CornerRadius=new(4,4,0,0),BorderThickness=new(0)};
+        // A tab as the WPF docking theme draws a document's (Themes/Panels.axaml, DocumentTab): a small framed box on the documents' card,
+        // grey while it is the document shown; before 2026-12-08 Fluent's toggle, filled with the accent.
+        var tab=new ToggleButton{Content=content,Padding=new(8,2),Margin=new(4,3,0,2),CornerRadius=new(3),BorderThickness=new(1),Classes={"DocumentTab"}};
         AutomationProperties.SetName(tab,document.Title);
         tab.Click+=(_,_)=>
         {

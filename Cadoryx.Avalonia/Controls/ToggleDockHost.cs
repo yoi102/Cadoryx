@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Shapes=Avalonia.Controls.Shapes;
 using Avalonia.Input;
@@ -43,6 +44,7 @@ public sealed class ToggleDockHost : UserControl
     private readonly Dictionary<DockZone,Border> frames=[];
     private readonly Dictionary<DockZone,DockPanel> headers=[];
     private readonly ContentControl documentsPresenter=new();
+    private readonly Border documentsFrame;
     private Control? leftStrip,rightStrip,leftSeparator,rightSeparator;
     private IDockLayoutService? layout;
     private List<IToolbox> toolboxes=[];
@@ -55,14 +57,16 @@ public sealed class ToggleDockHost : UserControl
         {
             bars[zone]=new StackPanel{Orientation=Orientation.Vertical,Spacing=2};
             AutomationProperties.SetAutomationId(bars[zone],"ToggleDockBar_"+zone);
-            var title=new TextBlock{FontWeight=FontWeight.SemiBold,FontSize=12,VerticalAlignment=VerticalAlignment.Center,Margin=new(8,0)};
+            // The header in the docking theme's colours of a panel's caption (Themes/Panels.axaml: DockHeader, DockTitle, DockGlyph), darker
+            // or brighter while the panel has the focus, as AvalonDock's active panel; the title in the theme's plain 12 px.
+            var title=new TextBlock{FontSize=12,VerticalAlignment=VerticalAlignment.Center,Margin=new(8,0),Classes={"DockTitle"}};
             titles[zone]=title;
-            var close=new Button{Content=new Shapes.Path{Data=StreamGeometry.Parse("M0,0 L8,8 M8,0 L0,8"),Stroke=Brushes.Gray,StrokeThickness=1.4,Width=8,Height=8},
+            var close=new Button{Content=new Shapes.Path{Data=StreamGeometry.Parse("M0,0 L8,8 M8,0 L0,8"),StrokeThickness=1.4,Width=8,Height=8,Classes={"DockGlyph"}},
                 Padding=new(6),Background=Brushes.Transparent,BorderThickness=new(0),VerticalAlignment=VerticalAlignment.Center};
             var captured=zone;
             close.Click+=(_,_)=>{if(OpenIn(captured) is {} open)open.IsOpen=false;};
             ToolTip.SetTip(close,Localizer.Get("Close"));
-            var header=new DockPanel{Height=28,Background=new SolidColorBrush(Color.FromArgb(0x18,0x80,0x80,0x80))};
+            var header=new DockPanel{Height=28,Classes={"DockHeader"}};
             AutomationProperties.SetAutomationId(header,"ToggleDockHeader_"+zone);
             DockPanel.SetDock(close,Dock.Right);header.Children.Add(close);header.Children.Add(title);
             headers[zone]=header;
@@ -75,12 +79,17 @@ public sealed class ToggleDockHost : UserControl
             panes[zone]=pane;
             var body=new DockPanel();DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);body.Children.Add(pane);
             // A card on the window's background, as the WPF docking theme draws its panels (an edge, rounded corners, a gap between two).
-            var frame=new Border{Child=body,ClipToBounds=true,IsVisible=false,BorderThickness=new(1),CornerRadius=new(4),Margin=new(1)};
-            frame.Bind(Border.BackgroundProperty,frame.GetResourceObservable("CadoryxPanelBackgroundBrush"));
-            frame.Bind(Border.BorderBrushProperty,frame.GetResourceObservable("CadoryxPanelBorderBrush"));
+            var frame=Card(body,clip:true);frame.IsVisible=false;
+            // The side button of the panel that has the focus is drawn in the docking theme's accent (AvalonDock's IsAnchorableFocused).
+            frame.PropertyChanged+=(_,e)=>{if(e.Property==IsKeyboardFocusWithinProperty)ShowFocused();};
             frames[zone]=frame;
         }
         documentsPresenter.HorizontalContentAlignment=HorizontalAlignment.Stretch;documentsPresenter.VerticalContentAlignment=VerticalAlignment.Stretch;
+        // The documents are a card as the panels are, with the same edge and gaps (the WPF docking theme's document pane; 2026-12-08: they
+        // stood on the window's background).
+        // Not clipped: the 3D view in it is a window of its own, which no clip reaches.
+        documentsFrame=Card(documentsPresenter,clip:false);
+        AutomationProperties.SetAutomationId(documentsFrame,"DocumentsCard");
         // The drop zones are drawn over the panels while a panel is dragged; the pointer goes through them to what is under it.
         host.Children.Add(root);host.Children.Add(dropLayer);
         Content=host;
@@ -91,6 +100,18 @@ public sealed class ToggleDockHost : UserControl
         AddHandler(DragDrop.DragOverEvent,OnDragOver);
         AddHandler(DragDrop.DragLeaveEvent,OnDragLeave);
         AddHandler(DragDrop.DropEvent,OnDrop);
+    }
+
+    /// <summary>
+    /// A card on the window's background, as the WPF docking theme draws its panels and its documents (an edge, rounded corners, a gap
+    /// between two), in the docking theme's colours (App.axaml); its class DockFrame gives the header in it the colours of the focus.
+    /// </summary>
+    private static Border Card(Control child,bool clip)
+    {
+        var card=new Border{Child=child,ClipToBounds=clip,BorderThickness=new(1),CornerRadius=new(4),Margin=new(1),Classes={"DockFrame"}};
+        card.Bind(Border.BackgroundProperty,card.GetResourceObservable("CadoryxPanelBackgroundBrush"));
+        card.Bind(Border.BorderBrushProperty,card.GetResourceObservable("CadoryxPanelBorderBrush"));
+        return card;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -186,8 +207,8 @@ public sealed class ToggleDockHost : UserControl
         centre.RowDefinitions.Add(new(1,GridUnitType.Star){MinHeight=80});
         centre.RowDefinitions.Add(new(GridLength.Auto));
         centre.RowDefinitions.Add(new(new GridLength(double.IsNaN(bottomHeight)?DefaultDockHeight:bottomHeight)));
-        if(documentsPresenter.Parent is Panel previous)previous.Children.Remove(documentsPresenter);
-        centre.Children.Add(documentsPresenter);
+        if(documentsFrame.Parent is Panel previous)previous.Children.Remove(documentsFrame);
+        centre.Children.Add(documentsFrame);
         var rowSplitter=new GridSplitter{ResizeDirection=GridResizeDirection.Rows,Height=4,Background=Brushes.Transparent};
         Grid.SetRow(rowSplitter,1);centre.Children.Add(rowSplitter);
         BuildBottom();Grid.SetRow(bottomRow,2);centre.Children.Add(bottomRow);
@@ -285,6 +306,7 @@ public sealed class ToggleDockHost : UserControl
             if(open is not null)AutomationProperties.SetAutomationId(frames[zone],(open as ViewModels.Toolboxes.CadToolboxViewModelBase)?.ContentId??open.Id);
             foreach(var button in bars[zone].Children.OfType<ToggleButton>())button.IsChecked=button.Tag is IToolbox t&&t.IsOpen&&!hidden.Contains(t);
         }
+        ShowFocused();
         bool leftOpen=frames[DockZone.LeftTop].IsVisible||frames[DockZone.LeftBottom].IsVisible;
         bool rightOpen=frames[DockZone.RightTop].IsVisible||frames[DockZone.RightBottom].IsVisible;
         bool bottomOpen=frames[DockZone.BottomLeft].IsVisible||frames[DockZone.BottomRight].IsVisible;
@@ -302,6 +324,15 @@ public sealed class ToggleDockHost : UserControl
         bottomRow.ColumnDefinitions[0].Width=frames[DockZone.BottomLeft].IsVisible?new GridLength(bothBottom?bottomSplit:1,GridUnitType.Star):new GridLength(0);
         bottomRow.ColumnDefinitions[2].Width=frames[DockZone.BottomRight].IsVisible?new GridLength(bothBottom?1-bottomSplit:1,GridUnitType.Star):new GridLength(0);
         bottomRow.Children.OfType<GridSplitter>().First().IsVisible=bothBottom;
+    }
+    /// <summary>Marks the side button of the open panel that has the keyboard focus (class focused).</summary>
+    private void ShowFocused()
+    {
+        foreach(var zone in AllZones)
+        {
+            var open=OpenIn(zone);bool focused=open is not null&&frames[zone].IsKeyboardFocusWithin;
+            foreach(var button in bars[zone].Children.OfType<ToggleButton>())button.Classes.Set("focused",focused&&ReferenceEquals(button.Tag,open));
+        }
     }
     private static void SetShare(Grid column,bool top,bool bottom,double split)
     {
@@ -325,10 +356,13 @@ public sealed class ToggleDockHost : UserControl
             HorizontalAlignment=HorizontalAlignment.Center,Margin=new(0,4,0,0)};
         var content=new StackPanel{HorizontalAlignment=HorizontalAlignment.Center};
         content.Children.Add(icon);content.Children.Add(labelHost);
+        // Drawn as the WPF interface's ToggleDockButton in the docking theme's colours (Themes/Panels.axaml, DockSideButton): grey, framed
+        // while its panel is open, in the accent while its panel has the focus (class focused); not Fluent's filled toggle.
         var button=new ToggleButton{Content=content,Tag=toolbox,Padding=new(3,5,3,6),Width=ButtonSize+6,HorizontalAlignment=HorizontalAlignment.Center,
             HorizontalContentAlignment=HorizontalAlignment.Center,Background=Brushes.Transparent,BorderThickness=new(0),CornerRadius=new(4),
-            IsChecked=toolbox.IsOpen&&!hidden.Contains(toolbox)};
-        icon.Bind(Shapes.Shape.StrokeProperty,button.GetObservable(TemplatedControl.ForegroundProperty));
+            IsChecked=toolbox.IsOpen&&!hidden.Contains(toolbox),Classes={"DockSideButton"}};
+        // The icon in the text colour its template gives the content, as the label takes it.
+        icon.Bind(Shapes.Shape.StrokeProperty,icon.GetObservable(TextElement.ForegroundProperty));
         ToolTip.SetTip(button,toolbox.ToolTipText??title);
         AutomationProperties.SetAutomationId(button,"ToggleDockButton_"+((toolbox as ViewModels.Toolboxes.CadToolboxViewModelBase)?.ContentId??toolbox.Id));
         AutomationProperties.SetName(button,title);

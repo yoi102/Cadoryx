@@ -19,14 +19,14 @@
                    AutomationProperties.AutomationId="ApplicationSettingsError" />
 
         <Grid Grid.Row="2" Margin="0,14,0,0">
-            <Button Name="ResetButton" Content="{l:Tr {x:Static r:LangKeys.Reset}}" Click="ResetClicked" MinWidth="88" HorizontalAlignment="Left"
+            <Button Name="ResetButton" Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Reset}}" Click="ResetClicked" MinWidth="88" HorizontalAlignment="Left"
                     AutomationProperties.AutomationId="ApplicationSettingsReset" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Name="OkButton" Content="{l:Tr {x:Static r:LangKeys.Ok}}" Click="OkClicked" IsDefault="True" Classes="accent" MinWidth="88" Margin="0,0,8,0"
                         AutomationProperties.AutomationId="ApplicationSettingsOk" />
-                <Button Name="ApplyButton" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyClicked" MinWidth="88" Margin="0,0,8,0"
+                <Button Name="ApplyButton" Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Apply}}" Click="ApplyClicked" MinWidth="88" Margin="0,0,8,0"
                         AutomationProperties.AutomationId="ApplicationSettingsApply" />
-                <Button Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Click="CancelClicked" IsCancel="True" MinWidth="88"
+                <Button Name="CancelButton" Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Click="CancelClicked" IsCancel="True" MinWidth="88"
                         AutomationProperties.AutomationId="ApplicationSettingsCancel" />
             </StackPanel>
         </Grid>

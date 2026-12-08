@@ -6,6 +6,8 @@
          not on Fluent's black or white; the main window sets the docking theme's background itself. -->
     <Style Selector=":is(Window)">
         <Setter Property="Background" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
+        <!-- Its text in MaterialDesign.Brush.Foreground, 90 % black or white, not Fluent's pure black or white (2026-12-08). -->
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     </Style>
 
     <!-- Windows, menus and tooltips take a font named for the interface's language (Themes/UiFonts.cs), so that their text is laid out
@@ -60,7 +62,105 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <!-- The main button of a window or panel is filled with the accent colour: Fluent's class "accent" (Classes="accent"). -->
+    <!-- The main button of a window or panel is filled with the accent colour: Fluent's class "accent" (Classes="accent").
+         The WPF interface's other buttons (2026-12-08, from its pictures and brushes): a plain button there is Material Design's filled one, in
+         the primary colour with white text (black on the dark theme's lighter primary), as Fluent's accent button is here (App.axaml gives
+         it those colours): its EditorButton and RowButton (BasedOn the default button), MainAction (the raised one), and the plain buttons of
+         its dialogs, which take the class Filled here. Before, they were Fluent's grey buttons. -->
+    <Style Selector="Button.EditorButton /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction /template/ ContentPresenter#PART_ContentPresenter, Button.Filled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.EditorButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPointerOver}" />
+    </Style>
+    <Style Selector="Button.EditorButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPressed}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPressed}" />
+    </Style>
+    <Style Selector="Button.EditorButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.RowButton:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.MainAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.Filled:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundDisabled}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundDisabled}" />
+    </Style>
+
+    <!-- A flat button (the WPF interface's MaterialDesignFlatButton: SecondaryAction, TreeSearchAction and the class Flat here, and the ribbon's
+         buttons, MainRibbonView.axaml): its text and icon in the primary colour, all of it at 38 % while it cannot run, as Material Design
+         dims it. Before, Fluent's black or white text. -->
+    <Style Selector="Button.SecondaryAction /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction /template/ ContentPresenter#PART_ContentPresenter, Button.Flat /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.SecondaryAction:disabled, Button.TreeSearchAction:disabled, Button.Flat:disabled">
+        <Setter Property="Opacity" Value="0.38" />
+    </Style>
+    <Style Selector="Button.SecondaryAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.TreeSearchAction:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.Flat:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- The docking theme of the WPF interface (AvalonDock's Arc, its brushes as resolved, 2026-12-08) for the main window's panels
+         (Controls/ToggleDockHost.cs) and document tabs (Controls/DocumentTabs.cs). A panel's caption: grey on the theme's light grey, black
+         on a darker grey (white in the dark theme) while the panel has the focus. -->
+    <Style Selector="DockPanel.DockHeader">
+        <Setter Property="Background" Value="{DynamicResource CadoryxPanelHeaderBrush}" />
+    </Style>
+    <Style Selector="Border.DockFrame:focus-within DockPanel.DockHeader">
+        <Setter Property="Background" Value="{DynamicResource CadoryxPanelHeaderActiveBrush}" />
+    </Style>
+    <Style Selector="TextBlock.DockTitle">
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxPanelHeaderTextBrush}" />
+    </Style>
+    <Style Selector="Border.DockFrame:focus-within TextBlock.DockTitle">
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxPanelHeaderActiveTextBrush}" />
+    </Style>
+    <Style Selector="Path.DockGlyph">
+        <Setter Property="Stroke" Value="{DynamicResource CadoryxPanelHeaderGlyphBrush}" />
+    </Style>
+    <Style Selector="Border.DockFrame:focus-within Path.DockGlyph">
+        <Setter Property="Stroke" Value="{DynamicResource CadoryxPanelHeaderActiveGlyphBrush}" />
+    </Style>
+    <!-- A side button (AvalonDock's ToggleDockButton as the WPF main window styles it): grey; framed while its panel is open; on hover a
+         lighter ground with the accent's edge on its right and the accent's text; filled with the accent while its panel has the focus.
+         Its icon and name take the text colour of its template's presenter. -->
+    <Style Selector="ToggleButton.DockSideButton /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxSideButtonForegroundBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.DockSideButton:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxSideButtonCheckedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CadoryxSideButtonCheckedBorderBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.DockSideButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxSideButtonHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CadoryxDockAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,2,0" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxDockAccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.DockSideButton.focused /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxDockAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <!-- A document's tab: the theme's grey box, framed in darker grey while it is the document shown. -->
+    <Style Selector="ToggleButton.DocumentTab /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxDocumentTabBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CadoryxDocumentTabBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxDocumentTabTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.DocumentTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxDocumentTabHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CadoryxDocumentTabHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxDocumentTabHoverTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.DocumentTab:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CadoryxDocumentTabSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CadoryxDocumentTabSelectedBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxDocumentTabSelectedTextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.DocumentTab Button /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource CadoryxPanelHeaderGlyphBrush}" />
+    </Style>
 
     <!-- A heading of a window's section. -->
     <Style Selector="TextBlock.SectionTitle">

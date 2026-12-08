@@ -17,7 +17,7 @@
     <Window.Styles>
         <!-- A tool button: framed and darker while it is the tool. -->
         <Style Selector="ToggleButton.QuickTool">
-            <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource CadoryxPrimaryBrush}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="Padding" Value="6,3" />
@@ -36,7 +36,7 @@
         </Style>
         <Style Selector="ToggleButton.QuickTool:checked">
             <Setter Property="Background" Value="#40808080" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CadoryxPrimaryBrush}" />
         </Style>
     </Window.Styles>
     <Grid Margin="12" RowDefinitions="Auto,*,Auto,Auto">
@@ -350,7 +350,7 @@
             </ScrollViewer>
         </Grid>
         <StackPanel Grid.Row="2" Margin="0,8,0,0">
-            <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Foreground="{DynamicResource CadoryxSecondaryBrush}" />
             <TextBlock Name="ConstraintStateText" Text="{Binding ConstraintStateText}" FontWeight="SemiBold" Margin="0,2,0,0" />
             <TextBlock Name="DiagnosticText" Text="{Binding DiagnosticText}" TextWrapping="Wrap" Margin="0,2,0,0"
                        IsVisible="{Binding DiagnosticText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

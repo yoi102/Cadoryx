@@ -109,6 +109,33 @@ internal sealed class ApplicationThemeService : IApplicationThemeService
         app.Resources["SystemAccentColor"]=accent;
         app.Resources["SystemAccentColorDark1"]=Shade(accent,-0.15);app.Resources["SystemAccentColorDark2"]=Shade(accent,-0.3);app.Resources["SystemAccentColorDark3"]=Shade(accent,-0.45);
         app.Resources["SystemAccentColorLight1"]=Shade(accent,0.15);app.Resources["SystemAccentColorLight2"]=Shade(accent,0.3);app.Resources["SystemAccentColorLight3"]=Shade(accent,0.45);
+        app.Resources["CadoryxSecondaryBrush"]=new SolidColorBrush(Color.FromUInt32(secondaryColor));
+        ApplyPalette(app,accent);
+    }
+    /// <summary>
+    /// The colours the WPF interface derives from its primary, for each theme (Themes/PrimaryPalette.cs): the primary as it stands on the
+    /// theme's background (the flat buttons' text, the filled buttons, the outlines: CadoryxPrimaryBrush and AccentFillColorDefaultBrush),
+    /// black or white on it, Fluent's accent buttons in them, and the darker primary of the main window's title bar.
+    /// </summary>
+    internal static void ApplyPalette(Avalonia.Application app,Color accent)
+    {
+        foreach(var variant in new[]{ThemeVariant.Light,ThemeVariant.Dark})
+        {
+            if(!app.Resources.ThemeDictionaries.TryGetValue(variant,out var provider)||provider is not Avalonia.Controls.IResourceDictionary theme)continue;
+            var ground=theme.TryGetValue("SolidBackgroundFillColorBaseBrush",out var value)&&value is ISolidColorBrush brush?brush.Color
+                :variant==ThemeVariant.Dark?Color.Parse("#323232"):Color.Parse("#F1F1F1");
+            var primary=Themes.PrimaryPalette.Adjusted(accent,ground);var on=Themes.PrimaryPalette.On(primary);
+            theme["CadoryxPrimaryBrush"]=new SolidColorBrush(primary);
+            theme["CadoryxOnPrimaryBrush"]=new SolidColorBrush(on);
+            theme["AccentFillColorDefaultBrush"]=new SolidColorBrush(primary);
+            theme["AccentButtonBackground"]=new SolidColorBrush(primary);
+            theme["AccentButtonBackgroundPointerOver"]=new SolidColorBrush(primary,0.9);
+            theme["AccentButtonBackgroundPressed"]=new SolidColorBrush(primary,0.8);
+            theme["AccentButtonForeground"]=new SolidColorBrush(on);
+            theme["AccentButtonForegroundPointerOver"]=new SolidColorBrush(on);
+            theme["AccentButtonForegroundPressed"]=new SolidColorBrush(on,0.8);
+            theme["CadoryxTitleBarBrush"]=new SolidColorBrush(Themes.PrimaryPalette.Darker(accent));
+        }
     }
     private static Color Shade(Color color,double amount)
     {
