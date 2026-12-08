@@ -178,6 +178,36 @@ public sealed class PropertiesPanelTests
     /// layer." in the status bar after each change, 2026-12-08, the self-check's pictures).
     /// </summary>
     [AvaloniaFact]
+    public async Task TheLayerListShowsTheBodysLayerWhenTheBodyIsSelectedAgain()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.AddBoxAsync("Block");
+        var view=session.View<PropertiesToolboxView>();
+        var properties=session.Main.Properties;
+        var layer=session.Body("Block").LayerId;
+        var combo=PanelSession.Named<ComboBox>(view,"LayerInput");
+        Cadoryx.Db.CadLayer? Shown()=>combo.SelectedItem as Cadoryx.Db.CadLayer;
+        var trace=new List<string>();
+        void State(string when)=>trace.Add($"{when}: vm {properties.SelectedLayer}, combo value {combo.SelectedValue}, item {Shown()?.Name}, index {combo.SelectedIndex}, items {combo.ItemCount}");
+        properties.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(properties.SelectedLayer))State("vm changed");};
+        combo.PropertyChanged+=(_,e)=>{if(e.Property==Avalonia.Controls.Primitives.SelectingItemsControl.SelectedValueProperty||e.Property==Avalonia.Controls.Primitives.SelectingItemsControl.SelectedItemProperty)State($"combo {e.Property.Name} {e.OldValue}->{e.NewValue}");};
+        for(int round=1;round<=3;round++)
+        {
+            State($"before select {round}");
+            session.Document.Selection.Replace([session.Target("Block")]);
+            await PanelSession.Until(()=>properties.ShowsSelection,"the selection's properties");
+            await PanelSession.Settle();
+            State($"selected {round}");
+            Assert.True(Shown()?.Id==layer,$"Selection {round}: the layer list shows {Shown()?.Name ?? "nothing"} (the panel's layer {properties.SelectedLayer}).\n"+string.Join("\n",trace));
+            session.Document.Selection.Replace([]);
+            await PanelSession.Until(()=>!properties.ShowsSelection,"no selection");
+            await PanelSession.Settle();
+            State($"deselected {round}");
+        }
+        Assert.Equal(layer,session.Body("Block").LayerId);
+    }
+
+    [AvaloniaFact]
     public async Task ChangingTheLanguageWithABodySelectedReportsNothing()
     {
         await using var session=await PanelSession.OpenAsync();

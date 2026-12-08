@@ -69,9 +69,15 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   - `title-bar`：Windows 对标题栏各点的命中（空白处与标题是标题栏，命令是内容，系统按钮不是标题栏）、双击最大化与还原、全屏铺满显示器；
   - `input-*`：向主窗口 3D 视图的原生窗口发鼠标和键盘消息：点选、点空处清除、右拖旋转、中拖平移、滚轮缩放、双击编辑、右键菜单、
     菜单打开时按键只关菜单、F 适配、H/Alt+H、Delete（被引用时拒绝）、G 键盘移动；
-  - `look-*`：主窗口、设置对话框、草图编辑器、工程图窗口按明暗两种主题、中英两种语言（另加浅色日文）画成 PNG，逐像素检查（不透明、
-    文字和图标画出、对话框卡片盖住底下、主题与语言对），并核对中日文字实际排版用的字体。截图和 `look.json`（文字被截的地方、字体）
-    留在测试输出的 `published-evidence` 下；
+  - `look-*`：主窗口（含 3D 视图）、3D 视图的右键菜单、文件菜单、功能区按钮的提示框、设置对话框、草图编辑器、工程图窗口，按明暗两种
+    主题、中英两种语言（另加浅色日文），以及 125 %（浅色英文）和 150 %（暗色中文）的缩放画成 PNG，逐像素检查（不透明、文字和图标画出、
+    3D 视图画出方块、对话框卡片盖住底下、主题与语言对；125 %、150 % 的每张图都是 100 % 的按比例放大：各部分误差 4 像素内，缩回 100 %
+    后按 12 像素的块比亮度，差 24 以上的块不超过 2 %），并核对中日文字实际排版用的字体。窗口和弹出窗口取合成器的快照
+    （`Compositor.CreateCompositionVisualSnapshot`，按自己的缩放，与屏幕同一条绘制路径）；不用 `RenderTargetBitmap`：Avalonia 12.2.1 里
+    它在高于 100 % 时把带阴影的 Border 里的内容（对话框卡片）再缩放一次（`ParityRenderingTests` 有对应测试）。快照画不到的部分照屏幕上的位置补上：3D 视图用它自己的截图贴在原生子窗口
+    的位置（原生子窗口必须在 Avalonia 给视图留的位置上，误差 1.5 像素内），菜单和提示框是单独的弹出窗口，各自画好后贴到它们在屏幕上的位置。
+    每种缩放下还问标题栏空白处和文件菜单的命中，右键菜单要选中点下去的方块（屏幕像素换成视图像素），属性面板要显示它的图层。截图和
+    `look.json`（文字被截的地方、字体、3D 视图的位置）留在测试输出的 `published-evidence` 下；
   - `mcp`：启动发布目录里的 `Cadoryx.Mcp.exe`（NativeAOT），经它向主窗口的 MCP 服务（自检专用管道，不碰用户自己的，HTTP 关闭）发
     initialize、tools/list、cad_status；服务未开时与停掉后都回错误，关闭输入后桥接程序正常退出。
 - 3D 视图（原生 OCCT 子窗口）在无头平台上不创建；它的行为由发布版自检覆盖。
@@ -81,8 +87,11 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 发布目录里要有的文件（`Cadoryx.Mcp.exe` 且无 `Cadoryx.Mcp.dll`、`LICENSE`、`licenses/`）由 `PublishedApplicationTests` 检查；
   `Parity/ThirdPartyNoticesTests` 核对 Avalonia 的第三方声明与它的锁文件一致。
 - 测试一次跑一个（程序集级关闭并行）：无头平台只有一个 UI 线程，`TestUserData` 改的是进程级环境变量。
-- 发布：`dotnet publish Cadoryx.Avalonia/Cadoryx.Avalonia.csproj -c Release -r win-x64 -o <G 盘目录>`。发布带运行时还原，会给被引用项目的
-  `packages.lock.json` 临时加上 win-x64 段，这些不入库（与 WPF 和 Debug 构建一致），发布后用 `git restore` 还原。
+- 发布：`dotnet publish Cadoryx.Avalonia/Cadoryx.Avalonia.csproj -c Release -r win-x64 --artifacts-path <G 盘目录>/ap -o <G 盘目录>/AvaAot`。
+  只用 `-o` 时被引用项目的 bin/obj 仍写进各项目自己的目录（C 盘），加 `--artifacts-path` 才全部落在 G 盘；`CadoryxPublishMcpBridge`
+  另起的 `Cadoryx.Mcp` 发布也带上同一个目录。编译测试同样：`dotnet build ... --artifacts-path <G 盘目录>/ap -o <G 盘目录>/TestsAva`。
+  发布带运行时还原，会给被引用项目的 `packages.lock.json` 临时加上 win-x64 段，这些不入库（与 WPF 和 Debug 构建一致），发布后用
+  `git restore` 还原。
 
 ## NativeAOT 下的共享层处理
 
@@ -136,6 +145,14 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   日文 Yu Gothic UI → Meiryo UI → Meiryo → MS UI Gothic，英文为空即照旧），拉丁字母仍是 Segoe UI；顶层窗口的字体名也随语言变，好让
   已开的窗口换语言后重新排版。Skia 排版测试和发布版截图都核对实际用到的字体。日文界面里只有简体才有的字（如“题”）仍由系统回退取字。
   字形排版仍是 HarfBuzz，与 WPF 的 DirectWrite 在像素上不同。
+- 高于 96 dpi 的缩放：自检所在的隐藏桌面只有 96 dpi 的显示器，125 %、150 % 是给窗口发 `WM_DPICHANGED`（新 dpi 和按比例放大的建议
+  位置）模拟的：Avalonia 按新缩放重新排版和画，原生 3D 子窗口随之移到新位置（自检核对误差 1.5 像素内）。系统按钮和窗口边框由 Windows
+  按显示器的 dpi 画，模拟改不了它们，所以没有核对。模拟后再把窗口调到客户区正好按比例放大：编辑器窗口的标准边框不随消息放大，客户区
+  会多出边框的一部分；主窗口自己画边框，Avalonia 按新 dpi 算它；真实的高 dpi 显示器、在不同缩放的显示器之间拖动窗口都没试过。
+- 下拉框：Avalonia 的 ComboBox 在选项清空后保留 SelectedValue，但该值的选项再加回来时不再选中它（WPF 会）。属性面板每次选择都重建图层
+  列表，选中方块、取消、再选中后图层框是空的（look 截图发现）。`Controls/ListValues.cs` 对所有下拉框补上这一步：没有选中项而值有对应
+  选项时选中它，值本身不变；`PropertiesPanelTests` 有对应测试。
+- 提示框：Avalonia 和 WPF 一样在指针处打开。自检的桌面不是输入桌面，程序移不动指针，所以截图时临时让提示框在按钮下方打开，之后还原。
 - 纹理导入只收 PNG 和 JPEG（与 WPF 相同），用 SkiaSharp 解码。
 - 新文档在共享视图模型里算“未保存”，所以关闭全部时会先问（WPF 相同）。
 

@@ -20,6 +20,7 @@ public sealed class DrawingRenderingSession:IDisposable
 {
     private readonly HeadlessUnitTestSession session=HeadlessUnitTestSession.StartNew(typeof(SkiaHeadlessApp));
     public T Run<T>(Func<T> work)=>session.Dispatch(work,CancellationToken.None).GetAwaiter().GetResult();
+    public T Run<T>(Func<Task<T>> work)=>session.Dispatch(work,CancellationToken.None).GetAwaiter().GetResult();
     public void Dispose()=>session.Dispose();
 }
 

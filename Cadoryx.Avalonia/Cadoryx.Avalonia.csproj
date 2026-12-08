@@ -144,14 +144,17 @@
   </Target>
   <!-- Cadoryx.Mcp.exe, the MCP stdio bridge external agents start (the settings show the command that registers it), stands next to the
        application as it does next to Cadoryx.wpf.exe. A project reference would compile its code into this executable and leave no
-       Cadoryx.Mcp.exe, so it is published on its own, with NativeAOT, into the same folder. The self-check's "mcp" step runs it. -->
+       Cadoryx.Mcp.exe, so it is published on its own, with NativeAOT, into the same folder. The self-check's "mcp" step runs it. A publish
+       given an artifacts folder (the artifacts-path option of dotnet publish) gives it to this one too, so that the bridge's projects are compiled
+       there and not into their own bin and obj folders. -->
   <Target Name="CadoryxPublishMcpBridge" AfterTargets="Publish" Condition="'$(PublishAot)' == 'true'">
     <PropertyGroup>
       <_CadoryxDotnet>$(DOTNET_HOST_PATH)</_CadoryxDotnet>
       <_CadoryxDotnet Condition="'$(_CadoryxDotnet)' == ''">dotnet</_CadoryxDotnet>
       <_CadoryxPublishFolder>$([System.IO.Path]::GetFullPath('$(PublishDir)').TrimEnd('\'))</_CadoryxPublishFolder>
+      <_CadoryxMcpArtifacts Condition="'$(UseArtifactsOutput)' == 'true' and '$(ArtifactsPath)' != ''"> --artifacts-path &quot;$([System.IO.Path]::GetFullPath('$(ArtifactsPath)').TrimEnd('\').TrimEnd('/'))&quot;</_CadoryxMcpArtifacts>
     </PropertyGroup>
-    <Exec Command="&quot;$(_CadoryxDotnet)&quot; publish &quot;$(MSBuildThisFileDirectory)..\Cadoryx.Mcp\Cadoryx.Mcp.csproj&quot; -c $(Configuration) -r $(RuntimeIdentifier) -p:CadoryxMcpNativeAot=true -o &quot;$(_CadoryxPublishFolder)&quot; -nologo --disable-build-servers" />
+    <Exec Command="&quot;$(_CadoryxDotnet)&quot; publish &quot;$(MSBuildThisFileDirectory)..\Cadoryx.Mcp\Cadoryx.Mcp.csproj&quot; -c $(Configuration) -r $(RuntimeIdentifier) -p:CadoryxMcpNativeAot=true -o &quot;$(_CadoryxPublishFolder)&quot;$(_CadoryxMcpArtifacts) -nologo --disable-build-servers" />
     <Error Condition="!Exists('$(_CadoryxPublishFolder)\Cadoryx.Mcp.exe') or Exists('$(_CadoryxPublishFolder)\Cadoryx.Mcp.dll')"
            Text="Cadoryx.Mcp.exe was not published with NativeAOT into $(_CadoryxPublishFolder)." />
   </Target>

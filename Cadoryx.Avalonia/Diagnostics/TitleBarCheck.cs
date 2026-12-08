@@ -107,6 +107,8 @@ internal static partial class TitleBarCheck
     };
     private static nint LParam(PixelPoint point)=>(nint)(((point.Y&0xFFFF)<<16)|(point.X&0xFFFF));
     private static int HitTest(nint window,PixelPoint point)=>(int)SendMessageW(window,WmNcHitTest,0,LParam(point));
+    /// <summary>What the window says is under a screen point (WM_NCHITTEST), by name: HTCLIENT, HTCAPTION, ... (the look steps ask it at each scale).</summary>
+    internal static string HitAt(nint window,PixelPoint point)=>Name(HitTest(window,point));
     /// <summary>What Windows sends a window whose caption is double-clicked; the window's procedure passes it to the system's, which maximizes or restores.</summary>
     private static async Task DoubleClickCaptionAsync(nint window,PixelPoint point)
     {

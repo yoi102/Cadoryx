@@ -20,7 +20,7 @@ public partial class App : Application
 
     public override void Initialize()
     {
-        AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();
+        AvaloniaXamlLoader.Load(this);Themes.NumberBoxes.Register();Controls.ListValues.Register();
         Themes.UiFonts.Apply(System.Globalization.CultureInfo.CurrentUICulture);
     }
 

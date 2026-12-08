@@ -267,6 +267,53 @@ public sealed class ParityRenderingTests(DrawingRenderingSession skia):IClassFix
         }
         finally{skia.Run(()=>{Cadoryx.Ava.Themes.UiFonts.Apply(before);return 0;});}
     }
+
+    /// <summary>
+    /// At 150 % the compositor, which draws the screen and the published self-check's pictures, draws a dialog's content where the layout
+    /// puts it. RenderTargetBitmap does not in Avalonia 12.2.1: inside a Border with a shadow (the dialog host's card) it scales the content a
+    /// second time from the window's corner (2026-12-08, the settings dialog's pictures at 125 % and 150 %), so the pictures are not taken
+    /// with it.
+    /// </summary>
+    [Fact(Explicit=true)]
+    public void TheCompositorDrawsADialogsContentWhereItIsLaidOutAt150Percent()
+    {
+        var (drawn,expected,size)=skia.Run(async ()=>
+        {
+            var red=new Avalonia.Controls.Shapes.Rectangle{Fill=Avalonia.Media.Brushes.Red,Width=40,Height=20,Margin=new(10,10,0,0),
+                HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Left,VerticalAlignment=Avalonia.Layout.VerticalAlignment.Top};
+            var host=new DialogHost{HostedContent=new Avalonia.Controls.Panel()};
+            var window=new Avalonia.Controls.Window{Width=600,Height=400,Content=host};
+            window.Show();
+            try
+            {
+                _=host.Show(new Avalonia.Controls.Panel{Width=200,Height=100,Children={red}});
+                Avalonia.Headless.HeadlessWindowExtensions.CaptureRenderedFrame(window)?.Dispose();
+                var visual=Avalonia.Rendering.Composition.ElementComposition.GetElementVisual(window)!;
+                using var shot=await visual.Compositor.CreateCompositionVisualSnapshot(visual,1.5);
+                // The snapshot's pixels are read through a picture of the same pixels (the part of an image to draw is in its pixels).
+                using var copy=new RenderTargetBitmap(shot.PixelSize);
+                using(var context=copy.CreateDrawingContext())
+                    context.DrawImage(shot,new Rect(0,0,shot.PixelSize.Width,shot.PixelSize.Height),new Rect(0,0,shot.PixelSize.Width,shot.PixelSize.Height));
+                int w=copy.PixelSize.Width,h=copy.PixelSize.Height;
+                var bgra=new byte[w*h*4];
+                var pinned=GCHandle.Alloc(bgra,GCHandleType.Pinned);
+                try{copy.CopyPixels(new PixelRect(0,0,w,h),pinned.AddrOfPinnedObject(),bgra.Length,w*4);}finally{pinned.Free();}
+                bool rgba=copy.Format is {} format&&format==PixelFormats.Rgba8888;
+                int x0=int.MaxValue,y0=int.MaxValue,x1=-1,y1=-1;
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+                {
+                    int at=(y*w+x)*4;byte r=rgba?bgra[at]:bgra[at+2],g=bgra[at+1],b=rgba?bgra[at+2]:bgra[at];
+                    if(r>200&&g<60&&b<60){x0=Math.Min(x0,x);y0=Math.Min(y0,y);x1=Math.Max(x1,x);y1=Math.Max(y1,y);}
+                }
+                var laid=red.TranslatePoint(default,window)!.Value;
+                return (new PixelRect(x0,y0,x1-x0+1,y1-y0+1),new Rect(laid.X*1.5,laid.Y*1.5,40*1.5,20*1.5),(w,h));
+            }
+            finally{host.Close();window.Close();}
+        });
+        Assert.Equal((900,600),size);
+        Assert.True(Math.Abs(drawn.X-expected.X)<=1&&Math.Abs(drawn.Y-expected.Y)<=1&&Math.Abs(drawn.Width-expected.Width)<=1&&Math.Abs(drawn.Height-expected.Height)<=1,
+            $"The dialog's red rectangle is drawn at {drawn}, laid out at {expected} at 150 %.");
+    }
 }
 
 /// <summary>The pages of a PDF file and their sizes in points, in the order of the page tree, page objects in object streams included.</summary>
