@@ -132,7 +132,10 @@ public sealed class StatusBarTests
                 Assert.True(entity.IsChecked);
                 Click(window,face);Assert.Equal(CadSelectionLevel.Face,document.Review.SelectionLevel);Assert.False(entity.IsChecked);
                 Click(window,edge);Assert.Equal(CadSelectionLevel.Edge,document.Review.SelectionLevel);Assert.False(face.IsChecked);
-                document.Review.SelectionLevel=CadSelectionLevel.Entity;Settle(window);Assert.True(entity.IsChecked);Assert.False(edge.IsChecked);
+                // G4 (2026-12-09): vertices too.
+                var vertex=ById<RadioButton>(bar,"StatusSelectionVertex");Assert.Equal(Localizer.Get("SelectionVertex"),ToolTip.GetTip(vertex));
+                Click(window,vertex);Assert.Equal(CadSelectionLevel.Vertex,document.Review.SelectionLevel);Assert.False(edge.IsChecked);
+                document.Review.SelectionLevel=CadSelectionLevel.Entity;Settle(window);Assert.True(entity.IsChecked);Assert.False(vertex.IsChecked);
                 // While a box is drawn the face and edge levels are not offered (they would clear the selection).
                 document.StartTool("Box");Settle(window);Assert.False(bar.SelectionLevelInputs.IsEffectivelyEnabled);
                 document.CancelModeling();Settle(window);Assert.True(bar.SelectionLevelInputs.IsEffectivelyEnabled);

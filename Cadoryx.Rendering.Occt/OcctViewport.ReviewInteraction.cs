@@ -36,7 +36,8 @@ public sealed partial class OcctViewport
         datum==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:
         selectionKind is {} kind?kind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE:
         reviewMeasurementInteraction?pointMeasurementMode==ViewportMeasurementMode.Body?null:global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:reviewSelectionLevel switch
-        {CadSelectionLevel.Face=>global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,CadSelectionLevel.Edge=>global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,_=>null};
+        {CadSelectionLevel.Face=>global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,CadSelectionLevel.Edge=>global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,
+         CadSelectionLevel.Vertex=>global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX,_=>null};
     // Measuring an edge or a face (2026-12-04) picks either: both kinds are selectable at once, unless a tool's own pick is on.
     private bool MeasuresGeometry=>reviewMeasurementInteraction&&pointMeasurementMode==ViewportMeasurementMode.Geometry&&
         assemblyDatumSelection is null&&selectionKind is null;
@@ -49,7 +50,7 @@ public sealed partial class OcctViewport
     }
     private void ApplySelectionKinds()
     {
-        viewer.SetPixelTolerance(MeasuresGeometry?6:EffectiveSelectionKind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE?8:2);
+        viewer.SetPixelTolerance(MeasuresGeometry?6:EffectiveSelectionKind switch{global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>8,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>10,_=>2});
         foreach(var entry in entries.Values)ApplySelectionKind(entry.Presentation);
     }
     public void SetReviewInteraction(bool section,bool measurement)

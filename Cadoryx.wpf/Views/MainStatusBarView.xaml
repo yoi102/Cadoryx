@@ -161,19 +161,23 @@
                     </ToggleButton>
                 </StackPanel>
                 <Rectangle Style="{StaticResource StatusDivider}" />
-                <!-- Selection filter: whole bodies, faces or edges (also in the viewport menu). -->
+                <!-- Selection filter: whole bodies, faces, edges or vertices (G4, 2026-12-09). -->
                 <StackPanel x:Name="SelectionLevelInputs" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding ActiveDocument.CanChangeSelectionLevel, FallbackValue=False}">
-                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEntity}}"
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEntity}}" AutomationProperties.AutomationId="StatusSelectionEntity"
                                  IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Entity}">
                         <md:PackIcon Kind="CubeOutline" Width="16" Height="16" />
                     </RadioButton>
-                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionFace}}"
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionFace}}" AutomationProperties.AutomationId="StatusSelectionFace"
                                  IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Face}">
                         <md:PackIcon Kind="SquareRoundedOutline" Width="16" Height="16" />
                     </RadioButton>
-                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEdge}}"
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionEdge}}" AutomationProperties.AutomationId="StatusSelectionEdge"
                                  IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Edge}">
                         <md:PackIcon Kind="VectorLine" Width="16" Height="16" />
+                    </RadioButton>
+                    <RadioButton GroupName="SelectionLevel" Style="{StaticResource StatusToggle}" ToolTip="{I18N {x:Static r:LangKeys.SelectionVertex}}" AutomationProperties.AutomationId="StatusSelectionVertex"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Vertex}">
+                        <md:PackIcon Kind="VectorPoint" Width="16" Height="16" />
                     </RadioButton>
                 </StackPanel>
                 <Rectangle Style="{StaticResource StatusDivider}" />

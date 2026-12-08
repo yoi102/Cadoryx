@@ -75,6 +75,10 @@
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.New}}" Command="{Binding NewCommand}" InputGesture="Ctrl+N">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="FilePlusOutline" /></MenuItem.Icon>
                             </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.NewFromTemplate}}" Command="{Binding NewFromTemplateCommand}"
+                                      ToolTip.Tip="{l:Tr {x:Static r:LangKeys.NewFromTemplateHint}}" AutomationProperties.AutomationId="FileNewFromTemplate">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="FileDocumentMultipleOutline" /></MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.OpenImport}}" Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="FolderOpenOutline" /></MenuItem.Icon>
                             </MenuItem>

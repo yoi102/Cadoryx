@@ -18,6 +18,7 @@ public sealed class CadFileDialogs(DialogService dialogs) : ICadFileDialogs
     private static IStorageProvider Storage=>(MainWindows.Owner as TopLevel??throw new InvalidOperationException("There is no window to show a file dialog in.")).StorageProvider;
 
     public string? OpenDocument()=>Open(Strings.OpenCadDocumentTitle,Strings.CadoryxDocumentsFilter);
+    public string? OpenTemplate()=>Open(Strings.NewFromTemplateTitle,Strings.CadoryxDocumentFilter);
     public string? ChooseFolder(string title,string? initial=null)=>Wait(async ()=>
     {
         var start=initial is {Length:>0}&&Directory.Exists(initial)?await Storage.TryGetFolderFromPathAsync(initial):null;

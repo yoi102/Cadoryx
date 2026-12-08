@@ -378,7 +378,7 @@ public partial class ViewportPane
     private void OnGeometrySelection(object? sender,(CadSelectionLevel Level,int Count) selected)
     {
         if(main is null)return;
-        string key=selected.Level==CadSelectionLevel.Edge?"SelectionEdge":"SelectionFace";
+        string key=selected.Level switch{CadSelectionLevel.Edge=>"SelectionEdge",CadSelectionLevel.Vertex=>"SelectionVertex",_=>"SelectionFace"};
         main.StatusText=string.Format(Strings.GeometrySelectionCount,selected.Count,Strings.ResourceManager.GetString(key,Strings.Culture));
         // P9 (2026-12-09): the faces or edges themselves, for a fillet, chamfer, shell or draft started after them or open now.
         if(document is {} vm&&host?.Viewport is {} viewport)Guard(()=>vm.ReceivePreselection(viewport.ReadSelectedSubshapes()

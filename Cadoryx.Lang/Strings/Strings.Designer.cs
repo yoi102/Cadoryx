@@ -5983,5 +5983,18 @@ namespace Cadoryx.Lang.Strings {
         public static string DeleteFeatureWithDependentsFormat => ResourceManager.GetString("DeleteFeatureWithDependentsFormat", resourceCulture)!;
         public static string DeleteAll => ResourceManager.GetString("DeleteAll", resourceCulture)!;
         public static string ModelTreeProblemTip => ResourceManager.GetString("ModelTreeProblemTip", resourceCulture)!;
+        public static string SelectionVertex => ResourceManager.GetString("SelectionVertex", resourceCulture)!;
+        public static string CommandNotAvailableNow => ResourceManager.GetString("CommandNotAvailableNow", resourceCulture)!;
+        public static string CommandNotAvailableNowFormat => ResourceManager.GetString("CommandNotAvailableNowFormat", resourceCulture)!;
+        public static string NewFromTemplate => ResourceManager.GetString("NewFromTemplate", resourceCulture)!;
+        public static string NewFromTemplateHint => ResourceManager.GetString("NewFromTemplateHint", resourceCulture)!;
+        public static string NewFromTemplateTitle => ResourceManager.GetString("NewFromTemplateTitle", resourceCulture)!;
+        public static string NewFromTemplateDoneFormat => ResourceManager.GetString("NewFromTemplateDoneFormat", resourceCulture)!;
+        public static string NewDocumentUnit => ResourceManager.GetString("NewDocumentUnit", resourceCulture)!;
+        public static string NewDocumentDecimalPlaces => ResourceManager.GetString("NewDocumentDecimalPlaces", resourceCulture)!;
+        public static string AutoSaveMinutes => ResourceManager.GetString("AutoSaveMinutes", resourceCulture)!;
+        public static string AutoSaveHint => ResourceManager.GetString("AutoSaveHint", resourceCulture)!;
+        public static string AutoSavedFormat => ResourceManager.GetString("AutoSavedFormat", resourceCulture)!;
+        public static string AutoSaveFailedFormat => ResourceManager.GetString("AutoSaveFailedFormat", resourceCulture)!;
     }
 }

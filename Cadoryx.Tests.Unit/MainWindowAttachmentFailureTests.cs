@@ -252,6 +252,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal Func<string,string?> ViewPdfPath=_=>null;
         internal Func<string,string?> MarkupSavePath=_=>null;
         internal Func<string?> MarkupOpenPath=()=>null;
+        internal Func<string?> TemplatePath=()=>null;
         internal CadoryxApplicationSettings? SettingsOffered;
         internal Action<CadoryxApplicationSettings>? SettingsApply;
         /// <summary>The page the settings window was asked to open on.</summary>
@@ -259,6 +260,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         /// <summary>How often the application's settings were written.</summary>
         internal int SettingsSaves;
         internal string PathFor(string name)=>files.PathFor(name);
+        internal Task SaveAsync(DocumentSnapshot snapshot,string path)=>storage.SaveAsync(snapshot,Assets,path);
         private object? activeDockable;
         private readonly TestFiles files = new();
         private readonly CadDocumentStorage storage = new();
@@ -328,6 +330,7 @@ public sealed partial class MainWindowAttachmentFailureTests
                 if(method.Name=="SaveViewPdf")return ViewPdfPath((string)args![0]!);
                 if(method.Name=="SaveMarkup")return MarkupSavePath((string)args![0]!);
                 if(method.Name=="OpenMarkup")return MarkupOpenPath();
+                if(method.Name=="OpenTemplate")return TemplatePath();
                 throw new InvalidOperationException("Unexpected file dialog: "+method.Name);
             });
             var importer = Proxy<IExchangeImportService>((method, args) =>

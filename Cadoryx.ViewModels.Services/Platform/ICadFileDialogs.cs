@@ -5,6 +5,8 @@ public sealed record CadExportRequest(string Path,double LinearDeflectionMm,doub
 public interface ICadFileDialogs
 {
     string? OpenDocument();
+    /// <summary>A saved Cadoryx document to start a new document from (G6), or null when cancelled.</summary>
+    string? OpenTemplate()=>null;
     string? SaveDocument(string name);
     /// <summary>Asks where to export. <paramref name="anyHidden"/>: the document has hidden bodies or layers, which an exact format (STEP, IGES) then asks whether to leave out.</summary>
     Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden=false);

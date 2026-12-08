@@ -5887,4 +5887,17 @@
   <data name="DeleteFeatureWithDependentsFormat" xml:space="preserve"><value>"{0}" is used by {1}. Delete these features too?</value></data>
   <data name="DeleteAll" xml:space="preserve"><value>Delete all</value></data>
   <data name="ModelTreeProblemTip" xml:space="preserve"><value>Could not be rebuilt</value></data>
+  <data name="SelectionVertex" xml:space="preserve"><value>Vertex</value></data>
+  <data name="CommandNotAvailableNow" xml:space="preserve"><value>not available now</value></data>
+  <data name="CommandNotAvailableNowFormat" xml:space="preserve"><value>"{0}" cannot run now: it needs an open document, a selection or another state first.</value></data>
+  <data name="NewFromTemplate" xml:space="preserve"><value>New from template…</value></data>
+  <data name="NewFromTemplateHint" xml:space="preserve"><value>Starts a new document as a copy of a saved document: its units, parameters, parts and features. The saved file is not changed.</value></data>
+  <data name="NewFromTemplateTitle" xml:space="preserve"><value>Choose a template document</value></data>
+  <data name="NewFromTemplateDoneFormat" xml:space="preserve"><value>New document made from {0}.</value></data>
+  <data name="NewDocumentUnit" xml:space="preserve"><value>Unit of new documents</value></data>
+  <data name="NewDocumentDecimalPlaces" xml:space="preserve"><value>Decimal places of new documents</value></data>
+  <data name="AutoSaveMinutes" xml:space="preserve"><value>Save automatically every (minutes, 0 = off)</value></data>
+  <data name="AutoSaveHint" xml:space="preserve"><value>Documents that have a file and unsaved changes are saved to that file. A document that was never saved is kept by recovery only.</value></data>
+  <data name="AutoSavedFormat" xml:space="preserve"><value>Saved {0} document(s) automatically at {1:HH:mm}.</value></data>
+  <data name="AutoSaveFailedFormat" xml:space="preserve"><value>Could not save {0} automatically: {1}</value></data>
 </root>

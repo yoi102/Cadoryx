@@ -41,12 +41,22 @@ public sealed partial class EditorWindowTests
                 $"\"{text.Text}\" reaches {Bounds(text,action).Right:0}, {Bounds(text,action).Bottom:0} in a button of {action.ActualWidth:0}×{action.ActualHeight:0}."));
         Assert.Empty(main.InputHints);
 
+        // G6 (2026-12-09): the unit New gives a document is chosen beside it, and a saved document can be the start of a new one.
+        var unit=Tree(page).OfType<ComboBox>().Single(c=>Id(c)=="StartPageNewUnit");
+        Assert.True(unit.IsVisible&&unit.ActualWidth>40);Assert.Equal("mm",((Cadoryx.ViewModels.Settings.DocumentUnitOption)unit.SelectedItem).Label);
+        unit.SelectedItem=main.NewDocumentUnitOptions.Single(o=>o.Unit==Cadoryx.Db.LengthUnit.Inch);
+        Assert.Equal((int)Cadoryx.Db.LengthUnit.Inch,main.ApplicationSettings.General.NewDocumentUnit);
+        var fromTemplate=Tree(page).OfType<Button>().Single(b=>Id(b)=="StartPageNewFromTemplate");
+        Assert.Same(main.NewFromTemplateCommand,fromTemplate.Command);Assert.True(fromTemplate.IsVisible&&fromTemplate.IsEnabled);
+        Assert.Contains(Strings.NewFromTemplate,Texts());
+
         // "New document" opens one: the page goes and the 3D view comes.
         var create=Tree(page).OfType<Button>().Single(b=>Id(b)=="StartPageNew");var open=Tree(page).OfType<Button>().Single(b=>Id(b)=="StartPageOpen");
         Assert.Same(main.NewCommand,create.Command);Assert.Same(main.OpenFileCommand,open.Command);Assert.True(create.IsEnabled&&open.IsEnabled);
         create.Command.Execute(create.CommandParameter);
         await Until(()=>main.ActiveDocument is not null,()=>"New document did not open one.");var host=await Ready(window);await HiddenDesktop.Settle(200);
         Assert.False(page.IsVisible);Assert.True(host.IsVisible);Assert.Single(main.Documents);
+        Assert.Equal(Cadoryx.Db.LengthUnit.Inch,main.ActiveDocument!.Session.Snapshot.Settings.DisplayUnit);
 
         // Saved, it is a recent file. With every document closed the page is back and lists it by name and folder.
         var storage=(Cadoryx.Kernel.Abstractions.IDocumentStorage)provider.GetService(typeof(Cadoryx.Kernel.Abstractions.IDocumentStorage))!;

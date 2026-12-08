@@ -137,7 +137,7 @@
                     </ToggleButton>
                 </StackPanel>
                 <Rectangle Classes="StatusDivider" />
-                <!-- Selection filter: whole bodies, faces or edges (also in the viewport menu). -->
+                <!-- Selection filter: whole bodies, faces, edges or vertices (G4, 2026-12-09). -->
                 <StackPanel Name="SelectionLevelInputs" Orientation="Horizontal" VerticalAlignment="Center"
                             IsEnabled="{Binding ActiveDocument.CanChangeSelectionLevel, FallbackValue={x:False}}">
                     <RadioButton GroupName="SelectionLevel" Theme="{StaticResource StatusToggle}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SelectionEntity}}"
@@ -154,6 +154,11 @@
                                  AutomationProperties.AutomationId="StatusSelectionEdge"
                                  IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Mode=TwoWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Edge}">
                         <mi:MaterialIcon Kind="VectorLine" Width="16" Height="16" />
+                    </RadioButton>
+                    <RadioButton GroupName="SelectionLevel" Theme="{StaticResource StatusToggle}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SelectionVertex}}"
+                                 AutomationProperties.AutomationId="StatusSelectionVertex"
+                                 IsChecked="{Binding ActiveDocument.Review.SelectionLevel, Mode=TwoWay, Converter={x:Static cv:EnumToBooleanConverter.Instance}, ConverterParameter=Vertex}">
+                        <mi:MaterialIcon Kind="VectorPoint" Width="16" Height="16" />
                     </RadioButton>
                 </StackPanel>
                 <Rectangle Classes="StatusDivider" />

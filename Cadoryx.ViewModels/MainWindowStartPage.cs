@@ -36,6 +36,6 @@ public partial class MainWindowViewModel
     // The settings or the language changed: what the start page shows of them is read anew.
     private void RaiseStartPage()
     {
-        OnPropertyChanged(nameof(ShowStartPage));OnPropertyChanged(nameof(StartNavigationHints));OnPropertyChanged(nameof(StartNavigationTitle));
+        OnPropertyChanged(nameof(ShowStartPage));OnPropertyChanged(nameof(NewDocumentUnit));OnPropertyChanged(nameof(StartNavigationHints));OnPropertyChanged(nameof(StartNavigationTitle));
     }
 }

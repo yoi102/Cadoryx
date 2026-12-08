@@ -236,7 +236,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand(CanExecute=nameof(CanStartOperation))]
     private async Task NewAsync()=>await RunAsync(async()=>
-        await AttachOwnedAsync(workspace.Create(string.Format(Strings.UntitledDocumentFormat,Documents.Count+1))));
+        await AttachOwnedAsync(workspace.Create(NextUntitledName(),NewDocumentSettings())));
 
     [RelayCommand(CanExecute=nameof(CanOpenFile))]
     private async Task OpenFileAsync()

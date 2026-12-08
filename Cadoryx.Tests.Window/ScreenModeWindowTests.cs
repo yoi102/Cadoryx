@@ -185,5 +185,30 @@ public sealed partial class EditorWindowTests
         var button=Logical(Tree(window).OfType<MainRibbonView>().Single()).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="SearchCommandsButton");
         button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await HiddenDesktop.Settle(200);
         Assert.True(opened);Assert.True(closedByKey);Assert.Null(CommandPalette.Open);
+
+        // G5 (2026-12-09): every command is listed, those that cannot run now after the others; Enter on one of them says so and the search
+        // stays open (before, they were left out).
+        PaletteCommand[] every=[];bool keptOpen=false;string? hint=null;PaletteCommand? unavailable=null;
+        var pendingThird=window.Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>
+        {
+            var search=CommandPalette.Open;if(search is null)return;
+            var query=Tree(search).OfType<TextBox>().Single();var list=Tree(search).OfType<ListBox>().Single();
+            query.Text="";every=[..list.Items.OfType<PaletteCommand>()];
+            unavailable=every.FirstOrDefault(c=>!c.IsAvailable);
+            if(unavailable is not null)
+            {
+                list.SelectedItem=unavailable;
+                query.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,PresentationSource.FromVisual(query)!,0,System.Windows.Input.Key.Enter)
+                    {RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent});
+                keptOpen=CommandPalette.Open is not null;
+                hint=Tree(search).OfType<TextBlock>().Single(t=>System.Windows.Automation.AutomationProperties.GetAutomationId(t)=="CommandPaletteHint").Text;
+            }
+            if(CommandPalette.Open is {} still)still.Close();
+        });
+        button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));await HiddenDesktop.Settle(200);
+        Assert.Null(CommandPalette.Open);Assert.Equal(commands.Count,every.Length);
+        Assert.NotNull(unavailable);Assert.All(every.SkipWhile(c=>c.IsAvailable),c=>Assert.False(c.IsAvailable));
+        Assert.True(keptOpen);Assert.Equal(string.Format(Strings.CommandNotAvailableNowFormat,unavailable!.Name),hint);
+        Assert.Equal(Strings.CommandNotAvailableNow,unavailable.Availability);
     });
 }

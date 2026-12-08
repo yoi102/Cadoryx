@@ -163,13 +163,14 @@ public sealed class AvaloniaSessionDispatcher : ISessionDispatcher
     }
 }
 
-/// <summary>Writes recovery checkpoints of the open documents every 30 seconds (Cadoryx.wpf/Services/Application/RecoveryHost.cs).</summary>
+/// <summary>Writes recovery checkpoints of the open documents every 30 seconds and saves on the interval set (Cadoryx.wpf/Services/Application/RecoveryHost.cs).</summary>
 public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
 {
     private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(30)};
     private readonly CancellationTokenSource lifetime=new();
     private MainWindowViewModel? workspace;
     private Task tick=Task.CompletedTask;
+    private DateTime lastAutoSave=DateTime.UtcNow;
     public void Start(MainWindowViewModel workspace)
     {
         this.workspace=workspace;
@@ -179,9 +180,17 @@ public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
     private void OnTick(object? sender,EventArgs e){if(!tick.IsCompleted)return;tick=CheckpointAsync();}
     private async Task CheckpointAsync()
     {
-        try{await recovery.CheckpointAllAsync(lifetime.Token);}
+        try{await recovery.CheckpointAllAsync(lifetime.Token);await AutoSaveAsync();}
         catch(OperationCanceledException) when(lifetime.IsCancellationRequested){}
         catch(Exception ex){workspace?.ReportRecoveryFailure(ex);}
+    }
+    // G6: as Cadoryx.wpf/Services/Application/RecoveryHost.cs, documents that have a file are saved once the interval set in the settings has
+    // passed; a check that could not save now tries again on the next tick.
+    private async Task AutoSaveAsync()
+    {
+        if(workspace is null||workspace.AutoSaveMinutes<=0){lastAutoSave=DateTime.UtcNow;return;}
+        if(lifetime.IsCancellationRequested||DateTime.UtcNow-lastAutoSave<TimeSpan.FromMinutes(workspace.AutoSaveMinutes))return;
+        if(await workspace.AutoSaveAsync() is not null)lastAutoSave=DateTime.UtcNow;
     }
     public async Task StopAsync(){timer.Stop();lifetime.Cancel();await tick;await recovery.DrainAsync();}
     public void Dispose(){timer.Stop();timer.Tick-=OnTick;recovery.Failed-=OnFailure;lifetime.Cancel();}

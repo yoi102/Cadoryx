@@ -124,6 +124,11 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
 
     [ObservableProperty] public partial bool IsDarkTheme { get; set; }
     [ObservableProperty] public partial bool ShowStartPage { get; set; }
+    /// <summary>The unit and decimal places New gives a document, and how often documents with a file are saved (G6).</summary>
+    public IReadOnlyList<DocumentUnitOption> NewDocumentUnitOptions => DocumentUnitOption.All;
+    [ObservableProperty] public partial DocumentUnitOption? NewDocumentUnit { get; set; }
+    [ObservableProperty] public partial double NewDocumentDecimalPlaces { get; set; } = 3;
+    [ObservableProperty] public partial double AutoSaveMinutes { get; set; }
     [ObservableProperty] public partial uint PrimaryColor { get; set; } = 0xFF3F51B5;
     [ObservableProperty] public partial uint SecondaryColor { get; set; } = 0xFF03A9F4;
     [ObservableProperty] public partial ApplicationCultureOption? SelectedCulture { get; set; }
@@ -159,7 +164,8 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
     internal override bool TryApplyTo(CadoryxApplicationSettings settings)
     {
         if (SelectedCulture is null || SelectedNotificationAnchor is null ||
-            !double.IsFinite(McpHttpPort) || McpHttpPort != Math.Floor(McpHttpPort) || McpHttpPort is < 1024 or > 65535)
+            !double.IsFinite(McpHttpPort) || McpHttpPort != Math.Floor(McpHttpPort) || McpHttpPort is < 1024 or > 65535 ||
+            NewDocumentUnit is null || !IsWhole(NewDocumentDecimalPlaces, 0, 12) || !IsWhole(AutoSaveMinutes, 0, CadoryxGeneralSettings.MaxAutoSaveMinutes))
             return false;
 
         settings.General.IsDarkTheme = IsDarkTheme;
@@ -172,8 +178,12 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
         settings.General.EnableMcpHttp = EnableMcpHttp;
         settings.General.McpHttpPort = (int)McpHttpPort;
         settings.General.McpHttpToken = McpHttpToken;
+        settings.General.NewDocumentUnit = (int)NewDocumentUnit.Unit;
+        settings.General.NewDocumentDecimalPlaces = (int)NewDocumentDecimalPlaces;
+        settings.General.AutoSaveMinutes = (int)AutoSaveMinutes;
         return true;
     }
+    private static bool IsWhole(double value, int min, int max) => double.IsFinite(value) && value == Math.Floor(value) && value >= min && value <= max;
 
     // Resetting keeps the access token: registered clients would otherwise stop working without a word.
     internal override void ResetToDefaults() => Load(new CadoryxGeneralSettings { McpHttpToken = McpHttpToken });
@@ -188,6 +198,9 @@ public partial class GeneralApplicationSettingsViewModel : ApplicationSettingsSe
         McpHttpToken = string.IsNullOrWhiteSpace(settings.McpHttpToken) ? CadoryxGeneralSettings.NewMcpToken() : settings.McpHttpToken;
         PrimaryColor = settings.PrimaryColor;
         SecondaryColor = settings.SecondaryColor;
+        NewDocumentUnit = NewDocumentUnitOptions.FirstOrDefault(o => (int)o.Unit == settings.NewDocumentUnit) ?? NewDocumentUnitOptions[0];
+        NewDocumentDecimalPlaces = settings.NewDocumentDecimalPlaces;
+        AutoSaveMinutes = settings.AutoSaveMinutes;
         SelectedNotificationAnchor=NotificationAnchorOptions.FirstOrDefault(o=>o.Anchor==settings.NotificationAnchor)??NotificationAnchorOptions[0];
         SelectedCulture = CultureOptions.FirstOrDefault(option => option.Lcid == settings.CultureLcid)
                           ?? CultureOptions[0];

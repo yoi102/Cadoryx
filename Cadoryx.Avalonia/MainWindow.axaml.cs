@@ -218,7 +218,11 @@ public partial class MainWindow : Window
     /// Opens the search of the commands (Ctrl+Shift+P, and F3 as in Blender): those of the ribbon and of its buttons' menus, of the File menu
     /// and of the status bar, each with its keys.
     /// </summary>
-    internal void SearchCommands()=>CommandPalette.Show(this,SearchRoots,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands",Cadoryx.Lang.Strings.Strings.Culture)??"Search commands",KeysOf);
+    internal void SearchCommands()=>CommandPalette.Show(this,SearchRoots,Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands",Cadoryx.Lang.Strings.Strings.Culture)??"Search commands",KeysOf,command=>
+    {
+        // A tool or editor run from the command search is repeated by Space or Enter in the view, as one started from the ribbon (G5, 2026-12-09).
+        if(Views.Ribbon.RibbonCommands.RepeatableName(viewModel,command.Command) is not null)viewModel.RememberCommand(command.Command,command.Parameter,command.Name);
+    });
     internal IEnumerable<Control> SearchRoots=>[Ribbon,FileMenuBar,MainStatusBar];
     private IReadOnlyList<(WindowShortcut Shortcut,ShortcutKeys Keys)> bound=[];
     /// <summary>

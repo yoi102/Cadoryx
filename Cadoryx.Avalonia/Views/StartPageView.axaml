@@ -6,6 +6,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:vm="using:Cadoryx.ViewModels"
+             xmlns:vs="using:Cadoryx.ViewModels.Settings"
              x:Class="Cadoryx.Ava.Views.StartPageView"
              x:DataType="vm:MainWindowViewModel"
              Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
@@ -67,6 +68,26 @@
                     </DockPanel>
                 </Button>
             </UniformGrid>
+
+            <!-- G6 (2026-12-09): the unit New gives a document, chosen here or in the settings, and a new document made as a copy of a saved
+                 one, as SOLIDWORKS asks for a template when a document is made (Cadoryx.wpf/Views/StartPageView). -->
+            <DockPanel Margin="0,10,0,0" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="{l:Tr {x:Static r:LangKeys.NewDocumentUnit}}" Opacity="0.75" VerticalAlignment="Center" Margin="2,0,8,0" />
+                <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding NewDocumentUnitOptions}" SelectedItem="{Binding NewDocumentUnit}" Width="90"
+                          AutomationProperties.AutomationId="StartPageNewUnit" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.NewDocumentUnit}}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vs:DocumentUnitOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button DockPanel.Dock="Right" Classes="Flat" Height="32" Padding="8,0" Command="{Binding NewFromTemplateCommand}"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.NewFromTemplateHint}}"
+                        AutomationProperties.AutomationId="StartPageNewFromTemplate" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.NewFromTemplate}}">
+                    <StackPanel Orientation="Horizontal">
+                        <mi:MaterialIcon Kind="FileDocumentMultipleOutline" Width="18" Height="18" VerticalAlignment="Center" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.NewFromTemplate}}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
 
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.RecentFiles}}" Classes="StartHeading" />
             <!-- Newest first; a file that is gone is taken off the list when it is clicked, and the status bar says so. -->

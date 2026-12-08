@@ -33,6 +33,23 @@
                                 <CheckBox Content="{l:Tr {x:Static r:LangKeys.ShowStartPage}}" IsChecked="{Binding ShowStartPage}"
                                           ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ShowStartPageHint}}"
                                           Margin="0,0,0,14" AutomationProperties.AutomationId="ShowStartPage" />
+                                <!-- G6 (2026-12-09): what New gives a document, and saving on a timer (Cadoryx.wpf/Views/Settings/ApplicationSettingsView). -->
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.NewDocumentUnit}}" Opacity="0.75" />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,14">
+                                    <ComboBox ItemsSource="{Binding NewDocumentUnitOptions}" SelectedItem="{Binding NewDocumentUnit}" Width="90"
+                                              AutomationProperties.AutomationId="NewDocumentUnit" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.NewDocumentUnit}}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:DocumentUnitOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.NewDocumentDecimalPlaces}}" Opacity="0.75" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                    <NumericUpDown Value="{Binding NewDocumentDecimalPlaces, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="12"
+                                                   Increment="1" FormatString="0" Width="110" AutomationProperties.AutomationId="NewDocumentDecimalPlaces" />
+                                </StackPanel>
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AutoSaveMinutes}}" Opacity="0.75" />
+                                <NumericUpDown Value="{Binding AutoSaveMinutes, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="120"
+                                               Increment="1" FormatString="0" Width="110" HorizontalAlignment="Left" Margin="0,4,0,4" AutomationProperties.AutomationId="AutoSaveMinutes" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.AutoSaveHint}}" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Language}}" Opacity="0.75" />
                                 <ComboBox ItemsSource="{Binding CultureOptions}" SelectedItem="{Binding SelectedCulture}" Margin="0,4,0,14" Width="220"
                                           HorizontalAlignment="Left" AutomationProperties.AutomationId="LanguageCombo">

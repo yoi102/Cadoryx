@@ -276,7 +276,14 @@ public partial class MainWindow
     /// window's File menu and of the status bar, each with its keys.
     /// </summary>
     internal void SearchCommands() =>
-        Controls.CommandPalette.Show(this, SearchRoots, Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands", Cadoryx.Lang.Strings.Strings.Culture) ?? "Search commands", KeysOf);
+        Controls.CommandPalette.Show(this, SearchRoots, Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("SearchCommands", Cadoryx.Lang.Strings.Strings.Culture) ?? "Search commands", KeysOf, RememberFromPalette);
+    /// <summary>A tool or editor run from the command search is repeated by Space or Enter in the view, as one started from the ribbon (G5, 2026-12-09).</summary>
+    private void RememberFromPalette(Controls.PaletteCommand command)
+    {
+        foreach (var name in Views.MainRibbonView.RepeatableCommands)
+            if (typeof(MainWindowViewModel).GetProperty(name)?.GetValue(_viewModel) is System.Windows.Input.ICommand repeatable && ReferenceEquals(repeatable, command.Command))
+            { _viewModel.RememberCommand(command.Command, command.Parameter, command.Name); return; }
+    }
     internal IEnumerable<DependencyObject> SearchRoots => LeftWindowCommands is { } menu ? [Ribbon, menu, MainStatusBar] : [Ribbon, MainStatusBar];
 
 

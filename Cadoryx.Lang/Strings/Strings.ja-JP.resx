@@ -5867,4 +5867,17 @@
   <data name="DeleteFeatureWithDependentsFormat" xml:space="preserve"><value>「{0}」は {1} で使われています。これらのフィーチャーも削除しますか？</value></data>
   <data name="DeleteAll" xml:space="preserve"><value>すべて削除</value></data>
   <data name="ModelTreeProblemTip" xml:space="preserve"><value>再構築できませんでした</value></data>
+  <data name="SelectionVertex" xml:space="preserve"><value>頂点</value></data>
+  <data name="CommandNotAvailableNow" xml:space="preserve"><value>現在は使用不可</value></data>
+  <data name="CommandNotAvailableNowFormat" xml:space="preserve"><value>「{0}」は今は実行できません。先にドキュメントを開くか、選択するか、別の状態にしてください。</value></data>
+  <data name="NewFromTemplate" xml:space="preserve"><value>テンプレートから新規作成…</value></data>
+  <data name="NewFromTemplateHint" xml:space="preserve"><value>保存済みのドキュメントをコピーして新しいドキュメントを始めます。単位、パラメーター、部品、フィーチャーを引き継ぎます。元のファイルは変更されません。</value></data>
+  <data name="NewFromTemplateTitle" xml:space="preserve"><value>テンプレートのドキュメントを選択</value></data>
+  <data name="NewFromTemplateDoneFormat" xml:space="preserve"><value>{0} から新しいドキュメントを作成しました。</value></data>
+  <data name="NewDocumentUnit" xml:space="preserve"><value>新規ドキュメントの単位</value></data>
+  <data name="NewDocumentDecimalPlaces" xml:space="preserve"><value>新規ドキュメントの小数桁数</value></data>
+  <data name="AutoSaveMinutes" xml:space="preserve"><value>自動保存の間隔（分、0 でオフ）</value></data>
+  <data name="AutoSaveHint" xml:space="preserve"><value>ファイルがあり未保存の変更があるドキュメントは、そのファイルに保存されます。一度も保存していないドキュメントは回復機能だけが保持します。</value></data>
+  <data name="AutoSavedFormat" xml:space="preserve"><value>{1:HH:mm} に {0} 個のドキュメントを自動保存しました。</value></data>
+  <data name="AutoSaveFailedFormat" xml:space="preserve"><value>{0} を自動保存できませんでした: {1}</value></data>
 </root>

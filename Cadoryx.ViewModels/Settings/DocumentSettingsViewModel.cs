@@ -10,7 +10,11 @@ public interface IDocumentSettingsHost
     Task ShowAsync(CadDocumentViewModel document);
 }
 
-public sealed record DocumentUnitOption(LengthUnit Unit,string Label);
+public sealed record DocumentUnitOption(LengthUnit Unit,string Label)
+{
+    public static IReadOnlyList<DocumentUnitOption> All {get;}=
+    [new(LengthUnit.Millimeter,"mm"),new(LengthUnit.Centimeter,"cm"),new(LengthUnit.Meter,"m"),new(LengthUnit.Inch,"in")];
+}
 public sealed record DocumentOriginStyleOption(DocumentOriginStyle Style,string Label);
 public sealed record DocumentWorkPlaneOption(DocumentWorkPlaneKind Kind,string Label);
 public sealed record DocumentSettingsSection(string Id,string Title);
@@ -39,8 +43,7 @@ public partial class DocumentSettingsViewModel : ObservableObject
     public IReadOnlyList<DocumentWorkPlaneOption> WorkPlaneOptions {get;}=
     [new(DocumentWorkPlaneKind.XY,"XY"),new(DocumentWorkPlaneKind.XZ,"XZ"),new(DocumentWorkPlaneKind.YZ,"YZ"),
      new(DocumentWorkPlaneKind.Custom,R("DocumentCustomPlane","Custom"))];
-    public IReadOnlyList<DocumentUnitOption> UnitOptions {get;}=
-    [new(LengthUnit.Millimeter,"mm"),new(LengthUnit.Centimeter,"cm"),new(LengthUnit.Meter,"m"),new(LengthUnit.Inch,"in")];
+    public IReadOnlyList<DocumentUnitOption> UnitOptions=>DocumentUnitOption.All;
     public IReadOnlyList<DocumentOriginStyleOption> OriginStyleOptions {get;}=
     [new(DocumentOriginStyle.ColorAxes,R("DocumentOriginColorAxes","Colored XYZ axes")),
      new(DocumentOriginStyle.SubtleAxes,R("DocumentOriginSubtleAxes","Subtle single-color axes")),

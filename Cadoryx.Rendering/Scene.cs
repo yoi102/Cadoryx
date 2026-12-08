@@ -42,7 +42,8 @@ public enum CadProjection { Axonometric, Front, Top, Right, Left, Back, Bottom, 
 /// <see cref="HiddenLine"/> draws only the edges and outlines: the faces take the background's colour and hide what is behind them.
 /// </summary>
 public enum CadDisplayMode { Shaded, Wireframe, XRay, HiddenLine }
-public enum CadSelectionLevel { Entity, Face, Edge }
+/// <summary>What a click in the view picks: whole bodies, faces, edges or (G4, 2026-12-09) vertices.</summary>
+public enum CadSelectionLevel { Entity, Face, Edge, Vertex }
 /// <summary>The outline the next selection is drawn with (2026-12-05, as Blender's lasso and circle select): none is the click and the dragged rectangle.</summary>
 public enum CadSelectionShape { None, Lasso, Circle }
 public sealed record ViewportCapabilities(bool WpfOverlay,bool SubshapeSelection,bool SnapshotCapture);

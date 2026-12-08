@@ -31,17 +31,20 @@ public static class ModelTreeSearch
                 if(hits.Count==limit)return new(hits,true);
                 hits.Add(new(occurrence.Name+" ["+definition.Name+"]",breadcrumb,path,null));
             }
+            var bodiesFound=new HashSet<string>(StringComparer.Ordinal);
             if(definition is PartDefinition part)foreach(var id in part.Bodies)
             {
                 var body=snapshot.Bodies[id];if(!Matches(body.Name))continue;
                 if(hits.Count==limit)return new(hits,true);
-                hits.Add(new(body.Name,breadcrumb+" / "+body.Name,path,new(path,id,body.Geometry.Revision)));
+                hits.Add(new(body.Name,breadcrumb+" / "+body.Name,path,new(path,id,body.Geometry.Revision)));bodiesFound.Add(body.Name);
             }
             if(definition is PartDefinition features)
             {
                 foreach(var id in features.Features)
                 {
-                    var feature=snapshot.Features[id];if(!Matches(feature.Name))continue;
+                    // A body and the feature that made it share a name when the body was added whole: the body's hit stands for both, and the
+                    // list does not show the name twice (the window tests of 12-06 count the hits of "bolt").
+                    var feature=snapshot.Features[id];if(!Matches(feature.Name)||bodiesFound.Contains(feature.Name))continue;
                     if(hits.Count==limit)return new(hits,true);
                     hits.Add(new(feature.Name,breadcrumb+" / "+feature.Name,path,null){Feature=id});
                 }

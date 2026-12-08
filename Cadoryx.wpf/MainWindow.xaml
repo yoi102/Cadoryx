@@ -84,6 +84,11 @@
                               Command="{Binding NewCommand}"
                               InputGestureText="Ctrl+N"
                               Icon="{md:PackIcon Kind=FilePlusOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.NewFromTemplate}}"
+                              Command="{Binding NewFromTemplateCommand}"
+                              ToolTip="{I18N {x:Static r:LangKeys.NewFromTemplateHint}}"
+                              AutomationProperties.AutomationId="FileNewFromTemplate"
+                              Icon="{md:PackIcon Kind=FileDocumentMultipleOutline}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.OpenImport}}"
                               Command="{Binding OpenFileCommand}"
                               InputGestureText="Ctrl+O"

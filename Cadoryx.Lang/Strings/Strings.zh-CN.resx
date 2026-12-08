@@ -5867,4 +5867,17 @@
   <data name="DeleteFeatureWithDependentsFormat" xml:space="preserve"><value>“{0}”被 {1} 使用。要一起删除这些特征吗？</value></data>
   <data name="DeleteAll" xml:space="preserve"><value>全部删除</value></data>
   <data name="ModelTreeProblemTip" xml:space="preserve"><value>重建失败</value></data>
+  <data name="SelectionVertex" xml:space="preserve"><value>顶点</value></data>
+  <data name="CommandNotAvailableNow" xml:space="preserve"><value>当前不可用</value></data>
+  <data name="CommandNotAvailableNowFormat" xml:space="preserve"><value>“{0}”现在不能执行：需要先打开文档、选中对象或处于其他状态。</value></data>
+  <data name="NewFromTemplate" xml:space="preserve"><value>从模板新建…</value></data>
+  <data name="NewFromTemplateHint" xml:space="preserve"><value>以一个已保存的文档为副本开始新文档：沿用它的单位、参数、零件和特征。原文件不会被改动。</value></data>
+  <data name="NewFromTemplateTitle" xml:space="preserve"><value>选择模板文档</value></data>
+  <data name="NewFromTemplateDoneFormat" xml:space="preserve"><value>已从 {0} 新建文档。</value></data>
+  <data name="NewDocumentUnit" xml:space="preserve"><value>新文档的单位</value></data>
+  <data name="NewDocumentDecimalPlaces" xml:space="preserve"><value>新文档的小数位数</value></data>
+  <data name="AutoSaveMinutes" xml:space="preserve"><value>自动保存间隔（分钟，0 为关闭）</value></data>
+  <data name="AutoSaveHint" xml:space="preserve"><value>有文件且有未保存更改的文档会保存到该文件。从未保存过的文档只由恢复功能保留。</value></data>
+  <data name="AutoSavedFormat" xml:space="preserve"><value>已于 {1:HH:mm} 自动保存 {0} 个文档。</value></data>
+  <data name="AutoSaveFailedFormat" xml:space="preserve"><value>无法自动保存 {0}：{1}</value></data>
 </root>

@@ -45,6 +45,19 @@
                                 <CheckBox Content="{I18N {x:Static r:LangKeys.ShowStartPage}}"
                                           IsChecked="{Binding ShowStartPage}" ToolTip="{I18N {x:Static r:LangKeys.ShowStartPageHint}}"
                                           Margin="0,0,0,14" AutomationProperties.AutomationId="ShowStartPage" />
+                                <!-- G6 (2026-12-09): what New gives a document, and saving on a timer. -->
+                                <TextBlock Text="{I18N {x:Static r:LangKeys.NewDocumentUnit}}" Opacity="0.75" />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,14">
+                                    <ComboBox ItemsSource="{Binding NewDocumentUnitOptions}" SelectedItem="{Binding NewDocumentUnit}" DisplayMemberPath="Label" Width="90"
+                                              AutomationProperties.AutomationId="NewDocumentUnit" AutomationProperties.Name="{I18N {x:Static r:LangKeys.NewDocumentUnit}}" />
+                                    <TextBlock Text="{I18N {x:Static r:LangKeys.NewDocumentDecimalPlaces}}" Opacity="0.75" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                    <mah:NumericUpDown Value="{Binding NewDocumentDecimalPlaces}" Minimum="0" Maximum="12" Interval="1" StringFormat="0" Width="90"
+                                                       AutomationProperties.AutomationId="NewDocumentDecimalPlaces" />
+                                </StackPanel>
+                                <TextBlock Text="{I18N {x:Static r:LangKeys.AutoSaveMinutes}}" Opacity="0.75" />
+                                <mah:NumericUpDown Value="{Binding AutoSaveMinutes}" Minimum="0" Maximum="120" Interval="1" StringFormat="0" Width="110"
+                                                   HorizontalAlignment="Left" Margin="0,4,0,4" AutomationProperties.AutomationId="AutoSaveMinutes" />
+                                <TextBlock Text="{I18N {x:Static r:LangKeys.AutoSaveHint}}" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14" />
                                 <TextBlock Text="{I18N {x:Static r:LangKeys.Language}}" Opacity="0.75" />
                                 <ComboBox ItemsSource="{Binding CultureOptions}"
                                           SelectedItem="{Binding SelectedCulture}"

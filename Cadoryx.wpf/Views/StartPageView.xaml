@@ -61,6 +61,22 @@
                 </Button>
             </UniformGrid>
 
+            <!-- G6 (2026-12-09): the unit New gives a document, chosen here or in the settings, and a new document made as a copy of a saved
+                 one, as SOLIDWORKS asks for a template when a document is made. -->
+            <DockPanel Margin="0,10,0,0" LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" Text="{I18N {x:Static r:LangKeys.NewDocumentUnit}}" Opacity="0.75" VerticalAlignment="Center" Margin="2,0,8,0" />
+                <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding NewDocumentUnitOptions}" SelectedItem="{Binding NewDocumentUnit}" DisplayMemberPath="Label" Width="80"
+                          AutomationProperties.AutomationId="StartPageNewUnit" AutomationProperties.Name="{I18N {x:Static r:LangKeys.NewDocumentUnit}}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource MaterialDesignFlatButton}" Height="32" Padding="8,0" Command="{Binding NewFromTemplateCommand}"
+                        ToolTip="{I18N {x:Static r:LangKeys.NewFromTemplateHint}}"
+                        AutomationProperties.AutomationId="StartPageNewFromTemplate" AutomationProperties.Name="{I18N {x:Static r:LangKeys.NewFromTemplate}}">
+                    <StackPanel Orientation="Horizontal">
+                        <md:PackIcon Kind="FileDocumentMultipleOutline" Width="18" Height="18" VerticalAlignment="Center" />
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.NewFromTemplate}}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+
             <TextBlock Text="{I18N {x:Static r:LangKeys.RecentFiles}}" Style="{StaticResource StartHeading}" />
             <!-- Newest first; a file that is gone is taken off the list when it is clicked, and the status bar says so. -->
             <ItemsControl x:Name="RecentList" ItemsSource="{Binding Recent.Items}" Focusable="False"

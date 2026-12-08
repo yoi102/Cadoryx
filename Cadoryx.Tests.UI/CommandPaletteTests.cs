@@ -89,13 +89,15 @@ public sealed class CommandPaletteTests
             var presenter=new ContentPresenter{ContentTemplate=template,Content=command};
             presenter.Measure(new System.Windows.Size(400,40));presenter.Arrange(new System.Windows.Rect(0,0,400,40));
             var row=Assert.IsType<DockPanel>(System.Windows.Media.VisualTreeHelper.GetChild(presenter,0));
-            var texts=row.Children.OfType<TextBlock>().ToArray();Assert.Equal(2,texts.Length);
-            // The keys stand at the right, the name takes the rest.
-            Assert.Equal(Dock.Right,DockPanel.GetDock(texts[0]));
+            var texts=row.Children.OfType<TextBlock>().ToArray();Assert.Equal(3,texts.Length);
+            // The keys stand at the right, then whether it can run now (G5, 2026-12-09); the name takes the rest.
+            Assert.Equal(Dock.Right,DockPanel.GetDock(texts[0]));Assert.Equal(Dock.Right,DockPanel.GetDock(texts[1]));
             return [..texts.Select(t=>t.Text)];
         }
-        Assert.Equal(new[]{"Ctrl+B","Zoom window"},Shown(new("Zoom window",new Run(),null,"Ctrl+B")));
+        Assert.Equal(new[]{"Ctrl+B","","Zoom window"},Shown(new("Zoom window",new Run(),null,"Ctrl+B")));
         // A command without keys leaves the place empty.
-        Assert.Equal(new[]{"","Shadows"},Shown(new("Shadows",new Run(),null)));
+        Assert.Equal(new[]{"","","Shadows"},Shown(new("Shadows",new Run(),null)));
+        // One that cannot run now says so beside its name.
+        Assert.Equal(new[]{"Ctrl+B",Cadoryx.Lang.Strings.Strings.CommandNotAvailableNow,"Zoom window"},Shown(new("Zoom window",new Run(),null,"Ctrl+B"){IsAvailable=false}));
     });
 }

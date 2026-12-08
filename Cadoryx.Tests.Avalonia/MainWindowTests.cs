@@ -64,9 +64,17 @@ public sealed class MainWindowTests
         {
             try
             {
+                // G6 (2026-12-09): the unit New gives a document is chosen on the start page, and a saved document can be the start of a new one.
+                Control Find(string id)=>window.GetLogicalDescendants().OfType<Control>().Single(c=>AutomationProperties.GetAutomationId(c)==id);
+                var unit=(ComboBox)Find("StartPageNewUnit");
+                Assert.Equal("mm",((Cadoryx.ViewModels.Settings.DocumentUnitOption)unit.SelectedItem!).Label);
+                unit.SelectedItem=main.NewDocumentUnitOptions.Single(o=>o.Unit==Cadoryx.Db.LengthUnit.Inch);Dispatcher.UIThread.RunJobs();
+                Assert.Equal((int)Cadoryx.Db.LengthUnit.Inch,main.ApplicationSettings.General.NewDocumentUnit);
+                Assert.Same(main.NewFromTemplateCommand,((Button)Find("StartPageNewFromTemplate")).Command);
                 main.NewCommand.Execute(null);
                 Dispatcher.UIThread.RunJobs();
                 Assert.Single(main.Documents);
+                Assert.Equal(Cadoryx.Db.LengthUnit.Inch,main.ActiveDocument!.Session.Snapshot.Settings.DisplayUnit);
                 Assert.False(main.IsStartPageVisible);
                 var strip=window.GetLogicalDescendants().OfType<StackPanel>().Single(c=>AutomationProperties.GetAutomationId(c)=="DocumentTabStrip");
                 Assert.Single(strip.Children);

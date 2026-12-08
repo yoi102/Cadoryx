@@ -58,7 +58,10 @@ public sealed class CadoryxApplicationSettings
             EnableMcpServer = source.General.EnableMcpServer,
             EnableMcpHttp = source.General.EnableMcpHttp,
             McpHttpPort = source.General.McpHttpPort,
-            McpHttpToken = source.General.McpHttpToken
+            McpHttpToken = source.General.McpHttpToken,
+            NewDocumentUnit = source.General.NewDocumentUnit,
+            NewDocumentDecimalPlaces = source.General.NewDocumentDecimalPlaces,
+            AutoSaveMinutes = source.General.AutoSaveMinutes
         };
         Viewport = new CadoryxViewportSettings
         {
@@ -110,6 +113,19 @@ public sealed class CadoryxGeneralSettings
     public int McpHttpPort { get; set; } = DefaultMcpHttpPort;
     /// <summary>Bearer token HTTP clients must send; generated on first use, regenerated only on request.</summary>
     public string McpHttpToken { get; set; } = "";
+    /// <summary>
+    /// What New gives a document (2026-12-09, G6 of docs/CAD_WORKFLOW_COMPARISON.md; SOLIDWORKS takes it from the part template): the unit
+    /// its lengths are shown in, as Cadoryx.Db's LengthUnit (0 mm, 1 cm, 2 m, 3 in), and its decimal places. Chosen on the start page or
+    /// in the settings; a document made from a template keeps the template's.
+    /// </summary>
+    public int NewDocumentUnit { get; set; }
+    public int NewDocumentDecimalPlaces { get; set; } = 3;
+    /// <summary>
+    /// Saves every document that has a file and unsaved changes this many minutes after the last time (G6); 0 leaves saving to the user.
+    /// Recovery snapshots are written every 30 seconds either way. Nothing is saved while an editor window is open or another file operation runs; it waits for the next check.
+    /// </summary>
+    public int AutoSaveMinutes { get; set; }
+    public const int MaxAutoSaveMinutes = 120;
 
     /// <summary>Chinese (2052) or Japanese (1041) when Windows shows that language, English (1033) otherwise.</summary>
     public static int SystemCultureLcid() => SystemCultureLcid(System.Globalization.CultureInfo.InstalledUICulture);
@@ -133,6 +149,9 @@ public sealed class CadoryxGeneralSettings
         McpHttpToken = McpHttpToken?.Trim() ?? "";
         if (McpHttpToken.Length < 16)
             McpHttpToken = NewMcpToken();
+        if (NewDocumentUnit is < 0 or > 3) NewDocumentUnit = 0;
+        if (NewDocumentDecimalPlaces is < 0 or > 12) NewDocumentDecimalPlaces = 3;
+        if (AutoSaveMinutes is < 0 or > MaxAutoSaveMinutes) AutoSaveMinutes = 0;
 
         PrimaryColor = NormalizeColor(PrimaryColor, 0xFF3F51B5);
         SecondaryColor = NormalizeColor(SecondaryColor, 0xFF03A9F4);

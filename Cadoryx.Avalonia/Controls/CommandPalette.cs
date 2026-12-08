@@ -16,12 +16,17 @@ namespace Cadoryx.Ava.Controls;
 /// <summary>A command the palette can run: a button's or a menu item's command, parameter and visible name, and its keys if it has any.</summary>
 public sealed record PaletteCommand(string Name,ICommand Command,object? Parameter,string? Gesture=null)
 {
+    /// <summary>Whether the command can run now (G5, 2026-12-09: the palette listed only those; now it lists every command, these first).</summary>
+    public bool IsAvailable {get;init;}=true;
+    /// <summary>"not available now" beside a command that cannot run now, and nothing beside one that can.</summary>
+    public string Availability=>IsAvailable?"":Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("CommandNotAvailableNow",Cadoryx.Lang.Strings.Strings.Culture)??"not available now";
     public override string ToString()=>Name;
 }
 
 /// <summary>
 /// Ctrl+Shift+P or F3: type part of a command's name and press Enter (Cadoryx.wpf/Controls/CommandPalette.cs). Lists the commands of the
-/// ribbon (every tab, not only the open one), of its buttons' menus and of the window's menu that can run now, each with its keys.
+/// ribbon (every tab, not only the open one), of its buttons' menus and of the window's menu, each with its keys; those that cannot run now
+/// are listed after the others, dimmed (G5, 2026-12-09: they were left out).
 /// </summary>
 public static class CommandPalette
 {
@@ -57,7 +62,8 @@ public static class CommandPalette
     /// <summary>The window of the search that is open, for the tests; null when none is.</summary>
     internal static Window? Open {get;private set;}
     /// <summary>Opens the palette over <paramref name="owner"/> with the commands found under <paramref name="sources"/>.</summary>
-    public static void Show(Window owner,IEnumerable<Control> sources,string title,Func<ICommand,object?,string?>? keys)
+    /// <remarks><paramref name="ran"/> is told of each command the palette runs (the window remembers a tool for Space to repeat).</remarks>
+    public static void Show(Window owner,IEnumerable<Control> sources,string title,Func<ICommand,object?,string?>? keys,Action<PaletteCommand>? ran=null)
     {
         // The key that opens it, pressed again while it is open, does not open a second one.
         if(Open is not null)return;
@@ -67,25 +73,36 @@ public static class CommandPalette
         var list=new ListBox{Margin=new(8,0,8,8),MaxHeight=360,MinHeight=120,
             ItemTemplate=new FuncDataTemplate<PaletteCommand>((command,_)=>
             {
-                var row=new DockPanel();
+                var row=new DockPanel{Opacity=command?.IsAvailable==false?0.5:1};
                 var gesture=new TextBlock{Text=command?.Gesture,Opacity=0.6,Margin=new(24,0,0,0)};DockPanel.SetDock(gesture,Dock.Right);
-                row.Children.Add(gesture);row.Children.Add(new TextBlock{Text=command?.Name});
+                var availability=new TextBlock{Text=command?.Availability,FontStyle=Avalonia.Media.FontStyle.Italic,Margin=new(24,0,0,0)};DockPanel.SetDock(availability,Dock.Right);
+                row.Children.Add(gesture);row.Children.Add(availability);row.Children.Add(new TextBlock{Text=command?.Name});
                 return row;
             })};
         AutomationProperties.SetAutomationId(list,"CommandPaletteList");
-        var panel=new DockPanel();DockPanel.SetDock(query,Dock.Top);panel.Children.Add(query);panel.Children.Add(list);
+        var hint=new TextBlock{Margin=new(8,0,8,8),TextWrapping=Avalonia.Media.TextWrapping.Wrap,MaxWidth=420,Opacity=0.8,IsVisible=false};
+        AutomationProperties.SetAutomationId(hint,"CommandPaletteHint");
+        var panel=new DockPanel();DockPanel.SetDock(query,Dock.Top);DockPanel.SetDock(hint,Dock.Bottom);panel.Children.Add(query);panel.Children.Add(hint);panel.Children.Add(list);
         var window=new Window{Title=title,CanResize=false,SizeToContent=SizeToContent.WidthAndHeight,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,Content=panel};
         void Filter()
         {
-            list.ItemsSource=all.Where(c=>Matches(c.Name,query.Text??"")&&c.Command.CanExecute(c.Parameter)).ToArray();
+            hint.IsVisible=false;
+            list.ItemsSource=all.Where(c=>Matches(c.Name,query.Text??"")).Select(c=>c with{IsAvailable=c.Command.CanExecute(c.Parameter)})
+                .OrderByDescending(c=>c.IsAvailable).ToArray();
             list.SelectedIndex=list.ItemCount>0?0:-1;
         }
         void Run()
         {
             if(list.SelectedItem is not PaletteCommand command)return;
+            // One that cannot run now says so and the palette stays open.
+            if(!command.Command.CanExecute(command.Parameter))
+            {
+                hint.Text=string.Format(Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("CommandNotAvailableNowFormat",Cadoryx.Lang.Strings.Strings.Culture)??"\"{0}\" cannot run now: it needs an open document, a selection or another state first.",command.Name);
+                hint.IsVisible=true;return;
+            }
             window.Close();
-            if(command.Command.CanExecute(command.Parameter))command.Command.Execute(command.Parameter);
+            command.Command.Execute(command.Parameter);ran?.Invoke(command);
         }
         query.TextChanged+=(_,_)=>Filter();
         query.AddHandler(InputElement.KeyDownEvent,(_,e)=>

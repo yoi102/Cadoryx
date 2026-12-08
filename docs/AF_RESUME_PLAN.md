@@ -1599,3 +1599,17 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 测试：单元 `NotificationPolicyTests`（2 个）；集成 `Features.GeneralWorkflowTests`（4 个：方块改大后抽壳红色并写原因、撤销后恢复、方块压缩后抽壳黄色并写原因；删除时问、取消不变、同意后一起删除、一次撤销恢复、最后一个特征不问；没有对话框时拒绝；搜索找到特征和草图、选中结果后选中对应的行）。
 
 没有覆盖到的：图标和提示的样子没有截图看；三维视图里删除选中的实体（`DeleteBodiesCommand`）没有改，仍是“请从历史中删除特征”的说明。
+
+### 9.40 2026-12-09 工作流对比的第三批（二）：G4、G5、G6，以及 G3 的重复结果
+
+**G4 顶点选择。** 状态栏的选择级别在“实体 / 面 / 边”之后加了“顶点”（自动化 ID `StatusSelectionVertex`，WPF 的另外三个也补了 `StatusSelectionEntity/Face/Edge`）。顶点级别下点选或框选拾取顶点，拾取容差 10 像素（边 8、面 2）；状态栏写“已选择 N 个顶点”。实现：`CadSelectionLevel.Vertex`（`Cadoryx.Rendering/Scene.cs`）、`OcctViewport.ReviewInteraction.cs` 映射到 `TopAbs_VERTEX`；两套界面的 `ViewportPane` 用 `SelectionVertex` 文字。
+
+**G5 命令搜索列出全部命令。** F3 / 搜索按钮的命令面板原来只列当时能执行的命令，找不到的不知道为什么。现在全部列出，当前不能执行的排在后面、半透明并在名字旁写“当前不可用”；对它按回车不关闭面板，而在下面说明“需要先打开文档、选中对象或处于其他状态”。换一个查询提示消失。从面板执行的命令若是可重复的（功能区里能用空格 / 回车重复的那些），也记为“上一个命令”。不包括三维视图的右键菜单和模型树行的右键菜单：它们的大多数项依赖鼠标所在的对象，离开那个位置没有意义。
+
+**G6 新建时的单位和模板，定时保存。** 开始页“新建文档”下面有“新文档的单位”下拉框（mm / cm / m / in，改了立即保存到设置）和“从模板新建…”按钮；文件菜单也有“从模板新建…”。应用设置的“常规”页有新文档的单位、小数位数和“自动保存间隔（分钟，0 为关闭）”。新建按设置给文档单位和小数位；从模板新建选一个 `.cadoryx` 文件，新文档复制它的设置、参数、零件和特征，换成新的标识和“未命名 N”的名字（顶层装配和文档同名时一起改名），没有文件路径，保存时问位置，模板文件本身不动。自动保存默认关闭；打开后，恢复主机的 30 秒计时器在间隔到了时保存所有有文件且有未保存更改的文档，从未保存的文档只靠恢复快照；编辑器窗口打开、正在打开文件或有其他操作时跳过，下一次计时再试；保存失败记一条警告（会弹出），成功只记在消息面板。旧版本的设置文件读出来是 mm、3 位、不自动保存，超出范围的值改回默认。实现：`CadWorkspace.Create(name,settings)`、`CadWorkspace.CreateFrom`（`Cadoryx.Editor/Workspace.cs`）；`Cadoryx.ViewModels/MainWindowNewDocument.cs`；`ICadFileDialogs.OpenTemplate`；`CadoryxGeneralSettings.NewDocumentUnit/NewDocumentDecimalPlaces/AutoSaveMinutes`；两套界面的 `RecoveryHost`。
+
+**G3 的重复结果。** 7ab12da1 之后的回归里，WPF 窗口测试 `TheTreeIsSearchedWhileTypingAndAClickedHitIsShownAtOnce` 和 Avalonia 的 `TheTreeIsSearchedWhileTypingAndAClickedHitIsSelected` 失败：“添加实体”做出的实体和做它的特征同名，搜索“bolt”列出两个“Bolt head”。现在同一零件里已作为实体列出的同名特征不再列出（实体那一条代表两者）；名字不同的特征照旧列出。
+
+测试：单元 `MainWindowAttachmentFailureTests` 新增 2 个（新建用所选单位、设置窗口给出并应用这些值、从模板新建复制内容并换名字和标识、取消不变、模板文件不变、旧设置文件和越界值；有文件有更改的文档自动保存、无文件的不保存、编辑器打开时跳过再试）；UI `CommandPaletteTests.ARowShowsTheNameAndTheKeys` 改为三段文字（键、是否可用、名字）；WPF 窗口 `ViewAidsWindowTests`（顶点框选）、`ScreenModeWindowTests`（面板列出全部命令、不可用的在后、回车不关闭并说明）、`StartPageWindowTests`（单位下拉框、模板按钮、新建用所选单位）；Avalonia `StatusBarTests`（顶点）、新增 `Shell/CommandSearchTests`、`MainWindowTests`（开始页的单位和模板按钮）。在 G: 的 `build/main` 下 Debug 构建四个测试项目无警告；单元 1423 个、UI 489 个全部通过；窗口测试按名字选的 6 个、Avalonia 按类选的 40 个通过。整套回归还没有对这些改动跑。
+
+没有覆盖到的：从模板新建和自动保存在真实窗口里没有走文件对话框（测试替换了对话框）；定时器本身（30 秒一次、间隔到了才保存）没有测试，只测了它调用的 `AutoSaveAsync`。

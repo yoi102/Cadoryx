@@ -5,6 +5,7 @@ using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.Editor;
+using Cadoryx.Lang.Strings;
 using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Settings;
@@ -124,6 +125,13 @@ public sealed partial class EditorWindowTests
         SendMessageW(host.Handle,0x201,1,At(20,20));for(int step=1;step<=5;step++)SendMessageW(host.Handle,0x200,1,At(20+(w-40)*step/5,20+(h-40)*step/5));
         SendMessageW(host.Handle,0x202,0,At(w-20,h-20));await HiddenDesktop.Settle(200);
         Assert.True(faces>=3,$"The window selected {faces} faces.");
+        // G4 (2026-12-09): at the vertex level the same window selects the corners it surrounds, and the status bar says how many.
+        document.Review.SelectionLevel=CadSelectionLevel.Vertex;await HiddenDesktop.Settle(200);
+        int vertices=0;viewport.GeometrySelectionChanged+=(_,picked)=>{if(picked.Item1==CadSelectionLevel.Vertex)vertices=picked.Item2;};
+        SendMessageW(host.Handle,0x201,1,At(20,20));for(int step=1;step<=5;step++)SendMessageW(host.Handle,0x200,1,At(20+(w-40)*step/5,20+(h-40)*step/5));
+        SendMessageW(host.Handle,0x202,0,At(w-20,h-20));await HiddenDesktop.Settle(200);
+        Assert.True(vertices>=4,$"The window selected {vertices} vertices.");
+        Assert.Equal(string.Format(Strings.GeometrySelectionCount,vertices,Strings.SelectionVertex),main.StatusText);
         document.Review.SelectionLevel=CadSelectionLevel.Entity;await HiddenDesktop.Settle(100);
     });
 
