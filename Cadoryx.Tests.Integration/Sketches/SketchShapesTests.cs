@@ -107,4 +107,78 @@ public sealed class SketchShapesTests
         var centers=solved.Circles.Select(c=>solved.Points.Single(p=>p.Id==c.Center).Position).ToArray();
         Assert.Equal(centers[0].X,centers[1].X,6);Assert.Equal(centers[0].Y,centers[1].Y,6);
     }
+
+    /// <summary>The 3-point circle and the centre ellipse of the sketcher's canvas (2026-12-08).</summary>
+    [Fact]
+    public async Task ThreePointCirclesAndCentreEllipses()
+    {
+        var d=Draft();d.AddThreePointCircle(new(0,0),new(4,0),new(0,4));
+        var circle=Assert.Single(d.Value.Circles);
+        Assert.Equal(2,P(d,circle.Center).X,9);Assert.Equal(2,P(d,circle.Center).Y,9);Assert.Equal(Math.Sqrt(8),circle.Radius,9);
+        Assert.Equal(circle.Radius,Assert.Single(d.Value.Constraints.OfType<RadiusConstraint>()).Radius,12);
+        await SolvesUnchanged(d);
+        // A click on an existing point keeps that point on the circle.
+        d.AddPoint(new(10,0));var point=d.Value.Points[^1].Id;
+        d.AddThreePointCircle(new(10,0),new(14,0),new(10,4),[point,null,null]);
+        var on=Assert.Single(d.Value.Constraints.OfType<PointOnCurveConstraint>());
+        Assert.Equal(point,on.Point);Assert.Equal(d.Value.Circles[^1].Id,on.Curve);
+        await SolvesUnchanged(d);
+        Assert.Throws<CadValidationException>(()=>d.AddThreePointCircle(new(0,0),new(1,1),new(2,2)));
+        Assert.Throws<CadValidationException>(()=>d.AddThreePointCircle(new(0,0),new(0,0),new(2,2)));
+
+        d=Draft();d.AddCenterEllipse(new(1,1),new(6,1),new(3,4));
+        var ellipse=Assert.Single(d.Value.Ellipses).Geometry;
+        Assert.Equal(new Point2d(1,1),ellipse.Center);Assert.Equal(5,ellipse.Cosine.X,12);Assert.Equal(0,ellipse.Cosine.Y,12);
+        Assert.Equal(0,ellipse.Sine.X,12);Assert.Equal(3,ellipse.Sine.Y,12);Assert.Equal(Math.Tau,ellipse.SweepAngle,12);
+        // The other axis is measured across the first: a point behind it gives the same ellipse.
+        Assert.Equal(3,SketchShapes.CenterEllipse(new(1,1),new(6,1),new(-4,-2)).Sine.Y,12);
+        Assert.Throws<CadValidationException>(()=>d.AddCenterEllipse(new(0,0),new(5,0),new(9,0)));
+        Assert.Throws<CadValidationException>(()=>d.AddCenterEllipse(new(0,0),new(0,0),new(0,3)));
+    }
+
+    /// <summary>
+    /// Move, rotate and scale of the selected geometry and of a copy of it (2026-12-08): the relations inside the selection follow, so the
+    /// moved geometry still satisfies them; a turn that is not a whole number of quarter turns removes the axis relations.
+    /// </summary>
+    [Fact]
+    public async Task SelectedGeometryMovesTurnsAndScalesWithItsRelations()
+    {
+        SketchDraft Rectangle(out SketchEntityId[] lines){var d=Draft();d.AddRectangle(new(0,0),new(4,2));lines=d.Value.Lines.Select(l=>l.Id).ToArray();return d;}
+        Point2d Corner(SketchDraft d)=>d.Value.Constraints.OfType<FixPointConstraint>().Single().Position;
+
+        var d=Rectangle(out var lines);
+        Assert.Equal(0,d.Transform(lines,SketchSimilarity.Translation(new(0,0),new(10,5)),false));
+        Assert.Equal(new Point2d(10,5),Corner(d));Assert.Contains(d.Value.Points,p=>p.Position==new Point2d(14,7));
+        Assert.Equal(7,d.Value.Constraints.Length);
+        await SolvesUnchanged(d);
+
+        d=Rectangle(out lines);
+        Assert.Equal(0,d.Transform(lines,SketchSimilarity.Rotation(new(0,0),Math.PI/2),false));
+        Assert.Equal(2,d.Value.Constraints.OfType<HorizontalConstraint>().Count());Assert.Equal(2,d.Value.Constraints.OfType<VerticalConstraint>().Count());
+        Assert.Equal(-2,d.Value.Constraints.OfType<OffsetXConstraint>().Single().Offset,12);Assert.Equal(4,d.Value.Constraints.OfType<OffsetYConstraint>().Single().Offset,12);
+        await SolvesUnchanged(d);
+
+        d=Rectangle(out lines);
+        Assert.Equal(6,d.Transform(lines,SketchSimilarity.Rotation(new(1,1),new(5,1),new(5,5)),false));
+        Assert.Single(d.Value.Constraints);await SolvesUnchanged(d);
+
+        d=Rectangle(out lines);d.AddCircle(new(2,1),0.5);var circle=d.Value.Circles[0].Id;
+        Assert.Equal(0,d.Transform([..lines,circle],SketchSimilarity.Scaling(new(0,0),new(1,0),new(2.5,0)),false));
+        Assert.Equal(10,d.Value.Constraints.OfType<OffsetXConstraint>().Single().Offset,12);
+        Assert.Equal(1.25,d.Value.Circles[0].Radius,12);Assert.Equal(1.25,d.Value.Constraints.OfType<RadiusConstraint>().Single().Radius,12);
+        await SolvesUnchanged(d);
+
+        // A copy: the original stays, the copy is placed with the relations inside the selection but no fixed point.
+        d=Rectangle(out lines);var before=d.Value;
+        Assert.Equal(0,d.Transform(lines,SketchSimilarity.Rotation(new(20,0),-Math.PI/2),true));
+        Assert.Equal(8,d.Value.Lines.Length);Assert.Equal(8,d.Value.Points.Length);
+        Assert.All(before.Points,p=>Assert.Contains(p,d.Value.Points));
+        Assert.Single(d.Value.Constraints.OfType<FixPointConstraint>());Assert.Equal(13,d.Value.Constraints.Length);
+        Assert.Equal(4,d.Value.Constraints.OfType<HorizontalConstraint>().Count());
+        await SolvesUnchanged(d);
+
+        Assert.Throws<CadValidationException>(()=>Draft().Transform([],SketchSimilarity.Translation(new(0,0),new(1,0)),false));
+        Assert.Throws<CadValidationException>(()=>d.Transform(lines,SketchSimilarity.Scaling(new(0,0),0),false));
+        Assert.Throws<CadValidationException>(()=>SketchSimilarity.Rotation(new(0,0),new(0,0),new(1,0)));
+    }
 }

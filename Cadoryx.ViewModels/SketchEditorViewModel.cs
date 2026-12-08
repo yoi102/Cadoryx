@@ -70,7 +70,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public ObservableCollection<SketchEntityItem> Entities {get;}=[];
     public ObservableCollection<SketchConstraintItem> Constraints {get;}=[];
     public ObservableCollection<SketchEntityId> SelectedEntities {get;}=[];
-    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","CenterRectangle","ThreePointRectangle","Polygon","Slot","Circle","ArcSegment","CenterArc","TangentArc","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners","Mirror","LinearPattern","CircularPattern","Split","Text"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
+    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","CenterRectangle","ThreePointRectangle","Polygon","Slot","Circle","ThreePointCircle","Ellipse","ArcSegment","CenterArc","TangentArc","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners","Mirror","MoveEntities","RotateEntities","ScaleEntities","LinearPattern","CircularPattern","Split","Text"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
     public IReadOnlyList<SketchProjectionChoice> ProjectionSources {get;}
     [ObservableProperty] private SketchProjectionChoice? selectedProjectionSource;
     [ObservableProperty] private double offsetDistance=2;
@@ -87,7 +87,9 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public string CornerSelectionSummary=>string.Format(Strings.CornerSelectionSummary,SelectedEntities.Count,Draft.CornerReplacements.Length,FeatureProfileUpdates.Count(f=>f.IsSelected));
     public string LineEditingHint=>Tool switch{"TrimLine"=>Strings.TrimLineHint,"ExtendLine"=>Strings.ExtendLineHint,
         "TrimCurve"=>Strings.TrimCurveHint,"ExtendCurve"=>Strings.ExtendCurveHint,"OffsetCurve"=>Strings.OffsetCurveHint,"OffsetLoop"=>Strings.OffsetLoopHint,"OffsetRegions"=>Strings.OffsetRegionsHint,
-        "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,_=>Strings.SketchHint};
+        "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,
+        "ThreePointCircle"=>Strings.SketchThreePointCircleHint,"Ellipse"=>Strings.SketchEllipseToolHint,"MoveEntities"=>Strings.SketchMoveEntitiesHint,
+        "RotateEntities"=>Strings.SketchRotateEntitiesHint,"ScaleEntities"=>Strings.SketchScaleEntitiesHint,_=>Strings.SketchHint};
     partial void OnToolChanged(string value){OnPropertyChanged(nameof(LineEditingHint));if(quickTools is not null)foreach(var button in quickTools)button.Refresh();}
     private static readonly (string Key,string Icon)[] QuickToolKeys=[("Select","CursorDefaultOutline"),("Dimension","RulerSquare"),("Point","CircleSmall"),("Line","VectorLine"),
         ("Rectangle","VectorRectangle"),("Circle","VectorCircle"),("ArcSegment","VectorCurve"),("TrimCurve","ContentCut"),("Fillet","VectorRadius"),("Mirror","FlipHorizontal")];
@@ -515,6 +517,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "Polygon"=>Text("SketchToolPolygon","Polygon"),"Slot"=>Text("SketchToolSlot","Slot"),"CenterArc"=>Text("SketchToolCenterArc","Centre-point arc"),
         "TangentArc"=>Text("SketchToolTangentArc","Tangent arc"),"Mirror"=>Text("SketchToolMirror","Mirror"),"LinearPattern"=>Text("SketchToolLinearPattern","Linear pattern"),
         "CircularPattern"=>Text("SketchToolCircularPattern","Circular pattern"),"Split"=>Text("SketchToolSplit","Split line"),"Text"=>Text("SketchToolText","Text"),
+        "ThreePointCircle"=>Strings.SketchToolThreePointCircle,"Ellipse"=>Strings.SketchToolEllipse,"MoveEntities"=>Strings.SketchToolMoveEntities,
+        "RotateEntities"=>Strings.SketchToolRotateEntities,"ScaleEntities"=>Strings.SketchToolScaleEntities,
         "Select"=>Strings.SelectOrDrag,
         "Point"=>Strings.Point,
         "Dimension"=>Strings.ResourceManager.GetString("SketchDimensionTool",Strings.Culture)??"Smart dimension",

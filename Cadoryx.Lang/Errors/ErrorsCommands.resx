@@ -1800,4 +1800,28 @@
   <data name="Commands.WorkspaceAuthoringUnavailable" xml:space="preserve">
     <value>Workspace authoring is unavailable in this context.</value>
   </data>
+  <data name="Commands.ThreePointCircleNeedsDistinct" xml:space="preserve">
+    <value>A circle through three points needs three different points that are not on one line.</value>
+  </data>
+  <data name="Commands.EllipseAxisAwayFromCentre" xml:space="preserve">
+    <value>Pick the end of the first axis away from the centre.</value>
+  </data>
+  <data name="Commands.EllipseSideOffAxis" xml:space="preserve">
+    <value>Pick the third point beside the first axis, not on it.</value>
+  </data>
+  <data name="Commands.SketchRotateDirectionsAwayFromCentre" xml:space="preserve">
+    <value>Pick the two direction points away from the centre.</value>
+  </data>
+  <data name="Commands.SketchScaleReferenceAwayFromBase" xml:space="preserve">
+    <value>Pick the reference point away from the base point.</value>
+  </data>
+  <data name="Commands.SketchScaleFactorOutOfRange" xml:space="preserve">
+    <value>The scale factor must lie between 0.000001 and 1000000.</value>
+  </data>
+  <data name="Commands.ProjectedGeometryCannotTransform" xml:space="preserve">
+    <value>Projected geometry follows its source and cannot be moved; detach it first.</value>
+  </data>
+  <data name="Commands.SelectSketchGeometryToTransform" xml:space="preserve">
+    <value>Select the sketch geometry to move, rotate or scale first.</value>
+  </data>
 </root>

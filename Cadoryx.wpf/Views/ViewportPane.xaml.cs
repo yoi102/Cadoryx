@@ -613,29 +613,13 @@ public partial class ViewportPane
            vm.Review.HasViewportReview||vm.SelectedBodyFeature is not {} feature)return;
         vm.EditFeature(feature);
     }
-    private static IReadOnlyList<BodyEditSketch> PartSketches(Cadoryx.Db.DocumentSnapshot snapshot,Cadoryx.Db.DefinitionId part)=>
-        snapshot.Sketches.Values.Where(s=>s.PartId==part).Select(s=>new BodyEditSketch(s.Id,s.Name)).ToArray();
-    // Move/copy, scale, split, thicken, curve pattern or rib of the one selected body, through a small numeric dialog.
-    private async void OnBodyEditClicked(object sender,RoutedEventArgs e)
+    private static IReadOnlyList<BodyEditSketch> PartSketches(Cadoryx.Db.DocumentSnapshot snapshot,Cadoryx.Db.DefinitionId part)=>BodyEditHost.PartSketches(snapshot,part);
+    // Move/copy, scale, split, thicken, curve pattern or rib of the one selected body, through a small numeric dialog: the same
+    // command as the ribbon's Body group (2026-12-08).
+    private void OnBodyEditClicked(object sender,RoutedEventArgs e)
     {
-        if(sender is not MenuItem {Tag:string tag}||document is not {} vm||vm.RefuseEdit()||Window.GetWindow(this) is not {} owner)return;
-        var bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();if(bodies.Length!=1)return;
-        var snapshot=vm.Session.Snapshot;if(!snapshot.Bodies.TryGetValue(bodies[0],out var selected))return;
-        var request=BodyEditDialog.Show(owner,tag["BodyEdit:".Length..],sketches:PartSketches(snapshot,selected.PartId));if(request is null)return;
-        try
-        {
-            await vm.Session.ExecuteAsync(request switch
-            {
-                MoveBodyRequest move=>Cadoryx.Commands.Features.BodyEditCommands.Move(bodies[0],move.Delta,move.Copy),
-                ScaleBodyRequest scale=>Cadoryx.Commands.Features.BodyEditCommands.Scale(bodies[0],scale.Factor,scale.Center),
-                SplitBodyRequest split=>Cadoryx.Commands.Features.BodyEditCommands.Split(bodies[0],split.Plane),
-                ThickenBodyRequest thicken=>Cadoryx.Commands.Features.BodyEditCommands.Thicken(bodies[0],thicken.Thickness),
-                CurvePatternBodyRequest pattern=>Cadoryx.Commands.Features.BodyEditCommands.CurvePattern(bodies[0],pattern.Sketch,pattern.Count,pattern.AlignToCurve,pattern.Fuse),
-                RibBodyRequest rib=>Cadoryx.Commands.Features.BodyEditCommands.Rib(bodies[0],rib.Sketch,rib.Thickness,rib.Flip),
-                _=>throw new InvalidOperationException()
-            });
-        }
-        catch(Exception ex){vm.Report(ex);}
+        if(sender is not MenuItem {Tag:string tag}||main?.BodyEditCommand is not {} command)return;
+        string kind=tag["BodyEdit:".Length..];if(command.CanExecute(kind))command.Execute(kind);
     }
     // Editing a body feature reopens its dialog with its numbers and recomputes it (and what follows) in place.
     private async void OnBodyFeatureEditRequested(object? sender,Cadoryx.Db.FeatureId id)

@@ -61,6 +61,9 @@ public partial class App : Application
         var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
         this.MainWindow = mainWindow;
         ((MainWindowViewModel)mainWindow.DataContext).VaultHost=new Views.PdmVaultHost();
+        // A parameter's name typed in a number box is the value it has now in the active document.
+        var viewModel=(MainWindowViewModel)mainWindow.DataContext;
+        NumberExpression.Parameters=name=>viewModel.ActiveDocument is {} document?NumberExpression.Lookup(document.Session.Snapshot,name):null;
 
         // A diagnostic run (its first argument is an option) works on the empty document the window used to open with.
         mainWindow.OpensWithDocument=e.Args.Length>0&&e.Args[0].StartsWith("--",StringComparison.Ordinal);
@@ -252,6 +255,7 @@ public partial class App : Application
         services.AddSingleton<IMechanismEditorHost,Cadoryx.wpf.Views.MechanismEditorHost>();
         services.AddSingleton<ICamEditorHost,Cadoryx.wpf.Views.CamEditorHost>();
         services.AddSingleton<IStaticStudyHost,Cadoryx.wpf.Views.StaticStudyHost>();
+        services.AddSingleton<IBodyEditHost,Cadoryx.wpf.Views.BodyEditHost>();
         services.AddSingleton<IEditorWindows,Cadoryx.wpf.Views.EditorWindowService>();
         services.AddSingleton<IStandardPartHost,Cadoryx.wpf.Views.StandardPartHost>();
         services.AddSingleton<IContourLocalEditorHost,Cadoryx.wpf.Views.ContourLocalEditorHost>();

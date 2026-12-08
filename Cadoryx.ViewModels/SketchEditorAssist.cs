@@ -58,12 +58,13 @@ public partial class SketchEditorViewModel
 
     /// <summary>
     /// Draws one segment of a line chain, snapping it horizontal or vertical when it nearly is (with the relation).
-    /// Returns the end point to continue from, or null when nothing was drawn.
+    /// Returns the end point to continue from, or null when nothing was drawn. A typed <paramref name="length"/> (2026-12-08) becomes
+    /// the line's length dimension; <paramref name="infer"/> false keeps a typed angle that lies near an axis off it.
     /// </summary>
-    public SketchEntityId? DrawLine(Point2d start,Point2d end,SketchEntityId? startId,SketchEntityId? endId)
+    public SketchEntityId? DrawLine(Point2d start,Point2d end,SketchEntityId? startId,SketchEntityId? endId,double? length=null,bool infer=true)
     {
         if(!CanEdit)return null;
-        var (target,relation)=InferLine(start,end,endId is not null);
+        var (target,relation)=infer?InferLine(start,end,endId is not null):(end,null);
         var before=Sketch;
         Mutate(d=>
         {
@@ -71,6 +72,7 @@ public partial class SketchEditorViewModel
             var line=d.Value.Lines[^1];
             if(relation=="Horizontal")d.Change(s=>s with{Constraints=s.Constraints.Add(new HorizontalConstraint(SketchConstraintId.New(),line.Id))});
             else if(relation=="Vertical")d.Change(s=>s with{Constraints=s.Constraints.Add(new VerticalConstraint(SketchConstraintId.New(),line.Id))});
+            if(length is {} typed)d.Change(s=>s with{Constraints=s.Constraints.Add(new LengthConstraint(SketchConstraintId.New(),line.Id,Math.Abs(typed)))});
         });
         return ReferenceEquals(before,Sketch)?null:Sketch.Lines[^1].End;
     }

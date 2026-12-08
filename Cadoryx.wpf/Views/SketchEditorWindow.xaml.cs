@@ -67,6 +67,9 @@ public partial class SketchEditorWindow:MetroWindow
     {
         // An open drop-down and a multi-line box keep their own Esc and Enter.
         if(e.Key is Key.Escape or Key.Enter&&OwnsKeys(Keyboard.FocusedElement as DependencyObject))return;
+        // Values typed on the canvas while drawing (2026-12-08) take Backspace, Tab, Esc and Enter first: Esc clears them before it
+        // steps back, and Enter places the point as typed instead of previewing.
+        if(Keyboard.FocusedElement==Canvas&&e.Key is Key.Back or Key.Tab or Key.Escape or Key.Enter&&Canvas.TypedKey(e.Key)){e.Handled=true;return;}
         // Esc steps back one level: the gesture, then the drawing tool, then the selection. It never discards the
         // sketch; that is the Cancel button (before 2026-11-26 a second Esc closed the editor and lost the draft).
         if(e.Key==Key.Escape)

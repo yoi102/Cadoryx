@@ -48,6 +48,28 @@ public sealed partial class EditorWindowTests
         Assert.Equal(12,editor.OriginZ);Assert.Equal(12,editor.Sketch.Plane.Translation.Z);
     });
 
+    /// <summary>
+    /// A number box takes a formula with units (2026-12-08): the number box keeps it while it is typed, Enter puts its value in its place
+    /// before the window previews it, and one that cannot be read marks the box, changes nothing and keeps the editor from going on.
+    /// </summary>
+    [Fact]
+    public Task ANumberBoxTakesAFormula()=>Show(()=>SketchWindow(true),async (window,_)=>
+    {
+        var editor=((SketchEditorWindow)window).Editor;await Until(()=>!editor.IsWorking,()=>editor.Status);
+        var number=Find<NumericUpDown>(window,"OriginZInput");
+        var box=Typed(number,"=2*3+1");Assert.Equal("=2*3+1",box.Text);
+        PressKey(window,Key.Enter);await Until(()=>!editor.IsWorking,()=>editor.Status);
+        Assert.Equal(7,editor.OriginZ);Assert.Equal(7,editor.Sketch.Plane.Translation.Z);Assert.Equal("7",box.Text);
+        Typed(number,"1 in + 2 mm");Assert.Equal("1 in + 2 mm",box.Text);
+        PressKey(window,Key.Enter);await Until(()=>!editor.IsWorking,()=>editor.Status);
+        Assert.Equal(27.4,editor.OriginZ,9);
+        Typed(number,"2*");PressKey(window,Key.Enter);await HiddenDesktop.Settle();
+        Assert.Equal(27.4,editor.OriginZ,9);Assert.True(Validation.GetHasError(number));Assert.Equal("2*",box.SelectedText);
+        Typed(number,"5");Assert.False(Validation.GetHasError(number));
+        PressKey(window,Key.Enter);await Until(()=>!editor.IsWorking,()=>editor.Status);
+        Assert.Equal(5,editor.OriginZ);
+    });
+
     /// <summary>The multi-line boxes keep their Enter for a new line; the window does not take it for a preview.</summary>
     [Fact]
     public Task EnterInAMultiLineSketchBoxIsANewLine()=>Show(()=>SketchWindow(false),async (window,_)=>
@@ -91,5 +113,69 @@ public sealed partial class EditorWindowTests
         var line=editor.Sketch.Lines[^1];Point2d At(SketchEntityId id)=>editor.Sketch.Points.Single(p=>p.Id==id).Position;
         Assert.Equal(start.X,At(line.Start).X,6);Assert.Equal(start.Y,At(line.Start).Y,6);
         Assert.Equal(end.X,At(line.End).X,6);Assert.Equal(end.Y,At(line.End).Y,6);
+    });
+
+    /// <summary>
+    /// The canvas draws a circle through three clicks and an ellipse from its centre and axes, and moves (here copies) the selection by a
+    /// base point and a target (2026-12-08). Move with nothing selected says what to do instead of collecting clicks.
+    /// </summary>
+    [Fact]
+    public Task CanvasClicksDrawThreePointCirclesAndEllipsesAndCopyTheSelection()=>Show(()=>SketchWindow(false),async (window,_)=>
+    {
+        var editor=((SketchEditorWindow)window).Editor;var canvas=Find<SketchCanvas>(window,"Canvas");
+        await Until(()=>!editor.IsWorking,()=>editor.Status);editor.Snap=false;
+        void Click(double x,double y)=>canvas.PointerPressed(canvas.ToScreen(new(x,y)),MouseButton.Left,ModifierKeys.None);
+        editor.Tool="ThreePointCircle";Click(-30,0);Click(-10,0);Click(-20,10);
+        Assert.Equal(10,Assert.Single(editor.Sketch.Circles).Radius,6);
+        editor.Tool="Ellipse";Click(80,0);Click(95,0);Click(85,6);
+        var ellipse=Assert.Single(editor.Sketch.Ellipses).Geometry;Assert.Equal(15,ellipse.Cosine.X,6);Assert.Equal(6,ellipse.Sine.Y,6);
+
+        editor.Tool="MoveEntities";editor.Select(null);Click(0,0);
+        Assert.Equal(CadMessageText.Of(CadMessage.Failure("Commands.SelectSketchGeometryToTransform","")),editor.Status);
+        Assert.False(canvas.CancelGesture(),"The click without a selection was kept.");
+        foreach(var line in editor.Sketch.Lines)editor.Select(line.Id,true);
+        Assert.True(Find<CheckBox>(window,"KeepOriginalInput").IsVisible);
+        editor.KeepOriginal=true;Click(0,0);Click(0,100);await HiddenDesktop.Settle();
+        Assert.Equal(8,editor.Sketch.Lines.Length);
+        Assert.Contains(editor.Sketch.Points,p=>Math.Abs(p.Position.X-50)<1e-6&&Math.Abs(p.Position.Y-140)<1e-6);
+        Assert.Contains(editor.Sketch.Points,p=>Math.Abs(p.Position.X-50)<1e-6&&Math.Abs(p.Position.Y-40)<1e-6);
+    });
+
+    /// <summary>
+    /// Values typed on the canvas while drawing (2026-12-08): a line's length and angle (Tab between them) with its length dimension, a
+    /// circle's radius as a formula; Enter in the window places the point instead of previewing, Esc clears what is typed before it steps
+    /// back, and what is not a value says why and draws nothing.
+    /// </summary>
+    [Fact]
+    public Task ValuesTypedWhileDrawingPlaceTheNextPoint()=>Show(()=>SketchWindow(false),async (window,_)=>
+    {
+        var editor=((SketchEditorWindow)window).Editor;var canvas=Find<SketchCanvas>(window,"Canvas");
+        await Until(()=>!editor.IsWorking,()=>editor.Status);editor.Snap=false;
+        void Click(double x,double y)=>canvas.PointerPressed(canvas.ToScreen(new(x,y)),MouseButton.Left,ModifierKeys.None);
+        Point2d At(SketchEntityId id)=>editor.Sketch.Points.Single(p=>p.Id==id).Position;
+
+        editor.Tool="Line";int lines=editor.Sketch.Lines.Length;Click(-20,-20);canvas.PointerMoved(canvas.ToScreen(new(-10,-20)));
+        Assert.True(canvas.TypeText("25"));Assert.True(canvas.TypedKey(Key.Tab));Assert.True(canvas.TypeText("30"));
+        Assert.True(canvas.TypedKey(Key.Enter));
+        Assert.Equal(lines+1,editor.Sketch.Lines.Length);var line=editor.Sketch.Lines[^1];
+        Assert.Equal(-20+25*Math.Cos(Math.PI/6),At(line.End).X,6);Assert.Equal(-20+25*Math.Sin(Math.PI/6),At(line.End).Y,6);
+        Assert.Equal(25,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Line==line.Id).Length,12);
+        Assert.DoesNotContain(editor.Sketch.Constraints,c=>c is HorizontalConstraint h&&h.Line==line.Id||c is VerticalConstraint v&&v.Line==line.Id);
+        // The chain goes on from the end: Enter in the window places the next point as typed (it does not preview).
+        Assert.Same(canvas,Keyboard.FocusedElement);canvas.PointerMoved(canvas.ToScreen(new(50,10)));
+        canvas.TypeText("10");PressKey(window,Key.Enter);await HiddenDesktop.Settle();
+        Assert.Equal(lines+2,editor.Sketch.Lines.Length);Assert.Equal(line.End,editor.Sketch.Lines[^1].Start);
+        Assert.Equal(10,editor.Sketch.Constraints.OfType<LengthConstraint>().Single(c=>c.Line==editor.Sketch.Lines[^1].Id).Length,12);
+        // Esc clears what is typed and keeps the line being drawn; the next Esc ends it.
+        canvas.TypeText("3");PressKey(window,Key.Escape);await HiddenDesktop.Settle();
+        Assert.Equal("Line",editor.Tool);Assert.True(canvas.CancelGesture());
+
+        // Not a length: the reason is shown and nothing is drawn.
+        Click(-60,-60);canvas.TypeText("5deg");Assert.True(canvas.TypedKey(Key.Enter));
+        Assert.Equal(string.Format(Strings.NumberExpressionNotLengthFormat,"5deg"),editor.Status);Assert.Equal(lines+2,editor.Sketch.Lines.Length);
+        canvas.CancelGesture();
+
+        editor.Tool="Circle";Click(100,100);canvas.PointerMoved(canvas.ToScreen(new(101,100)));canvas.TypeText("=2*4 mm");Assert.True(canvas.TypedKey(Key.Enter));
+        var circle=editor.Sketch.Circles[^1];Assert.Equal(8,circle.Radius,9);Assert.Equal(100,At(circle.Center).X,6);Assert.Equal(100,At(circle.Center).Y,6);
     });
 }

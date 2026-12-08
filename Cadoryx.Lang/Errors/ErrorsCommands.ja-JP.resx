@@ -1800,4 +1800,28 @@
   <data name="Commands.WorkspaceAuthoringUnavailable" xml:space="preserve">
     <value>この環境ではワークスペースを操作できません。</value>
   </data>
+  <data name="Commands.ThreePointCircleNeedsDistinct" xml:space="preserve">
+    <value>3 点円には、一致せず一直線上にない 3 点が必要です。</value>
+  </data>
+  <data name="Commands.EllipseAxisAwayFromCentre" xml:space="preserve">
+    <value>最初の軸の端点は中心から離れた位置で選んでください。</value>
+  </data>
+  <data name="Commands.EllipseSideOffAxis" xml:space="preserve">
+    <value>3 点目は最初の軸の上ではなく、その横で選んでください。</value>
+  </data>
+  <data name="Commands.SketchRotateDirectionsAwayFromCentre" xml:space="preserve">
+    <value>2 つの方向の点は中心から離れた位置で選んでください。</value>
+  </data>
+  <data name="Commands.SketchScaleReferenceAwayFromBase" xml:space="preserve">
+    <value>参照点は基点から離れた位置で選んでください。</value>
+  </data>
+  <data name="Commands.SketchScaleFactorOutOfRange" xml:space="preserve">
+    <value>尺度は 0.000001 から 1000000 の間にしてください。</value>
+  </data>
+  <data name="Commands.ProjectedGeometryCannotTransform" xml:space="preserve">
+    <value>投影された図形は元に従うため移動できません。先にリンクを解除してください。</value>
+  </data>
+  <data name="Commands.SelectSketchGeometryToTransform" xml:space="preserve">
+    <value>先に移動、回転、尺度変更する図形を選択してください。</value>
+  </data>
 </root>

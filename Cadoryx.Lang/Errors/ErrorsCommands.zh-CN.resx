@@ -1800,4 +1800,28 @@
   <data name="Commands.WorkspaceAuthoringUnavailable" xml:space="preserve">
     <value>当前环境下无法管理工作区。</value>
   </data>
+  <data name="Commands.ThreePointCircleNeedsDistinct" xml:space="preserve">
+    <value>三点圆需要三个不重合且不共线的点。</value>
+  </data>
+  <data name="Commands.EllipseAxisAwayFromCentre" xml:space="preserve">
+    <value>请在离开中心的位置选取第一条轴的端点。</value>
+  </data>
+  <data name="Commands.EllipseSideOffAxis" xml:space="preserve">
+    <value>第三点请选在第一条轴的旁边，不要在轴上。</value>
+  </data>
+  <data name="Commands.SketchRotateDirectionsAwayFromCentre" xml:space="preserve">
+    <value>请在离开旋转中心的位置选取两个方向点。</value>
+  </data>
+  <data name="Commands.SketchScaleReferenceAwayFromBase" xml:space="preserve">
+    <value>请在离开基点的位置选取参考点。</value>
+  </data>
+  <data name="Commands.SketchScaleFactorOutOfRange" xml:space="preserve">
+    <value>缩放比例必须在 0.000001 到 1000000 之间。</value>
+  </data>
+  <data name="Commands.ProjectedGeometryCannotTransform" xml:space="preserve">
+    <value>投影图元跟随其来源，不能移动；请先断开链接。</value>
+  </data>
+  <data name="Commands.SelectSketchGeometryToTransform" xml:space="preserve">
+    <value>请先选中要移动、旋转或缩放的草图图元。</value>
+  </data>
 </root>

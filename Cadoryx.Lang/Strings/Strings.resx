@@ -2354,9 +2354,6 @@
   <data name="PlaneOffset" xml:space="preserve">
     <value>Offset (mm)</value>
   </data>
-  <data name="InvalidNumberFormat" xml:space="preserve">
-    <value>"{0}" is not a number.</value>
-  </data>
   <data name="CenterOfMass" xml:space="preserve">
     <value>Centre of mass (part)</value>
   </data>
@@ -5816,4 +5813,34 @@
   <data name="AssemblyDatumSphereFace" xml:space="preserve"><value>Spherical face</value></data>
   <data name="AssemblyDatumConeFace" xml:space="preserve"><value>Conical face</value></data>
   <data name="AssemblyDatumTorusFace" xml:space="preserve"><value>Toroidal face</value></data>
+  <data name="RibbonMoveCopyBody" xml:space="preserve"><value>Move / copy</value></data>
+  <data name="RibbonScaleBody" xml:space="preserve"><value>Scale</value></data>
+  <data name="RibbonSplitBody" xml:space="preserve"><value>Split</value></data>
+  <data name="RibbonThicken" xml:space="preserve"><value>Thicken</value></data>
+  <data name="BodyEditNeedsOneBody" xml:space="preserve"><value>Select one body first, then choose the body edit.</value></data>
+  <data name="SketchToolThreePointCircle" xml:space="preserve"><value>3-point circle</value></data>
+  <data name="SketchToolEllipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="SketchToolMoveEntities" xml:space="preserve"><value>Move / copy</value></data>
+  <data name="SketchToolRotateEntities" xml:space="preserve"><value>Rotate</value></data>
+  <data name="SketchToolScaleEntities" xml:space="preserve"><value>Scale</value></data>
+  <data name="SketchThreePointCircleHint" xml:space="preserve"><value>Click three points the circle passes through. A click on an existing point keeps that point on the circle.</value></data>
+  <data name="SketchEllipseToolHint" xml:space="preserve"><value>Click the centre, then the end of one axis, then how far the other axis reaches.</value></data>
+  <data name="SketchMoveEntitiesHint" xml:space="preserve"><value>Select the geometry, then click a base point and where it goes. With “Keep the original” ticked it is copied.</value></data>
+  <data name="SketchRotateEntitiesHint" xml:space="preserve"><value>Select the geometry, then click the centre, a point in the start direction and a point in the end direction.</value></data>
+  <data name="SketchScaleEntitiesHint" xml:space="preserve"><value>Select the geometry, then click the base point, a reference point and where the reference point goes.</value></data>
+  <data name="SketchKeepOriginal" xml:space="preserve"><value>Keep the original</value></data>
+  <data name="SketchTransformDroppedRelationsFormat" xml:space="preserve"><value>{0} relation(s) of the selection were not kept.</value></data>
+  <data name="NumberExpressionInvalidFormat" xml:space="preserve"><value>“{0}” is not a number or a formula of numbers, units and parameters.</value></data>
+  <data name="NumberExpressionNotPlainFormat" xml:space="preserve"><value>“{0}” must be a number without a unit here.</value></data>
+  <data name="NumberExpressionNotLengthFormat" xml:space="preserve"><value>“{0}” is not a length.</value></data>
+  <data name="NumberExpressionNotAngleFormat" xml:space="preserve"><value>“{0}” is not an angle.</value></data>
+  <data name="NumberExpressionNoUnitFormat" xml:space="preserve"><value>“{0}” gives an area or another unit that a value box does not take.</value></data>
+  <data name="SketchTypedLength" xml:space="preserve"><value>Length</value></data>
+  <data name="SketchTypedAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="SketchTypedRadius" xml:space="preserve"><value>Radius</value></data>
+  <data name="SketchTypedWidth" xml:space="preserve"><value>Width</value></data>
+  <data name="SketchTypedHeight" xml:space="preserve"><value>Height</value></data>
+  <data name="SketchTypedDistance" xml:space="preserve"><value>Distance</value></data>
+  <data name="SketchTypedFactor" xml:space="preserve"><value>Scale</value></data>
+  <data name="SketchTypedHint" xml:space="preserve"><value>Type a value (formulas, units and parameters too), Tab for the next, Enter to place</value></data>
 </root>

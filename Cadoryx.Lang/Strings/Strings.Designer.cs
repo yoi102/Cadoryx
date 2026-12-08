@@ -5909,5 +5909,35 @@ namespace Cadoryx.Lang.Strings {
         public static string AssemblyDatumSphereFace => ResourceManager.GetString("AssemblyDatumSphereFace", resourceCulture)!;
         public static string AssemblyDatumConeFace => ResourceManager.GetString("AssemblyDatumConeFace", resourceCulture)!;
         public static string AssemblyDatumTorusFace => ResourceManager.GetString("AssemblyDatumTorusFace", resourceCulture)!;
+        public static string RibbonMoveCopyBody => ResourceManager.GetString("RibbonMoveCopyBody", resourceCulture)!;
+        public static string RibbonScaleBody => ResourceManager.GetString("RibbonScaleBody", resourceCulture)!;
+        public static string RibbonSplitBody => ResourceManager.GetString("RibbonSplitBody", resourceCulture)!;
+        public static string RibbonThicken => ResourceManager.GetString("RibbonThicken", resourceCulture)!;
+        public static string BodyEditNeedsOneBody => ResourceManager.GetString("BodyEditNeedsOneBody", resourceCulture)!;
+        public static string SketchToolThreePointCircle => ResourceManager.GetString("SketchToolThreePointCircle", resourceCulture)!;
+        public static string SketchToolEllipse => ResourceManager.GetString("SketchToolEllipse", resourceCulture)!;
+        public static string SketchToolMoveEntities => ResourceManager.GetString("SketchToolMoveEntities", resourceCulture)!;
+        public static string SketchToolRotateEntities => ResourceManager.GetString("SketchToolRotateEntities", resourceCulture)!;
+        public static string SketchToolScaleEntities => ResourceManager.GetString("SketchToolScaleEntities", resourceCulture)!;
+        public static string SketchThreePointCircleHint => ResourceManager.GetString("SketchThreePointCircleHint", resourceCulture)!;
+        public static string SketchEllipseToolHint => ResourceManager.GetString("SketchEllipseToolHint", resourceCulture)!;
+        public static string SketchMoveEntitiesHint => ResourceManager.GetString("SketchMoveEntitiesHint", resourceCulture)!;
+        public static string SketchRotateEntitiesHint => ResourceManager.GetString("SketchRotateEntitiesHint", resourceCulture)!;
+        public static string SketchScaleEntitiesHint => ResourceManager.GetString("SketchScaleEntitiesHint", resourceCulture)!;
+        public static string SketchKeepOriginal => ResourceManager.GetString("SketchKeepOriginal", resourceCulture)!;
+        public static string SketchTransformDroppedRelationsFormat => ResourceManager.GetString("SketchTransformDroppedRelationsFormat", resourceCulture)!;
+        public static string NumberExpressionInvalidFormat => ResourceManager.GetString("NumberExpressionInvalidFormat", resourceCulture)!;
+        public static string NumberExpressionNotPlainFormat => ResourceManager.GetString("NumberExpressionNotPlainFormat", resourceCulture)!;
+        public static string NumberExpressionNotLengthFormat => ResourceManager.GetString("NumberExpressionNotLengthFormat", resourceCulture)!;
+        public static string NumberExpressionNotAngleFormat => ResourceManager.GetString("NumberExpressionNotAngleFormat", resourceCulture)!;
+        public static string NumberExpressionNoUnitFormat => ResourceManager.GetString("NumberExpressionNoUnitFormat", resourceCulture)!;
+        public static string SketchTypedLength => ResourceManager.GetString("SketchTypedLength", resourceCulture)!;
+        public static string SketchTypedAngle => ResourceManager.GetString("SketchTypedAngle", resourceCulture)!;
+        public static string SketchTypedRadius => ResourceManager.GetString("SketchTypedRadius", resourceCulture)!;
+        public static string SketchTypedWidth => ResourceManager.GetString("SketchTypedWidth", resourceCulture)!;
+        public static string SketchTypedHeight => ResourceManager.GetString("SketchTypedHeight", resourceCulture)!;
+        public static string SketchTypedDistance => ResourceManager.GetString("SketchTypedDistance", resourceCulture)!;
+        public static string SketchTypedFactor => ResourceManager.GetString("SketchTypedFactor", resourceCulture)!;
+        public static string SketchTypedHint => ResourceManager.GetString("SketchTypedHint", resourceCulture)!;
     }
 }

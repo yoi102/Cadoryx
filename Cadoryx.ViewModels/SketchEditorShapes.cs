@@ -19,14 +19,39 @@ public partial class SketchEditorViewModel
     /// <summary>Most line segments one text may add.</summary>
     public const int MaximumTextSegments=4000;
 
+    /// <summary>Move, rotate and scale copy the selected geometry instead of moving it (the original stays).</summary>
+    [ObservableProperty] private bool keepOriginal;
+
     /// <summary>How many canvas clicks a shape tool takes; 0 for tools that are not click-built shapes.</summary>
     public static int ClicksFor(string tool)=>tool switch
     {
-        "CenterRectangle" or "Polygon" or "TangentArc" or "LinearPattern"=>2,
-        "ThreePointRectangle" or "Slot" or "CenterArc"=>3,
+        "CenterRectangle" or "Polygon" or "TangentArc" or "LinearPattern" or "MoveEntities"=>2,
+        "ThreePointRectangle" or "Slot" or "CenterArc" or "ThreePointCircle" or "Ellipse" or "RotateEntities" or "ScaleEntities"=>3,
         "CircularPattern" or "Text"=>1,
         _=>0
     };
+    /// <summary>The tools that move, turn or scale the selected geometry (2026-12-08).</summary>
+    public static bool IsTransformTool(string tool)=>tool is "MoveEntities" or "RotateEntities" or "ScaleEntities";
+
+    /// <summary>
+    /// The move, turn or scale a transform tool makes from its clicks (the last may be where the pointer is while it is not yet
+    /// clicked); null while too few are given or they do not make one.
+    /// </summary>
+    public static SketchSimilarity? TransformFor(string tool,IReadOnlyList<Point2d> clicks)
+    {
+        try
+        {
+            SketchSimilarity? map=(tool,clicks.Count) switch
+            {
+                ("MoveEntities",2)=>SketchSimilarity.Translation(clicks[0],clicks[1]),
+                ("RotateEntities",3)=>SketchSimilarity.Rotation(clicks[0],clicks[1],clicks[2]),
+                ("ScaleEntities",3)=>SketchSimilarity.Scaling(clicks[0],clicks[1],clicks[2]),
+                _=>null
+            };
+            map?.Validate();return map;
+        }
+        catch(CadValidationException){return null;}
+    }
 
     /// <summary>
     /// Builds the current tool's shape from its clicks (sketch positions, with the existing point each snapped to).
@@ -36,10 +61,23 @@ public partial class SketchEditorViewModel
     {
         if(clicks.Count!=ClicksFor(Tool))return;
         var selection=SelectedEntities.ToArray();
+        if(IsTransformTool(Tool))
+        {
+            string tool=Tool;
+            TransformSelection(()=>tool switch
+            {
+                "MoveEntities"=>SketchSimilarity.Translation(clicks[0],clicks[1]),
+                "RotateEntities"=>SketchSimilarity.Rotation(clicks[0],clicks[1],clicks[2]),
+                _=>SketchSimilarity.Scaling(clicks[0],clicks[1],clicks[2]),
+            });
+            return;
+        }
         Mutate(d=>
         {
             switch(Tool)
             {
+                case "ThreePointCircle":d.AddThreePointCircle(clicks[0],clicks[1],clicks[2],snapped,Construction);break;
+                case "Ellipse":d.AddCenterEllipse(clicks[0],clicks[1],clicks[2],Construction);break;
                 case "CenterRectangle":d.AddCenterRectangle(clicks[0],clicks[1],Construction);break;
                 case "ThreePointRectangle":d.AddThreePointRectangle(clicks[0],clicks[1],clicks[2],Construction);break;
                 case "Polygon":d.AddPolygon(clicks[0],clicks[1],PolygonSides,Construction);break;
@@ -62,6 +100,17 @@ public partial class SketchEditorViewModel
                 case "Text":AddText(d,clicks[0]);break;
             }
         });
+    }
+
+    /// <summary>
+    /// Moves, turns or scales the selected geometry, or a copy of it with <see cref="KeepOriginal"/>, as one undo step; the status bar
+    /// says how many relations of the selection were not kept.
+    /// </summary>
+    public void TransformSelection(Func<SketchSimilarity> map)
+    {
+        var selection=SelectedEntities.ToArray();int dropped=0;
+        Mutate(d=>dropped=d.Transform(selection,map(),KeepOriginal));
+        if(dropped>0&&Status==Strings.DraftChanged)Status=string.Format(Strings.SketchTransformDroppedRelationsFormat,dropped);
     }
 
     /// <summary>Mirrors the selected geometry across the clicked line.</summary>

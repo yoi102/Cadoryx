@@ -65,6 +65,15 @@
                 <TextBlock Text="{I18N {x:Static r:LangKeys.SketchPatternCount}}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <mah:NumericUpDown x:Name="PatternCountInput" Width="80" Minimum="2" Maximum="256" Interval="1" Value="{Binding PatternCount}"/>
             </StackPanel>
+            <!-- 2026-12-08: move, rotate and scale move the selected geometry, or with this ticked leave it and place a copy. -->
+            <CheckBox x:Name="KeepOriginalInput" Margin="10,0,0,0" VerticalAlignment="Center" IsChecked="{Binding KeepOriginal}"
+                      Content="{I18N {x:Static r:LangKeys.SketchKeepOriginal}}">
+                <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+                    <DataTrigger Binding="{Binding Tool}" Value="MoveEntities"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Tool}" Value="RotateEntities"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Tool}" Value="ScaleEntities"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                </Style.Triggers></Style></CheckBox.Style>
+            </CheckBox>
             <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
                 <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
                     <DataTrigger Binding="{Binding Tool}" Value="Text"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
