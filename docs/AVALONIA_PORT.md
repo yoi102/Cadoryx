@@ -178,7 +178,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   和暗色设置对话框。WPF 只加了取图用的窗口测试（`LookPictureWindowTests`，不设 `CADORYX_WPF_LOOK` 时跳过），窗口测试 168 过、1 跳过；
   WPF 和共享层的产品代码这一轮没改，单元、UI、集成没有重跑。
 - 发布时 `Cadoryx.Mcp` 的子发布也带上 `--artifacts-path`：之后两次发布 C 盘没有新的 bin/obj，原有的也没有被写。第一次发布（修正前）在
-  C 盘留下 8 个 bin/obj 目录（约 130 MB，证据目录 `c-drive-mcp-output-listed.json`），已列出，没有删除。
+  C 盘留下 8 个 bin/obj 目录（130,138,643 字节，证据目录 `c-drive-mcp-output-listed.json`），用户同意后删除（记录
+  `c-drive-mcp-output-removed-20261208.json`），本 worktree 在 C 盘不再有 bin/obj。
 - 仍没做或没验证的：实体打印机上打印；真实的高 dpi 显示器（125 %、150 % 是模拟的，系统按钮和边框不在其中）；普通按钮和控件外形等
   主题差异（见“已知差异”）。
 
