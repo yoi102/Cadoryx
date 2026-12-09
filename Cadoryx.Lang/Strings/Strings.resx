@@ -5800,6 +5800,8 @@
   <data name="BooleanNeedsBodies" xml:space="preserve"><value>Select two or more bodies first.</value></data>
   <data name="GizmoWhySeveral" xml:space="preserve"><value>No move gizmo: several bodies are selected, and the gizmo moves one body or one instance.</value></data>
   <data name="GizmoWhyHeld" xml:space="preserve"><value>No move gizmo: this instance is held by an assembly relation or a pattern.</value></data>
+  <data name="GizmoWhyFullyConstrained" xml:space="preserve"><value>No move gizmo: this part's relations leave it no freedom to move.</value></data>
+  <data name="AssemblyDragStep" xml:space="preserve"><value>Drag part within its relations</value></data>
   <data name="GizmoWhyShared" xml:space="preserve"><value>No move gizmo: this instance belongs to a sub-assembly that is used in several places.</value></data>
   <data name="GizmoWhyLocked" xml:space="preserve"><value>No move gizmo: the body's layer is locked.</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>No move gizmo: the body's part is placed several times, so moving the body would move it in every place.</value></data>

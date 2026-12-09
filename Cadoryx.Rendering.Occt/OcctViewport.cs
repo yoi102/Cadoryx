@@ -976,7 +976,7 @@ public sealed partial class OcctViewport : ICadViewport
             handleScale=value;
             if(dragOccurrence is not null||draggingSolidHandle is not null)return; // Picked up by the next refresh.
             if(solidHandleRecipe is {} recipe)SetSolidHandles(recipe,solidHandleOccurrence);
-            if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation);
+            if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation,occurrenceLimits);
         }
     }
     public void PointerMoved(int x,int y,int buttons,int modifiers)

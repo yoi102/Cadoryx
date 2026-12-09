@@ -5780,6 +5780,8 @@
   <data name="BooleanNeedsBodies" xml:space="preserve"><value>请先选中两个或更多实体。</value></data>
   <data name="GizmoWhySeveral" xml:space="preserve"><value>没有移动手柄：选中了多个实体，手柄一次只移动一个实体或一个实例。</value></data>
   <data name="GizmoWhyHeld" xml:space="preserve"><value>没有移动手柄：这个实例受装配关系或阵列控制。</value></data>
+  <data name="GizmoWhyFullyConstrained" xml:space="preserve"><value>没有移动手柄：这个零件的装配关系已不留任何移动的自由。</value></data>
+  <data name="AssemblyDragStep" xml:space="preserve"><value>在装配关系允许的范围内拖动零件</value></data>
   <data name="GizmoWhyShared" xml:space="preserve"><value>没有移动手柄：这个实例属于被多处使用的子装配。</value></data>
   <data name="GizmoWhyLocked" xml:space="preserve"><value>没有移动手柄：实体所在的图层已锁定。</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>没有移动手柄：实体所在的零件有多个实例，移动实体会同时改动每个实例。</value></data>

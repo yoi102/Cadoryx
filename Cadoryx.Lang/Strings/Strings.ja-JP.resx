@@ -5780,6 +5780,8 @@
   <data name="BooleanNeedsBodies" xml:space="preserve"><value>先に 2 つ以上のボディを選択してください。</value></data>
   <data name="GizmoWhySeveral" xml:space="preserve"><value>移動ギズモなし：複数のボディを選択しています。ギズモは 1 つのボディまたはインスタンスを移動します。</value></data>
   <data name="GizmoWhyHeld" xml:space="preserve"><value>移動ギズモなし：このインスタンスは拘束またはパターンで位置が決まっています。</value></data>
+  <data name="GizmoWhyFullyConstrained" xml:space="preserve"><value>移動ギズモなし：この部品は拘束で動かせる自由がありません。</value></data>
+  <data name="AssemblyDragStep" xml:space="preserve"><value>拘束の範囲で部品をドラッグ</value></data>
   <data name="GizmoWhyShared" xml:space="preserve"><value>移動ギズモなし：このインスタンスは複数の場所で使われるサブアセンブリに属しています。</value></data>
   <data name="GizmoWhyLocked" xml:space="preserve"><value>移動ギズモなし：ボディのレイヤーがロックされています。</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>移動ギズモなし：このボディの部品は複数配置されており、ボディを動かすとすべての配置が変わります。</value></data>

@@ -83,4 +83,10 @@ public static class OccurrenceGizmoMath
         rigid.Validate();
         return (rigid,scale);
     }
+    /// <summary>The row-major 3x4 matrix of a rigid placement, as <see cref="Decompose"/> reads one (2026-12-09: the motions a mated drag gives each part).</summary>
+    public static double[] Matrix(RigidTransform3d transform)
+    {
+        var x=transform.Rotation.Rotate(new(1,0,0));var y=transform.Rotation.Rotate(new(0,1,0));var z=transform.Rotation.Rotate(new(0,0,1));var t=transform.Translation;
+        return [x.X,y.X,z.X,t.X,x.Y,y.Y,z.Y,t.Y,x.Z,y.Z,z.Z,t.Z];
+    }
 }

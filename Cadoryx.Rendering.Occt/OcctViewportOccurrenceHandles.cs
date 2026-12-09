@@ -6,6 +6,16 @@ namespace Cadoryx.Rendering.Occt;
 /// <summary>Move shows the combined move/rotate gizmo; Scale shows the OCCT scaling manipulator (primitives only).</summary>
 public enum OccurrenceGizmoMode { Move,Scale }
 
+/// <summary>
+/// How the gizmo drags an instance held by assembly relations (2026-12-09, A4: it had no gizmo). <see cref="Allows"/> says whether a
+/// slide along a world axis (no point) or a turn about the axis through a point is left free, and only those handles are shown (the
+/// ball too when an arrow is); <see cref="Drag"/> takes the world motion asked of the instance since the press and answers the world
+/// motion of each instance of <see cref="Moved"/> (the dragged one and those its relations carry), which the view shows them at;
+/// <see cref="Begin"/> is called at each press. Esc puts every one of them back.
+/// </summary>
+public sealed record OccurrenceDragLimits(IReadOnlyCollection<OccurrencePath> Moved,Func<Vector3d,Vector3d?,bool> Allows,Action Begin,
+    Func<RigidTransform3d,IReadOnlyDictionary<OccurrencePath,RigidTransform3d>> Drag);
+
 public sealed partial class OcctViewport
 {
     private OccurrencePath? handleOccurrence,dragOccurrence;
@@ -25,6 +35,11 @@ public sealed partial class OcctViewport
     private bool occurrenceAllowScale;
     private bool occurrenceBodyOnly;
     private Quaterniond? occurrenceOrientation;
+    private OccurrenceDragLimits? occurrenceLimits;
+    // The moved instance whose motion each presentation of a limited drag follows (the deepest one it lies in).
+    private readonly Dictionary<ViewerPresentation,OccurrencePath> occurrenceStartPaths=[];
+    /// <summary>The parts the move gizmo shows, or null without one (for tests and diagnostics).</summary>
+    public TransformGizmoParts? OccurrenceGizmoParts=>transformGizmo?.Parts;
     public event EventHandler<(OccurrencePath Path,BodyId? FocusBody,ViewerManipulatorMode Mode,double[] WorldMatrix,bool Commit)>? OccurrenceGizmoFinished;
     public ViewerManipulatorState? OccurrenceGizmoState=>transformGizmo is {} gizmo?
         new(true,gizmo.Hovered?.Mode??ViewerManipulatorMode.None,gizmo.Hovered?.Axis??-1,dragGizmoPart is not null,true,true,
@@ -41,7 +56,7 @@ public sealed partial class OcctViewport
         if(mode==OccurrenceGizmoMode.Scale&&handleOccurrence is not null&&!occurrenceAllowScale)
             throw new CadMessage("Ui.OccurrenceNoScaling","This occurrence does not support scaling.").On(new InvalidOperationException("This occurrence does not support scaling."));
         GizmoMode=mode;
-        if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation);
+        if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation,occurrenceLimits);
     }
     /// <summary>The gizmo mode a press at the point would start; None where a size ball takes the press (see <see cref="HandleAt"/>).</summary>
     public ViewerManipulatorMode HitOccurrenceGizmo(int x,int y)
@@ -80,12 +95,15 @@ public sealed partial class OcctViewport
 
     /// <param name="orientation">The gizmo's axes in world coordinates; when null, the focus presentation's world rotation.
     /// A body moved on its own keeps its turn in its recipe, so the caller passes that orientation.</param>
+    /// <param name="limits">The relations an instance is held by (2026-12-09): only its free handles are shown, and a drag moves it and the
+    /// instances they carry within them.</param>
     /// <remarks>
     /// The old handles go and the new ones come in one frame (a frame without them made the gizmo blink on every refresh,
     /// and a commit refreshes it several times), and a move gizmo for the same target is kept and only placed and turned
     /// anew (2026-12-02).
     /// </remarks>
-    public void SetOccurrenceHandles(OccurrencePath? path,BodyId? focusBody=null,bool allowScale=false,bool bodyOnly=false,Quaterniond? orientation=null)
+    public void SetOccurrenceHandles(OccurrencePath? path,BodyId? focusBody=null,bool allowScale=false,bool bodyOnly=false,Quaterniond? orientation=null,
+        OccurrenceDragLimits? limits=null)
     {
         if(dragOccurrence is not null)FinishOccurrenceHandle(false);
         var kept=transformGizmo is not null&&GizmoMode==OccurrenceGizmoMode.Move&&path is not null&&path.Equals(handleOccurrence)&&
@@ -94,8 +112,8 @@ public sealed partial class OcctViewport
         if(kept is not null)transformGizmo=null; // Not disposed with the rest; placed below or disposed if it has no target.
         try{ClearOccurrenceHandles(redraw:false);}
         catch{kept?.Dispose();throw;}
-        occurrenceFocusBody=focusBody;occurrenceAllowScale=allowScale;occurrenceBodyOnly=bodyOnly;occurrenceOrientation=orientation;
-        if(!allowScale&&GizmoMode==OccurrenceGizmoMode.Scale)GizmoMode=OccurrenceGizmoMode.Move;
+        occurrenceFocusBody=focusBody;occurrenceAllowScale=allowScale&&limits is null;occurrenceBodyOnly=bodyOnly;occurrenceOrientation=orientation;occurrenceLimits=limits;
+        if(!occurrenceAllowScale&&GizmoMode==OccurrenceGizmoMode.Scale)GizmoMode=OccurrenceGizmoMode.Move;
         void Gone(){kept?.Dispose();if(had)viewer.Redraw();}
         if(path is null||constructing||assemblyDatumSelection is not null||selectionKind is not null){Gone();return;}
         var selected=entries.Values.Where(e=>bodyOnly?e.Item.Path.Equals(path)&&e.Item.BodyId==focusBody:
@@ -112,13 +130,15 @@ public sealed partial class OcctViewport
             occurrenceGizmoPresentation=entries[(focus.Path,focus.BodyId)].Presentation;
             // The gizmo takes the orientation of the occurrence it moves, so it stays on the part's own axes.
             var frame=GizmoFrame.From(orientation??focus.WorldTransform.Rotation);
+            var parts=limits is null?TransformGizmoParts.All:FreeParts(limits,frame,center);
+            if(kept is not null&&kept.Parts!=parts){kept.Dispose();kept=null;}
             if(kept is not null)
             {
                 transformGizmo=kept;kept=null;
                 transformGizmo.SetCenter(new(center.X,center.Y,center.Z));transformGizmo.SetFrame(frame);transformGizmo.SetHovered(null);
             }
             else if(GizmoMode==OccurrenceGizmoMode.Move)
-            {transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z),frame,HandleScale);TransformGizmosBuilt++;}
+            {transformGizmo=new ViewerTransformGizmo(viewer,new(center.X,center.Y,center.Z),frame,HandleScale,parts);TransformGizmosBuilt++;}
             else
             {
                 occurrenceManipulator=occurrenceGizmoPresentation.CreateManipulator(new()
@@ -141,21 +161,42 @@ public sealed partial class OcctViewport
         catch{kept?.Dispose();ClearOccurrenceHandles();throw;}
     }
 
+    /// <summary>The handles of the motions the relations leave free: an arrow, a slide along its axis; an arc, a turn about its axis through the gizmo's center; the ball with any arrow (the ball alone when none is free, a drag of it taken along what is).</summary>
+    private static TransformGizmoParts FreeParts(OccurrenceDragLimits limits,GizmoFrame frame,Vector3d center)
+    {
+        var parts=TransformGizmoParts.None;
+        for(int axis=0;axis<3;axis++)
+        {
+            if(limits.Allows(frame.Axis(axis),null))parts|=TransformGizmoMath.Arrow(axis);
+            if(limits.Allows(frame.Axis(axis),center))parts|=TransformGizmoMath.Arc(axis);
+        }
+        return (parts&TransformGizmoParts.Arrows)!=0||parts==TransformGizmoParts.None?parts|TransformGizmoParts.Center:parts;
+    }
+
     private void ClearOccurrenceHandles(bool redraw=true)
     {
         bool hadHandles=occurrenceManipulator is not null||transformGizmo is not null;
         Exception? failure=null;
         foreach(var original in occurrenceStartTransforms.Values)DisposeOwnedResource(original,ref failure);
-        occurrenceStartTransforms.Clear();occurrenceWorldMatrix=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
+        occurrenceStartTransforms.Clear();occurrenceStartPaths.Clear();occurrenceWorldMatrix=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
         DisposeOwnedResource(occurrenceManipulator,ref failure);occurrenceManipulator=null;
         DisposeOwnedResource(transformGizmo,ref failure);transformGizmo=null;occurrenceGizmoPresentation=null;
-        handleOccurrence=null;occurrenceFocusBody=null;occurrenceOrientation=null;
+        handleOccurrence=null;occurrenceFocusBody=null;occurrenceOrientation=null;occurrenceLimits=null;
         if(redraw&&hadHandles&&!disposed){HandleClearRedraws++;RunCleanup(viewer.Redraw,ref failure);}
         ThrowCleanupFailure(failure);
     }
 
     private void CaptureOccurrenceStartTransforms(OccurrencePath path)
     {
+        occurrenceStartPaths.Clear();
+        // A held instance's drag moves the instances its relations carry too, each presentation with the deepest of them it lies in.
+        if(occurrenceLimits is {} limits&&GizmoMode==OccurrenceGizmoMode.Move&&!occurrenceBodyOnly)
+        {
+            foreach(var entry in entries.Values)
+                if(limits.Moved.Where(m=>OccurrenceDrag.Contains(m,entry.Item.Path)).MaxBy(m=>m.Slots.Length) is {} owner)
+                {occurrenceStartTransforms.Add(entry.Presentation,entry.Presentation.GetTransform());occurrenceStartPaths.Add(entry.Presentation,owner);}
+            return;
+        }
         foreach(var entry in entries.Values.Where(e=>OccurrenceDrag.Contains(path,e.Item.Path)&&
             (!occurrenceBodyOnly||e.Item.Path.Equals(path)&&e.Item.BodyId==occurrenceFocusBody)&&
             (GizmoMode!=OccurrenceGizmoMode.Scale||ReferenceEquals(e.Presentation,occurrenceGizmoPresentation))))
@@ -172,6 +213,7 @@ public sealed partial class OcctViewport
             try
             {
                 CaptureOccurrenceStartTransforms(path);
+                occurrenceLimits?.Begin();
                 var ray=viewer.GetPickRay(x,y);
                 dragStartRay=new(new(ray.Origin.X,ray.Origin.Y,ray.Origin.Z),new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z));
                 dragGizmoCenter=new(transform.Center.X,transform.Center.Y,transform.Center.Z);
@@ -204,7 +246,7 @@ public sealed partial class OcctViewport
     private void AbandonOccurrenceDrag()
     {
         foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
-        occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
+        occurrenceStartTransforms.Clear();occurrenceStartPaths.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
     }
 
     private void MoveOccurrenceHandle(int x,int y)
@@ -215,6 +257,7 @@ public sealed partial class OcctViewport
             var ray=viewer.GetPickRay(x,y);
             var current=new GizmoRay(new(ray.Origin.X,ray.Origin.Y,ray.Origin.Z),new(ray.Direction.X,ray.Direction.Y,ray.Direction.Z));
             var matrix=TransformGizmoMath.DragMatrix(part,dragGizmoCenter,current.Direction,dragStartRay,current,dragGizmoFrame);
+            if(occurrenceLimits is {} limits&&occurrenceStartPaths.Count>0){MoveHeldOccurrences(limits,transform,matrix);return;}
             using var world=ToTrsf(matrix);
             foreach(var (presentation,original) in occurrenceStartTransforms)
             {
@@ -247,6 +290,26 @@ public sealed partial class OcctViewport
                 world.Value(3,1),world.Value(3,2),world.Value(3,3),world.Value(3,4)];
             viewer.Redraw();return;
         }
+    }
+
+    /// <summary>
+    /// A held instance's drag (2026-12-09): the motion the gizmo asks is taken as far as the relations let it, every instance they carry
+    /// shown where it goes, and the gizmo carried by the dragged instance's own motion.
+    /// </summary>
+    private void MoveHeldOccurrences(OccurrenceDragLimits limits,ViewerTransformGizmo transform,double[] asked)
+    {
+        var moved=limits.Drag(OccurrenceGizmoMath.Decompose(asked).Rigid);
+        foreach(var (presentation,original) in occurrenceStartTransforms)
+        {
+            if(!occurrenceStartPaths.TryGetValue(presentation,out var owner)||!moved.TryGetValue(owner,out var delta)){presentation.SetTransform(original);continue;}
+            using var world=ToTrsf(OccurrenceGizmoMath.Matrix(delta));using var placed=world.Multiplied(original);
+            presentation.SetTransform(placed);
+        }
+        var own=dragOccurrence is {} path&&moved.TryGetValue(path,out var mine)?mine:RigidTransform3d.Identity;
+        var matrix=OccurrenceGizmoMath.Matrix(own);var carried=own.Apply(dragGizmoCenter);
+        transform.SetCenter(new(carried.X,carried.Y,carried.Z));transform.SetFrame(dragGizmoFrame.Rotated(matrix));
+        occurrenceWorldMatrix=matrix;
+        viewer.Redraw();
     }
 
     private static global::OCCT.gp_Trsf ToTrsf(double[] m)
@@ -298,7 +361,7 @@ public sealed partial class OcctViewport
                 }
         }
         foreach(var original in occurrenceStartTransforms.Values)original?.Dispose();
-        occurrenceStartTransforms.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
+        occurrenceStartTransforms.Clear();occurrenceStartPaths.Clear();dragOccurrence=null;dragManipulatorMode=ViewerManipulatorMode.None;dragGizmoPart=null;
         occurrenceWorldMatrix=null;
         // A keyed transform is over before its result is reported, so its owner is free when the document takes the move.
         EndKeyedTransform();

@@ -14,6 +14,7 @@ using AvalonDock.Core;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Ava.Views.Viewport;
 using Cadoryx.Commands;
+using Cadoryx.Commands.Assemblies;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Db;
@@ -88,6 +89,8 @@ public partial class ViewportPane : UserControl
     private string? sceneLoadStatus;
     internal static event Action<ProgressiveSceneTiming>? SceneLoadTimed;
     private DocumentStateId? occurrenceHandleState;
+    // The drag of a selected part held by assembly relations, within what they leave free (2026-12-09, A4).
+    private AssemblyDragSession? occurrenceDrag;
     private BodyId? occurrenceHandleBody;
     // The gizmo stands on a body that is moved by a "Move body" feature: not a plain primitive, in a part of several bodies.
     private bool occurrenceHandleByFeature;
@@ -1423,7 +1426,7 @@ public partial class ViewportPane : UserControl
     private void RefreshOccurrenceHandles()
     {
         if(committingHandles||host?.Viewport is not {} viewport||document is not {} vm)return;
-        occurrenceHandleState=null;occurrenceHandleBody=null;occurrenceHandleByFeature=false;gizmoWhy=null;
+        occurrenceHandleState=null;occurrenceHandleBody=null;occurrenceHandleByFeature=false;gizmoWhy=null;occurrenceDrag=null;
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
         // The status bar switches the gizmo off (2026-12-04); a move or a turn asked for with G, R or Shift+D still gets it.
@@ -1437,11 +1440,15 @@ public partial class ViewportPane : UserControl
             {
                 if(!vm.Review.Filter(vm.Scene).Items.Any(i=>OccurrenceDrag.Contains(selected,i.Path))){}
                 else if(OccurrenceDrag.CanMove(snapshot,selected)){path=selected;occurrenceHandleState=snapshot.StateId;}
-                else gizmoWhy=OccurrencePlacement.Resolve(snapshot,selected).CanMoveIndependently?Strings.GizmoWhyHeld:Strings.GizmoWhyShared;
+                // A part held by relations is dragged within what they leave free; one they hold still says so (2026-12-09, A4).
+                else if(AssemblyDragSession.Start(snapshot,selected,DragLength(vm,selected),out var why) is {} drag)
+                {path=selected;occurrenceHandleState=snapshot.StateId;occurrenceDrag=drag;}
+                else gizmoWhy=why??(OccurrencePlacement.Resolve(snapshot,selected).CanMoveIndependently?Strings.GizmoWhyHeld:Strings.GizmoWhyShared);
             }
             catch(CadValidationException){}
             BodyId? only=vm.Selection.Items.FirstOrDefault(i=>i.Path.Equals(path))?.BodyId;
-            if(path is not null&&!vm.Selection.Items.IsEmpty)
+            // The whole held part is dragged, whichever of its bodies is selected.
+            if(path is not null&&occurrenceDrag is null&&!vm.Selection.Items.IsEmpty)
             {
                 if(vm.Selection.Items.Length!=1||only is not {} selectedBody){path=null;gizmoWhy=Strings.GizmoWhySeveral;}
                 else if(MovePrimitiveBodyCommand.CanMove(snapshot,path,selectedBody))
@@ -1460,12 +1467,16 @@ public partial class ViewportPane : UserControl
         bool bodyOnly=path is not null&&occurrenceHandleBody is not null;
         // Bodies of several instances, selected together: the same reason as several bodies of one.
         if(path is null&&gizmoWhy is null&&wanted&&vm.Selection.Items.Length>1)gizmoWhy=Strings.GizmoWhySeveral;
-        bool canScale=focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
+        bool canScale=occurrenceDrag is null&&focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
             vm.Session.Snapshot.Bodies.TryGetValue(bodyId,out var body)&&
             body.Producer is {} producer&&vm.Session.Snapshot.Features.TryGetValue(producer,out var feature)&&
             PrimitiveRecipes.IsPrimitive(feature.Recipe);
-        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly,GizmoOrientation(vm,path,focusBody,bodyOnly));
+        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly,GizmoOrientation(vm,path,focusBody,bodyOnly),
+            occurrenceDrag is {} held?new(held.Moved,held.Allows,held.Begin,held.Drag):null);
     }
+    /// <summary>The size of the part shown, so that a held part's drag weighs a turn and a slide of that size alike.</summary>
+    private static double DragLength(CadDocumentViewModel vm,OccurrencePath path)=>
+        SceneEnvelope.Measure(vm.Scene.Items.Where(i=>OccurrenceDrag.Contains(path,i.Path))) is {} bounds?(bounds.Max-bounds.Min).Length:100;
 
     /// <summary>
     /// Why a body cannot be moved by a "Move body" feature from the gizmo: a reason for the status bar, an empty text when it
@@ -1526,6 +1537,15 @@ public partial class ViewportPane : UserControl
         try
         {
             var snapshot=vm.Session.Snapshot;
+            // A held part's drag keeps the poses it reached, of it and of the parts its relations carried, in one step (2026-12-09).
+            if(occurrenceDrag is {} held&&held.Path.Equals(result.Path))
+            {
+                if(snapshot.StateId!=held.StateId||vm.IsReadOnly||vm.IsWorking||vm.IsClosingRequested)
+                    throw CadMessage.Failure("Ui.DocumentChangedDuringManipulation","Document changed during manipulation; select the instance again.");
+                if(result.Mode is ViewerManipulatorMode.Translation or ViewerManipulatorMode.TranslationPlane or ViewerManipulatorMode.Rotation&&held.Commit() is {} keep)
+                    await vm.Session.ExecuteAsync(keep);
+                return;
+            }
             if(snapshot.StateId!=occurrenceHandleState||vm.IsReadOnly||vm.IsWorking||vm.IsClosingRequested||
                 !OccurrenceDrag.CanMove(snapshot,result.Path))
                 throw CadMessage.Failure("Ui.DocumentChangedDuringManipulation","Document changed during manipulation; select the instance again.");

@@ -227,6 +227,23 @@ internal static class AssemblyCycleSolver
         return Jacobian(x,residual) is {} final?(new(movable,relations,x,final),null):(null,Time());
     }
 
+    /// <summary>
+    /// 2026-12-09 (A4, a mated part dragged): the relations of a drag solved from the world poses the drag gives its
+    /// <paramref name="movable"/> instances in <paramref name="occurrences"/>; where they settle and the Jacobian there (six columns an
+    /// instance, a move in millimetres and a turn in radians, as <see cref="Pose"/> applies them), or why they cannot be satisfied.
+    /// </summary>
+    internal static (RigidTransform3d[]? Poses,double[,]? Jacobian,string? Failure) Settle(DocumentSnapshot document,
+        IReadOnlyDictionary<OccurrencePath,CadOccurrence> occurrences,OccurrencePath[] movable,AssemblyConstraint[] relations,
+        AssemblySolveOptions options,CancellationToken token)
+    {
+        int iterations=0;var (block,failure)=Solve(document,occurrences,movable,relations,options,token,ref iterations);
+        if(block is null)return (null,null,failure!.Message);
+        return ([..movable.Select((p,i)=>Pose(occurrences[p].WorldTransform,block.X,i))],block.Jacobian,null);
+    }
+    /// <summary>The document with the instances at the given world poses, outer ones first (A4: a drag kept).</summary>
+    internal static DocumentSnapshot PlaceAt(DocumentSnapshot document,OccurrencePath[] movable,IReadOnlyDictionary<OccurrencePath,RigidTransform3d> target)=>
+        Place(document,movable,target);
+
     private static RigidTransform3d Pose(RigidTransform3d old,double[] x,int instance)
     {
         int k=instance*6;var rv=new Vector3d(x[k+3],x[k+4],x[k+5]);
