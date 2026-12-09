@@ -1902,4 +1902,13 @@
   <data name="Commands.SelectSketchGeometryToTransform" xml:space="preserve">
     <value>先に移動、回転、尺度変更する図形を選択してください。</value>
   </data>
+  <data name="Commands.ModelItemsNone" xml:space="preserve">
+    <value>ここには正確に表示できるモデル寸法がありません。フィーチャーが使うスケッチはどれも正面から見えず、押し出し深さ、回転角度、穴の寸法も描ける向きで見えていません。</value>
+  </data>
+  <data name="Commands.ModelItemsAlreadyShown" xml:space="preserve">
+    <value>これらのビューに表示できるモデル寸法はすべてシートに配置済みです。</value>
+  </data>
+  <data name="Commands.ModelItemsNoneToRemove" xml:space="preserve">
+    <value>ここには削除するモデル寸法がありません。</value>
+  </data>
 </root>

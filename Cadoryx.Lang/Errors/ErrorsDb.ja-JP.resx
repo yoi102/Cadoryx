@@ -3258,4 +3258,22 @@
   <data name="Db.ZeroLengthPathEdge" xml:space="preserve">
     <value>パスのエッジの長さが 0 です。</value>
   </data>
+  <data name="Db.InvalidDrawingModelItem" xml:space="preserve">
+    <value>図面のモデル寸法が無効です。</value>
+  </data>
+  <data name="Db.ModelItemFlatView" xml:space="preserve">
+    <value>モデル寸法は平面ビュー（正面、平面、側面、断面、補助）にだけ表示されます。</value>
+  </data>
+  <data name="Db.ModelItemSourceMissing" xml:space="preserve">
+    <value>このモデル寸法が示すスケッチ寸法またはフィーチャーはもうありません。</value>
+  </data>
+  <data name="Db.ModelItemSketchNotFaceOn" xml:space="preserve">
+    <value>この寸法のスケッチはこのビューで正面から見えていません。</value>
+  </data>
+  <data name="Db.ModelItemNotShownExactly" xml:space="preserve">
+    <value>この寸法はこのビューでは正確に描けません。</value>
+  </data>
+  <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
+    <value>現在の図面のモデル寸法が、示しているモデルの寸法と一致しません。</value>
+  </data>
 </root>

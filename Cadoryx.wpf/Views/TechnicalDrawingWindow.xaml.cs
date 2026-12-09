@@ -63,6 +63,7 @@ public partial class TechnicalDrawingWindow
             new CaptionChoiceItem(DrawingCaptionLanguage.Chinese,"中文"),new CaptionChoiceItem(DrawingCaptionLanguage.Japanese,"日本語")};
         ProjectionChoice.SelectedIndex=0;CaptionLanguageChoice.SelectedIndex=0;
         HoleOriginChoice.ItemsSource=DrawingHoleOriginOptions.All;HoleOriginChoice.SelectedIndex=0;
+        ModelItemSourceChoice.ItemsSource=DrawingModelItemSourceOptions.All;ModelItemSourceChoice.SelectedIndex=0;
         InitializeAnnotations();
         InitializeHoles();
         InitializeSheetTools();
@@ -495,6 +496,22 @@ public partial class TechnicalDrawingWindow
         }
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
+    /// <summary>2026-12-09: the model's own dimensions chosen in the list, brought into the selected view or into every view.</summary>
+    private async void InsertModelItems(object sender,RoutedEventArgs e)
+    {
+        if(Sheet is not {} sheet)return;
+        bool all=ModelItemsAllViews.IsChecked==true;
+        if(!all&&View is null){Status.Text=Cadoryx.Lang.Strings.Strings.DrawingModelItemsSelectView;return;}
+        var sources=(ModelItemSourceChoice.SelectedItem as DrawingModelItemSourceOption)?.Sources??DrawingModelItemSources.Both;
+        await ExecuteAsync(DrawingModelItemCommands.Insert(sheet.Id,all?null:View!.Id,sources));
+    }
+    private async void RemoveModelItems(object sender,RoutedEventArgs e)
+    {
+        if(Sheet is not {} sheet)return;
+        bool all=ModelItemsAllViews.IsChecked==true;
+        if(!all&&View is null){Status.Text=Cadoryx.Lang.Strings.Strings.DrawingModelItemsSelectView;return;}
+        await ExecuteAsync(DrawingModelItemCommands.Remove(sheet.Id,all?null:View!.Id));
+    }
     /// <summary>2026-12-09: the selected view's place and scale take effect as typed (Enter or leaving the box); dragging it on the sheet does the same.</summary>
     private async Task CommitView()
     {
@@ -611,7 +628,7 @@ public partial class TechnicalDrawingWindow
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
-               s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||
+               s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.ModelItems.Any(m=>m.StaleReason is not null)||
                s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
             throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }

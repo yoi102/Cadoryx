@@ -3258,4 +3258,22 @@
   <data name="Db.ZeroLengthPathEdge" xml:space="preserve">
     <value>Zero length path edge.</value>
   </data>
+  <data name="Db.InvalidDrawingModelItem" xml:space="preserve">
+    <value>Invalid drawing model item.</value>
+  </data>
+  <data name="Db.ModelItemFlatView" xml:space="preserve">
+    <value>Model items are shown on a flat view (front, top, side, section or auxiliary).</value>
+  </data>
+  <data name="Db.ModelItemSourceMissing" xml:space="preserve">
+    <value>The sketch dimension or feature this model item shows is gone.</value>
+  </data>
+  <data name="Db.ModelItemSketchNotFaceOn" xml:space="preserve">
+    <value>The sketch of this dimension is not seen face-on in this view.</value>
+  </data>
+  <data name="Db.ModelItemNotShownExactly" xml:space="preserve">
+    <value>This dimension cannot be drawn exactly in this view.</value>
+  </data>
+  <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
+    <value>Current drawing model item differs from the dimension of the model it shows.</value>
+  </data>
 </root>

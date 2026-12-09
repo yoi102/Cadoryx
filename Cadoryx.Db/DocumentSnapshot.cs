@@ -315,6 +315,10 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                        balloon.PartName!=Definitions[balloon.Source.DefinitionId].Name)
                         throw CadMessage.Failure("Db.CurrentPartsTableCacheDiffers","Current parts table cache differs from its explicit definition or occurrences.");
                 }
+                // 2026-12-09: a current model item shows its source's value where its geometry now is.
+                foreach(var item in sheet.ModelItems.Where(m=>m.StaleReason is null))
+                    if(!DrawingModelItems.IsCurrent(this,sheet,item))
+                        throw CadMessage.Failure("Db.CurrentModelItemCacheDiffers","Current drawing model item differs from the dimension of the model it shows.");
             }
         }
     }

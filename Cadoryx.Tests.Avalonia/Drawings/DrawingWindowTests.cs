@@ -570,4 +570,58 @@ public sealed class DrawingWindowTests
         }
         finally{main.IsEditorOpen=false;await CloseAsync(services,window,drawing);}
     }
+
+    /// <summary>
+    /// 2026-12-09 (model items, as the WPF window's TheModelItemsCommandBringsTheModelsOwnDimensionsIntoTheChosenViews): the dimension tab's
+    /// model items command brings the model's own dimensions into the chosen view or into every view, with the choice of sketch dimensions,
+    /// feature dimensions or both; it asks for a view, gives the translated reason when there is nothing to show or nothing new, and takes
+    /// them off again.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TheModelItemsCommandBringsTheModelsOwnDimensionsIntoTheChosenViews()
+    {
+        using var data=new TestUserData();
+        var (services,window,_,document,drawing)=await OpenAsync();
+        try
+        {
+            var body=document.Session.Snapshot.Bodies.Values.Single();
+            await document.Session.ExecuteAsync(new Cadoryx.Commands.Features.AddHoleCommand(body.Id,
+                new(body.Geometry,RigidTransform3d.Translate(0,0,20),new(10,10),4,false,6),"Hole"));
+            Assert.Equal(("DrawingModelItemSources","DrawingModelItemsAllViews","DrawingInsertModelItems","DrawingRemoveModelItems"),
+                (Avalonia.Automation.AutomationProperties.GetAutomationId(drawing.ModelItemSourceChoice),Avalonia.Automation.AutomationProperties.GetAutomationId(drawing.ModelItemsAllViews),
+                 Avalonia.Automation.AutomationProperties.GetAutomationId(drawing.ModelItemsButton),Avalonia.Automation.AutomationProperties.GetAutomationId(drawing.RemoveModelItemsButton)));
+            Assert.Equal(new[]{Strings.DrawingModelItemSourceBoth,Strings.DrawingModelItemSourceSketch,Strings.DrawingModelItemSourceFeatures},
+                drawing.ModelItemSourceChoice.Items.Cast<DrawingModelItemSourceOption>().Select(o=>o.Name));
+            Assert.Equal(DrawingModelItemSources.Both,Assert.IsType<DrawingModelItemSourceOption>(drawing.ModelItemSourceChoice.SelectedItem).Sources);
+            Press(drawing.AddSheetButton);await Until(()=>document.Session.Snapshot.DrawingSheets.Count==1,drawing);
+            // No view chosen: the command asks for one.
+            Press(drawing.ModelItemsButton);Assert.Equal(Strings.DrawingModelItemsSelectView,drawing.Status.Text);
+            Press(drawing.StandardViewsButton);await Until(()=>OnlySheet(document).Views.Length==3,drawing);
+            var top=OnlySheet(document).Views[1];
+            TechnicalDrawingView Listed(Guid id)=>drawing.ViewList.Items.Cast<TechnicalDrawingView>().Single(v=>v.Id==id);
+
+            // The block has no sketch: sketch dimensions are refused with the translated reason, and nothing is added.
+            drawing.ViewList.SelectedItem=Listed(top.Id);Dispatcher.UIThread.RunJobs();
+            drawing.ModelItemSourceChoice.SelectedIndex=1;Press(drawing.ModelItemsButton);
+            await Until(()=>drawing.Status.Text==CadMessageText.Of(CadMessage.Failure("Commands.ModelItemsNone","")),drawing);
+            Assert.Empty(OnlySheet(document).ModelItems);
+            // Feature dimensions in the top view: the hole's diameter; asked again, there is nothing new.
+            drawing.ModelItemSourceChoice.SelectedIndex=2;Press(drawing.ModelItemsButton);
+            await Until(()=>OnlySheet(document).ModelItems.Length==1,drawing);
+            var diameter=OnlySheet(document).ModelItems[0];
+            Assert.Equal((top.Id,DrawingFeatureDimension.HoleDiameter,4.0),(diameter.ViewId,diameter.Property!.Value,diameter.Value));
+            Press(drawing.ModelItemsButton);
+            await Until(()=>drawing.Status.Text==CadMessageText.Of(CadMessage.Failure("Commands.ModelItemsAlreadyShown","")),drawing);
+            // Both kinds in every view: the blind hole's depth in the front and side views as well.
+            drawing.ModelItemsAllViews.IsChecked=true;drawing.ModelItemSourceChoice.SelectedIndex=0;Press(drawing.ModelItemsButton);
+            await Until(()=>OnlySheet(document).ModelItems.Length==3,drawing);
+            Assert.All(OnlySheet(document).ModelItems.Where(i=>i.ViewId!=top.Id),i=>Assert.Equal((DrawingFeatureDimension.HoleDepth,6.0),(i.Property!.Value,i.Value)));
+            // Taken off the chosen view, then off every view.
+            drawing.ModelItemsAllViews.IsChecked=false;drawing.ViewList.SelectedItem=Listed(top.Id);Dispatcher.UIThread.RunJobs();Press(drawing.RemoveModelItemsButton);
+            await Until(()=>OnlySheet(document).ModelItems.Length==2&&OnlySheet(document).ModelItems.All(i=>i.ViewId!=top.Id),drawing);
+            drawing.ModelItemsAllViews.IsChecked=true;Press(drawing.RemoveModelItemsButton);
+            await Until(()=>OnlySheet(document).ModelItems.IsEmpty,drawing);
+        }
+        finally{await CloseAsync(services,window,drawing);}
+    }
 }

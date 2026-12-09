@@ -142,7 +142,8 @@ public static class TechnicalDrawingCommands
                 DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.ViewId!=viewId)],
                 ControlFrames=[..sheet.ControlFrames.Where(f=>f.ViewId!=viewId)],Balloons=[..sheet.Balloons.Where(b=>b.ViewId!=viewId)],
                 HoleTables=[..sheet.HoleTables.Where(t=>t.ViewId!=viewId)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.ViewId!=viewId)],
-                SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.ViewId!=viewId)],CentreMarks=[..sheet.CentreMarks.Where(c=>c.ViewId!=viewId)]})};
+                SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.ViewId!=viewId)],CentreMarks=[..sheet.CentreMarks.Where(c=>c.ViewId!=viewId)],
+                ModelItems=[..sheet.ModelItems.Where(m=>m.ViewId!=viewId)]})};
         });
 
     public static ICadDocumentCommand AddDimension(Guid sheetId,TechnicalDrawingDimension dimension)=>

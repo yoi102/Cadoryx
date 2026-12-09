@@ -95,7 +95,9 @@ public static class UpdateTechnicalDrawings
             }
             var annotated=await UpdateDrawingAnnotations.PrepareAsync(
                 new(next,context.Generation,context.Assets,context.Kernel),
-                sheet with{Views=resolvedViews,Dimensions=dimensions.ToImmutable()},token).ConfigureAwait(false);
+                sheet with{Views=resolvedViews,Dimensions=dimensions.ToImmutable(),
+                    // 2026-12-09: model items take their values and places from the model as it now is.
+                    ModelItems=DrawingModelItems.Refresh(next,sheet with{Views=resolvedViews})},token).ConfigureAwait(false);
             sheets[sheet.Id]=await DrawingHoleTableCommands.UpdateAsync(new(next,context.Generation,context.Assets,context.Kernel),annotated,token).ConfigureAwait(false);
         }
         // 2026-12-09: a parts list from the bill of materials follows the model (parts drawn or no longer drawn, renamed or counted

@@ -260,6 +260,8 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingPartsListRow> PartsList {get;init;}=[];
     /// <summary>The rows the parts table shows: the parts list's, else one for each balloon number.</summary>
     public int PartsTableRows=>PartsList.IsDefaultOrEmpty?Balloons.Select(b=>b.ItemNumber).Distinct().Count():PartsList.Length;
+    /// <summary>2026-12-09: the model's own driving dimensions shown on the views (see <see cref="DrawingModelItems"/>).</summary>
+    public ImmutableArray<DrawingModelItem> ModelItems {get;init;}=[];
     public ImmutableArray<DrawingCentreMark> CentreMarks {get;init;}=[];
     public ImmutableArray<DrawingRevision> Revisions {get;init;}=[];
     /// <summary>Top left of the revision table; shown when there are revisions.</summary>
@@ -374,6 +376,16 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
         }
         if(PartsTablePositionMm is {} table&&(!double.IsFinite(table.X)||!double.IsFinite(table.Y)||table.X<0||table.Y<0||table.X+70>WidthMm||table.Y+7*(PartsTableRows+1)>HeightMm))
             throw CadMessage.Failure("Db.PartsTableFitPhysicalSheet","Parts table must fit on the physical sheet.");
+        // 2026-12-09: model items belong to a view of the sheet, one for each source shown in a view.
+        if(ModelItems.IsDefault||ModelItems.Length>10000)throw CadMessage.Failure("Db.InvalidDrawingModelItem","Invalid drawing model item.");
+        var shown=new HashSet<(Guid,OccurrencePath,SketchId?,Cadoryx.Db.Sketches.SketchConstraintId?,FeatureId?,DrawingFeatureDimension?)>();
+        foreach(var item in ModelItems)
+        {
+            (item??throw CadMessage.Failure("Db.InvalidDrawingModelItem","Invalid drawing model item.")).Validate(document);
+            if(!ids.Contains(item.ViewId)||!annotationIds.Add(item.Id)||dimensions.Contains(item.Id)||
+               !shown.Add((item.ViewId,item.Path,item.Sketch,item.Constraint,item.Feature,item.Property)))
+                throw CadMessage.Failure("Db.InvalidDrawingModelItem","Invalid drawing model item.");
+        }
         bool ParentCycle(Guid id)
         {
             var seen=new HashSet<Guid>();

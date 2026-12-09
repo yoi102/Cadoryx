@@ -155,6 +155,8 @@ public static class ExtendedModelingCapability
         snapshot.DrawingSheets.Values.Any(s=>s.Dimensions.Any(d=>d.Kind==Cadoryx.Db.Drawings.DrawingMeasureKind.ArcLength));
     /// <summary>Written when a sheet carries left, bottom or back views, aligned projected views, a parts list from the bill of materials (see DrawingWorkflowSection) or arc lengths.</summary>
     public const string DrawingWorkflowVersion="0.7.24";
+    /// <summary>2026-12-09: written when a sheet carries model items (see DrawingModelItemSection).</summary>
+    public const string DrawingModelItemsVersion="0.7.25";
     public static bool UsesProjectedViews(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Left or Cadoryx.Db.Drawings.DrawingViewKind.Bottom or Cadoryx.Db.Drawings.DrawingViewKind.Back));
     /// <summary>

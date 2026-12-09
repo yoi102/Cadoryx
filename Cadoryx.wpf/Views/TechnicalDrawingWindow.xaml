@@ -232,6 +232,11 @@
        <TextBlock Text="{I18N {x:Static r:LangKeys.AutoDimensionHoleOrigin}}" Style="{StaticResource FieldLabel}"/>
        <ComboBox x:Name="HoleOriginChoice" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingAutoDimensionHoleOrigin"/>
        <Button x:Name="AutoDimensionButton" Content="{I18N {x:Static r:LangKeys.AutoDimension}}" Click="AutoDimension" Margin="0,6,0,0"/>
+       <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingModelItems}}" Style="{StaticResource FieldLabel}"/>
+       <ComboBox x:Name="ModelItemSourceChoice" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingModelItemSources"/>
+       <CheckBox x:Name="ModelItemsAllViews" Content="{I18N {x:Static r:LangKeys.DrawingModelItemsAllViews}}" AutomationProperties.AutomationId="DrawingModelItemsAllViews" Margin="0,6,0,0"/>
+       <Button x:Name="ModelItemsButton" Content="{I18N {x:Static r:LangKeys.DrawingInsertModelItems}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingModelItemsHint}}" Click="InsertModelItems" AutomationProperties.AutomationId="DrawingInsertModelItems" Margin="0,6,0,0"/>
+       <Button x:Name="RemoveModelItemsButton" Content="{I18N {x:Static r:LangKeys.DrawingRemoveModelItems}}" Click="RemoveModelItems" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingRemoveModelItems" Margin="0,6,0,0"/>
        <Expander Header="{I18N {x:Static r:LangKeys.DrawingAppearance}}" Margin="0,16,0,0">
         <StackPanel Margin="8,8,8,10">
          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingTextPosition}}" Style="{StaticResource FieldLabel}"/>

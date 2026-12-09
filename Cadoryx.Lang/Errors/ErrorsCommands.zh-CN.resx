@@ -1902,4 +1902,13 @@
   <data name="Commands.SelectSketchGeometryToTransform" xml:space="preserve">
     <value>请先选中要移动、旋转或缩放的草图图元。</value>
   </data>
+  <data name="Commands.ModelItemsNone" xml:space="preserve">
+    <value>这里没有能精确显示的模型尺寸：特征所用的草图都不是正视，拉伸深度、旋转角度和孔的尺寸也都无法按原样画出。</value>
+  </data>
+  <data name="Commands.ModelItemsAlreadyShown" xml:space="preserve">
+    <value>这些视图能显示的模型尺寸都已在图纸上。</value>
+  </data>
+  <data name="Commands.ModelItemsNoneToRemove" xml:space="preserve">
+    <value>这里没有可移除的模型尺寸。</value>
+  </data>
 </root>

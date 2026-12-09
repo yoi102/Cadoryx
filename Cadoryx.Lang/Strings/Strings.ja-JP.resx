@@ -6010,4 +6010,13 @@
   <data name="SheetMetalUseSketch" xml:space="preserve"><value>スケッチを使用</value></data>
   <data name="SheetMetalSketchNoOutline" xml:space="preserve"><value>このスケッチには直線で閉じた輪郭がありません。</value></data>
   <data name="SheetMetalSketchOutlineFormat" xml:space="preserve"><value>輪郭（{0} 点）と {1} 個の切り欠きをスケッチ「{2}」から取得しました。板金はスケッチ平面上にあります。</value></data>
+  <data name="DrawingModelItems" xml:space="preserve"><value>モデル アイテム</value></data>
+  <data name="DrawingModelItemsHint" xml:space="preserve"><value>モデル自身の駆動寸法をビューに挿入します。スケッチが正面から見えるときはその寸法、正確に描けるときは押し出し深さ、回転角度、穴の寸法を表示します。モデルを変更すると追従します。</value></data>
+  <data name="DrawingModelItemSourceBoth" xml:space="preserve"><value>スケッチ寸法とフィーチャー寸法</value></data>
+  <data name="DrawingModelItemSourceSketch" xml:space="preserve"><value>スケッチ寸法</value></data>
+  <data name="DrawingModelItemSourceFeatures" xml:space="preserve"><value>フィーチャー寸法</value></data>
+  <data name="DrawingModelItemsAllViews" xml:space="preserve"><value>すべてのビュー</value></data>
+  <data name="DrawingInsertModelItems" xml:space="preserve"><value>モデル アイテムを挿入</value></data>
+  <data name="DrawingRemoveModelItems" xml:space="preserve"><value>モデル アイテムを削除</value></data>
+  <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>先にビューを選ぶか、「すべてのビュー」をオンにしてください。</value></data>
 </root>
