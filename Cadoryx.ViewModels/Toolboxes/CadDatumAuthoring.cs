@@ -94,7 +94,7 @@ internal static class CadDatumAuthoring
             if(action=="set_axis")
             {
                 if(!create&&!book.Axes.ContainsKey(id))throw new ArgumentException("Exact ID is not an axis datum.");
-                var kind=EnumValue<DatumAxisKind>(author,"kind");
+                var kind=NotConstructed(EnumValue<DatumAxisKind>(author,"kind"));
                 string[] extra=kind switch{DatumAxisKind.Basis=>["basis"],DatumAxisKind.TwoPoints or DatumAxisKind.PlaneIntersection=>["first","second"],
                     DatumAxisKind.PlaneNormal=>["first"],DatumAxisKind.Analytic=>["selection"],DatumAxisKind.Independent=>["direction"],_=>[]};
                 RequireFields(author,["kind","origin","reverse","offset",..extra]);
@@ -106,7 +106,7 @@ internal static class CadDatumAuthoring
                 axis.Validate();return old==axis?book:book with{Axes=book.Axes.SetItem(id,axis)};
             }
             if(!create&&!book.Points.ContainsKey(id))throw new ArgumentException("Exact ID is not a point datum.");
-            var pointKind=EnumValue<DatumPointKind>(author,"kind");
+            var pointKind=NotConstructed(EnumValue<DatumPointKind>(author,"kind"));
             string[] pointFields=pointKind switch{DatumPointKind.Independent=>["value"],DatumPointKind.Offset=>["value","first"],
                 DatumPointKind.Midpoint or DatumPointKind.AxisPlane=>["first","second"],DatumPointKind.ThreePlanes=>["first","second","third"],DatumPointKind.CircleCenter=>["selection"],_=>[]};
             RequireFields(author,["kind",..pointFields]);
@@ -135,11 +135,11 @@ internal static class CadDatumAuthoring
             }
             if(book.Axes.TryGetValue(id,out var axis))
             {
-                var next=axis with{Kind=DatumAxisKind.Independent,First=null,Second=null,Exact=null,Basis=DatumBasisAxis.Z,Reverse=false,
+                var next=axis with{Kind=DatumAxisKind.Independent,Construction=null,First=null,Second=null,Exact=null,Basis=DatumBasisAxis.Z,Reverse=false,
                     Origin=axis.Frame.Translation,Direction=axis.Frame.Rotation.Rotate(Vector3d.UnitZ),Offset=0};
                 return next==axis?book:book with{Axes=book.Axes.SetItem(id,next)};
             }
-            var point=book.Points[id];var detached=point with{Kind=DatumPointKind.Independent,First=null,Second=null,Third=null,Exact=null,Value=point.Position};
+            var point=book.Points[id];var detached=point with{Kind=DatumPointKind.Independent,Construction=null,First=null,Second=null,Third=null,Exact=null,Value=point.Position};
             return detached==point?book:book with{Points=book.Points.SetItem(id,detached)};
         }
         var datum=RequiredGuid(args,"datumId");CheckRevision(book,datum,RequiredGuid(args,"datumRevision"));
@@ -183,7 +183,7 @@ internal static class CadDatumAuthoring
     }
     private static async Task<DatumPlaneSource> PlaneSource(DocumentCommandContext context,DefinitionId owner,JsonElement args,CancellationToken token,DatumPlaneSource? previous=null)
     {
-        var kind=EnumValue<DatumSourceKind>(args,"kind");
+        var kind=NotConstructed(EnumValue<DatumSourceKind>(args,"kind"));
         string[] extra=kind switch{DatumSourceKind.Basis=>["basis"],DatumSourceKind.Datum=>["datum"],DatumSourceKind.BoxFace=>["feature","boundary"],
             DatumSourceKind.ExactFace=>["selection","frame"],DatumSourceKind.Independent=>["frame"],DatumSourceKind.AxisNormal=>["datum","point"],_=>[]};
         RequireFields(args,["kind",..extra]);
@@ -225,6 +225,10 @@ internal static class CadDatumAuthoring
         var parts=value.EnumerateArray().Select(v=>v.ValueKind==JsonValueKind.Number&&v.TryGetDouble(out var n)&&double.IsFinite(n)&&Math.Abs(n)<=1000000?n:
             throw new ArgumentException("Invalid "+name+" coordinate.")).ToArray();return new(parts[0],parts[1],parts[2]);
     }
+    /// <summary>Constructed datums are authored in the datum window: cad_datum reads them, detaches them, and refuses the kind (2026-12-10).</summary>
+    private static T NotConstructed<T>(T kind) where T:struct,Enum=>
+        kind.ToString()==nameof(DatumSourceKind.Construction)?throw new ArgumentException("Construction datums are authored in the datum window; cad_datum does not take that kind."):kind;
+
     internal static T EnumValue<T>(JsonElement args,string name,T? fallback=null) where T:struct,Enum
     {
         if(!args.TryGetProperty(name,out _))return fallback??throw new ArgumentException("Missing "+name+".");

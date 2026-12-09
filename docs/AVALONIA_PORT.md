@@ -208,6 +208,19 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-10（run `part-basics-20261209`，四个后台代理的分支合并进 master）：零件基础的其余部分（AF_RESUME_PLAN 9.47–9.51），每个分支都在两套界面里一起做：
+- 基准附着方式：新的 `Views/DatumToolView.axaml`（属性面板里的工具表单，注册在 `Registration.Panels.cs`）；功能区按钮 `DatumPlane`、`DatumAxis`、`DatumPoint`；模型树的“基准”行。
+- 特征阵列：`RepetitionEditorWindow.axaml` 加了“重复特征”和各排列方式的输入。表格是 ItemsControl 加数值框，不是 DataGrid，`TrimmerRoots.xml` 不用改。
+- 孔标准：`HoleEditorWindow.axaml` 加了标准、类型、规格、配合、紧固件座和长圆孔；新的 `ThreadFeatureEditorWindow.axaml`，功能区按钮 `ThreadFeature`。
+- 螺旋线和弹簧：`ModelingToolboxView.axaml` 的表单，功能区按钮 `Helix`、`Spring`。
+- 旋转：`ModelingToolboxView.axaml` 加了两侧、两个方向、到面、到顶点。
+- 面圆角和全圆角：`FaceFeatureEditorWindow.axaml`。
+- 主视图点选：`ViewportPane.axaml.cs` 和 `MainWindow.axaml.cs`。
+
+名字、绑定和 AutomationId 与 WPF 相同。新测试：`EditorsA/FeaturePatternWindowTests`、`EditorsA/HoleStandardWindowTests`、`EditorsB/PartBasicsEditorTests`、`Panels/DatumToolPanelTests`、`Panels/PartBasicsPanelTests`，点选用 `ReceiveModelPick` 送入。
+
+合并后在 master 上整套 Avalonia 测试 195 个通过、2 个跳过；`ThirdPartyNoticesTests` 失败，原因是本机 SDK 11.0.101 改写的锁文件，没有提交，见 9.46。NativeAOT 发布没有重新做。
+
 2026-12-09（run `part-basics-20261209`，在 master 上两套界面一起改）：草图参考尺寸（AF_RESUME_PLAN 9.46）。`Views/SketchEditorWindow.axaml` 加了“驱动 / 参考”按钮 `ToggleReferenceButton`（与 WPF 同名、同绑定 `ToggleReferenceCommand`），`SketchEditorWindow.axaml.cs` 在尺寸变成参考时收起画布上的数值框、双击参考尺寸不打开它，`Controls/SketchCanvas.cs` 把参考尺寸的值画在括号里、银灰色。新测试 `SketchEditorWindowTests.AReferenceDimensionShowsItsValueAndIsNotTyped` 与 WPF 的同名窗口测试对应；`SketchEditorWindowTests` 15 个通过。整套 Avalonia 里 `ThirdPartyNoticesTests` 因本机 SDK 升到 11.0.1、lock 文件被 restore 改写而失败（见 9.46）。
 
 2026-12-09（同一 run，接下一条）：装配的 A1 跟指针预览、A4 在剩余自由度内拖动、A5 的孔和孔边（AF_RESUME_PLAN 9.45），`Views/ViewportPane.axaml.cs` 与 WPF 的 `ViewportPane.xaml.cs` 同样改（插入组件预览的 `ComponentPreviewPointer`、`ComponentInsertion` 的 `PreviewItems`/`PreviewPlacement`，受配合零件的 `AssemblyDragSession`，模型点选带上 `pick.Kind`）；预览和拖动手柄画在共用的 OCCT 视口里。Avalonia 没有这两项的行为测试，两边写法由 UI 的 `AssemblyWorkflowXamlTests` 对照；合并后整套 Avalonia 188 个通过、2 个跳过。

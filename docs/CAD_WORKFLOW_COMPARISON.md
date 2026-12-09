@@ -145,7 +145,7 @@
 逐项核对后，第 1 节有几处说得过头：
 - **D：** 左/仰/后视图、倒角尺寸、弧长尺寸已经做了（`TechnicalDrawings.cs:15,19`）。
   - 模型尺寸在再对比时还没有：“自动标注”按视图的几何加总体尺寸、孔标注和倒角（`DrawingAutoDimensions.cs`），不是把草图和特征的驱动尺寸带进来。之后已做，工程图窗口的“模型项目”（AF_RESUME_PLAN 9.44）。
-- **B 螺纹：** 孔特征已有公制粗牙内螺纹 M3–M16（`MetricThreadHoles.cs`）。仍缺螺旋线、弹簧和外螺纹。
+- **B 螺纹：** 孔特征已有公制粗牙内螺纹 M3–M16（`MetricThreadHoles.cs`）。仍缺螺旋线、弹簧和外螺纹。2026-12-09 已做螺旋线、弹簧和任意圆柱上的螺纹（AF_RESUME_PLAN 9.49、9.50）。
 - **B 直纹曲面：** 放样有“直纹”和片体输出（`GuidedAuthoringRecipes.cs`），只在闭合截面之间，不能从任意边生成。
 - **B 变形：** 只能沿法向推动样条面的一个控制点（`SurfaceEditOperation.Deform`），更像 SW 的 Freeform，不是 Deform。
 - **E 分析：** 曲面编辑的“连续性分析”按共享边报告间隙、角度和曲率跳变，是数字，没有色图。斑马纹、曲率图、拔模分析和底切分析仍没有。
@@ -161,13 +161,13 @@
 **影响大**
 | 方面 | 其他 CAD（证据） | Cadoryx 现在 |
 |---|---|---|
-| 孔规格 | SW `swWzdHoleStandards_e`（ANSI 英制、DIN、JIS、GB…）、`swWzdGeneralHoleTypes_e`（管螺纹、槽孔）；FreeCAD Hole 的 ISO 细牙、UNC/UNF、BSP/NPT、锥孔（`data/Mod/PartDesign/Resources/Hole/*.json`） | 普通、沉头、锥形沉头三种头部；公制常用间隙孔 M3–M16 和公制粗牙螺纹孔（`HoleRecipe.cs`、`MetricThreadHoles.cs`） |
-| 阵列 | SW 第二方向、跳过或改变实例、阵列任意特征或面（`swInstanceToVaryModificationType_e`、`swPatternElementSelection_e`）；FreeCAD `PartDesign_LinearPattern/PolarPattern/Mirrored` 用于任何特征，`MultiTransform` | 一个方向，按数量和间距复制整个实体（`RepetitionRecipe.cs`）；只有拉伸和孔能作为特征重复 |
+| 孔规格 | SW `swWzdHoleStandards_e`（ANSI 英制、DIN、JIS、GB…）、`swWzdGeneralHoleTypes_e`（管螺纹、槽孔）；FreeCAD Hole 的 ISO 细牙、UNC/UNF、BSP/NPT、锥孔（`data/Mod/PartDesign/Resources/Hole/*.json`） | 普通、沉头、锥形沉头三种头部；公制常用间隙孔 M3–M16 和公制粗牙螺纹孔（`HoleRecipe.cs`、`MetricThreadHoles.cs`）。2026-12-09 已做：ISO 公制和统一英制（UNC、UNF、NPT）、过孔配合、管螺纹、紧固件座、长圆孔和任意圆柱上的螺纹（AF_RESUME_PLAN 9.49） |
+| 阵列 | SW 第二方向、跳过或改变实例、阵列任意特征或面（`swInstanceToVaryModificationType_e`、`swPatternElementSelection_e`）；FreeCAD `PartDesign_LinearPattern/PolarPattern/Mirrored` 用于任何特征，`MultiTransform` | 一个方向，按数量和间距复制整个实体（`RepetitionRecipe.cs`）；只有拉伸和孔能作为特征重复。2026-12-09 已做：特征阵列有第二方向、多个种子、跳过副本、草图驱动、表格驱动和填充（AF_RESUME_PLAN 9.48） |
 | 配置 | SW 配置可压缩特征和零部件、替换零部件、显示状态（`swConfigurationOptions2_e`、`View_Display_States`） | 配置只是一行参数值（`Configurations.cs`） |
 | 零件属性和 BOM 列 | SW 自定义属性（零件号、描述…）和可配置的 BOM 列（`swCustomInfoType_e`、`swBomType_e`） | 零件只有名字（`PartDefinition`）；零件表只有序号、名称、数量 |
 | 剖视图 | SW 阶梯、旋转、半剖、移出剖视（`swCreateSectionViewAtOptions_e`、`AlignedSectionView`、`RemovedSection`）；FreeCAD `TechDraw_ComplexSection` | 一条直剖切线，即一个平面 |
 | 图纸注释引线 | SW `Note`（带引线和属性链接）；FreeCAD `TechDraw_LeaderLine`、`RichTextAnnotation` | 注释是无引线的文字框；引线只在气泡、基准、形位框、焊接和粗糙度符号上 |
-| 基准的附着方式 | FreeCAD 附着引擎的“三点平面”“法向于边”“相切于曲面”“边上的点”等；SW `swRefPlaneReferenceConstraints_e`（相切、垂直、投影）、`swRefPointType_e`（沿曲线、面中心） | 基准面只有偏移、中面、角度，另有法向于轴（`DatumPlanes.cs:8`）；没有三点平面、相切面、法向于曲线的面，也没有边上的点 |
+| 基准的附着方式 | FreeCAD 附着引擎的“三点平面”“法向于边”“相切于曲面”“边上的点”等；SW `swRefPlaneReferenceConstraints_e`（相切、垂直、投影）、`swRefPointType_e`（沿曲线、面中心） | 基准面只有偏移、中面、角度，另有法向于轴（`DatumPlanes.cs:8`）；没有三点平面、相切面、法向于曲线的面，也没有边上的点。2026-12-09 已做：由参考构建的基准面、轴、点（三点、相切、法向于曲线、曲线上的点等，AF_RESUME_PLAN 9.47） |
 | 钣金法兰 | SW 法兰可加在任何边上（包括法兰上），另有草图折弯、放样折弯、扫描法兰（`EdgeFlange`、`SketchedBend`、`LoftedBend`、`SweptFlange`） | 法兰只能加在基板外形的边上（`SheetMetalRecipe.cs`） |
 | 钣金展开 | SW 展开图视图（折弯线和注释）、折弯表、展开 DXF（`FlatPattern`、`BendTable`、`swExportFlatPatternViewOptions_e`） | `Flat` 开关把折弯体换成展开体；图纸里没有钣金的内容 |
 
@@ -248,11 +248,11 @@
    - 工程图模型尺寸。
    - 2026-12-09 已做（AF_RESUME_PLAN 9.43–9.45）。剩下 P13 的另一半：编辑窗口打开时主窗口仍拒绝修改，文档一变编辑器要重开；草图和有自己编辑窗口的特征在回退状态下仍不能改。
 2. **零件基础：**
-   - 孔规格（英制和其他标准、管螺纹、槽孔）。
-   - 阵列：第二方向、任意特征、跳过实例，以及第 1 节的草图/表格/填充阵列。
-   - 基准附着方式。
+   - 孔规格（英制和其他标准、管螺纹、槽孔）。2026-12-09 已做（AF_RESUME_PLAN 9.49）。
+   - 阵列：第二方向、任意特征、跳过实例，以及第 1 节的草图/表格/填充阵列。2026-12-09 已做（AF_RESUME_PLAN 9.48）。
+   - 基准附着方式。2026-12-09 已做（AF_RESUME_PLAN 9.47）。
    - 草图参考尺寸。2026-12-09 已做（AF_RESUME_PLAN 9.46）：会过约束的尺寸作为参考加入，“驱动 / 参考”按钮切换。
-   - 第 1 节的螺旋线和螺纹、面圆角、旋转的两侧和到面。
+   - 第 1 节的螺旋线和螺纹、面圆角、旋转的两侧和到面。2026-12-09 已做（AF_RESUME_PLAN 9.49、9.50）；弹簧磨平端没做，全圆角只支持两平行侧面加矩形中面。
 3. **工程图和数据：**
    - 带引线的注释。
    - 阶梯和旋转剖。

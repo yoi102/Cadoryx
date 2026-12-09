@@ -35,7 +35,10 @@ internal static class CadAgentDatumTools
         object Id()=>Ref("id");
         object Text(int max)=>new TextSchema(type:"string",minLength:1,maxLength:max);
         object Number()=>Ref("number");
-        object EnumField<T>() where T:struct,Enum=>new Dictionary<string,object>{["type"]="string",["enum"]=Enum.GetNames<T>()};
+        // 2026-12-10: constructed datums (kind Construction) are authored in the datum window; cad_datum reads them and does not take that kind.
+        string[] Names<T>() where T:struct,Enum=>Enum.GetNames<T>().Where(name=>name!=nameof(DatumSourceKind.Construction)).ToArray();
+        IEnumerable<T> Kinds<T>() where T:struct,Enum=>Enum.GetValues<T>().Where(kind=>kind.ToString()!=nameof(DatumSourceKind.Construction));
+        object EnumField<T>() where T:struct,Enum=>new Dictionary<string,object>{["type"]="string",["enum"]=Names<T>()};
         object Shape(Dictionary<string,object> properties,params string[] required)=>new ObjectSchema(type:"object",properties:properties,required:required,additionalProperties:false);
         object Ref(string name)=>new Dictionary<string,object>{["$ref"]="#/$defs/"+name};
         object Vector()=>Ref("vector");
@@ -44,7 +47,7 @@ internal static class CadAgentDatumTools
             ["fingerprint"]=new PatternSchema(type:"string",pattern:"^[0-9a-fA-F]{64}$"),["index"]=new RangeSchema(type:"integer",minimum:0,maximum:100000),
             ["kind"]=new Dictionary<string,object>{["type"]="string",["enum"]=new[]{"Face","Edge"}},["adapterVersion"]=Text(128)},
             "featureId","revision","asset","fingerprint","index","kind","adapterVersion");
-        var sources=Enum.GetValues<DatumSourceKind>().Select(kind=>
+        var sources=Kinds<DatumSourceKind>().Select(kind=>
         {
             var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString())};var required=new List<string>{"kind"};
             void Add(string name,object type,bool must=true){p[name]=type;if(must)required.Add(name);}
@@ -69,7 +72,7 @@ internal static class CadAgentDatumTools
             if(kind==DatumPlaneKind.Angle){p["hinge"]=EnumField<DatumHinge>();p["hingeAxis"]=Id();}
             return Shape(p,r.ToArray());
         }).ToArray());
-        object axisAuthor=new AxisAuthorSchema(type:"object",properties:new AxisAuthorProperties(origin:Vector(),offset:Number(),reverse:new TypeOnlySchema(type:"boolean")),oneOf:Enum.GetValues<DatumAxisKind>().Select(kind=>
+        object axisAuthor=new AxisAuthorSchema(type:"object",properties:new AxisAuthorProperties(origin:Vector(),offset:Number(),reverse:new TypeOnlySchema(type:"boolean")),oneOf:Kinds<DatumAxisKind>().Select(kind=>
         {
             var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString()),["origin"]=new EmptyObject(),["offset"]=new EmptyObject(),["reverse"]=new EmptyObject()};
             var r=new List<string>{"kind"};
@@ -80,7 +83,7 @@ internal static class CadAgentDatumTools
             if(kind==DatumAxisKind.Independent){p["direction"]=Vector();r.Add("direction");}
             return Shape(p,r.ToArray());
         }).ToArray());
-        object pointAuthor=new TypedOneOfSchema(type:"object",oneOf:Enum.GetValues<DatumPointKind>().Select(kind=>
+        object pointAuthor=new TypedOneOfSchema(type:"object",oneOf:Kinds<DatumPointKind>().Select(kind=>
         {
             var p=new Dictionary<string,object>{["kind"]=new ConstSchema(@const:kind.ToString())};var r=new List<string>{"kind"};
             if(kind is DatumPointKind.Independent or DatumPointKind.Offset){p["value"]=Vector();r.Add("value");}
@@ -106,7 +109,7 @@ internal static class CadAgentDatumTools
                 ["frame"]=frame,["selection"]=selection,["source"]=source};
         if(compact)
         {
-            properties["author"]=Shape(new(){["kind"]=new EnumSchema(type:"string",@enum:Enum.GetNames<DatumPlaneKind>().Concat(Enum.GetNames<DatumAxisKind>()).Concat(Enum.GetNames<DatumPointKind>()).Distinct().ToArray()),
+            properties["author"]=Shape(new(){["kind"]=new EnumSchema(type:"string",@enum:Enum.GetNames<DatumPlaneKind>().Concat(Names<DatumAxisKind>()).Concat(Names<DatumPointKind>()).Distinct().ToArray()),
                 ["primary"]=Ref("source"),["secondary"]=Ref("source"),["value"]=new AnyOfSchema(anyOf:new[]{Number(),Vector()}),["hinge"]=EnumField<DatumHinge>(),["hingeAxis"]=Id(),
                 ["origin"]=Vector(),["offset"]=Number(),["reverse"]=new TypeOnlySchema(type:"boolean"),["basis"]=EnumField<DatumBasisAxis>(),["first"]=Id(),["second"]=Id(),["third"]=Id(),
                 ["selection"]=Ref("selection"),["direction"]=Vector()},"kind");

@@ -329,6 +329,37 @@ public sealed class DatumAgentTests
         finally{kernel.Release.TrySetResult();await f.DisposeAsync();}
     }
 
+    /// <summary>
+    /// 2026-12-10: datums built from references (kind Construction) are authored in the datum window. cad_datum reads and detaches them, keeping
+    /// where they are, but neither offers nor takes that kind; its schema stays the size that lets every tool fit a small context.
+    /// </summary>
+    [Fact]
+    public async Task ConstructedDatumsAreReadAndDetachedButNotAuthoredByTheAgent()
+    {
+        Assert.DoesNotContain("Construction",CadAgentDatumTools.Schema);Assert.DoesNotContain("Construction",CadAgentDatumTools.Contract());
+        await using var f=await Fixture.Create();
+        var a=await f.CreateDatum("point","A",new{kind="Independent",value=new[]{0d,0d,5d}});var b=await f.CreateDatum("point","B",new{kind="Independent",value=new[]{10d,0d,5d}});
+        var line=await f.CreateDatum("axis","Line",new{kind="TwoPoints",first=a,second=b});
+        var along=DatumGeometryRef.OfDatum(DatumRefKind.DatumAxis,line);var book=f.Session.Snapshot.Datums;
+        var copy=new CadDatumAxis(Guid.NewGuid(),f.Part,"Copy",DatumAxisKind.Construction){Construction=new(DatumConstructionKind.AlongLine,[along])};
+        var on=new CadDatumPoint(Guid.NewGuid(),f.Part,"On",DatumPointKind.Construction){Construction=new(DatumConstructionKind.OnCurve,[along],4,DatumCurvePosition.DistanceFromStart)};
+        await f.Session.ExecuteAsync(new SetDatumsCommand(book with{Axes=book.Axes.SetItem(copy.Id,copy),Points=book.Points.SetItem(on.Id,on)}));
+        Assert.Contains("Construction",(await f.Inspect(new{area="datums",id=copy.Id})).GetRawText());
+        var before=f.Session.Snapshot;
+        Assert.False(Success(await f.CallResult("set_axis",new{partId=f.Part.ToString(),name="New axis",author=new{kind="Construction",origin=new[]{0d,0d,0d},reverse=false,offset=0}})));
+        Assert.False(Success(await f.CallResult("set_point",new{partId=f.Part.ToString(),name="New point",author=new{kind="Construction"}})));
+        Assert.False(Success(await f.CallResult("set_plane",new{partId=f.Part.ToString(),name="New plane",author=new{kind="Offset",primary=new{kind="Construction"},value=0}})));
+        Assert.Same(before,f.Session.Snapshot);
+        await f.Call("detach",new{id=copy.Id,revision=before.Datums.Axes[copy.Id].Revision});
+        await f.Call("detach",new{id=on.Id,revision=f.Session.Snapshot.Datums.Points[on.Id].Revision});
+        var after=f.Session.Snapshot;after.Validate();
+        Assert.Equal(DatumAxisKind.Independent,after.Datums.Axes[copy.Id].Kind);Assert.Null(after.Datums.Axes[copy.Id].Construction);
+        Assert.True(DatumPlanes.SameFrame(before.Datums.Axes[copy.Id].Frame,after.Datums.Axes[copy.Id].Frame));
+        Assert.Equal(DatumPointKind.Independent,after.Datums.Points[on.Id].Kind);Assert.Null(after.Datums.Points[on.Id].Construction);
+        Assert.True((before.Datums.Points[on.Id].Position-after.Datums.Points[on.Id].Position).Length<1e-9);
+        Assert.True((new Vector3d(4,0,5)-after.Datums.Points[on.Id].Position).Length<1e-9);
+    }
+
     private static object Frame(double x,double y,double z)=>new{origin=new[]{x,y,z},normal=new[]{0d,0d,1d},u=new[]{1d,0d,0d}};
     private static bool Success(string json){using var parsed=JsonDocument.Parse(json);return parsed.RootElement.GetProperty("success").GetBoolean();}
     private sealed class Fixture:IAsyncDisposable
