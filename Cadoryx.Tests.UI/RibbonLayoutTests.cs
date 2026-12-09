@@ -228,6 +228,7 @@ public sealed class RibbonLayoutTests
     [InlineData("AdvancedTab","PlanarPushPullCommand")][InlineData("AdvancedTab","SurfaceEditCommand")][InlineData("AdvancedTab","SheetMetalCommand")][InlineData("AdvancedTab","WeldmentCommand")]
     [InlineData("AssemblyTab","StandardPartsCommand")][InlineData("AssemblyTab","EditAssemblyRepetitionsCommand")]
     [InlineData("SketchTab","NewSketchCommand")][InlineData("ModelingTab","StartSketchFeatureCommand")]
+    [InlineData("SketchTab","ActiveDocument.DatumTool.StartPlaneCommand")][InlineData("SketchTab","ActiveDocument.DatumTool.StartAxisCommand")][InlineData("SketchTab","ActiveDocument.DatumTool.StartPointCommand")]
     [InlineData("AnalysisTab","MechanismCommand")][InlineData("AnalysisTab","StaticStudyCommand")][InlineData("AnalysisTab","CamCommand")]
     [InlineData("ViewTab","SetDisplayCommand")]
     [InlineData("ViewTab","ZoomWindowCommand")][InlineData("ViewTab","TogglePerspectiveCommand")]

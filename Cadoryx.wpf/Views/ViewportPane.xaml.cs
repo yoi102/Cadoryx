@@ -144,6 +144,7 @@ public partial class ViewportPane
         vm.ModelPickRequested+=OnDatumPickRequested;
         vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
         vm.ComponentInsertion.PropertyChanged+=OnComponentInsertionProperty;
+        vm.DatumTool.PropertyChanged+=OnDatumToolProperty;vm.SceneChanged+=OnDatumScene;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         vm.Markup.Changed+=OnMarkupChanged;vm.Markup.ToolRequested+=OnMarkupToolRequested;vm.Markup.SheetViewRequested+=OnMarkupSheetView;
         HostPanel.Children.Add(host);
@@ -172,6 +173,7 @@ public partial class ViewportPane
         viewport.WalkFinished+=OnWalkFinished;
         viewport.MarkupDrawn+=OnMarkupDrawn;viewport.MarkupTextRequested+=OnMarkupTextRequested;Guard(ApplyMarkup);
         Guard(ApplySeeThrough);
+        Guard(ApplyDatumGlyphs);
         viewport.ViewCubeOrientationRequested+=OnCubeOrientation;
         viewport.ViewCubeTurnRequested+=OnCubeTurn;
         viewport.SolidHandleChanged+=OnSolidHandleChanged;
@@ -227,6 +229,7 @@ public partial class ViewportPane
             Retire(()=>vm.ModelPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
             Retire(()=>vm.ComponentInsertion.PropertyChanged-=OnComponentInsertionProperty);
+            Retire(()=>vm.DatumTool.PropertyChanged-=OnDatumToolProperty);Retire(()=>vm.SceneChanged-=OnDatumScene);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.Markup.Changed-=OnMarkupChanged);Retire(()=>vm.Markup.ToolRequested-=OnMarkupToolRequested);Retire(()=>vm.Markup.SheetViewRequested-=OnMarkupSheetView);
@@ -832,7 +835,7 @@ public partial class ViewportPane
     }
     private void OnProjection(object? sender,CadProjection p){if(IsActive)Guard(()=>StartCameraAnimation(p));}
     private void OnDatumPickRequested(object? sender,TopologyKind? kind)
-    {if(IsActive)Guard(()=>{host?.Viewport?.SetAssemblyDatumSelection(kind,kind is not null&&ReferenceEquals(sender,document)&&document!.ModelPickTakesEdges);RefreshOccurrenceHandles();});}
+    {if(IsActive)Guard(()=>{host?.Viewport?.SetAssemblyDatumSelection(kind,kind is not null&&ReferenceEquals(sender,document)&&document!.ModelPickTakesEdges,kind is not null&&ReferenceEquals(sender,document)&&document!.ModelPickTakesVertices);RefreshOccurrenceHandles();});}
     private async void OnAssemblyDatumSelected(object? sender,AssemblyDatumPick pick)
     {
         if(document is not {} vm)return;
@@ -840,7 +843,7 @@ public partial class ViewportPane
         Guard(RefreshOccurrenceHandles);
         if(vm.IsModelPickPending)
         {
-            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint,pick.Kind));
+            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint,pick.Kind,pick.Vertex));
             // The click was for the open editor (a hole's position, a pattern's direction): it gets the keyboard back, so that Enter
             // keeps its preview (2026-12-06: Enter went to the main view, which repeated the last ribbon command).
             EditorWindows.FocusAfterPick();
@@ -871,6 +874,10 @@ public partial class ViewportPane
         if(point is null&&viewport.TryWorkplanePoint(at.X,at.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var onPlane))point=onPlane;
         vm.ComponentInsertion.Hover(point);
     });
+    /// <summary>The datums of the document, and what the datum tool would make, drawn in the view (2026-12-09, step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5).</summary>
+    private void OnDatumScene(object? sender,EventArgs e)=>Guard(ApplyDatumGlyphs);
+    private void OnDatumToolProperty(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(DatumToolViewModel.PreviewGlyphs))Guard(ApplyDatumGlyphs);}
+    private void ApplyDatumGlyphs(){if(host?.Viewport is {} viewport&&document is {} vm)viewport.SetDatumGlyphs([..vm.DatumGlyphs,..vm.DatumTool.PreviewGlyphs]);}
     private void OnComponentInsertionProperty(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewItems))Guard(ApplyComponentPreview);

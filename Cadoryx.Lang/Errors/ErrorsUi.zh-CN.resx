@@ -337,4 +337,7 @@
   <data name="Ui.ViewportCameraUnavailable" xml:space="preserve">
     <value>视口相机不可用。</value>
   </data>
+  <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
+    <value>此内核无法将模型顶点、边线和面读取为基准参考。</value>
+  </data>
 </root>

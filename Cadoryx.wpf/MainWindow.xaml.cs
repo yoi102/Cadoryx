@@ -49,6 +49,17 @@ public partial class MainWindow
         // choice is made in the Properties panel (2026-12-09).
         PreviewKeyDown+=(_,e)=>
         {
+            // Plane, Axis and Point (2026-12-09): Enter makes the datum and Esc ends the tool wherever the keyboard is, but in an open list.
+            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
+               _viewModel.ActiveDocument is {IsDatumToolActive:true} datums&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
+               datums.DatumTool.IsActive)
+            {
+                if(e.Key==System.Windows.Input.Key.Escape){datums.DatumTool.HandleKey(false);e.Handled=true;return;}
+                // Enter: once a number box under the keyboard has taken what was typed, which it does on this Enter.
+                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>datums.DatumTool.HandleKey(true));
+                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||_viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

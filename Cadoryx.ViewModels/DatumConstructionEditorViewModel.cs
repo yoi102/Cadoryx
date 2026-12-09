@@ -80,8 +80,8 @@ public partial class DatumEditorViewModel
     public bool AxisNeedsSecond=>AxisKind is DatumAxisKind.TwoPoints or DatumAxisKind.PlaneIntersection;
     public bool AxisNeedsBasis=>AxisKind==DatumAxisKind.Basis;
     public bool AxisNeedsDirection=>AxisKind==DatumAxisKind.Independent;
-    public bool AxisNeedsOrigin=>AxisKind!=DatumAxisKind.TwoPoints;
-    public bool PointNeedsFirst=>PointKind is not (DatumPointKind.Independent or DatumPointKind.CircleCenter);
+    public bool AxisNeedsOrigin=>AxisKind!=DatumAxisKind.TwoPoints&&AxisKind!=DatumAxisKind.Construction;
+    public bool PointNeedsFirst=>PointKind is not (DatumPointKind.Independent or DatumPointKind.CircleCenter or DatumPointKind.Construction);
     public bool PointNeedsSecond=>PointKind is DatumPointKind.Midpoint or DatumPointKind.ThreePlanes or DatumPointKind.AxisPlane;
     public bool PointNeedsThird=>PointKind==DatumPointKind.ThreePlanes;
     public bool PointNeedsCoordinates=>PointKind is DatumPointKind.Independent or DatumPointKind.Offset;
@@ -99,9 +99,9 @@ public partial class DatumEditorViewModel
     private bool HasPointInput{get{if(SelectedPoint is not {} p)return PointName.Length>0;try{return Authored(PointRecipe(p.Point.Id),p.Point)!=p.Point;}catch(CadValidationException){return true;}}}
     public event EventHandler? SceneChanged;
     public static string AxisLabel(DatumAxisKind k)=>k switch{DatumAxisKind.Basis=>Strings.DatumAxisBasis,DatumAxisKind.TwoPoints=>Strings.DatumAxisTwoPoints,
-        DatumAxisKind.PlaneIntersection=>Strings.DatumAxisIntersection,DatumAxisKind.PlaneNormal=>Strings.DatumAxisNormal,DatumAxisKind.Analytic=>Strings.DatumAxisAnalytic,_=>Strings.DatumIndependent};
+        DatumAxisKind.PlaneIntersection=>Strings.DatumAxisIntersection,DatumAxisKind.PlaneNormal=>Strings.DatumAxisNormal,DatumAxisKind.Analytic=>Strings.DatumAxisAnalytic,DatumAxisKind.Construction=>Strings.ResourceManager.GetString("DatumConstructed",Strings.Culture)??"Built from references",_=>Strings.DatumIndependent};
     public static string PointLabel(DatumPointKind k)=>k switch{DatumPointKind.Offset=>Strings.DatumPointOffset,DatumPointKind.Midpoint=>Strings.DatumPointMid,
-        DatumPointKind.ThreePlanes=>Strings.DatumPointThreePlanes,DatumPointKind.AxisPlane=>Strings.DatumPointAxisPlane,DatumPointKind.CircleCenter=>Strings.DatumPointCircle,_=>Strings.DatumIndependent};
+        DatumPointKind.ThreePlanes=>Strings.DatumPointThreePlanes,DatumPointKind.AxisPlane=>Strings.DatumPointAxisPlane,DatumPointKind.CircleCenter=>Strings.DatumPointCircle,DatumPointKind.Construction=>Strings.ResourceManager.GetString("DatumConstructed",Strings.Culture)??"Built from references",_=>Strings.DatumIndependent};
     private void InitializeConstructions()
     {
         ReloadConstructions();Axes.CollectionChanged+=(_,_)=>{if(!loading)Invalidate();};Points.CollectionChanged+=(_,_)=>{if(!loading)Invalidate();};
@@ -183,12 +183,12 @@ public partial class DatumEditorViewModel
     {
         var a=new CadDatumAxis(id,Part?.Id??throw new CadValidationException(Strings.DatumSelect),AxisName.Trim(),AxisKind,
             AxisNeedsFirst?AxisFirst?.Id:null,AxisNeedsSecond?AxisSecond?.Id:null,AxisKind==DatumAxisKind.Analytic?axisExact:null,AxisNeedsBasis?BasisAxis:DatumBasisAxis.Z,AxisReverse,
-            AxisNeedsOrigin?new(AxisX,AxisY,AxisZ):Vector3d.Zero,AxisNeedsDirection?new(AxisDx,AxisDy,AxisDz):Vector3d.Zero,AxisOffset);a.Validate();return a;
+            AxisNeedsOrigin?new(AxisX,AxisY,AxisZ):Vector3d.Zero,AxisNeedsDirection?new(AxisDx,AxisDy,AxisDz):Vector3d.Zero,AxisOffset){Construction=AxisKind==DatumAxisKind.Construction?Axes.FirstOrDefault(r=>r.Axis.Id==id)?.Axis.Construction:null};a.Validate();return a;
     }
     private CadDatumPoint PointRecipe(Guid id)
     {
         var p=new CadDatumPoint(id,Part?.Id??throw new CadValidationException(Strings.DatumSelect),PointName.Trim(),PointKind,PointNeedsCoordinates?new(PointX,PointY,PointZ):Vector3d.Zero,
-            PointNeedsFirst?PointFirst?.Id:null,PointNeedsSecond?PointSecond?.Id:null,PointNeedsThird?PointThird?.Id:null,PointKind==DatumPointKind.CircleCenter?pointExact:null);p.Validate();return p;
+            PointNeedsFirst?PointFirst?.Id:null,PointNeedsSecond?PointSecond?.Id:null,PointNeedsThird?PointThird?.Id:null,PointKind==DatumPointKind.CircleCenter?pointExact:null){Construction=PointKind==DatumPointKind.Construction?Points.FirstOrDefault(r=>r.Point.Id==id)?.Point.Construction:null};p.Validate();return p;
     }
     private static CadDatumAxis Authored(CadDatumAxis a,CadDatumAxis old)=>a with{Revision=old.Revision,Frame=old.Frame,SourceRevisions=old.SourceRevisions,IsStale=old.IsStale};
     private static CadDatumPoint Authored(CadDatumPoint p,CadDatumPoint old)=>p with{Revision=old.Revision,Position=old.Position,SourceRevisions=old.SourceRevisions,IsStale=old.IsStale};

@@ -1,0 +1,89 @@
+<!-- The references and values of Plane, Axis and Point (Cadoryx.wpf/Views/DatumToolView), in the Properties panel while the tool runs
+     (2026-12-09, step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the references are picked in the view or added from the list; what they make
+     is chosen at once and can be changed. No buttons to confirm: Enter makes the datum, Esc ends. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.DatumToolView"
+             x:DataType="vm:DatumToolViewModel"
+             AutomationProperties.AutomationId="DatumTool"
+             IsVisible="{Binding IsActive, FallbackValue=False}">
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown">
+            <Setter Property="FormatString" Value="0.######" />
+            <Setter Property="ShowButtonSpinner" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Margin="0,0,0,8">
+        <TextBlock Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4" />
+        <TextBlock Text="{Binding ReferencesLabel}" FontSize="12" Opacity="0.75" Margin="0,0,0,2" />
+        <ItemsControl Name="ReferenceList" AutomationProperties.AutomationId="DatumReferences" ItemsSource="{Binding References}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DatumToolReference">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="PanelSecondary" Padding="6,0" Margin="6,0,0,0"
+                                Content="{Binding $parent[UserControl].((vm:DatumToolViewModel)DataContext).RemoveLabel}"
+                                Command="{Binding $parent[UserControl].((vm:DatumToolViewModel)DataContext).RemoveReferenceCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding SourcesLabel}" FontSize="12" Opacity="0.75" Margin="0,6,0,2" />
+        <Grid ColumnDefinitions="*,Auto">
+            <ComboBox Name="SourceInput" AutomationProperties.AutomationId="DatumSources" ItemsSource="{Binding Sources}" SelectedItem="{Binding ChosenSource}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DatumToolSource"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Name="AddSourceButton" Grid.Column="1" Classes="PanelSecondary" Margin="6,0,0,0" AutomationProperties.AutomationId="DatumAddSource"
+                    Content="{Binding AddSourceLabel}" Command="{Binding AddSourceCommand}" />
+        </Grid>
+        <Button Name="ClearButton" Classes="PanelSecondary" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.AutomationId="DatumClearReferences"
+                Content="{Binding ClearLabel}" Command="{Binding ClearReferencesCommand}" IsVisible="{Binding HasReferences}" />
+        <HeaderedContentControl Name="KindField" Theme="{StaticResource PanelField}" Header="{Binding KindLabel}" IsVisible="{Binding ShowsKinds}">
+            <ComboBox Name="KindInput" AutomationProperties.AutomationId="DatumKind" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DatumToolKind"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="PositionField" Theme="{StaticResource PanelField}" Header="{Binding PositionLabel}" IsVisible="{Binding ShowsPosition}">
+            <ComboBox Name="PositionInput" AutomationProperties.AutomationId="DatumPosition" ItemsSource="{Binding Positions}" SelectedItem="{Binding SelectedPosition}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DatumToolPosition"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="DistanceField" Theme="{StaticResource PanelField}" Header="{Binding DistanceLabel}" IsVisible="{Binding ShowsDistance}">
+            <NumericUpDown Name="DistanceInput" AutomationProperties.AutomationId="DatumDistance" Minimum="0"
+                           Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="RatioField" Theme="{StaticResource PanelField}" Header="{Binding RatioLabel}" IsVisible="{Binding ShowsRatio}">
+            <NumericUpDown Name="RatioInput" AutomationProperties.AutomationId="DatumRatio" Minimum="0" Maximum="1"
+                           Value="{Binding Ratio, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="CountField" Theme="{StaticResource PanelField}" Header="{Binding CountLabel}" IsVisible="{Binding ShowsCount}">
+            <NumericUpDown Name="CountInput" AutomationProperties.AutomationId="DatumCount" Minimum="1" Maximum="100" Increment="1" FormatString="0"
+                           Value="{Binding Count, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="AngleField" Theme="{StaticResource PanelField}" Header="{Binding AngleLabel}" IsVisible="{Binding ShowsAngle}">
+            <NumericUpDown Name="AngleInput" AutomationProperties.AutomationId="DatumAngle"
+                           Value="{Binding Angle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="OffsetField" Theme="{StaticResource PanelField}" Header="{Binding OffsetLabel}" IsVisible="{Binding ShowsOffset}">
+            <NumericUpDown Name="OffsetInput" AutomationProperties.AutomationId="DatumOffset"
+                           Value="{Binding Offset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <CheckBox Name="ReverseInput" AutomationProperties.AutomationId="DatumReverse" Content="{Binding ReverseLabel}" IsChecked="{Binding Reverse}" Margin="0,4,0,0"
+                  IsVisible="{Binding ShowsReverse}" />
+        <CheckBox Name="AlternateInput" AutomationProperties.AutomationId="DatumAlternate" Content="{Binding AlternateLabel}" IsChecked="{Binding Alternate}" Margin="0,4,0,0"
+                  IsVisible="{Binding ShowsAlternate}" />
+        <HeaderedContentControl Name="NameField" Theme="{StaticResource PanelField}" Header="{Binding NameLabel}">
+            <TextBox Name="NameInput" AutomationProperties.AutomationId="DatumName" Text="{Binding Name}" />
+        </HeaderedContentControl>
+        <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <TextBlock Text="{Binding PickHint}" Classes="PanelHint" />
+    </StackPanel>
+</UserControl>

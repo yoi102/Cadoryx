@@ -14,7 +14,7 @@ namespace Cadoryx.Rendering.Occt;
 public sealed record LocalTopologyPick((BoxBoundary First,BoxBoundary? Second)? Box,ExactTopologySelection? Exact);
 /// <summary>An exact face or edge picked in the view; the clicked point is given in the view's (world) coordinates and in the body's own.</summary>
 public sealed record AssemblyDatumPick(OccurrencePath Path,BodyId Body,int FullTopologyIndex,
-    string Fingerprint,TopologyKind Kind,Vector3d? WorldPoint=null,Vector3d? LocalPoint=null);
+    string Fingerprint,TopologyKind Kind,Vector3d? WorldPoint=null,Vector3d? LocalPoint=null,bool Vertex=false);
 public sealed record SceneSubmissionProfile(double ResourceMs,double DisplayMs,double TransformMs,double DisplayModeMs,double RedrawMs,double SourceMs=0);
 
 /// <summary>UI-thread-owned OCCT scene adapter. Its source geometry is independent of worker inputs.</summary>
@@ -430,13 +430,16 @@ public sealed partial class OcctViewport : ICadViewport
     private TopologyKind? assemblyDatumSelection;
     /// <summary>A face pick that also takes the edges under the click (2026-12-09, A5: a hole's rim as well as its wall).</summary>
     private bool assemblyDatumEdgesToo;
+    /// <summary>A pick that also takes the vertices under the click (2026-12-09: the references of a datum built from them).</summary>
+    private bool assemblyDatumVerticesToo;
     /// <param name="kind">Face or Edge to pick that kind, null to end the pick.</param>
     /// <param name="edgesToo">With Face: an edge under the click is picked too (an edge wins near it, as OCCT ranks them).</param>
-    public void SetAssemblyDatumSelection(TopologyKind? kind,bool edgesToo=false)
+    /// <param name="verticesToo">With Face and edgesToo: a vertex under the click is picked too (the pick says so).</param>
+    public void SetAssemblyDatumSelection(TopologyKind? kind,bool edgesToo=false,bool verticesToo=false)
     {
         CancelSelectionRectangleGesture();
         bool presentationChanged=exactSelectionSource is null&&(assemblyDatumSelection is null)!=(kind is null);
-        assemblyDatumSelection=kind;assemblyDatumEdgesToo=edgesToo&&kind==TopologyKind.Face;viewer.ClearSelection();
+        assemblyDatumSelection=kind;assemblyDatumEdgesToo=edgesToo&&kind==TopologyKind.Face;assemblyDatumVerticesToo=verticesToo&&assemblyDatumEdgesToo;viewer.ClearSelection();
         if(presentationChanged)
         {
             var replacements=new Dictionary<(OccurrencePath,BodyId),Entry>();
@@ -1126,13 +1129,15 @@ public sealed partial class OcctViewport : ICadViewport
                     // A face pick that takes edges too (2026-12-09) reports the kind that was under the click.
                     if(assemblyDatumEdgesToo&&index>=0&&index<map.Topology.Count&&map.Topology[index].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
                     {expected=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;datumKind=TopologyKind.Edge;}
+                    bool vertex=assemblyDatumVerticesToo&&index>=0&&index<map.Topology.Count&&map.Topology[index].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX;
+                    if(vertex){expected=global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX;datumKind=TopologyKind.Edge;}
                     if(index>=0&&index<map.Topology.Count&&index<entry.Value.Geometry.BindingKinds.Length&&
                        map.Topology[index].Kind==expected&&entry.Value.Geometry.BindingKinds[index]==expected)
                     {
                         // The point on the face or edge under the click; the binding presentation carries only the instance transform.
                         Vector3d? world=viewer.PointUnderCursor(x,y) is {} p?new Vector3d(p.X,p.Y,p.Z):null;SuppressHover();
                         AssemblyDatumSelected?.Invoke(this,new(entry.Key.Item1,entry.Key.Item2,index,
-                            entry.Value.Geometry.BindingFingerprint,datumKind,world,world is {} w?entry.Value.Item.WorldTransform.Inverse().Apply(w):null));
+                            entry.Value.Geometry.BindingFingerprint,datumKind,world,world is {} w?entry.Value.Item.WorldTransform.Inverse().Apply(w):null,vertex));
                     }
                     else AssemblyDatumPickRejected?.Invoke(this,
                         $"The picked subshape is not in this body's exact BRep map (index {index}, kind {picked[0].Shape.Kind}, picked X {picked[0].Shape.GetBoundingBox().Minimum.X:G4}, body X {binding.GetBoundingBox().Minimum.X:G4}, instance X {entry.Value.Item.WorldTransform.Translation.X:G4}).");
@@ -1270,7 +1275,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(ClearSectionOverlays,ref failure);RunCleanup(ClearSectionGizmo,ref failure);
         RunCleanup(ClearMeasurementOverlays,ref failure);
         RunCleanup(ClearControlPointOverlays,ref failure);
-        RunCleanup(ClearSketchOverlays,ref failure);
+        RunCleanup(ClearSketchOverlays,ref failure);RunCleanup(ClearDatumGlyphs,ref failure);
         RunCleanup(()=>{ClearMarkups(markupPreview);ClearMarkups(markupLines);ClearMarkupTexts();},ref failure);
         RunCleanup(ResetMeasurementCapture,ref failure);
         DisposeOwnedResource(preview,ref failure);preview=null;DisposeOwnedResource(previewShape,ref failure);previewShape=null;
