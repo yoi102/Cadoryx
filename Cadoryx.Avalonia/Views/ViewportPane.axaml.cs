@@ -170,6 +170,7 @@ public partial class ViewportPane : UserControl
         vm.SketchFacePickRequested+=OnDatumPickRequested;
         vm.ModelPickRequested+=OnDatumPickRequested;
         vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
+        vm.ComponentInsertion.PropertyChanged+=OnComponentInsertionProperty;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         vm.Markup.Changed+=OnMarkupChanged;vm.Markup.ToolRequested+=OnMarkupToolRequested;vm.Markup.SheetViewRequested+=OnMarkupSheetView;
         HostPanel.Children.Add(host);
@@ -190,6 +191,7 @@ public partial class ViewportPane : UserControl
         viewport.AssemblyDatumSelected+=OnAssemblyDatumSelected;
         viewport.AssemblyDatumPickRejected+=OnAssemblyDatumPickRejected;
         viewport.ConstructionPointer+=OnConstructionPointer;
+        viewport.ComponentPreviewPointer+=OnComponentPreviewPointer;
         viewport.ConstructionPressed+=OnConstructionPressed;
         viewport.NavigationStarted+=OnNavigationStarted;
         viewport.ZoomWindowCompleted+=OnZoomWindowCompleted;
@@ -205,6 +207,7 @@ public partial class ViewportPane : UserControl
         viewport.KeyedTransformFollowed+=OnKeyedTransformFollowed;viewport.KeyedTransformClicked+=OnKeyedTransformClicked;viewport.KeyedTransformEnded+=OnKeyedTransformEnded;
         viewport.KeyedPlaneFollowed+=OnKeyedPlaneFollowed;
         RefreshSolidHandles();
+        Guard(ApplyComponentPreview);
         RefreshOccurrenceHandles();CompleteGraphicsRecovery(viewport);
     }
     private void Detach()
@@ -250,6 +253,7 @@ public partial class ViewportPane : UserControl
             Retire(()=>vm.SketchFacePickRequested-=OnDatumPickRequested);
             Retire(()=>vm.ModelPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
+            Retire(()=>vm.ComponentInsertion.PropertyChanged-=OnComponentInsertionProperty);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.Markup.Changed-=OnMarkupChanged);Retire(()=>vm.Markup.ToolRequested-=OnMarkupToolRequested);Retire(()=>vm.Markup.SheetViewRequested-=OnMarkupSheetView);
@@ -278,6 +282,7 @@ public partial class ViewportPane : UserControl
             Retire(()=>viewport.AssemblyDatumSelected-=OnAssemblyDatumSelected);
             Retire(()=>viewport.AssemblyDatumPickRejected-=OnAssemblyDatumPickRejected);
             Retire(()=>viewport.ConstructionPointer-=OnConstructionPointer);
+            Retire(()=>viewport.ComponentPreviewPointer-=OnComponentPreviewPointer);
             Retire(()=>viewport.ConstructionPressed-=OnConstructionPressed);
             Retire(()=>viewport.NavigationStarted-=OnNavigationStarted);
             Retire(()=>viewport.ZoomWindowCompleted-=OnZoomWindowCompleted);
@@ -905,6 +910,27 @@ public partial class ViewportPane : UserControl
         else if(document?.IsSketchFacePickPending==true)document.RejectSketchFacePick(message);
         else if(document?.IsDrawingDatumPickPending==true)document.RejectDrawingDatumPick(message);
         else document?.AssemblyConstraints.ReportDatumPickFailure(message);
+    }
+    /// <summary>
+    /// Insert component (2026-12-09, follow-up of A1): what is chosen follows the pointer, at the point a click there would place it, the
+    /// face's point under the pointer or the work plane's beside the model (snapped to the grid as the click's is).
+    /// </summary>
+    private void OnComponentPreviewPointer(object? sender,(int X,int Y) at)=>Guard(()=>
+    {
+        if(document is not {} vm||!vm.IsInsertingComponent||host?.Viewport is not {} viewport)return;
+        Vector3d? point=viewport.BodyPointAt(at.X,at.Y)?.World;
+        if(point is null&&viewport.TryWorkplanePoint(at.X,at.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var onPlane))point=onPlane;
+        vm.ComponentInsertion.Hover(point);
+    });
+    private void OnComponentInsertionProperty(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewItems))Guard(ApplyComponentPreview);
+        else if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewPlacement))Guard(()=>host?.Viewport?.MoveComponentPreview(document?.ComponentInsertion.PreviewPlacement));
+    }
+    private void ApplyComponentPreview()
+    {
+        if(host?.Viewport is not {} viewport||document is not {} vm)return;
+        viewport.SetComponentPreview(vm.ComponentInsertion.PreviewItems);viewport.MoveComponentPreview(vm.ComponentInsertion.PreviewPlacement);
     }
     /// <summary>The point of the document's work plane under the last click (snapped to the grid when the grid snaps), or null.</summary>
     private Vector3d? WorkplanePointUnderClick()

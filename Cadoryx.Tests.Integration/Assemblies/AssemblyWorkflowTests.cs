@@ -385,4 +385,47 @@ public sealed class AssemblyWorkflowTests
         Assert.Equal(s.Part,insertion.Choices[0].Id);
         s.Document.CancelModelPick();await insertion.Running;
     }
+
+    /// <summary>
+    /// 2026-12-09, follow-up of A1: what is chosen follows the pointer before the click places it, standing where the click would place
+    /// it (the view gives the point of the face under the pointer, or of the work plane beside the model); an assembly shows each of its
+    /// bodies where it is in it; the click places the component where the preview stood; Esc takes the preview away and leaves the
+    /// document as it was.
+    /// </summary>
+    [Fact]
+    public async Task TheChosenComponentFollowsThePointerAndEscLeavesNothing()
+    {
+        await using var s=new Scene();await s.Initialize();var insertion=s.Document.ComponentInsertion;
+        Assert.Empty(insertion.PreviewItems);insertion.Hover(new(1,2,3));Assert.Null(insertion.PreviewPlacement);
+        var kept=s.Session.Snapshot;
+        insertion.StartCommand.Execute(null);
+        var item=Assert.Single(insertion.PreviewItems);
+        Assert.Equal(s.Body,item.BodyId);Assert.Equal(RigidTransform3d.Identity,item.WorldTransform);Assert.Equal(s.Session.Snapshot.Bodies[s.Body].Geometry,item.Geometry);
+        Assert.Null(insertion.PreviewPlacement);
+        // Over the first box's top, off the model and off the plane, beside the model.
+        insertion.Hover(new(1,1,2));Assert.Equal(RigidTransform3d.Translate(1,1,2),insertion.PreviewPlacement);
+        insertion.Hover(null);Assert.Null(insertion.PreviewPlacement);
+        insertion.Hover(new(-20,5,0));Assert.Equal(RigidTransform3d.Translate(-20,5,0),insertion.PreviewPlacement);
+        // Esc: the preview goes and nothing is left.
+        s.Document.CancelModelPick();await insertion.Running;
+        Assert.Empty(insertion.PreviewItems);Assert.Null(insertion.PreviewPlacement);Assert.Same(kept,s.Session.Snapshot);
+
+        // The click places it where the preview stood; the preview stays for the next one.
+        insertion.StartCommand.Execute(null);insertion.Hover(new(-20,5,0));
+        insertion.PlaceAt(new(-20,5,0));
+        await Until(()=>s.Session.Snapshot.EnumerateOccurrences().Count()==3&&s.Document.IsModelPickPending,()=>insertion.Status);
+        var placed=s.Session.Snapshot.EnumerateOccurrences().Single(o=>!o.Path.Equals(s.First)&&!o.Path.Equals(s.Second)).WorldTransform;
+        Assert.True(Near(placed.Translation,insertion.PreviewPlacement!.Value.Translation));
+        Assert.True(Near(placed.Rotation.Rotate(new Vector3d(1,0,0)),insertion.PreviewPlacement.Value.Rotation.Rotate(new Vector3d(1,0,0))));
+        Assert.Single(insertion.PreviewItems);
+        s.Document.CancelModelPick();await insertion.Running;
+
+        // An assembly of two boxes, the second 5 mm along Y in it: both are shown, each where it is in the assembly.
+        var sub=DefinitionId.New();
+        await s.Session.ExecuteAsync(new EditDocumentCommand("Subassembly",d=>d with{Definitions=d.Definitions.Add(sub,new AssemblyDefinition(sub,"Pair",
+            [new ComponentSlot(ComponentSlotId.New(),s.Part,"One",RigidTransform3d.Identity),new ComponentSlot(ComponentSlotId.New(),s.Part,"Two",RigidTransform3d.Translate(0,5,0))]))}));
+        insertion.StartCommand.Execute(null);insertion.SelectedChoice=insertion.Choices.Single(c=>c.Id==sub);
+        Assert.Equal([RigidTransform3d.Identity,RigidTransform3d.Translate(0,5,0)],insertion.PreviewItems.Select(i=>i.WorldTransform));
+        s.Document.CancelModelPick();await insertion.Running;Assert.Empty(insertion.PreviewItems);
+    }
 }

@@ -1,10 +1,13 @@
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using Cadoryx.Commands;
 using Cadoryx.Commands.Assemblies;
 using Cadoryx.Db;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.History;
+using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Lang.Strings;
+using Cadoryx.Rendering;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,7 +20,8 @@ namespace Cadoryx.ViewModels;
 /// instance's closed "Structure" section of the Properties panel, which only showed with an instance selected, at the parent's origin,
 /// and moved by typing its numbers. The component goes into the assembly instance that is selected when the command starts, or else
 /// into the top assembly; it is placed with the assembly's axes, and its mates are added with Mate afterwards. Each placement is one
-/// step, which Ctrl+Z takes back; Esc ends. The view shows no preview of the component under the pointer: its placement is the click.
+/// step, which Ctrl+Z takes back; Esc ends. While it runs, what is chosen follows the pointer in the view (2026-12-09): it stands where a
+/// click there would place it, on the face under the pointer or on the work plane beside the model, and goes with Esc, leaving nothing.
 /// </summary>
 public partial class ComponentInsertionViewModel : ObservableObject
 {
@@ -26,6 +30,8 @@ public partial class ComponentInsertionViewModel : ObservableObject
     /// <summary>A point on the work plane the view gave for a click beside the model; the waiting pick is ended so that it is placed.</summary>
     private Vector3d? pending;
     private bool waiting;
+    /// <summary>The files whose parts are choices of this run, kept open so that their bodies can be shown under the pointer.</summary>
+    private readonly Dictionary<string,LoadedDocument> sources=new(StringComparer.OrdinalIgnoreCase);
     private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     public ComponentInsertionViewModel(CadDocumentViewModel document)
     {
@@ -40,6 +46,13 @@ public partial class ComponentInsertionViewModel : ObservableObject
     /// <summary>What the last click did, or why nothing can be placed.</summary>
     [ObservableProperty] private string status="";
     public ObservableCollection<ComponentChoice> Choices {get;}=[];
+    /// <summary>
+    /// The bodies of what is chosen, each with its place in the component's own coordinates, which the view shows under the pointer
+    /// while the command runs (2026-12-09); none while it does not.
+    /// </summary>
+    [ObservableProperty] private ImmutableArray<SceneItem> previewItems=[];
+    /// <summary>The world placement a click at the pointer would give the component, or null while the pointer is on no face and off the work plane.</summary>
+    [ObservableProperty] private RigidTransform3d? previewPlacement;
     /// <summary>How many components this run of the command has placed.</summary>
     public int Placed {get;private set;}
     public string Title=>Label("InsertComponent","Insert component");
@@ -78,7 +91,43 @@ public partial class ComponentInsertionViewModel : ObservableObject
         catch(Exception ex){document.Report(ex);}
         finally{waiting=false;pending=null;IsActive=false;}
     }
-    partial void OnIsActiveChanged(bool value)=>document.RaiseInsertingComponent();
+    partial void OnIsActiveChanged(bool value)
+    {
+        // Ended (Esc, another command, a failure): the preview goes, and the files of the run are let go.
+        if(!value)
+        {
+            PreviewPlacement=null;
+            foreach(var source in sources.Values)source.Dispose();
+            sources.Clear();
+        }
+        RefreshPreview();
+        document.RaiseInsertingComponent();
+    }
+    /// <summary>
+    /// The point the view has under the pointer (2026-12-09): on the face there, or on the work plane beside the model, as the click there
+    /// gives it; null when there is none. The component's preview stands there, with the axes it is placed with.
+    /// </summary>
+    public void Hover(Vector3d? world)=>PreviewPlacement=IsActive&&world is {} point?RigidTransform3d.Translate(point.X,point.Y,point.Z):null;
+    private void RefreshPreview()=>PreviewItems=IsActive&&SelectedChoice is {} choice?ItemsOf(choice):[];
+    /// <summary>The bodies of a choice in its own coordinates: a part's, or an assembly's through the places of its components.</summary>
+    private ImmutableArray<SceneItem> ItemsOf(ComponentChoice choice)
+    {
+        var snapshot=choice.SourcePath is {} file?sources.TryGetValue(file,out var loaded)?loaded.Snapshot:null:document.Session.Snapshot;
+        if(snapshot is null)return [];
+        var items=ImmutableArray.CreateBuilder<SceneItem>();var at=new OccurrencePath(snapshot.Id,[]);
+        void Collect(DefinitionId id,RigidTransform3d place,int depth)
+        {
+            if(depth>32||!snapshot.Definitions.TryGetValue(id,out var definition))return;
+            if(definition is AssemblyDefinition assembly){foreach(var slot in assembly.Children)Collect(slot.DefinitionId,place*slot.LocalTransform,depth+1);return;}
+            if(definition is not PartDefinition part)return;
+            foreach(var bodyId in part.Bodies)
+                if(snapshot.Bodies.TryGetValue(bodyId,out var body)&&body.IsVisible&&body.Geometry.Kind!=BodyKind.Empty&&
+                   snapshot.Layers.TryGetValue(body.LayerId,out var layer)&&layer.IsVisible)
+                    items.Add(new(at,bodyId,body.Geometry,place,body.Appearance.ByLayer?layer.Argb:body.Appearance.Argb));
+        }
+        Collect(choice.Id,RigidTransform3d.Identity,0);
+        return items.ToImmutable();
+    }
     /// <summary>Ends the command (Esc, another command that takes the view's clicks).</summary>
     public void Stop()
     {
@@ -143,7 +192,11 @@ public partial class ComponentInsertionViewModel : ObservableObject
         }
         catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }
-    partial void OnSelectedChoiceChanged(ComponentChoice? value){if(value is not null&&Status==Label("InsertComponentChooseFirst","Choose what to insert first."))Status="";}
+    partial void OnSelectedChoiceChanged(ComponentChoice? value)
+    {
+        if(value is not null&&Status==Label("InsertComponentChooseFirst","Choose what to insert first."))Status="";
+        RefreshPreview();
+    }
 
     /// <summary>Lists a part of another file to insert: its first click links it, as the instance's section does.</summary>
     [RelayCommand] private async Task FromFileAsync()
@@ -151,9 +204,12 @@ public partial class ComponentInsertionViewModel : ObservableObject
         if(!IsActive||document.ExternalPartStorage is not {} storage||document.ExternalPartFiles?.OpenDocument() is not {} file)return;
         try
         {
-            using var source=await storage.LoadAsync(file,document.Session.Assets);
+            var source=await storage.LoadAsync(file,document.Session.Assets);
             var parts=source.Snapshot.Definitions.Values.OfType<PartDefinition>().Where(p=>!p.Bodies.IsEmpty).OrderBy(p=>p.Name).ToArray();
-            if(parts.Length==0){Status=Strings.ExternalPartNoSource;return;}
+            if(parts.Length==0||!IsActive){source.Dispose();if(parts.Length==0)Status=Strings.ExternalPartNoSource;return;}
+            // Kept open while the command runs, so that its parts follow the pointer as the document's do.
+            if(sources.Remove(file,out var earlier))earlier.Dispose();
+            sources[file]=source;
             var name=Path.GetFileName(file);ComponentChoice? first=null;
             foreach(var part in parts)
             {
@@ -179,6 +235,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
         SelectedChoice=select is {} id?Choices.FirstOrDefault(c=>c.SourcePath is null&&c.Id==id):
             previous is not null?Choices.FirstOrDefault(c=>c.Id==previous.Id&&c.SourcePath==previous.SourcePath):null;
         SelectedChoice??=Choices.FirstOrDefault();
+        RefreshPreview();
     }
     /// <summary>The selected instance when it is an assembly that can be changed here, else the top assembly (null).</summary>
     private static OccurrencePath? TargetOf(DocumentSnapshot snapshot,OccurrencePath? selected)

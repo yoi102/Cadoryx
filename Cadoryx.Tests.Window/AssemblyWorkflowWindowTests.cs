@@ -80,6 +80,51 @@ public sealed partial class EditorWindowTests
     });
 
     /// <summary>
+    /// 2026-12-09, follow-up of A1: the part follows the pointer before the click places it, see-through, on the work plane beside the
+    /// block and on the block's top over it; it is not picked, so the click there places the part where it stood; Esc takes it away.
+    /// </summary>
+    [ViewportFact]
+    public Task InsertComponentShowsThePartUnderThePointerBeforeTheClick()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        var document=main.ActiveDocument!;var host=await Ready(window);var viewport=host.Viewport!;
+        var pane=Tree(window).OfType<ViewportPane>().First(p=>p.IsVisible);
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));
+        await Until(()=>viewport.VisibleBodyCount==1);
+        main.SetViewCommand.Execute("Top");await Until(()=>!pane.IsCameraAnimationActive);viewport.FitAll();await HiddenDesktop.Settle(100);
+        document.ComponentInsertion.StartCommand.Execute(null);
+        await Until(()=>document.IsInsertingComponent&&document.IsModelPickPending,()=>document.ToolStatus);
+        Assert.Equal(1,viewport.ComponentPreviewBodyCount);Assert.Null(viewport.ComponentPreviewPlacement);
+        int Count()=>document.Session.Snapshot.EnumerateOccurrences().Count();var state=document.Session.Snapshot.StateId;
+
+        // Beside the block: on the work plane under the pointer (snapped as the click is).
+        var (x,y)=viewport.WorldToScreen(new(-8,15,0));
+        await Move(host,x,y);
+        Assert.NotNull(viewport.ComponentPreviewPlacement);var beside=viewport.ComponentPreviewPlacement!.Value.Translation;
+        Assert.True(Math.Abs(beside.X+8)<=document.GridSpacingMm&&Math.Abs(beside.Y-15)<=document.GridSpacingMm&&Math.Abs(beside.Z)<1e-6,$"Shown at {beside}.");
+        Assert.Equal(document.ComponentInsertion.PreviewPlacement,viewport.ComponentPreviewPlacement);
+        // Over the block's top: on the top, where the pointer is.
+        var over=viewport.WorldToScreen(new(10,12,20));
+        await Move(host,over.X,over.Y);
+        var on=viewport.ComponentPreviewPlacement!.Value.Translation;
+        Assert.True(Math.Abs(on.X-10)<1&&Math.Abs(on.Y-12)<1&&Math.Abs(on.Z-20)<1e-3,$"Shown at {on}.");
+        Assert.Equal(state,document.Session.Snapshot.StateId);Assert.Equal(1,Count());
+
+        // The click there: the preview is not what is picked, the block's top is, and the part goes where the preview stood.
+        await Click(host,over.X,over.Y);
+        await Until(()=>Count()==2,()=>document.ToolStatus);
+        var placed=document.Session.Snapshot.EnumerateOccurrences().Last().WorldTransform.Translation;
+        Assert.True((placed-on).Length<1e-6,$"Placed at {placed}, shown at {on}.");
+        await Until(()=>document.IsModelPickPending);
+        Assert.Equal(1,viewport.ComponentPreviewBodyCount);
+
+        // Esc: the preview goes, and nothing more is placed.
+        await Move(host,x,y);Assert.NotNull(viewport.ComponentPreviewPlacement);
+        RaiseKey(host,Key.Escape,preview:true);
+        await Until(()=>!document.IsInsertingComponent);await document.ComponentInsertion.Running;await HiddenDesktop.Settle(80);
+        Assert.Equal(0,viewport.ComponentPreviewBodyCount);Assert.Null(viewport.ComponentPreviewPlacement);Assert.Equal(2,Count());
+    });
+
+    /// <summary>
     /// The one-step mate selects the new mate, and its flip and distance show at the top of the Properties panel; a distance typed and
     /// Enter keep the faces apart, one step; Esc puts a typed value back; the angle, which a plane mate has not, is not shown.
     /// </summary>
