@@ -25,6 +25,7 @@ public enum BooleanOperation { Fuse=0, Cut=1, Common=2 }
 [JsonDerivedType(typeof(RepetitionRecipe),"repetition")]
 [JsonDerivedType(typeof(HoleRecipe),"hole")]
 [JsonDerivedType(typeof(HolePatternRecipe),"hole-pattern")]
+[JsonDerivedType(typeof(ThreadFeatureRecipe),"thread")]
 [JsonDerivedType(typeof(ExtrusionPatternRecipe),"extrusion-pattern")]
 [JsonDerivedType(typeof(ShellRecipe),"shell")]
 [JsonDerivedType(typeof(DraftRecipe),"draft")]

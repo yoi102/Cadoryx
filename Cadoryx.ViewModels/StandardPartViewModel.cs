@@ -116,9 +116,14 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
                     var hole=await reader.ReadAssemblyHoleAsync(snapshot,pick.Path,pick.Body,pick.Index,pick.Fingerprint,local,document.Session.Assets,closing.Token);
                     if(document.Session.Snapshot.StateId!=snapshot.StateId)throw CadMessage.Failure("Ui.DocumentChangedWhilePickingDatum","The document changed while picking; reselect the datum.");
                     var frame=StandardPartCommands.PlacementIn(Commands.Assemblies.AssemblyComponentCommands.WorldOf(snapshot,pick.Path),hole);
+                    // 2026-12-09: a clearance hole (close, normal or loose, ISO 273) or tap drill of a listed size gives the part that size.
+                    string? fits=StandardParts.SizeForHole(hole.DiameterMm) is {} named&&Sizes.Contains(named)?named:null;
+                    if(fits is not null)Size=fits;
                     Show(frame);
                     onHole=(new StandardPartHole(pick.Path,pick.Body,pick.Index,pick.Fingerprint,local),Fields);
-                    Status=string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    Status=fits is not null?string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                        L("StandardPickedHoleSize","The part goes in the hole (⌀{0:0.###} mm, made for {1}) against the face round it; its size is set to {1}. Insert places it there and mates it to the hole."),hole.DiameterMm,fits):
+                        string.Format(System.Globalization.CultureInfo.CurrentCulture,
                         L("StandardPickedHole","The part goes in the hole (⌀{0:0.###} mm) against the face round it; Insert places it there and mates it to the hole."),hole.DiameterMm);
                 }
                 catch(Exception e) when(e is not OperationCanceledException)

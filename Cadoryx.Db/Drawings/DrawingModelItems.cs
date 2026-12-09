@@ -127,7 +127,8 @@ public static class DrawingModelItems
                 break;
             case RevolveRecipe:yield return DrawingFeatureDimension.RevolveAngle;break;
             case HoleRecipe h:
-                yield return DrawingFeatureDimension.HoleDiameter;
+                // A slot (2026-12-09) has no diameter to show; its depth is drawn as a hole's.
+                if(!h.IsSlot)yield return DrawingFeatureDimension.HoleDiameter;
                 if(!h.Through)yield return DrawingFeatureDimension.HoleDepth;
                 break;
         }

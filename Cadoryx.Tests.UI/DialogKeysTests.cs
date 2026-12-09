@@ -188,7 +188,7 @@ public sealed class DialogKeysTests
     public static TheoryData<string> PreviewedEditors=>new()
     {
         "AssemblyRepetitionEditorWindow","ContourLocalEditorWindow","DatumEditorWindow","ExtrusionEditorWindow",
-        "FaceFeatureEditorWindow","GuidedEditorWindow","HoleEditorWindow","LocalFeatureWindow","ParameterEditorWindow",
+        "FaceFeatureEditorWindow","GuidedEditorWindow","HoleEditorWindow","ThreadFeatureEditorWindow","LocalFeatureWindow","ParameterEditorWindow",
         "RepetitionEditorWindow","SheetMetalEditorWindow","SketchRegionSourceSelectionWindow","SurfaceEditorWindow",
         "WeldmentEditorWindow",
     };

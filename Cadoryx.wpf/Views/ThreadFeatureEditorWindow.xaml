@@ -1,0 +1,50 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.ThreadFeatureEditorWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dk="clr-namespace:Cadoryx.wpf.Controls"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ d:DataContext="{d:DesignInstance Type=vm:ThreadFeatureEditorViewModel, IsDesignTimeCreatable=False}"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.ThreadFeature}}"
+ Width="640" Height="620" MinWidth="520" MinHeight="460" WindowStartupLocation="CenterOwner">
+ <!-- A thread on a cylindrical face of a shaft or a hole (2026-12-09, docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2). Changes are previewed by
+      themselves; Enter keeps them, Esc cancels. -->
+ <mah:MetroWindow.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></mah:MetroWindow.Resources>
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TextBlock Text="{I18N {x:Static r:LangKeys.ThreadFeatureHint}}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanEdit}">
+   <StackPanel>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ThreadFeatureChoose}}"/>
+    <ComboBox x:Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/>
+    <TextBox x:Name="NameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNew}" Margin="0,4,0,10"/>
+    <Button x:Name="PickFaceButton" Content="{I18N {x:Static r:LangKeys.ThreadFeaturePick}}" Command="{Binding PickFaceCommand}"
+            ToolTip="{I18N {x:Static r:LangKeys.ThreadFeaturePickHint}}" HorizontalAlignment="Left" Margin="0,0,0,6"/>
+    <TextBlock x:Name="FaceText" Text="{Binding FaceDescription}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    <StackPanel x:Name="SizeFields" Visibility="{Binding HasSizes,Converter={StaticResource VisibleIf}}">
+     <UniformGrid Columns="2">
+      <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSize}}"/><ComboBox x:Name="SizePicker" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadHand}}"/><ComboBox x:Name="HandPicker" ItemsSource="{Binding Hands}" SelectedValuePath="Value" SelectedValue="{Binding Hand}" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
+     </UniformGrid>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.ThreadFeatureLength}}"/>
+     <mah:NumericUpDown x:Name="LengthInput" Value="{Binding Length}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10"/>
+     <StackPanel Visibility="{Binding CanModel,Converter={StaticResource VisibleIf}}">
+      <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadRepresentation}}"/>
+      <ComboBox x:Name="RepresentationPicker" ItemsSource="{Binding Representations}" SelectedValuePath="Value" SelectedValue="{Binding Representation}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.ThreadFeatureModeledHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+     </StackPanel>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadCatalogHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    </StackPanel>
+    <TextBlock x:Name="SizeText" Text="{Binding SizeDescription}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+   </StackPanel>
+  </ScrollViewer>
+  <TextBlock Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12"/>
+  <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button x:Name="PreviewButton" dk:DialogKeys.EnterAction="Preview" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0"/>
+   <Button x:Name="ConfirmButton" dk:DialogKeys.EnterAction="Confirm" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0"/>
+   <Button x:Name="CancelButton" Content="{I18N {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" Visibility="Collapsed"/>
+  </StackPanel>
+ </Grid>
+</mah:MetroWindow>

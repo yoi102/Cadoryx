@@ -1269,6 +1269,15 @@
   <data name="IO.ModeledThreadProofLegacySymbolic" xml:space="preserve">
     <value>旧版符号螺纹图纸节中出现建模螺纹证明。</value>
   </data>
+  <data name="IO.InvalidHoleSeatPayload" xml:space="preserve">
+    <value>孔的紧固件座数据无效。</value>
+  </data>
+  <data name="IO.InvalidThreadFeature" xml:space="preserve">
+    <value>螺纹特征无效。</value>
+  </data>
+  <data name="IO.InvalidThreadFeaturePayloadKind" xml:space="preserve">
+    <value>螺纹特征的数据或类型无效。</value>
+  </data>
   <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
     <value>清单中缺少内核引用表。</value>
   </data>

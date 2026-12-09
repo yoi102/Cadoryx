@@ -1269,6 +1269,15 @@
   <data name="IO.ModeledThreadProofLegacySymbolic" xml:space="preserve">
     <value>Modeled thread proof in a legacy symbolic-thread drawing section.</value>
   </data>
+  <data name="IO.InvalidHoleSeatPayload" xml:space="preserve">
+    <value>Invalid fastener seat of a hole.</value>
+  </data>
+  <data name="IO.InvalidThreadFeature" xml:space="preserve">
+    <value>Invalid thread feature.</value>
+  </data>
+  <data name="IO.InvalidThreadFeaturePayloadKind" xml:space="preserve">
+    <value>Invalid thread feature payload/kind.</value>
+  </data>
   <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
     <value>Native reference table missing from manifest.</value>
   </data>

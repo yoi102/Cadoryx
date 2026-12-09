@@ -537,6 +537,13 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonHole}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ThreadFeatureCommand}"
+                                        AutomationProperties.AutomationId="ThreadFeature" ToolTip="{I18N {x:Static r:LangKeys.ThreadFeatureTip}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="ScrewMachineFlatTop" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonThread}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding EditRepetitionsCommand}"
                                         AutomationProperties.AutomationId="EditRepetitions" ToolTip="{I18N {x:Static r:LangKeys.Repetition}}">
                                     <StackPanel>

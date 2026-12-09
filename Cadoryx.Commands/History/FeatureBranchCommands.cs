@@ -149,6 +149,8 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
             // These read their source from the feature they consume when they are recomputed.
             case BooleanRecipe or SurfaceEditRecipe or TransformRecipe or SolidOffsetRecipe or ScaleRecipe or SplitRecipe or SideDraftRecipe or ThinWallRecipe or ThickenRecipe or
                 CurvePatternRecipe or RibRecipe or RepetitionRecipe or HoleRecipe:break;
+            // 2026-12-09: a thread finds its face again on its new source when it is recomputed.
+            case ThreadFeatureRecipe:break;
             case LocalFeatureRecipe:throw CadMessage.Failure("Commands.PicksEdgesBoxName","it picks edges of a box by name, so it can only follow a box.");
             case ContourLocalRecipe:throw CadMessage.Failure("Commands.EdgeChainsPicked","its edge chains must be picked again.");
             case HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe:throw CadMessage.Failure("Commands.RepeatsSeedFeature","it repeats its own seed feature.");

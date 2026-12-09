@@ -60,7 +60,8 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
     {
         recipe.Validate();
         if(recipe is not HoleRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} and
-            not HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled})
+            not HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled} and
+            not ThreadFeatureRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled})
             throw CadMessage.Failure("Kernel.ThreadWorkerModeledHoleOnly","Native thread worker only accepts a modeled hole or its authored replay.");
     }
     private sealed class Result(Response response,string directory):IDisposable

@@ -731,6 +731,15 @@
   <data name="Kernel.ThreadRemovalVolumeDiffers" xml:space="preserve"><value>モデル化したねじの除去量 {0:R} mm³ が、独立した正確なカッターとの交差体積 {1:R} mm³ と異なります。</value></data>
   <data name="Kernel.ThreadSweepNoApproximationEvidence" xml:space="preserve"><value>ネイティブのねじスイープに許容できる近似誤差の根拠がありません。</value></data>
   <data name="Kernel.ThreadSweepNotOneSolid" xml:space="preserve"><value>ネイティブのねじスイープは有効なソリッド 1 つでなければなりません。</value></data>
+  <data name="Kernel.TaperedPilotCloses" xml:space="preserve"><value>テーパー下穴が部品の中で閉じます。浅くするか部品を薄くしてください。</value></data>
+  <data name="Kernel.ShapedHoleInvalid" xml:space="preserve"><value>長穴またはテーパー穴が無効な形状になりました。</value></data>
+  <data name="Kernel.SlotOutlineNotClosed" xml:space="preserve"><value>長穴の輪郭を閉じられませんでした。</value></data>
+  <data name="Kernel.ThreadExternalDimensionsInvalid" xml:space="preserve"><value>モデル化したおねじには、有限の正の寸法、1～64 ピッチの長さ、明示したねじれ方向が必要です。</value></data>
+  <data name="Kernel.ThreadExternalProfileUnsupported" xml:space="preserve"><value>軸が小さすぎて、基本ねじ山形を収められません。</value></data>
+  <data name="Kernel.ThreadPickedFaceChanged" xml:space="preserve"><value>選んだ面が変わりました。もう一度選んでください。</value></data>
+  <data name="Kernel.ThreadFaceNotCompleteCylinder" xml:space="preserve"><value>両端に円形のエッジがある完全な円筒面（軸または穴）を選んでください。</value></data>
+  <data name="Kernel.ThreadNeedsOneSolid" xml:space="preserve"><value>ねじはソリッド 1 つにだけ付けられます。</value></data>
+  <data name="Kernel.ThreadFaceGone" xml:space="preserve"><value>ねじの軸上に ⌀{0} mm の完全な円筒面で長さ {1} mm を覆うものがありません。面を選び直すか、ねじを短くしてください。</value></data>
   <data name="Kernel.ThreadTargetVerificationFailed" xml:space="preserve"><value>モデル化したねじの対象がソリッドまたは自己干渉の検証に失敗しました。</value></data>
   <data name="Kernel.ThreadVerificationNeedsHole" xml:space="preserve"><value>モデル化したねじの検証には、直接のねじ穴またはその穴の再実行が必要です。</value></data>
   <data name="Kernel.ThreadWorkerModeledHoleOnly" xml:space="preserve"><value>ネイティブねじワーカーが受け付けるのは、モデル化した穴またはその作成の再実行だけです。</value></data>

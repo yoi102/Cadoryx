@@ -37,12 +37,12 @@ internal static class MetricThreadHoleSmokeRunner
                 await Operate(()=>main.EditHolesCommand.ExecuteAsync(null),async editor=>
                 {
                     Check(editor.IsVisible&&editor.IsLoaded,"Thread editor not loaded");
-                    editor.NameInput.Text="M6 LH blind";editor.ThreadInput.IsChecked=true;editor.ThreadNominalPicker.SelectedItem=6;
+                    editor.NameInput.Text="M6 LH blind";editor.KindPicker.SelectedValue=HoleKind.Tapped;editor.ThreadNominalPicker.SelectedItem="M6";
                     editor.ThreadHandPicker.SelectedValue=ThreadHand.Left;editor.ThroughInput.IsChecked=false;editor.DepthInput.Value=8;editor.ThreadDepthInput.Value=6;
-                    Check(editor.Editor.Diameter==5&&!editor.StandardInput.IsEnabled&&!editor.DiameterInput.IsEnabled,"Thread owns pilot and clearance is explicit");
+                    Check(editor.Editor.Diameter==5&&!editor.Editor.UseStandard&&!editor.DiameterInput.IsEnabled,"Thread owns pilot and clearance is explicit");
                     await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);Check(ReferenceEquals(baseline,doc.Session.Snapshot),"Preview changed baseline");
                     Check(Math.Abs(doc.PreviewScene!.Items.Single().Geometry.VolumeMm3-(4800-50*Math.PI))<1e-5,"Exact thread pilot preview volume");
-                    editor.ThreadInput.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"thread-author-{language}.png"));
+                    editor.KindPicker.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"thread-author-{language}.png"));
                     editor.ThreadDepthInput.Value=9;await Preview(editor);Check(!editor.Editor.CanConfirm,"Overdeep thread confirmed");
                     Save(editor,Path.Combine(output,$"thread-invalid-depth-{language}.png"));
                     editor.ThreadDepthInput.Value=6;await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);await ClickButton(editor.ConfirmButton);
@@ -55,7 +55,7 @@ internal static class MetricThreadHoleSmokeRunner
                 {
                     Check(editor.Editor.UseThread&&editor.Editor.ThreadNominal==6&&editor.Editor.ThreadHand==ThreadHand.Left,"Editor lost thread intent");
                     editor.ThreadHandPicker.SelectedValue=ThreadHand.Right;editor.ThreadDepthInput.Value=5;await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);
-                    editor.ThreadInput.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"thread-edit-{language}.png"));
+                    editor.KindPicker.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"thread-edit-{language}.png"));
                     await ClickButton(editor.ConfirmButton);if(editor.Editor.ConfirmCommand.ExecutionTask is {} confirm)await confirm;
                 });
                 var edited=doc.Session.Snapshot;var actual=(HoleRecipe)edited.Features[feature.Id].Recipe;
@@ -66,9 +66,9 @@ internal static class MetricThreadHoleSmokeRunner
                 proofs.Add(new{language,thread=actual.Thread,pilotMm=actual.Diameter,drilledDepthMm=actual.Depth,volumeMm3=feature.Result.VolumeMm3,exactGeometryRetained=true});
                 await Operate(()=>{doc.EditFeature(feature.Id);return Task.CompletedTask;},async editor=>
                 {
-                    editor.ThreadInput.IsChecked=false;Check(editor.Editor.Diameter==5&&editor.Editor.CanSetDiameter,"Explicit detach lost pilot");
+                    editor.KindPicker.SelectedValue=HoleKind.Custom;Check(editor.Editor.Diameter==5&&editor.Editor.CanSetDiameter,"Explicit detach lost pilot");
                     editor.DiameterInput.Value=5.5;await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);
-                    editor.ThreadInput.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"thread-detach-cancel-{language}.png"));await ClickButton(editor.CancelButton);
+                    editor.KindPicker.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"thread-detach-cancel-{language}.png"));await ClickButton(editor.CancelButton);
                 });
                 Check(ReferenceEquals(edited,doc.Session.Snapshot)&&doc.PreviewScene is null,"Cancel committed detached thread");
                 await doc.Session.UndoAsync();Check(ReferenceEquals(accepted,doc.Session.Snapshot),"Undo symbolic edit");
@@ -79,7 +79,7 @@ internal static class MetricThreadHoleSmokeRunner
                 CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);I18NExtension.Culture=CultureInfo.CurrentUICulture;Progress(language+" create modeled thread");
                 await Operate(()=>main.EditHolesCommand.ExecuteAsync(null),async editor=>
                 {
-                    editor.NameInput.Text="M6 modeled LH";editor.ThreadInput.IsChecked=true;editor.ThreadNominalPicker.SelectedItem=6;
+                    editor.NameInput.Text="M6 modeled LH";editor.KindPicker.SelectedValue=HoleKind.Tapped;editor.ThreadNominalPicker.SelectedItem="M6";
                     editor.ThreadRepresentationPicker.SelectedValue=ThreadHoleRepresentation.Modeled;
                     editor.ThreadHandPicker.SelectedValue=ThreadHand.Left;editor.ThroughInput.IsChecked=false;
                     editor.DepthInput.Value=8;editor.ThreadDepthInput.Value=4.25;await Preview(editor);

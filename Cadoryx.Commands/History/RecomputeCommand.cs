@@ -199,6 +199,8 @@ internal static class FeatureRecompute
                     current=(rib with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is RepetitionRecipe repetition&&f.Inputs.Length==1)
                     current=(repetition with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
+                if(current is ThreadFeatureRecipe threadFeature&&f.Inputs.Length==1)
+                    current=threadFeature with{Source=doc.Features[f.Inputs[0]].Result};
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)
                     current=(hole with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);
@@ -299,9 +301,9 @@ internal static class FeatureRecompute
     private static bool SameSymbolicHoleGeometry(GeometryRecipe before,GeometryRecipe after)=> (before,after) switch
     {
         (HoleRecipe a,HoleRecipe b)=>a.Thread?.Representation!=ThreadHoleRepresentation.Modeled&&b.Thread?.Representation!=ThreadHoleRepresentation.Modeled&&
-            a.Thread!=b.Thread&&(a with{Thread=null})==(b with{Thread=null}),
+            a.Thread!=b.Thread&&a.Thread?.Tapered!=true&&b.Thread?.Tapered!=true&&(a with{Thread=null})==(b with{Thread=null}),
         (HolePatternRecipe a,HolePatternRecipe b)=>a.Template.Thread?.Representation!=ThreadHoleRepresentation.Modeled&&b.Template.Thread?.Representation!=ThreadHoleRepresentation.Modeled&&
-            a.Template.Thread!=b.Template.Thread&&
+            a.Template.Thread!=b.Template.Thread&&a.Template.Thread?.Tapered!=true&&b.Template.Thread?.Tapered!=true&&
             (a with{Template=a.Template with{Thread=null}})==(b with{Template=b.Template with{Thread=null}}),
         _=>false
     };

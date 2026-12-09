@@ -6,12 +6,16 @@ namespace Cadoryx.IO.Sections;
 internal static partial class MessagePackSections
 {
     private static PackMetricThread? Thread(MetricThreadSpec? spec)=>spec is null?null:
-        new(MetricThreadHoles.Catalog,spec.NominalMm,spec.PitchMm,(int)spec.Hand,spec.Through,spec.DepthMm,(int)spec.Representation,spec.Profile);
+        new(spec.Catalog??MetricThreadHoles.Catalog,spec.NominalMm,spec.PitchMm,(int)spec.Hand,spec.Through,spec.DepthMm,(int)spec.Representation,spec.Profile,spec.Size);
     private static MetricThreadSpec? Thread(PackMetricThread? spec)
     {
         if(spec is null)return null;
-        if(spec.Catalog!=MetricThreadHoles.Catalog)throw new CadMessage("IO.UnknownMetricThreadPilotCatalog","Unknown metric thread pilot catalog.").Corrupt();
-        var result=new MetricThreadSpec(spec.NominalMm,spec.PitchMm,(ThreadHand)spec.Hand,spec.Through,spec.DepthMm,(ThreadHoleRepresentation)spec.Representation,spec.Profile);
+        // 2026-12-09: a size of the newer thread tables names its catalog and size; the common metric coarse table has no size field.
+        bool newer=spec.Catalog is ThreadCatalogs.Metric or ThreadCatalogs.Inch or ThreadCatalogs.Pipe;
+        if(spec.Catalog!=MetricThreadHoles.Catalog&&!newer||newer!=(spec.Size is not null))
+            throw new CadMessage("IO.UnknownMetricThreadPilotCatalog","Unknown metric thread pilot catalog.").Corrupt();
+        var result=new MetricThreadSpec(spec.NominalMm,spec.PitchMm,(ThreadHand)spec.Hand,spec.Through,spec.DepthMm,(ThreadHoleRepresentation)spec.Representation,spec.Profile)
+            {Catalog=newer?spec.Catalog:null,Size=spec.Size};
         result.Validate();return result;
     }
     internal static ReadOnlyMemory<byte> UpgradeThreadHoleFeatures(ReadOnlyMemory<byte> bytes)

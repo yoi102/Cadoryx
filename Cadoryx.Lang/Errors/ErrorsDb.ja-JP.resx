@@ -2988,6 +2988,45 @@
   <data name="Db.ThreadIntentRequiresExplicitPlain" xml:space="preserve">
     <value>ねじの指定には、明示的な通常の下穴、一致する貫通モード、および十分な穴あけ深さが必要です。</value>
   </data>
+  <data name="Db.UnknownThreadCatalogSize" xml:space="preserve">
+    <value>ねじサイズ {0} はカタログ {1} にありません。</value>
+  </data>
+  <data name="Db.UnknownClearanceCatalogSize" xml:space="preserve">
+    <value>通し穴のサイズ {0} はカタログ {1} にありません。</value>
+  </data>
+  <data name="Db.UnknownFastenerSeat" xml:space="preserve">
+    <value>{0} には {1} の座がありません。</value>
+  </data>
+  <data name="Db.HoleSeatDiffersFastener" xml:space="preserve">
+    <value>座ぐりまたは皿穴が締結部品の座と異なります。別の寸法を入力するには締結部品との関連付けを解除してください。</value>
+  </data>
+  <data name="Db.InvalidSlotHole" xml:space="preserve">
+    <value>長穴は幅より長く、角度が有限でなければならず、ねじを付けることはできません。</value>
+  </data>
+  <data name="Db.TaperedPilotCloses" xml:space="preserve">
+    <value>テーパー下穴が深さに達する前に閉じてしまいます。浅くしてください。</value>
+  </data>
+  <data name="Db.InvalidCatalogThread" xml:space="preserve">
+    <value>ねじの仕様がカタログのサイズと合いません。</value>
+  </data>
+  <data name="Db.ThreadSizeShaftOnly" xml:space="preserve">
+    <value>このねじサイズは軸専用です。めねじのサイズを選んでください。</value>
+  </data>
+  <data name="Db.ThreadSizeHoleOnly" xml:space="preserve">
+    <value>このねじサイズは穴専用です。</value>
+  </data>
+  <data name="Db.ThreadFeatureNeedsCatalogSize" xml:space="preserve">
+    <value>ねじフィーチャーにはねじ表のサイズが必要です。</value>
+  </data>
+  <data name="Db.InvalidThreadFeature" xml:space="preserve">
+    <value>ねじフィーチャーには円筒面の端からの長さが必要です。</value>
+  </data>
+  <data name="Db.ThreadFeatureTapered" xml:space="preserve">
+    <value>テーパーねじには円錐面が必要です。Rc と NPT のねじは穴ツールで加工してください。</value>
+  </data>
+  <data name="Db.ThreadFeatureDiameterDiffers" xml:space="preserve">
+    <value>この面は ⌀{0} mm です。{1} のねじには ⌀{2} mm が必要です（軸では外径、穴では下穴径）。</value>
+  </data>
   <data name="Db.ThreePlaneIntersectionSingularNo" xml:space="preserve">
     <value>3 平面の交差が特異なため、点が一意に決まりません。</value>
   </data>

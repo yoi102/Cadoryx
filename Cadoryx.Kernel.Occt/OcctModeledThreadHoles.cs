@@ -73,7 +73,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
         if(!double.IsFinite(length)||length<thread.PitchMm||length/thread.PitchMm>NativeMetricThreadTool.MaximumTurns)
             throw CadMessage.Failure("Kernel.ThreadEnvelopePitchRange","Modeled thread axial envelope must span one to 64 pitches. Use symbolic intent for a longer or shorter hole.");
         Shape nativeTool;
-        try{ThreadNativeStarted?.Invoke();nativeTool=NativeMetricThreadTool.Build(thread.NominalMm,recipe.Diameter,thread.PitchMm,thread.Hand==ThreadHand.Right?1:-1,length,out _,token);}
+        try{ThreadNativeStarted?.Invoke();nativeTool=NativeMetricThreadTool.Build(thread.MajorDiameterMm,recipe.Diameter,thread.PitchMm,thread.Hand==ThreadHand.Right?1:-1,length,out _,token);}
         catch(InvalidOperationException error){throw (error.Data[CadMessage.DataKey] as CadMessage)?.Failure()??new CadValidationException(error.Message);}
         using(nativeTool)
         using(var transform=OcctGeometryBridge.ToNative(frame))
@@ -112,6 +112,7 @@ public sealed partial class OcctGeometryKernel:IMetricThreadVerifier
     public Task ConfirmModeledThreadAsync(GeometryRecipe recipe,GeometryAssetRef result,IAssetStore assets,CancellationToken token=default)
         =>Run(()=>
         {
+            if(recipe is ThreadFeatureRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} threadFeature){ConfirmModeledThreadFeature(threadFeature,result,assets,token);return true;}
             if(recipe is not HoleRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} and
                 not HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled})
                 throw CadMessage.Failure("Kernel.ThreadVerificationNeedsHole","Modeled thread verification requires a direct thread hole or its hole replay.");

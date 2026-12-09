@@ -1,0 +1,54 @@
+<!-- The thread on a cylinder (Cadoryx.wpf/Views/ThreadFeatureEditorWindow.xaml): a cylindrical face of a shaft or a hole is picked in the
+     main view, a size that fits it is chosen with its length, hand and representation. Changes are previewed by themselves; Enter keeps
+     them, Esc cancels. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        xmlns:c="using:Cadoryx.Ava.Controls"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        x:Class="Cadoryx.Ava.Views.ThreadFeatureEditorWindow"
+        x:DataType="vm:ThreadFeatureEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.ThreadFeature}}"
+        Width="640" Height="620" MinWidth="520" MinHeight="460">
+    <Grid Margin="18" RowDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ThreadFeatureHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding CanEdit}">
+            <StackPanel>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ThreadFeatureChoose}}" />
+                <ComboBox Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
+                <TextBox Name="NameInput" Text="{Binding ObjectName}" IsEnabled="{Binding IsNew}" Margin="0,4,0,10" />
+                <Button Classes="Filled" Name="PickFaceButton" Content="{l:Tr {x:Static r:LangKeys.ThreadFeaturePick}}" Command="{Binding PickFaceCommand}"
+                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ThreadFeaturePickHint}}" HorizontalAlignment="Left" Margin="0,0,0,6" />
+                <TextBlock Name="FaceText" Text="{Binding FaceDescription}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <StackPanel Name="SizeFields" IsVisible="{Binding HasSizes}">
+                    <UniformGrid Columns="2">
+                        <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSize}}" />
+                            <ComboBox Name="SizePicker" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                        <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleThreadHand}}" />
+                            <ComboBox Name="HandPicker" ItemsSource="{Binding Hands}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Hand}" DisplayMemberBinding="{Binding Label}"
+                                      HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ThreadFeatureLength}}" />
+                    <NumericUpDown Name="LengthInput" Value="{Binding Length, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10" />
+                    <StackPanel IsVisible="{Binding CanModel}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleThreadRepresentation}}" />
+                        <ComboBox Name="RepresentationPicker" ItemsSource="{Binding Representations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Representation}"
+                                  DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ThreadFeatureModeledHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    </StackPanel>
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleThreadCatalogHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                </StackPanel>
+                <TextBlock Name="SizeText" Text="{Binding SizeDescription}" TextWrapping="Wrap" Margin="0,0,0,10" />
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Classes="Filled" Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="ConfirmButton" c:DialogKeys.EnterAction="Confirm" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.Confirm}}" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Classes="Filled" Name="CancelButton" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" Command="{Binding CancelCommand}" IsCancel="True" IsVisible="False" />
+        </StackPanel>
+    </Grid>
+</Window>

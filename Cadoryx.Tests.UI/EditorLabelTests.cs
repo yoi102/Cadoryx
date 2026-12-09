@@ -29,7 +29,7 @@ public sealed class EditorLabelTests
     public static TheoryData<string> Editors=>new()
     {
         "FaceFeatureEditorWindow","ExtrusionEditorWindow","DatumEditorWindow","GuidedEditorWindow","RepetitionEditorWindow","AssemblyRepetitionEditorWindow",
-        "MechanismEditorWindow","SurfaceEditorWindow","SheetMetalEditorWindow","WeldmentEditorWindow","HoleEditorWindow","ParameterEditorWindow","LocalFeatureWindow",
+        "MechanismEditorWindow","SurfaceEditorWindow","SheetMetalEditorWindow","WeldmentEditorWindow","HoleEditorWindow","ThreadFeatureEditorWindow","ParameterEditorWindow","LocalFeatureWindow",
     };
 
     [Theory][MemberData(nameof(Editors))]

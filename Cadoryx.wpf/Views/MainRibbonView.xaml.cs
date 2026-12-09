@@ -17,6 +17,7 @@ public partial class MainRibbonView
         "OffsetFacesCommand","DefeatureCommand","ContourFilletCommand","ContourChamferCommand","LocalFeatureCommand",
         "SheetMetalCommand","StandardPartsCommand","MechanismCommand","StaticStudyCommand","CamCommand","EditHolesCommand","EditExtrusionsCommand",
         "EditRepetitionsCommand","EditDatumsCommand","EditAssemblyRepetitionsCommand","EditParametersCommand","BodyEditCommand",
+        "ThreadFeatureCommand",
     };
 
     public MainRibbonView()

@@ -56,7 +56,9 @@ public sealed record PackRecipeV3([property:Key(0)] string Kind,[property:Key(1)
     [property:Key(21)] PackSplineKnots? SplineKnots=null,[property:Key(22)] PackSplineKnots?[]? SplineHoleKnots=null,
     [property:Key(23)] PackContourLocal? ContourLocal=null,[property:Key(24)] PackFaceEdit? FaceEdit=null,
     [property:Key(25)] PackSketchPathReference? PathSource=null,
-    [property:Key(26)] PackFeaturePattern? FeaturePattern=null);
+    [property:Key(26)] PackFeaturePattern? FeaturePattern=null,
+    // 2026-12-09: a thread feature (kind "thread", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).
+    [property:Key(27)] PackMetricThread? ThreadFeature=null);
 
 internal static partial class MessagePackSections
 {
@@ -150,7 +152,7 @@ internal static partial class MessagePackSections
         {
             var recipe=R(f.Recipe);var metadata=F(f).OutputMetadata;
             return new PackFeatureV3(f.Id.Value,f.PartId.Value,f.Name,
-                new(recipe.Kind,recipe.Numbers,recipe.Placement,f.Recipe.AssetInputs.Select(Reference).ToArray(),recipe.Profile,recipe.Operation,recipe.Holes,recipe.PolygonHoles,recipe.MixedCurves,recipe.MixedHoles,recipe.Islands,recipe.SplineControls,recipe.SplineHoles,recipe.Repetition,recipe.Hole,recipe.Extrusion,recipe.Guided,recipe.FaceFeature,recipe.RevolveAxis,recipe.HolePattern,recipe.ExtrusionPattern,recipe.SplineKnots,recipe.SplineHoleKnots,recipe.ContourLocal,recipe.FaceEdit,recipe.PathSource,recipe.FeaturePattern),
+                new(recipe.Kind,recipe.Numbers,recipe.Placement,f.Recipe.AssetInputs.Select(Reference).ToArray(),recipe.Profile,recipe.Operation,recipe.Holes,recipe.PolygonHoles,recipe.MixedCurves,recipe.MixedHoles,recipe.Islands,recipe.SplineControls,recipe.SplineHoles,recipe.Repetition,recipe.Hole,recipe.Extrusion,recipe.Guided,recipe.FaceFeature,recipe.RevolveAxis,recipe.HolePattern,recipe.ExtrusionPattern,recipe.SplineKnots,recipe.SplineHoleKnots,recipe.ContourLocal,recipe.FaceEdit,recipe.PathSource,recipe.FeaturePattern,recipe.ThreadFeature),
                 f.Inputs.Select(i=>i.Value).ToArray(),f.OutputBodyId.Value,Reference(f.Result),f.SchemaVersion,metadata,
                 f.SketchSource is {} source?new(source.SketchId.Value,source.Revision,source.Lines.Select(l=>l.Value).ToArray(),source.CircleId?.Value,
                     source.HoleCircleIds.IsDefaultOrEmpty?null:source.HoleCircleIds.Select(id=>id.Value).ToArray(),
@@ -213,12 +215,12 @@ internal static partial class MessagePackSections
             var r=v.Recipe;
             // Reuse the audited recipe whitelist and parameter validation, then restore shared references.
             var inputs=r.Sources.Select(Resolve).ToArray();
-            var recipe=R(new PackRecipe(r.Kind,r.Numbers,r.Placement,inputs.Select(G).ToArray(),r.Profile,r.Operation,r.Holes,r.PolygonHoles,r.MixedCurves,r.MixedHoles,r.Islands,r.SplineControls,r.SplineHoles,r.Repetition,r.Hole,r.Extrusion,r.Guided,r.FaceFeature,r.RevolveAxis,r.HolePattern,r.ExtrusionPattern,r.SplineKnots,r.SplineHoleKnots,r.ContourLocal,r.FaceEdit,r.PathSource,r.FeaturePattern));
+            var recipe=R(new PackRecipe(r.Kind,r.Numbers,r.Placement,inputs.Select(G).ToArray(),r.Profile,r.Operation,r.Holes,r.PolygonHoles,r.MixedCurves,r.MixedHoles,r.Islands,r.SplineControls,r.SplineHoles,r.Repetition,r.Hole,r.Extrusion,r.Guided,r.FaceFeature,r.RevolveAxis,r.HolePattern,r.ExtrusionPattern,r.SplineKnots,r.SplineHoleKnots,r.ContourLocal,r.FaceEdit,r.PathSource,r.FeaturePattern,r.ThreadFeature));
             recipe=recipe switch
             {
                 LocalFeatureRecipe l=>l with{Source=inputs[0]},ImportedRecipe i=>i with{Source=inputs[0]},TransformRecipe t=>t with{Source=inputs[0]},
                 RepetitionRecipe repeat=>repeat with{Source=inputs[0]},
-                HoleRecipe hole=>hole with{Source=inputs[0]},
+                HoleRecipe hole=>hole with{Source=inputs[0]},ThreadFeatureRecipe thread=>thread with{Source=inputs[0]},
                 HolePatternRecipe pattern=>pattern with{Layout=pattern.Layout with{Source=inputs[0]},Template=pattern.Template with{Source=inputs[1]}},
                 FeaturePatternRecipe featurePattern=>RestoreFeaturePatternGeometry(featurePattern,inputs),
                 ExtrusionPatternRecipe pattern=>pattern with{Layout=pattern.Layout with{Source=inputs[0]},Template=pattern.Template with{Options=pattern.Template.Options! with

@@ -14,7 +14,7 @@ public sealed partial class OcctGeometryKernel
     public const string ComposedHoleHistoryAdapterVersion="OCCT.CSharp.Wrapper 8.0.1-preview.2 / composed-drilling-history-v1";
     private static bool IsComposedHoleHistoryAdapter(string value)=>value==ComposedHoleHistoryAdapterVersion;
     private static HoleRecipe Shaft(HoleRecipe recipe,GeometryAssetRef source)=>recipe with
-        {Source=source,Head=HoleHead.Plain,HeadDiameter=0,HeadDepth=0,HeadAngle=0};
+        {Source=source,Head=HoleHead.Plain,HeadDiameter=0,HeadDepth=0,HeadAngle=0,Seat=null};
     private GeometryResult EvaluateComposedHole(HoleRecipe recipe,IAssetStore assets,CancellationToken token)
     {
         GeometryResult? head=null;

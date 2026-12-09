@@ -21,39 +21,66 @@
     <TextBlock Text="{Binding SourceDescription}" Margin="0,0,0,6"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/>
     <TextBox x:Name="NameInput" Text="{Binding ObjectName,UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNew}" Margin="0,4,0,10"/>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleHead}}"/>
-    <ComboBox x:Name="HeadPicker" ItemsSource="{Binding Heads}" SelectedValuePath="Value" SelectedValue="{Binding Head}" DisplayMemberPath="Label" IsEnabled="{Binding CanSetHead}" Margin="0,4,0,10"/>
-    <CheckBox x:Name="ThroughInput" Content="{I18N {x:Static r:LangKeys.HoleThrough}}" IsChecked="{Binding Through}" Margin="0,0,0,10"/>
-    <CheckBox x:Name="StandardInput" Content="{I18N {x:Static r:LangKeys.HoleStandard}}" IsChecked="{Binding UseStandard}" IsEnabled="{Binding CanUseStandard}" Margin="0,0,0,6"/>
+    <!-- 2026-12-09 (docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2): the standard, then the type (a diameter of one's own, a clearance hole,
+         a tapped hole or a pipe thread), then its size and the clearance class, as the SOLIDWORKS Hole Wizard asks for them. -->
+    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleStandardLabel}}"/>
+    <ComboBox x:Name="StandardPicker" ItemsSource="{Binding Standards}" SelectedValuePath="Value" SelectedValue="{Binding Standard}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleKindLabel}}"/>
+    <ComboBox x:Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValuePath="Value" SelectedValue="{Binding Kind}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
     <!-- What a choice does not use is not shown (2026-12-06: before, the standard's, the thread's and the head's fields stood greyed out). -->
     <StackPanel x:Name="StandardFields" Visibility="{Binding UseStandard,Converter={StaticResource VisibleIf}}">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleStandardHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
     <UniformGrid Columns="2">
-     <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleNominal}}"/><ComboBox x:Name="NominalPicker" ItemsSource="{Binding Nominals}" SelectedItem="{Binding Nominal}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSize}}"/><ComboBox x:Name="NominalPicker" ItemsSource="{Binding ClearanceSizes}" SelectedItem="{Binding ClearanceSize}" Margin="0,4,0,0"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleFit}}"/><ComboBox x:Name="FitPicker" ItemsSource="{Binding Fits}" SelectedValuePath="Value" SelectedValue="{Binding Fit}" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
     </UniformGrid>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleCatalogHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
     </StackPanel>
-    <CheckBox x:Name="ThreadInput" Content="{I18N {x:Static r:LangKeys.HoleThread}}" IsChecked="{Binding UseThread}" IsEnabled="{Binding CanUseThread}" Margin="0,0,0,6"/>
     <StackPanel x:Name="ThreadFields" Visibility="{Binding UseThread,Converter={StaticResource VisibleIf}}">
-    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadRepresentation}}"/>
-    <ComboBox x:Name="ThreadRepresentationPicker" ItemsSource="{Binding ThreadRepresentations}" SelectedValuePath="Value" SelectedValue="{Binding ThreadRepresentation}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
-    <TextBlock Text="{Binding ThreadRepresentationHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
     <UniformGrid Columns="2">
-     <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleNominal}}"/><ComboBox x:Name="ThreadNominalPicker" ItemsSource="{Binding ThreadNominals}" SelectedItem="{Binding ThreadNominal}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSize}}"/><ComboBox x:Name="ThreadNominalPicker" ItemsSource="{Binding ThreadSizes}" SelectedItem="{Binding ThreadSize}" Margin="0,4,0,0"/></StackPanel>
      <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadHand}}"/><ComboBox x:Name="ThreadHandPicker" ItemsSource="{Binding ThreadHands}" SelectedValuePath="Value" SelectedValue="{Binding ThreadHand}" DisplayMemberPath="Label" Margin="0,4,0,0"/></StackPanel>
     </UniformGrid>
-    <TextBlock Text="{Binding ThreadDescription}" Margin="0,0,0,6"/>
+    <TextBlock x:Name="ThreadDescriptionText" Text="{Binding ThreadDescription}" Margin="0,0,0,6"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadCatalogHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.HolePipeHint}}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding IsPipe,Converter={StaticResource VisibleIf}}"/>
+    <StackPanel Visibility="{Binding CanModelThread,Converter={StaticResource VisibleIf}}">
+     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadRepresentation}}"/>
+     <ComboBox x:Name="ThreadRepresentationPicker" ItemsSource="{Binding ThreadRepresentations}" SelectedValuePath="Value" SelectedValue="{Binding ThreadRepresentation}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
+     <TextBlock Text="{Binding ThreadRepresentationHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    </StackPanel>
     <StackPanel Visibility="{Binding CanSetThreadDepth,Converter={StaticResource VisibleIf}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadDepth}}"/>
      <mah:NumericUpDown x:Name="ThreadDepthInput" Value="{Binding ThreadDepth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10"/>
     </StackPanel>
     </StackPanel>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.HoleHead}}"/>
+    <ComboBox x:Name="HeadPicker" ItemsSource="{Binding Heads}" SelectedValuePath="Value" SelectedValue="{Binding Head}" DisplayMemberPath="Label" IsEnabled="{Binding CanSetHead}" Margin="0,4,0,10"/>
+    <!-- The fastener a counterbore or countersink is made for gives its sizes; None leaves them to be typed. -->
+    <StackPanel x:Name="SeatFields" Visibility="{Binding CanChooseSeat,Converter={StaticResource VisibleIf}}">
+     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleSeat}}"/>
+     <ComboBox x:Name="SeatPicker" ItemsSource="{Binding Seats}" SelectedValuePath="Fastener" SelectedValue="{Binding SeatChoice}" DisplayMemberPath="Label" Margin="0,4,0,6"/>
+     <StackPanel Visibility="{Binding CanChooseSeatSize,Converter={StaticResource VisibleIf}}">
+      <TextBlock Text="{I18N {x:Static r:LangKeys.HoleSeatSize}}"/>
+      <ComboBox x:Name="SeatSizePicker" ItemsSource="{Binding SeatSizes}" SelectedItem="{Binding SeatSize}" Margin="0,4,0,6"/>
+     </StackPanel>
+     <TextBlock x:Name="SeatDescriptionText" Text="{Binding SeatDescription}" Margin="0,0,0,6"/>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleSeatHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    </StackPanel>
+    <CheckBox x:Name="ThroughInput" Content="{I18N {x:Static r:LangKeys.HoleThrough}}" IsChecked="{Binding Through}" Margin="0,0,0,10"/>
+    <CheckBox x:Name="SlotInput" Content="{I18N {x:Static r:LangKeys.HoleSlot}}" IsChecked="{Binding IsSlot}" Visibility="{Binding CanMakeSlot,Converter={StaticResource VisibleIf}}" Margin="0,0,0,6"/>
+    <StackPanel x:Name="SlotFields" Visibility="{Binding ShowsSlot,Converter={StaticResource VisibleIf}}">
+     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotHint}}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+     <UniformGrid Columns="2">
+      <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotLength}}"/><mah:NumericUpDown x:Name="SlotLengthInput" Value="{Binding SlotLength}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotAngle}}"/><mah:NumericUpDown x:Name="SlotAngleInput" Value="{Binding SlotAngle}" Minimum="-360" Maximum="360" Margin="0,4,0,0"/></StackPanel>
+     </UniformGrid>
+    </StackPanel>
     <UniformGrid Columns="2">
      <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleDiameter}}"/><mah:NumericUpDown x:Name="DiameterInput" Value="{Binding Diameter}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetDiameter}" Margin="0,4,0,0"/></StackPanel>
      <StackPanel Margin="0,0,12,10" Visibility="{Binding IsBlind,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleDepth}}"/><mah:NumericUpDown x:Name="DepthInput" Value="{Binding Depth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding HasHead,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDiameter}}"/><mah:NumericUpDown x:Name="HeadDiameterInput" Value="{Binding HeadDiameter}" Minimum="0.001" Maximum="10000" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCounterbore,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDepth}}"/><mah:NumericUpDown x:Name="HeadDepthInput" Value="{Binding HeadDepth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCountersink,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadAngle}}"/><mah:NumericUpDown x:Name="HeadAngleInput" Value="{Binding HeadAngle}" Minimum="60" Maximum="150" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding HasHead,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDiameter}}"/><mah:NumericUpDown x:Name="HeadDiameterInput" Value="{Binding HeadDiameter}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCounterbore,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDepth}}"/><mah:NumericUpDown x:Name="HeadDepthInput" Value="{Binding HeadDepth}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCountersink,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadAngle}}"/><mah:NumericUpDown x:Name="HeadAngleInput" Value="{Binding HeadAngle}" Minimum="60" Maximum="150" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
     </UniformGrid>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleFrame}}"/>
     <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberPath="Label" Margin="0,4,0,12"/>

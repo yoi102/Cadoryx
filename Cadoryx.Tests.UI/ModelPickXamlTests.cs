@@ -16,6 +16,7 @@ public sealed class ModelPickXamlTests
     [Theory]
     [InlineData("HoleEditorWindow","PickPositionButton","PickPositionCommand",null)]
     [InlineData("StandardPartWindow","PickPositionButton","PickPositionCommand",null)]
+    [InlineData("ThreadFeatureEditorWindow","PickFaceButton","PickFaceCommand",null)]
     [InlineData("RepetitionEditorWindow","PickEdgeButton","PickReferenceCommand","Edge")]
     [InlineData("RepetitionEditorWindow","PickFaceButton","PickReferenceCommand","Face")]
     [InlineData("AssemblyRepetitionEditorWindow","PickEdgeButton","PickReferenceCommand","Edge")]

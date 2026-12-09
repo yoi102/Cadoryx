@@ -2988,6 +2988,45 @@
   <data name="Db.ThreadIntentRequiresExplicitPlain" xml:space="preserve">
     <value>螺纹需要显式的普通底孔、匹配的贯通方式以及足够的钻孔深度。</value>
   </data>
+  <data name="Db.UnknownThreadCatalogSize" xml:space="preserve">
+    <value>螺纹尺寸 {0} 不在目录 {1} 中。</value>
+  </data>
+  <data name="Db.UnknownClearanceCatalogSize" xml:space="preserve">
+    <value>通孔尺寸 {0} 不在目录 {1} 中。</value>
+  </data>
+  <data name="Db.UnknownFastenerSeat" xml:space="preserve">
+    <value>{0} 没有 {1} 规格的座尺寸。</value>
+  </data>
+  <data name="Db.HoleSeatDiffersFastener" xml:space="preserve">
+    <value>沉头孔或埋头孔与其紧固件的座尺寸不一致。如需输入其他尺寸，请先取消关联紧固件。</value>
+  </data>
+  <data name="Db.InvalidSlotHole" xml:space="preserve">
+    <value>长圆孔的长度必须大于宽度，角度必须有限，且不能带螺纹。</value>
+  </data>
+  <data name="Db.TaperedPilotCloses" xml:space="preserve">
+    <value>锥形底孔在达到深度之前就会闭合，请减小深度。</value>
+  </data>
+  <data name="Db.InvalidCatalogThread" xml:space="preserve">
+    <value>螺纹规格与其目录尺寸不符。</value>
+  </data>
+  <data name="Db.ThreadSizeShaftOnly" xml:space="preserve">
+    <value>此螺纹尺寸只用于轴，请选择内螺纹尺寸。</value>
+  </data>
+  <data name="Db.ThreadSizeHoleOnly" xml:space="preserve">
+    <value>此螺纹尺寸只用于孔。</value>
+  </data>
+  <data name="Db.ThreadFeatureNeedsCatalogSize" xml:space="preserve">
+    <value>螺纹特征需要螺纹表中的尺寸。</value>
+  </data>
+  <data name="Db.InvalidThreadFeature" xml:space="preserve">
+    <value>螺纹特征需要从圆柱面端部起算的长度。</value>
+  </data>
+  <data name="Db.ThreadFeatureTapered" xml:space="preserve">
+    <value>锥螺纹需要圆锥面；Rc 和 NPT 螺纹请用孔工具加工。</value>
+  </data>
+  <data name="Db.ThreadFeatureDiameterDiffers" xml:space="preserve">
+    <value>该面为 ⌀{0} mm；{1} 螺纹需要 ⌀{2} mm（轴上为大径，孔中为底孔钻径）。</value>
+  </data>
   <data name="Db.ThreePlaneIntersectionSingularNo" xml:space="preserve">
     <value>三平面相交为奇异情况，无法得到唯一的点。</value>
   </data>
