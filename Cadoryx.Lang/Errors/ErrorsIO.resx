@@ -2064,4 +2064,10 @@
   <data name="IO.OpeningSavingDatumConstructions" xml:space="preserve">
     <value>Opening or saving datums built on freeform model geometry requires an exact datum reference resolver.</value>
   </data>
+  <data name="IO.MalformedFeaturePattern" xml:space="preserve">
+    <value>Malformed feature pattern.</value>
+  </data>
+  <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
+    <value>Invalid feature pattern payload/kind.</value>
+  </data>
 </root>

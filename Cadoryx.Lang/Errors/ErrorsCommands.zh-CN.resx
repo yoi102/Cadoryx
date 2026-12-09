@@ -1914,4 +1914,16 @@
   <data name="Commands.ModelItemsNoneToRemove" xml:space="preserve">
     <value>这里没有可移除的模型尺寸。</value>
   </data>
+  <data name="Commands.FeaturePatternSeedsChanged" xml:space="preserve">
+    <value>阵列创建后，其重复的特征即固定：如需重复其他特征，请删除该阵列并新建一个。</value>
+  </data>
+  <data name="Commands.FeaturePatternSelectBody" xml:space="preserve">
+    <value>请选择这些特征所在的实体（当前状态）。</value>
+  </data>
+  <data name="Commands.FeaturePatternTargetLocked" xml:space="preserve">
+    <value>该实体位于锁定的图层或链接的零件中，不能添加阵列。</value>
+  </data>
+  <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
+    <value>每个要重复的特征都必须是构成该实体的特征之一。</value>
+  </data>
 </root>

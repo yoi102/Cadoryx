@@ -6113,4 +6113,68 @@
   <data name="DatumRowPoint" xml:space="preserve"><value>基準点</value></data>
   <data name="DatumConstructed" xml:space="preserve"><value>参照から作成</value></data>
   <data name="SketchOnDatumPlane" xml:space="preserve"><value>この基準面に新規スケッチ</value></data>
+  <data name="FeaturePatternReplay" xml:space="preserve"><value>フィーチャーを繰り返す（ボディ全体ではなく、その追加または切り取りのみ）</value></data>
+  <data name="FeaturePatternHint" xml:space="preserve"><value>繰り返すフィーチャーにチェックを付け、コピーの配置方法を選び、リストまたはビューでクリックしてコピーを除外します。変更は自動でプレビューされます。Enter で確定、Esc で取り消します。</value></data>
+  <data name="FeaturePatternSeeds" xml:space="preserve"><value>繰り返すフィーチャー</value></data>
+  <data name="FeaturePatternLayout" xml:space="preserve"><value>配置</value></data>
+  <data name="FeaturePatternLinear" xml:space="preserve"><value>直線（1 方向または 2 方向）</value></data>
+  <data name="FeaturePatternCircular" xml:space="preserve"><value>円形</value></data>
+  <data name="FeaturePatternMirror" xml:space="preserve"><value>ミラー</value></data>
+  <data name="FeaturePatternSketch" xml:space="preserve"><value>スケッチの点に配置</value></data>
+  <data name="FeaturePatternTable" xml:space="preserve"><value>X と Y のテーブルから</value></data>
+  <data name="FeaturePatternFill" xml:space="preserve"><value>面または領域を塗りつぶす</value></data>
+  <data name="FeaturePatternReference" xml:space="preserve"><value>シードの参照点</value></data>
+  <data name="FeaturePatternCentroid" xml:space="preserve"><value>シードの重心</value></data>
+  <data name="FeaturePatternVertex" xml:space="preserve"><value>選択した点</value></data>
+  <data name="FeaturePatternPickVertex" xml:space="preserve"><value>点を選択</value></data>
+  <data name="FeaturePatternPickVertexHint" xml:space="preserve"><value>シードのエッジをクリックします。直線エッジの近い方の端点、または円形エッジの中心が参照点になります。Esc で取り消します。</value></data>
+  <data name="FeaturePatternSecondSymmetric" xml:space="preserve"><value>シードの両側</value></data>
+  <data name="FeaturePatternSecondSeedOnly" xml:space="preserve"><value>シードのみ繰り返す</value></data>
+  <data name="FeaturePatternPickSecondDirection" xml:space="preserve"><value>第 2 方向を選択</value></data>
+  <data name="FeaturePatternPickSecondHint" xml:space="preserve"><value>直線エッジ、または法線を使う平面をクリックして第 2 方向を設定します。Esc で取り消します。</value></data>
+  <data name="FeaturePatternSketchLabel" xml:space="preserve"><value>スケッチ</value></data>
+  <data name="FeaturePatternSketchSites" xml:space="preserve"><value>コピーの位置</value></data>
+  <data name="FeaturePatternSitesPoints" xml:space="preserve"><value>スケッチ点</value></data>
+  <data name="FeaturePatternSitesCentres" xml:space="preserve"><value>円と円弧の中心</value></data>
+  <data name="FeaturePatternSitesBoth" xml:space="preserve"><value>点と中心</value></data>
+  <data name="FeaturePatternTableFrame" xml:space="preserve"><value>X と Y の基準</value></data>
+  <data name="FeaturePatternFixedFrame" xml:space="preserve"><value>下の原点と回転</value></data>
+  <data name="FeaturePatternAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="FeaturePatternAddRow" xml:space="preserve"><value>行を追加</value></data>
+  <data name="FeaturePatternPasteRows" xml:space="preserve"><value>行を貼り付け</value></data>
+  <data name="FeaturePatternRemoveRow" xml:space="preserve"><value>削除</value></data>
+  <data name="FeaturePatternPasteHint" xml:space="preserve"><value>スプレッドシートからコピーしたような、タブ区切りの X、Y、および任意の角度の行を貼り付けます。</value></data>
+  <data name="FeaturePatternPasteNothing" xml:space="preserve"><value>クリップボードに貼り付けられる数値の行がありません。</value></data>
+  <data name="FeaturePatternFillBoundary" xml:space="preserve"><value>塗りつぶす領域</value></data>
+  <data name="FeaturePatternPickedFace" xml:space="preserve"><value>選択した面</value></data>
+  <data name="FeaturePatternPickFace" xml:space="preserve"><value>面を選択</value></data>
+  <data name="FeaturePatternPickFaceHint" xml:space="preserve"><value>塗りつぶすボディの平面をクリックします。Esc で取り消します。</value></data>
+  <data name="FeaturePatternFaceNotPlanar" xml:space="preserve"><value>ボディの平面を選択してください。</value></data>
+  <data name="FeaturePatternFaceDescription" xml:space="preserve"><value>{0}, {1}, {2} mm を通る面</value></data>
+  <data name="FeaturePatternGrid" xml:space="preserve"><value>グリッド</value></data>
+  <data name="FeaturePatternGridSquare" xml:space="preserve"><value>正方形</value></data>
+  <data name="FeaturePatternGridStaggered" xml:space="preserve"><value>千鳥</value></data>
+  <data name="FeaturePatternGridCircular" xml:space="preserve"><value>円形</value></data>
+  <data name="FeaturePatternSpacing" xml:space="preserve"><value>間隔 (mm)</value></data>
+  <data name="FeaturePatternMargin" xml:space="preserve"><value>境界からの余白 (mm)</value></data>
+  <data name="FeaturePatternGridAngle" xml:space="preserve"><value>グリッド角度 (°)</value></data>
+  <data name="FeaturePatternShape" xml:space="preserve"><value>コピーの内容</value></data>
+  <data name="FeaturePatternShapeSeeds" xml:space="preserve"><value>選んだフィーチャー</value></data>
+  <data name="FeaturePatternShapeCircle" xml:space="preserve"><value>円形の切り取り</value></data>
+  <data name="FeaturePatternShapeSquare" xml:space="preserve"><value>正方形の切り取り</value></data>
+  <data name="FeaturePatternShapePolygon" xml:space="preserve"><value>多角形の切り取り</value></data>
+  <data name="FeaturePatternSize" xml:space="preserve"><value>サイズ (mm)</value></data>
+  <data name="FeaturePatternSides" xml:space="preserve"><value>辺の数</value></data>
+  <data name="FeaturePatternCopies" xml:space="preserve"><value>コピー（チェックで除外）</value></data>
+  <data name="FeaturePatternFillCopiesHint" xml:space="preserve"><value>塗りつぶしは領域に収まるコピーだけを残します。ビューでコピーをクリックすると除外できます。</value></data>
+  <data name="FeaturePatternPickSkip" xml:space="preserve"><value>ビューで除外</value></data>
+  <data name="FeaturePatternPickSkipHint" xml:space="preserve"><value>ビューでコピーをクリックすると除外し、除外したコピーをクリックすると戻します。Esc で終了します。</value></data>
+  <data name="FeaturePatternChooseSeeds" xml:space="preserve"><value>繰り返すフィーチャーを選んでください。</value></data>
+  <data name="FeaturePatternChooseSketch" xml:space="preserve"><value>コピーを置く点を持つスケッチを選んでください。</value></data>
+  <data name="FeaturePatternChooseRegion" xml:space="preserve"><value>塗りつぶす面を選択するか、スケッチの領域を選んでください。</value></data>
+  <data name="FeaturePatternTableEmpty" xml:space="preserve"><value>テーブルに 1 行以上追加してください。</value></data>
+  <data name="FeaturePatternNoCopyThere" xml:space="preserve"><value>そこにはコピーがありません。パターンのコピーをクリックしてください。</value></data>
+  <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}: {1}, {2}, {3} mm 移動</value></data>
+  <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>ミラーのコピー</value></data>
+  <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>フィーチャーパターン</value></data>
 </root>

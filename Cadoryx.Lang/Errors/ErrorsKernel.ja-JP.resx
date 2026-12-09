@@ -816,4 +816,28 @@
   <data name="Kernel.DatumEdgeLengthInvalid" xml:space="preserve">
     <value>OCCT が無効なエッジの長さを返しました。</value>
   </data>
+  <data name="Kernel.FeaturePatternModeledThread" xml:space="preserve">
+    <value>モデル化されたねじ山を持つ穴はフィーチャーパターンで繰り返せません。穴自身のパターンを使うか、ねじ山を表示用にしてください。</value>
+  </data>
+  <data name="Kernel.FeaturePatternNeedsOneSolid" xml:space="preserve">
+    <value>フィーチャーパターンは 1 つのソリッドからなるボディに適用します。</value>
+  </data>
+  <data name="Kernel.FeaturePatternNoCopies" xml:space="preserve">
+    <value>このパターンはコピーを作りません。どの位置もシード自身の位置か、領域の外か、除外されています。</value>
+  </data>
+  <data name="Kernel.FeaturePatternMustLeaveOneSolid" xml:space="preserve">
+    <value>コピーの後もボディは 1 つのソリッドである必要があります。ボディの外に追加するコピーや、ボディを分割する切り取りはできません。</value>
+  </data>
+  <data name="Kernel.FeaturePatternInvalidResult" xml:space="preserve">
+    <value>コピーから有効な厳密ソリッドが得られません。間隔を変えるか、接触するコピーを除外してください。</value>
+  </data>
+  <data name="Kernel.FeaturePatternDidNotChange" xml:space="preserve">
+    <value>ボディに届くコピーがないため、パターンはボディを変更しません。</value>
+  </data>
+  <data name="Kernel.FeaturePatternSeedEmpty" xml:space="preserve">
+    <value>シードフィーチャーが材料を追加も切り取りもしないため、繰り返す重心や投影範囲がありません。</value>
+  </data>
+  <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
+    <value>塗りつぶしパターンが塗りつぶす面がボディにありません。面を選び直してください。</value>
+  </data>
 </root>

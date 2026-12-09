@@ -2064,4 +2064,10 @@
   <data name="IO.OpeningSavingDatumConstructions" xml:space="preserve">
     <value>自由曲線・曲面のモデル形状上のデータムを開く・保存するには、正確なデータム参照リゾルバーが必要です。</value>
   </data>
+  <data name="IO.MalformedFeaturePattern" xml:space="preserve">
+    <value>フィーチャーパターンの形式が不正です。</value>
+  </data>
+  <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
+    <value>フィーチャーパターンのデータまたは種類が無効です。</value>
+  </data>
 </root>

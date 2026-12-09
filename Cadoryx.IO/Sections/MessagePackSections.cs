@@ -279,6 +279,7 @@ internal static partial class MessagePackSections
         CurvePatternRecipe or RibRecipe=>PackPathFeature(r),
         HolePatternRecipe p=>PackHolePatternRecipe(p),
         ExtrusionPatternRecipe p=>PackExtrusionPatternRecipe(p),
+        FeaturePatternRecipe p=>PackFeaturePatternRecipe(p),
         RepetitionRecipe p=>new("repetition",[],T(p.Frame),[G(p.Source)],[],0,Repetition:
             new((int)p.Kind,p.Count,p.Step,p.CopyIds.ToArray(),(int)p.Output,p.IncludeSource,p.FullCircle,p.Datum,p.DatumRevision,(int)p.StylePolicy)),
         HoleRecipe h=>new("hole",[],T(h.Frame),[G(h.Source)],[],0,Hole:
@@ -299,6 +300,8 @@ internal static partial class MessagePackSections
     };
     private static GeometryRecipe R(PackRecipe r)
     {
+        if((r.Kind=="feature-pattern")!=(r.FeaturePattern is not null))throw new CadMessage("IO.InvalidFeaturePatternPayloadKind","Invalid feature pattern payload/kind.").Corrupt();
+        if(r.FeaturePattern is not null)return ReadFeaturePatternRecipe(r);
         if((r.Kind is "planar-push-pull" or "defeature" or "face-offset")!=(r.FaceEdit is not null))throw new CadMessage("IO.InvalidFaceEditPayloadKind","Invalid face-edit payload/kind.").Corrupt();
         if(r.FaceEdit is not null)return ReadFaceEditRecipe(r);
         if((r.Kind=="contour-local")!=(r.ContourLocal is not null))throw new CadMessage("IO.InvalidContourPayloadKind","Invalid contour payload/kind.").Corrupt();

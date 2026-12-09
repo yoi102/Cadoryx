@@ -71,6 +71,7 @@ public static class GuidedAuthoringSources
         SweepRecipe r=>new[]{r.Section.Source?.SketchId,r.Path.Source?.Sketch,r.Options?.Guide?.Source?.Sketch}.Concat(r.Options?.Stations.Select(s=>s.Section.Source?.SketchId)??[]).OfType<SketchId>(),
         CurvePatternRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
         RibRecipe r=>new[]{r.Path.Source?.Sketch}.OfType<SketchId>(),
+        FeaturePatternRecipe r=>r.Sketches(),
         LoftRecipe r=>r.Channels.SelectMany(c=>c.Sources).OfType<SketchProfileReference>().Select(s=>s.SketchId).Concat(LoftGuides(r).Select(s=>s.Sketch)),
         _=>[]
     };

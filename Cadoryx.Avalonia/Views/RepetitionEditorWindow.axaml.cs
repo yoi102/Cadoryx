@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Ava.Views.EditorsA;
 using Cadoryx.ViewModels;
@@ -14,10 +15,12 @@ public partial class RepetitionEditorWindow : Window
     public RepetitionEditorWindow(){InitializeComponent();Editor=null!;closing=null!;}
     public RepetitionEditorWindow(RepetitionEditorViewModel editor)
     {
-        Editor=editor;InitializeComponent();DataContext=editor;editor.CloseRequested+=OnClose;
+        Editor=editor;InitializeComponent();DataContext=editor;editor.CloseRequested+=OnClose;editor.ReadClipboardText=ReadClipboardAsync;
         closing=EditorClosing.Attach(this,()=>Editor.DisposeAsync(),before:()=>Editor.CloseRequested-=OnClose);
     }
     private void OnClose(object? sender,EventArgs e)=>closing.RequestClose();
+    /// <summary>The clipboard's text for the rows of a table-driven pattern; null when it has none.</summary>
+    private async Task<string?> ReadClipboardAsync()=>TopLevel.GetTopLevel(this)?.Clipboard is {} clipboard?await clipboard.TryGetTextAsync():null;
 }
 
 /// <summary>Opens the repetition editor beside the 3D view (WPF: RepetitionEditorHost).</summary>

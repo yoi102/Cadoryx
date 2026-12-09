@@ -1914,4 +1914,16 @@
   <data name="Commands.ModelItemsNoneToRemove" xml:space="preserve">
     <value>ここには削除するモデル寸法がありません。</value>
   </data>
+  <data name="Commands.FeaturePatternSeedsChanged" xml:space="preserve">
+    <value>パターンが繰り返すフィーチャーは作成後に変更できません。別のフィーチャーを繰り返すには、パターンを削除して作り直してください。</value>
+  </data>
+  <data name="Commands.FeaturePatternSelectBody" xml:space="preserve">
+    <value>フィーチャーがある現在のボディを選んでください。</value>
+  </data>
+  <data name="Commands.FeaturePatternTargetLocked" xml:space="preserve">
+    <value>ボディがロックされたレイヤーまたはリンクされた部品にあるため、パターンを追加できません。</value>
+  </data>
+  <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
+    <value>繰り返す各フィーチャーは、そのボディを作ったフィーチャーである必要があります。</value>
+  </data>
 </root>

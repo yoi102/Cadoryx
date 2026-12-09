@@ -3339,4 +3339,43 @@
   <data name="Db.DatumEdgeMissesPlane" xml:space="preserve">
     <value>The edge or sketch line does not reach the plane.</value>
   </data>
+  <data name="Db.FeaturePatternSecondDirectionInvalid" xml:space="preserve">
+    <value>The second direction needs a direction, a count of 2 to 256 and a nonzero spacing within one million mm.</value>
+  </data>
+  <data name="Db.FeaturePatternSketchInvalid" xml:space="preserve">
+    <value>The sketch of a pattern is missing, belongs to another part or has no points to put copies at.</value>
+  </data>
+  <data name="Db.FeaturePatternTableInvalid" xml:space="preserve">
+    <value>A table-driven pattern needs 1 to 1024 rows of finite X, Y and angle, in the frame of one datum plane, one sketch or a fixed frame.</value>
+  </data>
+  <data name="Db.FeaturePatternFillInvalid" xml:space="preserve">
+    <value>A fill pattern needs a spacing of at least 0.001 mm, a margin of 0 or more, a shape size above 0.001 mm and 3 to 64 polygon sides.</value>
+  </data>
+  <data name="Db.FeaturePatternTooManyCopies" xml:space="preserve">
+    <value>The pattern would make more than 1024 copies, or its fill grid more than 20000 positions; make the spacing larger or the region smaller.</value>
+  </data>
+  <data name="Db.FeaturePatternInvalid" xml:space="preserve">
+    <value>Invalid feature pattern: its seeds, copies left out or reference point do not agree.</value>
+  </data>
+  <data name="Db.FeaturePatternNeedsSeeds" xml:space="preserve">
+    <value>Choose one or more features to repeat; only a fill pattern of standard shapes has none.</value>
+  </data>
+  <data name="Db.FeaturePatternLocalFeature" xml:space="preserve">
+    <value>A fillet, chamfer, shell, draft or other change of existing faces cannot be repeated exactly: it has no tool of its own. Repeat the features it was made on, then apply it to the copies.</value>
+  </data>
+  <data name="Db.FeaturePatternUnsupportedSeed" xml:space="preserve">
+    <value>Only an extrusion, revolution or hole added to or cut from a body, or a Boolean with a tool body, can be repeated as a feature.</value>
+  </data>
+  <data name="Db.FeaturePatternTargetMissing" xml:space="preserve">
+    <value>The body a feature pattern is applied to is missing or belongs to another part.</value>
+  </data>
+  <data name="Db.FeaturePatternSeedMissing" xml:space="preserve">
+    <value>A feature the pattern repeats is missing or belongs to another part.</value>
+  </data>
+  <data name="Db.FeaturePatternInputsDiffer" xml:space="preserve">
+    <value>A feature pattern's inputs differ from the body and the seeds it repeats.</value>
+  </data>
+  <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
+    <value>A feature pattern's body, seeds, sketch, table frame or region is not as it was at its last recompute.</value>
+  </data>
 </root>

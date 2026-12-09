@@ -816,4 +816,28 @@
   <data name="Kernel.DatumEdgeLengthInvalid" xml:space="preserve">
     <value>OCCT 返回了无效的边长度。</value>
   </data>
+  <data name="Kernel.FeaturePatternModeledThread" xml:space="preserve">
+    <value>带建模螺纹的孔不能由特征阵列重复；请使用孔自身的阵列，或将螺纹改为装饰螺纹。</value>
+  </data>
+  <data name="Kernel.FeaturePatternNeedsOneSolid" xml:space="preserve">
+    <value>特征阵列只能作用于由一个实体组成的实体。</value>
+  </data>
+  <data name="Kernel.FeaturePatternNoCopies" xml:space="preserve">
+    <value>该阵列没有生成任何副本：每个位置要么是种子特征自身的位置，要么在区域之外，要么已被跳过。</value>
+  </data>
+  <data name="Kernel.FeaturePatternMustLeaveOneSolid" xml:space="preserve">
+    <value>副本必须使实体仍为一个实体；不允许在实体旁边添加副本，也不允许切除后将其分开。</value>
+  </data>
+  <data name="Kernel.FeaturePatternInvalidResult" xml:space="preserve">
+    <value>副本没有生成有效的精确实体；请更改间距或跳过相互接触的副本。</value>
+  </data>
+  <data name="Kernel.FeaturePatternDidNotChange" xml:space="preserve">
+    <value>没有副本接触到实体：该阵列不会改变实体。</value>
+  </data>
+  <data name="Kernel.FeaturePatternSeedEmpty" xml:space="preserve">
+    <value>某个种子特征没有添加或切除材料，因此没有可重复的质心或投影范围。</value>
+  </data>
+  <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
+    <value>填充阵列所填充的面已不在实体上；请重新拾取该面。</value>
+  </data>
 </root>

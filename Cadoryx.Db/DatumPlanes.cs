@@ -214,6 +214,7 @@ public static class DatumPlanes
             if(f.Recipe is RepetitionRecipe {Datum: {} datum} repetition){Reference(datum,f.PartId,doc.Datums.Axes.ContainsKey(datum)&&repetition.Kind!=RepetitionKind.Mirror?'A':'P');deps.Add(('D',datum));}
             if(f.Recipe is HolePatternRecipe {Layout:{Datum:{} patternDatum} layout}){Reference(patternDatum,f.PartId,doc.Datums.Axes.ContainsKey(patternDatum)&&layout.Kind!=RepetitionKind.Mirror?'A':'P');deps.Add(('D',patternDatum));}
             if(f.Recipe is ExtrusionPatternRecipe {Layout:{Datum:{} replayDatum} extrusionLayout}){Reference(replayDatum,f.PartId,doc.Datums.Axes.ContainsKey(replayDatum)&&extrusionLayout.Kind!=RepetitionKind.Mirror?'A':'P');deps.Add(('D',replayDatum));}
+            if(f.Recipe is FeaturePatternRecipe featurePattern)foreach(var (featureDatum,featureDatumKind) in featurePattern.Datums(doc)){Reference(featureDatum,f.PartId,featureDatumKind);deps.Add(('D',featureDatum));}
             if(f.Recipe is HoleRecipe {Datum: {} holeDatum}){Reference(holeDatum,f.PartId,'P');deps.Add(('D',holeDatum));}
             if(f.Recipe is RevolveRecipe {Axis:{Datum:{} revolveDatum}}){Reference(revolveDatum,f.PartId,'A');deps.Add(('D',revolveDatum));}
             if(f.Recipe is DraftRecipe draft)foreach(var program in draft.Programs.Where(p=>p.Datum is not null)){Reference(program.Datum!.Value,f.PartId,'P');deps.Add(('D',program.Datum.Value));}

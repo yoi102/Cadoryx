@@ -69,10 +69,10 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsNew=>SelectedFeature?.Feature is null;
     public bool CanChangeKind=>IsNew&&CanEdit;
-    public bool CanSetIncludeSource=>IsMirror&&CanChangeKind;
+    public bool CanSetIncludeSource=>IsMirror&&CanChangeKind&&!RepeatFeatures;
     public bool CanChooseSource=>IsNew&&CanEdit;
-    public bool CanSetReplay=>IsNew&&CanEdit;
-    public bool CanSetOutput=>!ReplayHole&&!ReplayExtrusion;
+    public bool CanSetReplay=>IsNew&&CanEdit&&!RepeatFeatures;
+    public bool CanSetOutput=>!ReplayHole&&!ReplayExtrusion&&!RepeatFeatures;
     public bool CanSetStylePolicy=>CanSetOutput;
     public string PresentationSummary
     {
@@ -85,14 +85,14 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 proof.StyledSourceSlots,proof.CopiedResultSlots,proof.SharedResultSlots,proof.ConflictingResultIndices.Length):"";
         }
     }
-    public string Hint=>ReplayHole?Strings.RepetitionReplayHoleHint:ReplayExtrusion?Strings.RepetitionReplayExtrusionHint:Strings.RepetitionHint;
+    public string Hint=>RepeatFeatures?Strings.FeaturePatternHint:ReplayHole?Strings.RepetitionReplayHoleHint:ReplayExtrusion?Strings.RepetitionReplayExtrusionHint:Strings.RepetitionHint;
     public bool IsMirror=>Kind==RepetitionKind.Mirror;
-    public bool IsArray=>!IsMirror;
+    public bool IsArray=>!IsMirror&&!UsesOwnLayout;
     public bool IsCircular=>Kind==RepetitionKind.Circular;
-    public bool CanSetStep=>!IsMirror&&(!IsCircular||!FullCircle);
-    public bool CanSetFrame=>SelectedDatum?.Datum is null;
+    public bool CanSetStep=>!IsMirror&&(!IsCircular||!FullCircle)&&!UsesOwnLayout;
+    public bool CanSetFrame=>UsesOwnLayout?IsTableFrameFixed:SelectedDatum?.Datum is null;
     /// <summary>The second (grid) direction is only built for a new linear repetition of a body; the other modes ignore it.</summary>
-    public bool CanSetSecondDirection=>IsNew&&Kind==RepetitionKind.Linear&&!ReplayHole&&!ReplayExtrusion;
+    public bool CanSetSecondDirection=>(IsNew||RepeatFeatures)&&Kind==RepetitionKind.Linear&&!ReplayHole&&!ReplayExtrusion;
     /// <summary>An array has at least two positions; a mirror may keep only the reflected copy.</summary>
     public int CountMinimum=>IsMirror?1:2;
     public string StepLabel=>IsCircular?Strings.RepetitionAngle:Strings.RepetitionSpacing;
@@ -108,7 +108,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         this.document=document;this.kernel=kernel;baseline=document.Session.Capture();generation=document.Session.Generation;
         Sources=baseline.Snapshot.Bodies.Values.Where(b=>b.Producer is {} p&&!baseline.Snapshot.Features[p].IsStale&&!baseline.Snapshot.Features[p].IsSuppressed)
             .Select(b=>new RepetitionSourceChoice(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
-        Features=[new(null,Strings.RepetitionNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new RepetitionFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
+        Features=[new(null,Strings.RepetitionNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new RepetitionFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
         Datums=[new(null,Strings.RepetitionManualFrame),..baseline.Snapshot.Datums.Planes.Values.Where(p=>!p.IsStale).Select(p=>new RepetitionDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name)),
             ..baseline.Snapshot.Datums.Axes.Values.Where(p=>!p.IsStale).Select(p=>new RepetitionDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name))];
         SelectedSource=DefaultSource();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
@@ -130,7 +130,9 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         {
             if(value?.Feature is {} id)
             {
-                var f=baseline.Snapshot.Features[id];ReplayHole=f.Recipe is HolePatternRecipe;ReplayExtrusion=f.Recipe is ExtrusionPatternRecipe;
+                var f=baseline.Snapshot.Features[id];
+                if(f.Recipe is FeaturePatternRecipe featurePattern){LoadFeaturePattern(f,featurePattern);return;}
+                loadedPattern=null;RepeatFeatures=false;ReplayHole=f.Recipe is HolePatternRecipe;ReplayExtrusion=f.Recipe is ExtrusionPatternRecipe;
                 var r=f.Recipe switch{HolePatternRecipe pattern=>pattern.Layout,ExtrusionPatternRecipe pattern=>pattern.Layout,_=>(RepetitionRecipe)f.Recipe};loadedLayout=r;
                 SelectedSource=null;ObjectName=f.Name;Kind=r.Kind;Output=r.Output;StylePolicy=r.StylePolicy;Count=r.Count;Step=r.Kind==RepetitionKind.Circular?r.Step*180/Math.PI:r.Step;loadedStepInput=Step;
                 IncludeSource=r.IncludeSource;FullCircle=r.FullCircle;copyIds=r.CopyIds;SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
@@ -141,7 +143,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();
                 // A body that a hole made last: its hole is what is repeated, as the user wants nearly always (2026-12-06: the whole body
                 // was copied unless "Repeat the source hole" was found and ticked).
-                ReplayHole=MadeByHole(SelectedSource);if(ReplayHole)Output=RepetitionOutput.Fused;}
+                RepeatFeatures=false;ReplayHole=MadeByHole(SelectedSource);if(ReplayHole)Output=RepetitionOutput.Fused;ResetFeaturePattern();}
         }
         finally{loading=false;Invalidate();Notify();}
     }
@@ -176,9 +178,11 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if(e.PropertyName==nameof(SelectedSource)&&!loading)ListPatternChoices();
         if(e.PropertyName is nameof(SelectedSource) or nameof(SelectedDatum) or nameof(Kind) or nameof(Output) or nameof(StylePolicy) or nameof(ObjectName) or nameof(Count) or nameof(Step) or nameof(IncludeSource) or nameof(FullCircle) or nameof(ReplayHole) or nameof(ReplayExtrusion) or nameof(SecondCount) or nameof(SecondStep)
             or nameof(OriginX) or nameof(OriginY) or nameof(OriginZ) or nameof(RotationX) or nameof(RotationY) or nameof(RotationZ))
         {if(!loading)Invalidate();Notify();}
+        else if(IsFeaturePatternInput(e.PropertyName)){if(!loading)Invalidate();Notify();}
         else if(e.PropertyName is nameof(IsWorking) or nameof(IsStale))Notify();
     }
     private void Notify()
@@ -186,13 +190,14 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChangeKind),nameof(CanSetIncludeSource),nameof(CanChooseSource),nameof(CanSetReplay),nameof(CanSetOutput),nameof(Hint),nameof(IsMirror),nameof(IsArray),nameof(IsCircular),nameof(CanSetStep),nameof(CanSetFrame),nameof(CanSetSecondDirection),nameof(CountMinimum),nameof(StepLabel),nameof(SourceDescription),nameof(PickLabel),nameof(PickHint)})OnPropertyChanged(name);
         OnPropertyChanged(nameof(CountLabel));OnPropertyChanged(nameof(IncludeSourceLabel));
         OnPropertyChanged(nameof(CanSetStylePolicy));OnPropertyChanged(nameof(PresentationSummary));
-        PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickReferenceCommand.NotifyCanExecuteChanged();
+        PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickReferenceCommand.NotifyCanExecuteChanged();NotifyFeaturePattern();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
     private void OnChanged(object? sender,DocumentChangeSet change){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
     private void OnDetached(object? sender,EventArgs e){IsStale=true;Invalidate();CloseRequested?.Invoke(this,EventArgs.Empty);}
     private ICadDocumentCommand BuildCommand()
     {
+        if(RepeatFeatures)return BuildFeaturePatternCommand();
         var doc=baseline.Snapshot;FeatureDefinition? edit=SelectedFeature?.Feature is {} id?doc.Features[id]:null;
         var source=edit is null?doc.Bodies.GetValueOrDefault(SelectedSource?.Body??default)??throw new CadValidationException(Strings.RepetitionSelectSource):null;
         var geometry=edit is null?source!.Geometry:doc.Features[edit.Inputs.Single()].Result;var part=edit?.PartId??source!.PartId;
@@ -295,6 +300,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){edit.Dispose();return;}
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Status=Strings.ParameterPreviewReady;
+            if(RepeatFeatures)await ListCopiesAsync(edit.Snapshot,cancel.Token);
         }
         catch(OperationCanceledException){if(!IsStale)Status="";}
         catch(Exception ex){Status=string.Format(Strings.ParameterError,ex.Message.Contains("STYLES.CONFLICT",StringComparison.Ordinal)?Strings.RepetitionStyleConflict:
@@ -313,6 +319,6 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     private async Task DisposeCoreAsync()
     {
         disposed=true;if(IsPicking)document.CancelModelPick();closing.Cancel();Invalidate();document.Session.Changed-=OnChanged;document.Detaching-=OnDetached;
-        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickReferenceCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();closing.Dispose();}
+        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickReferenceCommand.ExecutionTask}.Concat(FeaturePatternTasks()).OfType<Task>());}finally{baseline.Dispose();closing.Dispose();}
     }
 }

@@ -2064,4 +2064,10 @@
   <data name="IO.OpeningSavingDatumConstructions" xml:space="preserve">
     <value>打开或保存建在自由曲线/曲面模型几何上的基准需要精确的基准参考解析器。</value>
   </data>
+  <data name="IO.MalformedFeaturePattern" xml:space="preserve">
+    <value>特征阵列格式错误。</value>
+  </data>
+  <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
+    <value>特征阵列的数据或类型无效。</value>
+  </data>
 </root>

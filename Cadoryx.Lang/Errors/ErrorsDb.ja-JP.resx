@@ -3339,4 +3339,43 @@
   <data name="Db.DatumEdgeMissesPlane" xml:space="preserve">
     <value>エッジまたはスケッチの線が平面に届いていません。</value>
   </data>
+  <data name="Db.FeaturePatternSecondDirectionInvalid" xml:space="preserve">
+    <value>第 2 方向には、方向、2～256 の数、および 0 でなく 100 万 mm 以内の間隔が必要です。</value>
+  </data>
+  <data name="Db.FeaturePatternSketchInvalid" xml:space="preserve">
+    <value>パターンのスケッチが見つからないか、別の部品に属しているか、コピーを置く点がありません。</value>
+  </data>
+  <data name="Db.FeaturePatternTableInvalid" xml:space="preserve">
+    <value>テーブル駆動パターンには、1 つの基準平面、1 つのスケッチ、または固定座標系を基準とした有限の X、Y、角度の行が 1～1024 行必要です。</value>
+  </data>
+  <data name="Db.FeaturePatternFillInvalid" xml:space="preserve">
+    <value>塗りつぶしパターンには、0.001 mm 以上の間隔、0 以上の余白、0.001 mm を超える形状サイズ、および 3～64 の多角形の辺数が必要です。</value>
+  </data>
+  <data name="Db.FeaturePatternTooManyCopies" xml:space="preserve">
+    <value>このパターンは 1024 個を超えるコピー、または 20000 を超える塗りつぶしグリッド位置を作ります。間隔を大きくするか、領域を小さくしてください。</value>
+  </data>
+  <data name="Db.FeaturePatternInvalid" xml:space="preserve">
+    <value>フィーチャーパターンが無効です。シード、除外したコピー、または参照点が一致しません。</value>
+  </data>
+  <data name="Db.FeaturePatternNeedsSeeds" xml:space="preserve">
+    <value>繰り返すフィーチャーを 1 つ以上選んでください。フィーチャーが不要なのは標準形状の塗りつぶしパターンだけです。</value>
+  </data>
+  <data name="Db.FeaturePatternLocalFeature" xml:space="preserve">
+    <value>フィレット、面取り、シェル、抜き勾配など既存の面を変更するフィーチャーは、独自のツールを持たないため正確に繰り返せません。元になったフィーチャーを繰り返してから、コピーに適用してください。</value>
+  </data>
+  <data name="Db.FeaturePatternUnsupportedSeed" xml:space="preserve">
+    <value>フィーチャーとして繰り返せるのは、ボディに追加またはボディから切り取る押し出し、回転、穴、およびツールボディを持つブーリアンだけです。</value>
+  </data>
+  <data name="Db.FeaturePatternTargetMissing" xml:space="preserve">
+    <value>フィーチャーパターンを適用するボディが見つからないか、別の部品に属しています。</value>
+  </data>
+  <data name="Db.FeaturePatternSeedMissing" xml:space="preserve">
+    <value>パターンが繰り返すフィーチャーが見つからないか、別の部品に属しています。</value>
+  </data>
+  <data name="Db.FeaturePatternInputsDiffer" xml:space="preserve">
+    <value>フィーチャーパターンの入力が、適用先のボディおよび繰り返すシードと一致しません。</value>
+  </data>
+  <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
+    <value>フィーチャーパターンのボディ、シード、スケッチ、テーブル座標系、または領域が前回の再計算時と異なります。</value>
+  </data>
 </root>

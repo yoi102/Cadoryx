@@ -167,6 +167,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
             if(f.Recipe is HoleRecipe hole)hole.ValidateApplied(this,f);
             if(f.Recipe is HolePatternRecipe holePattern)holePattern.ValidateApplied(this,f);
             if(f.Recipe is ExtrusionPatternRecipe extrusionPattern)extrusionPattern.ValidateApplied(this,f);
+            if(f.Recipe is FeaturePatternRecipe featurePattern)featurePattern.ValidateApplied(this,f);
             FaceFeatureRecipes.ValidateApplied(this,f);
             if(f.Recipe is SolidOffsetRecipe offset)offset.ValidateApplied(this,f);
             if(f.Recipe is ContourLocalRecipe contour)contour.ValidateApplied(this,f);

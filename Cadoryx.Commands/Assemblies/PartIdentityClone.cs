@@ -50,6 +50,9 @@ internal sealed class PartIdentityClone(DocumentSnapshot document,DefinitionId s
         HoleRecipe r=>r with{Datum=Datum(r.Datum)},
         HolePatternRecipe r=>r with{Seed=Feature(r.Seed),Template=(HoleRecipe)Recipe(r.Template),Layout=(RepetitionRecipe)Recipe(r.Layout)},
         ExtrusionPatternRecipe r=>r with{Seed=Feature(r.Seed),Template=(ExtrudeRecipe)Recipe(r.Template),Layout=(RepetitionRecipe)Recipe(r.Layout)},
+        FeaturePatternRecipe r=>r with{Seeds=r.Seeds.Select(Feature).ToImmutableArray(),Templates=r.Templates.Select(Recipe).ToImmutableArray(),
+            Layout=r.Layout is {} layout?(RepetitionRecipe)Recipe(layout):null,Sketch=r.Sketch is {} s?s with{Sketch=Sketch(s.Sketch)}:null,
+            Table=r.Table is {} t?t with{Datum=Datum(t.Datum),Sketch=t.Sketch is {} ts?Sketch(ts):null}:null,Fill=r.Fill is {} f?f with{Region=Profile(f.Region)}:null},
         RevolveRecipe r=>r with{Axis=r.Axis is {} axis?axis with{Datum=Datum(axis.Datum)}:null},
         ExtrudeRecipe r=>r with{Options=r.Options is {} options?options with
             {Datum=Datum(options.Datum),LimitFace=options.LimitFace is {} face?Exact(face):null,
