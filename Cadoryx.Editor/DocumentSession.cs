@@ -135,15 +135,18 @@ public sealed class CadDocumentSession : IAsyncDisposable
                         linked.Token.ThrowIfCancellationRequested();ThrowIfClosing();
                         if(context.Generation!=generation||context.Snapshot.Id!=snapshot.Id)throw new StaleDocumentException();
                         var next=drawn.Snapshot;
-                        if(featureCursor is not null)next=FeatureTimeline.CompleteInsertion(snapshot,next,featureCursor);
+                        // An edit above the cursor (P13, 2026-12-09) leaves the history rolled back where it was; an insertion returns to the end.
+                        bool keepsCursor=featureCursor is not null&&command is IFeatureCursorCommand{KeepsCursor:true};
+                        if(featureCursor is not null)next=keepsCursor?FeatureTimeline.CompleteEdit(snapshot,next,featureCursor):FeatureTimeline.CompleteInsertion(snapshot,next,featureCursor);
                         next.Validate();
                         if(ReferenceEquals(next,snapshot)||next.StateId==snapshot.StateId)return;
                         if(next.Id!=snapshot.Id)throw new CadValidationException("A command cannot replace document identity.");
+                        var keptCursor=keepsCursor?featureCursor! with{State=next.StateId}:null;var keptView=keptCursor is null?null:FeatureTimeline.Preview(next,keptCursor);
                         using var candidate=new CommitResources(snapshot,next,Assets);
                         var entry=candidate.CreateEntry(command.Name);
                         var nextLease=candidate.TakeCurrentLease();
                         var previous=snapshot;snapshot=next;generation++;
-                        featureCursor=null;historyView=null;
+                        featureCursor=keptCursor;historyView=keptView;
                         currentLease.Dispose();currentLease=nextLease;
                         foreach(var old in redo)old.Dispose();redo.Clear();
                         undo.Add(entry);TrimHistory();

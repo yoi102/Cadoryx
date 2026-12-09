@@ -5,9 +5,11 @@ using Cadoryx.Commands.History;
 namespace Cadoryx.Commands;
 
 /// <summary>Commits a completely postprocessed preview while its originating editor retains the asset leases.</summary>
-public sealed class CommitPreparedDocumentCommand(DocumentSnapshot snapshot,long generation,string name,FeatureCursor? cursor=null):IFeatureCursorCommand
+/// <remarks><paramref name="keepsCursor"/>: the preview is an edit above the cursor (<see cref="EditFeatureBeforeCursorCommand"/>).</remarks>
+public sealed class CommitPreparedDocumentCommand(DocumentSnapshot snapshot,long generation,string name,FeatureCursor? cursor=null,bool keepsCursor=false):IFeatureCursorCommand
 {
     public FeatureCursor? Cursor=>cursor;
+    public bool KeepsCursor=>keepsCursor;
     public string Name=>name;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {

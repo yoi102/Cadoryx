@@ -19,9 +19,10 @@ namespace Cadoryx.Tests;
 
 public sealed partial class EditorWindowTests
 {
-    private static async Task<(Window Window,CadDocumentViewModel Document)> SketchWindow(bool isNew)
+    private static async Task<(Window Window,CadDocumentViewModel Document)> SketchWindow(bool isNew,Func<CadDocumentViewModel,Task>? prepare=null)
     {
         var d=await Document((Block,"Block"));
+        if(prepare is not null)await prepare(d);
         var part=d.Session.Snapshot.Features.Values.Single().PartId;var solver=new ManagedSketchConstraintSolver();
         var draft=new SketchDraft(CadSketch.Create(part,"Input",RigidTransform3d.Identity));draft.AddRectangle(new(0,0),new(50,40));
         if(isNew)return(new SketchEditorWindow(new SketchEditorViewModel(d,Kernel,solver,draft.Value,true)),d);
@@ -215,5 +216,35 @@ public sealed partial class EditorWindowTests
         var moved=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
         Assert.True(canvas.PressLabel(moved,1));Assert.Equal(length.Id,editor.SelectedConstraint?.Id);Assert.False(inline.IsVisible);
         Assert.False(canvas.PressLabel(new Point(2,2),1));
+    });
+    /// <summary>
+    /// P12 (2026-12-09): a parameter's name typed as the value of a dimension, beside it on the canvas, puts the parameter's value in, shows
+    /// both value boxes of the dimension in italics (the one in the panel with the formula as its tip), and keeps the dimension linked to
+    /// the parameter when the sketch is confirmed.
+    /// </summary>
+    [Fact]
+    public Task AParameterTypedAsTheValueOfADimensionStaysLinked()=>Show(()=>SketchWindow(false,
+        d=>d.Session.ExecuteAsync(new SetParametersCommand(new([new(Guid.NewGuid(),"Width",ParameterDimension.Length,"60mm")],[])))),async (window,document)=>
+    {
+        var editor=((SketchEditorWindow)window).Editor;
+        await Until(()=>!editor.IsWorking,()=>editor.Status);
+        var before=NumberExpression.Parameters;
+        NumberExpression.Parameters=name=>NumberExpression.Lookup(document.Session.Snapshot,name);
+        try
+        {
+            var inline=Find<NumericUpDown>(window,"InlineDimensionInput");var panel=Find<NumericUpDown>(window,"DimensionInput");
+            Assert.Same(editor.DimensionLink,NumberBoxExpressions.GetLink(inline));Assert.Same(editor.DimensionLink,NumberBoxExpressions.GetLink(panel));
+            var width=editor.Sketch.Constraints.OfType<OffsetXConstraint>().Single().Id;
+            editor.SelectDimension(width);editor.EditDimension(width);
+            await Until(()=>inline.IsVisible&&inline.IsKeyboardFocusWithin,()=>"The value box did not open beside the dimension.");
+            Typed(inline,"Width");PressKey(window,Key.Enter);await Until(()=>!editor.IsWorking,()=>editor.Status);
+            Assert.False(inline.IsVisible);
+            Assert.Equal(60,editor.Sketch.Constraints.OfType<OffsetXConstraint>().Single().Offset,9);
+            Assert.Equal("= Width",panel.ToolTip);Assert.Equal(FontStyles.Italic,panel.FontStyle);Assert.Equal(FontStyles.Italic,inline.FontStyle);
+            await editor.PreviewCommand.ExecuteAsync(null);await editor.ConfirmCommand.ExecuteAsync(null);
+            var book=document.Session.Snapshot.Parameters;var binding=Assert.Single(book.Bindings);
+            Assert.Equal((ParameterTarget.Sketch(editor.Sketch.Id,width),"Width"),(binding.Target,book.Parameters.Single(p=>p.Id==binding.Parameter).Name));
+        }
+        finally{NumberExpression.Parameters=before;}
     });
 }

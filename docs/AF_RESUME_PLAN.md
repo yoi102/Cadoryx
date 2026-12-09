@@ -1704,3 +1704,63 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 窗口 | 与 9.41 的 7 个一起通过 |
 
 没有覆盖到的：主视图里真实的鼠标点选，测试里由 `ReceiveModelPick` 代替。
+
+### 9.43 2026-12-09 再对比之后（一）：Avalonia 按钮样式、P12 数值框里的参数名保持关联、P13 回退状态下编辑之前的特征
+
+用户：“好，先修再做”。先修再对比时发现的失败，再做对比文档 5.5 节第 1 步里由主线程做的两项（P12、P13）；A1、A4、A5 和工程图模型项目由两个后台代理做，见后面的合并记录。
+
+**修。** Avalonia 的 `ButtonClassParityTests` 有 2 个失败：G8（9.42）新加的钣金“使用草图”按钮（`UseSketchOutlineButton`）没有 WPF 那边的 `Filled` 样式。补上后（eaf21927）整套 Avalonia 测试 185 个通过、2 个跳过。
+
+**P12 数值框里的参数名保持关联。** 原来数值框里写参数名或带参数的公式（2026-12-08），框里只留下当时算出的值；要让尺寸跟着参数变，得另到参数窗口里从列表挑字段绑定。SOLIDWORKS 在尺寸框里写“=”、FreeCAD 写表达式，都会一直关联。现在：
+- 工具表单（属性面板）里驱动特征的六个数值框，都有一个“关联槽”（`ParameterLinkSlot`），由附加属性 `NumberBoxExpressions.Link` 绑到框上，两套界面相同：
+  - `ModelingSizeXInput`、`ModelingSizeYInput`、`ModelingSizeZInput`、`ModelingSizeWInput`：方块、圆柱、球、圆锥、圆环、楔形的尺寸。
+  - `ExtrusionBackwardInput`：拉伸的第二深度。
+  - `RevolveAngleInput`：旋转角。
+  - 拉伸深度用 `ModelingSizeZInput`。
+- 草图编辑器里尺寸的两个数值框（画布上的 `InlineDimensionInput` 和面板里的 `DimensionInput`）共用一个槽 `DimensionLink`。
+- 框里提交的公式只要含有文档里的参数名（`NumberExpression.LinkedFormula`），就在值放进框之后交给槽。提交的是其他内容，或者值以别的方式改变（输入数字、拖手柄），关联就取消。
+- 确认特征或草图时，`LinkParametersCommand` 在同一步历史里先做原来的命令，再改参数表（`ParameterLinks.Apply`），并按参数重算：
+  - 公式只是一个同量纲参数的名字：直接绑定这个参数。
+  - 其他公式：新建一个以字段命名的参数（如 `Box1_Z`、草图的 `草图名_D6`），值就是这个公式，再绑定它。
+  - 不带单位的数在长度字段按毫米、在角度字段按度（写成 `(公式)*mm`、`(公式)*deg`），与数值框读数的规则相同。
+  - 量纲不符的公式（长度字段写角度）拒绝，并给出原因（`Commands.ParameterLinkDimension`，三种语言）。
+  - 字段原来的绑定让位给新的绑定。为该字段建的参数（名字是该字段的参数名）在没有别处使用时，改写成新公式；关联取消时删除。
+- 框里显示驱动它的东西：关联的框字体为斜体，提示文字是“= W”（绑定的参数名），或该字段自己的参数的公式。框本身有提示文字的（画布上的尺寸框）保留原来的提示。
+- 公式的值和字段原来的值相同时，仍然要求重新预览，好让关联被确认。
+- 回退状态下插入的新特征不做关联（仍在参数窗口里绑定）；回退状态下编辑游标以上的特征（P13）会关联。
+
+实现：`Cadoryx.Commands/ParameterLinks.cs`（`ParameterLink`、`ParameterLinks`、`LinkParametersCommand`）、`Cadoryx.ViewModels/ParameterLinkSlot.cs`、`CadDocumentParameterLinks.cs`、`SketchEditorParameterLinks.cs`、`NumberExpression.LinkedFormula`，两套界面的 `Controls/NumberBoxExpressions.cs`（`Link`）。
+
+修正：草图编辑器的约束列表在重建行时会先放开选中行，槽因此被清空，面板框的提示也随之丢失（WPF 窗口测试发现）；重新选中同一行时，现在按已记下的公式恢复提示。
+
+**P13 回退状态下编辑之前的特征。** 原来历史回退后，只能在游标处插入新特征，改已有特征一律要先回到末端（`HistoryEditRequiresEnd`）。SOLIDWORKS 可以编辑回退条以上的特征。现在：
+- 游标以上的特征（同一零件里更早的，或者其他零件的），只要它的数值在属性面板里编辑（方块、圆柱、球、圆锥、圆环、楔形、旋转，以及表单能编辑的拉伸），双击或从树里打开就进入编辑。
+- 预览按回退后的样子显示。确认时，`EditFeatureBeforeCursorCommand` 在整个文档上改这个特征，游标以下的特征也一并重建；文档会话（`DocumentSession`）在提交后把游标留在原位（`IFeatureCursorCommand.KeepsCursor`，新的状态号）。返回末端就能看到整个模型的结果。撤销会撤回这次修改，并回到末端。
+- `FeatureTimeline.CompleteEdit` 要求每个零件的特征和顺序都不变，加了特征或改到游标以下特征的修改都拒绝。
+- 游标处或游标以下的特征，以及要在自己的编辑窗口里编辑的特征（草图、局部特征、阵列等），仍然提示先回到末端。提示文字（`HistoryCursorHint`、`HistoryEditRequiresEnd`）按这个规则改写了，三种语言都改了。
+- 回退状态下按“编辑草图”，原来什么反应也没有，现在状态栏给出同一条提示。
+- P13 的另一半没有做：编辑窗口打开时主窗口拒绝修改（`IsLockedByEditor`），文档一变编辑器就要关掉重开。要做的话，每个编辑器都得能把草稿换到新的文档上，量太大，留待单独决定。
+
+测试：
+- 集成 `Features.ParameterLinkTests`，3 个：
+  - 工具表单：W、N 和 N*5 的关联；撤销和重做是一步；改参数会驱动方块；再打开时的提示；输入数字取消关联，同时删掉字段自己的参数；字段自己的参数改用新公式；公式的值等于原值时仍然确认关联。
+  - 量纲不符的公式被拒绝，文档不变。
+  - 草图尺寸的关联：改参数驱动尺寸；输入数字取消关联。
+- 集成 `History.FeatureTimelineTests.AFeatureAboveTheCursorIsEditedAndTheHistoryStaysRolledBack`：
+  - 编辑游标以上的方块；预览只显示回退后的方块；切除被重建。
+  - 游标留在原位；撤销。
+  - 加特征的修改，以及游标以下特征的修改，都被拒绝。
+- 窗口 `AParameterTypedAsTheValueOfADimensionStaysLinked`；UI `PanelXamlTests` 检查表单六个框的 `Link`。
+- Avalonia：`AParameterTypedInTheToolFormStaysLinkedToIt`（在表单里输入 W 再按 Enter，关联、斜体、提示；输入数字后取消）和 `AParameterTypedAsTheValueOfADimensionStaysLinked`。
+
+结果（run `cad-workflow-20261209`，构建在 `G:\proCache\Cadoryx\runs\cad-workflow-20261209\build\main`，日志在 `.local/evidence/cad-workflow-20261209/dev/p13-*.log`）：
+| 套件 | 结果 |
+|---|---|
+| 单元 | 1435 个通过 |
+| UI | 499 个通过 |
+| Avalonia（整套） | 187 个通过、2 个跳过 |
+| 窗口：草图、历史、参数、公式相关 | 18 个通过 |
+| 集成 `Cadoryx.Tests.History` 和 `ParameterLinkTests` | 238 个通过 |
+| 集成 `Features`、`Sketches` 和参数相关（P12 时的构建） | 4997 个通过（34 分钟；P13 之前的构建，P13 改动的预览路径由上一行的历史测试覆盖） |
+
+没有覆盖到的：真实桌面上的输入；P13 的编辑在两套界面里只经视图模型测试，没有窗口测试。

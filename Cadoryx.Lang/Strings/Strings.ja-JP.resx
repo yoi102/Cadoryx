@@ -3273,8 +3273,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>端部の多項式を延長</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>履歴カーソルより後</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}：履歴カーソル {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>中間結果を表示中です。ここに新しいフィーチャーをプレビューできます。既存の編集は末尾に戻ってください。挿入時は既存の後続参照を保持します。</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>既存の編集は履歴の末尾に戻るか、現在のカーソルに新しいフィーチャーを明示的に挿入してください。</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>中間結果を表示中です。ここに新しいフィーチャーをプレビューするか、カーソルより上で値がプロパティ パネルにあるフィーチャーを編集できます。後続のフィーチャーも再構築され、末尾に戻ると表示されます。挿入時は既存の後続参照を保持します。</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>ロールバック中に編集できるのは、カーソルより上で値がプロパティ パネルにあるフィーチャーだけです。これを編集するには履歴の末尾に戻るか、現在のカーソルに新しいフィーチャーを挿入してください。</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>完全なモデルの書き出し前に履歴の末尾に戻ってください。</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>フィーチャーを前へ移動</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>フィーチャーを後へ移動</value></data>

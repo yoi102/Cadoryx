@@ -3273,8 +3273,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>延续端部多项式</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>位于历史游标之后</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}：历史游标 {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>正在查看中间结果。可在此预览新特征；修改已有特征请返回末端。插入会保留原有后继引用。</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>请返回历史末端修改已有内容，或在当前游标明确插入新特征。</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>正在查看中间结果。可在此预览新特征，或修改游标以上、数值在属性面板中的特征：其后的特征也一并重建，返回末端时显示。插入会保留原有后继引用。</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>回退状态下只能修改游标以上、数值在属性面板中的特征。要修改这一项请返回历史末端，或在当前游标插入新特征。</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>导出完整模型前请返回历史末端。</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>特征前移</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>特征后移</value></data>

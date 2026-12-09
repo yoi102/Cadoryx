@@ -6,6 +6,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
              xmlns:c="clr-namespace:Cadoryx.wpf.Converters"
+             xmlns:ctl="clr-namespace:Cadoryx.wpf.Controls"
              xmlns:vm="clr-namespace:Cadoryx.ViewModels.Toolboxes;assembly=Cadoryx.ViewModels"
              xmlns:doc="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
              mc:Ignorable="d"
@@ -111,7 +112,7 @@
                           Visibility="{Binding Document.CanReverseExtrusion, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                 <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.ExtrusionSecondDepth}}"
                                         Visibility="{Binding Document.UsesExtrusionBackward, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                    <mah:NumericUpDown x:Name="ExtrusionBackwardInput" Value="{Binding Document.ExtrusionBackward, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                    <mah:NumericUpDown x:Name="ExtrusionBackwardInput" ctl:NumberBoxExpressions.Link="{Binding Document.ExtrusionBackwardLink}" Value="{Binding Document.ExtrusionBackward, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
                 </HeaderedContentControl>
                 <Grid Visibility="{Binding Document.UsesExtrusionLimitPick, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" Margin="0,2">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -126,19 +127,19 @@
             </StackPanel>
             <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeXLabel}"
                                     Visibility="{Binding Document.HasSizeX, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                <mah:NumericUpDown x:Name="ModelingSizeXInput" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                <mah:NumericUpDown x:Name="ModelingSizeXInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeXLink}" Value="{Binding Document.SizeX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
             </HeaderedContentControl>
             <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeYLabel}"
                                     Visibility="{Binding Document.HasSizeY, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                <mah:NumericUpDown x:Name="ModelingSizeYInput" Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="{Binding Document.SizeYMinimum}" />
+                <mah:NumericUpDown x:Name="ModelingSizeYInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeYLink}" Value="{Binding Document.SizeY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="{Binding Document.SizeYMinimum}" />
             </HeaderedContentControl>
             <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeZLabel}"
                                     Visibility="{Binding Document.HasSizeZ, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                <mah:NumericUpDown x:Name="ModelingSizeZInput" Value="{Binding Document.SizeZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                <mah:NumericUpDown x:Name="ModelingSizeZInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeZLink}" Value="{Binding Document.SizeZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
             </HeaderedContentControl>
             <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SizeWLabel}"
                                     Visibility="{Binding Document.HasSizeW, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                <mah:NumericUpDown x:Name="ModelingSizeWInput" Value="{Binding Document.SizeW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
+                <mah:NumericUpDown x:Name="ModelingSizeWInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeWLink}" Value="{Binding Document.SizeW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
             </HeaderedContentControl>
             <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{I18N {x:Static r:LangKeys.PositionXYZ}}">
                 <UniformGrid Columns="3" IsEnabled="{Binding Document.IsFrozenProfile}">
@@ -163,7 +164,7 @@
                             Visibility="{Binding Document.CanDetachRevolveAxis, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                 </WrapPanel>
                 <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RotationAngle}}">
-                    <mah:NumericUpDown x:Name="RevolveAngleInput" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" Maximum="360" />
+                    <mah:NumericUpDown x:Name="RevolveAngleInput" ctl:NumberBoxExpressions.Link="{Binding Document.AngleLink}" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" Maximum="360" />
                 </HeaderedContentControl>
             </StackPanel>
 

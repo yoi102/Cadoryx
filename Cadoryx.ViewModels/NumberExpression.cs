@@ -12,8 +12,8 @@ public enum NumberQuantity { Auto, Plain, Length, Angle }
 /// Values typed as formulas (2026-12-08, from the comparison with other CAD: a value box takes "=", arithmetic, units and parameters).
 /// A leading "=" may be typed or not; + − × ÷ and parentheses; the units mm, cm, m, in, ft, deg (or °) and rad after a number;
 /// pi and abs, sqrt, sin, cos, tan, min, max as in the parameters; and the names of the active document's parameters, with the values
-/// they have now. The box keeps the number that comes out: it does not stay linked to the parameter (that is what the parameter
-/// table's bindings are for). Lengths come out in millimetres and angles in degrees, the units of every value box.
+/// they have now. The box keeps the number that comes out; the box of a driving value with a <see cref="ParameterLinkSlot"/> also keeps
+/// the formula when it names a parameter, as a link (P12, 2026-12-09). Lengths come out in millimetres and angles in degrees, the units of every value box.
 /// </summary>
 public static class NumberExpression
 {
@@ -69,6 +69,18 @@ public static class NumberExpression
         }
         if(!double.IsFinite(value)){error=string.Format(Strings.NumberExpressionInvalidFormat,text.Trim());return false;}
         return true;
+    }
+
+    /// <summary>
+    /// The formula as a parameter expression when it names a parameter of the active document (P12, 2026-12-09: a box of a driving
+    /// value then stays linked to it); null for a number or a formula without parameters.
+    /// </summary>
+    public static string? LinkedFormula(string text)
+    {
+        if(Parameters is not {} lookup||string.IsNullOrWhiteSpace(text)||text.Length>MaximumLength)return null;
+        string normalized=Normalize(text);
+        try{return ParameterExpressions.Dependencies(normalized).Any(name=>lookup(name) is not null)?normalized:null;}
+        catch(CadValidationException){return null;}
     }
 
     /// <summary>The parameters of a document by name, with the values they have now; null for a name it does not have.</summary>

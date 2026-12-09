@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using Cadoryx.ViewModels;
 using MahApps.Metro.Controls;
@@ -26,6 +27,34 @@ public static class NumberBoxExpressions
     {
         public static readonly FormulaRule Instance=new();
         public override ValidationResult Validate(object value,CultureInfo cultureInfo)=>ValidationResult.ValidResult;
+    }
+
+    /// <summary>
+    /// The slot of a driving value (P12, 2026-12-09): a formula committed in the box is told to it, which keeps the value linked to the
+    /// parameters it names. A linked box shows its value in italics and, unless it has a tip of its own, what drives it as its tip.
+    /// </summary>
+    public static readonly DependencyProperty LinkProperty=DependencyProperty.RegisterAttached("Link",typeof(ParameterLinkSlot),typeof(NumberBoxExpressions),
+        new PropertyMetadata(null,OnLinkChanged));
+    public static ParameterLinkSlot? GetLink(DependencyObject element)=>(ParameterLinkSlot?)element.GetValue(LinkProperty);
+    public static void SetLink(DependencyObject element,ParameterLinkSlot? value)=>element.SetValue(LinkProperty,value);
+    private static void OnLinkChanged(DependencyObject element,DependencyPropertyChangedEventArgs e)
+    {
+        if(element is not FrameworkElement box)return;
+        if(e.NewValue is not ParameterLinkSlot slot)
+        {
+            if(BindingOperations.GetBinding(box,FrameworkElement.ToolTipProperty)?.Source is ParameterLinkSlot)BindingOperations.ClearBinding(box,FrameworkElement.ToolTipProperty);
+            BindingOperations.ClearBinding(box,Control.FontStyleProperty);return;
+        }
+        // Bindings, which listen to the slot without keeping the box alive. A box with a tip of its own keeps it.
+        if(box.ReadLocalValue(FrameworkElement.ToolTipProperty)==DependencyProperty.UnsetValue||BindingOperations.GetBinding(box,FrameworkElement.ToolTipProperty)?.Source is ParameterLinkSlot)
+            box.SetBinding(FrameworkElement.ToolTipProperty,new Binding(nameof(ParameterLinkSlot.Tip)){Source=slot});
+        box.SetBinding(Control.FontStyleProperty,new Binding(nameof(ParameterLinkSlot.Tip)){Source=slot,Converter=LinkedStyle.Instance});
+    }
+    private sealed class LinkedStyle:IValueConverter
+    {
+        public static readonly LinkedStyle Instance=new();
+        public object Convert(object? value,Type targetType,object? parameter,CultureInfo culture)=>value is null?FontStyles.Normal:FontStyles.Italic;
+        public object ConvertBack(object? value,Type targetType,object? parameter,CultureInfo culture)=>throw new NotSupportedException();
     }
 
     public static void Register()
@@ -102,6 +131,7 @@ public static class NumberBoxExpressions
     {
         if(NumberOf(box) is not {} number||!NumberExpression.IsExpression(box.Text))return true;
         Clear(number);
+        string typed=box.Text;
         if(!NumberExpression.TryEvaluate(box.Text,NumberQuantity.Auto,out double value,out string error))
         {
             if(number.GetBindingExpression(NumericUpDown.ValueProperty) is {} binding)
@@ -114,6 +144,8 @@ public static class NumberBoxExpressions
         // The number in place of the formula, in the culture the box reads; the box then shows it in its own format when it is left.
         box.Text=(number.Value??value).ToString("G15",number.Language.GetSpecificCulture());
         box.Select(box.Text.Length,0);
+        // The formula stays as the value's link when it names a parameter; any other text takes a link away.
+        GetLink(number)?.Typed(NumberExpression.LinkedFormula(typed));
         return true;
     }
 

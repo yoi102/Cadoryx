@@ -277,6 +277,48 @@ public sealed class FeatureTimelineTests
         finally{document.Detach();}
     }
 
+    /// <summary>
+    /// P13 (2026-12-09): while the history is rolled back, a feature above the cursor is edited in the Properties panel, as SOLIDWORKS edits
+    /// one above its rollback bar. The features after it are rebuilt in the same step; the history stays rolled back where it was, showing
+    /// the edited result; undo takes the edit back. A feature at or after the cursor, and an edit that changes the features, are refused.
+    /// </summary>
+    [Fact] public async Task AFeatureAboveTheCursorIsEditedAndTheHistoryStaysRolledBack()
+    {
+        await using var f=new Fixture();await f.Initialize();var before=f.Session.Snapshot;var document=new CadDocumentViewModel(f.Session,f.Kernel,new CadMessageLog());
+        try
+        {
+            await f.Session.RollbackFeaturesAsync(f.Part,1);var cursor=f.Session.FeatureCursor!;
+            document.EditFeature(f.Tool.Id);Assert.Null(document.EditingFeature);Assert.Equal(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd,document.ToolStatus);
+            document.EditFeature(f.Base.Id);
+            Assert.Equal(f.Base.Id,document.EditingFeature);Assert.Equal(CadModelingMode.Tool,document.ModelingMode);
+            document.SizeX=14;
+            await document.PreviewCommand.ExecuteAsync(null);Assert.True(document.HasPreview,document.ToolStatus);Assert.Same(before,f.Session.Snapshot);
+            // The preview is the rolled back view: the base alone, as edited.
+            Assert.Equal(f.Base.OutputBodyId,Assert.Single(document.PreviewScene!.Items).BodyId);
+            await document.ConfirmCommand.ExecuteAsync(null);
+            var after=f.Session.Snapshot;after.Validate();
+            Assert.Equal(14,((BoxRecipe)after.Features[f.Base.Id].Recipe).X);
+            // The cut after the cursor was rebuilt from the new base; it is still the cut.
+            Assert.NotEqual(before.Features[f.Cut.Id].Result.Revision,after.Features[f.Cut.Id].Result.Revision);Assert.Equal(BooleanOperation.Cut,((BooleanRecipe)after.Features[f.Cut.Id].Recipe).Operation);
+            Assert.True(f.Session.IsRolledBack);Assert.Equal((cursor.Part,cursor.Position,after.StateId),(f.Session.FeatureCursor!.Part,f.Session.FeatureCursor.Position,f.Session.FeatureCursor.State));
+            Assert.True(document.IsReadOnly);Assert.Null(document.EditingFeature);
+            var shown=Assert.Single(document.Scene.Items);Assert.Equal(f.Base.OutputBodyId,shown.BodyId);
+            Assert.Equal(after.Features[f.Base.Id].Result.Revision,f.Session.DisplaySnapshot.Bodies[f.Base.OutputBodyId].Geometry.Revision);
+            // At the end the whole model has the edit.
+            await f.Session.ReturnToHistoryEndAsync();Assert.Same(after,f.Session.Snapshot);
+            await f.Session.UndoAsync();Assert.Same(before,f.Session.Snapshot);Assert.False(f.Session.IsRolledBack);
+
+            // A commit that keeps the cursor must leave the features as they are: a new feature is refused.
+            await f.Session.RollbackFeaturesAsync(f.Part,1);cursor=f.Session.FeatureCursor!;
+            await Assert.ThrowsAsync<CadValidationException>(()=>f.Session.ExecuteAsync(new EditFeatureBeforeCursorCommand(
+                new AddBodyCommand(new BoxRecipe(1,1,1,RigidTransform3d.Identity),"Added",f.Part),cursor,f.Base.Id)));
+            await Assert.ThrowsAsync<CadValidationException>(()=>f.Session.ExecuteAsync(new EditFeatureBeforeCursorCommand(
+                new RecomputeCommand(f.Cut.Id,f.Cut.Recipe),cursor,f.Cut.Id)));
+            Assert.Same(before,f.Session.Snapshot);Assert.Equal(cursor,f.Session.FeatureCursor);
+        }
+        finally{document.Detach();}
+    }
+
     private sealed class DelayedInsertion(TaskCompletionSource started,TaskCompletionSource release,ICadDocumentCommand inner):ICadDocumentCommand
     {
         public string Name=>inner.Name;

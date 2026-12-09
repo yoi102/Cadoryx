@@ -57,6 +57,20 @@ public static class FeatureTimeline
             IsTemporaryHistoryView=temporary};
     }
 
+    /// <summary>
+    /// P13 of docs/CAD_WORKFLOW_COMPARISON.md (2026-12-09): a feature above the cursor edited while the history is rolled back, as SOLIDWORKS
+    /// edits a feature above its rollback bar. The candidate is the whole document rebuilt from the edit, the features below the cursor
+    /// too; it must have the same features in the same order in every part. The cursor stays where it was (see the document session).
+    /// </summary>
+    public static DocumentSnapshot CompleteEdit(DocumentSnapshot original,DocumentSnapshot candidate,FeatureCursor cursor)
+    {
+        Preview(original,cursor);
+        if(candidate.Id!=original.Id||candidate.Features.Count!=original.Features.Count||!original.Features.Keys.All(candidate.Features.ContainsKey)||
+            original.Definitions.Values.OfType<PartDefinition>().Any(part=>candidate.Definitions.GetValueOrDefault(part.Id) is not PartDefinition staged||!staged.Features.SequenceEqual(part.Features)))
+            throw FeatureTimelineFailure.Create("HistoryEditRequiresEnd","An edit above the cursor must keep the features of every part and their order.");
+        return candidate.IsTemporaryHistoryView?candidate with{IsTemporaryHistoryView=false}:candidate;
+    }
+
     /// <summary>Insert an explicitly authored new branch; existing downstream operands and topology identities stay exact.</summary>
     public static DocumentSnapshot CompleteInsertion(DocumentSnapshot original,DocumentSnapshot candidate,FeatureCursor cursor)
     {

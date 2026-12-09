@@ -175,7 +175,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     partial void OnOriginXChanged(double value)=>Invalidate();
     partial void OnOriginYChanged(double value)=>Invalidate();
     partial void OnOriginZChanged(double value)=>Invalidate();
-    partial void OnDimensionValueChanged(double value)=>DimensionInputChanged();
+    partial void OnDimensionValueChanged(double value){if(!loadingInputs)DimensionLink.ValueChanged();DimensionInputChanged();}
     partial void OnDimensionYChanged(double value)=>DimensionInputChanged();
     partial void OnPointXChanged(double value)=>CoordinateInputChanged();
     partial void OnPointYChanged(double value)=>CoordinateInputChanged();
@@ -196,9 +196,13 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     {
         if(!refreshingSelection)LoadFiniteContactInputs();
         OnPropertyChanged(nameof(ShowContactBranch));pendingContactBranch=false;NotifyConstraintCommands();
+        if(value is null&&!refreshingSelection)LoadDimensionLink(null);
+        // The list of the window lets go of its row while the rows are made again; the row taken again says again what drives it.
+        if(value is not null&&refreshingSelection)LoadDimensionLink(Sketch.Constraints.FirstOrDefault(c=>c.Id==value.Id));
         if(value is null||refreshingSelection)return;var constraint=Sketch.Constraints.FirstOrDefault(c=>c.Id==value.Id);if(constraint is null)return;
         loadingInputs=true;DimensionValue=SketchConstraintEditing.Value(constraint)??0;DimensionY=constraint is FixPointConstraint f?f.Position.Y:0;
         if(constraint is CircularContactConstraint contact)ContactBranch=contact.Branch;loadingInputs=false;pendingDimension=false;
+        LoadDimensionLink(constraint);
         SelectedEntities.Clear();foreach(var target in SketchConstraintEditing.Targets(constraint))SelectedEntities.Add(target);
     }
     private void UpdateCoordinates()
@@ -435,7 +439,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     {d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id&&c is CircularContactConstraint contact?
         contact with{Branch=ContactBranch}:c).ToImmutableArray()});pendingContactBranch=false;}
     private void ApplyDimensionCore(SketchDraft d)
-    {d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id?SketchConstraintEditing.SetValue(c,DimensionValue,DimensionY):c).ToImmutableArray()});pendingDimension=false;}
+    {d.Change(s=>s with{Constraints=s.Constraints.Select(c=>c.Id==SelectedConstraint?.Id?SketchConstraintEditing.SetValue(c,DimensionValue,DimensionY):c).ToImmutableArray()});
+        if(SelectedConstraint is {} kept)KeepDimensionLink(kept.Id);pendingDimension=false;}
     [RelayCommand] private void AddConstraint()=>Mutate(d=>
     {
         var ids=SelectedEntities.ToArray();int count=ConstraintKind=="Symmetry"?3:ConstraintKind is "FixPoint" or "Horizontal" or "Vertical" or "Length" or "Radius" or "Diameter"?1:2;
@@ -591,8 +596,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         var reporting=new ReportingSolver(solver);
         try
         {
-            var edit=await UpdateAssociatedSections.PrepareCommandAsync(new UpsertSketchCommand(Sketch,reporting,newPartName:newPartName,
-                cornerReplacements:Draft.CornerReplacements,updateProfiles:FeatureProfileUpdates.Where(f=>f.IsSelected).Select(f=>f.Id).ToArray(),datum:datum),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
+            var edit=await UpdateAssociatedSections.PrepareCommandAsync(WithParameterLinks(new UpsertSketchCommand(Sketch,reporting,newPartName:newPartName,
+                cornerReplacements:Draft.CornerReplacements,updateProfiles:FeatureProfileUpdates.Where(f=>f.IsSelected).Select(f=>f.Id).ToArray(),datum:datum)),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
             if(cancel.IsCancellationRequested||IsStale||disposed||document.Session.Generation!=generation){edit.Dispose();return;}
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Report=reporting.Report!;Draft.UseSolvedCoordinates(Report.Solution!);Diagnostics=Report;diagnosed=Sketch;Refresh();

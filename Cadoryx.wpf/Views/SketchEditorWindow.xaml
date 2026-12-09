@@ -130,7 +130,7 @@
                 <controls:SketchCanvas x:Name="Canvas"/>
                 <!-- P4 (2026-12-09): the value of a dimension is typed beside it on the canvas, after it is placed or when it is double-clicked. -->
                 <Canvas x:Name="DimensionOverlay" ClipToBounds="True">
-                    <mah:NumericUpDown x:Name="InlineDimensionInput" Visibility="Collapsed" Width="120" HideUpDownButtons="True" StringFormat="0.######"
+                    <mah:NumericUpDown x:Name="InlineDimensionInput" controls:NumberBoxExpressions.Link="{Binding DimensionLink}" Visibility="Collapsed" Width="120" HideUpDownButtons="True" StringFormat="0.######"
                                        Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" ToolTip="{I18N {x:Static r:LangKeys.SketchDimensionValueTip}}"
                                        AutomationProperties.AutomationId="InlineDimensionInput" AutomationProperties.Name="{I18N {x:Static r:LangKeys.ConstraintValue}}"/>
                 </Canvas>
@@ -160,7 +160,7 @@
                         <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchConstraintItem}"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
                     </ListBox>
                     <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4"/>
-                    <UniformGrid Columns="2"><mah:NumericUpDown x:Name="DimensionInput" Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/><mah:NumericUpDown Value="{Binding DimensionY}"/></UniformGrid>
+                    <UniformGrid Columns="2"><mah:NumericUpDown x:Name="DimensionInput" controls:NumberBoxExpressions.Link="{Binding DimensionLink}" Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/><mah:NumericUpDown Value="{Binding DimensionY}"/></UniformGrid>
                     <WrapPanel Margin="0,6"><Button Content="{I18N {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4"/><Button Content="{I18N {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,0,4"/></WrapPanel>
                     <Button Content="{I18N {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8"/>
                     <TextBlock Text="{I18N {x:Static r:LangKeys.SketchAllRelations}}" Margin="0,0,0,4"/>

@@ -1149,6 +1149,9 @@
   <data name="Commands.ParameterIdentityExists" xml:space="preserve">
     <value>パラメーター ID はすでに存在します。</value>
   </data>
+  <data name="Commands.ParameterLinkDimension" xml:space="preserve">
+    <value>式 {0} はこの値と次元が異なるため、関連付けられません。</value>
+  </data>
   <data name="Commands.PartBindingTargetBelongs" xml:space="preserve">
     <value>パーツのバインド対象が別のパーツに属しています。</value>
   </data>

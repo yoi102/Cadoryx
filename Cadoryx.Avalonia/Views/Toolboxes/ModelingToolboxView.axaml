@@ -8,6 +8,7 @@
              xmlns:l="using:Cadoryx.Ava.Localization"
              xmlns:r="using:Cadoryx.Lang"
              xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:ctl="using:Cadoryx.Ava.Controls"
              xmlns:p="using:Cadoryx.Ava.Views.Panels"
              xmlns:vm="using:Cadoryx.ViewModels.Toolboxes"
              xmlns:doc="using:Cadoryx.ViewModels"
@@ -123,7 +124,7 @@
             <CheckBox Name="ExtrusionReverseInput" Content="{l:Tr {x:Static r:LangKeys.ExtrusionReverse}}" IsChecked="{Binding Document.ExtrusionReversed}" Margin="0,2"
                       IsVisible="{Binding Document.CanReverseExtrusion, FallbackValue=False}" />
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.ExtrusionSecondDepth}}" IsVisible="{Binding Document.UsesExtrusionBackward, FallbackValue=False}">
-                <NumericUpDown Name="ExtrusionBackwardInput" Minimum="0.001" Value="{Binding Document.ExtrusionBackward, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                <NumericUpDown Name="ExtrusionBackwardInput" ctl:NumberBoxExpressions.Link="{Binding Document.ExtrusionBackwardLink}" Minimum="0.001" Value="{Binding Document.ExtrusionBackward, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
             </HeaderedContentControl>
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Document.UsesExtrusionLimitPick, FallbackValue=False}" Margin="0,2">
                 <TextBlock Name="ExtrusionLimitText" Text="{Binding Document.ExtrusionLimitText}" Classes="PanelHint" VerticalAlignment="Center" />
@@ -139,17 +140,17 @@
             </HeaderedContentControl>
         </StackPanel>
         <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeXLabel}" IsVisible="{Binding Document.HasSizeX, FallbackValue=False}">
-            <NumericUpDown Name="ModelingSizeXInput" Minimum="0.001" Value="{Binding Document.SizeX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            <NumericUpDown Name="ModelingSizeXInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeXLink}" Minimum="0.001" Value="{Binding Document.SizeX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
         </HeaderedContentControl>
         <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeYLabel}" IsVisible="{Binding Document.HasSizeY, FallbackValue=False}">
-            <NumericUpDown Name="ModelingSizeYInput" Minimum="{Binding Document.SizeYMinimum, Converter={x:Static cv:DoubleDecimalConverter.Instance}, FallbackValue=0}"
+            <NumericUpDown Name="ModelingSizeYInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeYLink}" Minimum="{Binding Document.SizeYMinimum, Converter={x:Static cv:DoubleDecimalConverter.Instance}, FallbackValue=0}"
                            Value="{Binding Document.SizeY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
         </HeaderedContentControl>
         <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeZLabel}" IsVisible="{Binding Document.HasSizeZ, FallbackValue=False}">
-            <NumericUpDown Name="ModelingSizeZInput" Minimum="0.001" Value="{Binding Document.SizeZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            <NumericUpDown Name="ModelingSizeZInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeZLink}" Minimum="0.001" Value="{Binding Document.SizeZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
         </HeaderedContentControl>
         <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeWLabel}" IsVisible="{Binding Document.HasSizeW, FallbackValue=False}">
-            <NumericUpDown Name="ModelingSizeWInput" Minimum="0" Value="{Binding Document.SizeW, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            <NumericUpDown Name="ModelingSizeWInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeWLink}" Minimum="0" Value="{Binding Document.SizeW, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
         </HeaderedContentControl>
         <HeaderedContentControl Theme="{StaticResource PanelFieldStacked}" Header="{l:Tr {x:Static r:LangKeys.PositionXYZ}}">
             <UniformGrid Columns="3" IsEnabled="{Binding Document.IsFrozenProfile, FallbackValue=False}">
@@ -179,7 +180,7 @@
                         IsVisible="{Binding Document.CanDetachRevolveAxis, FallbackValue=False}" />
             </WrapPanel>
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RotationAngle}}">
-                <NumericUpDown Name="RevolveAngleInput" Minimum="0.01" Maximum="360"
+                <NumericUpDown Name="RevolveAngleInput" ctl:NumberBoxExpressions.Link="{Binding Document.AngleLink}" Minimum="0.01" Maximum="360"
                                Value="{Binding Document.AngleDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
             </HeaderedContentControl>
         </StackPanel>

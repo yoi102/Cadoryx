@@ -4,6 +4,9 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using Cadoryx.Ava.Views;
 using Cadoryx.Ava.Views.Toolboxes;
+using Cadoryx.Ava.Controls;
+using Cadoryx.Commands;
+using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.ViewModels;
 using Xunit;
@@ -115,6 +118,51 @@ public sealed class PropertiesPanelTests
         var box=Assert.IsType<BoxRecipe>(feature.Recipe);
         Assert.Equal((120d,60d,15d),(box.X,box.Y,box.Z));
         Assert.False(session.Document.IsViewportConstructing);
+    }
+
+    /// <summary>
+    /// P12 (2026-12-09, as Cadoryx.Tests.Window's tool form test): a parameter's name typed in a value box of the tool form puts its value in
+    /// the box, shows the box in italics with the formula as its tip, and keeps the value linked to the parameter when Enter makes the body;
+    /// a number typed afterwards takes the link away again.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AParameterTypedInTheToolFormStaysLinkedToIt()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        await session.Document.Session.ExecuteAsync(new SetParametersCommand(new([new(Guid.NewGuid(),"W",ParameterDimension.Length,"120mm")],[])));
+        var before=NumberExpression.Parameters;
+        NumberExpression.Parameters=name=>NumberExpression.Lookup(session.Document.Session.Snapshot,name);
+        try
+        {
+            var view=session.View<PropertiesToolboxView>();
+            var modeling=PanelSession.Named<ModelingToolboxView>(view,"ModelingParameters");
+            session.Document.StartTool("Box");
+            await PanelSession.Until(()=>session.Main.Properties.IsModeling,"the tool's values");
+            await PanelSession.Settle();
+            var x=PanelSession.Named<NumericUpDown>(modeling,"ModelingSizeXInput");
+            Assert.Same(session.Document.SizeXLink,NumberBoxExpressions.GetLink(x));
+            foreach(var (name,slot) in new[]{("ModelingSizeYInput",session.Document.SizeYLink),("ModelingSizeZInput",session.Document.SizeZLink),
+                ("ModelingSizeWInput",session.Document.SizeWLink),("ExtrusionBackwardInput",session.Document.ExtrusionBackwardLink),("RevolveAngleInput",session.Document.AngleLink)})
+                Assert.Same(slot,NumberBoxExpressions.GetLink(PanelSession.Named<NumericUpDown>(modeling,name)));
+            var box=Assert.Single(x.GetVisualDescendants().OfType<TextBox>());
+            Assert.True(box.Focus());box.SelectAll();await session.TypeAsync("W");
+            await session.PressAsync(x,Key.Enter);
+            await PanelSession.Until(()=>session.Document.Session.Snapshot.Bodies.Count==1&&!session.Document.IsWorking,"Enter to make the box");
+            var feature=Assert.Single(session.Document.Session.Snapshot.Features.Values);
+            Assert.Equal(120,Assert.IsType<BoxRecipe>(feature.Recipe).X,9);
+            var book=session.Document.Session.Snapshot.Parameters;
+            var binding=Assert.Single(book.Bindings);
+            Assert.Equal((ParameterTarget.Feature(feature.Id,"X"),"W"),(binding.Target,book.Parameters.Single(p=>p.Id==binding.Parameter).Name));
+            // Opened again, the box says what drives it; a number typed takes the link away.
+            session.Document.EditFeature(feature.Id);await PanelSession.Settle();
+            Assert.Equal("= W",ToolTip.GetTip(x));Assert.Equal(Avalonia.Media.FontStyle.Italic,x.FontStyle);
+            Assert.True(box.Focus());box.SelectAll();await session.TypeAsync("90");
+            Assert.Null(ToolTip.GetTip(x));Assert.Equal(Avalonia.Media.FontStyle.Normal,x.FontStyle);
+            await session.PressAsync(x,Key.Enter);
+            await PanelSession.Until(()=>session.Document.Session.Snapshot.Parameters.Bindings.IsEmpty&&!session.Document.IsWorking,"Enter to keep the number");
+            Assert.Equal(90,Assert.IsType<BoxRecipe>(session.Document.Session.Snapshot.Features[feature.Id].Recipe).X,9);
+        }
+        finally{NumberExpression.Parameters=before;}
     }
 
     [AvaloniaFact]

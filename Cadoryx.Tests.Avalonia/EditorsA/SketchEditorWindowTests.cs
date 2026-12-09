@@ -33,11 +33,12 @@ namespace Cadoryx.Tests.Ava.EditorsA;
 [Collection(EditorsACollection.Name)]
 public sealed class SketchEditorWindowTests
 {
-    private static async Task<(EditorHarness Harness,SketchEditorWindow Window)> NewSketchAsync(bool inBlockPart=false)
+    private static async Task<(EditorHarness Harness,SketchEditorWindow Window)> NewSketchAsync(bool inBlockPart=false,Func<EditorHarness,Task>? prepare=null)
     {
         var h=await StartAsync((Block,"Block"));
         try
         {
+            if(prepare is not null)await prepare(h);
             if(inBlockPart)h.Document.SelectedTargetPart=h.Document.Session.Snapshot.Features.Values.Single().PartId;
             var window=await h.OpenAsync<SketchEditorWindow>(()=>h.Main.NewSketchCommand.ExecuteAsync(null));
             await Until(()=>!window.Editor.IsWorking,()=>window.Editor.Status);
@@ -600,6 +601,42 @@ public sealed class SketchEditorWindowTests
             Assert.False(canvas.PressLabel(new Point(2,2),1));
         }
     }
+    /// <summary>
+    /// P12 (2026-12-09, as Cadoryx.Tests.Window AParameterTypedAsTheValueOfADimensionStaysLinked): a parameter's name typed as the value of a
+    /// dimension, beside it on the canvas, puts the parameter's value in, shows both value boxes of the dimension in italics (the one in the
+    /// panel with the formula as its tip), and keeps the dimension linked to the parameter when the sketch is confirmed.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AParameterTypedAsTheValueOfADimensionStaysLinked()
+    {
+        var (h,window)=await NewSketchAsync(prepare:h=>h.Document.Session.ExecuteAsync(new Cadoryx.Commands.SetParametersCommand(
+            new([new(Guid.NewGuid(),"Width",ParameterDimension.Length,"60mm")],[]))));
+        await using(h)
+        {
+            var editor=window.Editor;var document=h.Document;
+            var before=NumberExpression.Parameters;
+            NumberExpression.Parameters=name=>NumberExpression.Lookup(document.Session.Snapshot,name);
+            try
+            {
+                await DrawRectangleAt(window,new(0,0),new(50,40));
+                editor.Tool="Select";await Idle(editor);
+                var inline=window.InlineDimensionInput;var panel=window.DimensionInput;
+                Assert.Same(editor.DimensionLink,NumberBoxExpressions.GetLink(inline));Assert.Same(editor.DimensionLink,NumberBoxExpressions.GetLink(panel));
+                var width=editor.Sketch.Constraints.OfType<OffsetXConstraint>().Single().Id;
+                editor.SelectDimension(width);editor.EditDimension(width);
+                await Until(()=>inline.IsVisible&&inline.IsKeyboardFocusWithin,()=>"The value box did not open beside the dimension.");
+                await Typed(window,inline,"Width");await Press(window,Key.Enter);await Idle(editor);
+                Assert.False(inline.IsVisible);
+                Assert.Equal(60,editor.Sketch.Constraints.OfType<OffsetXConstraint>().Single().Offset,9);
+                Assert.Equal("= Width",ToolTip.GetTip(panel));Assert.Equal(FontStyle.Italic,panel.FontStyle);Assert.Equal(FontStyle.Italic,inline.FontStyle);
+                await editor.PreviewCommand.ExecuteAsync(null);await editor.ConfirmCommand.ExecuteAsync(null);
+                var book=document.Session.Snapshot.Parameters;var binding=Assert.Single(book.Bindings);
+                Assert.Equal((ParameterTarget.Sketch(editor.Sketch.Id,width),"Width"),(binding.Target,book.Parameters.Single(p=>p.Id==binding.Parameter).Name));
+            }
+            finally{NumberExpression.Parameters=before;}
+        }
+    }
+
     private static async Task DoubleClick(Control control,Point at)
     {
         var top=TopLevel.GetTopLevel(control)??throw new InvalidOperationException("The control is not in a window.");

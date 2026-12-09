@@ -73,6 +73,11 @@ public sealed class PanelXamlTests
         Assert.DoesNotContain("Document.ToolStatus",text);Assert.DoesNotContain("LangKeys.CalculatePreview",text);
         string code=File.ReadAllText(Path(System.IO.Path.Combine("Views","Toolboxes","ModelingToolboxView.xaml.cs")));
         Assert.Contains("document.PreviewChangedValuesAsync()",code);Assert.Contains("document.ApplyToolCommand.Execute(null)",code);Assert.Contains("document.CancelCommand.Execute(null)",code);
+        // P12 (2026-12-09): each box of a driving value tells its slot a formula typed in it, which keeps the value linked to the parameters
+        // it names (Cadoryx.Tests.Avalonia AParameterTypedInTheToolFormStaysLinkedToIt types one).
+        foreach(var (box,slot) in new[]{("ModelingSizeXInput","SizeXLink"),("ModelingSizeYInput","SizeYLink"),("ModelingSizeZInput","SizeZLink"),
+            ("ModelingSizeWInput","SizeWLink"),("ExtrusionBackwardInput","ExtrusionBackwardLink"),("RevolveAngleInput","AngleLink")})
+            Assert.Equal("{Binding Document."+slot+"}",(string?)modeling.Descendants().Single(e=>Name(e)==box).Attribute(XName.Get("NumberBoxExpressions.Link","clr-namespace:Cadoryx.wpf.Controls")));
 
     }
 

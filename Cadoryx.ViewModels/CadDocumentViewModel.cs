@@ -35,6 +35,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     private PreparedDocumentEdit? prepared;
     private long preparedGeneration;
     private FeatureCursor? preparedCursor,observedCursor;
+    private bool preparedKeepsCursor;
     private long previewSequence;
     private CancellationTokenSource? previewCancellation;
     private bool allowClose;
@@ -563,7 +564,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         BeginViewportConstruction();
         // A document that cannot be changed gets no tool; one whose history is rolled back takes a body typed in at the cursor.
         ModelingMode=IsViewportConstructing||CanPreview()?CadModelingMode.Tool:CadModelingMode.None;
-        IsPreviewWanted=false;
+        ResetParameterLinks(null);IsPreviewWanted=false;
     }
     [RelayCommand] public void BeginViewportConstruction()
     {
@@ -677,9 +678,23 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(IsReadOnly||IsClosingRequested)return;
         OccurrencePlacement.Resolve(Session.Snapshot,path);AssemblyRepetitionEditRequested?.Invoke(this,path);
     }
+    /// <summary>
+    /// An extrusion the tool form cannot edit (an end condition it does not offer, or a profile of curves without its sketch): the
+    /// extrusion editor edits it.
+    /// </summary>
+    private bool IsFrozenExtrusion(FeatureDefinition feature)=>feature.Recipe is ExtrudeRecipe extrusion&&
+        (extrusion.Options is {} options&&!FormCanEdit(options)||feature.SketchSource is null&&
+         (extrusion.Profile.Circle is not null||extrusion.Profile.Arc is not null||extrusion.Profile.Bezier is not null||extrusion.Profile.Spline is not null||
+          !extrusion.Profile.BoundaryCurves.IsEmpty||!extrusion.Profile.Holes.IsEmpty||!extrusion.Profile.PolygonHoles.IsEmpty||!extrusion.Profile.MixedHoles.IsEmpty||
+          !extrusion.Profile.SplineHoles.IsEmpty||!extrusion.Profile.Islands.IsEmpty));
+    /// <summary>Whether <see cref="EditFeature"/> opens the feature's values in the Properties panel (not in an editor of its own).</summary>
+    private bool OpensInForm(FeatureDefinition feature)=>feature.Recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or RevolveRecipe||
+        feature.Recipe is ExtrudeRecipe&&!IsFrozenExtrusion(feature);
     public void EditFeature(FeatureId id)
     {
-        if(Session.IsRolledBack){ToolStatus=Strings.HistoryEditRequiresEnd;return;}
+        // While the history is rolled back, a feature above the cursor whose values are in the Properties panel is edited (P13, 2026-12-09).
+        if(Session.FeatureCursor is {} rolledBack&&!(EditFeatureBeforeCursorCommand.CanEdit(Session.Snapshot,rolledBack,id)&&OpensInForm(Session.Snapshot.Features[id])))
+        {ToolStatus=Strings.HistoryEditRequiresEnd;return;}
         var feature=Session.Snapshot.Features[id];IsViewportConstructing=false;InvalidatePreview();ModelingMode=CadModelingMode.None;EditingFeature=id;SelectedTargetPart=feature.PartId;ObjectName=feature.Name;
         if(feature.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe){EditingFeature=null;RepetitionEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is HoleRecipe){EditingFeature=null;HoleEditRequested?.Invoke(this,id);return;}
@@ -690,9 +705,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.Recipe is ScaleRecipe or SplitRecipe or ThickenRecipe or SideDraftRecipe or ThinWallRecipe or CurvePatternRecipe or RibRecipe)
         {EditingFeature=null;BodyFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SweepRecipe or LoftRecipe){EditingFeature=null;GuidedEditRequested?.Invoke(this,id);return;}
-        if(feature.Recipe is ExtrudeRecipe frozenExtrusion&&(frozenExtrusion.Options is {} frozenOptions&&!FormCanEdit(frozenOptions)||feature.SketchSource is null&&
-            (frozenExtrusion.Profile.Circle is not null||frozenExtrusion.Profile.Arc is not null||frozenExtrusion.Profile.Bezier is not null||frozenExtrusion.Profile.Spline is not null||
-             !frozenExtrusion.Profile.BoundaryCurves.IsEmpty||!frozenExtrusion.Profile.Holes.IsEmpty||!frozenExtrusion.Profile.PolygonHoles.IsEmpty||!frozenExtrusion.Profile.MixedHoles.IsEmpty||!frozenExtrusion.Profile.SplineHoles.IsEmpty||!frozenExtrusion.Profile.Islands.IsEmpty)))
+        if(IsFrozenExtrusion(feature))
         {EditingFeature=null;ExtrusionEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is LocalFeatureRecipe or HistoryFilletRecipe or HistoryChamferRecipe)
         {
@@ -724,7 +737,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.SketchSource is {Regions.IsEmpty:false} nested)
         {autoNestedSource=nested;AutoNestStatus=string.Format(Strings.ResourceManager.GetString("NestedRegionsCount",Strings.Culture)??"{0} nested sketch regions",nested.Regions.Length);}
         // The values just loaded are the feature's own: nothing is to be previewed until the user changes one.
-        IsPreviewWanted=false;
+        ResetParameterLinks(EditingFeature);IsPreviewWanted=false;
     }
     public void StartSketchFeature(string kind)
     {
@@ -831,9 +844,9 @@ public partial class CadDocumentViewModel : ObservableDocument
             IslandCircleIds=IsProfileTool?SketchIslandCircleChoices.Where(c=>c.IsSelected).Select(c=>c.Id).ToImmutableArray():[],
             IslandPolygonLines=IsProfileTool?SketchIslandPolygonChoices.Where(c=>c.IsSelected).Select(c=>c.Lines).ToImmutableArray():[],
             IslandMixedIds=IsProfileTool?SketchIslandMixedChoices.Where(c=>c.IsSelected).Select(c=>c.Lines).ToImmutableArray():[]})):null;
-    private ICadDocumentCommand ToolCommand()=>EditingFeature is {} feature?new RecomputeCommand(feature,Recipe(),
+    private ICadDocumentCommand ToolCommand()=>WithParameterLinks(EditingFeature is {} feature?new RecomputeCommand(feature,Recipe(),
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null):
-        CreateToolCommand(Recipe());
+        CreateToolCommand(Recipe()));
     private ICadDocumentCommand CreateToolCommand(GeometryRecipe recipe)=>ToolKind=="Extrude"&&recipe is ExtrudeRecipe extrusion&&SingleExtrusionCommand(extrusion) is {} single?single:
         ToolKind=="Revolve"&&recipe is RevolveRecipe revolution&&SingleRevolutionCommand(revolution) is {} joined?joined:
         WithSketchFeatureResult(WithExtrusionOptions(
@@ -1134,7 +1147,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     [RelayCommand] private void AddProfilePoint()=>ProfilePoints.Add(new(10,10));
     [RelayCommand] private void RemoveProfilePoint(){if(ProfilePoints.Count>3)ProfilePoints.RemoveAt(ProfilePoints.Count-1);}
     private bool CanPreview()=>!IsClosingRequested&&!IsWorking&&(!IsReadOnly||
-        Session.Snapshot.Extensions.IsDefaultOrEmpty&&Session.FeatureCursor is {} cursor&&EditingFeature is null&&SelectedTargetPart==cursor.Part);
+        Session.Snapshot.Extensions.IsDefaultOrEmpty&&Session.FeatureCursor is {} cursor&&
+        (EditingFeature is {} edited?EditFeatureBeforeCursorCommand.CanEdit(Session.Snapshot,cursor,edited):SelectedTargetPart==cursor.Part));
     private bool CanConfirm()=>CanPreview()&&HasPreview;
     [RelayCommand(CanExecute=nameof(CanPreview))] private async Task PreviewAsync()=>await PreparePreviewAsync(ToolCommand);
     /// <summary>
@@ -1170,19 +1184,26 @@ public partial class CadDocumentViewModel : ObservableDocument
             if(!Session.Snapshot.Extensions.IsDefaultOrEmpty)throw new NotSupportedException(Strings.UnsupportedDocumentReadOnly);
             using var capture=Session.Capture();long generation=Session.Generation;
             var cursor=Session.FeatureCursor;var operation=command();
-            if(cursor is not null)operation=new InsertFeatureAtCursorCommand(operation,cursor);
+            // At the cursor a new feature is inserted; a feature above it is edited, and the history stays rolled back (P13).
+            bool keepsCursor=cursor is not null&&EditingFeature is not null&&ModelingMode==CadModelingMode.Tool;
+            if(cursor is not null)operation=keepsCursor?new EditFeatureBeforeCursorCommand(operation,cursor,EditingFeature!.Value):new InsertFeatureAtCursorCommand(operation,cursor);
             var candidate=await UpdateAssociatedSections.PrepareCommandAsync(operation,new(capture.Snapshot,generation,Session.Assets,kernel),cancel.Token);
+            DocumentSnapshot shown,was;
             if(cancel.IsCancellationRequested||request!=previewSequence||Session.IsClosing||generation!=Session.Generation){candidate.Dispose();return;}
             try
             {
-                candidate.Snapshot.Validate();var resultScene=CadScene.FromDocument(candidate.Snapshot);
+                candidate.Snapshot.Validate();
+                // An edit above the cursor is shown as the history rolled back to the cursor shows it.
+                shown=keepsCursor?FeatureTimeline.Preview(candidate.Snapshot,cursor! with{State=candidate.Snapshot.StateId}):candidate.Snapshot;
+                was=keepsCursor?FeatureTimeline.Preview(capture.Snapshot,cursor!):capture.Snapshot;
+                var resultScene=CadScene.FromDocument(shown);
                 PreviewScene=resultScene with{Items=resultScene.Items.Select(item=>
-                    !capture.Snapshot.Bodies.TryGetValue(item.BodyId,out var old)||old.Geometry.Revision!=item.Geometry.Revision
+                    !was.Bodies.TryGetValue(item.BodyId,out var old)||old.Geometry.Revision!=item.Geometry.Revision
                         ?item with{Argb=0xFF32CCA0,PreserveSourceStyles=false,MaterialAppearance=null}:item).ToImmutableArray()};
             }
             catch{candidate.Dispose();throw;}
-            prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;
-            PreviewGeometry=candidate.Snapshot.Bodies.Values.FirstOrDefault(b=>!capture.Snapshot.Bodies.TryGetValue(b.Id,out var old)||old.Geometry.Revision!=b.Geometry.Revision)?.Geometry;
+            prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;preparedKeepsCursor=keepsCursor;
+            PreviewGeometry=shown.Bodies.Values.FirstOrDefault(b=>!was.Bodies.TryGetValue(b.Id,out var old)||old.Geometry.Revision!=b.Geometry.Revision)?.Geometry;
 
             HasPreview=true;ToolStatus=PreviewGeometry is null?Strings.EmptyPreviewStatus:Strings.PreviewReadyStatus;
             PreviewChanged?.Invoke(this,EventArgs.Empty);
@@ -1197,7 +1218,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         var edit=prepared;long expected=preparedGeneration;IsWorking=true;
         try
         {
-            await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,preparedCursor));
+            await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,preparedCursor,preparedKeepsCursor));
             // Confirmed: the tool, or the editing of the feature, is over and the panel shows the selection again.
             IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;IsPreviewWanted=false;ToolStatus=Strings.CommittedStatus;RevealResult();
         }
@@ -1337,6 +1358,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(e.PropertyName is nameof(ToolKind) or nameof(ObjectName) or nameof(SizeX) or nameof(SizeY) or nameof(SizeZ) or nameof(SizeW) or nameof(PositionX) or nameof(PositionY) or nameof(PositionZ) or nameof(AngleDegrees))
             InvalidatePreview();
         if(!refreshingTargets&&e.PropertyName is nameof(SelectedTargetPart) or nameof(SelectedCreationLayer) or nameof(SelectedCreationMaterial))InvalidatePreview();
+        OnLinkedValueChanged(e.PropertyName);
     }
 }
 public sealed record SketchProfileChoice(string Label,SketchProfileReference Source);

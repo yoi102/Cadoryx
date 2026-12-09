@@ -167,6 +167,7 @@ public partial class SketchEditorViewModel
         loadingInputs=true;
         try{DimensionValue=SketchConstraintEditing.Value(constraint)??DimensionValue;}
         finally{loadingInputs=false;}
+        LoadDimensionLink(constraint);
         pendingDimension=false;
     }
     /// <summary>A dimension double-clicked on the canvas: it is selected and its value opens beside it.</summary>

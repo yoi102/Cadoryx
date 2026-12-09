@@ -136,7 +136,7 @@
                 <c:SketchCanvas Name="Canvas" />
                 <!-- P4 (2026-12-09): the value of a dimension is typed beside it on the canvas, after it is placed or when it is double-clicked. -->
                 <Canvas Name="DimensionOverlay" ClipToBounds="True">
-                    <NumericUpDown Name="InlineDimensionInput" IsVisible="False" Width="120" ShowButtonSpinner="False" FormatString="0.######"
+                    <NumericUpDown Name="InlineDimensionInput" c:NumberBoxExpressions.Link="{Binding DimensionLink}" IsVisible="False" Width="120" ShowButtonSpinner="False" FormatString="0.######"
                                    Value="{Binding DimensionValue, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
                                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchDimensionValueTip}}"
                                    AutomationProperties.AutomationId="InlineDimensionInput" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ConstraintValue}}" />
@@ -179,7 +179,7 @@
                     </ListBox>
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4" />
                     <UniformGrid Columns="2">
-                        <NumericUpDown Name="DimensionInput" Value="{Binding DimensionValue, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                        <NumericUpDown Name="DimensionInput" c:NumberBoxExpressions.Link="{Binding DimensionLink}" Value="{Binding DimensionValue, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                         <NumericUpDown Name="DimensionYInput" Value="{Binding DimensionY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
                     </UniformGrid>
                     <WrapPanel Margin="0,6">

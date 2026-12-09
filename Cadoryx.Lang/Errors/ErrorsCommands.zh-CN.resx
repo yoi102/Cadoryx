@@ -1149,6 +1149,9 @@
   <data name="Commands.ParameterIdentityExists" xml:space="preserve">
     <value>参数标识已存在。</value>
   </data>
+  <data name="Commands.ParameterLinkDimension" xml:space="preserve">
+    <value>公式 {0} 与该数值的量纲不同，无法与它关联。</value>
+  </data>
   <data name="Commands.PartBindingTargetBelongs" xml:space="preserve">
     <value>零件绑定的目标属于另一个零件。</value>
   </data>

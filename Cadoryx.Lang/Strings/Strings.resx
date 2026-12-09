@@ -3293,8 +3293,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>Continue endpoint polynomial</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>After history cursor</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}: history cursor {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>Viewing intermediate results. Preview a new feature here, or return to the end to edit existing features. Insertion preserves existing downstream references.</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>Return to the history end to edit, or explicitly insert a new feature at the current cursor.</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>Viewing intermediate results. Preview a new feature here, or edit a feature above the cursor whose values are in the Properties panel: the features after it are rebuilt too and appear again at the end. Insertion preserves existing downstream references.</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>While the history is rolled back, only a feature above the cursor whose values are in the Properties panel can be edited. Return to the history end to edit this one, or insert a new feature at the cursor.</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>Return to the history end before exporting the complete model.</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>Move feature earlier</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>Move feature later</value></data>

@@ -1149,6 +1149,9 @@
   <data name="Commands.ParameterIdentityExists" xml:space="preserve">
     <value>Parameter identity already exists.</value>
   </data>
+  <data name="Commands.ParameterLinkDimension" xml:space="preserve">
+    <value>The formula {0} is not a quantity of this value, so it cannot be linked to it.</value>
+  </data>
   <data name="Commands.PartBindingTargetBelongs" xml:space="preserve">
     <value>Part binding target belongs to another part.</value>
   </data>

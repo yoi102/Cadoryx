@@ -773,6 +773,8 @@ public partial class MainWindowViewModel : ObservableObject
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task EditSketchAsync()
     {
+        // A sketch is edited at the end of the history only (P13 edits the features above the cursor in the Properties panel); say so.
+        if(ActiveDocument is {} rolledBack&&rolledBack.Session.IsRolledBack){StatusText=Strings.HistoryEditRequiresEnd;return;}
         if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
         var sketches=doc.Session.Snapshot.Sketches;
         if(SketchToEdit(doc.SelectedSketchId,sketches.Keys) is not {} id||!sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
