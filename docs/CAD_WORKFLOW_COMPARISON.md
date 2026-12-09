@@ -95,4 +95,170 @@
   - G4、G5、G6：已做，见 9.40。
   - P11：拉伸和旋转都已做成一个特征，编辑时可在添加和切除之间切换，见 9.38、9.41。
   - G8：已做，见 9.42。上表 G8 一行把曲面编辑器也算进“要输编号”，核对后发现它早已在自己的三维视图里点选面、边和控制点，这一项说多了。凸轮轮廓改为表格，不是点选。
-- 第二批（A1、A2、A3、A5、D1–D5）：另行在分支上做，合并后在这里补记。
+- 第二批：
+  - 工程图 D1–D5，连同左/仰/后视图、倒角尺寸、弧长尺寸：合并为 529c257a。
+  - 装配 A1–A3、A5、A8：合并为 eda590ca；A1 只做了点击放置，零件不跟指针预览。
+  - A4、A6、A7 没做。
+- 单独决定的 P1、P12、P13，以及第 1 节的 B–E 缺项：还没开始。为 B、E 开的三个后台代理在写代码前就停了，什么也没留下。
+
+## 5. 再对比（2026-12-09，master `eda590ca`；用户：“再对比下”）
+
+### 依据
+
+- **Cadoryx：** 读 `eda590ca` 的代码，没有运行程序。“已做”指代码在、测试过（见 AF_RESUME_PLAN 9.38–9.42 和合并时的测试），不等于在真实桌面上用过。
+- **SOLIDWORKS 2025：** 只读了 `api\redist` 下 `SolidWorks.Interop.swconst.dll` 的枚举和 `SolidWorks.Interop.swcommands.dll` 的 `swCommands_e`，没有启动程序。
+- **FreeCAD 1.1：** 读了 `lib\*Gui.pyd`、`bin\FreeCADGui.dll` 里的命令名和提示文字，以及 `Mod\` 下的 Python 工作台，没有启动程序。FreeCAD 的 Sheet Metal、Fasteners 等插件本机没装，不算在内。
+- 两边的命令由两个只读代理逐条对照 Cadoryx 代码，每项“没有”都按几个名字搜过。下表里影响大的几项（孔规格、阵列、配置、零件属性、基准面种类、草图参考尺寸、图纸注释引线）我又在代码里逐条核对过。
+- “影响”一列的高、中、低是判断，不是测量。
+
+### 5.1 第 2 节各项的现状
+
+| # | 现状 | 说明 |
+|---|---|---|
+| P1 | 未做 | 草图仍在独立的 2D 画布窗口里画（`Cadoryx.wpf/Controls/SketchCanvas.cs`），画布上看不到模型 |
+| P2–P10 | 已做 | 9.38；在面上建草图、关系按钮、画布上的尺寸框、一个拉伸/旋转、表单里的终止条件、点区域、点轴、预选、双击面编辑所属特征 |
+| P11 | 已做 | 拉伸、旋转的添加/切除都是一个特征，编辑时可切换（9.38、9.41） |
+| P12 | 未做 | 数值框写参数名仍只取当时的值（`Cadoryx.ViewModels/NumberExpression.cs` 的类注释）；关联仍要到参数窗口里绑定 |
+| P13 | 未做 | 编辑窗口打开时主窗口仍拒绝修改（`MainWindowViewModel.IsEditorOpen`）；回退状态下改已有特征仍被拒绝（`HistoryEditRequiresEnd`） |
+| A1 | 部分 | 功能区“插入零部件”，点视图或面放置；零件不跟着指针预览 |
+| A2、A3 | 已做 | 配合后的选项条（反向、距离/角度，Enter 生效）；模型树里有配合，失败的标红 |
+| A4 | 未做 | `OccurrenceDrag.CanMove` 对有任何配合的零件仍返回 false |
+| A5 | 已做 | 同规格共用定义；螺栓、螺母、垫圈点孔壁即放入并加同轴、贴合两个配合。限制：只能点面不能点边；用草图圆拉伸切除做出的孔不被认作圆柱孔，会被拒绝 |
+| A6 | 未做 | 配合和机构运动副仍是两套；运动副的轴现在可在主视图里点（G8） |
+| A7 | 未做 | 爆炸视图仍是 0–1 滑块（`CadDocumentExplode.cs`） |
+| A8 | 已做 | 装配选项卡的“物料清单”面板；不能导出，没有“含隐藏”开关 |
+| D1–D5 | 已做 | 一键三视图、点旁边加投影视图、拖动视图、在图纸视图上点线标尺寸、去掉“应用”、BOM 生成零件表和自动气泡、画剖切线 |
+| G1–G8 | 已做 | 9.39、9.40、9.42 |
+
+一个带尺寸的矩形再拉伸，原来大约 18–20 步。现在大约 15 步（估算）：
+1. 选面，点“草图”。
+2. 矩形两点。
+3. 两次“选线 → 长度按钮 → 输值 → Enter”。
+4. 确认。
+5. 点“拉伸”（自动用刚确认的草图）。
+6. 输深度，按 Enter。
+
+剩下的差别主要在 P1：草图仍要进出一个单独的窗口。
+
+### 5.2 第 1 节缺项的更正
+
+逐项核对后，第 1 节有几处说得过头：
+- **D：** 左/仰/后视图、倒角尺寸、弧长尺寸已经做了（`TechnicalDrawings.cs:15,19`）。
+  - 模型尺寸仍没有。“自动标注”按视图的几何加总体尺寸、孔标注和倒角（`DrawingAutoDimensions.cs`），不是把草图和特征的驱动尺寸带进来。
+- **B 螺纹：** 孔特征已有公制粗牙内螺纹 M3–M16（`MetricThreadHoles.cs`）。仍缺螺旋线、弹簧和外螺纹。
+- **B 直纹曲面：** 放样有“直纹”和片体输出（`GuidedAuthoringRecipes.cs`），只在闭合截面之间，不能从任意边生成。
+- **B 变形：** 只能沿法向推动样条面的一个控制点（`SurfaceEditOperation.Deform`），更像 SW 的 Freeform，不是 Deform。
+- **E 分析：** 曲面编辑的“连续性分析”按共享边报告间隙、角度和曲率跳变，是数字，没有色图。斑马纹、曲率图、拔模分析和底切分析仍没有。
+- **E 焊件切割清单：** 构件报告给出件数、每件切割长度和截面（`OcctWeldments.cs`），但不是表格，也进不了图纸。
+- **E 钣金：** 基板已可取自草图（G8），不必再逐点输入。
+- **E 宏和脚本：** 已有 MCP 服务、命令行工具 `Cadoryx.Cli` 和程序内命令行，但不能录制宏，也不能运行脚本文件。
+- **C 垂直配合：** 轴与轴之间可用 90° 的角度配合代替，面与面之间没有。
+
+其余缺项照旧。
+
+### 5.3 新发现的差距（第 1 节没有列的）
+
+**影响大**
+| 方面 | 其他 CAD（证据） | Cadoryx 现在 |
+|---|---|---|
+| 孔规格 | SW `swWzdHoleStandards_e`（ANSI 英制、DIN、JIS、GB…）、`swWzdGeneralHoleTypes_e`（管螺纹、槽孔）；FreeCAD Hole 的 ISO 细牙、UNC/UNF、BSP/NPT、锥孔（`data/Mod/PartDesign/Resources/Hole/*.json`） | 普通、沉头、锥形沉头三种头部；公制常用间隙孔 M3–M16 和公制粗牙螺纹孔（`HoleRecipe.cs`、`MetricThreadHoles.cs`） |
+| 阵列 | SW 第二方向、跳过或改变实例、阵列任意特征或面（`swInstanceToVaryModificationType_e`、`swPatternElementSelection_e`）；FreeCAD `PartDesign_LinearPattern/PolarPattern/Mirrored` 用于任何特征，`MultiTransform` | 一个方向，按数量和间距复制整个实体（`RepetitionRecipe.cs`）；只有拉伸和孔能作为特征重复 |
+| 配置 | SW 配置可压缩特征和零部件、替换零部件、显示状态（`swConfigurationOptions2_e`、`View_Display_States`） | 配置只是一行参数值（`Configurations.cs`） |
+| 零件属性和 BOM 列 | SW 自定义属性（零件号、描述…）和可配置的 BOM 列（`swCustomInfoType_e`、`swBomType_e`） | 零件只有名字（`PartDefinition`）；零件表只有序号、名称、数量 |
+| 剖视图 | SW 阶梯、旋转、半剖、移出剖视（`swCreateSectionViewAtOptions_e`、`AlignedSectionView`、`RemovedSection`）；FreeCAD `TechDraw_ComplexSection` | 一条直剖切线，即一个平面 |
+| 图纸注释引线 | SW `Note`（带引线和属性链接）；FreeCAD `TechDraw_LeaderLine`、`RichTextAnnotation` | 注释是无引线的文字框；引线只在气泡、基准、形位框、焊接和粗糙度符号上 |
+| 基准的附着方式 | FreeCAD 附着引擎的“三点平面”“法向于边”“相切于曲面”“边上的点”等；SW `swRefPlaneReferenceConstraints_e`（相切、垂直、投影）、`swRefPointType_e`（沿曲线、面中心） | 基准面只有偏移、中面、角度，另有法向于轴（`DatumPlanes.cs:8`）；没有三点平面、相切面、法向于曲线的面，也没有边上的点 |
+| 钣金法兰 | SW 法兰可加在任何边上（包括法兰上），另有草图折弯、放样折弯、扫描法兰（`EdgeFlange`、`SketchedBend`、`LoftedBend`、`SweptFlange`） | 法兰只能加在基板外形的边上（`SheetMetalRecipe.cs`） |
+| 钣金展开 | SW 展开图视图（折弯线和注释）、折弯表、展开 DXF（`FlatPattern`、`BendTable`、`swExportFlatPatternViewOptions_e`） | `Flat` 开关把折弯体换成展开体；图纸里没有钣金的内容 |
+
+**影响中等**
+- **草图：**
+  - 参考（从动）尺寸：FreeCAD `Sketcher_ToggleDrivingConstraint`。Cadoryx 的约束只有开和关。
+  - 过点样条：FreeCAD `Sketcher_CreateBSplineByInterpolation`。Cadoryx 的 2D 样条只能用控制点画。
+  - 草图图片和自动描绘：SW `SketchPicture`、`Autotrace_Sketchpic`。
+- **特征：**
+  - 拉伸到“离曲面偏移”和“到实体”两种终止条件（SW `swEndConditions_e`）；拔模和薄壁做在拉伸本身里。现在这两项是单独的实体编辑。
+  - 分割线、投影曲线、组合曲线。
+  - 库特征和设计库。
+  - 按面设置外观（FreeCAD `Part_ColorPerFace`），贴图（SW `Edit_Decal`）。
+- **曲面：** 等距曲面、用曲面切除、用曲面分割实体（现在只能用平面分割）、中面、取消剪裁、删除孔。
+- **钣金：** 实体转钣金、切口、边角释放槽、成形工具和冲压、榫槽。
+- **焊件：** 型材库、草图截面、穿透点、剪裁/延伸和多种边角处理。现在是 7 种参数截面沿一条折线扫描，只有斜接。
+- **模具：** 分型线、关闭曲面、分型面、型芯和型腔。
+- **装配：**
+  - 文件间的活引用：外部零件现在是冻结的副本，要手动刷新（`ExternalPartLink.cs`）。
+  - 智能紧固件（一次填满所有孔、紧固件组合）。
+  - 形成和解散子装配。
+  - 柔性子装配。
+  - 大装配工具（轻化、包络、另存为零件）。
+- **工程图：**
+  - 裁剪视图、交替位置视图、着色视图。
+  - 通用表、焊接表、冲孔表。
+  - 自由中心线、装饰点和装饰圆（FreeCAD `TechDraw_2LineCenterline`、`CosmeticVertex` 等）。
+  - 孔和螺栓侧视图里的装饰螺纹线（FreeCAD `TechDraw_ExtensionThreadHoleSide`）。
+  - 尺寸文字的前缀、格式和小数位（FreeCAD `ExtensionInsertRepetition`、`CustomizeFormat`）。
+- **评估：** 比较文档（SW `BodyComparison`、`gtSwTools_e`）、壁厚分析（SW `gtSWThickChk`）。
+- **显示：** 渲染器有路径追踪模式（`Cadoryx.Rendering.Occt/Viewer/ViewerTypes.cs`），但没有命令或界面能用到它。
+- **网格：**
+  - 不能打开 OBJ、PLY、3MF、OFF 网格（FreeCAD `Mod/Mesh/Init.py`）。
+  - STL 进来是不能编辑的网格体：没有修补、简化，也不能转成实体（FreeCAD `Mesh_Evaluation`、`Part_ShapeFromMesh`）。
+- **分析和加工：**
+  - 静力分析只有单个实体的线性静力。FreeCAD 有频率、热、屈曲、接触，梁、壳单元，以及多个求解器。
+  - CAM 只有 2.5 轴的轮廓、型腔、钻孔，只用平底铣刀和钻头，一个通用后处理。FreeCAD CAM 有 Adaptive、螺旋、雕刻等加工方式、各种刀具和约 30 个后处理。
+
+**影响小**
+- **草图：** 草图块、交线和轮廓线投影、弧形槽、抛物线/双曲线、草图校验修复。
+- **零件：** 齿轮/链轮/轴设计向导（现有直齿轮和齿条），独立的几何检查，布尔碎片/异或，曲线桥接，装配体特征（装配里切除、打孔）。
+- **装配：** 万向节、铰链、轮廓中心、磁力等配合，运动导出（动画/视频、马达、弹簧、重力）。
+- **工程图：** 链式/面积/路径长度尺寸，图纸上插图片和 SVG 符号，几何图案填充，导出 SVG。
+- **其他：**
+  - 点云和逆向。
+  - IFC、CSG 等格式。
+  - 表格导入（CSV/Excel）。
+  - 模型树文件夹（现在只有图层）。
+  - 三维标注、MBD、3D PDF。
+  - 插件 SDK。
+  - 导入实体的特征识别。
+  - 网格转实体和 SubD。
+
+### 5.4 Cadoryx 有、而对方本身没有的
+
+- **相对 FreeCAD 本体：**
+  - 钣金和焊件。
+  - 带约束的 3D 草图。
+  - 直接编辑（推拉、移动/旋转面、替换面、删除面）。
+  - 运动中的碰撞检查和凸轮关系。
+  - 图纸上的形位公差框和基准、孔表、修订表、自动气泡、自动标注、原生 DWG 导出。
+  - 带引导线和端部相切/曲率的放样。
+  - PDM、审阅批注、AI 助手和 MCP。
+  - 导出后读回的交换核对。
+- **相对 SOLIDWORKS 本体：**
+  - 内置 CAM。
+  - MCP 服务和内置智能体。
+  - 命令行工具和程序内命令行。
+  - 交换核对。
+  - 不需要服务器的本地库。
+  - Avalonia 跨平台界面。
+
+### 5.5 建议的顺序
+
+1. **先把已经开始的收尾：**
+   - P12 参数关联、P13 回退后编辑、A1 跟指针预览、A4 在剩余自由度内拖动。
+   - A5 认出拉伸切除做出的圆柱孔，也能点孔边。
+   - 工程图模型尺寸。
+2. **零件基础：**
+   - 孔规格（英制和其他标准、管螺纹、槽孔）。
+   - 阵列：第二方向、任意特征、跳过实例，以及第 1 节的草图/表格/填充阵列。
+   - 基准附着方式。
+   - 草图参考尺寸。
+   - 第 1 节的螺旋线和螺纹、面圆角、旋转的两侧和到面。
+3. **工程图和数据：**
+   - 带引线的注释。
+   - 阶梯和旋转剖。
+   - 零件自定义属性和 BOM 列。
+   - 钣金展开图视图和展开 DXF。
+4. **钣金：** 任意边上的法兰、草图折弯、实体转钣金、成形工具。
+5. **配置：** 配置能压缩特征和零部件。
+6. **其余：** 第 1 节的 B–E，P1，A6，A7，曲面、模具、网格、分析、加工的扩展，再按用户的取舍排。
+
+工作量都是粗估，每一项仍由用户决定做不做。
