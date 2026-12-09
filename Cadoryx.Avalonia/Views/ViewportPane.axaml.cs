@@ -870,7 +870,7 @@ public partial class ViewportPane : UserControl
     }
     private void OnProjection(object? sender,CadProjection p){if(IsActive)Guard(()=>StartCameraAnimation(p));}
     private void OnDatumPickRequested(object? sender,TopologyKind? kind)
-    {if(IsActive)Guard(()=>{host?.Viewport?.SetAssemblyDatumSelection(kind);RefreshOccurrenceHandles();});}
+    {if(IsActive)Guard(()=>{host?.Viewport?.SetAssemblyDatumSelection(kind,kind is not null&&ReferenceEquals(sender,document)&&document!.ModelPickTakesEdges);RefreshOccurrenceHandles();});}
     private async void OnAssemblyDatumSelected(object? sender,AssemblyDatumPick pick)
     {
         if(document is not {} vm)return;
@@ -880,7 +880,7 @@ public partial class ViewportPane : UserControl
             Guard(RefreshOccurrenceHandles);
             if(vm.IsModelPickPending)
             {
-                vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint));
+                vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint,pick.Kind));
                 // The click was for the open editor (a hole's position, a pattern's direction): it gets the keyboard back, so that Enter
                 // keeps its preview (2026-12-06: Enter went to the main view, which repeated the last ribbon command).
                 EditorWindows.FocusAfterPick();

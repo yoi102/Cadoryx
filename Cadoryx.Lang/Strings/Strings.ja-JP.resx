@@ -5490,7 +5490,7 @@
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>円形パターンには軸が必要です。円筒面、円形エッジまたは直線エッジを選択してください。</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>回転 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>部品はクリックした平面上に立ち、軸は面の法線方向です。「挿入」でそこに配置します。</value></data>
-  <data name="StandardPickHoleHint" xml:space="preserve"><value>メインビューでモデルの面をクリックすると部品をそこに置き、穴の内壁をクリックすると穴に入れます。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>メインビューでモデルの面をクリックすると部品をそこに置き、穴の内壁か縁をクリックすると穴に入れます（縁ならその端から入れます）。メインビューで Esc を押すと取り消します。</value></data>
   <data name="StandardPickedHole" xml:space="preserve"><value>部品は穴（⌀{0:0.###} mm）に入り、穴の周りの面に当たります。「挿入」でそこに置き、穴に合致させます。</value></data>
   <data name="StandardHoleRefused" xml:space="preserve"><value>部品をこの穴に入れられません：{0} 位置はクリックした点です。</value></data>
   <data name="StandardInsertedInHole" xml:space="preserve"><value>{0} を穴に挿入し、そこで合致させました。</value></data>

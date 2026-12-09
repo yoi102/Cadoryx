@@ -5510,7 +5510,7 @@
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>A circular pattern needs an axis; pick a round face, a circular edge or a straight edge.</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>Rotation X, Y, Z (°)</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>The part stands on the clicked face, its axis along the face's normal; Insert places it there.</value></data>
-  <data name="StandardPickHoleHint" xml:space="preserve"><value>Click a face of the model in the main view to place the part there, or the wall of a hole to put it in the hole; Esc in the main view cancels.</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>Click a face of the model in the main view to place the part there, or the wall or a rim of a hole to put it in the hole (from the end of that rim); Esc in the main view cancels.</value></data>
   <data name="StandardPickedHole" xml:space="preserve"><value>The part goes in the hole (⌀{0:0.###} mm) against the face round it; Insert places it there and mates it to the hole.</value></data>
   <data name="StandardHoleRefused" xml:space="preserve"><value>The part cannot go in this hole: {0} The position is the clicked point.</value></data>
   <data name="StandardInsertedInHole" xml:space="preserve"><value>Inserted {0} in the hole and mated it there.</value></data>

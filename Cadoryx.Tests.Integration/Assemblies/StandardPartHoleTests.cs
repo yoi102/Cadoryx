@@ -1,4 +1,5 @@
 using Cadoryx.Commands;
+using Cadoryx.Commands.Features;
 using Cadoryx.Db;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.Db.Features;
@@ -69,6 +70,54 @@ public sealed class StandardPartHoleTests
             return (index,map.Fingerprint);
         }
         public IEnumerable<CadOccurrence> Of(DefinitionId definition)=>Session.Snapshot.EnumerateOccurrences().Where(o=>o.DefinitionId==definition);
+        /// <summary>
+        /// 2026-12-09: the plate with its hole cut by extruding a sketch circle (⌀9 mm, through) at (30, 20), as a user makes it; the bore is
+        /// a face swept from the circle, whose rims are fitted curves. Its instance, its body and the bore in its exact map.
+        /// </summary>
+        public async Task<(OccurrencePath Path,BodyId Body,int Wall,string Fingerprint)> ExtrudedPlateAsync()
+        {
+            await Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(60,40,10,RigidTransform3d.Identity),"Plate"));
+            PlatePart=Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Plate").PartId;
+            var body=await CutAsync(4.5,20,-5);
+            var (wall,fingerprint)=SweptFace(body,4.5);
+            return (Session.Snapshot.EnumerateOccurrences().Single(o=>o.DefinitionId==PlatePart).Path,body.Id,wall,fingerprint);
+        }
+        /// <summary>Cuts the plate by extruding a sketch circle of the radius at (30, 20), from the height and as far as the depth; the plate after it.</summary>
+        public async Task<CadBody> CutAsync(double radius,double depth,double z)
+        {
+            var body=Session.Snapshot.Bodies.Values.Single(b=>b.PartId==PlatePart);
+            await Session.ExecuteAsync(new AddExtrusionCommand(new ExtrudeRecipe(SketchProfile.FromCircle(new(0,0),radius),depth,RigidTransform3d.Translate(30,20,z),
+                new(Operation:ExtrusionOperation.Cut,Source:body.Geometry)),"Hole",null,body.Id));
+            return Session.Snapshot.Bodies.Values.Single(b=>b.PartId==PlatePart);
+        }
+        /// <summary>The one swept face of the radius (a bore extruded from a circle) of a body in its exact map.</summary>
+        public (int Index,string Fingerprint) SweptFace(CadBody body,double radius)
+        {
+            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=TopologySnapshot.Create(shape);
+            int index=map.Topology.Single(t=>
+            {
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;
+                using var face=map.CopySubshape(t.Selection);
+                if(face.GetFaceSurfaceSnapshot().SurfaceType!=global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion)return false;
+                var box=face.GetBoundingBox();return Math.Abs((box.Maximum.X-box.Minimum.X)/2-radius)<1e-3;
+            }).Selection.Index;
+            return (index,map.Fingerprint);
+        }
+        /// <summary>An edge of the rim of the radius about (30, 20) at the height, in a body's exact map, and whether it is an exact circle.</summary>
+        public (int Index,bool Circle) Rim(CadBody body,double radius,double z)
+        {
+            using var shape=OcctGeometryBridge.ReadShape(body.Geometry,Assets);using var map=TopologySnapshot.Create(shape);
+            var rim=map.Topology.First(t=>
+            {
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;
+                using var edge=map.CopySubshape(t.Selection);var box=edge.GetBoundingBox();double near=radius+1e-3;
+                // The rim may be one edge or several arcs; an arc of it spans most of its diameter, which a smaller rim inside does not.
+                return Math.Abs(box.Minimum.Z-z)<1e-3&&Math.Abs(box.Maximum.Z-z)<1e-3&&box.Minimum.X>30-near&&box.Maximum.X<30+near&&
+                    box.Minimum.Y>20-near&&box.Maximum.Y<20+near&&Math.Max(box.Maximum.X-box.Minimum.X,box.Maximum.Y-box.Minimum.Y)>1.8*radius;
+            });
+            using var picked=map.CopySubshape(rim.Selection);
+            return (rim.Selection.Index,picked.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);
+        }
     }
     private static string? Key(Exception error)=>(error.Data[CadMessage.DataKey] as CadMessage)?.Key;
     private static bool Near(Vector3d a,Vector3d b)=>(a-b).Length<1e-6;
@@ -257,6 +306,93 @@ public sealed class StandardPartHoleTests
     }
 
     /// <summary>
+    /// 2026-12-09: a hole cut by extruding a sketch circle is a hole as a drilled one is. Its bore, swept from the circle, is proved a
+    /// cylinder from that circle and the extrusion's direction, and its fitted rims from the bore and the faces across it; the bolt goes in
+    /// from the top and is mated to the bore. A counterbore cut the same way seats it on its floor.
+    /// </summary>
+    [Fact]
+    public async Task AHoleCutByExtrudingASketchCircleTakesABolt()
+    {
+        await using var s=new Scene();var (plate,body,wall,fingerprint)=await s.ExtrudedPlateAsync();
+        var doc=s.Session.Snapshot;
+        // The rims are fitted curves, not circles.
+        Assert.False(s.Rim(doc.Bodies[body],4.5,10).Circle);
+        var hole=await s.Kernel.ReadAssemblyHoleAsync(doc,plate,body,wall,fingerprint,new(34.5,20,8),s.Assets);
+        Assert.Equal(wall,hole.WallFace);Assert.Equal(9,hole.DiameterMm,9);Assert.True(hole.Through);Assert.False(hole.Counterbored);
+        Assert.True(Near(hole.Seat,new(30,20,10)),$"{hole.Seat}");Assert.True(Near(hole.Inward,new(0,0,-1)),$"{hole.Inward}");
+        var bolt=new InsertStandardPartCommand(Bolt,RigidTransform3d.Identity,hole:new(plate,body,wall,fingerprint,new(34.5,20,8)));
+        await s.Session.ExecuteAsync(bolt);
+        var placed=Assert.Single(s.Of(bolt.Definition!.Value)).WorldTransform;
+        Assert.True(Near(placed.Translation,new(30,20,10)),$"The bolt stands at {placed.Translation}.");
+        Assert.True(Near(placed.Rotation.Rotate(new(0,0,1)),new(0,0,1)));
+        Assert.Equal(2,s.Session.Snapshot.AssemblyConstraints.Count);
+        Assert.All(s.Session.Snapshot.AssemblyConstraints.Values,m=>Assert.Equal(AssemblyConstraintStatus.Satisfied,m.Evaluate(s.Session.Snapshot).Status));
+        var datum=await s.Kernel.ResolveAssemblyDatumAsync(s.Session.Snapshot,plate,body,wall,fingerprint,s.Assets);
+        Assert.Equal(AssemblyDatumGeometry.CylinderFace,datum.Geometry);Assert.Equal(4.5,datum.RadiusMm,9);
+
+        // A counterbore ⌀16 mm 5 mm deep extruded down from above the top: the shaft's upper half seats the bolt on its floor.
+        await s.Session.UndoAsync();
+        var cut=await s.CutAsync(8,10,5);
+        var (shaft,print)=s.SweptFace(cut,4.5);
+        var counterbored=await s.Kernel.ReadAssemblyHoleAsync(s.Session.Snapshot,plate,cut.Id,shaft,print,new(34.5,20,4),s.Assets);
+        Assert.True(counterbored.Counterbored);Assert.Equal(shaft,counterbored.WallFace);
+        Assert.True(Near(counterbored.Seat,new(30,20,5)),$"{counterbored.Seat}");Assert.True(Near(counterbored.Inward,new(0,0,-1)));
+    }
+
+    /// <summary>
+    /// 2026-12-09: the rim of a hole clicked in place of its wall: the bolt goes in from the end of that rim, wherever the click was. The
+    /// rims of an extruded hole are fitted curves, those of a drilled one circles; the mouth of a counterbore and the edge of its floor
+    /// round the shaft seat it on the floor, the bottom rim from below. An edge that is no rim of one hole is refused and changes nothing.
+    /// </summary>
+    [Fact]
+    public async Task TheClickedRimOfAHoleDecidesTheEndTheBoltGoesInFrom()
+    {
+        await using var s=new Scene();var (plate,body,wall,fingerprint)=await s.ExtrudedPlateAsync();
+        var cad=s.Session.Snapshot.Bodies[body];
+        var (top,_)=s.Rim(cad,4.5,10);var (bottom,_)=s.Rim(cad,4.5,0);
+        var fromTop=await s.Kernel.ReadAssemblyHoleAsync(s.Session.Snapshot,plate,body,top,fingerprint,new(25.5,20,0),s.Assets);
+        Assert.Equal(wall,fromTop.WallFace);Assert.True(Near(fromTop.Seat,new(30,20,10)),$"{fromTop.Seat}");Assert.True(Near(fromTop.Inward,new(0,0,-1)));
+        // The bottom rim, with a click given near the top: the rim decides.
+        var command=new InsertStandardPartCommand(Bolt,RigidTransform3d.Identity,hole:new(plate,body,bottom,fingerprint,new(34.5,20,9)));
+        await s.Session.ExecuteAsync(command);
+        var placed=Assert.Single(s.Of(command.Definition!.Value)).WorldTransform;
+        Assert.True(Near(placed.Translation,new(30,20,0)),$"The bolt stands at {placed.Translation}.");
+        Assert.True(Near(placed.Rotation.Rotate(new(0,0,1)),new(0,0,-1)));
+        Assert.Equal(2,s.Session.Snapshot.AssemblyConstraints.Count);
+        Assert.All(s.Session.Snapshot.AssemblyConstraints.Values,m=>Assert.Equal(AssemblyConstraintStatus.Satisfied,m.Evaluate(s.Session.Snapshot).Status));
+        // A straight edge of the plate is no rim.
+        int straight;
+        using(var shape=OcctGeometryBridge.ReadShape(cad.Geometry,s.Assets))using(var map=TopologySnapshot.Create(shape))
+            straight=map.Topology.First(t=>
+            {
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;
+                using var edge=map.CopySubshape(t.Selection);var box=edge.GetBoundingBox();
+                return edge.GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line&&box.Maximum.X-box.Minimum.X>50;
+            }).Selection.Index;
+        var kept=s.Session.Snapshot;
+        var refused=await Assert.ThrowsAnyAsync<Exception>(()=>s.Session.ExecuteAsync(new InsertStandardPartCommand(Bolt,RigidTransform3d.Identity,
+            hole:new(plate,body,straight,fingerprint,new(30,0,10)))));
+        Assert.Equal("Kernel.AssemblyHoleRimNotOfHole",Key(refused));Assert.Same(kept,s.Session.Snapshot);
+
+        // A drilled hole counterbored ⌀16 mm 5 mm deep: its rims are circles.
+        await using var d=new Scene();var (drilled,plain,_,_)=await d.PlateAsync();
+        await d.Session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(8,10,RigidTransform3d.Translate(30,20,5)),"Counterbore",d.PlatePart));
+        var cutter=d.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Counterbore");
+        await d.Session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut,[plain,cutter.Id]));
+        var bored=d.Session.Snapshot.Bodies.Values.Single(b=>b.PartId==d.PlatePart);
+        var (shaft,print)=d.RoundFace(bored,4.5);
+        var (mouth,round)=d.Rim(bored,8,10);var (floor,_)=d.Rim(bored,4.5,5);var (end,_)=d.Rim(bored,4.5,0);
+        Assert.True(round);
+        foreach(int rim in new[]{mouth,floor})
+        {
+            var seat=await d.Kernel.ReadAssemblyHoleAsync(d.Session.Snapshot,drilled,bored.Id,rim,print,Vector3d.Zero,d.Assets);
+            Assert.Equal(shaft,seat.WallFace);Assert.True(seat.Counterbored);Assert.True(Near(seat.Seat,new(30,20,5)),$"{seat.Seat}");
+        }
+        var below=await d.Kernel.ReadAssemblyHoleAsync(d.Session.Snapshot,drilled,bored.Id,end,print,new(30,20,10),d.Assets);
+        Assert.False(below.Counterbored);Assert.True(Near(below.Seat,new(30,20,0)),$"{below.Seat}");Assert.True(Near(below.Inward,new(0,0,1)));
+    }
+
+    /// <summary>
     /// The library window's flow: the wall of the hole is clicked in the main view; the position shown is the hole's, and Insert puts the
     /// bolt in it and mates it. A round face that is no hole says why and keeps the clicked point.
     /// </summary>
@@ -270,7 +406,10 @@ public sealed class StandardPartHoleTests
             var library=new StandardPartViewModel(document){Kind=StandardPartKind.HexBolt,Size="M8",Length=30};
             var picking=library.PickPositionCommand.ExecuteAsync(null);
             Assert.True(document.IsModelPickPending);Assert.Equal(Strings.StandardPickHoleHint,document.ToolStatus);
+            // A fastener's pick takes the rims of holes as well as their walls (2026-12-09).
+            Assert.True(document.ModelPickTakesEdges);
             document.ReceiveModelPick(new ModelPick(plate,body,wall,fingerprint,new(34.5,20,8),new(34.5,20,8)));
+            Assert.False(document.ModelPickTakesEdges);
             await picking;
             Assert.Equal(string.Format(Strings.StandardPickedHole,9.0),library.Status);
             Assert.Equal((30.0,20.0,10.0),(library.PositionX,library.PositionY,library.PositionZ));
@@ -283,6 +422,21 @@ public sealed class StandardPartHoleTests
             await library.InsertCommand.ExecuteAsync(null);
             Assert.Equal(string.Format(Strings.StandardInsertedShared,Bolt.DisplayName),library.Status);
             Assert.Equal(2,s.Session.Snapshot.AssemblyConstraints.Count);
+
+            // The hole's bottom rim clicked: the position is the hole's bottom end, whatever point of the rim was hit.
+            var bottom=s.Rim(s.Session.Snapshot.Bodies[body],4.5,0).Index;
+            picking=library.PickPositionCommand.ExecuteAsync(null);
+            document.ReceiveModelPick(new ModelPick(plate,body,bottom,fingerprint,new(25.5,20,0),new(25.5,20,0),Cadoryx.Db.History.TopologyKind.Edge));
+            await picking;
+            Assert.Equal(string.Format(Strings.StandardPickedHole,9.0),library.Status);
+            Assert.Equal((30.0,20.0,0.0),(library.PositionX,library.PositionY,library.PositionZ));
+            await library.InsertCommand.ExecuteAsync(null);
+            Assert.Equal(4,s.Session.Snapshot.AssemblyConstraints.Count);
+            // A gear does not go in a hole: its pick takes faces only.
+            library.Kind=StandardPartKind.SpurGear;
+            picking=library.PickPositionCommand.ExecuteAsync(null);
+            Assert.False(document.ModelPickTakesEdges);document.CancelModelPick();await picking;
+            library.Kind=StandardPartKind.HexBolt;
 
             // The outside of a round post: the reason is said and the clicked point is the position.
             var (postPath,post,side,print)=await s.PostAsync();

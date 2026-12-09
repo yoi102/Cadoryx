@@ -23,9 +23,10 @@ public interface IAssemblyHoleReader
     /// <summary>The underside and the round datum of radius <paramref name="radiusMm"/> of a fastener's body; refused when either is not exactly one.</summary>
     Task<FastenerSeat> ReadFastenerSeatAsync(GeometryAssetRef body,double radiusMm,IAssetStore assets,CancellationToken token=default);
     /// <summary>
-    /// The hole whose wall is face <paramref name="fullTopologyIndex"/> of the body. A hole open at both ends is entered from the end
-    /// nearer <paramref name="localClick"/> (the clicked point, in the body's coordinates). Refused with the reason when the face is not
-    /// the wall of a complete hole, or when that end is countersunk or does not open onto one flat face.
+    /// The hole whose wall is face <paramref name="fullTopologyIndex"/> of the body, or (2026-12-09) whose rim is that edge. A hole open at
+    /// both ends is entered from the end nearer <paramref name="localClick"/> (the clicked point, in the body's coordinates), or from the
+    /// end of the clicked rim. Refused with the reason when the face is not the wall of a complete hole, the edge not a rim of one, or
+    /// when that end is countersunk or does not open onto one flat face.
     /// </summary>
     Task<AssemblyHole> ReadAssemblyHoleAsync(DocumentSnapshot document,OccurrencePath path,BodyId bodyId,int fullTopologyIndex,string fingerprint,
         Vector3d localClick,IAssetStore assets,CancellationToken token=default);

@@ -43,14 +43,16 @@ public sealed partial class OcctViewport
         assemblyDatumSelection is null&&selectionKind is null;
     private static readonly global::OCCT.TopAbs_ShapeEnum[] FaceAndEdge=[global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE];
     /// <summary>What a click on a presentation picks now: the whole body, one kind of subshape, or an edge or a face.</summary>
+    // A face pick for an editor that takes edges too (2026-12-09, A5: a hole's wall or its rim).
+    private bool PicksFaceOrEdge=>MeasuresGeometry||assemblyDatumEdgesToo&&assemblyDatumSelection is not null;
     private void ApplySelectionKind(ViewerPresentation presentation)
     {
-        if(MeasuresGeometry)presentation.SetSelectionKinds(FaceAndEdge);
+        if(PicksFaceOrEdge)presentation.SetSelectionKinds(FaceAndEdge);
         else presentation.SetSelectionKind(EffectiveSelectionKind);
     }
     private void ApplySelectionKinds()
     {
-        viewer.SetPixelTolerance(MeasuresGeometry?6:EffectiveSelectionKind switch{global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>8,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>10,_=>2});
+        viewer.SetPixelTolerance(PicksFaceOrEdge?6:EffectiveSelectionKind switch{global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE=>8,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX=>10,_=>2});
         foreach(var entry in entries.Values)ApplySelectionKind(entry.Presentation);
     }
     public void SetReviewInteraction(bool section,bool measurement)
