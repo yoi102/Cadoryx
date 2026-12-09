@@ -696,7 +696,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(Session.FeatureCursor is {} rolledBack&&!(EditFeatureBeforeCursorCommand.CanEdit(Session.Snapshot,rolledBack,id)&&OpensInForm(Session.Snapshot.Features[id])))
         {ToolStatus=Strings.HistoryEditRequiresEnd;return;}
         var feature=Session.Snapshot.Features[id];IsViewportConstructing=false;InvalidatePreview();ModelingMode=CadModelingMode.None;EditingFeature=id;SelectedTargetPart=feature.PartId;ObjectName=feature.Name;
-        if(feature.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe){EditingFeature=null;RepetitionEditRequested?.Invoke(this,id);return;}
+        if(feature.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe){EditingFeature=null;RepetitionEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is HoleRecipe){EditingFeature=null;HoleEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SheetMetalRecipe){EditingFeature=null;SheetMetalEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe){EditingFeature=null;WeldmentEditRequested?.Invoke(this,id);return;}

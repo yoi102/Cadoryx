@@ -6021,4 +6021,68 @@
   <data name="DrawingInsertModelItems" xml:space="preserve"><value>插入模型项目</value></data>
   <data name="DrawingRemoveModelItems" xml:space="preserve"><value>移除模型项目</value></data>
   <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>请先选择一个视图，或勾选“所有视图”。</value></data>
+  <data name="FeaturePatternReplay" xml:space="preserve"><value>重复特征（仅重复其添加或切除，而非整个实体）</value></data>
+  <data name="FeaturePatternHint" xml:space="preserve"><value>勾选要重复的特征，选择副本的排列方式，然后可在列表中或在视图中单击来跳过副本。更改会自动预览；按 Enter 保留，按 Esc 取消。</value></data>
+  <data name="FeaturePatternSeeds" xml:space="preserve"><value>要重复的特征</value></data>
+  <data name="FeaturePatternLayout" xml:space="preserve"><value>排列方式</value></data>
+  <data name="FeaturePatternLinear" xml:space="preserve"><value>线性（一个或两个方向）</value></data>
+  <data name="FeaturePatternCircular" xml:space="preserve"><value>圆周</value></data>
+  <data name="FeaturePatternMirror" xml:space="preserve"><value>镜像</value></data>
+  <data name="FeaturePatternSketch" xml:space="preserve"><value>在草图的点上</value></data>
+  <data name="FeaturePatternTable" xml:space="preserve"><value>按 X 和 Y 表格</value></data>
+  <data name="FeaturePatternFill" xml:space="preserve"><value>填充面或区域</value></data>
+  <data name="FeaturePatternReference" xml:space="preserve"><value>种子特征的参考点</value></data>
+  <data name="FeaturePatternCentroid" xml:space="preserve"><value>种子特征的质心</value></data>
+  <data name="FeaturePatternVertex" xml:space="preserve"><value>拾取的点</value></data>
+  <data name="FeaturePatternPickVertex" xml:space="preserve"><value>拾取点</value></data>
+  <data name="FeaturePatternPickVertexHint" xml:space="preserve"><value>单击种子特征的一条边：直边较近的端点或圆边的圆心将成为参考点；按 Esc 取消。</value></data>
+  <data name="FeaturePatternSecondSymmetric" xml:space="preserve"><value>种子特征两侧</value></data>
+  <data name="FeaturePatternSecondSeedOnly" xml:space="preserve"><value>仅重复种子特征</value></data>
+  <data name="FeaturePatternPickSecondDirection" xml:space="preserve"><value>拾取第二方向</value></data>
+  <data name="FeaturePatternPickSecondHint" xml:space="preserve"><value>单击一条直边，或单击平面以使用其法向，作为第二方向；按 Esc 取消。</value></data>
+  <data name="FeaturePatternSketchLabel" xml:space="preserve"><value>草图</value></data>
+  <data name="FeaturePatternSketchSites" xml:space="preserve"><value>副本位置</value></data>
+  <data name="FeaturePatternSitesPoints" xml:space="preserve"><value>草图点</value></data>
+  <data name="FeaturePatternSitesCentres" xml:space="preserve"><value>圆和圆弧的圆心</value></data>
+  <data name="FeaturePatternSitesBoth" xml:space="preserve"><value>点和圆心</value></data>
+  <data name="FeaturePatternTableFrame" xml:space="preserve"><value>X 和 Y 的参照坐标系</value></data>
+  <data name="FeaturePatternFixedFrame" xml:space="preserve"><value>下方的原点和旋转</value></data>
+  <data name="FeaturePatternAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="FeaturePatternAddRow" xml:space="preserve"><value>添加行</value></data>
+  <data name="FeaturePatternPasteRows" xml:space="preserve"><value>粘贴行</value></data>
+  <data name="FeaturePatternRemoveRow" xml:space="preserve"><value>删除</value></data>
+  <data name="FeaturePatternPasteHint" xml:space="preserve"><value>粘贴以制表符分隔的 X、Y 和可选角度的行（如从电子表格中复制的内容）。</value></data>
+  <data name="FeaturePatternPasteNothing" xml:space="preserve"><value>剪贴板中没有可粘贴的数字行。</value></data>
+  <data name="FeaturePatternFillBoundary" xml:space="preserve"><value>要填充的区域</value></data>
+  <data name="FeaturePatternPickedFace" xml:space="preserve"><value>拾取的面</value></data>
+  <data name="FeaturePatternPickFace" xml:space="preserve"><value>拾取面</value></data>
+  <data name="FeaturePatternPickFaceHint" xml:space="preserve"><value>单击要填充的实体平面；按 Esc 取消。</value></data>
+  <data name="FeaturePatternFaceNotPlanar" xml:space="preserve"><value>请拾取实体的一个平面。</value></data>
+  <data name="FeaturePatternFaceDescription" xml:space="preserve"><value>经过 {0}, {1}, {2} mm 的面</value></data>
+  <data name="FeaturePatternGrid" xml:space="preserve"><value>网格</value></data>
+  <data name="FeaturePatternGridSquare" xml:space="preserve"><value>方形</value></data>
+  <data name="FeaturePatternGridStaggered" xml:space="preserve"><value>交错</value></data>
+  <data name="FeaturePatternGridCircular" xml:space="preserve"><value>圆周</value></data>
+  <data name="FeaturePatternSpacing" xml:space="preserve"><value>间距 (mm)</value></data>
+  <data name="FeaturePatternMargin" xml:space="preserve"><value>距边界的边距 (mm)</value></data>
+  <data name="FeaturePatternGridAngle" xml:space="preserve"><value>网格角度 (°)</value></data>
+  <data name="FeaturePatternShape" xml:space="preserve"><value>副本内容</value></data>
+  <data name="FeaturePatternShapeSeeds" xml:space="preserve"><value>所选特征</value></data>
+  <data name="FeaturePatternShapeCircle" xml:space="preserve"><value>圆形切除</value></data>
+  <data name="FeaturePatternShapeSquare" xml:space="preserve"><value>方形切除</value></data>
+  <data name="FeaturePatternShapePolygon" xml:space="preserve"><value>多边形切除</value></data>
+  <data name="FeaturePatternSize" xml:space="preserve"><value>尺寸 (mm)</value></data>
+  <data name="FeaturePatternSides" xml:space="preserve"><value>边数</value></data>
+  <data name="FeaturePatternCopies" xml:space="preserve"><value>副本（勾选以跳过）</value></data>
+  <data name="FeaturePatternFillCopiesHint" xml:space="preserve"><value>填充只保留适合区域的副本；在视图中单击副本可将其跳过。</value></data>
+  <data name="FeaturePatternPickSkip" xml:space="preserve"><value>在视图中跳过</value></data>
+  <data name="FeaturePatternPickSkipHint" xml:space="preserve"><value>在视图中单击副本将其跳过，或单击已跳过的副本将其恢复；按 Esc 结束。</value></data>
+  <data name="FeaturePatternChooseSeeds" xml:space="preserve"><value>请选择要重复的特征。</value></data>
+  <data name="FeaturePatternChooseSketch" xml:space="preserve"><value>请选择用于放置副本的草图。</value></data>
+  <data name="FeaturePatternChooseRegion" xml:space="preserve"><value>请拾取要填充的面，或选择一个草图区域。</value></data>
+  <data name="FeaturePatternTableEmpty" xml:space="preserve"><value>请在表格中至少添加一行。</value></data>
+  <data name="FeaturePatternNoCopyThere" xml:space="preserve"><value>那里没有副本；请单击阵列的副本。</value></data>
+  <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}：移动 {1}, {2}, {3} mm</value></data>
+  <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>镜像副本</value></data>
+  <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>特征阵列</value></data>
 </root>

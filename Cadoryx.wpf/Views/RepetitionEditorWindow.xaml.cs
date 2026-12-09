@@ -12,7 +12,13 @@ public partial class RepetitionEditorWindow:MetroWindow
     public RepetitionEditorViewModel Editor {get;}
     private bool closing,closeReady;
     public RepetitionEditorWindow(RepetitionEditorViewModel editor)
-    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;}
+    {Editor=editor;InitializeComponent();WindowFit.ToWorkArea(this);DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;editor.ReadClipboardText=ReadClipboard;}
+    /// <summary>The clipboard's text for the rows of a table-driven pattern; null when it has none or cannot be read now.</summary>
+    private static Task<string?> ReadClipboard()
+    {
+        try{return Task.FromResult<string?>(Clipboard.ContainsText()?Clipboard.GetText():null);}
+        catch(System.Runtime.InteropServices.ExternalException){return Task.FromResult<string?>(null);}
+    }
     private void OnClose(object? sender,EventArgs e){if(!closing)Close();}
     private async void OnClosing(object? sender,CancelEventArgs e)
     {

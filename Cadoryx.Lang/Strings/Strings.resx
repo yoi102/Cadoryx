@@ -6041,4 +6041,68 @@
   <data name="DrawingInsertModelItems" xml:space="preserve"><value>Insert model items</value></data>
   <data name="DrawingRemoveModelItems" xml:space="preserve"><value>Remove model items</value></data>
   <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>Select a view first, or tick All views.</value></data>
+  <data name="FeaturePatternReplay" xml:space="preserve"><value>Repeat features (their add or cut, not the whole body)</value></data>
+  <data name="FeaturePatternHint" xml:space="preserve"><value>Tick the features to repeat, choose how the copies are laid out, then leave out copies in the list or by clicking them in the view. Changes are previewed by themselves; Enter keeps them, Esc cancels.</value></data>
+  <data name="FeaturePatternSeeds" xml:space="preserve"><value>Features to repeat</value></data>
+  <data name="FeaturePatternLayout" xml:space="preserve"><value>Layout</value></data>
+  <data name="FeaturePatternLinear" xml:space="preserve"><value>Linear (one or two directions)</value></data>
+  <data name="FeaturePatternCircular" xml:space="preserve"><value>Circular</value></data>
+  <data name="FeaturePatternMirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="FeaturePatternSketch" xml:space="preserve"><value>At the points of a sketch</value></data>
+  <data name="FeaturePatternTable" xml:space="preserve"><value>From a table of X and Y</value></data>
+  <data name="FeaturePatternFill" xml:space="preserve"><value>Fill a face or region</value></data>
+  <data name="FeaturePatternReference" xml:space="preserve"><value>Reference point of the seeds</value></data>
+  <data name="FeaturePatternCentroid" xml:space="preserve"><value>Centroid of the seeds</value></data>
+  <data name="FeaturePatternVertex" xml:space="preserve"><value>Picked point</value></data>
+  <data name="FeaturePatternPickVertex" xml:space="preserve"><value>Pick point</value></data>
+  <data name="FeaturePatternPickVertexHint" xml:space="preserve"><value>Click an edge of a seed: the nearer end of a straight edge, or the centre of a round one, becomes the reference point; Esc cancels.</value></data>
+  <data name="FeaturePatternSecondSymmetric" xml:space="preserve"><value>Both sides of the seed</value></data>
+  <data name="FeaturePatternSecondSeedOnly" xml:space="preserve"><value>Repeat only the seed</value></data>
+  <data name="FeaturePatternPickSecondDirection" xml:space="preserve"><value>Pick second direction</value></data>
+  <data name="FeaturePatternPickSecondHint" xml:space="preserve"><value>Click a straight edge, or a planar face for its normal, to set the second direction; Esc cancels.</value></data>
+  <data name="FeaturePatternSketchLabel" xml:space="preserve"><value>Sketch</value></data>
+  <data name="FeaturePatternSketchSites" xml:space="preserve"><value>Copies at</value></data>
+  <data name="FeaturePatternSitesPoints" xml:space="preserve"><value>Sketch points</value></data>
+  <data name="FeaturePatternSitesCentres" xml:space="preserve"><value>Centres of circles and arcs</value></data>
+  <data name="FeaturePatternSitesBoth" xml:space="preserve"><value>Points and centres</value></data>
+  <data name="FeaturePatternTableFrame" xml:space="preserve"><value>X and Y are measured in</value></data>
+  <data name="FeaturePatternFixedFrame" xml:space="preserve"><value>The origin and rotation below</value></data>
+  <data name="FeaturePatternAngle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="FeaturePatternAddRow" xml:space="preserve"><value>Add row</value></data>
+  <data name="FeaturePatternPasteRows" xml:space="preserve"><value>Paste rows</value></data>
+  <data name="FeaturePatternRemoveRow" xml:space="preserve"><value>Remove</value></data>
+  <data name="FeaturePatternPasteHint" xml:space="preserve"><value>Paste rows of X, Y and an optional angle separated by tabs, as copied from a spreadsheet.</value></data>
+  <data name="FeaturePatternPasteNothing" xml:space="preserve"><value>The clipboard has no rows of numbers to paste.</value></data>
+  <data name="FeaturePatternFillBoundary" xml:space="preserve"><value>Region to fill</value></data>
+  <data name="FeaturePatternPickedFace" xml:space="preserve"><value>The picked face</value></data>
+  <data name="FeaturePatternPickFace" xml:space="preserve"><value>Pick face</value></data>
+  <data name="FeaturePatternPickFaceHint" xml:space="preserve"><value>Click a planar face of the body to fill; Esc cancels.</value></data>
+  <data name="FeaturePatternFaceNotPlanar" xml:space="preserve"><value>Pick a planar face of the body.</value></data>
+  <data name="FeaturePatternFaceDescription" xml:space="preserve"><value>Face through {0}, {1}, {2} mm</value></data>
+  <data name="FeaturePatternGrid" xml:space="preserve"><value>Grid</value></data>
+  <data name="FeaturePatternGridSquare" xml:space="preserve"><value>Square</value></data>
+  <data name="FeaturePatternGridStaggered" xml:space="preserve"><value>Staggered</value></data>
+  <data name="FeaturePatternGridCircular" xml:space="preserve"><value>Circular</value></data>
+  <data name="FeaturePatternSpacing" xml:space="preserve"><value>Spacing (mm)</value></data>
+  <data name="FeaturePatternMargin" xml:space="preserve"><value>Margin from the boundary (mm)</value></data>
+  <data name="FeaturePatternGridAngle" xml:space="preserve"><value>Grid angle (°)</value></data>
+  <data name="FeaturePatternShape" xml:space="preserve"><value>Copies of</value></data>
+  <data name="FeaturePatternShapeSeeds" xml:space="preserve"><value>The features chosen</value></data>
+  <data name="FeaturePatternShapeCircle" xml:space="preserve"><value>A circular cut</value></data>
+  <data name="FeaturePatternShapeSquare" xml:space="preserve"><value>A square cut</value></data>
+  <data name="FeaturePatternShapePolygon" xml:space="preserve"><value>A polygon cut</value></data>
+  <data name="FeaturePatternSize" xml:space="preserve"><value>Size (mm)</value></data>
+  <data name="FeaturePatternSides" xml:space="preserve"><value>Sides</value></data>
+  <data name="FeaturePatternCopies" xml:space="preserve"><value>Copies (tick to leave out)</value></data>
+  <data name="FeaturePatternFillCopiesHint" xml:space="preserve"><value>A fill keeps the copies that fit the region; click a copy in the view to leave it out.</value></data>
+  <data name="FeaturePatternPickSkip" xml:space="preserve"><value>Leave out in view</value></data>
+  <data name="FeaturePatternPickSkipHint" xml:space="preserve"><value>Click a copy in the view to leave it out, or a copy left out to bring it back; Esc ends.</value></data>
+  <data name="FeaturePatternChooseSeeds" xml:space="preserve"><value>Choose the features to repeat.</value></data>
+  <data name="FeaturePatternChooseSketch" xml:space="preserve"><value>Choose the sketch whose points take the copies.</value></data>
+  <data name="FeaturePatternChooseRegion" xml:space="preserve"><value>Pick the face to fill, or choose a sketch region.</value></data>
+  <data name="FeaturePatternTableEmpty" xml:space="preserve"><value>Add at least one row to the table.</value></data>
+  <data name="FeaturePatternNoCopyThere" xml:space="preserve"><value>No copy there; click a copy of the pattern.</value></data>
+  <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}: moved {1}, {2}, {3} mm</value></data>
+  <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>The mirrored copy</value></data>
+  <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>Feature pattern</value></data>
 </root>

@@ -628,6 +628,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         RepetitionRecipe repetition=>Strings.Repetition+" · "+(repetition.StylePolicy==RepetitionStylePolicy.WholeBody?Strings.RepetitionStyleWholeBody:Strings.RepetitionStyleVerified),
         HolePatternRecipe=>Strings.RepetitionReplayHole,
         ExtrusionPatternRecipe=>Strings.RepetitionReplayExtrusion,
+        FeaturePatternRecipe=>Strings.FeaturePatternTreeLabel,
         TransformRecipe=>Strings.Transform,
         ScaleRecipe=>(Strings.ResourceManager.GetString("ScaleBody",Strings.Culture)??"Scale body").TrimEnd('…'),
         SplitRecipe=>(Strings.ResourceManager.GetString("SplitBody",Strings.Culture)??"Split body").TrimEnd('…'),

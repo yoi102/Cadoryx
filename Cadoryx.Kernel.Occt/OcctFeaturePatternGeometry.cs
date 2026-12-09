@@ -18,7 +18,7 @@ namespace Cadoryx.Kernel.Occt;
 /// next, a plane, a face or a vertex), is made again at each copy, in the seed's own coordinates as the extrusion pattern does. The
 /// result must stay one valid solid and change. No topology history is composed; the result says so.
 /// </summary>
-public sealed partial class OcctGeometryKernel
+public sealed partial class OcctGeometryKernel:IFeaturePatternResolver
 {
     private sealed class PatternSeed(GeometryRecipe template,bool fuse,Shape? tool,GeometryAssetRef input,GeometryAssetRef result) : IDisposable
     {
@@ -46,14 +46,10 @@ public sealed partial class OcctGeometryKernel
             using(var map=TopologySnapshot.Create(source))
                 if(map.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)
                     throw CadMessage.Failure("Kernel.FeaturePatternNeedsOneSolid","A feature pattern is applied to a body of one solid.");
-            bool needsCentroid=recipe.ReferenceWorld is null&&recipe.Kind is FeaturePatternKind.Sketch or FeaturePatternKind.Table or FeaturePatternKind.Fill&&recipe.UsesSeeds;
-            var anchor=recipe.ReferenceWorld??(needsCentroid?Centroid(seeds,assets,token):recipe.ApproximateAnchor()??Vector3d.Zero);
             Shape? shapeTool=null;
             try
             {
-                IReadOnlyList<PatternInstance> instances;
-                if(recipe.Kind==FeaturePatternKind.Fill)(instances,shapeTool)=FillInstances(recipe,source,seeds,anchor,assets,token);
-                else instances=recipe.Instances(anchor);
+                var (_,instances)=LayOut(recipe,source,seeds,assets,token,out shapeTool);
                 var skipped=recipe.Skipped.ToHashSet();
                 var kept=instances.Where(i=>!skipped.Contains(i.Id)).ToList();
                 if(kept.Count==0)throw CadMessage.Failure("Kernel.FeaturePatternNoCopies","The pattern makes no copy: every position is the seed's own, lies outside the region or was left out.");
@@ -91,6 +87,41 @@ public sealed partial class OcctGeometryKernel
             foreach(var seed in seeds)seed.Dispose();
         }
     }
+
+    /// <summary>
+    /// The reference point of the seeds and every copy the layout makes (those left out by hand included), a fill's fitted to its region;
+    /// <paramref name="shapeTool"/> is a fill's standard shape, placed at the grid's origin, for the caller to dispose.
+    /// </summary>
+    private (Vector3d Anchor,IReadOnlyList<PatternInstance> Instances) LayOut(FeaturePatternRecipe recipe,Shape source,List<PatternSeed> seeds,
+        IAssetStore assets,CancellationToken token,out Shape? shapeTool)
+    {
+        shapeTool=null;
+        bool needsCentroid=recipe.ReferenceWorld is null&&recipe.Kind is FeaturePatternKind.Sketch or FeaturePatternKind.Table or FeaturePatternKind.Fill&&recipe.UsesSeeds;
+        var anchor=recipe.ReferenceWorld??(needsCentroid?Centroid(seeds,assets,token):recipe.ApproximateAnchor()??Vector3d.Zero);
+        if(recipe.Kind!=FeaturePatternKind.Fill)return (anchor,recipe.Instances(anchor));
+        var (instances,tool,origin)=FillInstances(recipe,source,seeds,anchor,assets,token);shapeTool=tool;
+        // A fill of standard shapes has no seed: its copies sit where the grid's origin is moved to.
+        return (recipe.UsesSeeds?anchor:origin,instances);
+    }
+
+    /// <summary>
+    /// The copies of a pattern for an editor (<see cref="IFeaturePatternResolver"/>): the reference point and every copy the layout makes,
+    /// a fill's fitted to its region, those left out by hand included.
+    /// </summary>
+    public Task<FeaturePatternLayout> ResolveFeaturePatternAsync(FeaturePatternRecipe recipe,IAssetStore assets,CancellationToken token=default)
+        =>Run(()=>
+        {
+            recipe.Validate();
+            var seeds=new List<PatternSeed>();Shape? shapeTool=null;
+            try
+            {
+                foreach(var (template,index) in recipe.Templates.Select((t,i)=>(t,i)))seeds.Add(PrepareSeed(template,recipe.SeedResults[index],assets,token));
+                using var source=OcctGeometryBridge.ReadShape(recipe.Source,assets);
+                var (anchor,instances)=LayOut(recipe,source,seeds,assets,token,out shapeTool);
+                return new FeaturePatternLayout(anchor,instances);
+            }
+            finally{shapeTool?.Dispose();foreach(var seed in seeds)seed.Dispose();}
+        },token);
 
     private static Shape Replace(Shape old,Shape next){if(!ReferenceEquals(old,next))old.Dispose();return next;}
 
@@ -240,7 +271,7 @@ public sealed partial class OcctGeometryKernel
     /// cut. A footprint is tested exactly: its distance to the walls standing on the boundary (equal to the distance seen in the plane),
     /// then one of its points against the region.
     /// </summary>
-    private (IReadOnlyList<PatternInstance> Instances,Shape? ShapeTool) FillInstances(FeaturePatternRecipe recipe,Shape source,IReadOnlyList<PatternSeed> seeds,
+    private (IReadOnlyList<PatternInstance> Instances,Shape? ShapeTool,Vector3d Origin) FillInstances(FeaturePatternRecipe recipe,Shape source,IReadOnlyList<PatternSeed> seeds,
         Vector3d anchor,IAssetStore assets,CancellationToken token)
     {
         var fill=recipe.Fill!;var normal=fill.Plane.Rotation.Rotate(Vector3d.UnitZ).Normalized();
@@ -288,7 +319,7 @@ public sealed partial class OcctGeometryKernel
                 if(list.Count>FeaturePatternRecipe.MaximumInstances)
                     throw CadMessage.Failure("Db.FeaturePatternTooManyCopies","The pattern would make more than 1024 copies, or its fill grid more than 20000 positions; make the spacing larger or the region smaller.");
             }
-            return (list,shapeTool);
+            return (list,shapeTool,origin);
         }
         catch{shapeTool?.Dispose();throw;}
     }
