@@ -256,6 +256,8 @@
                             <StackPanel Orientation="Horizontal">
                                 <rb:RibbonButton IsLarge="True" Icon="CircleOutline" Label="{l:Tr {x:Static r:LangKeys.RibbonHole}}" Command="{Binding EditHolesCommand}"
                                                  AutomationProperties.AutomationId="EditHoles" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Hole}}" />
+                                <rb:RibbonButton IsLarge="True" Icon="ScrewMachineFlatTop" Label="{l:Tr {x:Static r:LangKeys.RibbonThread}}" Command="{Binding ThreadFeatureCommand}"
+                                                 AutomationProperties.AutomationId="ThreadFeature" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ThreadFeatureTip}}" />
                                 <rb:RibbonButton IsLarge="True" Icon="DotsGrid" Label="{l:Tr {x:Static r:LangKeys.RibbonPattern}}" Command="{Binding EditRepetitionsCommand}"
                                                  AutomationProperties.AutomationId="EditRepetitions" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.Repetition}}" />
                             </StackPanel>

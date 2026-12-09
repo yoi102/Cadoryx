@@ -19,7 +19,7 @@ public sealed class KeyboardConventionTests
     public static TheoryData<string> EditorWindows=>new()
     {
         "AssemblyRepetitionEditorWindow","CamEditorWindow","ConfigurationEditorWindow","ContourLocalEditorWindow","DatumEditorWindow",
-        "ExtrusionEditorWindow","FaceFeatureEditorWindow","GuidedEditorWindow","HoleEditorWindow","LocalFeatureWindow",
+        "ExtrusionEditorWindow","FaceFeatureEditorWindow","GuidedEditorWindow","HoleEditorWindow","ThreadFeatureEditorWindow","LocalFeatureWindow",
         "MechanismEditorWindow","ParameterEditorWindow","RepetitionEditorWindow","SheetMetalEditorWindow",
         "SketchNativeProjectionWindow","SketchRegionSourceSelectionWindow","StandardPartWindow","SurfaceEditorWindow",
         "WeldmentEditorWindow","StaticStudyWindow","PdmVaultWindow",

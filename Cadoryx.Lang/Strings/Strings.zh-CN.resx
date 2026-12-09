@@ -3597,6 +3597,43 @@
   <data name="HoleThreadSymbolic" xml:space="preserve"><value>符号底孔</value></data>
   <data name="HoleThreadModeled" xml:space="preserve"><value>实体 60° 牙槽</value></data>
   <data name="HoleThreadModeledHint" xml:space="preserve"><value>生成平底根部的 60° 牙槽，保留所选常用底孔。轴向长度限 1–64 个螺距；不代表公差等级合规。</value></data>
+  <data name="HoleStandardLabel" xml:space="preserve"><value>标准</value></data>
+  <data name="HoleStandardIso" xml:space="preserve"><value>ISO 公制</value></data>
+  <data name="HoleStandardInch" xml:space="preserve"><value>统一英制（UNC、UNF、NPT）</value></data>
+  <data name="HoleKindLabel" xml:space="preserve"><value>类型</value></data>
+  <data name="HoleKindCustom" xml:space="preserve"><value>自定直径</value></data>
+  <data name="HoleKindClearance" xml:space="preserve"><value>螺栓过孔</value></data>
+  <data name="HoleKindTapped" xml:space="preserve"><value>螺纹孔</value></data>
+  <data name="HoleKindPipe" xml:space="preserve"><value>管螺纹</value></data>
+  <data name="HoleSize" xml:space="preserve"><value>规格</value></data>
+  <data name="HoleCatalogHint" xml:space="preserve"><value>常用车间取值，并非公差合规目录：ISO 273 过孔（精装配、中等装配、粗装配）及其英制对应值。</value></data>
+  <data name="HoleThreadCatalogHint" xml:space="preserve"><value>常用车间底孔钻径，并非公差合规目录。</value></data>
+  <data name="HolePipeHint" xml:space="preserve"><value>管螺纹仅以符号表示：G、Rp、Rc 的 55° 牙型及锥形牙型均不建模。Rc 和 NPT 钻出按 1:16 收窄的锥形底孔。</value></data>
+  <data name="HoleSeat" xml:space="preserve"><value>紧固件座</value></data>
+  <data name="HoleSeatNone" xml:space="preserve"><value>无（自行输入尺寸）</value></data>
+  <data name="HoleSeatHint" xml:space="preserve"><value>沉头孔或埋头孔取所选紧固件头部的尺寸（常用车间取值）。选“无”可自行输入。</value></data>
+  <data name="HoleSeatSize" xml:space="preserve"><value>紧固件规格</value></data>
+  <data name="HoleSlot" xml:space="preserve"><value>长圆孔</value></data>
+  <data name="HoleSlotLength" xml:space="preserve"><value>长圆孔总长（mm）</value></data>
+  <data name="HoleSlotAngle" xml:space="preserve"><value>长圆孔在入口平面内的角度（°）</value></data>
+  <data name="HoleSlotHint" xml:space="preserve"><value>宽度即孔径；长圆孔沿 U 方向，并按其角度旋转。</value></data>
+  <data name="RibbonThread" xml:space="preserve"><value>螺纹</value></data>
+  <data name="ThreadFeature" xml:space="preserve"><value>圆柱螺纹</value></data>
+  <data name="ThreadFeatureTip" xml:space="preserve"><value>在圆柱面（轴或孔）上加螺纹</value></data>
+  <data name="ThreadFeatureHint" xml:space="preserve"><value>在主视图中拾取轴或孔的圆柱面；螺纹从靠近点击处的一端开始。只列出与其直径相符的规格：轴上为大径，孔中为底孔钻径。</value></data>
+  <data name="ThreadFeatureChoose" xml:space="preserve"><value>新建或编辑螺纹</value></data>
+  <data name="ThreadFeatureNew" xml:space="preserve"><value>新螺纹</value></data>
+  <data name="ThreadFeaturePick" xml:space="preserve"><value>拾取圆柱面</value></data>
+  <data name="ThreadFeaturePickHint" xml:space="preserve"><value>在主视图中点选实体的圆柱面；在主视图中按 Esc 取消。</value></data>
+  <data name="ThreadFeatureNoFace" xml:space="preserve"><value>尚未拾取面。</value></data>
+  <data name="ThreadFeatureShaft" xml:space="preserve"><value>轴 ⌀{0} mm，长 {1} mm</value></data>
+  <data name="ThreadFeatureHole" xml:space="preserve"><value>孔 ⌀{0} mm，长 {1} mm</value></data>
+  <data name="ThreadFeatureNoSize" xml:space="preserve"><value>螺纹表中没有直螺纹适配 ⌀{0} mm：轴需要螺纹大径，孔需要其底孔钻径。</value></data>
+  <data name="ThreadFeatureLength" xml:space="preserve"><value>从端部起的螺纹长度（mm）</value></data>
+  <data name="ThreadFeatureModeledHint" xml:space="preserve"><value>“实体”沿精确螺旋线切出 60° 基本牙槽（公制与统一英制规格，1–64 个螺距）；“符号”不改变实体，只绘出螺纹。不代表任何公差等级。</value></data>
+  <data name="ThreadFeatureSymbolic" xml:space="preserve"><value>符号（仅绘制）</value></data>
+  <data name="ThreadFeatureModeled" xml:space="preserve"><value>实体 60° 牙槽</value></data>
+  <data name="StandardPickedHoleSize" xml:space="preserve"><value>零件放入孔（⌀{0:0.###} mm，适配 {1}）中并贴在孔周围的面上；其规格已设为 {1}。点“插入”即放在该处并与孔配合。</value></data>
   <data name="FiniteContactRelation" xml:space="preserve"><value>有限参数接触（G1/G2）</value></data>
   <data name="FiniteContactHint" xml:space="preserve"><value>选择两条曲线、明确内部参数、方向和连续阶数。精确复制曲线保持固定。</value></data>
   <data name="FiniteContactParameters" xml:space="preserve"><value>归一化参数 A / B（严格位于 0–1 内）</value></data>

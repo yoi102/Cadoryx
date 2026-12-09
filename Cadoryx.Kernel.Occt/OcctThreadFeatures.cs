@@ -59,32 +59,50 @@ public sealed partial class OcctGeometryKernel : IThreadFaceReader
                 NativeMetricThreadTool.Build(size.MajorMm,recipe.DiameterMm,size.PitchMm,hand,length,out _,token);
         }
         catch(InvalidOperationException error){throw (error.Data[CadMessage.DataKey] as CadMessage)?.Failure()??new CadValidationException(error.Message);}
+        // No more can be taken than the whole groove beside a complete face of the thread's diameter (for a shaft, of its major diameter).
+        double bound=recipe.External?NativeExternalThreadTool.RemovedVolume(size.MajorMm,size.PitchMm,length):
+            NativeMetricThreadTool.RemovedVolume(size.MajorMm,recipe.DiameterMm,size.PitchMm,length);
+        double removed=0,expected=0;bool invalid=false;
         using(nativeTool)
-        using(var transform=OcctGeometryBridge.ToNative(recipe.Frame))
-        using(var located=nativeTool.Transformed(transform))
-        using(var overlap=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Common,[source],[located],new(){NonDestructive=true,RunParallel=false}))
-        using(var cut=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[source],[located],new(){NonDestructive=true,RunParallel=false}))
+        // Measured in the thread's own frame, as the modeled thread holes are (far world coordinates cancel badly).
+        using(var measurementFrame=OcctGeometryBridge.ToNative(recipe.Frame.Inverse()))
+        using(var localSource=source.Transformed(measurementFrame))
         {
-            token.ThrowIfCancellationRequested();
-            var result=cut.RequireShape();
-            // Measured in the thread's own frame, as the modeled thread holes are (far world coordinates cancel badly).
-            using var measurementFrame=OcctGeometryBridge.ToNative(recipe.Frame.Inverse());
-            using var localOverlap=overlap.RequireShape().Transformed(measurementFrame);
-            using var localSource=source.Transformed(measurementFrame);using var localResult=result.Transformed(measurementFrame);
-            double expected=Math.Abs(localOverlap.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
             double before=Math.Abs(localSource.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
-            double after=Math.Abs(localResult.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
-            double removed=before-after,comparisonTolerance=Math.Max(1e-3,expected*1e-5);
-            if(expected<=1e-9||removed<=1e-9||Math.Abs(removed-expected)>comparisonTolerance)
-                throw CadMessage.Failure("Kernel.ThreadRemovalVolumeDiffers",$"Modeled thread removal {removed:R} mm³ differs from the independent exact cutter intersection {expected:R} mm³.",removed,expected);
-            if(result.GetTopologySummary().UniqueCounts.SolidCount!=1||!result.GetValidationReport(geometryChecks:true,exact:true).IsValid||
-                !result.GetSelfInterferenceReport().IsClear)
-                throw CadMessage.Failure("Kernel.ThreadTargetVerificationFailed","The modeled thread target failed solid or self-interference verification.");
-            using var stored=OcctGeometryBridge.StoreShape(result,assets);
-            return new(stored.Geometry with{VolumeMm3=after},GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED",
-                "A modeled thread is cut as one exact solid. No original-to-final topology map is composed; select final topology explicitly.")]);
+            foreach(double degrees in ThreadStartAngles)
+            {
+                token.ThrowIfCancellationRequested();
+                var start=recipe.Frame*new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(Vector3d.UnitZ,degrees*Math.PI/180));
+                using var transform=OcctGeometryBridge.ToNative(start);using var located=nativeTool.Transformed(transform);
+                using var overlap=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Common,[source],[located],new(){NonDestructive=true,RunParallel=false});
+                if(!overlap.Diagnostics.Succeeded||overlap.Shape is null)continue;
+                using(var localOverlap=overlap.Shape.Transformed(measurementFrame))expected=Math.Abs(localOverlap.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
+                if(expected<=1e-9||expected>bound+Math.Max(1e-3,bound*1e-5)){removed=0;continue;}
+                using var cut=NativeFeatureModeling.Boolean(FeatureBooleanOperation.Cut,[source],[located],new(){NonDestructive=true,RunParallel=false});
+                if(!cut.Diagnostics.Succeeded||cut.Shape is not {} result)continue;
+                double after;
+                using(var localResult=result.Transformed(measurementFrame))after=Math.Abs(localResult.InspectAdaptiveVolumeProperties(1e-11).Properties.Mass);
+                removed=before-after;
+                if(removed<=1e-9||Math.Abs(removed-expected)>Math.Max(1e-3,expected*1e-5)){invalid=false;continue;}
+                if(result.GetTopologySummary().UniqueCounts.SolidCount!=1||!result.GetValidationReport(geometryChecks:true,exact:true).IsValid||
+                    !result.GetSelfInterferenceReport().IsClear){invalid=true;continue;}
+                using var stored=OcctGeometryBridge.StoreShape(result,assets);
+                return new(stored.Geometry with{VolumeMm3=after},GeometryAssetLease.Acquire(stored.Geometry,assets),[new("HISTORY.UNSUPPORTED",
+                    "A modeled thread is cut as one exact solid. No original-to-final topology map is composed; select final topology explicitly.")]);
+            }
         }
+        if(invalid)throw CadMessage.Failure("Kernel.ThreadTargetVerificationFailed","The modeled thread target failed solid or self-interference verification.");
+        throw CadMessage.Failure("Kernel.ThreadRemovalVolumeDiffers",$"Modeled thread removal {removed:R} mm³ differs from the independent exact cutter intersection {expected:R} mm³.",removed,expected);
     }
+
+    /// <summary>
+    /// The angles, in degrees about the thread's axis, the cutter is tried at in turn; the angle a thread starts at is not part of its design.
+    /// OCCT's Boolean has misjudged the cutter at some angles (2026-12-09: an M10x1.25 thread through the whole of a plain 8.75 mm hole
+    /// 10 mm deep found no overlap at 0 and 0.1 rad and took in the whole cutter at 1 rad, and was right at 2 and -1 rad), so the first
+    /// angle whose cut removes what the independent intersection holds, within the whole groove, and leaves one valid solid is kept. The
+    /// same angles in the same order give the same solid on every replay.
+    /// </summary>
+    private static readonly double[] ThreadStartAngles=[0,120,240,60,180,300];
 
     private void ConfirmModeledThreadFeature(ThreadFeatureRecipe recipe,GeometryAssetRef result,IAssetStore assets,CancellationToken token)
     {

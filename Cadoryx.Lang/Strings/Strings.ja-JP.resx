@@ -3597,6 +3597,43 @@
   <data name="HoleThreadSymbolic" xml:space="preserve"><value>記号下穴</value></data>
   <data name="HoleThreadModeled" xml:space="preserve"><value>実体 60° ねじ溝</value></data>
   <data name="HoleThreadModeledHint" xml:space="preserve"><value>平らな谷底の 60° ねじ溝を作成し、指定の下穴を使用します。軸長は 1～64 ピッチです。公差等級への適合は保証しません。</value></data>
+  <data name="HoleStandardLabel" xml:space="preserve"><value>規格</value></data>
+  <data name="HoleStandardIso" xml:space="preserve"><value>ISO メートル</value></data>
+  <data name="HoleStandardInch" xml:space="preserve"><value>ユニファイインチ（UNC、UNF、NPT）</value></data>
+  <data name="HoleKindLabel" xml:space="preserve"><value>種類</value></data>
+  <data name="HoleKindCustom" xml:space="preserve"><value>任意の直径</value></data>
+  <data name="HoleKindClearance" xml:space="preserve"><value>ボルト通し穴</value></data>
+  <data name="HoleKindTapped" xml:space="preserve"><value>ねじ穴</value></data>
+  <data name="HoleKindPipe" xml:space="preserve"><value>管用ねじ</value></data>
+  <data name="HoleSize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="HoleCatalogHint" xml:space="preserve"><value>一般的な工場での選択値で、公差適合カタログではありません：ISO 273 の通し穴（精級・中級・粗級）とそのインチ相当値。</value></data>
+  <data name="HoleThreadCatalogHint" xml:space="preserve"><value>一般的な工場での下穴径で、公差適合カタログではありません。</value></data>
+  <data name="HolePipeHint" xml:space="preserve"><value>管用ねじは記号表示のみです：G、Rp、Rc の 55° ねじ山とテーパーねじ山はモデル化しません。Rc と NPT は 1:16 で細くなる下穴をあけます。</value></data>
+  <data name="HoleSeat" xml:space="preserve"><value>締結部品の座</value></data>
+  <data name="HoleSeatNone" xml:space="preserve"><value>なし（寸法を入力）</value></data>
+  <data name="HoleSeatHint" xml:space="preserve"><value>座ぐりまたは皿穴は選んだ締結部品の頭部の寸法になります（一般的な工場での値）。入力するには「なし」を選びます。</value></data>
+  <data name="HoleSeatSize" xml:space="preserve"><value>締結部品のサイズ</value></data>
+  <data name="HoleSlot" xml:space="preserve"><value>長穴</value></data>
+  <data name="HoleSlotLength" xml:space="preserve"><value>長穴の全長（mm）</value></data>
+  <data name="HoleSlotAngle" xml:space="preserve"><value>入口平面内の長穴の角度（°）</value></data>
+  <data name="HoleSlotHint" xml:space="preserve"><value>幅は穴の直径です。長穴は U 方向に沿い、その角度だけ回転します。</value></data>
+  <data name="RibbonThread" xml:space="preserve"><value>ねじ</value></data>
+  <data name="ThreadFeature" xml:space="preserve"><value>円筒のねじ</value></data>
+  <data name="ThreadFeatureTip" xml:space="preserve"><value>円筒面（軸または穴）にねじを付けます</value></data>
+  <data name="ThreadFeatureHint" xml:space="preserve"><value>メインビューで軸または穴の円筒面を選びます。ねじはクリックした位置に近い端から始まります。直径に合うサイズだけが表示されます：軸では外径、穴では下穴径です。</value></data>
+  <data name="ThreadFeatureChoose" xml:space="preserve"><value>ねじの作成または編集</value></data>
+  <data name="ThreadFeatureNew" xml:space="preserve"><value>新しいねじ</value></data>
+  <data name="ThreadFeaturePick" xml:space="preserve"><value>円筒面を選ぶ</value></data>
+  <data name="ThreadFeaturePickHint" xml:space="preserve"><value>メインビューで実体の円筒面をクリックします。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="ThreadFeatureNoFace" xml:space="preserve"><value>まだ面を選んでいません。</value></data>
+  <data name="ThreadFeatureShaft" xml:space="preserve"><value>軸 ⌀{0} mm、長さ {1} mm</value></data>
+  <data name="ThreadFeatureHole" xml:space="preserve"><value>穴 ⌀{0} mm、長さ {1} mm</value></data>
+  <data name="ThreadFeatureNoSize" xml:space="preserve"><value>⌀{0} mm に合う平行ねじが表にありません：軸にはねじの外径、穴には下穴径が必要です。</value></data>
+  <data name="ThreadFeatureLength" xml:space="preserve"><value>端からのねじ長さ（mm）</value></data>
+  <data name="ThreadFeatureModeledHint" xml:space="preserve"><value>「実体」は正確なつる巻線に沿って 60° の基本ねじ溝を切ります（メートルとユニファイのサイズ、1～64 ピッチ）。「記号」は実体を変えずにねじを描きます。公差等級は意味しません。</value></data>
+  <data name="ThreadFeatureSymbolic" xml:space="preserve"><value>記号（描画のみ）</value></data>
+  <data name="ThreadFeatureModeled" xml:space="preserve"><value>実体 60° ねじ溝</value></data>
+  <data name="StandardPickedHoleSize" xml:space="preserve"><value>部品は穴（⌀{0:0.###} mm、{1} 用）に入り、穴の周りの面に当たります。サイズは {1} に設定されます。「挿入」でそこに置き、穴に合致させます。</value></data>
   <data name="FiniteContactRelation" xml:space="preserve"><value>有限パラメーター接触（G1/G2）</value></data>
   <data name="FiniteContactHint" xml:space="preserve"><value>2 曲線、内部パラメーター、方向と連続次数を指定します。正確な複製曲線は固定されます。</value></data>
   <data name="FiniteContactParameters" xml:space="preserve"><value>正規化パラメータ A / B（0–1 の内部）</value></data>

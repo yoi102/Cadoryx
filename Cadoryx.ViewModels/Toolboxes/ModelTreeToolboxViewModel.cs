@@ -627,6 +627,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         ImportedRecipe=>Strings.Import,
         RepetitionRecipe repetition=>Strings.Repetition+" · "+(repetition.StylePolicy==RepetitionStylePolicy.WholeBody?Strings.RepetitionStyleWholeBody:Strings.RepetitionStyleVerified),
         HolePatternRecipe=>Strings.RepetitionReplayHole,
+        // 2026-12-09: a hole shows its thread or clearance size and whether it is a slot; a thread its size and how it is shown.
+        HoleRecipe hole=>Strings.RibbonHole+(hole.Thread is {} spec?" · "+spec.Designation:hole.Standard is {} clearance?" · "+clearance.Designation:"")+(hole.IsSlot?" · "+Strings.HoleSlot:""),
+        ThreadFeatureRecipe thread=>Strings.RibbonThread+" · "+thread.Thread.Designation+" · "+
+            (thread.Thread.Representation==ThreadHoleRepresentation.Modeled?Strings.ThreadFeatureModeled:Strings.ThreadFeatureSymbolic),
         ExtrusionPatternRecipe=>Strings.RepetitionReplayExtrusion,
         TransformRecipe=>Strings.Transform,
         ScaleRecipe=>(Strings.ResourceManager.GetString("ScaleBody",Strings.Culture)??"Scale body").TrimEnd('…'),

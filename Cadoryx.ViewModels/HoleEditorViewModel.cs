@@ -39,8 +39,6 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     public IReadOnlyList<HoleSourceChoice> Sources {get;}
     public IReadOnlyList<HoleFeatureChoice> Features {get;}
     public IReadOnlyList<HoleDatumChoice> Datums {get;private set;}=[new(null,Strings.HoleManualFrame)];
-    public IReadOnlyList<int> Nominals=>MetricClearanceHoles.Nominals;
-    public IReadOnlyList<int> ThreadNominals=>MetricThreadHoles.Sizes.Select(s=>s.NominalMm).ToArray();
     public IReadOnlyList<HoleThreadHandChoice> ThreadHands {get;}=[new(ThreadHand.Right,Strings.HoleThreadRight),new(ThreadHand.Left,Strings.HoleThreadLeft)];
     public IReadOnlyList<HoleThreadRepresentationChoice> ThreadRepresentations {get;}=[new(ThreadHoleRepresentation.Symbolic,Strings.HoleThreadSymbolic),new(ThreadHoleRepresentation.Modeled,Strings.HoleThreadModeled)];
     public IReadOnlyList<HoleHeadChoice> Heads {get;}=[new(HoleHead.Plain,Strings.HolePlain),new(HoleHead.Counterbore,Strings.HoleCounterbore),new(HoleHead.Countersink,Strings.HoleCountersink)];
@@ -50,10 +48,6 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private HoleDatumChoice? selectedDatum;
     [ObservableProperty] private HoleHead head;
     [ObservableProperty] private ClearanceFit fit=ClearanceFit.Normal;
-    [ObservableProperty] private int nominal=3;
-    [ObservableProperty] private bool useStandard;
-    [ObservableProperty] private bool useThread;
-    [ObservableProperty] private int threadNominal=3;
     [ObservableProperty] private ThreadHand threadHand;
     [ObservableProperty] private ThreadHoleRepresentation threadRepresentation;
     [ObservableProperty] private double threadDepth=5;
@@ -74,8 +68,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     public bool CanSetHead=>!UseThread;
     public bool CanSetThreadDepth=>UseThread&&!Through;
     public string ThreadRepresentationHint=>ThreadRepresentation==ThreadHoleRepresentation.Modeled?Strings.HoleThreadModeledHint:Strings.HoleThreadHint;
-    public string ThreadDescription=>ThreadNominals.Contains(ThreadNominal)?
-        "M"+ThreadNominal+" · P "+MetricThreadHoles.Size(ThreadNominal).PitchMm.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+" mm":"";
+    public string ThreadDescription=>StandardThreadDescription??"";
     public bool IsBlind=>!Through;
     public bool HasHead=>Head!=HoleHead.Plain;
     public bool IsCounterbore=>Head==HoleHead.Counterbore;
@@ -109,8 +102,8 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             {
                 var f=baseline.Snapshot.Features[id];var r=(HoleRecipe)f.Recipe;SelectedSource=null;ObjectName=f.Name;Head=r.Head;Through=r.Through;Diameter=r.Diameter;Depth=r.Through?6:r.Depth;
                 HeadDiameter=r.HeadDiameter==0?r.Diameter*2:r.HeadDiameter;HeadDepth=r.HeadDepth==0?2:r.HeadDepth;HeadAngle=r.HeadAngle==0?90:r.HeadAngle*180/Math.PI;
-                U=r.Position.X;V=r.Position.Y;UseStandard=r.Standard is not null;Nominal=r.Standard?.NominalMm??3;Fit=r.Standard?.Fit??ClearanceFit.Normal;RefreshDatums(r.Datum);SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
-                UseThread=r.Thread is not null;ThreadNominal=r.Thread?.NominalMm??3;ThreadHand=r.Thread?.Hand??ThreadHand.Right;
+                U=r.Position.X;V=r.Position.Y;RefreshDatums(r.Datum);SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
+                LoadStandards(r);ThreadHand=r.Thread?.Hand??ThreadHand.Right;
                 ThreadRepresentation=r.Thread?.Representation??ThreadHoleRepresentation.Symbolic;
                 ThreadDepth=r.Thread is {Through:false} thread?thread.DepthMm:5;
                 SetFrame(r.Frame);
@@ -155,21 +148,18 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(UseStandard) or nameof(Nominal) or nameof(Fit))
-            if(!loading&&UseStandard&&Nominals.Contains(Nominal)&&Enum.IsDefined(Fit))Diameter=MetricClearanceHoles.Diameter(new(Nominal,Fit));
-        if(e.PropertyName is nameof(UseThread) or nameof(ThreadNominal))
-            if(!loading&&UseThread&&ThreadNominals.Contains(ThreadNominal))Diameter=MetricThreadHoles.Size(ThreadNominal).PilotDiameterMm;
+        ApplyStandards(e.PropertyName);
         if(e.PropertyName is nameof(SelectedSource) or nameof(SelectedDatum) or nameof(Head) or nameof(Through) or nameof(ObjectName) or nameof(UseStandard) or nameof(Nominal) or nameof(Fit)
             or nameof(Diameter) or nameof(Depth) or nameof(HeadDiameter) or nameof(HeadDepth) or nameof(HeadAngle) or nameof(U) or nameof(V)
             or nameof(OriginX) or nameof(OriginY) or nameof(OriginZ) or nameof(RotationX) or nameof(RotationY) or nameof(RotationZ)
-            or nameof(UseThread) or nameof(ThreadNominal) or nameof(ThreadHand) or nameof(ThreadDepth) or nameof(ThreadRepresentation))
+            or nameof(UseThread) or nameof(ThreadNominal) or nameof(ThreadHand) or nameof(ThreadDepth) or nameof(ThreadRepresentation)||StandardProperties.Contains(e.PropertyName))
         {if(!loading)Invalidate();Notify();}
         else if(e.PropertyName is nameof(IsWorking) or nameof(IsStale))Notify();
     }
     private void Notify()
     {
-        foreach(string name in new[]{nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseSource),nameof(CanSetFrame),nameof(CanSetDiameter),nameof(IsBlind),nameof(HasHead),nameof(IsCounterbore),nameof(IsCountersink),nameof(SourceDescription),
-            nameof(CanUseStandard),nameof(CanUseThread),nameof(CanSetHead),nameof(CanSetThreadDepth),nameof(ThreadDescription),nameof(ThreadRepresentationHint)})OnPropertyChanged(name);
+        foreach(string name in (string[])[nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseSource),nameof(CanSetFrame),nameof(CanSetDiameter),nameof(IsBlind),nameof(HasHead),nameof(IsCounterbore),nameof(IsCountersink),nameof(SourceDescription),
+            nameof(CanUseStandard),nameof(CanUseThread),nameof(CanSetHead),nameof(CanSetThreadDepth),nameof(ThreadDescription),nameof(ThreadRepresentationHint),..StandardStates])OnPropertyChanged(name);
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickPositionCommand.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
@@ -184,8 +174,8 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         if(datum is not null&&datum.PartId!=part)throw new CadValidationException(Strings.HoleSamePart);
         var frame=datum?.Frame??ManualFrame();
         var recipe=new HoleRecipe(geometry,frame,new(U,V),Diameter,Through,Through?0:Depth,Head,HasHead?HeadDiameter:0,
-            IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,UseStandard?new(Nominal,Fit):null,datum?.Id,datum?.Revision,
-            UseThread?MetricThreadHoles.Create(ThreadNominal,ThreadHand,Through,Through?0:ThreadDepth,ThreadRepresentation):null);recipe.Validate();
+            IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,null,datum?.Id,datum?.Revision);
+        recipe=WithStandards(recipe);recipe.Validate();
         return edit is null?new AddHoleCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
     }
     /// <summary>

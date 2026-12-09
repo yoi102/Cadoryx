@@ -141,6 +141,7 @@ public static class RibbonCommands
         ["EditRepetitionsCommand"]=m=>m.EditRepetitionsCommand,["EditDatumsCommand"]=m=>m.EditDatumsCommand,
         ["EditAssemblyRepetitionsCommand"]=m=>m.EditAssemblyRepetitionsCommand,["EditParametersCommand"]=m=>m.EditParametersCommand,
         ["BodyEditCommand"]=m=>m.BodyEditCommand,
+        ["ThreadFeatureCommand"]=m=>m.ThreadFeatureCommand,
     };
     /// <summary>The name of <paramref name="command"/> when it is one of the repeatable commands of <paramref name="main"/>; null otherwise.</summary>
     public static string? RepeatableName(MainWindowViewModel main,ICommand command)=>

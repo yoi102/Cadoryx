@@ -36,9 +36,27 @@ internal static class NativeExternalThreadTool
         double radius=(root+outer)/2,span=length+2*pitch;
         using var support=SurfaceModeling.CreateAnalyticFace(AnalyticSurfaceKind.Cylinder,SketchPlane.XY,
             new(0,Math.Tau,-pitch,length+pitch),radius:radius,tolerance:1e-7);
-        var uv=SketchCurve2d.Segment(new(0,-pitch),new(hand*Math.Tau*span/pitch,length+pitch));
-        using var edge=SurfaceModeling.LiftCurve(support,uv,build3d:true,tolerance:1e-7);
-        using var spine=SurfaceModeling.CreateWire(support,[edge],1e-7);
+        // One spine edge per turn (a last part shorter than a quarter turn joins the turn before), so every swept face is one turn long:
+        // the self-interference analysis of one face of many turns, whose neighbouring turns are only 0.1 P apart outside the shaft,
+        // ran for many minutes at eight turns (2026-12-09), while faces of a turn each are analysed in seconds.
+        var cuts=new List<double>{0};
+        for(int k=1;k*pitch<span-.25*pitch;k++)cuts.Add(k*pitch);
+        cuts.Add(span);
+        var edges=new List<Shape>(cuts.Count-1);
+        using var spine=LiftTurns();
+        Shape LiftTurns()
+        {
+            try
+            {
+                for(int k=1;k<cuts.Count;k++)
+                {
+                    var uv=SketchCurve2d.Segment(new(hand*Math.Tau*cuts[k-1]/pitch,cuts[k-1]-pitch),new(hand*Math.Tau*cuts[k]/pitch,cuts[k]-pitch));
+                    edges.Add(SurfaceModeling.LiftCurve(support,uv,build3d:true,tolerance:1e-7));
+                }
+                return SurfaceModeling.CreateWire(support,edges,1e-7);
+            }
+            finally{foreach(var edge in edges)edge.Dispose();}
+        }
         using var sectionMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
         foreach(var point in new ModelPoint[]
         {

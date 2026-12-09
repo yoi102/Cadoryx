@@ -20,8 +20,10 @@ public partial class HoleEditorWindow:MetroWindow
         try{await Editor.DisposeAsync();}finally{closeReady=true;_=Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(Close));}
     }
 }
-public sealed class HoleEditorHost:IHoleEditorHost
+public sealed class HoleEditorHost:IHoleEditorHost,IThreadFeatureEditorHost
 {
     public Task ShowAsync(HoleEditorViewModel editor)
     =>EditorWindows.ShowAsync(new HoleEditorWindow(editor));
+    /// <summary>The thread on a cylinder (2026-12-09) opens beside the 3D view as the hole editor does.</summary>
+    public Task ShowAsync(ThreadFeatureEditorViewModel editor)=>EditorWindows.ShowAsync(new ThreadFeatureEditorWindow(editor));
 }

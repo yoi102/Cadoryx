@@ -15,7 +15,8 @@ public sealed record ThreadFeatureRecipe(GeometryAssetRef Source,RigidTransform3
     /// <summary>How far the picked diameter may be from the catalog's.</summary>
     public const double DiameterTolerance=1e-6;
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
-    [JsonIgnore] public ThreadSize Size=>Thread.Entry??throw CadMessage.Failure("Db.ThreadFeatureNeedsCatalogSize","A thread feature needs a size from the thread tables.");
+    /// <summary>The thread's row of the tables; a common metric coarse size (M3-M16 but M14) is written in the older table's form.</summary>
+    [JsonIgnore] public ThreadSize Size=>Thread is null?throw CadMessage.Failure("Db.ThreadFeatureNeedsCatalogSize","A thread feature needs a size from the thread tables."):MetricThreadHoles.Row(Thread);
     /// <summary>The diameter of the face the thread needs: the major diameter on a shaft, the tap drill in a hole.</summary>
     public static double FaceDiameter(ThreadSize size,bool external)=>external?size.MajorMm:size.PilotMm??double.NaN;
     public override void Validate()

@@ -53,6 +53,7 @@ public sealed partial class EditorBindingTests
         {"DatumAxisEditorPanel",typeof(DatumEditorViewModel)},
         {"DatumPointEditorPanel",typeof(DatumEditorViewModel)},
         {"HoleEditorWindow",typeof(HoleEditorViewModel)},
+        {"ThreadFeatureEditorWindow",typeof(ThreadFeatureEditorViewModel)},
         {"ContourLocalEditorWindow",typeof(ContourLocalEditorViewModel)},
         {"LocalFeatureWindow",typeof(LocalFeatureViewModel)},
         {"ParameterEditorWindow",typeof(ParameterEditorViewModel)},

@@ -3617,6 +3617,43 @@
   <data name="HoleThreadSymbolic" xml:space="preserve"><value>Symbolic pilot hole</value></data>
   <data name="HoleThreadModeled" xml:space="preserve"><value>Modeled 60 degree tooth groove</value></data>
   <data name="HoleThreadModeledHint" xml:space="preserve"><value>Cuts a 60 degree groove with a flat root and the selected workshop pilot. Axial length is limited to 1–64 pitches. No tolerance-class compliance is implied.</value></data>
+  <data name="HoleStandardLabel" xml:space="preserve"><value>Standard</value></data>
+  <data name="HoleStandardIso" xml:space="preserve"><value>ISO metric</value></data>
+  <data name="HoleStandardInch" xml:space="preserve"><value>Unified inch (UNC, UNF, NPT)</value></data>
+  <data name="HoleKindLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="HoleKindCustom" xml:space="preserve"><value>Diameter of my own</value></data>
+  <data name="HoleKindClearance" xml:space="preserve"><value>Clearance hole</value></data>
+  <data name="HoleKindTapped" xml:space="preserve"><value>Tapped hole</value></data>
+  <data name="HoleKindPipe" xml:space="preserve"><value>Pipe thread</value></data>
+  <data name="HoleSize" xml:space="preserve"><value>Size</value></data>
+  <data name="HoleCatalogHint" xml:space="preserve"><value>Common workshop choices, not a tolerance-compliance catalog: ISO 273 clearances (close, normal, loose) and their inch counterparts.</value></data>
+  <data name="HoleThreadCatalogHint" xml:space="preserve"><value>Common workshop tap drills, not a tolerance-compliance catalog.</value></data>
+  <data name="HolePipeHint" xml:space="preserve"><value>Pipe threads are drawn symbolically only: the 55° form of G, Rp and Rc and the tapered forms are not modeled. Rc and NPT drill a pilot that narrows 1:16.</value></data>
+  <data name="HoleSeat" xml:space="preserve"><value>Fastener seat</value></data>
+  <data name="HoleSeatNone" xml:space="preserve"><value>None (type the sizes)</value></data>
+  <data name="HoleSeatHint" xml:space="preserve"><value>The counterbore or countersink takes the head sizes of the chosen fastener (common workshop values). Choose None to type them.</value></data>
+  <data name="HoleSeatSize" xml:space="preserve"><value>Fastener size</value></data>
+  <data name="HoleSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="HoleSlotLength" xml:space="preserve"><value>Slot length, end to end (mm)</value></data>
+  <data name="HoleSlotAngle" xml:space="preserve"><value>Slot angle in the entry plane (°)</value></data>
+  <data name="HoleSlotHint" xml:space="preserve"><value>The width is the hole's diameter; the slot runs along U, turned by its angle.</value></data>
+  <data name="RibbonThread" xml:space="preserve"><value>Thread</value></data>
+  <data name="ThreadFeature" xml:space="preserve"><value>Thread on a cylinder</value></data>
+  <data name="ThreadFeatureTip" xml:space="preserve"><value>Put a thread on a cylindrical face: a shaft or a hole</value></data>
+  <data name="ThreadFeatureHint" xml:space="preserve"><value>Pick the cylindrical face of a shaft or a hole in the main view; the thread starts at the end nearer the click. Only sizes that fit its diameter are offered: the major diameter on a shaft, the tap drill in a hole.</value></data>
+  <data name="ThreadFeatureChoose" xml:space="preserve"><value>Create or edit a thread</value></data>
+  <data name="ThreadFeatureNew" xml:space="preserve"><value>New thread</value></data>
+  <data name="ThreadFeaturePick" xml:space="preserve"><value>Pick the cylindrical face</value></data>
+  <data name="ThreadFeaturePickHint" xml:space="preserve"><value>Click a cylindrical face of the body in the main view; Esc in the main view cancels.</value></data>
+  <data name="ThreadFeatureNoFace" xml:space="preserve"><value>No face is picked yet.</value></data>
+  <data name="ThreadFeatureShaft" xml:space="preserve"><value>Shaft ⌀{0} mm, {1} mm long</value></data>
+  <data name="ThreadFeatureHole" xml:space="preserve"><value>Hole ⌀{0} mm, {1} mm long</value></data>
+  <data name="ThreadFeatureNoSize" xml:space="preserve"><value>No straight thread of the tables fits ⌀{0} mm: a shaft needs the thread's major diameter, a hole its tap drill.</value></data>
+  <data name="ThreadFeatureLength" xml:space="preserve"><value>Thread length from the end (mm)</value></data>
+  <data name="ThreadFeatureModeledHint" xml:space="preserve"><value>Modeled cuts the 60° basic groove along an exact helix (metric and unified sizes, 1–64 pitches); symbolic leaves the body as it is and draws the thread. No tolerance class is implied.</value></data>
+  <data name="ThreadFeatureSymbolic" xml:space="preserve"><value>Symbolic (drawn)</value></data>
+  <data name="ThreadFeatureModeled" xml:space="preserve"><value>Modeled 60° groove</value></data>
+  <data name="StandardPickedHoleSize" xml:space="preserve"><value>The part goes in the hole (⌀{0:0.###} mm, made for {1}) against the face round it; its size is set to {1}. Insert places it there and mates it to the hole.</value></data>
   <data name="FiniteContactRelation" xml:space="preserve"><value>Finite parameter contact (G1/G2)</value></data>
   <data name="FiniteContactHint" xml:space="preserve"><value>Select two curves, explicit interior parameters, direction and continuity. Copied exact curves remain fixed.</value></data>
   <data name="FiniteContactParameters" xml:space="preserve"><value>Normalized parameters A / B (strictly inside 0–1)</value></data>

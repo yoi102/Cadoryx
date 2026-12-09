@@ -632,6 +632,12 @@ public partial class MainWindowViewModel : ObservableObject
         if(ActiveDocument is not {} doc||holeEditor is null)return;
         await RunEditorAsync(async()=>{await using var editor=new HoleEditorViewModel(doc,kernel);await holeEditor.ShowAsync(editor);});
     }
+    /// <summary>A thread on a cylindrical face of a shaft or a hole (2026-12-09, docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).</summary>
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ThreadFeatureAsync()
+    {
+        if(ActiveDocument is not {} doc||holeEditor is not IThreadFeatureEditorHost threads)return;
+        await RunEditorAsync(async()=>{await using var editor=new ThreadFeatureEditorViewModel(doc,kernel);await threads.ShowAsync(editor);});
+    }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task EditExtrusionsAsync()
     {
         if(ActiveDocument is not {} doc||extrusionEditor is null)return;
@@ -742,6 +748,13 @@ public partial class MainWindowViewModel : ObservableObject
     private async void OnHoleEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||holeEditor is null)return;
+        // A thread on a cylinder (2026-12-09) opens in the thread editor, which the hole editor's host shows.
+        if(doc.Session.Snapshot.Features.TryGetValue(id,out var thread)&&thread.Recipe is ThreadFeatureRecipe)
+        {
+            if(holeEditor is IThreadFeatureEditorHost threads)
+                await RunEditorAsync(async()=>{await using var editor=new ThreadFeatureEditorViewModel(doc,kernel,id);await threads.ShowAsync(editor);});
+            return;
+        }
         await RunEditorAsync(async()=>{await using var editor=new HoleEditorViewModel(doc,kernel,id);await holeEditor.ShowAsync(editor);});
     }
     private async void OnLocalFeatureEditRequested(object? sender,FeatureId id)
@@ -865,6 +878,7 @@ public partial class MainWindowViewModel : ObservableObject
         OpenRecoveryCommand.NotifyCanExecuteChanged();OpenVaultCommand.NotifyCanExecuteChanged();
         ManageResourcesCommand.NotifyCanExecuteChanged();
         NewSketchCommand.NotifyCanExecuteChanged();SketchOnFaceCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();WeldmentCommand.NotifyCanExecuteChanged();ConfigurationsCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StaticStudyCommand.NotifyCanExecuteChanged();CamCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();BodyEditCommand.NotifyCanExecuteChanged();
+        ThreadFeatureCommand.NotifyCanExecuteChanged();
     }
     private CadDocumentViewModel Attach(CadDocumentSession session)
     {

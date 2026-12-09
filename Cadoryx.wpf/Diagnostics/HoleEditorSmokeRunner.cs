@@ -43,9 +43,9 @@ internal static class HoleEditorSmokeRunner
                     editor.HeadPicker.SelectedValue=HoleHead.Counterbore;await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);Volume(document,1800-21*Math.PI);
                     editor.HeadPicker.SelectedValue=HoleHead.Countersink;editor.HeadDiameterInput.Value=6;await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);Volume(document,1800-65*Math.PI/3);
                     editor.DiameterInput.BringIntoView();await Idle();Save(editor,Path.Combine(output,$"hole-{language}.png"));
-                    editor.StandardInput.IsChecked=true;Check(!editor.Editor.CanConfirm,"Standard invalidates preview");Check(Math.Abs(editor.Editor.Diameter-3.4)<1e-8,"M3 normal clearance");
-                    editor.NominalPicker.SelectedItem=4;editor.FitPicker.SelectedValue=ClearanceFit.Close;Check(Math.Abs(editor.Editor.Diameter-4.3)<1e-8,"M4 close clearance");
-                    await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);editor.StandardInput.IsChecked=false;Check(editor.Editor.Diameter==4.3,"Custom detach retains diameter");
+                    editor.KindPicker.SelectedValue=HoleKind.Clearance;Check(!editor.Editor.CanConfirm,"Standard invalidates preview");Check(Math.Abs(editor.Editor.Diameter-3.4)<1e-8,"M3 normal clearance");
+                    editor.NominalPicker.SelectedItem="M4";editor.FitPicker.SelectedValue=ClearanceFit.Close;Check(Math.Abs(editor.Editor.Diameter-4.3)<1e-8,"M4 close clearance");
+                    await Preview(editor);Check(editor.Editor.CanConfirm,editor.Editor.Status);editor.KindPicker.SelectedValue=HoleKind.Custom;Check(editor.Editor.Diameter==4.3,"Custom detach retains diameter");
                     editor.HeadPicker.SelectedValue=HoleHead.Plain;editor.ThroughInput.IsChecked=false;editor.DepthInput.Value=100;
                     await Preview(editor);Check(!editor.Editor.CanConfirm,"Overdeep blind input rejects confirm");editor.Close();
                 });

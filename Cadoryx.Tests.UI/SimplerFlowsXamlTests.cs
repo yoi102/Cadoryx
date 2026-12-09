@@ -33,6 +33,12 @@ public sealed class SimplerFlowsXamlTests
     [InlineData("HoleEditorWindow.xaml","DepthInput","IsBlind")][InlineData("HoleEditorWindow.xaml","HeadDiameterInput","HasHead")]
     [InlineData("HoleEditorWindow.xaml","HeadDepthInput","IsCounterbore")][InlineData("HoleEditorWindow.xaml","HeadAngleInput","IsCountersink")]
     [InlineData("HoleEditorWindow.xaml","OriginXInput","CanSetFrame")]
+    // 2026-12-09: a modeled thread only for a tapped hole, the fastener's seat only under a head, the slot's length and angle only for a slot,
+    // and the thread on a cylinder's size only once a face is picked.
+    [InlineData("HoleEditorWindow.xaml","ThreadRepresentationPicker","CanModelThread")][InlineData("HoleEditorWindow.xaml","SeatPicker","CanChooseSeat")]
+    [InlineData("HoleEditorWindow.xaml","SeatSizePicker","CanChooseSeatSize")][InlineData("HoleEditorWindow.xaml","SlotInput","CanMakeSlot")]
+    [InlineData("HoleEditorWindow.xaml","SlotLengthInput","ShowsSlot")][InlineData("HoleEditorWindow.xaml","SlotAngleInput","ShowsSlot")]
+    [InlineData("ThreadFeatureEditorWindow.xaml","SizePicker","HasSizes")][InlineData("ThreadFeatureEditorWindow.xaml","RepresentationPicker","CanModel")]
     // The extrusion: the distances, the end of the other side, the start frame.
     [InlineData("ExtrusionEditorWindow.xaml","DistanceInput","CanSetDistance")][InlineData("ExtrusionEditorWindow.xaml","BackwardInput","CanSetBackward")]
     [InlineData("ExtrusionEditorWindow.xaml","BackwardTerminationPicker","IsTwoSided")][InlineData("ExtrusionEditorWindow.xaml","StartZInput","CanSetStart")]
