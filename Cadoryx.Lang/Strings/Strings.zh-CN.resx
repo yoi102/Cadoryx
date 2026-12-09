@@ -6010,4 +6010,13 @@
   <data name="SheetMetalUseSketch" xml:space="preserve"><value>使用草图</value></data>
   <data name="SheetMetalSketchNoOutline" xml:space="preserve"><value>这个草图没有由直线组成的封闭轮廓。</value></data>
   <data name="SheetMetalSketchOutlineFormat" xml:space="preserve"><value>轮廓（{0} 个点）和 {1} 个切口取自草图“{2}”，钣金放在草图平面上。</value></data>
+  <data name="DrawingModelItems" xml:space="preserve"><value>模型项目</value></data>
+  <data name="DrawingModelItemsHint" xml:space="preserve"><value>把模型自身的驱动尺寸带入视图：草图正视时显示其尺寸，能精确画出时显示拉伸深度、旋转角度和孔的尺寸。模型改动时它们随之更新。</value></data>
+  <data name="DrawingModelItemSourceBoth" xml:space="preserve"><value>草图和特征尺寸</value></data>
+  <data name="DrawingModelItemSourceSketch" xml:space="preserve"><value>草图尺寸</value></data>
+  <data name="DrawingModelItemSourceFeatures" xml:space="preserve"><value>特征尺寸</value></data>
+  <data name="DrawingModelItemsAllViews" xml:space="preserve"><value>所有视图</value></data>
+  <data name="DrawingInsertModelItems" xml:space="preserve"><value>插入模型项目</value></data>
+  <data name="DrawingRemoveModelItems" xml:space="preserve"><value>移除模型项目</value></data>
+  <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>请先选择一个视图，或勾选“所有视图”。</value></data>
 </root>

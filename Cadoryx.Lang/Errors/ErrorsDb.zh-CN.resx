@@ -3258,4 +3258,22 @@
   <data name="Db.ZeroLengthPathEdge" xml:space="preserve">
     <value>路径边长度为零。</value>
   </data>
+  <data name="Db.InvalidDrawingModelItem" xml:space="preserve">
+    <value>工程图模型尺寸无效。</value>
+  </data>
+  <data name="Db.ModelItemFlatView" xml:space="preserve">
+    <value>模型尺寸只显示在平面视图上（主视、俯视、侧视、剖视或辅助视图）。</value>
+  </data>
+  <data name="Db.ModelItemSourceMissing" xml:space="preserve">
+    <value>此模型尺寸所显示的草图尺寸或特征已不存在。</value>
+  </data>
+  <data name="Db.ModelItemSketchNotFaceOn" xml:space="preserve">
+    <value>此尺寸所在的草图在该视图中不是正视。</value>
+  </data>
+  <data name="Db.ModelItemNotShownExactly" xml:space="preserve">
+    <value>此尺寸无法在该视图中精确画出。</value>
+  </data>
+  <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
+    <value>当前的工程图模型尺寸与其所显示的模型尺寸不一致。</value>
+  </data>
 </root>

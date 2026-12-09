@@ -2043,4 +2043,19 @@
   <data name="IO.WorkingFilesCannotInsideVault" xml:space="preserve">
     <value>Working files cannot be inside the vault folder.</value>
   </data>
+  <data name="IO.DrawingModelItemPartitionRequiresContent" xml:space="preserve">
+    <value>Drawing model item partition requires content.</value>
+  </data>
+  <data name="IO.UnsupportedDrawingModelItemPartition" xml:space="preserve">
+    <value>Unsupported drawing model item partition.</value>
+  </data>
+  <data name="IO.MalformedDrawingModelItemPartition" xml:space="preserve">
+    <value>Malformed drawing model item partition.</value>
+  </data>
+  <data name="IO.DrawingModelItemsReferMissingSheet" xml:space="preserve">
+    <value>Drawing model items refer to a missing sheet.</value>
+  </data>
+  <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
+    <value>Drawing model items require their declared capability and required section.</value>
+  </data>
 </root>

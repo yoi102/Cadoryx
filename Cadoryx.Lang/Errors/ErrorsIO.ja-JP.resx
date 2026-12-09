@@ -2043,4 +2043,19 @@
   <data name="IO.WorkingFilesCannotInsideVault" xml:space="preserve">
     <value>作業ファイルを保管庫フォルダー内に置くことはできません。</value>
   </data>
+  <data name="IO.DrawingModelItemPartitionRequiresContent" xml:space="preserve">
+    <value>図面のモデル寸法のセクションには内容が必要です。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingModelItemPartition" xml:space="preserve">
+    <value>サポートされていない図面のモデル寸法のセクションです。</value>
+  </data>
+  <data name="IO.MalformedDrawingModelItemPartition" xml:space="preserve">
+    <value>図面のモデル寸法のセクションの形式が不正です。</value>
+  </data>
+  <data name="IO.DrawingModelItemsReferMissingSheet" xml:space="preserve">
+    <value>図面のモデル寸法が存在しないシートを参照しています。</value>
+  </data>
+  <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
+    <value>図面のモデル寸法には宣言された機能と必須セクションが必要です。</value>
+  </data>
 </root>

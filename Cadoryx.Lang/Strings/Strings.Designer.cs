@@ -6074,5 +6074,14 @@ namespace Cadoryx.Lang.Strings {
         public static string SheetMetalUseSketch => ResourceManager.GetString("SheetMetalUseSketch", resourceCulture)!;
         public static string SheetMetalSketchNoOutline => ResourceManager.GetString("SheetMetalSketchNoOutline", resourceCulture)!;
         public static string SheetMetalSketchOutlineFormat => ResourceManager.GetString("SheetMetalSketchOutlineFormat", resourceCulture)!;
+        public static string DrawingModelItems => ResourceManager.GetString("DrawingModelItems", resourceCulture)!;
+        public static string DrawingModelItemsHint => ResourceManager.GetString("DrawingModelItemsHint", resourceCulture)!;
+        public static string DrawingModelItemSourceBoth => ResourceManager.GetString("DrawingModelItemSourceBoth", resourceCulture)!;
+        public static string DrawingModelItemSourceSketch => ResourceManager.GetString("DrawingModelItemSourceSketch", resourceCulture)!;
+        public static string DrawingModelItemSourceFeatures => ResourceManager.GetString("DrawingModelItemSourceFeatures", resourceCulture)!;
+        public static string DrawingModelItemsAllViews => ResourceManager.GetString("DrawingModelItemsAllViews", resourceCulture)!;
+        public static string DrawingInsertModelItems => ResourceManager.GetString("DrawingInsertModelItems", resourceCulture)!;
+        public static string DrawingRemoveModelItems => ResourceManager.GetString("DrawingRemoveModelItems", resourceCulture)!;
+        public static string DrawingModelItemsSelectView => ResourceManager.GetString("DrawingModelItemsSelectView", resourceCulture)!;
     }
 }

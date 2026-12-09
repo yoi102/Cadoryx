@@ -1764,3 +1764,65 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 集成 `Features`、`Sketches` 和参数相关（P12 时的构建） | 4997 个通过（34 分钟；P13 之前的构建，P13 改动的预览路径由上一行的历史测试覆盖） |
 
 没有覆盖到的：真实桌面上的输入；P13 的编辑在两套界面里只经视图模型测试，没有窗口测试。
+
+### 9.44 2026-12-09 再对比之后（二）：工程图的模型项目
+
+对比文档 5.5 节第 1 步里的工程图一项：SOLIDWORKS 的“模型项目”把零件自己的驱动尺寸放进工程图视图，Cadoryx 原来只能在图纸上一条条重新标。由后台代理在 `worktree-agent-a0aee0af3f9762133` 做（483e6ec4），合并进 master。
+
+**用法。** 两个工程图窗口的“尺寸”页有“模型项目”一组，两套界面的 AutomationId 相同：
+- 下拉框 `DrawingModelItemSources`：“草图和特征尺寸”（默认）、“草图尺寸”、“特征尺寸”。
+- 勾选框 `DrawingModelItemsAllViews`：放进所有视图；不勾时放进所选视图，没选视图时状态栏提示。
+- 按钮 `DrawingInsertModelItems` 放入，`DrawingRemoveModelItems` 从所选视图或所有视图拿掉。
+
+**放什么。**
+- 草图尺寸：距离、长度、半径/直径（整圆 ⌀，圆弧 R）、角度、偏移 X/Y、点线距离。
+  - 只放进投影方向与草图法向平行的视图（正看、背看都算）。
+  - 画在草图自己的点和线上，经零件和装配位置换到视图，数值就是约束值。
+  - 只取未压缩、未失效的特征所用的草图；停用的约束不取。
+- 特征尺寸：
+  - 拉伸深度：只在“给定距离”终止、拉伸方向在视图平面内时放，从草图平面画到终止平面，放在轮廓外侧；正向、反向、对称都行，“两侧”的后侧深度单独一项。
+  - 旋转角：旋转轴垂直于纸面时放，从轴到轮廓最远点，转过所设角度。
+  - 孔：轴垂直于纸面时放直径，轴在视图平面内时放盲孔深度。
+- 详图、轴测图和失效的视图不放。已在图上的不重复放；没有可放的或都已放过时，用三种语言说明原因。
+
+**关联。**
+- 每项记住来源（草图和约束，或特征和属性），模型每次改动后重算数值和位置。
+- 来源被删时标为失效，显示“[STALE]”，和几何丢失的普通尺寸一样；有失效项时导出被拒绝。
+- 删视图时，它的模型项目一起删。
+
+**文件。** 新的必需分区 `drawing-model-items`（能力 `cadoryx.drawing-model-items.1`）；带模型项目的文件写成 0.7.25，不带的仍按原来的版本写。读文件时，缓存的数值或位置与模型不符、来源被改、视图不存在、声明缺失、分区标为可选、内容为空，都按损坏拒绝；分区版本更新的按不支持拒绝。
+
+**没有放的：**
+- 拉伸的 Through、Next、到顶点/面/曲面终止，从曲面开始的拉伸。
+- 整圈 360° 的旋转。
+- 孔的沉头/锥孔头部尺寸、螺纹规格、通孔深度。
+- 圆角、倒角、抽壳、阵列、扫掠、放样、钣金、基准偏移等。
+- 椭圆、样条、3D 草图上的尺寸。
+- 没被任何特征使用的草图。
+
+**没做的：**
+- 在图纸上双击模型项目改驱动值。工程图窗口里没有草图求解器，两套界面也都没有对应的输入框；而且和 P12 的参数关联重叠，留待单独决定。
+- 模型项目的文字位置固定为默认偏移，不能拖。
+- PDF、DXF 里它们按普通线和文字输出，没有单独测试。
+
+实现：`Cadoryx.Db/Drawings/DrawingModelItems.cs`、`DrawingModelItemLayout.cs`、`Cadoryx.Commands/Drawings/DrawingModelItemCommands.cs`、`Cadoryx.IO/Sections/DrawingModelItemSection.cs`、`Cadoryx.ViewModels/DrawingModelItemSourceOptions.cs`，两个工程图窗口。
+
+测试：
+- 集成 `Drawings.DrawingModelItemTests`，9 个：
+  - 草图正看、背看时放入，侧看时拒绝；7 类草图约束。
+  - 拉伸深度（正向、反向、对称）、旋转角、孔直径和盲孔深度。
+  - 改参数后跟随，删约束后失效，不重复添加，删视图。
+  - 文件读写和损坏拒绝。
+- 窗口 `DrawingModelItemWindowTests` 和 Avalonia `DrawingWindowTests` 各 1 个。
+- 代理在自己的构建（`build/agent-drawing2`）上：集成 `Drawings` 和 `Storage.RuntimeBaselineTests` 296 个、单元 1435、UI 499、窗口 182（跳过 1）、Avalonia 186（跳过 2），全部通过；TRX 在 `G:\proCache\Cadoryx\runs\cad-workflow-20261209\evidence\agent-drawing2\`。
+
+合并后（master 上 546992c4 与 483e6ec4 合并，资源文件三种语言各 3135 个和 634 个键，没有重复），在 `build/main` 上（日志 `.local/evidence/cad-workflow-20261209/dev/merge944-*.log`）：
+| 套件 | 结果 |
+|---|---|
+| 单元 | 1435 个通过 |
+| UI | 499 个通过 |
+| Avalonia（整套） | 188 个通过、2 个跳过 |
+| 集成 `Drawings`、`Storage`、`History` 和 `ParameterLinkTests` | 590 个通过、1 个跳过 |
+| 窗口：工程图、草图、历史、参数、公式相关，以及 `TheModelItemsCommandBringsTheModelsOwnDimensionsIntoTheChosenViews` | 20 个和 1 个通过 |
+
+没有覆盖到的：图纸上模型项目的像素绘制；PDF、DXF 输出。

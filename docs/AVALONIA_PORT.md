@@ -208,6 +208,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-09（同一 run，接下一条）：工程图的模型项目（AF_RESUME_PLAN 9.44），两个工程图窗口的“尺寸”页一起加了 `DrawingModelItemSources`、`DrawingModelItemsAllViews`、`DrawingInsertModelItems`、`DrawingRemoveModelItems`，AutomationId 相同；Avalonia `DrawingWindowTests` 加 1 个测试，合并后整套 Avalonia 188 个通过、2 个跳过。
+
 2026-12-09（同一 run，接下一条）：再对比之后的第一步（AF_RESUME_PLAN 9.43）。先补 G8 的钣金“使用草图”按钮（`UseSketchOutlineButton`）在 Avalonia 里缺的 `Filled` 样式，`ButtonClassParityTests` 恢复通过。P12：两套界面的 `Controls/NumberBoxExpressions.cs` 新增附加属性 `Link`（类型 `ParameterLinkSlot`），工具表单的 `ModelingSizeXInput`、`ModelingSizeYInput`、`ModelingSizeZInput`、`ModelingSizeWInput`、`ExtrusionBackwardInput`、`RevolveAngleInput` 和草图编辑器的 `InlineDimensionInput`、`DimensionInput` 绑定它；框里写参数名或含参数的公式后保持关联，框为斜体并以提示显示驱动它的内容。Avalonia 这边用 `ConditionalWeakTable` 记住每个框的跟随者，只在框挂在可视树上时订阅槽，字体用 SetCurrentValue，提示只在框本身没有提示时设置。P13：回退状态下可编辑游标以上、数值在属性面板中的特征，两套界面共用视图模型，没有改 XAML。测试：`AParameterTypedInTheToolFormStaysLinkedToIt`、`AParameterTypedAsTheValueOfADimensionStaysLinked`，整套 Avalonia 187 个通过、2 个跳过。
 
 2026-12-09（同一 run，接下一条）：P11 旋转的添加/切除是一个特征，编辑时结果可在添加和切除之间切换（AF_RESUME_PLAN 9.41；两套界面的 `SketchFeatureResultInput` 移出仅新建时的面板，由 `CanChooseSketchFeatureResult` 决定是否可用）；G8 编辑器里点选而不是输入坐标（9.42）：机构的 `PickJointAxisButton`、`PickLoopAxisButton` 和凸轮表格 `CamTablePanel`，焊件的 `PickPathPointsButton`，钣金的 `SheetOutlineSketchPicker`、`UseSketchOutlineButton`，两套界面自动化 ID 相同；Avalonia 新增 `EditorsB.PickInsteadOfTypingTests`（3 个）和 `PropertiesPanelTests` 的添加/切除切换测试，按类跑通过。NativeAOT 发布这一步没有跑。

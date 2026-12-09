@@ -2043,4 +2043,19 @@
   <data name="IO.WorkingFilesCannotInsideVault" xml:space="preserve">
     <value>工作文件不能位于版本库文件夹内。</value>
   </data>
+  <data name="IO.DrawingModelItemPartitionRequiresContent" xml:space="preserve">
+    <value>工程图模型尺寸分区必须有内容。</value>
+  </data>
+  <data name="IO.UnsupportedDrawingModelItemPartition" xml:space="preserve">
+    <value>不支持的工程图模型尺寸分区。</value>
+  </data>
+  <data name="IO.MalformedDrawingModelItemPartition" xml:space="preserve">
+    <value>工程图模型尺寸分区格式错误。</value>
+  </data>
+  <data name="IO.DrawingModelItemsReferMissingSheet" xml:space="preserve">
+    <value>工程图模型尺寸引用了不存在的图纸。</value>
+  </data>
+  <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
+    <value>工程图模型尺寸需要已声明的能力和必需的分区。</value>
+  </data>
 </root>

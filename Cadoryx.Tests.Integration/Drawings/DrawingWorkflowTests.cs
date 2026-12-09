@@ -276,7 +276,7 @@ public sealed class DrawingWorkflowTests
         manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(DrawingWorkflowSection.Capability,manifest.RequiredCapabilities);Assert.Contains(ExtendedModelingCapability.ProjectedViews,manifest.RequiredCapabilities);
         Assert.True(manifest.Sections.Single(s=>s.Kind==DrawingWorkflowSection.Kind).Required);Assert.Equal("0.7.24",manifest.ApplicationVersion);
-        Assert.Equal(CadDocumentStorage.NewestWriterVersion,manifest.ApplicationVersion);
+        Assert.Equal(ExtendedModelingCapability.DrawingWorkflowVersion,manifest.ApplicationVersion);
         using(var loaded=await storage.LoadAsync(path,d.Assets))
         {
             var read=loaded.Snapshot.DrawingSheets[d.Id];

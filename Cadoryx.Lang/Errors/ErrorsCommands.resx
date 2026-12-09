@@ -1905,4 +1905,13 @@
   <data name="Commands.SelectSketchGeometryToTransform" xml:space="preserve">
     <value>Select the sketch geometry to move, rotate or scale first.</value>
   </data>
+  <data name="Commands.ModelItemsNone" xml:space="preserve">
+    <value>Nothing of the model can be shown exactly here: no sketch its features use is seen face-on, and no extrusion depth, revolution angle or hole size is seen as it can be drawn.</value>
+  </data>
+  <data name="Commands.ModelItemsAlreadyShown" xml:space="preserve">
+    <value>Every model item these views can show is already on the sheet.</value>
+  </data>
+  <data name="Commands.ModelItemsNoneToRemove" xml:space="preserve">
+    <value>There are no model items to remove here.</value>
+  </data>
 </root>

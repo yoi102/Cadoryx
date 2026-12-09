@@ -6030,4 +6030,13 @@
   <data name="SheetMetalUseSketch" xml:space="preserve"><value>Use sketch</value></data>
   <data name="SheetMetalSketchNoOutline" xml:space="preserve"><value>The sketch has no closed outline of straight lines.</value></data>
   <data name="SheetMetalSketchOutlineFormat" xml:space="preserve"><value>The outline ({0} points) and {1} cut-outs are those of sketch {2}; the sheet lies on its plane.</value></data>
+  <data name="DrawingModelItems" xml:space="preserve"><value>Model items</value></data>
+  <data name="DrawingModelItemsHint" xml:space="preserve"><value>Brings the model&apos;s own driving dimensions into the view: a sketch&apos;s dimensions where the sketch is seen face-on, extrusion depths, revolution angles and hole sizes where they can be drawn exactly. They follow the model as it changes.</value></data>
+  <data name="DrawingModelItemSourceBoth" xml:space="preserve"><value>Sketch and feature dimensions</value></data>
+  <data name="DrawingModelItemSourceSketch" xml:space="preserve"><value>Sketch dimensions</value></data>
+  <data name="DrawingModelItemSourceFeatures" xml:space="preserve"><value>Feature dimensions</value></data>
+  <data name="DrawingModelItemsAllViews" xml:space="preserve"><value>All views</value></data>
+  <data name="DrawingInsertModelItems" xml:space="preserve"><value>Insert model items</value></data>
+  <data name="DrawingRemoveModelItems" xml:space="preserve"><value>Remove model items</value></data>
+  <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>Select a view first, or tick All views.</value></data>
 </root>

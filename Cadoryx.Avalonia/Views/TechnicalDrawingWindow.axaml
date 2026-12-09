@@ -51,6 +51,7 @@
         <DataTemplate x:Key="HoleTableName" x:DataType="dr:DrawingHoleTable"><TextBlock Text="{Binding Name}" /></DataTemplate>
         <DataTemplate x:Key="HoleRowNumber" x:DataType="dr:DrawingHoleRow"><TextBlock Text="{Binding Number}" /></DataTemplate>
         <DataTemplate x:Key="HoleOriginName" x:DataType="vm:DrawingHoleOriginOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        <DataTemplate x:Key="ModelItemSourceName" x:DataType="vm:DrawingModelItemSourceOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
     </Window.Resources>
     <Grid Margin="16" RowDefinitions="Auto,*,Auto">
         <DockPanel Margin="0,0,0,12" LastChildFill="False">
@@ -279,6 +280,11 @@
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.AutoDimensionHoleOrigin}}" Classes="FieldLabel" />
                             <ComboBox Name="HoleOriginChoice" ItemTemplate="{StaticResource HoleOriginName}" AutomationProperties.AutomationId="DrawingAutoDimensionHoleOrigin" />
                             <Button Classes="Filled" Name="AutoDimensionButton" Content="{l:Tr {x:Static r:LangKeys.AutoDimension}}" Click="AutoDimension" Margin="0,6,0,0" />
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingModelItems}}" Classes="FieldLabel" />
+                            <ComboBox Name="ModelItemSourceChoice" ItemTemplate="{StaticResource ModelItemSourceName}" AutomationProperties.AutomationId="DrawingModelItemSources" />
+                            <CheckBox Name="ModelItemsAllViews" Content="{l:Tr {x:Static r:LangKeys.DrawingModelItemsAllViews}}" AutomationProperties.AutomationId="DrawingModelItemsAllViews" Margin="0,6,0,0" />
+                            <Button Classes="Filled" Name="ModelItemsButton" Content="{l:Tr {x:Static r:LangKeys.DrawingInsertModelItems}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingModelItemsHint}}" Click="InsertModelItems" AutomationProperties.AutomationId="DrawingInsertModelItems" Margin="0,6,0,0" />
+                            <Button Name="RemoveModelItemsButton" Content="{l:Tr {x:Static r:LangKeys.DrawingRemoveModelItems}}" Click="RemoveModelItems" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingRemoveModelItems" Margin="0,6,0,0" />
                             <Expander Name="AppearanceOptions" Header="{l:Tr {x:Static r:LangKeys.DrawingAppearance}}" Margin="0,16,0,0">
                                 <StackPanel Margin="8,8,8,10">
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingTextPosition}}" Classes="FieldLabel" />
