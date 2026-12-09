@@ -3276,4 +3276,61 @@
   <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
     <value>Current drawing model item differs from the dimension of the model it shows.</value>
   </data>
+  <data name="Db.InvalidDatumReference" xml:space="preserve">
+    <value>Invalid datum reference.</value>
+  </data>
+  <data name="Db.InvalidDatumConstruction" xml:space="preserve">
+    <value>Invalid datum construction.</value>
+  </data>
+  <data name="Db.DatumFreeformNeedsModelOnly" xml:space="preserve">
+    <value>A datum on a freeform or curved model edge or face can only be built with other model vertices, edges and faces: the code cannot follow a moving datum or sketch over such geometry.</value>
+  </data>
+  <data name="Db.DatumNativeEvaluationMissing" xml:space="preserve">
+    <value>This datum needs its geometry worked out by the kernel. Build it again with the datum tool.</value>
+  </data>
+  <data name="Db.DatumReferenceDatumGone" xml:space="preserve">
+    <value>A datum this datum is built on has been deleted. Edit the datum and pick another reference.</value>
+  </data>
+  <data name="Db.DatumReferenceDatumStale" xml:space="preserve">
+    <value>A datum this datum is built on is out of date itself.</value>
+  </data>
+  <data name="Db.DatumReferenceSketchGone" xml:space="preserve">
+    <value>The sketch this datum is built on has been deleted.</value>
+  </data>
+  <data name="Db.DatumReferenceForeignSketch" xml:space="preserve">
+    <value>A datum can only be built on a sketch of its own part.</value>
+  </data>
+  <data name="Db.DatumReferenceSketchEntityGone" xml:space="preserve">
+    <value>The sketch point, line or curve this datum is built on has been deleted from its sketch.</value>
+  </data>
+  <data name="Db.DatumReferenceDegenerate" xml:space="preserve">
+    <value>The geometry this datum is built on no longer gives a unique answer (points together or in line, lines parallel, or no meeting point).</value>
+  </data>
+  <data name="Db.DatumSketchCurveUnsupported" xml:space="preserve">
+    <value>Only a sketch line, arc or circle can carry a datum; build it on a model edge for other curves.</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureGone" xml:space="preserve">
+    <value>The feature whose face, edge or vertex this datum is built on has been deleted.</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureSuppressed" xml:space="preserve">
+    <value>The feature whose face, edge or vertex this datum is built on is suppressed.</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureRebuilt" xml:space="preserve">
+    <value>The feature whose face, edge or vertex this datum is built on was rebuilt, so the picked topology may no longer be the same. Edit the datum and pick it again.</value>
+  </data>
+  <data name="Db.DatumPositionOffCurve" xml:space="preserve">
+    <value>The distance along the curve is longer than the curve, or an axis has no end to measure from.</value>
+  </data>
+  <data name="Db.DatumNoTangentPlaneParallel" xml:space="preserve">
+    <value>No plane parallel to that plane touches this face: for a cylinder the plane must be parallel to its axis.</value>
+  </data>
+  <data name="Db.DatumNeedsStraightLine" xml:space="preserve">
+    <value>Pick a straight edge, a sketch line or an axis.</value>
+  </data>
+  <data name="Db.DatumPointOnAxis" xml:space="preserve">
+    <value>The point or plane gives no side of the round face (it lies on the axis or across it).</value>
+  </data>
+  <data name="Db.DatumEdgeMissesPlane" xml:space="preserve">
+    <value>The edge or sketch line does not reach the plane.</value>
+  </data>
 </root>

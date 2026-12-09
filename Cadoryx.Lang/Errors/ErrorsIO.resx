@@ -2058,4 +2058,10 @@
   <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
     <value>Drawing model items require their declared capability and required section.</value>
   </data>
+  <data name="IO.MalformedDatumConstruction" xml:space="preserve">
+    <value>Malformed datum construction.</value>
+  </data>
+  <data name="IO.OpeningSavingDatumConstructions" xml:space="preserve">
+    <value>Opening or saving datums built on freeform model geometry requires an exact datum reference resolver.</value>
+  </data>
 </root>

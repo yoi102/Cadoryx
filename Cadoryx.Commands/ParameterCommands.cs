@@ -148,6 +148,7 @@ public static class ParameterRecompute
         }
         foreach(var f in next.Features.Values.Where(f=>GuidedAuthoringSources.Sketches(f).Any(sketches.Contains)))roots.Add(f.Id);
         SketchProjectionGeometry.ValidateGraph(next.Sketches);ParameterGraph.ValidateApplied(next);
+        next=DatumRecompute.FollowSketches(next,roots);
         if(roots.Count==0)return new(next.StateId==context.Snapshot.StateId&&(next.Parameters!=context.Snapshot.Parameters||next.Datums!=context.Snapshot.Datums)?next.WithNewState():next);
         var edit=await FeatureRecompute.PrepareAsync(context with{Snapshot=next},roots,null,token,geometryBaseline:context.Snapshot).ConfigureAwait(false);
         try

@@ -3,17 +3,33 @@ using Cadoryx.Db.History;
 
 namespace Cadoryx.Db;
 
-public enum ExactDatumKind { Plane=0, Cylinder=1, Cone=2, Circle=3 }
+public enum ExactDatumKind { Plane=0, Cylinder=1, Cone=2, Circle=3, Vertex=4, Line=5, Curve=6, Surface=7 }
 /// <summary>Copied analytic values on a confirmed original asset. They never identify topology by geometry.</summary>
 public sealed record ExactDatumGeometry(ExactTopologySelection Selection,GeometryAssetRef Source,
     ExactDatumKind Kind,Vector3d Point,Vector3d Direction,double Radius=0)
 {
+    /// <summary>
+    /// 2026-12-09: evidence of a model vertex, edge or face a datum construction is built on (see <see cref="DatumReferences"/>), read with
+    /// every value below: a line's start (<see cref="Point"/>), direction and <see cref="Length"/>; a round edge's centre, axis, radius,
+    /// <see cref="Start"/> and sweep (<see cref="Angle"/>); a cone's half-angle (<see cref="Angle"/>, the radius growing along the axis).
+    /// </summary>
+    public bool Reference {get;init;}
+    public Vector3d Start {get;init;}
+    public double Length {get;init;}
+    public double Angle {get;init;}
     public void Validate()
     {
-        Selection.Validate();Source.Validate();DatumConstructions.Coordinate(Point);Direction.Validate();CadGuard.Finite(Radius);
-        if(!Enum.IsDefined(Kind)||Math.Abs(Direction.Length-1)>1e-10||Radius<0||Radius>1_000_000||
-            (Kind==ExactDatumKind.Plane?Radius!=0:Radius<=1e-7)||Selection.Asset!=Source.AssetId||Selection.Revision!=Source.Revision||
-            Selection.Kind!=(Kind==ExactDatumKind.Circle?HistoryShapeKind.Edge:HistoryShapeKind.Face))
+        if(Kind==ExactDatumKind.Vertex)Selection.ValidateReference();else Selection.Validate();
+        Source.Validate();DatumConstructions.Coordinate(Point);Direction.Validate();CadGuard.Finite(Radius,Length,Angle);DatumConstructions.Coordinate(Start);
+        bool reference=Kind is ExactDatumKind.Vertex or ExactDatumKind.Line or ExactDatumKind.Curve or ExactDatumKind.Surface;
+        if(!Enum.IsDefined(Kind)||Math.Abs(Direction.Length-1)>1e-10||Radius<0||Radius>1_000_000||reference&&!Reference||
+            (Kind is ExactDatumKind.Plane or ExactDatumKind.Vertex or ExactDatumKind.Line or ExactDatumKind.Curve or ExactDatumKind.Surface?Radius!=0:Radius<=1e-7)||
+            Length<0||Length>100_000_000||(Kind==ExactDatumKind.Line&&Length<=1e-7)||Math.Abs(Angle)>Math.Tau+1e-9||
+            !Reference&&(Start!=Vector3d.Zero||Length!=0||Angle!=0)||Kind==ExactDatumKind.Circle&&Reference&&Angle<=1e-9||
+            Kind==ExactDatumKind.Cone&&Reference&&Math.Abs(Angle) is <=1e-9 or >=Math.PI/2||Kind is not (ExactDatumKind.Circle or ExactDatumKind.Cone)&&Angle!=0||
+            Kind!=ExactDatumKind.Circle&&Start!=Vector3d.Zero||Kind is not (ExactDatumKind.Line or ExactDatumKind.Circle or ExactDatumKind.Curve)&&Length!=0||
+            Selection.Asset!=Source.AssetId||Selection.Revision!=Source.Revision||
+            Selection.Kind!=(Kind==ExactDatumKind.Vertex?HistoryShapeKind.Vertex:Kind is ExactDatumKind.Circle or ExactDatumKind.Line or ExactDatumKind.Curve?HistoryShapeKind.Edge:HistoryShapeKind.Face))
             throw CadMessage.Failure("Db.InvalidExactAnalyticDatumEvidence","Invalid exact analytic datum evidence.");
     }
     public bool IsCurrent(DocumentSnapshot doc,DefinitionId owner)
@@ -24,9 +40,9 @@ public sealed record ExactDatumGeometry(ExactTopologySelection Selection,Geometr
         return !f.IsStale&&!f.IsSuppressed&&f.Result==Source;
     }
 }
-public enum DatumAxisKind { Basis=0, TwoPoints=1, PlaneIntersection=2, PlaneNormal=3, Analytic=4, Independent=5 }
+public enum DatumAxisKind { Basis=0, TwoPoints=1, PlaneIntersection=2, PlaneNormal=3, Analytic=4, Independent=5, Construction=6 }
 public enum DatumBasisAxis { X=0, Y=1, Z=2 }
-public enum DatumPointKind { Independent=0, Offset=1, Midpoint=2, ThreePlanes=3, AxisPlane=4, CircleCenter=5 }
+public enum DatumPointKind { Independent=0, Offset=1, Midpoint=2, ThreePlanes=3, AxisPlane=4, CircleCenter=5, Construction=6 }
 
 public sealed record CadDatumAxis(Guid Id,DefinitionId PartId,string Name,DatumAxisKind Kind,
     Guid? First=null,Guid? Second=null,ExactDatumGeometry? Exact=null,DatumBasisAxis Basis=DatumBasisAxis.Z,
@@ -35,6 +51,8 @@ public sealed record CadDatumAxis(Guid Id,DefinitionId PartId,string Name,DatumA
     public Guid Revision {get;init;}=Guid.NewGuid();
     public RigidTransform3d Frame {get;init;}=RigidTransform3d.Identity;
     public ImmutableArray<Guid> SourceRevisions {get;init;}=[];
+    /// <summary>2026-12-09: the references an axis of kind <see cref="DatumAxisKind.Construction"/> is built on.</summary>
+    public DatumConstruction? Construction {get;init;}
     public bool IsStale {get;init;}
     public void Validate()
     {
@@ -44,9 +62,10 @@ public sealed record CadDatumAxis(Guid Id,DefinitionId PartId,string Name,DatumA
             (Kind is DatumAxisKind.TwoPoints or DatumAxisKind.PlaneIntersection?First is null||Second is null||First==Second:
              Kind==DatumAxisKind.PlaneNormal?First is null||Second is not null:First is not null||Second is not null)||
             (Kind==DatumAxisKind.Analytic)!=(Exact is not null)||Kind!=DatumAxisKind.Basis&&Basis!=DatumBasisAxis.Z||
-            Kind!=DatumAxisKind.Independent&&Direction!=Vector3d.Zero||Kind==DatumAxisKind.Independent&&Direction.Length<1e-8)
+            Kind!=DatumAxisKind.Independent&&Direction!=Vector3d.Zero||Kind==DatumAxisKind.Independent&&Direction.Length<1e-8||
+            (Kind==DatumAxisKind.Construction)!=(Construction is not null)||Kind==DatumAxisKind.Construction&&(Origin!=Vector3d.Zero||Construction!.Target!=DatumConstructionTarget.Axis))
             throw CadMessage.Failure("Db.InvalidDatumAxisConstructionHidden","Invalid datum axis construction or hidden companion.");
-        Exact?.Validate();if(Exact?.Kind==ExactDatumKind.Plane)throw CadMessage.Failure("Db.AnalyticAxisRequiresCylinderCone","An analytic axis requires a cylinder, cone or circular edge.");
+        Construction?.Validate();Exact?.Validate();if(Exact is not null&&(Exact.Kind is not (ExactDatumKind.Cylinder or ExactDatumKind.Cone or ExactDatumKind.Circle)||Exact.Reference))throw CadMessage.Failure("Db.AnalyticAxisRequiresCylinderCone","An analytic axis requires a cylinder, cone or circular edge.");
     }
 }
 public sealed record CadDatumPoint(Guid Id,DefinitionId PartId,string Name,DatumPointKind Kind,
@@ -55,6 +74,8 @@ public sealed record CadDatumPoint(Guid Id,DefinitionId PartId,string Name,Datum
     public Guid Revision {get;init;}=Guid.NewGuid();
     public Vector3d Position {get;init;}
     public ImmutableArray<Guid> SourceRevisions {get;init;}=[];
+    /// <summary>2026-12-09: the references a point of kind <see cref="DatumPointKind.Construction"/> is built on.</summary>
+    public DatumConstruction? Construction {get;init;}
     public bool IsStale {get;init;}
     public void Validate()
     {
@@ -63,9 +84,10 @@ public sealed record CadDatumPoint(Guid Id,DefinitionId PartId,string Name,Datum
         var refs=new[]{First,Second,Third};
         if(!Enum.IsDefined(Kind)||refs.Take(count).Any(id=>id is null||id==Guid.Empty)||refs.Skip(count).Any(id=>id is not null)||
             refs.Take(count).Distinct().Count()!=count||(Kind==DatumPointKind.CircleCenter)!=(Exact is not null)||
-            Kind is not (DatumPointKind.Independent or DatumPointKind.Offset)&&Value!=Vector3d.Zero)
+            Kind is not (DatumPointKind.Independent or DatumPointKind.Offset)&&Value!=Vector3d.Zero||
+            (Kind==DatumPointKind.Construction)!=(Construction is not null)||Construction is not null&&Construction.Target!=DatumConstructionTarget.Point)
             throw CadMessage.Failure("Db.InvalidDatumPointConstructionHidden","Invalid datum point construction or hidden companion.");
-        Exact?.Validate();if(Exact is not null&&Exact.Kind!=ExactDatumKind.Circle)throw CadMessage.Failure("Db.CenterRequiresExplicitlySelectedAnalytic","Center requires an explicitly selected analytic circular edge.");
+        Construction?.Validate();Exact?.Validate();if(Exact is not null&&(Exact.Kind!=ExactDatumKind.Circle||Exact.Reference))throw CadMessage.Failure("Db.CenterRequiresExplicitlySelectedAnalytic","Center requires an explicitly selected analytic circular edge.");
     }
 }
 /// <summary>A changed exact source is a recoverable frozen dependency, not permission to use an old slot.</summary>
@@ -73,6 +95,8 @@ public sealed class DatumSourceUnavailableException:InvalidOperationException
 {
     private const string Text="Datum source changed or is suppressed. Reselect or detach explicitly.";
     public DatumSourceUnavailableException():base(Text){new CadMessage("Db.DatumSourceUnavailable",Text).On(this);}
+    /// <summary>2026-12-09: a source unavailable for a stated reason (a datum built from references, see <see cref="DatumReferences"/>).</summary>
+    public DatumSourceUnavailableException(string key,string text):base(text){new CadMessage(key,text).On(this);}
 }
 
 public static class DatumConstructions
@@ -115,7 +139,15 @@ public static class DatumConstructions
     }
     public static (RigidTransform3d Frame,ImmutableArray<Guid> Revisions) Resolve(DocumentSnapshot doc,CadDatumAxis a,bool frozen=false)
     {
-        a.Validate();Vector3d point=a.Origin,axis;ImmutableArray<Guid> revisions=[];
+        a.Validate();
+        if(a.Kind==DatumAxisKind.Construction)
+        {
+            // A frozen construction keeps the place it last had: its references may be gone (see DatumReferences.Evaluate).
+            if(frozen)return(a.Frame,a.SourceRevisions);
+            var built=DatumReferences.Evaluate(doc,a.PartId,a.Construction!);var along=a.Reverse?built.Direction*-1:built.Direction;
+            return(AxisFrame(built.Point+along*a.Offset,along),built.Revisions);
+        }
+        Vector3d point=a.Origin,axis;ImmutableArray<Guid> revisions=[];
         switch(a.Kind)
         {
             case DatumAxisKind.Independent:axis=a.Direction.Normalized();break;
@@ -142,7 +174,13 @@ public static class DatumConstructions
     }
     public static (Vector3d Position,ImmutableArray<Guid> Revisions) Resolve(DocumentSnapshot doc,CadDatumPoint p,bool frozen=false)
     {
-        p.Validate();Vector3d position;ImmutableArray<Guid> revisions=[];
+        p.Validate();
+        if(p.Kind==DatumPointKind.Construction)
+        {
+            if(frozen)return(p.Position,p.SourceRevisions);
+            var built=DatumReferences.Evaluate(doc,p.PartId,p.Construction!);return(built.Point,built.Revisions);
+        }
+        Vector3d position;ImmutableArray<Guid> revisions=[];
         switch(p.Kind)
         {
             case DatumPointKind.Independent:position=p.Value;break;
@@ -165,7 +203,7 @@ public static class DatumConstructions
         }
         Coordinate(position);return(position,revisions);
     }
-    public static IEnumerable<ExactDatumGeometry> ExactSources(DatumBook b)=>b.Planes.Values.SelectMany(p=>new[]{p.Primary.Exact,p.Secondary?.Exact}).Concat(b.Axes.Values.Select(a=>a.Exact)).Concat(b.Points.Values.Select(p=>p.Exact)).OfType<ExactDatumGeometry>().Distinct();
+    public static IEnumerable<ExactDatumGeometry> ExactSources(DatumBook b)=>b.Planes.Values.SelectMany(p=>new[]{p.Primary.Exact,p.Secondary?.Exact}).Concat(b.Axes.Values.Select(a=>a.Exact)).Concat(b.Points.Values.Select(p=>p.Exact)).Concat(DatumReferences.Constructions(b).SelectMany(DatumReferences.ModelSources)).OfType<ExactDatumGeometry>().Distinct();
     public static bool IsStale(DatumBook b,Guid id)=>b.Planes.TryGetValue(id,out var p)?p.IsStale:b.Axes.TryGetValue(id,out var a)?a.IsStale:b.Points.TryGetValue(id,out var point)?point.IsStale:throw CadMessage.Failure("Db.MissingDatum","Missing datum.");
     public static RigidTransform3d InputFrame(DocumentSnapshot doc,DefinitionId owner,Guid id,bool allowAxis=false)
     {if(doc.Datums.Planes.ContainsKey(id))return Plane(doc,owner,id).Frame;if(allowAxis)return Axis(doc,owner,id).Frame;throw CadMessage.Failure("Db.PlaneDatumRequired","A plane datum is required.");}

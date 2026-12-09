@@ -783,4 +783,37 @@
   <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>Slot wall has no finite common length.</value></data>
   <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>Slot walls must have opposite outward normals.</value></data>
   <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>Stored XDE root geometry/presentation differs from native replay.</value></data>
+  <data name="Kernel.DatumReferenceNeedsFeatureBody" xml:space="preserve">
+    <value>Only a vertex, edge or face of a body made by a current feature can carry a datum (an imported body without its feature, or one out of date, cannot be followed).</value>
+  </data>
+  <data name="Kernel.DatumReferenceNeedsVertexEdgeFace" xml:space="preserve">
+    <value>Pick a vertex, an edge or a face.</value>
+  </data>
+  <data name="Kernel.DatumEdgeDegenerate" xml:space="preserve">
+    <value>The picked edge is degenerate.</value>
+  </data>
+  <data name="Kernel.DatumConstructionStoredDiffers" xml:space="preserve">
+    <value>A datum's stored position differs from the exact native geometry it is built on.</value>
+  </data>
+  <data name="Kernel.DatumConstructionNotNative" xml:space="preserve">
+    <value>This datum is worked out from its references without the kernel.</value>
+  </data>
+  <data name="Kernel.DatumConstructionNeedsModelPoint" xml:space="preserve">
+    <value>Pick a model vertex or a point on the model.</value>
+  </data>
+  <data name="Kernel.DatumProjectionNotUnique" xml:space="preserve">
+    <value>The point has no single nearest point on that face (it lies on its axis or an equal distance from two places).</value>
+  </data>
+  <data name="Kernel.DatumEdgeMissesFace" xml:space="preserve">
+    <value>The edge does not meet that face.</value>
+  </data>
+  <data name="Kernel.DatumEdgeMeetsFaceTwice" xml:space="preserve">
+    <value>The edge meets that face in more than one point.</value>
+  </data>
+  <data name="Kernel.DatumPointNotOnCurve" xml:space="preserve">
+    <value>The point has no single nearest place on that edge.</value>
+  </data>
+  <data name="Kernel.DatumEdgeLengthInvalid" xml:space="preserve">
+    <value>OCCT returned an invalid edge length.</value>
+  </data>
 </root>

@@ -4,7 +4,7 @@ using Cadoryx.Db.History;
 
 namespace Cadoryx.Db;
 
-public enum DatumSourceKind { Basis=0, Datum=1, BoxFace=2, ExactFace=3, Independent=4, AxisNormal=5 }
+public enum DatumSourceKind { Basis=0, Datum=1, BoxFace=2, ExactFace=3, Independent=4, AxisNormal=5, Construction=6 }
 public enum DatumPlaneKind { Offset=0, Midplane=1, Angle=2 }
 public enum DatumHinge { U=0, V=1 }
 /// <summary>Part-local sources. Box boundaries identify the authored primitive, never a result face index.</summary>
@@ -18,6 +18,9 @@ public sealed record DatumPlaneSource(DatumSourceKind Kind,DocumentWorkPlaneKind
     public static DatumPlaneSource Face(ExactDatumGeometry exact,RigidTransform3d authored)=>new(DatumSourceKind.ExactFace,Exact:exact,AuthoredFrame:authored);
     public static DatumPlaneSource Independent(RigidTransform3d frame)=>new(DatumSourceKind.Independent,AuthoredFrame:frame);
     public static DatumPlaneSource Normal(Guid axis,Guid? point=null)=>new(DatumSourceKind.AxisNormal,Datum:axis,Point:point);
+    /// <summary>2026-12-09: a plane built from references (three points, a line and a point, tangent to a round face, normal to a curve...).</summary>
+    public static DatumPlaneSource Constructed(DatumConstruction construction)=>new(DatumSourceKind.Construction){Construction=construction};
+    public DatumConstruction? Construction {get;init;}
     public void Validate()
     {
         if(!Enum.IsDefined(Kind)||!Enum.IsDefined(Basis)||Basis==DocumentWorkPlaneKind.Custom||
@@ -28,10 +31,12 @@ public sealed record DatumPlaneSource(DatumSourceKind Kind,DocumentWorkPlaneKind
             Kind==DatumSourceKind.AxisNormal&&(Datum is null||Datum==Guid.Empty||Feature is not null||Boundary is not null||Basis!=DocumentWorkPlaneKind.XY)||
             (Kind==DatumSourceKind.ExactFace)!=(Exact is not null)||
             (Kind is DatumSourceKind.ExactFace or DatumSourceKind.Independent)!=(AuthoredFrame is not null)||
-            Kind!=DatumSourceKind.AxisNormal&&Point is not null||Point==Guid.Empty)
+            Kind!=DatumSourceKind.AxisNormal&&Point is not null||Point==Guid.Empty||
+            Kind==DatumSourceKind.Construction&&(Datum is not null||Feature is not null||Boundary is not null||Basis!=DocumentWorkPlaneKind.XY)||
+            (Kind==DatumSourceKind.Construction)!=(Construction is not null)||Construction is not null&&Construction.Target!=DatumConstructionTarget.Plane)
             throw CadMessage.Failure("Db.InvalidDatumPlaneSourceIdentity","Invalid datum plane source identity.");
-        Exact?.Validate();AuthoredFrame?.Validate();
-        if(Exact is not null&&Exact.Kind!=ExactDatumKind.Plane)throw CadMessage.Failure("Db.SelectedSourceNotAnalyticPlane","Selected source is not an analytic plane.");
+        Construction?.Validate();Exact?.Validate();AuthoredFrame?.Validate();
+        if(Exact is not null&&(Exact.Kind!=ExactDatumKind.Plane||Exact.Reference))throw CadMessage.Failure("Db.SelectedSourceNotAnalyticPlane","Selected source is not an analytic plane.");
     }
 }
 public sealed record CadDatumPlane(Guid Id,DefinitionId PartId,string Name,DatumPlaneKind Kind,DatumPlaneSource Primary,
@@ -47,6 +52,7 @@ public sealed record CadDatumPlane(Guid Id,DefinitionId PartId,string Name,Datum
         if(Id==Guid.Empty||Revision==Guid.Empty||!Enum.IsDefined(Kind)||!Enum.IsDefined(Hinge)||SourceRevisions.IsDefault||SourceRevisions.Length>5||SourceRevisions.Any(r=>r==Guid.Empty)||HingeAxis==Guid.Empty||Kind!=DatumPlaneKind.Angle&&HingeAxis is not null)
             throw CadMessage.Failure("Db.InvalidDatumPlaneIdentityKind","Invalid datum plane identity or kind.");
         CadGuard.Id(PartId);CadGuard.Name(Name);CadGuard.Finite(Value);Frame.Validate();Primary.Validate();Secondary?.Validate();
+        if(Secondary?.Kind==DatumSourceKind.Construction)throw CadMessage.Failure("Db.InvalidDatumPlaneSourceIdentity","Invalid datum plane source identity.");
         if((Kind==DatumPlaneKind.Midplane)!=(Secondary is not null)||Kind==DatumPlaneKind.Midplane&&Value!=0||
             Kind!=DatumPlaneKind.Angle&&Hinge!=DatumHinge.U||Math.Abs(Value)>(Kind==DatumPlaneKind.Angle?20*Math.PI:1_000_000))
             throw CadMessage.Failure("Db.DatumOffsetMidpointAngleContract","Datum offset, midpoint or angle contract is invalid.");
@@ -67,8 +73,20 @@ public static class DatumPlanes
 {
     public static (RigidTransform3d Frame,ImmutableArray<Guid> Revisions) Resolve(DocumentSnapshot doc,CadDatumPlane plane,bool frozen=false)
     {
-        plane.Validate();var (first,firstRevision)=Source(doc,plane.PartId,plane.Primary,frozen);
-        var revisions=firstRevision is {} r?ImmutableArray.Create(r):ImmutableArray<Guid>.Empty;
+        plane.Validate();
+        // A plane built from references (2026-12-09) is worked out from them; frozen, it keeps the place it last had (its references may be gone).
+        if(plane.Primary.Kind==DatumSourceKind.Construction&&frozen)return(plane.Frame,plane.SourceRevisions);
+        RigidTransform3d first;ImmutableArray<Guid> revisions;
+        if(plane.Primary.Kind==DatumSourceKind.Construction)
+        {
+            var built=DatumReferences.Evaluate(doc,plane.PartId,plane.Primary.Construction!);
+            first=DatumConstructions.Frame(built.Point,built.Direction,built.U);revisions=built.Revisions;
+        }
+        else
+        {
+            var (source,firstRevision)=Source(doc,plane.PartId,plane.Primary,frozen);first=source;
+            revisions=firstRevision is {} r?ImmutableArray.Create(r):ImmutableArray<Guid>.Empty;
+        }
         if(plane.Primary.Point is {} primaryPoint)revisions=revisions.Add(DatumConstructions.Point(doc,plane.PartId,primaryPoint,frozen).Revision);
         var normal=first.Rotation.Rotate(Vector3d.UnitZ);RigidTransform3d frame;
         switch(plane.Kind)
@@ -219,14 +237,17 @@ public static class DatumPlanes
                 if(source.Point is {} point){Reference(point,p.PartId,'T');deps.Add(('D',point));}
                 if(source.Kind==DatumSourceKind.BoxFace)deps.Add(('F',source.Feature!.Value.Value));
                 if(source.Exact is {} exact){_=exact.IsCurrent(doc,p.PartId);deps.Add(('F',exact.Selection.FeatureId.Value));}
+                if(source.Construction is {} construction)DatumReferences.AddDependencies(doc,p.PartId,construction,deps,Reference);
             }
         }
         foreach(var(id,a) in doc.Datums.Axes)
-        {a.Validate();Owner(id,a.Id,a.PartId,a.Name);var deps=Node('D',id);if(a.First is {} first){Reference(first,a.PartId,a.Kind==DatumAxisKind.TwoPoints?'T':'P');deps.Add(('D',first));}if(a.Second is {} second){Reference(second,a.PartId,a.Kind==DatumAxisKind.TwoPoints?'T':'P');deps.Add(('D',second));}if(a.Exact is {} exact){_=exact.IsCurrent(doc,a.PartId);deps.Add(('F',exact.Selection.FeatureId.Value));}}
+        {a.Validate();Owner(id,a.Id,a.PartId,a.Name);var deps=Node('D',id);if(a.First is {} first){Reference(first,a.PartId,a.Kind==DatumAxisKind.TwoPoints?'T':'P');deps.Add(('D',first));}if(a.Second is {} second){Reference(second,a.PartId,a.Kind==DatumAxisKind.TwoPoints?'T':'P');deps.Add(('D',second));}if(a.Exact is {} exact){_=exact.IsCurrent(doc,a.PartId);deps.Add(('F',exact.Selection.FeatureId.Value));}
+            if(a.Construction is {} construction)DatumReferences.AddDependencies(doc,a.PartId,construction,deps,Reference);}
         foreach(var(id,p) in doc.Datums.Points)
         {p.Validate();Owner(id,p.Id,p.PartId,p.Name);var deps=Node('D',id);if(p.First is {} first){Reference(first,p.PartId,p.Kind==DatumPointKind.AxisPlane?'A':p.Kind==DatumPointKind.ThreePlanes?'P':'T');deps.Add(('D',first));}
             if(p.Second is {} second){Reference(second,p.PartId,p.Kind is DatumPointKind.AxisPlane or DatumPointKind.ThreePlanes?'P':'T');deps.Add(('D',second));}
-            if(p.Third is {} third){Reference(third,p.PartId,'P');deps.Add(('D',third));}if(p.Exact is {} exact){_=exact.IsCurrent(doc,p.PartId);deps.Add(('F',exact.Selection.FeatureId.Value));}}
+            if(p.Third is {} third){Reference(third,p.PartId,'P');deps.Add(('D',third));}if(p.Exact is {} exact){_=exact.IsCurrent(doc,p.PartId);deps.Add(('F',exact.Selection.FeatureId.Value));}
+            if(p.Construction is {} construction)DatumReferences.AddDependencies(doc,p.PartId,construction,deps,Reference);}
         foreach(var (id,b) in doc.Datums.SketchBindings)
         {
             if(id!=b.Sketch||b.Revision==Guid.Empty||!doc.Sketches.TryGetValue(id,out var sketch)||!doc.Datums.Planes.TryGetValue(b.Datum,out var plane)||sketch.PartId!=plane.PartId)
