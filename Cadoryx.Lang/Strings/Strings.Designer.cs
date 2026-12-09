@@ -5844,6 +5844,8 @@ namespace Cadoryx.Lang.Strings {
         public static string BooleanNeedsBodies => ResourceManager.GetString("BooleanNeedsBodies", resourceCulture)!;
         public static string GizmoWhySeveral => ResourceManager.GetString("GizmoWhySeveral", resourceCulture)!;
         public static string GizmoWhyHeld => ResourceManager.GetString("GizmoWhyHeld", resourceCulture)!;
+        public static string GizmoWhyFullyConstrained => ResourceManager.GetString("GizmoWhyFullyConstrained", resourceCulture)!;
+        public static string AssemblyDragStep => ResourceManager.GetString("AssemblyDragStep", resourceCulture)!;
         public static string GizmoWhyShared => ResourceManager.GetString("GizmoWhyShared", resourceCulture)!;
         public static string GizmoWhyLocked => ResourceManager.GetString("GizmoWhyLocked", resourceCulture)!;
         public static string GizmoWhySeveralInstances => ResourceManager.GetString("GizmoWhySeveralInstances", resourceCulture)!;

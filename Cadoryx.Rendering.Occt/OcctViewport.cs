@@ -428,11 +428,15 @@ public sealed partial class OcctViewport : ICadViewport
     private TopologyKind? selectionKind;
     private (DocumentId Document,FeatureId Feature)? exactSelectionSource;
     private TopologyKind? assemblyDatumSelection;
-    public void SetAssemblyDatumSelection(TopologyKind? kind)
+    /// <summary>A face pick that also takes the edges under the click (2026-12-09, A5: a hole's rim as well as its wall).</summary>
+    private bool assemblyDatumEdgesToo;
+    /// <param name="kind">Face or Edge to pick that kind, null to end the pick.</param>
+    /// <param name="edgesToo">With Face: an edge under the click is picked too (an edge wins near it, as OCCT ranks them).</param>
+    public void SetAssemblyDatumSelection(TopologyKind? kind,bool edgesToo=false)
     {
         CancelSelectionRectangleGesture();
         bool presentationChanged=exactSelectionSource is null&&(assemblyDatumSelection is null)!=(kind is null);
-        assemblyDatumSelection=kind;viewer.ClearSelection();
+        assemblyDatumSelection=kind;assemblyDatumEdgesToo=edgesToo&&kind==TopologyKind.Face;viewer.ClearSelection();
         if(presentationChanged)
         {
             var replacements=new Dictionary<(OccurrencePath,BodyId),Entry>();
@@ -972,7 +976,7 @@ public sealed partial class OcctViewport : ICadViewport
             handleScale=value;
             if(dragOccurrence is not null||draggingSolidHandle is not null)return; // Picked up by the next refresh.
             if(solidHandleRecipe is {} recipe)SetSolidHandles(recipe,solidHandleOccurrence);
-            if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation);
+            if(handleOccurrence is {} path)SetOccurrenceHandles(path,occurrenceFocusBody,occurrenceAllowScale,occurrenceBodyOnly,occurrenceOrientation,occurrenceLimits);
         }
     }
     public void PointerMoved(int x,int y,int buttons,int modifiers)
@@ -989,6 +993,8 @@ public sealed partial class OcctViewport : ICadViewport
         if(cubeClick){viewer.MoveTo(x,y);UpdateCubeHover(x,y);return;}
         if(constructing&&(buttons&6)==0){ConstructionPointer?.Invoke(this,(x,y,false));UpdateCubeHover(x,y);return;}
         if(Math.Abs(x-pressX)>2||Math.Abs(y-pressY)>2)selectionClick=false;
+        // The component Insert component would place follows the pointer (2026-12-09).
+        if(buttons==0&&componentPreview.Count>0)ComponentPreviewPointer?.Invoke(this,(x,y));
         if(buttons==0&&(UpdateHandleHover(x,y)|UpdateSectionGizmoHover(x,y)))viewer.Redraw();
         var (navigationButtons,zoomed)=NavigationButtons(buttons&pressedButtons,y);
         if(!zoomed&&(highlightWhileHover||navigationButtons!=0))
@@ -1117,6 +1123,9 @@ public sealed partial class OcctViewport : ICadViewport
                     int index=NativeTopologyEditing.FindTopologyIndex(binding,picked[0].Shape);
                     if(index<0)index=NativeTopologyEditing.FindTopologyPartnerIndex(binding,picked[0].Shape);
                     var expected=datumKind==TopologyKind.Face?global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE:global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
+                    // A face pick that takes edges too (2026-12-09) reports the kind that was under the click.
+                    if(assemblyDatumEdgesToo&&index>=0&&index<map.Topology.Count&&map.Topology[index].Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)
+                    {expected=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;datumKind=TopologyKind.Edge;}
                     if(index>=0&&index<map.Topology.Count&&index<entry.Value.Geometry.BindingKinds.Length&&
                        map.Topology[index].Kind==expected&&entry.Value.Geometry.BindingKinds[index]==expected)
                     {
@@ -1266,6 +1275,7 @@ public sealed partial class OcctViewport : ICadViewport
         RunCleanup(ResetMeasurementCapture,ref failure);
         DisposeOwnedResource(preview,ref failure);preview=null;DisposeOwnedResource(previewShape,ref failure);previewShape=null;
         DisposeOwnedResource(constructionGhost,ref failure);constructionGhost=null;DisposeOwnedResource(constructionShape,ref failure);constructionShape=null;
+        RunCleanup(ClearComponentPreview,ref failure);
         DisposeOwnedResource(workGrid,ref failure);workGrid=null;DisposeOwnedResource(workGridShape,ref failure);workGridShape=null;
         RunCleanup(ClearOriginAxes,ref failure);
         foreach(var e in entries.Values)DisposeOwnedResource(e.Presentation,ref failure);entries.Clear();

@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using System.Windows.Input;
 using System.Windows.Interop;
 using Cadoryx.Commands;
+using Cadoryx.Commands.Assemblies;
 using Cadoryx.Db;
 using Cadoryx.ViewModels;
 using Cadoryx.Rendering;
@@ -73,6 +74,8 @@ public partial class ViewportPane
     private string? sceneLoadStatus;
     internal static event Action<ProgressiveSceneTiming>? SceneLoadTimed;
     private DocumentStateId? occurrenceHandleState;
+    // The drag of a selected part held by assembly relations, within what they leave free (2026-12-09, A4).
+    private AssemblyDragSession? occurrenceDrag;
     private BodyId? occurrenceHandleBody;
     // The gizmo stands on a body that is moved by a "Move body" feature: not a plain primitive, in a part of several bodies.
     private bool occurrenceHandleByFeature;
@@ -140,6 +143,7 @@ public partial class ViewportPane
         vm.SketchFacePickRequested+=OnDatumPickRequested;
         vm.ModelPickRequested+=OnDatumPickRequested;
         vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
+        vm.ComponentInsertion.PropertyChanged+=OnComponentInsertionProperty;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         vm.Markup.Changed+=OnMarkupChanged;vm.Markup.ToolRequested+=OnMarkupToolRequested;vm.Markup.SheetViewRequested+=OnMarkupSheetView;
         HostPanel.Children.Add(host);
@@ -160,6 +164,7 @@ public partial class ViewportPane
         viewport.AssemblyDatumSelected+=OnAssemblyDatumSelected;
         viewport.AssemblyDatumPickRejected+=OnAssemblyDatumPickRejected;
         viewport.ConstructionPointer+=OnConstructionPointer;
+        viewport.ComponentPreviewPointer+=OnComponentPreviewPointer;
         viewport.ConstructionPressed+=OnConstructionPressed;
         viewport.NavigationStarted+=OnNavigationStarted;
         viewport.ZoomWindowCompleted+=OnZoomWindowCompleted;
@@ -175,6 +180,7 @@ public partial class ViewportPane
         viewport.KeyedTransformFollowed+=OnKeyedTransformFollowed;viewport.KeyedTransformClicked+=OnKeyedTransformClicked;viewport.KeyedTransformEnded+=OnKeyedTransformEnded;
         viewport.KeyedPlaneFollowed+=OnKeyedPlaneFollowed;
         RefreshSolidHandles();
+        Guard(ApplyComponentPreview);
         RefreshOccurrenceHandles();CompleteGraphicsRecovery(viewport);
     }
     private void Detach()
@@ -220,6 +226,7 @@ public partial class ViewportPane
             Retire(()=>vm.SketchFacePickRequested-=OnDatumPickRequested);
             Retire(()=>vm.ModelPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
+            Retire(()=>vm.ComponentInsertion.PropertyChanged-=OnComponentInsertionProperty);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.Markup.Changed-=OnMarkupChanged);Retire(()=>vm.Markup.ToolRequested-=OnMarkupToolRequested);Retire(()=>vm.Markup.SheetViewRequested-=OnMarkupSheetView);
@@ -248,6 +255,7 @@ public partial class ViewportPane
             Retire(()=>viewport.AssemblyDatumSelected-=OnAssemblyDatumSelected);
             Retire(()=>viewport.AssemblyDatumPickRejected-=OnAssemblyDatumPickRejected);
             Retire(()=>viewport.ConstructionPointer-=OnConstructionPointer);
+            Retire(()=>viewport.ComponentPreviewPointer-=OnComponentPreviewPointer);
             Retire(()=>viewport.ConstructionPressed-=OnConstructionPressed);
             Retire(()=>viewport.NavigationStarted-=OnNavigationStarted);
             Retire(()=>viewport.ZoomWindowCompleted-=OnZoomWindowCompleted);
@@ -824,7 +832,7 @@ public partial class ViewportPane
     }
     private void OnProjection(object? sender,CadProjection p){if(IsActive)Guard(()=>StartCameraAnimation(p));}
     private void OnDatumPickRequested(object? sender,TopologyKind? kind)
-    {if(IsActive)Guard(()=>{host?.Viewport?.SetAssemblyDatumSelection(kind);RefreshOccurrenceHandles();});}
+    {if(IsActive)Guard(()=>{host?.Viewport?.SetAssemblyDatumSelection(kind,kind is not null&&ReferenceEquals(sender,document)&&document!.ModelPickTakesEdges);RefreshOccurrenceHandles();});}
     private async void OnAssemblyDatumSelected(object? sender,AssemblyDatumPick pick)
     {
         if(document is not {} vm)return;
@@ -832,7 +840,7 @@ public partial class ViewportPane
         Guard(RefreshOccurrenceHandles);
         if(vm.IsModelPickPending)
         {
-            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint));
+            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint,pick.Kind));
             // The click was for the open editor (a hole's position, a pattern's direction): it gets the keyboard back, so that Enter
             // keeps its preview (2026-12-06: Enter went to the main view, which repeated the last ribbon command).
             EditorWindows.FocusAfterPick();
@@ -851,6 +859,27 @@ public partial class ViewportPane
         else if(document?.IsSketchFacePickPending==true)document.RejectSketchFacePick(message);
         else if(document?.IsDrawingDatumPickPending==true)document.RejectDrawingDatumPick(message);
         else document?.AssemblyConstraints.ReportDatumPickFailure(message);
+    }
+    /// <summary>
+    /// Insert component (2026-12-09, follow-up of A1): what is chosen follows the pointer, at the point a click there would place it, the
+    /// face's point under the pointer or the work plane's beside the model (snapped to the grid as the click's is).
+    /// </summary>
+    private void OnComponentPreviewPointer(object? sender,(int X,int Y) at)=>Guard(()=>
+    {
+        if(document is not {} vm||!vm.IsInsertingComponent||host?.Viewport is not {} viewport)return;
+        Vector3d? point=viewport.BodyPointAt(at.X,at.Y)?.World;
+        if(point is null&&viewport.TryWorkplanePoint(at.X,at.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var onPlane))point=onPlane;
+        vm.ComponentInsertion.Hover(point);
+    });
+    private void OnComponentInsertionProperty(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewItems))Guard(ApplyComponentPreview);
+        else if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewPlacement))Guard(()=>host?.Viewport?.MoveComponentPreview(document?.ComponentInsertion.PreviewPlacement));
+    }
+    private void ApplyComponentPreview()
+    {
+        if(host?.Viewport is not {} viewport||document is not {} vm)return;
+        viewport.SetComponentPreview(vm.ComponentInsertion.PreviewItems);viewport.MoveComponentPreview(vm.ComponentInsertion.PreviewPlacement);
     }
     /// <summary>The point of the document's work plane under the last click (snapped to the grid when the grid snaps), or null.</summary>
     private Vector3d? WorkplanePointUnderClick()
@@ -1350,7 +1379,7 @@ public partial class ViewportPane
     private void RefreshOccurrenceHandles()
     {
         if(committingHandles||host?.Viewport is not {} viewport||document is not {} vm)return;
-        occurrenceHandleState=null;occurrenceHandleBody=null;occurrenceHandleByFeature=false;gizmoWhy=null;
+        occurrenceHandleState=null;occurrenceHandleBody=null;occurrenceHandleByFeature=false;gizmoWhy=null;occurrenceDrag=null;
         OccurrencePath? path=null;
         var selected=vm.Selection.Occurrence;
         // The status bar switches the gizmo off (2026-12-04); a move or a turn asked for with G, R or Shift+D still gets it.
@@ -1364,11 +1393,15 @@ public partial class ViewportPane
             {
                 if(!vm.Review.Filter(vm.Scene).Items.Any(i=>OccurrenceDrag.Contains(selected,i.Path))){}
                 else if(OccurrenceDrag.CanMove(snapshot,selected)){path=selected;occurrenceHandleState=snapshot.StateId;}
-                else gizmoWhy=OccurrencePlacement.Resolve(snapshot,selected).CanMoveIndependently?Strings.GizmoWhyHeld:Strings.GizmoWhyShared;
+                // A part held by relations is dragged within what they leave free; one they hold still says so (2026-12-09, A4).
+                else if(AssemblyDragSession.Start(snapshot,selected,DragLength(vm,selected),out var why) is {} drag)
+                {path=selected;occurrenceHandleState=snapshot.StateId;occurrenceDrag=drag;}
+                else gizmoWhy=why??(OccurrencePlacement.Resolve(snapshot,selected).CanMoveIndependently?Strings.GizmoWhyHeld:Strings.GizmoWhyShared);
             }
             catch(CadValidationException){}
             BodyId? only=vm.Selection.Items.FirstOrDefault(i=>i.Path.Equals(path))?.BodyId;
-            if(path is not null&&!vm.Selection.Items.IsEmpty)
+            // The whole held part is dragged, whichever of its bodies is selected.
+            if(path is not null&&occurrenceDrag is null&&!vm.Selection.Items.IsEmpty)
             {
                 if(vm.Selection.Items.Length!=1||only is not {} selectedBody){path=null;gizmoWhy=Strings.GizmoWhySeveral;}
                 else if(MovePrimitiveBodyCommand.CanMove(snapshot,path,selectedBody))
@@ -1387,12 +1420,16 @@ public partial class ViewportPane
         bool bodyOnly=path is not null&&occurrenceHandleBody is not null;
         // Bodies of several instances, selected together: the same reason as several bodies of one.
         if(path is null&&gizmoWhy is null&&wanted&&vm.Selection.Items.Length>1)gizmoWhy=Strings.GizmoWhySeveral;
-        bool canScale=focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
+        bool canScale=occurrenceDrag is null&&focusBody is {} bodyId&&vm.Scene.Items.Count(i=>i.BodyId==bodyId)==1&&
             vm.Session.Snapshot.Bodies.TryGetValue(bodyId,out var body)&&
             body.Producer is {} producer&&vm.Session.Snapshot.Features.TryGetValue(producer,out var feature)&&
             PrimitiveRecipes.IsPrimitive(feature.Recipe);
-        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly,GizmoOrientation(vm,path,focusBody,bodyOnly));
+        viewport.SetOccurrenceHandles(path,focusBody,canScale,bodyOnly,GizmoOrientation(vm,path,focusBody,bodyOnly),
+            occurrenceDrag is {} held?new(held.Moved,held.Allows,held.Begin,held.Drag):null);
     }
+    /// <summary>The size of the part shown, so that a held part's drag weighs a turn and a slide of that size alike.</summary>
+    private static double DragLength(CadDocumentViewModel vm,OccurrencePath path)=>
+        SceneEnvelope.Measure(vm.Scene.Items.Where(i=>OccurrenceDrag.Contains(path,i.Path))) is {} bounds?(bounds.Max-bounds.Min).Length:100;
 
     /// <summary>
     /// Why a body cannot be moved by a "Move body" feature from the gizmo: a reason for the status bar, an empty text when it
@@ -1453,6 +1490,15 @@ public partial class ViewportPane
         try
         {
             var snapshot=vm.Session.Snapshot;
+            // A held part's drag keeps the poses it reached, of it and of the parts its relations carried, in one step (2026-12-09).
+            if(occurrenceDrag is {} held&&held.Path.Equals(result.Path))
+            {
+                if(snapshot.StateId!=held.StateId||vm.IsReadOnly||vm.IsWorking||vm.IsClosingRequested)
+                    throw CadMessage.Failure("Ui.DocumentChangedDuringManipulation","Document changed during manipulation; select the instance again.");
+                if(result.Mode is ViewerManipulatorMode.Translation or ViewerManipulatorMode.TranslationPlane or ViewerManipulatorMode.Rotation&&held.Commit() is {} keep)
+                    await vm.Session.ExecuteAsync(keep);
+                return;
+            }
             if(snapshot.StateId!=occurrenceHandleState||vm.IsReadOnly||vm.IsWorking||vm.IsClosingRequested||
                 !OccurrenceDrag.CanMove(snapshot,result.Path))
                 throw CadMessage.Failure("Ui.DocumentChangedDuringManipulation","Document changed during manipulation; select the instance again.");

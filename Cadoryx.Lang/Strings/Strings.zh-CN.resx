@@ -5490,7 +5490,7 @@
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>圆周阵列需要旋转轴；请点选圆柱面、圆边或直边。</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>旋转 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>零件立在所点的平面上，轴线沿平面法向；点“插入”即放在该处。</value></data>
-  <data name="StandardPickHoleHint" xml:space="preserve"><value>在主视图中单击模型的一个面把零件放在那里，或单击孔的内壁把零件放进孔中；在主视图中按 Esc 取消。</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>在主视图中单击模型的一个面把零件放在那里，或单击孔的内壁或圆边把零件放进孔中（从该圆边那一端放入）；在主视图中按 Esc 取消。</value></data>
   <data name="StandardPickedHole" xml:space="preserve"><value>零件放入孔（⌀{0:0.###} mm）中并贴在孔周围的面上；点“插入”即放在该处并与孔配合。</value></data>
   <data name="StandardHoleRefused" xml:space="preserve"><value>零件不能放入此孔：{0} 位置为所点的点。</value></data>
   <data name="StandardInsertedInHole" xml:space="preserve"><value>已将 {0} 插入孔中并与孔配合。</value></data>
@@ -5780,6 +5780,8 @@
   <data name="BooleanNeedsBodies" xml:space="preserve"><value>请先选中两个或更多实体。</value></data>
   <data name="GizmoWhySeveral" xml:space="preserve"><value>没有移动手柄：选中了多个实体，手柄一次只移动一个实体或一个实例。</value></data>
   <data name="GizmoWhyHeld" xml:space="preserve"><value>没有移动手柄：这个实例受装配关系或阵列控制。</value></data>
+  <data name="GizmoWhyFullyConstrained" xml:space="preserve"><value>没有移动手柄：这个零件的装配关系已不留任何移动的自由。</value></data>
+  <data name="AssemblyDragStep" xml:space="preserve"><value>在装配关系允许的范围内拖动零件</value></data>
   <data name="GizmoWhyShared" xml:space="preserve"><value>没有移动手柄：这个实例属于被多处使用的子装配。</value></data>
   <data name="GizmoWhyLocked" xml:space="preserve"><value>没有移动手柄：实体所在的图层已锁定。</value></data>
   <data name="GizmoWhySeveralInstances" xml:space="preserve"><value>没有移动手柄：实体所在的零件有多个实例，移动实体会同时改动每个实例。</value></data>

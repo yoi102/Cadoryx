@@ -161,6 +161,13 @@ public sealed class ViewerPresentation : IDisposable
         Viewer.Context.Activate(Interactive, mode, true);
     }
 
+    /// <summary>Takes away every selection mode: a click and the pointer go through to what is behind (2026-12-09: the component preview).</summary>
+    public void SetUnselectable()
+    {
+        Viewer.EnsurePresentation(this);
+        Viewer.Context.Deactivate(Interactive);
+    }
+
     /// <summary>
     /// Activates the selection of several kinds of subshape at once, so that a click picks whichever is under it (an edge wins
     /// over the face it bounds, as OCCT ranks them).

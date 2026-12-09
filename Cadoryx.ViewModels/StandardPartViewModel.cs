@@ -93,11 +93,11 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
     /// </summary>
     [RelayCommand(AllowConcurrentExecutions=true)] private async Task PickPositionAsync()
     {
-        // 2026-12-09 (A5): a bolt, a nut or a washer also goes in a hole whose wall is clicked.
+        // 2026-12-09 (A5): a bolt, a nut or a washer also goes in a hole whose wall or rim is clicked; the rim says from which end.
         var hint=IsFastener?L("StandardPickHoleHint","Click a face of the model in the main view to place the part there, or the wall of a hole to put it in the hole; Esc in the main view cancels."):
             L("StandardPickHint","Click a face of the model in the main view to place the part there; Esc in the main view cancels.");
         IsPicking=true;Status=hint;ModelPick? pick;
-        try{pick=await document.PickModelAsync(TopologyKind.Face,hint);}
+        try{pick=await (IsFastener?document.PickModelFaceOrEdgeAsync(hint):document.PickModelAsync(TopologyKind.Face,hint));}
         finally{IsPicking=false;}
         if(pick?.WorldPoint is not {} point){if(Status==hint)Status=L("StandardHint","Choose a part and its size; it is inserted as a new part instance.");return;}
         onHole=null;
@@ -105,9 +105,11 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
         try
         {
             var geometry=await GeometryAsync(pick);
-            if(geometry?.Kind==PickedGeometryKind.Axis&&IsFastener&&document.GeometryKernel is IAssemblyHoleReader reader&&pick.LocalPoint is {} local)
+            // A rim is a round edge, or a fitted one (the rim of a bore extruded from a sketch circle), which has no picked geometry.
+            bool rim=pick.Kind==TopologyKind.Edge&&geometry?.Kind is null or PickedGeometryKind.Axis;
+            if((rim||geometry?.Kind==PickedGeometryKind.Axis&&pick.Kind==TopologyKind.Face)&&IsFastener&&document.GeometryKernel is IAssemblyHoleReader reader&&pick.LocalPoint is {} local)
             {
-                // A round face: the part goes in the hole it is the wall of, or the reason it cannot is said and the clicked point stays.
+                // A round face or a rim: the part goes in the hole it belongs to, or the reason it cannot is said and the clicked point stays.
                 var snapshot=document.Session.Snapshot;
                 try
                 {

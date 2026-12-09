@@ -1826,3 +1826,57 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 窗口：工程图、草图、历史、参数、公式相关，以及 `TheModelItemsCommandBringsTheModelsOwnDimensionsIntoTheChosenViews` | 20 个和 1 个通过 |
 
 没有覆盖到的：图纸上模型项目的像素绘制；PDF、DXF 输出。
+
+### 9.45 2026-12-09 再对比之后（三）：装配的 A1 跟指针预览、A4 在剩余自由度内拖动、A5 拉伸切除的孔和点孔边
+
+对比文档 5.5 节第 1 步的装配部分，由后台代理在 `worktree-agent-ae919146472d563a4` 做（2749a94d、377c105e、9e241ac4），合并进 master。两套界面的视口代码（`ViewportPane.xaml.cs` 和 `ViewportPane.axaml.cs`）改法相同，显示在共用的 OCCT 视口里。
+
+**A5 后续：拉伸切除做出的孔，点孔边。**
+- 用草图圆拉伸切除做出的孔，原来不被认作孔：OCCT 把孔壁保存为线性拉伸面（`Geom_SurfaceOfLinearExtrusion`）。现在由截面圆和沿圆轴的拉伸方向精确判定为圆柱；孔口的边由圆柱和横截平面在各自公差内认出。
+- 因此螺栓、螺母、垫圈也能放进这种孔；同样方法切出的沉头孔，紧固件坐在沉头底面上。
+- 放紧固件的位置可以点孔壁，也可以点孔的上沿或下沿（主视图这一步的点选现在也收边）。点哪一端的边，就从哪一端装入；沉头的口和底面的边也算。
+- 不是某个孔的孔口的边被拒绝，并说明原因。
+
+**A4 在剩余自由度内拖动。** 原来只要零件有任何配合，`OccurrenceDrag.CanMove` 就不让拖。现在：
+- 选中受配合约束的零件时，手柄只显示还自由的移动箭头和旋转弧，自由度由求解器的雅可比矩阵得出（`AssemblyDrag.cs`）。拖动超出自由范围的部分，投影到自由方向上。
+- 拖动中每一步都重新求解配合，被带动的零件跟着动：先尽量少转，再尽量少移。
+- 松开是一个撤销步骤；拖动中按 Esc，所有零件回到原位。
+- 这类零件不提供键盘输入数值移动和缩放。
+- 完全约束的零件不显示手柄，状态栏说“没有移动手柄：这个零件的装配关系已不留任何移动的自由。”（三种语言）。
+- 例子：面贴合的方块可在平面内滑动并绕法线转；同心的销可沿轴滑动并绕轴转。
+
+**A1 后续：插入组件时跟指针预览。**
+- “插入零部件”运行时，选中的组件在主视图里跟着指针显示，半透明且不会被点到，所以点击仍落在下面的面上。
+- 预览的位置和点击后放置的位置算法相同：指针下有面就在面上，否则在工作平面上，并按网格吸附。
+- 装配体的预览显示其中每个实体各自的位置。
+- 来自其他文件的零件，一列入可选项就能预览；该文件在命令运行期间保持打开，命令结束时释放。
+- 按 Esc 或命令结束时预览消失，文档不变。
+
+**局限：**
+- 预览和点击放置一样只平移，用装配体的坐标轴，不随面的方向旋转。
+- 来自其他文件的零件，若是上一次命令时列入的，再开始命令后要重新列入才有预览。
+- A4 和 A1 在 Avalonia 里没有专门的行为测试：两套界面的视口代码由 UI 源码对照测试（`AssemblyWorkflowXamlTests`）检查写法一致。
+
+实现：`Cadoryx.Commands/Assemblies/AssemblyDrag.cs`、`AssemblyCycleSolver.cs`，`Cadoryx.Kernel.Occt/NativeHoleInspector.cs`、`OcctAssemblyHoles.cs`，`Cadoryx.Rendering.Occt/OcctViewport.ComponentPreview.cs`、`OcctViewportOccurrenceHandles.cs`，`Cadoryx.ViewModels/ComponentInsertionViewModel.cs`、`StandardPartViewModel.cs`、`CadDocumentModelPick.cs`。
+
+测试：
+- 集成：
+  - `Assemblies.StandardPartHoleTests` 新增 2 个。
+  - `Assemblies.AssemblyDragTests` 5 个：平面贴合、同心销、完全约束，以及被带动的零件和不动的零件。
+  - `Assemblies.AssemblyWorkflowTests` 新增 1 个，测 A1 预览。
+- 窗口：`AssemblyDragWindowTests` 1 个，`AssemblyWorkflowWindowTests` 新增 1 个，并扩展了 1 个流程测试。
+- UI：`AssemblyWorkflowXamlTests` 新增 2 个，检查两套界面写法一致。
+- 代理在自己的构建（`build/agent-assembly2`，日志 `evidence/agent-assembly2/final-*.log`）上：单元 1435、UI 501、Avalonia 185（跳过 2）、窗口 183（跳过 1）；集成分四批，Assemblies 和 M12Interaction 204、RuntimeBaseline 等 75、Storage 等 1265（跳过 1）、Drawing/SketchOnFace/Datum/Pick 672，都是第一次就通过。
+
+合并后（master 8bddd2f9 与 9e241ac4 合并，资源文件三种语言各 3137 个和 767 个键，没有重复，`Strings.Designer.cs` 没有重复的属性），整个检查点（9.43–9.45）在 `build/main` 上全部重新编译和运行（日志 `.local/evidence/cad-workflow-20261209/dev/merge945-*.log`）：
+| 套件 | 结果 |
+|---|---|
+| 单元 | 1435 个通过 |
+| UI | 501 个通过 |
+| Avalonia（整套） | 188 个通过、2 个跳过 |
+| 窗口（整套，隐藏桌面） | 200 个通过、1 个跳过 |
+| 集成（整套，分 6 批，都是第一次就通过） | 7579 个通过、9 个跳过，共 7588 |
+
+集成的 6 批：`Sketches` 3942（48 分钟）；`Features` 963；`Agents` 593；`Surfaces` 491；`Drawings`、`History`、`Exchange`、`Assemblies` 962 个通过、2 个跳过；其余 628 个通过、7 个跳过。
+
+没有覆盖到的：真实桌面上的鼠标拖动和指针预览（窗口测试在隐藏桌面上由程序发送鼠标消息）；NativeAOT 发布。

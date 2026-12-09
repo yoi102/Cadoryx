@@ -33,8 +33,8 @@ public sealed partial class OcctViewport
     public Vector3d KeyedPlaneDelta=>IsKeyedPlane?keyedPlaneDelta:default;
     /// <summary>The gizmo's axes as they were when the keyed transform in progress began.</summary>
     public (Vector3d X,Vector3d Y,Vector3d Z)? KeyedTransformAxes=>IsKeyedTransform?(dragGizmoFrame.X,dragGizmoFrame.Y,dragGizmoFrame.Z):null;
-    /// <summary>The move gizmo stands on something that can be moved now: no drag, no tool and no button is in the way.</summary>
-    public bool CanKeyTransform=>!disposed&&transformGizmo is not null&&handleOccurrence is not null&&!HandlesPaused&&dragOccurrence is null&&
+    /// <summary>The move gizmo stands on something that can be moved now: no drag, no tool and no button is in the way, and no relation holds it (2026-12-09: a held part is dragged along what its relations leave free).</summary>
+    public bool CanKeyTransform=>!disposed&&transformGizmo is not null&&handleOccurrence is not null&&occurrenceLimits is null&&!HandlesPaused&&dragOccurrence is null&&
         draggingSolidHandle is null&&pressedButtons==0&&!constructing&&!zoomWindow&&markupTool is null&&!reviewMeasurementInteraction;
     /// <summary>
     /// While a keyed transform has an axis, the mouse moved to this amount along it (mm) or about it (degrees), with these modifier

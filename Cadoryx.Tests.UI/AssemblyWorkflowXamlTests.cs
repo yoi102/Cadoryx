@@ -82,4 +82,41 @@ public sealed class AssemblyWorkflowXamlTests
             Assert.Contains("CreateMateMenu(vm,item)",source);Assert.Contains("Strings.AssemblyMateFlip",source);Assert.Contains("Strings.AssemblySuppressMate",source);
         }
     }
+
+    /// <summary>
+    /// 2026-12-09 (A4): the main view of both interfaces gives a part held by mates the drag within them, says why one they hold still has
+    /// no gizmo, and keeps a drag with the one step of the session. The Avalonia view, which the headless tests do not draw, is checked by
+    /// its code; the WPF one is dragged in the window tests.
+    /// </summary>
+    [Fact]
+    public void BothMainViewsDragAPartHeldByMatesWithinThem()
+    {
+        foreach(var code in new[]{Path.Combine("Cadoryx.wpf","Views","ViewportPane.xaml.cs"),Path.Combine("Cadoryx.Avalonia","Views","ViewportPane.axaml.cs")})
+        {
+            var source=File.ReadAllText(Source(code));
+            Assert.Contains("AssemblyDragSession.Start(snapshot,selected,DragLength(vm,selected),out var why) is {} drag",source);
+            Assert.Contains("gizmoWhy=why??",source);
+            Assert.Contains("occurrenceDrag is {} held?new(held.Moved,held.Allows,held.Begin,held.Drag):null",source);
+            Assert.Contains("held.Commit() is {} keep",source);
+        }
+    }
+
+    /// <summary>
+    /// 2026-12-09, follow-up of A1: the main view of both interfaces shows the component Insert component would place under the pointer,
+    /// at the point a click there would place it, and takes it away with the command.
+    /// </summary>
+    [Fact]
+    public void BothMainViewsShowTheComponentUnderThePointer()
+    {
+        foreach(var code in new[]{Path.Combine("Cadoryx.wpf","Views","ViewportPane.xaml.cs"),Path.Combine("Cadoryx.Avalonia","Views","ViewportPane.axaml.cs")})
+        {
+            var source=File.ReadAllText(Source(code));
+            Assert.Contains("viewport.ComponentPreviewPointer+=OnComponentPreviewPointer;",source);Assert.Contains("viewport.ComponentPreviewPointer-=OnComponentPreviewPointer",source);
+            Assert.Contains("vm.ComponentInsertion.PropertyChanged+=OnComponentInsertionProperty;",source);Assert.Contains("vm.ComponentInsertion.PropertyChanged-=OnComponentInsertionProperty",source);
+            Assert.Contains("vm.ComponentInsertion.Hover(point);",source);
+            Assert.Contains("viewport.SetComponentPreview(vm.ComponentInsertion.PreviewItems);viewport.MoveComponentPreview(vm.ComponentInsertion.PreviewPlacement);",source);
+            // The hover takes its point as the click does: the face's point under the pointer, or the work plane's.
+            Assert.Contains("viewport.BodyPointAt(at.X,at.Y)?.World",source);Assert.Contains("viewport.TryWorkplanePoint(at.X,at.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var onPlane)",source);
+        }
+    }
 }

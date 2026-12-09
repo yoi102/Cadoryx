@@ -18,9 +18,10 @@
   <data name="Kernel.AnalyticStopDegenerateUV" xml:space="preserve"><value>解析停止面の UV 領域が縮退しています。</value></data>
   <data name="Kernel.AssemblyBodyNotInDefinition" xml:space="preserve"><value>選択したボディはこのインスタンスの定義にありません。</value></data>
   <data name="Kernel.AssemblyBRepMapChanged" xml:space="preserve"><value>選択した BRep の対応が変わりました。面またはエッジを再選択してください。</value></data>
-  <data name="Kernel.AssemblyHoleClickWall" xml:space="preserve"><value>穴の円筒の内壁をクリックしてください。</value></data>
+  <data name="Kernel.AssemblyHoleClickWall" xml:space="preserve"><value>穴の円筒の内壁か、その縁をクリックしてください。</value></data>
   <data name="Kernel.AssemblyHoleCountersunk" xml:space="preserve"><value>穴のこの端は皿穴です：六角頭、ナット、座金はそこに座れません。</value></data>
   <data name="Kernel.AssemblyHoleNoFlatSeat" xml:space="preserve"><value>穴のこの端は一つの平面に開いていないため、部品をそこに座らせることはできません。</value></data>
+  <data name="Kernel.AssemblyHoleRimNotOfHole" xml:space="preserve"><value>クリックしたエッジは一つの穴の縁ではありません。</value></data>
   <data name="Kernel.AssemblyInstancePathGone" xml:space="preserve"><value>選択したインスタンスのパスはもう存在しません。</value></data>
   <data name="Kernel.AttachmentDiffersFromBRep" xml:space="preserve"><value>アタッチ先が元の BRep の根拠と異なります。</value></data>
   <data name="Kernel.AttachmentHistoryChainUnproven" xml:space="preserve"><value>製造アタッチ先に、証明された元の履歴チェーンが 1 本だけ存在しなくなりました：{0}</value></data>

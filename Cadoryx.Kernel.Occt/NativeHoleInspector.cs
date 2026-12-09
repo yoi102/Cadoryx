@@ -49,6 +49,74 @@ internal static class NativeHoleInspector
         Require(double.IsFinite(radius)&&radius>1e-6&&radius<=500000,new CadMessage("Kernel.HoleInvalidBoreRadius","Invalid bore radius."));
         return new(center,radius,cross*(1/Math.Sqrt(square)),Point.From(edge.EvaluateEdge(range.FirstParameter).Point),span);
     }
+    /// <summary>
+    /// 2026-12-09 (A5 of docs/CAD_WORKFLOW_COMPARISON.md): a bore cut by extruding a sketch circle is a surface of linear extrusion, which
+    /// OCCT keeps as such, not a cylinder. It is one exactly when its section (the constant-V iso curve, the extruded curve) is an exact
+    /// circle and its generator (the constant-U iso curve) an exact line along that circle's axis. The section at the middle of the face,
+    /// or null when the face is not that.
+    /// </summary>
+    private static Circle? SweptCylinder(Shape face,double u0,double u1,double v0,double v1)
+    {
+        if(!double.IsFinite(u0)||!double.IsFinite(u1)||!double.IsFinite(v0)||!double.IsFinite(v1)||v1-v0<=1e-9)return null;
+        try
+        {
+            using var section=SurfaceModeling.CreateIsoEdge(face,SurfaceIsoDirection.ConstantV,(v0+v1)/2,new(u0,u1));
+            using var generator=SurfaceModeling.CreateIsoEdge(face,SurfaceIsoDirection.ConstantU,(u0+u1)/2,new(v0,v1));
+            var line=generator.GetEdgeCurveSnapshot();
+            if(section.GetEdgeCurveSnapshot().CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Circle||line.CurveType!=global::OCCT.GeomAbs_CurveType.GeomAbs_Line)return null;
+            var circle=ExactCircle(section);
+            var along=Point.From(generator.EvaluateEdge(line.LastParameter).Point)-Point.From(generator.EvaluateEdge(line.FirstParameter).Point);
+            if(!(along.Length>1e-9))return null;
+            return Math.Abs(Math.Abs(along.Dot(circle.Normal)/along.Length)-1)<1e-9?circle:null;
+        }
+        catch(Exception e) when(e is InvalidOperationException or ArgumentException){return null;}
+    }
+    /// <summary>
+    /// An arc of the rim of a swept bore (2026-12-09, A5). Where the bore meets a face the boolean fits a curve, so the rim is no exact
+    /// circle; the circle it stands for is exact: the one the bore's exact cylinder and the plane across its axis meet in. The edge is
+    /// that circle when every sample of it lies on it within the edge's own tolerance and turns one way about the axis; its start and
+    /// its turn are read from the samples, as an exact circle's are from its parameters.
+    /// </summary>
+    private static Circle SweptArc(Shape edge,Point center,Point axis,double radius)
+    {
+        var range=edge.GetEdgeCurveSnapshot();
+        var invalid=new CadMessage("Kernel.HoleInvalidCircularBoundary","Invalid analytic circular boundary.");
+        Require(double.IsFinite(range.FirstParameter)&&double.IsFinite(range.LastParameter)&&range.LastParameter-range.FirstParameter>1e-9,invalid);
+        double tolerance;
+        using(var exact=global::OCCT.TopoDSFunctions.Edge(edge))tolerance=Math.Max(Tol,global::OCCT.BRep_Tool.Tolerance(exact));
+        var start=Point.From(edge.EvaluateEdge(range.FirstParameter).Point);
+        var x=start-center;x-=axis*x.Dot(axis);Require(x.Length>1e-9,invalid);x*=1/x.Length;var y=axis.Cross(x);
+        const int samples=64;double turned=0,previous=0;
+        for(int i=0;i<=samples;i++)
+        {
+            var p=(i==0?start:Point.From(edge.EvaluateEdge(range.FirstParameter+(range.LastParameter-range.FirstParameter)*i/samples).Point))-center;
+            double along=p.Dot(axis);var radial=p-axis*along;
+            Require(Math.Abs(along)<=tolerance&&Math.Abs(radial.Length-radius)<=tolerance,invalid);
+            double angle=Math.Atan2(radial.Dot(y),radial.Dot(x));
+            if(i>0)
+            {
+                double step=angle-previous;if(step>Math.PI)step-=Math.Tau;else if(step<-Math.PI)step+=Math.Tau;
+                Require(Math.Abs(step)<Math.PI/2&&(turned==0||step==0||Math.Sign(step)==Math.Sign(turned)),invalid);turned+=step;
+            }
+            previous=angle;
+        }
+        Require(Math.Abs(turned)>1e-5&&Math.Abs(turned)<=Math.Tau+1e-7,invalid);
+        return new(center,radius,turned>0?axis:axis*-1,start,Math.Abs(turned));
+    }
+    /// <summary>
+    /// The arcs of a swept bore's rim on the face next to it (2026-12-09, A5): that face must be a plane across the bore's axis, and the
+    /// rim's circle is centred where the axis meets it, of the bore's radius.
+    /// </summary>
+    private static Func<Shape,Circle> SweptRim(Shape neighbor,Circle bore)
+    {
+        var plane=neighbor.GetFaceSurfaceSnapshot();var invalid=new CadMessage("Kernel.HoleInvalidCircularBoundary","Invalid analytic circular boundary.");
+        Require(plane.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane&&double.IsFinite(plane.FirstUParameter+plane.LastUParameter+plane.FirstVParameter+plane.LastVParameter),invalid);
+        var at=neighbor.EvaluateFace((plane.FirstUParameter+plane.LastUParameter)/2,(plane.FirstVParameter+plane.LastVParameter)/2);
+        var normal=Point.From(at.Normal);Require(normal.Length>1e-12,invalid);normal*=1/normal.Length;
+        double across=bore.Normal.Dot(normal);Require(Math.Abs(Math.Abs(across)-1)<1e-9,invalid);
+        var center=bore.Center+bore.Normal*((Point.From(at.Point)-bore.Center).Dot(normal)/across);
+        return edge=>SweptArc(edge,center,bore.Normal,bore.Radius);
+    }
     internal static Evidence Inspect(Shape shape,int selectedIndex,CancellationToken token=default)
         =>InspectCore(shape,selectedIndex,token,cylinderOnly:false).Hole!;
     internal static CylinderEvidence InspectCylinder(Shape shape,int selectedIndex,CancellationToken token=default)
@@ -76,9 +144,9 @@ internal static class NativeHoleInspector
         for(int f=0;f<map.Ancestors.Count;f++)if(Index(f)==selectedIndex)
         {Require(selected<0,new CadMessage("Kernel.HoleAmbiguousFace","Ambiguous original face identity."));selected=f;}
         Require(selected>=0,new CadMessage("Kernel.HoleWallNotInSolid","Selected cylindrical wall is not in the original solid."));
-        Circle Ring(int[] edges)
+        Circle Ring(int[] edges,Func<Shape,Circle>? arc=null)
         {
-            var circles=edges.Select(e=>ExactCircle(map.Items[e])).ToArray();var first=circles[0];
+            var circles=edges.Select(e=>(arc??ExactCircle)(map.Items[e])).ToArray();var first=circles[0];
             var x=(first.Start-first.Center)*(1/first.Radius);var y=first.Normal.Cross(x);
             var intervals=new List<(double Start,double End)>();var degree=new Dictionary<int,int>();
             foreach(int e in edges)
@@ -126,7 +194,10 @@ internal static class NativeHoleInspector
                 if(!cylinderOnly&&!allowOuter)Require(cached.Internal,new CadMessage("Kernel.HoleSurfaceIsOuterMaterial","The selected surface is outer material, not an inward bore wall."));return cached;}
             var face=map.Ancestors[f];var surface=face.GetFaceSurfaceSnapshot();
             bool cone=surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cone;
-            Require(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder||allowCone&&cone,new CadMessage("Kernel.HoleSelectCompleteBore","Select a complete cylindrical bore wall."));
+            // A bore extruded from a sketch circle is a cylinder swept along its axis (2026-12-09, A5); its rims are fitted curves.
+            var swept=surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion?
+                SweptCylinder(face,surface.FirstUParameter,surface.LastUParameter,surface.FirstVParameter,surface.LastVParameter):null;
+            Require(surface.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Cylinder||swept is not null||allowCone&&cone,new CadMessage("Kernel.HoleSelectCompleteBore","Select a complete cylindrical bore wall."));
             Require(double.IsFinite(surface.FirstUParameter)&&double.IsFinite(surface.LastUParameter)&&
                 Math.Abs(surface.LastUParameter-surface.FirstUParameter-Math.Tau)<1e-7,
                 new CadMessage("Kernel.HolePartiallyCutWall","A partially cut wall cannot supply a complete manufacturing hole."));
@@ -144,8 +215,9 @@ internal static class NativeHoleInspector
             }
             foreach(var pair in circular)
             {
-                int n=pair.Key;var edgeIds=pair.Value.Order().ToArray();var circle=Ring(edgeIds);
+                int n=pair.Key;var edgeIds=pair.Value.Order().ToArray();
                 var neighbor=map.Ancestors[n];string role="transition";
+                var circle=swept is {} bore?Ring(edgeIds,SweptRim(neighbor,bore)):Ring(edgeIds);
                 if(neighbor.GetFaceSurfaceSnapshot().SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_Plane)
                 {
                     var projections=SurfaceModeling.ProjectPoint(neighbor,new(circle.Center.X,circle.Center.Y,circle.Center.Z),limitToFace:false);
@@ -208,8 +280,17 @@ internal static class NativeHoleInspector
                 // A planar annulus with exactly these two original circular edges is a shoulder.
                 // Similar centers/radii on unrelated faces never establish this relationship.
                 var planeEdges=map.GetItemIndices(end.Neighbor).ToArray();
-                if(neighbor.GetTopologySummary().UniqueCounts.WireCount==2&&planeEdges.Length is >=2 and <=16&&
-                    planeEdges.All(e=>map.Items[e].GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle))
+                // The rim of a swept bore is a fitted curve (2026-12-09, A5): it counts as round when the bore beside it is a swept cylinder.
+                bool Round(int e)
+                {
+                    if(map.Items[e].GetEdgeCurveSnapshot().CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Circle)return true;
+                    var beside=map.GetAncestorIndices(e).ToArray().Where(x=>x!=end.Neighbor).Distinct().ToArray();
+                    if(beside.Length!=1)return false;
+                    var wall=map.Ancestors[beside[0]];var s=wall.GetFaceSurfaceSnapshot();
+                    return s.SurfaceType==global::OCCT.GeomAbs_SurfaceType.GeomAbs_SurfaceOfExtrusion&&
+                        SweptCylinder(wall,s.FirstUParameter,s.LastUParameter,s.FirstVParameter,s.LastVParameter) is not null;
+                }
+                if(neighbor.GetTopologySummary().UniqueCounts.WireCount==2&&planeEdges.Length is >=2 and <=16&&planeEdges.All(Round))
                 {
                     var otherEdges=planeEdges.Except(end.Edges).ToArray();Require(otherEdges.Length>0,new CadMessage("Kernel.HoleUnsupportedPlanarBoundary","Unsupported planar circular boundary."));
                     var adjacent=otherEdges.SelectMany(e=>map.GetAncestorIndices(e).ToArray()).Where(f=>f!=end.Neighbor).Distinct().ToArray();
