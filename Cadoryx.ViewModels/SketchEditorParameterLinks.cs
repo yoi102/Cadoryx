@@ -49,7 +49,7 @@ public partial class SketchEditorViewModel
             var links=new List<ParameterLink>();
             foreach(var (id,(formula,value)) in typed)
             {
-                if(sketch.Constraints.FirstOrDefault(c=>c.Id==id) is not {} constraint||SketchConstraintEditing.Value(constraint) is not {} now||Math.Abs(now-value)>1e-9*Math.Max(1,Math.Abs(value)))continue;
+                if(sketch.Constraints.FirstOrDefault(c=>c.Id==id) is not {IsReference:false} constraint||SketchConstraintEditing.Value(constraint) is not {} now||Math.Abs(now-value)>1e-9*Math.Max(1,Math.Abs(value)))continue;
                 var target=ParameterTarget.Sketch(sketchId,id,LinkProperty(constraint));
                 if(formula is not null||after.Parameters?.Bindings.Any(b=>b.Target==target)==true)links.Add(new(target,formula));
             }

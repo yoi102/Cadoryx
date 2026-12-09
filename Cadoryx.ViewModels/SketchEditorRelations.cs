@@ -175,6 +175,8 @@ public partial class SketchEditorViewModel
     {
         if(!CanEdit||Constraints.FirstOrDefault(c=>c.Id==id) is not {} item||SketchConstraintEditing.Value(Sketch.Constraints.First(c=>c.Id==id)) is null)return;
         SelectedConstraint=item;
+        // A reference dimension shows what the geometry measures; it is made driving before a value is typed (2026-12-09).
+        if(Sketch.Constraints.First(c=>c.Id==id).IsReference){Status=Strings.SketchReferenceNotEditable;return;}
         DimensionEditRequested?.Invoke(this,id);
     }
 }

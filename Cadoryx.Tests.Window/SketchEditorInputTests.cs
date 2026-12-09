@@ -193,6 +193,8 @@ public sealed partial class EditorWindowTests
         Button Relation(string key)=>Tree(window).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="Relation"+key);
         Assert.DoesNotContain(Tree(window).OfType<Button>(),b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)?.StartsWith("Relation",StringComparison.Ordinal)==true);
         var line=editor.Sketch.Lines.Single(l=>Math.Abs(At(l.Start).Y)<1e-9&&Math.Abs(At(l.End).Y)<1e-9);
+        // The rectangle's width dimension taken away: a length on a side the rectangle already fixes comes in as a reference (2026-12-09).
+        editor.Mutate(d=>d.Change(s=>s with{Constraints=[..s.Constraints.Where(c=>c is not OffsetXConstraint)]}));
         editor.Select(line.Id);await HiddenDesktop.Settle();
         Relation("Horizontal");Relation("Vertical");
         int before=editor.Sketch.Constraints.Length;
@@ -216,6 +218,37 @@ public sealed partial class EditorWindowTests
         var moved=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
         Assert.True(canvas.PressLabel(moved,1));Assert.Equal(length.Id,editor.SelectedConstraint?.Id);Assert.False(inline.IsVisible);
         Assert.False(canvas.PressLabel(new Point(2,2),1));
+    });
+    /// <summary>
+    /// Reference dimensions (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5, 2026-12-09): a length on a side the rectangle already fixes
+    /// comes in as a reference, with the length the side has, and opens no value box; a double click on it says why. Driving / reference
+    /// makes it drive and back again without moving anything.
+    /// </summary>
+    [Fact]
+    public Task AReferenceDimensionShowsItsValueAndIsNotTyped()=>Show(()=>SketchWindow(false),async (window,_)=>
+    {
+        var editor=((SketchEditorWindow)window).Editor;var canvas=Find<SketchCanvas>(window,"Canvas");
+        await Until(()=>!editor.IsWorking,()=>editor.Status);editor.Tool="Select";
+        Point2d At(SketchEntityId id)=>editor.Sketch.Points.Single(p=>p.Id==id).Position;
+        var line=editor.Sketch.Lines.Single(l=>Math.Abs(At(l.Start).Y)<1e-9&&Math.Abs(At(l.End).Y)<1e-9);
+        Assert.True(editor.AddDimension([line.Id]));await editor.ReferenceCheck;await HiddenDesktop.Settle();
+        var length=editor.Sketch.Constraints.OfType<LengthConstraint>().Single();
+        Assert.True(length.IsReference);Assert.False(length.IsEnabled);Assert.Equal(50,length.Length,9);
+        Assert.Equal(Strings.SketchDimensionMadeReference,editor.Status);
+        var inline=Find<NumericUpDown>(window,"InlineDimensionInput");Assert.False(inline.IsVisible);
+        var label=Assert.IsType<Point>(canvas.DimensionLabelPoint(length.Id))+new Vector(4,6);
+        editor.SelectedConstraint=null;Assert.True(canvas.PressLabel(label,2));await HiddenDesktop.Settle();
+        Assert.False(inline.IsVisible);Assert.Equal(Strings.SketchReferenceNotEditable,editor.Status);
+        editor.SelectDimension(length.Id);await HiddenDesktop.Settle();
+        var toggle=Tree(window).OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetAutomationId(b)=="ToggleReferenceButton");
+        Assert.True(toggle.IsEnabled);
+        var points=editor.Sketch.Points;
+        await Press(toggle);
+        var driving=editor.Sketch.Constraints.OfType<LengthConstraint>().Single();
+        Assert.True(driving.IsEnabled);Assert.False(driving.IsReference);Assert.Equal(50,driving.Length,9);Assert.Equal(Strings.SketchMadeDriving,editor.Status);
+        await Press(toggle);
+        Assert.True(editor.Sketch.Constraints.OfType<LengthConstraint>().Single().IsReference);Assert.Equal(Strings.SketchMadeReference,editor.Status);
+        Assert.True(points.SequenceEqual(editor.Sketch.Points));
     });
     /// <summary>
     /// P12 (2026-12-09): a parameter's name typed as the value of a dimension, beside it on the canvas, puts the parameter's value in, shows

@@ -210,6 +210,8 @@ public static class SketchFiniteParametricContact
             // The parameter of a point on a curve is found by the solver.
             if(source is PointOnCurveConstraint {Parameter:not null,IsEnabled:true} on&&actual is PointOnCurveConstraint {Parameter:{} t}&&double.IsFinite(t)&&t>0&&t<1)
                 expected=on with{Parameter=t};
+            // A reference dimension shows the solved geometry (2026-12-09).
+            if(source.IsReference)expected=SketchReferenceDimensions.Current(solved,source);
             if(expected!=actual)throw CadMessage.Failure("Db.ContactSolverChangedFixedParameter","Contact solver changed a fixed parameter, branch, mode, seed, interval or constraint author.");
         }
     }

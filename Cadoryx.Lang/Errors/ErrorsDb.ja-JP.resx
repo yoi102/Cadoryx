@@ -3276,4 +3276,10 @@
   <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
     <value>現在の図面のモデル寸法が、示しているモデルの寸法と一致しません。</value>
   </data>
+  <data name="Db.ReferenceDimensionMustNotDrive" xml:space="preserve">
+    <value>スケッチを駆動しない寸法だけが参照寸法になれます。</value>
+  </data>
+  <data name="Db.OnlyDimensionsCanBeReference" xml:space="preserve">
+    <value>参照寸法にできるのは寸法だけです。</value>
+  </data>
 </root>

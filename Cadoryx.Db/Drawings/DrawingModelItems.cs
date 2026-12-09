@@ -174,7 +174,7 @@ public static class DrawingModelItems
         if(item.Sketch is {} sketchId)
         {
             if(!document.Sketches.TryGetValue(sketchId,out var sketch)||sketch.PartId!=part||
-               sketch.Constraints.FirstOrDefault(c=>c.Id==item.Constraint) is not {IsEnabled:true} constraint||!IsDimension(constraint))
+               sketch.Constraints.FirstOrDefault(c=>c.Id==item.Constraint) is not {} constraint||!(constraint.IsEnabled||constraint.IsReference)||!IsDimension(constraint))
                 throw CadMessage.Failure("Db.ModelItemSourceMissing","The sketch dimension or feature this model item shows is gone.");
             var frame=source.WorldTransform*sketch.Plane;
             if(Math.Abs(Math.Abs(frame.Rotation.Rotate(Vector3d.UnitZ).Dot(axes.Direction))-1)>Square)

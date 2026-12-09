@@ -3276,4 +3276,10 @@
   <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
     <value>Current drawing model item differs from the dimension of the model it shows.</value>
   </data>
+  <data name="Db.ReferenceDimensionMustNotDrive" xml:space="preserve">
+    <value>Only a dimension that does not drive the sketch can be a reference dimension.</value>
+  </data>
+  <data name="Db.OnlyDimensionsCanBeReference" xml:space="preserve">
+    <value>Only a dimension can be a reference dimension.</value>
+  </data>
 </root>

@@ -6085,5 +6085,13 @@ namespace Cadoryx.Lang.Strings {
         public static string DrawingInsertModelItems => ResourceManager.GetString("DrawingInsertModelItems", resourceCulture)!;
         public static string DrawingRemoveModelItems => ResourceManager.GetString("DrawingRemoveModelItems", resourceCulture)!;
         public static string DrawingModelItemsSelectView => ResourceManager.GetString("DrawingModelItemsSelectView", resourceCulture)!;
+        public static string SketchToggleReference => ResourceManager.GetString("SketchToggleReference", resourceCulture)!;
+        public static string SketchToggleReferenceTip => ResourceManager.GetString("SketchToggleReferenceTip", resourceCulture)!;
+        public static string SketchReferenceDimension => ResourceManager.GetString("SketchReferenceDimension", resourceCulture)!;
+        public static string SketchDimensionMadeReference => ResourceManager.GetString("SketchDimensionMadeReference", resourceCulture)!;
+        public static string SketchReferenceNotEditable => ResourceManager.GetString("SketchReferenceNotEditable", resourceCulture)!;
+        public static string SketchReferenceLinked => ResourceManager.GetString("SketchReferenceLinked", resourceCulture)!;
+        public static string SketchMadeReference => ResourceManager.GetString("SketchMadeReference", resourceCulture)!;
+        public static string SketchMadeDriving => ResourceManager.GetString("SketchMadeDriving", resourceCulture)!;
     }
 }

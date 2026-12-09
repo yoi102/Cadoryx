@@ -33,6 +33,8 @@ public partial class SketchEditorWindow : Window
         // A dimension added by clicking or from the relation buttons, and one double-clicked, is typed beside it on the canvas (P4, 2026-12-09).
         editor.DimensionAdded+=(_,_)=>Dispatcher.UIThread.Post(()=>{if(Editor.SelectedConstraint is {} added)ShowInlineDimension(added.Id);else DimensionInput.Focus();});
         editor.DimensionEditRequested+=(_,id)=>Dispatcher.UIThread.Post(()=>ShowInlineDimension(id));
+        // A dimension that would over-define the sketch became a reference dimension: nothing is typed for it (2026-12-09).
+        editor.DimensionMadeReference+=(_,_)=>Dispatcher.UIThread.Post(HideInlineDimension);
         InlineDimensionInput.LostFocus+=(_,_)=>Dispatcher.UIThread.Post(()=>{if(!InlineDimensionInput.IsKeyboardFocusWithin)InlineDimensionInput.IsVisible=false;});
         editor.TextOutlines=SketchTextOutlines.Of;
     }
@@ -40,6 +42,7 @@ public partial class SketchEditorWindow : Window
     /// <summary>Opens the value box beside the dimension on the canvas, its value selected to be typed over.</summary>
     internal void ShowInlineDimension(Cadoryx.Db.Sketches.SketchConstraintId id)
     {
+        if(Editor.Sketch.Constraints.FirstOrDefault(c=>c.Id==id) is {IsReference:true})return;
         if(Canvas.DimensionLabelPoint(id) is not {} at){DimensionInput.Focus();return;}
         double x=Math.Clamp(at.X,0,Math.Max(0,Canvas.Bounds.Width-InlineDimensionInput.Width)),y=Math.Clamp(at.Y-4,0,Math.Max(0,Canvas.Bounds.Height-30));
         Avalonia.Controls.Canvas.SetLeft(InlineDimensionInput,x);Avalonia.Controls.Canvas.SetTop(InlineDimensionInput,y);

@@ -256,17 +256,18 @@ public sealed class SketchCanvas:FrameworkElement
         }
         foreach(var p in s.Points)dc.DrawEllipse(ColorFor(p.Id),null,ToScreen(points[p.Id]),editor.SelectedEntities.Contains(p.Id)?5:3.5,editor.SelectedEntities.Contains(p.Id)?5:3.5);
         dimensionLabels.Clear();
-        foreach(var c in s.Constraints.Where(c=>c.IsEnabled))
+        foreach(var c in s.Constraints.Where(c=>c.IsEnabled||c.IsReference))
         {
-            var value=SketchConstraintEditing.Value(c);
+            // A reference dimension (2026-12-09) shows, grey and in brackets, the value the geometry has.
+            var value=SketchConstraintEditing.Value(SketchReferenceDimensions.Current(s,c));
             if(value is null||SketchRelationAuthoring.DimensionAnchor(s,c,id=>points[id]) is not {} at)continue;
             var anchor=ToScreen(at);
             string prefix=c switch{RadiusConstraint=>"R ",OffsetXConstraint=>"X ",OffsetYConstraint=>"Y ",EllipseAxisConstraint {Axis:EllipseAxis.Major}=>"A ",EllipseAxisConstraint=>"B ",_=>""};
             // With its unit (2026-12-06: "45" stood beside an angle, "20" beside a length).
             string unit=c is AngleConstraint?"°":" mm";
             // The value can be double-clicked to be typed again (P4, 2026-12-09); the selected one is drawn gold.
-            var label=new FormattedText(prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture)+unit,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),12,
-                conflicts.Contains(c.Id)?Brushes.OrangeRed:editor.SelectedConstraint?.Id==c.Id?Brushes.Gold:Brushes.LightGreen,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var label=new FormattedText(c.IsReference?"("+prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture)+unit+")":prefix+value.Value.ToString("G6",CultureInfo.CurrentCulture)+unit,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),12,
+                conflicts.Contains(c.Id)?Brushes.OrangeRed:editor.SelectedConstraint?.Id==c.Id?Brushes.Gold:c.IsReference?Brushes.Silver:Brushes.LightGreen,VisualTreeHelper.GetDpi(this).PixelsPerDip);
             var labelAt=anchor+new Vector(6,-22);dc.DrawText(label,labelAt);dimensionLabels.Add((c.Id,new Rect(labelAt,new Size(label.Width,label.Height))));
         }
         if(pending is {} firstWorld)
@@ -355,9 +356,9 @@ public sealed class SketchCanvas:FrameworkElement
     /// <summary>Where the value of a dimension is drawn on the canvas (its top left corner), or null when it has none or is off the canvas.</summary>
     public Point? DimensionLabelPoint(SketchConstraintId id)
     {
-        if(editor?.Sketch is not {} s||s.Constraints.FirstOrDefault(c=>c.Id==id) is not {IsEnabled:true} constraint)return null;
+        if(editor?.Sketch is not {} s||s.Constraints.FirstOrDefault(c=>c.Id==id) is not {} constraint||!constraint.IsEnabled&&!constraint.IsReference)return null;
         var positions=s.Points.ToDictionary(p=>p.Id,p=>p.Position);
-        if(SketchConstraintEditing.Value(constraint) is null||SketchRelationAuthoring.DimensionAnchor(s,constraint,p=>positions[p]) is not {} at)return null;
+        if(SketchConstraintEditing.Value(SketchReferenceDimensions.Current(s,constraint)) is null||SketchRelationAuthoring.DimensionAnchor(s,constraint,p=>positions[p]) is not {} at)return null;
         var label=ToScreen(at)+new Vector(6,-22);
         return label.X>=0&&label.Y>=-20&&label.X<=ActualWidth&&label.Y<=ActualHeight?label:null;
     }

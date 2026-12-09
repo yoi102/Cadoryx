@@ -107,6 +107,8 @@ public partial class SketchEditorViewModel
         if(constraint is null)return false;
         Mutate(d=>d.Change(x=>x with{Constraints=x.Constraints.Add(constraint)}));
         if(!Sketch.Constraints.Any(c=>c.Id==id))return false;
+        // A dimension that would over-define the sketch becomes a reference dimension (2026-12-09).
+        ReferenceCheck=ReferenceIfOverDefiningAsync(id);
         SelectedConstraint=Constraints.FirstOrDefault(c=>c.Id==id);
         DimensionAdded?.Invoke(this,EventArgs.Empty);
         return true;

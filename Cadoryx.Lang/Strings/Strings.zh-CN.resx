@@ -6021,4 +6021,28 @@
   <data name="DrawingInsertModelItems" xml:space="preserve"><value>插入模型项目</value></data>
   <data name="DrawingRemoveModelItems" xml:space="preserve"><value>移除模型项目</value></data>
   <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>请先选择一个视图，或勾选“所有视图”。</value></data>
+  <data name="SketchToggleReference" xml:space="preserve">
+    <value>驱动 / 参考</value>
+  </data>
+  <data name="SketchToggleReferenceTip" xml:space="preserve">
+    <value>把选中的尺寸改为参考尺寸（括号中显示测得的值，不驱动草图），或改回驱动尺寸。两种情况下几何都不动。</value>
+  </data>
+  <data name="SketchReferenceDimension" xml:space="preserve">
+    <value>参考</value>
+  </data>
+  <data name="SketchDimensionMadeReference" xml:space="preserve">
+    <value>这个尺寸会使草图过定义，已作为参考尺寸加入（括号中）。要让它驱动，请先删除确定同一尺寸的尺寸或关系，或把那一个改为参考尺寸。</value>
+  </data>
+  <data name="SketchReferenceNotEditable" xml:space="preserve">
+    <value>参考尺寸显示测得的值，不能输入。请先用“驱动 / 参考”把它改为驱动尺寸。</value>
+  </data>
+  <data name="SketchReferenceLinked" xml:space="preserve">
+    <value>这个尺寸由参数驱动。改为参考尺寸前，请先在参数窗口中解除关联。</value>
+  </data>
+  <data name="SketchMadeReference" xml:space="preserve">
+    <value>该尺寸已改为参考尺寸。</value>
+  </data>
+  <data name="SketchMadeDriving" xml:space="preserve">
+    <value>该尺寸已改回驱动尺寸。</value>
+  </data>
 </root>

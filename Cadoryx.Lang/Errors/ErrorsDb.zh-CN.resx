@@ -3276,4 +3276,10 @@
   <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
     <value>当前的工程图模型尺寸与其所显示的模型尺寸不一致。</value>
   </data>
+  <data name="Db.ReferenceDimensionMustNotDrive" xml:space="preserve">
+    <value>只有不驱动草图的尺寸才能作为参考尺寸。</value>
+  </data>
+  <data name="Db.OnlyDimensionsCanBeReference" xml:space="preserve">
+    <value>只有尺寸才能作为参考尺寸。</value>
+  </data>
 </root>

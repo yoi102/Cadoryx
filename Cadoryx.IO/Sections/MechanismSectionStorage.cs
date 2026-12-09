@@ -157,6 +157,14 @@ public static class ExtendedModelingCapability
     public const string DrawingWorkflowVersion="0.7.24";
     /// <summary>2026-12-09: written when a sheet carries model items (see DrawingModelItemSection).</summary>
     public const string DrawingModelItemsVersion="0.7.25";
+    /// <summary>2026-12-09: written when a document carries data of step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (part basics).</summary>
+    public const string PartBasicsVersion="0.7.26";
+    /// <summary>
+    /// 2026-12-09: capability declared when a sketch carries a reference (driven) dimension. An older reader would take it for a
+    /// disabled dimension and keep its last value, so it refuses the file instead. Written as <see cref="PartBasicsVersion"/>.
+    /// </summary>
+    public const string SketchReferenceDimensions="cadoryx.sketch-reference-dimensions.1";
+    public static bool UsesSketchReferenceDimensions(DocumentSnapshot snapshot)=>snapshot.Sketches.Values.Any(Cadoryx.Db.Sketches.SketchReferenceDimensions.Uses);
     public static bool UsesProjectedViews(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Left or Cadoryx.Db.Drawings.DrawingViewKind.Bottom or Cadoryx.Db.Drawings.DrawingViewKind.Back));
     /// <summary>
@@ -202,6 +210,7 @@ public static class ExtendedModelingCapability
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
         Check(MateOptions,UsesMateOptions(snapshot),true);
+        Check(SketchReferenceDimensions,UsesSketchReferenceDimensions(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

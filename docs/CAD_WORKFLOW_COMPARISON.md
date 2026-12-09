@@ -173,7 +173,7 @@
 
 **影响中等**
 - **草图：**
-  - 参考（从动）尺寸：FreeCAD `Sketcher_ToggleDrivingConstraint`。Cadoryx 的约束只有开和关。
+  - 参考（从动）尺寸：FreeCAD `Sketcher_ToggleDrivingConstraint`。Cadoryx 的约束只有开和关。2026-12-09 已做（AF_RESUME_PLAN 9.46）。
   - 过点样条：FreeCAD `Sketcher_CreateBSplineByInterpolation`。Cadoryx 的 2D 样条只能用控制点画。
   - 草图图片和自动描绘：SW `SketchPicture`、`Autotrace_Sketchpic`。
 - **特征：**
@@ -251,7 +251,7 @@
    - 孔规格（英制和其他标准、管螺纹、槽孔）。
    - 阵列：第二方向、任意特征、跳过实例，以及第 1 节的草图/表格/填充阵列。
    - 基准附着方式。
-   - 草图参考尺寸。
+   - 草图参考尺寸。2026-12-09 已做（AF_RESUME_PLAN 9.46）：会过约束的尺寸作为参考加入，“驱动 / 参考”按钮切换。
    - 第 1 节的螺旋线和螺纹、面圆角、旋转的两侧和到面。
 3. **工程图和数据：**
    - 带引线的注释。

@@ -6041,4 +6041,28 @@
   <data name="DrawingInsertModelItems" xml:space="preserve"><value>Insert model items</value></data>
   <data name="DrawingRemoveModelItems" xml:space="preserve"><value>Remove model items</value></data>
   <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>Select a view first, or tick All views.</value></data>
+  <data name="SketchToggleReference" xml:space="preserve">
+    <value>Driving / reference</value>
+  </data>
+  <data name="SketchToggleReferenceTip" xml:space="preserve">
+    <value>Makes the selected dimension a reference dimension, which shows the measured value in brackets and does not drive the sketch, or makes it driving again. Nothing moves either way.</value>
+  </data>
+  <data name="SketchReferenceDimension" xml:space="preserve">
+    <value>reference</value>
+  </data>
+  <data name="SketchDimensionMadeReference" xml:space="preserve">
+    <value>This dimension would over-define the sketch, so it was added as a reference dimension (in brackets). To make it drive, first delete the dimension or relation that fixes the same size, or make that one a reference.</value>
+  </data>
+  <data name="SketchReferenceNotEditable" xml:space="preserve">
+    <value>A reference dimension shows the measured value and cannot be typed. Make it driving first with Driving / reference.</value>
+  </data>
+  <data name="SketchReferenceLinked" xml:space="preserve">
+    <value>A parameter drives this dimension. Unlink it in the Parameters window before making the dimension a reference.</value>
+  </data>
+  <data name="SketchMadeReference" xml:space="preserve">
+    <value>The dimension is now a reference dimension.</value>
+  </data>
+  <data name="SketchMadeDriving" xml:space="preserve">
+    <value>The dimension drives the sketch again.</value>
+  </data>
 </root>

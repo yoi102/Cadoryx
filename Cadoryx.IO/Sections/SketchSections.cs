@@ -36,7 +36,7 @@ public sealed record PackSketchSpline([property:Key(0)] Guid Id,[property:Key(1)
     [property:Key(2)] bool Construction,[property:Key(3)] PackSplineKnots? Knots=null);
 [MessagePackObject]
 public sealed record PackSketchConstraint([property:Key(0)] Guid Id,[property:Key(1)] string Kind,[property:Key(2)] Guid[] Targets,
-    [property:Key(3)] double[] Values,[property:Key(4)] bool Enabled);
+    [property:Key(3)] double[] Values,[property:Key(4)] bool Enabled,[property:Key(5)] bool Reference=false);
 
 internal static partial class MessagePackSections
 {
@@ -219,7 +219,7 @@ internal static partial class MessagePackSections
             EndpointCurvatureRateConstraint t=>("endpoint-curvature-rate",[t.A,t.B,t.Joint],[]),
             _=>throw new NotSupportedException("Unknown sketch constraint cannot be persisted.")
         };
-        return new(c.Id.Value,data.Kind,data.Targets.Select(t=>t.Value).ToArray(),data.Values,c.IsEnabled);
+        return new(c.Id.Value,data.Kind,data.Targets.Select(t=>t.Value).ToArray(),data.Values,c.IsEnabled,c.IsReference);
     }
     internal static SketchConstraint SketchConstraint(PackSketchConstraint c)
     {
@@ -240,7 +240,7 @@ internal static partial class MessagePackSections
         if(c.Targets.Length!=targets||c.Values.Length!=values)throw new CadMessage("IO.MalformedSketchConstraintArguments","Malformed sketch constraint arguments.").Corrupt();
         var id=new SketchConstraintId(c.Id);var a=new SketchEntityId(c.Targets[0]);var b=targets==2?new SketchEntityId(c.Targets[1]):default;
         double value=values>0?c.Values[0]:0;bool enabled=c.Enabled;
-        return c.Kind switch
+        SketchConstraint constraint=c.Kind switch
         {
             "fix-point"=>new FixPointConstraint(id,a,new(value,c.Values[1]),enabled),"coincident"=>new CoincidentConstraint(id,a,b,enabled),
             "horizontal"=>new HorizontalConstraint(id,a,enabled),"vertical"=>new VerticalConstraint(id,a,enabled),
@@ -273,6 +273,8 @@ internal static partial class MessagePackSections
             "endpoint-curvature-rate"=>new EndpointCurvatureRateConstraint(id,a,new(c.Targets[1]),new(c.Targets[2]),enabled),
             _=>throw new NotSupportedException(c.Kind)
         };
+        // A reference dimension (2026-12-09) is a disabled dimension that shows the measured value; CadSketch.Validate refuses any other.
+        return c.Reference?constraint with{IsReference=true}:constraint;
         FiniteParametricContactConstraint Sliding()
         {
             var mode=c.Values[4] switch{2=>FiniteContactParameterMode.SolveA,3=>FiniteContactParameterMode.SolveB,4=>FiniteContactParameterMode.SolveBoth,

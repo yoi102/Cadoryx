@@ -208,6 +208,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-09（run `part-basics-20261209`，在 master 上两套界面一起改）：草图参考尺寸（AF_RESUME_PLAN 9.46）。`Views/SketchEditorWindow.axaml` 加了“驱动 / 参考”按钮 `ToggleReferenceButton`（与 WPF 同名、同绑定 `ToggleReferenceCommand`），`SketchEditorWindow.axaml.cs` 在尺寸变成参考时收起画布上的数值框、双击参考尺寸不打开它，`Controls/SketchCanvas.cs` 把参考尺寸的值画在括号里、银灰色。新测试 `SketchEditorWindowTests.AReferenceDimensionShowsItsValueAndIsNotTyped` 与 WPF 的同名窗口测试对应；`SketchEditorWindowTests` 15 个通过。整套 Avalonia 里 `ThirdPartyNoticesTests` 因本机 SDK 升到 11.0.1、lock 文件被 restore 改写而失败（见 9.46）。
+
 2026-12-09（同一 run，接下一条）：装配的 A1 跟指针预览、A4 在剩余自由度内拖动、A5 的孔和孔边（AF_RESUME_PLAN 9.45），`Views/ViewportPane.axaml.cs` 与 WPF 的 `ViewportPane.xaml.cs` 同样改（插入组件预览的 `ComponentPreviewPointer`、`ComponentInsertion` 的 `PreviewItems`/`PreviewPlacement`，受配合零件的 `AssemblyDragSession`，模型点选带上 `pick.Kind`）；预览和拖动手柄画在共用的 OCCT 视口里。Avalonia 没有这两项的行为测试，两边写法由 UI 的 `AssemblyWorkflowXamlTests` 对照；合并后整套 Avalonia 188 个通过、2 个跳过。
 
 2026-12-09（同一 run，接下一条）：工程图的模型项目（AF_RESUME_PLAN 9.44），两个工程图窗口的“尺寸”页一起加了 `DrawingModelItemSources`、`DrawingModelItemsAllViews`、`DrawingInsertModelItems`、`DrawingRemoveModelItems`，AutomationId 相同；Avalonia `DrawingWindowTests` 加 1 个测试，合并后整套 Avalonia 188 个通过、2 个跳过。

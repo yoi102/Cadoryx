@@ -6021,4 +6021,28 @@
   <data name="DrawingInsertModelItems" xml:space="preserve"><value>モデル アイテムを挿入</value></data>
   <data name="DrawingRemoveModelItems" xml:space="preserve"><value>モデル アイテムを削除</value></data>
   <data name="DrawingModelItemsSelectView" xml:space="preserve"><value>先にビューを選ぶか、「すべてのビュー」をオンにしてください。</value></data>
+  <data name="SketchToggleReference" xml:space="preserve">
+    <value>駆動 / 参照</value>
+  </data>
+  <data name="SketchToggleReferenceTip" xml:space="preserve">
+    <value>選択した寸法を参照寸法（測定値を括弧で表示し、スケッチを駆動しない）にするか、駆動寸法に戻します。どちらの場合も形状は動きません。</value>
+  </data>
+  <data name="SketchReferenceDimension" xml:space="preserve">
+    <value>参照</value>
+  </data>
+  <data name="SketchDimensionMadeReference" xml:space="preserve">
+    <value>この寸法はスケッチを過拘束にするため、参照寸法（括弧内）として追加しました。駆動させるには、同じ大きさを決めている寸法や拘束を先に削除するか、そちらを参照寸法にしてください。</value>
+  </data>
+  <data name="SketchReferenceNotEditable" xml:space="preserve">
+    <value>参照寸法は測定値を表示するため入力できません。先に「駆動 / 参照」で駆動寸法にしてください。</value>
+  </data>
+  <data name="SketchReferenceLinked" xml:space="preserve">
+    <value>この寸法はパラメータで駆動されています。参照寸法にする前に、パラメータ ウィンドウで関連付けを解除してください。</value>
+  </data>
+  <data name="SketchMadeReference" xml:space="preserve">
+    <value>寸法を参照寸法にしました。</value>
+  </data>
+  <data name="SketchMadeDriving" xml:space="preserve">
+    <value>寸法を駆動寸法に戻しました。</value>
+  </data>
 </root>

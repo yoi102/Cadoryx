@@ -141,7 +141,7 @@ public static class ParameterRecompute
             var candidate=SketchExpressionCommands.Refresh(context,SketchProjectionGeometry.Refresh(next.Sketches[sketch.Id],next.Sketches,projected),token);
             var report=await solver.SolveAsync(candidate,cancellationToken:token).ConfigureAwait(false);
             if(!report.Succeeded)throw new SketchSolveException(report);
-            var solved=report.Solution!;var regionContext=SketchExpressionCommands.Regions(context,candidate);SketchSolverIntent.Validate(candidate,solved,regionContext,token);
+            var solved=SketchReferenceDimensions.Measure(report.Solution!);var regionContext=SketchExpressionCommands.Regions(context,candidate);SketchSolverIntent.Validate(candidate,solved,regionContext,token);
             solved=solved with{Revision=Guid.NewGuid()};solved.Validate();SketchContactSolutionVerification.Validate(candidate,solved,regionContext:regionContext);
             SketchExpressionCommands.Confirm(context,solved,token);
             next=next with{Sketches=next.Sketches.SetItem(solved.Id,solved)};sketches.Add(solved.Id);

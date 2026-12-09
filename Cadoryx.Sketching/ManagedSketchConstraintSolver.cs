@@ -21,6 +21,8 @@ public sealed partial class ManagedSketchConstraintSolver : ISketchConstraintSol
     private SketchSolveReport Solve(CadSketch sketch,SketchSolveOptions options,CancellationToken token)
     {
         var report=Explain(sketch,SolveCore(sketch,options,token),options,token);
+        // Reference dimensions show the geometry the solve found (2026-12-09); the solver itself leaves them out as disabled.
+        if(report.Solution is {} solution)report=report with{Solution=SketchReferenceDimensions.Measure(solution)};
         return sketch.RegionOffsets.IsDefaultOrEmpty||report.Status is SketchSolveStatus.InvalidInput or SketchSolveStatus.LimitExceeded?report:
             report with{RegionRoute=SketchRegionSolveChart.Route(sketch)};
     }

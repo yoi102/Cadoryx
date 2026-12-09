@@ -47,7 +47,7 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
         var report=await solver.SolveAsync(candidate,options,cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         if(!report.Succeeded)throw new SketchSolveException(report);
-        var solved=report.Solution!;
+        var solved=SketchReferenceDimensions.Measure(report.Solution!);
         // The injectable solver cannot replace authored identities, constraints or ownership.
         var regionContext=SketchExpressionCommands.Regions(context,candidate);
         SketchSolverIntent.Validate(candidate,solved,regionContext,cancellationToken);
@@ -68,7 +68,7 @@ public sealed class UpsertSketchCommand(CadSketch candidate,ISketchConstraintSol
             var refreshed=SketchExpressionCommands.Refresh(context,SketchProjectionGeometry.Refresh(dependent,changed.Sketches,true),cancellationToken);
             var dependentReport=await solver.SolveAsync(refreshed,options,cancellationToken).ConfigureAwait(false);
             if(!dependentReport.Succeeded)throw new SketchSolveException(dependentReport);
-            var result=dependentReport.Solution!;
+            var result=SketchReferenceDimensions.Measure(dependentReport.Solution!);
             if(result.Id!=refreshed.Id||result.PartId!=refreshed.PartId||result.Revision!=refreshed.Revision||result.Name!=refreshed.Name||result.Plane!=refreshed.Plane||
                 !result.Points.Select(p=>(p.Id,p.IsConstruction,p.Origin)).SequenceEqual(refreshed.Points.Select(p=>(p.Id,p.IsConstruction,p.Origin)))||
                 !result.Lines.SequenceEqual(refreshed.Lines)||!result.Circles.Select(c=>(c.Id,c.Center,c.IsConstruction)).SequenceEqual(refreshed.Circles.Select(c=>(c.Id,c.Center,c.IsConstruction)))||

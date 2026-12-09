@@ -32,7 +32,14 @@ public sealed record SketchSpline(SketchEntityId Id,ImmutableArray<SketchEntityI
     public CubicSplineKnotVector? Knots {get;init;}
 }
 
-public abstract record SketchConstraint(SketchConstraintId Id,bool IsEnabled);
+public abstract record SketchConstraint(SketchConstraintId Id,bool IsEnabled)
+{
+    /// <summary>
+    /// A reference (driven) dimension: shown with the value the geometry has, never driving it. It is kept disabled, so the
+    /// solver leaves it out, and its value is measured again after every solve (see <see cref="SketchReferenceDimensions"/>).
+    /// </summary>
+    public bool IsReference {get;init;}
+}
 public sealed record FixPointConstraint(SketchConstraintId Id,SketchEntityId Point,Point2d Position,bool IsEnabled=true) : SketchConstraint(Id,IsEnabled);
 public sealed record CoincidentConstraint(SketchConstraintId Id,SketchEntityId A,SketchEntityId B,bool IsEnabled=true) : SketchConstraint(Id,IsEnabled);
 public sealed record HorizontalConstraint(SketchConstraintId Id,SketchEntityId Line,bool IsEnabled=true) : SketchConstraint(Id,IsEnabled);
@@ -149,6 +156,8 @@ public sealed record CadSketch(SketchId Id,DefinitionId PartId,string Name,Rigid
         {
             CadGuard.Id(c.Id);if(!constraints.Add(c.Id))throw CadMessage.Failure("Db.DuplicateSketchConstraintID","Duplicate sketch constraint ID.");
             // Disabled constraints retain valid typed references so they can be enabled safely later.
+            if(c.IsReference&&(c.IsEnabled||!SketchReferenceDimensions.Applies(c)))
+                throw CadMessage.Failure("Db.ReferenceDimensionMustNotDrive","Only a dimension that does not drive the sketch can be a reference dimension.");
             switch(c)
             {
                 case FixPointConstraint f:Point(f.Point);CadGuard.Finite(f.Position.X,f.Position.Y);break;

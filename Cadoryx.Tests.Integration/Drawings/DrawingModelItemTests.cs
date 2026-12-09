@@ -244,6 +244,13 @@ public sealed class DrawingModelItemTests
         Assert.Equal(15,depth.Value);Assert.True(Near(new(0,0),depth.Anchors[0])&&Near(new(0,15),depth.Anchors[1]));
         Assert.Equal(new[]{"15 mm","20 mm","50 mm"},Texts(m.Value));
 
+        // The height made a reference dimension (2026-12-09): its item stays current and shows what the geometry measures.
+        sketch=m.Session.Snapshot.Sketches.Values.Single();var height=sketch.Constraints.OfType<OffsetYConstraint>().Single();
+        draft=new SketchDraft(sketch);draft.Change(s=>s with{Constraints=s.Constraints.Replace(height,SketchReferenceDimensions.SetReference(s,height,true))});
+        await m.Session.ExecuteAsync(new UpsertSketchCommand(draft.Value,m.Solver));
+        Assert.True(m.Session.Snapshot.Sketches.Values.Single().Constraints.OfType<OffsetYConstraint>().Single().IsReference);
+        Assert.All(m.Value.ModelItems,i=>Assert.Null(i.StaleReason));Assert.Equal(new[]{"15 mm","20 mm","50 mm"},Texts(m.Value));
+
         // The width's constraint deleted: its item stays where it was, marked stale as a dimension whose geometry is gone; the others stay current.
         sketch=m.Session.Snapshot.Sketches.Values.Single();draft=new SketchDraft(sketch);
         draft.Change(s=>s with{Constraints=[..s.Constraints.Where(c=>c.Id!=width.Id)]});
@@ -277,7 +284,7 @@ public sealed class DrawingModelItemTests
         var sheet=m.Value;var path=files.PathFor("items.cadoryx");await m.Session.SaveAsync(storage,path);manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(DrawingModelItemSection.Capability,manifest.RequiredCapabilities);
         Assert.True(manifest.Sections.Single(s=>s.Kind==DrawingModelItemSection.Kind).Required);
-        Assert.Equal("0.7.25",manifest.ApplicationVersion);Assert.Equal(CadDocumentStorage.NewestWriterVersion,manifest.ApplicationVersion);
+        Assert.Equal(ExtendedModelingCapability.DrawingModelItemsVersion,manifest.ApplicationVersion);
         using(var loaded=await storage.LoadAsync(path,m.Assets))
         {
             var read=loaded.Snapshot.DrawingSheets[m.Sheet];

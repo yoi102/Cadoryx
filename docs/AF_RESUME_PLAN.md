@@ -1882,3 +1882,46 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 没有覆盖到的：真实桌面上的鼠标拖动和指针预览（窗口测试在隐藏桌面上由程序发送鼠标消息）；NativeAOT 发布。
 
 检查点之后（用户：“生成并核对”）：run `cad-workflow-20261209` 以回执 `.local/evidence/cad-workflow-20261209/receipt.json` 登记完成（Passed；重放输入 `source-final-e1cb43bb.txt`、`run-final-e1cb43bb.sh`、`run-integration-e1cb43bb.sh`）。清理计划 `20261209-062949-2996a1c4968e47beaf3ad4b057870a57.json`（KeepNewest 4）为零目标：登记的 207 个 run 里只有 11 个还有 build 目录，都受保护（af 和 installer 各自最新四个完成的、Active 且固定的 swig-migration-001、ui 和 viewer 各自唯一的一个）；其余的 build 目录早已不在；G 盘 runs 下没有未登记的目录。Verify 通过（0 个目录），没有 Apply，什么也没删。
+
+### 9.46 2026-12-09 零件基础（一）：草图参考尺寸
+
+对比文档 5.5 节第 2 步的“草图参考尺寸”，在 master 上做。对应 SOLIDWORKS 的从动尺寸和 FreeCAD 的 `Sketcher_ToggleDrivingConstraint`。
+
+**做法：**
+- 尺寸约束（距离、水平/竖直距离、长度、半径、角度、点到线距离、椭圆半轴）多了“参考”一项：参考尺寸始终是关闭的约束，求解器不用它；每次求解后按求解器自己的算法重新量一遍，保存的是几何实际的值（`SketchReferenceDimensions`）。
+- 添加尺寸时，若这个尺寸会让已经求解的草图过约束（不加时求解成功，加上后它在冗余或冲突里），它就作为参考加入，状态栏说明原因；这和 SOLIDWORKS 弹出“设为从动”的做法相同，只是不打断操作。
+- 草图编辑器的约束栏多了“驱动 / 参考”按钮（WPF 和 Avalonia 同名，AutomationId `ToggleReferenceButton`），选中的尺寸在驱动和参考之间切换；切换不移动任何点，变回驱动时取当前量到的值。
+- 参考尺寸在画布上用括号、银灰色显示值；列表里写“= (值) · 参考”；不能输入值，双击它不打开数值框而在状态栏说明。
+- 由参数或公式驱动的尺寸不能设为参考（先解除关联）。
+- 文件：草图约束的 MessagePack 记录加第 5 个键 `Reference`，旧文件缺这一键时读作驱动；用到参考尺寸的文件声明能力 `cadoryx.sketch-reference-dimensions.1`，写入版本 0.7.26（`PartBasicsVersion`），没有声明的文件被拒绝读入。
+- 校验：参考尺寸必须是关闭的、而且必须是尺寸类约束，否则 `Db.ReferenceDimensionMustNotDrive` / `Db.OnlyDimensionsCanBeReference`（三种语言）。
+- 草图被参数或上游修改重新求解时（`UpdateSketchCommand`、参数命令），参考尺寸跟着重新量。
+
+**局限：**
+- 工程图“模型项目”只导入驱动尺寸（和 SOLIDWORKS 的默认相同）；已经导入的尺寸改成参考后，模型项目照常显示量到的值，不算失效（`DrawingModelItems`）。
+- 参考尺寸不能用参数或公式驱动，也不计入约束状态。
+
+实现：`Cadoryx.Db/Sketches/SketchReferenceDimensions.cs`、`Sketches.cs`、`SketchFiniteParametricContact.cs`，`Cadoryx.IO/Sections/SketchSections.cs`、`MechanismSectionStorage.cs`、`CadDocumentStorage.cs`，`Cadoryx.Sketching/ManagedSketchConstraintSolver.cs`，`Cadoryx.ViewModels/SketchEditorReferenceDimensions.cs` 等，两套界面的 `SketchEditorWindow` 和 `SketchCanvas`。
+
+测试：
+- 集成：`Sketches.SketchReferenceDimensionTests` 3 个：
+  - 在完全约束的 L 形上加两端距离，作为参考加入；切换驱动/参考不移动点；输入 12 后确认的草图里参考长度为 √44。
+  - 文件声明能力、版本 0.7.26、读回相同；去掉声明后拒绝读入。
+  - 公式驱动的尺寸不能设为参考。
+  - 各类尺寸的量法与求解器一致，以及校验。
+- 集成：`Drawings.DrawingModelItemTests` 的“跟随模型”测试加了一步：高度改成参考后，模型项目仍是当前的。
+- 窗口：两套界面各加 `AReferenceDimensionShowsItsValueAndIsNotTyped`。完全约束的矩形边上加长度，作为参考加入、不打开数值框；双击说明原因；按钮切换驱动和参考。
+- 原有的 `TheRelationsOfTheSelectionAreButtonsAndADimensionIsTypedBesideIt`（两套界面）先去掉矩形的宽度尺寸再加长度：矩形已经定下的边，长度现在作为参考加入。
+
+在 master 工作区上（构建 `G:\proCache\Cadoryx\runs\part-basics-20261209\build\main`，日志 `.local/evidence/part-basics-20261209/dev`）：
+
+| 套件 | 结果 |
+|---|---|
+| 单元 | 1435 个通过 |
+| UI | 501 个通过 |
+| Avalonia | 整套 187 个通过、2 个跳过、2 个失败。参考尺寸测试失败是因为按钮在侧栏的滚动区外，修正后 `SketchEditorWindowTests` 15 个全过。另一个是 `ThirdPartyNoticesTests`，见下面的说明。 |
+| 窗口（名字含 Sketch 或 Dimension 的） | 11 个通过 |
+| 集成 `Sketches`、`Drawings`、`Parameter` | 4356 个通过。第一次在 `SketchRegionSingleLoopMixedNativeTests` 中原生崩溃（OCCT `ShapeUpgrade_ShapeDivide` 回调里释放句柄），重跑一次全过。 |
+| 集成 `Storage`、`RuntimeBaseline`、`FormatEvolution` | 704 个通过、1 个跳过 |
+
+`ThirdPartyNoticesTests` 失败的原因：本机今天 17:34 装了 .NET SDK 11.0.101（运行时 11.0.1），restore 改写了 `Cadoryx.Avalonia/packages.lock.json` 和 `Cadoryx.Mcp/packages.lock.json`（ILCompiler/ILLink 11.0.1），而 `licenses/THIRD-PARTY-NOTICES.Avalonia.md` 写的还是运行时 11.0.0。这两个 lock 文件没有提交，等用户决定是否改用 11.0.1。
