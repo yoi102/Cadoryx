@@ -125,7 +125,8 @@ public static class DrawingModelItems
                 if(e.Options is {Side:ExtrusionSide.TwoSides,BackwardTermination:ExtrusionTermination.Distance,Backward:>0})
                     yield return DrawingFeatureDimension.ExtrusionBackDepth;
                 break;
-            case RevolveRecipe:yield return DrawingFeatureDimension.RevolveAngle;break;
+            // A revolution that turns the other way, both ways or up to a face or vertex (2026-12-09) has no one angle from its profile to draw.
+            case RevolveRecipe drawnRevolution:if(Cadoryx.Db.Features.RevolveEnds.IsPlain(drawnRevolution))yield return DrawingFeatureDimension.RevolveAngle;break;
             case HoleRecipe h:
                 // A slot (2026-12-09) has no diameter to show; its depth is drawn as a hole's.
                 if(!h.IsSlot)yield return DrawingFeatureDimension.HoleDiameter;
@@ -274,6 +275,7 @@ public static class DrawingModelItems
             }
             case (RevolveRecipe r,DrawingFeatureDimension.RevolveAngle):
             {
+                if(!Cadoryx.Db.Features.RevolveEnds.IsPlain(r))throw NotShown();
                 var (point,direction)=r.Axis?.InMeridian(r.Placement)??(Vector3d.Zero,Vector3d.UnitZ);
                 if(Math.Abs(Math.Abs(world.Rotation.Rotate(r.Placement.Rotation.Rotate(direction)).Dot(axes.Direction))-1)>Square)throw NotShown();
                 if(r.AngleRadians>=Math.Tau-1e-9)throw NotShown();

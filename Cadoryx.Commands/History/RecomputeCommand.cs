@@ -207,7 +207,7 @@ internal static class FeatureRecompute
                 if(current is ExtrusionPatternRecipe extrusionPattern)current=extrusionPattern.Refresh(doc,f.PartId);
                 if(current is FeaturePatternRecipe featurePattern)current=featurePattern.Refresh(doc,f);
                 if(current is ContourLocalRecipe contourRecipe&&!contourRecipe.HasCurrentSource(doc)){Freeze();continue;}
-                if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe)
+                if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe)
                 {
                     if(!FaceFeatureRecipes.HasCurrentSource(doc,current)){Freeze();continue;}
                     if(current is DraftRecipe draft)current=draft.Refresh(doc,f.PartId);

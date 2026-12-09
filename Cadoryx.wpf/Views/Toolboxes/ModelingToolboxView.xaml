@@ -163,9 +163,82 @@
                             Content="{I18N {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}"
                             Visibility="{Binding Document.CanDetachRevolveAxis, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
                 </WrapPanel>
-                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RotationAngle}}">
+                <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): how far the revolution turns, as the extrusion's end above:
+                     an angle either way, mid-plane, two angles, or up to a flat face or a vertex clicked in the view. -->
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.ExtrusionEnd}}">
+                    <ComboBox x:Name="RevolveEndInput" ItemsSource="{Binding Document.RevolveEndChoices}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Document.RevolveEnd}" AutomationProperties.AutomationId="RevolveEnd" />
+                </HeaderedContentControl>
+                <CheckBox x:Name="RevolveReverseInput" Content="{I18N {x:Static r:LangKeys.ExtrusionReverse}}" IsChecked="{Binding Document.RevolveReversed}" Margin="0,2"
+                          Visibility="{Binding Document.CanReverseRevolve, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" />
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RotationAngle}}"
+                                        Visibility="{Binding Document.UsesRevolveAngle, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                     <mah:NumericUpDown x:Name="RevolveAngleInput" ctl:NumberBoxExpressions.Link="{Binding Document.AngleLink}" Value="{Binding Document.AngleDegrees, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" Maximum="360" />
                 </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.RevolveSecondAngle}}"
+                                        Visibility="{Binding Document.UsesRevolveSecondAngle, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="RevolveSecondAngleInput" Value="{Binding Document.RevolveSecondAngle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" Maximum="360" />
+                </HeaderedContentControl>
+                <Grid Visibility="{Binding Document.UsesRevolveLimitPick, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" Margin="0,2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock x:Name="RevolveLimitText" Text="{Binding Document.RevolveLimitText}" Style="{StaticResource PanelHint}" VerticalAlignment="Center" />
+                    <Button x:Name="RevolvePickLimitButton" Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Margin="6,0,0,0"
+                            Content="{I18N {x:Static r:LangKeys.ExtrusionPickAgain}}" Command="{Binding Document.PickRevolveLimitCommand}" />
+                </Grid>
+            </StackPanel>
+
+            <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a helix or flat spiral, and a spring swept along one. The curve stands
+                 on a plane chosen by name, or turns about an axis edge or winds on a round face clicked in the view. -->
+            <StackPanel x:Name="HelixSection" Visibility="{Binding Document.IsHelixTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixShape}}">
+                    <ComboBox x:Name="HelixShapeInput" ItemsSource="{Binding Document.HelixShapes}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Document.HelixShape}" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixDefinedBy}}"
+                                        Visibility="{Binding Document.UsesHelixDefinedBy, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <ComboBox x:Name="HelixDefinedByInput" ItemsSource="{Binding Document.HelixInputs}" DisplayMemberPath="Label" SelectedValuePath="Key" SelectedValue="{Binding Document.HelixDefinedBy}" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixRadius}}">
+                    <mah:NumericUpDown x:Name="HelixRadiusInput" Value="{Binding Document.HelixRadius, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixPitch}}"
+                                        Visibility="{Binding Document.UsesHelixPitch, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="HelixPitchInput" Value="{Binding Document.HelixPitch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixTurns}}"
+                                        Visibility="{Binding Document.UsesHelixTurns, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="HelixTurnsInput" Value="{Binding Document.HelixTurns, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.01" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixHeight}}"
+                                        Visibility="{Binding Document.UsesHelixHeight, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="HelixHeightInput" Value="{Binding Document.HelixHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixStartAngle}}">
+                    <mah:NumericUpDown x:Name="HelixStartAngleInput" Value="{Binding Document.HelixStartAngle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-360" Maximum="360" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixTaper}}"
+                                        Visibility="{Binding Document.UsesHelixTaper, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="HelixTaperInput" Value="{Binding Document.HelixTaper, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-80" Maximum="80" />
+                </HeaderedContentControl>
+                <CheckBox x:Name="HelixLeftHandedInput" Content="{I18N {x:Static r:LangKeys.HelixLeftHanded}}" IsChecked="{Binding Document.HelixLeftHanded}" Margin="0,2" />
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.HelixPlacedOn}}">
+                    <ComboBox x:Name="HelixPlaneInput" ItemsSource="{Binding Document.HelixPlanes}" DisplayMemberPath="Label" SelectedItem="{Binding Document.SelectedHelixPlane}" />
+                </HeaderedContentControl>
+                <TextBlock x:Name="HelixPlacementText" Text="{Binding Document.HelixPlacementText}" Style="{StaticResource PanelHint}" Margin="0,2" />
+                <WrapPanel Margin="0,2">
+                    <Button x:Name="HelixPickAxisButton" Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0"
+                            Content="{I18N {x:Static r:LangKeys.HelixPickAxis}}" Command="{Binding Document.PickHelixAxisCommand}" />
+                    <Button x:Name="HelixPickFaceButton" Style="{StaticResource PanelSecondaryButton}"
+                            Content="{I18N {x:Static r:LangKeys.HelixPickFace}}" Command="{Binding Document.PickHelixFaceCommand}" />
+                </WrapPanel>
+                <StackPanel Visibility="{Binding Document.IsSpringTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SpringProfile}}">
+                        <ComboBox x:Name="SpringProfileInput" ItemsSource="{Binding Document.SpringProfiles}" DisplayMemberPath="Label" SelectedItem="{Binding Document.SelectedSpringProfile}" />
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SpringWireDiameter}}"
+                                            Visibility="{Binding Document.UsesSpringWire, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                        <mah:NumericUpDown x:Name="SpringWireInput" Value="{Binding Document.SpringWireDiameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                    </HeaderedContentControl>
+                </StackPanel>
             </StackPanel>
 
             <Expander IsEnabled="{Binding Document.CanEditProfilePoints}" Header="{I18N {x:Static r:LangKeys.ExtrudeRevolveProfile}}"

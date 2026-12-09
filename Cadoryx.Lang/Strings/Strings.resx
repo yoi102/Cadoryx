@@ -6029,6 +6029,64 @@
   <data name="RevolveAxisPickEdge" xml:space="preserve"><value>Pick edge as axis</value></data>
   <data name="ExtrudeTip" xml:space="preserve"><value>Extrude a sketch region; with no sketch, an outline placed in the view</value></data>
   <data name="RevolveTip" xml:space="preserve"><value>Revolve a sketch region about an axis; with no sketch, an outline placed in the view</value></data>
+  <data name="Helix" xml:space="preserve"><value>Helix</value></data>
+  <data name="Spiral" xml:space="preserve"><value>Spiral</value></data>
+  <data name="Spring" xml:space="preserve"><value>Spring</value></data>
+  <data name="FaceFillet" xml:space="preserve"><value>Face fillet</value></data>
+  <data name="FullRoundFillet" xml:space="preserve"><value>Full round fillet</value></data>
+  <data name="HelixTip" xml:space="preserve"><value>Helix or flat spiral curve, a path for a sweep or a pipe</value></data>
+  <data name="SpringTip" xml:space="preserve"><value>Spring: a round wire or a sketch profile swept along a helix</value></data>
+  <data name="RevolveEndAngle" xml:space="preserve"><value>Angle</value></data>
+  <data name="RevolveEndVertex" xml:space="preserve"><value>Up to vertex</value></data>
+  <data name="RevolveSecondAngle" xml:space="preserve"><value>Second direction angle (°)</value></data>
+  <data name="RevolvePickFaceHint" xml:space="preserve"><value>Click a flat face through the axis to turn up to.</value></data>
+  <data name="RevolvePickVertexHint" xml:space="preserve"><value>Click near the end of an edge to turn up to that vertex.</value></data>
+  <data name="RevolveLimitVertexText" xml:space="preserve"><value>Vertex ({0:0.###}, {1:0.###}, {2:0.###}) mm</value></data>
+  <data name="RevolveFaceNotPlanar" xml:space="preserve"><value>Pick a flat face: the revolution stops in the face's plane.</value></data>
+  <data name="RevolveLimitFaceText" xml:space="preserve"><value>Face of {0}</value></data>
+  <data name="RevolveSecondAngleInvalid" xml:space="preserve"><value>Enter the angle of the second direction, up to 360°.</value></data>
+  <data name="RevolveLimitFaceKept" xml:space="preserve"><value>The face picked before</value></data>
+  <data name="HelixShape" xml:space="preserve"><value>Curve</value></data>
+  <data name="HelixShapeSpiral" xml:space="preserve"><value>Flat spiral</value></data>
+  <data name="HelixDefinedBy" xml:space="preserve"><value>Defined by</value></data>
+  <data name="HelixPitchAndTurns" xml:space="preserve"><value>Pitch and turns</value></data>
+  <data name="HelixHeightAndTurns" xml:space="preserve"><value>Height and turns</value></data>
+  <data name="HelixHeightAndPitch" xml:space="preserve"><value>Height and pitch</value></data>
+  <data name="HelixRadius" xml:space="preserve"><value>Radius (mm)</value></data>
+  <data name="HelixPitch" xml:space="preserve"><value>Pitch (mm)</value></data>
+  <data name="HelixTurns" xml:space="preserve"><value>Turns</value></data>
+  <data name="HelixHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="HelixStartAngle" xml:space="preserve"><value>Start angle (°)</value></data>
+  <data name="HelixTaper" xml:space="preserve"><value>Taper angle (°)</value></data>
+  <data name="HelixLeftHanded" xml:space="preserve"><value>Left-handed</value></data>
+  <data name="HelixPlacedOn" xml:space="preserve"><value>Placed on</value></data>
+  <data name="HelixPartOrigin" xml:space="preserve"><value>Part origin (XY plane)</value></data>
+  <data name="HelixPickAxis" xml:space="preserve"><value>Pick axis edge</value></data>
+  <data name="HelixPickFace" xml:space="preserve"><value>Pick round face</value></data>
+  <data name="HelixPickAxisHint" xml:space="preserve"><value>Click a straight edge or a round edge: the curve turns about it.</value></data>
+  <data name="HelixPickFaceHint" xml:space="preserve"><value>Click a cylindrical face: the helix winds on it, with its radius.</value></data>
+  <data name="HelixFaceNotCylinder" xml:space="preserve"><value>Pick a cylindrical face.</value></data>
+  <data name="HelixAxisNeedsEdge" xml:space="preserve"><value>Pick a straight or round edge.</value></data>
+  <data name="HelixPlacedAxis" xml:space="preserve"><value>About the picked axis</value></data>
+  <data name="HelixPlacedFace" xml:space="preserve"><value>On the round face of {0}</value></data>
+  <data name="HelixToolHint" xml:space="preserve"><value>Type the values; choose a plane, or click an axis edge or a round face, to place the curve; then press Enter.</value></data>
+  <data name="HelixValueInvalid" xml:space="preserve"><value>Enter positive values for the turns, the pitch and the height.</value></data>
+  <data name="SpringProfile" xml:space="preserve"><value>Profile</value></data>
+  <data name="SpringRoundWire" xml:space="preserve"><value>Round wire</value></data>
+  <data name="SpringWireDiameter" xml:space="preserve"><value>Wire diameter (mm)</value></data>
+  <data name="SpringKeptProfile" xml:space="preserve"><value>The profile used before</value></data>
+  <data name="FilletType" xml:space="preserve"><value>Fillet type</value></data>
+  <data name="FilletTypeEdges" xml:space="preserve"><value>Edges</value></data>
+  <data name="FilletTypeFaces" xml:space="preserve"><value>Between face sets</value></data>
+  <data name="FilletTypeFullRound" xml:space="preserve"><value>Full round</value></data>
+  <data name="FaceBlendFirstSet" xml:space="preserve"><value>First faces</value></data>
+  <data name="FaceBlendSecondSet" xml:space="preserve"><value>Second faces</value></data>
+  <data name="FullRoundFirstSide" xml:space="preserve"><value>Side face</value></data>
+  <data name="FullRoundCentre" xml:space="preserve"><value>Centre face</value></data>
+  <data name="FullRoundSecondSide" xml:space="preserve"><value>Other side face</value></data>
+  <data name="FaceBlendPickInto" xml:space="preserve"><value>Clicked faces go to</value></data>
+  <data name="FaceFilletHint" xml:space="preserve"><value>Pick the faces of the first set, then those of the second: the fillet rounds where the two sets meet.</value></data>
+  <data name="FullRoundHint" xml:space="preserve"><value>Pick a side face, the centre face and the other side face: the centre face becomes a half cylinder of half the width.</value></data>
   <data name="EditFaceFeature" xml:space="preserve"><value>Editing {0}, the feature that made this face.</value></data>
   <data name="SketchRelationsTitle" xml:space="preserve"><value>Relations for the selection</value></data>
   <data name="SketchRelationsSelectHint" xml:space="preserve"><value>Select points, lines or curves: the relations and dimensions that fit them appear here as buttons.</value></data>

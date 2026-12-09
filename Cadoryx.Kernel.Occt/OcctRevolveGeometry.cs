@@ -46,12 +46,21 @@ public sealed partial class OcctGeometryKernel
             }
         }
         using var axis=global::Cadoryx.NativeOcct.NativePlacement.Axis(point.X,point.Y,point.Z,direction.X,direction.Y,direction.Z);
+        // Step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (2026-12-09): the profile is first turned about the axis to where the revolution
+        // starts (the other way, half way back or by the second angle), then revolved by the whole sweep; a plain revolution starts at zero.
+        var (startAngle,sweepAngle)=RevolveEnds.Sweep(recipe);
         Shape Boundary(SketchProfile profile)
         {
             token.ThrowIfCancellationRequested();
             CheckFreeformAxis(profile);
             using var face=OcctSketchProfileGeometry.CreateFace(profile,true,canonicalExpressions);RequireClear(face,token);
-            var result=face.Revolve(axis,recipe.AngleRadians);
+            Shape result;
+            if(Math.Abs(startAngle)<=1e-15||sweepAngle>=Math.Tau-1e-12)result=face.Revolve(axis,Math.Min(sweepAngle,Math.Tau));
+            else
+            {
+                using var turn=new global::OCCT.gp_Trsf();turn.SetRotation(axis,startAngle);
+                using var started=face.Transformed(turn);result=started.Revolve(axis,sweepAngle);
+            }
             try
             {
                 RequireOutput(result,GuidedOutput.Solid,token);

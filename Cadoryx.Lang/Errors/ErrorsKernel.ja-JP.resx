@@ -250,6 +250,10 @@
   <data name="Kernel.FaceEditRecipeExpected" xml:space="preserve"><value>面編集のレシピが必要です。</value></data>
   <data name="Kernel.FaceEditRestoreSource" xml:space="preserve"><value>面を選択する前にソースを復元してください。</value></data>
   <data name="Kernel.FaceEditSelectPlanarFace" xml:space="preserve"><value>正確な平面の面を選択してください。</value></data>
+  <data name="Kernel.FaceFilletFailed" xml:space="preserve"><value>ここでは半径 {0:0.###} mm で面を丸められません。より小さい半径を試してください。</value></data>
+  <data name="Kernel.FaceFilletNoChange" xml:space="preserve"><value>フィレットでボディが変化しませんでした。</value></data>
+  <data name="Kernel.FaceFilletNotOneSolid" xml:space="preserve"><value>フィレットの結果が一つのソリッドになりませんでした。</value></data>
+  <data name="Kernel.FaceFilletSetsApart" xml:space="preserve"><value>二つの面セットに共有エッジがありません。OCCT は面が接する所でのみ正確に丸められます。離れた面には近似でしか作れないブレンドが必要です。</value></data>
   <data name="Kernel.FaceHasNoNormal" xml:space="preserve"><value>面に法線がありません。</value></data>
   <data name="Kernel.FaceHasNoSurface" xml:space="preserve"><value>この面にはサーフェスがありません。</value></data>
   <data name="Kernel.FaceIsTrimmed" xml:space="preserve"><value>面がトリムされているため、エッジが制御点と一緒に動いてしまいます。</value></data>
@@ -298,6 +302,12 @@
   <data name="Kernel.FromUntilProfileNotPlanar" xml:space="preserve"><value>開始/終了の完全なプロファイルは、正確な平面サポート上になければなりません。</value></data>
   <data name="Kernel.FromUntilProofRejectedLimits" xml:space="preserve"><value>有限の開始/終了の材料証明が選択した限界を拒否しました：{0}</value></data>
   <data name="Kernel.FromUntilStartOmitsHole" xml:space="preserve"><value>開始/終了の開始材料に、指定した穴またはアイランドが含まれていません。</value></data>
+  <data name="Kernel.FullRoundCentreNotBetween" xml:space="preserve"><value>中央の面は、そのエッジで両側の面と接している必要があります。</value></data>
+  <data name="Kernel.FullRoundCentreNotRectangle" xml:space="preserve"><value>中央の面は側面に直交する平らな長方形である必要があります。そうすれば丸みがまっすぐに沿って伸びます。</value></data>
+  <data name="Kernel.FullRoundNeedsFlatFaces" xml:space="preserve"><value>フルラウンドは、平らな長方形の中央面をはさむ二つの平行な平らな側面の間でのみ作成されます。それ以外の形状には正確なフルラウンドがありません。</value></data>
+  <data name="Kernel.FullRoundOneFaceEach" xml:space="preserve"><value>フルラウンドは一つの側面、一つの中央面、もう一つの側面から作成されます。</value></data>
+  <data name="Kernel.FullRoundSidesNotParallel" xml:space="preserve"><value>側面は平らで互いに平行かつ反対向きで、中央面はその間にあってそれらに直交している必要があります。</value></data>
+  <data name="Kernel.FullRoundVolumeDiffers" xml:space="preserve"><value>フルラウンドで除去された体積は {0:0.######} mm³ ですが、リブの幅と長さからは {1:0.######} mm³ になるはずです。側面がリブ全長にわたって半径分だけ下まで伸びていません。</value></data>
   <data name="Kernel.GeneralSurfaceInjectivityUnproved" xml:space="preserve"><value>一般サーフェスの方向の単射性が証明されていません：{0} {1} {2}</value></data>
   <data name="Kernel.GeneralSurfaceTrimBoundaries" xml:space="preserve"><value>一般サーフェスには、あいまいな面積、シーム、縮退のない、すべての正確な有限トリム境界が必要です。</value></data>
   <data name="Kernel.GuidedAuthoringInvalidBRep" xml:space="preserve"><value>ガイド付きモデリングで無効な BRep が生成されました。</value></data>
@@ -314,6 +324,8 @@
   <data name="Kernel.GuidedOutputKindMismatch" xml:space="preserve"><value>ガイド付きモデリングの出力が、明示的に要求したソリッドまたはシートと異なります。</value></data>
   <data name="Kernel.GuidedReportNeedsEvaluation" xml:space="preserve"><value>ガイド付きモデリングのレポートには、実際のスイープまたはロフトの評価が必要です。</value></data>
   <data name="Kernel.GuidedSweepApproximationExceeded" xml:space="preserve"><value>ガイド付きスイープがネイティブのサーフェス近似の上限を超えました（推定 {0:G3} mm、許容 1e-7 mm）。</value></data>
+  <data name="Kernel.HelixDiffersFromDefinition" xml:space="preserve"><value>カーネルが作成したヘリックスが定義と一致しません。</value></data>
+  <data name="Kernel.HelixNotBuilt" xml:space="preserve"><value>ヘリックスを正確な曲面上に作成できませんでした。</value></data>
   <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>合成したネイティブ履歴がエントリ数の上限を超えています。</value></data>
   <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>合成したネイティブ履歴が段階数の上限を超えています。</value></data>
   <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>ネイティブ履歴の段階が欠けています。</value></data>
@@ -661,6 +673,12 @@
   <data name="Kernel.SpanSurfaceUndercoversProfile" xml:space="preserve"><value>{0}サーフェスがこの分岐で材料のプロファイル全体を覆っていません（{2:R} mm² のうち {1:R}）。</value></data>
   <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>スプラインのノットには制御点が必要です。</value></data>
   <data name="Kernel.SplineNotFollowingEndTangent" xml:space="preserve"><value>スプラインが端点の接線に沿っていません。</value></data>
+  <data name="Kernel.SpringInvalidGeometry" xml:space="preserve"><value>ばねの巻き同士が干渉しているか、ソリッドが無効です。ピッチを大きくするか、プロファイルを小さくしてください。</value></data>
+  <data name="Kernel.SpringProfileAlongHelix" xml:space="preserve"><value>プロファイルのスケッチ平面がヘリックスに沿っています。ヘリックスを横切る平面にプロファイルを描いてください。</value></data>
+  <data name="Kernel.SpringProfileNeedsCylinder" xml:space="preserve"><value>スケッチプロファイルはテーパーのないヘリックスにのみ沿わせられます。テーパー付きヘリックスやスパイラルには丸線を使ってください。</value></data>
+  <data name="Kernel.SpringProfileOffHelixStart" xml:space="preserve"><value>ヘリックスの始点はプロファイルのスケッチ平面上にある必要があります。両者が接するようにヘリックスかスケッチを配置してください。</value></data>
+  <data name="Kernel.SpringSweepFailed" xml:space="preserve"><value>ここではプロファイルをヘリックスに沿ってスイープできません: {0}</value></data>
+  <data name="Kernel.SpringVolumeDiffers" xml:space="preserve"><value>スイープしたばねの体積は {0:0.######} mm³ ですが、プロファイルとヘリックスからは {1:0.######} mm³ になるはずです。プロファイルがヘリックスに沿って自身と重なっています。</value></data>
   <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>段階的な領域距離には、現在の固定されていないグループと有限の 0 以外の値が必要です。</value></data>
   <data name="Kernel.StartFacesMissPrism" xml:space="preserve"><value>開始材料の面が、すべての穴とアイランドを含む完全で正確な単位角柱を説明していません：area={0:R}, volume={1:R}, starts={2}.</value></data>
   <data name="Kernel.StartProfileMustPrecedeEntry" xml:space="preserve"><value>完全な開始プロファイルは解析サーフェスへの入口より手前になければなりません。横断する開始や内部からの開始には別の分岐規約が必要です。</value></data>

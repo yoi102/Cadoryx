@@ -622,6 +622,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         FilletWeldRecipe=>Strings.FilletWeld,
         Sketch3DRecipe=>Strings.Sketch3D,
         PipeRecipe=>Strings.Pipe,
+        HelixRecipe helix=>helix.Kind==HelixKind.Spiral?Strings.Spiral:Strings.Helix,
+        SpringRecipe=>Strings.Spring,
+        FaceFilletRecipe=>Strings.FaceFillet,
+        FullRoundFilletRecipe=>Strings.FullRoundFillet,
         BooleanRecipe boolean=>boolean.Operation switch
         {
             BooleanOperation.Fuse=>Strings.Union,

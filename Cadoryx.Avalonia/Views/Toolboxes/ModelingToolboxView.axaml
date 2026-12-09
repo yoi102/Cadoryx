@@ -179,10 +179,96 @@
                         Content="{l:Tr {x:Static r:LangKeys.DatumDetach}}" Command="{Binding Document.DetachRevolveAxisCommand}"
                         IsVisible="{Binding Document.CanDetachRevolveAxis, FallbackValue=False}" />
             </WrapPanel>
-            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RotationAngle}}">
+            <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): how far the revolution turns, as the extrusion's end above:
+                 an angle either way, mid-plane, two angles, or up to a flat face or a vertex clicked in the view. -->
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.ExtrusionEnd}}">
+                <ComboBox Name="RevolveEndInput" ItemsSource="{Binding Document.RevolveEndChoices}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="RevolveEnd"
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.RevolveEnd}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <CheckBox Name="RevolveReverseInput" Content="{l:Tr {x:Static r:LangKeys.ExtrusionReverse}}" IsChecked="{Binding Document.RevolveReversed}" Margin="0,2"
+                      IsVisible="{Binding Document.CanReverseRevolve, FallbackValue=False}" />
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RotationAngle}}" IsVisible="{Binding Document.UsesRevolveAngle, FallbackValue=False}">
                 <NumericUpDown Name="RevolveAngleInput" ctl:NumberBoxExpressions.Link="{Binding Document.AngleLink}" Minimum="0.01" Maximum="360"
                                Value="{Binding Document.AngleDegrees, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
             </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RevolveSecondAngle}}" IsVisible="{Binding Document.UsesRevolveSecondAngle, FallbackValue=False}">
+                <NumericUpDown Name="RevolveSecondAngleInput" Minimum="0.01" Maximum="360" Value="{Binding Document.RevolveSecondAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Document.UsesRevolveLimitPick, FallbackValue=False}" Margin="0,2">
+                <TextBlock Name="RevolveLimitText" Text="{Binding Document.RevolveLimitText}" Classes="PanelHint" VerticalAlignment="Center" />
+                <Button Name="RevolvePickLimitButton" Grid.Column="1" Classes="PanelSecondary" Margin="6,0,0,0"
+                        Content="{l:Tr {x:Static r:LangKeys.ExtrusionPickAgain}}" Command="{Binding Document.PickRevolveLimitCommand}" />
+            </Grid>
+        </StackPanel>
+
+        <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a helix or flat spiral, and a spring swept along one. The curve stands
+             on a plane chosen by name, or turns about an axis edge or winds on a round face clicked in the view. -->
+        <StackPanel Name="HelixSection" IsVisible="{Binding Document.IsHelixTool, FallbackValue=False}">
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixShape}}">
+                <ComboBox Name="HelixShapeInput" ItemsSource="{Binding Document.HelixShapes}" HorizontalAlignment="Stretch"
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.HelixShape}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixDefinedBy}}" IsVisible="{Binding Document.UsesHelixDefinedBy, FallbackValue=False}">
+                <ComboBox Name="HelixDefinedByInput" ItemsSource="{Binding Document.HelixInputs}" HorizontalAlignment="Stretch"
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.HelixDefinedBy}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixRadius}}">
+                <NumericUpDown Name="HelixRadiusInput" Minimum="0.001" Value="{Binding Document.HelixRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixPitch}}" IsVisible="{Binding Document.UsesHelixPitch, FallbackValue=False}">
+                <NumericUpDown Name="HelixPitchInput" Minimum="0.001" Value="{Binding Document.HelixPitch, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixTurns}}" IsVisible="{Binding Document.UsesHelixTurns, FallbackValue=False}">
+                <NumericUpDown Name="HelixTurnsInput" Minimum="0.01" Value="{Binding Document.HelixTurns, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixHeight}}" IsVisible="{Binding Document.UsesHelixHeight, FallbackValue=False}">
+                <NumericUpDown Name="HelixHeightInput" Minimum="0.001" Value="{Binding Document.HelixHeight, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixStartAngle}}">
+                <NumericUpDown Name="HelixStartAngleInput" Minimum="-360" Maximum="360" Value="{Binding Document.HelixStartAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixTaper}}" IsVisible="{Binding Document.UsesHelixTaper, FallbackValue=False}">
+                <NumericUpDown Name="HelixTaperInput" Minimum="-80" Maximum="80" Value="{Binding Document.HelixTaper, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <CheckBox Name="HelixLeftHandedInput" Content="{l:Tr {x:Static r:LangKeys.HelixLeftHanded}}" IsChecked="{Binding Document.HelixLeftHanded}" Margin="0,2" />
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixPlacedOn}}">
+                <ComboBox Name="HelixPlaneInput" ItemsSource="{Binding Document.HelixPlanes}" SelectedItem="{Binding Document.SelectedHelixPlane}" HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:HelixPlaneChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <TextBlock Name="HelixPlacementText" Text="{Binding Document.HelixPlacementText}" Classes="PanelHint" Margin="0,2" />
+            <WrapPanel Margin="0,2">
+                <Button Name="HelixPickAxisButton" Classes="PanelSecondary" Margin="0,0,6,0"
+                        Content="{l:Tr {x:Static r:LangKeys.HelixPickAxis}}" Command="{Binding Document.PickHelixAxisCommand}" />
+                <Button Name="HelixPickFaceButton" Classes="PanelSecondary"
+                        Content="{l:Tr {x:Static r:LangKeys.HelixPickFace}}" Command="{Binding Document.PickHelixFaceCommand}" />
+            </WrapPanel>
+            <StackPanel IsVisible="{Binding Document.IsSpringTool, FallbackValue=False}">
+                <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SpringProfile}}">
+                    <ComboBox Name="SpringProfileInput" ItemsSource="{Binding Document.SpringProfiles}" SelectedItem="{Binding Document.SelectedSpringProfile}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="doc:SpringProfileChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </HeaderedContentControl>
+                <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SpringWireDiameter}}" IsVisible="{Binding Document.UsesSpringWire, FallbackValue=False}">
+                    <NumericUpDown Name="SpringWireInput" Minimum="0.001" Value="{Binding Document.SpringWireDiameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+                </HeaderedContentControl>
+            </StackPanel>
         </StackPanel>
 
         <Expander IsEnabled="{Binding Document.CanEditProfilePoints, FallbackValue=False}" Header="{l:Tr {x:Static r:LangKeys.ExtrudeRevolveProfile}}"

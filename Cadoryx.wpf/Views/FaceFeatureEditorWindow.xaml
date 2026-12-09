@@ -62,6 +62,18 @@
       <TextBlock Text="{I18N {x:Static r:LangKeys.FaceOffsetDistance}}"/>
       <mah:NumericUpDown x:Name="FaceOffsetDistanceInput" Value="{Binding FaceOffsetDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/></StackPanel>
      </StackPanel>
+     <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the face sets of a face fillet or a full round; a clicked face goes to the set chosen. -->
+     <StackPanel>
+      <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding UsesBlendSets}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+      <StackPanel>
+       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsFaceFillet}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+       <TextBlock Text="{I18N {x:Static r:LangKeys.PrimitiveRadius}}"/>
+       <mah:NumericUpDown x:Name="BlendRadiusInput" Value="{Binding BlendRadius,UpdateSourceTrigger=PropertyChanged}" Minimum="0.00001" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/>
+      </StackPanel>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.FaceBlendPickInto}}"/>
+      <ComboBox x:Name="BlendSetPicker" ItemsSource="{Binding BlendSets}" SelectedValuePath="Index" DisplayMemberPath="Label" SelectedValue="{Binding ActiveBlendSet}" Margin="0,4,0,8"/>
+      <ListBox x:Name="BlendFaceList" ItemsSource="{Binding BlendRows}" SelectedItem="{Binding SelectedBlendRow}" DisplayMemberPath="Label" Height="130" Margin="0,0,0,8"/>
+     </StackPanel>
      <StackPanel>
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding UsesFaceList}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{Binding FaceListLabel}"/>

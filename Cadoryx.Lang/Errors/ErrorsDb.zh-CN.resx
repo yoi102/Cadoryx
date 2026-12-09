@@ -1023,9 +1023,14 @@
   <data name="Db.ExtrusionTargetIdentityNotCurrent" xml:space="preserve">
     <value>拉伸目标标识不是最新的。</value>
   </data>
+  <data name="Db.FaceBlendFaceInTwoSets" xml:space="preserve"><value>一个面同时在圆角的两组中：每个面只能放在一组。</value></data>
+  <data name="Db.FaceBlendFacesOfSource" xml:space="preserve"><value>圆角的面必须是其所属实体当前的面。</value></data>
+  <data name="Db.FaceBlendSetsNeedFaces" xml:space="preserve"><value>圆角的每组面至少需要一个面。</value></data>
   <data name="Db.FaceFeatureSourceForeignStale" xml:space="preserve">
     <value>面特征来源来自其他上下文或已过期。</value>
   </data>
+  <data name="Db.FaceFilletNeedsSolid" xml:space="preserve"><value>面圆角只能对一个实体的面倒圆。</value></data>
+  <data name="Db.FaceFilletRadiusOutOfRange" xml:space="preserve"><value>圆角半径超出范围。</value></data>
   <data name="Db.FaceListedTwice" xml:space="preserve">
     <value>某个面被列出了两次。</value>
   </data>
@@ -1191,6 +1196,9 @@
   <data name="Db.HatchedDetailBelongSectionView" xml:space="preserve">
     <value>带剖面线的局部视图必须属于剖切视图。</value>
   </data>
+  <data name="Db.HelixOutOfRange" xml:space="preserve"><value>螺旋线的半径、螺距或圈数超出范围。</value></data>
+  <data name="Db.HelixTaperOutOfRange" xml:space="preserve"><value>螺旋线的锥角须在 -80° 到 80° 之间；平面涡状线没有锥角。</value></data>
+  <data name="Db.HelixTaperReachesAxis" xml:space="preserve"><value>锥角使螺旋线在结束前到达轴线：请减小锥角或缩短螺旋线。</value></data>
   <data name="Db.HistoryAccountEverySourceArgument" xml:space="preserve">
     <value>历史必须涵盖每个来源参数。</value>
   </data>
@@ -1527,6 +1535,7 @@
   <data name="Db.InvalidGuidedModelingStageIdentity" xml:space="preserve">
     <value>引导建模阶段的标识、哈希或复制的消息无效。</value>
   </data>
+  <data name="Db.InvalidHelix" xml:space="preserve"><value>螺旋线定义无效。</value></data>
   <data name="Db.InvalidHistoryArgumentIndex" xml:space="preserve">
     <value>历史参数索引无效。</value>
   </data>
@@ -1668,6 +1677,8 @@
   <data name="Db.InvalidRevolutionAxisDirectionDatum" xml:space="preserve">
     <value>旋转轴方向或基准标识无效。</value>
   </data>
+  <data name="Db.InvalidRevolutionLimit" xml:space="preserve"><value>旋转终止条件无效。</value></data>
+  <data name="Db.InvalidRevolutionSide" xml:space="preserve"><value>旋转方向无效。</value></data>
   <data name="Db.InvalidSavedCamera" xml:space="preserve">
     <value>保存的相机无效。</value>
   </data>
@@ -1698,6 +1709,7 @@
   <data name="Db.InvalidSplineControlCount" xml:space="preserve">
     <value>样条控制点数无效。</value>
   </data>
+  <data name="Db.InvalidSpringProfile" xml:space="preserve"><value>弹簧使用线径或轮廓之一，不能同时使用。</value></data>
   <data name="Db.InvalidStaleRepetitionPresentationEvidence" xml:space="preserve">
     <value>重复显示依据无效或已过期。</value>
   </data>
@@ -2574,9 +2586,14 @@
   <data name="Db.RevolutionAxisLieProfileXZ" xml:space="preserve">
     <value>旋转轴必须位于轮廓的 XZ 子午面内。</value>
   </data>
+  <data name="Db.RevolutionDirectionsExceedFullTurn" xml:space="preserve"><value>旋转两个方向的角度之和超过一整圈。</value></data>
   <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
     <value>旋转角度超过一整圈。</value>
   </data>
+  <data name="Db.RevolutionFaceMustHoldAxis" xml:space="preserve"><value>面所在平面必须包含旋转轴，旋转才会停在唯一的角度。请选择通过轴线的平面，或选择一个顶点。</value></data>
+  <data name="Db.RevolutionLimitInProfilePlane" xml:space="preserve"><value>旋转终止的点位于轮廓自身所在的半平面上，即旋转开始的位置。</value></data>
+  <data name="Db.RevolutionLimitOnAxis" xml:space="preserve"><value>旋转终止的点位于旋转轴上：请选择离开轴线的点。</value></data>
+  <data name="Db.RevolutionLimitOneDirection" xml:space="preserve"><value>旋转到面或顶点只朝一个方向：需要双向时请改用角度，或使用反向。</value></data>
   <data name="Db.RevolutionOperationNeedsSource" xml:space="preserve">
     <value>旋转只有在加到或切除它唯一输入的结果时才有源实体。</value>
   </data>
@@ -2847,6 +2864,10 @@
   <data name="Db.SplineSegmentProfileCannotAnother" xml:space="preserve">
     <value>样条段轮廓不能包含其他边界或孔。</value>
   </data>
+  <data name="Db.SpringProfileOneLoop" xml:space="preserve"><value>弹簧轮廓必须是一个不带孔的闭合环。</value></data>
+  <data name="Db.SpringTurnsTouch" xml:space="preserve"><value>弹簧的相邻圈相互接触：请使螺距大于线径。</value></data>
+  <data name="Db.SpringWireOutOfRange" xml:space="preserve"><value>弹簧线径超出范围。</value></data>
+  <data name="Db.SpringWireReachesAxis" xml:space="preserve"><value>线径与弹簧宽度相当：请减小线径或增大弹簧直径。</value></data>
   <data name="Db.SpurGearNeeds8200" xml:space="preserve">
     <value>直齿轮需要 8 到 200 个齿，且孔径须明显小于齿根圆。</value>
   </data>

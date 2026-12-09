@@ -18,6 +18,10 @@ public enum BooleanOperation { Fuse=0, Cut=1, Common=2 }
 [JsonDerivedType(typeof(FilletWeldRecipe),"fillet-weld")]
 [JsonDerivedType(typeof(Sketch3DRecipe),"sketch3d")]
 [JsonDerivedType(typeof(PipeRecipe),"pipe")]
+[JsonDerivedType(typeof(HelixRecipe),"helix")]
+[JsonDerivedType(typeof(SpringRecipe),"spring")]
+[JsonDerivedType(typeof(FaceFilletRecipe),"face-fillet")]
+[JsonDerivedType(typeof(FullRoundFilletRecipe),"full-round-fillet")]
 [JsonDerivedType(typeof(SheetMetalRecipe),"sheet-metal")]
 [JsonDerivedType(typeof(BooleanRecipe),"boolean")]
 [JsonDerivedType(typeof(ImportedRecipe),"import")]
@@ -324,6 +328,10 @@ public sealed record RevolveRecipe(SketchProfile Profile,double AngleRadians,Rig
     /// </summary>
     public ExtrusionOperation Operation {get;init;}
     public GeometryAssetRef? Source {get;init;}
+    /// <summary>Step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (2026-12-09): the way the revolution turns, a second angle and what it turns up to (see <see cref="RevolveEnds"/>).</summary>
+    public ExtrusionSide Side {get;init;}
+    public double SecondAngleRadians {get;init;}
+    public RevolveLimit? Limit {get;init;}
     public override IEnumerable<GeometryAssetRef> AssetInputs=>Source is {} source?[source]:[];
     /// <summary>The revolved solid alone, as the kernel makes it before adding or cutting.</summary>
     [JsonIgnore] public RevolveRecipe Tool=>Operation==ExtrusionOperation.NewBody?this:this with{Operation=ExtrusionOperation.NewBody,Source=null};
@@ -336,6 +344,7 @@ public sealed record RevolveRecipe(SketchProfile Profile,double AngleRadians,Rig
         Profile.Validate();
         RevolveProfileValidation.Validate(this);
         CadGuard.Positive(AngleRadians);if(AngleRadians>Math.PI*2+1e-10)throw CadMessage.Failure("Db.RevolutionExceedsFullTurn","Revolution exceeds a full turn.");Placement.Validate();
+        RevolveEnds.Validate(this);
     }
 }
 public sealed record FeatureDefinition(FeatureId Id,DefinitionId PartId,string Name,GeometryRecipe Recipe,

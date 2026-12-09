@@ -7,6 +7,14 @@ namespace Cadoryx.Db.Features;
 internal static class RevolveProfileValidation
 {
     private const double Clearance=1e-7;
+    /// <summary>Which radial half-plane the profile is in, as <see cref="Validate"/> finds it: -1 only for an authored axis with the whole profile on its negative side.</summary>
+    internal static double RadialSign(RevolveRecipe recipe)
+    {
+        var (origin,direction)=recipe.Axis?.InMeridian(recipe.Placement)??(Vector3d.Zero,Vector3d.UnitZ);
+        double Radius(Point2d p)=>(p.X-origin.X)*direction.Z-(p.Y-origin.Z)*direction.X;
+        var outer=Extrema(recipe.Profile,Radius).ToArray();
+        return recipe.Axis is not null&&outer.Min()< -Clearance&&outer.Max()<=Clearance?-1:1;
+    }
     public static void Validate(RevolveRecipe recipe)
     {
         var (origin,direction)=recipe.Axis?.InMeridian(recipe.Placement)??(Vector3d.Zero,Vector3d.UnitZ);

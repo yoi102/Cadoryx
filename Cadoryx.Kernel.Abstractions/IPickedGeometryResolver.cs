@@ -19,6 +19,8 @@ public sealed record PickedGeometry(PickedGeometryKind Kind,Vector3d Point,Vecto
 {
     /// <summary>The end of a straight edge (its start is <see cref="Point"/>); null for the others. A point picked on an edge snaps to the nearer end (G8, 2026-12-09).</summary>
     public Vector3d? End {get;init;}
+    /// <summary>The radius of a cylindrical face or a circular edge (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5: a helix winds on it); null for the others.</summary>
+    public double? Radius {get;init;}
 }
 
 /// <summary>Resolves a face or edge picked in the view (the exact topology index of the body's BRep map) to a plane, an axis or a line.</summary>

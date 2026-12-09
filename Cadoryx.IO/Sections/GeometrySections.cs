@@ -58,7 +58,8 @@ public sealed record PackRecipeV3([property:Key(0)] string Kind,[property:Key(1)
     [property:Key(25)] PackSketchPathReference? PathSource=null,
     [property:Key(26)] PackFeaturePattern? FeaturePattern=null,
     // 2026-12-09: a thread feature (kind "thread", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).
-    [property:Key(27)] PackMetricThread? ThreadFeature=null);
+    [property:Key(27)] PackMetricThread? ThreadFeature=null,
+    [property:Key(30)] PackPartBasics? PartBasics=null);
 
 internal static partial class MessagePackSections
 {
@@ -152,7 +153,7 @@ internal static partial class MessagePackSections
         {
             var recipe=R(f.Recipe);var metadata=F(f).OutputMetadata;
             return new PackFeatureV3(f.Id.Value,f.PartId.Value,f.Name,
-                new(recipe.Kind,recipe.Numbers,recipe.Placement,f.Recipe.AssetInputs.Select(Reference).ToArray(),recipe.Profile,recipe.Operation,recipe.Holes,recipe.PolygonHoles,recipe.MixedCurves,recipe.MixedHoles,recipe.Islands,recipe.SplineControls,recipe.SplineHoles,recipe.Repetition,recipe.Hole,recipe.Extrusion,recipe.Guided,recipe.FaceFeature,recipe.RevolveAxis,recipe.HolePattern,recipe.ExtrusionPattern,recipe.SplineKnots,recipe.SplineHoleKnots,recipe.ContourLocal,recipe.FaceEdit,recipe.PathSource,recipe.FeaturePattern,recipe.ThreadFeature),
+                new(recipe.Kind,recipe.Numbers,recipe.Placement,f.Recipe.AssetInputs.Select(Reference).ToArray(),recipe.Profile,recipe.Operation,recipe.Holes,recipe.PolygonHoles,recipe.MixedCurves,recipe.MixedHoles,recipe.Islands,recipe.SplineControls,recipe.SplineHoles,recipe.Repetition,recipe.Hole,recipe.Extrusion,recipe.Guided,recipe.FaceFeature,recipe.RevolveAxis,recipe.HolePattern,recipe.ExtrusionPattern,recipe.SplineKnots,recipe.SplineHoleKnots,recipe.ContourLocal,recipe.FaceEdit,recipe.PathSource,recipe.FeaturePattern,recipe.ThreadFeature,recipe.PartBasics),
                 f.Inputs.Select(i=>i.Value).ToArray(),f.OutputBodyId.Value,Reference(f.Result),f.SchemaVersion,metadata,
                 f.SketchSource is {} source?new(source.SketchId.Value,source.Revision,source.Lines.Select(l=>l.Value).ToArray(),source.CircleId?.Value,
                     source.HoleCircleIds.IsDefaultOrEmpty?null:source.HoleCircleIds.Select(id=>id.Value).ToArray(),
@@ -215,7 +216,7 @@ internal static partial class MessagePackSections
             var r=v.Recipe;
             // Reuse the audited recipe whitelist and parameter validation, then restore shared references.
             var inputs=r.Sources.Select(Resolve).ToArray();
-            var recipe=R(new PackRecipe(r.Kind,r.Numbers,r.Placement,inputs.Select(G).ToArray(),r.Profile,r.Operation,r.Holes,r.PolygonHoles,r.MixedCurves,r.MixedHoles,r.Islands,r.SplineControls,r.SplineHoles,r.Repetition,r.Hole,r.Extrusion,r.Guided,r.FaceFeature,r.RevolveAxis,r.HolePattern,r.ExtrusionPattern,r.SplineKnots,r.SplineHoleKnots,r.ContourLocal,r.FaceEdit,r.PathSource,r.FeaturePattern,r.ThreadFeature));
+            var recipe=R(new PackRecipe(r.Kind,r.Numbers,r.Placement,inputs.Select(G).ToArray(),r.Profile,r.Operation,r.Holes,r.PolygonHoles,r.MixedCurves,r.MixedHoles,r.Islands,r.SplineControls,r.SplineHoles,r.Repetition,r.Hole,r.Extrusion,r.Guided,r.FaceFeature,r.RevolveAxis,r.HolePattern,r.ExtrusionPattern,r.SplineKnots,r.SplineHoleKnots,r.ContourLocal,r.FaceEdit,r.PathSource,r.FeaturePattern,r.ThreadFeature,r.PartBasics));
             recipe=recipe switch
             {
                 LocalFeatureRecipe l=>l with{Source=inputs[0]},ImportedRecipe i=>i with{Source=inputs[0]},TransformRecipe t=>t with{Source=inputs[0]},
@@ -231,7 +232,7 @@ internal static partial class MessagePackSections
                 FilletWeldRecipe weld=>weld with{Inputs=inputs.ToImmutableArray()},
                 PipeRecipe pipe=>pipe with{Path=inputs[0]},
                 ContourLocalRecipe contour=>contour with{Source=inputs[0]},
-                PlanarPushPullRecipe pushPull=>pushPull with{Source=inputs[0]},DefeatureRecipe defeature=>defeature with{Source=inputs[0]},FaceOffsetRecipe faceOffset=>faceOffset with{Source=inputs[0]},
+                PlanarPushPullRecipe pushPull=>pushPull with{Source=inputs[0]},DefeatureRecipe defeature=>defeature with{Source=inputs[0]},FaceOffsetRecipe faceOffset=>faceOffset with{Source=inputs[0]},FaceFilletRecipe faceFillet=>faceFillet with{Source=inputs[0]},FullRoundFilletRecipe fullRound=>fullRound with{Source=inputs[0]},
                 ScaleRecipe scale=>scale with{Source=inputs[0]},SplitRecipe split=>split with{Source=inputs[0]},SideDraftRecipe sideDraft=>sideDraft with{Source=inputs[0]},
                 ThinWallRecipe thin=>thin with{Source=inputs[0]},ThickenRecipe thicken=>thicken with{Source=inputs[0]},
                 CurvePatternRecipe curvePattern=>curvePattern with{Source=inputs[0]},RibRecipe rib=>rib with{Source=inputs[0]},

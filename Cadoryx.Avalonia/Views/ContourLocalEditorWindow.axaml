@@ -25,6 +25,12 @@
         <ScrollViewer x:Name="EditorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the kinds of fillet behind the one fillet button; a face fillet or a full round opens the face editor. -->
+                <StackPanel IsVisible="{Binding CanChooseFilletType}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.FilletType}}" />
+                    <ComboBox x:Name="FilletTypePicker" ItemsSource="{Binding FilletTypes}" SelectedValue="{Binding FilletType}" SelectedValueBinding="{Binding Value}"
+                              DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                </StackPanel>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceSource}}" />
                 <ComboBox x:Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseSource}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 <StackPanel IsEnabled="{Binding CanEdit}">
