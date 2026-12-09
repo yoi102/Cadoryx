@@ -5972,6 +5972,64 @@
   <data name="RevolveAxisPickEdge" xml:space="preserve"><value>点选边作轴</value></data>
   <data name="ExtrudeTip" xml:space="preserve"><value>拉伸草图区域；没有草图时拉伸在视图里放下的轮廓</value></data>
   <data name="RevolveTip" xml:space="preserve"><value>将草图区域绕轴旋转；没有草图时旋转在视图里放下的轮廓</value></data>
+  <data name="Helix" xml:space="preserve"><value>螺旋线</value></data>
+  <data name="Spiral" xml:space="preserve"><value>涡状线</value></data>
+  <data name="Spring" xml:space="preserve"><value>弹簧</value></data>
+  <data name="FaceFillet" xml:space="preserve"><value>面圆角</value></data>
+  <data name="FullRoundFillet" xml:space="preserve"><value>全圆角</value></data>
+  <data name="HelixTip" xml:space="preserve"><value>螺旋线或平面涡状线，可用作扫掠或管道的路径</value></data>
+  <data name="SpringTip" xml:space="preserve"><value>弹簧：沿螺旋线扫掠的圆形线材或草图轮廓</value></data>
+  <data name="RevolveEndAngle" xml:space="preserve"><value>角度</value></data>
+  <data name="RevolveEndVertex" xml:space="preserve"><value>到顶点</value></data>
+  <data name="RevolveSecondAngle" xml:space="preserve"><value>第二方向角度（°）</value></data>
+  <data name="RevolvePickFaceHint" xml:space="preserve"><value>单击一个通过旋转轴的平面，旋转到该面为止。</value></data>
+  <data name="RevolvePickVertexHint" xml:space="preserve"><value>在边的端点附近单击，旋转到该顶点为止。</value></data>
+  <data name="RevolveLimitVertexText" xml:space="preserve"><value>顶点 ({0:0.###}, {1:0.###}, {2:0.###}) mm</value></data>
+  <data name="RevolveFaceNotPlanar" xml:space="preserve"><value>请选择平面：旋转停在该面所在的平面上。</value></data>
+  <data name="RevolveLimitFaceText" xml:space="preserve"><value>{0} 的面</value></data>
+  <data name="RevolveSecondAngleInvalid" xml:space="preserve"><value>请输入第二方向的角度（不超过 360°）。</value></data>
+  <data name="RevolveLimitFaceKept" xml:space="preserve"><value>之前选择的面</value></data>
+  <data name="HelixShape" xml:space="preserve"><value>曲线类型</value></data>
+  <data name="HelixShapeSpiral" xml:space="preserve"><value>平面涡状线</value></data>
+  <data name="HelixDefinedBy" xml:space="preserve"><value>定义方式</value></data>
+  <data name="HelixPitchAndTurns" xml:space="preserve"><value>螺距和圈数</value></data>
+  <data name="HelixHeightAndTurns" xml:space="preserve"><value>高度和圈数</value></data>
+  <data name="HelixHeightAndPitch" xml:space="preserve"><value>高度和螺距</value></data>
+  <data name="HelixRadius" xml:space="preserve"><value>半径（mm）</value></data>
+  <data name="HelixPitch" xml:space="preserve"><value>螺距（mm）</value></data>
+  <data name="HelixTurns" xml:space="preserve"><value>圈数</value></data>
+  <data name="HelixHeight" xml:space="preserve"><value>高度（mm）</value></data>
+  <data name="HelixStartAngle" xml:space="preserve"><value>起始角度（°）</value></data>
+  <data name="HelixTaper" xml:space="preserve"><value>锥角（°）</value></data>
+  <data name="HelixLeftHanded" xml:space="preserve"><value>左旋</value></data>
+  <data name="HelixPlacedOn" xml:space="preserve"><value>放置于</value></data>
+  <data name="HelixPartOrigin" xml:space="preserve"><value>零件原点（XY 平面）</value></data>
+  <data name="HelixPickAxis" xml:space="preserve"><value>选取轴线边</value></data>
+  <data name="HelixPickFace" xml:space="preserve"><value>选取圆柱面</value></data>
+  <data name="HelixPickAxisHint" xml:space="preserve"><value>单击直线边或圆形边：曲线绕其旋转。</value></data>
+  <data name="HelixPickFaceHint" xml:space="preserve"><value>单击圆柱面：螺旋线以其半径缠绕在该面上。</value></data>
+  <data name="HelixFaceNotCylinder" xml:space="preserve"><value>请选择圆柱面。</value></data>
+  <data name="HelixAxisNeedsEdge" xml:space="preserve"><value>请选择直线边或圆形边。</value></data>
+  <data name="HelixPlacedAxis" xml:space="preserve"><value>绕所选轴线</value></data>
+  <data name="HelixPlacedFace" xml:space="preserve"><value>在 {0} 的圆柱面上</value></data>
+  <data name="HelixToolHint" xml:space="preserve"><value>输入数值；选择平面，或单击轴线边或圆柱面来放置曲线；然后按 Enter。</value></data>
+  <data name="HelixValueInvalid" xml:space="preserve"><value>请为圈数、螺距和高度输入正值。</value></data>
+  <data name="SpringProfile" xml:space="preserve"><value>轮廓</value></data>
+  <data name="SpringRoundWire" xml:space="preserve"><value>圆形线材</value></data>
+  <data name="SpringWireDiameter" xml:space="preserve"><value>线径（mm）</value></data>
+  <data name="SpringKeptProfile" xml:space="preserve"><value>之前使用的轮廓</value></data>
+  <data name="FilletType" xml:space="preserve"><value>圆角类型</value></data>
+  <data name="FilletTypeEdges" xml:space="preserve"><value>边</value></data>
+  <data name="FilletTypeFaces" xml:space="preserve"><value>面组之间</value></data>
+  <data name="FilletTypeFullRound" xml:space="preserve"><value>全圆角</value></data>
+  <data name="FaceBlendFirstSet" xml:space="preserve"><value>第一组面</value></data>
+  <data name="FaceBlendSecondSet" xml:space="preserve"><value>第二组面</value></data>
+  <data name="FullRoundFirstSide" xml:space="preserve"><value>侧面</value></data>
+  <data name="FullRoundCentre" xml:space="preserve"><value>中间面</value></data>
+  <data name="FullRoundSecondSide" xml:space="preserve"><value>另一侧面</value></data>
+  <data name="FaceBlendPickInto" xml:space="preserve"><value>单击的面加入</value></data>
+  <data name="FaceFilletHint" xml:space="preserve"><value>先选取第一组面，再选取第二组面：圆角在两组面相交处生成。</value></data>
+  <data name="FullRoundHint" xml:space="preserve"><value>依次选取一个侧面、中间面和另一个侧面：中间面变为宽度一半为半径的半圆柱面。</value></data>
   <data name="EditFaceFeature" xml:space="preserve"><value>正在编辑 {0}：这个面由它生成。</value></data>
   <data name="SketchRelationsTitle" xml:space="preserve"><value>适用于所选图元的关系</value></data>
   <data name="SketchRelationsSelectHint" xml:space="preserve"><value>选择点、直线或曲线：适用的关系和尺寸会在这里显示为按钮。</value></data>

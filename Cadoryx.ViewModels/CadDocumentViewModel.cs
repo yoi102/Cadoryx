@@ -560,7 +560,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
         if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
         else if(Selection.Occurrence is {} path&&Session.Snapshot.Definitions[OccurrencePlacement.Resolve(Session.Snapshot,path).Slot.DefinitionId] is PartDefinition part)SelectedTargetPart=part.Id;
-        ResetExtrusionEnd();ResetRevolveEnd();
+        ResetExtrusionEnd();ResetRevolveEnd();ResetHelix();
         BeginViewportConstruction();
         // A document that cannot be changed gets no tool; one whose history is rolled back takes a body typed in at the cursor.
         ModelingMode=IsViewportConstructing||CanPreview()?CadModelingMode.Tool:CadModelingMode.None;
@@ -688,7 +688,7 @@ public partial class CadDocumentViewModel : ObservableDocument
           !extrusion.Profile.BoundaryCurves.IsEmpty||!extrusion.Profile.Holes.IsEmpty||!extrusion.Profile.PolygonHoles.IsEmpty||!extrusion.Profile.MixedHoles.IsEmpty||
           !extrusion.Profile.SplineHoles.IsEmpty||!extrusion.Profile.Islands.IsEmpty));
     /// <summary>Whether <see cref="EditFeature"/> opens the feature's values in the Properties panel (not in an editor of its own).</summary>
-    private bool OpensInForm(FeatureDefinition feature)=>feature.Recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or RevolveRecipe||
+    private bool OpensInForm(FeatureDefinition feature)=>feature.Recipe is BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or RevolveRecipe or HelixRecipe or SpringRecipe||
         feature.Recipe is ExtrudeRecipe&&!IsFrozenExtrusion(feature);
     public void EditFeature(FeatureId id)
     {
@@ -700,7 +700,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.Recipe is HoleRecipe){EditingFeature=null;HoleEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is SheetMetalRecipe){EditingFeature=null;SheetMetalEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe){EditingFeature=null;WeldmentEditRequested?.Invoke(this,id);return;}
-        if(feature.Recipe is ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe){EditingFeature=null;FaceFeatureEditRequested?.Invoke(this,id);return;}
+        if(feature.Recipe is ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe){EditingFeature=null;FaceFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ContourLocalRecipe){EditingFeature=null;ContourLocalEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ScaleRecipe or SplitRecipe or ThickenRecipe or SideDraftRecipe or ThinWallRecipe or CurvePatternRecipe or RibRecipe)
         {EditingFeature=null;BodyFeatureEditRequested?.Invoke(this,id);return;}
@@ -724,6 +724,8 @@ public partial class CadDocumentViewModel : ObservableDocument
             case ExtrudeRecipe e:ToolKind="Extrude";if(e.Distance>0)SizeZ=e.Distance;SetPosition(e.Placement);LoadProfile(e.Profile);LoadExtrusionEnd(e.Options);break;
             case RevolveRecipe r:ToolKind="Revolve";originalRevolveAngle=r.AngleRadians;AngleDegrees=r.AngleRadians*180/Math.PI;SetPosition(r.Placement);LoadProfile(r.Profile);LoadRevolveAxis(r.Axis);LoadRevolveEnd(r);
                 SketchFeatureResult=r.Operation switch{ExtrusionOperation.Fuse=>"Add",ExtrusionOperation.Cut=>"Cut",_=>"NewBody"};break;
+            case HelixRecipe h:ToolKind="Helix";LoadHelix(h,null);break;
+            case SpringRecipe s:ToolKind="Spring";LoadHelix(s.Helix,s);break;
             default:EditingFeature=null;ToolStatus=Strings.UnsupportedFeatureEdit;return;
         }
         // The values of the feature are edited in the Properties panel, as those of a body that is being made.
@@ -776,6 +778,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             "Extrude"=>new ExtrudeRecipe(profile,UsesExtrusionDistance?SizeZ:0,placement,EditingFeature is {} edited&&Session.Snapshot.Features.TryGetValue(edited,out var editedFeature)?
                 EditedExtrusionOptions(editedFeature):SketchFeatureResult=="NewBody"?ExtrusionEndOptions(ExtrusionOperation.NewBody,null):null),
             "Revolve"=>EditedRevolution(WithRevolveEnd(new RevolveRecipe(profile,RevolveAngleValue,placement){Axis=CurrentRevolveAxis()})),
+            "Helix"=>HelixFromForm(placement),"Spring"=>SpringFromForm(placement),
             _=>throw CadMessage.Failure("Ui.ChooseSupportedModelingTool","Choose a supported modeling tool.")
         };
         if(UseLinkedSketch&&ToolKind is "Extrude" or "Revolve")
@@ -853,7 +856,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
     partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(ModelingTitle));RefreshProfileOverlay();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
-    partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(ModelingTitle));foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));NotifyExtrusionEndChanged();NotifyRevolveEndChanged();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
+    partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(ModelingTitle));foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));NotifyExtrusionEndChanged();NotifyRevolveEndChanged();NotifyHelixChanged();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
         // A new tool for a new object (not while a feature is reopened with its own numbers): its default sizes, and its name unless the user typed one.
         if(EditingFeature is null)
         {

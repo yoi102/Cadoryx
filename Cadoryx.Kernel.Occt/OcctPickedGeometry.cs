@@ -42,7 +42,7 @@ public sealed partial class OcctGeometryKernel : IPickedGeometryResolver
         {
             AssemblyDatumGeometry.PlaneFace=>new(PickedGeometryKind.Plane,datum.LocalPoint,datum.LocalAxis),
             AssemblyDatumGeometry.SphereFace=>throw CadMessage.Failure("Kernel.PickedSphereHasNoAxis","A spherical face has no axis or direction; pick a plane, a round face with an axis, or an edge."),
-            _=>new(PickedGeometryKind.Axis,datum.LocalPoint,datum.LocalAxis),
+            _=>new(PickedGeometryKind.Axis,datum.LocalPoint,datum.LocalAxis){Radius=datum.Geometry is AssemblyDatumGeometry.CylinderFace or AssemblyDatumGeometry.CircleEdge?datum.RadiusMm:null},
         };
     }
 }

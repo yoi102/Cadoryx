@@ -5972,6 +5972,64 @@
   <data name="RevolveAxisPickEdge" xml:space="preserve"><value>エッジを軸に選択</value></data>
   <data name="ExtrudeTip" xml:space="preserve"><value>スケッチ領域を押し出し（スケッチがなければビューに置いた輪郭）</value></data>
   <data name="RevolveTip" xml:space="preserve"><value>スケッチ領域を軸の周りに回転（スケッチがなければビューに置いた輪郭）</value></data>
+  <data name="Helix" xml:space="preserve"><value>ヘリックス</value></data>
+  <data name="Spiral" xml:space="preserve"><value>スパイラル</value></data>
+  <data name="Spring" xml:space="preserve"><value>ばね</value></data>
+  <data name="FaceFillet" xml:space="preserve"><value>面フィレット</value></data>
+  <data name="FullRoundFillet" xml:space="preserve"><value>フルラウンドフィレット</value></data>
+  <data name="HelixTip" xml:space="preserve"><value>スイープやパイプのパスになるヘリックスまたは平面スパイラル</value></data>
+  <data name="SpringTip" xml:space="preserve"><value>ばね: ヘリックスに沿ってスイープした丸線またはスケッチプロファイル</value></data>
+  <data name="RevolveEndAngle" xml:space="preserve"><value>角度</value></data>
+  <data name="RevolveEndVertex" xml:space="preserve"><value>頂点まで</value></data>
+  <data name="RevolveSecondAngle" xml:space="preserve"><value>方向 2 の角度 (°)</value></data>
+  <data name="RevolvePickFaceHint" xml:space="preserve"><value>回転軸を通る平らな面をクリックすると、その面まで回転します。</value></data>
+  <data name="RevolvePickVertexHint" xml:space="preserve"><value>エッジの端の近くをクリックすると、その頂点まで回転します。</value></data>
+  <data name="RevolveLimitVertexText" xml:space="preserve"><value>頂点 ({0:0.###}, {1:0.###}, {2:0.###}) mm</value></data>
+  <data name="RevolveFaceNotPlanar" xml:space="preserve"><value>平らな面を選択してください。回転は面の平面で止まります。</value></data>
+  <data name="RevolveLimitFaceText" xml:space="preserve"><value>{0} の面</value></data>
+  <data name="RevolveSecondAngleInvalid" xml:space="preserve"><value>方向 2 の角度を 360° 以内で入力してください。</value></data>
+  <data name="RevolveLimitFaceKept" xml:space="preserve"><value>前に選択した面</value></data>
+  <data name="HelixShape" xml:space="preserve"><value>曲線の種類</value></data>
+  <data name="HelixShapeSpiral" xml:space="preserve"><value>平面スパイラル</value></data>
+  <data name="HelixDefinedBy" xml:space="preserve"><value>定義方法</value></data>
+  <data name="HelixPitchAndTurns" xml:space="preserve"><value>ピッチと回転数</value></data>
+  <data name="HelixHeightAndTurns" xml:space="preserve"><value>高さと回転数</value></data>
+  <data name="HelixHeightAndPitch" xml:space="preserve"><value>高さとピッチ</value></data>
+  <data name="HelixRadius" xml:space="preserve"><value>半径 (mm)</value></data>
+  <data name="HelixPitch" xml:space="preserve"><value>ピッチ (mm)</value></data>
+  <data name="HelixTurns" xml:space="preserve"><value>回転数</value></data>
+  <data name="HelixHeight" xml:space="preserve"><value>高さ (mm)</value></data>
+  <data name="HelixStartAngle" xml:space="preserve"><value>開始角度 (°)</value></data>
+  <data name="HelixTaper" xml:space="preserve"><value>テーパー角 (°)</value></data>
+  <data name="HelixLeftHanded" xml:space="preserve"><value>左巻き</value></data>
+  <data name="HelixPlacedOn" xml:space="preserve"><value>配置先</value></data>
+  <data name="HelixPartOrigin" xml:space="preserve"><value>パーツ原点 (XY 平面)</value></data>
+  <data name="HelixPickAxis" xml:space="preserve"><value>軸エッジを選択</value></data>
+  <data name="HelixPickFace" xml:space="preserve"><value>円筒面を選択</value></data>
+  <data name="HelixPickAxisHint" xml:space="preserve"><value>直線エッジまたは円形エッジをクリックすると、曲線がその周りを回ります。</value></data>
+  <data name="HelixPickFaceHint" xml:space="preserve"><value>円筒面をクリックすると、ヘリックスがその半径で面に巻き付きます。</value></data>
+  <data name="HelixFaceNotCylinder" xml:space="preserve"><value>円筒面を選択してください。</value></data>
+  <data name="HelixAxisNeedsEdge" xml:space="preserve"><value>直線または円形のエッジを選択してください。</value></data>
+  <data name="HelixPlacedAxis" xml:space="preserve"><value>選択した軸の周り</value></data>
+  <data name="HelixPlacedFace" xml:space="preserve"><value>{0} の円筒面上</value></data>
+  <data name="HelixToolHint" xml:space="preserve"><value>値を入力し、平面を選ぶか軸エッジや円筒面をクリックして曲線を配置してから Enter を押します。</value></data>
+  <data name="HelixValueInvalid" xml:space="preserve"><value>回転数、ピッチ、高さには正の値を入力してください。</value></data>
+  <data name="SpringProfile" xml:space="preserve"><value>プロファイル</value></data>
+  <data name="SpringRoundWire" xml:space="preserve"><value>丸線</value></data>
+  <data name="SpringWireDiameter" xml:space="preserve"><value>線径 (mm)</value></data>
+  <data name="SpringKeptProfile" xml:space="preserve"><value>前に使ったプロファイル</value></data>
+  <data name="FilletType" xml:space="preserve"><value>フィレットの種類</value></data>
+  <data name="FilletTypeEdges" xml:space="preserve"><value>エッジ</value></data>
+  <data name="FilletTypeFaces" xml:space="preserve"><value>面セット間</value></data>
+  <data name="FilletTypeFullRound" xml:space="preserve"><value>フルラウンド</value></data>
+  <data name="FaceBlendFirstSet" xml:space="preserve"><value>第一の面セット</value></data>
+  <data name="FaceBlendSecondSet" xml:space="preserve"><value>第二の面セット</value></data>
+  <data name="FullRoundFirstSide" xml:space="preserve"><value>側面</value></data>
+  <data name="FullRoundCentre" xml:space="preserve"><value>中央面</value></data>
+  <data name="FullRoundSecondSide" xml:space="preserve"><value>もう一方の側面</value></data>
+  <data name="FaceBlendPickInto" xml:space="preserve"><value>クリックした面の追加先</value></data>
+  <data name="FaceFilletHint" xml:space="preserve"><value>第一セットの面、次に第二セットの面を選択します。二つのセットが接する所が丸められます。</value></data>
+  <data name="FullRoundHint" xml:space="preserve"><value>側面、中央面、もう一方の側面の順に選択します。中央面が幅の半分を半径とする半円筒になります。</value></data>
   <data name="EditFaceFeature" xml:space="preserve"><value>{0} を編集しています（この面を作ったフィーチャ）。</value></data>
   <data name="SketchRelationsTitle" xml:space="preserve"><value>選択に使える拘束</value></data>
   <data name="SketchRelationsSelectHint" xml:space="preserve"><value>点・線・曲線を選ぶと、使える拘束と寸法がここにボタンで出ます。</value></data>

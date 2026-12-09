@@ -91,6 +91,17 @@
                             <NumericUpDown x:Name="FaceOffsetDistanceInput" Value="{Binding FaceOffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
                         </StackPanel>
                     </StackPanel>
+                    <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the face sets of a face fillet or a full round; a clicked face goes to the set chosen. -->
+                    <StackPanel IsVisible="{Binding UsesBlendSets}">
+                        <StackPanel IsVisible="{Binding IsFaceFillet}">
+                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.PrimitiveRadius}}" />
+                            <NumericUpDown x:Name="BlendRadiusInput" Value="{Binding BlendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                        </StackPanel>
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceBlendPickInto}}" />
+                        <ComboBox x:Name="BlendSetPicker" ItemsSource="{Binding BlendSets}" SelectedValue="{Binding ActiveBlendSet}" SelectedValueBinding="{Binding Index, DataType=vm:FaceBlendSetChoice}"
+                                  DisplayMemberBinding="{Binding Label, DataType=vm:FaceBlendSetChoice}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                        <ListBox x:Name="BlendFaceList" ItemsSource="{Binding BlendRows}" SelectedItem="{Binding SelectedBlendRow}" DisplayMemberBinding="{Binding Label, DataType=vm:FaceBlendRow}" Height="130" Margin="0,0,0,8" />
+                    </StackPanel>
                     <StackPanel IsVisible="{Binding UsesFaceList}">
                         <TextBlock Text="{Binding FaceListLabel}" />
                         <ListBox x:Name="ClosingFaceList" ItemsSource="{Binding ClosingFaces}" SelectedItem="{Binding SelectedClosingFace}" DisplayMemberBinding="{Binding FullTopologyIndex}" Height="130" Margin="0,4,0,8" />

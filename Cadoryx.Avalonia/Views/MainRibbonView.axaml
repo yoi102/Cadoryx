@@ -250,6 +250,13 @@
                                                  AutomationProperties.AutomationId="Loft" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.GuidedLoft}}" />
                                 <rb:RibbonButton IsLarge="True" Icon="ArrowExpandVertical" Label="{l:Tr {x:Static r:LangKeys.ExtrusionAdvanced}}" Command="{Binding EditExtrusionsCommand}"
                                                  AutomationProperties.AutomationId="EditExtrusions" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExtrusionAdvanced}}" />
+                                <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a helix or flat spiral, and a spring; their values are in the tool form. -->
+                                <StackPanel>
+                                    <rb:RibbonButton Icon="Helix" Label="{l:Tr {x:Static r:LangKeys.Helix}}" Command="{Binding StartToolCommand}" CommandParameter="Helix"
+                                                     AutomationProperties.AutomationId="Helix" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HelixTip}}" />
+                                    <rb:RibbonButton Icon="HeatingCoil" Label="{l:Tr {x:Static r:LangKeys.Spring}}" Command="{Binding StartToolCommand}" CommandParameter="Spring"
+                                                     AutomationProperties.AutomationId="Spring" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SpringTip}}" />
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonHolesPatterns}}">

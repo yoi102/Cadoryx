@@ -125,11 +125,13 @@ public partial class CadDocumentViewModel
         }
     }
 
+    /// <summary>An angle in degrees as the form shows it: rounded at 1e-10°, so that 30° kept in radians comes back as 30.</summary>
+    private static double ShownDegrees(double radians)=>Math.Round(radians*180/Math.PI,10);
     /// <summary>Puts a revolution's end into the form.</summary>
     private void LoadRevolveEnd(RevolveRecipe recipe)
     {
         revolveLimit=recipe.Limit;RevolveReversed=recipe.Side==ExtrusionSide.Negative;
-        if(recipe.Side==ExtrusionSide.TwoSides)RevolveSecondAngle=recipe.SecondAngleRadians*180/Math.PI;
+        if(recipe.Side==ExtrusionSide.TwoSides)RevolveSecondAngle=ShownDegrees(recipe.SecondAngleRadians);
         if(recipe.Limit is {} limit)
             RevolveLimitText=limit.Kind==RevolveLimitKind.Vertex?string.Format(Text("RevolveLimitVertexText","Vertex ({0:0.###}, {1:0.###}, {2:0.###}) mm"),limit.Point.X,limit.Point.Y,limit.Point.Z):
                 Text("RevolveLimitFaceKept","The face picked before");

@@ -714,7 +714,10 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task OpenContourAsync(LocalFeatureOperation operation)
     {
         if(ActiveDocument is not {} doc||contourLocalEditor is null)return;
-        await RunEditorAsync(async()=>{await using var editor=new ContourLocalEditorViewModel(doc,kernel,operation);await contourLocalEditor.ShowAsync(editor);});
+        // A fillet between face sets or a full round chosen in the one fillet window is made in the face editor, opened when it closes.
+        FaceFeatureKind? faceBlend=null;
+        await RunEditorAsync(async()=>{await using var editor=new ContourLocalEditorViewModel(doc,kernel,operation);editor.FaceBlendRequested+=(_,kind)=>faceBlend=kind;await contourLocalEditor.ShowAsync(editor);});
+        if(faceBlend is {} blend&&ReferenceEquals(ActiveDocument,doc))await OpenFaceFeatureAsync(blend);
     }
     private async void OnContourLocalEditRequested(object? sender,FeatureId id)
     {
@@ -730,7 +733,8 @@ public partial class MainWindowViewModel : ObservableObject
     private async void OnFaceFeatureEditRequested(object? sender,FeatureId id)
     {
         if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||faceFeatureEditor is null)return;
-        var kind=doc.Session.Snapshot.Features[id].Recipe switch{ShellRecipe=>FaceFeatureKind.Shell,DraftRecipe=>FaceFeatureKind.Draft,SolidOffsetRecipe=>FaceFeatureKind.SolidOffset,PlanarPushPullRecipe=>FaceFeatureKind.PlanarPushPull,DefeatureRecipe=>FaceFeatureKind.Defeature,FaceOffsetRecipe=>FaceFeatureKind.OffsetFaces,_=>throw new CadValidationException(Strings.UnsupportedFeatureEdit)};
+        var kind=doc.Session.Snapshot.Features[id].Recipe switch{ShellRecipe=>FaceFeatureKind.Shell,DraftRecipe=>FaceFeatureKind.Draft,SolidOffsetRecipe=>FaceFeatureKind.SolidOffset,PlanarPushPullRecipe=>FaceFeatureKind.PlanarPushPull,DefeatureRecipe=>FaceFeatureKind.Defeature,FaceOffsetRecipe=>FaceFeatureKind.OffsetFaces,
+            FaceFilletRecipe=>FaceFeatureKind.FaceFillet,FullRoundFilletRecipe=>FaceFeatureKind.FullRound,_=>throw new CadValidationException(Strings.UnsupportedFeatureEdit)};
         await RunEditorAsync(async()=>{await using var editor=new FaceFeatureEditorViewModel(doc,kernel,kind,id);await faceFeatureEditor.ShowAsync(editor);});
     }
     private async void OnGuidedEditRequested(object? sender,FeatureId id)

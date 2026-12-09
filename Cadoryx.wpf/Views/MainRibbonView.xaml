@@ -525,6 +525,19 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
+                                <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a helix or flat spiral, and a spring; their values are in the tool form. -->
+                                <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding StartToolCommand}" CommandParameter="Helix" AutomationProperties.AutomationId="Helix"
+                                            ToolTip="{I18N {x:Static r:LangKeys.HelixTip}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Helix" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Helix}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding StartToolCommand}" CommandParameter="Spring" AutomationProperties.AutomationId="Spring"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SpringTip}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="HeatingCoil" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.Spring}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
