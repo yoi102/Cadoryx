@@ -411,7 +411,8 @@ public sealed class StandardPartHoleTests
             document.ReceiveModelPick(new ModelPick(plate,body,wall,fingerprint,new(34.5,20,8),new(34.5,20,8)));
             Assert.False(document.ModelPickTakesEdges);
             await picking;
-            Assert.Equal(string.Format(Strings.StandardPickedHole,9.0),library.Status);
+            // A 9 mm hole is the normal ISO 273 clearance of M8 (2026-12-09): the status names it and the size stays M8.
+            Assert.Equal(string.Format(Strings.StandardPickedHoleSize,9.0,"M8"),library.Status);Assert.Equal("M8",library.Size);
             Assert.Equal((30.0,20.0,10.0),(library.PositionX,library.PositionY,library.PositionZ));
             await library.InsertCommand.ExecuteAsync(null);
             Assert.Equal(string.Format(Strings.StandardInsertedInHole,Bolt.DisplayName),library.Status);
@@ -428,7 +429,7 @@ public sealed class StandardPartHoleTests
             picking=library.PickPositionCommand.ExecuteAsync(null);
             document.ReceiveModelPick(new ModelPick(plate,body,bottom,fingerprint,new(25.5,20,0),new(25.5,20,0),Cadoryx.Db.History.TopologyKind.Edge));
             await picking;
-            Assert.Equal(string.Format(Strings.StandardPickedHole,9.0),library.Status);
+            Assert.Equal(string.Format(Strings.StandardPickedHoleSize,9.0,"M8"),library.Status);Assert.Equal("M8",library.Size);
             Assert.Equal((30.0,20.0,0.0),(library.PositionX,library.PositionY,library.PositionZ));
             await library.InsertCommand.ExecuteAsync(null);
             Assert.Equal(4,s.Session.Snapshot.AssemblyConstraints.Count);
