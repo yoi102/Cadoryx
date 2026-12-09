@@ -28,14 +28,14 @@ public partial class ModelTreeToolboxViewModel
             string problem="";
             if(stale)problem=DatumReferences.StaleReason(snapshot,id) is {} reason?CadMessageText.Of(reason):Strings.Stale;
             return new ModelTreeItemViewModel(name,constructed?kind+" · "+Text("DatumConstructed","Built from references"):kind,part:part)
-                {Icon=icon,Datum=id,Problem=stale?FeatureProblemKind.Warning:FeatureProblemKind.None,ProblemText=problem,IsDatumPlane=icon=="VectorRectangle"};
+                {Icon=icon,Datum=id,Problem=stale?FeatureProblemKind.Warning:FeatureProblemKind.None,ProblemText=problem,IsDatumPlane=icon=="VectorSquare"};
         }
         foreach(var p in snapshot.Datums.Planes.Values.Where(p=>p.PartId==part).OrderBy(p=>p.Name,StringComparer.CurrentCultureIgnoreCase))
-            yield return Row(p.Id,p.Name,Text("DatumRowPlane","Datum plane"),"VectorRectangle",p.IsStale,p.Primary.Kind==DatumSourceKind.Construction);
+            yield return Row(p.Id,p.Name,Text("DatumRowPlane","Datum plane"),"VectorSquare",p.IsStale,p.Primary.Kind==DatumSourceKind.Construction);
         foreach(var a in snapshot.Datums.Axes.Values.Where(a=>a.PartId==part).OrderBy(a=>a.Name,StringComparer.CurrentCultureIgnoreCase))
-            yield return Row(a.Id,a.Name,Text("DatumRowAxis","Datum axis"),"AxisArrow",a.IsStale,a.Kind==DatumAxisKind.Construction);
+            yield return Row(a.Id,a.Name,Text("DatumRowAxis","Datum axis"),"VectorLine",a.IsStale,a.Kind==DatumAxisKind.Construction);
         foreach(var p in snapshot.Datums.Points.Values.Where(p=>p.PartId==part).OrderBy(p=>p.Name,StringComparer.CurrentCultureIgnoreCase))
-            yield return Row(p.Id,p.Name,Text("DatumRowPoint","Datum point"),"CircleOutline",p.IsStale,p.Kind==DatumPointKind.Construction);
+            yield return Row(p.Id,p.Name,Text("DatumRowPoint","Datum point"),"RecordCircleOutline",p.IsStale,p.Kind==DatumPointKind.Construction);
     }
     private static string? DatumName(DocumentSnapshot snapshot,Guid id)=>
         snapshot.Datums.Planes.TryGetValue(id,out var p)?p.Name:snapshot.Datums.Axes.TryGetValue(id,out var a)?a.Name:snapshot.Datums.Points.TryGetValue(id,out var q)?q.Name:null;

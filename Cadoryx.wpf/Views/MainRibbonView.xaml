@@ -636,21 +636,21 @@
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.DatumTool.StartPlaneCommand}" AutomationProperties.AutomationId="DatumPlane"
                                         AutomationProperties.Name="{I18N {x:Static r:LangKeys.DatumToolPlane}}" ToolTip="{I18N {x:Static r:LangKeys.DatumToolPlaneTip}}">
                                     <StackPanel>
-                                        <md:PackIcon Kind="VectorRectangle" Style="{StaticResource RibbonLargeIcon}" />
+                                        <md:PackIcon Kind="VectorSquare" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolPlane}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.DatumTool.StartAxisCommand}" AutomationProperties.AutomationId="DatumAxis"
                                         AutomationProperties.Name="{I18N {x:Static r:LangKeys.DatumToolAxis}}" ToolTip="{I18N {x:Static r:LangKeys.DatumToolAxisTip}}">
                                     <StackPanel>
-                                        <md:PackIcon Kind="AxisArrow" Style="{StaticResource RibbonLargeIcon}" />
+                                        <md:PackIcon Kind="VectorLine" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolAxis}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
                                 <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.DatumTool.StartPointCommand}" AutomationProperties.AutomationId="DatumPoint"
                                         AutomationProperties.Name="{I18N {x:Static r:LangKeys.DatumToolPoint}}" ToolTip="{I18N {x:Static r:LangKeys.DatumToolPointTip}}">
                                     <StackPanel>
-                                        <md:PackIcon Kind="CircleOutline" Style="{StaticResource RibbonLargeIcon}" />
+                                        <md:PackIcon Kind="RecordCircleOutline" Style="{StaticResource RibbonLargeIcon}" />
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolPoint}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
