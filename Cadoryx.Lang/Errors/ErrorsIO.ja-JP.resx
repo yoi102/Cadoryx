@@ -1269,6 +1269,15 @@
   <data name="IO.ModeledThreadProofLegacySymbolic" xml:space="preserve">
     <value>旧形式の記号ねじ図面セクションにモデル化ねじの証明があります。</value>
   </data>
+  <data name="IO.InvalidHoleSeatPayload" xml:space="preserve">
+    <value>穴の締結部品の座のデータが無効です。</value>
+  </data>
+  <data name="IO.InvalidThreadFeature" xml:space="preserve">
+    <value>ねじフィーチャーが無効です。</value>
+  </data>
+  <data name="IO.InvalidThreadFeaturePayloadKind" xml:space="preserve">
+    <value>ねじフィーチャーのデータまたは種類が無効です。</value>
+  </data>
   <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
     <value>マニフェストにカーネル参照テーブルがありません。</value>
   </data>

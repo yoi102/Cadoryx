@@ -10,7 +10,9 @@ namespace Cadoryx.IO.Sections;
     [property:Key(3)] double Diameter,[property:Key(4)] bool Through,[property:Key(5)] double Depth,[property:Key(6)] int Head,
     [property:Key(7)] double HeadDiameter,[property:Key(8)] double HeadDepth,[property:Key(9)] double HeadAngle,
     [property:Key(10)] int Specification,[property:Key(11)] Guid? Author,[property:Key(12)] int[]? Standard,[property:Key(13)] int[] Faces,
-    [property:Key(14)] PackMetricThread? Thread=null);
+    [property:Key(14)] PackMetricThread? Thread=null,
+    // 2026-12-09: the clearance size of a newer catalog [catalog, size]; Standard then holds [0, fit].
+    [property:Key(15)] string[]? StandardSize=null);
 [MessagePackObject] public sealed record PackDrawingHoleRow([property:Key(0)] Guid Id,[property:Key(1)] int Number,
     [property:Key(2)] PackDrawingHoleEvidence Evidence,[property:Key(3)] double[] Coordinates,[property:Key(4)] string? Stale);
 [MessagePackObject] public sealed record PackDrawingHoleCoordinates([property:Key(0)] Guid Plane,[property:Key(1)] Guid? Origin,
@@ -24,15 +26,17 @@ internal static partial class MessagePackSections
 {
     private static PackDrawingHoleEvidence Hole(DrawingHoleEvidence e)=>new(Attachment(e.Source),DrawingPoint(e.Entry),DrawingPoint(e.Direction),
         e.DiameterMm,e.Through,e.DepthMm,(int)e.Head,e.HeadDiameterMm,e.HeadDepthMm,e.HeadAngle,(int)e.SpecificationSource,
-        e.AuthoredFeature?.Value,e.Standard is {} spec?[spec.NominalMm,(int)spec.Fit]:null,e.ProvenFaceIndices.ToArray(),Thread(e.Thread));
+        e.AuthoredFeature?.Value,e.Standard is {} spec?[spec.NominalMm,(int)spec.Fit]:null,e.ProvenFaceIndices.ToArray(),Thread(e.Thread),
+        e.Standard is {Catalog:{} catalog,Size:{} size}?[catalog,size]:null);
     private static DrawingHoleEvidence Hole(PackDrawingHoleEvidence e,DocumentId document)
     {
         if(e is null||e.Faces is not {Length:>=3 and <=4096}||
-            e.Thread?.Representation!=(int)ThreadHoleRepresentation.Modeled&&e.Faces.Length>8||e.Standard is not null&&e.Standard.Length!=2)
+            e.Thread?.Representation!=(int)ThreadHoleRepresentation.Modeled&&e.Faces.Length>8||e.Standard is not null&&e.Standard.Length!=2||
+            e.StandardSize is not null&&(e.Standard is null||e.StandardSize is not [ClearanceCatalogs.Metric or ClearanceCatalogs.Inch,not null]))
             throw new CadMessage("IO.MalformedCurrentHoleEvidence","Malformed current hole evidence.").Corrupt();
         return new(Attachment(e.Source,document),DrawingVector(e.Entry),DrawingVector(e.Direction),e.Diameter,e.Through,e.Depth,
             (HoleHead)e.Head,e.HeadDiameter,e.HeadDepth,e.HeadAngle,(DrawingHoleSpecificationSource)e.Specification,
-            e.Author is {} author?new FeatureId(author):null,e.Standard is {} s?new(s[0],(ClearanceFit)s[1]):null,Thread(e.Thread)){ProvenFaceIndices=[..e.Faces]};
+            e.Author is {} author?new FeatureId(author):null,e.Standard is {} s?new(s[0],(ClearanceFit)s[1]){Catalog=e.StandardSize?[0],Size=e.StandardSize?[1]}:null,Thread(e.Thread)){ProvenFaceIndices=[..e.Faces]};
     }
     private static PackDrawingHoleTable HoleTable(DrawingHoleTable t)=>new(t.Id,t.ViewId,t.Name,t.CoordinatePath.Slots.Select(s=>s.Value).ToArray(),
         t.CoordinateDefinition.Value,T(t.LocalFrame),DrawingPoint(t.PositionMm),t.Rows.Select(r=>new PackDrawingHoleRow(r.Id,r.Number,Hole(r.Evidence),DrawingPoint(r.CoordinatesMm),r.StaleReason)).ToArray(),t.StaleReason,

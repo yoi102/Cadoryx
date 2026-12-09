@@ -30,7 +30,7 @@ internal static class DrawingHoleTableLayout
                 var row=rows[i];var e=row.Evidence;double top=y+7*(i+1);Line(x,top,x+150,top);
                 string head=e.Head switch{HoleHead.Counterbore=>"CB "+Number(e.HeadDiameterMm)+" x "+Number(e.HeadDepthMm),
                     HoleHead.Countersink=>"CS "+Number(e.HeadDiameterMm)+" x "+(e.HeadAngle*180/Math.PI).ToString("0.###",CultureInfo.InvariantCulture)+" deg",_=>"—"};
-                if(e.Standard is {} standard)head+=" · M"+standard.NominalMm+" "+standard.Fit;
+                if(e.Standard is {} standard)head+=" · "+standard.Designation+" "+standard.Fit;
                 if(e.Thread is {} thread)head=thread.Designation+" · "+(thread.Through?Caption("THRU","贯通","貫通"):"L "+Number(thread.DepthMm))+
                     " · "+(thread.Representation==ThreadHoleRepresentation.Modeled?Caption("modeled","实体","実体"):Caption("symbolic","符号","記号"));
                 string[] values=[row.Number.ToString(CultureInfo.InvariantCulture),Number(row.CoordinatesMm.X),Number(row.CoordinatesMm.Y),

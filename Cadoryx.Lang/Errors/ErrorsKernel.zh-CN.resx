@@ -731,6 +731,15 @@
   <data name="Kernel.ThreadRemovalVolumeDiffers" xml:space="preserve"><value>建模螺纹去除量 {0:R} mm³ 与独立精确刀具相交体积 {1:R} mm³ 不一致。</value></data>
   <data name="Kernel.ThreadSweepNoApproximationEvidence" xml:space="preserve"><value>原生螺纹扫掠没有可接受的近似误差证据。</value></data>
   <data name="Kernel.ThreadSweepNotOneSolid" xml:space="preserve"><value>原生螺纹扫掠必须是一个有效实体。</value></data>
+  <data name="Kernel.TaperedPilotCloses" xml:space="preserve"><value>锥形底孔在零件内部闭合，请减小深度或减薄零件。</value></data>
+  <data name="Kernel.ShapedHoleInvalid" xml:space="preserve"><value>长圆孔或锥孔生成了无效几何。</value></data>
+  <data name="Kernel.SlotOutlineNotClosed" xml:space="preserve"><value>长圆孔轮廓无法闭合。</value></data>
+  <data name="Kernel.ThreadExternalDimensionsInvalid" xml:space="preserve"><value>建模外螺纹需要有限的正尺寸、1 到 64 个螺距的长度以及明确的旋向。</value></data>
+  <data name="Kernel.ThreadExternalProfileUnsupported" xml:space="preserve"><value>轴太小，无法容纳限定的基本螺纹牙型。</value></data>
+  <data name="Kernel.ThreadPickedFaceChanged" xml:space="preserve"><value>拾取的面已改变，请重新拾取。</value></data>
+  <data name="Kernel.ThreadFaceNotCompleteCylinder" xml:space="preserve"><value>请拾取两端各有一条圆形边的完整圆柱面（轴或孔）。</value></data>
+  <data name="Kernel.ThreadNeedsOneSolid" xml:space="preserve"><value>螺纹只能加在一个实体上。</value></data>
+  <data name="Kernel.ThreadFaceGone" xml:space="preserve"><value>螺纹轴线上没有 ⌀{0} mm 的完整圆柱面覆盖其 {1} mm 长度，请重新拾取该面或缩短螺纹。</value></data>
   <data name="Kernel.ThreadTargetVerificationFailed" xml:space="preserve"><value>建模螺纹目标未通过实体或自干涉验证。</value></data>
   <data name="Kernel.ThreadVerificationNeedsHole" xml:space="preserve"><value>建模螺纹验证需要直接的螺纹孔或其孔重放。</value></data>
   <data name="Kernel.ThreadWorkerModeledHoleOnly" xml:space="preserve"><value>原生螺纹工作进程只接受建模孔或其创建重放。</value></data>

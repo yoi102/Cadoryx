@@ -85,6 +85,7 @@ public static class ParameterTargets
                 (HoleRecipe r,"HeadDiameter") when r.Head!=HoleHead.Plain=>r.HeadDiameter,
                 (HoleRecipe r,"HeadDepth") when r.Head==HoleHead.Counterbore=>r.HeadDepth,
                 (HoleRecipe r,"HeadAngle") when r.Head==HoleHead.Countersink=>r.HeadAngle,
+                (HoleRecipe r,"SlotLength") when r.IsSlot=>r.SlotLength,(ThreadFeatureRecipe r,"Length")=>r.Thread.DepthMm,
                 (ShellRecipe r,"Thickness")=>r.Thickness,
                 (SweepRecipe {Options:{TwistAngle:not 0} o},"Twist")=>o.TwistAngle,(SweepRecipe {Options:{EndScale:not 1} o},"EndScale")=>o.EndScale,
                 (SolidOffsetRecipe r,"Distance")=>r.Distance,
@@ -163,7 +164,8 @@ public static class ParameterTargets
                 ExtrusionPatternRecipe {Layout:{Kind:RepetitionKind.Circular} r}=>r.FullCircle?["Count"]:["Count","Angle"],
                 HoleRecipe r=>new[]{"Diameter","U","V",r.Through?null:"Depth",r.Head==HoleHead.Plain?null:"HeadDiameter",
                     r.Head==HoleHead.Counterbore?"HeadDepth":r.Head==HoleHead.Countersink?"HeadAngle":null,
-                    r.Thread is {Through:false}?"ThreadDepth":null}.OfType<string>().ToArray(),
+                    r.Thread is {Through:false}?"ThreadDepth":null,r.IsSlot?"SlotLength":null}.OfType<string>().ToArray(),
+                    ThreadFeatureRecipe=>["Length"],
                 RepetitionRecipe r when r.Kind==RepetitionKind.Circular=>r.FullCircle?["Count"]:["Count","Angle"],_=>[]};
             foreach(string key in keys)yield return ParameterTarget.Feature(f.Id,key);
         }
@@ -228,6 +230,7 @@ public static class ParameterTargets
             (HoleRecipe r,"U")=>r with{Position=r.Position with{X=value}},(HoleRecipe r,"V")=>r with{Position=r.Position with{Y=value}},
             (HoleRecipe r,"HeadDiameter")=>r with{HeadDiameter=value},(HoleRecipe r,"HeadDepth")=>r with{HeadDepth=value},
             (HoleRecipe r,"HeadAngle")=>r with{HeadAngle=value},
+            (HoleRecipe r,"SlotLength")=>r with{SlotLength=value},(ThreadFeatureRecipe r,"Length")=>r with{Thread=r.Thread with{DepthMm=value}},
             (ShellRecipe r,"Thickness")=>r with{Thickness=value},
             (SweepRecipe {Options:{} o} r,"Twist")=>r with{Options=o with{TwistAngle=value}},(SweepRecipe {Options:{} o} r,"EndScale")=>r with{Options=o with{EndScale=value}},
             (SolidOffsetRecipe r,"Distance")=>r with{Distance=value},

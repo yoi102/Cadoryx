@@ -283,7 +283,9 @@ internal static partial class MessagePackSections
             new((int)p.Kind,p.Count,p.Step,p.CopyIds.ToArray(),(int)p.Output,p.IncludeSource,p.FullCircle,p.Datum,p.DatumRevision,(int)p.StylePolicy)),
         HoleRecipe h=>new("hole",[],T(h.Frame),[G(h.Source)],[],0,Hole:
             new(h.Position.X,h.Position.Y,h.Diameter,h.Through,h.Depth,(int)h.Head,h.HeadDiameter,h.HeadDepth,h.HeadAngle,
-                h.Standard?.NominalMm,h.Standard is {} spec?(int)spec.Fit:null,h.Standard is null?null:MetricClearanceHoles.Catalog,h.Datum,h.DatumRevision,Thread(h.Thread))),
+                h.Standard?.NominalMm,h.Standard is {} spec?(int)spec.Fit:null,h.Standard is null?null:h.Standard.Catalog??MetricClearanceHoles.Catalog,h.Datum,h.DatumRevision,Thread(h.Thread),
+                h.Standard?.Size,HoleSeat(h.Seat),h.SlotLength,h.SlotAngle)),
+        ThreadFeatureRecipe t=>PackThreadFeature(t),
         BooleanRecipe b=>new("boolean",[],null,b.Inputs.Select(G).ToArray(),[],(int)b.Operation),
         ExtrudeRecipe e when e.Profile.Circle is {} c=>new("extrude-circle",[e.Distance,c.Center.X,c.Center.Y,c.Radius],T(e.Placement),[],[],0,H(e.Profile),P(e.Profile),null,MixedHoles(e.Profile),I(e.Profile),SplineHoles:SplineHoles(e.Profile)),
         ExtrudeRecipe e when e.Profile.Arc is {} a=>new("extrude-arc",[e.Distance,a.Start.X,a.Start.Y,a.Middle.X,a.Middle.Y,a.End.X,a.End.Y],T(e.Placement),[],[],0),
@@ -310,6 +312,8 @@ internal static partial class MessagePackSections
         if(r.Kind=="sketch3d")return ReadSketch3D(r);
         if(r.Kind=="pipe")return ReadPipe(r);
         if(r.Kind=="sheet-metal")return ReadSheetMetalRecipe(r);
+        if((r.Kind=="thread")!=(r.ThreadFeature is not null))throw new CadMessage("IO.InvalidThreadFeaturePayloadKind","Invalid thread feature payload/kind.").Corrupt();
+        if(r.ThreadFeature is not null)return ReadThreadFeature(r);
         if(IsPathFeature(r.Kind))return ReadPathFeature(r);
         if(r.PathSource is not null)throw new CadMessage("IO.UnexpectedSketchPathSelectionRecipe","Unexpected sketch path selection on this recipe kind.").Corrupt();
         if(r.SplineKnots is not null&&r.Kind is not ("extrude-spline" or "revolve-spline"))
@@ -420,9 +424,11 @@ internal static partial class MessagePackSections
     {
         var h=r.Hole!;
         if(r.Operation!=0||(h.NominalMm is null)!=(h.Fit is null)||(h.NominalMm is null)!=(h.Catalog is null)||
-            h.Catalog is not null&&h.Catalog!=MetricClearanceHoles.Catalog)throw new CadMessage("IO.InvalidHoleCatalogPayload","Invalid hole catalog payload.").Corrupt();
+            h.Catalog is not null&&h.Catalog!=MetricClearanceHoles.Catalog&&!NewerClearance(h.Catalog)||
+            (h.ClearanceSize is not null)!=NewerClearance(h.Catalog))throw new CadMessage("IO.InvalidHoleCatalogPayload","Invalid hole catalog payload.").Corrupt();
         var result=new HoleRecipe(G(r.Sources[0]),T(r.Placement!),new(h.U,h.V),h.Diameter,h.Through,h.Depth,(HoleHead)h.Head,
-            h.HeadDiameter,h.HeadDepth,h.HeadAngle,h.NominalMm is {} nominal?new(nominal,(ClearanceFit)h.Fit!.Value):null,h.Datum,h.DatumRevision,Thread(h.Thread));
+            h.HeadDiameter,h.HeadDepth,h.HeadAngle,h.NominalMm is {} nominal?new(nominal,(ClearanceFit)h.Fit!.Value){Catalog=NewerClearance(h.Catalog)?h.Catalog:null,Size=h.ClearanceSize}:null,
+            h.Datum,h.DatumRevision,Thread(h.Thread)){Seat=HoleSeat(h.Seat),SlotLength=h.SlotLength,SlotAngle=h.SlotAngle};
         result.Validate();return result;
     }
     private static PackRecipe RevolvePack(RevolveRecipe recipe)

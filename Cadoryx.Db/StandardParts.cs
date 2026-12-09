@@ -35,6 +35,22 @@ public static class StandardParts
         new("M24",24,36,15,21.5,25,44,4)
     ];
     public static IReadOnlyList<StandardPartKind> Kinds {get;}=Enum.GetValues<StandardPartKind>();
+    /// <summary>
+    /// 2026-12-09 (docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2): the fastener size a hole of this diameter is made for: an ISO 273 close,
+    /// normal or loose clearance of a size listed here, or else its coarse tap drill (17.5 mm is the M16 normal clearance before it is the
+    /// M20 tap drill, 21 mm the M20 close clearance before the M24 tap drill). Null when the diameter is neither.
+    /// </summary>
+    public static string? SizeForHole(double diameterMm)
+    {
+        const double tolerance=1e-6;
+        foreach(var size in Fasteners)
+            if(ClearanceCatalogs.All.FirstOrDefault(c=>c.Catalog==ClearanceCatalogs.Metric&&c.Size==size.Name) is {} clearance&&
+                new[]{clearance.CloseMm,clearance.NormalMm,clearance.LooseMm}.Any(d=>Math.Abs(d-diameterMm)<=tolerance))return size.Name;
+        foreach(var size in Fasteners)
+            if(ThreadCatalogs.All.FirstOrDefault(t=>t.Catalog==ThreadCatalogs.Metric&&t.Size==size.Name) is {PilotMm:{} drill}&&Math.Abs(drill-diameterMm)<=tolerance)
+                return size.Name;
+        return null;
+    }
 
     public static MetricFastenerSize Fastener(string size)=>Fasteners.FirstOrDefault(f=>string.Equals(f.Name,size,StringComparison.OrdinalIgnoreCase))
         ??throw CadMessage.Failure("Db.UnknownMetricSizeUse",$"Unknown metric size '{size}'. Use one of {string.Join(", ",Fasteners.Select(f=>f.Name))}.",size,string.Join(", ",Fasteners.Select(f=>f.Name)));

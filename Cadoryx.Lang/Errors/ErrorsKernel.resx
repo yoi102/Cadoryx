@@ -731,6 +731,15 @@
   <data name="Kernel.ThreadRemovalVolumeDiffers" xml:space="preserve"><value>Modeled thread removal {0:R} mm³ differs from the independent exact cutter intersection {1:R} mm³.</value></data>
   <data name="Kernel.ThreadSweepNoApproximationEvidence" xml:space="preserve"><value>Native thread sweep has no acceptable approximation-error evidence.</value></data>
   <data name="Kernel.ThreadSweepNotOneSolid" xml:space="preserve"><value>Native thread sweep must be one valid solid.</value></data>
+  <data name="Kernel.TaperedPilotCloses" xml:space="preserve"><value>The tapered pilot closes inside the part; make it shallower or the part thinner.</value></data>
+  <data name="Kernel.ShapedHoleInvalid" xml:space="preserve"><value>The slot or tapered hole produced invalid geometry.</value></data>
+  <data name="Kernel.SlotOutlineNotClosed" xml:space="preserve"><value>The slot outline could not be closed.</value></data>
+  <data name="Kernel.ThreadExternalDimensionsInvalid" xml:space="preserve"><value>Modeled external threads require finite positive dimensions, one to 64 pitches of length and an explicit hand.</value></data>
+  <data name="Kernel.ThreadExternalProfileUnsupported" xml:space="preserve"><value>The shaft is too small for the bounded basic thread profile.</value></data>
+  <data name="Kernel.ThreadPickedFaceChanged" xml:space="preserve"><value>The picked face changed; pick it again.</value></data>
+  <data name="Kernel.ThreadFaceNotCompleteCylinder" xml:space="preserve"><value>Pick a complete cylindrical face (a shaft or a hole) with a round edge at each end.</value></data>
+  <data name="Kernel.ThreadNeedsOneSolid" xml:space="preserve"><value>A thread is put on exactly one solid.</value></data>
+  <data name="Kernel.ThreadFaceGone" xml:space="preserve"><value>No complete cylindrical face of ⌀{0} mm on the thread's axis covers its {1} mm; pick the face again or shorten the thread.</value></data>
   <data name="Kernel.ThreadTargetVerificationFailed" xml:space="preserve"><value>The modeled thread target failed solid or self-interference verification.</value></data>
   <data name="Kernel.ThreadVerificationNeedsHole" xml:space="preserve"><value>Modeled thread verification requires a direct thread hole or its hole replay.</value></data>
   <data name="Kernel.ThreadWorkerModeledHoleOnly" xml:space="preserve"><value>Native thread worker only accepts a modeled hole or its authored replay.</value></data>

@@ -157,6 +157,23 @@ public static class ExtendedModelingCapability
     public const string DrawingWorkflowVersion="0.7.24";
     /// <summary>2026-12-09: written when a sheet carries model items (see DrawingModelItemSection).</summary>
     public const string DrawingModelItemsVersion="0.7.25";
+    /// <summary>2026-12-09: written when a document carries data of step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (part basics).
+    public const string PartBasicsVersion="0.7.26";
+    /// <summary>
+    /// 2026-12-09: capability declared when a hole or hole table carries a size of the newer thread or clearance tables, a fastener
+    /// seat or a slot, or the document carries a thread feature (docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2): an older reader would
+    /// refuse the sizes one by one, so it refuses the file up front.
+    /// </summary>
+    public const string HoleStandards="cadoryx.hole-standards.1";
+    public static bool UsesHoleStandards(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>UsesHoleStandards(f.Recipe))||
+        snapshot.DrawingSheets.Values.Any(s=>s.HoleTables.Any(t=>t.Rows.Any(r=>r.Evidence.Standard?.Catalog is not null||r.Evidence.Thread?.Catalog is not null)));
+    public static bool UsesHoleStandards(GeometryRecipe recipe)=>recipe switch
+    {
+        ThreadFeatureRecipe=>true,
+        HoleRecipe hole=>hole.Standard?.Catalog is not null||hole.Thread?.Catalog is not null||hole.Seat is not null||hole.SlotLength!=0,
+        HolePatternRecipe pattern=>UsesHoleStandards(pattern.Template),
+        _=>false
+    };
     public static bool UsesProjectedViews(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Left or Cadoryx.Db.Drawings.DrawingViewKind.Bottom or Cadoryx.Db.Drawings.DrawingViewKind.Back));
     /// <summary>
@@ -202,6 +219,7 @@ public static class ExtendedModelingCapability
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
         Check(MateOptions,UsesMateOptions(snapshot),true);
+        Check(HoleStandards,UsesHoleStandards(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

@@ -174,7 +174,9 @@ public sealed record PackRecipe(
     [property:Key(20)] PackExtrusionPattern? ExtrusionPattern=null,
     [property:Key(21)] PackSplineKnots? SplineKnots=null,[property:Key(22)] PackSplineKnots?[]? SplineHoleKnots=null,
     [property:Key(23)] PackContourLocal? ContourLocal=null,[property:Key(24)] PackFaceEdit? FaceEdit=null,
-    [property:Key(25)] PackSketchPathReference? PathSource=null);
+    [property:Key(25)] PackSketchPathReference? PathSource=null,
+    // 2026-12-09: a thread feature (kind "thread", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).
+    [property:Key(26)] PackMetricThread? ThreadFeature=null);
 
 [MessagePackObject]
 public sealed record PackExtrusionPattern([property:Key(0)] Guid Seed,[property:Key(1)] PackRepetition Layout,
@@ -238,12 +240,17 @@ public sealed record PackHole([property:Key(0)] double U,[property:Key(1)] doubl
     [property:Key(3)] bool Through,[property:Key(4)] double Depth,[property:Key(5)] int Head,
     [property:Key(6)] double HeadDiameter,[property:Key(7)] double HeadDepth,[property:Key(8)] double HeadAngle,
     [property:Key(9)] int? NominalMm,[property:Key(10)] int? Fit,[property:Key(11)] string? Catalog,
-    [property:Key(12)] Guid? Datum,[property:Key(13)] Guid? DatumRevision,[property:Key(14)] PackMetricThread? Thread=null);
+    [property:Key(12)] Guid? Datum,[property:Key(13)] Guid? DatumRevision,[property:Key(14)] PackMetricThread? Thread=null,
+    // 2026-12-09 (docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2): the size of a newer clearance catalog (named by Catalog, NominalMm 0),
+    // the fastener seat [catalog, fastener, size] and a slot.
+    [property:Key(15)] string? ClearanceSize=null,[property:Key(16)] string[]? Seat=null,[property:Key(17)] double SlotLength=0,[property:Key(18)] double SlotAngle=0);
 
 [MessagePackObject]
 public sealed record PackMetricThread([property:Key(0)] string Catalog,[property:Key(1)] int NominalMm,
     [property:Key(2)] double PitchMm,[property:Key(3)] int Hand,[property:Key(4)] bool Through,
-    [property:Key(5)] double DepthMm,[property:Key(6)] int Representation,[property:Key(7)] string? Profile=null);
+    [property:Key(5)] double DepthMm,[property:Key(6)] int Representation,[property:Key(7)] string? Profile=null,
+    // 2026-12-09: the size in a newer thread catalog (named by Catalog, NominalMm 0).
+    [property:Key(8)] string? Size=null);
 
 [MessagePackObject]
 public sealed record PackRepetition([property:Key(0)] int Kind,[property:Key(1)] int Count,[property:Key(2)] double Step,

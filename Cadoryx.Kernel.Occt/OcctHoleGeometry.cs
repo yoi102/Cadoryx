@@ -15,6 +15,8 @@ public sealed partial class OcctGeometryKernel
     {
         if(recipe.Thread?.Representation==ThreadHoleRepresentation.Modeled)
             return threadExecutor is {} executor?executor.EvaluateAsync(recipe,assets,token).GetAwaiter().GetResult():EvaluateModeledThreadHole(recipe,assets,token);
+        // 2026-12-09: a slot or a tapered pilot is one exact cutter (OcctShapedHoles.cs).
+        if(IsShapedHole(recipe))return EvaluateShapedHole(recipe,assets,token);
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);
         using var source=TopologySnapshot.Create(shape);
         if(source.Topology.Count(t=>t.Kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)

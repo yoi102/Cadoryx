@@ -2988,6 +2988,45 @@
   <data name="Db.ThreadIntentRequiresExplicitPlain" xml:space="preserve">
     <value>Thread intent requires its explicit plain pilot hole, matching through mode and sufficient drilled depth.</value>
   </data>
+  <data name="Db.UnknownThreadCatalogSize" xml:space="preserve">
+    <value>The thread size {0} is not in the catalog {1}.</value>
+  </data>
+  <data name="Db.UnknownClearanceCatalogSize" xml:space="preserve">
+    <value>The clearance size {0} is not in the catalog {1}.</value>
+  </data>
+  <data name="Db.UnknownFastenerSeat" xml:space="preserve">
+    <value>There is no {0} seat for {1}.</value>
+  </data>
+  <data name="Db.HoleSeatDiffersFastener" xml:space="preserve">
+    <value>The counterbore or countersink differs from its fastener's seat. Detach the fastener to type other sizes.</value>
+  </data>
+  <data name="Db.InvalidSlotHole" xml:space="preserve">
+    <value>A slot must be longer than it is wide, with a finite angle, and cannot be threaded.</value>
+  </data>
+  <data name="Db.TaperedPilotCloses" xml:space="preserve">
+    <value>The tapered pilot would close before its depth; make it shallower.</value>
+  </data>
+  <data name="Db.InvalidCatalogThread" xml:space="preserve">
+    <value>Invalid thread specification for its catalog size.</value>
+  </data>
+  <data name="Db.ThreadSizeShaftOnly" xml:space="preserve">
+    <value>This thread size is for shafts only; choose an internal size.</value>
+  </data>
+  <data name="Db.ThreadSizeHoleOnly" xml:space="preserve">
+    <value>This thread size is for holes only.</value>
+  </data>
+  <data name="Db.ThreadFeatureNeedsCatalogSize" xml:space="preserve">
+    <value>A thread feature needs a size from the thread tables.</value>
+  </data>
+  <data name="Db.InvalidThreadFeature" xml:space="preserve">
+    <value>A thread feature needs a length from the end of a cylindrical face.</value>
+  </data>
+  <data name="Db.ThreadFeatureTapered" xml:space="preserve">
+    <value>A tapered thread needs a conical face; tap Rc and NPT threads with the hole tool.</value>
+  </data>
+  <data name="Db.ThreadFeatureDiameterDiffers" xml:space="preserve">
+    <value>The face is ⌀{0} mm; a {1} thread needs ⌀{2} mm (the major diameter on a shaft, the tap drill in a hole).</value>
+  </data>
   <data name="Db.ThreePlaneIntersectionSingularNo" xml:space="preserve">
     <value>Three-plane intersection is singular; no unique point.</value>
   </data>
