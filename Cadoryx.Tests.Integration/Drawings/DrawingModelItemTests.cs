@@ -284,7 +284,7 @@ public sealed class DrawingModelItemTests
         var sheet=m.Value;var path=files.PathFor("items.cadoryx");await m.Session.SaveAsync(storage,path);manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(DrawingModelItemSection.Capability,manifest.RequiredCapabilities);
         Assert.True(manifest.Sections.Single(s=>s.Kind==DrawingModelItemSection.Kind).Required);
-        Assert.Equal(ExtendedModelingCapability.DrawingModelItemsVersion,manifest.ApplicationVersion);
+        Assert.Equal("0.7.25",manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.DrawingModelItemsVersion,manifest.ApplicationVersion);
         using(var loaded=await storage.LoadAsync(path,m.Assets))
         {
             var read=loaded.Snapshot.DrawingSheets[m.Sheet];

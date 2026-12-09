@@ -134,6 +134,9 @@ public static class ExtendedModelingCapability
     public const string MateOptions="cadoryx.mate-options.1";
     public const string MateOptionsVersion="0.7.24";
     public static bool UsesMateOptions(DocumentSnapshot snapshot)=>snapshot.AssemblyConstraints.Values.Any(c=>c.HasMateOptions);
+    /// <summary>2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): capability declared when a datum is built from references (three points, tangent to a round face, normal to a curve, a point on a curve...); an older reader would not know how to follow it, so it refuses the file.</summary>
+    public const string DatumReferenceConstructions="cadoryx.datum-constructions.1";
+    public static bool UsesDatumReferenceConstructions(DocumentSnapshot snapshot)=>Cadoryx.Db.DatumReferences.UsesConstructions(snapshot.Datums);
     /// <summary>Capability declared when an extrusion, shell, offset, scale or split carries topology history (older readers know none for them).</summary>
     public const string ExtendedHistory="cadoryx.extended-topology-history.1";
     public const string ExtendedHistoryVersion="0.7.17";
@@ -211,6 +214,7 @@ public static class ExtendedModelingCapability
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
         Check(MateOptions,UsesMateOptions(snapshot),true);
         Check(SketchReferenceDimensions,UsesSketchReferenceDimensions(snapshot),true);
+        Check(DatumReferenceConstructions,UsesDatumReferenceConstructions(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

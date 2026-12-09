@@ -631,6 +631,29 @@
                                         <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonDatums}}" Style="{StaticResource RibbonLabel}" />
                                     </StackPanel>
                                 </Button>
+                                <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a datum plane, axis or point built from references picked
+                                     in the view or added from the list, as SOLIDWORKS' reference geometry; its values are in the Properties panel. -->
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.DatumTool.StartPlaneCommand}" AutomationProperties.AutomationId="DatumPlane"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.DatumToolPlane}}" ToolTip="{I18N {x:Static r:LangKeys.DatumToolPlaneTip}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="VectorSquare" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolPlane}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.DatumTool.StartAxisCommand}" AutomationProperties.AutomationId="DatumAxis"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.DatumToolAxis}}" ToolTip="{I18N {x:Static r:LangKeys.DatumToolAxisTip}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="VectorLine" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolAxis}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding ActiveDocument.DatumTool.StartPointCommand}" AutomationProperties.AutomationId="DatumPoint"
+                                        AutomationProperties.Name="{I18N {x:Static r:LangKeys.DatumToolPoint}}" ToolTip="{I18N {x:Static r:LangKeys.DatumToolPointTip}}">
+                                    <StackPanel>
+                                        <md:PackIcon Kind="RecordCircleOutline" Style="{StaticResource RibbonLargeIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.DatumToolPoint}}" Style="{StaticResource RibbonLabel}" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"

@@ -50,6 +50,13 @@ public sealed partial class OcctGeometryKernel:IDatumGeometryResolver
         evidence.Validate();using var hold=assets.Acquire(evidence.Source.AssetId);
         await Run(()=>
         {
+            // 2026-12-09: a model vertex, edge or face held by a datum construction is read again with all its values.
+            if(evidence.Reference)
+            {
+                if(!SameReference(ExtractReference(evidence.Selection,evidence.Source,assets,token),evidence))
+                    throw CadMessage.Failure("Kernel.DatumStoredValuesDiffer","Stored analytic datum values differ from the exact native asset.");
+                return true;
+            }
             var actual=ExtractDatumGeometry(evidence.Selection,evidence.Source,assets,token);
             if(actual.Kind!=evidence.Kind||(actual.Point-evidence.Point).Length>1e-8||
                 (actual.Direction-evidence.Direction).Length>1e-10||Math.Abs(actual.Radius-evidence.Radius)>1e-8)

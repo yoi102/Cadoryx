@@ -96,6 +96,10 @@ public sealed class RemoveSketchCommand(SketchId id) : ICadDocumentCommand
         if(!context.Snapshot.Sketches.ContainsKey(id))throw CadMessage.Failure("Commands.SketchLongerExists","Sketch no longer exists.");
         if(context.Snapshot.Features.Values.Any(f=>GuidedAuthoringSources.Sketches(f).Contains(id))||context.Snapshot.Sketches.Values.Any(s=>s.Projections.Any(p=>p.SourceSketch==id)))
             throw CadMessage.Failure("Commands.SketchReferencedFeatureProjection","This sketch is referenced by a feature or projection and cannot be removed.");
-        return Task.FromResult(new PreparedDocumentEdit((context.Snapshot with{Sketches=context.Snapshot.Sketches.Remove(id)}).WithNewState()));
+        var removed=(context.Snapshot with{Sketches=context.Snapshot.Sketches.Remove(id)}).WithNewState();
+        // 2026-12-09: a datum built on a point or curve of this sketch goes out of date with its reason, and so does what is built on it.
+        if(DatumReferences.Constructions(removed.Datums).Any(c=>c.References.Any(r=>r.Sketch==id)))
+            return FeatureRecompute.PrepareAsync(context with{Snapshot=removed},[],null,cancellationToken);
+        return Task.FromResult(new PreparedDocumentEdit(removed));
     }
 }

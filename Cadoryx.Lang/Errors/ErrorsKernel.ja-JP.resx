@@ -783,4 +783,37 @@
   <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>溝の壁に有限な共通の長さがありません。</value></data>
   <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>溝の壁は外向き法線が逆向きでなければなりません。</value></data>
   <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>保存された XDE ルートの形状/外観がネイティブの再実行結果と一致しません。</value></data>
+  <data name="Kernel.DatumReferenceNeedsFeatureBody" xml:space="preserve">
+    <value>データムの参照にできるのは、最新のフィーチャーが作ったボディの頂点・エッジ・面だけです（フィーチャーのないインポートしたボディや古いボディには追従できません）。</value>
+  </data>
+  <data name="Kernel.DatumReferenceNeedsVertexEdgeFace" xml:space="preserve">
+    <value>頂点、エッジ、または面を選んでください。</value>
+  </data>
+  <data name="Kernel.DatumEdgeDegenerate" xml:space="preserve">
+    <value>選んだエッジは縮退しています。</value>
+  </data>
+  <data name="Kernel.DatumConstructionStoredDiffers" xml:space="preserve">
+    <value>データムに保存された位置が、元になった正確な形状と一致しません。</value>
+  </data>
+  <data name="Kernel.DatumConstructionNotNative" xml:space="preserve">
+    <value>このデータムはカーネルを使わずに参照から求められます。</value>
+  </data>
+  <data name="Kernel.DatumConstructionNeedsModelPoint" xml:space="preserve">
+    <value>モデルの頂点またはモデル上の点を選んでください。</value>
+  </data>
+  <data name="Kernel.DatumProjectionNotUnique" xml:space="preserve">
+    <value>その点には面上の最も近い点が一つに決まりません（軸上にあるか、二か所から等距離です）。</value>
+  </data>
+  <data name="Kernel.DatumEdgeMissesFace" xml:space="preserve">
+    <value>エッジがその面と交わりません。</value>
+  </data>
+  <data name="Kernel.DatumEdgeMeetsFaceTwice" xml:space="preserve">
+    <value>エッジがその面と二点以上で交わります。</value>
+  </data>
+  <data name="Kernel.DatumPointNotOnCurve" xml:space="preserve">
+    <value>その点にはエッジ上の最も近い位置が一つに決まりません。</value>
+  </data>
+  <data name="Kernel.DatumEdgeLengthInvalid" xml:space="preserve">
+    <value>OCCT が無効なエッジの長さを返しました。</value>
+  </data>
 </root>

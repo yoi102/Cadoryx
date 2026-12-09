@@ -235,10 +235,11 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
                     loadChildren:()=>HistoryRows(snapshot,part,path,featureSketches).Concat(BranchRows(snapshot,part,path))){Icon="History",IsFeatureHistory=true,IsExpanded=!foldedHistories.Contains(path)};
             foreach(var sketch in snapshot.Sketches.Values.Where(s=>s.PartId==part.Id&&!consumed.Contains(s.Id)).OrderBy(s=>s.Name))
                 yield return new ModelTreeItemViewModel(sketch.Name,Strings.Sketch,path:path,sketch:sketch.Id);
+            if(DatumGroup(snapshot,part.Id) is {} datums)yield return datums;
         }
         bool hasChildren=definition is AssemblyDefinition a?a.Children.Length>0||mates is not null:
             definition is PartDefinition p&&(!p.Bodies.IsEmpty||!p.Features.IsEmpty||
-                snapshot.Sketches.Values.Any(s=>s.PartId==p.Id));
+                snapshot.Sketches.Values.Any(s=>s.PartId==p.Id)||HasDatums(snapshot,p.Id));
         var node=new ModelTreeItemViewModel(label,definition is PartDefinition?Strings.Part:Strings.Assembly,
             path:path,loadChildren:hasChildren?Load:null){Icon=definition is PartDefinition?"PackageVariantClosed":"PackageVariant"};
         occurrenceNodes.Add(path,node);return node;
@@ -469,10 +470,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
     // Rename and delete from the tree. Rows are bodies, instances, features and sketches; the "feature history"
     // group row has a path but is none of these. Features and bodies cannot be deleted: there is no command for it.
     public static bool IsInstanceRow(ModelTreeItemViewModel row)=>
-        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&!row.IsFeatureHistory&&row.Kind!=RollbackBarKind&&row.Branch is null;
+        row.Path is {Slots.IsEmpty:false}&&row.Target is null&&row.Feature is null&&row.Sketch is null&&!row.IsFeatureHistory&&row.Kind!=RollbackBarKind&&row.Branch is null&&row.Datum is null&&!row.IsDatumGroup;
     private bool CanChange=>document is {IsReadOnly:false,IsClosingRequested:false};
     public bool CanRename(ModelTreeItemViewModel row)=>CanChange&&CurrentName(row) is not null;
-    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||row.Branch is not null||row.Mate is not null||IsInstanceRow(row));
+    public bool CanDelete(ModelTreeItemViewModel row)=>CanChange&&(row.Target is not null||row.Feature is not null||row.Sketch is not null||row.Datum is not null||row.Branch is not null||row.Mate is not null||IsInstanceRow(row));
     private string? CurrentName(ModelTreeItemViewModel row)
     {
         if(document is null)return null;
@@ -484,6 +485,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             if(row.Sketch is {} sketch)return snapshot.Sketches.TryGetValue(sketch,out var s)?s.Name:null;
             if(row.Branch is {} branch)return snapshot.FeatureBranches.TryGetValue(branch,out var named)?named.Name:null;
             if(row.Mate is {} mate)return snapshot.AssemblyConstraints.TryGetValue(mate,out var relation)?relation.Name:null;
+            if(row.Datum is {} datum)return DatumName(snapshot,datum);
             return IsInstanceRow(row)?OccurrencePlacement.Resolve(snapshot,row.Path!).Slot.Name:null;
         }
         catch(CadValidationException){return null;}
@@ -510,6 +512,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             {Sketch:{} sketch}=>DocumentEdits.RenameSketch(sketch,name),
             {Branch:{} branch}=>new SetFeatureBranchCommand(branch,doc.Session.Snapshot.FeatureBranches[branch] with{Name=name}),
             {Mate:{} mate}=>AssemblyConstraintCommands.Rename(mate,name),
+            {Datum:{} datum}=>RenameDatum(doc.Session.Snapshot,datum,name),
             _=>AssemblyOccurrenceCommands.RenameOccurrence(row.Path!,name)
         };
         try{await doc.Session.ExecuteAsync(command);}
@@ -537,6 +540,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             {Sketch:{} sketch}=>new RemoveSketchCommand(sketch),
             {Branch:{} branch}=>new SetFeatureBranchCommand(branch,null),
             {Mate:{} mate}=>AssemblyConstraintCommands.Remove(mate),
+            {Datum:{} datum}=>RemoveDatum(doc.Session.Snapshot,datum),
             _=>AssemblyOccurrenceCommands.Remove(row.Path!)
         };
         try
@@ -566,6 +570,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         // A mate row selects the mate (its options show in the Properties panel); the group row selects nothing.
         if(item.Mate is {} mate){document.AssemblyConstraints.SelectMate(mate);return;}
         if(item.IsMateGroup)return;
+        if(item.Datum is not null||item.IsDatumGroup){if(item.Part is {} owner)document.SelectedTargetPart=owner;return;}
         if(item.Target is {} target)document.Selection.Replace([target]);
         else
         {
@@ -682,6 +687,11 @@ public partial class ModelTreeItemViewModel(string name,string kind,SelectionTar
     public OccurrencePath? MateOwner {get;init;}
     /// <summary>The mate is not met, conflicts, or has lost a face or an instance; its row shows the reason and a warning icon.</summary>
     public bool IsMateFailing {get;init;}
+    /// <summary>A datum plane, axis or point row (2026-12-09): renamed and deleted from its menu; a plane's menu opens a sketch on it.</summary>
+    public Guid? Datum {get;init;}
+    public bool IsDatumPlane {get;init;}
+    /// <summary>The "Datums" row of a part, which holds its datum rows and selects nothing.</summary>
+    public bool IsDatumGroup {get;init;}
     public OccurrencePath? Path {get;}=path??target?.Path;
     public bool CanCheck=>Target is not null;
     public ObservableCollection<ModelTreeItemViewModel> Children {get;}=loadChildren is null?[]:[new("","")];

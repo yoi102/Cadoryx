@@ -83,7 +83,7 @@ public partial class DatumEditorViewModel:ObservableObject,IAsyncDisposable
     private double PlaneValue=>IsMidplane?0:originalPlaneValue??(IsAngle?Value*Math.PI/180:Value);
     public event EventHandler? CloseRequested;
     public static string KindLabel(DatumPlaneKind kind)=>kind switch{DatumPlaneKind.Offset=>Strings.DatumOffset,DatumPlaneKind.Midplane=>Strings.DatumMidplane,_=>Strings.DatumAngle};
-    internal static string SourceKindLabel(DatumSourceKind kind)=>kind switch{DatumSourceKind.ExactFace=>Strings.DatumSourceExactFace,DatumSourceKind.AxisNormal=>Strings.DatumSourceAxisNormal,DatumSourceKind.Independent=>Strings.DatumIndependent,_=>kind.ToString()};
+    internal static string SourceKindLabel(DatumSourceKind kind)=>kind switch{DatumSourceKind.ExactFace=>Strings.DatumSourceExactFace,DatumSourceKind.AxisNormal=>Strings.DatumSourceAxisNormal,DatumSourceKind.Independent=>Strings.DatumIndependent,DatumSourceKind.Construction=>Strings.ResourceManager.GetString("DatumConstructed",Strings.Culture)??"Built from references",_=>kind.ToString()};
     internal static string BoxFaceLabel(BoxBoundary boundary)=>string.Format(System.Globalization.CultureInfo.CurrentCulture,
         boundary is BoxBoundary.XMin or BoxBoundary.YMin or BoxBoundary.ZMin?Strings.DatumBoxMinFormat:Strings.DatumBoxMaxFormat,boundary.ToString()[..1]);
     /// <summary>Preview uses only applied rows: name the apply button of the row that still has edits.</summary>

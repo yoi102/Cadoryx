@@ -102,6 +102,25 @@ internal static class DatumRecompute
         var evidence=DatumConstructions.ExactSources(doc.Datums).ToArray();if(evidence.Length==0)return;
         if(context.Kernel is not IDatumGeometryResolver resolver)throw new NotSupportedException("Kernel has no exact datum geometry resolver.");
         foreach(var source in evidence)await resolver.ConfirmDatumGeometryAsync(source,context.Assets,token).ConfigureAwait(false);
+        // 2026-12-09: the kept native answers of datums built on freeform or bounded model topology are checked too.
+        var natives=DatumReferences.Constructions(doc.Datums).Where(DatumReferences.NeedsNative).ToArray();if(natives.Length==0)return;
+        if(context.Kernel is not IDatumReferenceResolver references)throw new NotSupportedException("Kernel has no datum reference resolver.");
+        foreach(var construction in natives)await references.ConfirmDatumConstructionAsync(construction,context.Assets,token).ConfigureAwait(false);
+    }
+    /// <summary>
+    /// 2026-12-09 (datums built from references): datums on sketch points and curves follow their sketches. The datums, and the sketches
+    /// placed on them, are refreshed now, and the features built on anything that moved or went out of date are added to <paramref name="roots"/>.
+    /// </summary>
+    public static DocumentSnapshot FollowSketches(DocumentSnapshot doc,ISet<FeatureId> roots)
+    {
+        if(!DatumReferences.UsesSketches(doc))return doc;
+        var before=doc.Datums;var changed=new HashSet<SketchId>();doc=Refresh(doc,changed);
+        var moved=doc.Datums.Planes.Values.Where(p=>!before.Planes.TryGetValue(p.Id,out var o)||o.Revision!=p.Revision||o.IsStale!=p.IsStale).Select(p=>p.Id)
+            .Concat(doc.Datums.Axes.Values.Where(a=>!before.Axes.TryGetValue(a.Id,out var o)||o.Revision!=a.Revision||o.IsStale!=a.IsStale).Select(a=>a.Id))
+            .Concat(doc.Datums.Points.Values.Where(p=>!before.Points.TryGetValue(p.Id,out var o)||o.Revision!=p.Revision||o.IsStale!=p.IsStale).Select(p=>p.Id)).ToHashSet();
+        if(moved.Count==0&&changed.Count==0)return doc;
+        foreach(var id in DatumReferences.FeaturesUsing(doc,moved,changed))roots.Add(id);
+        return doc;
     }
     public static DocumentSnapshot RefreshAuthoredRevisions(DocumentSnapshot before,DocumentSnapshot next)
     {

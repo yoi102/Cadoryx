@@ -3282,4 +3282,61 @@
   <data name="Db.OnlyDimensionsCanBeReference" xml:space="preserve">
     <value>参照寸法にできるのは寸法だけです。</value>
   </data>
+  <data name="Db.InvalidDatumReference" xml:space="preserve">
+    <value>データム参照が無効です。</value>
+  </data>
+  <data name="Db.InvalidDatumConstruction" xml:space="preserve">
+    <value>データムの構成が無効です。</value>
+  </data>
+  <data name="Db.DatumFreeformNeedsModelOnly" xml:space="preserve">
+    <value>自由曲線・曲面や曲がったモデルのエッジ・面上のデータムは、ほかのモデルの頂点・エッジ・面とだけ組み合わせられます。そのような形状の上で動くデータムやスケッチには追従できません。</value>
+  </data>
+  <data name="Db.DatumNativeEvaluationMissing" xml:space="preserve">
+    <value>このデータムはカーネルで位置を求める必要があります。データムツールで作り直してください。</value>
+  </data>
+  <data name="Db.DatumReferenceDatumGone" xml:space="preserve">
+    <value>このデータムの元になったデータムが削除されました。データムを編集して別の参照を選んでください。</value>
+  </data>
+  <data name="Db.DatumReferenceDatumStale" xml:space="preserve">
+    <value>このデータムの元になったデータム自体が古くなっています。</value>
+  </data>
+  <data name="Db.DatumReferenceSketchGone" xml:space="preserve">
+    <value>このデータムの元になったスケッチが削除されました。</value>
+  </data>
+  <data name="Db.DatumReferenceForeignSketch" xml:space="preserve">
+    <value>データムは同じ部品のスケッチ上にだけ作成できます。</value>
+  </data>
+  <data name="Db.DatumReferenceSketchEntityGone" xml:space="preserve">
+    <value>このデータムの元になったスケッチの点・線・曲線がスケッチから削除されました。</value>
+  </data>
+  <data name="Db.DatumReferenceDegenerate" xml:space="preserve">
+    <value>このデータムの元になった形状から一意の結果が得られません（点が重なる・一直線上にある、線が平行、または交点がない）。</value>
+  </data>
+  <data name="Db.DatumSketchCurveUnsupported" xml:space="preserve">
+    <value>データムの参照にできるスケッチ要素は線・円弧・円だけです。ほかの曲線にはモデルのエッジを使ってください。</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureGone" xml:space="preserve">
+    <value>このデータムの元になった面・エッジ・頂点のフィーチャーが削除されました。</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureSuppressed" xml:space="preserve">
+    <value>このデータムの元になった面・エッジ・頂点のフィーチャーが抑制されています。</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureRebuilt" xml:space="preserve">
+    <value>このデータムの元になった面・エッジ・頂点のフィーチャーが再構築されたため、選んだトポロジーが同じとは限りません。データムを編集して選び直してください。</value>
+  </data>
+  <data name="Db.DatumPositionOffCurve" xml:space="preserve">
+    <value>曲線に沿った距離が曲線より長いか、軸には測り始める端がありません。</value>
+  </data>
+  <data name="Db.DatumNoTangentPlaneParallel" xml:space="preserve">
+    <value>その平面に平行でこの面に接する平面はありません。円柱面では平面が軸と平行である必要があります。</value>
+  </data>
+  <data name="Db.DatumNeedsStraightLine" xml:space="preserve">
+    <value>直線エッジ、スケッチの線、または軸を選んでください。</value>
+  </data>
+  <data name="Db.DatumPointOnAxis" xml:space="preserve">
+    <value>その点や平面では丸い面のどちら側かが決まりません（軸上にあるか、軸に垂直です）。</value>
+  </data>
+  <data name="Db.DatumEdgeMissesPlane" xml:space="preserve">
+    <value>エッジまたはスケッチの線が平面に届いていません。</value>
+  </data>
 </root>

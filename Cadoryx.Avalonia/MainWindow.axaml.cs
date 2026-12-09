@@ -44,6 +44,16 @@ public partial class MainWindow : Window
         // choice is made in the Properties panel (2026-12-09).
         AddHandler(KeyDownEvent,(_,e)=>
         {
+            // Plane, Axis and Point (2026-12-09): Enter makes the datum and Esc ends the tool wherever the keyboard is, but in an open list.
+            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsDatumToolActive:true} datums&&
+               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&datums.DatumTool.IsActive)
+            {
+                if(e.Key==Key.Escape){datums.DatumTool.HandleKey(false);e.Handled=true;return;}
+                // Enter: once a number box under the keyboard has taken what was typed, which it does on this Enter.
+                Avalonia.Threading.Dispatcher.UIThread.Post(()=>datums.DatumTool.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
+                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

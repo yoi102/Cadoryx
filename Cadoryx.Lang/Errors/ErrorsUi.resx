@@ -337,4 +337,7 @@
   <data name="Ui.ViewportCameraUnavailable" xml:space="preserve">
     <value>Viewport camera is unavailable.</value>
   </data>
+  <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
+    <value>This kernel cannot read model vertices, edges and faces as datum references.</value>
+  </data>
 </root>

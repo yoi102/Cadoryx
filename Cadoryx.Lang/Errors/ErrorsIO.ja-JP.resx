@@ -2058,4 +2058,10 @@
   <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
     <value>図面のモデル寸法には宣言された機能と必須セクションが必要です。</value>
   </data>
+  <data name="IO.MalformedDatumConstruction" xml:space="preserve">
+    <value>データムの構成データの形式が不正です。</value>
+  </data>
+  <data name="IO.OpeningSavingDatumConstructions" xml:space="preserve">
+    <value>自由曲線・曲面のモデル形状上のデータムを開く・保存するには、正確なデータム参照リゾルバーが必要です。</value>
+  </data>
 </root>

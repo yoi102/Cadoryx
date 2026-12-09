@@ -3282,4 +3282,61 @@
   <data name="Db.OnlyDimensionsCanBeReference" xml:space="preserve">
     <value>只有尺寸才能作为参考尺寸。</value>
   </data>
+  <data name="Db.InvalidDatumReference" xml:space="preserve">
+    <value>基准参考无效。</value>
+  </data>
+  <data name="Db.InvalidDatumConstruction" xml:space="preserve">
+    <value>基准构造无效。</value>
+  </data>
+  <data name="Db.DatumFreeformNeedsModelOnly" xml:space="preserve">
+    <value>建在自由曲线/曲面或弯曲的模型边、面上的基准，只能与其他模型顶点、边和面组合：程序无法让它跟随在这类几何上移动的基准或草图。</value>
+  </data>
+  <data name="Db.DatumNativeEvaluationMissing" xml:space="preserve">
+    <value>此基准需要由几何内核计算其位置。请用基准工具重新创建。</value>
+  </data>
+  <data name="Db.DatumReferenceDatumGone" xml:space="preserve">
+    <value>此基准所依据的基准已被删除。请编辑此基准并选择其他参考。</value>
+  </data>
+  <data name="Db.DatumReferenceDatumStale" xml:space="preserve">
+    <value>此基准所依据的基准本身已过时。</value>
+  </data>
+  <data name="Db.DatumReferenceSketchGone" xml:space="preserve">
+    <value>此基准所依据的草图已被删除。</value>
+  </data>
+  <data name="Db.DatumReferenceForeignSketch" xml:space="preserve">
+    <value>基准只能建在本零件的草图上。</value>
+  </data>
+  <data name="Db.DatumReferenceSketchEntityGone" xml:space="preserve">
+    <value>此基准所依据的草图点、直线或曲线已从草图中删除。</value>
+  </data>
+  <data name="Db.DatumReferenceDegenerate" xml:space="preserve">
+    <value>此基准所依据的几何已无法给出唯一结果（点重合或共线、直线平行，或没有交点）。</value>
+  </data>
+  <data name="Db.DatumSketchCurveUnsupported" xml:space="preserve">
+    <value>只有草图直线、圆弧或圆可以作为基准参考；其他曲线请改用模型边。</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureGone" xml:space="preserve">
+    <value>此基准所依据的面、边或顶点所属的特征已被删除。</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureSuppressed" xml:space="preserve">
+    <value>此基准所依据的面、边或顶点所属的特征已被抑制。</value>
+  </data>
+  <data name="Db.DatumReferenceFeatureRebuilt" xml:space="preserve">
+    <value>此基准所依据的面、边或顶点所属的特征已重建，所选拓扑可能已不再相同。请编辑此基准并重新选取。</value>
+  </data>
+  <data name="Db.DatumPositionOffCurve" xml:space="preserve">
+    <value>沿曲线的距离超过了曲线长度，或基准轴没有可供测量的端点。</value>
+  </data>
+  <data name="Db.DatumNoTangentPlaneParallel" xml:space="preserve">
+    <value>没有与该平面平行且与此面相切的平面：对于圆柱面，该平面必须平行于其轴线。</value>
+  </data>
+  <data name="Db.DatumNeedsStraightLine" xml:space="preserve">
+    <value>请选择直边、草图直线或基准轴。</value>
+  </data>
+  <data name="Db.DatumPointOnAxis" xml:space="preserve">
+    <value>该点或平面无法确定圆形面的哪一侧（它位于轴线上或与轴线垂直）。</value>
+  </data>
+  <data name="Db.DatumEdgeMissesPlane" xml:space="preserve">
+    <value>该边或草图直线未到达该平面。</value>
+  </data>
 </root>

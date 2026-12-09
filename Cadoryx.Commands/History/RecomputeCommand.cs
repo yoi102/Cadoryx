@@ -120,6 +120,7 @@ internal static class FeatureRecompute
         var doc=context.Snapshot;geometryBaseline??=doc;var pending=roots.ToHashSet();var authorRoots=pending.ToHashSet();
         var unchangedGeometry=new HashSet<FeatureId>();
         if(replacements is not null)foreach(var (id,recipe) in replacements)doc=doc with{Features=doc.Features.SetItem(id,doc.Features[id] with{Recipe=recipe})};
+        doc=DatumRecompute.FollowSketches(doc,pending);
         var dependencies=DatumPlanes.FeatureDependencies(doc);
         await DatumRecompute.ConfirmAsync(context,doc,cancellationToken).ConfigureAwait(false);
         bool added;

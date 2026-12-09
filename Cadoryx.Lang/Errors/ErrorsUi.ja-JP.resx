@@ -337,4 +337,7 @@
   <data name="Ui.ViewportCameraUnavailable" xml:space="preserve">
     <value>ビューポートのカメラを使用できません。</value>
   </data>
+  <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
+    <value>このカーネルはモデルの頂点・エッジ・面を基準の参照として読み取れません。</value>
+  </data>
 </root>

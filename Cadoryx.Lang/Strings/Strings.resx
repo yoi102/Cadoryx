@@ -6065,4 +6065,72 @@
   <data name="SketchMadeDriving" xml:space="preserve">
     <value>The dimension drives the sketch again.</value>
   </data>
+  <data name="DatumKindAlongLine" xml:space="preserve"><value>Along a line or edge</value></data>
+  <data name="DatumKindFaceCenter" xml:space="preserve"><value>At the centre of a face</value></data>
+  <data name="DatumKindIntersection" xml:space="preserve"><value>Where a line or edge meets a plane or face</value></data>
+  <data name="DatumKindLinePoint" xml:space="preserve"><value>Through a line and a point</value></data>
+  <data name="DatumKindNormalToCurve" xml:space="preserve"><value>Normal to a curve</value></data>
+  <data name="DatumKindNormalToLine" xml:space="preserve"><value>Normal to a line, through a point</value></data>
+  <data name="DatumKindOnCurve" xml:space="preserve"><value>On a curve</value></data>
+  <data name="DatumKindParallelPoint" xml:space="preserve"><value>Parallel to a plane, through a point</value></data>
+  <data name="DatumKindPointNormal" xml:space="preserve"><value>Through a point, normal to a plane or face</value></data>
+  <data name="DatumKindProjection" xml:space="preserve"><value>A point projected on a plane or face</value></data>
+  <data name="DatumKindTangentAngle" xml:space="preserve"><value>Tangent to a round face, at an angle from a plane</value></data>
+  <data name="DatumKindTangentAtPoint" xml:space="preserve"><value>Tangent to a round face at a point</value></data>
+  <data name="DatumKindTangentParallel" xml:space="preserve"><value>Tangent to a round face, parallel to a plane</value></data>
+  <data name="DatumKindThreePoints" xml:space="preserve"><value>Through three points</value></data>
+  <data name="DatumToolAddSource" xml:space="preserve"><value>Add</value></data>
+  <data name="DatumToolAlternate" xml:space="preserve"><value>Other side</value></data>
+  <data name="DatumToolAngle" xml:space="preserve"><value>Angle (°)</value></data>
+  <data name="DatumToolAxis" xml:space="preserve"><value>Axis</value></data>
+  <data name="DatumToolAxisNameFormat" xml:space="preserve"><value>Axis {0}</value></data>
+  <data name="DatumToolBadValue" xml:space="preserve"><value>A value is not a number.</value></data>
+  <data name="DatumToolBasisFormat" xml:space="preserve"><value>{0} plane</value></data>
+  <data name="DatumToolClear" xml:space="preserve"><value>Clear references</value></data>
+  <data name="DatumToolConeFace" xml:space="preserve"><value>Conical face</value></data>
+  <data name="DatumToolCount" xml:space="preserve"><value>Number of points</value></data>
+  <data name="DatumToolCylinderFace" xml:space="preserve"><value>Cylindrical face</value></data>
+  <data name="DatumToolDistance" xml:space="preserve"><value>Distance (mm)</value></data>
+  <data name="DatumToolEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="DatumToolFace" xml:space="preserve"><value>Face</value></data>
+  <data name="DatumToolKind" xml:space="preserve"><value>Made as</value></data>
+  <data name="DatumToolMadeFormat" xml:space="preserve"><value>{0} made.</value></data>
+  <data name="DatumToolName" xml:space="preserve"><value>Name</value></data>
+  <data name="DatumToolNoKind" xml:space="preserve"><value>These references make no datum of this kind; pick others, or remove one.</value></data>
+  <data name="DatumToolOffset" xml:space="preserve"><value>Offset (mm)</value></data>
+  <data name="DatumToolOnePart" xml:space="preserve"><value>The references of a datum must all be in one part.</value></data>
+  <data name="DatumToolPick" xml:space="preserve"><value>Pick vertices, edges or faces in the view, or add a base plane, datum or sketch item from the list. Enter makes the datum, Esc ends.</value></data>
+  <data name="DatumToolPlanarFace" xml:space="preserve"><value>Planar face</value></data>
+  <data name="DatumToolPlane" xml:space="preserve"><value>Plane</value></data>
+  <data name="DatumToolPlaneNameFormat" xml:space="preserve"><value>Plane {0}</value></data>
+  <data name="DatumToolPoint" xml:space="preserve"><value>Point</value></data>
+  <data name="DatumToolPointNameFormat" xml:space="preserve"><value>Point {0}</value></data>
+  <data name="DatumToolPosition" xml:space="preserve"><value>Where on the curve</value></data>
+  <data name="DatumToolRatio" xml:space="preserve"><value>Ratio</value></data>
+  <data name="DatumToolReferences" xml:space="preserve"><value>References</value></data>
+  <data name="DatumToolRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="DatumToolReverse" xml:space="preserve"><value>Flip</value></data>
+  <data name="DatumToolRoundEdge" xml:space="preserve"><value>Round edge</value></data>
+  <data name="DatumToolSketchArcFormat" xml:space="preserve"><value>arc {0}</value></data>
+  <data name="DatumToolSketchCircleFormat" xml:space="preserve"><value>circle {0}</value></data>
+  <data name="DatumToolSketchLineFormat" xml:space="preserve"><value>line {0}</value></data>
+  <data name="DatumToolSketchPointFormat" xml:space="preserve"><value>point {0}</value></data>
+  <data name="DatumToolSources" xml:space="preserve"><value>Add a base plane, datum or sketch item</value></data>
+  <data name="DatumToolStraightEdge" xml:space="preserve"><value>Straight edge</value></data>
+  <data name="DatumToolTooMany" xml:space="preserve"><value>A datum takes at most three references: remove one first.</value></data>
+  <data name="DatumToolTwice" xml:space="preserve"><value>That reference is taken already.</value></data>
+  <data name="DatumToolVertex" xml:space="preserve"><value>Vertex</value></data>
+  <data name="DatumToolAtStart" xml:space="preserve"><value>At the start</value></data>
+  <data name="DatumToolAtEnd" xml:space="preserve"><value>At the end</value></data>
+  <data name="DatumToolFromStart" xml:space="preserve"><value>A distance from the start</value></data>
+  <data name="DatumToolFromEnd" xml:space="preserve"><value>A distance from the end</value></data>
+  <data name="DatumToolAtRatio" xml:space="preserve"><value>A ratio of the length</value></data>
+  <data name="DatumToolPlaneTip" xml:space="preserve"><value>Plane: a datum plane from picked vertices, edges, faces, datums or sketch items</value></data>
+  <data name="DatumToolAxisTip" xml:space="preserve"><value>Axis: a datum axis along an edge or line, or through a point normal to a plane or face</value></data>
+  <data name="DatumToolPointTip" xml:space="preserve"><value>Point: a datum point on a curve, at a face's centre, projected, or where an edge meets a plane</value></data>
+  <data name="DatumRowPlane" xml:space="preserve"><value>Datum plane</value></data>
+  <data name="DatumRowAxis" xml:space="preserve"><value>Datum axis</value></data>
+  <data name="DatumRowPoint" xml:space="preserve"><value>Datum point</value></data>
+  <data name="DatumConstructed" xml:space="preserve"><value>Built from references</value></data>
+  <data name="SketchOnDatumPlane" xml:space="preserve"><value>New sketch on this plane</value></data>
 </root>

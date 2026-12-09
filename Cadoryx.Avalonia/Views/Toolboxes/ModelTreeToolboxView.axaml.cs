@@ -291,6 +291,16 @@ public partial class ModelTreeToolboxView : UserControl
             array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
         }
         else if(item.Mate is not null)menu=CreateMateMenu(vm,item);
+        // A datum (2026-12-09): a plane opens a new sketch on it; every datum is renamed and deleted as other rows are.
+        else if(item.Datum is {} datum)
+        {
+            menu=new ContextMenu();
+            if(item.IsDatumPlane&&EditorLock.MainOf(this) is {} main)
+            {
+                var sketch=new MenuItem{Header=Strings.ResourceManager.GetString("SketchOnDatumPlane",Strings.Culture)};
+                sketch.Click+=async (_,_)=>await main.SketchOnDatumAsync(datum);menu.Items.Add(sketch);
+            }
+        }
         else if(item.Target is not null||item.Branch is not null)menu=new ContextMenu();
         // A body or an instance gets what the viewport menu offers for it: focus, isolate, hide, show all (2026-11-30).
         if(menu is not null&&(item.Target is not null||ModelTreeToolboxViewModel.IsInstanceRow(item))&&vm.Review is {} review)AddViewItems(menu,vm,review,item);

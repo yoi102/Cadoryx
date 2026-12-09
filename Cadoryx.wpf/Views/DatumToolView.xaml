@@ -1,0 +1,87 @@
+<UserControl x:Class="Cadoryx.wpf.Views.DatumToolView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DatumToolViewModel}"
+ AutomationProperties.AutomationId="DatumTool">
+ <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5, how datums attach): while Plane, Axis or Point runs, the Properties panel
+      shows its references and values, as SOLIDWORKS' reference geometry PropertyManagers do. The references are picked in the view or added
+      from the list; what they make is chosen at once and can be changed. No buttons to confirm: Enter makes the datum, Esc ends. -->
+ <UserControl.Style><Style TargetType="UserControl">
+  <Setter Property="Visibility" Value="Collapsed"/>
+  <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+ </Style></UserControl.Style>
+ <UserControl.Resources>
+  <Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
+   <Setter Property="StringFormat" Value="0.######"/>
+   <Setter Property="HideUpDownButtons" Value="True"/>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel Margin="0,0,0,8">
+  <TextBlock x:Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+  <TextBlock Text="{Binding ReferencesLabel}" FontSize="12" Opacity="0.75" Margin="0,0,0,2"/>
+  <ItemsControl x:Name="ReferenceList" AutomationProperties.AutomationId="DatumReferences" ItemsSource="{Binding References}">
+   <ItemsControl.ItemTemplate>
+    <DataTemplate DataType="{x:Type vm:DatumToolReference}">
+     <Grid Margin="0,1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Padding="6,0" Margin="6,0,0,0"
+              Content="{Binding DataContext.RemoveLabel,RelativeSource={RelativeSource AncestorType=UserControl}}"
+              Command="{Binding DataContext.RemoveReferenceCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+     </Grid>
+    </DataTemplate>
+   </ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <TextBlock Text="{Binding SourcesLabel}" FontSize="12" Opacity="0.75" Margin="0,6,0,2"/>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <ComboBox x:Name="SourceInput" AutomationProperties.AutomationId="DatumSources" ItemsSource="{Binding Sources}" SelectedItem="{Binding ChosenSource}" DisplayMemberPath="Text"/>
+   <Button x:Name="AddSourceButton" Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Margin="6,0,0,0" AutomationProperties.AutomationId="DatumAddSource"
+           Content="{Binding AddSourceLabel}" Command="{Binding AddSourceCommand}"/>
+  </Grid>
+  <Button x:Name="ClearButton" Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.AutomationId="DatumClearReferences"
+          Content="{Binding ClearLabel}" Command="{Binding ClearReferencesCommand}"
+          Visibility="{Binding HasReferences,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <HeaderedContentControl x:Name="KindField" Style="{StaticResource PanelField}" Header="{Binding KindLabel}"
+                          Visibility="{Binding ShowsKinds,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <ComboBox x:Name="KindInput" AutomationProperties.AutomationId="DatumKind" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="PositionField" Style="{StaticResource PanelField}" Header="{Binding PositionLabel}"
+                          Visibility="{Binding ShowsPosition,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <ComboBox x:Name="PositionInput" AutomationProperties.AutomationId="DatumPosition" ItemsSource="{Binding Positions}" SelectedItem="{Binding SelectedPosition}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="DistanceField" Style="{StaticResource PanelField}" Header="{Binding DistanceLabel}"
+                          Visibility="{Binding ShowsDistance,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="DistanceInput" AutomationProperties.AutomationId="DatumDistance" Minimum="0" Value="{Binding Distance,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="RatioField" Style="{StaticResource PanelField}" Header="{Binding RatioLabel}"
+                          Visibility="{Binding ShowsRatio,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="RatioInput" AutomationProperties.AutomationId="DatumRatio" Minimum="0" Maximum="1" Value="{Binding Ratio,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="CountField" Style="{StaticResource PanelField}" Header="{Binding CountLabel}"
+                          Visibility="{Binding ShowsCount,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="CountInput" AutomationProperties.AutomationId="DatumCount" Minimum="1" Maximum="100" Interval="1" NumericInputMode="Numbers" StringFormat="0"
+                      Value="{Binding Count,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="AngleField" Style="{StaticResource PanelField}" Header="{Binding AngleLabel}"
+                          Visibility="{Binding ShowsAngle,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="AngleInput" AutomationProperties.AutomationId="DatumAngle" Value="{Binding Angle,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="OffsetField" Style="{StaticResource PanelField}" Header="{Binding OffsetLabel}"
+                          Visibility="{Binding ShowsOffset,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <mah:NumericUpDown x:Name="OffsetInput" AutomationProperties.AutomationId="DatumOffset" Value="{Binding Offset,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <CheckBox x:Name="ReverseInput" AutomationProperties.AutomationId="DatumReverse" Content="{Binding ReverseLabel}" IsChecked="{Binding Reverse}" Margin="0,4,0,0"
+            Visibility="{Binding ShowsReverse,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <CheckBox x:Name="AlternateInput" AutomationProperties.AutomationId="DatumAlternate" Content="{Binding AlternateLabel}" IsChecked="{Binding Alternate}" Margin="0,4,0,0"
+            Visibility="{Binding ShowsAlternate,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <HeaderedContentControl x:Name="NameField" Style="{StaticResource PanelField}" Header="{Binding NameLabel}">
+   <TextBox x:Name="NameInput" AutomationProperties.AutomationId="DatumName" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+  <TextBlock Text="{Binding PickHint}" Style="{StaticResource PanelHint}"/>
+ </StackPanel>
+</UserControl>

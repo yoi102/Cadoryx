@@ -42,12 +42,13 @@ public sealed partial class OcctViewport
     private bool MeasuresGeometry=>reviewMeasurementInteraction&&pointMeasurementMode==ViewportMeasurementMode.Geometry&&
         assemblyDatumSelection is null&&selectionKind is null;
     private static readonly global::OCCT.TopAbs_ShapeEnum[] FaceAndEdge=[global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE];
+    private static readonly global::OCCT.TopAbs_ShapeEnum[] FaceEdgeAndVertex=[global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_VERTEX];
     /// <summary>What a click on a presentation picks now: the whole body, one kind of subshape, or an edge or a face.</summary>
     // A face pick for an editor that takes edges too (2026-12-09, A5: a hole's wall or its rim).
     private bool PicksFaceOrEdge=>MeasuresGeometry||assemblyDatumEdgesToo&&assemblyDatumSelection is not null;
     private void ApplySelectionKind(ViewerPresentation presentation)
     {
-        if(PicksFaceOrEdge)presentation.SetSelectionKinds(FaceAndEdge);
+        if(PicksFaceOrEdge)presentation.SetSelectionKinds(assemblyDatumVerticesToo&&assemblyDatumSelection is not null?FaceEdgeAndVertex:FaceAndEdge);
         else presentation.SetSelectionKind(EffectiveSelectionKind);
     }
     private void ApplySelectionKinds()

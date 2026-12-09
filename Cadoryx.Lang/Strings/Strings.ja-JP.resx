@@ -6045,4 +6045,72 @@
   <data name="SketchMadeDriving" xml:space="preserve">
     <value>寸法を駆動寸法に戻しました。</value>
   </data>
+  <data name="DatumKindAlongLine" xml:space="preserve"><value>直線またはエッジに沿う</value></data>
+  <data name="DatumKindFaceCenter" xml:space="preserve"><value>面の面積中心</value></data>
+  <data name="DatumKindIntersection" xml:space="preserve"><value>直線またはエッジと平面または面の交点</value></data>
+  <data name="DatumKindLinePoint" xml:space="preserve"><value>直線と点を通る</value></data>
+  <data name="DatumKindNormalToCurve" xml:space="preserve"><value>曲線に垂直</value></data>
+  <data name="DatumKindNormalToLine" xml:space="preserve"><value>直線に垂直で点を通る</value></data>
+  <data name="DatumKindOnCurve" xml:space="preserve"><value>曲線上の点</value></data>
+  <data name="DatumKindParallelPoint" xml:space="preserve"><value>平面に平行で点を通る</value></data>
+  <data name="DatumKindPointNormal" xml:space="preserve"><value>点を通り平面または面に垂直</value></data>
+  <data name="DatumKindProjection" xml:space="preserve"><value>点の平面または面への投影</value></data>
+  <data name="DatumKindTangentAngle" xml:space="preserve"><value>円筒/円錐面に接し、平面から角度</value></data>
+  <data name="DatumKindTangentAtPoint" xml:space="preserve"><value>点で円筒/円錐面に接する</value></data>
+  <data name="DatumKindTangentParallel" xml:space="preserve"><value>円筒/円錐面に接し平面に平行</value></data>
+  <data name="DatumKindThreePoints" xml:space="preserve"><value>3 点を通る</value></data>
+  <data name="DatumToolAddSource" xml:space="preserve"><value>追加</value></data>
+  <data name="DatumToolAlternate" xml:space="preserve"><value>反対側</value></data>
+  <data name="DatumToolAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="DatumToolAxis" xml:space="preserve"><value>基準軸</value></data>
+  <data name="DatumToolAxisNameFormat" xml:space="preserve"><value>基準軸 {0}</value></data>
+  <data name="DatumToolBadValue" xml:space="preserve"><value>数値でない値があります。</value></data>
+  <data name="DatumToolBasisFormat" xml:space="preserve"><value>{0} 平面</value></data>
+  <data name="DatumToolClear" xml:space="preserve"><value>参照をクリア</value></data>
+  <data name="DatumToolConeFace" xml:space="preserve"><value>円錐面</value></data>
+  <data name="DatumToolCount" xml:space="preserve"><value>点の数</value></data>
+  <data name="DatumToolCylinderFace" xml:space="preserve"><value>円筒面</value></data>
+  <data name="DatumToolDistance" xml:space="preserve"><value>距離 (mm)</value></data>
+  <data name="DatumToolEdge" xml:space="preserve"><value>エッジ</value></data>
+  <data name="DatumToolFace" xml:space="preserve"><value>面</value></data>
+  <data name="DatumToolKind" xml:space="preserve"><value>作成方法</value></data>
+  <data name="DatumToolMadeFormat" xml:space="preserve"><value>{0} を作成しました。</value></data>
+  <data name="DatumToolName" xml:space="preserve"><value>名前</value></data>
+  <data name="DatumToolNoKind" xml:space="preserve"><value>これらの参照ではこの種類の基準を作れません。別の参照を選ぶか、1 つ外してください。</value></data>
+  <data name="DatumToolOffset" xml:space="preserve"><value>オフセット (mm)</value></data>
+  <data name="DatumToolOnePart" xml:space="preserve"><value>基準の参照はすべて同じ部品になければなりません。</value></data>
+  <data name="DatumToolPick" xml:space="preserve"><value>ビューで頂点・エッジ・面を選ぶか、リストから基本平面・基準・スケッチ要素を追加します。Enter で作成、Esc で終了。</value></data>
+  <data name="DatumToolPlanarFace" xml:space="preserve"><value>平面の面</value></data>
+  <data name="DatumToolPlane" xml:space="preserve"><value>基準面</value></data>
+  <data name="DatumToolPlaneNameFormat" xml:space="preserve"><value>基準面 {0}</value></data>
+  <data name="DatumToolPoint" xml:space="preserve"><value>基準点</value></data>
+  <data name="DatumToolPointNameFormat" xml:space="preserve"><value>基準点 {0}</value></data>
+  <data name="DatumToolPosition" xml:space="preserve"><value>曲線上の位置</value></data>
+  <data name="DatumToolRatio" xml:space="preserve"><value>比率</value></data>
+  <data name="DatumToolReferences" xml:space="preserve"><value>参照</value></data>
+  <data name="DatumToolRemove" xml:space="preserve"><value>外す</value></data>
+  <data name="DatumToolReverse" xml:space="preserve"><value>反転</value></data>
+  <data name="DatumToolRoundEdge" xml:space="preserve"><value>円形エッジ</value></data>
+  <data name="DatumToolSketchArcFormat" xml:space="preserve"><value>円弧 {0}</value></data>
+  <data name="DatumToolSketchCircleFormat" xml:space="preserve"><value>円 {0}</value></data>
+  <data name="DatumToolSketchLineFormat" xml:space="preserve"><value>直線 {0}</value></data>
+  <data name="DatumToolSketchPointFormat" xml:space="preserve"><value>点 {0}</value></data>
+  <data name="DatumToolSources" xml:space="preserve"><value>基本平面・基準・スケッチ要素を追加</value></data>
+  <data name="DatumToolStraightEdge" xml:space="preserve"><value>直線エッジ</value></data>
+  <data name="DatumToolTooMany" xml:space="preserve"><value>基準の参照は 3 つまでです。先に 1 つ外してください。</value></data>
+  <data name="DatumToolTwice" xml:space="preserve"><value>その参照はすでに選ばれています。</value></data>
+  <data name="DatumToolVertex" xml:space="preserve"><value>頂点</value></data>
+  <data name="DatumToolAtStart" xml:space="preserve"><value>始点</value></data>
+  <data name="DatumToolAtEnd" xml:space="preserve"><value>終点</value></data>
+  <data name="DatumToolFromStart" xml:space="preserve"><value>始点からの距離</value></data>
+  <data name="DatumToolFromEnd" xml:space="preserve"><value>終点からの距離</value></data>
+  <data name="DatumToolAtRatio" xml:space="preserve"><value>長さの比率</value></data>
+  <data name="DatumToolPlaneTip" xml:space="preserve"><value>基準面：選んだ頂点・エッジ・面・基準・スケッチ要素から基準面を作成</value></data>
+  <data name="DatumToolAxisTip" xml:space="preserve"><value>基準軸：エッジや直線に沿う、または点を通り平面や面に垂直</value></data>
+  <data name="DatumToolPointTip" xml:space="preserve"><value>基準点：曲線上、面の中心、投影、またはエッジと平面の交点</value></data>
+  <data name="DatumRowPlane" xml:space="preserve"><value>基準面</value></data>
+  <data name="DatumRowAxis" xml:space="preserve"><value>基準軸</value></data>
+  <data name="DatumRowPoint" xml:space="preserve"><value>基準点</value></data>
+  <data name="DatumConstructed" xml:space="preserve"><value>参照から作成</value></data>
+  <data name="SketchOnDatumPlane" xml:space="preserve"><value>この基準面に新規スケッチ</value></data>
 </root>

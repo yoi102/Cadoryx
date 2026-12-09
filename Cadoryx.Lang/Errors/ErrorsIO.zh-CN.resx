@@ -2058,4 +2058,10 @@
   <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
     <value>工程图模型尺寸需要已声明的能力和必需的分区。</value>
   </data>
+  <data name="IO.MalformedDatumConstruction" xml:space="preserve">
+    <value>基准构造数据格式错误。</value>
+  </data>
+  <data name="IO.OpeningSavingDatumConstructions" xml:space="preserve">
+    <value>打开或保存建在自由曲线/曲面模型几何上的基准需要精确的基准参考解析器。</value>
+  </data>
 </root>

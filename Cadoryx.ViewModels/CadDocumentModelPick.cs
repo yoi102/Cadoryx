@@ -11,7 +11,7 @@ namespace Cadoryx.ViewModels;
 /// A face or edge clicked in the main view for an open editor: the exact topology of the body and the clicked point, in the view's
 /// (world) coordinates and in the body's own (the coordinates of its part).
 /// </summary>
-public sealed record ModelPick(OccurrencePath Path,BodyId Body,int Index,string Fingerprint,Vector3d? WorldPoint,Vector3d? LocalPoint,TopologyKind Kind=TopologyKind.Face);
+public sealed record ModelPick(OccurrencePath Path,BodyId Body,int Index,string Fingerprint,Vector3d? WorldPoint,Vector3d? LocalPoint,TopologyKind Kind=TopologyKind.Face,bool Vertex=false);
 
 /// <summary>
 /// Picking in the main view for the editor windows (hole position, pattern direction, standard part position): the editor asks for a
@@ -26,6 +26,8 @@ public partial class CadDocumentViewModel
     public bool IsModelPickPending=>modelPick is not null;
     /// <summary>The pick now waiting takes an edge as well as a face (2026-12-09, A5: the rim of a hole as well as its wall).</summary>
     public bool ModelPickTakesEdges {get;private set;}
+    /// <summary>The pick now waiting takes a vertex as well as an edge or a face (2026-12-09: the references of a datum).</summary>
+    public bool ModelPickTakesVertices {get;private set;}
 
     /// <summary>Waits for a face or edge picked in the main view; null when the pick is cancelled.</summary>
     public Task<ModelPick?> PickModelAsync(TopologyKind kind,string hint)=>StartModelPick(kind,hint,false);
@@ -34,27 +36,32 @@ public partial class CadDocumentViewModel
     /// pick's <see cref="ModelPick.Kind"/> says which. 2026-12-09 (A5): a fastener goes in a hole whose wall or rim is clicked.
     /// </summary>
     public Task<ModelPick?> PickModelFaceOrEdgeAsync(string hint)=>StartModelPick(TopologyKind.Face,hint,true);
-    private Task<ModelPick?> StartModelPick(TopologyKind kind,string hint,bool edgesToo)
+    /// <summary>
+    /// Waits for a face, an edge or a vertex picked in the main view, whichever is under the click (2026-12-09, step 2 of
+    /// docs/CAD_WORKFLOW_COMPARISON.md 5.5: the references of a datum); a vertex is a pick with <see cref="ModelPick.Vertex"/>.
+    /// </summary>
+    public Task<ModelPick?> PickModelAnyAsync(string hint)=>StartModelPick(TopologyKind.Face,hint,true,true);
+    private Task<ModelPick?> StartModelPick(TopologyKind kind,string hint,bool edgesToo,bool verticesToo=false)
     {
         if(kind is not (TopologyKind.Face or TopologyKind.Edge))throw new ArgumentOutOfRangeException(nameof(kind));
         CancelModelPick();CancelSketchFacePick();
         if(IsDetached)return Task.FromResult<ModelPick?>(null);
         var pending=new TaskCompletionSource<ModelPick?>(TaskCreationOptions.RunContinuationsAsynchronously);modelPick=pending;
-        ModelPickTakesEdges=edgesToo;ToolStatus=hint;
+        ModelPickTakesEdges=edgesToo;ModelPickTakesVertices=verticesToo;ToolStatus=hint;
         ModelPickRequested?.Invoke(this,kind);
         return pending.Task;
     }
     public void CancelModelPick()
     {
         if(modelPick is not {} pending)return;
-        modelPick=null;ModelPickTakesEdges=false;pending.TrySetResult(null);
+        modelPick=null;ModelPickTakesEdges=ModelPickTakesVertices=false;pending.TrySetResult(null);
         ModelPickRequested?.Invoke(this,null);
     }
     /// <summary>The view's exact pick: completes <see cref="PickModelAsync"/>.</summary>
     public void ReceiveModelPick(ModelPick pick)
     {
         if(modelPick is not {} pending)return;
-        modelPick=null;ModelPickTakesEdges=false;ModelPickRequested?.Invoke(this,null);
+        modelPick=null;ModelPickTakesEdges=ModelPickTakesVertices=false;ModelPickRequested?.Invoke(this,null);
         pending.TrySetResult(IsDetached?null:pick);
     }
     /// <summary>A click that hit no face or edge of the model: the pick goes on waiting.</summary>

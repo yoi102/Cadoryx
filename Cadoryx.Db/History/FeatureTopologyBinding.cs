@@ -14,6 +14,11 @@ public sealed record ExactTopologySelection(DocumentId DocumentId,FeatureId Feat
             FullTopologyIndex is <0 or >100000||Kind is not (HistoryShapeKind.Edge or HistoryShapeKind.Face))
             throw CadMessage.Failure("Db.InvalidExactTopologySelection","Invalid exact topology selection.");
     }
+    /// <summary>2026-12-09: a datum construction may also hold a model vertex (see <see cref="DatumReferences"/>).</summary>
+    public void ValidateReference()
+    {
+        if(Kind==HistoryShapeKind.Vertex)(this with{Kind=HistoryShapeKind.Edge}).Validate();else Validate();
+    }
 }
 
 public sealed record FeatureTopologyBinding(TopologyReference? Origin,FeatureId TargetFeatureId,

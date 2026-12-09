@@ -26,6 +26,10 @@ public sealed class TreeIconConverter : IValueConverter
         "SourceBranch"=>MaterialIconKind.SourceBranch,
         "Magnet"=>MaterialIconKind.Magnet,
         "AlertCircleOutline"=>MaterialIconKind.AlertCircleOutline,
+        "RhombusOutline"=>MaterialIconKind.RhombusOutline,
+        "VectorSquare"=>MaterialIconKind.VectorSquare,
+        "VectorLine"=>MaterialIconKind.VectorLine,
+        "RecordCircleOutline"=>MaterialIconKind.RecordCircleOutline,
         _=>MaterialIconKind.FolderOutline
     };
     public object? Convert(object? value,Type targetType,object? parameter,CultureInfo culture)=>Kind(value as string);

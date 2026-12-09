@@ -783,4 +783,37 @@
   <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>槽壁没有有限的共同长度。</value></data>
   <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>槽壁的外法向必须相反。</value></data>
   <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>存储的 XDE 根几何/外观与原生重放不一致。</value></data>
+  <data name="Kernel.DatumReferenceNeedsFeatureBody" xml:space="preserve">
+    <value>只有由当前特征生成的实体上的顶点、边或面才能作为基准参考（没有特征的导入实体或已过时的实体无法跟随）。</value>
+  </data>
+  <data name="Kernel.DatumReferenceNeedsVertexEdgeFace" xml:space="preserve">
+    <value>请选择顶点、边或面。</value>
+  </data>
+  <data name="Kernel.DatumEdgeDegenerate" xml:space="preserve">
+    <value>所选的边是退化的。</value>
+  </data>
+  <data name="Kernel.DatumConstructionStoredDiffers" xml:space="preserve">
+    <value>基准保存的位置与其所依据的精确几何不一致。</value>
+  </data>
+  <data name="Kernel.DatumConstructionNotNative" xml:space="preserve">
+    <value>此基准由其参考直接计算，无需几何内核。</value>
+  </data>
+  <data name="Kernel.DatumConstructionNeedsModelPoint" xml:space="preserve">
+    <value>请选择模型顶点或模型上的点。</value>
+  </data>
+  <data name="Kernel.DatumProjectionNotUnique" xml:space="preserve">
+    <value>该点在那个面上没有唯一的最近点（它位于面的轴线上，或与两处等距）。</value>
+  </data>
+  <data name="Kernel.DatumEdgeMissesFace" xml:space="preserve">
+    <value>该边与那个面不相交。</value>
+  </data>
+  <data name="Kernel.DatumEdgeMeetsFaceTwice" xml:space="preserve">
+    <value>该边与那个面相交于多个点。</value>
+  </data>
+  <data name="Kernel.DatumPointNotOnCurve" xml:space="preserve">
+    <value>该点在那条边上没有唯一的最近位置。</value>
+  </data>
+  <data name="Kernel.DatumEdgeLengthInvalid" xml:space="preserve">
+    <value>OCCT 返回了无效的边长度。</value>
+  </data>
 </root>

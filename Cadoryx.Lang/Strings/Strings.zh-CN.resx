@@ -6045,4 +6045,72 @@
   <data name="SketchMadeDriving" xml:space="preserve">
     <value>该尺寸已改回驱动尺寸。</value>
   </data>
+  <data name="DatumKindAlongLine" xml:space="preserve"><value>沿直线或边线</value></data>
+  <data name="DatumKindFaceCenter" xml:space="preserve"><value>面的面积中心</value></data>
+  <data name="DatumKindIntersection" xml:space="preserve"><value>直线或边线与平面或面的交点</value></data>
+  <data name="DatumKindLinePoint" xml:space="preserve"><value>通过直线和点</value></data>
+  <data name="DatumKindNormalToCurve" xml:space="preserve"><value>垂直于曲线</value></data>
+  <data name="DatumKindNormalToLine" xml:space="preserve"><value>垂直于直线并通过点</value></data>
+  <data name="DatumKindOnCurve" xml:space="preserve"><value>曲线上的点</value></data>
+  <data name="DatumKindParallelPoint" xml:space="preserve"><value>平行于平面并通过点</value></data>
+  <data name="DatumKindPointNormal" xml:space="preserve"><value>通过点并垂直于平面或面</value></data>
+  <data name="DatumKindProjection" xml:space="preserve"><value>点在平面或面上的投影</value></data>
+  <data name="DatumKindTangentAngle" xml:space="preserve"><value>与圆柱/圆锥面相切，与平面成角度</value></data>
+  <data name="DatumKindTangentAtPoint" xml:space="preserve"><value>在点处与圆柱/圆锥面相切</value></data>
+  <data name="DatumKindTangentParallel" xml:space="preserve"><value>与圆柱/圆锥面相切并平行于平面</value></data>
+  <data name="DatumKindThreePoints" xml:space="preserve"><value>通过三点</value></data>
+  <data name="DatumToolAddSource" xml:space="preserve"><value>添加</value></data>
+  <data name="DatumToolAlternate" xml:space="preserve"><value>另一侧</value></data>
+  <data name="DatumToolAngle" xml:space="preserve"><value>角度 (°)</value></data>
+  <data name="DatumToolAxis" xml:space="preserve"><value>基准轴</value></data>
+  <data name="DatumToolAxisNameFormat" xml:space="preserve"><value>基准轴 {0}</value></data>
+  <data name="DatumToolBadValue" xml:space="preserve"><value>有一个值不是数字。</value></data>
+  <data name="DatumToolBasisFormat" xml:space="preserve"><value>{0} 基准面</value></data>
+  <data name="DatumToolClear" xml:space="preserve"><value>清除参考</value></data>
+  <data name="DatumToolConeFace" xml:space="preserve"><value>圆锥面</value></data>
+  <data name="DatumToolCount" xml:space="preserve"><value>点数</value></data>
+  <data name="DatumToolCylinderFace" xml:space="preserve"><value>圆柱面</value></data>
+  <data name="DatumToolDistance" xml:space="preserve"><value>距离 (mm)</value></data>
+  <data name="DatumToolEdge" xml:space="preserve"><value>边线</value></data>
+  <data name="DatumToolFace" xml:space="preserve"><value>面</value></data>
+  <data name="DatumToolKind" xml:space="preserve"><value>构造方式</value></data>
+  <data name="DatumToolMadeFormat" xml:space="preserve"><value>已创建 {0}。</value></data>
+  <data name="DatumToolName" xml:space="preserve"><value>名称</value></data>
+  <data name="DatumToolNoKind" xml:space="preserve"><value>这些参考无法构成此类基准；请选择其他参考或移除一个。</value></data>
+  <data name="DatumToolOffset" xml:space="preserve"><value>偏移 (mm)</value></data>
+  <data name="DatumToolOnePart" xml:space="preserve"><value>基准的所有参考必须在同一个零件中。</value></data>
+  <data name="DatumToolPick" xml:space="preserve"><value>在视图中选择顶点、边线或面，或从列表添加基准面、基准或草图元素。Enter 创建，Esc 结束。</value></data>
+  <data name="DatumToolPlanarFace" xml:space="preserve"><value>平面</value></data>
+  <data name="DatumToolPlane" xml:space="preserve"><value>基准面</value></data>
+  <data name="DatumToolPlaneNameFormat" xml:space="preserve"><value>基准面 {0}</value></data>
+  <data name="DatumToolPoint" xml:space="preserve"><value>基准点</value></data>
+  <data name="DatumToolPointNameFormat" xml:space="preserve"><value>基准点 {0}</value></data>
+  <data name="DatumToolPosition" xml:space="preserve"><value>曲线上的位置</value></data>
+  <data name="DatumToolRatio" xml:space="preserve"><value>比例</value></data>
+  <data name="DatumToolReferences" xml:space="preserve"><value>参考</value></data>
+  <data name="DatumToolRemove" xml:space="preserve"><value>移除</value></data>
+  <data name="DatumToolReverse" xml:space="preserve"><value>反向</value></data>
+  <data name="DatumToolRoundEdge" xml:space="preserve"><value>圆形边线</value></data>
+  <data name="DatumToolSketchArcFormat" xml:space="preserve"><value>圆弧 {0}</value></data>
+  <data name="DatumToolSketchCircleFormat" xml:space="preserve"><value>圆 {0}</value></data>
+  <data name="DatumToolSketchLineFormat" xml:space="preserve"><value>直线 {0}</value></data>
+  <data name="DatumToolSketchPointFormat" xml:space="preserve"><value>点 {0}</value></data>
+  <data name="DatumToolSources" xml:space="preserve"><value>添加基准面、基准或草图元素</value></data>
+  <data name="DatumToolStraightEdge" xml:space="preserve"><value>直线边</value></data>
+  <data name="DatumToolTooMany" xml:space="preserve"><value>一个基准最多三个参考：请先移除一个。</value></data>
+  <data name="DatumToolTwice" xml:space="preserve"><value>该参考已选取。</value></data>
+  <data name="DatumToolVertex" xml:space="preserve"><value>顶点</value></data>
+  <data name="DatumToolAtStart" xml:space="preserve"><value>在起点</value></data>
+  <data name="DatumToolAtEnd" xml:space="preserve"><value>在终点</value></data>
+  <data name="DatumToolFromStart" xml:space="preserve"><value>距起点的距离</value></data>
+  <data name="DatumToolFromEnd" xml:space="preserve"><value>距终点的距离</value></data>
+  <data name="DatumToolAtRatio" xml:space="preserve"><value>长度比例</value></data>
+  <data name="DatumToolPlaneTip" xml:space="preserve"><value>基准面：由所选顶点、边线、面、基准或草图元素构造基准面</value></data>
+  <data name="DatumToolAxisTip" xml:space="preserve"><value>基准轴：沿边线或直线，或通过点垂直于平面或面</value></data>
+  <data name="DatumToolPointTip" xml:space="preserve"><value>基准点：曲线上的点、面中心、投影点或边线与平面的交点</value></data>
+  <data name="DatumRowPlane" xml:space="preserve"><value>基准面</value></data>
+  <data name="DatumRowAxis" xml:space="preserve"><value>基准轴</value></data>
+  <data name="DatumRowPoint" xml:space="preserve"><value>基准点</value></data>
+  <data name="DatumConstructed" xml:space="preserve"><value>由参考构造</value></data>
+  <data name="SketchOnDatumPlane" xml:space="preserve"><value>在此基准面上新建草图</value></data>
 </root>
