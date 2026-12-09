@@ -157,6 +157,11 @@ public static class ExtendedModelingCapability
     public const string DrawingWorkflowVersion="0.7.24";
     /// <summary>2026-12-09: written when a sheet carries model items (see DrawingModelItemSection).</summary>
     public const string DrawingModelItemsVersion="0.7.25";
+    /// <summary>2026-12-09: written when a document carries data of step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (part basics).
+    public const string PartBasicsVersion="0.7.26";
+    /// <summary>Step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (2026-12-09): patterns of features (second direction, any seed, copies left out, sketch, table and fill layouts).</summary>
+    public const string FeaturePatterns="cadoryx.feature-patterns.1";
+    public static bool UsesFeaturePatterns(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>f.Recipe is FeaturePatternRecipe);
     public static bool UsesProjectedViews(DocumentSnapshot snapshot)=>
         snapshot.DrawingSheets.Values.Any(s=>s.Views.Any(v=>v.Kind is Cadoryx.Db.Drawings.DrawingViewKind.Left or Cadoryx.Db.Drawings.DrawingViewKind.Bottom or Cadoryx.Db.Drawings.DrawingViewKind.Back));
     /// <summary>
@@ -202,10 +207,12 @@ public static class ExtendedModelingCapability
         Check(GuidedOptions,UsesGuidedOptions(snapshot),true);
         Check(SketchRelations,UsesSketchRelations(snapshot),true);
         Check(MateOptions,UsesMateOptions(snapshot),true);
+        Check(FeaturePatterns,UsesFeaturePatterns(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||
         recipe is ExtrudeRecipe {Options.Termination:ExtrusionTermination.Next or ExtrusionTermination.Vertex}||
         recipe is ExtrudeRecipe {Options.BackwardTermination:not ExtrusionTermination.Distance}||
-        recipe is ExtrusionPatternRecipe pattern&&Uses(pattern.Template);
+        recipe is ExtrusionPatternRecipe pattern&&Uses(pattern.Template)||
+        recipe is FeaturePatternRecipe features&&features.Templates.Any(Uses);
 }

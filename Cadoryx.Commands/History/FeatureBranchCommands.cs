@@ -151,7 +151,7 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
                 CurvePatternRecipe or RibRecipe or RepetitionRecipe or HoleRecipe:break;
             case LocalFeatureRecipe:throw CadMessage.Failure("Commands.PicksEdgesBoxName","it picks edges of a box by name, so it can only follow a box.");
             case ContourLocalRecipe:throw CadMessage.Failure("Commands.EdgeChainsPicked","its edge chains must be picked again.");
-            case HolePatternRecipe or ExtrusionPatternRecipe:throw CadMessage.Failure("Commands.RepeatsSeedFeature","it repeats its own seed feature.");
+            case HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe:throw CadMessage.Failure("Commands.RepeatsSeedFeature","it repeats its own seed feature.");
             default:throw CadMessage.Failure("Commands.KindFeatureMovedAnother","this kind of feature cannot be moved to another source.");
         }
         return feature with{Recipe=recipe,TopologyBinding=binding,Inputs=[..feature.Inputs.Select(i=>i==from?to.Id:i)],TopologyHistory=null};

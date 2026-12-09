@@ -1914,4 +1914,16 @@
   <data name="Commands.ModelItemsNoneToRemove" xml:space="preserve">
     <value>There are no model items to remove here.</value>
   </data>
+  <data name="Commands.FeaturePatternSeedsChanged" xml:space="preserve">
+    <value>Which features a pattern repeats is fixed once it is made: delete the pattern and make another to repeat other features.</value>
+  </data>
+  <data name="Commands.FeaturePatternSelectBody" xml:space="preserve">
+    <value>Select the body the features are on, as it is now.</value>
+  </data>
+  <data name="Commands.FeaturePatternTargetLocked" xml:space="preserve">
+    <value>The body is on a locked layer or in a linked part; it cannot take a pattern.</value>
+  </data>
+  <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
+    <value>Each feature to repeat must be one the body was made with.</value>
+  </data>
 </root>

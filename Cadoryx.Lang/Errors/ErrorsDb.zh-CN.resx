@@ -3276,4 +3276,43 @@
   <data name="Db.CurrentModelItemCacheDiffers" xml:space="preserve">
     <value>当前的工程图模型尺寸与其所显示的模型尺寸不一致。</value>
   </data>
+  <data name="Db.FeaturePatternSecondDirectionInvalid" xml:space="preserve">
+    <value>第二方向需要一个方向、2 到 256 的数量，以及不为零且不超过一百万毫米的间距。</value>
+  </data>
+  <data name="Db.FeaturePatternSketchInvalid" xml:space="preserve">
+    <value>阵列的草图缺失、属于另一个零件，或没有可放置副本的点。</value>
+  </data>
+  <data name="Db.FeaturePatternTableInvalid" xml:space="preserve">
+    <value>表格驱动阵列需要 1 到 1024 行有限的 X、Y 和角度，并以一个基准面、一个草图或一个固定坐标系为参照。</value>
+  </data>
+  <data name="Db.FeaturePatternFillInvalid" xml:space="preserve">
+    <value>填充阵列需要至少 0.001 mm 的间距、不小于 0 的边距、大于 0.001 mm 的形状尺寸，以及 3 到 64 条多边形边。</value>
+  </data>
+  <data name="Db.FeaturePatternTooManyCopies" xml:space="preserve">
+    <value>该阵列将生成超过 1024 个副本，或其填充网格超过 20000 个位置；请增大间距或缩小区域。</value>
+  </data>
+  <data name="Db.FeaturePatternInvalid" xml:space="preserve">
+    <value>特征阵列无效：其种子特征、跳过的副本或参考点不一致。</value>
+  </data>
+  <data name="Db.FeaturePatternNeedsSeeds" xml:space="preserve">
+    <value>请选择一个或多个要重复的特征；只有标准形状的填充阵列不需要特征。</value>
+  </data>
+  <data name="Db.FeaturePatternLocalFeature" xml:space="preserve">
+    <value>圆角、倒角、抽壳、拔模或其他修改现有面的特征无法精确重复：它没有自己的工具体。请重复它所依附的特征，然后再对副本应用它。</value>
+  </data>
+  <data name="Db.FeaturePatternUnsupportedSeed" xml:space="preserve">
+    <value>只有加到实体或从实体切除的拉伸、旋转或孔，以及带工具体的布尔运算，才能作为特征重复。</value>
+  </data>
+  <data name="Db.FeaturePatternTargetMissing" xml:space="preserve">
+    <value>特征阵列所作用的实体缺失或属于另一个零件。</value>
+  </data>
+  <data name="Db.FeaturePatternSeedMissing" xml:space="preserve">
+    <value>阵列所重复的某个特征缺失或属于另一个零件。</value>
+  </data>
+  <data name="Db.FeaturePatternInputsDiffer" xml:space="preserve">
+    <value>特征阵列的输入与其作用的实体和所重复的种子特征不一致。</value>
+  </data>
+  <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
+    <value>特征阵列的实体、种子特征、草图、表格坐标系或区域与上次重新计算时不一致。</value>
+  </data>
 </root>

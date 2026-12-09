@@ -2058,4 +2058,10 @@
   <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
     <value>工程图模型尺寸需要已声明的能力和必需的分区。</value>
   </data>
+  <data name="IO.MalformedFeaturePattern" xml:space="preserve">
+    <value>特征阵列格式错误。</value>
+  </data>
+  <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
+    <value>特征阵列的数据或类型无效。</value>
+  </data>
 </root>

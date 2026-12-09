@@ -783,4 +783,28 @@
   <data name="Kernel.WidthSlotWallNoLength" xml:space="preserve"><value>Slot wall has no finite common length.</value></data>
   <data name="Kernel.WidthSlotWallsNotOpposite" xml:space="preserve"><value>Slot walls must have opposite outward normals.</value></data>
   <data name="Kernel.XdeRootDiffersFromReplay" xml:space="preserve"><value>Stored XDE root geometry/presentation differs from native replay.</value></data>
+  <data name="Kernel.FeaturePatternModeledThread" xml:space="preserve">
+    <value>A hole with modeled threads cannot be repeated by a feature pattern; repeat it with the hole's own pattern, or show its thread as cosmetic.</value>
+  </data>
+  <data name="Kernel.FeaturePatternNeedsOneSolid" xml:space="preserve">
+    <value>A feature pattern is applied to a body of one solid.</value>
+  </data>
+  <data name="Kernel.FeaturePatternNoCopies" xml:space="preserve">
+    <value>The pattern makes no copy: every position is the seed's own, lies outside the region or was left out.</value>
+  </data>
+  <data name="Kernel.FeaturePatternMustLeaveOneSolid" xml:space="preserve">
+    <value>The copies must leave the body one solid; a copy added beside the body, or cuts that split it, are not allowed.</value>
+  </data>
+  <data name="Kernel.FeaturePatternInvalidResult" xml:space="preserve">
+    <value>The copies do not give a valid exact solid; change the spacing or leave out the copies that touch.</value>
+  </data>
+  <data name="Kernel.FeaturePatternDidNotChange" xml:space="preserve">
+    <value>No copy reaches the body: the pattern does not change it.</value>
+  </data>
+  <data name="Kernel.FeaturePatternSeedEmpty" xml:space="preserve">
+    <value>A seed feature adds or cuts no material, so it has no centroid or footprint to repeat.</value>
+  </data>
+  <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
+    <value>The face the fill pattern fills is no longer on the body; pick the face again.</value>
+  </data>
 </root>

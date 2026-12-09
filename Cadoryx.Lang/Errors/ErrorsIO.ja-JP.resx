@@ -2058,4 +2058,10 @@
   <data name="IO.DrawingModelItemsRequireDeclared" xml:space="preserve">
     <value>図面のモデル寸法には宣言された機能と必須セクションが必要です。</value>
   </data>
+  <data name="IO.MalformedFeaturePattern" xml:space="preserve">
+    <value>フィーチャーパターンの形式が不正です。</value>
+  </data>
+  <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
+    <value>フィーチャーパターンのデータまたは種類が無効です。</value>
+  </data>
 </root>

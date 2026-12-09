@@ -76,6 +76,14 @@ public sealed class RecomputeCommand(FeatureId featureId,GeometryRecipe recipe,S
             if(before.Datum is not null&&before.Datum==after.Datum&&!DatumPlanes.SameFrame(before.Frame,after.Frame))
                 throw CadMessage.Failure("Commands.ReplayLayoutDatumDriven","Replay layout is datum-driven; edit or explicitly detach the datum first.");
         }
+        if(original.Recipe is FeaturePatternRecipe oldFeaturePattern&&recipe is FeaturePatternRecipe featurePattern)
+        {
+            featurePattern.Validate();
+            if(!oldFeaturePattern.Seeds.SequenceEqual(featurePattern.Seeds))
+                throw CadMessage.Failure("Commands.FeaturePatternSeedsChanged","Which features a pattern repeats is fixed once it is made: delete the pattern and make another to repeat other features.");
+            if(oldFeaturePattern.Layout is {Datum:not null} before&&featurePattern.Layout is {} after&&before.Datum==after.Datum&&!DatumPlanes.SameFrame(before.Frame,after.Frame))
+                throw CadMessage.Failure("Commands.ReplayLayoutDatumDriven","Replay layout is datum-driven; edit or explicitly detach the datum first.");
+        }
         if(original.Recipe is DraftRecipe oldDraft&&recipe is DraftRecipe changedDraft)
             foreach(var p in changedDraft.Programs)
                 if(oldDraft.Programs.FirstOrDefault(o=>o.Id==p.Id) is {Datum:not null} earlier&&earlier.Datum==p.Datum&&!DatumPlanes.SameFrame(earlier.NeutralPlane,p.NeutralPlane))
@@ -194,6 +202,7 @@ internal static class FeatureRecompute
                     current=(hole with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);
                 if(current is ExtrusionPatternRecipe extrusionPattern)current=extrusionPattern.Refresh(doc,f.PartId);
+                if(current is FeaturePatternRecipe featurePattern)current=featurePattern.Refresh(doc,f);
                 if(current is ContourLocalRecipe contourRecipe&&!contourRecipe.HasCurrentSource(doc)){Freeze();continue;}
                 if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe)
                 {
