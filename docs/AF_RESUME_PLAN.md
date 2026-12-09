@@ -1880,3 +1880,5 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 集成的 6 批：`Sketches` 3942（48 分钟）；`Features` 963；`Agents` 593；`Surfaces` 491；`Drawings`、`History`、`Exchange`、`Assemblies` 962 个通过、2 个跳过；其余 628 个通过、7 个跳过。
 
 没有覆盖到的：真实桌面上的鼠标拖动和指针预览（窗口测试在隐藏桌面上由程序发送鼠标消息）；NativeAOT 发布。
+
+检查点之后（用户：“生成并核对”）：run `cad-workflow-20261209` 以回执 `.local/evidence/cad-workflow-20261209/receipt.json` 登记完成（Passed；重放输入 `source-final-e1cb43bb.txt`、`run-final-e1cb43bb.sh`、`run-integration-e1cb43bb.sh`）。清理计划 `20261209-062949-2996a1c4968e47beaf3ad4b057870a57.json`（KeepNewest 4）为零目标：登记的 207 个 run 里只有 11 个还有 build 目录，都受保护（af 和 installer 各自最新四个完成的、Active 且固定的 swig-migration-001、ui 和 viewer 各自唯一的一个）；其余的 build 目录早已不在；G 盘 runs 下没有未登记的目录。Verify 通过（0 个目录），没有 Apply，什么也没删。
