@@ -250,6 +250,10 @@
   <data name="Kernel.FaceEditRecipeExpected" xml:space="preserve"><value>此处需要面编辑配方。</value></data>
   <data name="Kernel.FaceEditRestoreSource" xml:space="preserve"><value>请先恢复源，再选择其面。</value></data>
   <data name="Kernel.FaceEditSelectPlanarFace" xml:space="preserve"><value>请选择一个精确的平面面。</value></data>
+  <data name="Kernel.FaceFilletFailed" xml:space="preserve"><value>无法在此处以 {0:0.###} mm 的半径对这些面倒圆：请尝试更小的半径。</value></data>
+  <data name="Kernel.FaceFilletNoChange" xml:space="preserve"><value>圆角未改变实体。</value></data>
+  <data name="Kernel.FaceFilletNotOneSolid" xml:space="preserve"><value>圆角后不是一个实体。</value></data>
+  <data name="Kernel.FaceFilletSetsApart" xml:space="preserve"><value>两组面没有公共边。OCCT 只能在面相交处精确倒圆；分离的面需要的过渡只能近似生成。</value></data>
   <data name="Kernel.FaceHasNoNormal" xml:space="preserve"><value>该面没有法向。</value></data>
   <data name="Kernel.FaceHasNoSurface" xml:space="preserve"><value>该面没有曲面。</value></data>
   <data name="Kernel.FaceIsTrimmed" xml:space="preserve"><value>该面经过修剪，其边会随控制点一起移动。</value></data>
@@ -298,6 +302,12 @@
   <data name="Kernel.FromUntilProfileNotPlanar" xml:space="preserve"><value>完整的起始/终止轮廓必须位于其精确的平面支撑上。</value></data>
   <data name="Kernel.FromUntilProofRejectedLimits" xml:space="preserve"><value>有限起始/终止材料证明拒绝了所选限制：{0}</value></data>
   <data name="Kernel.FromUntilStartOmitsHole" xml:space="preserve"><value>起始/终止的初始材料遗漏了设定的孔或岛。</value></data>
+  <data name="Kernel.FullRoundCentreNotBetween" xml:space="preserve"><value>中间面必须沿其边与两个侧面相接。</value></data>
+  <data name="Kernel.FullRoundCentreNotRectangle" xml:space="preserve"><value>中间面必须是与侧面垂直的平面矩形，圆角才能沿其笔直延伸。</value></data>
+  <data name="Kernel.FullRoundNeedsFlatFaces" xml:space="preserve"><value>此处只在两个平行的平面侧面之间、跨过一个平面矩形中间面时生成全圆角；其他形状没有精确的全圆角。</value></data>
+  <data name="Kernel.FullRoundOneFaceEach" xml:space="preserve"><value>全圆角由一个侧面、一个中间面和另一个侧面生成。</value></data>
+  <data name="Kernel.FullRoundSidesNotParallel" xml:space="preserve"><value>两个侧面必须是平面、相互平行且朝向相反，中间面位于两者之间并与之垂直。</value></data>
+  <data name="Kernel.FullRoundVolumeDiffers" xml:space="preserve"><value>全圆角去除了 {0:0.######} mm³，而按筋的宽度和长度应为 {1:0.######} mm³：侧面没有沿整条筋向下延伸至少一个半径。</value></data>
   <data name="Kernel.GeneralSurfaceInjectivityUnproved" xml:space="preserve"><value>一般曲面的方向单射性未得到证明：{0} {1} {2}</value></data>
   <data name="Kernel.GeneralSurfaceTrimBoundaries" xml:space="preserve"><value>一般曲面需要每条精确有限修剪边界，且不能有歧义面积、接缝或退化。</value></data>
   <data name="Kernel.GuidedAuthoringInvalidBRep" xml:space="preserve"><value>引导建模生成了无效的 BRep。</value></data>
@@ -314,6 +324,8 @@
   <data name="Kernel.GuidedOutputKindMismatch" xml:space="preserve"><value>引导建模的输出与明确要求的实体或片体不同。</value></data>
   <data name="Kernel.GuidedReportNeedsEvaluation" xml:space="preserve"><value>引导建模报告需要实际的扫掠或放样求值。</value></data>
   <data name="Kernel.GuidedSweepApproximationExceeded" xml:space="preserve"><value>引导扫掠超出了原生曲面逼近界限（估计 {0:G3} mm，允许 1e-7 mm）。</value></data>
+  <data name="Kernel.HelixDiffersFromDefinition" xml:space="preserve"><value>内核生成的螺旋线与其定义不一致。</value></data>
+  <data name="Kernel.HelixNotBuilt" xml:space="preserve"><value>无法在精确曲面上生成螺旋线。</value></data>
   <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>组合的原生历史超出了其条目预算。</value></data>
   <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>组合的原生历史超出了其阶段预算。</value></data>
   <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>缺少一个原生历史阶段。</value></data>
@@ -661,6 +673,12 @@
   <data name="Kernel.SpanSurfaceUndercoversProfile" xml:space="preserve"><value>{0}曲面在此分支上没有覆盖整个材料轮廓（{2:R} mm² 中的 {1:R}）。</value></data>
   <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>样条结点需要控制点。</value></data>
   <data name="Kernel.SplineNotFollowingEndTangent" xml:space="preserve"><value>样条没有沿其端点切线方向。</value></data>
+  <data name="Kernel.SpringInvalidGeometry" xml:space="preserve"><value>弹簧的各圈相互干涉或实体无效：请增大螺距或减小轮廓。</value></data>
+  <data name="Kernel.SpringProfileAlongHelix" xml:space="preserve"><value>轮廓的草图平面沿着螺旋线方向：请在与螺旋线相交的平面上绘制轮廓。</value></data>
+  <data name="Kernel.SpringProfileNeedsCylinder" xml:space="preserve"><value>草图轮廓只能沿无锥角的螺旋线扫掠；带锥角的螺旋线或涡状线请使用圆形线材。</value></data>
+  <data name="Kernel.SpringProfileOffHelixStart" xml:space="preserve"><value>螺旋线的起点必须位于轮廓草图平面内：请调整螺旋线或草图的位置使其相交。</value></data>
+  <data name="Kernel.SpringSweepFailed" xml:space="preserve"><value>无法在此处沿螺旋线扫掠轮廓：{0}</value></data>
+  <data name="Kernel.SpringVolumeDiffers" xml:space="preserve"><value>扫掠得到的弹簧体积为 {0:0.######} mm³，而按轮廓和螺旋线应为 {1:0.######} mm³：轮廓沿螺旋线与自身重叠。</value></data>
   <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>暂存的区域距离需要其当前未冻结的组和一个有限的非零值。</value></data>
   <data name="Kernel.StartFacesMissPrism" xml:space="preserve"><value>起始材料面未涵盖完整的精确单位棱柱（包括所有孔和岛）：area={0:R}, volume={1:R}, starts={2}.</value></data>
   <data name="Kernel.StartProfileMustPrecedeEntry" xml:space="preserve"><value>完整的起始轮廓必须位于解析曲面入口之前；穿越或内部起始需要单独的分支约定。</value></data>

@@ -690,6 +690,7 @@
   <data name="IO.InvalidHead" xml:space="preserve">
     <value>ヘッド ファイルが無効です。</value>
   </data>
+  <data name="IO.InvalidHelix" xml:space="preserve"><value>ヘリックスが無効です。</value></data>
   <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
     <value>履歴面取りのロケーターが無効です。</value>
   </data>
@@ -756,6 +757,7 @@
   <data name="IO.InvalidParameterTargetShape" xml:space="preserve">
     <value>パラメーター ターゲットの構造が無効です。</value>
   </data>
+  <data name="IO.InvalidPartBasicsRecipe" xml:space="preserve"><value>パーツ基本フィーチャーのレシピが無効です。</value></data>
   <data name="IO.InvalidPathFeatureParameters" xml:space="preserve">
     <value>パス フィーチャーのパラメーターが無効です。</value>
   </data>
@@ -792,6 +794,7 @@
   <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
     <value>コピーのデータ/種類が無効です。</value>
   </data>
+  <data name="IO.InvalidRevolutionEnds" xml:space="preserve"><value>回転の終端条件が無効です。</value></data>
   <data name="IO.InvalidRevolutionOperation" xml:space="preserve">
     <value>回転の操作またはソースが無効です。</value>
   </data>
@@ -825,6 +828,7 @@
   <data name="IO.InvalidSplitFeature" xml:space="preserve">
     <value>分割フィーチャーが無効です。</value>
   </data>
+  <data name="IO.InvalidSpringProfile" xml:space="preserve"><value>ばねのプロファイルが無効です。</value></data>
   <data name="IO.InvalidV7LocalFeatureParameter" xml:space="preserve">
     <value>v7 のローカル フィーチャーのパラメーター数が無効です。</value>
   </data>
@@ -1254,6 +1258,7 @@
   <data name="IO.MissingNativeProjectionXDEContext" xml:space="preserve">
     <value>カーネル投影の XDE コンテキストが見つかりません。</value>
   </data>
+  <data name="IO.MissingPartBasicsPayload" xml:space="preserve"><value>パーツ基本フィーチャーのデータがありません。</value></data>
   <data name="IO.MissingPresentationConflictIndices" xml:space="preserve">
     <value>表示の競合インデックスが見つかりません。</value>
   </data>
@@ -1782,6 +1787,8 @@
   <data name="IO.UnexpectedMixedHoles" xml:space="preserve">
     <value>予期しない混合穴があります。</value>
   </data>
+  <data name="IO.UnexpectedPartBasicsCompanion" xml:space="preserve"><value>パーツ基本フィーチャーのレシピに予期しない付随データがあります。</value></data>
+  <data name="IO.UnexpectedPartBasicsPayload" xml:space="preserve"><value>このレシピ種別に予期しないパーツ基本フィーチャーのデータがあります。</value></data>
   <data name="IO.UnexpectedPipePayloadCompanion" xml:space="preserve">
     <value>パイプのデータまたは付随データが想定外です。</value>
   </data>

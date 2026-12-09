@@ -1023,9 +1023,14 @@
   <data name="Db.ExtrusionTargetIdentityNotCurrent" xml:space="preserve">
     <value>Extrusion target identity is not current.</value>
   </data>
+  <data name="Db.FaceBlendFaceInTwoSets" xml:space="preserve"><value>A face is in two sets of the fillet: each face goes in one set.</value></data>
+  <data name="Db.FaceBlendFacesOfSource" xml:space="preserve"><value>The faces of the fillet must be faces of its one body as it is now.</value></data>
+  <data name="Db.FaceBlendSetsNeedFaces" xml:space="preserve"><value>Each set of faces of the fillet needs at least one face.</value></data>
   <data name="Db.FaceFeatureSourceForeignStale" xml:space="preserve">
     <value>Face feature source is foreign or stale.</value>
   </data>
+  <data name="Db.FaceFilletNeedsSolid" xml:space="preserve"><value>A face fillet rounds faces of one solid.</value></data>
+  <data name="Db.FaceFilletRadiusOutOfRange" xml:space="preserve"><value>The fillet radius is out of range.</value></data>
   <data name="Db.FaceListedTwice" xml:space="preserve">
     <value>A face is listed twice.</value>
   </data>
@@ -1191,6 +1196,9 @@
   <data name="Db.HatchedDetailBelongSectionView" xml:space="preserve">
     <value>A hatched detail must belong to a section view.</value>
   </data>
+  <data name="Db.HelixOutOfRange" xml:space="preserve"><value>The helix radius, pitch or number of turns is out of range.</value></data>
+  <data name="Db.HelixTaperOutOfRange" xml:space="preserve"><value>The taper of a helix is between -80° and 80°; a flat spiral has none.</value></data>
+  <data name="Db.HelixTaperReachesAxis" xml:space="preserve"><value>The taper brings the helix onto its axis before its end: make it smaller or the helix shorter.</value></data>
   <data name="Db.HistoryAccountEverySourceArgument" xml:space="preserve">
     <value>History must account for every source argument.</value>
   </data>
@@ -1527,6 +1535,7 @@
   <data name="Db.InvalidGuidedModelingStageIdentity" xml:space="preserve">
     <value>Invalid guided modeling stage identity, hashes or copied message.</value>
   </data>
+  <data name="Db.InvalidHelix" xml:space="preserve"><value>Invalid helix definition.</value></data>
   <data name="Db.InvalidHistoryArgumentIndex" xml:space="preserve">
     <value>Invalid history argument index.</value>
   </data>
@@ -1668,6 +1677,8 @@
   <data name="Db.InvalidRevolutionAxisDirectionDatum" xml:space="preserve">
     <value>Invalid revolution axis direction or datum identity.</value>
   </data>
+  <data name="Db.InvalidRevolutionLimit" xml:space="preserve"><value>Invalid revolution limit.</value></data>
+  <data name="Db.InvalidRevolutionSide" xml:space="preserve"><value>Invalid revolution direction.</value></data>
   <data name="Db.InvalidSavedCamera" xml:space="preserve">
     <value>Invalid saved camera.</value>
   </data>
@@ -1698,6 +1709,7 @@
   <data name="Db.InvalidSplineControlCount" xml:space="preserve">
     <value>Invalid spline control count.</value>
   </data>
+  <data name="Db.InvalidSpringProfile" xml:space="preserve"><value>A spring has a wire diameter or a profile, not both.</value></data>
   <data name="Db.InvalidStaleRepetitionPresentationEvidence" xml:space="preserve">
     <value>Invalid or stale repetition presentation evidence.</value>
   </data>
@@ -2574,9 +2586,14 @@
   <data name="Db.RevolutionAxisLieProfileXZ" xml:space="preserve">
     <value>The revolution axis must lie in the profile's XZ meridian plane.</value>
   </data>
+  <data name="Db.RevolutionDirectionsExceedFullTurn" xml:space="preserve"><value>The two directions of the revolution together exceed a full turn.</value></data>
   <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
     <value>Revolution exceeds a full turn.</value>
   </data>
+  <data name="Db.RevolutionFaceMustHoldAxis" xml:space="preserve"><value>The face's plane must hold the revolution axis: only then does the revolution stop at one angle. Pick a flat face through the axis, or a vertex.</value></data>
+  <data name="Db.RevolutionLimitInProfilePlane" xml:space="preserve"><value>The point the revolution turns up to lies in the profile's own plane, where the revolution starts.</value></data>
+  <data name="Db.RevolutionLimitOnAxis" xml:space="preserve"><value>The point the revolution turns up to lies on its axis: pick one away from the axis.</value></data>
+  <data name="Db.RevolutionLimitOneDirection" xml:space="preserve"><value>A revolution up to a face or vertex turns one way only: choose that end with an angle, or reverse it.</value></data>
   <data name="Db.RevolutionOperationNeedsSource" xml:space="preserve">
     <value>A revolution is added to or cut from the result of its one input, and only then has a source.</value>
   </data>
@@ -2847,6 +2864,10 @@
   <data name="Db.SplineSegmentProfileCannotAnother" xml:space="preserve">
     <value>A spline segment profile cannot have another boundary or holes.</value>
   </data>
+  <data name="Db.SpringProfileOneLoop" xml:space="preserve"><value>A spring's profile is one closed loop without holes.</value></data>
+  <data name="Db.SpringTurnsTouch" xml:space="preserve"><value>The turns of the spring touch: make the pitch larger than the wire diameter.</value></data>
+  <data name="Db.SpringWireOutOfRange" xml:space="preserve"><value>The wire diameter of the spring is out of range.</value></data>
+  <data name="Db.SpringWireReachesAxis" xml:space="preserve"><value>The wire is as thick as the spring is wide: make it thinner or the spring wider.</value></data>
   <data name="Db.SpurGearNeeds8200" xml:space="preserve">
     <value>A spur gear needs 8 to 200 teeth and a bore well inside its root circle.</value>
   </data>

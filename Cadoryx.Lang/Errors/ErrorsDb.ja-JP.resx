@@ -1023,9 +1023,14 @@
   <data name="Db.ExtrusionTargetIdentityNotCurrent" xml:space="preserve">
     <value>押し出しのターゲット ID が最新ではありません。</value>
   </data>
+  <data name="Db.FaceBlendFaceInTwoSets" xml:space="preserve"><value>面がフィレットの二つのセットに入っています。各面は一つのセットにだけ入れてください。</value></data>
+  <data name="Db.FaceBlendFacesOfSource" xml:space="preserve"><value>フィレットの面は、対象ボディの現在の面である必要があります。</value></data>
+  <data name="Db.FaceBlendSetsNeedFaces" xml:space="preserve"><value>フィレットの各面セットには少なくとも一つの面が必要です。</value></data>
   <data name="Db.FaceFeatureSourceForeignStale" xml:space="preserve">
     <value>面フィーチャーの参照元が別のコンテキストのものか、古くなっています。</value>
   </data>
+  <data name="Db.FaceFilletNeedsSolid" xml:space="preserve"><value>面フィレットは一つのソリッドの面を丸めます。</value></data>
+  <data name="Db.FaceFilletRadiusOutOfRange" xml:space="preserve"><value>フィレット半径が範囲外です。</value></data>
   <data name="Db.FaceListedTwice" xml:space="preserve">
     <value>同じ面が 2 回指定されています。</value>
   </data>
@@ -1191,6 +1196,9 @@
   <data name="Db.HatchedDetailBelongSectionView" xml:space="preserve">
     <value>ハッチング付きの詳細ビューは、断面ビューに属している必要があります。</value>
   </data>
+  <data name="Db.HelixOutOfRange" xml:space="preserve"><value>ヘリックスの半径、ピッチ、または回転数が範囲外です。</value></data>
+  <data name="Db.HelixTaperOutOfRange" xml:space="preserve"><value>ヘリックスのテーパー角は -80° から 80° の間です。平面スパイラルにはテーパーはありません。</value></data>
+  <data name="Db.HelixTaperReachesAxis" xml:space="preserve"><value>テーパーによりヘリックスが終端より前に軸に達します。テーパーを小さくするか、ヘリックスを短くしてください。</value></data>
   <data name="Db.HistoryAccountEverySourceArgument" xml:space="preserve">
     <value>履歴はすべての参照元引数を網羅する必要があります。</value>
   </data>
@@ -1527,6 +1535,7 @@
   <data name="Db.InvalidGuidedModelingStageIdentity" xml:space="preserve">
     <value>ガイド付きモデリングのステージ ID、ハッシュ、またはコピーされたメッセージが無効です。</value>
   </data>
+  <data name="Db.InvalidHelix" xml:space="preserve"><value>ヘリックスの定義が無効です。</value></data>
   <data name="Db.InvalidHistoryArgumentIndex" xml:space="preserve">
     <value>履歴の引数インデックスが無効です。</value>
   </data>
@@ -1668,6 +1677,8 @@
   <data name="Db.InvalidRevolutionAxisDirectionDatum" xml:space="preserve">
     <value>回転軸の方向または基準の ID が無効です。</value>
   </data>
+  <data name="Db.InvalidRevolutionLimit" xml:space="preserve"><value>回転の終端条件が無効です。</value></data>
+  <data name="Db.InvalidRevolutionSide" xml:space="preserve"><value>回転方向が無効です。</value></data>
   <data name="Db.InvalidSavedCamera" xml:space="preserve">
     <value>保存されたカメラが無効です。</value>
   </data>
@@ -1698,6 +1709,7 @@
   <data name="Db.InvalidSplineControlCount" xml:space="preserve">
     <value>スプラインの制御点数が無効です。</value>
   </data>
+  <data name="Db.InvalidSpringProfile" xml:space="preserve"><value>ばねは線径かプロファイルのどちらか一方を持ちます。両方は指定できません。</value></data>
   <data name="Db.InvalidStaleRepetitionPresentationEvidence" xml:space="preserve">
     <value>繰り返し表示の根拠が無効か、古くなっています。</value>
   </data>
@@ -2574,9 +2586,14 @@
   <data name="Db.RevolutionAxisLieProfileXZ" xml:space="preserve">
     <value>回転軸はプロファイルの XZ 子午面内にある必要があります。</value>
   </data>
+  <data name="Db.RevolutionDirectionsExceedFullTurn" xml:space="preserve"><value>回転の二方向の角度の合計が一回転を超えています。</value></data>
   <data name="Db.RevolutionExceedsFullTurn" xml:space="preserve">
     <value>回転が 1 回転を超えています。</value>
   </data>
+  <data name="Db.RevolutionFaceMustHoldAxis" xml:space="preserve"><value>面の平面が回転軸を含む必要があります。そうでなければ回転は一つの角度で止まりません。軸を通る平面か頂点を選択してください。</value></data>
+  <data name="Db.RevolutionLimitInProfilePlane" xml:space="preserve"><value>回転の終端点がプロファイル自身の平面上（回転の開始位置）にあります。</value></data>
+  <data name="Db.RevolutionLimitOnAxis" xml:space="preserve"><value>回転の終端点が回転軸上にあります。軸から離れた点を選択してください。</value></data>
+  <data name="Db.RevolutionLimitOneDirection" xml:space="preserve"><value>面または頂点までの回転は一方向のみです。両方向が必要な場合は角度を使うか、反転してください。</value></data>
   <data name="Db.RevolutionOperationNeedsSource" xml:space="preserve">
     <value>回転がソースを持つのは、ただ一つの入力の結果に追加または切り取るときだけです。</value>
   </data>
@@ -2847,6 +2864,10 @@
   <data name="Db.SplineSegmentProfileCannotAnother" xml:space="preserve">
     <value>スプライン セグメントのプロファイルには、別の境界や穴を含めることはできません。</value>
   </data>
+  <data name="Db.SpringProfileOneLoop" xml:space="preserve"><value>ばねのプロファイルは穴のない一つの閉じたループです。</value></data>
+  <data name="Db.SpringTurnsTouch" xml:space="preserve"><value>ばねの巻きが接触しています。ピッチを線径より大きくしてください。</value></data>
+  <data name="Db.SpringWireOutOfRange" xml:space="preserve"><value>ばねの線径が範囲外です。</value></data>
+  <data name="Db.SpringWireReachesAxis" xml:space="preserve"><value>線径がばねの幅と同じくらいあります。線を細くするか、ばねを太くしてください。</value></data>
   <data name="Db.SpurGearNeeds8200" xml:space="preserve">
     <value>平歯車には 8～200 枚の歯と、歯底円より十分に小さい穴径が必要です。</value>
   </data>

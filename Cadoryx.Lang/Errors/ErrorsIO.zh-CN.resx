@@ -690,6 +690,7 @@
   <data name="IO.InvalidHead" xml:space="preserve">
     <value>头文件无效。</value>
   </data>
+  <data name="IO.InvalidHelix" xml:space="preserve"><value>螺旋线无效。</value></data>
   <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
     <value>历史倒角定位器无效。</value>
   </data>
@@ -756,6 +757,7 @@
   <data name="IO.InvalidParameterTargetShape" xml:space="preserve">
     <value>参数目标结构无效。</value>
   </data>
+  <data name="IO.InvalidPartBasicsRecipe" xml:space="preserve"><value>零件基础特征配方无效。</value></data>
   <data name="IO.InvalidPathFeatureParameters" xml:space="preserve">
     <value>路径特征参数无效。</value>
   </data>
@@ -792,6 +794,7 @@
   <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
     <value>镜像/阵列数据/类型无效。</value>
   </data>
+  <data name="IO.InvalidRevolutionEnds" xml:space="preserve"><value>旋转终止条件无效。</value></data>
   <data name="IO.InvalidRevolutionOperation" xml:space="preserve">
     <value>旋转的操作或源实体无效。</value>
   </data>
@@ -825,6 +828,7 @@
   <data name="IO.InvalidSplitFeature" xml:space="preserve">
     <value>分割特征无效。</value>
   </data>
+  <data name="IO.InvalidSpringProfile" xml:space="preserve"><value>弹簧轮廓无效。</value></data>
   <data name="IO.InvalidV7LocalFeatureParameter" xml:space="preserve">
     <value>v7 局部特征参数数量无效。</value>
   </data>
@@ -1254,6 +1258,7 @@
   <data name="IO.MissingNativeProjectionXDEContext" xml:space="preserve">
     <value>缺少内核投影的 XDE 上下文。</value>
   </data>
+  <data name="IO.MissingPartBasicsPayload" xml:space="preserve"><value>缺少零件基础特征数据。</value></data>
   <data name="IO.MissingPresentationConflictIndices" xml:space="preserve">
     <value>缺少显示冲突索引。</value>
   </data>
@@ -1782,6 +1787,8 @@
   <data name="IO.UnexpectedMixedHoles" xml:space="preserve">
     <value>意外的混合孔。</value>
   </data>
+  <data name="IO.UnexpectedPartBasicsCompanion" xml:space="preserve"><value>零件基础特征配方带有意外的附加数据。</value></data>
+  <data name="IO.UnexpectedPartBasicsPayload" xml:space="preserve"><value>此配方类型带有意外的零件基础特征数据。</value></data>
   <data name="IO.UnexpectedPipePayloadCompanion" xml:space="preserve">
     <value>意外的管道数据或伴随数据。</value>
   </data>

@@ -250,6 +250,10 @@
   <data name="Kernel.FaceEditRecipeExpected" xml:space="preserve"><value>Expected a face-edit recipe.</value></data>
   <data name="Kernel.FaceEditRestoreSource" xml:space="preserve"><value>Restore the source before choosing its face.</value></data>
   <data name="Kernel.FaceEditSelectPlanarFace" xml:space="preserve"><value>Select an exact planar face.</value></data>
+  <data name="Kernel.FaceFilletFailed" xml:space="preserve"><value>The faces cannot be rounded with a radius of {0:0.###} mm here: try a smaller radius.</value></data>
+  <data name="Kernel.FaceFilletNoChange" xml:space="preserve"><value>The fillet did not change the body.</value></data>
+  <data name="Kernel.FaceFilletNotOneSolid" xml:space="preserve"><value>The fillet did not leave one solid.</value></data>
+  <data name="Kernel.FaceFilletSetsApart" xml:space="preserve"><value>The two sets of faces share no edge. OCCT rounds faces exactly only where they meet; faces apart would need a blend that it can only approximate.</value></data>
   <data name="Kernel.FaceHasNoNormal" xml:space="preserve"><value>The face has no normal.</value></data>
   <data name="Kernel.FaceHasNoSurface" xml:space="preserve"><value>The face has no surface.</value></data>
   <data name="Kernel.FaceIsTrimmed" xml:space="preserve"><value>The face is trimmed, so its edges would move with its control points.</value></data>
@@ -298,6 +302,12 @@
   <data name="Kernel.FromUntilProfileNotPlanar" xml:space="preserve"><value>The complete FromUntil profile must lie in its exact planar support.</value></data>
   <data name="Kernel.FromUntilProofRejectedLimits" xml:space="preserve"><value>Finite FromUntil material proof rejected the selected limits: {0}</value></data>
   <data name="Kernel.FromUntilStartOmitsHole" xml:space="preserve"><value>FromUntil starting material omits an authored hole or island.</value></data>
+  <data name="Kernel.FullRoundCentreNotBetween" xml:space="preserve"><value>The centre face must meet both side faces along its edges.</value></data>
+  <data name="Kernel.FullRoundCentreNotRectangle" xml:space="preserve"><value>The centre face must be a flat rectangle square to the sides, so the round runs straight along it.</value></data>
+  <data name="Kernel.FullRoundNeedsFlatFaces" xml:space="preserve"><value>A full round is made here only between two parallel flat side faces across a flat rectangular centre face; other shapes have no exact full round.</value></data>
+  <data name="Kernel.FullRoundOneFaceEach" xml:space="preserve"><value>A full round is made here from one side face, one centre face and one other side face.</value></data>
+  <data name="Kernel.FullRoundSidesNotParallel" xml:space="preserve"><value>The side faces must be flat, parallel and face away from each other, with the centre face square to them between them.</value></data>
+  <data name="Kernel.FullRoundVolumeDiffers" xml:space="preserve"><value>The full round removed {0:0.######} mm³ where the rib's width and length give {1:0.######} mm³: the side faces do not reach down by the radius along the whole rib.</value></data>
   <data name="Kernel.GeneralSurfaceInjectivityUnproved" xml:space="preserve"><value>General surface directional injectivity is unproved: {0} {1} {2}</value></data>
   <data name="Kernel.GeneralSurfaceTrimBoundaries" xml:space="preserve"><value>General surface needs every exact finite trim boundary without ambiguous area, seams or degeneracy.</value></data>
   <data name="Kernel.GuidedAuthoringInvalidBRep" xml:space="preserve"><value>Guided authoring produced an invalid BRep.</value></data>
@@ -314,6 +324,8 @@
   <data name="Kernel.GuidedOutputKindMismatch" xml:space="preserve"><value>Guided authoring output differs from the explicitly requested solid or sheet.</value></data>
   <data name="Kernel.GuidedReportNeedsEvaluation" xml:space="preserve"><value>A guided modeling report requires an actual sweep or loft evaluation.</value></data>
   <data name="Kernel.GuidedSweepApproximationExceeded" xml:space="preserve"><value>Guided sweep exceeded its native surface approximation bound (estimated {0:G3} mm, allowed 1e-7 mm).</value></data>
+  <data name="Kernel.HelixDiffersFromDefinition" xml:space="preserve"><value>The helix built by the kernel differs from its definition.</value></data>
+  <data name="Kernel.HelixNotBuilt" xml:space="preserve"><value>The helix could not be built on its exact surface.</value></data>
   <data name="Kernel.HistoryEntryBudgetExceeded" xml:space="preserve"><value>Composed native history exceeds its entry budget.</value></data>
   <data name="Kernel.HistoryStageBudgetExceeded" xml:space="preserve"><value>Composed native history exceeds its stage budget.</value></data>
   <data name="Kernel.HistoryStageMissing" xml:space="preserve"><value>A native history stage is missing.</value></data>
@@ -661,6 +673,12 @@
   <data name="Kernel.SpanSurfaceUndercoversProfile" xml:space="preserve"><value>The {0} surface does not cover the whole material profile on this branch ({1:R} of {2:R} mm²).</value></data>
   <data name="Kernel.SplineKnotsNeedControls" xml:space="preserve"><value>Spline knots require controls.</value></data>
   <data name="Kernel.SplineNotFollowingEndTangent" xml:space="preserve"><value>The spline does not follow its end tangent.</value></data>
+  <data name="Kernel.SpringInvalidGeometry" xml:space="preserve"><value>The spring's turns run into each other or its solid is not valid: make the pitch larger or the profile smaller.</value></data>
+  <data name="Kernel.SpringProfileAlongHelix" xml:space="preserve"><value>The profile's sketch plane lies along the helix: draw the profile across it.</value></data>
+  <data name="Kernel.SpringProfileNeedsCylinder" xml:space="preserve"><value>A sketch profile follows a helix without a taper only; a tapered helix or a spiral takes a round wire.</value></data>
+  <data name="Kernel.SpringProfileOffHelixStart" xml:space="preserve"><value>The helix must start in the plane of the profile's sketch: place the helix or the sketch so they meet.</value></data>
+  <data name="Kernel.SpringSweepFailed" xml:space="preserve"><value>The profile cannot be swept along the helix here: {0}</value></data>
+  <data name="Kernel.SpringVolumeDiffers" xml:space="preserve"><value>The swept spring holds {0:0.######} mm³ where its profile and helix give {1:0.######} mm³: the profile overlaps itself along the helix.</value></data>
   <data name="Kernel.StagedRegionDistanceInvalid" xml:space="preserve"><value>A staged region distance needs its current unfrozen group and a finite nonzero value.</value></data>
   <data name="Kernel.StartFacesMissPrism" xml:space="preserve"><value>Starting material faces do not account for the complete exact unit prism, including every hole and island: area={0:R}, volume={1:R}, starts={2}.</value></data>
   <data name="Kernel.StartProfileMustPrecedeEntry" xml:space="preserve"><value>The complete starting profile must precede the analytic surface entry; crossing and inside starts need a separate branch contract.</value></data>

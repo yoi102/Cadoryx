@@ -116,6 +116,8 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
                 recipe=draft with{Source=result,Programs=[..draft.Programs.Select((p,i)=>p with{Face=drafted[i]})]};break;
             case DefeatureRecipe defeature:recipe=defeature with{Source=result,Faces=await FollowAll(defeature.Faces).ConfigureAwait(false)};break;
             case FaceOffsetRecipe offset:recipe=offset with{Source=result,Faces=await FollowAll(offset.Faces).ConfigureAwait(false)};break;
+            case FaceFilletRecipe faceFillet:recipe=faceFillet with{Source=result,FirstFaces=await FollowAll(faceFillet.FirstFaces).ConfigureAwait(false),SecondFaces=await FollowAll(faceFillet.SecondFaces).ConfigureAwait(false)};break;
+            case FullRoundFilletRecipe round:recipe=round with{Source=result,FirstSide=await FollowAll(round.FirstSide).ConfigureAwait(false),Centre=await FollowAll(round.Centre).ConfigureAwait(false),SecondSide=await FollowAll(round.SecondSide).ConfigureAwait(false)};break;
             case PlanarPushPullRecipe push:recipe=push with{Source=result,Face=await Follow(push.Face).ConfigureAwait(false)};break;
             case HistoryFilletRecipe or HistoryChamferRecipe when binding is not null:
                 if(binding.ExactEdge is {} edge)

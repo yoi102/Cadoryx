@@ -257,6 +257,7 @@ internal static partial class MessagePackSections
         Sketch3DRecipe sketch3D=>new("sketch3d",[(int)sketch3D.Curve,sketch3D.BendRadius,sketch3D.Closed?1:0,sketch3D.Points.Length,..sketch3D.Points.SelectMany(p=>new[]{p.X,p.Y,p.Z}),
             ..(sketch3D.Constraints.IsDefaultOrEmpty?Array.Empty<double>():[sketch3D.Constraints.Length,..sketch3D.Constraints.SelectMany(c=>new double[]{(int)c.Kind,c.A,c.B,c.Value})])],null,[],[],0),
         PipeRecipe pipe=>new("pipe",[pipe.OuterDiameter,pipe.Wall],null,[G(pipe.Path)],[],0),
+        HelixRecipe or SpringRecipe or FaceFilletRecipe or FullRoundFilletRecipe=>PackPartBasicsRecipe(r),
         ContourLocalRecipe contour=>PackContourRecipe(contour),
         PlanarPushPullRecipe pushPull=>PackFaceEditRecipe(pushPull),DefeatureRecipe defeature=>PackFaceEditRecipe(defeature),FaceOffsetRecipe faceOffset=>PackFaceEditRecipe(faceOffset),
         ExtrudeRecipe {Options:not null} extrusion=>PackAdvancedExtrusion(extrusion),
@@ -299,6 +300,8 @@ internal static partial class MessagePackSections
     };
     private static GeometryRecipe R(PackRecipe r)
     {
+        if(r.PartBasics is not null&&!PartBasicsFits(r))throw new CadMessage("IO.UnexpectedPartBasicsPayload","Unexpected part basics payload on this recipe kind.").Corrupt();
+        if(IsPartBasicsKind(r.Kind))return ReadPartBasics(r);
         if((r.Kind is "planar-push-pull" or "defeature" or "face-offset")!=(r.FaceEdit is not null))throw new CadMessage("IO.InvalidFaceEditPayloadKind","Invalid face-edit payload/kind.").Corrupt();
         if(r.FaceEdit is not null)return ReadFaceEditRecipe(r);
         if((r.Kind=="contour-local")!=(r.ContourLocal is not null))throw new CadMessage("IO.InvalidContourPayloadKind","Invalid contour payload/kind.").Corrupt();
@@ -336,7 +339,7 @@ internal static partial class MessagePackSections
                 new(axis.Direction[0],axis.Direction[1],axis.Direction[2]),axis.Datum,axis.DatumRevision);
             reference.Validate();
             // A custom-axis profile may cross the legacy Z axis. Decode its analytical shape as an extrusion first.
-            var profile=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],RevolveAxis=null,Operation=0,Sources=[]});
+            var profile=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],RevolveAxis=null,Operation=0,Sources=[],PartBasics=null});
             var revolution=Joined(r,new RevolveRecipe(profile.Profile,profile.Distance,profile.Placement){Axis=reference});
             revolution.Validate();return revolution;
         }
@@ -349,7 +352,7 @@ internal static partial class MessagePackSections
         if((r.Kind=="hole")!=(r.Hole is not null))throw new CadMessage("IO.InvalidHolePayloadKind","Invalid hole payload/kind.").Corrupt();
         if(r.Kind is "revolve" or "revolve-circle" or "revolve-arc" or "revolve-mixed" or "revolve-bezier" or "revolve-spline")
         {
-            var extrusion=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],Operation=0,Sources=[]});
+            var extrusion=(ExtrudeRecipe)R(r with{Kind=r.Kind=="revolve"?"extrude":"extrude-"+r.Kind[8..],Operation=0,Sources=[],PartBasics=null});
             var revolution=Joined(r,new RevolveRecipe(extrusion.Profile,extrusion.Distance,extrusion.Placement));
             revolution.Validate();return revolution;
         }
@@ -430,12 +433,13 @@ internal static partial class MessagePackSections
         recipe.Validate();
         var packed=R(new ExtrudeRecipe(recipe.Profile,recipe.AngleRadians,recipe.Placement));
         return packed with{Kind=packed.Kind=="extrude"?"revolve":"revolve-"+packed.Kind[8..],RevolveAxis=PackAxis(recipe.Axis),
-            Operation=(int)recipe.Operation,Sources=recipe.Source is {} source?[G(source)]:[]};
+            Operation=(int)recipe.Operation,Sources=recipe.Source is {} source?[G(source)]:[],PartBasics=PackRevolveEnds(recipe)};
     }
     // P11 (2026-12-09): a revolution added to or cut from the result of its input carries the operation and that result; the profile is
     // read as before. A file of an earlier version has neither.
     private static RevolveRecipe Joined(PackRecipe r,RevolveRecipe revolution)
     {
+        revolution=WithRevolveEnds(r,revolution);
         if(r.Operation==0&&r.Sources.Length==0)return revolution;
         if(r.Operation is not (1 or 2)||r.Sources.Length!=1)throw new CadMessage("IO.InvalidRevolutionOperation","Invalid revolution operation or source.").Corrupt();
         return revolution with{Operation=(ExtrusionOperation)r.Operation,Source=G(r.Sources[0])};

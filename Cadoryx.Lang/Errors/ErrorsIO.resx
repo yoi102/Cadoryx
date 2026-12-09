@@ -690,6 +690,7 @@
   <data name="IO.InvalidHead" xml:space="preserve">
     <value>Invalid head.</value>
   </data>
+  <data name="IO.InvalidHelix" xml:space="preserve"><value>Invalid helix.</value></data>
   <data name="IO.InvalidHistoryChamferLocator" xml:space="preserve">
     <value>Invalid history chamfer locator.</value>
   </data>
@@ -756,6 +757,7 @@
   <data name="IO.InvalidParameterTargetShape" xml:space="preserve">
     <value>Invalid parameter target shape.</value>
   </data>
+  <data name="IO.InvalidPartBasicsRecipe" xml:space="preserve"><value>Invalid part basics recipe.</value></data>
   <data name="IO.InvalidPathFeatureParameters" xml:space="preserve">
     <value>Invalid path feature parameters.</value>
   </data>
@@ -792,6 +794,7 @@
   <data name="IO.InvalidRepetitionPayloadKind" xml:space="preserve">
     <value>Invalid repetition payload/kind.</value>
   </data>
+  <data name="IO.InvalidRevolutionEnds" xml:space="preserve"><value>Invalid revolution ends.</value></data>
   <data name="IO.InvalidRevolutionOperation" xml:space="preserve">
     <value>Invalid revolution operation or source.</value>
   </data>
@@ -825,6 +828,7 @@
   <data name="IO.InvalidSplitFeature" xml:space="preserve">
     <value>Invalid split feature.</value>
   </data>
+  <data name="IO.InvalidSpringProfile" xml:space="preserve"><value>Invalid spring profile.</value></data>
   <data name="IO.InvalidV7LocalFeatureParameter" xml:space="preserve">
     <value>Invalid v7 local feature parameter count.</value>
   </data>
@@ -1254,6 +1258,7 @@
   <data name="IO.MissingNativeProjectionXDEContext" xml:space="preserve">
     <value>Missing native projection XDE context.</value>
   </data>
+  <data name="IO.MissingPartBasicsPayload" xml:space="preserve"><value>Missing part basics payload.</value></data>
   <data name="IO.MissingPresentationConflictIndices" xml:space="preserve">
     <value>Missing presentation conflict indices.</value>
   </data>
@@ -1782,6 +1787,8 @@
   <data name="IO.UnexpectedMixedHoles" xml:space="preserve">
     <value>Unexpected mixed holes.</value>
   </data>
+  <data name="IO.UnexpectedPartBasicsCompanion" xml:space="preserve"><value>Unexpected companion data on a part basics recipe.</value></data>
+  <data name="IO.UnexpectedPartBasicsPayload" xml:space="preserve"><value>Unexpected part basics payload on this recipe kind.</value></data>
   <data name="IO.UnexpectedPipePayloadCompanion" xml:space="preserve">
     <value>Unexpected pipe payload or companion.</value>
   </data>

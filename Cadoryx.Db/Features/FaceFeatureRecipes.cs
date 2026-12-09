@@ -56,9 +56,9 @@ public sealed record DraftRecipe(GeometryAssetRef Source,ImmutableArray<DraftFac
 public static class FaceFeatureRecipes
 {
     public static IEnumerable<ExactTopologySelection> Faces(GeometryRecipe recipe)=>recipe switch
-    {ShellRecipe r=>r.ClosingFaces.Concat(r.FaceThicknesses.Select(t=>t.Face)),DraftRecipe r=>r.Programs.Select(p=>p.Face),PlanarPushPullRecipe r=>[r.Face],DefeatureRecipe r=>r.Faces,FaceOffsetRecipe r=>r.Faces,_=>[]};
+    {ShellRecipe r=>r.ClosingFaces.Concat(r.FaceThicknesses.Select(t=>t.Face)),DraftRecipe r=>r.Programs.Select(p=>p.Face),PlanarPushPullRecipe r=>[r.Face],DefeatureRecipe r=>r.Faces,FaceOffsetRecipe r=>r.Faces,FaceFilletRecipe or FullRoundFilletRecipe=>FaceBlendSelections.Faces(recipe),_=>[]};
     public static GeometryAssetRef Source(GeometryRecipe recipe)=>recipe switch
-    {ShellRecipe r=>r.Source,DraftRecipe r=>r.Source,PlanarPushPullRecipe r=>r.Source,DefeatureRecipe r=>r.Source,FaceOffsetRecipe r=>r.Source,_=>throw CadMessage.Failure("Db.NotFaceFeature","Not a face feature.")};
+    {ShellRecipe r=>r.Source,DraftRecipe r=>r.Source,PlanarPushPullRecipe r=>r.Source,DefeatureRecipe r=>r.Source,FaceOffsetRecipe r=>r.Source,FaceFilletRecipe r=>r.Source,FullRoundFilletRecipe r=>r.Source,_=>throw CadMessage.Failure("Db.NotFaceFeature","Not a face feature.")};
     internal static void ValidateSelections(GeometryAssetRef source,IEnumerable<ExactTopologySelection> selections)
     {
         source.Validate();var faces=selections.ToArray();
@@ -79,7 +79,7 @@ public static class FaceFeatureRecipes
     }
     public static void ValidateApplied(DocumentSnapshot doc,FeatureDefinition feature)
     {
-        if(feature.Recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe))return;var faces=Faces(feature.Recipe).ToArray();var first=faces[0];
+        if(feature.Recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe))return;var faces=Faces(feature.Recipe).ToArray();var first=faces[0];
         if(first.DocumentId!=doc.Id||feature.Inputs.Length!=1||feature.Inputs[0]!=first.FeatureId||
             !doc.Features.TryGetValue(first.FeatureId,out var target)||target.PartId!=feature.PartId||feature.SketchSource is not null||
             !feature.IsStale&&!HasCurrentSource(doc,feature.Recipe))throw CadMessage.Failure("Db.FaceFeatureSourceForeignStale","Face feature source is foreign or stale.");
