@@ -188,6 +188,24 @@
   <data name="Kernel.DrawingWorkerInstanceCount" xml:space="preserve"><value>図面ワーカーには 1 ～ 256 個のソースインスタンスが必要です。</value></data>
   <data name="Kernel.DrawingWorkTimedOut" xml:space="preserve"><value>ネイティブ図面の処理が {0:0} 秒を超えました。ソースの範囲を小さくしてください。図面の変更は確定されていません。</value></data>
   <data name="Kernel.DuplicateReviewInstance" xml:space="preserve"><value>レビューのインスタンスが重複しています。</value></data>
+  <data name="Kernel.EdgeFlangeCollides" xml:space="preserve"><value>フランジが隣のボディに当たります（{0} mm³）。オフセットか逃げを追加するか、フランジを短くしてください。</value></data>
+  <data name="Kernel.EdgeFlangeCornerAmbiguous" xml:space="preserve"><value>このフィーチャーの 3 つ以上のフランジが 1 つのコーナーで交わっています。</value></data>
+  <data name="Kernel.EdgeFlangeCornerTooSharp" xml:space="preserve"><value>2 つのフランジが 1° 未満の角で交わっているため、留め継ぎできません。</value></data>
+  <data name="Kernel.EdgeFlangeMitreFails" xml:space="preserve"><value>コーナーで交わるフランジを留め継ぎできませんでした。角度、長さ、またはギャップを変更してください。</value></data>
+  <data name="Kernel.EdgeFlangeNeedsOneSolid" xml:space="preserve"><value>エッジフランジは 1 つのソリッドの板金ボディに付けます。</value></data>
+  <data name="Kernel.EdgeFlangeNoRoomForBend" xml:space="preserve"><value>曲げには各エッジの奥に {0} mm の平らな板が必要です。曲げを外側に置くか、別のエッジを選んでください。</value></data>
+  <data name="Kernel.EdgeFlangeNotOneSolid" xml:space="preserve"><value>エッジフランジから有効なソリッドが 1 つできませんでした。</value></data>
+  <data name="Kernel.EdgeFlangeNotSheetEdge" xml:space="preserve"><value>板の面と板厚の側面が交わる直線エッジを選んでください。</value></data>
+  <data name="Kernel.EdgeFlangeNotSheetMetal" xml:space="preserve"><value>このボディは板厚が一様な板ではありません。最大の面に向かい合う面がありません。</value></data>
+  <data name="Kernel.EdgeFlangeNotUniformSheet" xml:space="preserve"><value>板はこのエッジで {0} mm、ほかの場所で {1} mm の厚さです。エッジフランジには板厚が一様な板が必要です。</value></data>
+  <data name="Kernel.EdgeFlangeObroundReliefTooShort" xml:space="preserve"><value>ここでは幅 {0} mm の長円の逃げに少なくとも {1} mm の深さが必要です。</value></data>
+  <data name="Kernel.EdgeFlangeOverlaps" xml:space="preserve"><value>フランジどうし、またはフランジとボディが重なっています（体積 {0} 対 {1} mm³）。オフセットか逃げを追加するか、フランジを短くしてください。</value></data>
+  <data name="Kernel.EdgeFlangePickedEdgeChanged" xml:space="preserve"><value>選んだエッジが変わりました。選び直してください。</value></data>
+  <data name="Kernel.EdgeFlangeReliefSplitsBody" xml:space="preserve"><value>逃げがボディを切り離してしまいます。逃げを小さくするか、フランジを移動してください。</value></data>
+  <data name="Kernel.EdgeFlangeShorterThanBend" xml:space="preserve"><value>曲げを越えるには、フランジを {0} mm より長くする必要があります。</value></data>
+  <data name="Kernel.EdgeFlangeTooManyFaces" xml:space="preserve"><value>エッジフランジを付けられるのは面が 4096 個以下のボディだけです。</value></data>
+  <data name="Kernel.EdgeFlangeTooShortForCorner" xml:space="preserve"><value>コーナーを留め継ぎすると、エッジ {0} はフランジを付けるには短すぎます。</value></data>
+  <data name="Kernel.EdgeFlangeTopologyUnreadable" xml:space="preserve"><value>ボディのトポロジーを一貫して読み取れませんでした。</value></data>
   <data name="Kernel.EdgeProjectionAdapterUnsupported" xml:space="preserve"><value>サポートされていないエッジ投影アダプターです。</value></data>
   <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>エッジ投影の識別子が正確なアセットと一致しません。</value></data>
   <data name="Kernel.EdgeSelectionNoLongerMatchesBRep" xml:space="preserve"><value>正確なエッジ選択が BRep と一致しなくなりました。</value></data>

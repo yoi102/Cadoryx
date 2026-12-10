@@ -153,6 +153,8 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
                 CurvePatternRecipe or RibRecipe or RepetitionRecipe or HoleRecipe:break;
             // 2026-12-09: a thread finds its face again on its new source when it is recomputed.
             case ThreadFeatureRecipe:break;
+            // 2026-12-10: an edge flange finds its edges again on its new source when it is recomputed, or goes stale.
+            case SheetMetalEdgeFlangeRecipe:break;
             case LocalFeatureRecipe:throw CadMessage.Failure("Commands.PicksEdgesBoxName","it picks edges of a box by name, so it can only follow a box.");
             case ContourLocalRecipe:throw CadMessage.Failure("Commands.EdgeChainsPicked","its edge chains must be picked again.");
             case HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe:throw CadMessage.Failure("Commands.RepeatsSeedFeature","it repeats its own seed feature.");

@@ -178,7 +178,9 @@ public sealed record PackRecipe(
     [property:Key(26)] PackFeaturePattern? FeaturePattern=null,
     // 2026-12-09: a thread feature (kind "thread", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).
     [property:Key(27)] PackMetricThread? ThreadFeature=null,
-    [property:Key(30)] PackPartBasics? PartBasics=null);
+    [property:Key(30)] PackPartBasics? PartBasics=null,
+    // 2026-12-10: an edge flange (kind "sheet-metal-edge-flange", step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5); key 31 stays free, 33 to 35 are for the other step 4 features.
+    [property:Key(32)] PackSheetMetalEdgeFlange? EdgeFlange=null);
 
 [MessagePackObject]
 public sealed record PackExtrusionPattern([property:Key(0)] Guid Seed,[property:Key(1)] PackRepetition Layout,

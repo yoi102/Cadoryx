@@ -486,6 +486,7 @@
   <data name="Commands.EdgeChainsPicked" xml:space="preserve">
     <value>エッジ チェーンを選択し直す必要があります。</value>
   </data>
+  <data name="Commands.EdgeFlangeNeedsSheetMetal" xml:space="preserve"><value>エッジフランジは板金ボディに付けます。</value></data>
   <data name="Commands.EdgeFollowed" xml:space="preserve">
     <value>エッジを追跡できません（{0}）。</value>
   </data>

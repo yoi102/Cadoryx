@@ -807,6 +807,7 @@
   <data name="IO.InvalidSemanticEdgeBoundaries" xml:space="preserve">
     <value>Invalid semantic edge boundaries.</value>
   </data>
+  <data name="IO.InvalidSheetMetalEdgeFlange" xml:space="preserve"><value>Invalid sheet-metal edge flange.</value></data>
   <data name="IO.InvalidSheetMetalFlangeIdentity" xml:space="preserve">
     <value>Invalid sheet metal flange identity.</value>
   </data>

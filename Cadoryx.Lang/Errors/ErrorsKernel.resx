@@ -188,6 +188,24 @@
   <data name="Kernel.DrawingWorkerInstanceCount" xml:space="preserve"><value>Drawing worker requires one to 256 source instances.</value></data>
   <data name="Kernel.DrawingWorkTimedOut" xml:space="preserve"><value>Native drawing work exceeded {0:0} seconds. Reduce its source scope; no drawing change was committed.</value></data>
   <data name="Kernel.DuplicateReviewInstance" xml:space="preserve"><value>Duplicate review instance.</value></data>
+  <data name="Kernel.EdgeFlangeCollides" xml:space="preserve"><value>A flange runs into the body beside it ({0} mm³); add offsets or reliefs, or shorten it.</value></data>
+  <data name="Kernel.EdgeFlangeCornerAmbiguous" xml:space="preserve"><value>More than two flanges of the feature meet at one corner.</value></data>
+  <data name="Kernel.EdgeFlangeCornerTooSharp" xml:space="preserve"><value>Two flanges meet at a corner sharper than 1°; they cannot be mitred.</value></data>
+  <data name="Kernel.EdgeFlangeMitreFails" xml:space="preserve"><value>The flanges meeting at a corner could not be mitred; change the angle, length or gap.</value></data>
+  <data name="Kernel.EdgeFlangeNeedsOneSolid" xml:space="preserve"><value>An edge flange is put on one solid sheet-metal body.</value></data>
+  <data name="Kernel.EdgeFlangeNoRoomForBend" xml:space="preserve"><value>The bend needs {0} mm of flat sheet behind each edge; put the bend outside or pick other edges.</value></data>
+  <data name="Kernel.EdgeFlangeNotOneSolid" xml:space="preserve"><value>The edge flange did not give one valid solid.</value></data>
+  <data name="Kernel.EdgeFlangeNotSheetEdge" xml:space="preserve"><value>Pick a straight edge where a face of the sheet meets a side face of its thickness.</value></data>
+  <data name="Kernel.EdgeFlangeNotSheetMetal" xml:space="preserve"><value>The body is not a sheet of one thickness: no face lies opposite its largest face.</value></data>
+  <data name="Kernel.EdgeFlangeNotUniformSheet" xml:space="preserve"><value>The sheet is {0} mm thick at this edge and {1} mm elsewhere; an edge flange needs a sheet of one thickness.</value></data>
+  <data name="Kernel.EdgeFlangeObroundReliefTooShort" xml:space="preserve"><value>An obround relief {0} mm wide needs a depth of at least {1} mm here.</value></data>
+  <data name="Kernel.EdgeFlangeOverlaps" xml:space="preserve"><value>The flanges overlap each other or the body (volume {0} vs {1} mm³); add offsets or reliefs, or shorten them.</value></data>
+  <data name="Kernel.EdgeFlangePickedEdgeChanged" xml:space="preserve"><value>The picked edge changed; pick it again.</value></data>
+  <data name="Kernel.EdgeFlangeReliefSplitsBody" xml:space="preserve"><value>A relief would cut the body apart; make the reliefs smaller or move the flange.</value></data>
+  <data name="Kernel.EdgeFlangeShorterThanBend" xml:space="preserve"><value>The flange must be longer than {0} mm to reach past its bend.</value></data>
+  <data name="Kernel.EdgeFlangeTooManyFaces" xml:space="preserve"><value>Edge flanges are put on bodies of at most 4096 faces.</value></data>
+  <data name="Kernel.EdgeFlangeTooShortForCorner" xml:space="preserve"><value>Edge {0} is too short for its flange once the corners are mitred.</value></data>
+  <data name="Kernel.EdgeFlangeTopologyUnreadable" xml:space="preserve"><value>The body's topology could not be read consistently.</value></data>
   <data name="Kernel.EdgeProjectionAdapterUnsupported" xml:space="preserve"><value>Unsupported edge projection adapter.</value></data>
   <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>Edge projection identity differs from its exact asset.</value></data>
   <data name="Kernel.EdgeSelectionNoLongerMatchesBRep" xml:space="preserve"><value>Exact edge selection no longer matches its BRep.</value></data>

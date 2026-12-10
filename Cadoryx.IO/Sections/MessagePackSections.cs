@@ -288,6 +288,7 @@ internal static partial class MessagePackSections
                 h.Standard?.NominalMm,h.Standard is {} spec?(int)spec.Fit:null,h.Standard is null?null:h.Standard.Catalog??MetricClearanceHoles.Catalog,h.Datum,h.DatumRevision,Thread(h.Thread),
                 h.Standard?.Size,HoleSeat(h.Seat),h.SlotLength,h.SlotAngle)),
         ThreadFeatureRecipe t=>PackThreadFeature(t),
+        SheetMetalEdgeFlangeRecipe edgeFlange=>PackSheetMetalEdgeFlange(edgeFlange),
         BooleanRecipe b=>new("boolean",[],null,b.Inputs.Select(G).ToArray(),[],(int)b.Operation),
         ExtrudeRecipe e when e.Profile.Circle is {} c=>new("extrude-circle",[e.Distance,c.Center.X,c.Center.Y,c.Radius],T(e.Placement),[],[],0,H(e.Profile),P(e.Profile),null,MixedHoles(e.Profile),I(e.Profile),SplineHoles:SplineHoles(e.Profile)),
         ExtrudeRecipe e when e.Profile.Arc is {} a=>new("extrude-arc",[e.Distance,a.Start.X,a.Start.Y,a.Middle.X,a.Middle.Y,a.End.X,a.End.Y],T(e.Placement),[],[],0),
@@ -305,6 +306,8 @@ internal static partial class MessagePackSections
     {
         if((r.Kind=="feature-pattern")!=(r.FeaturePattern is not null))throw new CadMessage("IO.InvalidFeaturePatternPayloadKind","Invalid feature pattern payload/kind.").Corrupt();
         if(r.FeaturePattern is not null)return ReadFeaturePatternRecipe(r);
+        if((r.Kind==EdgeFlangeKind)!=(r.EdgeFlange is not null))throw InvalidEdgeFlange();
+        if(r.EdgeFlange is not null)return ReadSheetMetalEdgeFlange(r);
         if(r.PartBasics is not null&&!PartBasicsFits(r))throw new CadMessage("IO.UnexpectedPartBasicsPayload","Unexpected part basics payload on this recipe kind.").Corrupt();
         if(IsPartBasicsKind(r.Kind))return ReadPartBasics(r);
         if((r.Kind is "planar-push-pull" or "defeature" or "face-offset")!=(r.FaceEdit is not null))throw new CadMessage("IO.InvalidFaceEditPayloadKind","Invalid face-edit payload/kind.").Corrupt();
