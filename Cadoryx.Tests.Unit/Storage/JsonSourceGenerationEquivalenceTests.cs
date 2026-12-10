@@ -186,6 +186,9 @@ public sealed class JsonSourceGenerationEquivalenceTests(Xunit.Abstractions.ITes
                 [Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()],FullCircle:true)),
             new SheetMetalRecipe([new(0,0),new(20,0),new(20,10),new(0,10)],1,1.5,.4,[new(0,5),new(2,4,-45,SheetMetalBendDirection.Down)],pose)
                 {Bulges=[0,.2,0,0],RoundCutouts=[new(new(5,5),1)],CloseCorners=true},
+            // 2026-12-10: a sketched bend (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5), with its bend lines.
+            new SheetMetalSketchedBendRecipe(geometry,SketchId.New(),pose,[new(Cadoryx.Db.Sketches.SketchEntityId.New(),new(0,0),new(0,10)),new(Cadoryx.Db.Sketches.SketchEntityId.New(),new(5,0),new(5,10))],
+                new(-3,4),72.5,SheetMetalBendDirection.Down,SheetMetalBendPosition.MaterialOutside,1.25,.38),
         ];
         Assert.True(recipes.Select(r=>r.GetType()).Distinct().Count()>=19);
         foreach(var recipe in recipes)

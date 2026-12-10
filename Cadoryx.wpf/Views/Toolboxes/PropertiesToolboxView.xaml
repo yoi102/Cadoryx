@@ -36,6 +36,8 @@
    <views:DatumToolView x:Name="DatumTool" DataContext="{Binding DatumTool}"/>
    <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the fixed face and values of Convert to Sheet Metal, while the tool runs. -->
    <views:SheetMetalConversionToolView x:Name="SheetMetalConversionTool" DataContext="{Binding SheetMetalConversionTool}"/>
+   <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the sketch, the side that stays and the values of Sketched bend, while the tool runs. -->
+   <views:SketchedBendToolView x:Name="SketchedBendTool" DataContext="{Binding SketchedBend}"/>
    <StackPanel x:Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties"
                Visibility="{Binding ShowsSelection,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
    <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>

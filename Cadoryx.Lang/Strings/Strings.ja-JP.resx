@@ -6561,4 +6561,36 @@
   <data name="ExportFlatPatternDxf" xml:space="preserve"><value>展開図 DXF を書き出し…</value></data>
   <data name="FlatPatternDxfFilter" xml:space="preserve"><value>展開図 DXF (*.dxf)|*.dxf</value></data>
   <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>展開図を {0} に書き出しました。</value></data>
+  <data name="SketchedBend" xml:space="preserve"><value>スケッチ曲げ</value></data>
+  <data name="SketchedBendTip" xml:space="preserve"><value>スケッチ曲げ：板金ボディの面上にあるスケッチの直線に沿って曲げます</value></data>
+  <data name="SketchedBendEditTitle" xml:space="preserve"><value>スケッチ曲げの編集</value></data>
+  <data name="SketchedBendSketch" xml:space="preserve"><value>曲げ線</value></data>
+  <data name="SketchedBendNoSketch" xml:space="preserve"><value>未選択：モデルツリーでスケッチを選ぶか、スケッチを描いた面をクリックしてください</value></data>
+  <data name="SketchedBendSketchFormat" xml:space="preserve"><value>{0} · {1} 本の線</value></data>
+  <data name="SketchedBendBody" xml:space="preserve"><value>ボディ</value></data>
+  <data name="SketchedBendFixedSide" xml:space="preserve"><value>固定側</value></data>
+  <data name="SketchedBendFixedPicked" xml:space="preserve"><value>選択済み：クリックした側の壁が動きません</value></data>
+  <data name="SketchedBendFixedNotPicked" xml:space="preserve"><value>動かない側の壁をクリックしてください</value></data>
+  <data name="SketchedBendAngle" xml:space="preserve"><value>曲げ角度 (°)</value></data>
+  <data name="SketchedBendFlip" xml:space="preserve"><value>曲げ方向を反転</value></data>
+  <data name="SketchedBendPosition" xml:space="preserve"><value>曲げ位置</value></data>
+  <data name="SketchedBendPositionCenterline" xml:space="preserve"><value>曲げ中心線</value></data>
+  <data name="SketchedBendPositionMaterialInside" xml:space="preserve"><value>材料内側</value></data>
+  <data name="SketchedBendPositionMaterialOutside" xml:space="preserve"><value>材料外側</value></data>
+  <data name="SketchedBendPositionBendOutside" xml:space="preserve"><value>曲げ外側</value></data>
+  <data name="SketchedBendRadius" xml:space="preserve"><value>曲げ半径 (mm)</value></data>
+  <data name="SketchedBendKFactor" xml:space="preserve"><value>K 係数</value></data>
+  <data name="SketchedBendName" xml:space="preserve"><value>名前</value></data>
+  <data name="SketchedBendPick" xml:space="preserve"><value>曲げ線を描いた面の、動かない側をクリックしてください（先にモデルツリーでスケッチを選ぶこともできます）。Enter で曲げ、Esc で終了します。</value></data>
+  <data name="SketchedBendNameFormat" xml:space="preserve"><value>スケッチ曲げ {0}</value></data>
+  <data name="SketchedBendMadeFormat" xml:space="preserve"><value>{0} を作成しました。</value></data>
+  <data name="SketchedBendChangedFormat" xml:space="preserve"><value>{0} を変更しました。</value></data>
+  <data name="SketchedBendNeedsSketch" xml:space="preserve"><value>先に曲げ線を選んでください：モデルツリーでスケッチを選ぶか、曲げ線を描いた面をクリックしてください。</value></data>
+  <data name="SketchedBendNeedsFixedSide" xml:space="preserve"><value>動かない側の壁をクリックしてください。</value></data>
+  <data name="SketchedBendNeedsSheetMetal" xml:space="preserve"><value>板金ボディの面をクリックしてください。</value></data>
+  <data name="SketchedBendNoSketchOnFace" xml:space="preserve"><value>その面には直線を含むスケッチがありません。先に面上のスケッチに曲げ線を描いてください。</value></data>
+  <data name="SketchedBendOffSketchFace" xml:space="preserve"><value>曲げ線を描いた面の、動かない側をクリックしてください。</value></data>
+  <data name="SketchedBendNoBody" xml:space="preserve"><value>スケッチの部品に曲げられる板金ボディがありません。</value></data>
+  <data name="SketchedBendTreeFormat" xml:space="preserve"><value>スケッチ曲げ · {0} 本、{1}°</value></data>
+  <data name="FeatureProblemSketchedBendLines" xml:space="preserve"><value>再構築されていません：スケッチに曲げ線となる直線が残っていません。スケッチに曲げ線を描き直してください。</value></data>
 </root>

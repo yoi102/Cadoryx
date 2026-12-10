@@ -918,4 +918,21 @@
   <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>展开坯料没有唯一的顶面可绘制。</value></data>
   <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>展开坯料的轮廓曲线过多，无法绘制。</value></data>
   <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>展开坯料的某条轮廓无法完整读取。</value></data>
+  <data name="Kernel.SketchedBendNeedsOneSolid" xml:space="preserve"><value>草图折弯只能折弯一个钣金实体。</value></data>
+  <data name="Kernel.SketchedBendNoThickness" xml:space="preserve"><value>实体没有板厚：其最大平面的对面没有平面。</value></data>
+  <data name="Kernel.SketchedBendSketchNotOnFace" xml:space="preserve"><value>折弯草图必须位于钣金实体的某个平面上。</value></data>
+  <data name="Kernel.SketchedBendFixedPointOff" xml:space="preserve"><value>固定点不在草图所在的面上；请在壁上保持不动的一侧选取固定点。</value></data>
+  <data name="Kernel.SketchedBendNotSheetFace" xml:space="preserve"><value>请把折弯草图画在壁的顶面或底面上，而不是板材的侧边上。</value></data>
+  <data name="Kernel.SketchedBendLineOffFace" xml:space="preserve"><value>折弯线 {0} 不在实体的平面上。</value></data>
+  <data name="Kernel.SketchedBendNoAllowance" xml:space="preserve"><value>半径为 0 且 K 因子为 0 时没有可折弯的区域；请给出半径或 K 因子。</value></data>
+  <data name="Kernel.SketchedBendFixedSideUnclear" xml:space="preserve"><value>无法根据固定点判断折弯线 {0} 的哪一侧保持不动；请在该线旁、保持不动一侧的壁上选取固定点。</value></data>
+  <data name="Kernel.SketchedBendRegionNotFlat" xml:space="preserve"><value>折弯线 {0} 的折弯区域（宽 {1:0.###} mm）不是完整的平板：请避开孔、切口、边缘和已有折弯，并让折弯线与壁的边缘垂直相交。</value></data>
+  <data name="Kernel.SketchedBendSidesJoined" xml:space="preserve"><value>折弯线 {0} 两侧仍绕过孔或经由其他壁相连；折弯线必须把所在的壁分成两部分。</value></data>
+  <data name="Kernel.SketchedBendFixedPointInBend" xml:space="preserve"><value>固定点位于折弯线 {0} 的折弯区域内；请在离该线更远的地方选取。</value></data>
+  <data name="Kernel.SketchedBendLinesTooClose" xml:space="preserve"><value>折弯线 {0} 和 {1} 的折弯区域重叠；请把两条线移开。</value></data>
+  <data name="Kernel.SketchedBendCollides" xml:space="preserve"><value>折弯线 {0} 转动的一侧与实体其余部分碰撞（体积 {1:0.###} 与 {2:0.###} mm³）；请修改角度、方向或固定侧。</value></data>
+  <data name="Kernel.SketchedBendNotOneSolid" xml:space="preserve"><value>草图折弯没有得到一个连通的实体。</value></data>
+  <data name="Kernel.SketchedBendLineCrossesBend" xml:space="preserve"><value>折弯线 {0} 经过已有的折弯；折弯线必须位于同一面平壁上。</value></data>
+  <data name="Kernel.SketchedBendLineNotAcross" xml:space="preserve"><value>折弯线 {0} 必须从壁的一边贯穿到另一边。</value></data>
+  <data name="Kernel.SketchedBendInvalidSolid" xml:space="preserve"><value>草图折弯生成了无效的实体。</value></data>
 </root>

@@ -154,6 +154,8 @@ public sealed partial class OcctGeometryKernel
                     var unbend=new[]{About(angle),About(-angle)}.MaxBy(r=>r.Rotation.Rotate(next.Normal).Dot(plane.Normal));
                     if(unbend.Rotation.Rotate(next.Normal).Dot(plane.Normal)<1-1e-6)throw CadMessage.Failure("Kernel.BendFacesNotRotation","A bend’s faces are not related by a rotation about its axis.");
                     var strip=new[]{a1,a2,a2+across*allowance,a1+across*allowance}.Select(map.Apply).ToArray();
+                    // 2026-12-10: the strip faces +z like the walls whichever way its tangent edge runs, so that the blank's faces unify into one.
+                    if((strip[1]-strip[0]).Cross(strip[3]-strip[0]).Z<0)Array.Reverse(strip);
                     flat.Add(Quad(strip));flatArea+=allowance*length;
                     if(development is not null)
                     {

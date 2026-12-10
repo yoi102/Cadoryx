@@ -155,6 +155,8 @@ public sealed class ReplayFeatureBranchCommand(Guid branchId,FeatureId target):I
             case ThreadFeatureRecipe:break;
             // 2026-12-10: a conversion to sheet metal finds its fixed face and bend edges again on its new source when it is recomputed.
             case SheetMetalConversionRecipe:break;
+            // 2026-12-10: a sketched bend reads its source and its sketch lines again when it is recomputed.
+            case SheetMetalSketchedBendRecipe:break;
             case LocalFeatureRecipe:throw CadMessage.Failure("Commands.PicksEdgesBoxName","it picks edges of a box by name, so it can only follow a box.");
             case ContourLocalRecipe:throw CadMessage.Failure("Commands.EdgeChainsPicked","its edge chains must be picked again.");
             case HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe:throw CadMessage.Failure("Commands.RepeatsSeedFeature","it repeats its own seed feature.");

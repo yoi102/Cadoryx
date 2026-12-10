@@ -63,6 +63,15 @@ public partial class MainWindow : Window
                 if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
                 return;
             }
+            // Sketched bend (2026-12-10): Enter bends and Esc ends the tool in the same way.
+            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsSketchedBendActive:true} bends&&
+               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&bends.SketchedBend.IsActive)
+            {
+                if(e.Key==Key.Escape){bends.SketchedBend.HandleKey(false);e.Handled=true;return;}
+                Avalonia.Threading.Dispatcher.UIThread.Post(()=>bends.SketchedBend.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
+                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

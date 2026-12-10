@@ -6443,5 +6443,37 @@ namespace Cadoryx.Lang.Strings {
         public static string ExportFlatPatternDxf => ResourceManager.GetString("ExportFlatPatternDxf", resourceCulture)!;
         public static string FlatPatternDxfFilter => ResourceManager.GetString("FlatPatternDxfFilter", resourceCulture)!;
         public static string FlatPatternDxfExportedFormat => ResourceManager.GetString("FlatPatternDxfExportedFormat", resourceCulture)!;
+        public static string SketchedBend => ResourceManager.GetString("SketchedBend", resourceCulture)!;
+        public static string SketchedBendTip => ResourceManager.GetString("SketchedBendTip", resourceCulture)!;
+        public static string SketchedBendEditTitle => ResourceManager.GetString("SketchedBendEditTitle", resourceCulture)!;
+        public static string SketchedBendSketch => ResourceManager.GetString("SketchedBendSketch", resourceCulture)!;
+        public static string SketchedBendNoSketch => ResourceManager.GetString("SketchedBendNoSketch", resourceCulture)!;
+        public static string SketchedBendSketchFormat => ResourceManager.GetString("SketchedBendSketchFormat", resourceCulture)!;
+        public static string SketchedBendBody => ResourceManager.GetString("SketchedBendBody", resourceCulture)!;
+        public static string SketchedBendFixedSide => ResourceManager.GetString("SketchedBendFixedSide", resourceCulture)!;
+        public static string SketchedBendFixedPicked => ResourceManager.GetString("SketchedBendFixedPicked", resourceCulture)!;
+        public static string SketchedBendFixedNotPicked => ResourceManager.GetString("SketchedBendFixedNotPicked", resourceCulture)!;
+        public static string SketchedBendAngle => ResourceManager.GetString("SketchedBendAngle", resourceCulture)!;
+        public static string SketchedBendFlip => ResourceManager.GetString("SketchedBendFlip", resourceCulture)!;
+        public static string SketchedBendPosition => ResourceManager.GetString("SketchedBendPosition", resourceCulture)!;
+        public static string SketchedBendPositionCenterline => ResourceManager.GetString("SketchedBendPositionCenterline", resourceCulture)!;
+        public static string SketchedBendPositionMaterialInside => ResourceManager.GetString("SketchedBendPositionMaterialInside", resourceCulture)!;
+        public static string SketchedBendPositionMaterialOutside => ResourceManager.GetString("SketchedBendPositionMaterialOutside", resourceCulture)!;
+        public static string SketchedBendPositionBendOutside => ResourceManager.GetString("SketchedBendPositionBendOutside", resourceCulture)!;
+        public static string SketchedBendRadius => ResourceManager.GetString("SketchedBendRadius", resourceCulture)!;
+        public static string SketchedBendKFactor => ResourceManager.GetString("SketchedBendKFactor", resourceCulture)!;
+        public static string SketchedBendName => ResourceManager.GetString("SketchedBendName", resourceCulture)!;
+        public static string SketchedBendPick => ResourceManager.GetString("SketchedBendPick", resourceCulture)!;
+        public static string SketchedBendNameFormat => ResourceManager.GetString("SketchedBendNameFormat", resourceCulture)!;
+        public static string SketchedBendMadeFormat => ResourceManager.GetString("SketchedBendMadeFormat", resourceCulture)!;
+        public static string SketchedBendChangedFormat => ResourceManager.GetString("SketchedBendChangedFormat", resourceCulture)!;
+        public static string SketchedBendNeedsSketch => ResourceManager.GetString("SketchedBendNeedsSketch", resourceCulture)!;
+        public static string SketchedBendNeedsFixedSide => ResourceManager.GetString("SketchedBendNeedsFixedSide", resourceCulture)!;
+        public static string SketchedBendNeedsSheetMetal => ResourceManager.GetString("SketchedBendNeedsSheetMetal", resourceCulture)!;
+        public static string SketchedBendNoSketchOnFace => ResourceManager.GetString("SketchedBendNoSketchOnFace", resourceCulture)!;
+        public static string SketchedBendOffSketchFace => ResourceManager.GetString("SketchedBendOffSketchFace", resourceCulture)!;
+        public static string SketchedBendNoBody => ResourceManager.GetString("SketchedBendNoBody", resourceCulture)!;
+        public static string SketchedBendTreeFormat => ResourceManager.GetString("SketchedBendTreeFormat", resourceCulture)!;
+        public static string FeatureProblemSketchedBendLines => ResourceManager.GetString("FeatureProblemSketchedBendLines", resourceCulture)!;
     }
 }

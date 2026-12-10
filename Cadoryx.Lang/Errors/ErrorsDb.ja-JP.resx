@@ -3580,4 +3580,12 @@
   <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>展開寸法は展開図ビューに属します。</value></data>
   <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>曲げ表は図枠の内側で表題欄の外に置かなければなりません。</value></data>
   <data name="Db.BendTableOverlaps" xml:space="preserve"><value>曲げ表はほかの表、カスタム欄、注記に重なってはなりません。</value></data>
+  <data name="Db.SketchedBendNeedsLines" xml:space="preserve"><value>スケッチに曲げ線を直線で描いてください。</value></data>
+  <data name="Db.SketchedBendTooManyLines" xml:space="preserve"><value>スケッチ曲げの曲げ線は最大 64 本です。</value></data>
+  <data name="Db.SketchedBendAngleRange" xml:space="preserve"><value>曲げ角度は 0° より大きく 180° 未満でなければなりません。</value></data>
+  <data name="Db.SketchedBendUnknownOption" xml:space="preserve"><value>不明な曲げ方向または曲げ位置です。</value></data>
+  <data name="Db.SketchedBendRadiusRange" xml:space="preserve"><value>曲げ半径は 0～10000 mm の範囲で指定してください。</value></data>
+  <data name="Db.SketchedBendKFactorRange" xml:space="preserve"><value>K 係数は 0～1 の範囲で指定してください。</value></data>
+  <data name="Db.SketchedBendLinesCross" xml:space="preserve"><value>曲げ線どうしが交差したり接したりしてはいけません。</value></data>
+  <data name="Db.SketchedBendFixedPointOnLine" xml:space="preserve"><value>固定点が曲げ線上にあります。壁の動かない側で固定点を選んでください。</value></data>
 </root>

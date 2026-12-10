@@ -76,6 +76,7 @@ public sealed partial class EditorBindingTests
         {"ComponentInsertionView",typeof(ComponentInsertionViewModel)},
         {"DatumToolView",typeof(DatumToolViewModel)},
         {"SheetMetalConversionToolView",typeof(SheetMetalConversionToolViewModel)},
+        {"SketchedBendToolView",typeof(SketchedBendToolViewModel)},
         {"SectionSettingsWindow",typeof(SectionCapSettingsViewModel)},
         {"TextPromptWindow",typeof(TextPromptViewModel)},
         {"Toolboxes/ModelTreeToolboxView",typeof(ModelTreeToolboxViewModel)},

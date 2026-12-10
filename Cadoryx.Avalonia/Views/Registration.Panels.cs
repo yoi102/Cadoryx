@@ -29,5 +29,6 @@ internal static class PanelsRegistration
         ViewRegistry.Add<ComponentInsertionViewModel,ComponentInsertionView>();
         ViewRegistry.Add<DatumToolViewModel,DatumToolView>();
         ViewRegistry.Add<SheetMetalConversionToolViewModel,SheetMetalConversionToolView>();
+        ViewRegistry.Add<SketchedBendToolViewModel,SketchedBendToolView>();
     }
 }

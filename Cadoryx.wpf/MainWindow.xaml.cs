@@ -70,6 +70,16 @@ public partial class MainWindow
                 if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
                 return;
             }
+            // Sketched bend (2026-12-10): Enter bends and Esc ends the tool in the same way.
+            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
+               _viewModel.ActiveDocument is {IsSketchedBendActive:true} bends&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
+               bends.SketchedBend.IsActive)
+            {
+                if(e.Key==System.Windows.Input.Key.Escape){bends.SketchedBend.HandleKey(false);e.Handled=true;return;}
+                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>bends.SketchedBend.HandleKey(true));
+                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||_viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

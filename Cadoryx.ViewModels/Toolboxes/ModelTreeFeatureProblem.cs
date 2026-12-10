@@ -26,6 +26,9 @@ public static class ModelTreeFeatureProblem
                 Text("FeatureProblemInputFailedFormat","Not rebuilt: it is built on \"{0}\", which could not be rebuilt."),cause.Name));
         if(DatumPlanes.HasStaleInput(doc,feature.Id))
             return(FeatureProblemKind.Error,Text("FeatureProblemDatum","Not rebuilt: the datum plane or axis it uses is missing or could not be rebuilt. Edit the feature and choose another."));
+        // 2026-12-10: a sketched bend whose sketch has no straight lines left waits for them to be drawn again.
+        if(feature.Recipe is SheetMetalSketchedBendRecipe sketchedBend&&!SheetMetalSketchedBends.HasLines(doc,sketchedBend))
+            return(FeatureProblemKind.Error,Text("FeatureProblemSketchedBendLines","Not rebuilt: its sketch has no straight lines left to bend along. Draw the bend lines in the sketch again."));
         if(feature.SketchSource?.HasUnavailableEntities(doc)==true||GuidedAuthoringSources.HasUnavailableEntities(doc,feature.Recipe))
             return(FeatureProblemKind.Error,Text("FeatureProblemSketch","Not rebuilt: sketch geometry it uses has been deleted or changed. Edit the feature and choose the profile again."));
         return(FeatureProblemKind.Error,Text("FeatureProblemGeometry","Not rebuilt: a face, edge or other reference it uses no longer exists, or the geometry cannot be made with these values. Edit the feature to pick or change them."));

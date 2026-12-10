@@ -619,6 +619,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         SheetMetalRecipe sheet=>Strings.SheetMetal+(sheet.Flat?" · "+Strings.SheetMetalFlat:""),
         // 2026-12-10: a solid converted to sheet metal shows its thickness.
         SheetMetalConversionRecipe conversion=>Strings.SheetMetalConversion+" · "+conversion.Thickness.ToString("0.###",System.Globalization.CultureInfo.CurrentCulture)+" mm",
+        // 2026-12-10: a sketched bend shows how many lines it bends along and by how much.
+        SheetMetalSketchedBendRecipe bend=>string.Format(Strings.SketchedBendTreeFormat,bend.Lines.Length,bend.AngleDegrees.ToString("0.###",System.Globalization.CultureInfo.CurrentCulture)),
         SurfaceEditRecipe=>Strings.RibbonSurfaces,
         StructuralMemberRecipe=>Strings.WeldmentMember,
         FilletWeldRecipe=>Strings.FilletWeld,
