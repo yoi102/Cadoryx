@@ -9,6 +9,7 @@ namespace Cadoryx.IO.Drawings;
 /// <summary>
 /// Drawing sheets as an ASCII DXF (R12) in millimetres, from the same page layout the PDF prints: visible lines on
 /// layer VISIBLE, hidden lines dashed on layer HIDDEN, text on layer TEXT. Dimensions are DIMENSION entities over their drawn blocks. Sheets sit side by side, 20 mm apart.
+/// 2026-12-10: a sheet note is its lines of TEXT, its border as LINEs, and each leader a POLYLINE with its arrowhead as LINEs (open), a SOLID (filled) or a filled-circle POLYLINE (dot).
 /// Line weights and fonts are not carried; non-ASCII text uses DXF \U+XXXX escapes.
 /// </summary>
 public static class TechnicalDrawingDxf
@@ -19,7 +20,8 @@ public static class TechnicalDrawingDxf
         if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
-           snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null))
+           snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
+           snapshot.DrawingSheets.Values.Any(s=>s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferences","Refresh or reselect stale drawing references before DXF export.");
         var text=Create(snapshot);
         var full=Path.GetFullPath(path);var temp=full+".tmp";
@@ -67,7 +69,29 @@ public static class TechnicalDrawingDxf
                 if(label.MaxWidthMm is {} width&&height*0.8*characters>width)height=width/(0.8*characters);
                 G(0,"TEXT");G(8,"TEXT");N(10,x);N(20,y);N(30,0);N(40,height);G(1,Escape(label.Text));
             }
-            foreach(var line in layout.Lines.Where(l=>l.Dimension is null))Line(line);
+            foreach(var line in layout.Lines.Where(l=>l.Dimension is null&&(l.Leader is null||l.Arrow)))Line(line);
+            // 2026-12-10: the path of a sheet note's leader is one polyline; a closed arrowhead is a SOLID, a dot a polyline as wide as its radius round half of it (a filled circle, as DONUT draws it).
+            foreach(var path in layout.Lines.Where(l=>l.Leader is not null&&!l.Arrow).GroupBy(l=>l.Leader))
+            {
+                var points=path.Select(l=>l.A).Append(path.Last().B).ToArray();
+                G(0,"POLYLINE");G(8,"VISIBLE");G(66,"1");N(10,0);N(20,0);N(30,0);G(70,"0");
+                foreach(var point in points){var (x,y)=P(point);G(0,"VERTEX");G(8,"VISIBLE");N(10,x);N(20,y);N(30,0);}
+                G(0,"SEQEND");G(8,"VISIBLE");
+            }
+            foreach(var fill in layout.Fills)
+            {
+                if(fill.Centre is {} centre)
+                {
+                    var (cx,cy)=P(centre);double r=fill.RadiusMm;
+                    G(0,"POLYLINE");G(8,"VISIBLE");G(66,"1");N(10,0);N(20,0);N(30,0);G(70,"1");N(40,r);N(41,r);
+                    foreach(double x in new[]{cx-r/2,cx+r/2}){G(0,"VERTEX");G(8,"VISIBLE");N(10,x);N(20,cy);N(30,0);N(40,r);N(41,r);N(42,1);}
+                    G(0,"SEQEND");G(8,"VISIBLE");continue;
+                }
+                var corners=fill.Points.Select(P).ToArray();if(corners.Length is <3 or >4)continue;var fourth=corners.Length==4?corners[3]:corners[2];
+                // SOLID takes its corners as a zigzag: 1, 2, then 3 opposite 1 and 4 opposite 2.
+                G(0,"SOLID");G(8,"VISIBLE");N(10,corners[0].X);N(20,corners[0].Y);N(30,0);N(11,corners[1].X);N(21,corners[1].Y);N(31,0);
+                N(12,fourth.X);N(22,fourth.Y);N(32,0);N(13,corners[2].X);N(23,corners[2].Y);N(33,0);
+            }
             foreach(var label in layout.Labels.Where(l=>l.Dimension is null&&!string.IsNullOrWhiteSpace(l.Text)))Text(label);
             foreach(var dimension in sheets[index].Dimensions)
             {

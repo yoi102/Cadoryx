@@ -867,4 +867,19 @@
   <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
     <value>填充阵列所填充的面已不在实体上；请重新拾取该面。</value>
   </data>
+  <data name="Kernel.LeaderPickInvalid" xml:space="preserve">
+    <value>引线拾取无效。</value>
+  </data>
+  <data name="Kernel.LeaderPointOffFace" xml:space="preserve">
+    <value>引线终点不在其面上。</value>
+  </data>
+  <data name="Kernel.LeaderSourceChanged" xml:space="preserve">
+    <value>此视图中绘制的零件已改变；请先刷新工程图。</value>
+  </data>
+  <data name="Kernel.LeaderTargetChanged" xml:space="preserve">
+    <value>此引线所指的几何已改变。</value>
+  </data>
+  <data name="Kernel.LeaderTopologyUnreadable" xml:space="preserve">
+    <value>无法一致地读取实体的拓扑。</value>
+  </data>
 </root>

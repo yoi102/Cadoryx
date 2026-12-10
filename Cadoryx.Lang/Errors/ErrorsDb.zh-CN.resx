@@ -3438,4 +3438,28 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>特征阵列的实体、种子特征、草图、表格坐标系或区域与上次重新计算时不一致。</value>
   </data>
+  <data name="Db.InvalidNoteLeader" xml:space="preserve">
+    <value>注释引线无效。</value>
+  </data>
+  <data name="Db.InvalidSheetNote" xml:space="preserve">
+    <value>图纸注释无效。</value>
+  </data>
+  <data name="Db.NoteLeaderGeometryGone" xml:space="preserve">
+    <value>此引线所指的模型几何已不存在；请重新拾取引线终点或删除该引线。</value>
+  </data>
+  <data name="Db.NoteLeaderPointLeftFace" xml:space="preserve">
+    <value>引线终点已不在其面上；请重新拾取引线终点或删除该引线。</value>
+  </data>
+  <data name="Db.NoteLeaderViewStale" xml:space="preserve">
+    <value>此引线所在的视图已过期；请刷新工程图。</value>
+  </data>
+  <data name="Db.SheetNoteNeedsText" xml:space="preserve">
+    <value>注释需要文字。</value>
+  </data>
+  <data name="Db.SheetNoteOffSheet" xml:space="preserve">
+    <value>请把注释放在图纸上。</value>
+  </data>
+  <data name="Db.SheetNoteTextTooLong" xml:space="preserve">
+    <value>一个注释最多 {0} 行、{1} 个可打印字符。</value>
+  </data>
 </root>

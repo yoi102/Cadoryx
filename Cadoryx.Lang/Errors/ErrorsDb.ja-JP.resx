@@ -3438,4 +3438,28 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>フィーチャーパターンのボディ、シード、スケッチ、テーブル座標系、または領域が前回の再計算時と異なります。</value>
   </data>
+  <data name="Db.InvalidNoteLeader" xml:space="preserve">
+    <value>注記の引出線が無効です。</value>
+  </data>
+  <data name="Db.InvalidSheetNote" xml:space="preserve">
+    <value>シート注記が無効です。</value>
+  </data>
+  <data name="Db.NoteLeaderGeometryGone" xml:space="preserve">
+    <value>この引出線が指すモデル形状がなくなりました。引出線の端を選び直すか、引出線を削除してください。</value>
+  </data>
+  <data name="Db.NoteLeaderPointLeftFace" xml:space="preserve">
+    <value>引出線の端点がもう面の上にありません。引出線の端を選び直すか、引出線を削除してください。</value>
+  </data>
+  <data name="Db.NoteLeaderViewStale" xml:space="preserve">
+    <value>この引出線があるビューは古くなっています。図面を更新してください。</value>
+  </data>
+  <data name="Db.SheetNoteNeedsText" xml:space="preserve">
+    <value>注記には文字が必要です。</value>
+  </data>
+  <data name="Db.SheetNoteOffSheet" xml:space="preserve">
+    <value>注記は図面シートの上に置いてください。</value>
+  </data>
+  <data name="Db.SheetNoteTextTooLong" xml:space="preserve">
+    <value>注記は最大 {0} 行、印字可能な {1} 文字までです。</value>
+  </data>
 </root>

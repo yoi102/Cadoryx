@@ -1926,4 +1926,28 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>Each feature to repeat must be one the body was made with.</value>
   </data>
+  <data name="Commands.LeaderEndBrokenOutView" xml:space="preserve">
+    <value>End the leader in a view that is not broken out.</value>
+  </data>
+  <data name="Commands.LeaderEndNothingThere" xml:space="preserve">
+    <value>Nothing of the model is there: end the leader on a line or a face of the part.</value>
+  </data>
+  <data name="Commands.LeaderEndOutsideViews" xml:space="preserve">
+    <value>End the leader on a line or a face of a view.</value>
+  </data>
+  <data name="Commands.LeaderEndSectionLine" xml:space="preserve">
+    <value>On a section, end the leader on a line of the cut.</value>
+  </data>
+  <data name="Commands.LeaderEndStaleView" xml:space="preserve">
+    <value>Refresh the view before ending a leader in it.</value>
+  </data>
+  <data name="Commands.NoteLeaderMissing" xml:space="preserve">
+    <value>The leader is no longer on the note.</value>
+  </data>
+  <data name="Commands.NoteLeadersMost16" xml:space="preserve">
+    <value>A note has at most {0} leaders.</value>
+  </data>
+  <data name="Commands.SheetNoteMissing" xml:space="preserve">
+    <value>The note is no longer on the sheet.</value>
+  </data>
 </root>
