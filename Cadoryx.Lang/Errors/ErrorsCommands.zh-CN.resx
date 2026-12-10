@@ -1926,4 +1926,28 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>每个要重复的特征都必须是构成该实体的特征之一。</value>
   </data>
+  <data name="Commands.LeaderEndBrokenOutView" xml:space="preserve">
+    <value>请在非局部剖视的视图中放置引线终点。</value>
+  </data>
+  <data name="Commands.LeaderEndNothingThere" xml:space="preserve">
+    <value>此处没有模型：请将引线终点放在零件的线或面上。</value>
+  </data>
+  <data name="Commands.LeaderEndOutsideViews" xml:space="preserve">
+    <value>请将引线终点放在视图的线或面上。</value>
+  </data>
+  <data name="Commands.LeaderEndSectionLine" xml:space="preserve">
+    <value>在剖视图中，请将引线终点放在剖切线上。</value>
+  </data>
+  <data name="Commands.LeaderEndStaleView" xml:space="preserve">
+    <value>请先刷新视图，再在其中放置引线终点。</value>
+  </data>
+  <data name="Commands.NoteLeaderMissing" xml:space="preserve">
+    <value>该引线已不在注释上。</value>
+  </data>
+  <data name="Commands.NoteLeadersMost16" xml:space="preserve">
+    <value>一个注释最多有 {0} 条引线。</value>
+  </data>
+  <data name="Commands.SheetNoteMissing" xml:space="preserve">
+    <value>该注释已不在图纸上。</value>
+  </data>
 </root>

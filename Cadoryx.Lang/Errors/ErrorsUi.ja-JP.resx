@@ -340,4 +340,7 @@
   <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
     <value>このカーネルはモデルの頂点・エッジ・面を基準の参照として読み取れません。</value>
   </data>
+  <data name="Ui.NoteTextHeightRange" xml:space="preserve">
+    <value>文字高さは {0}～{1} mm で入力してください。</value>
+  </data>
 </root>

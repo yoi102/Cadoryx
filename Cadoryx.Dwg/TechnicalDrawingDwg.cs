@@ -13,11 +13,19 @@ namespace Cadoryx.Dwg;
 /// <summary>
 /// Drawing sheets as a DWG file (AutoCAD 2018 format) in millimetres, from the same page layout the PDF prints and with the layers of the DXF export. Dimensions
 /// are exploded into their lines and texts, as drawn. The file is written to memory, read back and compared line by line and text by text before it is saved.
+/// 2026-12-10: sheet notes are written as plain entities, as in the DXF: their text as TEXT, borders as LINEs, each leader's path an
+/// LWPOLYLINE with its arrowhead as LINEs (open), a SOLID (filled) or a closed LWPOLYLINE as wide as its radius (dot); no LEADER or MTEXT
+/// entities are written.
 /// ACadSharp writes and reads it; it was not opened in AutoCAD.
 /// </summary>
 public static class TechnicalDrawingDwg
 {
-    private sealed record Content(List<(string Layer,double X1,double Y1,double X2,double Y2)> Lines,List<(string Text,double X,double Y,double Height)> Texts);
+    private sealed record Content(List<(string Layer,double X1,double Y1,double X2,double Y2)> Lines,List<(string Text,double X,double Y,double Height)> Texts)
+    {
+        /// <summary>2026-12-10: leaders' paths and dots (closed, as wide as their radius), and closed arrowheads.</summary>
+        public List<(double[] Points,double[] Bulges,double Width,bool Closed)> Polylines {get;}=[];
+        public List<double[]> Solids {get;}=[];
+    }
 
     public static void Write(DocumentSnapshot snapshot,string path)
     {
@@ -25,7 +33,8 @@ public static class TechnicalDrawingDwg
         if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
-           snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null))
+           snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
+           snapshot.DrawingSheets.Values.Any(s=>s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBeforeDWG","Refresh or reselect stale drawing references before DWG export.");
         var bytes=Create(snapshot);var full=Path.GetFullPath(path);var temp=full+".tmp";
         File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);
@@ -54,10 +63,30 @@ public static class TechnicalDrawingDwg
             var layout=DrawingPageLayout.Create(sheets[index],index+1,sheets.Length);
             // Page coordinates run down from the top; drawing Y runs up.
             (double X,double Y) P(Point2d p)=>(offset+p.X,layout.HeightMm-p.Y);
-            foreach(var line in layout.Lines)
+            foreach(var line in layout.Lines.Where(l=>l.Leader is null||l.Arrow))
             {
                 var (x1,y1)=P(line.A);var (x2,y2)=P(line.B);var layer=line.Hidden?hidden:line.Centre?centres:visible;
                 document.Entities.Add(new Line(new XYZ(x1,y1,0),new XYZ(x2,y2,0)){Layer=layer});written.Lines.Add((layer.Name,x1,y1,x2,y2));
+            }
+            // 2026-12-10: sheet notes as the DXF has them: each leader's path a polyline, a closed arrowhead a solid, a dot a closed polyline as wide as its radius.
+            foreach(var path in layout.Lines.Where(l=>l.Leader is not null&&!l.Arrow).GroupBy(l=>l.Leader))
+            {
+                var points=path.Select(l=>P(l.A)).Append(P(path.Last().B)).ToArray();
+                document.Entities.Add(new LwPolyline(points.Select(p=>new LwPolyline.Vertex(new XY(p.X,p.Y)))){Layer=visible});
+                written.Polylines.Add(([..points.SelectMany(p=>new[]{p.X,p.Y})],new double[points.Length],0,false));
+            }
+            foreach(var fill in layout.Fills)
+            {
+                if(fill.Centre is {} disc)
+                {
+                    var (cx,cy)=P(disc);double r=fill.RadiusMm;
+                    document.Entities.Add(new LwPolyline([new LwPolyline.Vertex(new XY(cx-r/2,cy)){Bulge=1},new LwPolyline.Vertex(new XY(cx+r/2,cy)){Bulge=1}])
+                        {Layer=visible,ConstantWidth=r,IsClosed=true});
+                    written.Polylines.Add(([cx-r/2,cy,cx+r/2,cy],[1,1],r,true));continue;
+                }
+                var corners=fill.Points.Select(P).ToArray();if(corners.Length is <3 or >4)continue;var fourth=corners.Length==4?corners[3]:corners[2];
+                document.Entities.Add(new Solid(new XYZ(corners[0].X,corners[0].Y,0),new XYZ(corners[1].X,corners[1].Y,0),new XYZ(fourth.X,fourth.Y,0),new XYZ(corners[2].X,corners[2].Y,0)){Layer=visible});
+                written.Solids.Add([corners[0].X,corners[0].Y,corners[1].X,corners[1].Y,fourth.X,fourth.Y,corners[2].X,corners[2].Y]);
             }
             foreach(var label in layout.Labels.Where(l=>!string.IsNullOrWhiteSpace(l.Text)))
             {
@@ -86,7 +115,15 @@ public static class TechnicalDrawingDwg
         var lines=document.Entities.OfType<Line>().Select(l=>(l.Layer.Name,l.StartPoint.X,l.StartPoint.Y,l.EndPoint.X,l.EndPoint.Y)).ToArray();
         var texts=document.Entities.OfType<TextEntity>().Select(t=>(t.Value,t.InsertPoint.X,t.InsertPoint.Y,t.Height)).ToArray();
         static bool Near(double a,double b)=>Math.Abs(a-b)<=1e-9*Math.Max(1,Math.Abs(a));
-        if(document.Entities.Count()!=lines.Length+texts.Length||lines.Length!=written.Lines.Count||texts.Length!=written.Texts.Count||
+        // 2026-12-10: the polylines and solids of sheet notes' leaders come back as they were written.
+        var polylines=document.Entities.OfType<LwPolyline>().Select(p=>(Points:p.Vertices.SelectMany(v=>new[]{v.Location.X,v.Location.Y}).ToArray(),Bulges:p.Vertices.Select(v=>v.Bulge).ToArray(),Width:p.ConstantWidth,Closed:p.IsClosed)).ToArray();
+        var solids=document.Entities.OfType<Solid>().Select(s=>new[]{s.FirstCorner.X,s.FirstCorner.Y,s.SecondCorner.X,s.SecondCorner.Y,s.ThirdCorner.X,s.ThirdCorner.Y,s.FourthCorner.X,s.FourthCorner.Y}).ToArray();
+        if(polylines.Length!=written.Polylines.Count||solids.Length!=written.Solids.Count||
+           !polylines.Zip(written.Polylines).All(p=>p.First.Points.Length==p.Second.Points.Length&&p.First.Points.Zip(p.Second.Points).All(q=>Near(q.First,q.Second))&&
+               p.First.Bulges.Zip(p.Second.Bulges).All(q=>Near(q.First,q.Second))&&Near(p.First.Width,p.Second.Width)&&p.First.Closed==p.Second.Closed)||
+           !solids.Zip(written.Solids).All(p=>p.First.Zip(p.Second).All(q=>Near(q.First,q.Second))))
+            throw CadMessage.Failure("IO.DWGFileReadBackDiffers","The DWG file that was read back differs from the drawing.");
+        if(document.Entities.Count()!=lines.Length+texts.Length+polylines.Length+solids.Length||lines.Length!=written.Lines.Count||texts.Length!=written.Texts.Count||
            !lines.Zip(written.Lines).All(p=>p.First.Name==p.Second.Layer&&Near(p.First.Item2,p.Second.X1)&&Near(p.First.Item3,p.Second.Y1)&&Near(p.First.Item4,p.Second.X2)&&Near(p.First.Item5,p.Second.Y2))||
            !texts.Zip(written.Texts).All(p=>p.First.Value==p.Second.Text&&Near(p.First.X,p.Second.X)&&Near(p.First.Y,p.Second.Y)&&Near(p.First.Height,p.Second.Height)))
             throw CadMessage.Failure("IO.DWGFileReadBackDiffers","The DWG file that was read back differs from the drawing.");

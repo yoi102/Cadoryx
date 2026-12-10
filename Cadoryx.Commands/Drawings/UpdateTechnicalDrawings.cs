@@ -98,6 +98,8 @@ public static class UpdateTechnicalDrawings
                 sheet with{Views=resolvedViews,Dimensions=dimensions.ToImmutable(),
                     // 2026-12-09: model items take their values and places from the model as it now is.
                     ModelItems=DrawingModelItems.Refresh(next,sheet with{Views=resolvedViews})},token).ConfigureAwait(false);
+            // 2026-12-10: the leaders of sheet notes follow the model, or are stale where their geometry went.
+            annotated=await DrawingSheetNoteCommands.RefreshAsync(new(next,context.Generation,context.Assets,context.Kernel),DrawingSheetNotes.FollowViews(sheet,annotated),token).ConfigureAwait(false);
             sheets[sheet.Id]=await DrawingHoleTableCommands.UpdateAsync(new(next,context.Generation,context.Assets,context.Kernel),annotated,token).ConfigureAwait(false);
         }
         // 2026-12-09: a parts list from the bill of materials follows the model (parts drawn or no longer drawn, renamed or counted

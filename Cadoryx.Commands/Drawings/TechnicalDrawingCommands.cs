@@ -66,7 +66,7 @@ public static class TechnicalDrawingCommands
             MoveChildren(viewId,old.CenterMm,centerMm,scale/old.Scale);
             // 2026-12-09: a view lined up with its parent moves only along its row or column and keeps the parent's scale.
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,
-                DrawingViewAlignment.Align(sheet with{Views=views.ToImmutable()}))};
+                DrawingSheetNotes.FollowViews(sheet,DrawingViewAlignment.Align(sheet with{Views=views.ToImmutable()})))};
         });
 
     public static ICadDocumentCommand ReselectView(Guid sheetId,Guid viewId,OccurrencePath? sourcePath)=>
@@ -125,7 +125,7 @@ public static class TechnicalDrawingCommands
                 }
             }
             MoveChildren(viewId,old.CenterMm,centerMm,scale/old.Scale);
-            var updated=DrawingViewAlignment.Align(sheet with{Views=views.ToImmutable()});updated.Validate(document.Id);
+            var updated=DrawingSheetNotes.FollowViews(sheet,DrawingViewAlignment.Align(sheet with{Views=views.ToImmutable()}));updated.Validate(document.Id);
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)};
         });
 
@@ -137,13 +137,13 @@ public static class TechnicalDrawingCommands
             var removedDatums=sheet.DatumSymbols.Where(d=>d.ViewId==viewId).Select(d=>d.Id).ToHashSet();
             if(sheet.ControlFrames.Any(f=>f.ViewId!=viewId&&f.ReferencedDatumIds.Any(removedDatums.Contains)))
                 throw CadMessage.Failure("Commands.DeleteControlFramesConsume","Delete control frames that consume datums on this view first.");
-            return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
+            return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,DrawingSheetNotes.WithoutView(sheet with
             {Views=[..sheet.Views.Where(v=>v.Id!=viewId)],Dimensions=[..sheet.Dimensions.Where(d=>d.ViewId!=viewId)],
                 DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.ViewId!=viewId)],
                 ControlFrames=[..sheet.ControlFrames.Where(f=>f.ViewId!=viewId)],Balloons=[..sheet.Balloons.Where(b=>b.ViewId!=viewId)],
                 HoleTables=[..sheet.HoleTables.Where(t=>t.ViewId!=viewId)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.ViewId!=viewId)],
                 SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.ViewId!=viewId)],CentreMarks=[..sheet.CentreMarks.Where(c=>c.ViewId!=viewId)],
-                ModelItems=[..sheet.ModelItems.Where(m=>m.ViewId!=viewId)]})};
+                ModelItems=[..sheet.ModelItems.Where(m=>m.ViewId!=viewId)]},viewId))};
         });
 
     public static ICadDocumentCommand AddDimension(Guid sheetId,TechnicalDrawingDimension dimension)=>

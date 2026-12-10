@@ -19,7 +19,7 @@ public static class TechnicalDrawingPdf
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
-               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBefore","Refresh or reselect stale drawing references before PDF export.");
         if(GlobalFontSettings.FontResolver is null)
             GlobalFontSettings.FontResolver=new DrawingFontResolver();
@@ -39,6 +39,13 @@ public static class TechnicalDrawingPdf
                 if(line.Hidden)pen.DashStyle=XDashStyle.Dash;
                 else if(line.Centre)pen.DashStyle=XDashStyle.DashDot;
                 graphics.DrawLine(pen,Point(line.A),Point(line.B));
+            }
+            // 2026-12-10: the closed arrowheads and dots of sheet notes' leaders.
+            foreach(var fill in layout.Fills)
+            {
+                if(fill.Centre is {} centre)
+                {double r=XUnit.FromMillimeter(fill.RadiusMm).Point;var c=Point(centre);graphics.DrawEllipse(XBrushes.Black,c.X-r,c.Y-r,2*r,2*r);}
+                else graphics.DrawPolygon(XBrushes.Black,[..fill.Points.Select(Point)],XFillMode.Winding);
             }
             foreach(var label in layout.Labels)
             {

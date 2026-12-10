@@ -28,6 +28,8 @@ public sealed class DrawingSheetCanvas : Control
     public event EventHandler<Point2d>? PaperPressed;
     /// <summary>2026-12-09: the pointer moved over the paper, pressed or not.</summary>
     public event EventHandler<Point2d>? PaperMoved;
+    /// <summary>2026-12-10: the left button went down a second time in a row (a double-click), to edit a sheet note in place.</summary>
+    public event EventHandler<Point2d>? PaperDoubleClicked;
     public DrawingSheetCanvas(DrawingPageLayout page)
     {
         Page=page;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;
@@ -38,6 +40,7 @@ public sealed class DrawingSheetCanvas : Control
         base.OnPointerPressed(e);
         if(!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)return;
         e.Pointer.Capture(this);PaperPressed?.Invoke(this,Millimetres(e.GetPosition(this)));
+        if(e.ClickCount==2)PaperDoubleClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
     }
     protected override void OnPointerMoved(PointerEventArgs e)
     {
@@ -63,6 +66,19 @@ public sealed class DrawingSheetCanvas : Control
         context.DrawRectangle(Brushes.White,null,paper);
         using var clip=context.PushClip(paper);
         foreach(var line in page.Lines)Draw(line,Brushes.Black);
+        // 2026-12-10: the closed arrowheads and dots of sheet notes' leaders.
+        foreach(var fill in page.Fills)
+        {
+            if(fill.Centre is {} centre){context.DrawEllipse(Brushes.Black,null,new Point(centre.X*PixelsPerMm,centre.Y*PixelsPerMm),fill.RadiusMm*PixelsPerMm,fill.RadiusMm*PixelsPerMm);continue;}
+            var shape=new StreamGeometry();
+            using(var outline=shape.Open())
+            {
+                outline.BeginFigure(new Point(fill.Points[0].X*PixelsPerMm,fill.Points[0].Y*PixelsPerMm),true);
+                foreach(var p in fill.Points.Skip(1))outline.LineTo(new Point(p.X*PixelsPerMm,p.Y*PixelsPerMm));
+                outline.EndFigure(true);
+            }
+            context.DrawGeometry(Brushes.Black,null,shape);
+        }
         foreach(var label in page.Labels)
         {
             var text=new FormattedText(label.Text,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,LabelFace,label.SizeMm*PixelsPerMm,

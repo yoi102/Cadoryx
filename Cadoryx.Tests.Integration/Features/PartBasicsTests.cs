@@ -95,7 +95,7 @@ public sealed class PartBasicsTests
         Assert.Equal(TorusVolume(6)*3/4,upTo.VolumeMm3,5);
         var path=files.PathFor("ends.cadoryx");await session.SaveAsync(storage,path);var manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(PartBasicsCapability.Name,manifest.RequiredCapabilities);
-        Assert.Equal(ExtendedModelingCapability.PartBasicsVersion,manifest.ApplicationVersion);Assert.Equal("0.7.26",CadDocumentStorage.NewestWriterVersion);
+        Assert.Equal(ExtendedModelingCapability.PartBasicsVersion,manifest.ApplicationVersion);Assert.Equal("0.7.27",CadDocumentStorage.NewestWriterVersion);
         using var loaded=await storage.LoadAsync(path,new MemoryAssetStore());
         var revolutions=loaded.Snapshot.Features.Values.Select(f=>f.Recipe).OfType<RevolveRecipe>().ToArray();
         Assert.Contains(revolutions,r=>r.Side==ExtrusionSide.Negative&&r.Limit==vertex);

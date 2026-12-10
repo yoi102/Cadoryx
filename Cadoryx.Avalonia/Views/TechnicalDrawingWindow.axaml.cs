@@ -83,6 +83,7 @@ public partial class TechnicalDrawingWindow : Window
         InitializeAnnotations();
         InitializeHoles();
         InitializeSheetTools();
+        InitializeNotes();
         document.Session.Changed+=OnDocumentChanged;
         document.Detaching+=OnDocumentDetaching;
         document.DrawingDatumPickFailed+=OnDatumFailed;
@@ -147,6 +148,7 @@ public partial class TechnicalDrawingWindow : Window
         RenderAnnotations();
         RenderTemplateLibrary();
         RenderHoles();
+        RenderNotes();
         UpdateActions();
     }
     private void UpdateActions()
@@ -362,7 +364,7 @@ public partial class TechnicalDrawingWindow : Window
         if(PaperHost.Child is DrawingSheetCanvas existing&&existing.Page?.WidthMm==layout.WidthMm&&existing.Page?.HeightMm==layout.HeightMm)
         {existing.Show(layout,overlay.ToImmutable());return;}
         var canvas=new DrawingSheetCanvas(layout){Overlay=overlay.ToImmutable()};
-        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;PaperHost.Child=canvas;
+        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;canvas.PaperDoubleClicked+=OnPaperDoubleClicked;PaperHost.Child=canvas;
     }
     /// <summary>Starts clicking a broken-out outline on the selected drawn view (clicking the first corner again closes it); while
     /// an outline is being clicked, the button cancels it.</summary>
@@ -658,7 +660,7 @@ public partial class TechnicalDrawingWindow : Window
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.ModelItems.Any(m=>m.StaleReason is not null)||
-               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }
     private async void ExportPdf(object? sender,RoutedEventArgs e)

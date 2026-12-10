@@ -22,6 +22,8 @@ public sealed class DrawingSheetCanvas : FrameworkElement
     public event EventHandler<Point2d>? PaperPressed;
     /// <summary>2026-12-09: the pointer moved over the paper, pressed or not.</summary>
     public event EventHandler<Point2d>? PaperMoved;
+    /// <summary>2026-12-10: the left button went down a second time in a row (a double-click), to edit a sheet note in place.</summary>
+    public event EventHandler<Point2d>? PaperDoubleClicked;
     public DrawingSheetCanvas(DrawingPageLayout page)
     {
         Page=page;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;
@@ -32,6 +34,7 @@ public sealed class DrawingSheetCanvas : FrameworkElement
     {
         base.OnMouseLeftButtonDown(e);
         CaptureMouse();PaperPressed?.Invoke(this,Millimetres(e.GetPosition(this)));
+        if(e.ClickCount==2)PaperDoubleClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
     }
     protected override void OnMouseMove(MouseEventArgs e)
     {
@@ -55,6 +58,18 @@ public sealed class DrawingSheetCanvas : FrameworkElement
         dc.DrawRectangle(Brushes.White,null,new Rect(0,0,Width,Height));
         dc.PushClip(new RectangleGeometry(new Rect(0,0,Width,Height)));
         foreach(var line in page.Lines)Draw(line,Brushes.Black);
+        // 2026-12-10: the closed arrowheads and dots of sheet notes' leaders.
+        foreach(var fill in page.Fills)
+        {
+            if(fill.Centre is {} centre){dc.DrawEllipse(Brushes.Black,null,new(centre.X*PixelsPerMm,centre.Y*PixelsPerMm),fill.RadiusMm*PixelsPerMm,fill.RadiusMm*PixelsPerMm);continue;}
+            var shape=new StreamGeometry();
+            using(var outline=shape.Open())
+            {
+                outline.BeginFigure(new(fill.Points[0].X*PixelsPerMm,fill.Points[0].Y*PixelsPerMm),true,true);
+                foreach(var p in fill.Points.Skip(1))outline.LineTo(new(p.X*PixelsPerMm,p.Y*PixelsPerMm),false,false);
+            }
+            shape.Freeze();dc.DrawGeometry(Brushes.Black,null,shape);
+        }
         foreach(var label in page.Labels)
         {
             var text=new FormattedText(label.Text,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,

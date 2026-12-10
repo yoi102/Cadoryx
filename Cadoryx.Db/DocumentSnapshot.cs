@@ -56,7 +56,8 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public IEnumerable<CadTextureRef> MaterialTextures()=>Materials.Values.Select(m=>m.Appearance?.Texture).OfType<CadTextureRef>();
     public IEnumerable<AssetId> DrawingHistoryAssets()=>DrawingSheets.Values.SelectMany(s=>s.DatumSymbols.Select(d=>d.Source)
         .Concat(s.ControlFrames.Select(f=>f.Source)).Concat(s.ControlFrames.SelectMany(f=>f.DatumBindings.Select(b=>b.Source)))
-        .Concat(s.Balloons.Select(b=>b.Source)).Concat(s.WeldSymbols.Select(w=>w.Source)).Concat(s.SurfaceFinishSymbols.Select(f=>f.Source)).Concat(s.CentreMarks.Select(m=>m.Source)).Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Evidence.Source))))
+        .Concat(s.Balloons.Select(b=>b.Source)).Concat(s.WeldSymbols.Select(w=>w.Source)).Concat(s.SurfaceFinishSymbols.Select(f=>f.Source)).Concat(s.CentreMarks.Select(m=>m.Source)).Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Evidence.Source)))
+            .Concat(s.SheetNotes.SelectMany(n=>n.Leaders.Select(l=>l.Target))))
         .Where(s=>s.HistoryOrigin is not null).SelectMany(s=>new[]{s.Asset,s.HistoryOrigin!.Asset})
         .Concat(DrawingPlanarReferences().SelectMany(s=>s.HistoryOrigin is {} origin?new[]{s.Asset,origin.Asset}:new[]{s.Asset})).Distinct();
     private IEnumerable<DrawingTopologyReference> DrawingPlanarReferences()=>DrawingSheets.Values.SelectMany(s=>
@@ -320,6 +321,8 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                 foreach(var item in sheet.ModelItems.Where(m=>m.StaleReason is null))
                     if(!DrawingModelItems.IsCurrent(this,sheet,item))
                         throw CadMessage.Failure("Db.CurrentModelItemCacheDiffers","Current drawing model item differs from the dimension of the model it shows.");
+                // 2026-12-10: a current leader of a sheet note ends on the current geometry of its view.
+                foreach(var leader in sheet.SheetNotes.SelectMany(n=>n.Leaders).Where(l=>l.StaleReason is null))Attachment(leader.ViewId,leader.Target);
             }
         }
     }

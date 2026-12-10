@@ -3438,4 +3438,28 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>A feature pattern's body, seeds, sketch, table frame or region is not as it was at its last recompute.</value>
   </data>
+  <data name="Db.InvalidNoteLeader" xml:space="preserve">
+    <value>Invalid note leader.</value>
+  </data>
+  <data name="Db.InvalidSheetNote" xml:space="preserve">
+    <value>Invalid sheet note.</value>
+  </data>
+  <data name="Db.NoteLeaderGeometryGone" xml:space="preserve">
+    <value>The model geometry this leader ends on is gone; pick the leader's end again or remove the leader.</value>
+  </data>
+  <data name="Db.NoteLeaderPointLeftFace" xml:space="preserve">
+    <value>The leader's point is no longer on its face; pick the leader's end again or remove the leader.</value>
+  </data>
+  <data name="Db.NoteLeaderViewStale" xml:space="preserve">
+    <value>The view this leader ends in is out of date; refresh the drawing.</value>
+  </data>
+  <data name="Db.SheetNoteNeedsText" xml:space="preserve">
+    <value>A note needs some text.</value>
+  </data>
+  <data name="Db.SheetNoteOffSheet" xml:space="preserve">
+    <value>Place the note on the sheet.</value>
+  </data>
+  <data name="Db.SheetNoteTextTooLong" xml:space="preserve">
+    <value>A note holds at most {0} lines and {1} characters of printable text.</value>
+  </data>
 </root>

@@ -34,7 +34,7 @@ namespace Cadoryx.Tests.Ava.Drawings;
 /// document with a block made by the document's own command, as the WPF drawing window tests and the M11 drawing smoke run do. The sheet's
 /// pixels are checked in DrawingRenderingTests, on a drawing platform.
 /// </summary>
-public sealed class DrawingWindowTests
+public sealed partial class DrawingWindowTests
 {
     private static readonly BoxRecipe Block=new(40,30,20,RigidTransform3d.Identity);
 

@@ -52,6 +52,9 @@
         <DataTemplate x:Key="HoleRowNumber" x:DataType="dr:DrawingHoleRow"><TextBlock Text="{Binding Number}" /></DataTemplate>
         <DataTemplate x:Key="HoleOriginName" x:DataType="vm:DrawingHoleOriginOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
         <DataTemplate x:Key="ModelItemSourceName" x:DataType="vm:DrawingModelItemSourceOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        <DataTemplate x:Key="NoteBorderName" x:DataType="vm:DrawingNoteBorderOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        <DataTemplate x:Key="LeaderArrowheadName" x:DataType="vm:DrawingLeaderArrowheadOption"><TextBlock Text="{Binding Name}" /></DataTemplate>
+        <DataTemplate x:Key="LeaderRowName" x:DataType="vm:DrawingLeaderRow"><TextBlock Text="{Binding Name}" /></DataTemplate>
     </Window.Resources>
     <Grid Margin="16" RowDefinitions="Auto,*,Auto">
         <DockPanel Margin="0,0,0,12" LastChildFill="False">
@@ -62,6 +65,8 @@
                         Click="AddStandardViews" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingStandardViews" />
                 <Button Name="ProjectedViewButton" Content="{l:Tr {x:Static r:LangKeys.DrawingProjectedView}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingProjectedViewHint}}"
                         Click="StartProjectedView" Classes="SecondaryAction" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingProjectedView" />
+                <Button Name="NoteButton" Content="{l:Tr {x:Static r:LangKeys.DrawingNote}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingNoteHint}}"
+                        Click="StartNote" Classes="SecondaryAction" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingNote" />
             </StackPanel>
             <Button Classes="Filled" Name="CancelCalculationButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Cancel}}"
                     Click="CancelCalculation" IsVisible="False" Margin="8,0,0,0"
@@ -88,7 +93,11 @@
             <Grid Grid.Column="1" Background="#FF696969" Margin="0,0,12,0" RowDefinitions="*,Auto">
                 <ScrollViewer Name="PaperScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                     <LayoutTransformControl Name="PaperZoom" Margin="18" HorizontalAlignment="Center" VerticalAlignment="Top">
-                        <Border Name="PaperHost" Background="White" AutomationProperties.AutomationId="DrawingPaper" />
+                        <Grid>
+                            <Border Name="PaperHost" Background="White" AutomationProperties.AutomationId="DrawingPaper" />
+                            <TextBox Name="NoteEditor" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     MinWidth="60" MinHeight="0" Padding="0" Background="#F0FFFFFF" AutomationProperties.AutomationId="DrawingNoteEditor" />
+                        </Grid>
                     </LayoutTransformControl>
                 </ScrollViewer>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="12,8">
@@ -311,6 +320,30 @@
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.DrawingAnnotationTab}}">
                     <ScrollViewer Name="AnnotationInspectorScroll" VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="8,10,14,0">
+                            <StackPanel Name="NotePanel" IsVisible="False" Margin="0,0,0,12" AutomationProperties.AutomationId="DrawingNotePanel">
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingNote}}" FontWeight="SemiBold" />
+                                <TextBlock Name="NoteTextLabel" Text="{l:Tr {x:Static r:LangKeys.DrawingNoteText}}" Classes="FieldLabel" />
+                                <TextBox Name="NoteText" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="54" MaxHeight="140" AutomationProperties.AutomationId="DrawingNoteText" />
+                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingNoteSymbols}}" Classes="FieldLabel" />
+                                <WrapPanel Name="NoteSymbols" AutomationProperties.AutomationId="DrawingNoteSymbols" />
+                                <UniformGrid Columns="2">
+                                    <StackPanel Margin="0,0,4,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingNoteTextHeight}}" Classes="FieldLabel" /><TextBox Name="NoteHeight" AutomationProperties.AutomationId="DrawingNoteHeight" /></StackPanel>
+                                    <StackPanel Margin="4,0,0,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingNoteBorder}}" Classes="FieldLabel" /><ComboBox Name="NoteBorder" ItemTemplate="{StaticResource NoteBorderName}" AutomationProperties.AutomationId="DrawingNoteBorder" /></StackPanel>
+                                </UniformGrid>
+                                <StackPanel Name="NoteLeaderPanel">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingNoteLeaders}}" Classes="FieldLabel" />
+                                    <ListBox Name="NoteLeaderList" Height="70" ItemTemplate="{StaticResource LeaderRowName}" AutomationProperties.AutomationId="DrawingNoteLeaders" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingLeaderArrowhead}}" Classes="FieldLabel" />
+                                    <ComboBox Name="NoteArrowhead" ItemTemplate="{StaticResource LeaderArrowheadName}" AutomationProperties.AutomationId="DrawingNoteArrowhead" />
+                                    <UniformGrid Columns="2" Margin="0,8,0,0">
+                                        <Button Classes="Filled" Name="NoteAddLeaderButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAddLeader}}" Click="AddNoteLeader" Margin="0,0,4,4" AutomationProperties.AutomationId="DrawingNoteAddLeader" />
+                                        <Button Name="NoteReselectLeaderButton" Content="{l:Tr {x:Static r:LangKeys.DrawingReselectLeader}}" Click="ReselectNoteLeader" Classes="SecondaryAction" Margin="0,0,0,4" AutomationProperties.AutomationId="DrawingNoteReselectLeader" />
+                                        <Button Name="NoteStraightenLeaderButton" Content="{l:Tr {x:Static r:LangKeys.DrawingStraightenLeader}}" Click="StraightenNoteLeader" Classes="SecondaryAction" Margin="0,0,4,0" AutomationProperties.AutomationId="DrawingNoteStraightenLeader" />
+                                        <Button Name="NoteRemoveLeaderButton" Content="{l:Tr {x:Static r:LangKeys.DrawingRemoveLeader}}" Click="RemoveNoteLeader" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingNoteRemoveLeader" />
+                                    </UniformGrid>
+                                    <Button Name="NoteDeleteButton" Content="{l:Tr {x:Static r:LangKeys.DrawingDeleteNote}}" Click="DeleteNote" Classes="SecondaryAction" Margin="0,4,0,0" AutomationProperties.AutomationId="DrawingNoteDelete" />
+                                </StackPanel>
+                            </StackPanel>
                             <ListBox Name="AnnotationList" Height="105" SelectionChanged="AnnotationChanged" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingAnnotationType}}" Classes="FieldLabel" /><ComboBox Name="AnnotationType" />
                             <StackPanel Name="ManufacturingDatumPanel">
