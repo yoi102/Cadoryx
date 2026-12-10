@@ -61,6 +61,7 @@ public partial class TechnicalDrawingWindow : Window
         var strings=Strings.ResourceManager;
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
             strings.GetString("DrawingView"+kind,Strings.Culture)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
+        AddSectionPathChoices();
         MeasureChoice.ItemsSource=Enum.GetValues<DrawingMeasureKind>().Select(kind=>new MeasureChoiceItem(kind,
             strings.GetString("DrawingMeasure"+kind,Strings.Culture)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer",Strings.Culture)??"Chamfer",true)).ToArray();
         MeasureChoice.SelectedIndex=0;
@@ -159,6 +160,7 @@ public partial class TechnicalDrawingWindow : Window
         // Buttons for the chosen row do nothing without one (2026-12-03 review): off until a row is chosen.
         DeleteSheetButton.IsEnabled=Sheet is not null;
         ReselectViewSourceButton.IsEnabled=DeleteViewButton.IsEnabled=View is not null;
+        RedrawSectionLineButton.IsEnabled=View is {Kind:DrawingViewKind.Section,ParentView:not null};
         ReselectDimensionButton.IsEnabled=DeleteDimensionButton.IsEnabled=Dimension is not null;
         ContinueSetButton.IsEnabled=Dimension is {} member&&DrawingLinearDimensions.IsDirectional(member.Kind);
         var annotation=AnnotationList.SelectedItem as AnnotationRow;
@@ -240,7 +242,7 @@ public partial class TechnicalDrawingWindow : Window
         ViewScale.Text=view.Scale.ToString(CultureInfo.CurrentCulture);
         SectionOffset.Text=view.SectionOffsetMm.ToString(CultureInfo.CurrentCulture);
         LoadHatchStyle();
-        KindChoice.SelectedItem=KindChoice.Items.OfType<ViewChoice>().First(choice=>choice.Kind==view.Kind);
+        KindChoice.SelectedItem=KindChoice.Items.OfType<ViewChoice>().First(choice=>choice.Kind==view.Kind&&choice.Path==view.SectionPath?.Kind);
         if(view.DetailCenter is {} focus)
         {
             DetailX.Text=focus.X.ToString(CultureInfo.CurrentCulture);
@@ -262,7 +264,7 @@ public partial class TechnicalDrawingWindow : Window
     {
         if(SectionOptions is null||KindChoice is null)return;
         var chosen=(KindChoice.SelectedItem as ViewChoice)?.Kind;var view=View;
-        SectionOptions.IsVisible=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Section&&view?.Kind==DrawingViewKind.Section;
+        SectionOptions.IsVisible=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Section&&view is {Kind:DrawingViewKind.Section,SectionPath:null};
         HatchOptions.IsVisible=chosen is DrawingViewKind.Section or DrawingViewKind.BrokenOut;
         DetailOptions.IsVisible=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Detail&&view?.Kind==DrawingViewKind.Detail;
         BreakOutlineOptions.IsVisible=chosen==DrawingViewKind.BrokenOut;
@@ -485,7 +487,7 @@ public partial class TechnicalDrawingWindow : Window
             var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Scale(ViewScale);
             var selected=View;
             if(kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary)
-                sheetTool.StartLine(selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first."),kind);
+                sheetTool.StartLine(selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first."),kind,choice.Path);
             else if(kind==DrawingViewKind.Detail)
             {
                 var parent=selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first.");

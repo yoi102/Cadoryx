@@ -215,6 +215,7 @@
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingFieldsTakeEffect}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,10,0,0"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingSelectSource}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,16,0,6"/>
        <Button x:Name="ReselectViewSourceButton" Content="{I18N {x:Static r:LangKeys.DrawingReselectSource}}" Click="ReselectView" Style="{StaticResource SecondaryAction}"/>
+       <Button x:Name="RedrawSectionLineButton" Content="{I18N {x:Static r:LangKeys.DrawingRedrawSectionLine}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingRedrawSectionLineHint}}" Click="RedrawSectionLine" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
        <Button x:Name="DeleteViewButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteView}}" Click="DeleteView" Style="{StaticResource SecondaryAction}" Margin="0,12,0,0"/>
       </StackPanel>
      </ScrollViewer>
