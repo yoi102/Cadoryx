@@ -188,17 +188,20 @@ public partial class CadDocumentViewModel
     private bool sheetMetalFormPicking;
     private async Task PickSheetMetalFormLoopAsync(int run)
     {
+        // Why the last click was refused stays in the status bar while the next click is awaited.
+        string? refused=null;
         while(run==sheetMetalFormPickRun&&IsSheetMetalFormTool&&ModelingMode==CadModelingMode.Tool&&!IsDetached)
         {
             ModelPick? pick;
             sheetMetalFormPicking=true;
-            try{pick=await PickModelAsync(TopologyKind.Face,sheetMetalFormSource is null?Strings.SheetMetalFormPickFaceHint:Strings.SheetMetalFormPickPointsHint);}
+            try{pick=await PickModelAsync(TopologyKind.Face,refused??(sheetMetalFormSource is null?Strings.SheetMetalFormPickFaceHint:Strings.SheetMetalFormPickPointsHint));}
             finally{if(run==sheetMetalFormPickRun)sheetMetalFormPicking=false;}
+            refused=null;
             // Esc, the end of the tool or another pick ended this one.
             if(pick is null||run!=sheetMetalFormPickRun||!IsSheetMetalFormTool||ModelingMode!=CadModelingMode.Tool)return;
             try{await TakeSheetMetalFormPickAsync(pick);}
             catch(StaleDocumentException){}
-            catch(Exception error){ToolStatus=CadMessageText.Of(error);continue;}
+            catch(Exception error){refused=CadMessageText.Of(error);}
         }
     }
 
@@ -211,7 +214,9 @@ public partial class CadDocumentViewModel
         var snapshot=Session.Snapshot;
         if(pick.LocalPoint is not {} at)throw new CadValidationException(Strings.SheetMetalFormNotSheetMetal);
         var inPlane=sheetMetalFormPlane.Inverse().Apply(at);
-        bool sameBody=sheetMetalFormSource is not null&&pick.Body==sheetMetalFormBody;
+        // The view shows the preview while the tool works: its formed body is a new body of the preview, not of the document.
+        bool previewBody=!snapshot.Bodies.ContainsKey(pick.Body)&&PreviewScene is {} preview&&preview.Items.Any(i=>i.BodyId==pick.Body);
+        bool sameBody=sheetMetalFormSource is not null&&(pick.Body==sheetMetalFormBody||previewBody);
         if(sameBody&&FormAt(new(inPlane.X,inPlane.Y)) is int index)
         {
             sheetMetalFormPoints.RemoveAt(index);UpdateSheetMetalFormText();InvalidatePreview();await PreviewChangedValuesAsync();return;

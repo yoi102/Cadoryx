@@ -186,6 +186,8 @@ public sealed class JsonSourceGenerationEquivalenceTests(Xunit.Abstractions.ITes
                 [Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()],FullCircle:true)),
             new SheetMetalRecipe([new(0,0),new(20,0),new(20,10),new(0,10)],1,1.5,.4,[new(0,5),new(2,4,-45,SheetMetalBendDirection.Down)],pose)
                 {Bulges=[0,.2,0,0],RoundCutouts=[new(new(5,5),1)],CloseCorners=true},
+            // 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a forming tool.
+            new SheetMetalFormRecipe(geometry,pose,[new(1,2),new(30,4)],SheetMetalFormTool.Louver,SheetMetalBendDirection.Down,.3,0,4,0,0,0,30,12,1,.44),
         ];
         Assert.True(recipes.Select(r=>r.GetType()).Distinct().Count()>=19);
         foreach(var recipe in recipes)
