@@ -54,6 +54,15 @@ public partial class MainWindow : Window
                 if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
                 return;
             }
+            // Edge flange (2026-12-10): Enter makes the flanges, Esc ends the tool, as for the datums.
+            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsEdgeFlangeToolActive:true} flanges&&
+               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&flanges.EdgeFlangeTool.IsActive)
+            {
+                if(e.Key==Key.Escape){flanges.EdgeFlangeTool.HandleKey(false);e.Handled=true;return;}
+                Avalonia.Threading.Dispatcher.UIThread.Post(()=>flanges.EdgeFlangeTool.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
+                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

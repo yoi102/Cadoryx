@@ -435,6 +435,9 @@
                                 <StackPanel>
                                     <rb:RibbonButton Icon="CubeUnfolded" Label="{l:Tr {x:Static r:LangKeys.RibbonUnfold}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold"
                                                      AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" />
+                                    <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): flanges on straight edges picked in the view. -->
+                                    <rb:RibbonButton Icon="FormatVerticalAlignTop" Label="{l:Tr {x:Static r:LangKeys.EdgeFlange}}" Command="{Binding ActiveDocument.EdgeFlangeTool.StartCommand}"
+                                                     AutomationProperties.AutomationId="SheetMetalEdgeFlange" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.EdgeFlangeTip}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

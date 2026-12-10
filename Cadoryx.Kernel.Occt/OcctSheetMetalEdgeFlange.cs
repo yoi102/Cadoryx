@@ -41,7 +41,7 @@ public sealed partial class OcctGeometryKernel : ISheetMetalEdgeReader
         var sheet=ReadSheetEdges(shape,token);
         if(sheet.Fingerprint!=fingerprint)throw PickedEdgeChanged();
         var edge=SheetEdgeAt(sheet,fullTopologyIndex);
-        return new SheetMetalEdge(edge.Index,edge.Start,edge.End,edge.Normal,sheet.Thickness);
+        return new SheetMetalEdge(edge.Index,edge.Start,edge.End,edge.Normal,sheet.Thickness,HistoryAdapterVersion);
     },token);
 
     public Task<ImmutableArray<SheetMetalFlangeEdge>?> FollowSheetMetalEdgesAsync(SheetMetalEdgeFlangeRecipe recipe,IAssetStore assets,CancellationToken token=default)
@@ -81,7 +81,7 @@ public sealed partial class OcctGeometryKernel : ISheetMetalEdgeReader
         =>Run<(string,IReadOnlyList<SheetMetalEdge>)>(()=>
     {
         using var shape=OcctGeometryBridge.ReadShape(geometry,assets);var sheet=ReadSheetEdges(shape,token);
-        return (sheet.Fingerprint,sheet.Edges.Select(e=>new SheetMetalEdge(e.Index,e.Start,e.End,e.Normal,sheet.Thickness)).ToArray());
+        return (sheet.Fingerprint,sheet.Edges.Select(e=>new SheetMetalEdge(e.Index,e.Start,e.End,e.Normal,sheet.Thickness,HistoryAdapterVersion)).ToArray());
     },token);
 
     /// <summary>Whether a face that is not a plane by type (a side face swept along a straight edge, or a spline) lies in the plane through

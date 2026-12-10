@@ -3723,6 +3723,41 @@
   <data name="ThreadFeatureModeledHint" xml:space="preserve"><value>「実体」は正確なつる巻線に沿って 60° の基本ねじ溝を切ります（メートルとユニファイのサイズ、1～64 ピッチ）。「記号」は実体を変えずにねじを描きます。公差等級は意味しません。</value></data>
   <data name="ThreadFeatureSymbolic" xml:space="preserve"><value>記号（描画のみ）</value></data>
   <data name="ThreadFeatureModeled" xml:space="preserve"><value>実体 60° ねじ溝</value></data>
+  <data name="EdgeFlange" xml:space="preserve"><value>エッジフランジ</value></data>
+  <data name="EdgeFlangeTip" xml:space="preserve"><value>エッジフランジ：ビューで選んだ板金ボディの直線エッジにフランジを付けます</value></data>
+  <data name="EdgeFlangePick" xml:space="preserve"><value>ビューで同じ板金ボディの直線エッジをクリックします。クリックで追加、もう一度クリックで外します。Enter でフランジを作成、Esc で終了します。</value></data>
+  <data name="EdgeFlangeEditTitleFormat" xml:space="preserve"><value>エッジフランジ「{0}」を編集</value></data>
+  <data name="EdgeFlangeEditHint" xml:space="preserve"><value>エッジは作成時のままです。値を変えるか、エッジを外します。Enter で適用、Esc で終了します。</value></data>
+  <data name="EdgeFlangeEdges" xml:space="preserve"><value>エッジ</value></data>
+  <data name="EdgeFlangeEdgeFormat" xml:space="preserve"><value>エッジ {0} · {1:0.###} mm</value></data>
+  <data name="EdgeFlangeBodyFormat" xml:space="preserve"><value>{0} 上、板厚 {1:0.###} mm</value></data>
+  <data name="EdgeFlangeRemove" xml:space="preserve"><value>外す</value></data>
+  <data name="EdgeFlangeClear" xml:space="preserve"><value>エッジをすべて外す</value></data>
+  <data name="EdgeFlangeLength" xml:space="preserve"><value>長さ（mm）</value></data>
+  <data name="EdgeFlangeMeasure" xml:space="preserve"><value>長さの測り方</value></data>
+  <data name="EdgeFlangeMeasureOuter" xml:space="preserve"><value>外側仮想シャープまで</value></data>
+  <data name="EdgeFlangeMeasureInner" xml:space="preserve"><value>内側仮想シャープまで</value></data>
+  <data name="EdgeFlangeMeasureStraight" xml:space="preserve"><value>直線部のみ</value></data>
+  <data name="EdgeFlangePosition" xml:space="preserve"><value>フランジ位置</value></data>
+  <data name="EdgeFlangeMaterialInside" xml:space="preserve"><value>材料内側</value></data>
+  <data name="EdgeFlangeMaterialOutside" xml:space="preserve"><value>材料外側</value></data>
+  <data name="EdgeFlangeBendOutside" xml:space="preserve"><value>曲げ外側</value></data>
+  <data name="EdgeFlangeFlip" xml:space="preserve"><value>反対側に反転</value></data>
+  <data name="EdgeFlangeStartOffset" xml:space="preserve"><value>始点オフセット（mm）</value></data>
+  <data name="EdgeFlangeEndOffset" xml:space="preserve"><value>終点オフセット（mm）</value></data>
+  <data name="EdgeFlangeRelief" xml:space="preserve"><value>逃げ</value></data>
+  <data name="EdgeFlangeReliefRectangular" xml:space="preserve"><value>矩形</value></data>
+  <data name="EdgeFlangeReliefObround" xml:space="preserve"><value>長円</value></data>
+  <data name="EdgeFlangeReliefWidth" xml:space="preserve"><value>逃げ幅（mm）</value></data>
+  <data name="EdgeFlangeReliefDepth" xml:space="preserve"><value>逃げ深さ（mm）</value></data>
+  <data name="EdgeFlangeMitreGap" xml:space="preserve"><value>留め継ぎの隙間（mm）</value></data>
+  <data name="EdgeFlangeName" xml:space="preserve"><value>名前</value></data>
+  <data name="EdgeFlangeNoEdges" xml:space="preserve"><value>先に板金ボディの直線エッジを 1 本以上選んでください。</value></data>
+  <data name="EdgeFlangeOtherBody" xml:space="preserve"><value>1 つのエッジフランジのエッジはすべて同じボディ上にあります。別のボディにするには、先にエッジをすべて外してください。</value></data>
+  <data name="EdgeFlangeBodyChanged" xml:space="preserve"><value>エッジを選んだ後にボディが変わりました。選び直してください。</value></data>
+  <data name="EdgeFlangeMadeFormat" xml:space="preserve"><value>{0} を作成しました。</value></data>
+  <data name="EdgeFlangeTreeFormat" xml:space="preserve"><value>エッジフランジ · エッジ {0} 本 · {1:0.###} mm · {2:0.##}°</value></data>
+  <data name="FeatureProblemEdgeFlangeEdges" xml:space="preserve"><value>再構築されません：フランジの付くエッジが板金ボディ上にもうないか、この値ではそこにフランジを作れません。フィーチャーを編集して値を変えるか、削除してエッジにフランジを付け直してください。</value></data>
   <data name="StandardPickedHoleSize" xml:space="preserve"><value>部品は穴（⌀{0:0.###} mm、{1} 用）に入り、穴の周りの面に当たります。サイズは {1} に設定されます。「挿入」でそこに置き、穴に合致させます。</value></data>
   <data name="FiniteContactRelation" xml:space="preserve"><value>有限パラメーター接触（G1/G2）</value></data>
   <data name="FiniteContactHint" xml:space="preserve"><value>2 曲線、内部パラメーター、方向と連続次数を指定します。正確な複製曲線は固定されます。</value></data>

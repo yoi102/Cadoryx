@@ -28,6 +28,9 @@ public static class ModelTreeFeatureProblem
             return(FeatureProblemKind.Error,Text("FeatureProblemDatum","Not rebuilt: the datum plane or axis it uses is missing or could not be rebuilt. Edit the feature and choose another."));
         if(feature.SketchSource?.HasUnavailableEntities(doc)==true||GuidedAuthoringSources.HasUnavailableEntities(doc,feature.Recipe))
             return(FeatureProblemKind.Error,Text("FeatureProblemSketch","Not rebuilt: sketch geometry it uses has been deleted or changed. Edit the feature and choose the profile again."));
+        // 2026-12-10: an edge flange whose edges are gone from its body, or that cannot be made there with its values.
+        if(feature.Recipe is SheetMetalEdgeFlangeRecipe)
+            return(FeatureProblemKind.Error,Text("FeatureProblemEdgeFlangeEdges","Not rebuilt: an edge the flanges stand on is no longer on the sheet-metal body, or the flanges cannot be made there with these values. Edit the feature to change its values, or delete it and put the flanges on the edges again."));
         return(FeatureProblemKind.Error,Text("FeatureProblemGeometry","Not rebuilt: a face, edge or other reference it uses no longer exists, or the geometry cannot be made with these values. Edit the feature to pick or change them."));
     }
 }

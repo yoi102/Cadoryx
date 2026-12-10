@@ -9,9 +9,10 @@ namespace Cadoryx.Kernel.Abstractions;
 /// 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a straight edge of a sheet-metal body an edge flange can stand on, in the
 /// coordinates of its body: where a planar face of the sheet (outward normal <see cref="Normal"/>) meets a side face of its thickness.
 /// <see cref="Start"/> and <see cref="End"/> are ordered so that the sheet lies on the left seen from <see cref="Normal"/>;
-/// <see cref="Thickness"/> is the sheet's, measured from the body.
+/// <see cref="Thickness"/> is the sheet's, measured from the body; <see cref="AdapterVersion"/> names the topology map
+/// <see cref="FullTopologyIndex"/> belongs to, for the exact reference the edge is picked as.
 /// </summary>
-public sealed record SheetMetalEdge(int FullTopologyIndex,Vector3d Start,Vector3d End,Vector3d Normal,double Thickness);
+public sealed record SheetMetalEdge(int FullTopologyIndex,Vector3d Start,Vector3d End,Vector3d Normal,double Thickness,string AdapterVersion);
 
 /// <summary>Reads the edges edge flanges stand on and finds them again on a rebuilt body.</summary>
 public interface ISheetMetalEdgeReader

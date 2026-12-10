@@ -313,6 +313,26 @@ public sealed class SheetMetalEdgeFlangeTests
         // Without the wall there is no tip edge: the flange goes stale.
         await f.Session.ExecuteAsync(new RecomputeCommand(baseFeature,Plate()));
         Assert.True(f.EdgeFlange.IsStale);
+        // The model tree marks it failed and says why.
+        var (problem,reason)=Cadoryx.ViewModels.Toolboxes.ModelTreeFeatureProblem.Of(f.Doc,f.EdgeFlange);
+        Assert.Equal(Cadoryx.ViewModels.Toolboxes.FeatureProblemKind.Error,problem);Assert.Equal(Cadoryx.Lang.Strings.Strings.FeatureProblemEdgeFlangeEdges,reason);
+    }
+
+    /// <summary>Values changed afterwards (the tool applies an edit so) rebuild the same feature on the same edges; undo gives the old ones back.</summary>
+    [Fact]
+    public async Task ItsValuesAreChangedInPlace()
+    {
+        await using var f=new Fixture();var plate=await f.Add(Plate());
+        var edge=await f.Edge(plate,new(0,0,T),new(100,0,T));
+        var flanged=await f.Flange(plate,g=>Recipe(g,20,edge));
+        var feature=f.EdgeFlange;var recipe=(SheetMetalEdgeFlangeRecipe)feature.Recipe;
+        await f.Session.ExecuteAsync(new RecomputeCommand(feature.Id,recipe with{Length=30}));
+        var edited=f.EdgeFlange;Assert.Equal(feature.Id,edited.Id);Assert.False(edited.IsStale);
+        Assert.Equal(recipe.Edges,((SheetMetalEdgeFlangeRecipe)edited.Recipe).Edges);
+        Assert.Equal(100*60*T+100*(30*T+Bend),f.Doc.Bodies[flanged].Geometry.VolumeMm3,4);
+        await f.Session.UndoAsync();
+        Assert.Equal(20,((SheetMetalEdgeFlangeRecipe)f.EdgeFlange.Recipe).Length);
+        Assert.Equal(100*60*T+100*(20*T+Bend),f.Doc.Bodies[flanged].Geometry.VolumeMm3,4);
     }
 
     [Fact]

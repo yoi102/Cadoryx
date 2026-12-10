@@ -1,0 +1,101 @@
+<!-- The edges and values of Edge flange (Cadoryx.wpf/Views/EdgeFlangeToolView), in the Properties panel while the tool runs (2026-12-10,
+     step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): edges are clicked in the view (a click adds one, another click takes it away) or taken
+     from the view's selection. No buttons to confirm: Enter makes the flanges, Esc ends. Edited from the model tree, the edges stay those
+     the feature was made on. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.EdgeFlangeToolView"
+             x:DataType="vm:SheetMetalEdgeFlangeToolViewModel"
+             AutomationProperties.AutomationId="EdgeFlangeTool"
+             IsVisible="{Binding IsActive, FallbackValue=False}">
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown">
+            <Setter Property="FormatString" Value="0.######" />
+            <Setter Property="ShowButtonSpinner" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Margin="0,0,0,8">
+        <TextBlock Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4" />
+        <TextBlock Name="BodyText" Text="{Binding BodyText}" TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,0,0,2" IsVisible="{Binding HasEdges}" />
+        <TextBlock Text="{Binding EdgesLabel}" FontSize="12" Opacity="0.75" Margin="0,0,0,2" />
+        <ItemsControl Name="EdgeList" AutomationProperties.AutomationId="EdgeFlangeEdges" ItemsSource="{Binding Edges}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EdgeFlangeToolEdge">
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,1">
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button Grid.Column="1" Classes="PanelSecondary" Padding="6,0" Margin="6,0,0,0"
+                                Content="{Binding $parent[UserControl].((vm:SheetMetalEdgeFlangeToolViewModel)DataContext).RemoveLabel}"
+                                Command="{Binding $parent[UserControl].((vm:SheetMetalEdgeFlangeToolViewModel)DataContext).RemoveEdgeCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Name="ClearButton" Classes="PanelSecondary" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.AutomationId="EdgeFlangeClearEdges"
+                Content="{Binding ClearLabel}" Command="{Binding ClearEdgesCommand}" IsVisible="{Binding HasEdges}" />
+        <HeaderedContentControl Name="LengthField" Theme="{StaticResource PanelField}" Header="{Binding LengthLabel}">
+            <NumericUpDown Name="LengthInput" AutomationProperties.AutomationId="EdgeFlangeLength" Minimum="0"
+                           Value="{Binding Length, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="MeasureField" Theme="{StaticResource PanelField}" Header="{Binding MeasureLabel}">
+            <ComboBox Name="MeasureInput" AutomationProperties.AutomationId="EdgeFlangeMeasure" ItemsSource="{Binding Measures}" SelectedItem="{Binding SelectedMeasure}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EdgeFlangeMeasureChoice"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="AngleField" Theme="{StaticResource PanelField}" Header="{Binding AngleLabel}">
+            <NumericUpDown Name="AngleInput" AutomationProperties.AutomationId="EdgeFlangeAngle" Minimum="0" Maximum="180"
+                           Value="{Binding Angle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="PositionField" Theme="{StaticResource PanelField}" Header="{Binding PositionLabel}">
+            <ComboBox Name="PositionInput" AutomationProperties.AutomationId="EdgeFlangePosition" ItemsSource="{Binding Positions}" SelectedItem="{Binding SelectedPosition}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EdgeFlangePositionChoice"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </HeaderedContentControl>
+        <CheckBox Name="FlipInput" AutomationProperties.AutomationId="EdgeFlangeFlip" Content="{Binding FlipLabel}" IsChecked="{Binding Flip}" Margin="0,4,0,0" />
+        <HeaderedContentControl Name="BendRadiusField" Theme="{StaticResource PanelField}" Header="{Binding BendRadiusLabel}">
+            <NumericUpDown Name="BendRadiusInput" AutomationProperties.AutomationId="EdgeFlangeBendRadius" Minimum="0"
+                           Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="KFactorField" Theme="{StaticResource PanelField}" Header="{Binding KFactorLabel}">
+            <NumericUpDown Name="KFactorInput" AutomationProperties.AutomationId="EdgeFlangeKFactor" Minimum="0" Maximum="1"
+                           Value="{Binding KFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="StartOffsetField" Theme="{StaticResource PanelField}" Header="{Binding StartOffsetLabel}">
+            <NumericUpDown Name="StartOffsetInput" AutomationProperties.AutomationId="EdgeFlangeStartOffset" Minimum="0"
+                           Value="{Binding StartOffset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="EndOffsetField" Theme="{StaticResource PanelField}" Header="{Binding EndOffsetLabel}">
+            <NumericUpDown Name="EndOffsetInput" AutomationProperties.AutomationId="EdgeFlangeEndOffset" Minimum="0"
+                           Value="{Binding EndOffset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="ReliefField" Theme="{StaticResource PanelField}" Header="{Binding ReliefLabel}">
+            <ComboBox Name="ReliefInput" AutomationProperties.AutomationId="EdgeFlangeRelief" ItemsSource="{Binding Reliefs}" SelectedItem="{Binding SelectedRelief}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EdgeFlangeReliefChoice"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="ReliefWidthField" Theme="{StaticResource PanelField}" Header="{Binding ReliefWidthLabel}">
+            <NumericUpDown Name="ReliefWidthInput" AutomationProperties.AutomationId="EdgeFlangeReliefWidth" Minimum="0"
+                           Value="{Binding ReliefWidth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="ReliefDepthField" Theme="{StaticResource PanelField}" Header="{Binding ReliefDepthLabel}">
+            <NumericUpDown Name="ReliefDepthInput" AutomationProperties.AutomationId="EdgeFlangeReliefDepth" Minimum="0"
+                           Value="{Binding ReliefDepth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="MitreGapField" Theme="{StaticResource PanelField}" Header="{Binding MitreGapLabel}">
+            <NumericUpDown Name="MitreGapInput" AutomationProperties.AutomationId="EdgeFlangeMitreGap" Minimum="0"
+                           Value="{Binding MitreGap, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="NameField" Theme="{StaticResource PanelField}" Header="{Binding NameLabel}" IsVisible="{Binding IsNew}">
+            <TextBox Name="NameInput" AutomationProperties.AutomationId="EdgeFlangeName" Text="{Binding Name}" />
+        </HeaderedContentControl>
+        <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <TextBlock Text="{Binding PickHint}" Classes="PanelHint" />
+    </StackPanel>
+</UserControl>

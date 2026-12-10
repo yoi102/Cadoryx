@@ -3723,6 +3723,41 @@
   <data name="ThreadFeatureModeledHint" xml:space="preserve"><value>“实体”沿精确螺旋线切出 60° 基本牙槽（公制与统一英制规格，1–64 个螺距）；“符号”不改变实体，只绘出螺纹。不代表任何公差等级。</value></data>
   <data name="ThreadFeatureSymbolic" xml:space="preserve"><value>符号（仅绘制）</value></data>
   <data name="ThreadFeatureModeled" xml:space="preserve"><value>实体 60° 牙槽</value></data>
+  <data name="EdgeFlange" xml:space="preserve"><value>边线法兰</value></data>
+  <data name="EdgeFlangeTip" xml:space="preserve"><value>边线法兰：在视图中拾取钣金实体的直边，在其上折出法兰</value></data>
+  <data name="EdgeFlangePick" xml:space="preserve"><value>在视图中点击同一钣金实体的直边：点击一次加入该边，再点一次移除。按 Enter 生成法兰，按 Esc 结束。</value></data>
+  <data name="EdgeFlangeEditTitleFormat" xml:space="preserve"><value>编辑边线法兰“{0}”</value></data>
+  <data name="EdgeFlangeEditHint" xml:space="preserve"><value>边线保持为生成法兰时所选的边：可修改数值或移除边线。按 Enter 应用，按 Esc 结束。</value></data>
+  <data name="EdgeFlangeEdges" xml:space="preserve"><value>边线</value></data>
+  <data name="EdgeFlangeEdgeFormat" xml:space="preserve"><value>边线 {0} · {1:0.###} mm</value></data>
+  <data name="EdgeFlangeBodyFormat" xml:space="preserve"><value>位于 {0}，板厚 {1:0.###} mm</value></data>
+  <data name="EdgeFlangeRemove" xml:space="preserve"><value>移除</value></data>
+  <data name="EdgeFlangeClear" xml:space="preserve"><value>清除边线</value></data>
+  <data name="EdgeFlangeLength" xml:space="preserve"><value>长度（mm）</value></data>
+  <data name="EdgeFlangeMeasure" xml:space="preserve"><value>长度测量方式</value></data>
+  <data name="EdgeFlangeMeasureOuter" xml:space="preserve"><value>至外侧虚拟交点</value></data>
+  <data name="EdgeFlangeMeasureInner" xml:space="preserve"><value>至内侧虚拟交点</value></data>
+  <data name="EdgeFlangeMeasureStraight" xml:space="preserve"><value>仅直壁部分</value></data>
+  <data name="EdgeFlangePosition" xml:space="preserve"><value>法兰位置</value></data>
+  <data name="EdgeFlangeMaterialInside" xml:space="preserve"><value>材料在内</value></data>
+  <data name="EdgeFlangeMaterialOutside" xml:space="preserve"><value>材料在外</value></data>
+  <data name="EdgeFlangeBendOutside" xml:space="preserve"><value>折弯在外</value></data>
+  <data name="EdgeFlangeFlip" xml:space="preserve"><value>反向到另一侧</value></data>
+  <data name="EdgeFlangeStartOffset" xml:space="preserve"><value>起点偏移（mm）</value></data>
+  <data name="EdgeFlangeEndOffset" xml:space="preserve"><value>终点偏移（mm）</value></data>
+  <data name="EdgeFlangeRelief" xml:space="preserve"><value>让位槽</value></data>
+  <data name="EdgeFlangeReliefRectangular" xml:space="preserve"><value>矩形</value></data>
+  <data name="EdgeFlangeReliefObround" xml:space="preserve"><value>长圆形</value></data>
+  <data name="EdgeFlangeReliefWidth" xml:space="preserve"><value>让位槽宽度（mm）</value></data>
+  <data name="EdgeFlangeReliefDepth" xml:space="preserve"><value>让位槽深度（mm）</value></data>
+  <data name="EdgeFlangeMitreGap" xml:space="preserve"><value>斜接间隙（mm）</value></data>
+  <data name="EdgeFlangeName" xml:space="preserve"><value>名称</value></data>
+  <data name="EdgeFlangeNoEdges" xml:space="preserve"><value>请先拾取钣金实体的至少一条直边。</value></data>
+  <data name="EdgeFlangeOtherBody" xml:space="preserve"><value>一个边线法兰的边线都在同一实体上：要换到另一实体，请先清除边线。</value></data>
+  <data name="EdgeFlangeBodyChanged" xml:space="preserve"><value>拾取边线后实体已更改：请重新拾取。</value></data>
+  <data name="EdgeFlangeMadeFormat" xml:space="preserve"><value>已生成 {0}。</value></data>
+  <data name="EdgeFlangeTreeFormat" xml:space="preserve"><value>边线法兰 · {0} 条边 · {1:0.###} mm · {2:0.##}°</value></data>
+  <data name="FeatureProblemEdgeFlangeEdges" xml:space="preserve"><value>未重建：法兰所在的边线已不在钣金实体上，或无法以这些数值在该处生成法兰。可编辑特征修改数值，或删除后在边线上重新添加法兰。</value></data>
   <data name="StandardPickedHoleSize" xml:space="preserve"><value>零件放入孔（⌀{0:0.###} mm，适配 {1}）中并贴在孔周围的面上；其规格已设为 {1}。点“插入”即放在该处并与孔配合。</value></data>
   <data name="FiniteContactRelation" xml:space="preserve"><value>有限参数接触（G1/G2）</value></data>
   <data name="FiniteContactHint" xml:space="preserve"><value>选择两条曲线、明确内部参数、方向和连续阶数。精确复制曲线保持固定。</value></data>
