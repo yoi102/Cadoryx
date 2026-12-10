@@ -2397,10 +2397,57 @@ ce65409a 的结果（证据在 `fix` 和 `final2`，重放脚本 `rerun.sh`）�
 - NativeAOT 发布和 Release 构建；
 - 真实桌面操作（窗口测试在隐藏桌面上点击）；
 - 转钣金新颜色的截图核对；
-- 草图批次原生崩溃的原因没有查，只是重跑；
+- 草图批次原生崩溃的原因没有查，只是重跑（后来在 9.64 查明）；
 - 四个代理的工作树、分支和 `G:\proCache\Cadoryx\runs\sheet-metal-20261210\build` 下的构建都还在，没有删。
 
 检查点之后（用户：“执行清理”）：run `sheet-metal-20261210` 以回执 `.local/evidence/sheet-metal-20261210/receipt.json` 登记完成（Passed）。清理计划 `20261210-112924-a77bbcdb53c4458b86b6d61271669d03.json`（SHA-256 E86CE585…0730）只有一个目标，核对后执行，整目录删除成功：
 - 删除的是 `cad-workflow-20261209` 的构建目录，17477 个文件，逻辑大小 9531863394 字节（约 9.5 GB），没有失败项。删除前看过：`.cs` 全在 `obj` 下，没有 TRX、日志和截图，没有联接。
 - 这个 run 的回执、脚本、日志和 `G:` 上的 `evidence` 目录都保留。**重放它需要先检出 e1cb43bb，重新恢复包并编译。**
 - 四个代理的工作树和分支没有动。
+
+### 9.64 2026-12-10 草图批次的原生崩溃（9.63 留下的：释放 OCCT 列表时 0xC0000005）
+
+**结论：和 9.13 是同一个缺陷，在 OCCT.CSharp.Wrapper，不在 Cadoryx。包装仓库 12-04 已经修好（它的 `docs/decisions.md` D180），从 8.0.1-preview.17 起的包带这个修正；Cadoryx 还锁在 preview.5，所以还会崩。** 这次只查清原因、扩展了探针，没有改产品代码，也没有升级包、没有动包装仓库。
+
+原因（列表的情形）：preview.5 的 `CSharp_OCCT_delete_NCollection_List_*` 依次是压刷新帧 → 用虚析构释放代理 → `Untrack` → `Complete()` 刷新。刷新时这个地址如果又登记了代理，就把它当成原来的列表，从 `[地址+0x10]` 取首节点，再顺着 `next` 走到空。两个线程同时用包装时，另一个线程可能正好在“释放”和“刷新”之间分到这块内存并登记了自己的代理，于是读到的是别人的列表、别的类型的对象或填充值，访问冲突。
+
+`delete_NCollection_List_TopoDS_Shape`（Topology）和 `delete_NCollection_List_BOPAlgo_CheckResult`（Modeling）都用 `dumpbin` 反汇编核对过，导入函数名对照 DLL 的导入表，顺序相同。元素类型不影响机器码的列表在链接时合并成一个函数，所以原生栈上的 `…BOPAlgo_CheckResult` 也可能是别的列表，以托管栈的类型名为准。
+
+逐条排除的 Cadoryx 侧原因：
+- 把引用当成自己的释放：不是。`GetCheckResult`、`FindFromKey` 连取两次，得到两个地址不同、都归调用方所有的副本（探针启动时检查）。`NativeTopology`、`NativeAdjacency`、`NativeBrep.Boolean`、`ComputeCurve2dSpans` 里的列表和句柄要么自己 `new`，要么是这种副本，各用 `using` 释放一次。
+- 父对象先释放、终结器再碰它：不是。上面这些代理不依赖父对象，且都在作用域内释放，不进终结器。
+- 并行测试共用 OCCT 对象：不是。探针各线程用各自的实体，照样崩。共用的只有包装的登记表和进程的堆。
+- 内核的 `Queue` 只让内核调用排队。测试线程直接调用 `NativeOcct`，以及终结器线程释放没有 `Dispose` 的代理，都不经过它。应用里视口和终结器也在队列之外，所以应用同样有风险，只是并发少得多。
+
+复现（preview.5；“调试堆”是在 cdb 下运行，刚释放的块交给下一个同尺寸的分配）：
+
+| 跑的是什么 | 条件 | 结果 |
+|---|---|---|
+| 真实的草图批次（`Cadoryx.Tests.Sketches.`） | 调试堆，5 次 | 5 次都崩，分别在跑完 366、161、445、532、245 个测试后，用时 13～59 秒 |
+| 探针 `lists`：只取得并释放这两种列表 | 调试堆，5 轮 | 并行 5 轮都在约 1 秒崩；单线程对照 5 轮都跑满 30 秒 |
+| 探针 `topology`：整个 `GetTopologyAdjacency` 和 `GetSelfInterferenceReport` | 调试堆，5 轮 | 并行 5 轮都在 1.0～1.8 秒崩；对照 5 轮都跑满 |
+| 探针 `labels`：9.13 原来的工作 | 调试堆，5 轮 | 并行 5 轮都在约 1 秒崩；对照 5 轮都跑满 |
+| 探针 `lists` | 普通堆、不带调试器，3 轮 | 并行 1 轮在 37.8 秒崩，2 轮跑满 60 秒；对照 3 轮都跑满 |
+| 探针 `topology` | 普通堆、不带调试器，3 轮 | 并行和对照各 3 轮都跑满 60 秒，没有复现 |
+
+- 5 次草图批次的崩溃都停在 `CSharp_OCCT_delete_* → OwnerCallScope::Complete → 刷新` 里：3 次在 `GetValidationReport` 释放 `NCollection_List_BRepCheck_Status`；1 次在 `XdeDocument.SetColor` 释放 `TDF_Label`；1 次在 `ExactVolumeIntegrator` 释放 `Handle_NCollection_HArray1_double`。后两处就是 12-03 那次崩溃和那次挂起的位置。落点每次不同，原因是同一个。
+- 普通堆的那次崩溃，托管栈顶的三帧和 12-10 第一次中断的日志相同（`delete_NCollection_List_BOPAlgo_CheckResult` → `Dispose(Boolean)` → `Dispose()`）；它的转储里故障指令是 `OCCT.Wrapper.Modeling.Native+0x13a68` 的 `mov rax,[rcx]`，和草图批次在调试堆下的故障指令是同一条。
+- 12-10 那两次中断本身没有转储（当时没带 `--blame-crash`），系统事件日志里也没有记录，所以对那两次只能说：托管栈、函数和机制都对得上。
+
+同样的条件换成 preview.18（包装的 p97 包；在会话暂存目录的源码副本里只改了 `OcctWrapperVersion` 和 `NuGet.Config` 的源，包缓存隔离在本 run 的 build 里）：
+- 析构的机器码顺序已经是 `ForgetFrames` → `Detach` → 释放。
+- `Cadoryx.NativeOcct` 和整个集成测试项目 0 错误编译，源码不用改。
+- 探针在调试堆下 `lists`、`topology`、`labels` 的单线程和并行各 5 轮，全部跑满 30 秒。普通堆下 `lists`、`topology` 的单线程和并行各 3 轮，也都跑满 60 秒。
+- 草图批次在调试堆下：连续跑了 60 分钟，没有一次访问冲突（preview.5 是 5 次都不到一分钟就崩）。是我给的一小时上限把它停掉的，整批没有跑完，跑完多少个测试没有记录。
+- 草图批次在普通条件下连续两次整批通过：第一次 3945 个，47 分 8 秒；第二次 3945 个，47 分 58 秒。这只说明升级后这一批能过，不能单独证明崩溃消失，因为 preview.5 也有整批通过的时候；证明靠上面调试堆的对照。
+
+工具：`tools/OwnerRegistryRaceProbe` 加了 `--work labels|topology|lists`（默认仍是原来的 `labels`），后两种跑的就是这次崩溃栈上的调用，并核对结果（12 条边、6 个面、24 个关系、无自相交）。它是升级后的回归检查，退出码 0 才算过。没有加进集成测试：在普通堆上它多半会通过，靠不住。
+
+怎么修：把 Cadoryx 升到 `8.0.1-preview.18`（也含 D181）。需要改的是 `OcctWrapperVersion`、`NuGet.Config`（先把 p97 的包复制到 `G:\proCache\Cadoryx\persistent`）、全部锁文件、`runtime-baseline.json` 和文档里的版本号，再跑五个测试项目全量、上面的探针、安装包和 NativeAOT 发布。这是换依赖，跨 13 个预览版，等用户决定。在这之前，批次中途因 `delete_*` 里的 0xC0000005 中断时重跑即可，不是新问题。
+
+证据在主检出的 `.local/evidence/native-list-race-20261210`（不入库；`run-probes.sh`、`run-under-cdb.sh`、`run-sketches.sh` 是重放脚本，`early-trials` 是探针定稿前的试跑，`failed-setup` 是脚本写错没跑成的几次）。产物登记为 run `native-list-race-20261210`。
+
+没做的：
+- 没有升级包，上面 preview.18 的结果只来自临时副本；
+- preview.18 只跑了草图一批和探针，其余测试、应用、安装包和 NativeAOT 都没跑；
+- 没有在应用里触发过这个崩溃。

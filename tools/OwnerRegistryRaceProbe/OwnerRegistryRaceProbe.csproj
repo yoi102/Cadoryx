@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Reproduces the OCCT.Wrapper owner-registry race behind the 2026-12-03 integration crashes and hang (docs/AF_RESUME_PLAN.md 9.13). -->
+  <!-- Reproduces the OCCT.Wrapper owner-registry race behind the integration crashes and hang of 2026-12-03 and 2026-12-10 (docs/AF_RESUME_PLAN.md 9.13, 9.64). -->
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <Import Project="../ProbeNative.props" />
 </Project>
