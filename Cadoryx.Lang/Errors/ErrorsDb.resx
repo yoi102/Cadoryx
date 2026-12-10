@@ -3438,6 +3438,39 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>A feature pattern's body, seeds, sketch, table frame or region is not as it was at its last recompute.</value>
   </data>
+  <data name="Db.InvalidSectionPath" xml:space="preserve">
+    <value>Invalid stepped or aligned cutting line.</value>
+  </data>
+  <data name="Db.SectionPathSteppedShape" xml:space="preserve">
+    <value>A stepped cutting line runs cut, step, cut: it starts and ends with a cutting segment.</value>
+  </data>
+  <data name="Db.SectionPathAlignedShape" xml:space="preserve">
+    <value>An aligned cutting line is two segments meeting at the centre.</value>
+  </data>
+  <data name="Db.SectionPathSegmentTooShort" xml:space="preserve">
+    <value>Every segment of the cutting line needs two different points.</value>
+  </data>
+  <data name="Db.SectionPathPlaneMismatch" xml:space="preserve">
+    <value>The cutting plane does not run along the first segment of the cutting line.</value>
+  </data>
+  <data name="Db.SectionPathStepNotSquare" xml:space="preserve">
+    <value>Each step of a stepped cutting line must be square to its cutting segments.</value>
+  </data>
+  <data name="Db.SectionPathFoldsBack" xml:space="preserve">
+    <value>The segments of the cutting line cross or fold back.</value>
+  </data>
+  <data name="Db.SectionPathAlignedAngle" xml:space="preserve">
+    <value>The two segments of an aligned cutting line must meet at an angle, not at 0° or 180°.</value>
+  </data>
+  <data name="Db.SectionPathNeedsParent" xml:space="preserve">
+    <value>Only a section cut from a parent view has a stepped or aligned cutting line.</value>
+  </data>
+  <data name="Db.SectionDatumOnBend" xml:space="preserve">
+    <value>This face lies on the bend of the aligned section, where it cannot be told which part draws it; pick it in another view.</value>
+  </data>
+  <data name="Db.ModelItemAlignedSection" xml:space="preserve">
+    <value>Model items are not shown on an aligned section; show them in another view.</value>
+  </data>
   <data name="Db.InvalidNoteLeader" xml:space="preserve">
     <value>Invalid note leader.</value>
   </data>

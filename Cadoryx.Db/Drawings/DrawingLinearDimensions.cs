@@ -42,7 +42,7 @@ public static class DrawingLinearDimensions
     {
         var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
         Point2d? Anchor(AssemblyDatumReference datum)=>view.Sources.FirstOrDefault(s=>s.Path.Equals(datum.Path)&&s.Body==datum.BodyId) is {} source?
-            map.ToPage(DrawingPageLayout.ProjectDatum(projection,source.WorldTransform.Apply(datum.LocalPoint))):null;
+            map.ToPage(DrawingPageLayout.ProjectDatum(projection,DrawingSectionPaths.Shown(projection,datum,source.WorldTransform).Apply(datum.LocalPoint))):null;
         var at=dimension.TextPositionMm;bool alongX=IsAlongX(dimension.Kind);
         void Line(double x1,double y1,double x2,double y2,double width=.13)=>lines.Add(new(new(x1,y1),new(x2,y2),false,width));
         // Page points as (along the measured axis, across it).

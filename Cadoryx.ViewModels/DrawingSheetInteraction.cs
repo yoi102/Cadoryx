@@ -48,7 +48,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     {
         DrawingSheetTool.Place=>Strings.DrawingPlaceViewHint,
         DrawingSheetTool.Projected=>Strings.DrawingProjectedViewHint,
-        DrawingSheetTool.Line=>clicks.Count==0?Strings.DrawingLineStartHint:clicks.Count==1?Strings.DrawingLineEndHint:Strings.DrawingCutViewPlaceHint,
+        DrawingSheetTool.Line=>LineHint(),
         DrawingSheetTool.Detail=>clicks.Count==0?Strings.DrawingDetailCentreHint:clicks.Count==1?Strings.DrawingDetailRadiusHint:Strings.DrawingPlaceViewHint,
         DrawingSheetTool.Dimension=>First is null?(chamfer?Strings.DrawingPickChamferNeighbourHint:Strings.DrawingPickFirstLineHint):
             NeedsSecond(measure)&&Second is null?(chamfer?Strings.DrawingPickChamferHint:Strings.DrawingPickSecondLineHint):Strings.DrawingPlaceDimensionTextHint,
@@ -64,7 +64,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     public void Cancel()
     {
         Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;
-        grabbedView=null;grabbedDimension=null;dragging=false;
+        grabbedView=null;grabbedDimension=null;dragging=false;ResetPath();
         CancelNotes();
     }
 
@@ -78,13 +78,15 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         Cancel();Tool=DrawingSheetTool.Projected;parent=from.Id;
     }
 
-    /// <summary>Two clicks draw the line of a section or auxiliary view on <paramref name="from"/>, a third places the view.</summary>
-    public void StartLine(TechnicalDrawingView from,DrawingViewKind kind)
+    /// <summary>Two clicks draw the line of a section or auxiliary view on <paramref name="from"/>, a third places the view. 2026-12-10: with
+    /// <paramref name="path"/> a click per corner draws a stepped or aligned line (see <see cref="FinishLine"/>); with <paramref name="redrawSection"/> the line
+    /// is that section's new cutting line and the last click only gives the side it is seen from.</summary>
+    public void StartLine(TechnicalDrawingView from,DrawingViewKind kind,DrawingSectionPathKind? path=null,Guid? redrawSection=null)
     {
         if(from.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)
             throw CadMessage.Failure("Db.SectionLineNeedsFlatView","Draw the cutting line on a flat view (front, top, side, section or auxiliary).");
         if(kind is not (DrawingViewKind.Section or DrawingViewKind.Auxiliary))throw CadMessage.Failure("Commands.CutViewKind","Only a section or an auxiliary view is made from a line.");
-        Cancel();Tool=DrawingSheetTool.Line;parent=from.Id;lineKind=kind;
+        Cancel();Tool=DrawingSheetTool.Line;parent=from.Id;lineKind=kind;StartPath(kind,path,redrawSection);
     }
 
     /// <summary>A click on <paramref name="from"/> sets a detail's centre, a second its radius and a third places it.</summary>
@@ -179,11 +181,12 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
             case DrawingSheetTool.Line:
             {
                 var from=Parent(sheet);
+                if(pathKind is not null)return PathClick(sheet,from,at);
                 clicks.Add(clicks.Count==2?at:Snap(sheet,from,at,clicks.Count==1?clicks[0]:null));
                 if(clicks.Count<3)return null;
                 // A place that is refused (on the line itself) is clicked again; the line stays.
                 ICadDocumentCommand command;
-                try{command=DrawingViewWorkflow.AddCutView(sheet.Id,from.Id,lineKind,clicks[0],clicks[1],clicks[2]);}
+                try{command=redraw is {} section?Redraw(sheet,from,section,[clicks[0],clicks[1]],clicks[2]):DrawingViewWorkflow.AddCutView(sheet.Id,from.Id,lineKind,clicks[0],clicks[1],clicks[2]);}
                 catch{clicks.RemoveAt(2);throw;}
                 Cancel();return command;
             }
@@ -211,7 +214,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
                 else
                 {
                     if(pick.ViewId!=DatumView)throw CadMessage.Failure("Ui.DrawingSecondLineSameView","Pick the second line in the same view.");
-                    if(measure==DrawingMeasureKind.Length)DrawingSheetPicks.CheckLength(document.Session.Snapshot,First,pick.Datum);
+                    if(measure==DrawingMeasureKind.Length)DrawingSheetPicks.CheckLength(document.Session.Snapshot,First,pick.Datum,sheet,pick.ViewId);
                     Second=pick.Datum;picked=picked.AddRange(PickedLines(sheet,at));
                 }
                 if(replacing is {} old&&(!NeedsSecond(measure)||Second is not null))
@@ -242,7 +245,8 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         NotePreview(sheet,lines);
         void Mark(Point2d p){lines.Add(new(new(p.X-1.2,p.Y),new(p.X+1.2,p.Y),false,.25));lines.Add(new(new(p.X,p.Y-1.2),new(p.X,p.Y+1.2),false,.25));}
         if(pointer is not {} at||sheet.Views.FirstOrDefault(v=>v.Id==parent) is not {} from)return lines.ToImmutable();
-        if(Tool==DrawingSheetTool.Line)
+        if(Tool==DrawingSheetTool.Line&&pathKind is not null)PathPreview(sheet,from,at,lines,Mark);
+        else if(Tool==DrawingSheetTool.Line)
         {
             var next=clicks.Count<2?Snap(sheet,from,at,clicks.Count==1?clicks[0]:null):at;
             if(clicks.Count==0)Mark(next);

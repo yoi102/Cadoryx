@@ -6362,4 +6362,37 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}: {1}, {2}, {3} mm 移動</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>ミラーのコピー</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>フィーチャーパターン</value></data>
+  <data name="DrawingViewSteppedSection" xml:space="preserve">
+    <value>階段断面</value>
+  </data>
+  <data name="DrawingViewAlignedSection" xml:space="preserve">
+    <value>回転断面</value>
+  </data>
+  <data name="DrawingRedrawSectionLine" xml:space="preserve">
+    <value>切断線を描き直す</value>
+  </data>
+  <data name="DrawingRedrawSectionLineHint" xml:space="preserve">
+    <value>選択した断面図の切断線を、上で選んだ種類（断面、階段断面、回転断面）で親ビューに描き直します。断面図の名前、位置、注記はそのままです。</value>
+  </data>
+  <data name="DrawingPathFirstCutHint" xml:space="preserve">
+    <value>最初の切断区間の終点（線が段になる位置）をクリックします（Backspace で角を 1 つ戻します）。</value>
+  </data>
+  <data name="DrawingPathStepHint" xml:space="preserve">
+    <value>段の終点をクリックします（切断区間に直角に保たれます）。</value>
+  </data>
+  <data name="DrawingPathNextCutHint" xml:space="preserve">
+    <value>次の切断区間の終点をクリックします（最初の区間に平行です）。</value>
+  </data>
+  <data name="DrawingPathStepOrEndHint" xml:space="preserve">
+    <value>次の段の終点をクリックするか、Enter キー（またはダブルクリック）で線を終えます。Backspace で角を 1 つ戻します。</value>
+  </data>
+  <data name="DrawingAlignedCentreHint" xml:space="preserve">
+    <value>切断が回転する中心をクリックします（端点と円の中心にスナップします）。</value>
+  </data>
+  <data name="DrawingAlignedEndHint" xml:space="preserve">
+    <value>2 本目の区間の終点をクリックします。その断面は最初の区間の平面に回転されます。</value>
+  </data>
+  <data name="DrawingRedrawSideHint" xml:space="preserve">
+    <value>断面を見る側をクリックします。</value>
+  </data>
 </root>

@@ -236,7 +236,7 @@ public sealed partial class DrawingWindowTests
             // 2026-12-09: a section is drawn on a view; without one chosen it is refused and no tool starts.
             Press(drawing.AddSheetButton);
             await Until(()=>document.Session.Snapshot.DrawingSheets.Count==1,drawing);
-            drawing.KindChoice.SelectedItem=drawing.KindChoice.Items.OfType<ViewChoice>().Single(c=>c.Kind==DrawingViewKind.Section);Dispatcher.UIThread.RunJobs();
+            drawing.KindChoice.SelectedItem=drawing.KindChoice.Items.OfType<ViewChoice>().Single(c=>c.Kind==DrawingViewKind.Section&&c.Path is null);Dispatcher.UIThread.RunJobs();
             Press(drawing.AddViewButton);
             await Until(()=>drawing.Status.Text is {Length:>0},drawing);
             Assert.Equal(Cadoryx.ViewModels.CadMessageText.Of(CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first.")),drawing.Status.Text);
@@ -261,7 +261,7 @@ public sealed partial class DrawingWindowTests
         {
             Assert.Equal(Strings.DrawingAddAnnotation,drawing.AddAnnotationButton.Content as string);
             Assert.Equal(2,drawing.AnnotationDatumKind.ItemCount);Assert.Equal(12,drawing.Characteristic.ItemCount);Assert.Equal(6,drawing.AnnotationType.ItemCount);
-            Assert.Equal(4,drawing.PrintScaleChoice.ItemCount);Assert.Equal(Enum.GetValues<DrawingViewKind>().Length,drawing.KindChoice.ItemCount);
+            Assert.Equal(4,drawing.PrintScaleChoice.ItemCount);Assert.Equal(Enum.GetValues<DrawingViewKind>().Length+2,drawing.KindChoice.ItemCount);
             Assert.Equal(DrawingHoleOriginOptions.All.Select(o=>o.Name),drawing.HoleOriginChoice.Items.OfType<DrawingHoleOriginOption>().Select(o=>o.Name));
             // The choices are shown by name (an inspector's controls are drawn while its tab is chosen).
             drawing.InspectorTabs.SelectedIndex=2;Render();
@@ -478,7 +478,7 @@ public sealed partial class DrawingWindowTests
 
             // A section: a line drawn across the front view, then a click on the side it is seen from.
             front=OnlySheet(document).Views[0];drawing.ViewList.SelectedItem=front;
-            drawing.KindChoice.SelectedItem=drawing.KindChoice.Items.OfType<ViewChoice>().Single(c=>c.Kind==DrawingViewKind.Section);Dispatcher.UIThread.RunJobs();
+            drawing.KindChoice.SelectedItem=drawing.KindChoice.Items.OfType<ViewChoice>().Single(c=>c.Kind==DrawingViewKind.Section&&c.Path is null);Dispatcher.UIThread.RunJobs();
             Press(drawing.AddViewButton);Assert.Equal(Strings.DrawingLineStartHint,drawing.Status.Text);
             var box=Box(front);
             await drawing.ClickPaperAsync(new(box.TopLeft.X-5,box.Middle));Assert.Equal(Strings.DrawingLineEndHint,drawing.Status.Text);

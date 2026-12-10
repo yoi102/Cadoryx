@@ -49,7 +49,7 @@ public static class DrawingAutoBalloons
                     {
                         if(slot.Reference is not {} reference)continue;
                         var world=source.WorldTransform.Apply(reference.LocalPoint);double depth=world.Dot(axes.Direction);
-                        if(depth<=bestDepth||!OnStroke(visible,axes.Project(world),near))continue;
+                        if(depth<=bestDepth||DrawingSectionPaths.IsTurned(DrawingSectionPathChecks.Projection(document,view),world)||!OnStroke(visible,axes.Project(world),near))continue;
                         best=reference;bestDepth=depth;
                     }
                     if(offset+50>=page.Total)break;

@@ -59,6 +59,8 @@ public static class DrawingAutoCentreLines
                             size=await sizes.ResolveDrawingCylinderSizeAsync(document,reference,context.Assets,token).ConfigureAwait(false);
                         }
                         catch(CadValidationException){continue;}
+                        // 2026-12-10: nothing is marked on the turned part of an aligned section.
+                        if(DrawingSectionPaths.IsTurned(view,source.WorldTransform.Apply(size.Source.LocalPoint)))continue;
                         var key=Key(source,size);
                         var direction=source.WorldTransform.Rotation.Rotate(size.Direction);var flat=DrawingPageLayout.ProjectDatum(view,direction);var zero=DrawingPageLayout.ProjectDatum(view,Vector3d.Zero);
                         double inPage=double.Hypot(flat.X-zero.X,flat.Y-zero.Y);

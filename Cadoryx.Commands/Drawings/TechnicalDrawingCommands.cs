@@ -357,6 +357,7 @@ internal static class DrawingInputs
     internal static async Task<double> ValueAsync(DocumentCommandContext context,DocumentSnapshot document,TechnicalDrawingDimension dimension,
         TechnicalDrawingSheet sheet,CancellationToken token)
     {
+        DrawingSectionPathChecks.CheckDimension(document,sheet,dimension);
         if(dimension.Kind!=DrawingMeasureKind.ArcLength)return Measure(document,dimension,sheet);
         var arcs=context.Kernel as IDrawingArcResolver??throw new NotSupportedException("Drawing arc resolver unavailable.");
         double sweep=await arcs.ResolveArcSweepAsync(document,dimension.First,context.Assets,token).ConfigureAwait(false);
@@ -374,6 +375,12 @@ internal static class DrawingInputs
             var brokenOut=context.Kernel as IBrokenOutDrawingKernel??throw new NotSupportedException("Broken-out drawing kernel unavailable.");
             return brokenOut.ProjectBrokenOutAsync(inputs,view.SectionNormal!.Value,view.SectionOffsetMm,view.DetailCenter!.Value,view.DetailRadius,
                 context.Assets,token,patterns,view.BreakBoundary.IsEmpty?null:view.BreakBoundary);
+        }
+        // 2026-12-10: a stepped or aligned section through its own kernel call.
+        if(view.SectionPath is {} path)
+        {
+            var paths=context.Kernel as ISectionPathDrawingKernel??throw new NotSupportedException("Stepped and aligned section kernel unavailable.");
+            return paths.ProjectSectionPathAsync(inputs,path,view.SectionNormal!.Value,view.SectionOffsetMm,context.Assets,token,patterns);
         }
         var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
         return kernel.ProjectAsync(inputs,view.Kind,view.SectionNormal,view.SectionOffsetMm,context.Assets,token,sectionHatchPatterns:patterns);
@@ -403,6 +410,7 @@ internal static class DrawingInputs
                 throw CadMessage.Failure("Commands.DetailSectionSourceMissing","A detail section source is missing or stale.");
             inputs.Add(input);
         }
+        if(parent.SectionPath is not null)return (await ProjectAsync(context,document,inputs,parent,scale,token).ConfigureAwait(false)).Strokes;
         var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
         var projection=await kernel.ProjectAsync(inputs,parent.Kind,parent.SectionNormal,parent.SectionOffsetMm,
             context.Assets,token,sectionHatchPatterns:HatchPatterns(document,inputs,parent,scale)).ConfigureAwait(false);
@@ -517,7 +525,7 @@ internal static class DrawingInputs
             var worlds=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
             var view=sheet.Views.Single(v=>v.Id==dimension.ViewId);var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
             var direction=DrawingLinearDimensions.Axis(projection,DrawingLinearDimensions.IsAlongX(dimension.Kind));
-            double At(AssemblyDatumReference datum)=>worlds.TryGetValue(datum.Path,out var world)?DrawingLinearDimensions.Coordinate(datum,world,direction):
+            double At(AssemblyDatumReference datum)=>worlds.TryGetValue(datum.Path,out var world)?DrawingLinearDimensions.Coordinate(datum,DrawingSectionPaths.Placement(projection,datum,world),direction):
                 throw CadMessage.Failure("Commands.DrawingDatumInstanceMissing","Drawing datum instance is missing.");
             double difference=At(dimension.Second!)-At(dimension.First);
             return DrawingLinearDimensions.IsOrdinate(dimension.Kind)?difference:Math.Abs(difference);
@@ -525,14 +533,17 @@ internal static class DrawingInputs
         var positions=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
         var first=dimension.First;
         if(!positions.TryGetValue(first.Path,out var a))throw CadMessage.Failure("Commands.DrawingDatumInstanceMissing","Drawing datum instance is missing.");
+        // 2026-12-10: on an aligned section each face is measured where the view draws it.
+        var drawnIn=DrawingSectionPathChecks.Projection(sheet,sheet.Views.Single(v=>v.Id==dimension.ViewId));
+        RigidTransform3d Placed(AssemblyDatumReference datum,RigidTransform3d world)=>DrawingSectionPaths.Placement(drawnIn,datum,world);
         return dimension.Kind switch
         {
             DrawingMeasureKind.Radius=>first.RadiusMm,
             DrawingMeasureKind.Diameter=>first.RadiusMm*2,
-            DrawingMeasureKind.Length when dimension.Second is {} second=>Distance(a,first,positions[second.Path],second),
+            DrawingMeasureKind.Length when dimension.Second is {} second=>Distance(Placed(first,a),first,Placed(second,positions[second.Path]),second),
             DrawingMeasureKind.Angle when dimension.Second is {} second=>
-                Math.Acos(Math.Clamp(a.Rotation.Rotate(first.LocalAxis).Dot(
-                    positions[second.Path].Rotation.Rotate(second.LocalAxis)),-1,1))*180/Math.PI,
+                Math.Acos(Math.Clamp(Placed(first,a).Rotation.Rotate(first.LocalAxis).Dot(
+                    Placed(second,positions[second.Path]).Rotation.Rotate(second.LocalAxis)),-1,1))*180/Math.PI,
             _=>throw new CadValidationException("Unsupported drawing measure.")
         };
     }

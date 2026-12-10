@@ -65,7 +65,10 @@ public static class DrawingAutoDimensions
                         AssemblyDatumReference datum;
                         try{datum=await resolver.ResolveAssemblyDatumAsync(document,source.Path,source.Body,selection.FullTopologyIndex,selection.Fingerprint,context.Assets,token).ConfigureAwait(false);}
                         catch(CadValidationException){continue;} // Not a plane or cylinder.
-                        faces.Add((datum,source.WorldTransform.Apply(datum.LocalPoint),source.WorldTransform.Rotation.Rotate(datum.LocalAxis).Normalized()));
+                        // 2026-12-10: on an aligned section a face is where the view draws it; one on the bend is left out.
+                        RigidTransform3d drawnAt;
+                        try{drawnAt=DrawingSectionPaths.Placement(view,datum,source.WorldTransform);}catch(CadValidationException){continue;}
+                        faces.Add((datum,drawnAt.Apply(datum.LocalPoint),drawnAt.Rotation.Rotate(datum.LocalAxis).Normalized()));
                     }
                 }
             }

@@ -867,6 +867,12 @@
   <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
     <value>填充阵列所填充的面已不在实体上；请重新拾取该面。</value>
   </data>
+  <data name="Kernel.SectionPathFaceFailed" xml:space="preserve">
+    <value>无法生成阶梯剖或旋转剖的剖切面。</value>
+  </data>
+  <data name="Kernel.SectionPathSegmentMissesPart" xml:space="preserve">
+    <value>剖切线的第 {0} 段没有切到零件。</value>
+  </data>
   <data name="Kernel.LeaderPickInvalid" xml:space="preserve">
     <value>引线拾取无效。</value>
   </data>

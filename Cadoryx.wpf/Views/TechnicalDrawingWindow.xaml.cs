@@ -28,7 +28,7 @@ public partial class TechnicalDrawingWindow
     private CancellationTokenSource? calculation;
     private bool closed;
     internal bool IsCalculating=>calculation is not null||annotationPreparing;
-    private sealed record ViewChoice(DrawingViewKind Kind,string Name);
+    private sealed record ViewChoice(DrawingViewKind Kind,string Name,DrawingSectionPathKind? Path=null);
     /// <summary>A kind of size to add; 2026-12-09: the chamfer choice is an angle that gives the chamfer's legs too.</summary>
     private sealed record MeasureChoiceItem(DrawingMeasureKind Kind,string Name,bool Chamfer=false);
     private sealed record DatumChoice(TopologyKind Kind,string Name);
@@ -45,6 +45,7 @@ public partial class TechnicalDrawingWindow
         var strings=Cadoryx.Lang.Strings.Strings.ResourceManager;
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
             strings.GetString("DrawingView"+kind)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
+        AddSectionPathChoices();
         MeasureChoice.ItemsSource=Enum.GetValues<DrawingMeasureKind>().Select(kind=>new MeasureChoiceItem(kind,
             strings.GetString("DrawingMeasure"+kind)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer")??"Chamfer",true)).ToArray();
         MeasureChoice.SelectedIndex=0;
@@ -138,6 +139,7 @@ public partial class TechnicalDrawingWindow
         // Buttons for the chosen row do nothing without one (2026-12-03 review): off until a row is chosen.
         DeleteSheetButton.IsEnabled=Sheet is not null;
         ReselectViewSourceButton.IsEnabled=DeleteViewButton.IsEnabled=View is not null;
+        RedrawSectionLineButton.IsEnabled=View is {Kind:DrawingViewKind.Section,ParentView:not null};
         ReselectDimensionButton.IsEnabled=DeleteDimensionButton.IsEnabled=Dimension is not null;
         ContinueSetButton.IsEnabled=Dimension is {} member&&DrawingLinearDimensions.IsDirectional(member.Kind);
         var annotation=AnnotationList.SelectedItem as AnnotationRow;
@@ -215,7 +217,7 @@ public partial class TechnicalDrawingWindow
         ViewScale.Text=view.Scale.ToString(CultureInfo.CurrentCulture);
         SectionOffset.Text=view.SectionOffsetMm.ToString(CultureInfo.CurrentCulture);
         LoadHatchStyle();
-        KindChoice.SelectedItem=KindChoice.Items.OfType<ViewChoice>().First(choice=>choice.Kind==view.Kind);
+        KindChoice.SelectedItem=KindChoice.Items.OfType<ViewChoice>().First(choice=>choice.Kind==view.Kind&&choice.Path==view.SectionPath?.Kind);
         if(view.DetailCenter is {} focus)
         {
             DetailX.Text=focus.X.ToString(CultureInfo.CurrentCulture);
@@ -237,7 +239,7 @@ public partial class TechnicalDrawingWindow
     {
         if(SectionOptions is null||KindChoice is null)return;
         var chosen=(KindChoice.SelectedItem as ViewChoice)?.Kind;var view=View;
-        SectionOptions.Visibility=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Section&&view?.Kind==DrawingViewKind.Section?Visibility.Visible:Visibility.Collapsed;
+        SectionOptions.Visibility=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Section&&view is {Kind:DrawingViewKind.Section,SectionPath:null}?Visibility.Visible:Visibility.Collapsed;
         HatchOptions.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
         DetailOptions.Visibility=chosen==DrawingViewKind.BrokenOut||chosen==DrawingViewKind.Detail&&view?.Kind==DrawingViewKind.Detail?Visibility.Visible:Visibility.Collapsed;
         BreakOutlineOptions.Visibility=chosen==DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
@@ -458,7 +460,7 @@ public partial class TechnicalDrawingWindow
             var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Scale(ViewScale);
             var selected=View;
             if(kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary)
-                sheetTool.StartLine(selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first."),kind);
+                sheetTool.StartLine(selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first."),kind,choice.Path);
             else if(kind==DrawingViewKind.Detail)
             {
                 var parent=selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first.");

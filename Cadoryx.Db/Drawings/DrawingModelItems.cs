@@ -70,7 +70,7 @@ public static class DrawingModelItems
     /// <summary>The model items <paramref name="view"/> can show, new, in the order of the model's sketches and features.</summary>
     public static ImmutableArray<DrawingModelItem> Available(DocumentSnapshot document,TechnicalDrawingView view,DrawingModelItemSources sources)
     {
-        if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric||view.StaleReason is not null)return [];
+        if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric||view.StaleReason is not null||view.SectionPath is {Kind:DrawingSectionPathKind.Aligned})return [];
         var found=ImmutableArray.CreateBuilder<DrawingModelItem>();
         foreach(var source in view.Sources.GroupBy(s=>s.Path).Select(g=>g.First()))
         {
@@ -172,6 +172,9 @@ public static class DrawingModelItems
     {
         if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)
             throw CadMessage.Failure("Db.ModelItemFlatView","Model items are shown on a flat view (front, top, side, section or auxiliary).");
+        // 2026-12-10: a model item has no single place on an aligned section, whose turned part is drawn away from the model.
+        if(view.SectionPath is {Kind:DrawingSectionPathKind.Aligned})
+            throw CadMessage.Failure("Db.ModelItemAlignedSection","Model items are not shown on an aligned section; show them in another view.");
         var axes=DrawingProjectionAxes.Of(view);var part=document.Bodies[source.Body].PartId;
         if(item.Sketch is {} sketchId)
         {

@@ -867,6 +867,12 @@
   <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
     <value>The face the fill pattern fills is no longer on the body; pick the face again.</value>
   </data>
+  <data name="Kernel.SectionPathFaceFailed" xml:space="preserve">
+    <value>The cutting face of a stepped or aligned section could not be made.</value>
+  </data>
+  <data name="Kernel.SectionPathSegmentMissesPart" xml:space="preserve">
+    <value>Segment {0} of the cutting line misses the part.</value>
+  </data>
   <data name="Kernel.LeaderPickInvalid" xml:space="preserve">
     <value>Invalid leader pick.</value>
   </data>

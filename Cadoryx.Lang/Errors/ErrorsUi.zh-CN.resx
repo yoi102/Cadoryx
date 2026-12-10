@@ -340,6 +340,12 @@
   <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
     <value>此内核无法将模型顶点、边线和面读取为基准参考。</value>
   </data>
+  <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
+    <value>阶梯剖切线须以剖切段结束：剖切、转折、剖切。</value>
+  </data>
+  <data name="Ui.SectionLineNeedsCorners" xml:space="preserve">
+    <value>结束剖切线之前，请先单击它的各个角点。</value>
+  </data>
   <data name="Ui.NoteTextHeightRange" xml:space="preserve">
     <value>请输入 {0} 到 {1} mm 之间的字高。</value>
   </data>

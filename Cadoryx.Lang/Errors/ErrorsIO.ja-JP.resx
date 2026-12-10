@@ -2086,6 +2086,9 @@
   <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
     <value>フィーチャーパターンのデータまたは種類が無効です。</value>
   </data>
+  <data name="IO.MalformedSectionPath" xml:space="preserve">
+    <value>階段または回転の切断線のデータが不正です。</value>
+  </data>
   <data name="IO.MalformedSheetNotes" xml:space="preserve">
     <value>シート注記の形式が不正です。</value>
   </data>

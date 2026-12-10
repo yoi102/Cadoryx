@@ -1926,6 +1926,21 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>繰り返す各フィーチャーは、そのボディを作ったフィーチャーである必要があります。</value>
   </data>
+  <data name="Commands.StraightSectionTwoPoints" xml:space="preserve">
+    <value>直線の切断線の端点は 2 つです。それ以上は階段断面か回転断面を選んでください。</value>
+  </data>
+  <data name="Commands.RedrawLineNeedsSection" xml:space="preserve">
+    <value>親ビューから切断した断面図だけが、描き直せる切断線を持っています。</value>
+  </data>
+  <data name="Commands.ChamferOnTurnedPart" xml:space="preserve">
+    <value>回転断面の回転した部分では面取りの寸法を記入しません。別のビューで記入してください。</value>
+  </data>
+  <data name="Commands.AttachmentOnTurnedPart" xml:space="preserve">
+    <value>注記は回転断面の回転した部分には付けません。元の位置の部分か別のビューに付けてください。</value>
+  </data>
+  <data name="Commands.SheetPickTurnedSide" xml:space="preserve">
+    <value>この面は回転断面のもう一方の部分にも描かれています。その面が属する部分の描く位置か、別のビューで選択してください。</value>
+  </data>
   <data name="Commands.LeaderEndBrokenOutView" xml:space="preserve">
     <value>引出線の端は部分断面図以外のビューに置いてください。</value>
   </data>

@@ -6382,4 +6382,37 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}: moved {1}, {2}, {3} mm</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>The mirrored copy</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>Feature pattern</value></data>
+  <data name="DrawingViewSteppedSection" xml:space="preserve">
+    <value>Stepped section</value>
+  </data>
+  <data name="DrawingViewAlignedSection" xml:space="preserve">
+    <value>Aligned section</value>
+  </data>
+  <data name="DrawingRedrawSectionLine" xml:space="preserve">
+    <value>Redraw cutting line</value>
+  </data>
+  <data name="DrawingRedrawSectionLineHint" xml:space="preserve">
+    <value>Draw the cutting line of the selected section again on its parent, as the kind chosen above (section, stepped or aligned); the section keeps its name, place and annotations.</value>
+  </data>
+  <data name="DrawingPathFirstCutHint" xml:space="preserve">
+    <value>Click where the first cutting segment ends, where the line steps (Backspace takes back a corner).</value>
+  </data>
+  <data name="DrawingPathStepHint" xml:space="preserve">
+    <value>Click the end of the step (it is kept square to the cut).</value>
+  </data>
+  <data name="DrawingPathNextCutHint" xml:space="preserve">
+    <value>Click the end of the next cutting segment (it runs parallel to the first).</value>
+  </data>
+  <data name="DrawingPathStepOrEndHint" xml:space="preserve">
+    <value>Click the end of another step, or press Enter (or double-click) to end the line; Backspace takes back a corner.</value>
+  </data>
+  <data name="DrawingAlignedCentreHint" xml:space="preserve">
+    <value>Click the centre the cut turns about (ends and circle centres snap).</value>
+  </data>
+  <data name="DrawingAlignedEndHint" xml:space="preserve">
+    <value>Click the end of the second segment; its cut is turned into the plane of the first.</value>
+  </data>
+  <data name="DrawingRedrawSideHint" xml:space="preserve">
+    <value>Click on the side the section is seen from.</value>
+  </data>
 </root>

@@ -6350,5 +6350,16 @@ namespace Cadoryx.Lang.Strings {
         public static string FeaturePatternCopyLabel => ResourceManager.GetString("FeaturePatternCopyLabel", resourceCulture)!;
         public static string FeaturePatternMirrorCopy => ResourceManager.GetString("FeaturePatternMirrorCopy", resourceCulture)!;
         public static string FeaturePatternTreeLabel => ResourceManager.GetString("FeaturePatternTreeLabel", resourceCulture)!;
+        public static string DrawingViewSteppedSection => ResourceManager.GetString("DrawingViewSteppedSection", resourceCulture)!;
+        public static string DrawingViewAlignedSection => ResourceManager.GetString("DrawingViewAlignedSection", resourceCulture)!;
+        public static string DrawingRedrawSectionLine => ResourceManager.GetString("DrawingRedrawSectionLine", resourceCulture)!;
+        public static string DrawingRedrawSectionLineHint => ResourceManager.GetString("DrawingRedrawSectionLineHint", resourceCulture)!;
+        public static string DrawingPathFirstCutHint => ResourceManager.GetString("DrawingPathFirstCutHint", resourceCulture)!;
+        public static string DrawingPathStepHint => ResourceManager.GetString("DrawingPathStepHint", resourceCulture)!;
+        public static string DrawingPathNextCutHint => ResourceManager.GetString("DrawingPathNextCutHint", resourceCulture)!;
+        public static string DrawingPathStepOrEndHint => ResourceManager.GetString("DrawingPathStepOrEndHint", resourceCulture)!;
+        public static string DrawingAlignedCentreHint => ResourceManager.GetString("DrawingAlignedCentreHint", resourceCulture)!;
+        public static string DrawingAlignedEndHint => ResourceManager.GetString("DrawingAlignedEndHint", resourceCulture)!;
+        public static string DrawingRedrawSideHint => ResourceManager.GetString("DrawingRedrawSideHint", resourceCulture)!;
     }
 }

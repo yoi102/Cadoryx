@@ -2086,6 +2086,9 @@
   <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
     <value>Invalid feature pattern payload/kind.</value>
   </data>
+  <data name="IO.MalformedSectionPath" xml:space="preserve">
+    <value>Malformed stepped or aligned cutting line.</value>
+  </data>
   <data name="IO.MalformedSheetNotes" xml:space="preserve">
     <value>Malformed sheet notes.</value>
   </data>

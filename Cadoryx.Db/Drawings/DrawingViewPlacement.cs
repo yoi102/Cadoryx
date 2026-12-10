@@ -112,7 +112,7 @@ public static class DrawingSectionLines
     /// </summary>
     public static (Point2d Start,Point2d End,Point2d Sight)? Line(TechnicalDrawingView parent,TechnicalDrawingView section)
     {
-        if(section.SectionNormal is not {} normal||parent.Strokes.IsDefaultOrEmpty||parent.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)return null;
+        if(section.SectionNormal is not {} normal||section.SectionPath is not null||parent.Strokes.IsDefaultOrEmpty||parent.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)return null;
         var axes=DrawingProjectionAxes.Of(parent);
         if(Math.Abs(normal.Dot(axes.Direction))>1e-9)return null;
         var across=axes.Project(normal);double length=double.Hypot(across.X,across.Y);if(length<1e-9)return null;

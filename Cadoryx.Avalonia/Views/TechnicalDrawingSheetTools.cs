@@ -55,6 +55,7 @@ public partial class TechnicalDrawingWindow
         foreach(var box in new[]{DimensionX,DimensionY})box.TextChanged+=(_,_)=>PreviewDimensionFields();
         AnnotationType.SelectionChanged+=(_,_)=>{if(document is not null)UpdateActions();};
         AddHandler(KeyDownEvent,OnSheetKey,RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent,OnSectionLineKey,RoutingStrategies.Tunnel);
     }
     /// <summary>Makes <paramref name="fields"/> keep their values through <paramref name="commit"/> as described on the class.</summary>
     private void Commits(Func<Task> commit,params Control[] fields)

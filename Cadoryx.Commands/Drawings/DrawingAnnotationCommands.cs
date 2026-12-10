@@ -87,6 +87,7 @@ public static class DrawingAnnotationCommands
         if(view.StaleReason is not null||!reference.IsCurrent(context.Snapshot)||
            !view.Sources.Any(s=>s.Path.Equals(reference.Path)&&s.Body==reference.BodyId&&s.Asset==reference.Asset&&s.Revision==reference.Revision))
             throw CadMessage.Failure("Commands.AttachmentStaleBelongCurrent","Attachment is stale or does not belong to the current drawing view.");
+        DrawingSectionPathChecks.CheckAttachment(context.Snapshot,view,reference);
         var resolver=context.Kernel as IDrawingTopologyResolver??throw new NotSupportedException("Exact drawing attachment resolver unavailable.");
         DrawingTopologyReference? actual;
         if(reference.HistoryOrigin is {} author)

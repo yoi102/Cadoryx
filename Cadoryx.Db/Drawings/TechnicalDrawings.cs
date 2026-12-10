@@ -66,6 +66,8 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
     /// coordinate can be moved (see <see cref="DrawingViewAlignment"/>).
     /// </summary>
     public bool AlignedToParent {get;init;}
+    /// <summary>2026-12-10: the stepped or aligned cutting line of a section cut from its parent (see <see cref="DrawingSectionPaths"/>); null for a straight one.</summary>
+    public DrawingSectionPath? SectionPath {get;init;}
 
     /// <summary>Rejects a break polygon that is too small, too large, not finite or crossing itself.</summary>
     public static void ValidateBreakBoundary(IReadOnlyList<Point2d> corners)
@@ -166,6 +168,11 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
             if(Kind==DrawingViewKind.Auxiliary&&SectionOffsetMm!=0)throw CadMessage.Failure("Db.AuxiliaryViewNotCutModel","An auxiliary view does not cut the model.");
         }
         else if(SectionNormal is not null)throw CadMessage.Failure("Db.SectionAuxiliaryViewsMayDirection","Only section and auxiliary views may have a direction.");
+        if(SectionPath is {} path)
+        {
+            if(Kind!=DrawingViewKind.Section||ParentView is null)throw CadMessage.Failure("Db.SectionPathNeedsParent","Only a section cut from a parent view has a stepped or aligned cutting line.");
+            DrawingSectionPaths.Check(path,SectionNormal!.Value,SectionOffsetMm);
+        }
         if(Kind is DrawingViewKind.Detail or DrawingViewKind.BrokenOut)
         {
             if(Kind==DrawingViewKind.Detail&&ParentView is null||DetailCenter is not {} focus||
