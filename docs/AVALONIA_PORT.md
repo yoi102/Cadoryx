@@ -208,6 +208,16 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-10（run `drawing-data-20261210`，四个后台代理的分支合并进 master）：工程图和数据（AF_RESUME_PLAN 9.53–9.57）。每个分支都在两套界面里一起做：
+- 图纸注释和引线：新的 `Views/TechnicalDrawingNotes.cs`（就地输入、符号按钮、引线的添加、重新拾取、拉直、删除，双击改字）。`TechnicalDrawingWindow.axaml` 加了注释的输入，`Controls/DrawingSheetCanvas.cs` 画填充的箭头和圆点。
+- 阶梯剖和旋转剖：新的 `Views/TechnicalDrawingSectionPaths.cs`（逐点画剖切线、Backspace 撤回、“重画剖切线”），视图类型多了两种。
+- 零件属性：新的 `Views/CustomPropertiesWindow.axaml`（文件菜单的“属性…”和模型树行的右键菜单打开，每个对象一个窗口）；`Views/TechnicalDrawingPartsListColumns.cs` 是零件表的列；`Toolboxes/BomToolboxView.axaml.cs` 加了属性列。
+- 钣金展开图：新的 `Views/TechnicalDrawingFlatPattern.cs`（展开图视图、旋转和翻转、折弯表、展开图上的尺寸）；“导出展开图 DXF…”在文件菜单、3D 视图和模型树的右键菜单里。
+- 名字、绑定和 AutomationId 与 WPF 相同。新测试：`Drawings/DrawingNoteWindowTests`、`Drawings/DrawingSectionPathWindowTests`、`Drawings/FlatPatternWindowTests`、`Dialogs/PartPropertyWindowTests`；`DrawingWindowTests`、`ModelTreePanelTests`、`ViewportPaneTests` 也补了。
+- 合并时两个窗口的代码文件同时初始化和刷新注释、零件表列和展开图。属性链接在注释里的解析（`DrawingPropertyText.WithResolvedNotes`）两套界面一起用：画、框选和点中都按解析后的文字。
+
+合并后在 master（ce771fa7）上整套 Avalonia 测试 203 个通过、2 个跳过、0 个失败。NativeAOT 发布没有重新做。
+
 2026-12-10（run `notices-sdk11-20261210`）：用户决定改用本机 SDK 11.0.101。两个锁文件（ILCompiler、ILLink 11.0.1）已提交，`licenses/THIRD-PARTY-NOTICES.Avalonia.md` 按 11.0.1 运行时重新生成（多了 ICU 的许可），`global.json` 要求 11.0.101。整套 Avalonia 测试 196 个通过、2 个跳过、0 个失败，`ThirdPartyNoticesTests` 通过。见 AF_RESUME_PLAN 9.52。NativeAOT 发布没有重新做。
 
 2026-12-10（run `part-basics-20261209`，四个后台代理的分支合并进 master）：零件基础的其余部分（AF_RESUME_PLAN 9.47–9.51），每个分支都在两套界面里一起做：

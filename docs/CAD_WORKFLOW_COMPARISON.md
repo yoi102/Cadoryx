@@ -164,12 +164,12 @@
 | 孔规格 | SW `swWzdHoleStandards_e`（ANSI 英制、DIN、JIS、GB…）、`swWzdGeneralHoleTypes_e`（管螺纹、槽孔）；FreeCAD Hole 的 ISO 细牙、UNC/UNF、BSP/NPT、锥孔（`data/Mod/PartDesign/Resources/Hole/*.json`） | 普通、沉头、锥形沉头三种头部；公制常用间隙孔 M3–M16 和公制粗牙螺纹孔（`HoleRecipe.cs`、`MetricThreadHoles.cs`）。2026-12-09 已做：ISO 公制和统一英制（UNC、UNF、NPT）、过孔配合、管螺纹、紧固件座、长圆孔和任意圆柱上的螺纹（AF_RESUME_PLAN 9.49） |
 | 阵列 | SW 第二方向、跳过或改变实例、阵列任意特征或面（`swInstanceToVaryModificationType_e`、`swPatternElementSelection_e`）；FreeCAD `PartDesign_LinearPattern/PolarPattern/Mirrored` 用于任何特征，`MultiTransform` | 一个方向，按数量和间距复制整个实体（`RepetitionRecipe.cs`）；只有拉伸和孔能作为特征重复。2026-12-09 已做：特征阵列有第二方向、多个种子、跳过副本、草图驱动、表格驱动和填充（AF_RESUME_PLAN 9.48） |
 | 配置 | SW 配置可压缩特征和零部件、替换零部件、显示状态（`swConfigurationOptions2_e`、`View_Display_States`） | 配置只是一行参数值（`Configurations.cs`） |
-| 零件属性和 BOM 列 | SW 自定义属性（零件号、描述…）和可配置的 BOM 列（`swCustomInfoType_e`、`swBomType_e`） | 零件只有名字（`PartDefinition`）；零件表只有序号、名称、数量 |
-| 剖视图 | SW 阶梯、旋转、半剖、移出剖视（`swCreateSectionViewAtOptions_e`、`AlignedSectionView`、`RemovedSection`）；FreeCAD `TechDraw_ComplexSection` | 一条直剖切线，即一个平面 |
-| 图纸注释引线 | SW `Note`（带引线和属性链接）；FreeCAD `TechDraw_LeaderLine`、`RichTextAnnotation` | 注释是无引线的文字框；引线只在气泡、基准、形位框、焊接和粗糙度符号上 |
+| 零件属性和 BOM 列 | SW 自定义属性（零件号、描述…）和可配置的 BOM 列（`swCustomInfoType_e`、`swBomType_e`） | 零件只有名字（`PartDefinition`）；零件表只有序号、名称、数量。2026-12-10 已做：零件、装配和文档的自定义属性（文字、数字、日期、是/否，可链接材料、质量、体积、表面积、零件名、文件名），零件表的列和 BOM 面板的属性列，图纸文字里的 `$PRP:"名称"`（AF_RESUME_PLAN 9.55）；按配置区分的值没做 |
+| 剖视图 | SW 阶梯、旋转、半剖、移出剖视（`swCreateSectionViewAtOptions_e`、`AlignedSectionView`、`RemovedSection`）；FreeCAD `TechDraw_ComplexSection` | 一条直剖切线，即一个平面。2026-12-10 已做：阶梯剖和两段的旋转剖，旋转部分上的尺寸按实长量或拒绝（AF_RESUME_PLAN 9.54）；半剖和移出剖视没做 |
+| 图纸注释引线 | SW `Note`（带引线和属性链接）；FreeCAD `TechDraw_LeaderLine`、`RichTextAnnotation` | 注释是无引线的文字框；引线只在气泡、基准、形位框、焊接和粗糙度符号上。2026-12-10 已做：图纸注释可带多条引线（实心或开口箭头、圆点、无，可折弯），终点跟着模型，文字可引用零件属性（AF_RESUME_PLAN 9.53、9.57） |
 | 基准的附着方式 | FreeCAD 附着引擎的“三点平面”“法向于边”“相切于曲面”“边上的点”等；SW `swRefPlaneReferenceConstraints_e`（相切、垂直、投影）、`swRefPointType_e`（沿曲线、面中心） | 基准面只有偏移、中面、角度，另有法向于轴（`DatumPlanes.cs:8`）；没有三点平面、相切面、法向于曲线的面，也没有边上的点。2026-12-09 已做：由参考构建的基准面、轴、点（三点、相切、法向于曲线、曲线上的点等，AF_RESUME_PLAN 9.47） |
 | 钣金法兰 | SW 法兰可加在任何边上（包括法兰上），另有草图折弯、放样折弯、扫描法兰（`EdgeFlange`、`SketchedBend`、`LoftedBend`、`SweptFlange`） | 法兰只能加在基板外形的边上（`SheetMetalRecipe.cs`） |
-| 钣金展开 | SW 展开图视图（折弯线和注释）、折弯表、展开 DXF（`FlatPattern`、`BendTable`、`swExportFlatPatternViewOptions_e`） | `Flat` 开关把折弯体换成展开体；图纸里没有钣金的内容 |
+| 钣金展开 | SW 展开图视图（折弯线和注释）、折弯表、展开 DXF（`FlatPattern`、`BendTable`、`swExportFlatPatternViewOptions_e`） | `Flat` 开关把折弯体换成展开体；图纸里没有钣金的内容。2026-12-10 已做：展开图视图（向上、向下折弯线和折弯注释，可转 90° 和翻转）、折弯表、展开图上的尺寸，以及 1:1 的展开 DXF（AF_RESUME_PLAN 9.56） |
 
 **影响中等**
 - **草图：**
@@ -254,10 +254,10 @@
    - 草图参考尺寸。2026-12-09 已做（AF_RESUME_PLAN 9.46）：会过约束的尺寸作为参考加入，“驱动 / 参考”按钮切换。
    - 第 1 节的螺旋线和螺纹、面圆角、旋转的两侧和到面。2026-12-09 已做（AF_RESUME_PLAN 9.49、9.50）；弹簧磨平端没做，全圆角只支持两平行侧面加矩形中面。
 3. **工程图和数据：**
-   - 带引线的注释。
-   - 阶梯和旋转剖。
-   - 零件自定义属性和 BOM 列。
-   - 钣金展开图视图和展开 DXF。
+   - 带引线的注释。 2026-12-10 已做（AF_RESUME_PLAN 9.53）。
+   - 阶梯和旋转剖。 2026-12-10 已做（AF_RESUME_PLAN 9.54）；半剖没做，旋转剖只有两段。
+   - 零件自定义属性和 BOM 列。 2026-12-10 已做（AF_RESUME_PLAN 9.55）；按配置区分的属性值没做，STEP 不写属性。
+   - 钣金展开图视图和展开 DXF。 2026-12-10 已做（AF_RESUME_PLAN 9.56）；弧形边上的法兰不展开，展开（Unfold）实体上的孔边是样条。
 4. **钣金：** 任意边上的法兰、草图折弯、实体转钣金、成形工具。
 5. **配置：** 配置能压缩特征和零部件。
 6. **其余：** 第 1 节的 B–E，P1，A6，A7，曲面、模具、网格、分析、加工的扩展，再按用户的取舍排。
