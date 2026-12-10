@@ -121,4 +121,45 @@ public sealed partial class EditorWindowTests
         await Until(()=>OnlySheet(document).PartsListColumns.IsEmpty&&list.Items.Count==3,()=>status.Text);
         await Until(()=>!Canvas().Page!.Labels.Any(l=>l.Text=="BR-100"));
     });
+
+    /// <summary>
+    /// 2026-12-10 (as Cadoryx.Tests.Avalonia's PartPropertyWindowTests and ModelTreePanelTests): File, Properties opens the document's
+    /// properties, once however often it is asked for, and a part's row in the model tree opens the part's from its menu.
+    /// </summary>
+    [ViewportFact]
+    public Task FilePropertiesAndAPartsRowInTheTreeOpenThePropertiesWindows()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        static IEnumerable<object> Logical(object root)
+        {
+            yield return root;
+            if(root is DependencyObject node)foreach(var child in LogicalTreeHelper.GetChildren(node))foreach(var x in Logical(child))yield return x;
+        }
+        var document=main.ActiveDocument!;
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));await HiddenDesktop.Settle(200);
+        var part=document.Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Single().Id;
+        var file=Logical(window).OfType<MenuItem>().Single(m=>System.Windows.Automation.AutomationProperties.GetAutomationId(m)=="FileProperties");
+        Assert.Same(main.OpenDocumentPropertiesCommand,file.Command);Assert.Equal(Strings.CustomPropertiesMenu,file.Header);
+        main.OpenDocumentPropertiesCommand.Execute(null);main.OpenDocumentPropertiesCommand.Execute(null);await HiddenDesktop.Settle(100);
+        var documentWindow=Assert.Single(window.OwnedWindows.OfType<CustomPropertiesWindow>());Assert.Null(documentWindow.Model.Owner);
+        documentWindow.Close();await HiddenDesktop.Settle(50);
+
+        // The part's row: its menu, which it has before the first right click, offers the part's properties.
+        System.Windows.Controls.TreeViewItem? row=null;
+        await Until(()=>
+        {
+            foreach(var r in Tree(window).OfType<TreeViewItem>())r.IsExpanded=true;
+            return(row=Tree(window).OfType<TreeViewItem>().FirstOrDefault(r=>r.DataContext is Cadoryx.ViewModels.Toolboxes.ModelTreeItemViewModel m&&
+                Cadoryx.ViewModels.Toolboxes.ModelTreeToolboxViewModel.IsInstanceRow(m)&&m.Kind==Strings.Part)) is not null;
+        });
+        var inside=Tree(row!).OfType<TextBlock>().First(t=>t.Text.Length>0);
+        var opening=(ContextMenuEventArgs)typeof(ContextMenuEventArgs)
+            .GetConstructor(System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance,[typeof(object),typeof(bool)])!.Invoke([inside,true]);
+        opening.RoutedEvent=FrameworkElement.ContextMenuOpeningEvent;inside.RaiseEvent(opening);
+        var menu=Assert.IsType<ContextMenu>(row!.ContextMenu);
+        menu.Items.OfType<MenuItem>().Single(m=>(string)m.Header==Strings.CustomPropertiesMenu).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        await HiddenDesktop.Settle(100);
+        var properties=Assert.Single(window.OwnedWindows.OfType<CustomPropertiesWindow>());
+        Assert.Equal(part,properties.Model.Owner);Assert.Equal(string.Format(Strings.CustomPropertiesTitleFormat,document.Session.Snapshot.Definitions[part].Name),properties.Title);
+        properties.Close();await HiddenDesktop.Settle(50);
+    });
 }
