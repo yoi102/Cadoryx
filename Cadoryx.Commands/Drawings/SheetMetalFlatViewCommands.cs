@@ -21,7 +21,7 @@ public static class SheetMetalFlatViewCommands
     /// <summary>Whether <paramref name="body"/> is made by a sheet-metal feature or by the surface Unfold operation.</summary>
     public static bool IsSheetMetal(DocumentSnapshot document,BodyId body)=>
         document.Bodies.TryGetValue(body,out var value)&&value.Producer is {} producer&&document.Features.TryGetValue(producer,out var feature)&&
-        feature.Recipe is SheetMetalRecipe or SurfaceEditRecipe{Operation:SurfaceEditOperation.Unfold};
+        feature.Recipe is SheetMetalRecipe or ISheetMetalFeatureRecipe or SurfaceEditRecipe{Operation:SurfaceEditOperation.Unfold};
 
     /// <summary>The sheet-metal bodies of the document, each in every occurrence it is seen in (all of them under <paramref name="under"/>).</summary>
     public static ImmutableArray<SheetMetalBodyChoice> SheetMetalBodies(DocumentSnapshot document,OccurrencePath? under=null)

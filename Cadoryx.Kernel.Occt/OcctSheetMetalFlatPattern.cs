@@ -30,6 +30,7 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
             {
                 SheetMetalRecipe sheet=>DevelopSheetMetal(sheet,token),
                 SurfaceEditRecipe unfold=>DevelopUnfolded(unfold,assets,token),
+                ISheetMetalFeatureRecipe feature=>DevelopBody(document.Bodies[body].Geometry,feature.KFactor,assets,token),
                 _=>throw NotSheetMetal()
             };
             blank.Validate();return blank;
@@ -44,7 +45,7 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
     private static GeometryRecipe FlatPatternRecipe(DocumentSnapshot document,BodyId body)
     {
         if(!document.Bodies.TryGetValue(body,out var value)||value.Producer is not {} producer||!document.Features.TryGetValue(producer,out var feature)||
-           feature.Recipe is not (SheetMetalRecipe or SurfaceEditRecipe{Operation:SurfaceEditOperation.Unfold}))throw NotSheetMetal();
+           feature.Recipe is not (SheetMetalRecipe or ISheetMetalFeatureRecipe or SurfaceEditRecipe{Operation:SurfaceEditOperation.Unfold}))throw NotSheetMetal();
         if(feature.IsStale||feature.IsSuppressed)
             throw CadMessage.Failure("Kernel.FlatPatternFeatureStale","The sheet-metal feature of the body is not current; rebuild the model first.");
         if(feature.Recipe is SheetMetalRecipe sheet)
@@ -147,12 +148,27 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
     {
         if(recipe.Inputs.IsDefaultOrEmpty)throw NotSheetMetal();
         using var input=OcctGeometryBridge.ReadShape(recipe.Inputs[0],assets);
+        return DevelopShape(input,recipe.Value,recipe.Option,token);
+    }
+
+    /// <summary>2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the blank of a body made by a sheet-metal feature
+    /// (<see cref="ISheetMetalFeatureRecipe"/>), the body itself unfolded from its largest planar face.</summary>
+    private static SheetMetalFlatPattern DevelopBody(GeometryAssetRef geometry,double kFactor,IAssetStore assets,CancellationToken token)
+    {
+        using var body=OcctGeometryBridge.ReadShape(geometry,assets);
+        return DevelopShape(body,kFactor,0,token);
+    }
+
+    /// <summary>The blank of a sheet-metal solid unfolded by the general skin walk from its planar face of rank <paramref name="baseRank"/>
+    /// (0 = the largest), with the middles of the strips and sectors unfolding lays down as its bend lines.</summary>
+    internal static SheetMetalFlatPattern DevelopShape(Shape input,double kFactor,int baseRank,CancellationToken token)
+    {
         var development=new UnfoldDevelopment();
         try
         {
-            using(Unfold(input,recipe.Value,recipe.Option,[],token,development)){}
+            using(Unfold(input,kFactor,baseRank,[],token,development)){}
             if(development.Blank is not {} blank)throw CadMessage.Failure("Kernel.FlatPatternTopFace","The developed blank has no single top face to draw.");
-            return new(development.Thickness,recipe.Value,BlankLoops(blank,0,false,token),[..development.Bends]);
+            return new(development.Thickness,kFactor,BlankLoops(blank,0,false,token),[..development.Bends]);
         }
         finally{development.Blank?.Dispose();}
     }
