@@ -208,6 +208,17 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-10（run `sheet-metal-20261210`，四个后台代理的分支合并进 master）：钣金（AF_RESUME_PLAN 9.58–9.63）。每个分支都在两套界面里一起做：
+- 边线法兰：新的 `Views/EdgeFlangeToolView.axaml`（边的列表、量法、位置、偏移、释放槽、斜接间隙），在属性面板里；3D 视图右键菜单加了“边线法兰”（`ViewportEdgeFlange`，第 22 行）。
+- 草图折弯：新的 `Views/SketchedBendToolView.axaml`（草图、实体、固定侧、角度、翻转、折弯位置、半径、K 系数），在属性面板里。
+- 实体转钣金：新的 `Views/SheetMetalConversionToolView.axaml`（厚度和反向、半径、K 系数、切口间隙和边角、释放槽），在属性面板里；固定面、折弯、切口画在视图的基准图元上（`DatumGlyphState.Fixed`、`Marked`）。
+- 成形工具：值在属性面板的建模工具表单里（`SheetMetalFormSection`），按钮绑定主界面的 `SheetMetalFormCommand`。
+- 三个工具视图都在 `Views/Registration.Panels.cs` 登记，用编译绑定（`x:DataType`）。主窗口的 Enter 和 Esc 依次交给转钣金、草图折弯、边线法兰。
+- 功能区钣金组：六个命令都是小按钮，一列三个：钣金、展开、转换；草图折弯、边线法兰、成形工具。一列放 4 个小按钮会超出功能区的行高（`RibbonTests.EveryButtonStaysInItsGroupsRow` 查出）；“钣金”大按钮加两列小按钮又让英文的“高级”选项卡在 1280 px 窗口里放不下（WPF 窗口测试查出），所以“钣金”也改成小按钮，“转换为钣金”在功能区上显示短名 `RibbonSheetMetalConvert`，工具提示仍是全名。
+- 名字、绑定和 AutomationId 与 WPF 相同。新测试：`Panels/EdgeFlangeToolPanelTests`、`Panels/SketchedBendToolPanelTests`、`Panels/SheetMetalConversionPanelTests`、`Panels/SheetMetalFormPanelTests`；`EditorLockAndRegistrationTests` 也补了。
+
+整套 Avalonia 测试在 3412314a 和 ce65409a 上都是 207 个通过、2 个跳过，见 AF_RESUME_PLAN 9.63。NativeAOT 发布没有重新做。
+
 2026-12-10（run `drawing-data-20261210`，四个后台代理的分支合并进 master）：工程图和数据（AF_RESUME_PLAN 9.53–9.57）。每个分支都在两套界面里一起做：
 - 图纸注释和引线：新的 `Views/TechnicalDrawingNotes.cs`（就地输入、符号按钮、引线的添加、重新拾取、拉直、删除，双击改字）。`TechnicalDrawingWindow.axaml` 加了注释的输入，`Controls/DrawingSheetCanvas.cs` 画填充的箭头和圆点。
 - 阶梯剖和旋转剖：新的 `Views/TechnicalDrawingSectionPaths.cs`（逐点画剖切线、Backspace 撤回、“重画剖切线”），视图类型多了两种。
