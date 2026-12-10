@@ -65,6 +65,7 @@ public partial class MainWindow
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}
         };
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
+        _viewModel.CustomPropertiesRequested+=(_,request)=>Cadoryx.wpf.Views.CustomPropertiesWindow.Show(this,request);
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
         // After the panels have taken the new language, the side buttons take their new names.
         _viewModel.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(MainWindowViewModel.CurrentCultureLCID))

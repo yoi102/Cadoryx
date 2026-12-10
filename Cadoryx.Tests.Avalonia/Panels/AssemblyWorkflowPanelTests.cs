@@ -219,5 +219,14 @@ public sealed class AssemblyWorkflowPanelTests
         grid.SelectedIndex=0;await PanelSession.Settle();
         Assert.Equal(3,document.Selection.Items.Length);
         Assert.Equal(3,document.Selection.Items.Select(i=>i.Path).Distinct().Count());
+        // 2026-12-10: a column for each custom property of the listed parts, after the three; a value changed is shown at once.
+        string[] Headers()=>grid.Columns.Select(c=>c.Header as string??"").ToArray();
+        string[] Cells()=>grid.GetVisualDescendants().OfType<TextBlock>().Where(t=>t.Tag is not null).Select(t=>t.Text??"").ToArray();
+        await PanelSession.Until(()=>Headers().Contains("Part number")&&Headers().Contains("Description"),()=>string.Join(", ",Headers()));
+        Assert.Equal(3+session.Main.Bom.PropertyColumns.Length,grid.Columns.Count);
+        await PanelSession.Until(()=>Cells().Contains(bolt.DisplayName),()=>string.Join(", ",Cells()));
+        var part=Row().DefinitionId;int index=document.Session.Snapshot.CustomProperties.Of(part).IndexOf(document.Session.Snapshot.CustomProperties.Of(part).Single(p=>p.Name=="Part number"));
+        await document.Session.ExecuteAsync(Cadoryx.Commands.CustomPropertyCommands.Replace(part,index,new("Part number",CustomPropertyType.Text,"B-8-30")));
+        await PanelSession.Until(()=>Cells().Contains("B-8-30")&&!Cells().Contains(bolt.DisplayName),()=>string.Join(", ",Cells()));
     }
 }

@@ -9,11 +9,11 @@ using Cadoryx.Lang.Strings;
 namespace Cadoryx.ViewModels;
 
 /// <summary>What a parts list column shows, as the drawing windows name it.</summary>
-public sealed record DrawingPartsListColumnKindChoice(DrawingPartsListColumnKind Kind,string Name);
+public sealed record DrawingPartsListColumnKindChoice(DrawingPartsListColumnKind Kind,string Name){public override string ToString()=>Name;}
 /// <summary>How a parts list column aligns its texts, as the drawing windows name it.</summary>
-public sealed record DrawingTextAlignmentChoice(DrawingTextAlignment Alignment,string Name);
+public sealed record DrawingTextAlignmentChoice(DrawingTextAlignment Alignment,string Name){public override string ToString()=>Name;}
 /// <summary>A column in the list of the parts list settings: its header, what it shows and its width.</summary>
-public sealed record DrawingPartsListColumnRow(int Index,DrawingPartsListColumn Column,string Name);
+public sealed record DrawingPartsListColumnRow(int Index,DrawingPartsListColumn Column,string Name){public override string ToString()=>Name;}
 
 /// <summary>
 /// 2026-12-10 (step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the parts list settings of both drawing windows. The list shows the
@@ -83,7 +83,4 @@ public static class DrawingPartsListColumnsEditor
     }
     /// <summary>Back to the older three columns of the sheet's language.</summary>
     public static ICadDocumentCommand Defaults(TechnicalDrawingSheet sheet)=>Set(sheet,[]);
-    /// <summary>A width typed in millimetres (the current culture's or an invariant number), or null.</summary>
-    public static double? Width(string? text)=>
-        double.TryParse(text,NumberStyles.Float,CultureInfo.CurrentCulture,out var value)||double.TryParse(text,NumberStyles.Float,CultureInfo.InvariantCulture,out value)?value:null;
 }

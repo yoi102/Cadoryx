@@ -9,9 +9,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace Cadoryx.ViewModels;
 
 /// <summary>A type a custom property can have, as the properties window names it.</summary>
-public sealed record CustomPropertyTypeChoice(CustomPropertyType Value,string Name);
+public sealed record CustomPropertyTypeChoice(CustomPropertyType Value,string Name){public override string ToString()=>Name;}
 /// <summary>What a custom property's value can follow instead of being typed, as the properties window names it.</summary>
-public sealed record CustomPropertyLinkChoice(CustomPropertyLink Value,string Name);
+public sealed record CustomPropertyLinkChoice(CustomPropertyLink Value,string Name){public override string ToString()=>Name;}
 /// <summary>A row of the properties grid: the property, its type and its typed value or link as written, and the value it has now.</summary>
 public sealed record CustomPropertyRow(int Index,CustomProperty Property,string TypeName,string ValueOrLink,string Evaluated)
 {
@@ -97,14 +97,17 @@ public sealed partial class CustomPropertiesViewModel:ObservableObject,IDisposab
         ImmutableArray<CustomProperty> list=IsOwnerMissing?[]:snapshot.CustomProperties.Of(Owner);
         Rows=[..list.Select((p,i)=>new CustomPropertyRow(i,p,TypeName(p.Type),p.IsLinked?LinkName(p.Link):p.Value,
             CustomPropertyValues.Evaluate(snapshot,Owner,p,file)))];
-        int? keep=select??SelectedRow?.Index;select=null;
+        var before=SelectedRow;int? keep=select??before?.Index;select=null;
         filling++;
         try
         {
             OnPropertyChanged(nameof(Rows));OnPropertyChanged(nameof(Title));OnPropertyChanged(nameof(IsEmpty));
             OnPropertyChanged(nameof(IsOwnerMissing));OnPropertyChanged(nameof(CanEdit));
             SelectedRow=Rows.IsEmpty?null:keep is {} index?Rows[Math.Clamp(index,0,Rows.Length-1)]:null;
-            Fill();
+            // The same property still chosen (another change of the model): a name or value being typed is kept; a linked value follows.
+            if(before is not null&&SelectedRow is {} now&&now.Index==before.Index&&now.Property==before.Property)
+            {if(now.Property.IsLinked)Value=now.Evaluated;}
+            else Fill();
         }
         finally{filling--;}
         RefreshCommands();
@@ -133,13 +136,13 @@ public sealed partial class CustomPropertiesViewModel:ObservableObject,IDisposab
         if(filling>0||SelectedRow is not {Property.IsLinked:false} row||value is null||value.Value==row.Property.Type)return;
         // A value that does not suit the new type is cleared rather than refused.
         string kept=CustomProperty.IsValidValue(value.Value,row.Property.Value)?row.Property.Value:"";
-        _=RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,row.Property with{Type=value.Value,Value=kept}),row.Index);
+        _=RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,row.Property with{Type=value.Value,Value=kept}));
     }
     partial void OnSelectedLinkChanged(CustomPropertyLinkChoice? value)
     {
         if(filling>0||SelectedRow is not {} row||value is null||value.Value==row.Property.Link)return;
         var next=value.Value==CustomPropertyLink.None?new CustomProperty(row.Name,row.Property.Type,""):CustomProperty.Linked(row.Name,value.Value);
-        _=RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,next),row.Index);
+        _=RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,next));
     }
     /// <summary>The name typed for the chosen row, kept (Enter, or its box left).</summary>
     public Task CommitNameAsync()
@@ -147,7 +150,7 @@ public sealed partial class CustomPropertiesViewModel:ObservableObject,IDisposab
         if(filling>0||SelectedRow is not {} row)return Task.CompletedTask;
         string typed=(Name??"").Trim();
         if(typed==row.Name){if(Name!=typed)Fill();return Task.CompletedTask;}
-        return RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,row.Property with{Name=typed}),row.Index);
+        return RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,row.Property with{Name=typed}));
     }
     /// <summary>The value typed for the chosen row, kept (Enter, or its box left); a linked row has none to type.</summary>
     public Task CommitValueAsync()
@@ -155,7 +158,7 @@ public sealed partial class CustomPropertiesViewModel:ObservableObject,IDisposab
         if(filling>0||SelectedRow is not {Property.IsLinked:false} row)return Task.CompletedTask;
         string typed=(Value??"").Trim();
         if(typed==row.Property.Value){if(Value!=typed)Fill();return Task.CompletedTask;}
-        return RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,row.Property with{Value=typed}),row.Index);
+        return RunAsync(CustomPropertyCommands.Replace(Owner,row.Index,row.Property with{Value=typed}));
     }
     /// <summary>A new text property at the end, named with the first usual name the list does not have yet, chosen to be filled in.</summary>
     [RelayCommand(CanExecute=nameof(CanEdit))]
@@ -180,8 +183,11 @@ public sealed partial class CustomPropertiesViewModel:ObservableObject,IDisposab
         AddCommand.NotifyCanExecuteChanged();DeleteCommand.NotifyCanExecuteChanged();
         MoveUpCommand.NotifyCanExecuteChanged();MoveDownCommand.NotifyCanExecuteChanged();
     }
-    /// <summary>Runs one change; a refused one says why and puts the fields back as the document has them.</summary>
-    private async Task RunAsync(ICadDocumentCommand command,int chosen)
+    /// <summary>
+    /// Runs one change, then chooses the row at <paramref name="chosen"/> (a row added or moved; null: the row chosen then); a refused one
+    /// says why and puts the fields back as the document has them.
+    /// </summary>
+    private async Task RunAsync(ICadDocumentCommand command,int? chosen=null)
     {
         if(!CanEdit){Fill();return;}
         try

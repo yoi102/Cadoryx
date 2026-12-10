@@ -59,6 +59,7 @@ public partial class MainWindow : Window
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}
         },Avalonia.Interactivity.RoutingStrategies.Tunnel);
         viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
+        viewModel.CustomPropertiesRequested+=OnCustomPropertiesRequested;
         viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
         DataContext=viewModel;
         Dock.ButtonSize=dockOptions.ButtonSize;Dock.DefaultDockWidth=dockOptions.DefaultDockWidth;Dock.DefaultDockHeight=dockOptions.DefaultDockHeight;
@@ -102,6 +103,7 @@ public partial class MainWindow : Window
         window.Show(this);
     }
 
+    private void OnCustomPropertiesRequested(object? sender,CustomPropertiesRequest request)=>Views.CustomPropertiesWindow.Show(this,request);
     private void OnAnchorableStateChanged(object? sender,EventArgs e)=>ScheduleLayoutSave();
     private void OnWindowLayoutResetRequested(object? sender,EventArgs e)
     {
@@ -142,6 +144,7 @@ public partial class MainWindow : Window
         viewModel.LayoutService.AnchorableStateChanged-=OnAnchorableStateChanged;
         viewModel.WindowLayoutResetRequested-=OnWindowLayoutResetRequested;
         viewModel.TechnicalDrawingRequested-=OnTechnicalDrawingRequested;
+        viewModel.CustomPropertiesRequested-=OnCustomPropertiesRequested;
         DialogHosts.Root=null;
     }
 

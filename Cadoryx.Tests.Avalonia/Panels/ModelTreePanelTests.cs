@@ -278,4 +278,33 @@ public sealed class ModelTreePanelTests
             Assert.True(PanelSession.Named<Button>(view,"ReturnHistoryEndButton").IsEffectivelyVisible);
         }
     }
+
+    /// <summary>2026-12-10 (step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a part's row offers its custom properties in its menu; a body's does not.</summary>
+    [AvaloniaFact]
+    public async Task APartsRowOpensItsCustomPropertiesFromItsMenu()
+    {
+        var (session,view,tree,vm)=await OpenAsync();
+        await using(session)
+        {
+            var row=All(vm.Items).First(r=>ModelTreeToolboxViewModel.IsInstanceRow(r)&&r.Kind==Strings.Part);
+            var owner=vm.DefinitionOf(row);Assert.NotNull(owner);Assert.Null(vm.DefinitionOf(BodyRow(vm,"Block")));
+            var panel=RowPanel(view,row);
+            await session.ClickAsync(PanelSession.Named<TextBlock>(panel,"RowName"),button:MouseButton.Right);
+            var menu=panel.ContextMenu!;
+            await PanelSession.Until(()=>menu.IsOpen,"the part's menu to open");
+            var item=menu.Items.OfType<MenuItem>().Single(i=>(string?)i.Header==Strings.CustomPropertiesMenu);
+            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));menu.Close();
+            await PanelSession.Until(()=>session.Window.OwnedWindows.OfType<Cadoryx.Ava.Views.CustomPropertiesWindow>().Any(),"the properties window to open");
+            var properties=session.Window.OwnedWindows.OfType<Cadoryx.Ava.Views.CustomPropertiesWindow>().Single();
+            Assert.Equal(owner,properties.Model.Owner);
+            Assert.Equal(string.Format(Strings.CustomPropertiesTitleFormat,session.Document.Session.Snapshot.Definitions[owner!.Value].Name),properties.Title);
+            properties.Close();await PanelSession.Settle();
+            // A body's menu has no such item.
+            var body=RowPanel(view,BodyRow(vm,"Block"));
+            await session.ClickAsync(PanelSession.Named<TextBlock>(body,"RowName"),button:MouseButton.Right);
+            await PanelSession.Until(()=>body.ContextMenu?.IsOpen==true,"the body's menu to open");
+            Assert.DoesNotContain(body.ContextMenu!.Items.OfType<MenuItem>(),i=>(string?)i.Header==Strings.CustomPropertiesMenu);
+            body.ContextMenu.Close();
+        }
+    }
 }

@@ -289,6 +289,9 @@ public partial class ModelTreeToolboxView : UserControl
         {
             menu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
             array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
+            // 2026-12-10: the custom properties of the part or assembly the instance places.
+            if(vm.DefinitionOf(item) is {} owner&&EditorLock.MainOf(this) is {} owning)
+            {var properties=new MenuItem{Header=Strings.CustomPropertiesMenu};properties.Click+=(_,_)=>owning.OpenCustomProperties(owner);menu.Items.Add(properties);}
         }
         else if(item.Mate is not null)menu=CreateMateMenu(vm,item);
         // A datum (2026-12-09): a plane opens a new sketch on it; every datum is renamed and deleted as other rows are.

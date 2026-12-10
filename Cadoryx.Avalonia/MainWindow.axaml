@@ -112,6 +112,9 @@
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.PrintView}}" Command="{Binding PrintViewCommand}" InputGesture="Ctrl+P" AutomationProperties.AutomationId="FilePrintView">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="PrinterOutline" /></MenuItem.Icon>
                             </MenuItem>
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.CustomPropertiesMenu}}" Command="{Binding OpenDocumentPropertiesCommand}" AutomationProperties.AutomationId="FileProperties">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="InformationOutline" /></MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.Vault}}" Command="{Binding OpenVaultCommand}" AutomationProperties.AutomationId="OpenVault">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="SourceBranch" /></MenuItem.Icon>
                             </MenuItem>

@@ -67,6 +67,7 @@ public partial class TechnicalDrawingWindow
         InitializeAnnotations();
         InitializeHoles();
         InitializeSheetTools();
+        InitializePartsListColumns();
         document.Session.Changed+=OnDocumentChanged;
         document.Detaching+=OnDocumentDetaching;
         document.DrawingDatumPickFailed+=OnDatumFailed;
@@ -124,6 +125,7 @@ public partial class TechnicalDrawingWindow
         RenderAnnotations();
         RenderTemplateLibrary();
         RenderHoles();
+        RenderPartsListColumns();
         UpdateActions();
     }
     private void UpdateActions()
@@ -177,6 +179,7 @@ public partial class TechnicalDrawingWindow
         PaperWidth.Text=sheet.WidthMm.ToString(CultureInfo.CurrentCulture);
         PaperHeight.Text=sheet.HeightMm.ToString(CultureInfo.CurrentCulture);
         ShowPartsTable(sheet);
+        RenderPartsListColumns();
         ViewList.ItemsSource=sheet.Views;DimensionList.ItemsSource=sheet.Dimensions;
         if(sheet.Views.IsEmpty)
         {
@@ -315,7 +318,7 @@ public partial class TechnicalDrawingWindow
         shownPage=(sheet,number,count);
         // 2026-12-09: a view or size text being dragged, or a value being typed, is shown where it would go before it is kept.
         var shown=sheetTool.Shown(fieldPreview?.Invoke(sheet)??sheet);
-        var layout=DrawingPageLayout.Create(shown,number,count);shownLayout=layout;
+        var layout=DrawingPageLayout.Create(document.Session.Snapshot,shown,number,count,document.FileStem);shownLayout=layout;
         var overlay=sheetTool.Preview(shown).ToBuilder();
         if(outlineSketch?.PagePoints(sheet) is {Count:>0} outline)
         {
@@ -641,9 +644,9 @@ public partial class TechnicalDrawingWindow
                 FileName=document.DisplayName+".pdf",OverwritePrompt=true};
             if(picker.ShowDialog(this)!=true)return;
             // The same sheets as vectors for other CAD programs (DXF), or for printing and review (PDF).
-            if(Path.GetExtension(picker.FileName).Equals(".dxf",StringComparison.OrdinalIgnoreCase))TechnicalDrawingDxf.Write(snapshot,picker.FileName);
-            else if(Path.GetExtension(picker.FileName).Equals(".dwg",StringComparison.OrdinalIgnoreCase))Cadoryx.Dwg.TechnicalDrawingDwg.Write(snapshot,picker.FileName);
-            else TechnicalDrawingPdf.Write(snapshot,picker.FileName);Status.Text=Path.GetFileName(picker.FileName);
+            if(Path.GetExtension(picker.FileName).Equals(".dxf",StringComparison.OrdinalIgnoreCase))TechnicalDrawingDxf.Write(snapshot,picker.FileName,document.FileStem);
+            else if(Path.GetExtension(picker.FileName).Equals(".dwg",StringComparison.OrdinalIgnoreCase))Cadoryx.Dwg.TechnicalDrawingDwg.Write(snapshot,picker.FileName,document.FileStem);
+            else TechnicalDrawingPdf.Write(snapshot,picker.FileName,document.FileStem);Status.Text=Path.GetFileName(picker.FileName);
         }
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
@@ -654,7 +657,7 @@ public partial class TechnicalDrawingWindow
             var snapshot=document.Session.Snapshot;EnsureCurrent(snapshot);
             var dialog=new PrintDialog();if(dialog.ShowDialog()!=true)return;
             var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
-            var pages=sheets.Select((sheet,index)=>DrawingPageLayout.Create(sheet,index+1,sheets.Length)).ToArray();
+            var pages=sheets.Select((sheet,index)=>DrawingPageLayout.Create(snapshot,sheet,index+1,sheets.Length,document.FileStem)).ToArray();
             // Ask the printer what it makes of each page before printing: paper it does not have comes out scaled or cut off.
             var print=PrintOptions(dialog);
             // At a chosen scale the sheet keeps its paper; fitting uses the paper chosen in the dialog.
