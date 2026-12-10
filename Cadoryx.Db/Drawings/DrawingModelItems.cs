@@ -70,7 +70,7 @@ public static class DrawingModelItems
     /// <summary>The model items <paramref name="view"/> can show, new, in the order of the model's sketches and features.</summary>
     public static ImmutableArray<DrawingModelItem> Available(DocumentSnapshot document,TechnicalDrawingView view,DrawingModelItemSources sources)
     {
-        if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric||view.StaleReason is not null)return [];
+        if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric or DrawingViewKind.FlatPattern||view.StaleReason is not null)return [];
         var found=ImmutableArray.CreateBuilder<DrawingModelItem>();
         foreach(var source in view.Sources.GroupBy(s=>s.Path).Select(g=>g.First()))
         {
@@ -170,7 +170,7 @@ public static class DrawingModelItems
 
     private static DrawingModelItem Place(DocumentSnapshot document,TechnicalDrawingView view,DrawingSource source,DrawingModelItem item)
     {
-        if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)
+        if(view.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric or DrawingViewKind.FlatPattern)
             throw CadMessage.Failure("Db.ModelItemFlatView","Model items are shown on a flat view (front, top, side, section or auxiliary).");
         var axes=DrawingProjectionAxes.Of(view);var part=document.Bodies[source.Body].PartId;
         if(item.Sketch is {} sketchId)

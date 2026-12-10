@@ -34,12 +34,17 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
     private Point2d? pointer;
     private Point2d grabbedAt;private Guid? grabbedView,grabbedDimension;private bool dragging;
     private ImmutableArray<DrawingPageLine> picked=[];
+    // 2026-12-10: the lines picked on a flat-pattern view for a size measured on its blank.
+    private DrawingFlatPick? flatFirst,flatSecond;private Guid? flatView;
 
     public DrawingSheetTool Tool {get;private set;}
     public AssemblyDatumReference? First {get;private set;}
     public AssemblyDatumReference? Second {get;private set;}
     /// <summary>The view the picked datums belong to.</summary>
     public Guid? DatumView {get;private set;}
+    /// <summary>2026-12-10: the first line picked on a flat-pattern view for a size, and that view.</summary>
+    public DrawingFlatPick? FlatFirst=>flatFirst;
+    public Guid? FlatView=>flatView;
     public bool IsDragging=>dragging;
     public bool IsBusy=>Tool!=DrawingSheetTool.None||grabbedView is not null||grabbedDimension is not null;
 
@@ -50,8 +55,8 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
         DrawingSheetTool.Projected=>Strings.DrawingProjectedViewHint,
         DrawingSheetTool.Line=>clicks.Count==0?Strings.DrawingLineStartHint:clicks.Count==1?Strings.DrawingLineEndHint:Strings.DrawingCutViewPlaceHint,
         DrawingSheetTool.Detail=>clicks.Count==0?Strings.DrawingDetailCentreHint:clicks.Count==1?Strings.DrawingDetailRadiusHint:Strings.DrawingPlaceViewHint,
-        DrawingSheetTool.Dimension=>First is null?(chamfer?Strings.DrawingPickChamferNeighbourHint:Strings.DrawingPickFirstLineHint):
-            NeedsSecond(measure)&&Second is null?(chamfer?Strings.DrawingPickChamferHint:Strings.DrawingPickSecondLineHint):Strings.DrawingPlaceDimensionTextHint,
+        DrawingSheetTool.Dimension=>First is null&&flatFirst is null?(chamfer?Strings.DrawingPickChamferNeighbourHint:Strings.DrawingPickFirstLineHint):
+            NeedsSecond(measure)&&Second is null&&flatSecond is null?(chamfer?Strings.DrawingPickChamferHint:Strings.DrawingPickSecondLineHint):Strings.DrawingPlaceDimensionTextHint,
         DrawingSheetTool.Continue=>Strings.DrawingContinueSetPickHint,
         _=>null
     };
@@ -61,7 +66,7 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
     /// <summary>Stops the tool or the drag; the picked datums stay for the next size.</summary>
     public void Cancel()
     {
-        Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;
+        Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;flatFirst=null;flatSecond=null;flatView=null;
         grabbedView=null;grabbedDimension=null;dragging=false;
     }
 
@@ -78,6 +83,7 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
     /// <summary>Two clicks draw the line of a section or auxiliary view on <paramref name="from"/>, a third places the view.</summary>
     public void StartLine(TechnicalDrawingView from,DrawingViewKind kind)
     {
+        if(from.Kind==DrawingViewKind.FlatPattern)throw CadMessage.Failure("Commands.FlatPatternViewNoChildren","A flat-pattern view has no section, detail or projected views; add them from a view of the folded body.");
         if(from.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)
             throw CadMessage.Failure("Db.SectionLineNeedsFlatView","Draw the cutting line on a flat view (front, top, side, section or auxiliary).");
         if(kind is not (DrawingViewKind.Section or DrawingViewKind.Auxiliary))throw CadMessage.Failure("Commands.CutViewKind","Only a section or an auxiliary view is made from a line.");
@@ -87,6 +93,7 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
     /// <summary>A click on <paramref name="from"/> sets a detail's centre, a second its radius and a third places it.</summary>
     public void StartDetail(TechnicalDrawingView from,Func<Point2d,double,Point2d,ICadDocumentCommand> make)
     {
+        if(from.Kind==DrawingViewKind.FlatPattern)throw CadMessage.Failure("Commands.FlatPatternViewNoChildren","A flat-pattern view has no section, detail or projected views; add them from a view of the folded body.");
         if(from.Kind==DrawingViewKind.Detail)throw CadMessage.Failure("Commands.DetailViewsRequireCurrent","Detail views require a current base projection.");
         Cancel();Tool=DrawingSheetTool.Detail;parent=from.Id;detail=make;
     }
@@ -134,6 +141,8 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
         grabbedView=null;grabbedDimension=null;dragging=false;pointer=at;
         if(!moved)return(view,dimension,null);
         var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
+        if(dimension is {} f&&sheet.FlatSizes.FirstOrDefault(x=>x.Id==f) is {} flatSize)
+            return(null,f,SheetMetalFlatViewCommands.MoveSize(sheet.Id,f,new(flatSize.TextPositionMm.X+delta.X,flatSize.TextPositionMm.Y+delta.Y)));
         if(dimension is {} d&&sheet.Dimensions.FirstOrDefault(x=>x.Id==d) is {} size)
             return(null,d,TechnicalDrawingCommands.MoveDimension(sheet.Id,d,new(size.TextPositionMm.X+delta.X,size.TextPositionMm.Y+delta.Y)));
         if(view is {} v&&sheet.Views.FirstOrDefault(x=>x.Id==v) is {} drawn)
@@ -147,7 +156,8 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
         if(!dragging||pointer is not {} at)return sheet;
         var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
         if(grabbedDimension is {} d)
-            return sheet with{Dimensions=[..sheet.Dimensions.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)]};
+            return sheet with{Dimensions=[..sheet.Dimensions.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)],
+                FlatSizes=[..sheet.FlatSizes.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)]};
         if(grabbedView is not {} v)return sheet;
         var moving=new HashSet<Guid>{v};
         for(bool grew=true;grew;)grew=sheet.Views.Where(x=>x.ParentView is {} p&&moving.Contains(p)).Select(x=>moving.Add(x.Id)).ToArray().Any(added=>added);
@@ -190,6 +200,7 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
             }
             case DrawingSheetTool.Dimension:
             {
+                if(flatView is not null||First is null&&DrawingSheetPicks.ViewAt(sheet,at) is {Kind:DrawingViewKind.FlatPattern})return FlatSizeClick(sheet,at);
                 if(First is not null&&(!NeedsSecond(measure)||Second is not null))
                 {
                     var made=new TechnicalDrawingDimension(Guid.NewGuid(),DatumView!.Value,measure,First,Second,at,0,argb){Chamfer=chamfer};
@@ -221,6 +232,37 @@ public sealed class DrawingSheetInteraction(CadDocumentViewModel document)
             }
             default:return null;
         }
+    }
+
+    /// <summary>
+    /// 2026-12-10: a click of the size tool on a flat-pattern view: the lines are picked on the developed blank (one for a radius or
+    /// diameter, two otherwise; the same line twice gives its length), a size the blank cannot give is refused at once, and the next
+    /// click places its text.
+    /// </summary>
+    private ICadDocumentCommand? FlatSizeClick(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        var kind=SheetMetalFlatViewCommands.SizeKind(measure);
+        if(chamfer)throw CadMessage.Failure("Commands.FlatSizeKindUnsupported","On a flat pattern choose a length, horizontal, vertical, radius or diameter size.");
+        if(flatFirst is {} first&&(!NeedsSecond(measure)||flatSecond is not null))
+        {
+            var size=new DrawingFlatSize(Guid.NewGuid(),flatView!.Value,kind,first,flatSecond,at,0);
+            flatFirst=null;flatSecond=null;flatView=null;picked=[];
+            return SheetMetalFlatViewCommands.AddSize(sheet.Id,size);
+        }
+        var under=DrawingSheetPicks.ViewAt(sheet,at);
+        var view=flatView is {} id?sheet.Views.First(v=>v.Id==id):under!;
+        if(under?.Id!=view.Id)throw CadMessage.Failure("Ui.DrawingSecondLineSameView","Pick the second line in the same view.");
+        if(view.StaleReason is not null||SheetMetalFlatViews.Shown(view) is not {} shown||DrawingViewMap.Create(view) is not {} map)
+            throw CadMessage.Failure("Commands.FlatViewStale","Refresh the flat-pattern view before adding sizes to it.");
+        var pick=SheetMetalFlatViews.Pick(shown,map.ToView(at),SnapMm/view.Scale)??throw CadMessage.Failure("Commands.SheetPickNoLine","Click on a line of a view.");
+        bool second=flatFirst is not null;
+        if(second)flatSecond=pick;else{flatFirst=pick;flatView=view.Id;}
+        // A size the picked lines cannot give is refused now, not once its text is placed.
+        if(!NeedsSecond(measure)||second)
+            try{_=SheetMetalFlatViews.Measure(shown,new DrawingFlatSize(Guid.NewGuid(),view.Id,kind,flatFirst,flatSecond,at,0));}
+            catch{if(second)flatSecond=null;else{flatFirst=null;flatView=null;}throw;}
+        picked=second?picked.AddRange(PickedLines(sheet,at)):PickedLines(sheet,at);
+        return null;
     }
 
     /// <summary>What the tool draws over the sheet: the line being drawn, the detail circle, the lines picked for a size.</summary>

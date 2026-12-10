@@ -121,6 +121,11 @@
                               Command="{Binding DeliveryCommand}"
                               AutomationProperties.AutomationId="FileDelivery"
                               Icon="{md:PackIcon Kind=PackageVariantClosed}" />
+                    <!-- 2026-12-10: the selected sheet-metal body's developed blank as a DXF file for cutting (also in the body's right-click menu). -->
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFlatPatternDxf}}"
+                              Command="{Binding ExportFlatPatternDxfCommand}"
+                              AutomationProperties.AutomationId="FileExportFlatPatternDxf"
+                              Icon="{md:PackIcon Kind=FileCadBox}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.ExportViewPdf}}"
                               Command="{Binding ExportViewPdfCommand}"
                               AutomationProperties.AutomationId="FileExportViewPdf"

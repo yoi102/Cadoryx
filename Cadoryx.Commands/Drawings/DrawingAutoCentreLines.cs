@@ -22,6 +22,7 @@ public static class DrawingAutoCentreLines
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];var view=sheet.Views.SingleOrDefault(v=>v.Id==viewId)??throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
             if(view.StaleReason is not null)throw CadMessage.Failure("Commands.RefreshViewFirst","Refresh the view first.");
+            if(view.Kind==DrawingViewKind.FlatPattern)throw CadMessage.Failure("Db.FlatPatternViewTools","A flat-pattern view takes only its bend table and sizes picked on its blank.");
             if(view.Kind is DrawingViewKind.Isometric or DrawingViewKind.Detail)throw CadMessage.Failure("Commands.AutomaticCentreLinesFlat","Automatic centre lines are for flat views; a detail view takes picked ones.");
             var datums=context.Kernel as IDatumGeometryResolver??throw new NotSupportedException("The kernel cannot list faces.");
             var topology=context.Kernel as IDrawingTopologyResolver??throw new NotSupportedException("Exact drawing attachment resolver unavailable.");

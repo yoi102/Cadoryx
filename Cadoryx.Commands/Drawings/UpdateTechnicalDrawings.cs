@@ -46,6 +46,8 @@ public static class UpdateTechnicalDrawings
                     }
                     continue;
                 }
+                // 2026-12-10: a flat-pattern view develops its sheet-metal body again when it changed.
+                if(view.Kind==DrawingViewKind.FlatPattern){views.Add(await SheetMetalFlatViewCommands.UpdateAsync(context,next,view,token).ConfigureAwait(false));continue;}
                 var inputs=new List<GeometryInstance>();string? problem=null;
                 foreach(var source in view.Sources)
                 {
@@ -98,7 +100,7 @@ public static class UpdateTechnicalDrawings
                 sheet with{Views=resolvedViews,Dimensions=dimensions.ToImmutable(),
                     // 2026-12-09: model items take their values and places from the model as it now is.
                     ModelItems=DrawingModelItems.Refresh(next,sheet with{Views=resolvedViews})},token).ConfigureAwait(false);
-            sheets[sheet.Id]=await DrawingHoleTableCommands.UpdateAsync(new(next,context.Generation,context.Assets,context.Kernel),annotated,token).ConfigureAwait(false);
+            sheets[sheet.Id]=SheetMetalFlatViews.Refresh(sheet,await DrawingHoleTableCommands.UpdateAsync(new(next,context.Generation,context.Assets,context.Kernel),annotated,token).ConfigureAwait(false));
         }
         // 2026-12-09: a parts list from the bill of materials follows the model (parts drawn or no longer drawn, renamed or counted
         // again), read once every sheet is up to date, as the bill of materials reads a whole valid document; an edit after which

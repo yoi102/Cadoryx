@@ -867,4 +867,11 @@
   <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
     <value>填充阵列所填充的面已不在实体上；请重新拾取该面。</value>
   </data>
+  <data name="Kernel.FlatPatternNotSheetMetal" xml:space="preserve"><value>该实体不是钣金：它既不是由钣金特征也不是由“展开”生成的。</value></data>
+  <data name="Kernel.FlatPatternCurveNotExact" xml:space="preserve"><value>展开坯料的某条轮廓无法精确表示。</value></data>
+  <data name="Kernel.FlatPatternFeatureStale" xml:space="preserve"><value>该实体的钣金特征不是最新的；请先重建模型。</value></data>
+  <data name="Kernel.FlatPatternCurvedFlange" xml:space="preserve"><value>曲线边上的法兰只能近似展开，因此不提供其展开图。</value></data>
+  <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>展开坯料没有唯一的顶面可绘制。</value></data>
+  <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>展开坯料的轮廓曲线过多，无法绘制。</value></data>
+  <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>展开坯料的某条轮廓无法完整读取。</value></data>
 </root>

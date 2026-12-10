@@ -3438,4 +3438,29 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>A feature pattern's body, seeds, sketch, table frame or region is not as it was at its last recompute.</value>
   </data>
+  <data name="Db.InvalidFlatPatternCurve" xml:space="preserve"><value>Invalid flat pattern curve.</value></data>
+  <data name="Db.InvalidFlatPatternBend" xml:space="preserve"><value>Invalid flat pattern bend.</value></data>
+  <data name="Db.InvalidFlatPatternOrientation" xml:space="preserve"><value>A flat pattern turns in quarter turns from 0 to 3.</value></data>
+  <data name="Db.InvalidFlatPattern" xml:space="preserve"><value>Invalid flat pattern.</value></data>
+  <data name="Db.InvalidBendTable" xml:space="preserve"><value>Invalid bend table.</value></data>
+  <data name="Db.InvalidFlatSize" xml:space="preserve"><value>Invalid flat pattern size.</value></data>
+  <data name="Db.FlatSizeLineGone" xml:space="preserve"><value>The picked line of the flat pattern is gone; pick it again.</value></data>
+  <data name="Db.FlatSizeFreeCurve" xml:space="preserve"><value>A size is not given on a free curve of the flat pattern; pick lines, arcs or circles.</value></data>
+  <data name="Db.FlatSizeNeedsArc" xml:space="preserve"><value>A radius or diameter is given on an arc or circle.</value></data>
+  <data name="Db.FlatSizeLinesNotParallel" xml:space="preserve"><value>Two lines give a distance only when they are parallel.</value></data>
+  <data name="Db.FlatSizeLineNotSquare" xml:space="preserve"><value>A horizontal size needs vertical lines or centres, a vertical size horizontal lines or centres.</value></data>
+  <data name="Db.FlatSizeViewStale" xml:space="preserve"><value>The flat-pattern view is stale.</value></data>
+  <data name="Db.FlatSizeLineChanged" xml:space="preserve"><value>The picked line of the flat pattern changed; pick it again.</value></data>
+  <data name="Db.FlatPatternDataNeedsFlatView" xml:space="preserve"><value>Only a flat-pattern view has a developed blank and bend lines.</value></data>
+  <data name="Db.FlatPatternViewOneBody" xml:space="preserve"><value>A flat-pattern view shows one sheet-metal body by itself: no parent, cut, crop or gaps.</value></data>
+  <data name="Db.FlatPatternViewNeedsBlank" xml:space="preserve"><value>A flat-pattern view needs its developed blank.</value></data>
+  <data name="Db.BendLineStraightSegment" xml:space="preserve"><value>A bend line must be one visible straight segment.</value></data>
+  <data name="Db.FlatPatternViewTools" xml:space="preserve"><value>A flat-pattern view takes only its bend table and sizes picked on its blank.</value></data>
+  <data name="Db.DuplicateFlatPatternItem" xml:space="preserve"><value>Duplicate bend table or flat size ID.</value></data>
+  <data name="Db.BendTableNeedsFlatView" xml:space="preserve"><value>A bend table belongs to a flat-pattern view.</value></data>
+  <data name="Db.BendTableFitSheet" xml:space="preserve"><value>The bend table must fit on the sheet.</value></data>
+  <data name="Db.OneBendTablePerView" xml:space="preserve"><value>A flat-pattern view has one bend table.</value></data>
+  <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>A flat size belongs to a flat-pattern view.</value></data>
+  <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>The bend table must fit inside the frame and outside the title block.</value></data>
+  <data name="Db.BendTableOverlaps" xml:space="preserve"><value>The bend table must not cover another table, a custom field or a note.</value></data>
 </root>

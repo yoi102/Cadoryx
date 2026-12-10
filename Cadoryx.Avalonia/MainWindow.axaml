@@ -106,6 +106,10 @@
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.EngineeringDelivery}}" Command="{Binding DeliveryCommand}" AutomationProperties.AutomationId="FileDelivery">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="PackageVariantClosed" /></MenuItem.Icon>
                             </MenuItem>
+                            <!-- 2026-12-10: the selected sheet-metal body's developed blank as a DXF file for cutting (also in the body's right-click menu). -->
+                            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ExportFlatPatternDxf}}" Command="{Binding ExportFlatPatternDxfCommand}" AutomationProperties.AutomationId="FileExportFlatPatternDxf">
+                                <MenuItem.Icon><mi:MaterialIcon Kind="FileCadBox" /></MenuItem.Icon>
+                            </MenuItem>
                             <MenuItem Header="{l:Tr {x:Static r:LangKeys.ExportViewPdf}}" Command="{Binding ExportViewPdfCommand}" AutomationProperties.AutomationId="FileExportViewPdf">
                                 <MenuItem.Icon><mi:MaterialIcon Kind="FilePdfBox" /></MenuItem.Icon>
                             </MenuItem>

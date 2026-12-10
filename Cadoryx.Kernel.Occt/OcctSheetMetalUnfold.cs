@@ -1,6 +1,7 @@
 using Cadoryx.NativeOcct;
 using Shape = global::OCCT.TopoDS_Shape;
 using Cadoryx.Db;
+using Cadoryx.Db.Features;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.NativeOcct.Measurement;
 using Cadoryx.NativeOcct.Surfaces;
@@ -21,7 +22,7 @@ public sealed partial class OcctGeometryKernel
     private static Vector3d V(ModelPoint p)=>new(p.X,p.Y,p.Z);
     private static Vector3d V(global::OCCT.gp_Pnt p)=>new(p.X(),p.Y(),p.Z());
 
-    private static Shape Unfold(Shape body,double kFactor,int baseRank,List<CadDiagnostic> diagnostics,CancellationToken token)
+    private static Shape Unfold(Shape body,double kFactor,int baseRank,List<CadDiagnostic> diagnostics,CancellationToken token,UnfoldDevelopment? development=null)
     {
         if(Count(body,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.UnfoldNeedsOneSheetMetalSolid","Unfold needs one solid sheet-metal body.");
         using var adjacency=body.GetTopologyAdjacency(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE);
@@ -62,7 +63,7 @@ public sealed partial class OcctGeometryKernel
         // A sharp (R = 0) bend breaks tangency on its inner skin, so the opposite skin is tried as well.
         foreach(int start in new[]{fixedFace,opposite})
         {
-            try{return UnfoldSkin(body,adjacency,faces,edgesOf,start,thickness,kFactor,volume,diagnostics,token);}
+            try{return UnfoldSkin(body,adjacency,faces,edgesOf,start,thickness,kFactor,volume,diagnostics,token,development);}
             catch(CadValidationException error){failure??=error;}
         }
         throw failure!;
@@ -86,9 +87,11 @@ public sealed partial class OcctGeometryKernel
     }
 
     private static Shape UnfoldSkin(Shape body,TopologyAdjacency adjacency,UnfoldFace[] faces,List<int>[] edgesOf,int fixedFace,double t,double k,
-        double volume,List<CadDiagnostic> diagnostics,CancellationToken token)
+        double volume,List<CadDiagnostic> diagnostics,CancellationToken token,UnfoldDevelopment? development=null)
     {
         var f0=faces[fixedFace];
+        // 2026-12-10: a flat-pattern view also takes the blank face and the bend lines (see OcctSheetMetalFlatPattern.cs).
+        if(development is not null){development.Bends.Clear();development.Thickness=t;}
         // Flat space: the fixed face lies in z = 0 with its outward normal along +z, so the material is at z ∈ [−T, 0].
         var frame=new RigidTransform3d(f0.Point,NormalRotation(f0.Normal));var toFlat=frame.Inverse();
         var mapped=new Dictionary<int,RigidTransform3d>{[fixedFace]=toFlat};
@@ -130,6 +133,7 @@ public sealed partial class OcctGeometryKernel
                     if(bend.Kind==UnfoldFaceKind.Cone)
                     {
                         var opened=OpenCone(plane,bend,next,a1,a2,b1,b2,t,k);
+                        if(development is not null)development.Bends.Add(ConeBendLine(opened,plane,bend,map,a1,a2,k));
                         using(var piece=ConeSector(opened.Apex,plane.Normal,a1,a2,opened.Turn))using(var place=OcctGeometryBridge.ToNative(map))flat.Add(piece.Transformed(place));
                         flatArea+=opened.Area;bendVolume+=opened.Volume;bends++;cones++;
                         if(!mapped.ContainsKey(q)){mapped[q]=map*opened.Unbend;queue.Enqueue(q);}
@@ -151,6 +155,13 @@ public sealed partial class OcctGeometryKernel
                     if(unbend.Rotation.Rotate(next.Normal).Dot(plane.Normal)<1-1e-6)throw CadMessage.Failure("Kernel.BendFacesNotRotation","A bend’s faces are not related by a rotation about its axis.");
                     var strip=new[]{a1,a2,a2+across*allowance,a1+across*allowance}.Select(map.Apply).ToArray();
                     flat.Add(Quad(strip));flatArea+=allowance*length;
+                    if(development is not null)
+                    {
+                        var lineStart=map.Apply(a1+across*(allowance/2));var lineEnd=map.Apply(a2+across*(allowance/2));
+                        // Up when the bend curls toward the outside of the face it leaves (the side the blank is seen from).
+                        development.Bends.Add(new(new(lineStart.X,lineStart.Y),new(lineEnd.X,lineEnd.Y),(bend.Point-a1).Dot(plane.Normal)>0?SheetMetalBendDirection.Up:SheetMetalBendDirection.Down,
+                            angle*180/Math.PI,inner,inner,allowance,k));
+                    }
                     bendVolume+=angle*length*((inner+t)*(inner+t)-inner*inner)/2;bends++;
                     if(!mapped.ContainsKey(q))
                     {
@@ -174,6 +185,7 @@ public sealed partial class OcctGeometryKernel
                 double area=FaceArea(blank);
                 if(Math.Abs(area-flatArea)>Math.Max(1e-6,flatArea*1e-7))
                     throw CadMessage.Failure("Kernel.FlatPatternOverlaps",$"The flat pattern overlaps itself ({area:0.###} of {flatArea:0.###} mm²); add reliefs to the part.",area,flatArea);
+                if(development is not null){development.Blank?.Dispose();development.Blank=blank.Clone();}
                 using var direction=new global::OCCT.gp_Vec(0,0,-t);using var prism=new global::OCCT.BRepPrimAPI_MakePrism(blank,direction);using var solid=prism.Shape();
                 if(Count(solid,global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)!=1)throw CadMessage.Failure("Kernel.FlatPatternFallsApart","The flat pattern falls apart into several pieces.");
                 using var back=OcctGeometryBridge.ToNative(frame);
@@ -224,7 +236,7 @@ public sealed partial class OcctGeometryKernel
         return Away(point)*(cone.Normal.Dot(Away(cone.Point))>0?1:-1);
     }
 
-    private readonly record struct OpenedCone(Vector3d Apex,double Turn,double Area,double Volume,RigidTransform3d Unbend);
+    private readonly record struct OpenedCone(Vector3d Apex,double Turn,double Area,double Volume,RigidTransform3d Unbend,double Angle=0,double NearRadius=0,double FarRadius=0);
 
     /// <summary>
     /// A conical bend opened into the plane of <paramref name="plane"/>: the neutral cone has the same axis, so its apex lies on the tangent line, and
@@ -253,7 +265,7 @@ public sealed partial class OcctGeometryKernel
         if(plane.Normal.Cross(u).Dot(across)<0)turn=-turn;
         double area=Math.Abs(turn)/2*((far+shift)*(far+shift)-(near+shift)*(near+shift));
         double volume=angle*cosine*((near+far)/2*slope+inner+t/2)*length*t;
-        return new(apex,turn,area,volume,About(apex,plane.Normal,turn)*unbend);
+        return new(apex,turn,area,volume,About(apex,plane.Normal,turn)*unbend,angle,near*slope+inner,far*slope+inner);
     }
 
     /// <summary>The planar sector swept by the segment a1–a2, which points at the apex, turning about the normal.</summary>

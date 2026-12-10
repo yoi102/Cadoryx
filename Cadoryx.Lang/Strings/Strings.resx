@@ -6292,4 +6292,17 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}: moved {1}, {2}, {3} mm</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>The mirrored copy</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>Feature pattern</value></data>
+  <data name="DrawingViewFlatPattern" xml:space="preserve"><value>Flat pattern</value></data>
+  <data name="DrawingFlatPatternHint" xml:space="preserve"><value>Choose the sheet-metal body and click where the view goes. Sizes on a flat pattern are picked on its lines with the size tool and measure the flat blank.</value></data>
+  <data name="DrawingFlatBody" xml:space="preserve"><value>Sheet-metal body</value></data>
+  <data name="DrawingFlatTurnLeft" xml:space="preserve"><value>Turn left 90°</value></data>
+  <data name="DrawingFlatTurnRight" xml:space="preserve"><value>Turn right 90°</value></data>
+  <data name="DrawingFlatFlip" xml:space="preserve"><value>Flip</value></data>
+  <data name="DrawingFlatOverallSize" xml:space="preserve"><value>Overall size</value></data>
+  <data name="DrawingBendTable" xml:space="preserve"><value>Bend table</value></data>
+  <data name="DrawingBendTableCreate" xml:space="preserve"><value>Insert bend table</value></data>
+  <data name="DrawingBendTableDelete" xml:space="preserve"><value>Delete bend table</value></data>
+  <data name="ExportFlatPatternDxf" xml:space="preserve"><value>Export flat pattern DXF…</value></data>
+  <data name="FlatPatternDxfFilter" xml:space="preserve"><value>Flat pattern DXF (*.dxf)|*.dxf</value></data>
+  <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>Flat pattern written to {0}.</value></data>
 </root>

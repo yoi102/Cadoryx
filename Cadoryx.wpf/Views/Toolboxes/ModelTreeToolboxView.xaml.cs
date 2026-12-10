@@ -226,6 +226,13 @@ public partial class ModelTreeToolboxView
         else if(item.Target is not null||item.Branch is not null)menu=new ContextMenu();
         // A body or an instance gets what the viewport menu offers for it: focus, isolate, hide, show all (2026-11-30).
         if(menu is not null&&(item.Target is not null||ModelTreeToolboxViewModel.IsInstanceRow(item))&&vm.Review is {} review)AddViewItems(menu,vm,review,item);
+        // 2026-12-10: a sheet-metal body's developed blank as a DXF file for cutting, as File > Export flat pattern DXF.
+        if(menu is not null&&vm.IsSheetMetalRow(item)&&Application.Current.MainWindow?.DataContext is MainWindowViewModel flatOwner)
+        {
+            var flat=new MenuItem{Header=Strings.ExportFlatPatternDxf};
+            flat.Click+=(_,_)=>{vm.Select(item);if(flatOwner.ExportFlatPatternDxfCommand.CanExecute(null))flatOwner.ExportFlatPatternDxfCommand.Execute(null);};
+            menu.Items.Add(new Separator());menu.Items.Add(flat);
+        }
         if(menu is not null)AddRenameAndDelete(menu,vm,item);
         // The history group row, or a body in a read-only document, has nothing to offer: open no empty menu.
         if(menu is null||menu.Items.Count==0){e.Handled=true;return;}

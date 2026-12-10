@@ -50,7 +50,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             void Stroke(Point2d a,Point2d b,DrawingStroke stroke)
             {
                 if(ClipDetail(view,a,b) is not {} segment)return;
-                foreach(var (p,q) in map.Keep(segment.A,segment.B))lines.Add(new(Map(p),Map(q),stroke.Hidden,StrokeWidth(stroke)));
+                foreach(var (p,q) in map.Keep(segment.A,segment.B))lines.Add(new(Map(p),Map(q),stroke.Hidden||stroke.Kind==DrawingLineKind.BendDown,StrokeWidth(stroke),stroke.Kind==DrawingLineKind.BendUp));
             }
             foreach(var stroke in view.Strokes)
             {
@@ -135,6 +135,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         DrawingModelItemLayout.Add(sheet,maps,lines,labels);
         DrawingAnnotationLayout.Add(sheet,maps,lines,labels);
         DrawingHoleTableLayout.Add(sheet,maps,lines,labels);
+        DrawingFlatPatternLayout.Add(sheet,maps,lines,labels);
         return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable());
     }
     private static (Point2d A,Point2d B)? ClipDetail(TechnicalDrawingView view,Point2d a,Point2d b)

@@ -45,6 +45,7 @@ public static class DrawingAutoDimensions
             if(!document.DrawingSheets.TryGetValue(sheetId,out var sheet)||sheet.Views.SingleOrDefault(v=>v.Id==viewId) is not {} view)
                 throw CadMessage.Failure("Commands.TheDrawingViewMissing","The drawing view is missing.");
             if(view.StaleReason is not null||view.Strokes.IsDefaultOrEmpty)throw CadMessage.Failure("Commands.UpdateDrawingViewDimensioning","Update the drawing view before dimensioning it.");
+            if(view.Kind==DrawingViewKind.FlatPattern)throw CadMessage.Failure("Db.FlatPatternViewTools","A flat-pattern view takes only its bend table and sizes picked on its blank.");
             if(view.Kind is DrawingViewKind.Isometric or DrawingViewKind.Detail)
                 throw CadMessage.Failure("Commands.AutoDimensionWorksFront","Auto-dimension works on front, top, side, section, auxiliary and broken-out views.");
             var datums=context.Kernel as IDatumGeometryResolver??throw new NotSupportedException("Datum source inspection unavailable.");

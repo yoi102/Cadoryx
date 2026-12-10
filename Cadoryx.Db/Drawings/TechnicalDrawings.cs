@@ -12,8 +12,12 @@ namespace Cadoryx.Db.Drawings;
 /// <see cref="Left"/>, <see cref="Bottom"/> and <see cref="Back"/> (appended 2026-12-09) complete the six views of a box: seen from
 /// -X, from below (with the front at the top, so it lines up with the front view) and from +Y (see <see cref="DrawingProjectionAxes"/>).
 /// </summary>
-public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut,Left,Bottom,Back }
-public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch }
+public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary,BrokenOut,Left,Bottom,Back,
+    /// <summary>2026-12-10: the developed blank of a sheet-metal body (see <see cref="SheetMetalFlatViews"/>).</summary>
+    FlatPattern=11 }
+public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch,
+    /// <summary>2026-12-10: the centre line of a bend on a flat-pattern view, up (a narrow chain line) or down (a narrow dashed line).</summary>
+    BendUp=6,BendDown=7 }
 /// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view. <see cref="ArcLength"/> (appended
 /// 2026-12-09, as files store the number) is the length of a circular edge drawn as an arc: its radius times the angle it sweeps.</summary>
 public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY,ArcLength }
@@ -66,6 +70,10 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
     /// coordinate can be moved (see <see cref="DrawingViewAlignment"/>).
     /// </summary>
     public bool AlignedToParent {get;init;}
+    /// <summary>2026-12-10: the exact developed blank a flat-pattern view draws (its cache, like the strokes).</summary>
+    public SheetMetalFlatPattern? FlatPattern {get;init;}
+    /// <summary>2026-12-10: how a flat-pattern view turns and flips the blank.</summary>
+    public FlatPatternOrientation FlatOrientation {get;init;}
 
     /// <summary>Rejects a break polygon that is too small, too large, not finite or crossing itself.</summary>
     public static void ValidateBreakBoundary(IReadOnlyList<Point2d> corners)
@@ -186,6 +194,7 @@ public sealed record TechnicalDrawingView(Guid Id,string Name,DrawingViewKind Ki
         if(Kind is not (DrawingViewKind.Section or DrawingViewKind.Detail or DrawingViewKind.BrokenOut)&&
             Strokes.Any(line=>line.Kind==DrawingLineKind.SectionHatch))
             throw CadMessage.Failure("Db.SectionHatchingNeedsSectionView","Section hatching needs a section view or its detail view.");
+        SheetMetalFlatViews.ValidateView(this);
     }
 }
 
@@ -264,6 +273,10 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingModelItem> ModelItems {get;init;}=[];
     public ImmutableArray<DrawingCentreMark> CentreMarks {get;init;}=[];
     public ImmutableArray<DrawingRevision> Revisions {get;init;}=[];
+    /// <summary>2026-12-10: bend tables of flat-pattern views.</summary>
+    public ImmutableArray<DrawingBendTable> BendTables {get;init;}=[];
+    /// <summary>2026-12-10: sizes measured on the developed blank of flat-pattern views.</summary>
+    public ImmutableArray<DrawingFlatSize> FlatSizes {get;init;}=[];
     /// <summary>Top left of the revision table; shown when there are revisions.</summary>
     public Point2d? RevisionTablePositionMm {get;init;}
     public const double RevisionTableWidthMm=120;
@@ -386,6 +399,7 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
                !shown.Add((item.ViewId,item.Path,item.Sketch,item.Constraint,item.Feature,item.Property)))
                 throw CadMessage.Failure("Db.InvalidDrawingModelItem","Invalid drawing model item.");
         }
+        SheetMetalFlatViews.ValidateSheet(this);
         bool ParentCycle(Guid id)
         {
             var seen=new HashSet<Guid>();

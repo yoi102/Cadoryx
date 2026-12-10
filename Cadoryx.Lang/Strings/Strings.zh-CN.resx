@@ -6272,4 +6272,17 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}：移动 {1}, {2}, {3} mm</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>镜像副本</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>特征阵列</value></data>
+  <data name="DrawingViewFlatPattern" xml:space="preserve"><value>展开图</value></data>
+  <data name="DrawingFlatPatternHint" xml:space="preserve"><value>选择钣金实体，然后在图纸上单击放置视图。展开图上的尺寸用尺寸工具在其线条上拾取，测量的是展开后的坯料。</value></data>
+  <data name="DrawingFlatBody" xml:space="preserve"><value>钣金实体</value></data>
+  <data name="DrawingFlatTurnLeft" xml:space="preserve"><value>左转 90°</value></data>
+  <data name="DrawingFlatTurnRight" xml:space="preserve"><value>右转 90°</value></data>
+  <data name="DrawingFlatFlip" xml:space="preserve"><value>翻转</value></data>
+  <data name="DrawingFlatOverallSize" xml:space="preserve"><value>总体尺寸</value></data>
+  <data name="DrawingBendTable" xml:space="preserve"><value>折弯表</value></data>
+  <data name="DrawingBendTableCreate" xml:space="preserve"><value>插入折弯表</value></data>
+  <data name="DrawingBendTableDelete" xml:space="preserve"><value>删除折弯表</value></data>
+  <data name="ExportFlatPatternDxf" xml:space="preserve"><value>导出展开图 DXF…</value></data>
+  <data name="FlatPatternDxfFilter" xml:space="preserve"><value>展开图 DXF (*.dxf)|*.dxf</value></data>
+  <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>展开图已写入 {0}。</value></data>
 </root>

@@ -66,6 +66,7 @@ public partial class TechnicalDrawingWindow
         ModelItemSourceChoice.ItemsSource=DrawingModelItemSourceOptions.All;ModelItemSourceChoice.SelectedIndex=0;
         InitializeAnnotations();
         InitializeHoles();
+        InitializeFlatPattern();
         InitializeSheetTools();
         document.Session.Changed+=OnDocumentChanged;
         document.Detaching+=OnDocumentDetaching;
@@ -112,18 +113,20 @@ public partial class TechnicalDrawingWindow
             DimensionList.ItemsSource=sheet.Dimensions;
             DimensionList.SelectedItem=sheet.Dimensions.FirstOrDefault(d=>d.Id==dimensionId);
             ShowPage(sheet,Array.FindIndex(sheets,s=>s.Id==sheet.Id)+1,sheets.Length);
-            Status.Text=sheet.Views.FirstOrDefault(v=>v.StaleReason is not null)?.StaleReason??
+            Status.Text=Cadoryx.ViewModels.DrawingStaleText.Of(sheet.Views.FirstOrDefault(v=>v.StaleReason is not null)?.StaleReason??
                 sheet.Dimensions.FirstOrDefault(d=>d.StaleReason is not null)?.StaleReason??
                 sheet.DatumSymbols.FirstOrDefault(d=>d.StaleReason is not null)?.StaleReason??
                 sheet.ControlFrames.FirstOrDefault(f=>f.StaleReason is not null)?.StaleReason??
                 sheet.Balloons.FirstOrDefault(b=>b.StaleReason is not null)?.StaleReason??
                 sheet.HoleTables.FirstOrDefault(t=>t.StaleReason is not null)?.StaleReason??
-                sheet.HoleTables.SelectMany(t=>t.Rows).FirstOrDefault(r=>r.StaleReason is not null)?.StaleReason??string.Empty;
+                sheet.HoleTables.SelectMany(t=>t.Rows).FirstOrDefault(r=>r.StaleReason is not null)?.StaleReason??
+                sheet.FlatSizes.FirstOrDefault(s=>s.StaleReason is not null)?.StaleReason??string.Empty);
         }
         else{ViewList.ItemsSource=null;DimensionList.ItemsSource=null;PaperHost.Child=null;}
         RenderAnnotations();
         RenderTemplateLibrary();
         RenderHoles();
+        RenderFlatPattern();
         UpdateActions();
     }
     private void UpdateActions()
@@ -145,6 +148,7 @@ public partial class TechnicalDrawingWindow
         DeleteHoleRowButton.IsEnabled=HoleRow is not null;
         // 2026-12-09: a balloon takes its number from the parts list when the sheet has one; no number is typed then.
         AnnotationNamePanel.Visibility=AnnotationType.SelectedIndex==0||AnnotationType.SelectedIndex==2&&Sheet is not {PartsList.IsEmpty:false}?Visibility.Visible:Visibility.Collapsed;
+        UpdateFlatFields();
     }
     private void SheetChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -241,6 +245,7 @@ public partial class TechnicalDrawingWindow
         BreakOutlineOptions.Visibility=chosen==DrawingViewKind.BrokenOut?Visibility.Visible:Visibility.Collapsed;
         LinkParentCheck.Visibility=chosen is DrawingViewKind.Section or DrawingViewKind.Auxiliary or DrawingViewKind.Detail or DrawingViewKind.BrokenOut?Visibility.Collapsed:Visibility.Visible;
         ViewScale.Visibility=view is {AlignedToParent:true}?Visibility.Collapsed:Visibility.Visible;
+        ShowFlatFields();
     }
     private void MeasureChanged(object sender,SelectionChangedEventArgs e)
     {
@@ -455,6 +460,7 @@ public partial class TechnicalDrawingWindow
             var choice=(ViewChoice)KindChoice.SelectedItem;var kind=choice.Kind;
             var scale=string.IsNullOrWhiteSpace(ViewScale.Text)?1:Scale(ViewScale);
             var selected=View;
+            if(kind==DrawingViewKind.FlatPattern){AddFlatView(sheet,$"{choice.Name} {sheet.Views.Length+1}",scale);return;}
             if(kind is DrawingViewKind.Section or DrawingViewKind.Auxiliary)
                 sheetTool.StartLine(selected??throw CadMessage.Failure("Ui.DrawingSelectParentView","Select the view to work from first."),kind);
             else if(kind==DrawingViewKind.Detail)

@@ -634,6 +634,8 @@ public partial class ViewportPane : UserControl
                 // Union, difference and intersection take two or more selected bodies.
                 case "Boolean":shown=bodies>=2;enabled=!vm.IsLockedByEditor&&vm.BooleanPreviewCommand.CanExecute("Fuse");break;
                 case "BodyEdit":shown=bodies==1;enabled=vm.CanDeleteSelection;break;
+                // 2026-12-10: the flat DXF of the one selected body, when it is sheet metal.
+                case "FlatPatternDxf":shown=bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ExportFlatPatternDxfCommand.CanExecute(null)==true;break;
                 case "DeleteSelection":shown=any;enabled=vm.CanDeleteSelection;break;
                 case "SelectionBack":shown=vm.CanSelectionBack;break;
                 case "SelectionForward":shown=vm.CanSelectionForward;break;
@@ -685,6 +687,11 @@ public partial class ViewportPane : UserControl
     {
         if(sender is not MenuItem {Tag:string tag}||main?.BodyEditCommand is not {} command)return;
         string kind=tag["BodyEdit:".Length..];if(command.CanExecute(kind))command.Execute(kind);
+    }
+    // 2026-12-10: the selected sheet-metal body's flat pattern as a DXF file, as File > Export flat pattern DXF.
+    private void OnFlatPatternDxfClicked(object? sender,RoutedEventArgs e)
+    {
+        if(main?.ExportFlatPatternDxfCommand is {} command&&command.CanExecute(null))command.Execute(null);
     }
     // Editing a body feature reopens its dialog with its numbers and recomputes it (and what follows) in place.
     private async void OnBodyFeatureEditRequested(object? sender,FeatureId id)

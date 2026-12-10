@@ -3438,4 +3438,29 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>フィーチャーパターンのボディ、シード、スケッチ、テーブル座標系、または領域が前回の再計算時と異なります。</value>
   </data>
+  <data name="Db.InvalidFlatPatternCurve" xml:space="preserve"><value>展開図の曲線が無効です。</value></data>
+  <data name="Db.InvalidFlatPatternBend" xml:space="preserve"><value>展開図の曲げが無効です。</value></data>
+  <data name="Db.InvalidFlatPatternOrientation" xml:space="preserve"><value>展開図の回転は 90° 単位で 0 から 3 回です。</value></data>
+  <data name="Db.InvalidFlatPattern" xml:space="preserve"><value>展開図が無効です。</value></data>
+  <data name="Db.InvalidBendTable" xml:space="preserve"><value>曲げ表が無効です。</value></data>
+  <data name="Db.InvalidFlatSize" xml:space="preserve"><value>展開図の寸法が無効です。</value></data>
+  <data name="Db.FlatSizeLineGone" xml:space="preserve"><value>展開図で選んだ線がなくなりました。選び直してください。</value></data>
+  <data name="Db.FlatSizeFreeCurve" xml:space="preserve"><value>展開図の自由曲線には寸法を付けません。直線、円弧または円を選んでください。</value></data>
+  <data name="Db.FlatSizeNeedsArc" xml:space="preserve"><value>半径または直径は円弧か円に付けます。</value></data>
+  <data name="Db.FlatSizeLinesNotParallel" xml:space="preserve"><value>2 本の線の距離は平行なときだけ測れます。</value></data>
+  <data name="Db.FlatSizeLineNotSquare" xml:space="preserve"><value>水平寸法には垂直な線か中心、垂直寸法には水平な線か中心が必要です。</value></data>
+  <data name="Db.FlatSizeViewStale" xml:space="preserve"><value>展開図ビューが古くなっています。</value></data>
+  <data name="Db.FlatSizeLineChanged" xml:space="preserve"><value>展開図で選んだ線が変わりました。選び直してください。</value></data>
+  <data name="Db.FlatPatternDataNeedsFlatView" xml:space="preserve"><value>展開したブランクと曲げ線を持つのは展開図ビューだけです。</value></data>
+  <data name="Db.FlatPatternViewOneBody" xml:space="preserve"><value>展開図ビューは 1 つの板金ボディだけを表示します。親ビュー、切断、切り抜き、破断はありません。</value></data>
+  <data name="Db.FlatPatternViewNeedsBlank" xml:space="preserve"><value>展開図ビューには展開したブランクが必要です。</value></data>
+  <data name="Db.BendLineStraightSegment" xml:space="preserve"><value>曲げ線は 1 本の見える直線分でなければなりません。</value></data>
+  <data name="Db.FlatPatternViewTools" xml:space="preserve"><value>展開図ビューに付けられるのは曲げ表とブランク上で選んだ寸法だけです。</value></data>
+  <data name="Db.DuplicateFlatPatternItem" xml:space="preserve"><value>曲げ表または展開寸法の ID が重複しています。</value></data>
+  <data name="Db.BendTableNeedsFlatView" xml:space="preserve"><value>曲げ表は展開図ビューに属します。</value></data>
+  <data name="Db.BendTableFitSheet" xml:space="preserve"><value>曲げ表は図面シートに収まらなければなりません。</value></data>
+  <data name="Db.OneBendTablePerView" xml:space="preserve"><value>展開図ビューの曲げ表は 1 つです。</value></data>
+  <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>展開寸法は展開図ビューに属します。</value></data>
+  <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>曲げ表は図枠の内側で表題欄の外に置かなければなりません。</value></data>
+  <data name="Db.BendTableOverlaps" xml:space="preserve"><value>曲げ表はほかの表、カスタム欄、注記に重なってはなりません。</value></data>
 </root>

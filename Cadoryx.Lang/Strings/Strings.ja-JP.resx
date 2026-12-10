@@ -6272,4 +6272,17 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}: {1}, {2}, {3} mm 移動</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>ミラーのコピー</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>フィーチャーパターン</value></data>
+  <data name="DrawingViewFlatPattern" xml:space="preserve"><value>展開図</value></data>
+  <data name="DrawingFlatPatternHint" xml:space="preserve"><value>板金ボディを選び、ビューを置く位置をクリックします。展開図の寸法は寸法ツールでその線を選んで付け、展開したブランクを測ります。</value></data>
+  <data name="DrawingFlatBody" xml:space="preserve"><value>板金ボディ</value></data>
+  <data name="DrawingFlatTurnLeft" xml:space="preserve"><value>左へ 90° 回転</value></data>
+  <data name="DrawingFlatTurnRight" xml:space="preserve"><value>右へ 90° 回転</value></data>
+  <data name="DrawingFlatFlip" xml:space="preserve"><value>反転</value></data>
+  <data name="DrawingFlatOverallSize" xml:space="preserve"><value>全体寸法</value></data>
+  <data name="DrawingBendTable" xml:space="preserve"><value>曲げ表</value></data>
+  <data name="DrawingBendTableCreate" xml:space="preserve"><value>曲げ表を挿入</value></data>
+  <data name="DrawingBendTableDelete" xml:space="preserve"><value>曲げ表を削除</value></data>
+  <data name="ExportFlatPatternDxf" xml:space="preserve"><value>展開図 DXF を書き出し…</value></data>
+  <data name="FlatPatternDxfFilter" xml:space="preserve"><value>展開図 DXF (*.dxf)|*.dxf</value></data>
+  <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>展開図を {0} に書き出しました。</value></data>
 </root>

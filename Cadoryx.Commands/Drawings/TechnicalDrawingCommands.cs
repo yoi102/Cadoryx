@@ -143,7 +143,8 @@ public static class TechnicalDrawingCommands
                 ControlFrames=[..sheet.ControlFrames.Where(f=>f.ViewId!=viewId)],Balloons=[..sheet.Balloons.Where(b=>b.ViewId!=viewId)],
                 HoleTables=[..sheet.HoleTables.Where(t=>t.ViewId!=viewId)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.ViewId!=viewId)],
                 SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.ViewId!=viewId)],CentreMarks=[..sheet.CentreMarks.Where(c=>c.ViewId!=viewId)],
-                ModelItems=[..sheet.ModelItems.Where(m=>m.ViewId!=viewId)]})};
+                ModelItems=[..sheet.ModelItems.Where(m=>m.ViewId!=viewId)],
+                BendTables=[..sheet.BendTables.Where(t=>t.ViewId!=viewId)],FlatSizes=[..sheet.FlatSizes.Where(s=>s.ViewId!=viewId)]})};
         });
 
     public static ICadDocumentCommand AddDimension(Guid sheetId,TechnicalDrawingDimension dimension)=>
@@ -251,6 +252,8 @@ public static class TechnicalDrawingCommands
             var doc=context.Snapshot;var sheet=doc.DrawingSheets[sheetId];
             var index=sheet.Views.FindIndex(v=>v.Id==viewId);
             if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
+            // 2026-12-10: a flat-pattern view shows the one sheet-metal body under the occurrence.
+            if(sheet.Views[index].Kind==DrawingViewKind.FlatPattern)return await SheetMetalFlatViewCommands.ReselectBody(sheetId,viewId,path,null).PrepareAsync(context,token).ConfigureAwait(false);
             var existing=sheet.Views[index];var inputs=DrawingInputs.Capture(doc,path);
             if(existing.Kind==DrawingViewKind.Detail)
                 throw CadMessage.Failure("Commands.ReselectParentProjectionDetail","Reselect the parent projection of a detail view.");
@@ -273,6 +276,11 @@ public static class TechnicalDrawingCommands
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];
             if(sheet.Views.Any(v=>v.Id==viewId))throw CadMessage.Failure("Commands.DrawingViewIDExists","Drawing view ID already exists.");
+            // 2026-12-10: a flat-pattern view develops the one sheet-metal body under the occurrence; no view hangs on one.
+            if(kind==DrawingViewKind.FlatPattern)
+                return await SheetMetalFlatViewCommands.AddView(sheetId,viewId,name,center,scale,sourcePath,null).PrepareAsync(context,token).ConfigureAwait(false);
+            if(sheet.Views.FirstOrDefault(v=>v.Id==parentView)?.Kind==DrawingViewKind.FlatPattern)
+                throw CadMessage.Failure("Commands.FlatPatternViewNoChildren","A flat-pattern view has no section, detail or projected views; add them from a view of the folded body.");
             if(hatching is not null)
             {
                 hatching.Validate();

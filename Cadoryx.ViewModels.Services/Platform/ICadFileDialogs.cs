@@ -23,6 +23,8 @@ public interface ICadFileDialogs
     string? SaveViewImage(string name)=>null;
     /// <summary>A PDF file name to write the 3D view to (the dialog asks before replacing a file), or null when cancelled.</summary>
     string? SaveViewPdf(string name)=>null;
+    /// <summary>2026-12-10: a DXF file name to write a sheet-metal body's flat pattern to (the dialog asks before replacing a file), or null when cancelled.</summary>
+    string? SaveFlatPatternDxf(string name)=>null;
     /// <summary>A file name to write the review's marks to (the dialog asks before replacing a file), or null when cancelled.</summary>
     string? SaveMarkup(string name)=>null;
     /// <summary>An existing file of marks to load, or null when cancelled.</summary>

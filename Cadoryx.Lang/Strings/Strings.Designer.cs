@@ -6320,5 +6320,18 @@ namespace Cadoryx.Lang.Strings {
         public static string FeaturePatternCopyLabel => ResourceManager.GetString("FeaturePatternCopyLabel", resourceCulture)!;
         public static string FeaturePatternMirrorCopy => ResourceManager.GetString("FeaturePatternMirrorCopy", resourceCulture)!;
         public static string FeaturePatternTreeLabel => ResourceManager.GetString("FeaturePatternTreeLabel", resourceCulture)!;
+        public static string DrawingViewFlatPattern => ResourceManager.GetString("DrawingViewFlatPattern", resourceCulture)!;
+        public static string DrawingFlatPatternHint => ResourceManager.GetString("DrawingFlatPatternHint", resourceCulture)!;
+        public static string DrawingFlatBody => ResourceManager.GetString("DrawingFlatBody", resourceCulture)!;
+        public static string DrawingFlatTurnLeft => ResourceManager.GetString("DrawingFlatTurnLeft", resourceCulture)!;
+        public static string DrawingFlatTurnRight => ResourceManager.GetString("DrawingFlatTurnRight", resourceCulture)!;
+        public static string DrawingFlatFlip => ResourceManager.GetString("DrawingFlatFlip", resourceCulture)!;
+        public static string DrawingFlatOverallSize => ResourceManager.GetString("DrawingFlatOverallSize", resourceCulture)!;
+        public static string DrawingBendTable => ResourceManager.GetString("DrawingBendTable", resourceCulture)!;
+        public static string DrawingBendTableCreate => ResourceManager.GetString("DrawingBendTableCreate", resourceCulture)!;
+        public static string DrawingBendTableDelete => ResourceManager.GetString("DrawingBendTableDelete", resourceCulture)!;
+        public static string ExportFlatPatternDxf => ResourceManager.GetString("ExportFlatPatternDxf", resourceCulture)!;
+        public static string FlatPatternDxfFilter => ResourceManager.GetString("FlatPatternDxfFilter", resourceCulture)!;
+        public static string FlatPatternDxfExportedFormat => ResourceManager.GetString("FlatPatternDxfExportedFormat", resourceCulture)!;
     }
 }

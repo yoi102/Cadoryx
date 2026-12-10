@@ -91,7 +91,7 @@ public static class DrawingSectionLines
     /// </summary>
     public static (Vector3d Normal,double OffsetMm) Plane(TechnicalDrawingView parent,Point2d a,Point2d b,Point2d viewer)
     {
-        if(parent.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)
+        if(parent.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric or DrawingViewKind.FlatPattern)
             throw CadMessage.Failure("Db.SectionLineNeedsFlatView","Draw the cutting line on a flat view (front, top, side, section or auxiliary).");
         double dx=b.X-a.X,dy=b.Y-a.Y;
         if(!double.IsFinite(dx)||!double.IsFinite(dy)||double.Hypot(dx,dy)<1e-9)
@@ -112,7 +112,7 @@ public static class DrawingSectionLines
     /// </summary>
     public static (Point2d Start,Point2d End,Point2d Sight)? Line(TechnicalDrawingView parent,TechnicalDrawingView section)
     {
-        if(section.SectionNormal is not {} normal||parent.Strokes.IsDefaultOrEmpty||parent.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric)return null;
+        if(section.SectionNormal is not {} normal||parent.Strokes.IsDefaultOrEmpty||parent.Kind is DrawingViewKind.Detail or DrawingViewKind.Isometric or DrawingViewKind.FlatPattern)return null;
         var axes=DrawingProjectionAxes.Of(parent);
         if(Math.Abs(normal.Dot(axes.Direction))>1e-9)return null;
         var across=axes.Project(normal);double length=double.Hypot(across.X,across.Y);if(length<1e-9)return null;

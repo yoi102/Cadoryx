@@ -3438,4 +3438,29 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>特征阵列的实体、种子特征、草图、表格坐标系或区域与上次重新计算时不一致。</value>
   </data>
+  <data name="Db.InvalidFlatPatternCurve" xml:space="preserve"><value>展开图曲线无效。</value></data>
+  <data name="Db.InvalidFlatPatternBend" xml:space="preserve"><value>展开图折弯无效。</value></data>
+  <data name="Db.InvalidFlatPatternOrientation" xml:space="preserve"><value>展开图只能按 0 到 3 个 90° 旋转。</value></data>
+  <data name="Db.InvalidFlatPattern" xml:space="preserve"><value>展开图无效。</value></data>
+  <data name="Db.InvalidBendTable" xml:space="preserve"><value>折弯表无效。</value></data>
+  <data name="Db.InvalidFlatSize" xml:space="preserve"><value>展开图尺寸无效。</value></data>
+  <data name="Db.FlatSizeLineGone" xml:space="preserve"><value>展开图上拾取的线已不存在，请重新拾取。</value></data>
+  <data name="Db.FlatSizeFreeCurve" xml:space="preserve"><value>展开图的自由曲线上不标注尺寸，请拾取直线、圆弧或圆。</value></data>
+  <data name="Db.FlatSizeNeedsArc" xml:space="preserve"><value>半径或直径只能标注在圆弧或圆上。</value></data>
+  <data name="Db.FlatSizeLinesNotParallel" xml:space="preserve"><value>两条线只有平行时才能给出距离。</value></data>
+  <data name="Db.FlatSizeLineNotSquare" xml:space="preserve"><value>水平尺寸需要竖直的线或圆心，竖直尺寸需要水平的线或圆心。</value></data>
+  <data name="Db.FlatSizeViewStale" xml:space="preserve"><value>展开图视图已过期。</value></data>
+  <data name="Db.FlatSizeLineChanged" xml:space="preserve"><value>展开图上拾取的线已改变，请重新拾取。</value></data>
+  <data name="Db.FlatPatternDataNeedsFlatView" xml:space="preserve"><value>只有展开图视图才有展开坯料和折弯线。</value></data>
+  <data name="Db.FlatPatternViewOneBody" xml:space="preserve"><value>展开图视图单独显示一个钣金实体：没有父视图、剖切、裁剪或断开。</value></data>
+  <data name="Db.FlatPatternViewNeedsBlank" xml:space="preserve"><value>展开图视图需要其展开坯料。</value></data>
+  <data name="Db.BendLineStraightSegment" xml:space="preserve"><value>折弯线必须是一段可见的直线段。</value></data>
+  <data name="Db.FlatPatternViewTools" xml:space="preserve"><value>展开图视图只接受其折弯表和在坯料上拾取的尺寸。</value></data>
+  <data name="Db.DuplicateFlatPatternItem" xml:space="preserve"><value>折弯表或展开尺寸的 ID 重复。</value></data>
+  <data name="Db.BendTableNeedsFlatView" xml:space="preserve"><value>折弯表属于展开图视图。</value></data>
+  <data name="Db.BendTableFitSheet" xml:space="preserve"><value>折弯表必须放在图纸内。</value></data>
+  <data name="Db.OneBendTablePerView" xml:space="preserve"><value>一个展开图视图只有一个折弯表。</value></data>
+  <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>展开尺寸属于展开图视图。</value></data>
+  <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>折弯表必须位于图框内且不压住标题栏。</value></data>
+  <data name="Db.BendTableOverlaps" xml:space="preserve"><value>折弯表不能覆盖其他表格、自定义字段或注释。</value></data>
 </root>
