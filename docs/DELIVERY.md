@@ -83,7 +83,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## CI
 
-`scripts/ci.ps1`（`-Quick` 不跑集成测试）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，托管的 CI 机器取不到，
+`scripts/ci.ps1`（`-Quick` 不跑集成测试）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，托管的 CI 机器取不到，
 所以没有加 GitHub Actions 工作流：加了也会失败。两种办法，由用户选：
 
 1. 在本机或能访问该目录的机器上装自托管 runner，跑 `ci.ps1`。

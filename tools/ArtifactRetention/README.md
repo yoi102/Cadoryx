@@ -19,7 +19,7 @@ $run = ./tools/ArtifactRetention/Manage-ArtifactRuns.ps1 -Mode Start -RunId af-n
 
 PowerShell共享守卫现也在任何配置/旧入口属性读取前检查默认模式的手动锁。一次旧性能入口预检暴露了此前锁检查顺序不足：只发生目录属性读取，没有内容扫描、写入或删除；已保留失败并修正。[3项定向夹具](../../capability-evidence/diagnostics/artifact-retention/powershell-prealias-lock-verification.json)证明锁内默认入口不触及配置/alias reader，独立DirectPhysical及无锁模式仍继续原存储核验。可执行`./tools/ArtifactRetention/Test-PreAliasLock.ps1`复查；夹具只在G盘persistent建立小型假根，不创建或检查生产旧入口，不启动原生作业。本轮没有在全量原生作业期间重跑要求消费者空闲的整套14项集成夹具。
 
-仓库 NuGet.Config 现指向 G 盘持久目录中的 OCCT.Wrapper 本地 feed（`G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`）。
+仓库 NuGet.Config 现指向 G 盘持久目录中的 OCCT.Wrapper 本地 feed（`G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`）。
 
 ## 初始化
 

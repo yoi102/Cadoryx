@@ -23,6 +23,8 @@
 > `occt-wrapper-p68`、`occt-wrapper-p70`，以及全局 NuGet 缓存中 6 个 `occt.wrapper.*` 包的 8.0.1-preview.2/.3/.4（约 950M，本机只有
 > Cadoryx 还原过它们）。删除后强制还原 0 错误、Debug 构建 0 错误。`fa2bec7` 之前的提交无法再从本机的 Cadoryx feed 还原，需从 wrapper
 > 的归档（p70 在 `feeds\8.0.1-preview.4-p70`，p68 在 `evidence-archive-20261122\w66`）取包或重新编译。
+> **2026-12-11 改用 p97（8.0.1-preview.18）**：包复制到 persistent 下的 `occt-wrapper-p97`。`occt-wrapper-p75` 保留，没有删除：包装仓库的 `feeds` 里已经没有 p75，
+> 重放升级前的提交只能从这里取包。
 > 仓库 artifacts 联接尚未建立。存放在旧 artifacts 中的历史 build 和载荷都已不存在，重放需要重新恢复和编译。下文是删除结束前的记录。
 
 用户确认仍在手动删除全部旧 artifacts，并明确允许继续任务。旧入口及自动清理保持锁定；先前把任务限制为源码工作的策略现已收窄为保护旧目录。`-DirectPhysical` 可以在受控G物理根中独立恢复、构建和无窗口测试，无须等待旧目录删除结束；不读写或扫描旧artifacts，不创建联接。SDK资源继续协调，桌面输入开始前提示用户。
@@ -41,7 +43,7 @@
 
 1. 用户明确结束手动删除后，核对所有消费者空闲。检查手动锁说明，记录恢复检查结果后才移除该锁；删除超时或 G 盘暂不可用不能自动解除它。
 2. 确认真实 G 盘挂载可用。自行核对并处理原 artifacts 普通入口；初始化工具只接受入口不存在或正确联接。依次执行 Initialize 的 Plan/Apply/Verify，不迁移或覆盖未知数据。若初始化失败，停止，不用 C 盘兜底。
-3. 当前原生依赖为 **OCCT.Wrapper 8.0.1-preview.5**（`Directory.Build.props` 的 `OcctWrapperVersion`）。`NuGet.Config` 只把 `OCCT.Wrapper.*` 映射到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，其余包来自 nuget.org；以各项目锁文件为准，不能静默切换包源。
+3. 当前原生依赖为 **OCCT.Wrapper 8.0.1-preview.18**（`Directory.Build.props` 的 `OcctWrapperVersion`）。`NuGet.Config` 只把 `OCCT.Wrapper.*` 映射到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，其余包来自 nuget.org；以各项目锁文件为准，不能静默切换包源。
 4. 已从官方10.0发布元数据恢复固定 **10.0.401**，安装包SHA512核对后解压至 `G:\proCache\Cadoryx\persistent\toolchains\dotnet10-401\runtime`，实际版本及dotnet.exe哈希已记录。`Resolve-FinalStableDotnet -DirectPhysical` 只读取此受控位置，检查所有权/版本/可执行文件哈希；不依赖旧artifacts工具链，不替换为preview。
 5. 盘点grant/return、候选冻结清单、原生/API清单、模型、探针、TRX和截图。部分门禁脚本原先就在 artifacts，不能因为记录缺失就跳过互斥/资格条件；需重新建立可信的持久协调记录和当前工作脚本。
 6. 重新登记当前候选，建立可重放的源码及输入清单，恢复构建，再分别执行完整回归及剩余真实模型/窗口/性能验收。旧候选21测试结果只证明其历史冻结来源；候选22此前仅完成两配置54项目构建及发现，没有完整回归资格。不得声称已自动恢复其二进制或验收载荷。
