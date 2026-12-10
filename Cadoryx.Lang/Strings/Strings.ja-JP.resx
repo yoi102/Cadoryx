@@ -6534,4 +6534,37 @@
   <data name="ExportFlatPatternDxf" xml:space="preserve"><value>展開図 DXF を書き出し…</value></data>
   <data name="FlatPatternDxfFilter" xml:space="preserve"><value>展開図 DXF (*.dxf)|*.dxf</value></data>
   <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>展開図を {0} に書き出しました。</value></data>
+  <data name="SheetMetalForm" xml:space="preserve"><value>成形ツール</value></data>
+  <data name="SheetMetalFormTip" xml:space="preserve"><value>成形ツール：板金の平面上のクリックした位置に、ディンプル、バーリング穴、ルーバー、ブリッジ切り起こしを成形します</value></data>
+  <data name="SheetMetalFormToolLabel" xml:space="preserve"><value>ツール</value></data>
+  <data name="SheetMetalFormDimple" xml:space="preserve"><value>ディンプル</value></data>
+  <data name="SheetMetalFormExtrudedHole" xml:space="preserve"><value>バーリング穴</value></data>
+  <data name="SheetMetalFormLouver" xml:space="preserve"><value>ルーバー</value></data>
+  <data name="SheetMetalFormLancedBridge" xml:space="preserve"><value>ブリッジ切り起こし</value></data>
+  <data name="SheetMetalFormDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="SheetMetalFormUp" xml:space="preserve"><value>上（面から外へ）</value></data>
+  <data name="SheetMetalFormDown" xml:space="preserve"><value>下（面の内側へ）</value></data>
+  <data name="SheetMetalFormMouthDiameter" xml:space="preserve"><value>開口部の直径 (mm)</value></data>
+  <data name="SheetMetalFormHoleDiameter" xml:space="preserve"><value>穴径 (mm)</value></data>
+  <data name="SheetMetalFormDepth" xml:space="preserve"><value>深さ (mm)</value></data>
+  <data name="SheetMetalFormFlangeHeight" xml:space="preserve"><value>フランジ高さ (mm)</value></data>
+  <data name="SheetMetalFormOpeningHeight" xml:space="preserve"><value>開口高さ (mm)</value></data>
+  <data name="SheetMetalFormHeight" xml:space="preserve"><value>高さ (mm)</value></data>
+  <data name="SheetMetalFormDraftAngle" xml:space="preserve"><value>側面の抜き勾配 (°)</value></data>
+  <data name="SheetMetalFormDieRadius" xml:space="preserve"><value>ダイ側の曲げ半径 (mm)</value></data>
+  <data name="SheetMetalFormPunchRadius" xml:space="preserve"><value>パンチ側の曲げ半径 (mm)</value></data>
+  <data name="SheetMetalFormLength" xml:space="preserve"><value>長さ (mm)</value></data>
+  <data name="SheetMetalFormWidth" xml:space="preserve"><value>幅 (mm)</value></data>
+  <data name="SheetMetalFormBendRadius" xml:space="preserve"><value>曲げ半径 (mm)</value></data>
+  <data name="SheetMetalFormKFactor" xml:space="preserve"><value>K 係数</value></data>
+  <data name="SheetMetalFormAngle" xml:space="preserve"><value>回転角 (°)</value></data>
+  <data name="SheetMetalFormPickFace" xml:space="preserve"><value>面を選び直す</value></data>
+  <data name="SheetMetalFormClearPoints" xml:space="preserve"><value>点をすべて消去</value></data>
+  <data name="SheetMetalFormPickFaceHint" xml:space="preserve"><value>成形を置く板金ボディの平面をクリックしてください。Esc で中止します。</value></data>
+  <data name="SheetMetalFormPickPointsHint" xml:space="preserve"><value>面上をクリックするとそこに成形を追加し、成形をクリックすると削除します。Enter で確定、Esc で中止します。</value></data>
+  <data name="SheetMetalFormNoFace" xml:space="preserve"><value>面はまだ選ばれていません。</value></data>
+  <data name="SheetMetalFormPlacedFormat" xml:space="preserve"><value>{0} の面上（板厚 {1} mm）：{2} か所</value></data>
+  <data name="SheetMetalFormNotSheetMetal" xml:space="preserve"><value>板金ボディの平面を選んでください。</value></data>
+  <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>成形を置くには板金ボディの平面をクリックしてください。</value></data>
+  <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>再構築されていません：成形を置いた平面がなくなったか、成形の点がすべてその面上にありません。成形を編集して面と点を選び直してください。</value></data>
 </root>

@@ -877,6 +877,11 @@
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CubeUnfolded" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonUnfold}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding StartToolCommand}" CommandParameter="SheetMetalForm" AutomationProperties.AutomationId="SheetMetalForm"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SheetMetalFormTip}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Stamper" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalForm}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

@@ -88,6 +88,8 @@ public sealed class DrawingSheetCanvas : FrameworkElement
         {
             var pen=new Pen(brush,Math.Max(.35,line.WidthMm*PixelsPerMm));
             if(line.Hidden)pen.DashStyle=DashStyles.Dash;else if(line.Centre)pen.DashStyle=DashStyles.DashDot;
+            // 2026-12-10: the outline of a formed feature on a flat pattern, a phantom line.
+            else if(line.Phantom)pen.DashStyle=DashStyles.DashDotDot;
             pen.Freeze();
             dc.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));
         }

@@ -92,6 +92,7 @@ public sealed partial class OcctGeometryKernel
         var f0=faces[fixedFace];
         // 2026-12-10: a flat-pattern view also takes the blank face and the bend lines (see OcctSheetMetalFlatPattern.cs).
         if(development is not null){development.Bends.Clear();development.Thickness=t;}
+        if(development is not null)development.Maps=new RigidTransform3d?[development.Marks.Count];
         // Flat space: the fixed face lies in z = 0 with its outward normal along +z, so the material is at z ∈ [−T, 0].
         var frame=new RigidTransform3d(f0.Point,NormalRotation(f0.Normal));var toFlat=frame.Inverse();
         var mapped=new Dictionary<int,RigidTransform3d>{[fixedFace]=toFlat};
@@ -105,6 +106,8 @@ public sealed partial class OcctGeometryKernel
                 token.ThrowIfCancellationRequested();
                 int p=queue.Dequeue();var map=mapped[p];var plane=faces[p];
                 using(var native=OcctGeometryBridge.ToNative(map))flat.Add(adjacency.Ancestors[p].Transformed(native));
+                // 2026-12-10 (step 4): the centres of formed features on this face take its map (see OcctSheetMetalForms.cs).
+                if(development is {Marks.Count:>0})LocateMarks(development,adjacency.Ancestors[p],plane.Point,plane.Normal,map,t);
                 planar+=plane.Area;flatArea+=plane.Area;
                 foreach(int e in edgesOf[p])
                 {

@@ -895,4 +895,19 @@
   <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>The developed blank has no single top face to draw.</value></data>
   <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>The developed blank has too many contour curves to draw.</value></data>
   <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>A contour of the developed blank could not be read completely.</value></data>
+  <data name="Kernel.SheetMetalFormPickedFaceChanged" xml:space="preserve"><value>The picked face changed; pick it again.</value></data>
+  <data name="Kernel.SheetMetalFormNeedsOneSolid" xml:space="preserve"><value>A forming tool is placed on one solid sheet-metal body.</value></data>
+  <data name="Kernel.SheetMetalFormFaceNotPlanar" xml:space="preserve"><value>Pick a planar face of a sheet-metal body.</value></data>
+  <data name="Kernel.SheetMetalFormNoThickness" xml:space="preserve"><value>No face of the sheet lies opposite the picked face, so the sheet has no thickness there.</value></data>
+  <data name="Kernel.SheetMetalFormFaceMissing" xml:space="preserve"><value>The planar face the form is placed on is not there, or not every point of the form is on it; pick the face and the points again.</value></data>
+  <data name="Kernel.SheetMetalFormSheetNotUniform" xml:space="preserve"><value>The sheet under the form is not a flat sheet {0:0.###} mm thick (volume {1:0.###} vs {2:0.###} mm³); move the form.</value></data>
+  <data name="Kernel.SheetMetalFormCollides" xml:space="preserve"><value>The form runs into other material of the body (volume {0:0.###} vs {1:0.###} mm³); move it or make it smaller.</value></data>
+  <data name="Kernel.SheetMetalFormInvalidSolid" xml:space="preserve"><value>The formed body is not one valid solid.</value></data>
+  <data name="Kernel.SheetMetalFormBuildFailed" xml:space="preserve"><value>The form could not be built exactly (volume {0:0.###} vs {1:0.###} mm³).</value></data>
+  <data name="Kernel.SheetMetalFormNearInstance" xml:space="preserve"><value>Instances {0} and {1} of the form are {2:0.###} mm apart; keep them at least {3:0.###} mm apart (twice the thickness and a tenth of their size).</value></data>
+  <data name="Kernel.SheetMetalFormNearHole" xml:space="preserve"><value>Instance {0} of the form is {1:0.###} mm from a hole or cutout in the face; keep it at least {2:0.###} mm away (twice the thickness and a tenth of its size).</value></data>
+  <data name="Kernel.SheetMetalFormNearBend" xml:space="preserve"><value>Instance {0} of the form is {1:0.###} mm from a bend; keep it at least {2:0.###} mm away (twice the thickness and a tenth of its size).</value></data>
+  <data name="Kernel.SheetMetalFormNearOutline" xml:space="preserve"><value>Instance {0} of the form is {1:0.###} mm from the edge of the face; keep it at least {2:0.###} mm away (twice the thickness and a tenth of its size).</value></data>
+  <data name="Kernel.FlatPatternFormMoved" xml:space="preserve"><value>The form "{0}" is not where it was placed: a later feature moved or changed the face it is on, so the flat pattern cannot be made.</value></data>
+  <data name="Kernel.FlatPatternFormNotPlaced" xml:space="preserve"><value>A form could not be found on the developed blank.</value></data>
 </root>

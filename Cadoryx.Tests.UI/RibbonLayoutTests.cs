@@ -75,7 +75,7 @@ public sealed class RibbonLayoutTests
 
     [Theory]
     [InlineData("SurfaceSew")][InlineData("SurfaceTrim")][InlineData("SurfaceExtend")][InlineData("SurfaceFill")][InlineData("SurfaceRepair")]
-    [InlineData("SheetMetal")][InlineData("SheetMetalUnfold")][InlineData("WeldmentMember")][InlineData("FilletWeld")][InlineData("Configurations")][InlineData("StaticStudy")][InlineData("Sketch3D")][InlineData("Pipe")][InlineData("OffsetFaces")][InlineData("Mechanism")][InlineData("Cam")][InlineData("StandardParts")][InlineData("Loft")][InlineData("Sweep")][InlineData("Helix")][InlineData("Spring")]
+    [InlineData("SheetMetal")][InlineData("SheetMetalUnfold")][InlineData("WeldmentMember")][InlineData("FilletWeld")][InlineData("Configurations")][InlineData("StaticStudy")][InlineData("Sketch3D")][InlineData("Pipe")][InlineData("OffsetFaces")][InlineData("Mechanism")][InlineData("Cam")][InlineData("StandardParts")][InlineData("Loft")][InlineData("Sweep")][InlineData("Helix")][InlineData("Spring")][InlineData("SheetMetalForm")]
     public void ExtendedModelingButtonsAreInTheRibbon(string automationId)
     {
         var button=Ribbon().Descendants(Presentation+"Button").SingleOrDefault(b=>

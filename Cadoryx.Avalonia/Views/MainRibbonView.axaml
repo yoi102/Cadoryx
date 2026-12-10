@@ -435,6 +435,8 @@
                                 <StackPanel>
                                     <rb:RibbonButton Icon="CubeUnfolded" Label="{l:Tr {x:Static r:LangKeys.RibbonUnfold}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold"
                                                      AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" />
+                                    <rb:RibbonButton Icon="Stamper" Label="{l:Tr {x:Static r:LangKeys.SheetMetalForm}}" Command="{Binding StartToolCommand}" CommandParameter="SheetMetalForm"
+                                                     AutomationProperties.AutomationId="SheetMetalForm" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalFormTip}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

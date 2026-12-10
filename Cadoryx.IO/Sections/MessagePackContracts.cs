@@ -178,7 +178,9 @@ public sealed record PackRecipe(
     [property:Key(26)] PackFeaturePattern? FeaturePattern=null,
     // 2026-12-09: a thread feature (kind "thread", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).
     [property:Key(27)] PackMetricThread? ThreadFeature=null,
-    [property:Key(30)] PackPartBasics? PartBasics=null);
+    [property:Key(30)] PackPartBasics? PartBasics=null,
+    // 2026-12-10: a forming tool (kind "sheet-metal-form", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 4).
+    [property:Key(35)] PackSheetMetalForm? SheetMetalForm=null);
 
 [MessagePackObject]
 public sealed record PackExtrusionPattern([property:Key(0)] Guid Seed,[property:Key(1)] PackRepetition Layout,

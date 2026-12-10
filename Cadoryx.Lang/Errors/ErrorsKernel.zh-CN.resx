@@ -895,4 +895,19 @@
   <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>展开坯料没有唯一的顶面可绘制。</value></data>
   <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>展开坯料的轮廓曲线过多，无法绘制。</value></data>
   <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>展开坯料的某条轮廓无法完整读取。</value></data>
+  <data name="Kernel.SheetMetalFormPickedFaceChanged" xml:space="preserve"><value>所拾取的面已改变；请重新拾取。</value></data>
+  <data name="Kernel.SheetMetalFormNeedsOneSolid" xml:space="preserve"><value>成形工具只能放在单个实体钣金零件上。</value></data>
+  <data name="Kernel.SheetMetalFormFaceNotPlanar" xml:space="preserve"><value>请拾取钣金实体的一个平面。</value></data>
+  <data name="Kernel.SheetMetalFormNoThickness" xml:space="preserve"><value>所拾取面的对侧没有钣金的面，因此该处没有板厚。</value></data>
+  <data name="Kernel.SheetMetalFormFaceMissing" xml:space="preserve"><value>成形特征所在的平面已不存在，或成形的点并非都在该面上；请重新拾取面和点。</value></data>
+  <data name="Kernel.SheetMetalFormSheetNotUniform" xml:space="preserve"><value>成形处下方不是厚 {0:0.###} mm 的平板（体积 {1:0.###}，应为 {2:0.###} mm³）；请移动成形位置。</value></data>
+  <data name="Kernel.SheetMetalFormCollides" xml:space="preserve"><value>成形特征与实体的其他材料相交（体积 {0:0.###}，应为 {1:0.###} mm³）；请移动或缩小成形。</value></data>
+  <data name="Kernel.SheetMetalFormInvalidSolid" xml:space="preserve"><value>成形后的实体不是单个有效实体。</value></data>
+  <data name="Kernel.SheetMetalFormBuildFailed" xml:space="preserve"><value>无法精确构建成形特征（体积 {0:0.###}，应为 {1:0.###} mm³）。</value></data>
+  <data name="Kernel.SheetMetalFormNearInstance" xml:space="preserve"><value>成形实例 {0} 与 {1} 相距 {2:0.###} mm；两者至少应相距 {3:0.###} mm（板厚的两倍加尺寸的十分之一）。</value></data>
+  <data name="Kernel.SheetMetalFormNearHole" xml:space="preserve"><value>成形实例 {0} 距该面上的孔或切口 {1:0.###} mm；至少应保持 {2:0.###} mm（板厚的两倍加尺寸的十分之一）。</value></data>
+  <data name="Kernel.SheetMetalFormNearBend" xml:space="preserve"><value>成形实例 {0} 距折弯 {1:0.###} mm；至少应保持 {2:0.###} mm（板厚的两倍加尺寸的十分之一）。</value></data>
+  <data name="Kernel.SheetMetalFormNearOutline" xml:space="preserve"><value>成形实例 {0} 距该面的边缘 {1:0.###} mm；至少应保持 {2:0.###} mm（板厚的两倍加尺寸的十分之一）。</value></data>
+  <data name="Kernel.FlatPatternFormMoved" xml:space="preserve"><value>成形特征“{0}”已不在放置位置：后续特征移动或改变了它所在的面，因此无法生成展开图。</value></data>
+  <data name="Kernel.FlatPatternFormNotPlaced" xml:space="preserve"><value>在展开坯料上找不到某个成形特征。</value></data>
 </root>

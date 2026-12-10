@@ -288,6 +288,7 @@ internal static partial class MessagePackSections
                 h.Standard?.NominalMm,h.Standard is {} spec?(int)spec.Fit:null,h.Standard is null?null:h.Standard.Catalog??MetricClearanceHoles.Catalog,h.Datum,h.DatumRevision,Thread(h.Thread),
                 h.Standard?.Size,HoleSeat(h.Seat),h.SlotLength,h.SlotAngle)),
         ThreadFeatureRecipe t=>PackThreadFeature(t),
+        SheetMetalFormRecipe form=>PackSheetMetalForm(form),
         BooleanRecipe b=>new("boolean",[],null,b.Inputs.Select(G).ToArray(),[],(int)b.Operation),
         ExtrudeRecipe e when e.Profile.Circle is {} c=>new("extrude-circle",[e.Distance,c.Center.X,c.Center.Y,c.Radius],T(e.Placement),[],[],0,H(e.Profile),P(e.Profile),null,MixedHoles(e.Profile),I(e.Profile),SplineHoles:SplineHoles(e.Profile)),
         ExtrudeRecipe e when e.Profile.Arc is {} a=>new("extrude-arc",[e.Distance,a.Start.X,a.Start.Y,a.Middle.X,a.Middle.Y,a.End.X,a.End.Y],T(e.Placement),[],[],0),
@@ -303,6 +304,9 @@ internal static partial class MessagePackSections
     };
     private static GeometryRecipe R(PackRecipe r)
     {
+        // 2026-12-10: a forming tool (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5) carries its payload, and only it does.
+        if((r.Kind=="sheet-metal-form")!=(r.SheetMetalForm is not null))throw new CadMessage("IO.InvalidSheetMetalForm","Invalid forming tool feature.").Corrupt();
+        if(r.SheetMetalForm is not null)return ReadSheetMetalForm(r);
         if((r.Kind=="feature-pattern")!=(r.FeaturePattern is not null))throw new CadMessage("IO.InvalidFeaturePatternPayloadKind","Invalid feature pattern payload/kind.").Corrupt();
         if(r.FeaturePattern is not null)return ReadFeaturePatternRecipe(r);
         if(r.PartBasics is not null&&!PartBasicsFits(r))throw new CadMessage("IO.UnexpectedPartBasicsPayload","Unexpected part basics payload on this recipe kind.").Corrupt();

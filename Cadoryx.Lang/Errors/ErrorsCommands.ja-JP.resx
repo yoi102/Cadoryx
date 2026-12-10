@@ -1982,4 +1982,5 @@
   <data name="Commands.FlatSizeBodyChanged" xml:space="preserve"><value>展開図はほかのボディを表示しています。寸法を選び直してください。</value></data>
   <data name="Commands.FlatPatternViewNoChildren" xml:space="preserve"><value>展開図ビューには断面図、詳細図、投影図はありません。曲げた状態のボディのビューから追加してください。</value></data>
   <data name="Commands.FlatViewFeatureSuppressed" xml:space="preserve"><value>展開図ビューの板金フィーチャーは抑制されています。元に戻すとブランクが再び表示されます。</value></data>
+  <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>成形ツールは板金ボディに配置します。</value></data>
 </root>

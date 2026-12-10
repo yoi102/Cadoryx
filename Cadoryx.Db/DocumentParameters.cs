@@ -66,6 +66,7 @@ public static class ParameterTargets
                 (TorusRecipe r,"MajorRadius")=>r.MajorRadius,(TorusRecipe r,"MinorRadius")=>r.MinorRadius,
                 (WedgeRecipe r,"X")=>r.X,(WedgeRecipe r,"Y")=>r.Y,(WedgeRecipe r,"Z")=>r.Z,(WedgeRecipe r,"TopX")=>r.TopX,
                 (SheetMetalRecipe r,var property) when SheetMetalParameters.Has(r,property)=>SheetMetalParameters.Read(r,property),
+                (SheetMetalFormRecipe r,var property) when SheetMetalFormParameters.Has(r,property)=>SheetMetalFormParameters.Read(r,property),
                 (var r,var property) when RoutingParameters.Has(r,property)=>RoutingParameters.Read(r,property),
                 (ExtrudeRecipe r,"Distance") when r.Options is null or {Termination:ExtrusionTermination.Distance}=>r.Distance,
                 (ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides,BackwardTermination:ExtrusionTermination.Distance}} r,"Backward")=>r.Options.Backward,
@@ -103,6 +104,9 @@ public static class ParameterTargets
             if(feature.Recipe is DraftRecipe)dimension=ParameterDimension.Angle;
             if(RoutingParameters.IsAngle(feature.Recipe,target.Property))dimension=ParameterDimension.Angle;
             if(target.Property is "Count" or "EndScale"||feature.Recipe is SheetMetalRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
+            // 2026-12-10: a forming tool's K-factor is a ratio, its draft and turn are angles.
+            if(feature.Recipe is SheetMetalFormRecipe)
+                dimension=target.Property=="KFactor"?ParameterDimension.Scalar:SheetMetalFormParameters.IsAngle(target.Property)?ParameterDimension.Angle:ParameterDimension.Length;
         }
         else
         {
@@ -148,6 +152,7 @@ public static class ParameterTargets
             {BoxRecipe=>["X","Y","Z"],CylinderRecipe=>["Radius","Height"],SphereRecipe=>["Radius"],
                 ConeRecipe=>["BottomRadius","TopRadius","Height"],TorusRecipe=>["MajorRadius","MinorRadius"],WedgeRecipe=>["X","Y","Z","TopX"],
                 SheetMetalRecipe r=>SheetMetalParameters.Keys(r).ToArray(),
+                SheetMetalFormRecipe r=>SheetMetalFormParameters.Keys(r).ToArray(),
                 StructuralMemberRecipe or PipeRecipe or FilletWeldRecipe or Sketch3DRecipe=>RoutingParameters.Keys(f.Recipe).ToArray(),
                 ExtrudeRecipe {Options:{Termination:not ExtrusionTermination.Distance}}=>[],
                 ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides,BackwardTermination:not ExtrusionTermination.Distance}}=>["Distance"],
@@ -215,6 +220,7 @@ public static class ParameterTargets
             (ConeRecipe r,"BottomRadius")=>r with{BottomRadius=value},(ConeRecipe r,"TopRadius")=>r with{TopRadius=value},(ConeRecipe r,"Height")=>r with{Height=value},
             (TorusRecipe r,"MajorRadius")=>r with{MajorRadius=value},(TorusRecipe r,"MinorRadius")=>r with{MinorRadius=value},
             (SheetMetalRecipe r,var property) when SheetMetalParameters.Has(r,property)=>SheetMetalParameters.Write(r,property,value),
+            (SheetMetalFormRecipe r,var property) when SheetMetalFormParameters.Has(r,property)=>SheetMetalFormParameters.Write(r,property,value),
             (var r,var property) when RoutingParameters.Has(r,property)=>RoutingParameters.Write(r,property,value),
             (WedgeRecipe r,"X")=>r with{X=value},(WedgeRecipe r,"Y")=>r with{Y=value},(WedgeRecipe r,"Z")=>r with{Z=value},(WedgeRecipe r,"TopX")=>r with{TopX=value},
             (ExtrudeRecipe r,"Distance")=>r with{Distance=value},(RevolveRecipe r,"Angle")=>r with{AngleRadians=value},

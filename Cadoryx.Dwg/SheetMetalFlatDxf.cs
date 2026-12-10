@@ -24,6 +24,9 @@ public static class SheetMetalFlatDxf
 {
     public const ACadVersion Version=ACadVersion.AC1021;
     public const string OutlineLayer="OUTLINE",BendUpLayer="BEND_UP",BendDownLayer="BEND_DOWN",NotesLayer="BEND_NOTES";
+    /// <summary>2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the layer of formed features' footprints and centre marks
+    /// (phantom lines), there only when the blank has forms; the cuts made before forming are on <see cref="OutlineLayer"/>.</summary>
+    public const string FormsLayer="FORMS";
     /// <summary>The height of a bend note's capitals, in millimetres.</summary>
     public const double NoteHeightMm=2.5;
     /// <summary>The highest spline degree the file takes (AutoCAD draws splines up to degree 11).</summary>
@@ -52,14 +55,7 @@ public static class SheetMetalFlatDxf
         }
         var outline=Layer(OutlineLayer,7,null);var up=Layer(BendUpLayer,3,centre);var down=Layer(BendDownLayer,1,dashed);var notes=Layer(NotesLayer,2,null);
         static XYZ P(Point2d p)=>new(p.X,p.Y,0);
-        foreach(var curve in blank.Loops.SelectMany(l=>l.Curves))
-            document.Entities.Add(curve.Kind switch
-            {
-                FlatPatternCurveKind.Line=>new Line(P(curve.Start),P(curve.End)){Layer=outline},
-                FlatPatternCurveKind.Circle=>new Circle{Center=P(curve.Center),Radius=curve.Radius,Layer=outline},
-                FlatPatternCurveKind.Arc=>Arc(curve,outline),
-                _=>Spline(curve,outline)
-            });
+        foreach(var curve in blank.Loops.SelectMany(l=>l.Curves))document.Entities.Add(CurveEntity(curve,outline));
         foreach(var bend in blank.Bends)
         {
             document.Entities.Add(new Line(P(bend.Start),P(bend.End)){Layer=bend.Direction==SheetMetalBendDirection.Up?up:down});
@@ -68,6 +64,16 @@ public static class SheetMetalFlatDxf
             if(angle>Math.PI/2+1e-12)angle-=Math.PI;else if(angle<=-Math.PI/2+1e-12)angle+=Math.PI;
             var middle=new Point2d((bend.Start.X+bend.End.X)/2-1.2*Math.Sin(angle),(bend.Start.Y+bend.End.Y)/2+1.2*Math.Cos(angle));
             document.Entities.Add(new TextEntity(SheetMetalFlatViews.Note(bend,language)){InsertPoint=P(middle),Height=NoteHeightMm,Rotation=angle,Layer=notes});
+        }
+        // 2026-12-10 (step 4): each formed feature's cuts made before forming on the outline layer, its footprint and centre mark as phantom lines on FORMS.
+        if(!blank.Forms.IsDefaultOrEmpty)
+        {
+            var forms=Layer(FormsLayer,6,Dashes("PHANTOM","_____ _ _ _____",12,-1.5,1,-1.5,1,-1.5));
+            foreach(var form in blank.Forms)
+            {
+                foreach(var curve in form.Cuts)document.Entities.Add(CurveEntity(curve,outline));
+                foreach(var curve in form.Outline.Concat(form.Mark))document.Entities.Add(CurveEntity(curve,forms));
+            }
         }
         var problems=new List<string>();byte[] bytes;
         using(var stream=new MemoryStream())
@@ -79,6 +85,14 @@ public static class SheetMetalFlatDxf
         if(problems.Count>0){string first=string.Join("; ",problems.Take(3));throw CadMessage.Failure("IO.FlatDxfWriterIncomplete","The DXF writer could not write the flat pattern completely: "+first,first);}
         Compare(bytes,blank,language);return bytes;
     }
+
+    private static Entity CurveEntity(FlatPatternCurve curve,Layer layer)=>curve.Kind switch
+    {
+        FlatPatternCurveKind.Line=>new Line(new XYZ(curve.Start.X,curve.Start.Y,0),new XYZ(curve.End.X,curve.End.Y,0)){Layer=layer},
+        FlatPatternCurveKind.Circle=>new Circle{Center=new XYZ(curve.Center.X,curve.Center.Y,0),Radius=curve.Radius,Layer=layer},
+        FlatPatternCurveKind.Arc=>Arc(curve,layer),
+        _=>Spline(curve,layer)
+    };
 
     /// <summary>An arc counter-clockwise from its start angle to its end angle, as DXF has it; a clockwise arc is written from its end.</summary>
     private static Arc Arc(FlatPatternCurve curve,Layer layer)
@@ -115,11 +129,12 @@ public static class SheetMetalFlatDxf
         static bool At(XYZ p,Point2d q)=>Near(p.X,q.X)&&Near(p.Y,q.Y)&&p.Z==0;
         if(document.Header.Version!=Version||document.Header.InsUnits!=UnitsType.Millimeters)throw Differs();
         var entities=document.Entities.ToArray();var curves=blank.Loops.SelectMany(l=>l.Curves).ToArray();
-        if(entities.Length!=curves.Length+2*blank.Bends.Length)throw Differs();
-        for(int i=0;i<curves.Length;i++)
-        {
-            var curve=curves[i];var entity=entities[i];
-            bool same=entity.Layer.Name==OutlineLayer&&(curve.Kind,entity) switch
+        var formed=(blank.Forms.IsDefault?[]:blank.Forms).SelectMany(f=>f.Cuts.Select(c=>(Curve:c,Layer:OutlineLayer)).Concat(f.Outline.Concat(f.Mark).Select(c=>(Curve:c,Layer:FormsLayer)))).ToArray();
+        if(entities.Length!=curves.Length+2*blank.Bends.Length+formed.Length)throw Differs();
+        for(int i=0;i<formed.Length;i++)
+            if(!Same(formed[i].Curve,entities[curves.Length+2*blank.Bends.Length+i],formed[i].Layer))throw Differs();
+        for(int i=0;i<curves.Length;i++)if(!Same(curves[i],entities[i],OutlineLayer))throw Differs();
+        bool Same(FlatPatternCurve curve,Entity entity,string layer)=>entity.Layer.Name==layer&&(curve.Kind,entity) switch
             {
                 (FlatPatternCurveKind.Line,Line line)=>At(line.StartPoint,curve.Start)&&At(line.EndPoint,curve.End),
                 (FlatPatternCurveKind.Circle,Circle circle) when entity is not ACadSharp.Entities.Arc=>At(circle.Center,curve.Center)&&Near(circle.Radius,curve.Radius),
@@ -131,8 +146,6 @@ public static class SheetMetalFlatDxf
                     (spline.Weights.Count==0?curve.Weights.All(w=>Math.Abs(w-1)<=1e-15):spline.Weights.Count==curve.Weights.Length&&spline.Weights.Zip(curve.Weights).All(w=>Near(w.First,w.Second))),
                 _=>false
             };
-            if(!same)throw Differs();
-        }
         for(int i=0;i<blank.Bends.Length;i++)
         {
             var bend=blank.Bends[i];

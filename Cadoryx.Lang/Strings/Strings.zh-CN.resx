@@ -6534,4 +6534,37 @@
   <data name="ExportFlatPatternDxf" xml:space="preserve"><value>导出展开图 DXF…</value></data>
   <data name="FlatPatternDxfFilter" xml:space="preserve"><value>展开图 DXF (*.dxf)|*.dxf</value></data>
   <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>展开图已写入 {0}。</value></data>
+  <data name="SheetMetalForm" xml:space="preserve"><value>成形工具</value></data>
+  <data name="SheetMetalFormTip" xml:space="preserve"><value>成形工具：在钣金的平面上于所点击的位置压出凹坑、翻边孔、百叶窗或桥形切口</value></data>
+  <data name="SheetMetalFormToolLabel" xml:space="preserve"><value>工具</value></data>
+  <data name="SheetMetalFormDimple" xml:space="preserve"><value>凹坑</value></data>
+  <data name="SheetMetalFormExtrudedHole" xml:space="preserve"><value>翻边孔</value></data>
+  <data name="SheetMetalFormLouver" xml:space="preserve"><value>百叶窗</value></data>
+  <data name="SheetMetalFormLancedBridge" xml:space="preserve"><value>桥形切口</value></data>
+  <data name="SheetMetalFormDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="SheetMetalFormUp" xml:space="preserve"><value>向上（凸出所选面）</value></data>
+  <data name="SheetMetalFormDown" xml:space="preserve"><value>向下（压入所选面）</value></data>
+  <data name="SheetMetalFormMouthDiameter" xml:space="preserve"><value>口部直径（mm）</value></data>
+  <data name="SheetMetalFormHoleDiameter" xml:space="preserve"><value>孔径（mm）</value></data>
+  <data name="SheetMetalFormDepth" xml:space="preserve"><value>深度（mm）</value></data>
+  <data name="SheetMetalFormFlangeHeight" xml:space="preserve"><value>翻边高度（mm）</value></data>
+  <data name="SheetMetalFormOpeningHeight" xml:space="preserve"><value>开口高度（mm）</value></data>
+  <data name="SheetMetalFormHeight" xml:space="preserve"><value>高度（mm）</value></data>
+  <data name="SheetMetalFormDraftAngle" xml:space="preserve"><value>侧壁拔模角（°）</value></data>
+  <data name="SheetMetalFormDieRadius" xml:space="preserve"><value>凹模圆角半径（mm）</value></data>
+  <data name="SheetMetalFormPunchRadius" xml:space="preserve"><value>凸模圆角半径（mm）</value></data>
+  <data name="SheetMetalFormLength" xml:space="preserve"><value>长度（mm）</value></data>
+  <data name="SheetMetalFormWidth" xml:space="preserve"><value>宽度（mm）</value></data>
+  <data name="SheetMetalFormBendRadius" xml:space="preserve"><value>折弯半径（mm）</value></data>
+  <data name="SheetMetalFormKFactor" xml:space="preserve"><value>K 因子</value></data>
+  <data name="SheetMetalFormAngle" xml:space="preserve"><value>旋转角度（°）</value></data>
+  <data name="SheetMetalFormPickFace" xml:space="preserve"><value>重新拾取面</value></data>
+  <data name="SheetMetalFormClearPoints" xml:space="preserve"><value>清除所有点</value></data>
+  <data name="SheetMetalFormPickFaceHint" xml:space="preserve"><value>单击钣金实体上要放置成形的平面；Esc 放弃。</value></data>
+  <data name="SheetMetalFormPickPointsHint" xml:space="preserve"><value>在该面上单击可在该处添加成形，单击已有成形可将其删除；Enter 保留，Esc 放弃。</value></data>
+  <data name="SheetMetalFormNoFace" xml:space="preserve"><value>尚未拾取面。</value></data>
+  <data name="SheetMetalFormPlacedFormat" xml:space="preserve"><value>位于 {0} 的面上（板厚 {1} mm）：{2} 处</value></data>
+  <data name="SheetMetalFormNotSheetMetal" xml:space="preserve"><value>请拾取钣金实体的一个平面。</value></data>
+  <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>请单击钣金实体的一个平面来放置成形。</value></data>
+  <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>未重建：成形所在的平面已不存在，或成形的点并非都在该面上。请编辑该成形，重新拾取面和点。</value></data>
 </root>

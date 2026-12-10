@@ -895,4 +895,19 @@
   <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>展開したブランクに描ける上面が 1 つではありません。</value></data>
   <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>展開したブランクの輪郭曲線が多すぎて描けません。</value></data>
   <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>展開したブランクの輪郭を完全には読めませんでした。</value></data>
+  <data name="Kernel.SheetMetalFormPickedFaceChanged" xml:space="preserve"><value>選んだ面が変わりました。もう一度選んでください。</value></data>
+  <data name="Kernel.SheetMetalFormNeedsOneSolid" xml:space="preserve"><value>成形ツールは 1 つのソリッドの板金ボディに配置します。</value></data>
+  <data name="Kernel.SheetMetalFormFaceNotPlanar" xml:space="preserve"><value>板金ボディの平面を選んでください。</value></data>
+  <data name="Kernel.SheetMetalFormNoThickness" xml:space="preserve"><value>選んだ面の反対側に板の面がないため、そこには板厚がありません。</value></data>
+  <data name="Kernel.SheetMetalFormFaceMissing" xml:space="preserve"><value>成形を配置した平面がないか、成形の点がすべてその面上にありません。面と点を選び直してください。</value></data>
+  <data name="Kernel.SheetMetalFormSheetNotUniform" xml:space="preserve"><value>成形の下は厚さ {0:0.###} mm の平板ではありません（体積 {1:0.###}、本来 {2:0.###} mm³）。成形を移動してください。</value></data>
+  <data name="Kernel.SheetMetalFormCollides" xml:space="preserve"><value>成形がボディのほかの材料に食い込んでいます（体積 {0:0.###}、本来 {1:0.###} mm³）。移動するか小さくしてください。</value></data>
+  <data name="Kernel.SheetMetalFormInvalidSolid" xml:space="preserve"><value>成形後のボディが 1 つの有効なソリッドではありません。</value></data>
+  <data name="Kernel.SheetMetalFormBuildFailed" xml:space="preserve"><value>成形を正確に作れませんでした（体積 {0:0.###}、本来 {1:0.###} mm³）。</value></data>
+  <data name="Kernel.SheetMetalFormNearInstance" xml:space="preserve"><value>成形のインスタンス {0} と {1} の間隔は {2:0.###} mm です。{3:0.###} mm 以上離してください（板厚の 2 倍とサイズの 1/10）。</value></data>
+  <data name="Kernel.SheetMetalFormNearHole" xml:space="preserve"><value>成形のインスタンス {0} は面の穴または切り欠きから {1:0.###} mm です。{2:0.###} mm 以上離してください（板厚の 2 倍とサイズの 1/10）。</value></data>
+  <data name="Kernel.SheetMetalFormNearBend" xml:space="preserve"><value>成形のインスタンス {0} は曲げから {1:0.###} mm です。{2:0.###} mm 以上離してください（板厚の 2 倍とサイズの 1/10）。</value></data>
+  <data name="Kernel.SheetMetalFormNearOutline" xml:space="preserve"><value>成形のインスタンス {0} は面の縁から {1:0.###} mm です。{2:0.###} mm 以上離してください（板厚の 2 倍とサイズの 1/10）。</value></data>
+  <data name="Kernel.FlatPatternFormMoved" xml:space="preserve"><value>成形「{0}」が配置した位置にありません。後のフィーチャーがその面を移動または変更したため、展開図を作れません。</value></data>
+  <data name="Kernel.FlatPatternFormNotPlaced" xml:space="preserve"><value>展開したブランク上に成形が見つかりませんでした。</value></data>
 </root>

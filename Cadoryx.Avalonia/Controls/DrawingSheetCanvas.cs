@@ -94,7 +94,8 @@ public sealed class DrawingSheetCanvas : Control
         void Draw(DrawingPageLine line,IBrush brush)
         {
             // Hidden lines dashed, centre lines dash-dotted, as on the printed sheet; the thinnest line stays visible on screen.
-            var pen=new Pen(brush,Math.Max(.35,line.WidthMm*PixelsPerMm),line.Hidden?DashStyle.Dash:line.Centre?DashStyle.DashDot:null);
+            // 2026-12-10: the outline of a formed feature on a flat pattern is a phantom line (dash, dot, dot).
+            var pen=new Pen(brush,Math.Max(.35,line.WidthMm*PixelsPerMm),line.Hidden?DashStyle.Dash:line.Centre?DashStyle.DashDot:line.Phantom?DashStyle.DashDotDot:null);
             context.DrawLine(pen,new(line.A.X*PixelsPerMm,line.A.Y*PixelsPerMm),new(line.B.X*PixelsPerMm,line.B.Y*PixelsPerMm));
         }
     }

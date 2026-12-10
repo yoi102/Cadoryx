@@ -6554,4 +6554,37 @@
   <data name="ExportFlatPatternDxf" xml:space="preserve"><value>Export flat pattern DXF…</value></data>
   <data name="FlatPatternDxfFilter" xml:space="preserve"><value>Flat pattern DXF (*.dxf)|*.dxf</value></data>
   <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>Flat pattern written to {0}.</value></data>
+  <data name="SheetMetalForm" xml:space="preserve"><value>Forming tool</value></data>
+  <data name="SheetMetalFormTip" xml:space="preserve"><value>Forming tool: press a dimple, an extruded hole, a louver or a lanced bridge into a flat face of sheet metal at the points you click</value></data>
+  <data name="SheetMetalFormToolLabel" xml:space="preserve"><value>Tool</value></data>
+  <data name="SheetMetalFormDimple" xml:space="preserve"><value>Dimple</value></data>
+  <data name="SheetMetalFormExtrudedHole" xml:space="preserve"><value>Extruded hole</value></data>
+  <data name="SheetMetalFormLouver" xml:space="preserve"><value>Louver</value></data>
+  <data name="SheetMetalFormLancedBridge" xml:space="preserve"><value>Lanced bridge</value></data>
+  <data name="SheetMetalFormDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="SheetMetalFormUp" xml:space="preserve"><value>Up (out of the face)</value></data>
+  <data name="SheetMetalFormDown" xml:space="preserve"><value>Down (into the face)</value></data>
+  <data name="SheetMetalFormMouthDiameter" xml:space="preserve"><value>Diameter at the mouth (mm)</value></data>
+  <data name="SheetMetalFormHoleDiameter" xml:space="preserve"><value>Hole diameter (mm)</value></data>
+  <data name="SheetMetalFormDepth" xml:space="preserve"><value>Depth (mm)</value></data>
+  <data name="SheetMetalFormFlangeHeight" xml:space="preserve"><value>Flange height (mm)</value></data>
+  <data name="SheetMetalFormOpeningHeight" xml:space="preserve"><value>Opening height (mm)</value></data>
+  <data name="SheetMetalFormHeight" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="SheetMetalFormDraftAngle" xml:space="preserve"><value>Side draft angle (°)</value></data>
+  <data name="SheetMetalFormDieRadius" xml:space="preserve"><value>Die radius (mm)</value></data>
+  <data name="SheetMetalFormPunchRadius" xml:space="preserve"><value>Punch radius (mm)</value></data>
+  <data name="SheetMetalFormLength" xml:space="preserve"><value>Length (mm)</value></data>
+  <data name="SheetMetalFormWidth" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="SheetMetalFormBendRadius" xml:space="preserve"><value>Bend radius (mm)</value></data>
+  <data name="SheetMetalFormKFactor" xml:space="preserve"><value>K-factor</value></data>
+  <data name="SheetMetalFormAngle" xml:space="preserve"><value>Turned by (°)</value></data>
+  <data name="SheetMetalFormPickFace" xml:space="preserve"><value>Pick the face again</value></data>
+  <data name="SheetMetalFormClearPoints" xml:space="preserve"><value>Clear the points</value></data>
+  <data name="SheetMetalFormPickFaceHint" xml:space="preserve"><value>Click a flat face of a sheet-metal body where the form goes; Esc gives up.</value></data>
+  <data name="SheetMetalFormPickPointsHint" xml:space="preserve"><value>Click on the face to add a form there, or on a form to remove it; Enter keeps them, Esc gives up.</value></data>
+  <data name="SheetMetalFormNoFace" xml:space="preserve"><value>No face picked yet.</value></data>
+  <data name="SheetMetalFormPlacedFormat" xml:space="preserve"><value>On a face of {0} ({1} mm sheet): {2} place(s)</value></data>
+  <data name="SheetMetalFormNotSheetMetal" xml:space="preserve"><value>Pick a flat face of a sheet-metal body.</value></data>
+  <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>Click a flat face of a sheet-metal body to place the form.</value></data>
+  <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>Not rebuilt: the planar face the form is placed on is no longer there, or not every point of the form is on it. Edit the form and pick the face and points again.</value></data>
 </root>

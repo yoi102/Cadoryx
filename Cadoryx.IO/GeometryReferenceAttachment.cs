@@ -39,6 +39,7 @@ internal static class GeometryReferenceAttachment
             PipeRecipe r=>r with{Path=map(r.Path)},
             LocalFeatureRecipe r=>r with{Source=map(r.Source)},HistoryFilletRecipe r=>r with{Source=map(r.Source)},HistoryChamferRecipe r=>r with{Source=map(r.Source)},
             RepetitionRecipe r=>r with{Source=map(r.Source)},HoleRecipe r=>r with{Source=map(r.Source)},ThreadFeatureRecipe r=>r with{Source=map(r.Source)},
+            SheetMetalFormRecipe r=>r with{Source=map(r.Source)},
             HolePatternRecipe r=>r with{Layout=r.Layout with{Source=map(r.Layout.Source)},Template=r.Template with{Source=map(r.Template.Source)}},
             ExtrusionPatternRecipe r=>r with{Layout=r.Layout with{Source=map(r.Layout.Source)},Template=(ExtrudeRecipe)Recipe(r.Template,map)},
             FeaturePatternRecipe r=>r with{Source=map(r.Source),SeedResults=r.SeedResults.Select(map).ToImmutableArray(),Templates=r.Templates.Select(t=>Recipe(t,map)).ToImmutableArray(),

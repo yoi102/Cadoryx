@@ -152,7 +152,8 @@
         <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SizeWLabel}" IsVisible="{Binding Document.HasSizeW, FallbackValue=False}">
             <NumericUpDown Name="ModelingSizeWInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeWLink}" Minimum="0" Value="{Binding Document.SizeW, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
         </HeaderedContentControl>
-        <HeaderedContentControl Theme="{StaticResource PanelFieldStacked}" Header="{l:Tr {x:Static r:LangKeys.PositionXYZ}}">
+        <HeaderedContentControl Name="ModelingPositionRow" Theme="{StaticResource PanelFieldStacked}" Header="{l:Tr {x:Static r:LangKeys.PositionXYZ}}"
+                                IsVisible="{Binding Document.UsesBodyPlacement, FallbackValue=True}">
             <UniformGrid Columns="3" IsEnabled="{Binding Document.IsFrozenProfile, FallbackValue=False}">
                 <NumericUpDown Name="ModelingPositionXInput" ShowButtonSpinner="False" Margin="0,0,3,0"
                                Value="{Binding Document.PositionX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
@@ -271,6 +272,64 @@
             </StackPanel>
         </StackPanel>
 
+        <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a forming tool pressed into a flat face of sheet metal at the places
+             clicked in the view; only the values the chosen tool has are shown. -->
+        <StackPanel Name="SheetMetalFormSection" IsVisible="{Binding Document.IsSheetMetalFormTool, FallbackValue=False}">
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormToolLabel}}">
+                <ComboBox Name="SheetMetalFormToolInput" ItemsSource="{Binding Document.SheetMetalFormTools}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SheetMetalFormTool"
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.SheetMetalFormTool}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormDirection}}">
+                <ComboBox Name="SheetMetalFormDirectionInput" ItemsSource="{Binding Document.SheetMetalFormDirections}" HorizontalAlignment="Stretch"
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.SheetMetalFormDirection}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SheetMetalFormDiameterLabel}" IsVisible="{Binding Document.UsesSheetMetalFormDiameter, FallbackValue=False}">
+                <NumericUpDown Name="SheetMetalFormDiameterInput" Minimum="0.001" Value="{Binding Document.SheetMetalFormDiameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormLength}}" IsVisible="{Binding Document.UsesSheetMetalFormLength, FallbackValue=False}">
+                <NumericUpDown Name="SheetMetalFormLengthInput" Minimum="0.001" Value="{Binding Document.SheetMetalFormLength, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormWidth}}" IsVisible="{Binding Document.UsesSheetMetalFormWidth, FallbackValue=False}">
+                <NumericUpDown Name="SheetMetalFormWidthInput" Minimum="0.001" Value="{Binding Document.SheetMetalFormWidth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{Binding Document.SheetMetalFormHeightLabel}">
+                <NumericUpDown Name="SheetMetalFormHeightInput" Minimum="0.001" Value="{Binding Document.SheetMetalFormHeight, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormDraftAngle}}" IsVisible="{Binding Document.UsesSheetMetalFormDraft, FallbackValue=False}">
+                <NumericUpDown Name="SheetMetalFormDraftInput" Minimum="0" Maximum="80" Value="{Binding Document.SheetMetalFormDraftAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormDieRadius}}" IsVisible="{Binding Document.UsesSheetMetalFormDieRadius, FallbackValue=False}">
+                <NumericUpDown Name="SheetMetalFormDieRadiusInput" Minimum="0" Value="{Binding Document.SheetMetalFormDieRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormPunchRadius}}" IsVisible="{Binding Document.UsesSheetMetalFormPunchRadius, FallbackValue=False}">
+                <NumericUpDown Name="SheetMetalFormPunchRadiusInput" Minimum="0" Value="{Binding Document.SheetMetalFormPunchRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormBendRadius}}">
+                <NumericUpDown Name="SheetMetalFormBendRadiusInput" Minimum="0" Value="{Binding Document.SheetMetalFormBendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormKFactor}}">
+                <NumericUpDown Name="SheetMetalFormKFactorInput" Minimum="0" Maximum="1" Increment="0.01" Value="{Binding Document.SheetMetalFormKFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormAngle}}">
+                <NumericUpDown Name="SheetMetalFormAngleInput" Minimum="-360" Maximum="360" Value="{Binding Document.SheetMetalFormAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+            </HeaderedContentControl>
+            <TextBlock Name="SheetMetalFormPlacementText" Text="{Binding Document.SheetMetalFormPlacementText}" Classes="PanelHint" Margin="0,2" />
+            <WrapPanel Margin="0,2">
+                <Button Name="SheetMetalFormPickFaceButton" Classes="PanelSecondary" Margin="0,0,6,0"
+                        Content="{l:Tr {x:Static r:LangKeys.SheetMetalFormPickFace}}" Command="{Binding Document.PickSheetMetalFormFaceCommand}" />
+                <Button Name="SheetMetalFormClearPointsButton" Classes="PanelSecondary"
+                        Content="{l:Tr {x:Static r:LangKeys.SheetMetalFormClearPoints}}" Command="{Binding Document.ClearSheetMetalFormPointsCommand}" />
+            </WrapPanel>
+        </StackPanel>
+
         <Expander IsEnabled="{Binding Document.CanEditProfilePoints, FallbackValue=False}" Header="{l:Tr {x:Static r:LangKeys.ExtrudeRevolveProfile}}"
                   IsVisible="{Binding Document.IsProfileTool, FallbackValue=False}" Margin="0,6,0,0">
             <StackPanel Margin="0,2,0,4">
@@ -289,7 +348,8 @@
         </Expander>
 
         <!-- Where the new body goes: rarely changed, so folded. -->
-        <Expander Header="{l:Tr {x:Static r:LangKeys.CreationTarget}}" Margin="0,6,0,0">
+        <Expander Name="CreationTargetExpander" Header="{l:Tr {x:Static r:LangKeys.CreationTarget}}" Margin="0,6,0,0"
+                  IsVisible="{Binding Document.UsesBodyPlacement, FallbackValue=True}">
             <StackPanel IsEnabled="{Binding Document.IsCreating, FallbackValue=False}" Margin="0,2,0,4">
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.TargetPart}}">
                     <ComboBox ItemsSource="{Binding Document.TargetParts}" HorizontalAlignment="Stretch"

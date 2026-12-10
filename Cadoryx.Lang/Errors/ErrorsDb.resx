@@ -3544,4 +3544,26 @@
   <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>A flat size belongs to a flat-pattern view.</value></data>
   <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>The bend table must fit inside the frame and outside the title block.</value></data>
   <data name="Db.BendTableOverlaps" xml:space="preserve"><value>The bend table must not cover another table, a custom field or a note.</value></data>
+  <data name="Db.SheetMetalFormUnknownTool" xml:space="preserve"><value>Unknown forming tool.</value></data>
+  <data name="Db.SheetMetalFormDirection" xml:space="preserve"><value>A form goes up or down.</value></data>
+  <data name="Db.SheetMetalFormPointCount" xml:space="preserve"><value>A forming tool is placed at 1 to {0} points.</value></data>
+  <data name="Db.SheetMetalFormDuplicatePoint" xml:space="preserve"><value>Two instances of the form are at the same point.</value></data>
+  <data name="Db.SheetMetalFormAngle" xml:space="preserve"><value>The angle of a form is at most one turn.</value></data>
+  <data name="Db.SheetMetalFormKFactor" xml:space="preserve"><value>The K-factor is from 0 to 1.</value></data>
+  <data name="Db.SheetMetalFormUnusedValue" xml:space="preserve"><value>This forming tool has no {0}.</value></data>
+  <data name="Db.SheetMetalFormValueRange" xml:space="preserve"><value>The {0} of a form must be from 0 to 100000.</value></data>
+  <data name="Db.SheetMetalFormHeight" xml:space="preserve"><value>The depth or height of a form must be positive.</value></data>
+  <data name="Db.SheetMetalFormDiameter" xml:space="preserve"><value>The diameter of a form must be positive.</value></data>
+  <data name="Db.SheetMetalFormDraft" xml:space="preserve"><value>The side of a dimple is at most 80° from the normal.</value></data>
+  <data name="Db.SheetMetalFormSize" xml:space="preserve"><value>The length and width of a form must be positive.</value></data>
+  <data name="Db.SheetMetalFormDimpleNoFloor" xml:space="preserve"><value>The dimple's side reaches its axis: at ⌀{0} mm a depth of {1} mm needs a side draft of less than {2}°.</value></data>
+  <data name="Db.SheetMetalFormRadiiTooLarge" xml:space="preserve"><value>The bend radii of the form do not fit its size; use smaller radii or a larger form.</value></data>
+  <data name="Db.SheetMetalFormCollarTooLow" xml:space="preserve"><value>The collar of the extruded hole must be at least {0} mm high (its bend radius, and going down the sheet thickness too).</value></data>
+  <data name="Db.SheetMetalFormNoPierce" xml:space="preserve"><value>The collar is too high for the hole: the hole pierced before forming would be ⌀{0} mm; make the collar lower or the hole wider.</value></data>
+  <data name="Db.SheetMetalFormOpeningTooLow" xml:space="preserve"><value>The opening height must be more than the sheet thickness ({0} mm).</value></data>
+  <data name="Db.SheetMetalFormLouverTooShort" xml:space="preserve"><value>The louver must be longer than four times the sheet thickness ({0} mm), so that its closed ends leave an opening.</value></data>
+  <data name="Db.SheetMetalFormLouverTooNarrow" xml:space="preserve"><value>The louver is too narrow for its opening height and bend radius; make it wider or lower.</value></data>
+  <data name="Db.SheetMetalFormBridgeTooShort" xml:space="preserve"><value>The bridge is too short for its height and bend radius: its ramps and bends need {0} mm; make it longer or lower.</value></data>
+  <data name="Db.InvalidFlatPatternForm" xml:space="preserve"><value>Invalid form on a flat pattern.</value></data>
+  <data name="Db.FormOutlineVisible" xml:space="preserve"><value>A form outline on a flat pattern is a visible phantom line.</value></data>
 </root>

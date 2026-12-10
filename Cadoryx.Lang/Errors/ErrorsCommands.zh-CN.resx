@@ -1982,4 +1982,5 @@
   <data name="Commands.FlatSizeBodyChanged" xml:space="preserve"><value>展开图已显示另一个实体，请重新拾取该尺寸。</value></data>
   <data name="Commands.FlatPatternViewNoChildren" xml:space="preserve"><value>展开图视图没有剖视图、局部视图或投影视图；请从折弯状态实体的视图添加。</value></data>
   <data name="Commands.FlatViewFeatureSuppressed" xml:space="preserve"><value>展开图视图的钣金特征已被抑制；恢复该特征后将重新显示展开坯料。</value></data>
+  <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>成形工具只能放在钣金实体上。</value></data>
 </root>
