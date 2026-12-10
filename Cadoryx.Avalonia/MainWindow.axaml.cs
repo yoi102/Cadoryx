@@ -54,6 +54,15 @@ public partial class MainWindow : Window
                 if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
                 return;
             }
+            // Convert to Sheet Metal (2026-12-10): Enter converts and Esc ends the tool wherever the keyboard is, but in an open list, as for the datums.
+            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsSheetMetalConversionActive:true} converting&&
+               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&converting.SheetMetalConversionTool.IsActive)
+            {
+                if(e.Key==Key.Escape){converting.SheetMetalConversionTool.HandleKey(false);e.Handled=true;return;}
+                Avalonia.Threading.Dispatcher.UIThread.Post(()=>converting.SheetMetalConversionTool.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
+                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

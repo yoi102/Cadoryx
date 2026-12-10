@@ -617,6 +617,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         TorusRecipe=>Strings.Torus,
         WedgeRecipe=>Strings.Wedge,
         SheetMetalRecipe sheet=>Strings.SheetMetal+(sheet.Flat?" · "+Strings.SheetMetalFlat:""),
+        // 2026-12-10: a solid converted to sheet metal shows its thickness.
+        SheetMetalConversionRecipe conversion=>Strings.SheetMetalConversion+" · "+conversion.Thickness.ToString("0.###",System.Globalization.CultureInfo.CurrentCulture)+" mm",
         SurfaceEditRecipe=>Strings.RibbonSurfaces,
         StructuralMemberRecipe=>Strings.WeldmentMember,
         FilletWeldRecipe=>Strings.FilletWeld,

@@ -435,6 +435,9 @@
                                 <StackPanel>
                                     <rb:RibbonButton Icon="CubeUnfolded" Label="{l:Tr {x:Static r:LangKeys.RibbonUnfold}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold"
                                                      AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" />
+                                    <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a solid to sheet metal, its fixed face and bend edges picked in the view. -->
+                                    <rb:RibbonButton Icon="CubeSend" Label="{l:Tr {x:Static r:LangKeys.SheetMetalConvert}}" Command="{Binding ActiveDocument.SheetMetalConversionTool.StartCommand}"
+                                                     AutomationProperties.AutomationId="SheetMetalConvert" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalConvertTip}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

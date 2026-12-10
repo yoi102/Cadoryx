@@ -1,0 +1,62 @@
+<UserControl x:Class="Cadoryx.wpf.Views.SheetMetalConversionToolView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SheetMetalConversionToolViewModel}"
+ AutomationProperties.AutomationId="SheetMetalConversionTool">
+ <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): while Convert to Sheet Metal runs, the Properties panel shows its fixed face,
+      what the picks make and its values, as SOLIDWORKS' Convert to Sheet Metal PropertyManager does. The fixed face and the bend edges are
+      clicked in the view. No buttons to confirm: Enter converts, Esc ends. -->
+ <UserControl.Style><Style TargetType="UserControl">
+  <Setter Property="Visibility" Value="Collapsed"/>
+  <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+ </Style></UserControl.Style>
+ <UserControl.Resources>
+  <Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
+   <Setter Property="StringFormat" Value="0.######"/>
+   <Setter Property="HideUpDownButtons" Value="True"/>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel Margin="0,0,0,8">
+  <TextBlock x:Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+  <HeaderedContentControl x:Name="FixedFaceField" Style="{StaticResource PanelField}" Header="{Binding FixedFaceLabel}">
+   <TextBlock x:Name="FixedFaceText" AutomationProperties.AutomationId="ConvertFixedFace" Text="{Binding FixedFaceText}" TextWrapping="Wrap"/>
+  </HeaderedContentControl>
+  <TextBlock x:Name="LayoutText" AutomationProperties.AutomationId="ConvertLayout" Text="{Binding LayoutText}" TextWrapping="Wrap" Margin="0,2,0,2"/>
+  <HeaderedContentControl x:Name="ThicknessField" Style="{StaticResource PanelField}" Header="{Binding ThicknessLabel}">
+   <mah:NumericUpDown x:Name="ThicknessInput" AutomationProperties.AutomationId="ConvertThickness" Minimum="0.001" Maximum="100"
+                      Value="{Binding Thickness,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <CheckBox x:Name="ReverseInput" AutomationProperties.AutomationId="ConvertReverse" Content="{Binding ReverseLabel}" IsChecked="{Binding Reverse}" Margin="0,4,0,0"/>
+  <HeaderedContentControl x:Name="BendRadiusField" Style="{StaticResource PanelField}" Header="{Binding BendRadiusLabel}">
+   <mah:NumericUpDown x:Name="BendRadiusInput" AutomationProperties.AutomationId="ConvertBendRadius" Minimum="0.001" Maximum="1000"
+                      Value="{Binding BendRadius,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="KFactorField" Style="{StaticResource PanelField}" Header="{Binding KFactorLabel}">
+   <mah:NumericUpDown x:Name="KFactorInput" AutomationProperties.AutomationId="ConvertKFactor" Minimum="0" Maximum="1"
+                      Value="{Binding KFactor,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="RipGapField" Style="{StaticResource PanelField}" Header="{Binding RipGapLabel}">
+   <mah:NumericUpDown x:Name="RipGapInput" AutomationProperties.AutomationId="ConvertRipGap" Minimum="0.001" Maximum="100"
+                      Value="{Binding RipGap,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="CornerField" Style="{StaticResource PanelField}" Header="{Binding CornerLabel}">
+   <ComboBox x:Name="CornerInput" AutomationProperties.AutomationId="ConvertCorner" ItemsSource="{Binding Corners}" SelectedItem="{Binding SelectedCorner}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="ReliefField" Style="{StaticResource PanelField}" Header="{Binding ReliefLabel}">
+   <ComboBox x:Name="ReliefInput" AutomationProperties.AutomationId="ConvertRelief" ItemsSource="{Binding Reliefs}" SelectedItem="{Binding SelectedRelief}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="ReliefRatioField" Style="{StaticResource PanelField}" Header="{Binding ReliefRatioLabel}">
+   <mah:NumericUpDown x:Name="ReliefRatioInput" AutomationProperties.AutomationId="ConvertReliefRatio" Minimum="0.05" Maximum="2"
+                      Value="{Binding ReliefRatio,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="NameField" Style="{StaticResource PanelField}" Header="{Binding NameLabel}"
+                          Visibility="{Binding ShowsName,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <TextBox x:Name="NameInput" AutomationProperties.AutomationId="ConvertName" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+  <TextBlock Text="{Binding PickHint}" Style="{StaticResource PanelHint}"/>
+ </StackPanel>
+</UserControl>

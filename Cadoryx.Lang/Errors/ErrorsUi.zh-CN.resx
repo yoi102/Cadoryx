@@ -340,6 +340,9 @@
   <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
     <value>此内核无法将模型顶点、边线和面读取为基准参考。</value>
   </data>
+  <data name="Ui.SheetMetalConversionUnavailable" xml:space="preserve">
+    <value>此内核无法把实体转换为钣金。</value>
+  </data>
   <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
     <value>阶梯剖切线须以剖切段结束：剖切、转折、剖切。</value>
   </data>

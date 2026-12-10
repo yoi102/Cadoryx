@@ -171,7 +171,7 @@ public partial class ViewportPane : UserControl
         vm.ModelPickRequested+=OnDatumPickRequested;
         vm.BodyFeatureEditRequested+=OnBodyFeatureEditRequested;
         vm.ComponentInsertion.PropertyChanged+=OnComponentInsertionProperty;
-        vm.DatumTool.PropertyChanged+=OnDatumToolProperty;vm.SceneChanged+=OnDatumScene;
+        vm.DatumTool.PropertyChanged+=OnDatumToolProperty;vm.SceneChanged+=OnDatumScene;vm.SheetMetalConversionTool.PropertyChanged+=OnDatumToolProperty;
         vm.Review.CaptureCamerasRequested+=OnCaptureCameras;vm.Review.RestoreCamerasRequested+=OnRestoreCameras;
         vm.Markup.Changed+=OnMarkupChanged;vm.Markup.ToolRequested+=OnMarkupToolRequested;vm.Markup.SheetViewRequested+=OnMarkupSheetView;
         HostPanel.Children.Add(host);
@@ -256,7 +256,7 @@ public partial class ViewportPane : UserControl
             Retire(()=>vm.ModelPickRequested-=OnDatumPickRequested);
             Retire(()=>vm.BodyFeatureEditRequested-=OnBodyFeatureEditRequested);
             Retire(()=>vm.ComponentInsertion.PropertyChanged-=OnComponentInsertionProperty);
-            Retire(()=>vm.DatumTool.PropertyChanged-=OnDatumToolProperty);Retire(()=>vm.SceneChanged-=OnDatumScene);
+            Retire(()=>vm.DatumTool.PropertyChanged-=OnDatumToolProperty);Retire(()=>vm.SceneChanged-=OnDatumScene);Retire(()=>vm.SheetMetalConversionTool.PropertyChanged-=OnDatumToolProperty);
             Retire(()=>vm.Review.CaptureCamerasRequested-=OnCaptureCameras);
             Retire(()=>vm.Review.RestoreCamerasRequested-=OnRestoreCameras);
             Retire(()=>vm.Markup.Changed-=OnMarkupChanged);Retire(()=>vm.Markup.ToolRequested-=OnMarkupToolRequested);Retire(()=>vm.Markup.SheetViewRequested-=OnMarkupSheetView);
@@ -934,8 +934,8 @@ public partial class ViewportPane : UserControl
     });
     /// <summary>The datums of the document, and what the datum tool would make, drawn in the view (2026-12-09, step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5).</summary>
     private void OnDatumScene(object? sender,EventArgs e)=>Guard(ApplyDatumGlyphs);
-    private void OnDatumToolProperty(object? sender,PropertyChangedEventArgs e){if(e.PropertyName==nameof(DatumToolViewModel.PreviewGlyphs))Guard(ApplyDatumGlyphs);}
-    private void ApplyDatumGlyphs(){if(host?.Viewport is {} viewport&&document is {} vm)viewport.SetDatumGlyphs([..vm.DatumGlyphs,..vm.DatumTool.PreviewGlyphs]);}
+    private void OnDatumToolProperty(object? sender,PropertyChangedEventArgs e){if(e.PropertyName is nameof(DatumToolViewModel.PreviewGlyphs) or nameof(SheetMetalConversionToolViewModel.PreviewGlyphs))Guard(ApplyDatumGlyphs);}
+    private void ApplyDatumGlyphs(){if(host?.Viewport is {} viewport&&document is {} vm)viewport.SetDatumGlyphs([..vm.DatumGlyphs,..vm.DatumTool.PreviewGlyphs,..vm.SheetMetalConversionTool.PreviewGlyphs]);}
     private void OnComponentInsertionProperty(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewItems))Guard(ApplyComponentPreview);

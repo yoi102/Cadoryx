@@ -340,6 +340,9 @@
   <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
     <value>This kernel cannot read model vertices, edges and faces as datum references.</value>
   </data>
+  <data name="Ui.SheetMetalConversionUnavailable" xml:space="preserve">
+    <value>This kernel cannot convert solids to sheet metal.</value>
+  </data>
   <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
     <value>End a stepped cutting line on a cutting segment: cut, step, cut.</value>
   </data>

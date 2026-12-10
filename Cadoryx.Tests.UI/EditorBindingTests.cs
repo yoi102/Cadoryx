@@ -75,6 +75,7 @@ public sealed partial class EditorBindingTests
         {"AssemblyMateOptionsView",typeof(AssemblyMateOptionsViewModel)},
         {"ComponentInsertionView",typeof(ComponentInsertionViewModel)},
         {"DatumToolView",typeof(DatumToolViewModel)},
+        {"SheetMetalConversionToolView",typeof(SheetMetalConversionToolViewModel)},
         {"SectionSettingsWindow",typeof(SectionCapSettingsViewModel)},
         {"TextPromptWindow",typeof(TextPromptViewModel)},
         {"Toolboxes/ModelTreeToolboxView",typeof(ModelTreeToolboxViewModel)},

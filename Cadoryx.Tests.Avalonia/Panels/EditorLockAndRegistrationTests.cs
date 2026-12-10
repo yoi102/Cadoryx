@@ -84,6 +84,7 @@ public sealed class EditorLockAndRegistrationTests
         Assert.IsType<AssemblyMateOptionsView>(ViewRegistry.Create(session.Document.AssemblyConstraints.Options));
         Assert.IsType<ComponentInsertionView>(ViewRegistry.Create(session.Document.ComponentInsertion));
         Assert.IsType<DatumToolView>(ViewRegistry.Create(session.Document.DatumTool));
+        Assert.IsType<SheetMetalConversionToolView>(ViewRegistry.Create(session.Document.SheetMetalConversionTool));
         // The panels open by default are shown in the window with their view models.
         Assert.Same(main.ModelTree,session.View<ModelTreeToolboxView>().DataContext);
         Assert.Same(main.Properties,session.View<PropertiesToolboxView>().DataContext);

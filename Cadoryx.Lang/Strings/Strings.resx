@@ -4241,6 +4241,33 @@
   <data name="SheetMetalCutoutError" xml:space="preserve"><value>Write each cut-out as x,y; x,y; … or as a circle x,y,r, separated by |.</value></data>
   <data name="SheetMetalCloseCorners" xml:space="preserve"><value>Close 90° corners (walls meet; relief at the bends)</value></data>
   <data name="SheetMetalUnfold" xml:space="preserve"><value>Unfold sheet-metal body</value></data>
+  <data name="SheetMetalConvert" xml:space="preserve"><value>Convert to Sheet Metal</value></data>
+  <data name="SheetMetalConvertTip" xml:space="preserve"><value>Turn a solid into sheet metal: pick a fixed face and the edges to bend; the other edges between walls become rips.</value></data>
+  <data name="SheetMetalConversion" xml:space="preserve"><value>Sheet metal conversion</value></data>
+  <data name="SheetMetalConversionEdit" xml:space="preserve"><value>Edit sheet metal conversion</value></data>
+  <data name="SheetMetalConversionFixedFace" xml:space="preserve"><value>Fixed face</value></data>
+  <data name="SheetMetalConversionNoFace" xml:space="preserve"><value>Not picked yet</value></data>
+  <data name="SheetMetalConversionFaceFormat" xml:space="preserve"><value>Planar face · {0}</value></data>
+  <data name="SheetMetalConversionLayoutFormat" xml:space="preserve"><value>{0} walls · {1} bends · {2} rips</value></data>
+  <data name="SheetMetalConversionThickness" xml:space="preserve"><value>Thickness (mm)</value></data>
+  <data name="SheetMetalConversionBendRadius" xml:space="preserve"><value>Bend radius (mm)</value></data>
+  <data name="SheetMetalConversionKFactor" xml:space="preserve"><value>K-factor</value></data>
+  <data name="SheetMetalConversionReverse" xml:space="preserve"><value>Thickness outside the solid</value></data>
+  <data name="SheetMetalConversionRipGap" xml:space="preserve"><value>Rip gap (mm)</value></data>
+  <data name="SheetMetalConversionRelief" xml:space="preserve"><value>Relief</value></data>
+  <data name="SheetMetalConversionReliefRectangular" xml:space="preserve"><value>Rectangular</value></data>
+  <data name="SheetMetalConversionReliefObround" xml:space="preserve"><value>Obround</value></data>
+  <data name="SheetMetalConversionReliefTear" xml:space="preserve"><value>Tear</value></data>
+  <data name="SheetMetalConversionReliefRatio" xml:space="preserve"><value>Relief ratio</value></data>
+  <data name="SheetMetalConversionCorner" xml:space="preserve"><value>Rip corners</value></data>
+  <data name="SheetMetalConversionOverlap" xml:space="preserve"><value>Overlap</value></data>
+  <data name="SheetMetalConversionUnderlap" xml:space="preserve"><value>Underlap</value></data>
+  <data name="SheetMetalConversionPick" xml:space="preserve"><value>Click a planar face of the solid as the fixed face, then the edges to bend (a second click takes an edge back). Enter converts, Esc ends.</value></data>
+  <data name="SheetMetalConversionEditHint" xml:space="preserve"><value>Change the values; the fixed face and the bend edges stay as picked (delete the conversion to pick others). Enter applies, Esc ends.</value></data>
+  <data name="SheetMetalConversionNeedsFace" xml:space="preserve"><value>Pick the fixed face first: a planar face of the solid.</value></data>
+  <data name="SheetMetalConversionOtherSolid" xml:space="preserve"><value>That is another solid: the picks start again on it.</value></data>
+  <data name="SheetMetalConversionDoneFormat" xml:space="preserve"><value>{0}: the solid is sheet metal now.</value></data>
+  <data name="SheetMetalConversionStaleFormat" xml:space="preserve"><value>The conversion is out of date: {0}</value></data>
   <data name="SurfaceUnfoldHint" xml:space="preserve"><value>Choose a uniform-thickness solid of planar faces joined by cylindrical bends (for example an imported part); face 0 is its largest planar face and stays in place.</value></data>
   <data name="SheetMetalKFactor" xml:space="preserve"><value>K-factor</value></data>
   <data name="SheetMetalFixedFace" xml:space="preserve"><value>Fixed face (0 = largest planar face)</value></data>
