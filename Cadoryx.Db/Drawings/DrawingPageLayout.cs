@@ -10,16 +10,24 @@ public sealed record DrawingPageLine(Point2d A,Point2d B,bool Hidden,double Widt
     public Guid? Dimension {get;init;}
     /// <summary>2026-12-09: the model item the line belongs to.</summary>
     public Guid? ModelItem {get;init;}
+    /// <summary>2026-12-10: the sheet note the line belongs to, the leader of that note whose path it is part of, and whether it is a side of an open arrowhead.</summary>
+    public Guid? Note {get;init;}
+    public Guid? Leader {get;init;}
+    public bool Arrow {get;init;}
 }
 public sealed record DrawingPageLabel(Point2d Position,string Text,double SizeMm,uint Argb=0xFF202020,double? MaxWidthMm=null)
 {
     public Guid? Dimension {get;init;}
     /// <summary>2026-12-09: the model item the text belongs to.</summary>
     public Guid? ModelItem {get;init;}
+    /// <summary>2026-12-10: the sheet note the text belongs to.</summary>
+    public Guid? Note {get;init;}
 }
 public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
     ImmutableArray<DrawingPageLine> Lines,ImmutableArray<DrawingPageLabel> Labels)
 {
+    /// <summary>2026-12-10: filled shapes: the closed arrowheads and dots of sheet notes' leaders.</summary>
+    public ImmutableArray<DrawingPageFill> Fills {get;init;}=[];
     public static DrawingPageLayout Create(TechnicalDrawingSheet sheet,int pageNumber,int pageCount)
     {
         var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();
@@ -135,7 +143,8 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         DrawingModelItemLayout.Add(sheet,maps,lines,labels);
         DrawingAnnotationLayout.Add(sheet,maps,lines,labels);
         DrawingHoleTableLayout.Add(sheet,maps,lines,labels);
-        return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable());
+        var fills=ImmutableArray.CreateBuilder<DrawingPageFill>();DrawingSheetNoteLayout.Add(sheet,lines,labels,fills);
+        return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable()){Fills=fills.ToImmutable()};
     }
     private static (Point2d A,Point2d B)? ClipDetail(TechnicalDrawingView view,Point2d a,Point2d b)
     {

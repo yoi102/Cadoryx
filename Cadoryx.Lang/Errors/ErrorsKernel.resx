@@ -873,4 +873,19 @@
   <data name="Kernel.SectionPathSegmentMissesPart" xml:space="preserve">
     <value>Segment {0} of the cutting line misses the part.</value>
   </data>
+  <data name="Kernel.LeaderPickInvalid" xml:space="preserve">
+    <value>Invalid leader pick.</value>
+  </data>
+  <data name="Kernel.LeaderPointOffFace" xml:space="preserve">
+    <value>The leader's point is not on its face.</value>
+  </data>
+  <data name="Kernel.LeaderSourceChanged" xml:space="preserve">
+    <value>The part drawn in this view has changed; refresh the drawing first.</value>
+  </data>
+  <data name="Kernel.LeaderTargetChanged" xml:space="preserve">
+    <value>The geometry this leader ends on has changed.</value>
+  </data>
+  <data name="Kernel.LeaderTopologyUnreadable" xml:space="preserve">
+    <value>The body's topology could not be read consistently.</value>
+  </data>
 </root>

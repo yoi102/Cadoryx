@@ -2058,6 +2058,96 @@
   <data name="DrawingContinueSetPickHint" xml:space="preserve">
     <value>同じビューで、組の次の線をクリックします。Esc で終了します。</value>
   </data>
+  <data name="DrawingNote" xml:space="preserve">
+    <value>注記</value>
+  </data>
+  <data name="DrawingNoteHint" xml:space="preserve">
+    <value>注記を置く位置をシート上でクリックして入力します。Esc で終了します。</value>
+  </data>
+  <data name="DrawingNotePlaceHint" xml:space="preserve">
+    <value>注記を置く位置をクリックします。Esc で終了します。</value>
+  </data>
+  <data name="DrawingNoteTypeHint" xml:space="preserve">
+    <value>注記を入力します。Enter で確定、Shift+Enter で改行、Esc で取り消します。</value>
+  </data>
+  <data name="DrawingLeaderEndHint" xml:space="preserve">
+    <value>引出線が指す線、エッジ、面をクリックします。Esc で終了します。</value>
+  </data>
+  <data name="DrawingLeaderBendHint" xml:space="preserve">
+    <value>引出線を折る位置をクリックします。注記をクリック（または Enter）すると直線になります。Esc で終了します。</value>
+  </data>
+  <data name="DrawingNoteText" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="DrawingNoteTextHeight" xml:space="preserve">
+    <value>文字高さ (mm)</value>
+  </data>
+  <data name="DrawingNoteBorder" xml:space="preserve">
+    <value>枠</value>
+  </data>
+  <data name="DrawingNoteBorderNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="DrawingNoteBorderRectangle" xml:space="preserve">
+    <value>四角</value>
+  </data>
+  <data name="DrawingNoteBorderCircle" xml:space="preserve">
+    <value>円</value>
+  </data>
+  <data name="DrawingNoteSymbols" xml:space="preserve">
+    <value>記号</value>
+  </data>
+  <data name="DrawingNoteLeaders" xml:space="preserve">
+    <value>引出線</value>
+  </data>
+  <data name="DrawingLeaderArrowhead" xml:space="preserve">
+    <value>矢印</value>
+  </data>
+  <data name="DrawingArrowheadFilledArrow" xml:space="preserve">
+    <value>塗りつぶし矢印</value>
+  </data>
+  <data name="DrawingArrowheadOpenArrow" xml:space="preserve">
+    <value>開き矢印</value>
+  </data>
+  <data name="DrawingArrowheadDot" xml:space="preserve">
+    <value>黒丸</value>
+  </data>
+  <data name="DrawingArrowheadNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="DrawingLeaderItem" xml:space="preserve">
+    <value>引出線 {0}：{1}</value>
+  </data>
+  <data name="DrawingLeaderOnFace" xml:space="preserve">
+    <value>面上</value>
+  </data>
+  <data name="DrawingLeaderOnEdge" xml:space="preserve">
+    <value>エッジ上</value>
+  </data>
+  <data name="DrawingLeaderOnVertex" xml:space="preserve">
+    <value>頂点上</value>
+  </data>
+  <data name="DrawingLeaderStale" xml:space="preserve">
+    <value>古い</value>
+  </data>
+  <data name="DrawingAddLeader" xml:space="preserve">
+    <value>引出線を追加</value>
+  </data>
+  <data name="DrawingReselectLeader" xml:space="preserve">
+    <value>端を選び直す</value>
+  </data>
+  <data name="DrawingStraightenLeader" xml:space="preserve">
+    <value>まっすぐにする</value>
+  </data>
+  <data name="DrawingRemoveLeader" xml:space="preserve">
+    <value>引出線を削除</value>
+  </data>
+  <data name="DrawingDeleteNote" xml:space="preserve">
+    <value>注記を削除</value>
+  </data>
+  <data name="DrawingNoteSymbolTip" xml:space="preserve">
+    <value>注記の文字に {0} を挿入します。</value>
+  </data>
   <data name="DrawingPlaceDimensionTextHint" xml:space="preserve">
     <value>寸法値を置く位置をクリックします。</value>
   </data>

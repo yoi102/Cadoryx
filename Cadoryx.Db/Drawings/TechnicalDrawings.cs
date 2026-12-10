@@ -273,6 +273,8 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingRevision> Revisions {get;init;}=[];
     /// <summary>Top left of the revision table; shown when there are revisions.</summary>
     public Point2d? RevisionTablePositionMm {get;init;}
+    /// <summary>2026-12-10: notes placed on the sheet, with leaders to the model (see <see cref="DrawingSheetNotes"/>).</summary>
+    public ImmutableArray<DrawingSheetNote> SheetNotes {get;init;}=[];
     public const double RevisionTableWidthMm=120;
     public double RevisionTableHeightMm=>6*(Revisions.Length+1);
     public static TechnicalDrawingSheet A4Landscape(string name)=>
@@ -393,6 +395,7 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
                !shown.Add((item.ViewId,item.Path,item.Sketch,item.Constraint,item.Feature,item.Property)))
                 throw CadMessage.Failure("Db.InvalidDrawingModelItem","Invalid drawing model item.");
         }
+        DrawingSheetNotes.Validate(this,document,ids,annotationIds);
         bool ParentCycle(Guid id)
         {
             var seen=new HashSet<Guid>();

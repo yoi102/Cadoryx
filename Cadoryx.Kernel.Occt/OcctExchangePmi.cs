@@ -75,6 +75,9 @@ internal static class ExchangePmi
                     },DiameterZone:frame.DiameterZone,MaterialCondition:frame.MaterialCondition switch{DrawingMaterialCondition.Maximum=>"M",DrawingMaterialCondition.Least=>"L",_=>"None"})
                     {Datums=[..datums.Select(s=>s.Name)]},frame.Source.BodyId,frame.Source.FullTopologyIndex,null,[..datums.Select(s=>(s.Name,s.Source.FullTopologyIndex))]));
             }
+            // 2026-12-10: a sheet note is text of the drawing; STEP PMI here carries sizes, tolerances and datums of the model only.
+            foreach(var note in sheet.SheetNotes)
+                Skip($"note \"{(note.Text.Length>40?note.Text[..40]+"…":note.Text).Replace('\n',' ')}\"","sheet notes are drawing text and are not written as PMI");
         }
         return new(items.ToImmutable(),skipped.ToImmutable());
     }

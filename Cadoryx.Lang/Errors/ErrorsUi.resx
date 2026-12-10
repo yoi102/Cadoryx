@@ -346,4 +346,7 @@
   <data name="Ui.SectionLineNeedsCorners" xml:space="preserve">
     <value>Click the corners of the cutting line before ending it.</value>
   </data>
+  <data name="Ui.NoteTextHeightRange" xml:space="preserve">
+    <value>Enter a text height from {0} to {1} mm.</value>
+  </data>
 </root>

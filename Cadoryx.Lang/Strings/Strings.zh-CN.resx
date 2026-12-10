@@ -2058,6 +2058,96 @@
   <data name="DrawingContinueSetPickHint" xml:space="preserve">
     <value>在同一视图中单击该组的下一条线；按 Esc 结束。</value>
   </data>
+  <data name="DrawingNote" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="DrawingNoteHint" xml:space="preserve">
+    <value>在图纸上单击放置注释的位置并输入文字；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingNotePlaceHint" xml:space="preserve">
+    <value>单击放置注释的位置；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingNoteTypeHint" xml:space="preserve">
+    <value>输入注释：Enter 保留，Shift+Enter 换行，Esc 放弃。</value>
+  </data>
+  <data name="DrawingLeaderEndHint" xml:space="preserve">
+    <value>单击引线所指的线、边或面；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingLeaderBendHint" xml:space="preserve">
+    <value>单击引线的折弯点，或单击其注释（或按 Enter）得到直引线；按 Esc 结束。</value>
+  </data>
+  <data name="DrawingNoteText" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="DrawingNoteTextHeight" xml:space="preserve">
+    <value>字高 (mm)</value>
+  </data>
+  <data name="DrawingNoteBorder" xml:space="preserve">
+    <value>边框</value>
+  </data>
+  <data name="DrawingNoteBorderNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="DrawingNoteBorderRectangle" xml:space="preserve">
+    <value>矩形</value>
+  </data>
+  <data name="DrawingNoteBorderCircle" xml:space="preserve">
+    <value>圆</value>
+  </data>
+  <data name="DrawingNoteSymbols" xml:space="preserve">
+    <value>符号</value>
+  </data>
+  <data name="DrawingNoteLeaders" xml:space="preserve">
+    <value>引线</value>
+  </data>
+  <data name="DrawingLeaderArrowhead" xml:space="preserve">
+    <value>箭头</value>
+  </data>
+  <data name="DrawingArrowheadFilledArrow" xml:space="preserve">
+    <value>实心箭头</value>
+  </data>
+  <data name="DrawingArrowheadOpenArrow" xml:space="preserve">
+    <value>开口箭头</value>
+  </data>
+  <data name="DrawingArrowheadDot" xml:space="preserve">
+    <value>圆点</value>
+  </data>
+  <data name="DrawingArrowheadNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="DrawingLeaderItem" xml:space="preserve">
+    <value>引线 {0}：{1}</value>
+  </data>
+  <data name="DrawingLeaderOnFace" xml:space="preserve">
+    <value>在面上</value>
+  </data>
+  <data name="DrawingLeaderOnEdge" xml:space="preserve">
+    <value>在边上</value>
+  </data>
+  <data name="DrawingLeaderOnVertex" xml:space="preserve">
+    <value>在角点上</value>
+  </data>
+  <data name="DrawingLeaderStale" xml:space="preserve">
+    <value>已过期</value>
+  </data>
+  <data name="DrawingAddLeader" xml:space="preserve">
+    <value>添加引线</value>
+  </data>
+  <data name="DrawingReselectLeader" xml:space="preserve">
+    <value>重新拾取终点</value>
+  </data>
+  <data name="DrawingStraightenLeader" xml:space="preserve">
+    <value>拉直</value>
+  </data>
+  <data name="DrawingRemoveLeader" xml:space="preserve">
+    <value>删除引线</value>
+  </data>
+  <data name="DrawingDeleteNote" xml:space="preserve">
+    <value>删除注释</value>
+  </data>
+  <data name="DrawingNoteSymbolTip" xml:space="preserve">
+    <value>将 {0} 插入注释文字。</value>
+  </data>
   <data name="DrawingPlaceDimensionTextHint" xml:space="preserve">
     <value>单击放置尺寸文字的位置。</value>
   </data>

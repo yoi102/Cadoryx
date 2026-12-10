@@ -27,6 +27,7 @@
     <Button x:Name="AddViewButton" Content="{I18N {x:Static r:LangKeys.DrawingAddView}}" Click="AddView"/>
     <Button x:Name="StandardViewsButton" Content="{I18N {x:Static r:LangKeys.DrawingStandardViews}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingStandardViewsHint}}" Click="AddStandardViews" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingStandardViews"/>
     <Button x:Name="ProjectedViewButton" Content="{I18N {x:Static r:LangKeys.DrawingProjectedView}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingProjectedViewHint}}" Click="StartProjectedView" Style="{StaticResource SecondaryAction}" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingProjectedView"/>
+    <Button x:Name="NoteButton" Content="{I18N {x:Static r:LangKeys.DrawingNote}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingNoteHint}}" Click="StartNote" Style="{StaticResource SecondaryAction}" Margin="8,0,0,0" AutomationProperties.AutomationId="DrawingNote"/>
    </StackPanel>
    <Button x:Name="CancelCalculationButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Cancel}}"
            Click="CancelCalculation" Visibility="Collapsed" Margin="8,0,0,0"
@@ -53,7 +54,10 @@
    <Grid Grid.Column="1" Background="#FF696969" Margin="0,0,12,0">
     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="18">
-     <Border x:Name="PaperHost" Background="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+     <Grid x:Name="PaperZoom" HorizontalAlignment="Center" VerticalAlignment="Top">
+      <Border x:Name="PaperHost" Background="White"/>
+      <TextBox x:Name="NoteEditor" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="NoWrap" MinWidth="60" Padding="0" Background="#F0FFFFFF" AutomationProperties.AutomationId="DrawingNoteEditor"/>
+     </Grid>
     </ScrollViewer>
     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="12,8">
      <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingZoom}}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -264,6 +268,30 @@
     <TabItem Header="{I18N {x:Static r:LangKeys.DrawingAnnotationTab}}">
      <ScrollViewer x:Name="AnnotationInspectorScroll" VerticalScrollBarVisibility="Auto" Padding="8,10,0,0">
       <StackPanel>
+       <StackPanel x:Name="NotePanel" Visibility="Collapsed" Margin="0,0,0,12" AutomationProperties.AutomationId="DrawingNotePanel">
+        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingNote}}" FontWeight="SemiBold"/>
+        <TextBlock x:Name="NoteTextLabel" Text="{I18N {x:Static r:LangKeys.DrawingNoteText}}" Style="{StaticResource FieldLabel}"/>
+        <TextBox x:Name="NoteText" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="54" MaxHeight="140" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.AutomationId="DrawingNoteText"/>
+        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingNoteSymbols}}" Style="{StaticResource FieldLabel}"/>
+        <WrapPanel x:Name="NoteSymbols" AutomationProperties.AutomationId="DrawingNoteSymbols"/>
+        <UniformGrid Columns="2">
+         <StackPanel Margin="0,0,4,0"><TextBlock Text="{I18N {x:Static r:LangKeys.DrawingNoteTextHeight}}" Style="{StaticResource FieldLabel}"/><TextBox x:Name="NoteHeight" AutomationProperties.AutomationId="DrawingNoteHeight"/></StackPanel>
+         <StackPanel Margin="4,0,0,0"><TextBlock Text="{I18N {x:Static r:LangKeys.DrawingNoteBorder}}" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="NoteBorder" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingNoteBorder"/></StackPanel>
+        </UniformGrid>
+        <StackPanel x:Name="NoteLeaderPanel">
+         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingNoteLeaders}}" Style="{StaticResource FieldLabel}"/>
+         <ListBox x:Name="NoteLeaderList" Height="70" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingNoteLeaders"/>
+         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingLeaderArrowhead}}" Style="{StaticResource FieldLabel}"/>
+         <ComboBox x:Name="NoteArrowhead" DisplayMemberPath="Name" AutomationProperties.AutomationId="DrawingNoteArrowhead"/>
+         <UniformGrid Columns="2" Margin="0,8,0,0">
+          <Button x:Name="NoteAddLeaderButton" Content="{I18N {x:Static r:LangKeys.DrawingAddLeader}}" Click="AddNoteLeader" Margin="0,0,4,4" AutomationProperties.AutomationId="DrawingNoteAddLeader"/>
+          <Button x:Name="NoteReselectLeaderButton" Content="{I18N {x:Static r:LangKeys.DrawingReselectLeader}}" Click="ReselectNoteLeader" Style="{StaticResource SecondaryAction}" Margin="0,0,0,4" AutomationProperties.AutomationId="DrawingNoteReselectLeader"/>
+          <Button x:Name="NoteStraightenLeaderButton" Content="{I18N {x:Static r:LangKeys.DrawingStraightenLeader}}" Click="StraightenNoteLeader" Style="{StaticResource SecondaryAction}" Margin="0,0,4,0" AutomationProperties.AutomationId="DrawingNoteStraightenLeader"/>
+          <Button x:Name="NoteRemoveLeaderButton" Content="{I18N {x:Static r:LangKeys.DrawingRemoveLeader}}" Click="RemoveNoteLeader" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingNoteRemoveLeader"/>
+         </UniformGrid>
+         <Button x:Name="NoteDeleteButton" Content="{I18N {x:Static r:LangKeys.DrawingDeleteNote}}" Click="DeleteNote" Style="{StaticResource SecondaryAction}" Margin="0,4,0,0" AutomationProperties.AutomationId="DrawingNoteDelete"/>
+        </StackPanel>
+       </StackPanel>
        <ListBox x:Name="AnnotationList" Height="105" DisplayMemberPath="Name" SelectionChanged="AnnotationChanged"/>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingAnnotationType}}" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="AnnotationType" DisplayMemberPath="Name"/>
        <StackPanel x:Name="ManufacturingDatumPanel"><TextBlock Text="{I18N {x:Static r:LangKeys.DrawingManufacturingDatumType}}" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="ManufacturingDatumType" DisplayMemberPath="Name"/></StackPanel>

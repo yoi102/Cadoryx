@@ -873,4 +873,19 @@
   <data name="Kernel.SectionPathSegmentMissesPart" xml:space="preserve">
     <value>切断線の区間 {0} が部品に当たっていません。</value>
   </data>
+  <data name="Kernel.LeaderPickInvalid" xml:space="preserve">
+    <value>引出線の選択が無効です。</value>
+  </data>
+  <data name="Kernel.LeaderPointOffFace" xml:space="preserve">
+    <value>引出線の端点が面の上にありません。</value>
+  </data>
+  <data name="Kernel.LeaderSourceChanged" xml:space="preserve">
+    <value>このビューに描かれた部品が変更されました。先に図面を更新してください。</value>
+  </data>
+  <data name="Kernel.LeaderTargetChanged" xml:space="preserve">
+    <value>この引出線が指す形状が変更されました。</value>
+  </data>
+  <data name="Kernel.LeaderTopologyUnreadable" xml:space="preserve">
+    <value>ボディのトポロジを一貫して読み取れませんでした。</value>
+  </data>
 </root>

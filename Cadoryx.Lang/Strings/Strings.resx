@@ -2078,6 +2078,96 @@
   <data name="DrawingContinueSetPickHint" xml:space="preserve">
     <value>Click the next line of the set in the same view; Esc stops.</value>
   </data>
+  <data name="DrawingNote" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="DrawingNoteHint" xml:space="preserve">
+    <value>Click on the sheet where a note goes and type it; Esc stops.</value>
+  </data>
+  <data name="DrawingNotePlaceHint" xml:space="preserve">
+    <value>Click where the note goes; Esc stops.</value>
+  </data>
+  <data name="DrawingNoteTypeHint" xml:space="preserve">
+    <value>Type the note: Enter keeps it, Shift+Enter starts a new line, Esc gives it up.</value>
+  </data>
+  <data name="DrawingLeaderEndHint" xml:space="preserve">
+    <value>Click the line, edge or face the leader points to; Esc stops.</value>
+  </data>
+  <data name="DrawingLeaderBendHint" xml:space="preserve">
+    <value>Click where the leader bends, or on its note (or press Enter) for a straight leader; Esc stops.</value>
+  </data>
+  <data name="DrawingNoteText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="DrawingNoteTextHeight" xml:space="preserve">
+    <value>Text height (mm)</value>
+  </data>
+  <data name="DrawingNoteBorder" xml:space="preserve">
+    <value>Border</value>
+  </data>
+  <data name="DrawingNoteBorderNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="DrawingNoteBorderRectangle" xml:space="preserve">
+    <value>Rectangle</value>
+  </data>
+  <data name="DrawingNoteBorderCircle" xml:space="preserve">
+    <value>Circle</value>
+  </data>
+  <data name="DrawingNoteSymbols" xml:space="preserve">
+    <value>Symbols</value>
+  </data>
+  <data name="DrawingNoteLeaders" xml:space="preserve">
+    <value>Leaders</value>
+  </data>
+  <data name="DrawingLeaderArrowhead" xml:space="preserve">
+    <value>Arrowhead</value>
+  </data>
+  <data name="DrawingArrowheadFilledArrow" xml:space="preserve">
+    <value>Filled arrow</value>
+  </data>
+  <data name="DrawingArrowheadOpenArrow" xml:space="preserve">
+    <value>Open arrow</value>
+  </data>
+  <data name="DrawingArrowheadDot" xml:space="preserve">
+    <value>Dot</value>
+  </data>
+  <data name="DrawingArrowheadNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="DrawingLeaderItem" xml:space="preserve">
+    <value>Leader {0}: {1}</value>
+  </data>
+  <data name="DrawingLeaderOnFace" xml:space="preserve">
+    <value>on a face</value>
+  </data>
+  <data name="DrawingLeaderOnEdge" xml:space="preserve">
+    <value>on an edge</value>
+  </data>
+  <data name="DrawingLeaderOnVertex" xml:space="preserve">
+    <value>on a corner</value>
+  </data>
+  <data name="DrawingLeaderStale" xml:space="preserve">
+    <value>out of date</value>
+  </data>
+  <data name="DrawingAddLeader" xml:space="preserve">
+    <value>Add leader</value>
+  </data>
+  <data name="DrawingReselectLeader" xml:space="preserve">
+    <value>Pick end again</value>
+  </data>
+  <data name="DrawingStraightenLeader" xml:space="preserve">
+    <value>Straighten</value>
+  </data>
+  <data name="DrawingRemoveLeader" xml:space="preserve">
+    <value>Remove leader</value>
+  </data>
+  <data name="DrawingDeleteNote" xml:space="preserve">
+    <value>Delete note</value>
+  </data>
+  <data name="DrawingNoteSymbolTip" xml:space="preserve">
+    <value>Insert {0} into the note's text.</value>
+  </data>
   <data name="DrawingPlaceDimensionTextHint" xml:space="preserve">
     <value>Click where the size's text goes.</value>
   </data>

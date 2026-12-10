@@ -873,4 +873,19 @@
   <data name="Kernel.SectionPathSegmentMissesPart" xml:space="preserve">
     <value>剖切线的第 {0} 段没有切到零件。</value>
   </data>
+  <data name="Kernel.LeaderPickInvalid" xml:space="preserve">
+    <value>引线拾取无效。</value>
+  </data>
+  <data name="Kernel.LeaderPointOffFace" xml:space="preserve">
+    <value>引线终点不在其面上。</value>
+  </data>
+  <data name="Kernel.LeaderSourceChanged" xml:space="preserve">
+    <value>此视图中绘制的零件已改变；请先刷新工程图。</value>
+  </data>
+  <data name="Kernel.LeaderTargetChanged" xml:space="preserve">
+    <value>此引线所指的几何已改变。</value>
+  </data>
+  <data name="Kernel.LeaderTopologyUnreadable" xml:space="preserve">
+    <value>无法一致地读取实体的拓扑。</value>
+  </data>
 </root>

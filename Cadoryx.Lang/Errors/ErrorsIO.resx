@@ -2089,4 +2089,7 @@
   <data name="IO.MalformedSectionPath" xml:space="preserve">
     <value>Malformed stepped or aligned cutting line.</value>
   </data>
+  <data name="IO.MalformedSheetNotes" xml:space="preserve">
+    <value>Malformed sheet notes.</value>
+  </data>
 </root>

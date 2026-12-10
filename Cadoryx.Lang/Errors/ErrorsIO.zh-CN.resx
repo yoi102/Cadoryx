@@ -2089,4 +2089,7 @@
   <data name="IO.MalformedSectionPath" xml:space="preserve">
     <value>阶梯或旋转剖切线数据格式错误。</value>
   </data>
+  <data name="IO.MalformedSheetNotes" xml:space="preserve">
+    <value>图纸注释格式错误。</value>
+  </data>
 </root>

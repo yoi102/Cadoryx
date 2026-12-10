@@ -238,6 +238,7 @@ public static class ExtendedModelingCapability
         Check(FeaturePatterns,UsesFeaturePatterns(snapshot),true);
         Check(HoleStandards,UsesHoleStandards(snapshot),true);
         Check(PartBasicsCapability.Name,PartBasicsCapability.Uses(snapshot),true);
+        Check(DrawingLeaderNotesCapability.Name,DrawingLeaderNotesCapability.Uses(snapshot),true);
         Check(DrawingSectionPathCapability.Name,DrawingSectionPathCapability.Uses(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));

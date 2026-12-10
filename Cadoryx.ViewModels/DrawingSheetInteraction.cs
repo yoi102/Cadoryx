@@ -10,7 +10,7 @@ using Strings=Cadoryx.Lang.Strings.Strings;
 namespace Cadoryx.ViewModels;
 
 /// <summary>What a click on the sheet does in the drawing window.</summary>
-public enum DrawingSheetTool { None,Place,Projected,Line,Detail,Dimension,Continue }
+public enum DrawingSheetTool { None,Place,Projected,Line,Detail,Dimension,Continue,Note,Leader }
 
 /// <summary>
 /// 2026-12-09: working on the drawing sheet with the pointer, as other CAD drawings do (comparison D1, D2, D5), shared by the WPF
@@ -41,7 +41,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     /// <summary>The view the picked datums belong to.</summary>
     public Guid? DatumView {get;private set;}
     public bool IsDragging=>dragging;
-    public bool IsBusy=>Tool!=DrawingSheetTool.None||grabbedView is not null||grabbedDimension is not null;
+    public bool IsBusy=>Tool!=DrawingSheetTool.None||grabbedView is not null||grabbedDimension is not null||grabbedNote is not null;
 
     /// <summary>What the current step asks for, or null without a tool.</summary>
     public string? Hint=>Tool switch
@@ -53,6 +53,8 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         DrawingSheetTool.Dimension=>First is null?(chamfer?Strings.DrawingPickChamferNeighbourHint:Strings.DrawingPickFirstLineHint):
             NeedsSecond(measure)&&Second is null?(chamfer?Strings.DrawingPickChamferHint:Strings.DrawingPickSecondLineHint):Strings.DrawingPlaceDimensionTextHint,
         DrawingSheetTool.Continue=>Strings.DrawingContinueSetPickHint,
+        DrawingSheetTool.Note=>Strings.DrawingNotePlaceHint,
+        DrawingSheetTool.Leader=>LeaderHint,
         _=>null
     };
 
@@ -63,6 +65,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     {
         Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;
         grabbedView=null;grabbedDimension=null;dragging=false;ResetPath();
+        CancelNotes();
     }
 
     /// <summary>The next click places what <paramref name="make"/> makes there (a view, the parts list).</summary>
@@ -115,16 +118,18 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     public bool Press(TechnicalDrawingSheet sheet,DrawingPageLayout page,Point2d at)
     {
         if(Tool!=DrawingSheetTool.None)return false;
-        grabbedAt=at;dragging=false;grabbedDimension=DimensionAt(page,at);
-        grabbedView=grabbedDimension is null?DrawingSheetPicks.ViewAt(sheet,at)?.Id:null;
-        return grabbedView is not null||grabbedDimension is not null;
+        grabbedAt=at;dragging=false;
+        // 2026-12-10: a sheet note lies over the views and sizes, and is taken first.
+        grabbedNote=NoteUnder(sheet,at);grabbedDimension=grabbedNote is null?DimensionAt(page,at):null;
+        grabbedView=grabbedNote is null&&grabbedDimension is null?DrawingSheetPicks.ViewAt(sheet,at)?.Id:null;
+        return grabbedView is not null||grabbedDimension is not null||grabbedNote is not null;
     }
 
     /// <summary>The pointer moved (pressed or not).</summary>
     public void Move(Point2d at)
     {
         pointer=at;
-        if((grabbedView is not null||grabbedDimension is not null)&&!dragging&&double.Hypot(at.X-grabbedAt.X,at.Y-grabbedAt.Y)>=DragMm)dragging=true;
+        if((grabbedView is not null||grabbedDimension is not null||grabbedNote is not null)&&!dragging&&double.Hypot(at.X-grabbedAt.X,at.Y-grabbedAt.Y)>=DragMm)dragging=true;
     }
 
     /// <summary>
@@ -133,9 +138,13 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     public (Guid? View,Guid? Dimension,ICadDocumentCommand? Command) Release(TechnicalDrawingSheet sheet,Point2d at)
     {
         var (view,dimension,moved)=(grabbedView,grabbedDimension,dragging);
+        var note=grabbedNote;grabbedNote=null;
         grabbedView=null;grabbedDimension=null;dragging=false;pointer=at;
+        // 2026-12-10: a click chooses the note under it (or none); a drag moves the note.
+        if(note!=SelectedNote)SelectedLeader=null;SelectedNote=note;
         if(!moved)return(view,dimension,null);
         var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
+        if(note is {} n)return(null,null,MoveNote(sheet,n,delta));
         if(dimension is {} d&&sheet.Dimensions.FirstOrDefault(x=>x.Id==d) is {} size)
             return(null,d,TechnicalDrawingCommands.MoveDimension(sheet.Id,d,new(size.TextPositionMm.X+delta.X,size.TextPositionMm.Y+delta.Y)));
         if(view is {} v&&sheet.Views.FirstOrDefault(x=>x.Id==v) is {} drawn)
@@ -148,6 +157,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     {
         if(!dragging||pointer is not {} at)return sheet;
         var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
+        if(grabbedNote is not null)return ShownNote(sheet,delta);
         if(grabbedDimension is {} d)
             return sheet with{Dimensions=[..sheet.Dimensions.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)]};
         if(grabbedView is not {} v)return sheet;
@@ -214,6 +224,8 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
                 }
                 return null;
             }
+            case DrawingSheetTool.Leader:
+                return await LeaderClickAsync(sheet,at,token).ConfigureAwait(true);
             case DrawingSheetTool.Continue:
             {
                 var pick=await document.PickDrawingDatumOnSheetAsync(sheet.Id,at,measure,token).ConfigureAwait(true);
@@ -230,6 +242,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     public ImmutableArray<DrawingPageLine> Preview(TechnicalDrawingSheet sheet)
     {
         var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();lines.AddRange(picked);
+        NotePreview(sheet,lines);
         void Mark(Point2d p){lines.Add(new(new(p.X-1.2,p.Y),new(p.X+1.2,p.Y),false,.25));lines.Add(new(new(p.X,p.Y-1.2),new(p.X,p.Y+1.2),false,.25));}
         if(pointer is not {} at||sheet.Views.FirstOrDefault(v=>v.Id==parent) is not {} from)return lines.ToImmutable();
         if(Tool==DrawingSheetTool.Line&&pathKind is not null)PathPreview(sheet,from,at,lines,Mark);
