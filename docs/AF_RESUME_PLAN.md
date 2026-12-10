@@ -2432,6 +2432,7 @@ ce65409a 的结果（证据在 `fix` 和 `final2`，重放脚本 `rerun.sh`）�
 
 - 5 次草图批次的崩溃都停在 `CSharp_OCCT_delete_* → OwnerCallScope::Complete → 刷新` 里：3 次在 `GetValidationReport` 释放 `NCollection_List_BRepCheck_Status`；1 次在 `XdeDocument.SetColor` 释放 `TDF_Label`；1 次在 `ExactVolumeIntegrator` 释放 `Handle_NCollection_HArray1_double`。后两处就是 12-03 那次崩溃和那次挂起的位置。落点每次不同，原因是同一个。
 - 普通堆的那次崩溃，托管栈顶的三帧和 12-10 第一次中断的日志相同（`delete_NCollection_List_BOPAlgo_CheckResult` → `Dispose(Boolean)` → `Dispose()`）；它的转储里故障指令是 `OCCT.Wrapper.Modeling.Native+0x13a68` 的 `mov rax,[rcx]`，和草图批次在调试堆下的故障指令是同一条。
+- `delete_NCollection_List_TopoDS_Shape` 也复现了：探针 `topology` 在调试堆下的并行第 2 轮，崩在 `NativeAdjacency.GetTopologyAdjacency` 释放这个列表时。
 - 12-10 那两次中断本身没有转储（当时没带 `--blame-crash`），系统事件日志里也没有记录，所以对那两次只能说：托管栈、函数和机制都对得上。
 
 同样的条件换成 preview.18（包装的 p97 包；在会话暂存目录的源码副本里只改了 `OcctWrapperVersion` 和 `NuGet.Config` 的源，包缓存隔离在本 run 的 build 里）：
@@ -2445,7 +2446,7 @@ ce65409a 的结果（证据在 `fix` 和 `final2`，重放脚本 `rerun.sh`）�
 
 怎么修：把 Cadoryx 升到 `8.0.1-preview.18`（也含 D181）。需要改的是 `OcctWrapperVersion`、`NuGet.Config`（先把 p97 的包复制到 `G:\proCache\Cadoryx\persistent`）、全部锁文件、`runtime-baseline.json` 和文档里的版本号，再跑五个测试项目全量、上面的探针、安装包和 NativeAOT 发布。这是换依赖，跨 13 个预览版，等用户决定。在这之前，批次中途因 `delete_*` 里的 0xC0000005 中断时重跑即可，不是新问题。
 
-证据在主检出的 `.local/evidence/native-list-race-20261210`（不入库；`run-probes.sh`、`run-under-cdb.sh`、`run-sketches.sh` 是重放脚本，`early-trials` 是探针定稿前的试跑，`failed-setup` 是脚本写错没跑成的几次）。产物登记为 run `native-list-race-20261210`。
+证据在主检出的 `.local/evidence/native-list-race-20261210`（不入库；`run-probes.sh`、`run-under-cdb.sh`、`run-sketches.sh` 是重放脚本，`early-trials` 是探针定稿前的试跑，`failed-setup` 是脚本写错没跑成的几次）。产物登记为 run `native-list-race-20261210`，已登记完成（Passed 只表示查完，不表示现在的代码不会崩）；清理计划是零目标，校验通过，没有删除任何东西。
 
 没做的：
 - 没有升级包，上面 preview.18 的结果只来自临时副本；
