@@ -129,6 +129,10 @@ public sealed class DrawingSheetNoteTests
             static object Plain(DrawingNoteLeader l)=>(l with{Target=l.Target with{Path=null!}},l.Target.Path.ToString());
             Assert.Equal(f.Drawing.SheetNotes[0].Leaders.Select(Plain),back[0].Leaders.Select(Plain));Assert.Equal(f.Drawing.SheetNotes[1] with{Leaders=[]},back[1] with{Leaders=[]});
         }
+        // Without the declaration the notes are refused, not dropped.
+        var undeclared=files.PathFor("undeclared.cadoryx");File.Copy(path,undeclared);
+        CadoryxArchive.RewriteManifest(undeclared,m=>m with{RequiredCapabilities=m.RequiredCapabilities.Remove(DrawingLeaderNotesCapability.Name)});
+        await Assert.ThrowsAsync<InvalidDataException>(()=>new CadDocumentStorage().LoadAsync(undeclared,f.Assets));
 
         // Every output carries the note: the PDF with its symbol as a glyph, the DXF and DWG as plain entities.
         var pdf=files.PathFor("notes.pdf");TechnicalDrawingPdf.Write(f.Session.Snapshot,pdf);
