@@ -220,5 +220,14 @@ public sealed partial class EditorWindowTests
         grid.SelectedIndex=0;await HiddenDesktop.Settle(50);
         Assert.Equal(3,document.Selection.Items.Length);
         Assert.Equal(3,document.Selection.Items.Select(i=>i.Path).Distinct().Count());
+        // 2026-12-10: a column for each custom property of the listed parts, after the three; a value changed is shown at once.
+        string[] Headers()=>grid.Columns.Select(c=>c.Header as string??"").ToArray();
+        string Cell(string header)=>(grid.Columns.Single(c=>(string)c.Header==header).GetCellContent(grid.Items[0]) as TextBlock)?.Text??"";
+        await Until(()=>Headers().Contains("Part number")&&Headers().Contains("Description"));
+        Assert.Equal(3+main.Bom.PropertyColumns.Length,grid.Columns.Count);
+        await Until(()=>Cell("Part number")==bolt.DisplayName);
+        var part=Row().DefinitionId;var list=document.Session.Snapshot.CustomProperties.Of(part);
+        await document.Session.ExecuteAsync(CustomPropertyCommands.Replace(part,list.IndexOf(list.Single(p=>p.Name=="Part number")),new("Part number",CustomPropertyType.Text,"B-8-30")));
+        await Until(()=>Cell("Part number")=="B-8-30");
     });
 }

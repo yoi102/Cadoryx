@@ -23,7 +23,7 @@
    <TextBlock Text="{Binding Summary}" Margin="0,0,0,8" AutomationProperties.AutomationId="BomSummary"
               Visibility="{Binding HasParts,Converter={StaticResource BoolVisibility}}"/>
   </StackPanel>
-  <DataGrid Grid.Row="1" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True"
+  <DataGrid x:Name="BomGrid" Grid.Row="1" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True"
             SelectionMode="Single" CanUserAddRows="False" HeadersVisibility="Column" AutomationProperties.AutomationId="BomGrid"
             Visibility="{Binding HasParts,Converter={StaticResource BoolVisibility}}">
    <DataGrid.Columns>

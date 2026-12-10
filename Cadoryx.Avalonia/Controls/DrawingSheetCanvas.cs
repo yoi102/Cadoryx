@@ -86,7 +86,9 @@ public sealed class DrawingSheetCanvas : Control
             // A label with a width of its own (a title block field) is made smaller until it fits.
             if(label.MaxWidthMm is {} maxWidth&&text.WidthIncludingTrailingWhitespace>maxWidth*PixelsPerMm)
                 text.SetFontSize(label.SizeMm*PixelsPerMm*maxWidth*PixelsPerMm/text.WidthIncludingTrailingWhitespace);
-            context.DrawText(text,new(label.Position.X*PixelsPerMm,label.Position.Y*PixelsPerMm-text.Baseline));
+            // 2026-12-10: a centred or right-aligned text (parts list columns) starts half or all of its width before its point.
+            double before=label.Alignment switch{DrawingTextAlignment.Center=>text.WidthIncludingTrailingWhitespace/2,DrawingTextAlignment.Right=>text.WidthIncludingTrailingWhitespace,_=>0};
+            context.DrawText(text,new(label.Position.X*PixelsPerMm-before,label.Position.Y*PixelsPerMm-text.Baseline));
         }
         foreach(var line in Overlay)Draw(line,OverlayBrush);
         void Draw(DrawingPageLine line,IBrush brush)

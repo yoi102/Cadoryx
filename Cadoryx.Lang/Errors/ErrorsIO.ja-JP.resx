@@ -2092,4 +2092,22 @@
   <data name="IO.MalformedSheetNotes" xml:space="preserve">
     <value>シート注記の形式が不正です。</value>
   </data>
+  <data name="IO.PartPropertyPartitionRequiresContent" xml:space="preserve">
+    <value>部品プロパティのパーティションには内容が必要です。</value>
+  </data>
+  <data name="IO.UnsupportedPartPropertyPartition" xml:space="preserve">
+    <value>サポートされていない部品プロパティのパーティションです。</value>
+  </data>
+  <data name="IO.MalformedPartPropertyPartition" xml:space="preserve">
+    <value>部品プロパティのパーティションの形式が正しくありません。</value>
+  </data>
+  <data name="IO.PartPropertiesReferMissing" xml:space="preserve">
+    <value>部品プロパティが存在しない部品、アセンブリ、またはシートを参照しています。</value>
+  </data>
+  <data name="IO.PartPropertiesRequireDeclared" xml:space="preserve">
+    <value>部品プロパティには宣言された機能と必須セクションが必要です。</value>
+  </data>
+  <data name="IO.PartPropertiesNotMatch" xml:space="preserve">
+    <value>部品プロパティが宣言と一致しません。</value>
+  </data>
 </root>

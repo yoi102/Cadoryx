@@ -1,0 +1,75 @@
+<!-- The custom properties of the document or of a part or assembly (Cadoryx.wpf/Views/CustomPropertiesWindow.xaml, 2026-12-10): the
+     grid of name, type, value or link and evaluated value, and the chosen row's fields beside it. The columns are templates, so the rows
+     need no reflection metadata (TrimmerRoots.xml). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.CustomPropertiesWindow"
+        x:DataType="vm:CustomPropertiesViewModel"
+        Title="{Binding Title}"
+        Width="980" Height="580" MinWidth="760" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AutomationProperties.AutomationId="CustomPropertiesWindow">
+    <Grid Margin="16" RowDefinitions="Auto,*,Auto">
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CustomPropertiesHint}}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,12" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,16,300">
+            <Panel>
+                <DataGrid Name="PropertyGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutoGenerateColumns="False"
+                          IsReadOnly="True" SelectionMode="Single" CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
+                          AutomationProperties.AutomationId="CustomPropertyGrid">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:CustomPropertyRow"><TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="100" Header="{l:Tr {x:Static r:LangKeys.CustomPropertyType}}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:CustomPropertyRow"><TextBlock Text="{Binding TypeName}" VerticalAlignment="Center" Margin="4,0" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.CustomPropertyValueOrLink}}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:CustomPropertyRow"><TextBlock Text="{Binding ValueOrLink}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.CustomPropertyEvaluated}}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="vm:CustomPropertyRow"><TextBlock Text="{Binding Evaluated}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.CustomPropertiesEmpty}}" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Opacity="0.7"
+                           Margin="12,40,12,0" HorizontalAlignment="Center" IsHitTestVisible="False" />
+            </Panel>
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <WrapPanel>
+                        <Button Classes="Filled" Name="AddPropertyButton" Content="{l:Tr {x:Static r:LangKeys.CustomPropertyAdd}}" Command="{Binding AddCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="CustomPropertyAdd" />
+                        <Button Name="DeletePropertyButton" Classes="Flat" Content="{l:Tr {x:Static r:LangKeys.CustomPropertyDelete}}" Command="{Binding DeleteCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="CustomPropertyDelete" />
+                        <Button Name="MoveUpPropertyButton" Classes="Flat" Content="{l:Tr {x:Static r:LangKeys.CustomPropertyMoveUp}}" Command="{Binding MoveUpCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="CustomPropertyMoveUp" />
+                        <Button Name="MoveDownPropertyButton" Classes="Flat" Content="{l:Tr {x:Static r:LangKeys.CustomPropertyMoveDown}}" Command="{Binding MoveDownCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="CustomPropertyMoveDown" />
+                    </WrapPanel>
+                    <StackPanel IsEnabled="{Binding HasSelection}">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,10,0,4" Opacity="0.78" />
+                        <ComboBox Name="PropertyName" IsEditable="True" ItemsSource="{Binding SuggestedNames}" Text="{Binding Name}" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Name}}" AutomationProperties.AutomationId="CustomPropertyName" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CustomPropertyLink}}" Margin="0,10,0,4" Opacity="0.78" />
+                        <ComboBox Name="PropertyLink" ItemsSource="{Binding Links}" DisplayMemberBinding="{Binding Name}" SelectedItem="{Binding SelectedLink}"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CustomPropertyLink}}" AutomationProperties.AutomationId="CustomPropertyLink" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CustomPropertyType}}" Margin="0,10,0,4" Opacity="0.78" />
+                        <ComboBox Name="PropertyType" ItemsSource="{Binding Types}" DisplayMemberBinding="{Binding Name}" SelectedItem="{Binding SelectedType}"
+                                  IsEnabled="{Binding IsTyped}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CustomPropertyType}}" AutomationProperties.AutomationId="CustomPropertyType" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CustomPropertyValue}}" Margin="0,10,0,4" Opacity="0.78" />
+                        <TextBox Name="PropertyValue" Text="{Binding Value}" IsEnabled="{Binding IsTyped}" MaxLength="256"
+                                 AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CustomPropertyValue}}" AutomationProperties.AutomationId="CustomPropertyValue" />
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.CustomPropertyValueHint}}" TextWrapping="Wrap" Opacity="0.72" Margin="0,8,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <TextBlock Name="Status" Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12,0,0" />
+    </Grid>
+</Window>

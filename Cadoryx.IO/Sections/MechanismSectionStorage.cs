@@ -162,7 +162,7 @@ public static class ExtendedModelingCapability
     public const string DrawingModelItemsVersion="0.7.25";
     /// <summary>2026-12-09: written when a document carries data of step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (part basics).</summary>
     public const string PartBasicsVersion="0.7.26";
-    /// <summary>2026-12-10: written when a document carries data of step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (drawings and data).
+    /// <summary>2026-12-10: written when a document carries data of step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (drawings and data).</summary>
     public const string DrawingDataVersion="0.7.27";
     /// <summary>
     /// 2026-12-09: capability declared when a sketch carries a reference (driven) dimension. An older reader would take it for a

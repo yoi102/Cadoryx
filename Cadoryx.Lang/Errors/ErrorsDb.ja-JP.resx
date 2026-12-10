@@ -3495,4 +3495,28 @@
   <data name="Db.SheetNoteTextTooLong" xml:space="preserve">
     <value>注記は最大 {0} 行、印字可能な {1} 文字までです。</value>
   </data>
+  <data name="Db.CustomPropertyNameInvalid" xml:space="preserve">
+    <value>プロパティ名は 1～64 文字で、引用符や改行を含めることはできません。</value>
+  </data>
+  <data name="Db.CustomPropertyValueInvalid" xml:space="preserve">
+    <value>プロパティ {0} の値が型に合っていません。</value>
+  </data>
+  <data name="Db.CustomPropertyLinkInvalid" xml:space="preserve">
+    <value>プロパティ {0} はモデルにリンクされているため、入力した値を保持しません。</value>
+  </data>
+  <data name="Db.CustomPropertiesMissing" xml:space="preserve">
+    <value>カスタムプロパティがありません。</value>
+  </data>
+  <data name="Db.CustomPropertiesTooMany" xml:space="preserve">
+    <value>カスタムプロパティが多すぎます。</value>
+  </data>
+  <data name="Db.CustomPropertyNameDuplicate" xml:space="preserve">
+    <value>同じ部品またはドキュメントに同じ名前のプロパティが 2 つあります。</value>
+  </data>
+  <data name="Db.PartsListColumnInvalid" xml:space="preserve">
+    <value>部品欄の列には 48 文字以内の見出し、5～200 mm の幅、プロパティ列ではプロパティ名が必要です。</value>
+  </data>
+  <data name="Db.PartsListColumnsTooMany" xml:space="preserve">
+    <value>部品欄の列は最大 16 です。</value>
+  </data>
 </root>

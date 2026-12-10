@@ -6415,4 +6415,130 @@
   <data name="DrawingRedrawSideHint" xml:space="preserve">
     <value>Click on the side the section is seen from.</value>
   </data>
+  <data name="CustomPropertiesMenu" xml:space="preserve">
+    <value>Properties…</value>
+  </data>
+  <data name="CustomPropertiesTitleFormat" xml:space="preserve">
+    <value>Properties · {0}</value>
+  </data>
+  <data name="CustomPropertiesHint" xml:space="preserve">
+    <value>Each change is kept at once and can be undone (Enter or leaving a box keeps typed text, Esc puts it back). In a drawing, $PRP:"Name" in a title block line, a template field or a note shows a property.</value>
+  </data>
+  <data name="CustomPropertyType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="CustomPropertyValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="CustomPropertyValueOrLink" xml:space="preserve">
+    <value>Value or link</value>
+  </data>
+  <data name="CustomPropertyEvaluated" xml:space="preserve">
+    <value>Evaluated value</value>
+  </data>
+  <data name="CustomPropertyLink" xml:space="preserve">
+    <value>Linked to</value>
+  </data>
+  <data name="CustomPropertyAdd" xml:space="preserve">
+    <value>Add property</value>
+  </data>
+  <data name="CustomPropertyDelete" xml:space="preserve">
+    <value>Delete property</value>
+  </data>
+  <data name="CustomPropertyMoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="CustomPropertyMoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="CustomPropertyTypeText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="CustomPropertyTypeNumber" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="CustomPropertyTypeDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="CustomPropertyTypeYesNo" xml:space="preserve">
+    <value>Yes/No</value>
+  </data>
+  <data name="CustomPropertyLinkNone" xml:space="preserve">
+    <value>Typed value</value>
+  </data>
+  <data name="CustomPropertyLinkMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="CustomPropertyLinkMass" xml:space="preserve">
+    <value>Mass (kg)</value>
+  </data>
+  <data name="CustomPropertyLinkVolume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="CustomPropertyLinkSurfaceArea" xml:space="preserve">
+    <value>Surface area</value>
+  </data>
+  <data name="CustomPropertyLinkPartName" xml:space="preserve">
+    <value>Part name</value>
+  </data>
+  <data name="CustomPropertyLinkFileName" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="CustomPropertyValueHint" xml:space="preserve">
+    <value>Numbers with a point (12.5), dates as 2026-12-10, yes/no as Yes or No.</value>
+  </data>
+  <data name="CustomPropertiesEmpty" xml:space="preserve">
+    <value>No properties yet. Add one, then name it and give its value.</value>
+  </data>
+  <data name="CustomPropertiesEditCommand" xml:space="preserve">
+    <value>Edit custom properties</value>
+  </data>
+  <data name="PartsListColumnsCommand" xml:space="preserve">
+    <value>Set parts list columns</value>
+  </data>
+  <data name="DrawingPartsListColumns" xml:space="preserve">
+    <value>Parts list columns</value>
+  </data>
+  <data name="DrawingPartsListColumnShows" xml:space="preserve">
+    <value>Shows</value>
+  </data>
+  <data name="DrawingPartsListColumnItem" xml:space="preserve">
+    <value>Item number</value>
+  </data>
+  <data name="DrawingPartsListColumnQuantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="DrawingPartsListColumnProperty" xml:space="preserve">
+    <value>Property</value>
+  </data>
+  <data name="DrawingPartsListHeader" xml:space="preserve">
+    <value>Header</value>
+  </data>
+  <data name="DrawingPartsListWidth" xml:space="preserve">
+    <value>Width (mm)</value>
+  </data>
+  <data name="DrawingPartsListAlignment" xml:space="preserve">
+    <value>Alignment</value>
+  </data>
+  <data name="DrawingAlignLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="DrawingAlignCenter" xml:space="preserve">
+    <value>Centre</value>
+  </data>
+  <data name="DrawingAlignRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="DrawingPartsListAddColumn" xml:space="preserve">
+    <value>Add column</value>
+  </data>
+  <data name="DrawingPartsListRemoveColumn" xml:space="preserve">
+    <value>Remove column</value>
+  </data>
+  <data name="DrawingPartsListDefaultColumns" xml:space="preserve">
+    <value>Default columns</value>
+  </data>
+  <data name="DrawingPartsListColumnsHint" xml:space="preserve">
+    <value>Columns take effect as they are changed, one undo step each. A part without the property shows an empty cell.</value>
+  </data>
 </root>

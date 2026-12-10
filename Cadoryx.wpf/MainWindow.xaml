@@ -130,6 +130,10 @@
                               InputGestureText="Ctrl+P"
                               AutomationProperties.AutomationId="FilePrintView"
                               Icon="{md:PackIcon Kind=PrinterOutline}" />
+                    <MenuItem Header="{I18N {x:Static r:LangKeys.CustomPropertiesMenu}}"
+                              Command="{Binding OpenDocumentPropertiesCommand}"
+                              AutomationProperties.AutomationId="FileProperties"
+                              Icon="{md:PackIcon Kind=InformationOutline}" />
                     <MenuItem Header="{I18N {x:Static r:LangKeys.Vault}}"
                               Command="{Binding OpenVaultCommand}"
                               AutomationProperties.AutomationId="OpenVault"

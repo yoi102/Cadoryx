@@ -624,4 +624,67 @@ public sealed partial class DrawingWindowTests
         }
         finally{await CloseAsync(services,window,drawing);}
     }
+
+    /// <summary>
+    /// 2026-12-10 (step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5; WPF: EditorWindowTests.ThePartsListSettingsOfTheDrawingWindowSetTheSheetsColumns):
+    /// the parts list settings. The sheet draws the older three columns until a column is added; a header is kept with Enter, a width
+    /// that is not a number is refused and says why, a kind or alignment takes effect when chosen, a column moves and is removed with
+    /// its buttons, and Default columns gives the sheet's own columns up again. Every change is one undo step and the sheet shows it.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ThePartsListSettingsSetTheSheetsColumns()
+    {
+        using var data=new TestUserData();
+        var (services,window,_,document,drawing)=await OpenAsync();
+        try
+        {
+            Press(drawing.AddSheetButton);
+            await Until(()=>document.Session.Snapshot.DrawingSheets.Count==1,drawing);
+            var sheetId=OnlySheet(document).Id;var part=document.Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Single().Id;
+            await document.Session.ExecuteAsync(CustomPropertyCommands.Add(part,new("Part number",CustomPropertyType.Text,"BR-100")));
+            await document.Session.ExecuteAsync(TechnicalDrawingCommands.AddView(sheetId,Guid.NewGuid(),"Front",DrawingViewKind.Front,new(170,110),1));
+            await document.Session.ExecuteAsync(DrawingAnnotationCommands.InsertPartsList(sheetId,new(30,30)));
+            drawing.InspectorTabs.SelectedIndex=3;drawing.PartsListColumnsOptions.IsExpanded=true;Render();
+            var list=drawing.PartsListColumnList;
+            await Until(()=>OnlySheet(document).PartsList.Length==1&&list.ItemCount==3,drawing);
+            Assert.Empty(OnlySheet(document).PartsListColumns);
+            Assert.Contains("Part number",(IEnumerable<string>)drawing.PartsListColumnProperty.ItemsSource!);
+            DrawingSheetCanvas Canvas()=>Assert.IsType<DrawingSheetCanvas>(drawing.PaperHost.Child);
+
+            // Added: a column for the part number, chosen; the sheet shows it.
+            Press(drawing.AddPartsListColumnButton);
+            await Until(()=>OnlySheet(document).PartsListColumns.Length==4&&list.SelectedIndex==3,drawing);
+            Assert.Equal(DrawingPartsListColumnKind.Property,((DrawingPartsListColumnKindChoice)drawing.PartsListColumnKind.SelectedItem!).Kind);
+            Assert.True(drawing.PartsListColumnPropertyPanel.IsVisible);Assert.Equal("Part number",drawing.PartsListColumnProperty.Text);
+            await Until(()=>Canvas().Page!.Labels.Any(l=>l.Text=="BR-100"),drawing);
+            // The header with Enter; a width that is no number is refused.
+            drawing.PartsListColumnHeader.Focus();Dispatcher.UIThread.RunJobs();
+            drawing.PartsListColumnHeader.Text="Number";Ui.Key(drawing.PartsListColumnHeader,Key.Enter);
+            await Until(()=>OnlySheet(document).PartsListColumns[3].Header=="Number",drawing);
+            drawing.PartsListColumnWidth.Focus();Dispatcher.UIThread.RunJobs();
+            drawing.PartsListColumnWidth.Text="wide";Ui.Key(drawing.PartsListColumnWidth,Key.Enter);
+            Assert.Contains(Strings.DrawingPartsListWidth,drawing.Status.Text);Assert.Equal(30,OnlySheet(document).PartsListColumns[3].WidthMm);
+            drawing.PartsListColumnWidth.Text="24";Ui.Key(drawing.PartsListColumnWidth,Key.Enter);
+            await Until(()=>OnlySheet(document).PartsListColumns[3].WidthMm==24,drawing);
+            drawing.PartsListColumnAlignment.SelectedIndex=2;
+            await Until(()=>OnlySheet(document).PartsListColumns[3].Alignment==DrawingTextAlignment.Right,drawing);
+            Assert.Equal(3,list.SelectedIndex);
+            // Moved up: the column stays chosen; the first column shows the quantity instead and its header follows.
+            Press(drawing.MoveUpPartsListColumnButton);
+            await Until(()=>OnlySheet(document).PartsListColumns[2].Header=="Number"&&list.SelectedIndex==2,drawing);
+            list.SelectedIndex=0;Dispatcher.UIThread.RunJobs();Assert.False(drawing.MoveUpPartsListColumnButton.IsEnabled);
+            drawing.PartsListColumnKind.SelectedItem=drawing.PartsListColumnKind.Items.OfType<DrawingPartsListColumnKindChoice>().Single(k=>k.Kind==DrawingPartsListColumnKind.Quantity);
+            await Until(()=>OnlySheet(document).PartsListColumns[0].Kind==DrawingPartsListColumnKind.Quantity,drawing);
+            Assert.Equal(DrawingPartsListColumns.Caption(DrawingPartsListColumnKind.Quantity,OnlySheet(document).Template?.Language),OnlySheet(document).PartsListColumns[0].Header);
+            Assert.False(drawing.PartsListColumnPropertyPanel.IsVisible);
+            // Removed; undo brings it back; the default columns again.
+            Press(drawing.RemovePartsListColumnButton);
+            await Until(()=>OnlySheet(document).PartsListColumns.Length==3,drawing);
+            await document.Session.UndoAsync();await Until(()=>list.ItemCount==4,drawing);
+            Press(drawing.DefaultPartsListColumnsButton);
+            await Until(()=>OnlySheet(document).PartsListColumns.IsEmpty&&list.ItemCount==3,drawing);
+            await Until(()=>!Canvas().Page!.Labels.Any(l=>l.Text=="BR-100"),drawing);
+        }
+        finally{await CloseAsync(services,window,drawing);}
+    }
 }

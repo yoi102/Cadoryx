@@ -117,7 +117,7 @@ public partial class TechnicalDrawingWindow
     private void OnPaperDoubleClicked(object? sender,Point2d at)
     {
         if(calculation is not null||noteEditorOpen||sheetTool.Tool!=DrawingSheetTool.None||shownPage is not {} page)return;
-        if(DrawingSheetNotes.NoteAt(page.Sheet,at) is not {} note)return;
+        if(DrawingSheetNotes.NoteAt(sheetTool.NotesShown(page.Sheet),at) is not {Id:var hit}||page.Sheet.SheetNotes.FirstOrDefault(n=>n.Id==hit) is not {} note)return;
         sheetTool.Cancel();sheetTool.SelectedNote=note.Id;noteReleaseTaken=true;
         OpenNoteEditor(note,at);
     }

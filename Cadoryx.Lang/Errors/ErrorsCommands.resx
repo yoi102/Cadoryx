@@ -1965,4 +1965,10 @@
   <data name="Commands.SheetNoteMissing" xml:space="preserve">
     <value>The note is no longer on the sheet.</value>
   </data>
+  <data name="Commands.CustomPropertyOwnerMissing" xml:space="preserve">
+    <value>The part or assembly whose properties were edited is gone.</value>
+  </data>
+  <data name="Commands.CustomPropertyMissing" xml:space="preserve">
+    <value>The property is gone; it may have been removed meanwhile.</value>
+  </data>
 </root>

@@ -410,6 +410,39 @@
                             <Button Name="AutoBalloonButton" Content="{l:Tr {x:Static r:LangKeys.DrawingAutoBalloon}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingAutoBalloonHint}}" Click="AutoBalloon" Classes="SecondaryAction"
                                     AutomationProperties.AutomationId="DrawingAutoBalloon" />
                             <Button Name="RemovePartsTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingRemovePartsTable}}" Click="RemovePartsTable" Classes="SecondaryAction" />
+                            <Expander Name="PartsListColumnsOptions" Header="{l:Tr {x:Static r:LangKeys.DrawingPartsListColumns}}" Margin="0,12,0,0" AutomationProperties.AutomationId="DrawingPartsListColumns">
+                                <StackPanel Margin="8,8,8,10">
+                                    <ListBox Name="PartsListColumnList" Height="110" SelectionChanged="PartsListColumnChanged" AutomationProperties.AutomationId="DrawingPartsListColumnList" />
+                                    <UniformGrid Columns="2" Margin="0,6,0,0">
+                                        <Button Name="AddPartsListColumnButton" Content="{l:Tr {x:Static r:LangKeys.DrawingPartsListAddColumn}}" Click="AddPartsListColumn" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingPartsListAddColumn" />
+                                        <Button Name="RemovePartsListColumnButton" Content="{l:Tr {x:Static r:LangKeys.DrawingPartsListRemoveColumn}}" Click="RemovePartsListColumn" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingPartsListRemoveColumn" />
+                                        <Button Name="MoveUpPartsListColumnButton" Content="{l:Tr {x:Static r:LangKeys.CustomPropertyMoveUp}}" Click="MoveUpPartsListColumn" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingPartsListMoveUp" />
+                                        <Button Name="MoveDownPartsListColumnButton" Content="{l:Tr {x:Static r:LangKeys.CustomPropertyMoveDown}}" Click="MoveDownPartsListColumn" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingPartsListMoveDown" />
+                                    </UniformGrid>
+                                    <StackPanel Name="PartsListColumnFields">
+                                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsListColumnShows}}" Classes="FieldLabel" />
+                                        <ComboBox Name="PartsListColumnKind" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingPartsListColumnShows}}" AutomationProperties.AutomationId="DrawingPartsListColumnKind" />
+                                        <StackPanel Name="PartsListColumnPropertyPanel">
+                                            <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsListColumnProperty}}" Classes="FieldLabel" />
+                                            <ComboBox Name="PartsListColumnProperty" IsEditable="True" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingPartsListColumnProperty}}" AutomationProperties.AutomationId="DrawingPartsListColumnProperty" />
+                                        </StackPanel>
+                                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsListHeader}}" Classes="FieldLabel" />
+                                        <TextBox Name="PartsListColumnHeader" MaxLength="48" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingPartsListHeader}}" AutomationProperties.AutomationId="DrawingPartsListColumnHeader" />
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="0,0,4,0">
+                                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsListWidth}}" Classes="FieldLabel" />
+                                                <TextBox Name="PartsListColumnWidth" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingPartsListWidth}}" AutomationProperties.AutomationId="DrawingPartsListColumnWidth" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsListAlignment}}" Classes="FieldLabel" />
+                                                <ComboBox Name="PartsListColumnAlignment" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingPartsListAlignment}}" AutomationProperties.AutomationId="DrawingPartsListColumnAlignment" />
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                    <Button Name="DefaultPartsListColumnsButton" Content="{l:Tr {x:Static r:LangKeys.DrawingPartsListDefaultColumns}}" Click="DefaultPartsListColumns" Classes="SecondaryAction" Margin="0,8,0,0" AutomationProperties.AutomationId="DrawingPartsListDefaultColumns" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingPartsListColumnsHint}}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.72" />
+                                </StackPanel>
+                            </Expander>
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingAnnotationRequirements}}" TextWrapping="Wrap" Margin="0,12,0,12" Opacity="0.72" />
                         </StackPanel>
                     </ScrollViewer>

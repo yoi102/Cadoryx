@@ -78,7 +78,9 @@ public sealed class DrawingSheetCanvas : FrameworkElement
                     (byte)(label.Argb>>8),(byte)label.Argb)),1);
             if(label.MaxWidthMm is {} maxWidth&&text.WidthIncludingTrailingWhitespace>maxWidth*PixelsPerMm)
                 text.SetFontSize(label.SizeMm*PixelsPerMm*maxWidth*PixelsPerMm/text.WidthIncludingTrailingWhitespace);
-            dc.DrawText(text,new(label.Position.X*PixelsPerMm,label.Position.Y*PixelsPerMm-text.Baseline));
+            // 2026-12-10: a centred or right-aligned text (parts list columns) starts half or all of its width before its point.
+            double before=label.Alignment switch{DrawingTextAlignment.Center=>text.WidthIncludingTrailingWhitespace/2,DrawingTextAlignment.Right=>text.WidthIncludingTrailingWhitespace,_=>0};
+            dc.DrawText(text,new(label.Position.X*PixelsPerMm-before,label.Position.Y*PixelsPerMm-text.Baseline));
         }
         foreach(var line in Overlay)Draw(line,OverlayBrush);
         dc.Pop();

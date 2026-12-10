@@ -73,12 +73,14 @@ public sealed partial class DrawingSheetInteraction
             var again=MakeLeader(sheet,null);Cancel();return again;
         }
         // The second click bends the leader there; on its own note the leader runs straight.
-        var command=MakeLeader(sheet,DrawingSheetNotes.NoteAt(sheet,at)?.Id==leaderNote?null:at);
+        var command=MakeLeader(sheet,DrawingSheetNotes.NoteAt(NotesShown(sheet),at)?.Id==leaderNote?null:at);
         Cancel();return command;
     }
 
     /// <summary>The note under <paramref name="at"/> on the sheet shown, for a press.</summary>
-    private static Guid? NoteUnder(TechnicalDrawingSheet sheet,Point2d at)=>DrawingSheetNotes.NoteAt(sheet,at)?.Id;
+    private Guid? NoteUnder(TechnicalDrawingSheet sheet,Point2d at)=>DrawingSheetNotes.NoteAt(NotesShown(sheet),at)?.Id;
+    /// <summary>2026-12-10: the sheet with its notes' property links resolved, as they are drawn, for hitting and framing a note by the text it shows.</summary>
+    public TechnicalDrawingSheet NotesShown(TechnicalDrawingSheet sheet)=>DrawingPropertyText.WithResolvedNotes(document.Session.Snapshot,sheet,document.FileStem);
 
     private TechnicalDrawingSheet ShownNote(TechnicalDrawingSheet sheet,Point2d delta)=>grabbedNote is not {} id?sheet:
         sheet with{SheetNotes=[..sheet.SheetNotes.Select(n=>n.Id==id?n with{PositionMm=new(n.PositionMm.X+delta.X,n.PositionMm.Y+delta.Y)}:n)]};
@@ -89,9 +91,9 @@ public sealed partial class DrawingSheetInteraction
     /// <summary>The chosen note framed, and while a leader is being made, the line from where it ends to the pointer.</summary>
     private void NotePreview(TechnicalDrawingSheet sheet,ImmutableArray<DrawingPageLine>.Builder lines)
     {
-        if(SelectedNote is {} id&&sheet.SheetNotes.FirstOrDefault(n=>n.Id==id) is {} note)
+        if(SelectedNote is {} id&&NotesShown(sheet) is var shown&&shown.SheetNotes.FirstOrDefault(n=>n.Id==id) is {} note)
         {
-            var outline=DrawingSheetNotes.Box(sheet,note);double left=outline.Left-1.5,top=outline.Top-1.5,right=outline.Right+1.5,bottom=outline.Bottom+1.5;
+            var outline=DrawingSheetNotes.Box(shown,note);double left=outline.Left-1.5,top=outline.Top-1.5,right=outline.Right+1.5,bottom=outline.Bottom+1.5;
             lines.Add(new(new(left,top),new(right,top),true,.18));lines.Add(new(new(right,top),new(right,bottom),true,.18));
             lines.Add(new(new(right,bottom),new(left,bottom),true,.18));lines.Add(new(new(left,bottom),new(left,top),true,.18));
         }

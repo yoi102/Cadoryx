@@ -10,7 +10,8 @@ namespace Cadoryx.IO.Drawings;
 /// <summary>Vector PDF export; each persisted drawing sheet becomes one physical page.</summary>
 public static class TechnicalDrawingPdf
 {
-    public static void Write(DocumentSnapshot snapshot,string path)
+    /// <param name="fileName">2026-12-10: the document's file name without extension, for a property linked to it.</param>
+    public static void Write(DocumentSnapshot snapshot,string path,string? fileName=null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
@@ -28,7 +29,7 @@ public static class TechnicalDrawingPdf
         var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
         for(int index=0;index<sheets.Length;index++)
         {
-            var layout=DrawingPageLayout.Create(sheets[index],index+1,sheets.Length);
+            var layout=DrawingPageLayout.Create(snapshot,sheets[index],index+1,sheets.Length,fileName);
             var page=pdf.AddPage();page.Width=XUnit.FromMillimeter(layout.WidthMm);
             page.Height=XUnit.FromMillimeter(layout.HeightMm);
             using var graphics=XGraphics.FromPdfPage(page);
@@ -61,6 +62,12 @@ public static class TechnicalDrawingPdf
                     double available=XUnit.FromMillimeter(maxWidth).Point;
                     if(width>available)sizeMm*=available/width;
                     if(sizeMm<1.5)throw CadMessage.Failure("IO.TitleBlockFieldTooLong","A title block field is too long to print legibly. Shorten the field.");
+                }
+                // 2026-12-10: a centred or right-aligned text (parts list columns) starts half or all of its width before its point.
+                if(label.Alignment!=DrawingTextAlignment.Left)
+                {
+                    double drawn=runs.Sum(part=>graphics.MeasureString(part.Text,new XFont(part.Family,XUnit.FromMillimeter(sizeMm).Point,XFontStyleEx.Regular)).Width);
+                    point=new(point.X-(label.Alignment==DrawingTextAlignment.Center?drawn/2:drawn),point.Y);
                 }
                 foreach(var part in runs)
                 {

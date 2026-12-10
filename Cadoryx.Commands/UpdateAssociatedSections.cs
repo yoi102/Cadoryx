@@ -23,7 +23,9 @@ public static class UpdateAssociatedSections
             mirrored=await AssemblyMirrorUpdate.PrepareAsync(context,arrays,token).ConfigureAwait(false);
             var instanced=AssemblyRepetitionUpdate.Apply(context.Snapshot,mirrored.Snapshot,token);
             reviewed=await PrepareAsync(context,instanced,token).ConfigureAwait(false);
-            var drawing=await UpdateTechnicalDrawings.PrepareAsync(context,reviewed.Snapshot,token).ConfigureAwait(false);
+            // 2026-12-10: custom properties of definitions that are gone are dropped and linked areas measured.
+            var propertied=await CustomPropertyUpdate.ApplyAsync(context,reviewed.Snapshot,token).ConfigureAwait(false);
+            var drawing=await UpdateTechnicalDrawings.PrepareAsync(context,propertied,token).ConfigureAwait(false);
             return new(drawing.Snapshot,[original,parameterized,mirrored,reviewed,drawing]);
         }
         catch{reviewed?.Dispose();mirrored?.Dispose();parameterized?.Dispose();original.Dispose();throw;}

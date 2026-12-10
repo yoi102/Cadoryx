@@ -59,6 +59,7 @@ public sealed partial class EditorBindingTests
         {"ParameterEditorWindow",typeof(ParameterEditorViewModel)},
         {"HistoryQueryWindow",typeof(HistoryQueryViewModel)},
         {"DeliveryWindow",typeof(DeliveryViewModel)},
+        {"CustomPropertiesWindow",typeof(CustomPropertiesViewModel)},
         {"SketchEditorWindow",typeof(SketchEditorViewModel)},
         {"SketchNativeProjectionWindow",typeof(SketchNativeProjectionPickerViewModel)},
         {"SketchRegionSourceSelectionWindow",typeof(SketchRegionSourceSelectionViewModel)},

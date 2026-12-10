@@ -109,8 +109,8 @@ public static class DrawingSheetNotes
     public static double DefaultTextHeightMm(DrawingStandard standard)=>standard==DrawingStandard.ASME?3:3.5;
 
     /// <summary>
-    /// The text the note shows on the sheet and in every output. It is the note's own text; property links ($PRP:"Part number")
-    /// are to be resolved here, and only here.
+    /// The text the note shows on the sheet and in every output: its own text. Its property links ($PRP:"Part number") are resolved
+    /// before the sheet is laid out, by <see cref="DrawingPropertyText.WithResolvedNotes"/>.
     /// </summary>
     public static string ShownText(TechnicalDrawingSheet sheet,DrawingSheetNote note)=>note.Text;
 

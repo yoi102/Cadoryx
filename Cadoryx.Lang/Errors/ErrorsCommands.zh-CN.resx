@@ -1965,4 +1965,10 @@
   <data name="Commands.SheetNoteMissing" xml:space="preserve">
     <value>该注释已不在图纸上。</value>
   </data>
+  <data name="Commands.CustomPropertyOwnerMissing" xml:space="preserve">
+    <value>正在编辑属性的零件或装配体已不存在。</value>
+  </data>
+  <data name="Commands.CustomPropertyMissing" xml:space="preserve">
+    <value>该属性已不存在，可能已被删除。</value>
+  </data>
 </root>

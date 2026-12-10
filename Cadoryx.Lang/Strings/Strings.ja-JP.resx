@@ -6395,4 +6395,130 @@
   <data name="DrawingRedrawSideHint" xml:space="preserve">
     <value>断面を見る側をクリックします。</value>
   </data>
+  <data name="CustomPropertiesMenu" xml:space="preserve">
+    <value>プロパティ…</value>
+  </data>
+  <data name="CustomPropertiesTitleFormat" xml:space="preserve">
+    <value>プロパティ · {0}</value>
+  </data>
+  <data name="CustomPropertiesHint" xml:space="preserve">
+    <value>変更はすぐに反映され、元に戻せます（Enter またはボックスから離れると入力が確定し、Esc で元に戻ります）。図面の表題欄、テンプレートのフィールド、注記に $PRP:"名前" と書くとプロパティが表示されます。</value>
+  </data>
+  <data name="CustomPropertyType" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="CustomPropertyValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="CustomPropertyValueOrLink" xml:space="preserve">
+    <value>値またはリンク</value>
+  </data>
+  <data name="CustomPropertyEvaluated" xml:space="preserve">
+    <value>評価値</value>
+  </data>
+  <data name="CustomPropertyLink" xml:space="preserve">
+    <value>リンク先</value>
+  </data>
+  <data name="CustomPropertyAdd" xml:space="preserve">
+    <value>プロパティを追加</value>
+  </data>
+  <data name="CustomPropertyDelete" xml:space="preserve">
+    <value>プロパティを削除</value>
+  </data>
+  <data name="CustomPropertyMoveUp" xml:space="preserve">
+    <value>上へ移動</value>
+  </data>
+  <data name="CustomPropertyMoveDown" xml:space="preserve">
+    <value>下へ移動</value>
+  </data>
+  <data name="CustomPropertyTypeText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="CustomPropertyTypeNumber" xml:space="preserve">
+    <value>数値</value>
+  </data>
+  <data name="CustomPropertyTypeDate" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="CustomPropertyTypeYesNo" xml:space="preserve">
+    <value>はい/いいえ</value>
+  </data>
+  <data name="CustomPropertyLinkNone" xml:space="preserve">
+    <value>入力した値</value>
+  </data>
+  <data name="CustomPropertyLinkMaterial" xml:space="preserve">
+    <value>材料</value>
+  </data>
+  <data name="CustomPropertyLinkMass" xml:space="preserve">
+    <value>質量 (kg)</value>
+  </data>
+  <data name="CustomPropertyLinkVolume" xml:space="preserve">
+    <value>体積</value>
+  </data>
+  <data name="CustomPropertyLinkSurfaceArea" xml:space="preserve">
+    <value>表面積</value>
+  </data>
+  <data name="CustomPropertyLinkPartName" xml:space="preserve">
+    <value>部品名</value>
+  </data>
+  <data name="CustomPropertyLinkFileName" xml:space="preserve">
+    <value>ファイル名</value>
+  </data>
+  <data name="CustomPropertyValueHint" xml:space="preserve">
+    <value>数値は小数点で（12.5）、日付は 2026-12-10、はい/いいえは Yes または No と入力します。</value>
+  </data>
+  <data name="CustomPropertiesEmpty" xml:space="preserve">
+    <value>プロパティはまだありません。追加してから名前と値を指定してください。</value>
+  </data>
+  <data name="CustomPropertiesEditCommand" xml:space="preserve">
+    <value>カスタムプロパティを編集</value>
+  </data>
+  <data name="PartsListColumnsCommand" xml:space="preserve">
+    <value>部品欄の列を設定</value>
+  </data>
+  <data name="DrawingPartsListColumns" xml:space="preserve">
+    <value>部品欄の列</value>
+  </data>
+  <data name="DrawingPartsListColumnShows" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="DrawingPartsListColumnItem" xml:space="preserve">
+    <value>番号</value>
+  </data>
+  <data name="DrawingPartsListColumnQuantity" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="DrawingPartsListColumnProperty" xml:space="preserve">
+    <value>プロパティ</value>
+  </data>
+  <data name="DrawingPartsListHeader" xml:space="preserve">
+    <value>見出し</value>
+  </data>
+  <data name="DrawingPartsListWidth" xml:space="preserve">
+    <value>幅 (mm)</value>
+  </data>
+  <data name="DrawingPartsListAlignment" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="DrawingAlignLeft" xml:space="preserve">
+    <value>左揃え</value>
+  </data>
+  <data name="DrawingAlignCenter" xml:space="preserve">
+    <value>中央揃え</value>
+  </data>
+  <data name="DrawingAlignRight" xml:space="preserve">
+    <value>右揃え</value>
+  </data>
+  <data name="DrawingPartsListAddColumn" xml:space="preserve">
+    <value>列を追加</value>
+  </data>
+  <data name="DrawingPartsListRemoveColumn" xml:space="preserve">
+    <value>列を削除</value>
+  </data>
+  <data name="DrawingPartsListDefaultColumns" xml:space="preserve">
+    <value>既定の列</value>
+  </data>
+  <data name="DrawingPartsListColumnsHint" xml:space="preserve">
+    <value>列の変更はすぐに反映され、1 回ずつ元に戻せます。プロパティのない部品は空欄になります。</value>
+  </data>
 </root>

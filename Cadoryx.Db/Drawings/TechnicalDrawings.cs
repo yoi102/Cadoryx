@@ -267,6 +267,8 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
     public ImmutableArray<DrawingPartsListRow> PartsList {get;init;}=[];
     /// <summary>The rows the parts table shows: the parts list's, else one for each balloon number.</summary>
     public int PartsTableRows=>PartsList.IsDefaultOrEmpty?Balloons.Select(b=>b.ItemNumber).Distinct().Count():PartsList.Length;
+    /// <summary>2026-12-10: the parts list's own columns (see <see cref="DrawingPartsListColumns"/>); empty for the three columns of earlier versions.</summary>
+    public ImmutableArray<DrawingPartsListColumn> PartsListColumns {get;init;}=[];
     /// <summary>2026-12-09: the model's own driving dimensions shown on the views (see <see cref="DrawingModelItems"/>).</summary>
     public ImmutableArray<DrawingModelItem> ModelItems {get;init;}=[];
     public ImmutableArray<DrawingCentreMark> CentreMarks {get;init;}=[];
@@ -361,7 +363,7 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
             if(HoleTables.Any(t=>t.Id!=holeTable.Id&&Overlaps(t.PositionMm,150,7*(t.Rows.Length+2)))||
                 Template is {} content&&(content.CustomFields.Any(f=>Overlaps(f.PositionMm,f.WidthMm,f.HeightMm))||
                     content.Notes.Any(n=>Overlaps(n.PositionMm,n.WidthMm,Math.Max(8,n.Text.Split('\n').Length*4+2))))||
-                PartsTablePositionMm is {} parts&&Overlaps(parts,70,7*(PartsTableRows+1)))
+                PartsTablePositionMm is {} parts&&Overlaps(parts,DrawingPartsListColumns.Width(this),7*(PartsTableRows+1)))
                 throw CadMessage.Failure("Db.HoleTablesNotOverlapOther","Hole tables must not overlap other tables, custom fields or manufacturing notes.");
         }
         if(Balloons.GroupBy(b=>b.ItemNumber).Any(g=>g.Select(b=>b.Source.DefinitionId).Distinct().Count()!=1)||
@@ -383,7 +385,8 @@ public sealed record TechnicalDrawingSheet(Guid Id,string Name,double WidthMm,do
                 b.StaleReason is null||b.ItemNumber<=PartsList.Length))
                 throw CadMessage.Failure("Db.BalloonNumberFollowsPartsList","A balloon takes its number from the parts list.");
         }
-        if(PartsTablePositionMm is {} table&&(!double.IsFinite(table.X)||!double.IsFinite(table.Y)||table.X<0||table.Y<0||table.X+70>WidthMm||table.Y+7*(PartsTableRows+1)>HeightMm))
+        DrawingPartsListColumns.Validate(PartsListColumns);
+        if(PartsTablePositionMm is {} table&&(!double.IsFinite(table.X)||!double.IsFinite(table.Y)||table.X<0||table.Y<0||table.X+DrawingPartsListColumns.Width(this)>WidthMm||table.Y+7*(PartsTableRows+1)>HeightMm))
             throw CadMessage.Failure("Db.PartsTableFitPhysicalSheet","Parts table must fit on the physical sheet.");
         // 2026-12-09: model items belong to a view of the sheet, one for each source shown in a view.
         if(ModelItems.IsDefault||ModelItems.Length>10000)throw CadMessage.Failure("Db.InvalidDrawingModelItem","Invalid drawing model item.");

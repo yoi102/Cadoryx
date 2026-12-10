@@ -53,7 +53,9 @@ public sealed class InsertStandardPartCommand(StandardPartSpec spec,RigidTransfo
             {
                 // A part with no instance would be invisible; a fresh document's first body creates "Part 1" itself, so keep that part.
                 var part=new PartDefinition(definition,title,[],[]);
-                doc=doc with{Definitions=doc.Definitions.Add(part.Id,part).SetItem(root.Id,root with{Children=root.Children.Add(slot)})};
+                // 2026-12-10: a library part comes with its part number and description as custom properties.
+                var properties=doc.CustomProperties.With(definition,StandardPartCommands.Properties(spec));properties.Validate();
+                doc=doc with{Definitions=doc.Definitions.Add(part.Id,part).SetItem(root.Id,root with{Children=root.Children.Add(slot)}),CustomProperties=properties};
                 foreach(var (recipe,index) in recipes.Select((r,i)=>(r,i)))
                 {
                     token.ThrowIfCancellationRequested();
@@ -116,6 +118,13 @@ public static class StandardPartCommands
 {
     /// <summary>Bolts, nuts and washers go in a hole; gears and racks do not.</summary>
     public static bool GoesInAHole(StandardPartKind kind)=>kind is StandardPartKind.HexBolt or StandardPartKind.HexNut or StandardPartKind.Washer;
+    /// <summary>2026-12-10: the custom properties a new library part comes with: its part number (the specification's name) and description.</summary>
+    public static ImmutableArray<CustomProperty> Properties(StandardPartSpec spec)=>
+    [
+        new("Part number",CustomPropertyType.Text,spec.DisplayName),
+        new("Description",CustomPropertyType.Text,CommandText.Of("Standard"+spec.Kind,spec.Kind switch
+            {StandardPartKind.HexBolt=>"Hex bolt (ISO 4017)",StandardPartKind.HexNut=>"Hex nut (ISO 4032)",StandardPartKind.Washer=>"Plain washer (ISO 7089)",StandardPartKind.SpurGear=>"Spur gear",_=>"Gear rack"})),
+    ];
 
     /// <summary>
     /// Where a fastener stands in <paramref name="hole"/> of an instance placed at <paramref name="world"/>: its origin (the underside of a

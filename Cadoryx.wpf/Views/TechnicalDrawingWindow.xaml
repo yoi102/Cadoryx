@@ -347,6 +347,39 @@
        <Button x:Name="PartsTableButton" Content="{I18N {x:Static r:LangKeys.DrawingInsertPartsList}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingPlacePartsListHint}}" Click="InsertPartsList" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingInsertPartsList"/>
        <Button x:Name="AutoBalloonButton" Content="{I18N {x:Static r:LangKeys.DrawingAutoBalloon}}" ToolTip="{I18N {x:Static r:LangKeys.DrawingAutoBalloonHint}}" Click="AutoBalloon" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingAutoBalloon"/>
        <Button Content="{I18N {x:Static r:LangKeys.DrawingRemovePartsTable}}" Click="RemovePartsTable" Style="{StaticResource SecondaryAction}"/>
+       <Expander x:Name="PartsListColumnsOptions" Header="{I18N {x:Static r:LangKeys.DrawingPartsListColumns}}" Margin="0,12,0,0" AutomationProperties.AutomationId="DrawingPartsListColumns">
+        <StackPanel Margin="8,8,8,10">
+         <ListBox x:Name="PartsListColumnList" Height="110" DisplayMemberPath="Name" SelectionChanged="PartsListColumnChanged" AutomationProperties.AutomationId="DrawingPartsListColumnList"/>
+         <UniformGrid Columns="2" Margin="0,6,0,0">
+          <Button x:Name="AddPartsListColumnButton" Content="{I18N {x:Static r:LangKeys.DrawingPartsListAddColumn}}" Click="AddPartsListColumn" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingPartsListAddColumn"/>
+          <Button x:Name="RemovePartsListColumnButton" Content="{I18N {x:Static r:LangKeys.DrawingPartsListRemoveColumn}}" Click="RemovePartsListColumn" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingPartsListRemoveColumn"/>
+          <Button x:Name="MoveUpPartsListColumnButton" Content="{I18N {x:Static r:LangKeys.CustomPropertyMoveUp}}" Click="MoveUpPartsListColumn" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingPartsListMoveUp"/>
+          <Button x:Name="MoveDownPartsListColumnButton" Content="{I18N {x:Static r:LangKeys.CustomPropertyMoveDown}}" Click="MoveDownPartsListColumn" Style="{StaticResource SecondaryAction}" AutomationProperties.AutomationId="DrawingPartsListMoveDown"/>
+         </UniformGrid>
+         <StackPanel x:Name="PartsListColumnFields">
+          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsListColumnShows}}" Style="{StaticResource FieldLabel}"/>
+          <ComboBox x:Name="PartsListColumnKind" DisplayMemberPath="Name" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPartsListColumnShows}}" AutomationProperties.AutomationId="DrawingPartsListColumnKind"/>
+          <StackPanel x:Name="PartsListColumnPropertyPanel">
+           <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsListColumnProperty}}" Style="{StaticResource FieldLabel}"/>
+           <ComboBox x:Name="PartsListColumnProperty" IsEditable="True" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPartsListColumnProperty}}" AutomationProperties.AutomationId="DrawingPartsListColumnProperty"/>
+          </StackPanel>
+          <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsListHeader}}" Style="{StaticResource FieldLabel}"/>
+          <TextBox x:Name="PartsListColumnHeader" MaxLength="48" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPartsListHeader}}" AutomationProperties.AutomationId="DrawingPartsListColumnHeader"/>
+          <UniformGrid Columns="2">
+           <StackPanel Margin="0,0,4,0">
+            <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsListWidth}}" Style="{StaticResource FieldLabel}"/>
+            <TextBox x:Name="PartsListColumnWidth" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPartsListWidth}}" AutomationProperties.AutomationId="DrawingPartsListColumnWidth"/>
+           </StackPanel>
+           <StackPanel>
+            <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsListAlignment}}" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="PartsListColumnAlignment" DisplayMemberPath="Name" AutomationProperties.Name="{I18N {x:Static r:LangKeys.DrawingPartsListAlignment}}" AutomationProperties.AutomationId="DrawingPartsListColumnAlignment"/>
+           </StackPanel>
+          </UniformGrid>
+         </StackPanel>
+         <Button x:Name="DefaultPartsListColumnsButton" Content="{I18N {x:Static r:LangKeys.DrawingPartsListDefaultColumns}}" Click="DefaultPartsListColumns" Style="{StaticResource SecondaryAction}" Margin="0,8,0,0" AutomationProperties.AutomationId="DrawingPartsListDefaultColumns"/>
+         <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingPartsListColumnsHint}}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.72"/>
+        </StackPanel>
+       </Expander>
        <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingAnnotationRequirements}}" TextWrapping="Wrap" Margin="0,12,0,12" Opacity="0.72"/>
       </StackPanel>
      </ScrollViewer>

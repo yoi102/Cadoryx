@@ -22,13 +22,30 @@ public sealed record DrawingPageLabel(Point2d Position,string Text,double SizeMm
     public Guid? ModelItem {get;init;}
     /// <summary>2026-12-10: the sheet note the text belongs to.</summary>
     public Guid? Note {get;init;}
+    /// <summary>2026-12-10: where <see cref="Position"/> is on the text's baseline: its start (left), middle or end.</summary>
+    public DrawingTextAlignment Alignment {get;init;}
 }
 public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
     ImmutableArray<DrawingPageLine> Lines,ImmutableArray<DrawingPageLabel> Labels)
 {
     /// <summary>2026-12-10: filled shapes: the closed arrowheads and dots of sheet notes' leaders.</summary>
     public ImmutableArray<DrawingPageFill> Fills {get;init;}=[];
-    public static DrawingPageLayout Create(TechnicalDrawingSheet sheet,int pageNumber,int pageCount)
+    public static DrawingPageLayout Create(TechnicalDrawingSheet sheet,int pageNumber,int pageCount)=>Create(sheet,pageNumber,pageCount,null);
+    /// <summary>
+    /// 2026-12-10: the page with the custom properties of <paramref name="document"/>: the parts list's property columns filled in
+    /// and each <c>$PRP:"Name"</c> of a text resolved (see <see cref="DrawingPropertyText"/>), cut to its field.
+    /// <paramref name="fileName"/> is the document's file name without extension, for a linked file name.
+    /// </summary>
+    public static DrawingPageLayout Create(DocumentSnapshot document,TechnicalDrawingSheet sheet,int pageNumber,int pageCount,string? fileName=null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var layout=Create(DrawingPropertyText.WithResolvedNotes(document,sheet,fileName),pageNumber,pageCount,(definition,name)=>CustomPropertyValues.Find(document,definition,name,fileName));
+        if(!layout.Labels.Any(l=>DrawingPropertyText.HasLinks(l.Text)))return layout;
+        return layout with{Labels=[..layout.Labels.Select(label=>DrawingPropertyText.HasLinks(label.Text)&&
+            DrawingPropertyText.Resolve(document,sheet,label.Text,fileName) is var text&&text!=label.Text?
+            label with{Text=label.MaxWidthMm is {} width?DrawingTextFit.Clip(text,width):text}:label)]};
+    }
+    private static DrawingPageLayout Create(TechnicalDrawingSheet sheet,int pageNumber,int pageCount,Func<DefinitionId,string,string?>? property)
     {
         var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();
         var labels=ImmutableArray.CreateBuilder<DrawingPageLabel>();
@@ -141,7 +158,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             for(int i=firstLabel;i<labels.Count;i++)labels[i]=labels[i] with{Dimension=dimension.Id};
         }
         DrawingModelItemLayout.Add(sheet,maps,lines,labels);
-        DrawingAnnotationLayout.Add(sheet,maps,lines,labels);
+        DrawingAnnotationLayout.Add(sheet,maps,lines,labels,property);
         DrawingHoleTableLayout.Add(sheet,maps,lines,labels);
         var fills=ImmutableArray.CreateBuilder<DrawingPageFill>();DrawingSheetNoteLayout.Add(sheet,lines,labels,fills);
         return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable()){Fills=fills.ToImmutable()};

@@ -44,7 +44,7 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                 var temp=Path.Combine(work,"output"+ext);var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
                 diagnostics.Add(new("DELIVERY.SCOPE","Native document contains all geometry and history; BOM and exchange files use document visibility, not temporary viewport filters."));
                 diagnostics.Add(new("DELIVERY.METADATA","BOM volume and mass use cached solid metadata. Missing density, non-solid or stale geometry gives unknown values; instance overlap is not subtracted."));
-                if(options.Output==DeliveryOutput.BomCsv)await File.WriteAllTextAsync(temp,EngineeringReport.Csv(bom),new UTF8Encoding(true),token);
+                if(options.Output==DeliveryOutput.BomCsv)await File.WriteAllTextAsync(temp,EngineeringReport.Csv(bom,snapshot),new UTF8Encoding(true),token);
                 else if(options.Output==DeliveryOutput.ReviewHtml)await File.WriteAllTextAsync(temp,EngineeringReport.Html(snapshot,bom,token),Encoding.UTF8,token);
                 else
                 {
@@ -53,7 +53,7 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                     void Stage(string name){token.ThrowIfCancellationRequested();progress?.Report(new(name,completed++,total));}
                     Stage("Native document");await storage.SaveAsync(snapshot,assets,Path.Combine(payload,"model.cadoryx"),token);
                     Stage("BOM and review");
-                    await File.WriteAllTextAsync(Path.Combine(payload,"bom.csv"),EngineeringReport.Csv(bom),new UTF8Encoding(true),token);
+                    await File.WriteAllTextAsync(Path.Combine(payload,"bom.csv"),EngineeringReport.Csv(bom,snapshot),new UTF8Encoding(true),token);
                     await File.WriteAllTextAsync(Path.Combine(payload,"bom.json"),JsonSerializer.Serialize(bom,Json.TypeInfo<BillOfMaterials>()),token);
                     await File.WriteAllTextAsync(Path.Combine(payload,"review.html"),EngineeringReport.Html(snapshot,bom,token),token);
                     foreach(var format in new[]{(options.IncludeStep,"step"),(options.IncludeIges,"iges"),(options.IncludeStl,"stl")}.Where(x=>x.Item1))
