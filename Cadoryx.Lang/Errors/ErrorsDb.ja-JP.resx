@@ -3597,4 +3597,26 @@
   <data name="Db.SketchedBendKFactorRange" xml:space="preserve"><value>K 係数は 0～1 の範囲で指定してください。</value></data>
   <data name="Db.SketchedBendLinesCross" xml:space="preserve"><value>曲げ線どうしが交差したり接したりしてはいけません。</value></data>
   <data name="Db.SketchedBendFixedPointOnLine" xml:space="preserve"><value>固定点が曲げ線上にあります。壁の動かない側で固定点を選んでください。</value></data>
+  <data name="Db.SheetMetalFormUnknownTool" xml:space="preserve"><value>不明な成形ツールです。</value></data>
+  <data name="Db.SheetMetalFormDirection" xml:space="preserve"><value>成形の向きは上か下です。</value></data>
+  <data name="Db.SheetMetalFormPointCount" xml:space="preserve"><value>成形ツールは 1～{0} 個の点に配置します。</value></data>
+  <data name="Db.SheetMetalFormDuplicatePoint" xml:space="preserve"><value>成形フィーチャーの 2 つのインスタンスが同じ点にあります。</value></data>
+  <data name="Db.SheetMetalFormAngle" xml:space="preserve"><value>成形フィーチャーの回転角は最大 1 回転です。</value></data>
+  <data name="Db.SheetMetalFormKFactor" xml:space="preserve"><value>K 係数は 0～1 です。</value></data>
+  <data name="Db.SheetMetalFormUnusedValue" xml:space="preserve"><value>この成形ツールには {0} がありません。</value></data>
+  <data name="Db.SheetMetalFormValueRange" xml:space="preserve"><value>成形フィーチャーの {0} は 0～100000 でなければなりません。</value></data>
+  <data name="Db.SheetMetalFormHeight" xml:space="preserve"><value>成形フィーチャーの深さまたは高さは正でなければなりません。</value></data>
+  <data name="Db.SheetMetalFormDiameter" xml:space="preserve"><value>成形フィーチャーの直径は正でなければなりません。</value></data>
+  <data name="Db.SheetMetalFormDraft" xml:space="preserve"><value>ディンプルの側面は法線から最大 80° までです。</value></data>
+  <data name="Db.SheetMetalFormSize" xml:space="preserve"><value>成形フィーチャーの長さと幅は正でなければなりません。</value></data>
+  <data name="Db.SheetMetalFormDimpleNoFloor" xml:space="preserve"><value>ディンプルの側面が軸に達しています。開口部 ⌀{0} mm、深さ {1} mm では、側面の抜き勾配を {2}° 未満にしてください。</value></data>
+  <data name="Db.SheetMetalFormRadiiTooLarge" xml:space="preserve"><value>成形フィーチャーの曲げ半径が寸法に収まりません。半径を小さくするか、成形を大きくしてください。</value></data>
+  <data name="Db.SheetMetalFormCollarTooLow" xml:space="preserve"><value>バーリング穴のフランジ高さは {0} mm 以上必要です（曲げ半径、下向きの場合は板厚も加えた値）。</value></data>
+  <data name="Db.SheetMetalFormNoPierce" xml:space="preserve"><value>穴に対してフランジが高すぎます。成形前の下穴が ⌀{0} mm になります。フランジを低くするか、穴を大きくしてください。</value></data>
+  <data name="Db.SheetMetalFormOpeningTooLow" xml:space="preserve"><value>開口高さは板厚（{0} mm）より大きくなければなりません。</value></data>
+  <data name="Db.SheetMetalFormLouverTooShort" xml:space="preserve"><value>ルーバーの長さは板厚の 4 倍（{0} mm）より長くなければなりません。そうでないと両端を閉じたときに開口が残りません。</value></data>
+  <data name="Db.SheetMetalFormLouverTooNarrow" xml:space="preserve"><value>開口高さと曲げ半径に対してルーバーの幅が狭すぎます。幅を広げるか、開口を低くしてください。</value></data>
+  <data name="Db.SheetMetalFormBridgeTooShort" xml:space="preserve"><value>高さと曲げ半径に対してブリッジが短すぎます。斜面と曲げに {0} mm 必要です。長くするか、低くしてください。</value></data>
+  <data name="Db.InvalidFlatPatternForm" xml:space="preserve"><value>展開図上の成形フィーチャーが無効です。</value></data>
+  <data name="Db.FormOutlineVisible" xml:space="preserve"><value>展開図上の成形の輪郭は、表示される想像線でなければなりません。</value></data>
 </root>

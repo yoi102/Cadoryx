@@ -14,6 +14,9 @@ public sealed record DrawingPageLine(Point2d A,Point2d B,bool Hidden,double Widt
     public Guid? Note {get;init;}
     public Guid? Leader {get;init;}
     public bool Arrow {get;init;}
+    /// <summary>2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a narrow phantom line (long dash, two short dashes), the
+    /// outline of a formed feature on a flat-pattern view (<see cref="DrawingLineKind.FormOutline"/>).</summary>
+    public bool Phantom {get;init;}
 }
 public sealed record DrawingPageLabel(Point2d Position,string Text,double SizeMm,uint Argb=0xFF202020,double? MaxWidthMm=null)
 {
@@ -75,7 +78,8 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             void Stroke(Point2d a,Point2d b,DrawingStroke stroke)
             {
                 if(ClipDetail(view,a,b) is not {} segment)return;
-                foreach(var (p,q) in map.Keep(segment.A,segment.B))lines.Add(new(Map(p),Map(q),stroke.Hidden||stroke.Kind==DrawingLineKind.BendDown,StrokeWidth(stroke),stroke.Kind==DrawingLineKind.BendUp));
+                foreach(var (p,q) in map.Keep(segment.A,segment.B))lines.Add(new(Map(p),Map(q),stroke.Hidden||stroke.Kind==DrawingLineKind.BendDown,StrokeWidth(stroke),stroke.Kind==DrawingLineKind.BendUp)
+                    {Phantom=stroke.Kind==DrawingLineKind.FormOutline&&!stroke.Hidden});
             }
             foreach(var stroke in view.Strokes)
             {
@@ -186,6 +190,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         DrawingLineKind.Smooth=>.16,
         DrawingLineKind.Sewn=>.13,
         DrawingLineKind.SectionHatch=>.13,
+        DrawingLineKind.FormOutline=>.13,
         _=>.1
     };
 

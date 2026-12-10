@@ -69,6 +69,7 @@ public static class ParameterTargets
                 (SheetMetalConversionRecipe r,var property) when SheetMetalConversionParameters.Has(property)=>SheetMetalConversionParameters.Read(r,property),
                 (SheetMetalSketchedBendRecipe r,var property) when SheetMetalSketchedBends.Has(property)=>SheetMetalSketchedBends.Read(r,property),
                 (SheetMetalEdgeFlangeRecipe r,var property) when SheetMetalEdgeFlangeParameters.Has(property)=>SheetMetalEdgeFlangeParameters.Read(r,property),
+                (SheetMetalFormRecipe r,var property) when SheetMetalFormParameters.Has(r,property)=>SheetMetalFormParameters.Read(r,property),
                 (var r,var property) when RoutingParameters.Has(r,property)=>RoutingParameters.Read(r,property),
                 (ExtrudeRecipe r,"Distance") when r.Options is null or {Termination:ExtrusionTermination.Distance}=>r.Distance,
                 (ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides,BackwardTermination:ExtrusionTermination.Distance}} r,"Backward")=>r.Options.Backward,
@@ -107,6 +108,9 @@ public static class ParameterTargets
             if(RoutingParameters.IsAngle(feature.Recipe,target.Property))dimension=ParameterDimension.Angle;
             if(target.Property is "Count" or "EndScale"||feature.Recipe is SheetMetalRecipe or SheetMetalSketchedBendRecipe or SheetMetalEdgeFlangeRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
             if(feature.Recipe is SheetMetalConversionRecipe&&SheetMetalConversionParameters.IsScalar(target.Property))dimension=ParameterDimension.Scalar;
+            // 2026-12-10: a forming tool's K-factor is a ratio, its draft and turn are angles.
+            if(feature.Recipe is SheetMetalFormRecipe)
+                dimension=target.Property=="KFactor"?ParameterDimension.Scalar:SheetMetalFormParameters.IsAngle(target.Property)?ParameterDimension.Angle:ParameterDimension.Length;
         }
         else
         {
@@ -155,6 +159,7 @@ public static class ParameterTargets
                 SheetMetalConversionRecipe=>SheetMetalConversionParameters.Keys,
                 SheetMetalSketchedBendRecipe=>SheetMetalSketchedBends.Keys.ToArray(),
                 SheetMetalEdgeFlangeRecipe=>[..SheetMetalEdgeFlangeParameters.Keys],
+                SheetMetalFormRecipe r=>SheetMetalFormParameters.Keys(r).ToArray(),
                 StructuralMemberRecipe or PipeRecipe or FilletWeldRecipe or Sketch3DRecipe=>RoutingParameters.Keys(f.Recipe).ToArray(),
                 ExtrudeRecipe {Options:{Termination:not ExtrusionTermination.Distance}}=>[],
                 ExtrudeRecipe {Options:{Side:ExtrusionSide.TwoSides,BackwardTermination:not ExtrusionTermination.Distance}}=>["Distance"],
@@ -225,6 +230,7 @@ public static class ParameterTargets
             (SheetMetalConversionRecipe r,var property) when SheetMetalConversionParameters.Has(property)=>SheetMetalConversionParameters.Write(r,property,value),
             (SheetMetalSketchedBendRecipe r,var property) when SheetMetalSketchedBends.Has(property)=>SheetMetalSketchedBends.Write(r,property,value),
             (SheetMetalEdgeFlangeRecipe r,var property) when SheetMetalEdgeFlangeParameters.Has(property)=>SheetMetalEdgeFlangeParameters.Write(r,property,value),
+            (SheetMetalFormRecipe r,var property) when SheetMetalFormParameters.Has(r,property)=>SheetMetalFormParameters.Write(r,property,value),
             (var r,var property) when RoutingParameters.Has(r,property)=>RoutingParameters.Write(r,property,value),
             (WedgeRecipe r,"X")=>r with{X=value},(WedgeRecipe r,"Y")=>r with{Y=value},(WedgeRecipe r,"Z")=>r with{Z=value},(WedgeRecipe r,"TopX")=>r with{TopX=value},
             (ExtrudeRecipe r,"Distance")=>r with{Distance=value},(RevolveRecipe r,"Angle")=>r with{AngleRadians=value},

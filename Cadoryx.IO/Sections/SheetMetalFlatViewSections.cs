@@ -14,7 +14,9 @@ namespace Cadoryx.IO.Sections;
 /// </summary>
 [MessagePackObject] public sealed record PackFlatOrientation([property:Key(0)] int Turns,[property:Key(1)] bool Flipped);
 [MessagePackObject] public sealed record PackFlatPattern([property:Key(0)] double Thickness,[property:Key(1)] double KFactor,
-    [property:Key(2)] PackFlatLoop[] Loops,[property:Key(3)] PackFlatBend[] Bends);
+    [property:Key(2)] PackFlatLoop[] Loops,[property:Key(3)] PackFlatBend[] Bends,
+    // 2026-12-10 (step 4): the forming tools' instances on the blank (see SheetMetalFormSections.cs).
+    [property:Key(4)] PackFlatForm[]? Forms=null);
 [MessagePackObject] public sealed record PackFlatLoop([property:Key(0)] bool Outer,[property:Key(1)] PackFlatCurve[] Curves);
 /// <summary>A curve: <c>Ends</c> are start and end; an arc or circle adds its centre, radius, start angle and sweep; a spline its degree, knots, poles and weights.</summary>
 [MessagePackObject] public sealed record PackFlatCurve([property:Key(0)] int Kind,[property:Key(1)] double[] Ends,
@@ -50,7 +52,8 @@ internal static partial class MessagePackSections
 
     private static PackFlatPattern? PackFlat(SheetMetalFlatPattern? blank)=>blank is null?null:new(blank.ThicknessMm,blank.KFactor,
         [..blank.Loops.Select(l=>new PackFlatLoop(l.Outer,[..l.Curves.Select(PackFlat)]))],
-        [..blank.Bends.Select(b=>new PackFlatBend(FlatPoints(b.Start,b.End),(int)b.Direction,b.AngleDegrees,b.InnerRadius,b.EndInnerRadius,b.Allowance,b.KFactor))]);
+        [..blank.Bends.Select(b=>new PackFlatBend(FlatPoints(b.Start,b.End),(int)b.Direction,b.AngleDegrees,b.InnerRadius,b.EndInnerRadius,b.Allowance,b.KFactor))],
+        PackFlatForms(blank));
     private static PackFlatCurve PackFlat(FlatPatternCurve c)=>c.Kind switch
     {
         FlatPatternCurveKind.Line=>new((int)c.Kind,FlatPoints(c.Start,c.End)),
@@ -69,7 +72,7 @@ internal static partial class MessagePackSections
             var line=FlatPoints(b.Line,2);
             return new FlatPatternBend(line[0],line[1],(SheetMetalBendDirection)b.Direction,b.Angle,b.InnerRadius,b.EndInnerRadius,b.Allowance,b.KFactor);
         }).ToImmutableArray();
-        var result=new SheetMetalFlatPattern(blank.Thickness,blank.KFactor,loops,bends);
+        var result=new SheetMetalFlatPattern(blank.Thickness,blank.KFactor,loops,bends){Forms=FlatForms(blank.Forms)};
         try{result.Validate();}catch(CadValidationException error){throw new CadMessage("IO.MalformedFlatPattern","Malformed flat pattern.").Corrupt(error);}
         return result;
     }

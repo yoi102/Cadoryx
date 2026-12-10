@@ -531,6 +531,8 @@ public partial class MainWindowViewModel : ObservableObject
         if(RefuseWhileEditing())return;
         await StartToolCoreAsync(kind);
     }
+    /// <summary>2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the forming tool, from the sheet-metal group of the advanced tab.</summary>
+    [RelayCommand] private Task SheetMetalFormAsync()=>StartToolAsync(CadDocumentViewModel.SheetMetalFormKind);
     private async Task StartToolCoreAsync(string kind)
     {
         if(ActiveDocument is null)await NewAsync();

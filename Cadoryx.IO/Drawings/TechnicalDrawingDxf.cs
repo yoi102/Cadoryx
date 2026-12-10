@@ -37,13 +37,17 @@ public static class TechnicalDrawingDxf
         void N(int code,double value)=>G(code,value.ToString("0.######",CultureInfo.InvariantCulture));
         G(0,"SECTION");G(2,"HEADER");G(9,"$ACADVER");G(1,"AC1009");G(0,"ENDSEC");
         G(0,"SECTION");G(2,"TABLES");
-        G(0,"TABLE");G(2,"LTYPE");G(70,"3");
+        // 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the outlines of formed features on flat patterns are phantom lines
+        // on layer PHANTOM; the line type and layer are written only when a sheet has them.
+        bool phantom=snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>!v.Strokes.IsDefault&&v.Strokes.Any(s=>s.Kind==DrawingLineKind.FormOutline));
+        G(0,"TABLE");G(2,"LTYPE");G(70,phantom?"4":"3");
         G(0,"LTYPE");G(2,"CONTINUOUS");G(70,"0");G(3,"Solid line");G(72,"65");G(73,"0");N(40,0);
         G(0,"LTYPE");G(2,"DASHED");G(70,"0");G(3,"__ __ __");G(72,"65");G(73,"2");N(40,4.5);N(49,3);N(49,-1.5);
         G(0,"LTYPE");G(2,"CENTER");G(70,"0");G(3,"____ _ ____");G(72,"65");G(73,"4");N(40,11);N(49,7);N(49,-1.5);N(49,1);N(49,-1.5);
+        if(phantom){G(0,"LTYPE");G(2,"PHANTOM");G(70,"0");G(3,"_____ _ _ _____");G(72,"65");G(73,"6");N(40,18.5);N(49,12);N(49,-1.5);N(49,1);N(49,-1.5);N(49,1);N(49,-1.5);}
         G(0,"ENDTAB");
-        G(0,"TABLE");G(2,"LAYER");G(70,"4");
-        foreach(var (name,type) in new[]{("VISIBLE","CONTINUOUS"),("HIDDEN","DASHED"),("CENTER","CENTER"),("TEXT","CONTINUOUS")})
+        G(0,"TABLE");G(2,"LAYER");G(70,phantom?"5":"4");
+        foreach(var (name,type) in new[]{("VISIBLE","CONTINUOUS"),("HIDDEN","DASHED"),("CENTER","CENTER"),("TEXT","CONTINUOUS")}.Concat(phantom?new[]{("PHANTOM","PHANTOM")}:Array.Empty<(string,string)>()))
         {G(0,"LAYER");G(2,name);G(70,"0");G(62,"7");G(6,type);}
         G(0,"ENDTAB");G(0,"ENDSEC");
         var main=dxf;var blocks=new StringBuilder();dxf=new StringBuilder();
@@ -58,7 +62,8 @@ public static class TechnicalDrawingDxf
             void Line(DrawingPageLine line)
             {
                 var (x1,y1)=P(line.A);var (x2,y2)=P(line.B);
-                G(0,"LINE");G(8,line.Hidden?"HIDDEN":line.Centre?"CENTER":"VISIBLE");if(line.Hidden)G(6,"DASHED");else if(line.Centre)G(6,"CENTER");
+                G(0,"LINE");G(8,line.Hidden?"HIDDEN":line.Centre?"CENTER":line.Phantom?"PHANTOM":"VISIBLE");
+                if(line.Hidden)G(6,"DASHED");else if(line.Centre)G(6,"CENTER");else if(line.Phantom)G(6,"PHANTOM");
                 N(10,x1);N(20,y1);N(30,0);N(11,x2);N(21,y2);N(31,0);
             }
             void Text(DrawingPageLabel label)

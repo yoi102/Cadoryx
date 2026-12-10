@@ -2122,4 +2122,5 @@
   <data name="IO.FlatDxfSplineDegree" xml:space="preserve"><value>A contour of the flat pattern is a spline of degree {0}; DXF splines go up to degree {1}.</value></data>
   <data name="IO.FlatDxfReadBackDiffers" xml:space="preserve"><value>The flat-pattern DXF file that was read back differs from the flat pattern.</value></data>
   <data name="IO.InvalidSheetMetalSketchedBend" xml:space="preserve"><value>Invalid sketched bend.</value></data>
+  <data name="IO.InvalidSheetMetalForm" xml:space="preserve"><value>Invalid forming tool feature.</value></data>
 </root>

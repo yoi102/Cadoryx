@@ -42,6 +42,7 @@ internal static class GeometryReferenceAttachment
             SheetMetalConversionRecipe r=>r with{Source=map(r.Source)},
             SheetMetalSketchedBendRecipe r=>r with{Source=map(r.Source)},
             SheetMetalEdgeFlangeRecipe r=>r with{Source=map(r.Source)},
+            SheetMetalFormRecipe r=>r with{Source=map(r.Source)},
             HolePatternRecipe r=>r with{Layout=r.Layout with{Source=map(r.Layout.Source)},Template=r.Template with{Source=map(r.Template.Source)}},
             ExtrusionPatternRecipe r=>r with{Layout=r.Layout with{Source=map(r.Layout.Source)},Template=(ExtrudeRecipe)Recipe(r.Template,map)},
             FeaturePatternRecipe r=>r with{Source=map(r.Source),SeedResults=r.SeedResults.Select(map).ToImmutableArray(),Templates=r.Templates.Select(t=>Recipe(t,map)).ToImmutableArray(),

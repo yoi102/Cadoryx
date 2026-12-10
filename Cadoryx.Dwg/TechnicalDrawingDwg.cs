@@ -57,6 +57,10 @@ public static class TechnicalDrawingDwg
             var layer=new Layer(name){Color=new Color((short)7)};if(type is not null)layer.LineType=type;document.Layers.Add(layer);return layer;
         }
         var visible=Layer("VISIBLE",null);var hidden=Layer("HIDDEN",dashed);var centres=Layer("CENTER",centre);var texts=Layer("TEXT",null);
+        // 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the outlines of formed features on flat patterns, as in the DXF:
+        // phantom lines on layer PHANTOM, written only when a sheet has them.
+        var phantoms=snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>!v.Strokes.IsDefault&&v.Strokes.Any(s=>s.Kind==DrawingLineKind.FormOutline))?
+            Layer("PHANTOM",Dashes("PHANTOM","_____ _ _ _____",12,-1.5,1,-1.5,1,-1.5)):null;
         var written=new Content([],[]);double offset=0;
         var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
         for(int index=0;index<sheets.Length;index++)
@@ -66,7 +70,7 @@ public static class TechnicalDrawingDwg
             (double X,double Y) P(Point2d p)=>(offset+p.X,layout.HeightMm-p.Y);
             foreach(var line in layout.Lines.Where(l=>l.Leader is null||l.Arrow))
             {
-                var (x1,y1)=P(line.A);var (x2,y2)=P(line.B);var layer=line.Hidden?hidden:line.Centre?centres:visible;
+                var (x1,y1)=P(line.A);var (x2,y2)=P(line.B);var layer=line.Hidden?hidden:line.Centre?centres:line.Phantom&&phantoms is not null?phantoms:visible;
                 document.Entities.Add(new Line(new XYZ(x1,y1,0),new XYZ(x2,y2,0)){Layer=layer});written.Lines.Add((layer.Name,x1,y1,x2,y2));
             }
             // 2026-12-10: sheet notes as the DXF has them: each leader's path a polyline, a closed arrowhead a solid, a dot a closed polyline as wide as its radius.

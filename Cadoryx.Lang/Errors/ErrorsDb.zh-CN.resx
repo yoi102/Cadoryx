@@ -3597,4 +3597,26 @@
   <data name="Db.SketchedBendKFactorRange" xml:space="preserve"><value>K 因子必须在 0 到 1 之间。</value></data>
   <data name="Db.SketchedBendLinesCross" xml:space="preserve"><value>折弯线之间不能相交或接触。</value></data>
   <data name="Db.SketchedBendFixedPointOnLine" xml:space="preserve"><value>固定点位于折弯线上；请在壁上保持不动的一侧选取固定点。</value></data>
+  <data name="Db.SheetMetalFormUnknownTool" xml:space="preserve"><value>未知的成形工具。</value></data>
+  <data name="Db.SheetMetalFormDirection" xml:space="preserve"><value>成形方向只能是向上或向下。</value></data>
+  <data name="Db.SheetMetalFormPointCount" xml:space="preserve"><value>成形工具应放在 1 到 {0} 个点上。</value></data>
+  <data name="Db.SheetMetalFormDuplicatePoint" xml:space="preserve"><value>成形特征有两个实例位于同一点。</value></data>
+  <data name="Db.SheetMetalFormAngle" xml:space="preserve"><value>成形特征的旋转角度最多为一整圈。</value></data>
+  <data name="Db.SheetMetalFormKFactor" xml:space="preserve"><value>K 因子必须在 0 到 1 之间。</value></data>
+  <data name="Db.SheetMetalFormUnusedValue" xml:space="preserve"><value>此成形工具没有 {0} 这一参数。</value></data>
+  <data name="Db.SheetMetalFormValueRange" xml:space="preserve"><value>成形特征的 {0} 必须在 0 到 100000 之间。</value></data>
+  <data name="Db.SheetMetalFormHeight" xml:space="preserve"><value>成形特征的深度或高度必须为正。</value></data>
+  <data name="Db.SheetMetalFormDiameter" xml:space="preserve"><value>成形特征的直径必须为正。</value></data>
+  <data name="Db.SheetMetalFormDraft" xml:space="preserve"><value>凹坑侧壁与法向的夹角最多为 80°。</value></data>
+  <data name="Db.SheetMetalFormSize" xml:space="preserve"><value>成形特征的长度和宽度必须为正。</value></data>
+  <data name="Db.SheetMetalFormDimpleNoFloor" xml:space="preserve"><value>凹坑侧壁到达了轴线：口部直径 ⌀{0} mm、深度 {1} mm 时，侧壁拔模角必须小于 {2}°。</value></data>
+  <data name="Db.SheetMetalFormRadiiTooLarge" xml:space="preserve"><value>成形特征的折弯半径与其尺寸不匹配；请减小半径或加大成形尺寸。</value></data>
+  <data name="Db.SheetMetalFormCollarTooLow" xml:space="preserve"><value>翻边孔的翻边高度至少为 {0} mm（即折弯半径，向下翻边时还要加上板厚）。</value></data>
+  <data name="Db.SheetMetalFormNoPierce" xml:space="preserve"><value>翻边对该孔而言过高：成形前需冲的预冲孔将为 ⌀{0} mm；请降低翻边高度或加大孔径。</value></data>
+  <data name="Db.SheetMetalFormOpeningTooLow" xml:space="preserve"><value>开口高度必须大于板厚（{0} mm）。</value></data>
+  <data name="Db.SheetMetalFormLouverTooShort" xml:space="preserve"><value>百叶窗的长度必须大于板厚的四倍（{0} mm），这样两端封闭后仍留有开口。</value></data>
+  <data name="Db.SheetMetalFormLouverTooNarrow" xml:space="preserve"><value>就其开口高度和折弯半径而言，百叶窗太窄；请加宽或降低开口高度。</value></data>
+  <data name="Db.SheetMetalFormBridgeTooShort" xml:space="preserve"><value>就其高度和折弯半径而言，桥形切口太短：斜坡和折弯共需 {0} mm；请加长或降低高度。</value></data>
+  <data name="Db.InvalidFlatPatternForm" xml:space="preserve"><value>展开图上的成形特征无效。</value></data>
+  <data name="Db.FormOutlineVisible" xml:space="preserve"><value>展开图上的成形轮廓必须是可见的假想线。</value></data>
 </root>

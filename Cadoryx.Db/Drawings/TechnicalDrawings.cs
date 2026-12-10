@@ -17,7 +17,10 @@ public enum DrawingViewKind { Front,Top,Right,Isometric,Section,Detail,Auxiliary
     FlatPattern=11 }
 public enum DrawingLineKind { Sharp,Smooth,Sewn,Outline,Isoparameter,SectionHatch,
     /// <summary>2026-12-10: the centre line of a bend on a flat-pattern view, up (a narrow chain line) or down (a narrow dashed line).</summary>
-    BendUp=6,BendDown=7 }
+    BendUp=6,BendDown=7,
+    /// <summary>2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the footprint outline and centre mark of a formed feature on a
+    /// flat-pattern view, drawn as a narrow phantom line (long dash, two short dashes) as ISO 128 and ASME Y14.2 draw adjacent or formed outlines.</summary>
+    FormOutline=12 }
 /// <summary>Horizontal and vertical sizes and ordinates are measured along the axes of their view. <see cref="ArcLength"/> (appended
 /// 2026-12-09, as files store the number) is the length of a circular edge drawn as an arc: its radius times the angle it sweeps.</summary>
 public enum DrawingMeasureKind { Length,Angle,Radius,Diameter,Horizontal,Vertical,OrdinateX,OrdinateY,ArcLength }

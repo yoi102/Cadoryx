@@ -39,6 +39,7 @@ public static class TechnicalDrawingPdf
                 var pen=new XPen(XColors.Black,XUnit.FromMillimeter(line.WidthMm).Point);
                 if(line.Hidden)pen.DashStyle=XDashStyle.Dash;
                 else if(line.Centre)pen.DashStyle=XDashStyle.DashDot;
+                else if(line.Phantom)pen.DashStyle=XDashStyle.DashDotDot;
                 graphics.DrawLine(pen,Point(line.A),Point(line.B));
             }
             // 2026-12-10: the closed arrowheads and dots of sheet notes' leaders.

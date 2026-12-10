@@ -34,6 +34,9 @@ public static class ModelTreeFeatureProblem
         // 2026-12-10: an edge flange whose edges are gone from its body, or that cannot be made there with its values.
         if(feature.Recipe is SheetMetalEdgeFlangeRecipe)
             return(FeatureProblemKind.Error,Text("FeatureProblemEdgeFlangeEdges","Not rebuilt: an edge the flanges stand on is no longer on the sheet-metal body, or the flanges cannot be made there with these values. Edit the feature to change its values, or delete it and put the flanges on the edges again."));
+        // 2026-12-10: a forming tool stops when the planar face it is placed on is not found again with all its points on it.
+        if(feature.Recipe is SheetMetalFormRecipe)
+            return(FeatureProblemKind.Error,Text("FeatureProblemSheetMetalForm","Not rebuilt: the planar face the form is placed on is no longer there, or not every point of the form is on it. Edit the form and pick the face and points again."));
         return(FeatureProblemKind.Error,Text("FeatureProblemGeometry","Not rebuilt: a face, edge or other reference it uses no longer exists, or the geometry cannot be made with these values. Edit the feature to pick or change them."));
     }
 }

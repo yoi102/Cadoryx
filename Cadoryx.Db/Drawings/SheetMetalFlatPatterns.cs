@@ -217,10 +217,13 @@ public readonly record struct FlatPatternOrientation(int QuarterTurns,bool Flipp
 public sealed record SheetMetalFlatPattern(double ThicknessMm,double KFactor,ImmutableArray<FlatPatternLoop> Loops,ImmutableArray<FlatPatternBend> Bends)
 {
     public const int MaximumCurves=100000,MaximumBends=702;
+    /// <summary>2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the forming tools' instances on the blank (see <see cref="FlatPatternForm"/>).</summary>
+    public ImmutableArray<FlatPatternForm> Forms {get;init;}=[];
     public SheetMetalFlatPattern Oriented(FlatPatternOrientation orientation)=>orientation.IsIdentity?this:this with
     {
         Loops=[..Loops.Select(l=>l with{Curves=[..l.Curves.Select(c=>c.Transformed(orientation))]})],
-        Bends=[..Bends.Select(b=>b.Transformed(orientation))]
+        Bends=[..Bends.Select(b=>b.Transformed(orientation))],
+        Forms=Forms.IsDefault?Forms:[..Forms.Select(f=>f.Transformed(orientation))]
     };
     /// <summary>The smallest box around the outline.</summary>
     public (Point2d Minimum,Point2d Maximum) Extent()
@@ -236,10 +239,11 @@ public sealed record SheetMetalFlatPattern(double ThicknessMm,double KFactor,Imm
     {
         if(!double.IsFinite(ThicknessMm)||ThicknessMm is <=0 or >1e6||KFactor is not (>=0 and <=1)||Loops.IsDefaultOrEmpty||Bends.IsDefault||
            Bends.Length>MaximumBends||Loops.Count(l=>l is {Outer:true})!=1||Loops.Any(l=>l is null||l.Curves.IsDefaultOrEmpty)||
-           Loops.Sum(l=>l.Curves.Length)>MaximumCurves)
+           Loops.Sum(l=>l.Curves.Length)>MaximumCurves||Forms.IsDefault||Forms.Length>FlatPatternForm.MaximumForms)
             throw CadMessage.Failure("Db.InvalidFlatPattern","Invalid flat pattern.");
         foreach(var curve in Loops.SelectMany(l=>l.Curves))(curve??throw CadMessage.Failure("Db.InvalidFlatPattern","Invalid flat pattern.")).Validate();
         foreach(var bend in Bends)(bend??throw CadMessage.Failure("Db.InvalidFlatPattern","Invalid flat pattern.")).Validate();
+        foreach(var form in Forms)(form??throw CadMessage.Failure("Db.InvalidFlatPattern","Invalid flat pattern.")).Validate();
     }
 }
 
@@ -302,15 +306,22 @@ public static class SheetMetalFlatViews
     public static ImmutableArray<DrawingStroke> Strokes(SheetMetalFlatPattern shown)
     {
         var strokes=ImmutableArray.CreateBuilder<DrawingStroke>();
-        foreach(var curve in shown.Loops.SelectMany(l=>l.Curves))
-        {
-            var points=curve.Points(ChordMm).ToImmutableArray();
-            if(curve.Kind==FlatPatternCurveKind.Circle)points=points.RemoveAt(points.Length-1);
-            strokes.Add(new(DrawingLineKind.Sharp,false,points,curve.Kind==FlatPatternCurveKind.Circle));
-        }
+        foreach(var curve in shown.Loops.SelectMany(l=>l.Curves))strokes.Add(CurveStroke(curve,DrawingLineKind.Sharp));
         foreach(var bend in shown.Bends)
             strokes.Add(new(bend.Direction==SheetMetalBendDirection.Up?DrawingLineKind.BendUp:DrawingLineKind.BendDown,false,[bend.Start,bend.End]));
+        // 2026-12-10 (step 4): a form's footprint outline and centre mark as phantom lines, the cuts made before forming as visible lines.
+        foreach(var form in shown.Forms.IsDefault?[]:shown.Forms)
+        {
+            foreach(var curve in form.Outline.Concat(form.Mark))strokes.Add(CurveStroke(curve,DrawingLineKind.FormOutline));
+            foreach(var curve in form.Cuts)strokes.Add(CurveStroke(curve,DrawingLineKind.Sharp));
+        }
         return strokes.ToImmutable();
+    }
+    private static DrawingStroke CurveStroke(FlatPatternCurve curve,DrawingLineKind kind)
+    {
+        var points=curve.Points(ChordMm).ToImmutableArray();
+        if(curve.Kind==FlatPatternCurveKind.Circle)points=points.RemoveAt(points.Length-1);
+        return new(kind,false,points,curve.Kind==FlatPatternCurveKind.Circle);
     }
 
     /// <summary>The tag of the bend at <paramref name="index"/>: A to Z, then AA, AB…</summary>
@@ -460,7 +471,7 @@ public static class SheetMetalFlatViews
     /// <summary>Rules a flat-pattern view keeps (called by <see cref="TechnicalDrawingView.Validate"/>).</summary>
     public static void ValidateView(TechnicalDrawingView view)
     {
-        bool bendLines=!view.Strokes.IsDefault&&view.Strokes.Any(s=>s is {Kind:DrawingLineKind.BendUp or DrawingLineKind.BendDown});
+        bool bendLines=!view.Strokes.IsDefault&&view.Strokes.Any(s=>s is {Kind:DrawingLineKind.BendUp or DrawingLineKind.BendDown or DrawingLineKind.FormOutline});
         if(view.Kind!=DrawingViewKind.FlatPattern)
         {
             if(view.FlatPattern is not null||view.FlatOrientation!=default||bendLines)
@@ -475,6 +486,8 @@ public static class SheetMetalFlatViews
         view.FlatPattern.Validate();
         if(view.Strokes.Any(s=>s is {Kind:DrawingLineKind.BendUp or DrawingLineKind.BendDown}&&(s.Hidden||s.Closed||s.Points.Length!=2)))
             throw CadMessage.Failure("Db.BendLineStraightSegment","A bend line must be one visible straight segment.");
+        if(view.Strokes.Any(s=>s is {Kind:DrawingLineKind.FormOutline,Hidden:true}))
+            throw CadMessage.Failure("Db.FormOutlineVisible","A form outline on a flat pattern is a visible phantom line.");
     }
 
     /// <summary>Rules the bend tables and flat sizes of a sheet keep (called by <see cref="TechnicalDrawingSheet.Validate"/>).</summary>

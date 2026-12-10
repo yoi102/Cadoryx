@@ -30,6 +30,8 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
             {
                 SheetMetalRecipe sheet=>DevelopSheetMetal(sheet,token),
                 SurfaceEditRecipe unfold=>DevelopUnfolded(unfold,assets,token),
+                // 2026-12-10 (step 4): a body with forms is developed with them taken out and laid down on the blank.
+                ISheetMetalFeatureRecipe feature when FormsOf(document,body) is {Count:>0} forms=>DevelopFormed(document.Bodies[body].Geometry,feature.KFactor,forms,assets,token),
                 ISheetMetalFeatureRecipe feature=>DevelopBody(document.Bodies[body].Geometry,feature.KFactor,assets,token),
                 _=>throw NotSheetMetal()
             };
@@ -132,6 +134,10 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
         public double Thickness;
         public Shape? Blank;
         public readonly List<FlatPatternBend> Bends=[];
+        /// <summary>2026-12-10 (step 4): points on a skin of the sheet, with that skin's outward normal (the centres of formed features),
+        /// and the map the walk lays the face holding each down with (see OcctSheetMetalForms.cs).</summary>
+        public readonly List<(Vector3d Point,Vector3d Normal)> Marks=[];
+        public RigidTransform3d?[] Maps=[];
     }
 
     /// <summary>

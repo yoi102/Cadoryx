@@ -646,6 +646,9 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             (thread.Thread.Representation==ThreadHoleRepresentation.Modeled?Strings.ThreadFeatureModeled:Strings.ThreadFeatureSymbolic),
         // 2026-12-10: an edge flange shows how many edges it stands on, its length and its angle.
         SheetMetalEdgeFlangeRecipe flange=>string.Format(Strings.EdgeFlangeTreeFormat,flange.Edges.Length,flange.Length,flange.AngleDegrees),
+        // 2026-12-10: a forming tool shows the tool, its size and how many places it is formed at.
+        SheetMetalFormRecipe form=>SheetMetalFormText.Tool(form.Tool)+" · "+SheetMetalFormParameters.Size(form)+
+            (form.Points.Length>1?" × "+form.Points.Length.ToString(System.Globalization.CultureInfo.InvariantCulture):""),
         ExtrusionPatternRecipe=>Strings.RepetitionReplayExtrusion,
         FeaturePatternRecipe=>Strings.FeaturePatternTreeLabel,
         TransformRecipe=>Strings.Transform,

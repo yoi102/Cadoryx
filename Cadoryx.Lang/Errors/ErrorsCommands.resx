@@ -1988,4 +1988,5 @@
   <data name="Commands.FlatViewFeatureSuppressed" xml:space="preserve"><value>The sheet-metal feature of the flat-pattern view is suppressed; restore it to show the blank again.</value></data>
   <data name="Commands.SketchedBendNotSheetMetal" xml:space="preserve"><value>A sketched bend bends a sheet-metal body: one made by a sheet-metal feature or by Unfold.</value></data>
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>Choose a sketch of the body's part, drawn on one of its flat faces.</value></data>
+  <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>A forming tool is placed on a sheet-metal body.</value></data>
 </root>

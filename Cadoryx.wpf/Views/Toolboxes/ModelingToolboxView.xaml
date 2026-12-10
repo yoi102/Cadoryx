@@ -141,7 +141,8 @@
                                     Visibility="{Binding Document.HasSizeW, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                 <mah:NumericUpDown x:Name="ModelingSizeWInput" ctl:NumberBoxExpressions.Link="{Binding Document.SizeWLink}" Value="{Binding Document.SizeW, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
             </HeaderedContentControl>
-            <HeaderedContentControl Style="{StaticResource PanelFieldStacked}" Header="{I18N {x:Static r:LangKeys.PositionXYZ}}">
+            <HeaderedContentControl x:Name="ModelingPositionRow" Style="{StaticResource PanelFieldStacked}" Header="{I18N {x:Static r:LangKeys.PositionXYZ}}"
+                                    Visibility="{Binding Document.UsesBodyPlacement, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Visible}">
                 <UniformGrid Columns="3" IsEnabled="{Binding Document.IsFrozenProfile}">
                     <mah:NumericUpDown x:Name="ModelingPositionXInput" Value="{Binding Document.PositionX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" Margin="0,0,3,0" />
                     <mah:NumericUpDown Value="{Binding Document.PositionY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True" Margin="3,0" />
@@ -241,6 +242,62 @@
                 </StackPanel>
             </StackPanel>
 
+            <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a forming tool pressed into a flat face of sheet metal at the places
+                 clicked in the view; only the values the chosen tool has are shown. -->
+            <StackPanel x:Name="SheetMetalFormSection" Visibility="{Binding Document.IsSheetMetalFormTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormToolLabel}}">
+                    <ComboBox x:Name="SheetMetalFormToolInput" ItemsSource="{Binding Document.SheetMetalFormTools}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Document.SheetMetalFormTool}" AutomationProperties.AutomationId="SheetMetalFormTool" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormDirection}}">
+                    <ComboBox x:Name="SheetMetalFormDirectionInput" ItemsSource="{Binding Document.SheetMetalFormDirections}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                              SelectedValue="{Binding Document.SheetMetalFormDirection}" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SheetMetalFormDiameterLabel}"
+                                        Visibility="{Binding Document.UsesSheetMetalFormDiameter, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormDiameterInput" Value="{Binding Document.SheetMetalFormDiameter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormLength}}"
+                                        Visibility="{Binding Document.UsesSheetMetalFormLength, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormLengthInput" Value="{Binding Document.SheetMetalFormLength, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormWidth}}"
+                                        Visibility="{Binding Document.UsesSheetMetalFormWidth, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormWidthInput" Value="{Binding Document.SheetMetalFormWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{Binding Document.SheetMetalFormHeightLabel}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormHeightInput" Value="{Binding Document.SheetMetalFormHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormDraftAngle}}"
+                                        Visibility="{Binding Document.UsesSheetMetalFormDraft, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormDraftInput" Value="{Binding Document.SheetMetalFormDraftAngle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="80" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormDieRadius}}"
+                                        Visibility="{Binding Document.UsesSheetMetalFormDieRadius, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormDieRadiusInput" Value="{Binding Document.SheetMetalFormDieRadius, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormPunchRadius}}"
+                                        Visibility="{Binding Document.UsesSheetMetalFormPunchRadius, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormPunchRadiusInput" Value="{Binding Document.SheetMetalFormPunchRadius, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormBendRadius}}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormBendRadiusInput" Value="{Binding Document.SheetMetalFormBendRadius, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormKFactor}}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormKFactorInput" Value="{Binding Document.SheetMetalFormKFactor, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01" />
+                </HeaderedContentControl>
+                <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.SheetMetalFormAngle}}">
+                    <mah:NumericUpDown x:Name="SheetMetalFormAngleInput" Value="{Binding Document.SheetMetalFormAngle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-360" Maximum="360" />
+                </HeaderedContentControl>
+                <TextBlock x:Name="SheetMetalFormPlacementText" Text="{Binding Document.SheetMetalFormPlacementText}" Style="{StaticResource PanelHint}" Margin="0,2" />
+                <WrapPanel Margin="0,2">
+                    <Button x:Name="SheetMetalFormPickFaceButton" Style="{StaticResource PanelSecondaryButton}" Margin="0,0,6,0"
+                            Content="{I18N {x:Static r:LangKeys.SheetMetalFormPickFace}}" Command="{Binding Document.PickSheetMetalFormFaceCommand}" />
+                    <Button x:Name="SheetMetalFormClearPointsButton" Style="{StaticResource PanelSecondaryButton}"
+                            Content="{I18N {x:Static r:LangKeys.SheetMetalFormClearPoints}}" Command="{Binding Document.ClearSheetMetalFormPointsCommand}" />
+                </WrapPanel>
+            </StackPanel>
+
             <Expander IsEnabled="{Binding Document.CanEditProfilePoints}" Header="{I18N {x:Static r:LangKeys.ExtrudeRevolveProfile}}"
                       Visibility="{Binding Document.IsProfileTool, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}" Margin="0,6,0,0">
                 <StackPanel Margin="0,2,0,4">
@@ -259,7 +316,8 @@
             </Expander>
 
             <!-- Where the new body goes: rarely changed, so folded. -->
-            <Expander Header="{I18N {x:Static r:LangKeys.CreationTarget}}" Margin="0,6,0,0">
+            <Expander x:Name="CreationTargetExpander" Header="{I18N {x:Static r:LangKeys.CreationTarget}}" Margin="0,6,0,0"
+                      Visibility="{Binding Document.UsesBodyPlacement, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Visible}">
                 <StackPanel IsEnabled="{Binding Document.IsCreating}" Margin="0,2,0,4">
                     <HeaderedContentControl Style="{StaticResource PanelField}" Header="{I18N {x:Static r:LangKeys.TargetPart}}">
                         <ComboBox ItemsSource="{Binding Document.TargetParts}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding Document.SelectedTargetPart,Mode=TwoWay}" />

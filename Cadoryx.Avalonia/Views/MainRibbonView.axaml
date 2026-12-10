@@ -447,6 +447,9 @@
                                     <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): flanges on straight edges picked in the view. -->
                                     <rb:RibbonButton Icon="FormatVerticalAlignTop" Label="{l:Tr {x:Static r:LangKeys.EdgeFlange}}" Command="{Binding ActiveDocument.EdgeFlangeTool.StartCommand}"
                                                      AutomationProperties.AutomationId="SheetMetalEdgeFlange" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.EdgeFlangeTip}}" />
+                                    <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): forming tools (dimple, extruded hole, louver, lanced bridge) placed by clicks on a face. -->
+                                    <rb:RibbonButton Icon="Stamper" Label="{l:Tr {x:Static r:LangKeys.SheetMetalForm}}" Command="{Binding SheetMetalFormCommand}"
+                                                     AutomationProperties.AutomationId="SheetMetalForm" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalFormTip}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

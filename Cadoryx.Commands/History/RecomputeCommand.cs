@@ -228,6 +228,13 @@ internal static class FeatureRecompute
                     }
                     current=moved;
                 }
+                // 2026-12-10: a forming tool takes its new source and stays stale when the face it is placed on is not found there.
+                if(current is SheetMetalFormRecipe sheetMetalForm&&f.Inputs.Length==1)
+                {
+                    current=sheetMetalForm with{Source=doc.Features[f.Inputs[0]].Result};
+                    if(context.Kernel is Cadoryx.Kernel.Abstractions.ISheetMetalFormFaceReader formFaces&&
+                       !await formFaces.HasFormFaceAsync((SheetMetalFormRecipe)current,context.Assets,cancellationToken).ConfigureAwait(false)){Freeze();continue;}
+                }
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)
                     current=(hole with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);

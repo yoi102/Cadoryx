@@ -184,7 +184,9 @@ public sealed record PackRecipe(
     // 2026-12-10: a sketched bend (kind "sheet-metal-sketched-bend", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 4).
     [property:Key(33)] PackSheetMetalSketchedBend? SketchedBend=null,
     // 2026-12-10: a solid converted to sheet metal (kind "sheet-metal-conversion", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 4).
-    [property:Key(34)] PackSheetMetalConversion? SheetMetalConversion=null);
+    [property:Key(34)] PackSheetMetalConversion? SheetMetalConversion=null,
+    // 2026-12-10: a forming tool (kind "sheet-metal-form", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 4).
+    [property:Key(35)] PackSheetMetalForm? SheetMetalForm=null);
 
 [MessagePackObject]
 public sealed record PackExtrusionPattern([property:Key(0)] Guid Seed,[property:Key(1)] PackRepetition Layout,
