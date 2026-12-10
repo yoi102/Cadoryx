@@ -435,6 +435,9 @@
                                 <StackPanel>
                                     <rb:RibbonButton Icon="CubeUnfolded" Label="{l:Tr {x:Static r:LangKeys.RibbonUnfold}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold"
                                                      AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" />
+                                    <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): bends a sheet-metal body along the lines of a sketch on one of its faces. -->
+                                    <rb:RibbonButton Icon="AngleObtuse" Label="{l:Tr {x:Static r:LangKeys.SketchedBend}}" Command="{Binding ActiveDocument.SketchedBend.StartCommand}"
+                                                     AutomationProperties.AutomationId="SketchedBend" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchedBendTip}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

@@ -28,5 +28,6 @@ internal static class PanelsRegistration
         ViewRegistry.Add<AssemblyMateOptionsViewModel,AssemblyMateOptionsView>();
         ViewRegistry.Add<ComponentInsertionViewModel,ComponentInsertionView>();
         ViewRegistry.Add<DatumToolViewModel,DatumToolView>();
+        ViewRegistry.Add<SketchedBendToolViewModel,SketchedBendToolView>();
     }
 }

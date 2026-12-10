@@ -1,0 +1,55 @@
+<!-- The sketch, the side that stays and the values of Sketched bend (Cadoryx.wpf/Views/SketchedBendToolView), in the Properties panel while
+     the tool runs (2026-12-10, step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the sketch is selected in the model tree or found on the face
+     clicked in the view, and the click says which side stays. No buttons to confirm: Enter bends, Esc ends. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cv="using:Cadoryx.Ava.Converters"
+             xmlns:vm="using:Cadoryx.ViewModels"
+             x:Class="Cadoryx.Ava.Views.SketchedBendToolView"
+             x:DataType="vm:SketchedBendToolViewModel"
+             AutomationProperties.AutomationId="SketchedBendTool"
+             IsVisible="{Binding IsActive, FallbackValue=False}">
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown">
+            <Setter Property="FormatString" Value="0.######" />
+            <Setter Property="ShowButtonSpinner" Value="False" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Margin="0,0,0,8">
+        <TextBlock Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4" />
+        <HeaderedContentControl Name="SketchField" Theme="{StaticResource PanelField}" Header="{Binding SketchLabel}">
+            <TextBlock Name="SketchText" AutomationProperties.AutomationId="SketchedBendSketch" Text="{Binding SketchText}" TextWrapping="Wrap" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="BodyField" Theme="{StaticResource PanelField}" Header="{Binding BodyLabel}" IsVisible="{Binding ShowsBody}">
+            <TextBlock Name="BodyText" AutomationProperties.AutomationId="SketchedBendBody" Text="{Binding BodyText}" TextWrapping="Wrap" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="FixedSideField" Theme="{StaticResource PanelField}" Header="{Binding FixedSideLabel}">
+            <TextBlock Name="FixedText" AutomationProperties.AutomationId="SketchedBendFixedSide" Text="{Binding FixedText}" TextWrapping="Wrap" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="AngleField" Theme="{StaticResource PanelField}" Header="{Binding AngleLabel}">
+            <NumericUpDown Name="AngleInput" AutomationProperties.AutomationId="SketchedBendAngle" Minimum="0" Maximum="180"
+                           Value="{Binding Angle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <CheckBox Name="FlipInput" AutomationProperties.AutomationId="SketchedBendFlip" Content="{Binding FlipLabel}" IsChecked="{Binding Flip}" Margin="0,4,0,0" />
+        <HeaderedContentControl Name="PositionField" Theme="{StaticResource PanelField}" Header="{Binding PositionLabel}">
+            <ComboBox Name="PositionInput" AutomationProperties.AutomationId="SketchedBendPosition" ItemsSource="{Binding Positions}" SelectedItem="{Binding SelectedPosition}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SketchedBendPositionChoice"><TextBlock Text="{Binding Text}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="RadiusField" Theme="{StaticResource PanelField}" Header="{Binding RadiusLabel}">
+            <NumericUpDown Name="RadiusInput" AutomationProperties.AutomationId="SketchedBendRadius" Minimum="0"
+                           Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="KFactorField" Theme="{StaticResource PanelField}" Header="{Binding KFactorLabel}">
+            <NumericUpDown Name="KFactorInput" AutomationProperties.AutomationId="SketchedBendKFactor" Minimum="0" Maximum="1"
+                           Value="{Binding KFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" />
+        </HeaderedContentControl>
+        <HeaderedContentControl Name="NameField" Theme="{StaticResource PanelField}" Header="{Binding NameLabel}" IsVisible="{Binding ShowsName}">
+            <TextBox Name="NameInput" AutomationProperties.AutomationId="SketchedBendName" Text="{Binding Name}" />
+        </HeaderedContentControl>
+        <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <TextBlock Text="{Binding PickHint}" Classes="PanelHint" />
+    </StackPanel>
+</UserControl>

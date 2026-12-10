@@ -34,12 +34,13 @@ public sealed class PanelXamlTests
         var panel=Assert.Single(properties.Root!.Descendants(Presentation+"ScrollViewer")).Elements(Presentation+"StackPanel").Single();
         // Two things take the panel in turn, in this order from the top, each shown by one switch of the view model. Between them since
         // 2026-12-09: the selected mate's options and what Insert component inserts, each shown by its own view model while it applies. Since 2026-12-09 too:
-        // the references and values of Plane, Axis and Point (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5), while the tool runs.
+        // the references and values of Plane, Axis and Point (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5), while the tool runs; since 2026-12-10 those of
+        // Sketched bend (step 4) as well.
         var all=panel.Elements().ToList();
-        Assert.Equal(new[]{"ModelingParameters","MateOptions","ComponentInsertion","DatumTool","SelectionProperties"},all.Select(Name));
-        Assert.Equal(Views+"AssemblyMateOptionsView",all[1].Name);Assert.Equal(Views+"ComponentInsertionView",all[2].Name);Assert.Equal(Views+"DatumToolView",all[3].Name);
-        Assert.Equal(new[]{"{Binding MateOptions}","{Binding ComponentInsertion}","{Binding DatumTool}"},all.Skip(1).Take(3).Select(p=>(string?)p.Attribute("DataContext")));
-        var parts=new List<XElement>{all[0],all[4]};
+        Assert.Equal(new[]{"ModelingParameters","MateOptions","ComponentInsertion","DatumTool","SketchedBendTool","SelectionProperties"},all.Select(Name));
+        Assert.Equal(Views+"AssemblyMateOptionsView",all[1].Name);Assert.Equal(Views+"ComponentInsertionView",all[2].Name);Assert.Equal(Views+"DatumToolView",all[3].Name);Assert.Equal(Views+"SketchedBendToolView",all[4].Name);
+        Assert.Equal(new[]{"{Binding MateOptions}","{Binding ComponentInsertion}","{Binding DatumTool}","{Binding SketchedBend}"},all.Skip(1).Take(4).Select(p=>(string?)p.Attribute("DataContext")));
+        var parts=new List<XElement>{all[0],all[5]};
         Assert.Equal(Toolboxes+"ModelingToolboxView",parts[0].Name);
         Assert.Equal(new[]{"IsModeling","ShowsSelection"},
             parts.Select(p=>((string)p.Attribute("Visibility")!).Split(',')[0]["{Binding ".Length..]));
