@@ -6,6 +6,7 @@ using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
 using Cadoryx.Commands.Features;
 using Cadoryx.Commands.Sketches;
+using Cadoryx.Kernel.Abstractions;
 namespace Cadoryx.Commands.History;
 
 /// <summary>Reevaluates the changed feature and its dependent closure into an isolated candidate.</summary>
@@ -201,6 +202,13 @@ internal static class FeatureRecompute
                     current=(repetition with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is ThreadFeatureRecipe threadFeature&&f.Inputs.Length==1)
                     current=threadFeature with{Source=doc.Features[f.Inputs[0]].Result};
+                // 2026-12-10: a conversion to sheet metal finds its fixed face and bend edges again on a changed source, or goes out of date.
+                if(current is SheetMetalConversionRecipe conversion&&f.Inputs.Length==1&&!conversion.HasCurrentSource(doc))
+                {
+                    if(context.Kernel is not ISheetMetalConversionKernel converter){Freeze();continue;}
+                    try{current=await converter.FollowConversionAsync(conversion,doc,f.Inputs[0],context.Assets,cancellationToken).ConfigureAwait(false);}
+                    catch(CadValidationException){Freeze();continue;}
+                }
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)
                     current=(hole with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);

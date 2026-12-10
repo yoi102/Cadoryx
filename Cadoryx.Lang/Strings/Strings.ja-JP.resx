@@ -4221,6 +4221,33 @@
   <data name="SheetMetalCutoutError" xml:space="preserve"><value>各切り欠きは x,y; x,y; … または円 x,y,r とし、| で区切ってください。</value></data>
   <data name="SheetMetalCloseCorners" xml:space="preserve"><value>90° コーナーを閉じる（壁を突き合わせ、曲げ部に逃げ）</value></data>
   <data name="SheetMetalUnfold" xml:space="preserve"><value>板金ボディを展開</value></data>
+  <data name="SheetMetalConvert" xml:space="preserve"><value>板金に変換</value></data>
+  <data name="SheetMetalConvertTip" xml:space="preserve"><value>ソリッドを板金に変換します。固定面と曲げるエッジを選択します。壁の間のその他のエッジはリップになります。</value></data>
+  <data name="SheetMetalConversion" xml:space="preserve"><value>板金への変換</value></data>
+  <data name="SheetMetalConversionEdit" xml:space="preserve"><value>板金への変換を編集</value></data>
+  <data name="SheetMetalConversionFixedFace" xml:space="preserve"><value>固定面</value></data>
+  <data name="SheetMetalConversionNoFace" xml:space="preserve"><value>未選択</value></data>
+  <data name="SheetMetalConversionFaceFormat" xml:space="preserve"><value>平面 · {0}</value></data>
+  <data name="SheetMetalConversionLayoutFormat" xml:space="preserve"><value>壁 {0} · 曲げ {1} · リップ {2}</value></data>
+  <data name="SheetMetalConversionThickness" xml:space="preserve"><value>板厚 (mm)</value></data>
+  <data name="SheetMetalConversionBendRadius" xml:space="preserve"><value>曲げ半径 (mm)</value></data>
+  <data name="SheetMetalConversionKFactor" xml:space="preserve"><value>K 係数</value></data>
+  <data name="SheetMetalConversionReverse" xml:space="preserve"><value>板厚をソリッドの外側に</value></data>
+  <data name="SheetMetalConversionRipGap" xml:space="preserve"><value>リップの隙間 (mm)</value></data>
+  <data name="SheetMetalConversionRelief" xml:space="preserve"><value>リリーフ</value></data>
+  <data name="SheetMetalConversionReliefRectangular" xml:space="preserve"><value>矩形</value></data>
+  <data name="SheetMetalConversionReliefObround" xml:space="preserve"><value>長円形</value></data>
+  <data name="SheetMetalConversionReliefTear" xml:space="preserve"><value>ティア</value></data>
+  <data name="SheetMetalConversionReliefRatio" xml:space="preserve"><value>リリーフ比率</value></data>
+  <data name="SheetMetalConversionCorner" xml:space="preserve"><value>リップのコーナー</value></data>
+  <data name="SheetMetalConversionOverlap" xml:space="preserve"><value>オーバーラップ</value></data>
+  <data name="SheetMetalConversionUnderlap" xml:space="preserve"><value>アンダーラップ</value></data>
+  <data name="SheetMetalConversionPick" xml:space="preserve"><value>ソリッドの平面をクリックして固定面にし、次に曲げるエッジをクリックします（もう一度クリックすると外れます）。Enter で変換、Esc で終了します。</value></data>
+  <data name="SheetMetalConversionEditHint" xml:space="preserve"><value>値を変更します。固定面と曲げエッジはそのままです（選び直すには変換を削除します）。Enter で適用、Esc で終了します。</value></data>
+  <data name="SheetMetalConversionNeedsFace" xml:space="preserve"><value>まず固定面（ソリッドの平面）を選択してください。</value></data>
+  <data name="SheetMetalConversionOtherSolid" xml:space="preserve"><value>別のソリッドです。選択をそのソリッドでやり直します。</value></data>
+  <data name="SheetMetalConversionDoneFormat" xml:space="preserve"><value>{0}: ソリッドを板金に変換しました。</value></data>
+  <data name="SheetMetalConversionStaleFormat" xml:space="preserve"><value>この変換は古くなっています: {0}</value></data>
   <data name="SurfaceUnfoldHint" xml:space="preserve"><value>平面と円筒曲げで構成された等厚ソリッド（インポート部品など）を選びます。面 0 は最大の平面で、展開時に固定されます。</value></data>
   <data name="SheetMetalKFactor" xml:space="preserve"><value>K 係数</value></data>
   <data name="SheetMetalFixedFace" xml:space="preserve"><value>固定面（0 = 最大の平面）</value></data>

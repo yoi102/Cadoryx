@@ -2783,6 +2783,42 @@
   <data name="Db.SheetMetalNeeds3256" xml:space="preserve">
     <value>Sheet metal needs a 3–256 point base outline and at most 64 flanges.</value>
   </data>
+  <data name="Db.SheetMetalConversionNeedsSolid" xml:space="preserve">
+    <value>Only a solid can be converted to sheet metal.</value>
+  </data>
+  <data name="Db.SheetMetalConversionNeedsFixedFace" xml:space="preserve">
+    <value>Converting to sheet metal needs a fixed face and at most 256 bend edges.</value>
+  </data>
+  <data name="Db.SheetMetalConversionPicksOfSource" xml:space="preserve">
+    <value>The fixed face and the bend edges must be of the solid as it is now.</value>
+  </data>
+  <data name="Db.SheetMetalConversionPickKinds" xml:space="preserve">
+    <value>The fixed face must be a face and the bends edges.</value>
+  </data>
+  <data name="Db.SheetMetalConversionEdgeTwice" xml:space="preserve">
+    <value>A bend edge is picked twice.</value>
+  </data>
+  <data name="Db.SheetMetalConversionAnchor" xml:space="preserve">
+    <value>Invalid position of a picked face or edge.</value>
+  </data>
+  <data name="Db.SheetMetalConversionThickness" xml:space="preserve">
+    <value>The thickness must be more than 0 and at most 100 mm (it is {0} mm).</value>
+  </data>
+  <data name="Db.SheetMetalConversionBendRadius" xml:space="preserve">
+    <value>The bend radius must be from 0.001 to 1000 mm (it is {0} mm).</value>
+  </data>
+  <data name="Db.SheetMetalConversionKFactor" xml:space="preserve">
+    <value>The K-factor must be from 0 to 1 (it is {0}).</value>
+  </data>
+  <data name="Db.SheetMetalConversionRipGap" xml:space="preserve">
+    <value>The rip gap must be from 0.001 to 100 mm (it is {0} mm).</value>
+  </data>
+  <data name="Db.SheetMetalConversionOptions" xml:space="preserve">
+    <value>Invalid relief or corner of a conversion to sheet metal.</value>
+  </data>
+  <data name="Db.SheetMetalConversionReliefRatio" xml:space="preserve">
+    <value>The relief ratio must be from 0.05 to 2 (it is {0}).</value>
+  </data>
   <data name="Db.SheetSupportsUp32Custom" xml:space="preserve">
     <value>A sheet supports up to 32 custom fields and 32 manufacturing notes.</value>
   </data>

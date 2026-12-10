@@ -1467,6 +1467,9 @@
   <data name="Commands.SelectCurrentExactOutputSource" xml:space="preserve">
     <value>请选择来源特征的当前精确输出。</value>
   </data>
+  <data name="Commands.ConvertSourceIsSheetMetal" xml:space="preserve">
+    <value>该实体已是钣金；只能转换非钣金的实体。</value>
+  </data>
   <data name="Commands.SelectCurrentUnlockedUniquely" xml:space="preserve">
     <value>请选择一个当前的、未锁定且只有唯一实例的基本体。</value>
   </data>

@@ -1283,6 +1283,12 @@
   <data name="IO.InvalidThreadFeaturePayloadKind" xml:space="preserve">
     <value>Invalid thread feature payload/kind.</value>
   </data>
+  <data name="IO.InvalidSheetMetalConversion" xml:space="preserve">
+    <value>Invalid conversion to sheet metal.</value>
+  </data>
+  <data name="IO.InvalidSheetMetalConversionPayloadKind" xml:space="preserve">
+    <value>Invalid conversion to sheet metal payload/kind.</value>
+  </data>
   <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
     <value>Native reference table missing from manifest.</value>
   </data>

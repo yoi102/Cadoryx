@@ -1283,6 +1283,12 @@
   <data name="IO.InvalidThreadFeaturePayloadKind" xml:space="preserve">
     <value>ねじフィーチャーのデータまたは種類が無効です。</value>
   </data>
+  <data name="IO.InvalidSheetMetalConversion" xml:space="preserve">
+    <value>板金変換のデータが無効です。</value>
+  </data>
+  <data name="IO.InvalidSheetMetalConversionPayloadKind" xml:space="preserve">
+    <value>板金変換のデータまたは種類が無効です。</value>
+  </data>
   <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
     <value>マニフェストにカーネル参照テーブルがありません。</value>
   </data>

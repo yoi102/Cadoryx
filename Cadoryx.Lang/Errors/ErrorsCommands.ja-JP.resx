@@ -1467,6 +1467,9 @@
   <data name="Commands.SelectCurrentExactOutputSource" xml:space="preserve">
     <value>参照元フィーチャーの現在の厳密な出力を選択してください。</value>
   </data>
+  <data name="Commands.ConvertSourceIsSheetMetal" xml:space="preserve">
+    <value>このボディはすでに板金です。変換できるのは板金ではないソリッドだけです。</value>
+  </data>
   <data name="Commands.SelectCurrentUnlockedUniquely" xml:space="preserve">
     <value>現在の、ロックされていない、インスタンスが 1 つだけのプリミティブ ボディを選択してください。</value>
   </data>

@@ -4221,6 +4221,33 @@
   <data name="SheetMetalCutoutError" xml:space="preserve"><value>每个切口写成 x,y; x,y; … 或圆 x,y,r，并用 | 分隔。</value></data>
   <data name="SheetMetalCloseCorners" xml:space="preserve"><value>闭合 90° 角（侧壁相接，折弯处留让位）</value></data>
   <data name="SheetMetalUnfold" xml:space="preserve"><value>展开钣金实体</value></data>
+  <data name="SheetMetalConvert" xml:space="preserve"><value>转换为钣金</value></data>
+  <data name="SheetMetalConvertTip" xml:space="preserve"><value>把实体转换为钣金：选择固定面和要折弯的边；墙之间的其他边成为切口。</value></data>
+  <data name="SheetMetalConversion" xml:space="preserve"><value>实体转钣金</value></data>
+  <data name="SheetMetalConversionEdit" xml:space="preserve"><value>编辑实体转钣金</value></data>
+  <data name="SheetMetalConversionFixedFace" xml:space="preserve"><value>固定面</value></data>
+  <data name="SheetMetalConversionNoFace" xml:space="preserve"><value>尚未选择</value></data>
+  <data name="SheetMetalConversionFaceFormat" xml:space="preserve"><value>平面 · {0}</value></data>
+  <data name="SheetMetalConversionLayoutFormat" xml:space="preserve"><value>{0} 个墙 · {1} 个折弯 · {2} 个切口</value></data>
+  <data name="SheetMetalConversionThickness" xml:space="preserve"><value>厚度 (mm)</value></data>
+  <data name="SheetMetalConversionBendRadius" xml:space="preserve"><value>折弯半径 (mm)</value></data>
+  <data name="SheetMetalConversionKFactor" xml:space="preserve"><value>K 因子</value></data>
+  <data name="SheetMetalConversionReverse" xml:space="preserve"><value>厚度在实体外侧</value></data>
+  <data name="SheetMetalConversionRipGap" xml:space="preserve"><value>切口间隙 (mm)</value></data>
+  <data name="SheetMetalConversionRelief" xml:space="preserve"><value>释放槽</value></data>
+  <data name="SheetMetalConversionReliefRectangular" xml:space="preserve"><value>矩形</value></data>
+  <data name="SheetMetalConversionReliefObround" xml:space="preserve"><value>长圆形</value></data>
+  <data name="SheetMetalConversionReliefTear" xml:space="preserve"><value>撕裂</value></data>
+  <data name="SheetMetalConversionReliefRatio" xml:space="preserve"><value>释放槽比例</value></data>
+  <data name="SheetMetalConversionCorner" xml:space="preserve"><value>切口边角</value></data>
+  <data name="SheetMetalConversionOverlap" xml:space="preserve"><value>重叠</value></data>
+  <data name="SheetMetalConversionUnderlap" xml:space="preserve"><value>欠重叠</value></data>
+  <data name="SheetMetalConversionPick" xml:space="preserve"><value>单击实体的一个平面作为固定面，再单击要折弯的边（再次单击取消该边）。Enter 转换，Esc 结束。</value></data>
+  <data name="SheetMetalConversionEditHint" xml:space="preserve"><value>修改数值；固定面和折弯边保持原样（要另选请删除此转换）。Enter 应用，Esc 结束。</value></data>
+  <data name="SheetMetalConversionNeedsFace" xml:space="preserve"><value>请先选择固定面：实体的一个平面。</value></data>
+  <data name="SheetMetalConversionOtherSolid" xml:space="preserve"><value>这是另一个实体：在它上面重新开始选择。</value></data>
+  <data name="SheetMetalConversionDoneFormat" xml:space="preserve"><value>{0}：实体已转换为钣金。</value></data>
+  <data name="SheetMetalConversionStaleFormat" xml:space="preserve"><value>此转换已过期：{0}</value></data>
   <data name="SurfaceUnfoldHint" xml:space="preserve"><value>选择由平面和圆柱折弯组成的等厚实体（例如导入件）；第 0 面为最大的平面，展开时保持不动。</value></data>
   <data name="SheetMetalKFactor" xml:space="preserve"><value>K 因子</value></data>
   <data name="SheetMetalFixedFace" xml:space="preserve"><value>固定面（0 = 最大平面）</value></data>

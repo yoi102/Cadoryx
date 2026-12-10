@@ -60,6 +60,16 @@ public partial class MainWindow
                 if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
                 return;
             }
+            // Convert to Sheet Metal (2026-12-10): Enter converts and Esc ends the tool wherever the keyboard is, but in an open list, as for the datums.
+            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
+               _viewModel.ActiveDocument is {IsSheetMetalConversionActive:true} converting&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
+               converting.SheetMetalConversionTool.IsActive)
+            {
+                if(e.Key==System.Windows.Input.Key.Escape){converting.SheetMetalConversionTool.HandleKey(false);e.Handled=true;return;}
+                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>converting.SheetMetalConversionTool.HandleKey(true));
+                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
+                return;
+            }
             if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||_viewModel.ActiveDocument is not {} document)return;
             if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
             else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}

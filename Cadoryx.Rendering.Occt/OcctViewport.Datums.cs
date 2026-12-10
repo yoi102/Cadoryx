@@ -74,9 +74,11 @@ public sealed partial class OcctViewport
         try
         {
             presentation=viewer.Display(shape);
-            presentation.SetColor(state switch{DatumGlyphState.Preview=>new(1,.45,.05),DatumGlyphState.Stale=>new(.55,.55,.55),_=>new(.35,.6,.85)});
+            presentation.SetColor(state switch{DatumGlyphState.Preview=>new(1,.45,.05),DatumGlyphState.Stale=>new(.55,.55,.55),
+                DatumGlyphState.Marked=>new(.9,.1,.25),DatumGlyphState.Fixed=>new(.1,.7,.3),_=>new(.35,.6,.85)});
             // The preview stands over the model, as the sketch overlay does; the datums of the document are hidden behind it like its bodies.
-            if(state==DatumGlyphState.Preview)presentation.SetOverlay(true);
+            // The rips and the fixed face of Convert to Sheet Metal (2026-12-10) stand over it as the preview does.
+            if(state is DatumGlyphState.Preview or DatumGlyphState.Marked or DatumGlyphState.Fixed)presentation.SetOverlay(true);
             if(ball)presentation.SetDisplayMode(ViewerDisplayMode.Shaded); // A ball, not the wireframe seam.
             presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);if(transform is not null)presentation.SetTransform(transform);
             datumGlyphs.Add((shape,presentation));

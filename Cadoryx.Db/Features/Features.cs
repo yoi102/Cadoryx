@@ -23,6 +23,7 @@ public enum BooleanOperation { Fuse=0, Cut=1, Common=2 }
 [JsonDerivedType(typeof(FaceFilletRecipe),"face-fillet")]
 [JsonDerivedType(typeof(FullRoundFilletRecipe),"full-round-fillet")]
 [JsonDerivedType(typeof(SheetMetalRecipe),"sheet-metal")]
+[JsonDerivedType(typeof(SheetMetalConversionRecipe),"sheet-metal-conversion")]
 [JsonDerivedType(typeof(BooleanRecipe),"boolean")]
 [JsonDerivedType(typeof(ImportedRecipe),"import")]
 [JsonDerivedType(typeof(TransformRecipe),"transform")]

@@ -243,6 +243,7 @@ public static class ExtendedModelingCapability
         Check(DrawingLeaderNotesCapability.Name,DrawingLeaderNotesCapability.Uses(snapshot),true);
         Check(DrawingSectionPathCapability.Name,DrawingSectionPathCapability.Uses(snapshot),true);
         Check(SheetMetalFlatViewCapability.Name,SheetMetalFlatViewCapability.Uses(snapshot),true);
+        Check(SheetMetalConversionCapability.Name,SheetMetalConversionCapability.Uses(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

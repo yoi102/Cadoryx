@@ -777,6 +777,29 @@
   <data name="Kernel.UnfoldFixedFaceOutOfRange" xml:space="preserve"><value>このボディには平面が {0} 個あります。固定面を 0 ～ {1} から選んでください。</value></data>
   <data name="Kernel.UnfoldNeedsOneSheetMetalSolid" xml:space="preserve"><value>展開には板金ボディが 1 つ必要です。</value></data>
   <data name="Kernel.UnfoldNoOppositeFace" xml:space="preserve"><value>固定面の反対側に面がないため、このボディには板厚がありません。</value></data>
+  <data name="Kernel.ConvertNeedsFeatureBody" xml:space="preserve"><value>現在のフィーチャで作られたボディだけを変換できます（フィーチャのないインポートボディや古くなったボディは追従できません）。</value></data>
+  <data name="Kernel.ConvertFixedFaceNotPlanar" xml:space="preserve"><value>固定面は平面である必要があります。</value></data>
+  <data name="Kernel.ConvertPickFaceOrEdge" xml:space="preserve"><value>ソリッドの平面または直線エッジを選択してください。</value></data>
+  <data name="Kernel.ConvertSourceGone" xml:space="preserve"><value>板金の変換元のソリッドが最新ではありません。</value></data>
+  <data name="Kernel.ConvertNeedsOneSolid" xml:space="preserve"><value>板金に変換できるのは有効なソリッド 1 つだけです。</value></data>
+  <data name="Kernel.ConvertFixedFaceLost" xml:space="preserve"><value>固定面がソリッドからなくなりました。変換を編集して選び直してください。</value></data>
+  <data name="Kernel.ConvertFixedFaceAmbiguous" xml:space="preserve"><value>固定面を他の面と区別できなくなりました。変換を編集して選び直してください。</value></data>
+  <data name="Kernel.ConvertBendEdgeLost" xml:space="preserve"><value>曲げエッジがソリッドからなくなりました。変換を編集してエッジを選び直してください。</value></data>
+  <data name="Kernel.ConvertBendEdgeAmbiguous" xml:space="preserve"><value>曲げエッジを他のエッジと区別できなくなりました。変換を編集してエッジを選び直してください。</value></data>
+  <data name="Kernel.ConvertBendEdgeNotStraight" xml:space="preserve"><value>曲げエッジは 2 つの平面の間の直線エッジである必要があります。</value></data>
+  <data name="Kernel.ConvertTooManyFaces" xml:space="preserve"><value>板金への変換は面が 4096 個以下のソリッドに対応します。</value></data>
+  <data name="Kernel.ConvertPicksDiffer" xml:space="preserve"><value>選択した面とエッジがソリッドと一致しません。変換を編集して選び直してください。</value></data>
+  <data name="Kernel.ConvertWallCurved" xml:space="preserve"><value>壁が曲面になります。壁にできるのは平面だけです。そこへ続く曲げエッジを外してください。</value></data>
+  <data name="Kernel.ConvertBendsFormLoop" xml:space="preserve"><value>曲げエッジが壁の閉じたループを作るため展開できません。1 本を外してリップにしてください。</value></data>
+  <data name="Kernel.ConvertWallNotReached" xml:space="preserve"><value>固定面から他の曲げエッジを経てたどり着けない曲げエッジがあります。間のエッジを選ぶか、外してください。</value></data>
+  <data name="Kernel.ConvertBendEdgeConcave" xml:space="preserve"><value>曲げエッジが凹または平らです。曲げられるのは凸エッジだけです。外してください。</value></data>
+  <data name="Kernel.ConvertRipConcave" xml:space="preserve"><value>2 つの壁が曲げではない凹エッジで接しています。リップにできるのは凸の角だけです。</value></data>
+  <data name="Kernel.ConvertEdgeOnHole" xml:space="preserve"><value>曲げまたはリップが壁の穴に沿うことになります。曲げやリップにできるのは壁の外形だけです。</value></data>
+  <data name="Kernel.ConvertWallOutlineCurved" xml:space="preserve"><value>壁の外形は直線エッジでできている必要があります。</value></data>
+  <data name="Kernel.ConvertBendTooShort" xml:space="preserve"><value>両側の壁をセットバックすると曲げの長さがなくなります。半径または板厚を小さくするか、エッジを外してください。</value></data>
+  <data name="Kernel.ConvertNotOneSolid" xml:space="preserve"><value>変換した板金が 1 つのソリッドになりません。</value></data>
+  <data name="Kernel.ConvertWallsCollide" xml:space="preserve"><value>板金の壁または曲げが互いに干渉します（体積 {0:0.###} 対 {1:0.###} mm³）。曲げエッジを減らすか、板厚または半径を小さくしてください。</value></data>
+  <data name="Kernel.ConvertWallTooSmall" xml:space="preserve"><value>壁が板厚、曲げ半径、リップの隙間に対して小さすぎます。値を小さくするか、曲げエッジを外してください。</value></data>
   <data name="Kernel.UnfoldNotUniformSheet" xml:space="preserve"><value>この面から見ると、このボディは平面と円筒または円錐の曲げからなる均一な {0:0.###} mm の板ではありません（体積 {1:0.###} 対 {2:0.###} mm³）。</value></data>
   <data name="Kernel.UnfoldTooManyFaces" xml:space="preserve"><value>展開できるのは面が 4096 個以下のボディだけです。</value></data>
   <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>正確な境界の制御点が初期化されていません。</value></data>
