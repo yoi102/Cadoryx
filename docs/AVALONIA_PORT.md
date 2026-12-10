@@ -208,6 +208,9 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-11（run `wrapper-p97-20261211`）：改用 OCCT.Wrapper 8.0.1-preview.18（AF_RESUME_PLAN 9.65）。整套 Avalonia 测试 207 个通过、2 个跳过；重新做了 NativeAOT 发布，0 警告，自检 30 步全部通过。
+发布版测试有 1 个失败：草图编辑器的“Delete selected”按钮落在面板可见区下面。升级前的提交发布出来也一样，还没有修。
+
 2026-12-10（run `sheet-metal-20261210`，四个后台代理的分支合并进 master）：钣金（AF_RESUME_PLAN 9.58–9.63）。每个分支都在两套界面里一起做：
 - 边线法兰：新的 `Views/EdgeFlangeToolView.axaml`（边的列表、量法、位置、偏移、释放槽、斜接间隙），在属性面板里；3D 视图右键菜单加了“边线法兰”（`ViewportEdgeFlange`，第 22 行）。
 - 草图折弯：新的 `Views/SketchedBendToolView.axaml`（草图、实体、固定侧、角度、翻转、折弯位置、半径、K 系数），在属性面板里。

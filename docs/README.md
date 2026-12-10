@@ -112,7 +112,7 @@ M4-T1 已实现 Box 六面/十二边语义引用与持久化；M4-T2 接通 Metr
 
 ## 构建与验证
 
-需要 Windows x64、.NET 10 SDK 和可用 OpenGL 桌面环境。当前应用使用 OCCT.Wrapper 包（`OcctWrapperVersion`，现为 `8.0.1-preview.5`）；[NuGet.Config](../NuGet.Config) 把 `OCCT.Wrapper.*` 指向本地源 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，具体版本以[Directory.Build.props](../Directory.Build.props)和项目 lock 文件为准。移植时需要提供同版本的包。
+需要 Windows x64、.NET 10 SDK 和可用 OpenGL 桌面环境。当前应用使用 OCCT.Wrapper 包（`OcctWrapperVersion`，现为 `8.0.1-preview.18`）；[NuGet.Config](../NuGet.Config) 把 `OCCT.Wrapper.*` 指向本地源 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，具体版本以[Directory.Build.props](../Directory.Build.props)和项目 lock 文件为准。移植时需要提供同版本的包。
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release

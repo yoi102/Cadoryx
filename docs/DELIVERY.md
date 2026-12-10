@@ -6,13 +6,14 @@
 ## 安装包
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Output G:\proCache\Cadoryx\installer-<日期>
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Output G:\proCache\Cadoryx\installer-<日期> -ArtifactsPath G:\proCache\Cadoryx\installer-<日期>-build
 ```
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-payload.ps1 -Installer <msi> -Output <新目录>
 ```
 
+- `-ArtifactsPath` 把编译中间文件也放到 G 盘；不给时写进各项目自己的 bin/obj（C 盘）。
 - 版本取自 `runtime-baseline.json`。不给 `-Output` 时只用已建立的 `artifacts` 联接，没有联接就停止，不会在 C 盘建目录。
 - `verify-installer-payload.ps1` 只解包、逐文件核对哈希，不安装、不写注册表。`verify-installer.ps1` 会真的安装、启动和卸载，留给干净机器。
 - 2026-11-25 实际构建一次：`Cadoryx-0.7.21-win-x64.msi`，125,601,610 字节，677 个文件解包后与清单一致，未签名。位于
@@ -83,7 +84,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## CI
 
-`scripts/ci.ps1`（`-Quick` 不跑集成测试）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，托管的 CI 机器取不到，
+`scripts/ci.ps1`（`-Quick` 不跑集成测试）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，托管的 CI 机器取不到，
 所以没有加 GitHub Actions 工作流：加了也会失败。两种办法，由用户选：
 
 1. 在本机或能访问该目录的机器上装自托管 runner，跑 `ci.ps1`。

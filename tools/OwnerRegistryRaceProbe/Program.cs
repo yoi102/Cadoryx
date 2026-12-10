@@ -6,7 +6,7 @@ using Cadoryx.NativeOcct.Topology;
 using Cadoryx.Probes;
 using OCCT;
 
-// Through OCCT.Wrapper 8.0.1-preview.16 (Cadoryx uses preview.5; the order is fixed from preview.17, D180 in the wrapper's docs/decisions.md)
+// Through OCCT.Wrapper 8.0.1-preview.16 (Cadoryx used preview.5 until 2026-12-11; the order is fixed from preview.17, D180 in the wrapper's docs/decisions.md)
 // the proxy destructor (CSharp_OCCT_delete_*) frees the native proxy, only then removes it from the binding
 // owner registry (Untrack), and then refreshes the owners of the deleted proxy when its address is registered (OwnerCallScope::Complete →
 // IsTracked → TrackProxy<T>). If another thread allocates a proxy at the freed address and registers it in between, the deleting thread reads

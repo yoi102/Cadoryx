@@ -1,8 +1,10 @@
 # Runs on Windows PowerShell 5.1 and PowerShell 7. With a thumbprint the own programs and the MSI are signed; with a timestamp service as well the
 # signatures stay valid after the certificate expires. Without either the MSI is unsigned, and the manifest says so.
+# -ArtifactsPath puts the bin and obj folders of the build there (dotnet --artifacts-path) instead of into the projects' own folders.
 param(
     [string]$Version,
     [string]$Output,
+    [string]$ArtifactsPath,
     [string]$SigningThumbprint,
     [string]$SigningPfx,
     [string]$TimestampUrl
@@ -32,15 +34,17 @@ New-Item -ItemType Directory -Path $cadOutput -Force | Out-Null
 $cadPublish=Join-Path $cadOutput 'publish'
 $cadWxs=Join-Path $cadOutput 'Files.wxs'
 $cadMsi=Join-Path $cadOutput "Cadoryx-$Version-win-x64.msi"
+$cadBuild=@();$cadNotices=@{Check=$true}
+if($ArtifactsPath){$ArtifactsPath=[IO.Path]::GetFullPath($ArtifactsPath);$cadBuild=@('--artifacts-path',$ArtifactsPath);$cadNotices.ArtifactsPath=$ArtifactsPath}
 Push-Location $cadRoot
 try{
     dotnet tool restore
     if($LASTEXITCODE -ne 0){throw 'WiX tool restore failed.'}
-    dotnet restore Cadoryx.wpf/Cadoryx.wpf.csproj --configfile (Join-Path $cadRoot 'NuGet.Config') --locked-mode -p:SelfContained=true --nologo -v minimal
+    dotnet restore Cadoryx.wpf/Cadoryx.wpf.csproj --configfile (Join-Path $cadRoot 'NuGet.Config') --locked-mode -p:SelfContained=true @cadBuild --nologo -v minimal
     if($LASTEXITCODE -ne 0){throw 'Locked self-contained restore failed.'}
-    dotnet publish Cadoryx.wpf/Cadoryx.wpf.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -o $cadPublish --nologo -v minimal
+    dotnet publish Cadoryx.wpf/Cadoryx.wpf.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishTrimmed=false -o $cadPublish @cadBuild --nologo -v minimal
     if($LASTEXITCODE -ne 0){throw 'Self-contained publish failed.'}
-    & (Join-Path $PSScriptRoot 'update-third-party-notices.ps1') -Check
+    & (Join-Path $PSScriptRoot 'update-third-party-notices.ps1') @cadNotices
     foreach($relative in @('Cadoryx.wpf.exe','LICENSE','OCCT.Wrapper.Foundation.dll','occt/manifests/Foundation.json','licenses/MathNet.Numerics/LICENSE.md','licenses/THIRD-PARTY-NOTICES.md')){
         if(!(Test-Path -LiteralPath (Join-Path $cadPublish $relative))){throw "Missing publish payload: $relative"}
     }

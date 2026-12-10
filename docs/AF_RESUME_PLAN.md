@@ -2444,7 +2444,7 @@ ce65409a 的结果（证据在 `fix` 和 `final2`，重放脚本 `rerun.sh`）�
 
 工具：`tools/OwnerRegistryRaceProbe` 加了 `--work labels|topology|lists`（默认仍是原来的 `labels`），后两种跑的就是这次崩溃栈上的调用，并核对结果（12 条边、6 个面、24 个关系、无自相交）。它是升级后的回归检查，退出码 0 才算过。没有加进集成测试：在普通堆上它多半会通过，靠不住。
 
-怎么修：把 Cadoryx 升到 `8.0.1-preview.18`（也含 D181）。需要改的是 `OcctWrapperVersion`、`NuGet.Config`（先把 p97 的包复制到 `G:\proCache\Cadoryx\persistent`）、全部锁文件、`runtime-baseline.json` 和文档里的版本号，再跑五个测试项目全量、上面的探针、安装包和 NativeAOT 发布。这是换依赖，跨 13 个预览版，等用户决定。在这之前，批次中途因 `delete_*` 里的 0xC0000005 中断时重跑即可，不是新问题。
+怎么修：把 Cadoryx 升到 `8.0.1-preview.18`（也含 D181）。需要改的是 `OcctWrapperVersion`、`NuGet.Config`（先把 p97 的包复制到 `G:\proCache\Cadoryx\persistent`）、全部锁文件、`runtime-baseline.json` 和文档里的版本号，再跑五个测试项目全量、上面的探针、安装包和 NativeAOT 发布。这是换依赖，跨 13 个预览版，等用户决定。（2026-12-11 用户决定升级，见 9.65。）在这之前，批次中途因 `delete_*` 里的 0xC0000005 中断时重跑即可，不是新问题。
 
 证据在主检出的 `.local/evidence/native-list-race-20261210`（不入库；`run-probes.sh`、`run-under-cdb.sh`、`run-sketches.sh` 是重放脚本，`early-trials` 是探针定稿前的试跑，`failed-setup` 是脚本写错没跑成的几次）。产物登记为 run `native-list-race-20261210`，已登记完成（Passed 只表示查完，不表示现在的代码不会崩）；清理计划是零目标，校验通过，没有删除任何东西。
 
@@ -2452,3 +2452,50 @@ ce65409a 的结果（证据在 `fix` 和 `final2`，重放脚本 `rerun.sh`）�
 - 没有升级包，上面 preview.18 的结果只来自临时副本；
 - preview.18 只跑了草图一批和探针，其余测试、应用、安装包和 NativeAOT 都没跑；
 - 没有在应用里触发过这个崩溃。
+
+### 9.65 2026-12-11 改用 OCCT.Wrapper p97（8.0.1-preview.18）
+
+用户要求升级，用来消除 9.13 和 9.64 的原生崩溃。提交 `50e389dc`，源码不用改。下面的测试都在这个提交上跑；之后只改了安装包脚本和文档。
+
+改动：
+- 9 个包从包装仓库的 `feeds\8.0.1-preview.18-p97` 复制到 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97`，SHA256 逐个核对；`NuGet.Config`、`OcctWrapperVersion`、`runtime-baseline.json`、两份许可清单和文档里的当前版本跟着改。
+- 52 个锁文件只换了 `OCCT.Wrapper.*` 的版本和内容哈希，解决方案的锁定还原通过。除版本号外，6 个在用的包的依赖和文件清单与 preview.5 相同。
+- `occt-wrapper-p75` 保留没删：包装仓库的 `feeds` 里已经没有 p75，重放升级前的提交只能从这里取包。
+- `scripts/build-installer.ps1` 加了 `-ArtifactsPath`：原来编译中间文件只能写进 C 盘各项目的 bin/obj，加了以后可以放到 G 盘。不给这个参数时和以前一样。
+
+测试（Debug，全部第一次就通过，没有重跑，没有崩溃转储）：
+
+| 项目 | preview.18 | preview.5（9.63） |
+|---|---|---|
+| Unit | 1506 通过 | 1506 通过 |
+| UI | 571 通过 | 571 通过 |
+| Avalonia | 207 通过，2 跳过 | 207 通过，2 跳过 |
+| Window | 203 通过，1 跳过 | 218 通过，1 跳过 |
+| 集成：草图 | 3945 通过 | 3945 通过（之前两次中途崩溃） |
+| 集成：特征 | 1073 通过 | 1072 通过 |
+| 集成：智能体 | 594 通过 | 594 通过 |
+| 集成：曲面 | 491 通过 | 491 通过 |
+| 集成：工程图、历史、交换、装配 | 988 通过，2 跳过 | 988 通过，2 跳过 |
+| 集成：其余 | 632 通过，7 跳过 | 632 通过，7 跳过 |
+
+- 逐个测试名对照过两边的 TRX：没有一个测试的结果变了。Window 少的 15 个正好是主检出里两个未入库文件（`OpenTimingProbe.cs`、`UiTourScreenshots.cs`）的测试；特征多的 1 个是 `ce65409a` 新加的 `SheetMetalFeatureChainTests`。
+
+文件互通：用两个版本的 `Cadoryx.Cli` 各自读 22 个样例（`.cadoryx` 和 STEP），各自另存为 `.cadoryx` 和 STEP，再互相读对方写的文件。16 个有几何的样例精确测量值完全相同（共 696 个数，相差 0）；另外 6 个只有草图，两个版本都同样报告没有几何。
+
+竞态探针（同 9.64 的脚本）：调试堆下 `lists`、`topology`、`labels` 的单线程和并行各 5 轮 30 秒，普通堆下 `lists`、`topology` 的单线程和并行各 3 轮 60 秒，再加 `labels` 的三种方式（单线程、单核、并行）在调试堆下各 5 轮 60 秒，一共 57 轮全部跑满，没有访问冲突，也没有挂起。preview.5 在调试堆下的并行轮次是 15 轮全崩，每轮都在 1～2 秒内。最后一组第一次启动时探针发现机器上有测试在跑，拒绝启动，加 `--beside-tests` 后重跑。
+
+发布：
+- Release 整个解决方案 0 错误。测试代码里有 12 处 xUnit 写法警告，和包无关；`scripts/ci.ps1` 用 `-warnaserror` 编译，所以会停在这里，没有改。
+- 安装包 `Cadoryx-0.7.28-win-x64.msi`（138,041,578 字节，未签名）：解包后 681 个文件和清单一致。解包出来的程序在隐藏桌面上用 Mesa 软件 OpenGL 和临时用户目录跑完整套 `--smoke`，结果 PASS，0 个绑定错误。**没有真的安装和卸载**（`verify-installer.ps1` 没跑）。
+- Avalonia 的 NativeAOT 发布 0 警告（`Cadoryx.Avalonia.exe` 140,027,904 字节，`Cadoryx.Mcp.exe` 2,758,656 字节）。两个发布版测试 1 个通过、1 个失败：自检 30 步全部通过，失败的是之后的截图检查，草图编辑器（`editor-light-en.png`）里的“Delete selected”按钮在 Y=708，而面板可见区是 148～644。**升级前就是这样**：用 `5e6802f9`（preview.5）同样发布一份，失败的位置和坐标完全相同。12-08 以后没有重新发布过，所以之前没发现。这里没有修。
+
+`tools/` 下 55 个项目用锁定还原编译：33 个通过，22 个失败；用 `5e6802f9` 同样编译，失败的是同样 22 个，和升级无关，没有修。其中 11 个需要另外提供候选程序目录，9 个锁文件没有跟上项目引用的变化（NU1004），2 个（`ThreadHelixProbe`、`ThreadHoleProbe`）有编译错误。
+
+和 preview.5 相比，没有发现行为差别。
+
+没做的：
+- 没有在干净机器或本机真实安装，没有在真实桌面上操作；
+- 草图批次在调试堆下没有整批跑完过：9.64 里跑了 60 分钟没有崩，被时限停掉，这次没有重跑；
+- `ViewerRendering.cs` 里“渲染参数改了不生效”的注释是在 preview.5 上量的，没有在 preview.18 上重新量。
+
+run `wrapper-p97-20261211`。测试日志、TRX、重放脚本和回执在工作树 `.claude/worktrees/frosty-fermi-368b6a` 的 `.local/evidence/wrapper-p97-20261211`（不入库）：这个会话的守卫不让它写主检出，所以还要复制到主检出的同名目录，才能登记完成。在那之前 run 保持 Active，没有生成清理计划。
