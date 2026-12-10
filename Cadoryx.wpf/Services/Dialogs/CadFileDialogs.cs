@@ -45,6 +45,12 @@ public sealed class CadFileDialogs:ICadFileDialogs
         var dialog=new SaveFileDialog{Title=Strings.ExportViewPdf,FileName=SafeName(name),Filter=Strings.ViewPdfFilter,DefaultExt=".pdf",AddExtension=true};
         return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
     }
+    // 2026-12-10: the flat pattern of a sheet-metal body for cutting.
+    public string? SaveFlatPatternDxf(string name)
+    {
+        var dialog=new SaveFileDialog{Title=Strings.ExportFlatPatternDxf,FileName=SafeName(name),Filter=Strings.FlatPatternDxfFilter,DefaultExt=".dxf",AddExtension=true};
+        return dialog.ShowDialog(Owner)==true?dialog.FileName:null;
+    }
     public string? SaveMarkup(string name)
     {
         var dialog=new SaveFileDialog{Title=Strings.MarkupSave,FileName=SafeName(name),Filter=Strings.MarkupFileFilter,DefaultExt=".cadmarkup",AddExtension=true};

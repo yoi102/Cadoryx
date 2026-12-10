@@ -2110,4 +2110,8 @@
   <data name="IO.PartPropertiesNotMatch" xml:space="preserve">
     <value>零件属性与其声明不符。</value>
   </data>
+  <data name="IO.MalformedFlatPattern" xml:space="preserve"><value>展开图数据格式错误。</value></data>
+  <data name="IO.FlatDxfWriterIncomplete" xml:space="preserve"><value>DXF 写入器未能完整写出展开图：{0}</value></data>
+  <data name="IO.FlatDxfSplineDegree" xml:space="preserve"><value>展开图的某条轮廓是 {0} 次样条；DXF 样条最高为 {1} 次。</value></data>
+  <data name="IO.FlatDxfReadBackDiffers" xml:space="preserve"><value>读回的展开图 DXF 文件与展开图不一致。</value></data>
 </root>

@@ -81,6 +81,7 @@ public static class DrawingSheetPicks
         if(StrokeAt(sheet,page) is not {} hit)throw CadMessage.Failure("Commands.SheetPickNoLine","Click on a line of a view.");
         var view=hit.View;
         var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.FirstOrDefault(v=>v.Id==view.ParentView)??view:view;
+        if(projection.Kind==DrawingViewKind.FlatPattern)throw CadMessage.Failure("Db.FlatPatternViewTools","A flat-pattern view takes only its bend table and sizes picked on its blank.");
         if(projection.Kind is DrawingViewKind.Isometric or DrawingViewKind.Detail)
             throw CadMessage.Failure("Commands.SheetPickFlatView","Pick sizes on a flat view (front, top, side, section or auxiliary).");
         if(view.StaleReason is not null)throw CadMessage.Failure("Commands.UpdateDrawingViewDimensioning","Update the drawing view before dimensioning it.");

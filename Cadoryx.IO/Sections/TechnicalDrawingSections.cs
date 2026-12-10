@@ -18,7 +18,7 @@ namespace Cadoryx.IO.Sections;
     [property:Key(13)] PackDrawingBalloon[]? Balloons=null,[property:Key(14)] double[]? PartsTable=null,
     [property:Key(15)] PackDrawingHoleTable[]? HoleTables=null,[property:Key(16)] PackDrawingWeldSymbol[]? WeldSymbols=null,
     [property:Key(17)] PackDrawingSurfaceFinish[]? SurfaceFinishes=null,
-    [property:Key(18)] PackSheetNote[]? Notes=null);
+    [property:Key(18)] PackSheetNote[]? Notes=null,[property:Key(20)] PackSheetFlatData? FlatData=null);
 [MessagePackObject] public sealed record PackSheetTemplate(
     [property:Key(0)] int Paper,[property:Key(1)] bool Landscape,[property:Key(2)] int Projection,
     [property:Key(3)] int Language,[property:Key(4)] double[] Margins,[property:Key(5)] string[] TitleBlock,
@@ -31,7 +31,7 @@ namespace Cadoryx.IO.Sections;
     [property:Key(8)] string? Stale,[property:Key(9)] double[]? Normal,[property:Key(10)] double Offset,
     [property:Key(11)] double[]? DetailCenter=null,[property:Key(12)] double DetailRadius=0,
     [property:Key(13)] PackSectionHatching? Hatching=null,[property:Key(14)] double[]? BreakBoundary=null,
-    [property:Key(15)] PackSectionPath? SectionPath=null);
+    [property:Key(15)] PackSectionPath? SectionPath=null,[property:Key(17)] PackFlatOrientation? FlatOrientation=null,[property:Key(18)] PackFlatPattern? FlatPattern=null);
 [MessagePackObject] public sealed record PackHatchStyle(
     [property:Key(0)] double Angle,[property:Key(1)] double Spacing,[property:Key(2)] bool Enabled);
 [MessagePackObject] public sealed record PackMaterialHatch(
@@ -110,14 +110,15 @@ internal static partial class MessagePackSections
                     (int)line.Kind,line.Hidden,line.Points.SelectMany(DrawingPoint).ToArray(),line.Closed)).ToArray(),
                 v.StaleReason,v.SectionNormal is {} n?DrawingPoint(n):null,v.SectionOffsetMm,
                 v.DetailCenter is {} focus?DrawingPoint(focus):null,v.DetailRadius,Hatch(v.Hatching),
-                v.BreakBoundary.IsEmpty?null:v.BreakBoundary.SelectMany(DrawingPoint).ToArray()){SectionPath=SectionPath(v.SectionPath)}).ToArray(),
+                v.BreakBoundary.IsEmpty?null:v.BreakBoundary.SelectMany(DrawingPoint).ToArray(),
+                FlatOrientation:PackFlat(v.FlatOrientation),FlatPattern:PackFlat(v.FlatPattern)){SectionPath=SectionPath(v.SectionPath)}).ToArray(),
             s.Dimensions.Select(d=>new PackDrawingDimension(d.Id,d.ViewId,(int)d.Kind,D(d.First),
                 d.Second is {} other?D(other):null,DrawingPoint(d.TextPositionMm),d.Value,d.Argb,d.StaleReason,
                 d.UpperTolerance,d.LowerTolerance,d.Hole is {} hole?Hole(hole):null,d.Chamfer)).ToArray(),(int)s.Standard,Template(s.Template),
             s.DatumSymbols.Select(Datum).ToArray(),s.ControlFrames.Select(Frame).ToArray(),s.Balloons.Select(Balloon).ToArray(),
             s.PartsTablePositionMm is {} table?DrawingPoint(table):null,s.HoleTables.Select(HoleTable).ToArray(),
             s.WeldSymbols.IsEmpty?null:s.WeldSymbols.Select(WeldSymbol).ToArray(),
-            s.SurfaceFinishSymbols.IsEmpty?null:s.SurfaceFinishSymbols.Select(SurfaceFinish).ToArray(),SheetNotes(s))).ToArray(),
+            s.SurfaceFinishSymbols.IsEmpty?null:s.SurfaceFinishSymbols.Select(SurfaceFinish).ToArray(),SheetNotes(s),FlatData:PackFlat(s))).ToArray(),
         document.DrawingTemplates.Values.OrderBy(t=>t.Id).Select(t=>new PackDrawingTemplateEntry(t.Id,t.Name,t.WidthMm,t.HeightMm,
             (int)t.Unit,(int)t.Standard,t.Title,t.Author,Template(t.Template)!)).ToArray()));
 
@@ -171,11 +172,13 @@ internal static partial class MessagePackSections
                         null=>[],
                         {Length:>=6 and <=512} corners when corners.Length%2==0=>[..Enumerable.Range(0,corners.Length/2).Select(i=>new Point2d(corners[2*i],corners[2*i+1]))],
                         _=>throw new CadMessage("IO.MalformedBreakOutline","Malformed break outline.").Corrupt()
-                    }});
+                    },
+                    FlatOrientation=Flat(view.FlatOrientation),FlatPattern=Flat(view.FlatPattern)});
             }
             var dimensions=sheet.Dimensions.Select(d=>new TechnicalDrawingDimension(d.Id,d.View,(DrawingMeasureKind)d.Kind,
                 D(d.First,document.Id),d.Second is {} second?D(second,document.Id):null,DrawingPoint(d.TextPosition),
                 d.Value,d.Argb,d.Stale){UpperTolerance=d.UpperTolerance,LowerTolerance=d.LowerTolerance,Hole=d.Hole is {} hole?Hole(hole,document.Id):null,Chamfer=d.Chamfer}).ToImmutableArray();
+            var (bendTables,flatSizes)=Flat(sheet.FlatData);
             var value=new TechnicalDrawingSheet(sheet.Id,sheet.Name,sheet.Width,sheet.Height,(LengthUnit)sheet.Unit,
                 views.ToImmutable(),dimensions,sheet.Title,sheet.Author)
                 {Standard=(DrawingStandard)(sheet.Standard??0),Template=Template(sheet.Template),
@@ -185,7 +188,7 @@ internal static partial class MessagePackSections
                     WeldSymbols=sheet.WeldSymbols is null?[]:sheet.WeldSymbols.Length>512?throw new CadMessage("IO.TooManyWeldSymbols","Too many weld symbols.").Corrupt():[..sheet.WeldSymbols.Select(w=>WeldSymbol(w,document.Id))],
                     SurfaceFinishSymbols=sheet.SurfaceFinishes is null?[]:sheet.SurfaceFinishes.Length>512?throw new CadMessage("IO.TooManySurfaceFinishSymbols","Too many surface finish symbols.").Corrupt():
                         [..sheet.SurfaceFinishes.Select(f=>SurfaceFinish(f,document.Id))],
-                    SheetNotes=SheetNotes(sheet.Notes,document.Id)};
+                    SheetNotes=SheetNotes(sheet.Notes,document.Id),BendTables=bendTables,FlatSizes=flatSizes};
             if(!sheets.TryAdd(value.Id,value))throw new CadMessage("IO.DuplicateDrawingSheetID","Duplicate drawing sheet ID.").Corrupt();
         }
         return document with{DrawingSheets=sheets.ToImmutable(),DrawingTemplates=Library(packed.Templates)};

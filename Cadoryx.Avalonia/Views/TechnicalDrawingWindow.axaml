@@ -261,6 +261,26 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Expander>
+                            <!-- 2026-12-10: a flat-pattern view: the sheet-metal body it develops; the selected flat view's turn, flip, overall size and bend table. -->
+                            <Expander Name="FlatPatternOptions" Header="{l:Tr {x:Static r:LangKeys.DrawingViewFlatPattern}}" Margin="0,8,0,0" IsVisible="False" IsExpanded="True"
+                                      AutomationProperties.AutomationId="DrawingFlatPatternOptions">
+                                <StackPanel Margin="8,8,8,10">
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingFlatPatternHint}}" TextWrapping="Wrap" Opacity="0.72" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingFlatBody}}" Classes="FieldLabel" />
+                                    <ComboBox Name="FlatBodyChoice" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="DrawingFlatBody" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.DrawingFlatBody}}" />
+                                    <UniformGrid Columns="3" Margin="0,8,0,0">
+                                        <Button Name="FlatTurnLeftButton" Content="{l:Tr {x:Static r:LangKeys.DrawingFlatTurnLeft}}" Click="TurnFlatLeft" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingFlatTurnLeft" />
+                                        <Button Name="FlatTurnRightButton" Content="{l:Tr {x:Static r:LangKeys.DrawingFlatTurnRight}}" Click="TurnFlatRight" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingFlatTurnRight" />
+                                        <Button Name="FlatFlipButton" Content="{l:Tr {x:Static r:LangKeys.DrawingFlatFlip}}" Click="FlipFlat" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingFlatFlip" />
+                                    </UniformGrid>
+                                    <Button Classes="Filled" Name="FlatOverallSizeButton" Content="{l:Tr {x:Static r:LangKeys.DrawingFlatOverallSize}}" Click="AddFlatOverallSize" Margin="0,8,0,0" AutomationProperties.AutomationId="DrawingFlatOverallSize" />
+                                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingBendTable}}" Classes="FieldLabel" />
+                                    <TextBox Name="BendTableName" Text="{l:Tr {x:Static r:LangKeys.DrawingBendTable}}" AutomationProperties.AutomationId="DrawingBendTableName" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.Name}}" />
+                                    <UniformGrid Columns="2" Margin="0,6,0,0"><TextBox Name="BendTableX" Text="25" ToolTip.Tip="X" AutomationProperties.Name="X" Margin="0,0,4,0" /><TextBox Name="BendTableY" Text="30" ToolTip.Tip="Y" AutomationProperties.Name="Y" /></UniformGrid>
+                                    <Button Classes="Filled" Name="CreateBendTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingBendTableCreate}}" Click="CreateBendTable" Margin="0,8,0,0" AutomationProperties.AutomationId="DrawingBendTableCreate" />
+                                    <Button Name="DeleteBendTableButton" Content="{l:Tr {x:Static r:LangKeys.DrawingBendTableDelete}}" Click="DeleteBendTable" Classes="SecondaryAction" AutomationProperties.AutomationId="DrawingBendTableDelete" />
+                                </StackPanel>
+                            </Expander>
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingViewProperties}}" Classes="FieldLabel" />
                             <UniformGrid Columns="3">
                                 <TextBox Name="ViewX" ToolTip.Tip="X" AutomationProperties.Name="X" Margin="0,0,4,0" />

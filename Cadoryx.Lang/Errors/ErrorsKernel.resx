@@ -888,4 +888,11 @@
   <data name="Kernel.LeaderTopologyUnreadable" xml:space="preserve">
     <value>The body's topology could not be read consistently.</value>
   </data>
+  <data name="Kernel.FlatPatternNotSheetMetal" xml:space="preserve"><value>The body is not sheet metal: it is made neither by a sheet-metal feature nor by Unfold.</value></data>
+  <data name="Kernel.FlatPatternCurveNotExact" xml:space="preserve"><value>A contour of the developed blank cannot be written exactly.</value></data>
+  <data name="Kernel.FlatPatternFeatureStale" xml:space="preserve"><value>The sheet-metal feature of the body is not current; rebuild the model first.</value></data>
+  <data name="Kernel.FlatPatternCurvedFlange" xml:space="preserve"><value>A flange on a curved edge is flattened only approximately, so no flat pattern is given for it.</value></data>
+  <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>The developed blank has no single top face to draw.</value></data>
+  <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>The developed blank has too many contour curves to draw.</value></data>
+  <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>A contour of the developed blank could not be read completely.</value></data>
 </root>

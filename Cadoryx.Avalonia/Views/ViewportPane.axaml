@@ -60,6 +60,9 @@
                 <MenuItem Header="{l:Tr {x:Static r:LangKeys.CurvePattern}}" Tag="BodyEdit:CurvePattern" Click="OnBodyEditClicked" />
                 <MenuItem Header="{l:Tr {x:Static r:LangKeys.Rib}}" Tag="BodyEdit:Rib" Click="OnBodyEditClicked" />
             </MenuItem>
+            <!-- 2026-12-10: with one sheet-metal body selected, its developed blank as a DXF file for cutting (the File menu has it too). -->
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ExportFlatPatternDxf}}" Tag="FlatPatternDxf" Click="OnFlatPatternDxfClicked"
+                      AutomationProperties.AutomationId="ViewportFlatPatternDxf" />
             <Separator />
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGesture="Delete" sh:MenuGesture.Text="Del" Click="OnDeleteSelectionClicked"
                       AutomationProperties.AutomationId="ViewportDeleteSelection" />

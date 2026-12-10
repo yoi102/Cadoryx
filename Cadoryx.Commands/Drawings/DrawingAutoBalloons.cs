@@ -26,6 +26,7 @@ public static class DrawingAutoBalloons
             var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","The drawing sheet is missing.");
             if(sheet.PartsList.IsEmpty)throw CadMessage.Failure("Commands.AutoBalloonNeedsPartsList","Insert the parts list first: automatic balloons take their numbers from it.");
             var view=sheet.Views.FirstOrDefault(v=>v.Id==viewId)??throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
+            if(view.Kind==DrawingViewKind.FlatPattern)throw CadMessage.Failure("Db.FlatPatternViewTools","A flat-pattern view takes only its bend table and sizes picked on its blank.");
             if(view.Kind==DrawingViewKind.Detail)throw CadMessage.Failure("Commands.AutoBalloonDetailView","Put balloons on the view the detail is taken from.");
             if(view.StaleReason is not null||DrawingViewMap.Create(view) is not {} map)
                 throw CadMessage.Failure("Commands.ProjectedViewNeedsCurrentParent","Refresh the parent view before projecting from it.");

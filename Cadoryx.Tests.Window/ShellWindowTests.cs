@@ -71,8 +71,12 @@ public sealed partial class EditorWindowTests
         Assert.Null(error);
     });
 
-    /// <summary>Runs <paramref name="steps"/> in the real main window on temporary user data, with <paramref name="configure"/> applied to the saved settings.</summary>
-    private Task InMainWindow(Action<CadoryxApplicationSettings> configure,Func<MainWindow,MainWindowViewModel,IServiceProvider,Task> steps)
+    /// <summary>
+    /// Runs <paramref name="steps"/> in the real main window on temporary user data, with <paramref name="configure"/> applied to the saved settings
+    /// and <paramref name="replace"/> to the application's services (a test's own file dialogs, say).
+    /// </summary>
+    private Task InMainWindow(Action<CadoryxApplicationSettings> configure,Func<MainWindow,MainWindowViewModel,IServiceProvider,Task> steps,
+        Action<ServiceCollection>? replace=null)
     {
         var root=Directory.CreateTempSubdirectory("cadoryx-user-").FullName;
         Environment.SetEnvironmentVariable("CADORYX_USER_DATA",root);Environment.SetEnvironmentVariable("CADORYX_ASSET_STORE","memory");
@@ -80,7 +84,7 @@ public sealed partial class EditorWindowTests
         {
             try
             {
-                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);await using var provider=services.BuildServiceProvider();
+                Assert.True(SoftwareOpenGl.Load());var services=new ServiceCollection();App.ConfigureServices(services);replace?.Invoke(services);await using var provider=services.BuildServiceProvider();
                 var culture=provider.GetRequiredService<IApplicationCultureService>();
                 var store=provider.GetRequiredService<IApplicationSettingsStore>();var saved=store.Load();
                 // The tests work on the empty document the window opens with when the start page is off; a test of the start page turns it on.

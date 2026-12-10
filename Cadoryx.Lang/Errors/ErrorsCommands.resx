@@ -1971,4 +1971,15 @@
   <data name="Commands.CustomPropertyMissing" xml:space="preserve">
     <value>The property is gone; it may have been removed meanwhile.</value>
   </data>
+  <data name="Commands.FlatViewNoSheetMetal" xml:space="preserve"><value>There is no sheet-metal body to develop; make one with the sheet-metal tool or with Unfold.</value></data>
+  <data name="Commands.FlatViewChooseBody" xml:space="preserve"><value>Choose the one sheet-metal body the flat pattern shows.</value></data>
+  <data name="Commands.BendTableIdentity" xml:space="preserve"><value>The bend table to change is missing, or its ID is taken.</value></data>
+  <data name="Commands.FlatViewStale" xml:space="preserve"><value>Refresh the flat-pattern view before adding sizes to it.</value></data>
+  <data name="Commands.FlatSizeMissing" xml:space="preserve"><value>The flat pattern size is missing.</value></data>
+  <data name="Commands.FlatSizeKindUnsupported" xml:space="preserve"><value>On a flat pattern choose a length, horizontal, vertical, radius or diameter size.</value></data>
+  <data name="Commands.ChooseFlatPatternView" xml:space="preserve"><value>Choose a flat-pattern view.</value></data>
+  <data name="Commands.FlatViewBodyMissing" xml:space="preserve"><value>The sheet-metal body of the flat-pattern view is gone; choose it again.</value></data>
+  <data name="Commands.FlatSizeBodyChanged" xml:space="preserve"><value>The flat pattern shows another body; pick the size again.</value></data>
+  <data name="Commands.FlatPatternViewNoChildren" xml:space="preserve"><value>A flat-pattern view has no section, detail or projected views; add them from a view of the folded body.</value></data>
+  <data name="Commands.FlatViewFeatureSuppressed" xml:space="preserve"><value>The sheet-metal feature of the flat-pattern view is suppressed; restore it to show the blank again.</value></data>
 </root>

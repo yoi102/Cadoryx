@@ -41,7 +41,8 @@ public sealed partial class EditorWindowTests
         // No separator at the top or the bottom, and none after another.
         // The selection level is on the status bar and not here a second time; the gizmo's one tick shows with a selection only.
         Assert.DoesNotContain(pane.ReviewMenu.Items.OfType<MenuItem>(),row=>row.Tag is "SelectionEntity" or "SelectionFace" or "SelectionEdge" or "GizmoMove");
-        Assert.Equal(20,pane.ReviewMenu.Items.OfType<MenuItem>().Count());
+        // 21 rows since 2026-12-10: the flat DXF of a sheet-metal body.
+        Assert.Equal(21,pane.ReviewMenu.Items.OfType<MenuItem>().Count());
 
         // A right click on a body that is not selected selects it: the menu is about what was clicked. Beside the model (the
         // corner, where Rows() clicks) the selection stays as it is, and one more right click on the body keeps it too.

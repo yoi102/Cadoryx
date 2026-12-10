@@ -888,4 +888,11 @@
   <data name="Kernel.LeaderTopologyUnreadable" xml:space="preserve">
     <value>ボディのトポロジを一貫して読み取れませんでした。</value>
   </data>
+  <data name="Kernel.FlatPatternNotSheetMetal" xml:space="preserve"><value>このボディは板金ではありません。板金フィーチャーでも「展開」でも作られていません。</value></data>
+  <data name="Kernel.FlatPatternCurveNotExact" xml:space="preserve"><value>展開したブランクの輪郭を正確に表せません。</value></data>
+  <data name="Kernel.FlatPatternFeatureStale" xml:space="preserve"><value>ボディの板金フィーチャーが最新ではありません。先にモデルを再構築してください。</value></data>
+  <data name="Kernel.FlatPatternCurvedFlange" xml:space="preserve"><value>曲線のエッジのフランジは近似でしか展開できないため、展開図は作りません。</value></data>
+  <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>展開したブランクに描ける上面が 1 つではありません。</value></data>
+  <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>展開したブランクの輪郭曲線が多すぎて描けません。</value></data>
+  <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>展開したブランクの輪郭を完全には読めませんでした。</value></data>
 </root>

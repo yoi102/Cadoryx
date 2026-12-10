@@ -1971,4 +1971,15 @@
   <data name="Commands.CustomPropertyMissing" xml:space="preserve">
     <value>このプロパティはありません。削除された可能性があります。</value>
   </data>
+  <data name="Commands.FlatViewNoSheetMetal" xml:space="preserve"><value>展開する板金ボディがありません。板金ツールか「展開」で作成してください。</value></data>
+  <data name="Commands.FlatViewChooseBody" xml:space="preserve"><value>展開図に表示する板金ボディを 1 つ選んでください。</value></data>
+  <data name="Commands.BendTableIdentity" xml:space="preserve"><value>変更する曲げ表がないか、その ID は使用済みです。</value></data>
+  <data name="Commands.FlatViewStale" xml:space="preserve"><value>寸法を付ける前に展開図ビューを更新してください。</value></data>
+  <data name="Commands.FlatSizeMissing" xml:space="preserve"><value>展開図の寸法がありません。</value></data>
+  <data name="Commands.FlatSizeKindUnsupported" xml:space="preserve"><value>展開図では長さ、水平、垂直、半径または直径の寸法を選んでください。</value></data>
+  <data name="Commands.ChooseFlatPatternView" xml:space="preserve"><value>展開図ビューを選んでください。</value></data>
+  <data name="Commands.FlatViewBodyMissing" xml:space="preserve"><value>展開図ビューの板金ボディがなくなりました。選び直してください。</value></data>
+  <data name="Commands.FlatSizeBodyChanged" xml:space="preserve"><value>展開図はほかのボディを表示しています。寸法を選び直してください。</value></data>
+  <data name="Commands.FlatPatternViewNoChildren" xml:space="preserve"><value>展開図ビューには断面図、詳細図、投影図はありません。曲げた状態のボディのビューから追加してください。</value></data>
+  <data name="Commands.FlatViewFeatureSuppressed" xml:space="preserve"><value>展開図ビューの板金フィーチャーは抑制されています。元に戻すとブランクが再び表示されます。</value></data>
 </root>

@@ -29,6 +29,8 @@ public sealed class CadFileDialogs(DialogService dialogs) : ICadFileDialogs
     public string? SaveAnyFile(string title,string name)=>Save(title,name,null,Path.GetExtension(name),overwritePrompt:false);
     public string? SaveViewImage(string name)=>Save(Strings.SaveViewImage,name,Strings.ViewImageFilter,".png");
     public string? SaveViewPdf(string name)=>Save(Strings.ExportViewPdf,name,Strings.ViewPdfFilter,".pdf");
+    // 2026-12-10: the flat pattern of a sheet-metal body for cutting.
+    public string? SaveFlatPatternDxf(string name)=>Save(Strings.ExportFlatPatternDxf,name,Strings.FlatPatternDxfFilter,".dxf");
     public string? SaveMarkup(string name)=>Save(Strings.MarkupSave,name,Strings.MarkupFileFilter,".cadmarkup");
     public string? OpenMarkup()=>Open(Strings.MarkupLoad,Strings.MarkupFileFilter);
     public string? SaveDocument(string name)=>Save(Strings.SaveCadoryxDocumentTitle,name,Strings.CadoryxDocumentFilter,".cadoryx");
