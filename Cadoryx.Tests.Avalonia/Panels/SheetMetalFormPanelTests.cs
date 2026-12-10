@@ -55,8 +55,8 @@ public sealed class SheetMetalFormPanelTests
 
         // The button of the sheet-metal group starts the tool; the form shows its values in place of a new body's position and target.
         var button=Shell.ShellUi.ById<Button>(session.Window,"SheetMetalForm");
-        Assert.Equal(CadDocumentViewModel.SheetMetalFormKind,button.CommandParameter);
-        button.Command!.Execute(button.CommandParameter);
+        Assert.Same(session.Main.SheetMetalFormCommand,button.Command);
+        button.Command!.Execute(null);
         await PanelSession.Until(()=>document.IsSheetMetalFormTool&&document.IsModelPickPending,"the tool to wait for its face");
         await PanelSession.Settle();
         Assert.True(PanelSession.Shown(Named("SheetMetalFormSection")));

@@ -225,7 +225,7 @@ public sealed class RibbonLayoutTests
     [InlineData("ModelingTab","StartToolCommand")][InlineData("ModelingTab","SweepCommand")][InlineData("ModelingTab","LoftCommand")][InlineData("ModelingTab","EditHolesCommand")]
     [InlineData("ModelingTab","EditRepetitionsCommand")][InlineData("ModelingTab","ShellCommand")][InlineData("ModelingTab","DraftCommand")][InlineData("ModelingTab","ContourFilletCommand")]
     [InlineData("ModelingTab","ContourChamferCommand")][InlineData("SketchTab","EditDatumsCommand")][InlineData("ModelingTab","StartBooleanCommand")]
-    [InlineData("AdvancedTab","PlanarPushPullCommand")][InlineData("AdvancedTab","SurfaceEditCommand")][InlineData("AdvancedTab","SheetMetalCommand")][InlineData("AdvancedTab","WeldmentCommand")]
+    [InlineData("AdvancedTab","PlanarPushPullCommand")][InlineData("AdvancedTab","SurfaceEditCommand")][InlineData("AdvancedTab","SheetMetalCommand")][InlineData("AdvancedTab","SheetMetalFormCommand")][InlineData("AdvancedTab","WeldmentCommand")]
     [InlineData("AssemblyTab","StandardPartsCommand")][InlineData("AssemblyTab","EditAssemblyRepetitionsCommand")]
     [InlineData("SketchTab","NewSketchCommand")][InlineData("ModelingTab","StartSketchFeatureCommand")]
     [InlineData("SketchTab","ActiveDocument.DatumTool.StartPlaneCommand")][InlineData("SketchTab","ActiveDocument.DatumTool.StartAxisCommand")][InlineData("SketchTab","ActiveDocument.DatumTool.StartPointCommand")]

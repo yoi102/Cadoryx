@@ -292,6 +292,32 @@ public sealed class SheetMetalFormTests
         Assert.Equal("PHANTOM",forms[0].Layer.LineType.Name);
     }
 
+    /// <summary>
+    /// A form that is no longer where it was placed (here the body as it was before the form, and the form said to be somewhere else) is
+    /// not laid down on a blank that would be wrong: the development is refused with the form's name.
+    /// </summary>
+    [Fact]
+    public async Task ABlankIsRefusedWithTheFormsNameWhenTheFormIsNoLongerWhereItWasPlaced()
+    {
+        await using var fixture=new Fixture();await fixture.Init(Plate());
+        var plain=fixture.Body.Geometry;
+        await fixture.Place(g=>Form(g,SheetMetalFormTool.Dimple,SheetMetalBendDirection.Up,new Point2d(30,30)),"Dimple A");
+        var snapshot=fixture.Session.Snapshot;var body=fixture.Body;var feature=fixture.Feature("Dimple A");
+        async Task<string> Refusal(DocumentSnapshot changed)
+        {
+            var error=await Record.ExceptionAsync(()=>fixture.Kernel.DevelopFlatPatternAsync(changed,body.Id,fixture.Assets));
+            Assert.Equal("Kernel.FlatPatternFormMoved",Key(Assert.IsType<CadValidationException>(error)));
+            return error!.Message;
+        }
+        // The body without its dimple.
+        Assert.Contains("Dimple A",await Refusal(snapshot with{Bodies=snapshot.Bodies.SetItem(body.Id,body with{Geometry=plain})}));
+        // The dimple said to be 30 mm further along.
+        var moved=(SheetMetalFormRecipe)feature.Recipe with{Points=[new(60,30)]};
+        Assert.Contains("Dimple A",await Refusal(snapshot with{Features=snapshot.Features.SetItem(feature.Id,feature with{Recipe=moved})}));
+        // As it is, the blank is made.
+        Assert.Single((await fixture.Kernel.DevelopFlatPatternAsync(snapshot,body.Id,fixture.Assets)).Forms);
+    }
+
     [Fact]
     public async Task AFormFollowsItsFaceAndIsStaleWhenTheFaceIsGone()
     {
