@@ -617,6 +617,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         TorusRecipe=>Strings.Torus,
         WedgeRecipe=>Strings.Wedge,
         SheetMetalRecipe sheet=>Strings.SheetMetal+(sheet.Flat?" · "+Strings.SheetMetalFlat:""),
+        // 2026-12-10: a sketched bend shows how many lines it bends along and by how much.
+        SheetMetalSketchedBendRecipe bend=>string.Format(Strings.SketchedBendTreeFormat,bend.Lines.Length,bend.AngleDegrees.ToString("0.###",System.Globalization.CultureInfo.CurrentCulture)),
         SurfaceEditRecipe=>Strings.RibbonSurfaces,
         StructuralMemberRecipe=>Strings.WeldmentMember,
         FilletWeldRecipe=>Strings.FilletWeld,

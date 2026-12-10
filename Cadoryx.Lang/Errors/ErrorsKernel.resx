@@ -895,4 +895,21 @@
   <data name="Kernel.FlatPatternTopFace" xml:space="preserve"><value>The developed blank has no single top face to draw.</value></data>
   <data name="Kernel.FlatPatternTooManyCurves" xml:space="preserve"><value>The developed blank has too many contour curves to draw.</value></data>
   <data name="Kernel.FlatPatternLoopUnreadable" xml:space="preserve"><value>A contour of the developed blank could not be read completely.</value></data>
+  <data name="Kernel.SketchedBendNeedsOneSolid" xml:space="preserve"><value>A sketched bend bends one solid sheet-metal body.</value></data>
+  <data name="Kernel.SketchedBendNoThickness" xml:space="preserve"><value>The body has no sheet thickness: no flat face lies opposite its largest flat face.</value></data>
+  <data name="Kernel.SketchedBendSketchNotOnFace" xml:space="preserve"><value>The bend sketch must lie on a flat face of the sheet-metal body.</value></data>
+  <data name="Kernel.SketchedBendFixedPointOff" xml:space="preserve"><value>The fixed point is not on the sketch's face; pick it on the side of the wall that stays.</value></data>
+  <data name="Kernel.SketchedBendNotSheetFace" xml:space="preserve"><value>Draw the bend sketch on the top or bottom face of a wall, not on an edge of the sheet.</value></data>
+  <data name="Kernel.SketchedBendLineOffFace" xml:space="preserve"><value>Bend line {0} does not lie on a flat face of the body.</value></data>
+  <data name="Kernel.SketchedBendNoAllowance" xml:space="preserve"><value>With radius 0 and K-factor 0 the bend has no region to bend; give it a radius or a K-factor.</value></data>
+  <data name="Kernel.SketchedBendFixedSideUnclear" xml:space="preserve"><value>The fixed point does not tell which side of bend line {0} stays; pick it on the wall beside the line, on the side that stays.</value></data>
+  <data name="Kernel.SketchedBendRegionNotFlat" xml:space="preserve"><value>The bend region of line {0} ({1:0.###} mm wide) is not whole, flat sheet: keep it clear of holes, cutouts, edges and existing bends, and let the line meet the wall's edges square.</value></data>
+  <data name="Kernel.SketchedBendSidesJoined" xml:space="preserve"><value>The two sides of bend line {0} are still joined around a hole or through another wall; the line must split its wall in two.</value></data>
+  <data name="Kernel.SketchedBendFixedPointInBend" xml:space="preserve"><value>The fixed point lies in the bend region of line {0}; pick it farther from the line.</value></data>
+  <data name="Kernel.SketchedBendLinesTooClose" xml:space="preserve"><value>The bend regions of lines {0} and {1} overlap; move the lines apart.</value></data>
+  <data name="Kernel.SketchedBendCollides" xml:space="preserve"><value>The turned side of line {0} runs into the rest of the body (volume {1:0.###} vs {2:0.###} mm³); change the angle, the direction or the fixed side.</value></data>
+  <data name="Kernel.SketchedBendNotOneSolid" xml:space="preserve"><value>The sketched bend did not make one connected solid.</value></data>
+  <data name="Kernel.SketchedBendLineCrossesBend" xml:space="preserve"><value>Bend line {0} runs over an existing bend; a bend line stays on one flat wall.</value></data>
+  <data name="Kernel.SketchedBendLineNotAcross" xml:space="preserve"><value>Bend line {0} must cross its wall from edge to edge.</value></data>
+  <data name="Kernel.SketchedBendInvalidSolid" xml:space="preserve"><value>The sketched bend made an invalid solid.</value></data>
 </root>

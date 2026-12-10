@@ -2114,4 +2114,5 @@
   <data name="IO.FlatDxfWriterIncomplete" xml:space="preserve"><value>DXF ライターは展開図を完全には書き出せませんでした: {0}</value></data>
   <data name="IO.FlatDxfSplineDegree" xml:space="preserve"><value>展開図の輪郭が {0} 次のスプラインです。DXF のスプラインは {1} 次までです。</value></data>
   <data name="IO.FlatDxfReadBackDiffers" xml:space="preserve"><value>読み戻した展開図 DXF ファイルが展開図と一致しません。</value></data>
+  <data name="IO.InvalidSheetMetalSketchedBend" xml:space="preserve"><value>スケッチ曲げのデータが無効です。</value></data>
 </root>

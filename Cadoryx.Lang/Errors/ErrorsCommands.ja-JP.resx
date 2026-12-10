@@ -1982,4 +1982,6 @@
   <data name="Commands.FlatSizeBodyChanged" xml:space="preserve"><value>展開図はほかのボディを表示しています。寸法を選び直してください。</value></data>
   <data name="Commands.FlatPatternViewNoChildren" xml:space="preserve"><value>展開図ビューには断面図、詳細図、投影図はありません。曲げた状態のボディのビューから追加してください。</value></data>
   <data name="Commands.FlatViewFeatureSuppressed" xml:space="preserve"><value>展開図ビューの板金フィーチャーは抑制されています。元に戻すとブランクが再び表示されます。</value></data>
+  <data name="Commands.SketchedBendNotSheetMetal" xml:space="preserve"><value>スケッチ曲げで曲げられるのは板金ボディ（板金フィーチャーまたは展開で作ったボディ）だけです。</value></data>
+  <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>ボディの部品にあり、その平面に描かれたスケッチを選んでください。</value></data>
 </root>

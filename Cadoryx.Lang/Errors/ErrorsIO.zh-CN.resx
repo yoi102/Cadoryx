@@ -2114,4 +2114,5 @@
   <data name="IO.FlatDxfWriterIncomplete" xml:space="preserve"><value>DXF 写入器未能完整写出展开图：{0}</value></data>
   <data name="IO.FlatDxfSplineDegree" xml:space="preserve"><value>展开图的某条轮廓是 {0} 次样条；DXF 样条最高为 {1} 次。</value></data>
   <data name="IO.FlatDxfReadBackDiffers" xml:space="preserve"><value>读回的展开图 DXF 文件与展开图不一致。</value></data>
+  <data name="IO.InvalidSheetMetalSketchedBend" xml:space="preserve"><value>草图折弯数据无效。</value></data>
 </root>

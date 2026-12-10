@@ -3544,4 +3544,12 @@
   <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>展开尺寸属于展开图视图。</value></data>
   <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>折弯表必须位于图框内且不压住标题栏。</value></data>
   <data name="Db.BendTableOverlaps" xml:space="preserve"><value>折弯表不能覆盖其他表格、自定义字段或注释。</value></data>
+  <data name="Db.SketchedBendNeedsLines" xml:space="preserve"><value>请在草图中用直线画出折弯线。</value></data>
+  <data name="Db.SketchedBendTooManyLines" xml:space="preserve"><value>一个草图折弯最多有 64 条折弯线。</value></data>
+  <data name="Db.SketchedBendAngleRange" xml:space="preserve"><value>折弯角度必须大于 0° 且小于 180°。</value></data>
+  <data name="Db.SketchedBendUnknownOption" xml:space="preserve"><value>未知的折弯方向或折弯位置。</value></data>
+  <data name="Db.SketchedBendRadiusRange" xml:space="preserve"><value>折弯半径必须在 0 到 10000 mm 之间。</value></data>
+  <data name="Db.SketchedBendKFactorRange" xml:space="preserve"><value>K 因子必须在 0 到 1 之间。</value></data>
+  <data name="Db.SketchedBendLinesCross" xml:space="preserve"><value>折弯线之间不能相交或接触。</value></data>
+  <data name="Db.SketchedBendFixedPointOnLine" xml:space="preserve"><value>固定点位于折弯线上；请在壁上保持不动的一侧选取固定点。</value></data>
 </root>

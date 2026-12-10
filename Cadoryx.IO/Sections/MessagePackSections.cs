@@ -251,6 +251,7 @@ internal static partial class MessagePackSections
         ShellRecipe shell=>PackFaceFeatureRecipe(shell),DraftRecipe draft=>PackFaceFeatureRecipe(draft),
         SolidOffsetRecipe offset=>new("solid-offset",[offset.Distance],null,[G(offset.Source)],[],(offset.SharpCorners?1:0)+(offset.Hollow?2:0)),
         SheetMetalRecipe sheet=>PackSheetMetal(sheet),
+        SheetMetalSketchedBendRecipe sketchedBend=>PackSheetMetalSketchedBend(sketchedBend),
         SurfaceEditRecipe surface=>new("surface-edit",[surface.Value,surface.Option],null,surface.Inputs.Select(G).ToArray(),[],(int)surface.Operation),
         StructuralMemberRecipe member=>PackStructuralMember(member),
         FilletWeldRecipe weld=>new("fillet-weld",[weld.Leg],null,weld.Inputs.Select(G).ToArray(),[],0),
@@ -303,6 +304,8 @@ internal static partial class MessagePackSections
     };
     private static GeometryRecipe R(PackRecipe r)
     {
+        if((r.Kind==SketchedBendKind)!=(r.SketchedBend is not null))throw new CadMessage("IO.InvalidSheetMetalSketchedBend","Invalid sketched bend.").Corrupt();
+        if(r.SketchedBend is not null)return ReadSheetMetalSketchedBend(r);
         if((r.Kind=="feature-pattern")!=(r.FeaturePattern is not null))throw new CadMessage("IO.InvalidFeaturePatternPayloadKind","Invalid feature pattern payload/kind.").Corrupt();
         if(r.FeaturePattern is not null)return ReadFeaturePatternRecipe(r);
         if(r.PartBasics is not null&&!PartBasicsFits(r))throw new CadMessage("IO.UnexpectedPartBasicsPayload","Unexpected part basics payload on this recipe kind.").Corrupt();

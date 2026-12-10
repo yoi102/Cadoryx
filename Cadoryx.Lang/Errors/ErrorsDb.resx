@@ -3544,4 +3544,12 @@
   <data name="Db.FlatSizeNeedsFlatView" xml:space="preserve"><value>A flat size belongs to a flat-pattern view.</value></data>
   <data name="Db.BendTableFitInsideFrame" xml:space="preserve"><value>The bend table must fit inside the frame and outside the title block.</value></data>
   <data name="Db.BendTableOverlaps" xml:space="preserve"><value>The bend table must not cover another table, a custom field or a note.</value></data>
+  <data name="Db.SketchedBendNeedsLines" xml:space="preserve"><value>Draw the bend lines as straight lines in the sketch.</value></data>
+  <data name="Db.SketchedBendTooManyLines" xml:space="preserve"><value>A sketched bend has at most 64 bend lines.</value></data>
+  <data name="Db.SketchedBendAngleRange" xml:space="preserve"><value>The bend angle must be more than 0° and less than 180°.</value></data>
+  <data name="Db.SketchedBendUnknownOption" xml:space="preserve"><value>Unknown bend direction or bend position.</value></data>
+  <data name="Db.SketchedBendRadiusRange" xml:space="preserve"><value>The bend radius must be from 0 to 10000 mm.</value></data>
+  <data name="Db.SketchedBendKFactorRange" xml:space="preserve"><value>The K-factor must be from 0 to 1.</value></data>
+  <data name="Db.SketchedBendLinesCross" xml:space="preserve"><value>Bend lines must not cross or touch each other.</value></data>
+  <data name="Db.SketchedBendFixedPointOnLine" xml:space="preserve"><value>The fixed point lies on a bend line; pick it on the side of the wall that stays.</value></data>
 </root>

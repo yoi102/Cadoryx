@@ -6554,4 +6554,36 @@
   <data name="ExportFlatPatternDxf" xml:space="preserve"><value>Export flat pattern DXF…</value></data>
   <data name="FlatPatternDxfFilter" xml:space="preserve"><value>Flat pattern DXF (*.dxf)|*.dxf</value></data>
   <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>Flat pattern written to {0}.</value></data>
+  <data name="SketchedBend" xml:space="preserve"><value>Sketched bend</value></data>
+  <data name="SketchedBendTip" xml:space="preserve"><value>Sketched bend: bend a sheet-metal body along the straight lines of a sketch on one of its faces</value></data>
+  <data name="SketchedBendEditTitle" xml:space="preserve"><value>Edit sketched bend</value></data>
+  <data name="SketchedBendSketch" xml:space="preserve"><value>Bend lines</value></data>
+  <data name="SketchedBendNoSketch" xml:space="preserve"><value>Not chosen: select the sketch in the model tree, or click the face it is drawn on</value></data>
+  <data name="SketchedBendSketchFormat" xml:space="preserve"><value>{0} · {1} line(s)</value></data>
+  <data name="SketchedBendBody" xml:space="preserve"><value>Body</value></data>
+  <data name="SketchedBendFixedSide" xml:space="preserve"><value>Side that stays</value></data>
+  <data name="SketchedBendFixedPicked" xml:space="preserve"><value>Picked: the side of the wall you clicked stays</value></data>
+  <data name="SketchedBendFixedNotPicked" xml:space="preserve"><value>Click the side of the wall that stays</value></data>
+  <data name="SketchedBendAngle" xml:space="preserve"><value>Bend angle (°)</value></data>
+  <data name="SketchedBendFlip" xml:space="preserve"><value>Flip the bend direction</value></data>
+  <data name="SketchedBendPosition" xml:space="preserve"><value>Bend position</value></data>
+  <data name="SketchedBendPositionCenterline" xml:space="preserve"><value>Bend centre line</value></data>
+  <data name="SketchedBendPositionMaterialInside" xml:space="preserve"><value>Material inside</value></data>
+  <data name="SketchedBendPositionMaterialOutside" xml:space="preserve"><value>Material outside</value></data>
+  <data name="SketchedBendPositionBendOutside" xml:space="preserve"><value>Bend outside</value></data>
+  <data name="SketchedBendRadius" xml:space="preserve"><value>Bend radius (mm)</value></data>
+  <data name="SketchedBendKFactor" xml:space="preserve"><value>K-factor</value></data>
+  <data name="SketchedBendName" xml:space="preserve"><value>Name</value></data>
+  <data name="SketchedBendPick" xml:space="preserve"><value>Click the face the bend lines are drawn on, on the side of the wall that stays (or select their sketch in the model tree first). Enter bends, Esc ends.</value></data>
+  <data name="SketchedBendNameFormat" xml:space="preserve"><value>Sketched bend {0}</value></data>
+  <data name="SketchedBendMadeFormat" xml:space="preserve"><value>{0} made.</value></data>
+  <data name="SketchedBendChangedFormat" xml:space="preserve"><value>{0} changed.</value></data>
+  <data name="SketchedBendNeedsSketch" xml:space="preserve"><value>Choose the bend lines first: select their sketch in the model tree, or click the face they are drawn on.</value></data>
+  <data name="SketchedBendNeedsFixedSide" xml:space="preserve"><value>Click the side of the wall that stays.</value></data>
+  <data name="SketchedBendNeedsSheetMetal" xml:space="preserve"><value>Click a face of a sheet-metal body.</value></data>
+  <data name="SketchedBendNoSketchOnFace" xml:space="preserve"><value>No sketch with straight lines lies on that face: draw the bend lines in a sketch on the face first.</value></data>
+  <data name="SketchedBendOffSketchFace" xml:space="preserve"><value>Click the face the bend lines are drawn on, on the side that stays.</value></data>
+  <data name="SketchedBendNoBody" xml:space="preserve"><value>The sketch's part has no sheet-metal body to bend.</value></data>
+  <data name="SketchedBendTreeFormat" xml:space="preserve"><value>Sketched bend · {0} line(s), {1}°</value></data>
+  <data name="FeatureProblemSketchedBendLines" xml:space="preserve"><value>Not rebuilt: its sketch has no straight lines left to bend along. Draw the bend lines in the sketch again.</value></data>
 </root>

@@ -201,6 +201,12 @@ internal static class FeatureRecompute
                     current=(repetition with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is ThreadFeatureRecipe threadFeature&&f.Inputs.Length==1)
                     current=threadFeature with{Source=doc.Features[f.Inputs[0]].Result};
+                // 2026-12-10: a sketched bend follows the lines of its sketch; with none left it waits, stale, until lines are drawn again.
+                if(current is SheetMetalSketchedBendRecipe sketchedBend&&f.Inputs.Length==1)
+                {
+                    if(!SheetMetalSketchedBends.HasLines(doc,sketchedBend)){Freeze();continue;}
+                    current=(sketchedBend with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc);
+                }
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)
                     current=(hole with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);

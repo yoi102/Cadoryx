@@ -6534,4 +6534,36 @@
   <data name="ExportFlatPatternDxf" xml:space="preserve"><value>导出展开图 DXF…</value></data>
   <data name="FlatPatternDxfFilter" xml:space="preserve"><value>展开图 DXF (*.dxf)|*.dxf</value></data>
   <data name="FlatPatternDxfExportedFormat" xml:space="preserve"><value>展开图已写入 {0}。</value></data>
+  <data name="SketchedBend" xml:space="preserve"><value>草图折弯</value></data>
+  <data name="SketchedBendTip" xml:space="preserve"><value>草图折弯：沿钣金实体某个面上草图的直线折弯</value></data>
+  <data name="SketchedBendEditTitle" xml:space="preserve"><value>编辑草图折弯</value></data>
+  <data name="SketchedBendSketch" xml:space="preserve"><value>折弯线</value></data>
+  <data name="SketchedBendNoSketch" xml:space="preserve"><value>未选择：在模型树中选择草图，或单击草图所在的面</value></data>
+  <data name="SketchedBendSketchFormat" xml:space="preserve"><value>{0} · {1} 条线</value></data>
+  <data name="SketchedBendBody" xml:space="preserve"><value>实体</value></data>
+  <data name="SketchedBendFixedSide" xml:space="preserve"><value>固定侧</value></data>
+  <data name="SketchedBendFixedPicked" xml:space="preserve"><value>已选取：单击的那一侧保持不动</value></data>
+  <data name="SketchedBendFixedNotPicked" xml:space="preserve"><value>请单击壁上保持不动的一侧</value></data>
+  <data name="SketchedBendAngle" xml:space="preserve"><value>折弯角度 (°)</value></data>
+  <data name="SketchedBendFlip" xml:space="preserve"><value>反转折弯方向</value></data>
+  <data name="SketchedBendPosition" xml:space="preserve"><value>折弯位置</value></data>
+  <data name="SketchedBendPositionCenterline" xml:space="preserve"><value>折弯中心线</value></data>
+  <data name="SketchedBendPositionMaterialInside" xml:space="preserve"><value>材料在内</value></data>
+  <data name="SketchedBendPositionMaterialOutside" xml:space="preserve"><value>材料在外</value></data>
+  <data name="SketchedBendPositionBendOutside" xml:space="preserve"><value>折弯在外</value></data>
+  <data name="SketchedBendRadius" xml:space="preserve"><value>折弯半径 (mm)</value></data>
+  <data name="SketchedBendKFactor" xml:space="preserve"><value>K 因子</value></data>
+  <data name="SketchedBendName" xml:space="preserve"><value>名称</value></data>
+  <data name="SketchedBendPick" xml:space="preserve"><value>单击画有折弯线的面上保持不动的一侧（或先在模型树中选择其草图）。按 Enter 折弯，按 Esc 结束。</value></data>
+  <data name="SketchedBendNameFormat" xml:space="preserve"><value>草图折弯 {0}</value></data>
+  <data name="SketchedBendMadeFormat" xml:space="preserve"><value>已创建 {0}。</value></data>
+  <data name="SketchedBendChangedFormat" xml:space="preserve"><value>已修改 {0}。</value></data>
+  <data name="SketchedBendNeedsSketch" xml:space="preserve"><value>请先选择折弯线：在模型树中选择其草图，或单击画有折弯线的面。</value></data>
+  <data name="SketchedBendNeedsFixedSide" xml:space="preserve"><value>请单击壁上保持不动的一侧。</value></data>
+  <data name="SketchedBendNeedsSheetMetal" xml:space="preserve"><value>请单击钣金实体的面。</value></data>
+  <data name="SketchedBendNoSketchOnFace" xml:space="preserve"><value>该面上没有含直线的草图：请先在该面上的草图中画出折弯线。</value></data>
+  <data name="SketchedBendOffSketchFace" xml:space="preserve"><value>请单击画有折弯线的面上保持不动的一侧。</value></data>
+  <data name="SketchedBendNoBody" xml:space="preserve"><value>该草图所在的零件中没有可折弯的钣金实体。</value></data>
+  <data name="SketchedBendTreeFormat" xml:space="preserve"><value>草图折弯 · {0} 条线，{1}°</value></data>
+  <data name="FeatureProblemSketchedBendLines" xml:space="preserve"><value>未重建：其草图中已没有可供折弯的直线。请在草图中重新画出折弯线。</value></data>
 </root>
