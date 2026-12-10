@@ -155,8 +155,16 @@ public sealed class FlatPatternWindowTests
             for(bool opened=true;opened;){opened=false;foreach(var row in Rows(tree.Items).ToList())if(!row.IsExpanded&&row.Children.Count>0){row.IsExpanded=true;opened=true;}}
             var bodyRows=Rows(tree.Items).Where(r=>r.Target is not null).ToArray();
             Assert.True(tree.IsSheetMetalRow(bodyRows.Single(r=>r.Name=="Tray")));Assert.False(tree.IsSheetMetalRow(bodyRows.Single(r=>r.Name=="Block")));
+            // Their right-click menus: the tray's offers the flat DXF as well and writes it, the block's does not.
+            var treeView=window.GetVisualDescendants().OfType<Cadoryx.Ava.Views.Toolboxes.ModelTreeToolboxView>().Single();
+            MenuItem[] RowItems(string name){var menu=new ContextMenu();Assert.True(treeView.FillRowMenu(menu,bodyRows.Single(r=>r.Name==name)));return[..menu.Items.OfType<MenuItem>()];}
+            Assert.DoesNotContain(RowItems("Block"),m=>Equals(m.Header,Strings.ExportFlatPatternDxf));
+            string fromTree=Path.Combine(data.Folder,"from-tree.dxf");files.Path=fromTree;
+            RowItems("Tray").Single(m=>Equals(m.Header,Strings.ExportFlatPatternDxf)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            await Until(()=>File.Exists(fromTree)&&main.StatusText==string.Format(Strings.FlatPatternDxfExportedFormat,"from-tree.dxf"),()=>main.StatusText);
+            Assert.Equal(3,files.Asked);AssertTrayDxf(fromTree);
             // Cancelled: nothing is written.
-            files.Path=null;item.Command.Execute(null);Dispatcher.UIThread.RunJobs();Assert.Equal(3,files.Asked);
+            files.Path=null;item.Command.Execute(null);Dispatcher.UIThread.RunJobs();Assert.Equal(4,files.Asked);
         }
         finally{window.CloseAfterSmoke();Dispatcher.UIThread.RunJobs();await services.DisposeAsync();}
     }

@@ -174,8 +174,24 @@ public sealed partial class EditorWindowTests
                 for(bool opened=true;opened;){opened=false;foreach(var row in Rows(tree.Items).ToList())if(!row.IsExpanded&&row.Children.Count>0){row.IsExpanded=true;opened=true;}}
                 var bodyRows=Rows(tree.Items).Where(r=>r.Target is not null).ToArray();
                 Assert.True(tree.IsSheetMetalRow(bodyRows.Single(r=>r.Name=="Tray")));Assert.False(tree.IsSheetMetalRow(bodyRows.Single(r=>r.Name=="Block")));
+                // Their right-click menus: the tray's offers the flat DXF as well and writes it, the block's does not.
+                async Task<ContextMenu> RowMenu(string name)
+                {
+                    TreeViewItem? row=null;
+                    await Until(()=>{foreach(var r in Tree(window).OfType<TreeViewItem>())r.IsExpanded=true;
+                        return(row=Tree(window).OfType<TreeViewItem>().FirstOrDefault(r=>r.DataContext is Cadoryx.ViewModels.Toolboxes.ModelTreeItemViewModel{Target:not null} m&&m.Name==name)) is not null;});
+                    var inside=Tree(row!).OfType<TextBlock>().First(t=>t.Text==name);
+                    var opening=(ContextMenuEventArgs)typeof(ContextMenuEventArgs).GetConstructor(BindingFlags.NonPublic|BindingFlags.Instance,[typeof(object),typeof(bool)])!.Invoke([inside,true]);
+                    opening.RoutedEvent=FrameworkElement.ContextMenuOpeningEvent;inside.RaiseEvent(opening);await HiddenDesktop.Settle(50);
+                    return Assert.IsType<ContextMenu>(row!.ContextMenu);
+                }
+                Assert.DoesNotContain((await RowMenu("Block")).Items.OfType<MenuItem>(),m=>Equals(m.Header,Strings.ExportFlatPatternDxf));
+                string fromTree=System.IO.Path.Combine(folder,"from-tree.dxf");proxy.Path=fromTree;
+                (await RowMenu("Tray")).Items.OfType<MenuItem>().Single(m=>Equals(m.Header,Strings.ExportFlatPatternDxf)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                await Until(()=>File.Exists(fromTree)&&main.StatusText==string.Format(Strings.FlatPatternDxfExportedFormat,"from-tree.dxf"),()=>main.StatusText);
+                Assert.Equal(3,proxy.Asked);AssertTrayDxf(fromTree);
                 // Cancelled: nothing is written.
-                proxy.Path=null;item.Command.Execute(null);await HiddenDesktop.Settle(100);Assert.Equal(3,proxy.Asked);
+                proxy.Path=null;item.Command.Execute(null);await HiddenDesktop.Settle(100);Assert.Equal(4,proxy.Asked);
             }
             finally{Directory.Delete(folder,true);}
         },services=>services.AddSingleton(provider=>{proxy.Inner=ActivatorUtilities.CreateInstance<CadFileDialogs>(provider);return files;}));

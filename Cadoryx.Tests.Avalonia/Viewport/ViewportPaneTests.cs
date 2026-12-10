@@ -148,7 +148,8 @@ public sealed class ViewportPaneTests
         Assert.False(controls.IsEffectivelyVisible);
         // The menu is made when it is first needed, from the pane's resources.
         Assert.False(pane.ReviewMenuCreated);
-        Assert.Equal(20,pane.ReviewMenu.Items.OfType<MenuItem>().Count());
+        // 21 rows since 2026-12-10: the flat DXF of a sheet-metal body.
+        Assert.Equal(21,pane.ReviewMenu.Items.OfType<MenuItem>().Count());
         Assert.True(pane.ReviewMenuCreated);
         return Task.CompletedTask;
     });
