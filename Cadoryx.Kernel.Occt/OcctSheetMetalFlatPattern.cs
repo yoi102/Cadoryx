@@ -59,7 +59,38 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
     private SheetMetalFlatPattern DevelopSheetMetal(SheetMetalRecipe recipe,CancellationToken token)
     {
         using var flat=SheetMetalShape(recipe with{Flat=true},token);
-        return new(recipe.Thickness,recipe.KFactor,BlankLoops(flat,recipe.Thickness,true,token),RecipeBendLines(recipe));
+        var loops=BlankLoops(flat,recipe.Thickness,true,token);
+        return new(recipe.Thickness,recipe.KFactor,[..loops.Select(l=>RoundCutout(recipe,l)??l)],RecipeBendLines(recipe));
+    }
+
+    /// <summary>How far the plate's cut of a round cut-out may stray from the recipe's circle and still be that circle.</summary>
+    internal const double RoundCutoutToleranceMm=1e-4;
+
+    /// <summary>
+    /// The recipe's circle for a hole of the blank that is one of its round cut-outs. The plate is cut by the extruded circle, and the
+    /// cut's edge comes back as a B-spline approximating it; the blank shows the circle the recipe gives once every point of that edge
+    /// is checked to lie on it within <see cref="RoundCutoutToleranceMm"/>. Any other hole keeps the edges the kernel made.
+    /// </summary>
+    private static FlatPatternLoop? RoundCutout(SheetMetalRecipe recipe,FlatPatternLoop loop)
+    {
+        if(loop.Outer||loop.Curves is [{Kind:FlatPatternCurveKind.Circle}]||recipe.RoundCutouts.IsDefaultOrEmpty)return null;
+        foreach(var cutout in recipe.RoundCutouts)
+        {
+            var c=cutout.Center;
+            bool On(Point2d p)=>Math.Abs(double.Hypot(p.X-c.X,p.Y-c.Y)-cutout.Radius)<=RoundCutoutToleranceMm;
+            bool closed=double.Hypot(loop.Curves[0].Start.X-loop.Curves[^1].End.X,loop.Curves[0].Start.Y-loop.Curves[^1].End.Y)<=RoundCutoutToleranceMm;
+            if(!closed||!loop.Curves.All(curve=>curve.Points(RoundCutoutToleranceMm/10).All(On)))continue;
+            // The loop goes once around the circle: its turn about the centre is a whole turn.
+            double turn=0;Point2d? previous=null;
+            foreach(var p in loop.Curves.SelectMany(curve=>curve.Points(RoundCutoutToleranceMm/10)))
+            {
+                if(previous is {} q)turn+=Math.IEEERemainder(Math.Atan2(p.Y-c.Y,p.X-c.X)-Math.Atan2(q.Y-c.Y,q.X-c.X),Math.Tau);
+                previous=p;
+            }
+            if(Math.Abs(Math.Abs(turn)-Math.Tau)>1e-6)continue;
+            return loop with{Curves=[FlatPatternCurve.Circle(c,cutout.Radius)]};
+        }
+        return null;
     }
 
     /// <summary>The centre line of each flange's bend region in the plate's frame, as <see cref="SheetMetalShape"/> lays the flat strip out.</summary>

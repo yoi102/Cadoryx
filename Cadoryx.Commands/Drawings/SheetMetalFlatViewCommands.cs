@@ -172,7 +172,9 @@ public static class SheetMetalFlatViewCommands
         var occurrence=next.EnumerateOccurrences().FirstOrDefault(o=>o.Path.Equals(source.Path));
         if(occurrence is null||next.Definitions[occurrence.DefinitionId] is not PartDefinition part||!part.Bodies.Contains(source.Body)||
            !next.Bodies.TryGetValue(source.Body,out var body)||body.Geometry.Kind==BodyKind.Empty)
-            return view with{StaleReason=CadMessage.Failure("Commands.FlatViewBodyMissing","The sheet-metal body of the flat-pattern view is gone; choose it again.").Message};
+            return view with{StaleReason=source.Feature is {} producer&&next.Features.TryGetValue(producer,out var feature)&&feature.IsSuppressed?
+                CadMessage.Failure("Commands.FlatViewFeatureSuppressed","The sheet-metal feature of the flat-pattern view is suppressed; restore it to show the blank again.").Message:
+                CadMessage.Failure("Commands.FlatViewBodyMissing","The sheet-metal body of the flat-pattern view is gone; choose it again.").Message};
         var input=new GeometryInstance(source.Path,source.Body,body.Geometry,occurrence.WorldTransform);
         bool changed=view.StaleReason is not null||view.FlatPattern is null||body.Geometry.AssetId!=source.Asset||
             body.Geometry.Revision!=source.Revision||body.Producer!=source.Feature;
