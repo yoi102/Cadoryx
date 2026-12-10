@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Cadoryx.Commands;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.Db;
@@ -279,5 +280,29 @@ public sealed partial class EditorWindowTests
             Assert.Equal((ParameterTarget.Sketch(editor.Sketch.Id,width),"Width"),(binding.Target,book.Parameters.Single(p=>p.Id==binding.Parameter).Name));
         }
         finally{NumberExpression.Parameters=before;}
+    });
+
+    /// <summary>
+    /// The sketch editor's panel shows "Delete selected" whole in a window 900 px wide, as it opens beside the main window, in the three languages
+    /// (2026-12-11: the relation buttons and Driving / reference of 12-09 had pushed it under the panel's edge; the published Avalonia
+    /// application's pictures check the same in PublishedLook).
+    /// </summary>
+    [ViewportFact]
+    public Task TheSketchPanelShowsDeleteSelectedInTheThreeLanguages()=>InMainWindow(settings=>settings.General.CultureLcid=2052,async (_,main,_)=>
+    {
+        var problems=new List<string>();
+        foreach(var lcid in new[]{"2052","1033","1041"})
+        {
+            main.ChangeCultureCommand.Execute(lcid);await HiddenDesktop.Settle(100);
+            var running=main.NewSketchCommand.ExecuteAsync(null);SketchEditorWindow? editor=null;
+            await Until(()=>(editor=EditorWindows.Current as SketchEditorWindow) is {IsLoaded:true,ActualWidth:>0},()=>"The sketch editor did not open.");
+            editor!.Width=900;editor.Height=790;await HiddenDesktop.Settle(100);
+            DependencyObject parent=editor.DeleteConstraintButton;while(parent is not ScrollViewer)parent=VisualTreeHelper.GetParent(parent);
+            var panel=(ScrollViewer)parent;var delete=Bounds(editor.DeleteConstraintButton,panel);
+            if(delete.Top<0||delete.Bottom>panel.ViewportHeight+0.5)problems.Add($"{lcid}: Delete selected at {delete.Top:0}..{delete.Bottom:0} of {panel.ViewportHeight:0} px");
+            editor.Close();await Until(()=>EditorWindows.Current is null,()=>"The sketch editor did not close.");await running;
+        }
+        main.ChangeCultureCommand.Execute("2052");await HiddenDesktop.Settle(50);
+        Assert.True(problems.Count==0,string.Join(Environment.NewLine,problems));
     });
 }

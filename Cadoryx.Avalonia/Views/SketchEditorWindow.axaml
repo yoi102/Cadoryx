@@ -144,11 +144,15 @@
             </Grid></Border>
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel IsEnabled="{Binding CanEdit}">
-                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
-                    <TextBox Name="SketchName" Text="{Binding Name}" Margin="0,4,0,8" />
+                    <!-- The name and the plane stand beside their labels, the relation buttons say what they are by the hint under them, and the list is as high as
+                         the geometry list (2026-12-11): with the buttons of P3 and the reference one, "Delete selected" had slid out of a 900 x 790 window's panel. -->
+                    <Grid ColumnDefinitions="Auto,8,*" RowDefinitions="Auto,6,Auto" Margin="0,0,0,6">
+                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="2" Name="SketchName" Text="{Binding Name}" />
+                        <TextBlock Grid.Row="2" Text="{l:Tr {x:Static r:LangKeys.PartPlane}}" VerticalAlignment="Center" />
+                        <ComboBox Grid.Row="2" Grid.Column="2" Name="PlanePicker" ItemsSource="{Binding Planes}" SelectedItem="{Binding Plane}" IsEnabled="{Binding CanChangePlane}" HorizontalAlignment="Stretch" />
+                    </Grid>
                     <StackPanel IsEnabled="{Binding CanChangePlane}">
-                        <TextBlock Text="{l:Tr {x:Static r:LangKeys.PartPlane}}" />
-                        <ComboBox Name="PlanePicker" ItemsSource="{Binding Planes}" SelectedItem="{Binding Plane}" HorizontalAlignment="Stretch" Margin="0,4,0,6" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.PlaneOrigin}}" />
                         <UniformGrid Columns="3" Margin="0,4,0,8">
                             <NumericUpDown Name="OriginXInput" Value="{Binding OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
@@ -159,8 +163,7 @@
                     <!-- Constraints and dimensions first, the advanced geometry below (2026-12-01: six expanders came before them). -->
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6" />
                     <!-- P3 (2026-12-09): the relations and dimensions that fit the selection, one button each. -->
-                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchRelationsTitle}}" Margin="0,0,0,4" />
-                    <ItemsControl Name="RelationButtons" ItemsSource="{Binding RelationChoices}" Focusable="False">
+                    <ItemsControl Name="RelationButtons" ItemsSource="{Binding RelationChoices}" Focusable="False" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.SketchRelationsTitle}}">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:SketchRelationChoice">
@@ -169,8 +172,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Name="RelationChoicesHint" Text="{Binding RelationChoicesHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
-                    <ListBox Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145"
+                    <TextBlock Name="RelationChoicesHint" Text="{Binding RelationChoicesHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,4" />
+                    <ListBox Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="110"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style></ListBox.Styles>
                         <ListBox.ItemTemplate>

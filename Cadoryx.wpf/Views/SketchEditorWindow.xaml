@@ -137,9 +137,17 @@
             </Grid></Border>
             <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                 <StackPanel IsEnabled="{Binding CanEdit}">
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/><TextBox x:Name="SketchName" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,8"/>
+                    <!-- The name and the plane stand beside their labels, the relation buttons say what they are by the hint under them, and the list is as high as
+                         the geometry list (2026-12-11): with the buttons of P3 and the reference one, "Delete selected" had slid out of a 900 x 790 window's panel. -->
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="6"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="2" x:Name="SketchName" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Row="2" Text="{I18N {x:Static r:LangKeys.PartPlane}}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="2" Grid.Column="2" x:Name="PlanePicker" ItemsSource="{Binding Planes}" SelectedItem="{Binding Plane}" IsEnabled="{Binding CanChangePlane}"/>
+                    </Grid>
                     <StackPanel IsEnabled="{Binding CanChangePlane}">
-                        <TextBlock Text="{I18N {x:Static r:LangKeys.PartPlane}}"/><ComboBox ItemsSource="{Binding Planes}" SelectedItem="{Binding Plane}" Margin="0,4,0,6"/>
                         <TextBlock Text="{I18N {x:Static r:LangKeys.PlaneOrigin}}"/><UniformGrid Columns="3" Margin="0,4,0,8">
                             <mah:NumericUpDown Value="{Binding OriginX}" HideUpDownButtons="True"/><mah:NumericUpDown Value="{Binding OriginY}" HideUpDownButtons="True"/><mah:NumericUpDown x:Name="OriginZInput" Value="{Binding OriginZ}" HideUpDownButtons="True"/>
                         </UniformGrid>
@@ -147,22 +155,21 @@
                     <!-- Constraints and dimensions first, the advanced geometry below (2026-12-01: six expanders came before them). -->
                     <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintsDimensions}}" FontSize="16" Margin="0,6"/>
                     <!-- P3 (2026-12-09): the relations and dimensions that fit the selection, one button each. -->
-                    <TextBlock Text="{I18N {x:Static r:LangKeys.SketchRelationsTitle}}" Margin="0,0,0,4"/>
-                    <ItemsControl x:Name="RelationButtons" ItemsSource="{Binding RelationChoices}" Focusable="False">
+                    <ItemsControl x:Name="RelationButtons" ItemsSource="{Binding RelationChoices}" Focusable="False" AutomationProperties.Name="{I18N {x:Static r:LangKeys.SketchRelationsTitle}}">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchRelationChoice}">
                             <Button Content="{Binding Label}" Margin="0,0,4,4" Padding="6,2" AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.Name="{Binding Label}"
                                     Command="{Binding DataContext.AddRelationCommand,RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Key}"/>
                         </DataTemplate></ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock x:Name="RelationChoicesHint" Text="{Binding RelationChoicesHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8"/>
-                    <ListBox x:Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="145" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock x:Name="RelationChoicesHint" Text="{Binding RelationChoicesHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,4"/>
+                    <ListBox x:Name="ConstraintList" ItemsSource="{Binding Constraints}" SelectedItem="{Binding SelectedConstraint}" Height="110" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchConstraintItem}"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" ToolTip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
                     </ListBox>
                     <TextBlock Text="{I18N {x:Static r:LangKeys.ConstraintValue}}" TextWrapping="Wrap" Margin="0,8,0,4"/>
                     <UniformGrid Columns="2"><mah:NumericUpDown x:Name="DimensionInput" controls:NumberBoxExpressions.Link="{Binding DimensionLink}" Value="{Binding DimensionValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/><mah:NumericUpDown Value="{Binding DimensionY}"/></UniformGrid>
                     <WrapPanel Margin="0,6"><Button Content="{I18N {x:Static r:LangKeys.ApplyValue}}" Command="{Binding ApplyDimensionCommand}" Margin="0,0,6,4"/><Button Content="{I18N {x:Static r:LangKeys.ToggleConstraint}}" Command="{Binding ToggleConstraintCommand}" Margin="0,0,6,4"/><Button x:Name="ToggleReferenceButton" Content="{I18N {x:Static r:LangKeys.SketchToggleReference}}" ToolTip="{I18N {x:Static r:LangKeys.SketchToggleReferenceTip}}" Command="{Binding ToggleReferenceCommand}" AutomationProperties.AutomationId="ToggleReferenceButton" Margin="0,0,0,4"/></WrapPanel>
-                    <Button Content="{I18N {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8"/>
+                    <Button x:Name="DeleteConstraintButton" Content="{I18N {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8"/>
                     <TextBlock Text="{I18N {x:Static r:LangKeys.SketchAllRelations}}" Margin="0,0,0,4"/>
                     <ComboBox x:Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValue="{Binding ConstraintKind}" SelectedValuePath="Key" DisplayMemberPath="Label"/>
                     <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
