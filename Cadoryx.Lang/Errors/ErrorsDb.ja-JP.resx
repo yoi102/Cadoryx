@@ -2783,6 +2783,42 @@
   <data name="Db.SheetMetalNeeds3256" xml:space="preserve">
     <value>板金には 3–256 点のベース輪郭が必要で、フランジは最大 64 個です。</value>
   </data>
+  <data name="Db.SheetMetalConversionNeedsSolid" xml:space="preserve">
+    <value>板金に変換できるのはソリッドだけです。</value>
+  </data>
+  <data name="Db.SheetMetalConversionNeedsFixedFace" xml:space="preserve">
+    <value>板金への変換には固定面 1 つと 256 本以下の曲げエッジが必要です。</value>
+  </data>
+  <data name="Db.SheetMetalConversionPicksOfSource" xml:space="preserve">
+    <value>固定面と曲げエッジは現在のソリッドのものである必要があります。</value>
+  </data>
+  <data name="Db.SheetMetalConversionPickKinds" xml:space="preserve">
+    <value>固定面は面、曲げはエッジである必要があります。</value>
+  </data>
+  <data name="Db.SheetMetalConversionEdgeTwice" xml:space="preserve">
+    <value>同じ曲げエッジが 2 回選ばれています。</value>
+  </data>
+  <data name="Db.SheetMetalConversionAnchor" xml:space="preserve">
+    <value>選択した面またはエッジの位置が無効です。</value>
+  </data>
+  <data name="Db.SheetMetalConversionThickness" xml:space="preserve">
+    <value>板厚は 0 より大きく 100 mm 以下である必要があります（現在 {0} mm）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionBendRadius" xml:space="preserve">
+    <value>曲げ半径は 0.001～1000 mm である必要があります（現在 {0} mm）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionKFactor" xml:space="preserve">
+    <value>K 係数は 0～1 である必要があります（現在 {0}）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionRipGap" xml:space="preserve">
+    <value>リップの隙間は 0.001～100 mm である必要があります（現在 {0} mm）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionOptions" xml:space="preserve">
+    <value>板金変換の逃げまたは角の設定が無効です。</value>
+  </data>
+  <data name="Db.SheetMetalConversionReliefRatio" xml:space="preserve">
+    <value>逃げの比率は 0.05～2 である必要があります（現在 {0}）。</value>
+  </data>
   <data name="Db.SheetSupportsUp32Custom" xml:space="preserve">
     <value>図面シートでは、カスタム フィールドと製造注記をそれぞれ最大 32 個まで使用できます。</value>
   </data>

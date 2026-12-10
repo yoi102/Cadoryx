@@ -2783,6 +2783,42 @@
   <data name="Db.SheetMetalNeeds3256" xml:space="preserve">
     <value>钣金需要 3–256 个点的基础轮廓，且最多 64 个法兰。</value>
   </data>
+  <data name="Db.SheetMetalConversionNeedsSolid" xml:space="preserve">
+    <value>只有实体可以转换为钣金。</value>
+  </data>
+  <data name="Db.SheetMetalConversionNeedsFixedFace" xml:space="preserve">
+    <value>转换为钣金需要一个固定面，折弯边最多 256 条。</value>
+  </data>
+  <data name="Db.SheetMetalConversionPicksOfSource" xml:space="preserve">
+    <value>固定面和折弯边必须属于实体的当前结果。</value>
+  </data>
+  <data name="Db.SheetMetalConversionPickKinds" xml:space="preserve">
+    <value>固定面必须是面，折弯必须是边。</value>
+  </data>
+  <data name="Db.SheetMetalConversionEdgeTwice" xml:space="preserve">
+    <value>某条折弯边被拾取了两次。</value>
+  </data>
+  <data name="Db.SheetMetalConversionAnchor" xml:space="preserve">
+    <value>拾取的面或边的位置无效。</value>
+  </data>
+  <data name="Db.SheetMetalConversionThickness" xml:space="preserve">
+    <value>厚度必须大于 0 且不超过 100 mm（当前为 {0} mm）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionBendRadius" xml:space="preserve">
+    <value>折弯半径必须在 0.001 到 1000 mm 之间（当前为 {0} mm）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionKFactor" xml:space="preserve">
+    <value>K 因子必须在 0 到 1 之间（当前为 {0}）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionRipGap" xml:space="preserve">
+    <value>切口间隙必须在 0.001 到 100 mm 之间（当前为 {0} mm）。</value>
+  </data>
+  <data name="Db.SheetMetalConversionOptions" xml:space="preserve">
+    <value>钣金转换的止裂槽或角部设置无效。</value>
+  </data>
+  <data name="Db.SheetMetalConversionReliefRatio" xml:space="preserve">
+    <value>止裂槽比例必须在 0.05 到 2 之间（当前为 {0}）。</value>
+  </data>
   <data name="Db.SheetSupportsUp32Custom" xml:space="preserve">
     <value>一张图纸最多支持 32 个自定义字段和 32 条制造注释。</value>
   </data>

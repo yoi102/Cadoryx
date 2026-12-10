@@ -1283,6 +1283,12 @@
   <data name="IO.InvalidThreadFeaturePayloadKind" xml:space="preserve">
     <value>螺纹特征的数据或类型无效。</value>
   </data>
+  <data name="IO.InvalidSheetMetalConversion" xml:space="preserve">
+    <value>钣金转换数据无效。</value>
+  </data>
+  <data name="IO.InvalidSheetMetalConversionPayloadKind" xml:space="preserve">
+    <value>钣金转换的数据或类型无效。</value>
+  </data>
   <data name="IO.NativeReferenceTableMissingManifest" xml:space="preserve">
     <value>清单中缺少内核引用表。</value>
   </data>

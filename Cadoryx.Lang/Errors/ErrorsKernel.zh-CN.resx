@@ -777,6 +777,29 @@
   <data name="Kernel.UnfoldFixedFaceOutOfRange" xml:space="preserve"><value>该实体有 {0} 个平面面；请选择 0 到 {1} 之间的固定面。</value></data>
   <data name="Kernel.UnfoldNeedsOneSheetMetalSolid" xml:space="preserve"><value>展开需要一个钣金实体。</value></data>
   <data name="Kernel.UnfoldNoOppositeFace" xml:space="preserve"><value>没有与固定面相对的面，因此该实体没有板厚。</value></data>
+  <data name="Kernel.ConvertNeedsFeatureBody" xml:space="preserve"><value>只有由当前特征生成的实体才能转换（没有特征的导入实体或已过期的实体无法跟踪）。</value></data>
+  <data name="Kernel.ConvertFixedFaceNotPlanar" xml:space="preserve"><value>固定面必须是平面。</value></data>
+  <data name="Kernel.ConvertPickFaceOrEdge" xml:space="preserve"><value>请拾取实体的平面或直线边。</value></data>
+  <data name="Kernel.ConvertSourceGone" xml:space="preserve"><value>钣金所转换的实体已不是当前结果。</value></data>
+  <data name="Kernel.ConvertNeedsOneSolid" xml:space="preserve"><value>只能将一个有效实体转换为钣金。</value></data>
+  <data name="Kernel.ConvertFixedFaceLost" xml:space="preserve"><value>固定面已不在实体上；请编辑转换并重新拾取。</value></data>
+  <data name="Kernel.ConvertFixedFaceAmbiguous" xml:space="preserve"><value>固定面已无法与另一个面区分；请编辑转换并重新拾取。</value></data>
+  <data name="Kernel.ConvertBendEdgeLost" xml:space="preserve"><value>某条折弯边已不在实体上；请编辑转换并重新拾取折弯边。</value></data>
+  <data name="Kernel.ConvertBendEdgeAmbiguous" xml:space="preserve"><value>某条折弯边已无法与另一条边区分；请编辑转换并重新拾取折弯边。</value></data>
+  <data name="Kernel.ConvertBendEdgeNotStraight" xml:space="preserve"><value>折弯边必须是两个平面之间的直线边。</value></data>
+  <data name="Kernel.ConvertTooManyFaces" xml:space="preserve"><value>转换为钣金最多支持 4096 个面的实体。</value></data>
+  <data name="Kernel.ConvertPicksDiffer" xml:space="preserve"><value>拾取的面和边与实体不符；请编辑转换并重新拾取。</value></data>
+  <data name="Kernel.ConvertWallCurved" xml:space="preserve"><value>某个壁会是曲面：只有平面可以作为壁；请去掉通向它的折弯边。</value></data>
+  <data name="Kernel.ConvertBendsFormLoop" xml:space="preserve"><value>折弯边使壁形成闭环，无法展开；请去掉其中一条，使其成为切口。</value></data>
+  <data name="Kernel.ConvertWallNotReached" xml:space="preserve"><value>某条折弯边无法从固定面经其他折弯边到达；请拾取中间的边，或去掉它。</value></data>
+  <data name="Kernel.ConvertBendEdgeConcave" xml:space="preserve"><value>某条折弯边是凹边或平边：只有凸边可以折弯；请去掉它。</value></data>
+  <data name="Kernel.ConvertRipConcave" xml:space="preserve"><value>两个壁在一条非折弯的凹边相交；只有凸角可以切开。</value></data>
+  <data name="Kernel.ConvertEdgeOnHole" xml:space="preserve"><value>折弯或切口会沿着壁上的孔；只有壁的外轮廓可以折弯或切开。</value></data>
+  <data name="Kernel.ConvertWallOutlineCurved" xml:space="preserve"><value>壁的轮廓必须由直线边组成。</value></data>
+  <data name="Kernel.ConvertBendTooShort" xml:space="preserve"><value>两侧的壁退让后，折弯将没有长度；请使用更小的半径或厚度，或去掉该边。</value></data>
+  <data name="Kernel.ConvertNotOneSolid" xml:space="preserve"><value>转换后的钣金不是一个实体。</value></data>
+  <data name="Kernel.ConvertWallsCollide" xml:space="preserve"><value>钣金的壁或折弯会相互干涉（体积 {0:0.###} 与 {1:0.###} mm³）；请少选折弯边，或使用更小的厚度或半径。</value></data>
+  <data name="Kernel.ConvertWallTooSmall" xml:space="preserve"><value>某个壁对于厚度、折弯半径和切口间隙来说太小：请使用更小的值，或去掉一条折弯边。</value></data>
   <data name="Kernel.UnfoldNotUniformSheet" xml:space="preserve"><value>从该面看，该实体不是由平面面和圆柱或圆锥折弯组成的均匀 {0:0.###} mm 板（体积 {1:0.###} 与 {2:0.###} mm³）。</value></data>
   <data name="Kernel.UnfoldTooManyFaces" xml:space="preserve"><value>展开仅支持最多 4096 个面的实体。</value></data>
   <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>精确边界的控制点未初始化。</value></data>

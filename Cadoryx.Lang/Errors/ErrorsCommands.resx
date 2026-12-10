@@ -1467,6 +1467,9 @@
   <data name="Commands.SelectCurrentExactOutputSource" xml:space="preserve">
     <value>Select the current exact output of a source feature.</value>
   </data>
+  <data name="Commands.ConvertSourceIsSheetMetal" xml:space="preserve">
+    <value>The body is sheet metal already; only a solid that is not sheet metal can be converted.</value>
+  </data>
   <data name="Commands.SelectCurrentUnlockedUniquely" xml:space="preserve">
     <value>Select a current, unlocked, uniquely instanced primitive body.</value>
   </data>

@@ -777,6 +777,29 @@
   <data name="Kernel.UnfoldFixedFaceOutOfRange" xml:space="preserve"><value>The body has {0} planar faces; choose a fixed face from 0 to {1}.</value></data>
   <data name="Kernel.UnfoldNeedsOneSheetMetalSolid" xml:space="preserve"><value>Unfold needs one solid sheet-metal body.</value></data>
   <data name="Kernel.UnfoldNoOppositeFace" xml:space="preserve"><value>No face lies opposite the fixed face, so the body has no sheet thickness.</value></data>
+  <data name="Kernel.ConvertNeedsFeatureBody" xml:space="preserve"><value>Only a body made by a current feature can be converted (an imported body without its feature, or one out of date, cannot be followed).</value></data>
+  <data name="Kernel.ConvertFixedFaceNotPlanar" xml:space="preserve"><value>The fixed face must be planar.</value></data>
+  <data name="Kernel.ConvertPickFaceOrEdge" xml:space="preserve"><value>Pick a planar face or a straight edge of the solid.</value></data>
+  <data name="Kernel.ConvertSourceGone" xml:space="preserve"><value>The solid the sheet metal was converted from is not current.</value></data>
+  <data name="Kernel.ConvertNeedsOneSolid" xml:space="preserve"><value>Only one valid solid can be converted to sheet metal.</value></data>
+  <data name="Kernel.ConvertFixedFaceLost" xml:space="preserve"><value>The fixed face is gone from the solid; edit the conversion and pick it again.</value></data>
+  <data name="Kernel.ConvertFixedFaceAmbiguous" xml:space="preserve"><value>The fixed face can no longer be told apart from another face; edit the conversion and pick it again.</value></data>
+  <data name="Kernel.ConvertBendEdgeLost" xml:space="preserve"><value>A bend edge is gone from the solid; edit the conversion and pick its edges again.</value></data>
+  <data name="Kernel.ConvertBendEdgeAmbiguous" xml:space="preserve"><value>A bend edge can no longer be told apart from another edge; edit the conversion and pick its edges again.</value></data>
+  <data name="Kernel.ConvertBendEdgeNotStraight" xml:space="preserve"><value>A bend edge must be a straight edge between two planar faces.</value></data>
+  <data name="Kernel.ConvertTooManyFaces" xml:space="preserve"><value>Converting to sheet metal supports solids of at most 4096 faces.</value></data>
+  <data name="Kernel.ConvertPicksDiffer" xml:space="preserve"><value>The picked faces and edges differ from the solid; edit the conversion and pick them again.</value></data>
+  <data name="Kernel.ConvertWallCurved" xml:space="preserve"><value>A wall would be a curved face: only planar faces can be walls; leave out the bend edge that leads to it.</value></data>
+  <data name="Kernel.ConvertBendsFormLoop" xml:space="preserve"><value>The bend edges close a loop of walls, which cannot be unfolded; make one of them a rip by leaving it out.</value></data>
+  <data name="Kernel.ConvertWallNotReached" xml:space="preserve"><value>A bend edge is not reached from the fixed face across other bend edges; pick the edges in between, or leave it out.</value></data>
+  <data name="Kernel.ConvertBendEdgeConcave" xml:space="preserve"><value>A bend edge is concave or flat: only convex edges can be bent; leave it out.</value></data>
+  <data name="Kernel.ConvertRipConcave" xml:space="preserve"><value>Two walls meet at a concave edge that is not a bend; only convex corners can be ripped.</value></data>
+  <data name="Kernel.ConvertEdgeOnHole" xml:space="preserve"><value>A bend or rip would run along a hole in a wall; only the outer outline of a wall can be bent or ripped.</value></data>
+  <data name="Kernel.ConvertWallOutlineCurved" xml:space="preserve"><value>A wall's outline must be made of straight edges.</value></data>
+  <data name="Kernel.ConvertBendTooShort" xml:space="preserve"><value>A bend would have no length left once the walls beside it are set back; use a smaller radius or thickness, or leave the edge out.</value></data>
+  <data name="Kernel.ConvertNotOneSolid" xml:space="preserve"><value>The converted sheet metal is not one solid.</value></data>
+  <data name="Kernel.ConvertWallsCollide" xml:space="preserve"><value>The walls or bends of the sheet would run into each other (volume {0:0.###} vs {1:0.###} mm³); pick fewer bend edges, or use a smaller thickness or radius.</value></data>
+  <data name="Kernel.ConvertWallTooSmall" xml:space="preserve"><value>A wall is too small for the thickness, the bend radius and the rip gap: use smaller values, or leave out a bend edge.</value></data>
   <data name="Kernel.UnfoldNotUniformSheet" xml:space="preserve"><value>The body is not a uniform {0:0.###} mm sheet of planar faces and cylindrical or conical bends seen from this face (volume {1:0.###} vs {2:0.###} mm³).</value></data>
   <data name="Kernel.UnfoldTooManyFaces" xml:space="preserve"><value>Unfold supports bodies of at most 4096 faces.</value></data>
   <data name="Kernel.UninitializedBoundaryControls" xml:space="preserve"><value>Uninitialized exact boundary controls.</value></data>
