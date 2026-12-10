@@ -429,21 +429,22 @@
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.SheetMetal}}">
+                            <!-- Six commands, all small, three to a column (2026-12-10), as in WPF: with Sheet metal large and two columns beside it the
+                                 Advanced tab no longer fit a 1280 px window in English. Convert to Sheet Metal shows its short ribbon name; its tooltip says it in full. -->
                             <StackPanel Orientation="Horizontal">
-                                <rb:RibbonButton IsLarge="True" Icon="TrayFull" Label="{l:Tr {x:Static r:LangKeys.SheetMetal}}" Command="{Binding SheetMetalCommand}"
-                                                 AutomationProperties.AutomationId="SheetMetal" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetal}}" />
                                 <StackPanel>
+                                    <rb:RibbonButton Icon="TrayFull" Label="{l:Tr {x:Static r:LangKeys.SheetMetal}}" Command="{Binding SheetMetalCommand}"
+                                                     AutomationProperties.AutomationId="SheetMetal" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetal}}" />
                                     <rb:RibbonButton Icon="CubeUnfolded" Label="{l:Tr {x:Static r:LangKeys.RibbonUnfold}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold"
                                                      AutomationProperties.AutomationId="SheetMetalUnfold" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" />
                                     <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): a solid to sheet metal, its fixed face and bend edges picked in the view. -->
-                                    <rb:RibbonButton Icon="CubeSend" Label="{l:Tr {x:Static r:LangKeys.SheetMetalConvert}}" Command="{Binding ActiveDocument.SheetMetalConversionTool.StartCommand}"
+                                    <rb:RibbonButton Icon="CubeSend" Label="{l:Tr {x:Static r:LangKeys.RibbonSheetMetalConvert}}" Command="{Binding ActiveDocument.SheetMetalConversionTool.StartCommand}"
                                                      AutomationProperties.AutomationId="SheetMetalConvert" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SheetMetalConvertTip}}" />
+                                </StackPanel>
+                                <StackPanel>
                                     <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): bends a sheet-metal body along the lines of a sketch on one of its faces. -->
                                     <rb:RibbonButton Icon="AngleObtuse" Label="{l:Tr {x:Static r:LangKeys.SketchedBend}}" Command="{Binding ActiveDocument.SketchedBend.StartCommand}"
                                                      AutomationProperties.AutomationId="SketchedBend" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchedBendTip}}" />
-                                </StackPanel>
-                                <!-- Three small buttons fill a column: the step 4 tools that follow start a second one (2026-12-10). -->
-                                <StackPanel>
                                     <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): flanges on straight edges picked in the view. -->
                                     <rb:RibbonButton Icon="FormatVerticalAlignTop" Label="{l:Tr {x:Static r:LangKeys.EdgeFlange}}" Command="{Binding ActiveDocument.EdgeFlangeTool.StartCommand}"
                                                      AutomationProperties.AutomationId="SheetMetalEdgeFlange" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.EdgeFlangeTip}}" />

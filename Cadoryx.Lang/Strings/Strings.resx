@@ -5614,6 +5614,7 @@
   <data name="RibbonPushPull" xml:space="preserve"><value>Push/pull</value></data>
   <data name="RibbonDefeature" xml:space="preserve"><value>Remove faces</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>Unfold</value></data>
+  <data name="RibbonSheetMetalConvert" xml:space="preserve"><value>Convert</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>Instance arrays</value></data>
   <data name="BooleanUnionTip" xml:space="preserve"><value>Union: join the selected bodies (two or more, in one part) into one body. It is done at once; Ctrl+Z takes it back.</value></data>
   <data name="BooleanDifferenceTip" xml:space="preserve"><value>Difference: subtract the other selected bodies from the first one selected. Click the body to keep first, then Ctrl+click the bodies to remove. It is done at once; Ctrl+Z takes it back.</value></data>

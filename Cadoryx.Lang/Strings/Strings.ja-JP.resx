@@ -5594,6 +5594,7 @@
   <data name="RibbonPushPull" xml:space="preserve"><value>プッシュプル</value></data>
   <data name="RibbonDefeature" xml:space="preserve"><value>面の削除</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>展開</value></data>
+  <data name="RibbonSheetMetalConvert" xml:space="preserve"><value>板金に変換</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>インスタンス配列</value></data>
   <data name="BooleanUnionTip" xml:space="preserve"><value>和集合：選択した 2 つ以上の実体（同じ部品内）を 1 つの実体に結合します。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>
   <data name="BooleanDifferenceTip" xml:space="preserve"><value>差分：最初に選んだ実体から、ほかに選んだ実体を差し引きます。残す実体を先にクリックし、Ctrl を押しながら差し引く実体をクリックします。すぐに実行され、Ctrl+Z で元に戻せます。</value></data>

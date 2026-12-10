@@ -5594,6 +5594,7 @@
   <data name="RibbonPushPull" xml:space="preserve"><value>推拉面</value></data>
   <data name="RibbonDefeature" xml:space="preserve"><value>删除面</value></data>
   <data name="RibbonUnfold" xml:space="preserve"><value>展开</value></data>
+  <data name="RibbonSheetMetalConvert" xml:space="preserve"><value>转换为钣金</value></data>
   <data name="RibbonInstanceArray" xml:space="preserve"><value>实例阵列</value></data>
   <data name="BooleanUnionTip" xml:space="preserve"><value>并集：把选中的两个或多个实体（同一零件内）合并成一个实体。点一下立即完成，Ctrl+Z 撤销。</value></data>
   <data name="BooleanDifferenceTip" xml:space="preserve"><value>差集：从第一个选中的实体中减去其余选中的实体。先点选要保留的实体，再按住 Ctrl 点选要减去的实体。点一下立即完成，Ctrl+Z 撤销。</value></data>

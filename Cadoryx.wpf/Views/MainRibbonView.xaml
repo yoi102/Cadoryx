@@ -863,15 +863,15 @@
                         </HeaderedContentControl>
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.SheetMetal}}">
+                            <!-- Six commands, all small, three to a column (2026-12-10): with Sheet metal large and two columns beside it the Advanced tab
+                                 no longer fit a 1280 px window in English (RibbonWindowTests). Convert to Sheet Metal shows its short ribbon name; its tooltip says it in full. -->
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource RibbonLargeButton}" Command="{Binding SheetMetalCommand}" AutomationProperties.AutomationId="SheetMetal"
-                                        ToolTip="{I18N {x:Static r:LangKeys.SheetMetal}}">
-                                    <StackPanel>
-                                        <md:PackIcon Kind="TrayFull" Style="{StaticResource RibbonLargeIcon}" />
-                                        <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetal}}" Style="{StaticResource RibbonLabel}" />
-                                    </StackPanel>
-                                </Button>
                                 <StackPanel>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SheetMetalCommand}" AutomationProperties.AutomationId="SheetMetal"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SheetMetal}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="TrayFull" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetal}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
                                     <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Unfold" AutomationProperties.AutomationId="SheetMetalUnfold"
                                             ToolTip="{I18N {x:Static r:LangKeys.SheetMetalUnfold}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CubeUnfolded" Style="{StaticResource RibbonSmallIcon}" />
@@ -881,17 +881,16 @@
                                     <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.SheetMetalConversionTool.StartCommand}" AutomationProperties.AutomationId="SheetMetalConvert"
                                             ToolTip="{I18N {x:Static r:LangKeys.SheetMetalConvertTip}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CubeSend" Style="{StaticResource RibbonSmallIcon}" />
-                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalConvert}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.RibbonSheetMetalConvert}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
+                                </StackPanel>
+                                <StackPanel>
                                     <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): bends a sheet-metal body along the lines of a sketch on one of its faces. -->
                                     <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.SketchedBend.StartCommand}" AutomationProperties.AutomationId="SketchedBend"
                                             ToolTip="{I18N {x:Static r:LangKeys.SketchedBendTip}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="AngleObtuse" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.SketchedBend}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
-                                </StackPanel>
-                                <!-- Three small buttons fill a column: the step 4 tools that follow start a second one (2026-12-10). -->
-                                <StackPanel>
                                     <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): flanges on straight edges picked in the view. -->
                                     <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ActiveDocument.EdgeFlangeTool.StartCommand}" AutomationProperties.AutomationId="SheetMetalEdgeFlange"
                                             ToolTip="{I18N {x:Static r:LangKeys.EdgeFlangeTip}}">

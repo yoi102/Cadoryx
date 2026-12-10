@@ -5676,6 +5676,7 @@ namespace Cadoryx.Lang.Strings {
         public static string RibbonPushPull => ResourceManager.GetString("RibbonPushPull", resourceCulture)!;
         public static string RibbonDefeature => ResourceManager.GetString("RibbonDefeature", resourceCulture)!;
         public static string RibbonUnfold => ResourceManager.GetString("RibbonUnfold", resourceCulture)!;
+        public static string RibbonSheetMetalConvert => ResourceManager.GetString("RibbonSheetMetalConvert", resourceCulture)!;
         public static string RibbonInstanceArray => ResourceManager.GetString("RibbonInstanceArray", resourceCulture)!;
         public static string BooleanUnionTip => ResourceManager.GetString("BooleanUnionTip", resourceCulture)!;
         public static string BooleanDifferenceTip => ResourceManager.GetString("BooleanDifferenceTip", resourceCulture)!;
