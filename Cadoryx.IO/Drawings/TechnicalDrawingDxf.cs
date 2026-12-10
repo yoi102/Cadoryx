@@ -13,7 +13,8 @@ namespace Cadoryx.IO.Drawings;
 /// </summary>
 public static class TechnicalDrawingDxf
 {
-    public static void Write(DocumentSnapshot snapshot,string path)
+    /// <param name="fileName">2026-12-10: the document's file name without extension, for a property linked to it.</param>
+    public static void Write(DocumentSnapshot snapshot,string path,string? fileName=null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
@@ -21,13 +22,13 @@ public static class TechnicalDrawingDxf
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferences","Refresh or reselect stale drawing references before DXF export.");
-        var text=Create(snapshot);
+        var text=Create(snapshot,fileName);
         var full=Path.GetFullPath(path);var temp=full+".tmp";
         File.WriteAllText(temp,text,new UTF8Encoding(false));File.Move(temp,full,true);
     }
 
     /// <summary>The DXF text of every sheet.</summary>
-    public static string Create(DocumentSnapshot snapshot)
+    public static string Create(DocumentSnapshot snapshot,string? fileName=null)
     {
         var dxf=new StringBuilder();int dimensionNumber=0;
         void G(int code,string value){dxf.Append(code.ToString(CultureInfo.InvariantCulture)).Append("\r\n").Append(value).Append("\r\n");}
@@ -49,7 +50,7 @@ public static class TechnicalDrawingDxf
         double offset=0;
         for(int index=0;index<sheets.Length;index++)
         {
-            var layout=DrawingPageLayout.Create(sheets[index],index+1,sheets.Length);
+            var layout=DrawingPageLayout.Create(snapshot,sheets[index],index+1,sheets.Length,fileName);
             // Page coordinates run down from the top; DXF Y runs up.
             (double X,double Y) P(Point2d p)=>(offset+p.X,layout.HeightMm-p.Y);
             void Line(DrawingPageLine line)
@@ -65,7 +66,10 @@ public static class TechnicalDrawingDxf
                 // shrinks to fit as on the PDF, estimating about 0.8 of the height per character.
                 double height=label.SizeMm*0.7;int characters=Math.Max(1,label.Text.EnumerateRunes().Count());
                 if(label.MaxWidthMm is {} width&&height*0.8*characters>width)height=width/(0.8*characters);
-                G(0,"TEXT");G(8,"TEXT");N(10,x);N(20,y);N(30,0);N(40,height);G(1,Escape(label.Text));
+                // 2026-12-10: a centred or right-aligned text (parts list columns) is justified at its alignment point (groups 72 and 11).
+                double start=label.Alignment switch{DrawingTextAlignment.Center=>x-height*0.8*characters/2,DrawingTextAlignment.Right=>x-height*0.8*characters,_=>x};
+                G(0,"TEXT");G(8,"TEXT");N(10,start);N(20,y);N(30,0);N(40,height);G(1,Escape(label.Text));
+                if(label.Alignment!=DrawingTextAlignment.Left){G(72,label.Alignment==DrawingTextAlignment.Center?"1":"2");N(11,x);N(21,y);N(31,0);}
             }
             foreach(var line in layout.Lines.Where(l=>l.Dimension is null))Line(line);
             foreach(var label in layout.Labels.Where(l=>l.Dimension is null&&!string.IsNullOrWhiteSpace(l.Text)))Text(label);

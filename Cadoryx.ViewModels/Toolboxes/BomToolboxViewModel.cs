@@ -21,6 +21,13 @@ public partial class BomToolboxViewModel:CadToolboxViewModelBase
     private DocumentStateId? shown;
     private bool refreshing;
     public ImmutableArray<BomPart> Parts {get;private set;}=[];
+    /// <summary>2026-12-10: a column for each custom property the listed parts have, in the order they first appear (the CSV export's too).</summary>
+    public ImmutableArray<string> PropertyColumns {get;private set;}=[];
+    /// <summary>A part's value of the property <paramref name="name"/> as it is now; empty when the part does not have it.</summary>
+    public string PropertyValue(BomPart part,string name)=>document?.Session.DisplaySnapshot is {} snapshot&&part is not null?
+        CustomPropertyValues.Find(snapshot,part.DefinitionId,name,document.FileStem)??"":"";
+    /// <summary>Raised after the rows or the property columns are made again (the views make their property columns again).</summary>
+    public event EventHandler? PropertyColumnsChanged;
     /// <summary>How many parts and instances there are, as the delivery dialog says it.</summary>
     public string Summary=>string.Format(Strings.DeliverySummary,Parts.Length,Parts.Sum(p=>p.Quantity));
     public bool HasDocument=>document is not null;
@@ -50,15 +57,19 @@ public partial class BomToolboxViewModel:CadToolboxViewModelBase
         var key=SelectedPart?.DefinitionId;
         try{Parts=snapshot is null?[]:BillOfMaterials.Create(snapshot).Parts;}
         catch(CadValidationException ex){Parts=[];document?.Report(ex);}
+        ImmutableArray<string> columns=snapshot is null?[]:CustomPropertyValues.NamesOf(snapshot,Parts.Select(p=>p.DefinitionId));
+        bool changedColumns=!columns.SequenceEqual(PropertyColumns,StringComparer.Ordinal);PropertyColumns=columns;
         refreshing=true;
         try
         {
             OnPropertyChanged(nameof(Parts));OnPropertyChanged(nameof(Summary));OnPropertyChanged(nameof(HasDocument));
             OnPropertyChanged(nameof(HasParts));OnPropertyChanged(nameof(IsEmpty));
+            if(changedColumns)OnPropertyChanged(nameof(PropertyColumns));
             // The row stays chosen while its part is still listed; choosing it again selects nothing anew.
             SelectedPart=key is {} id?Parts.FirstOrDefault(p=>p.DefinitionId==id):null;
         }
         finally{refreshing=false;}
+        PropertyColumnsChanged?.Invoke(this,EventArgs.Empty);
     }
     partial void OnSelectedPartChanged(BomPart? value)
     {

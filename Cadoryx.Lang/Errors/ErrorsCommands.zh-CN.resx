@@ -1926,4 +1926,10 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>每个要重复的特征都必须是构成该实体的特征之一。</value>
   </data>
+  <data name="Commands.CustomPropertyOwnerMissing" xml:space="preserve">
+    <value>正在编辑属性的零件或装配体已不存在。</value>
+  </data>
+  <data name="Commands.CustomPropertyMissing" xml:space="preserve">
+    <value>该属性已不存在，可能已被删除。</value>
+  </data>
 </root>

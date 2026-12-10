@@ -7,7 +7,8 @@ namespace Cadoryx.Db.Drawings;
 internal static class DrawingAnnotationLayout
 {
     internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,DrawingViewMap> maps,
-        ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
+        ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels,
+        Func<DefinitionId,string,string?>? property=null)
     {
         void Line(double x1,double y1,double x2,double y2,double width=.18)=>lines.Add(new(new(x1,y1),new(x2,y2),false,width));
         void Rect(double x,double y,double w,double h){Line(x,y,x+w,y);Line(x+w,y,x+w,y+h);Line(x+w,y+h,x,y+h);Line(x,y+h,x,y);}
@@ -223,7 +224,9 @@ internal static class DrawingAnnotationLayout
             labels.Add(new(new(tip.X+h*1.15+.5,tip.Y-2*h-.8),finish.RaText,2.5));
             if(finish.StaleReason is not null)labels.Add(new(new(tip.X,tip.Y+4),"[STALE]",2));
         }
-        if(sheet.PartsTablePositionMm is {} table)
+        // 2026-12-10: a sheet with its own parts list columns draws them; the older three columns stay as they were.
+        if(sheet.PartsTablePositionMm is {} own&&!sheet.PartsListColumns.IsDefaultOrEmpty)DrawingPartsListColumns.Add(sheet,own,property,lines,labels);
+        else if(sheet.PartsTablePositionMm is {} table)
         {
             string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch
                 {DrawingCaptionLanguage.Chinese=>zh,DrawingCaptionLanguage.Japanese=>ja,_=>en};

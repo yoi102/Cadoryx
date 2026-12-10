@@ -1926,4 +1926,10 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>Each feature to repeat must be one the body was made with.</value>
   </data>
+  <data name="Commands.CustomPropertyOwnerMissing" xml:space="preserve">
+    <value>The part or assembly whose properties were edited is gone.</value>
+  </data>
+  <data name="Commands.CustomPropertyMissing" xml:space="preserve">
+    <value>The property is gone; it may have been removed meanwhile.</value>
+  </data>
 </root>

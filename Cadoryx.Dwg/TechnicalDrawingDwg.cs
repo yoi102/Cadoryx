@@ -19,7 +19,8 @@ public static class TechnicalDrawingDwg
 {
     private sealed record Content(List<(string Layer,double X1,double Y1,double X2,double Y2)> Lines,List<(string Text,double X,double Y,double Height)> Texts);
 
-    public static void Write(DocumentSnapshot snapshot,string path)
+    /// <param name="fileName">2026-12-10: the document's file name without extension, for a property linked to it.</param>
+    public static void Write(DocumentSnapshot snapshot,string path,string? fileName=null)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         if(snapshot.DrawingSheets.Count==0)throw CadMessage.Failure("IO.NoDrawingSheetsExport","There are no drawing sheets to export.");
@@ -27,11 +28,11 @@ public static class TechnicalDrawingDwg
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBeforeDWG","Refresh or reselect stale drawing references before DWG export.");
-        var bytes=Create(snapshot);var full=Path.GetFullPath(path);var temp=full+".tmp";
+        var bytes=Create(snapshot,fileName);var full=Path.GetFullPath(path);var temp=full+".tmp";
         File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);
     }
 
-    public static byte[] Create(DocumentSnapshot snapshot)
+    public static byte[] Create(DocumentSnapshot snapshot,string? fileName=null)
     {
         var document=new CadDocument(ACadVersion.AC1032);document.Header.InsUnits=UnitsType.Millimeters;
         // The default table style of a new document is not complete for AutoCAD (audit errors reported upstream); this drawing has no tables of that kind.
@@ -51,7 +52,7 @@ public static class TechnicalDrawingDwg
         var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
         for(int index=0;index<sheets.Length;index++)
         {
-            var layout=DrawingPageLayout.Create(sheets[index],index+1,sheets.Length);
+            var layout=DrawingPageLayout.Create(snapshot,sheets[index],index+1,sheets.Length,fileName);
             // Page coordinates run down from the top; drawing Y runs up.
             (double X,double Y) P(Point2d p)=>(offset+p.X,layout.HeightMm-p.Y);
             foreach(var line in layout.Lines)
@@ -65,7 +66,11 @@ public static class TechnicalDrawingDwg
                 string text=label.Text.Replace("\r",string.Empty).Replace('\n',' ');double height=label.SizeMm*0.7;int characters=Math.Max(1,text.EnumerateRunes().Count());
                 if(label.MaxWidthMm is {} width&&height*0.8*characters>width)height=width/(0.8*characters);
                 var (x,y)=P(label.Position);
-                document.Entities.Add(new TextEntity(text){InsertPoint=new XYZ(x,y,0),Height=height,Layer=texts});written.Texts.Add((text,x,y,height));
+                // 2026-12-10: a centred or right-aligned text (parts list columns) hangs from its alignment point; its start is estimated as above.
+                double start=label.Alignment switch{DrawingTextAlignment.Center=>x-height*0.8*characters/2,DrawingTextAlignment.Right=>x-height*0.8*characters,_=>x};
+                var entity=new TextEntity(text){InsertPoint=new XYZ(start,y,0),Height=height,Layer=texts};
+                if(label.Alignment!=DrawingTextAlignment.Left){entity.HorizontalAlignment=label.Alignment==DrawingTextAlignment.Center?TextHorizontalAlignment.Center:TextHorizontalAlignment.Right;entity.AlignmentPoint=new XYZ(x,y,0);}
+                document.Entities.Add(entity);written.Texts.Add((text,start,y,height));
             }
             offset+=layout.WidthMm+20;
         }

@@ -56,7 +56,7 @@ public sealed class FeaturePatternTests
         var storage=new CadDocumentStorage();var path=files.PathFor("patterns.cadoryx");await f.Session.SaveAsync(storage,path);
         var manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(ExtendedModelingCapability.FeaturePatterns,manifest.RequiredCapabilities);
-        Assert.Equal(ExtendedModelingCapability.PartBasicsVersion,manifest.ApplicationVersion);Assert.Equal("0.7.26",CadDocumentStorage.NewestWriterVersion);
+        Assert.Equal(ExtendedModelingCapability.PartBasicsVersion,manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.DrawingDataVersion,CadDocumentStorage.NewestWriterVersion);
         using var loaded=await storage.LoadAsync(path,f.Assets);loaded.Snapshot.Validate();
         var saved=(FeaturePatternRecipe)f.Session.Snapshot.Features[pattern.Id].Recipe;var restored=(FeaturePatternRecipe)loaded.Snapshot.Features[pattern.Id].Recipe;
         Assert.True(saved.SameAs(restored));

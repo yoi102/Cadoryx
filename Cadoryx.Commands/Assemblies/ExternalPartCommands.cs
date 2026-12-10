@@ -127,6 +127,8 @@ public static class ExternalPartCommands
                 var candidate=target with{Definitions=target.Definitions.Add(targetPartId,part).SetItem(owner.Id,
                     owner with{Children=owner.Children.Add(new(slotId,targetPartId,name,RigidTransform3d.Identity))}),
                     Bodies=target.Bodies.AddRange(bodies)};
+                // 2026-12-10: the part keeps the custom properties it has in its own file.
+                candidate=candidate with{CustomProperties=CustomPropertyCommands.Linked(candidate.CustomProperties,loaded.Snapshot,sourcePart.Id,targetPartId,Path.GetFileNameWithoutExtension(full))};
                 candidate=candidate with{ExternalParts=candidate.ExternalParts.Add(part.Id,
                     LinkFor(candidate,part,loaded.Snapshot,sourcePart,full,hash,targetDocumentPath))};
                 var result=new PreparedDocumentEdit(candidate.WithNewState(),[loaded]);loaded=null;return result;

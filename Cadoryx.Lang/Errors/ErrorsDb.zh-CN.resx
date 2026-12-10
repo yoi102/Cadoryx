@@ -3438,4 +3438,28 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>特征阵列的实体、种子特征、草图、表格坐标系或区域与上次重新计算时不一致。</value>
   </data>
+  <data name="Db.CustomPropertyNameInvalid" xml:space="preserve">
+    <value>属性名称必须为 1–64 个字符，且不含引号或换行。</value>
+  </data>
+  <data name="Db.CustomPropertyValueInvalid" xml:space="preserve">
+    <value>属性 {0} 的值与其类型不符。</value>
+  </data>
+  <data name="Db.CustomPropertyLinkInvalid" xml:space="preserve">
+    <value>属性 {0} 链接到模型，不保存输入的值。</value>
+  </data>
+  <data name="Db.CustomPropertiesMissing" xml:space="preserve">
+    <value>缺少自定义属性。</value>
+  </data>
+  <data name="Db.CustomPropertiesTooMany" xml:space="preserve">
+    <value>自定义属性过多。</value>
+  </data>
+  <data name="Db.CustomPropertyNameDuplicate" xml:space="preserve">
+    <value>同一零件或文档中有两个属性同名。</value>
+  </data>
+  <data name="Db.PartsListColumnInvalid" xml:space="preserve">
+    <value>明细表的列需要不超过 48 个字符的表头、5–200 mm 的宽度，属性列还需要属性名称。</value>
+  </data>
+  <data name="Db.PartsListColumnsTooMany" xml:space="preserve">
+    <value>明细表最多有 16 列。</value>
+  </data>
 </root>

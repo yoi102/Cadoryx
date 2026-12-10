@@ -2086,4 +2086,22 @@
   <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
     <value>Invalid feature pattern payload/kind.</value>
   </data>
+  <data name="IO.PartPropertyPartitionRequiresContent" xml:space="preserve">
+    <value>The part properties partition requires content.</value>
+  </data>
+  <data name="IO.UnsupportedPartPropertyPartition" xml:space="preserve">
+    <value>Unsupported part properties partition.</value>
+  </data>
+  <data name="IO.MalformedPartPropertyPartition" xml:space="preserve">
+    <value>Malformed part properties partition.</value>
+  </data>
+  <data name="IO.PartPropertiesReferMissing" xml:space="preserve">
+    <value>Part properties refer to a missing part, assembly or sheet.</value>
+  </data>
+  <data name="IO.PartPropertiesRequireDeclared" xml:space="preserve">
+    <value>Part properties require their declared capability and required section.</value>
+  </data>
+  <data name="IO.PartPropertiesNotMatch" xml:space="preserve">
+    <value>Part properties do not match their declaration.</value>
+  </data>
 </root>

@@ -2086,4 +2086,22 @@
   <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
     <value>特征阵列的数据或类型无效。</value>
   </data>
+  <data name="IO.PartPropertyPartitionRequiresContent" xml:space="preserve">
+    <value>零件属性分区必须有内容。</value>
+  </data>
+  <data name="IO.UnsupportedPartPropertyPartition" xml:space="preserve">
+    <value>不支持的零件属性分区。</value>
+  </data>
+  <data name="IO.MalformedPartPropertyPartition" xml:space="preserve">
+    <value>零件属性分区格式错误。</value>
+  </data>
+  <data name="IO.PartPropertiesReferMissing" xml:space="preserve">
+    <value>零件属性引用了不存在的零件、装配体或图纸。</value>
+  </data>
+  <data name="IO.PartPropertiesRequireDeclared" xml:space="preserve">
+    <value>零件属性需要已声明的能力和必需分区。</value>
+  </data>
+  <data name="IO.PartPropertiesNotMatch" xml:space="preserve">
+    <value>零件属性与其声明不符。</value>
+  </data>
 </root>

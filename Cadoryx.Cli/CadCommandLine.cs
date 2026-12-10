@@ -92,7 +92,7 @@ public static partial class CadCommandLine
             if(options.Command=="drawing-pdf")
             {
                 await AtomicOutput(options.Output!,options.Overwrite,path=>
-                {token.ThrowIfCancellationRequested();TechnicalDrawingPdf.Write(loaded.Snapshot,path);return Task.CompletedTask;},token);
+                {token.ThrowIfCancellationRequested();TechnicalDrawingPdf.Write(loaded.Snapshot,path,Path.GetFileNameWithoutExtension(options.Input));return Task.CompletedTask;},token);
                 await output.WriteLineAsync(JsonSerializer.Serialize(new{output=options.Output,
                     sheets=loaded.Snapshot.DrawingSheets.Count},Json));return 0;
             }

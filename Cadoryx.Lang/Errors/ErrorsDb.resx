@@ -3438,4 +3438,28 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>A feature pattern's body, seeds, sketch, table frame or region is not as it was at its last recompute.</value>
   </data>
+  <data name="Db.CustomPropertyNameInvalid" xml:space="preserve">
+    <value>A property name must have 1–64 characters, without quotation marks or line breaks.</value>
+  </data>
+  <data name="Db.CustomPropertyValueInvalid" xml:space="preserve">
+    <value>The value of property {0} does not suit its type.</value>
+  </data>
+  <data name="Db.CustomPropertyLinkInvalid" xml:space="preserve">
+    <value>Property {0} is linked to the model and keeps no typed value.</value>
+  </data>
+  <data name="Db.CustomPropertiesMissing" xml:space="preserve">
+    <value>Missing custom properties.</value>
+  </data>
+  <data name="Db.CustomPropertiesTooMany" xml:space="preserve">
+    <value>Too many custom properties.</value>
+  </data>
+  <data name="Db.CustomPropertyNameDuplicate" xml:space="preserve">
+    <value>Two properties of one part or document have the same name.</value>
+  </data>
+  <data name="Db.PartsListColumnInvalid" xml:space="preserve">
+    <value>A parts list column needs a header of up to 48 characters, a width of 5–200 mm and, for a property, the property's name.</value>
+  </data>
+  <data name="Db.PartsListColumnsTooMany" xml:space="preserve">
+    <value>A parts list has at most 16 columns.</value>
+  </data>
 </root>

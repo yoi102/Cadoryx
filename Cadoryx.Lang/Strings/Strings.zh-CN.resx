@@ -6272,4 +6272,130 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}：移动 {1}, {2}, {3} mm</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>镜像副本</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>特征阵列</value></data>
+  <data name="CustomPropertiesMenu" xml:space="preserve">
+    <value>属性…</value>
+  </data>
+  <data name="CustomPropertiesTitleFormat" xml:space="preserve">
+    <value>属性 · {0}</value>
+  </data>
+  <data name="CustomPropertiesHint" xml:space="preserve">
+    <value>每次更改立即生效并可撤销（按 Enter 或离开输入框保存输入的文字，按 Esc 恢复）。在工程图的标题栏、模板字段或注释中写 $PRP:"名称" 即可显示该属性。</value>
+  </data>
+  <data name="CustomPropertyType" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="CustomPropertyValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="CustomPropertyValueOrLink" xml:space="preserve">
+    <value>值或链接</value>
+  </data>
+  <data name="CustomPropertyEvaluated" xml:space="preserve">
+    <value>计算值</value>
+  </data>
+  <data name="CustomPropertyLink" xml:space="preserve">
+    <value>链接到</value>
+  </data>
+  <data name="CustomPropertyAdd" xml:space="preserve">
+    <value>添加属性</value>
+  </data>
+  <data name="CustomPropertyDelete" xml:space="preserve">
+    <value>删除属性</value>
+  </data>
+  <data name="CustomPropertyMoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="CustomPropertyMoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="CustomPropertyTypeText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="CustomPropertyTypeNumber" xml:space="preserve">
+    <value>数字</value>
+  </data>
+  <data name="CustomPropertyTypeDate" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="CustomPropertyTypeYesNo" xml:space="preserve">
+    <value>是/否</value>
+  </data>
+  <data name="CustomPropertyLinkNone" xml:space="preserve">
+    <value>输入的值</value>
+  </data>
+  <data name="CustomPropertyLinkMaterial" xml:space="preserve">
+    <value>材料</value>
+  </data>
+  <data name="CustomPropertyLinkMass" xml:space="preserve">
+    <value>质量 (kg)</value>
+  </data>
+  <data name="CustomPropertyLinkVolume" xml:space="preserve">
+    <value>体积</value>
+  </data>
+  <data name="CustomPropertyLinkSurfaceArea" xml:space="preserve">
+    <value>表面积</value>
+  </data>
+  <data name="CustomPropertyLinkPartName" xml:space="preserve">
+    <value>零件名称</value>
+  </data>
+  <data name="CustomPropertyLinkFileName" xml:space="preserve">
+    <value>文件名</value>
+  </data>
+  <data name="CustomPropertyValueHint" xml:space="preserve">
+    <value>数字使用小数点（12.5），日期写作 2026-12-10，是/否写作 Yes 或 No。</value>
+  </data>
+  <data name="CustomPropertiesEmpty" xml:space="preserve">
+    <value>尚无属性。添加一个属性，然后为其命名并给出值。</value>
+  </data>
+  <data name="CustomPropertiesEditCommand" xml:space="preserve">
+    <value>编辑自定义属性</value>
+  </data>
+  <data name="PartsListColumnsCommand" xml:space="preserve">
+    <value>设置明细表列</value>
+  </data>
+  <data name="DrawingPartsListColumns" xml:space="preserve">
+    <value>明细表列</value>
+  </data>
+  <data name="DrawingPartsListColumnShows" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="DrawingPartsListColumnItem" xml:space="preserve">
+    <value>序号</value>
+  </data>
+  <data name="DrawingPartsListColumnQuantity" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="DrawingPartsListColumnProperty" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="DrawingPartsListHeader" xml:space="preserve">
+    <value>表头</value>
+  </data>
+  <data name="DrawingPartsListWidth" xml:space="preserve">
+    <value>宽度 (mm)</value>
+  </data>
+  <data name="DrawingPartsListAlignment" xml:space="preserve">
+    <value>对齐</value>
+  </data>
+  <data name="DrawingAlignLeft" xml:space="preserve">
+    <value>左对齐</value>
+  </data>
+  <data name="DrawingAlignCenter" xml:space="preserve">
+    <value>居中</value>
+  </data>
+  <data name="DrawingAlignRight" xml:space="preserve">
+    <value>右对齐</value>
+  </data>
+  <data name="DrawingPartsListAddColumn" xml:space="preserve">
+    <value>添加列</value>
+  </data>
+  <data name="DrawingPartsListRemoveColumn" xml:space="preserve">
+    <value>删除列</value>
+  </data>
+  <data name="DrawingPartsListDefaultColumns" xml:space="preserve">
+    <value>默认列</value>
+  </data>
+  <data name="DrawingPartsListColumnsHint" xml:space="preserve">
+    <value>列的更改立即生效，每次可撤销一步。没有该属性的零件显示为空单元格。</value>
+  </data>
 </root>

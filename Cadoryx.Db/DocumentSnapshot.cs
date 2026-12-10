@@ -40,6 +40,8 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         ImmutableDictionary<Guid,TechnicalDrawingSheet>.Empty;
     public ImmutableDictionary<Guid,DrawingTemplateDefinition> DrawingTemplates {get;init;}=
         ImmutableDictionary<Guid,DrawingTemplateDefinition>.Empty;
+    /// <summary>2026-12-10: custom properties of the document and of its parts and assemblies (step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5).</summary>
+    public CustomPropertyBook CustomProperties {get;init;}=CustomPropertyBook.Empty;
     public static DocumentSnapshot Create(string name)
     {
         CadGuard.Name(name);var root=DefinitionId.New();var layer=LayerId.New();
@@ -76,6 +78,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
         (Cam??throw CadMessage.Failure("Db.MissingMachiningData","Missing machining data.")).Validate(Id);
         (Configurations??throw CadMessage.Failure("Db.MissingConfigurationTable","Missing configuration table.")).Validate(Parameters);
         EngineeringReviewValidation.Validate(this);
+        (CustomProperties??throw CadMessage.Failure("Db.CustomPropertiesMissing","Missing custom properties.")).Validate();
         if(DrawingSheets.Count>64)throw CadMessage.Failure("Db.TooManyDrawingSheets","Too many drawing sheets.");
         if(DrawingTemplates is null||DrawingTemplates.Count>64)throw CadMessage.Failure("Db.TooManyDrawingTemplates","Too many drawing templates.");
         foreach(var (key,entry) in DrawingTemplates)
