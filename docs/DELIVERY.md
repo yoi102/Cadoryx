@@ -77,6 +77,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 11 份许可文本（OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
 单元测试 `ThirdPartyNoticesTests` 核对锁文件里的包都在清单里。法律审核由用户决定，这里只是如实列出包自己声明的内容。
 
+`-Application Cadoryx.Avalonia` 写 Avalonia 界面的 `licenses/THIRD-PARTY-NOTICES.Avalonia.md`，末尾是 NativeAOT 编进程序的 .NET 运行时自己的声明，
+由 Avalonia 测试里的 `ThirdPartyNoticesTests` 核对。构建用了 `--artifacts-path` 时加 `-ArtifactsPath <同一目录>`，脚本读那里的还原结果，
+而不是项目自己的 obj 文件夹。2026-12-10 起锁文件和这份声明按 SDK 11.0.101（运行时 11.0.1）生成，`global.json` 要求 11.0.101 或更新的补丁版本。
+
 ## CI
 
 `scripts/ci.ps1`（`-Quick` 不跑集成测试）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p75\feed`，托管的 CI 机器取不到，

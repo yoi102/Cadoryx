@@ -1,12 +1,13 @@
 # Writes licenses/THIRD-PARTY-NOTICES.md: every package whose files are shipped with the application, its version, licence and copyright, and the licence
 # texts that the packages carry. Reads the restored application only, so restore Cadoryx.wpf first. Runs on Windows PowerShell 5.1 and PowerShell 7.
 # -Application Cadoryx.Avalonia writes licenses/THIRD-PARTY-NOTICES.Avalonia.md for the Avalonia interface (its packages are not the WPF ones) and adds
-# the notices of the .NET runtime that NativeAOT compiles into its executables.
-param([switch]$Check,[ValidateSet('Cadoryx.wpf','Cadoryx.Avalonia')][string]$Application='Cadoryx.wpf')
+# the notices of the .NET runtime that NativeAOT compiles into its executables. -ArtifactsPath reads the restore of a build made with
+# dotnet --artifacts-path (its obj/<application>/project.assets.json) instead of the one in the application's own obj folder.
+param([switch]$Check,[ValidateSet('Cadoryx.wpf','Cadoryx.Avalonia')][string]$Application='Cadoryx.wpf',[string]$ArtifactsPath)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $avalonia=$Application -eq 'Cadoryx.Avalonia'
-$assetsPath=Join-Path $root "$Application/obj/project.assets.json"
+$assetsPath=if($ArtifactsPath){Join-Path $ArtifactsPath "obj/$Application/project.assets.json"}else{Join-Path $root "$Application/obj/project.assets.json"}
 if(!(Test-Path -LiteralPath $assetsPath)){throw "Restore $Application first."}
 $assets=[IO.File]::ReadAllText($assetsPath)|ConvertFrom-Json
 $target=@($assets.targets.PSObject.Properties|Where-Object{$_.Name -like '*/win-x64'})

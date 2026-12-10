@@ -1924,7 +1924,7 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 | 集成 `Sketches`、`Drawings`、`Parameter` | 4356 个通过。第一次在 `SketchRegionSingleLoopMixedNativeTests` 中原生崩溃（OCCT `ShapeUpgrade_ShapeDivide` 回调里释放句柄），重跑一次全过。 |
 | 集成 `Storage`、`RuntimeBaseline`、`FormatEvolution` | 704 个通过、1 个跳过 |
 
-`ThirdPartyNoticesTests` 失败的原因：本机今天 17:34 装了 .NET SDK 11.0.101（运行时 11.0.1），restore 改写了 `Cadoryx.Avalonia/packages.lock.json` 和 `Cadoryx.Mcp/packages.lock.json`（ILCompiler/ILLink 11.0.1），而 `licenses/THIRD-PARTY-NOTICES.Avalonia.md` 写的还是运行时 11.0.0。这两个 lock 文件没有提交，等用户决定是否改用 11.0.1。
+`ThirdPartyNoticesTests` 失败的原因：本机今天 17:34 装了 .NET SDK 11.0.101（运行时 11.0.1），restore 改写了 `Cadoryx.Avalonia/packages.lock.json` 和 `Cadoryx.Mcp/packages.lock.json`（ILCompiler/ILLink 11.0.1），而 `licenses/THIRD-PARTY-NOTICES.Avalonia.md` 写的还是运行时 11.0.0。这两个 lock 文件没有提交，等用户决定是否改用 11.0.1。（2026-12-10 用户决定改用 11.0.1，已提交，见 9.52。）
 
 ### 9.47 2026-12-09 零件基础（二）：基准附着方式
 
@@ -2043,3 +2043,22 @@ LM Studio 真实模型（只作参考）：`qwen3.8-27b` 与 `bonsai-27b` 都完
 - G 盘 `G:\proCache\Cadoryx\runs\part-basics-20261209\evidence\`：挂起转储各有两份，一份在 TRX 的附件文件夹 `yoiri_YOIRI_*/In/YOIRI/`，一份在单独的文件夹，不是硬链接。
   - `agent-holes`：一个 486 MB 的转储，文件夹共 934 MB；
   - `agent-helix`：两个转储，825 MB 和 852 MB，单独的一份在 `sketches-crash-1`、`sketches-crash-2`，文件夹共 3.2 GB。
+
+### 9.52 2026-12-10 锁文件改用 SDK 11.0.101，更新 Avalonia 的第三方声明
+
+用户决定提交本机 SDK 11.0.101（运行时 11.0.1）改写的两个锁文件，并同步更新声明（run `notices-sdk11-20261210`，构建在 `G:\proCache\Cadoryx\runs\notices-sdk11-20261210\build`，日志和 TRX 在 `.local/evidence/notices-sdk11-20261210`）。
+
+改动：
+- `Cadoryx.Avalonia/packages.lock.json`：`Microsoft.DotNet.ILCompiler`、`runtime.win-x64.Microsoft.DotNet.ILCompiler`、`Microsoft.NET.ILLink.Tasks` 从 11.0.0 改为 11.0.1。这些包只参与构建，所以声明里的包表不变（37 个包）；
+- `Cadoryx.Mcp/packages.lock.json`：多了 `Microsoft.NET.ILLink.Tasks` 11.0.1；
+- `licenses/THIRD-PARTY-NOTICES.Avalonia.md`：用 `update-third-party-notices.ps1 -Application Cadoryx.Avalonia` 重新生成，只有末尾的运行时声明变了：版本写成 11.0.1（开头说明和小节标题两处），11.0.1 的 `THIRD-PARTY-NOTICES.TXT` 多了 ICU 的许可，AMD aocl-libm-ose 的版权年份从 2008-2020 改成 2008-2022；
+- `scripts/update-third-party-notices.ps1` 加了 `-ArtifactsPath`：构建用了 `--artifacts-path` 时读那里的 `obj/<项目>/project.assets.json`，不读项目自己的 obj 文件夹（那里是 12-09 留下的 11.0.0 的还原结果）；
+- `global.json` 的 SDK 从 11.0.100 改为 11.0.101（仍是 latestPatch）。只有 11.0.100 的机器会直接报缺 SDK，而不是在 locked restore 时报锁文件不符；
+- `docs/DELIVERY.md` 的“许可清单”补了 Avalonia 声明和 `-ArtifactsPath` 的用法。
+
+验证：
+- `dotnet restore Cadoryx.slnx --locked-mode`（还原结果在 G 盘）通过，所有项目的锁文件都和 SDK 11.0.101 一致；
+- 两份声明的 `-Check` 都通过：Avalonia 37 个包，WPF 31 个包（WPF 的声明没有变）；
+- Avalonia 整套测试 196 个通过、2 个跳过、0 个失败，`ThirdPartyNoticesTests` 通过。比 9.51 多一个，是那时失败的这个测试。
+
+没有做 NativeAOT 发布，所以没有核对用 11.0.1 编出的 `Cadoryx.Avalonia.exe` 和 `Cadoryx.Mcp.exe`。

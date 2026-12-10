@@ -208,6 +208,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-10（run `notices-sdk11-20261210`）：用户决定改用本机 SDK 11.0.101。两个锁文件（ILCompiler、ILLink 11.0.1）已提交，`licenses/THIRD-PARTY-NOTICES.Avalonia.md` 按 11.0.1 运行时重新生成（多了 ICU 的许可），`global.json` 要求 11.0.101。整套 Avalonia 测试 196 个通过、2 个跳过、0 个失败，`ThirdPartyNoticesTests` 通过。见 AF_RESUME_PLAN 9.52。NativeAOT 发布没有重新做。
+
 2026-12-10（run `part-basics-20261209`，四个后台代理的分支合并进 master）：零件基础的其余部分（AF_RESUME_PLAN 9.47–9.51），每个分支都在两套界面里一起做：
 - 基准附着方式：新的 `Views/DatumToolView.axaml`（属性面板里的工具表单，注册在 `Registration.Panels.cs`）；功能区按钮 `DatumPlane`、`DatumAxis`、`DatumPoint`；模型树的“基准”行。
 - 特征阵列：`RepetitionEditorWindow.axaml` 加了“重复特征”和各排列方式的输入。表格是 ItemsControl 加数值框，不是 DataGrid，`TrimmerRoots.xml` 不用改。
