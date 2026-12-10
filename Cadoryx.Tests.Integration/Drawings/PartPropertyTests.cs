@@ -142,7 +142,7 @@ public sealed class PartPropertyTests
         var path=files.PathFor("properties.cadoryx");await m.Session.SaveAsync(storage,path);
         manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(PartPropertySection.Capability,manifest.RequiredCapabilities);Assert.True(manifest.Sections.Single(s=>s.Kind==PartPropertySection.Kind).Required);
-        Assert.Equal("0.7.27",manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.DrawingDataVersion,CadDocumentStorage.NewestWriterVersion);
+        Assert.Equal("0.7.27",manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.SheetMetalFeaturesVersion,CadDocumentStorage.NewestWriterVersion);
         using(var loaded=await storage.LoadAsync(path,m.Assets))
         {
             var read=loaded.Snapshot;

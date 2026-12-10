@@ -248,7 +248,7 @@ public sealed class SheetMetalFlatViewTests
         string path=files.PathFor("flat.cadoryx");await f.Session.SaveAsync(storage,path);
         var manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(SheetMetalFlatViewCapability.Name,manifest.RequiredCapabilities);
-        Assert.Equal("0.7.27",manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.DrawingDataVersion,CadDocumentStorage.NewestWriterVersion);
+        Assert.Equal("0.7.27",manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.SheetMetalFeaturesVersion,CadDocumentStorage.NewestWriterVersion);
         using var loaded=await storage.LoadAsync(path,f.Assets);loaded.Snapshot.Validate();
         var before=f.Page;var after=loaded.Snapshot.DrawingSheets[f.Sheet];var view=after.Views.Single();
         Assert.Equal(DrawingViewKind.FlatPattern,view.Kind);Assert.Equal(new FlatPatternOrientation(1,true),view.FlatOrientation);

@@ -164,6 +164,8 @@ public static class ExtendedModelingCapability
     public const string PartBasicsVersion="0.7.26";
     /// <summary>2026-12-10: written when a document carries data of step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (drawings and data).</summary>
     public const string DrawingDataVersion="0.7.27";
+    /// <summary>2026-12-10: written when a document carries data of step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (sheet-metal features).</summary>
+    public const string SheetMetalFeaturesVersion="0.7.28";
     /// <summary>
     /// 2026-12-09: capability declared when a sketch carries a reference (driven) dimension. An older reader would take it for a
     /// disabled dimension and keep its last value, so it refuses the file instead. Written as <see cref="PartBasicsVersion"/>.

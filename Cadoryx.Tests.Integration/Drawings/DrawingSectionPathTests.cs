@@ -301,7 +301,7 @@ public sealed class DrawingSectionPathTests
             Corners(top,(65,20),(30,20),(30,45)),new(260,190)));
         var path=files.PathFor("paths.cadoryx");await d.Session.SaveAsync(storage,path);var manifest=CadoryxArchive.Manifest(path);
         Assert.Contains(DrawingSectionPathCapability.Name,manifest.RequiredCapabilities);
-        Assert.Equal(ExtendedModelingCapability.DrawingDataVersion,manifest.ApplicationVersion);Assert.Equal("0.7.27",CadDocumentStorage.NewestWriterVersion);
+        Assert.Equal(ExtendedModelingCapability.DrawingDataVersion,manifest.ApplicationVersion);Assert.Equal(ExtendedModelingCapability.SheetMetalFeaturesVersion,CadDocumentStorage.NewestWriterVersion);
         using(var loaded=await storage.LoadAsync(path,new MemoryAssetStore()))
             foreach(var view in d.Value.Views)
             {
