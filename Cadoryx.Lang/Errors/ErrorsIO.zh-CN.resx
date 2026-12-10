@@ -2086,4 +2086,7 @@
   <data name="IO.InvalidFeaturePatternPayloadKind" xml:space="preserve">
     <value>特征阵列的数据或类型无效。</value>
   </data>
+  <data name="IO.MalformedSectionPath" xml:space="preserve">
+    <value>阶梯或旋转剖切线数据格式错误。</value>
+  </data>
 </root>

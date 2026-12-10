@@ -90,6 +90,8 @@ public static class DrawingSheetPicks
         var all=view.Strokes.SelectMany(s=>s.Points);
         double size=Math.Max(1,all.Max(p=>Math.Max(Math.Abs(p.X),Math.Abs(p.Y)))),tolerance=1e-5*size;
         var matches=new List<(DrawingSource Source,ExactTopologySelection Selection,Shape Shape)>();
+        // 2026-12-10: on an aligned section a line on the turned part is drawn by a face turned with it.
+        var turn=DrawingSectionPaths.TurnOf(projection)?.Transform();var turnedMatches=new HashSet<(DrawingSource,int)>();
         foreach(var source in view.Sources)
         {
             token.ThrowIfCancellationRequested();
@@ -97,6 +99,8 @@ public static class DrawingSheetPicks
             foreach(var slot in await cache.GetAsync(datums,document,producer,source.Revision,assets,token).ConfigureAwait(false))
                 if(slot is {Selection:{} selection,Geometry:{} geometry}&&Match(geometry,source.WorldTransform,axes,points,tolerance) is {} shape)
                     matches.Add((source,selection,shape));
+                else if(turn is {} turned&&slot is {Selection:{} turnedSelection,Geometry:{} turnedGeometry}&&Match(turnedGeometry,turned*source.WorldTransform,axes,points,tolerance) is {} moved)
+                {matches.Add((source,turnedSelection,moved));turnedMatches.Add((source,turnedSelection.FullTopologyIndex));}
         }
         if(matches.Count==0)throw CadMessage.Failure("Commands.SheetPickNoExactDatum","No flat face seen edge-on, round face or circle draws this line; pick another line.");
         // 2026-12-09: an arc length is the length of a circular edge seen along its axis, so only such an edge is taken.
@@ -115,10 +119,21 @@ public static class DrawingSheetPicks
         int bestRank=matches.Min(m=>Rank(m.Shape));var best=matches.Where(m=>Rank(m.Shape)==bestRank).ToList();
         if(best.Any(m=>!best[0].Shape.Same(m.Shape,tolerance)))
             throw CadMessage.Failure("Commands.SheetPickAmbiguous","Different faces draw this line; pick a line only one face draws.");
-        if(kind==DrawingMeasureKind.ArcLength)return new(view.Id,await ArcAsync(document,kernel,resolver,assets,best,points,hit.Stroke.Closed,tolerance,token).ConfigureAwait(false));
-        var chosen=best.MaxBy(m=>m.Shape.Depth);
-        var datum=await resolver.ResolveAssemblyDatumAsync(document,chosen.Source.Path,chosen.Source.Body,chosen.Selection.FullTopologyIndex,
-            chosen.Selection.Fingerprint,assets,token).ConfigureAwait(false);
+        AssemblyDatumReference datum;
+        if(kind==DrawingMeasureKind.ArcLength)datum=await ArcAsync(document,kernel,resolver,assets,best,points,hit.Stroke.Closed,tolerance,token).ConfigureAwait(false);
+        else
+        {
+            var chosen=best.MaxBy(m=>m.Shape.Depth);
+            datum=await resolver.ResolveAssemblyDatumAsync(document,chosen.Source.Path,chosen.Source.Body,chosen.Selection.FullTopologyIndex,
+                chosen.Selection.Fingerprint,assets,token).ConfigureAwait(false);
+        }
+        // The face must be drawn here by the part it is measured on (see DrawingSectionPaths.Placement).
+        if(DrawingSectionPaths.TurnOf(projection) is {} bend&&best.FirstOrDefault(m=>m.Source.Path.Equals(datum.Path)&&m.Source.Body==datum.BodyId&&m.Selection.FullTopologyIndex==datum.FullTopologyIndex) is {Source:not null} match)
+        {
+            var side=DrawingSectionPaths.Side(bend,datum,match.Source.WorldTransform);bool here=turnedMatches.Contains((match.Source,match.Selection.FullTopologyIndex));
+            if(side==DrawingTurnSide.OnBend||side==DrawingTurnSide.Turned&&!here||side==DrawingTurnSide.Kept&&here)
+                throw CadMessage.Failure("Commands.SheetPickTurnedSide","This face is drawn on the other part of the aligned section too; pick it where its own part draws it, or in another view.");
+        }
         return new(view.Id,datum);
     }
 
@@ -127,11 +142,14 @@ public static class DrawingSheetPicks
     /// it, a flat face and a sphere, and parallel round faces have a size square to both (otherwise a horizontal or vertical size
     /// is measured along the page).
     /// </summary>
-    public static void CheckLength(DocumentSnapshot document,AssemblyDatumReference first,AssemblyDatumReference second)
+    public static void CheckLength(DocumentSnapshot document,AssemblyDatumReference first,AssemblyDatumReference second,TechnicalDrawingSheet? sheet=null,Guid? viewId=null)
     {
         var worlds=document.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.WorldTransform);
         if(!worlds.TryGetValue(first.Path,out var a)||!worlds.TryGetValue(second.Path,out var b))
             throw CadMessage.Failure("Commands.DrawingDatumInstanceMissing","Drawing datum instance is missing.");
+        // 2026-12-10: on an aligned section the faces are where the view draws them.
+        if(sheet?.Views.FirstOrDefault(v=>v.Id==viewId) is {} view)
+        {var projection=DrawingSectionPathChecks.Projection(sheet,view);a=DrawingSectionPaths.Placement(projection,first,a);b=DrawingSectionPaths.Placement(projection,second,b);}
         var u=a.Rotation.Rotate(first.LocalAxis).Normalized();var v=b.Rotation.Rotate(second.LocalAxis).Normalized();double dot=Math.Abs(u.Dot(v));
         bool Plane(AssemblyDatumReference d)=>d.Geometry==AssemblyDatumGeometry.PlaneFace;bool Axis(AssemblyDatumReference d)=>d.Geometry==AssemblyDatumGeometry.CylinderFace;
         bool exact=Plane(first)&&Plane(second)&&dot>1-1e-9||Plane(first)&&Axis(second)&&dot<1e-9||Axis(first)&&Plane(second)&&dot<1e-9||

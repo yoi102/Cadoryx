@@ -3438,4 +3438,37 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>特征阵列的实体、种子特征、草图、表格坐标系或区域与上次重新计算时不一致。</value>
   </data>
+  <data name="Db.InvalidSectionPath" xml:space="preserve">
+    <value>阶梯或旋转剖切线无效。</value>
+  </data>
+  <data name="Db.SectionPathSteppedShape" xml:space="preserve">
+    <value>阶梯剖切线按“剖切、转折、剖切”排列：必须以剖切段开始，并以剖切段结束。</value>
+  </data>
+  <data name="Db.SectionPathAlignedShape" xml:space="preserve">
+    <value>旋转剖切线由在中心相交的两段组成。</value>
+  </data>
+  <data name="Db.SectionPathSegmentTooShort" xml:space="preserve">
+    <value>剖切线的每一段都需要两个不同的点。</value>
+  </data>
+  <data name="Db.SectionPathPlaneMismatch" xml:space="preserve">
+    <value>剖切平面没有沿着剖切线的第一段。</value>
+  </data>
+  <data name="Db.SectionPathStepNotSquare" xml:space="preserve">
+    <value>阶梯剖切线的每个转折段都必须与剖切段垂直。</value>
+  </data>
+  <data name="Db.SectionPathFoldsBack" xml:space="preserve">
+    <value>剖切线的各段相交或折返。</value>
+  </data>
+  <data name="Db.SectionPathAlignedAngle" xml:space="preserve">
+    <value>旋转剖切线的两段必须成一定角度相交，不能为 0° 或 180°。</value>
+  </data>
+  <data name="Db.SectionPathNeedsParent" xml:space="preserve">
+    <value>只有从父视图剖切的剖视图才有阶梯或旋转剖切线。</value>
+  </data>
+  <data name="Db.SectionDatumOnBend" xml:space="preserve">
+    <value>该面位于旋转剖的转折处，无法确定由哪一部分绘出；请在其他视图中拾取。</value>
+  </data>
+  <data name="Db.ModelItemAlignedSection" xml:space="preserve">
+    <value>旋转剖视图不显示模型项目；请在其他视图中显示。</value>
+  </data>
 </root>

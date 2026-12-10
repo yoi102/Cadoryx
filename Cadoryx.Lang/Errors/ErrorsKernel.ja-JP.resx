@@ -867,4 +867,10 @@
   <data name="Kernel.FeaturePatternFillFaceMissing" xml:space="preserve">
     <value>塗りつぶしパターンが塗りつぶす面がボディにありません。面を選び直してください。</value>
   </data>
+  <data name="Kernel.SectionPathFaceFailed" xml:space="preserve">
+    <value>階段断面または回転断面の切断面を作成できませんでした。</value>
+  </data>
+  <data name="Kernel.SectionPathSegmentMissesPart" xml:space="preserve">
+    <value>切断線の区間 {0} が部品に当たっていません。</value>
+  </data>
 </root>

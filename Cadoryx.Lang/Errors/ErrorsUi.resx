@@ -340,4 +340,10 @@
   <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
     <value>This kernel cannot read model vertices, edges and faces as datum references.</value>
   </data>
+  <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
+    <value>End a stepped cutting line on a cutting segment: cut, step, cut.</value>
+  </data>
+  <data name="Ui.SectionLineNeedsCorners" xml:space="preserve">
+    <value>Click the corners of the cutting line before ending it.</value>
+  </data>
 </root>

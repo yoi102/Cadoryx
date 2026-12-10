@@ -3438,4 +3438,37 @@
   <data name="Db.FeaturePatternCacheStale" xml:space="preserve">
     <value>フィーチャーパターンのボディ、シード、スケッチ、テーブル座標系、または領域が前回の再計算時と異なります。</value>
   </data>
+  <data name="Db.InvalidSectionPath" xml:space="preserve">
+    <value>階段または回転の切断線が無効です。</value>
+  </data>
+  <data name="Db.SectionPathSteppedShape" xml:space="preserve">
+    <value>階段切断線は「切断・段・切断」の順に並びます。切断区間で始まり、切断区間で終わる必要があります。</value>
+  </data>
+  <data name="Db.SectionPathAlignedShape" xml:space="preserve">
+    <value>回転切断線は中心で交わる 2 本の区間です。</value>
+  </data>
+  <data name="Db.SectionPathSegmentTooShort" xml:space="preserve">
+    <value>切断線の各区間には異なる 2 点が必要です。</value>
+  </data>
+  <data name="Db.SectionPathPlaneMismatch" xml:space="preserve">
+    <value>切断平面が切断線の最初の区間に沿っていません。</value>
+  </data>
+  <data name="Db.SectionPathStepNotSquare" xml:space="preserve">
+    <value>階段切断線の各段は切断区間に直角でなければなりません。</value>
+  </data>
+  <data name="Db.SectionPathFoldsBack" xml:space="preserve">
+    <value>切断線の区間が交差しているか、折り返しています。</value>
+  </data>
+  <data name="Db.SectionPathAlignedAngle" xml:space="preserve">
+    <value>回転切断線の 2 区間は角度をなして交わる必要があります（0° や 180° は不可）。</value>
+  </data>
+  <data name="Db.SectionPathNeedsParent" xml:space="preserve">
+    <value>親ビューから切断した断面図だけが階段または回転の切断線を持てます。</value>
+  </data>
+  <data name="Db.SectionDatumOnBend" xml:space="preserve">
+    <value>この面は回転断面の折れ目にあり、どちらの部分が描くか判別できません。別のビューで選択してください。</value>
+  </data>
+  <data name="Db.ModelItemAlignedSection" xml:space="preserve">
+    <value>回転断面図にはモデル項目を表示しません。別のビューで表示してください。</value>
+  </data>
 </root>

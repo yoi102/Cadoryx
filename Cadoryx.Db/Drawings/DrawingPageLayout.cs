@@ -93,7 +93,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     if(source is null)return;
                     var projection=view.Kind==DrawingViewKind.Detail?
                         sheet.Views.Single(v=>v.Id==view.ParentView):view;
-                    var point=ProjectDatum(projection,source.WorldTransform.Apply(datum.LocalPoint));
+                    var point=ProjectDatum(projection,DrawingSectionPaths.Shown(projection,datum,source.WorldTransform).Apply(datum.LocalPoint));
                     // 2026-12-09: an arc length's leader ends on the arc's circle, on the side of its text, not at the centre.
                     if(dimension.Kind==DrawingMeasureKind.ArcLength)
                     {
@@ -187,8 +187,10 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         foreach(var section in sheet.Views.Where(v=>v.Kind==DrawingViewKind.Section&&v.ParentView is not null))
         {
             var parent=sheet.Views.FirstOrDefault(v=>v.Id==section.ParentView);
-            if(parent is null||parent.Kind==DrawingViewKind.Detail||!maps.TryGetValue(parent.Id,out var map)||
-               DrawingSectionLines.Line(parent,section) is not {} line)continue;
+            if(parent is null||parent.Kind==DrawingViewKind.Detail||!maps.TryGetValue(parent.Id,out var map))continue;
+            // 2026-12-10: a stepped or aligned cutting line.
+            if(section.SectionPath is not null){DrawingSectionPaths.AddCuttingLine(parent,section,map,lines,labels);continue;}
+            if(DrawingSectionLines.Line(parent,section) is not {} line)continue;
             var a=map.ToPage(line.Start);var b=map.ToPage(line.End);
             double dx=b.X-a.X,dy=b.Y-a.Y,length=double.Hypot(dx,dy);if(length<1e-6)continue;
             dx/=length;dy/=length;

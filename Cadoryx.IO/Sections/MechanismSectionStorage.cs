@@ -162,6 +162,8 @@ public static class ExtendedModelingCapability
     public const string DrawingModelItemsVersion="0.7.25";
     /// <summary>2026-12-09: written when a document carries data of step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (part basics).</summary>
     public const string PartBasicsVersion="0.7.26";
+    /// <summary>2026-12-10: written when a document carries data of step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (drawings and data).
+    public const string DrawingDataVersion="0.7.27";
     /// <summary>
     /// 2026-12-09: capability declared when a sketch carries a reference (driven) dimension. An older reader would take it for a
     /// disabled dimension and keep its last value, so it refuses the file instead. Written as <see cref="PartBasicsVersion"/>.
@@ -236,6 +238,7 @@ public static class ExtendedModelingCapability
         Check(FeaturePatterns,UsesFeaturePatterns(snapshot),true);
         Check(HoleStandards,UsesHoleStandards(snapshot),true);
         Check(PartBasicsCapability.Name,PartBasicsCapability.Uses(snapshot),true);
+        Check(DrawingSectionPathCapability.Name,DrawingSectionPathCapability.Uses(snapshot),true);
     }
     public static bool Uses(DocumentSnapshot snapshot)=>snapshot.Features.Values.Any(f=>Uses(f.Recipe));
     public static bool Uses(GeometryRecipe recipe)=>recipe is SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or SurfaceEditRecipe or SheetMetalRecipe or FaceOffsetRecipe or StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe||

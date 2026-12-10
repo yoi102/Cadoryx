@@ -1926,4 +1926,19 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>每个要重复的特征都必须是构成该实体的特征之一。</value>
   </data>
+  <data name="Commands.StraightSectionTwoPoints" xml:space="preserve">
+    <value>直剖切线只有两个端点；需要更多点时请选择阶梯剖或旋转剖。</value>
+  </data>
+  <data name="Commands.RedrawLineNeedsSection" xml:space="preserve">
+    <value>只有从父视图剖切的剖视图才有可重画的剖切线。</value>
+  </data>
+  <data name="Commands.ChamferOnTurnedPart" xml:space="preserve">
+    <value>不在旋转剖的旋转部分上标注倒角；请在其他视图中标注。</value>
+  </data>
+  <data name="Commands.AttachmentOnTurnedPart" xml:space="preserve">
+    <value>注释不附着在旋转剖的旋转部分上；请附着在保持原位的部分上或在其他视图中附着。</value>
+  </data>
+  <data name="Commands.SheetPickTurnedSide" xml:space="preserve">
+    <value>该面也画在旋转剖的另一部分上；请在其所属部分绘出的位置拾取，或在其他视图中拾取。</value>
+  </data>
 </root>

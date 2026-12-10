@@ -1926,4 +1926,19 @@
   <data name="Commands.FeaturePatternSeedNotOnBody" xml:space="preserve">
     <value>Each feature to repeat must be one the body was made with.</value>
   </data>
+  <data name="Commands.StraightSectionTwoPoints" xml:space="preserve">
+    <value>A straight cutting line has two ends; choose a stepped or an aligned section for more.</value>
+  </data>
+  <data name="Commands.RedrawLineNeedsSection" xml:space="preserve">
+    <value>Only a section cut from a parent view has a cutting line to redraw.</value>
+  </data>
+  <data name="Commands.ChamferOnTurnedPart" xml:space="preserve">
+    <value>A chamfer is not sized on the turned part of an aligned section; size it in another view.</value>
+  </data>
+  <data name="Commands.AttachmentOnTurnedPart" xml:space="preserve">
+    <value>Annotations are not attached on the turned part of an aligned section; attach it on the part kept in place or in another view.</value>
+  </data>
+  <data name="Commands.SheetPickTurnedSide" xml:space="preserve">
+    <value>This face is drawn on the other part of the aligned section too; pick it where its own part draws it, or in another view.</value>
+  </data>
 </root>

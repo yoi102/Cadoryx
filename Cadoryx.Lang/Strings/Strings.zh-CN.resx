@@ -6272,4 +6272,37 @@
   <data name="FeaturePatternCopyLabel" xml:space="preserve"><value>{0}：移动 {1}, {2}, {3} mm</value></data>
   <data name="FeaturePatternMirrorCopy" xml:space="preserve"><value>镜像副本</value></data>
   <data name="FeaturePatternTreeLabel" xml:space="preserve"><value>特征阵列</value></data>
+  <data name="DrawingViewSteppedSection" xml:space="preserve">
+    <value>阶梯剖</value>
+  </data>
+  <data name="DrawingViewAlignedSection" xml:space="preserve">
+    <value>旋转剖</value>
+  </data>
+  <data name="DrawingRedrawSectionLine" xml:space="preserve">
+    <value>重画剖切线</value>
+  </data>
+  <data name="DrawingRedrawSectionLineHint" xml:space="preserve">
+    <value>在父视图上按上方所选类型（剖视、阶梯剖或旋转剖）重新绘制所选剖视图的剖切线；剖视图保留其名称、位置和注释。</value>
+  </data>
+  <data name="DrawingPathFirstCutHint" xml:space="preserve">
+    <value>单击第一段剖切段的终点，即剖切线转折处（Backspace 撤回一个角点）。</value>
+  </data>
+  <data name="DrawingPathStepHint" xml:space="preserve">
+    <value>单击转折段的终点（保持与剖切段垂直）。</value>
+  </data>
+  <data name="DrawingPathNextCutHint" xml:space="preserve">
+    <value>单击下一剖切段的终点（与第一段平行）。</value>
+  </data>
+  <data name="DrawingPathStepOrEndHint" xml:space="preserve">
+    <value>单击下一个转折段的终点，或按 Enter（或双击）结束剖切线；Backspace 撤回一个角点。</value>
+  </data>
+  <data name="DrawingAlignedCentreHint" xml:space="preserve">
+    <value>单击剖切线旋转所绕的中心（会捕捉端点和圆心）。</value>
+  </data>
+  <data name="DrawingAlignedEndHint" xml:space="preserve">
+    <value>单击第二段的终点；该段的剖面将旋转到第一段所在的平面。</value>
+  </data>
+  <data name="DrawingRedrawSideHint" xml:space="preserve">
+    <value>在观察剖视图的一侧单击。</value>
+  </data>
 </root>
