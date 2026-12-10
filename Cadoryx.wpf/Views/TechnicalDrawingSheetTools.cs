@@ -143,6 +143,8 @@ public partial class TechnicalDrawingWindow
     {
         if(shownPage is not {} page||calculation is not null)return;
         var sheet=page.Sheet;
+        // 2026-12-10: a note's text being typed, the note tool and the release of a double-click come first (TechnicalDrawingNotes.cs).
+        if(await NoteReleaseAsync(at))return;
         if(sheetTool.Tool!=DrawingSheetTool.None)
         {
             await ExecutePreparedAsync(token=>sheetTool.ClickAsync(sheet,at,token));
@@ -151,6 +153,7 @@ public partial class TechnicalDrawingWindow
         }
         var (view,dimension,command)=sheetTool.Release(sheet,at);
         if(command is not null){await ExecuteAsync(command);return;}
+        if(NoteChosen())return;
         if(dimension is {} size&&sheet.Dimensions.FirstOrDefault(d=>d.Id==size) is {} chosenSize){DimensionList.SelectedItem=chosenSize;InspectorTabs.SelectedIndex=2;}
         else if(view is {} id&&sheet.Views.FirstOrDefault(v=>v.Id==id) is {} chosenView){ViewList.SelectedItem=chosenView;InspectorTabs.SelectedIndex=1;}
         ShowCurrentPage();

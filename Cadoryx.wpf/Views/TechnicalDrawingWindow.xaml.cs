@@ -41,7 +41,7 @@ public partial class TechnicalDrawingWindow
     {
         // The window is driven from its code; the document it works on is its data context, as the designer is told.
         InitializeComponent();this.document=document;DataContext=document;sheetTool=new(document);
-        PaperHost.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
+        PaperZoom.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
         var strings=Cadoryx.Lang.Strings.Strings.ResourceManager;
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
             strings.GetString("DrawingView"+kind)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
@@ -67,6 +67,7 @@ public partial class TechnicalDrawingWindow
         InitializeAnnotations();
         InitializeHoles();
         InitializeSheetTools();
+        InitializeNotes();
         document.Session.Changed+=OnDocumentChanged;
         document.Detaching+=OnDocumentDetaching;
         document.DrawingDatumPickFailed+=OnDatumFailed;
@@ -124,6 +125,7 @@ public partial class TechnicalDrawingWindow
         RenderAnnotations();
         RenderTemplateLibrary();
         RenderHoles();
+        RenderNotes();
         UpdateActions();
     }
     private void UpdateActions()
@@ -333,7 +335,7 @@ public partial class TechnicalDrawingWindow
         if(PaperHost.Child is DrawingSheetCanvas existing&&existing.Page?.WidthMm==layout.WidthMm&&existing.Page?.HeightMm==layout.HeightMm)
         {existing.Show(layout,overlay.ToImmutable());return;}
         var canvas=new DrawingSheetCanvas(layout){Overlay=overlay.ToImmutable()};
-        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;PaperHost.Child=canvas;
+        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;canvas.PaperDoubleClicked+=OnPaperDoubleClicked;PaperHost.Child=canvas;
     }
     /// <summary>Starts clicking a broken-out outline on the selected drawn view (clicking the first corner again closes it); while
     /// an outline is being clicked, the button cancels it.</summary>
@@ -629,7 +631,7 @@ public partial class TechnicalDrawingWindow
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.ModelItems.Any(m=>m.StaleReason is not null)||
-               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))))
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }
     private void ExportPdf(object sender,RoutedEventArgs e)
@@ -674,6 +676,6 @@ public partial class TechnicalDrawingWindow
     }
     private void ZoomChanged(object sender,RoutedPropertyChangedEventArgs<double> e)
     {
-        if(PaperHost is not null)PaperHost.LayoutTransform=new ScaleTransform(e.NewValue,e.NewValue);
+        if(PaperZoom is not null)PaperZoom.LayoutTransform=new ScaleTransform(e.NewValue,e.NewValue);
     }
 }

@@ -340,4 +340,7 @@
   <data name="Ui.DatumReferenceResolverUnavailable" xml:space="preserve">
     <value>This kernel cannot read model vertices, edges and faces as datum references.</value>
   </data>
+  <data name="Ui.NoteTextHeightRange" xml:space="preserve">
+    <value>Enter a text height from {0} to {1} mm.</value>
+  </data>
 </root>
