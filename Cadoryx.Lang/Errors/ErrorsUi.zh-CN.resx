@@ -343,6 +343,9 @@
   <data name="Ui.SheetMetalConversionUnavailable" xml:space="preserve">
     <value>此内核无法把实体转换为钣金。</value>
   </data>
+  <data name="Ui.SheetMetalEdgeReaderUnavailable" xml:space="preserve">
+    <value>此内核无法读取钣金实体的边线。</value>
+  </data>
   <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
     <value>阶梯剖切线须以剖切段结束：剖切、转折、剖切。</value>
   </data>

@@ -442,6 +442,12 @@
                                     <rb:RibbonButton Icon="AngleObtuse" Label="{l:Tr {x:Static r:LangKeys.SketchedBend}}" Command="{Binding ActiveDocument.SketchedBend.StartCommand}"
                                                      AutomationProperties.AutomationId="SketchedBend" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchedBendTip}}" />
                                 </StackPanel>
+                                <!-- Three small buttons fill a column: the step 4 tools that follow start a second one (2026-12-10). -->
+                                <StackPanel>
+                                    <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): flanges on straight edges picked in the view. -->
+                                    <rb:RibbonButton Icon="FormatVerticalAlignTop" Label="{l:Tr {x:Static r:LangKeys.EdgeFlange}}" Command="{Binding ActiveDocument.EdgeFlangeTool.StartCommand}"
+                                                     AutomationProperties.AutomationId="SheetMetalEdgeFlange" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.EdgeFlangeTip}}" />
+                                </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.Weldments}}">

@@ -644,6 +644,8 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         HoleRecipe hole=>Strings.RibbonHole+(hole.Thread is {} spec?" · "+spec.Designation:hole.Standard is {} clearance?" · "+clearance.Designation:"")+(hole.IsSlot?" · "+Strings.HoleSlot:""),
         ThreadFeatureRecipe thread=>Strings.RibbonThread+" · "+thread.Thread.Designation+" · "+
             (thread.Thread.Representation==ThreadHoleRepresentation.Modeled?Strings.ThreadFeatureModeled:Strings.ThreadFeatureSymbolic),
+        // 2026-12-10: an edge flange shows how many edges it stands on, its length and its angle.
+        SheetMetalEdgeFlangeRecipe flange=>string.Format(Strings.EdgeFlangeTreeFormat,flange.Edges.Length,flange.Length,flange.AngleDegrees),
         ExtrusionPatternRecipe=>Strings.RepetitionReplayExtrusion,
         FeaturePatternRecipe=>Strings.FeaturePatternTreeLabel,
         TransformRecipe=>Strings.Transform,

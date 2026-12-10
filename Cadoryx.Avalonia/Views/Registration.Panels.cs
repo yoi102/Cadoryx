@@ -30,5 +30,6 @@ internal static class PanelsRegistration
         ViewRegistry.Add<DatumToolViewModel,DatumToolView>();
         ViewRegistry.Add<SheetMetalConversionToolViewModel,SheetMetalConversionToolView>();
         ViewRegistry.Add<SketchedBendToolViewModel,SketchedBendToolView>();
+        ViewRegistry.Add<SheetMetalEdgeFlangeToolViewModel,EdgeFlangeToolView>();
     }
 }

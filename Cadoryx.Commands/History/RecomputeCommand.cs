@@ -215,6 +215,19 @@ internal static class FeatureRecompute
                     if(!SheetMetalSketchedBends.HasLines(doc,sketchedBend)){Freeze();continue;}
                     current=(sketchedBend with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc);
                 }
+                // 2026-12-10: an edge flange finds its edges again on its rebuilt body, or goes stale.
+                if(current is SheetMetalEdgeFlangeRecipe edgeFlange&&f.Inputs.Length==1)
+                {
+                    var input=doc.Features[f.Inputs[0]];var moved=edgeFlange with{Source=input.Result};
+                    if(!edgeFlange.Edges.All(e=>e.Edge.DocumentId==doc.Id&&e.Edge.FeatureId==input.Id&&e.Edge.Asset==input.Result.AssetId&&e.Edge.Revision==input.Result.Revision))
+                    {
+                        if(context.Kernel is not Cadoryx.Kernel.Abstractions.ISheetMetalEdgeReader edgeReader||
+                           await edgeReader.FollowSheetMetalEdgesAsync(moved,context.Assets,cancellationToken).ConfigureAwait(false) is not {} followed)
+                        {Freeze();continue;}
+                        moved=moved with{Edges=[..followed.Select(e=>e with{Edge=e.Edge with{DocumentId=doc.Id,FeatureId=input.Id}})]};
+                    }
+                    current=moved;
+                }
                 if(current is HoleRecipe hole&&f.Inputs.Length==1)
                     current=(hole with{Source=doc.Features[f.Inputs[0]].Result}).Refresh(doc,f.PartId);
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);

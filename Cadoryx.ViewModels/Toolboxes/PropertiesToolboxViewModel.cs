@@ -30,7 +30,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     /// Something is selected, a body or an instance of an assembly, and no tool has the panel: its properties are shown. With
     /// nothing selected and no tool the panel is empty (2026-12-04, "没选择且不是绘制时候属性的View里面的内容也不应该显示吧").
     /// </summary>
-    public bool ShowsSelection=>document is not null&&document.ModelingMode==CadModelingMode.None&&!document.IsInsertingComponent&&!document.IsDatumToolActive&&!document.IsSheetMetalConversionActive&&!document.IsSketchedBendActive&&(HasSelection||document.Selection.Occurrence is not null);
+    public bool ShowsSelection=>document is not null&&document.ModelingMode==CadModelingMode.None&&!document.IsInsertingComponent&&!document.IsDatumToolActive&&!document.IsSheetMetalConversionActive&&!document.IsSketchedBendActive&&!document.IsEdgeFlangeToolActive&&(HasSelection||document.Selection.Occurrence is not null);
     /// <summary>Insert component is running (2026-12-09, A1): the panel shows what to insert, as a tool shows its values.</summary>
     public bool IsInsertingComponent=>document?.IsInsertingComponent==true;
     /// <summary>What Insert component inserts; null without a document.</summary>
@@ -41,9 +41,11 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     public SheetMetalConversionToolViewModel? SheetMetalConversionTool=>document?.SheetMetalConversionTool;
     /// <summary>Sketched bend (2026-12-10): its values while it runs; null without a document.</summary>
     public SketchedBendToolViewModel? SketchedBend=>document?.SketchedBend;
+    /// <summary>Edge flange (2026-12-10): its edges and values while it runs; null without a document.</summary>
+    public SheetMetalEdgeFlangeToolViewModel? EdgeFlangeTool=>document?.EdgeFlangeTool;
     private void RaiseShown(){OnPropertyChanged(nameof(IsModeling));OnPropertyChanged(nameof(ShowsSelection));OnPropertyChanged(nameof(IsInsertingComponent));}
     private void OnDocumentChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
-    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsInsertingComponent) or nameof(CadDocumentViewModel.IsDatumToolActive) or nameof(CadDocumentViewModel.IsSheetMetalConversionActive) or nameof(CadDocumentViewModel.IsSketchedBendActive))RaiseShown();}
+    {if(e.PropertyName is null or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsInsertingComponent) or nameof(CadDocumentViewModel.IsDatumToolActive) or nameof(CadDocumentViewModel.IsSheetMetalConversionActive) or nameof(CadDocumentViewModel.IsSketchedBendActive) or nameof(CadDocumentViewModel.IsEdgeFlangeToolActive))RaiseShown();}
     /// <summary>More than one body is measured, so the note on what the sums and the centre distance leave out applies.</summary>
     [ObservableProperty] private bool measuresSeveral;
     /// <summary>
@@ -97,7 +99,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
     public ObservableCollection<CadLayer> Layers {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Properties {get;}=[];
     public ObservableCollection<PropertyRowViewModel> Measurements {get;}=[];
-    public void RefreshLanguage(){Retitle(Strings.Properties);document?.AssemblyConstraints.RefreshLanguage();document?.ComponentInsertion.RefreshLanguage();document?.DatumTool.RefreshLanguage();document?.SheetMetalConversionTool.RefreshLanguage();document?.SketchedBend.RefreshLanguage();Refresh(this,EventArgs.Empty);}
+    public void RefreshLanguage(){Retitle(Strings.Properties);document?.AssemblyConstraints.RefreshLanguage();document?.ComponentInsertion.RefreshLanguage();document?.DatumTool.RefreshLanguage();document?.SheetMetalConversionTool.RefreshLanguage();document?.SketchedBend.RefreshLanguage();document?.EdgeFlangeTool.RefreshLanguage();Refresh(this,EventArgs.Empty);}
     public PropertiesToolboxViewModel(IToolboxIconProvider iconProvider):base("toolbox.properties",Strings.Properties,DockZone.LeftBottom,"",true)
     {
         ArgumentNullException.ThrowIfNull(iconProvider);
@@ -115,6 +117,7 @@ public partial class PropertiesToolboxViewModel:CadToolboxViewModelBase
         OnPropertyChanged(nameof(DatumTool));
         OnPropertyChanged(nameof(SheetMetalConversionTool));
         OnPropertyChanged(nameof(SketchedBend));
+        OnPropertyChanged(nameof(EdgeFlangeTool));
         if(document is not null){document.Selection.Changed+=Refresh;document.SceneChanged+=Refresh;document.PropertyChanged+=OnDocumentChanged;}
         Refresh(this,EventArgs.Empty);
     }

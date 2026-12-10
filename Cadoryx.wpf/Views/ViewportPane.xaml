@@ -60,6 +60,9 @@
    <!-- 2026-12-10: with one sheet-metal body selected, its developed blank as a DXF file for cutting (the File menu has it too). -->
    <MenuItem Header="{I18N {x:Static r:LangKeys.ExportFlatPatternDxf}}" Tag="FlatPatternDxf" Click="OnFlatPatternDxfClicked"
              AutomationProperties.AutomationId="ViewportFlatPatternDxf"/>
+   <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): with edges of one sheet-metal body selected, Edge flange on them. -->
+   <MenuItem Header="{I18N {x:Static r:LangKeys.EdgeFlange}}" Tag="EdgeFlange" Click="OnEdgeFlangeClicked" ToolTip="{I18N {x:Static r:LangKeys.EdgeFlangeTip}}"
+             AutomationProperties.AutomationId="ViewportEdgeFlange"/>
    <Separator/>
    <MenuItem Header="{I18N {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGestureText="Del" Click="OnDeleteSelectionClicked"
              AutomationProperties.AutomationId="ViewportDeleteSelection"/>

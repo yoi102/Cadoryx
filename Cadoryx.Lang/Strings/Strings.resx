@@ -3743,6 +3743,41 @@
   <data name="ThreadFeatureModeledHint" xml:space="preserve"><value>Modeled cuts the 60° basic groove along an exact helix (metric and unified sizes, 1–64 pitches); symbolic leaves the body as it is and draws the thread. No tolerance class is implied.</value></data>
   <data name="ThreadFeatureSymbolic" xml:space="preserve"><value>Symbolic (drawn)</value></data>
   <data name="ThreadFeatureModeled" xml:space="preserve"><value>Modeled 60° groove</value></data>
+  <data name="EdgeFlange" xml:space="preserve"><value>Edge flange</value></data>
+  <data name="EdgeFlangeTip" xml:space="preserve"><value>Edge flange: flanges on straight edges of a sheet-metal body, picked in the view</value></data>
+  <data name="EdgeFlangePick" xml:space="preserve"><value>Click straight edges of one sheet-metal body in the view: a click adds an edge, another click on it takes it away. Enter makes the flanges, Esc ends.</value></data>
+  <data name="EdgeFlangeEditTitleFormat" xml:space="preserve"><value>Edit edge flange "{0}"</value></data>
+  <data name="EdgeFlangeEditHint" xml:space="preserve"><value>The edges stay those the flanges were made on: change the values or remove edges. Enter applies, Esc ends.</value></data>
+  <data name="EdgeFlangeEdges" xml:space="preserve"><value>Edges</value></data>
+  <data name="EdgeFlangeEdgeFormat" xml:space="preserve"><value>Edge {0} · {1:0.###} mm</value></data>
+  <data name="EdgeFlangeBodyFormat" xml:space="preserve"><value>On {0}, sheet {1:0.###} mm thick</value></data>
+  <data name="EdgeFlangeRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="EdgeFlangeClear" xml:space="preserve"><value>Clear edges</value></data>
+  <data name="EdgeFlangeLength" xml:space="preserve"><value>Length (mm)</value></data>
+  <data name="EdgeFlangeMeasure" xml:space="preserve"><value>Length measured</value></data>
+  <data name="EdgeFlangeMeasureOuter" xml:space="preserve"><value>To the outer virtual sharp</value></data>
+  <data name="EdgeFlangeMeasureInner" xml:space="preserve"><value>To the inner virtual sharp</value></data>
+  <data name="EdgeFlangeMeasureStraight" xml:space="preserve"><value>Straight wall only</value></data>
+  <data name="EdgeFlangePosition" xml:space="preserve"><value>Flange position</value></data>
+  <data name="EdgeFlangeMaterialInside" xml:space="preserve"><value>Material inside</value></data>
+  <data name="EdgeFlangeMaterialOutside" xml:space="preserve"><value>Material outside</value></data>
+  <data name="EdgeFlangeBendOutside" xml:space="preserve"><value>Bend outside</value></data>
+  <data name="EdgeFlangeFlip" xml:space="preserve"><value>Flip to the other side</value></data>
+  <data name="EdgeFlangeStartOffset" xml:space="preserve"><value>Start offset (mm)</value></data>
+  <data name="EdgeFlangeEndOffset" xml:space="preserve"><value>End offset (mm)</value></data>
+  <data name="EdgeFlangeRelief" xml:space="preserve"><value>Relief</value></data>
+  <data name="EdgeFlangeReliefRectangular" xml:space="preserve"><value>Rectangular</value></data>
+  <data name="EdgeFlangeReliefObround" xml:space="preserve"><value>Obround</value></data>
+  <data name="EdgeFlangeReliefWidth" xml:space="preserve"><value>Relief width (mm)</value></data>
+  <data name="EdgeFlangeReliefDepth" xml:space="preserve"><value>Relief depth (mm)</value></data>
+  <data name="EdgeFlangeMitreGap" xml:space="preserve"><value>Mitre gap (mm)</value></data>
+  <data name="EdgeFlangeName" xml:space="preserve"><value>Name</value></data>
+  <data name="EdgeFlangeNoEdges" xml:space="preserve"><value>Pick at least one straight edge of the sheet-metal body first.</value></data>
+  <data name="EdgeFlangeOtherBody" xml:space="preserve"><value>The edges of one edge flange are all on one body: clear the edges to start on another.</value></data>
+  <data name="EdgeFlangeBodyChanged" xml:space="preserve"><value>The body has changed since its edges were picked: pick them again.</value></data>
+  <data name="EdgeFlangeMadeFormat" xml:space="preserve"><value>{0} made.</value></data>
+  <data name="EdgeFlangeTreeFormat" xml:space="preserve"><value>Edge flange · {0} edges · {1:0.###} mm · {2:0.##}°</value></data>
+  <data name="FeatureProblemEdgeFlangeEdges" xml:space="preserve"><value>Not rebuilt: an edge the flanges stand on is no longer on the sheet-metal body, or the flanges cannot be made there with these values. Edit the feature to change its values, or delete it and put the flanges on the edges again.</value></data>
   <data name="StandardPickedHoleSize" xml:space="preserve"><value>The part goes in the hole (⌀{0:0.###} mm, made for {1}) against the face round it; its size is set to {1}. Insert places it there and mates it to the hole.</value></data>
   <data name="FiniteContactRelation" xml:space="preserve"><value>Finite parameter contact (G1/G2)</value></data>
   <data name="FiniteContactHint" xml:space="preserve"><value>Select two curves, explicit interior parameters, direction and continuity. Copied exact curves remain fixed.</value></data>

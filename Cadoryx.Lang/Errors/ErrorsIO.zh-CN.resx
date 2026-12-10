@@ -807,6 +807,7 @@
   <data name="IO.InvalidSemanticEdgeBoundaries" xml:space="preserve">
     <value>语义边的边界无效。</value>
   </data>
+  <data name="IO.InvalidSheetMetalEdgeFlange" xml:space="preserve"><value>无效的钣金边线法兰。</value></data>
   <data name="IO.InvalidSheetMetalFlangeIdentity" xml:space="preserve">
     <value>钣金法兰标识无效。</value>
   </data>

@@ -801,6 +801,15 @@
   <data name="Db.DuplicateSketchEntityID" xml:space="preserve">
     <value>スケッチ エンティティ ID が重複しています。</value>
   </data>
+  <data name="Db.EdgeFlangeBendRadiusKFactor" xml:space="preserve"><value>エッジフランジの曲げ半径または K 係数が範囲外です。</value></data>
+  <data name="Db.EdgeFlangeEdgesNotOneBody" xml:space="preserve"><value>エッジフランジのエッジはすべて、それを作るボディ上になければなりません。</value></data>
+  <data name="Db.EdgeFlangeEdgeTwice" xml:space="preserve"><value>各エッジに付けられるのは、このフィーチャーのフランジ 1 つだけです。</value></data>
+  <data name="Db.EdgeFlangeHemNoVirtualSharp" xml:space="preserve"><value>180° のフランジには仮想シャープがありません。直線の壁で長さを測り、曲げを外側に置いてください。</value></data>
+  <data name="Db.EdgeFlangeInvalidEdge" xml:space="preserve"><value>エッジフランジには、板の面と側面の間の直線エッジが必要です。</value></data>
+  <data name="Db.EdgeFlangeInvalidLengthAngle" xml:space="preserve"><value>エッジフランジには、正の長さと 0° より大きく 180° 以下の角度が必要です。</value></data>
+  <data name="Db.EdgeFlangeOffsetsLeaveNoEdge" xml:space="preserve"><value>オフセットによって、エッジにフランジを付ける部分が残りません。</value></data>
+  <data name="Db.EdgeFlangeOffsetsReliefs" xml:space="preserve"><value>エッジフランジのオフセット、逃げの寸法、または留め継ぎギャップが範囲外です。</value></data>
+  <data name="Db.EdgeFlangeUnknownParameter" xml:space="preserve"><value>エッジフランジにこの値はありません。</value></data>
   <data name="Db.EdgeRequiresTwoOrderedBoundaries" xml:space="preserve">
     <value>エッジには、異なる軸上にある順序付けられた 2 つの境界が必要です。</value>
   </data>

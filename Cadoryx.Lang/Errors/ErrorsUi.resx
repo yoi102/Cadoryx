@@ -343,6 +343,9 @@
   <data name="Ui.SheetMetalConversionUnavailable" xml:space="preserve">
     <value>This kernel cannot convert solids to sheet metal.</value>
   </data>
+  <data name="Ui.SheetMetalEdgeReaderUnavailable" xml:space="preserve">
+    <value>This kernel cannot read the edges of sheet-metal bodies.</value>
+  </data>
   <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
     <value>End a stepped cutting line on a cutting segment: cut, step, cut.</value>
   </data>

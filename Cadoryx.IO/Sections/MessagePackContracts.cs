@@ -179,6 +179,8 @@ public sealed record PackRecipe(
     // 2026-12-09: a thread feature (kind "thread", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2).
     [property:Key(27)] PackMetricThread? ThreadFeature=null,
     [property:Key(30)] PackPartBasics? PartBasics=null,
+    // 2026-12-10: an edge flange (kind "sheet-metal-edge-flange", step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5); key 31 stays free.
+    [property:Key(32)] PackSheetMetalEdgeFlange? EdgeFlange=null,
     // 2026-12-10: a sketched bend (kind "sheet-metal-sketched-bend", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 4).
     [property:Key(33)] PackSheetMetalSketchedBend? SketchedBend=null,
     // 2026-12-10: a solid converted to sheet metal (kind "sheet-metal-conversion", docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 4).

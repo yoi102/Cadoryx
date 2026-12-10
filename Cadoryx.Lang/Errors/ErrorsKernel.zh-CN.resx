@@ -188,6 +188,24 @@
   <data name="Kernel.DrawingWorkerInstanceCount" xml:space="preserve"><value>工程图工作进程需要 1 到 256 个源实例。</value></data>
   <data name="Kernel.DrawingWorkTimedOut" xml:space="preserve"><value>原生工程图处理超过了 {0:0} 秒。请缩小其源范围；未提交任何工程图更改。</value></data>
   <data name="Kernel.DuplicateReviewInstance" xml:space="preserve"><value>审查实例重复。</value></data>
+  <data name="Kernel.EdgeFlangeCollides" xml:space="preserve"><value>法兰撞到旁边的实体（{0} mm³）；请添加偏移或让位槽，或缩短法兰。</value></data>
+  <data name="Kernel.EdgeFlangeCornerAmbiguous" xml:space="preserve"><value>该特征有两个以上的法兰交于同一个角。</value></data>
+  <data name="Kernel.EdgeFlangeCornerTooSharp" xml:space="preserve"><value>两个法兰相交的角小于 1°，无法斜接。</value></data>
+  <data name="Kernel.EdgeFlangeMitreFails" xml:space="preserve"><value>无法斜接在角上相交的法兰；请更改角度、长度或间隙。</value></data>
+  <data name="Kernel.EdgeFlangeNeedsOneSolid" xml:space="preserve"><value>边线法兰只能加在单个实心钣金实体上。</value></data>
+  <data name="Kernel.EdgeFlangeNoRoomForBend" xml:space="preserve"><value>折弯需要每条边后面有 {0} mm 的平板；请把折弯放在外侧或选择其他边。</value></data>
+  <data name="Kernel.EdgeFlangeNotOneSolid" xml:space="preserve"><value>边线法兰没有得到一个有效的实体。</value></data>
+  <data name="Kernel.EdgeFlangeNotSheetEdge" xml:space="preserve"><value>请选择板面与板厚侧面相交的直边。</value></data>
+  <data name="Kernel.EdgeFlangeNotSheetMetal" xml:space="preserve"><value>该实体不是等厚的板：没有面与其最大的面相对。</value></data>
+  <data name="Kernel.EdgeFlangeNotUniformSheet" xml:space="preserve"><value>板在此边处厚 {0} mm，其他地方厚 {1} mm；边线法兰需要等厚的板。</value></data>
+  <data name="Kernel.EdgeFlangeObroundReliefTooShort" xml:space="preserve"><value>此处宽 {0} mm 的长圆形让位槽至少需要 {1} mm 的深度。</value></data>
+  <data name="Kernel.EdgeFlangeOverlaps" xml:space="preserve"><value>法兰彼此重叠或与实体重叠（体积 {0} 与 {1} mm³）；请添加偏移或让位槽，或缩短法兰。</value></data>
+  <data name="Kernel.EdgeFlangePickedEdgeChanged" xml:space="preserve"><value>所选的边已改变；请重新选择。</value></data>
+  <data name="Kernel.EdgeFlangeReliefSplitsBody" xml:space="preserve"><value>让位槽会把实体切开；请减小让位槽或移动法兰。</value></data>
+  <data name="Kernel.EdgeFlangeShorterThanBend" xml:space="preserve"><value>法兰必须长于 {0} mm 才能越过其折弯。</value></data>
+  <data name="Kernel.EdgeFlangeTooManyFaces" xml:space="preserve"><value>边线法兰只能加在最多 4096 个面的实体上。</value></data>
+  <data name="Kernel.EdgeFlangeTooShortForCorner" xml:space="preserve"><value>斜接角之后，第 {0} 条边太短，放不下其法兰。</value></data>
+  <data name="Kernel.EdgeFlangeTopologyUnreadable" xml:space="preserve"><value>无法一致地读取实体的拓扑。</value></data>
   <data name="Kernel.EdgeProjectionAdapterUnsupported" xml:space="preserve"><value>不支持的边投影适配器。</value></data>
   <data name="Kernel.EdgeProjectionIdentityDiffers" xml:space="preserve"><value>边投影的标识与其精确资源不一致。</value></data>
   <data name="Kernel.EdgeSelectionNoLongerMatchesBRep" xml:space="preserve"><value>精确的边选择已不再与其 BRep 匹配。</value></data>

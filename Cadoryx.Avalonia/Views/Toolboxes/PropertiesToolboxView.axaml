@@ -48,6 +48,10 @@
             <Panel DataContext="{Binding SketchedBend}">
                 <views:SketchedBendToolView Name="SketchedBendTool" />
             </Panel>
+            <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the edges and values of Edge flange, while the tool runs. -->
+            <Panel DataContext="{Binding EdgeFlangeTool}">
+                <views:EdgeFlangeToolView Name="EdgeFlangeTool" />
+            </Panel>
             <StackPanel Name="SelectionProperties" AutomationProperties.AutomationId="SelectionProperties" IsVisible="{Binding ShowsSelection}">
                 <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6" />
                 <!-- What can be changed comes first; the measurements, with what they leave out, follow (2026-12-01). -->

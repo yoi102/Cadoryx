@@ -343,6 +343,9 @@
   <data name="Ui.SheetMetalConversionUnavailable" xml:space="preserve">
     <value>このカーネルではソリッドを板金に変換できません。</value>
   </data>
+  <data name="Ui.SheetMetalEdgeReaderUnavailable" xml:space="preserve">
+    <value>このカーネルは板金ボディのエッジを読み取れません。</value>
+  </data>
   <data name="Ui.SectionLineEndOnCut" xml:space="preserve">
     <value>階段切断線は切断区間で終えてください（切断・段・切断）。</value>
   </data>

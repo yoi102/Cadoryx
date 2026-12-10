@@ -46,7 +46,8 @@ public sealed class SketchedBendToolTests
     }
     private static async Task Until(Func<bool> condition,string what)
     {
-        for(int i=0;i<1000;i++){if(condition())return;await Task.Delay(10);}
+        // Up to a minute: a bend is made in under a second alone, but a long integration batch has taken more than ten (2026-12-10).
+        for(int i=0;i<6000;i++){if(condition())return;await Task.Delay(10);}
         Assert.Fail("Timed out waiting for "+what+".");
     }
     private static string Text(string key)=>Strings.ResourceManager.GetString(key,Strings.Culture)!;

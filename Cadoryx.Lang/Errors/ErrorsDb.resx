@@ -801,6 +801,15 @@
   <data name="Db.DuplicateSketchEntityID" xml:space="preserve">
     <value>Duplicate sketch entity ID.</value>
   </data>
+  <data name="Db.EdgeFlangeBendRadiusKFactor" xml:space="preserve"><value>The bend radius or K-factor of the edge flange is out of range.</value></data>
+  <data name="Db.EdgeFlangeEdgesNotOneBody" xml:space="preserve"><value>The edges of an edge flange must all be on the body it is made on.</value></data>
+  <data name="Db.EdgeFlangeEdgeTwice" xml:space="preserve"><value>Each edge takes one flange of the feature.</value></data>
+  <data name="Db.EdgeFlangeHemNoVirtualSharp" xml:space="preserve"><value>A 180° flange has no virtual sharp; measure its straight wall and put the bend outside.</value></data>
+  <data name="Db.EdgeFlangeInvalidEdge" xml:space="preserve"><value>An edge flange needs straight edges between a face of the sheet and a side face.</value></data>
+  <data name="Db.EdgeFlangeInvalidLengthAngle" xml:space="preserve"><value>An edge flange needs a positive length and an angle above 0° up to 180°.</value></data>
+  <data name="Db.EdgeFlangeOffsetsLeaveNoEdge" xml:space="preserve"><value>The offsets leave none of an edge for its flange.</value></data>
+  <data name="Db.EdgeFlangeOffsetsReliefs" xml:space="preserve"><value>The offsets, relief sizes or mitre gap of the edge flange are out of range.</value></data>
+  <data name="Db.EdgeFlangeUnknownParameter" xml:space="preserve"><value>The edge flange has no such value.</value></data>
   <data name="Db.EdgeRequiresTwoOrderedBoundaries" xml:space="preserve">
     <value>An edge requires two ordered boundaries on distinct axes.</value>
   </data>

@@ -703,6 +703,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(feature.Recipe is SheetMetalConversionRecipe){EditingFeature=null;SheetMetalConversionTool.Edit(id);return;}
         // 2026-12-10: a sketched bend opens its tool again with its values, in the Properties panel.
         if(feature.Recipe is SheetMetalSketchedBendRecipe){EditingFeature=null;SketchedBend.Edit(id);return;}
+        // 2026-12-10: an edge flange opens its tool with its values in the Properties panel.
+        if(feature.Recipe is SheetMetalEdgeFlangeRecipe){EditingFeature=null;EdgeFlangeTool.Edit(id);return;}
         if(feature.Recipe is StructuralMemberRecipe or FilletWeldRecipe or Sketch3DRecipe or PipeRecipe){EditingFeature=null;WeldmentEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ShellRecipe or DraftRecipe or SolidOffsetRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe){EditingFeature=null;FaceFeatureEditRequested?.Invoke(this,id);return;}
         if(feature.Recipe is ContourLocalRecipe){EditingFeature=null;ContourLocalEditRequested?.Invoke(this,id);return;}

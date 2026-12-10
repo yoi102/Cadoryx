@@ -807,6 +807,7 @@
   <data name="IO.InvalidSemanticEdgeBoundaries" xml:space="preserve">
     <value>セマンティック エッジの境界が無効です。</value>
   </data>
+  <data name="IO.InvalidSheetMetalEdgeFlange" xml:space="preserve"><value>無効な板金エッジフランジです。</value></data>
   <data name="IO.InvalidSheetMetalFlangeIdentity" xml:space="preserve">
     <value>板金フランジの ID が無効です。</value>
   </data>

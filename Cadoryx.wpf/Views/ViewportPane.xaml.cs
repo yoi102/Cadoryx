@@ -589,6 +589,8 @@ public partial class ViewportPane
                 case "BodyEdit":shown=bodies==1;enabled=vm.CanDeleteSelection;break;
                 // 2026-12-10: the flat DXF of the one selected body, when it is sheet metal.
                 case "FlatPatternDxf":shown=bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ExportFlatPatternDxfCommand.CanExecute(null)==true;break;
+                // 2026-12-10: Edge flange, with edges of one sheet-metal body selected in the view.
+                case "EdgeFlange":shown=vm.CanEdgeFlangeSelectedEdges;break;
                 case "DeleteSelection":shown=any;enabled=vm.CanDeleteSelection;break;
                 case "SelectionBack":shown=vm.CanSelectionBack;break;
                 case "SelectionForward":shown=vm.CanSelectionForward;break;
@@ -645,6 +647,11 @@ public partial class ViewportPane
     private void OnFlatPatternDxfClicked(object? sender,RoutedEventArgs e)
     {
         if(main?.ExportFlatPatternDxfCommand is {} command&&command.CanExecute(null))command.Execute(null);
+    }
+    // 2026-12-10: Edge flange on the edges selected in the view, as the ribbon's Edge flange started with them.
+    private void OnEdgeFlangeClicked(object? sender,RoutedEventArgs e)
+    {
+        if(document is {} vm&&vm.EdgeFlangeTool.StartCommand.CanExecute(null))vm.EdgeFlangeTool.StartCommand.Execute(null);
     }
     // Editing a body feature reopens its dialog with its numbers and recomputes it (and what follows) in place.
     private async void OnBodyFeatureEditRequested(object? sender,Cadoryx.Db.FeatureId id)

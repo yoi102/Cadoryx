@@ -801,6 +801,15 @@
   <data name="Db.DuplicateSketchEntityID" xml:space="preserve">
     <value>草图实体 ID 重复。</value>
   </data>
+  <data name="Db.EdgeFlangeBendRadiusKFactor" xml:space="preserve"><value>边线法兰的折弯半径或 K 因子超出范围。</value></data>
+  <data name="Db.EdgeFlangeEdgesNotOneBody" xml:space="preserve"><value>边线法兰的所有边都必须在其所在的实体上。</value></data>
+  <data name="Db.EdgeFlangeEdgeTwice" xml:space="preserve"><value>每条边只能有该特征的一个法兰。</value></data>
+  <data name="Db.EdgeFlangeHemNoVirtualSharp" xml:space="preserve"><value>180° 法兰没有虚拟交点；请按直壁测量长度，并把折弯放在外侧。</value></data>
+  <data name="Db.EdgeFlangeInvalidEdge" xml:space="preserve"><value>边线法兰需要板面与侧面之间的直边。</value></data>
+  <data name="Db.EdgeFlangeInvalidLengthAngle" xml:space="preserve"><value>边线法兰需要正的长度，以及大于 0° 且不超过 180° 的角度。</value></data>
+  <data name="Db.EdgeFlangeOffsetsLeaveNoEdge" xml:space="preserve"><value>偏移之后，边上没有留给法兰的部分。</value></data>
+  <data name="Db.EdgeFlangeOffsetsReliefs" xml:space="preserve"><value>边线法兰的偏移、让位槽尺寸或斜接间隙超出范围。</value></data>
+  <data name="Db.EdgeFlangeUnknownParameter" xml:space="preserve"><value>边线法兰没有这个值。</value></data>
   <data name="Db.EdgeRequiresTwoOrderedBoundaries" xml:space="preserve">
     <value>边需要位于不同轴上的两个有序边界。</value>
   </data>

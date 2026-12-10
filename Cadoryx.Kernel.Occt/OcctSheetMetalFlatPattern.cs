@@ -74,7 +74,11 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
     /// </summary>
     private static FlatPatternLoop? RoundCutout(SheetMetalRecipe recipe,FlatPatternLoop loop)
     {
-        if(loop.Outer||loop.Curves is [{Kind:FlatPatternCurveKind.Circle}]||recipe.RoundCutouts.IsDefaultOrEmpty)return null;
+        if(loop.Outer||recipe.RoundCutouts.IsDefaultOrEmpty)return null;
+        // 2026-12-10: a hole the blank already reads as a circle (OcctSheetMetalBlankCircles.cs) takes the recipe's circle it lies on.
+        if(loop.Curves is [{Kind:FlatPatternCurveKind.Circle} read])
+            return recipe.RoundCutouts.FirstOrDefault(c=>double.Hypot(c.Center.X-read.Center.X,c.Center.Y-read.Center.Y)<=RoundCutoutToleranceMm&&
+                Math.Abs(c.Radius-read.Radius)<=RoundCutoutToleranceMm) is {} same?loop with{Curves=[FlatPatternCurve.Circle(same.Center,same.Radius)]}:null;
         foreach(var cutout in recipe.RoundCutouts)
         {
             var c=cutout.Center;
@@ -205,7 +209,7 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
                     }
                 int count=0;using(var children=new global::OCCT.TopoDS_Iterator(wire))for(;children.More();children.Next())count++;
                 if(count!=curves.Count||count==0)throw CadMessage.Failure("Kernel.FlatPatternLoopUnreadable","A contour of the developed blank could not be read completely.");
-                var loop=new FlatPatternLoop(wire.IsSame(outer),curves.ToImmutable());
+                var loop=new FlatPatternLoop(wire.IsSame(outer),BlankLoopCircle(curves.ToImmutable()));
                 if(loop.Outer)loops.Insert(0,loop);else loops.Add(loop);
             }
             return [..loops];
@@ -238,6 +242,10 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
                 return arc;
             }
         }
+        // 2026-12-10: a curve on a line or a circle within 0.1 µm is that line, circle or arc (see OcctSheetMetalBlankCircles.cs).
+        var samples=Enumerable.Range(0,BlankCircleSteps+1).Select(i=>At(reversed?last-(last-first)*i/BlankCircleSteps:first+(last-first)*i/BlankCircleSteps)).ToArray();
+        if(BlankLine(samples,from,to) is {} straight)return straight;
+        if(BlankCircle(samples,from,to) is {} round)return round;
         try
         {
             double f=0,l=0;using var geometric=global::OCCT.BRep_Tool.Curve(edge,ref f,ref l);

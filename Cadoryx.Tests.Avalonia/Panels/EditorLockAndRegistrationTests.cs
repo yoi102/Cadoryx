@@ -86,6 +86,7 @@ public sealed class EditorLockAndRegistrationTests
         Assert.IsType<DatumToolView>(ViewRegistry.Create(session.Document.DatumTool));
         Assert.IsType<SheetMetalConversionToolView>(ViewRegistry.Create(session.Document.SheetMetalConversionTool));
         Assert.IsType<SketchedBendToolView>(ViewRegistry.Create(session.Document.SketchedBend));
+        Assert.IsType<EdgeFlangeToolView>(ViewRegistry.Create(session.Document.EdgeFlangeTool));
         // The panels open by default are shown in the window with their view models.
         Assert.Same(main.ModelTree,session.View<ModelTreeToolboxView>().DataContext);
         Assert.Same(main.Properties,session.View<PropertiesToolboxView>().DataContext);

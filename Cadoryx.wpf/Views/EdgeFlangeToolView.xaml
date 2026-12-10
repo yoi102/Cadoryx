@@ -1,0 +1,88 @@
+<UserControl x:Class="Cadoryx.wpf.Views.EdgeFlangeToolView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SheetMetalEdgeFlangeToolViewModel}"
+ AutomationProperties.AutomationId="EdgeFlangeTool">
+ <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): while Edge flange runs, the Properties panel shows its edges and values,
+      as SOLIDWORKS' Edge Flange PropertyManager does. Edges are clicked in the view (a click adds one, another click takes it away) or
+      taken from the view's selection; no buttons to confirm: Enter makes the flanges, Esc ends. Edited from the model tree, the edges stay
+      those the feature was made on. -->
+ <UserControl.Style><Style TargetType="UserControl">
+  <Setter Property="Visibility" Value="Collapsed"/>
+  <Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+ </Style></UserControl.Style>
+ <UserControl.Resources>
+  <Style TargetType="mah:NumericUpDown" BasedOn="{StaticResource MahApps.Styles.NumericUpDown}">
+   <Setter Property="StringFormat" Value="0.######"/>
+   <Setter Property="HideUpDownButtons" Value="True"/>
+  </Style>
+ </UserControl.Resources>
+ <StackPanel Margin="0,0,0,8">
+  <TextBlock x:Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+  <TextBlock x:Name="BodyText" Text="{Binding BodyText}" TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,0,0,2"
+             Visibility="{Binding HasEdges,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <TextBlock Text="{Binding EdgesLabel}" FontSize="12" Opacity="0.75" Margin="0,0,0,2"/>
+  <ItemsControl x:Name="EdgeList" AutomationProperties.AutomationId="EdgeFlangeEdges" ItemsSource="{Binding Edges}">
+   <ItemsControl.ItemTemplate>
+    <DataTemplate DataType="{x:Type vm:EdgeFlangeToolEdge}">
+     <Grid Margin="0,1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Style="{StaticResource PanelSecondaryButton}" Padding="6,0" Margin="6,0,0,0"
+              Content="{Binding DataContext.RemoveLabel,RelativeSource={RelativeSource AncestorType=UserControl}}"
+              Command="{Binding DataContext.RemoveEdgeCommand,RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+     </Grid>
+    </DataTemplate>
+   </ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <Button x:Name="ClearButton" Style="{StaticResource PanelSecondaryButton}" HorizontalAlignment="Left" Margin="0,4,0,0" AutomationProperties.AutomationId="EdgeFlangeClearEdges"
+          Content="{Binding ClearLabel}" Command="{Binding ClearEdgesCommand}"
+          Visibility="{Binding HasEdges,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <HeaderedContentControl x:Name="LengthField" Style="{StaticResource PanelField}" Header="{Binding LengthLabel}">
+   <mah:NumericUpDown x:Name="LengthInput" AutomationProperties.AutomationId="EdgeFlangeLength" Minimum="0" Value="{Binding Length,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="MeasureField" Style="{StaticResource PanelField}" Header="{Binding MeasureLabel}">
+   <ComboBox x:Name="MeasureInput" AutomationProperties.AutomationId="EdgeFlangeMeasure" ItemsSource="{Binding Measures}" SelectedItem="{Binding SelectedMeasure}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="AngleField" Style="{StaticResource PanelField}" Header="{Binding AngleLabel}">
+   <mah:NumericUpDown x:Name="AngleInput" AutomationProperties.AutomationId="EdgeFlangeAngle" Minimum="0" Maximum="180" Value="{Binding Angle,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="PositionField" Style="{StaticResource PanelField}" Header="{Binding PositionLabel}">
+   <ComboBox x:Name="PositionInput" AutomationProperties.AutomationId="EdgeFlangePosition" ItemsSource="{Binding Positions}" SelectedItem="{Binding SelectedPosition}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <CheckBox x:Name="FlipInput" AutomationProperties.AutomationId="EdgeFlangeFlip" Content="{Binding FlipLabel}" IsChecked="{Binding Flip}" Margin="0,4,0,0"/>
+  <HeaderedContentControl x:Name="BendRadiusField" Style="{StaticResource PanelField}" Header="{Binding BendRadiusLabel}">
+   <mah:NumericUpDown x:Name="BendRadiusInput" AutomationProperties.AutomationId="EdgeFlangeBendRadius" Minimum="0" Value="{Binding BendRadius,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="KFactorField" Style="{StaticResource PanelField}" Header="{Binding KFactorLabel}">
+   <mah:NumericUpDown x:Name="KFactorInput" AutomationProperties.AutomationId="EdgeFlangeKFactor" Minimum="0" Maximum="1" Value="{Binding KFactor,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="StartOffsetField" Style="{StaticResource PanelField}" Header="{Binding StartOffsetLabel}">
+   <mah:NumericUpDown x:Name="StartOffsetInput" AutomationProperties.AutomationId="EdgeFlangeStartOffset" Minimum="0" Value="{Binding StartOffset,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="EndOffsetField" Style="{StaticResource PanelField}" Header="{Binding EndOffsetLabel}">
+   <mah:NumericUpDown x:Name="EndOffsetInput" AutomationProperties.AutomationId="EdgeFlangeEndOffset" Minimum="0" Value="{Binding EndOffset,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="ReliefField" Style="{StaticResource PanelField}" Header="{Binding ReliefLabel}">
+   <ComboBox x:Name="ReliefInput" AutomationProperties.AutomationId="EdgeFlangeRelief" ItemsSource="{Binding Reliefs}" SelectedItem="{Binding SelectedRelief}" DisplayMemberPath="Text"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="ReliefWidthField" Style="{StaticResource PanelField}" Header="{Binding ReliefWidthLabel}">
+   <mah:NumericUpDown x:Name="ReliefWidthInput" AutomationProperties.AutomationId="EdgeFlangeReliefWidth" Minimum="0" Value="{Binding ReliefWidth,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="ReliefDepthField" Style="{StaticResource PanelField}" Header="{Binding ReliefDepthLabel}">
+   <mah:NumericUpDown x:Name="ReliefDepthInput" AutomationProperties.AutomationId="EdgeFlangeReliefDepth" Minimum="0" Value="{Binding ReliefDepth,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="MitreGapField" Style="{StaticResource PanelField}" Header="{Binding MitreGapLabel}">
+   <mah:NumericUpDown x:Name="MitreGapInput" AutomationProperties.AutomationId="EdgeFlangeMitreGap" Minimum="0" Value="{Binding MitreGap,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <HeaderedContentControl x:Name="NameField" Style="{StaticResource PanelField}" Header="{Binding NameLabel}"
+                          Visibility="{Binding IsNew,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <TextBox x:Name="NameInput" AutomationProperties.AutomationId="EdgeFlangeName" Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}"/>
+  </HeaderedContentControl>
+  <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+  <TextBlock Text="{Binding PickHint}" Style="{StaticResource PanelHint}"/>
+ </StackPanel>
+</UserControl>

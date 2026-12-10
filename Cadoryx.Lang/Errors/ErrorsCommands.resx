@@ -486,6 +486,7 @@
   <data name="Commands.EdgeChainsPicked" xml:space="preserve">
     <value>its edge chains must be picked again.</value>
   </data>
+  <data name="Commands.EdgeFlangeNeedsSheetMetal" xml:space="preserve"><value>Edge flanges are put on sheet-metal bodies.</value></data>
   <data name="Commands.EdgeFollowed" xml:space="preserve">
     <value>its edge cannot be followed ({0}).</value>
   </data>

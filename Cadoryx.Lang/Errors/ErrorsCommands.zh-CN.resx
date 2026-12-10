@@ -486,6 +486,7 @@
   <data name="Commands.EdgeChainsPicked" xml:space="preserve">
     <value>必须重新选取它的边链。</value>
   </data>
+  <data name="Commands.EdgeFlangeNeedsSheetMetal" xml:space="preserve"><value>边线法兰只能加在钣金实体上。</value></data>
   <data name="Commands.EdgeFollowed" xml:space="preserve">
     <value>无法追踪它的边（{0}）。</value>
   </data>
