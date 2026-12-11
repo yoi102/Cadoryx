@@ -1,6 +1,19 @@
 # 当前状态
 
-> **2026-11-20 起停止全部未完成功能**（用户：“把没做完的功能全部不做了”）。本文中“继续/待验/后续扩展/另立契约/研究”的项目都已不做，不再是待办；清单与边界见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)。下文其余内容是历史记录。
+> **2026-11-20 起停止全部未完成功能**（用户：“把没做完的功能全部不做了”）。本文中“继续/待验/后续扩展/另立契约/研究”的项目都已不做，不再是待办；清单与边界见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)。
+
+## 2026-12 当前现状摘要
+
+- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.18`，WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目；仓库 `artifacts` 目录联接已于 2026-11-25 建立并核验指向 `G:\proCache\Cadoryx`。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
+- **2026-12-11 全面质量审计与修复（已按检查点提交）**：
+  - 核心/内核/IO/原生：修复多处原生句柄泄漏、`NativeBrep` 安全合并、ZIP 路径穿越与解压体积守卫、跨线程并发与原子写入。
+  - AI/MCP/Codex/CLI 安全：收敛 MCP/HTTP 本地鉴权与请求大小上限、统一安全进程导入 `IsolatedExchangeImporter`、修复 Codex 传输重连竞态与协议边界。
+  - ViewModels/WPF/Avalonia 生命周期与 i18n：修复异步提交竞态、面板工具互斥、键盘集中分发、定时器/窗口句柄释放及多语言文案漏翻。
+  - 分层与双前端去重：移除 `MessagePipe` 与空项目 `Cadoryx.wpf.Controls`，解除 `Cadoryx.ViewModels` 对 `Dwg`/`Codex`/`LmStudio` 的编译耦合，统一 `NativeViewportWindow`、`RecoveryHost`、`SideLabelFormatter`、`RepeatableCommands`、`DrawingWindowChoices`，以平衡 JSON 分词器替换 Avalonia 清单正则，并对 WPF 开发期冒烟实施 `CadoryxIncludeDevDiagnostics` 门控。
+  - 构建治理/测试/脚本/打包：全仓启用 `TreatWarningsAsErrors=true` 与统一版本号及 `.editorconfig`；修复静默绿跳测试、区域设置泄漏、隐藏桌面 JobObject 清理；补全 13 个脚本的 Windows PowerShell 5.1 兼容与联接守卫；新增 `installer/Cadoryx.Avalonia.wxs` 及递归签名校验；修复 `ArtifactRetention` 自测与 44/44 活跃 `tools/` 工程锁定构建。
+- **验证边界**：具体实跑验证范围与回执见 `.local/evidence/audit-fixes-20261211/receipt.json`；本轮未在全新干净机器运行 MSI 安装验收，亦未向用户活动桌面发送键鼠输入。
+
+下文为 2026-11-20 之前的历史记录。
 
 - 2026-11-16 XDE持久化及精确STEP源码继续迁移。平面pcurve按全部控制点和原轴进行精确坐标变换，原参数范围、SameParameter/SameRange和成员关系检查保留；私有STEP传输骨架及实际finder mapper完成链已加入。NamedData原二进制/XML载荷、UTF8键排序、空/Null数组、NoteComment/二进制Note、精确RGBA及五类空集合的应用回调已转写。完整XDE标签/属性/树链接签名、引用闭包、TDF全树relocation、缓存恢复和TShape独立性检查已加入，尚待原生内存流串接。D162 s150五项SHA已相符，driver注册、SafeReferences属性与driver.NewEmpty、XML构造期命名空间、完整STEP状态回写及ShapeCustom override继续与Wrapper协调。Create/Open/Save和完整交换尚未接通，Name新合同仍待源输入接收。全部为未编译源码，生成/restore/build/tests/native/UI未运行。
 

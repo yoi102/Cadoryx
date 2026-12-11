@@ -1,9 +1,15 @@
 **/bin/
 **/obj/
 **/__pycache__/
+**/TestResults/
 .vs/
+.claude/
+integrations/
 artifacts/
 /artifacts
 .local/
 *.user
 *.suo
+*.trx
+*.dmp
+*_wpftmp.csproj

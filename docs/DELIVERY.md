@@ -6,13 +6,16 @@
 ## 安装包
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Output G:\proCache\Cadoryx\installer-<日期> -ArtifactsPath G:\proCache\Cadoryx\installer-<日期>-build
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Wpf -Output G:\proCache\Cadoryx\installer-<日期> -ArtifactsPath G:\proCache\Cadoryx\installer-<日期>-build
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Avalonia -Output G:\proCache\Cadoryx\installer-ava-<日期> -ArtifactsPath G:\proCache\Cadoryx\installer-ava-<日期>-build
 ```
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-payload.ps1 -Installer <msi> -Output <新目录>
 ```
 
+- `-Application Wpf|Avalonia` 分别对应 `installer/Cadoryx.wxs`（打包时自动传入 `-p:CadoryxIncludeDevDiagnostics=false` 剥离开发期冒烟）与 `installer/Cadoryx.Avalonia.wxs`（NativeAOT 按用户安装 MSI）。
+- 卸载清理：两份 WiX 清单均配置 `AllowSameVersionUpgrades="yes"`、卸载时清理 `HKCU\Software\Cadoryx` 与 `INSTALLFOLDER`。
 - `-ArtifactsPath` 把编译中间文件也放到 G 盘；不给时写进各项目自己的 bin/obj（C 盘）。
 - 版本取自 `runtime-baseline.json`。不给 `-Output` 时只用已建立的 `artifacts` 联接，没有联接就停止，不会在 C 盘建目录。
 - `verify-installer-payload.ps1` 只解包、逐文件核对哈希，不安装、不写注册表。`verify-installer.ps1` 会真的安装、启动和卸载，留给干净机器。
@@ -61,8 +64,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## 签名与时间戳
 
-`-SigningThumbprint` 用当前用户证书存储里的证书签名自己的程序（`Cadoryx.*.exe/dll`）和 MSI；`-TimestampUrl` 加 RFC 3161 时间戳，
-并检查签名确实带有时间戳。清单记录签名指纹和时间戳服务。正式证书和时间戳服务由用户提供。
+`-SigningThumbprint` 用当前用户证书存储里的证书**递归**签名自己的全部二进制（包括 `zh-CN`/`ja-JP` 卫星程序集 `Cadoryx.*.exe/dll`）和 MSI；`-TimestampUrl` 加 RFC 3161 时间戳，
+并检查签名确实带有时间戳。`verify-installer.ps1` 与 `verify-installer-payload.ps1` 现严格校验证书链为 `Valid`（使用自签测试证书时需显式传入 `-AllowUntrustedTestCert` 放行 `UnknownError`），并对载荷内所有 `Cadoryx.*.exe/dll` 逐一验签。清单记录签名指纹和时间戳服务。正式证书和时间戳服务由用户提供。
 
 2026-11-26：签名部分移到 `scripts/signing.ps1`，加了 `-SigningPfx`（密码从 `CADORYX_PFX_PASSWORD` 读，不出现在我们的命令行里）。`scripts/test-signing.ps1` 在本机
 实际跑通：临时生成的代码签名证书（PFX）加本机 RFC 3161 时间戳服务，签名者和时间戳都核对，改一个字节报 `HashMismatch`；不动任何证书存储，不联外网。
@@ -74,17 +77,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## 许可清单
 
-`scripts/update-third-party-notices.ps1` 根据还原结果写 `licenses/THIRD-PARTY-NOTICES.md`：31 个随程序发布的包、版本、许可、版权，以及包里带的
-11 份许可文本（OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
+`scripts/update-third-party-notices.ps1` 根据还原结果写 `licenses/THIRD-PARTY-NOTICES.md`：30 个随 WPF 程序发布的包（移除 `MessagePipe` 后更新）、版本、许可、版权，以及包里带的
+许可文本（OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
 单元测试 `ThirdPartyNoticesTests` 核对锁文件里的包都在清单里。法律审核由用户决定，这里只是如实列出包自己声明的内容。
 
-`-Application Cadoryx.Avalonia` 写 Avalonia 界面的 `licenses/THIRD-PARTY-NOTICES.Avalonia.md`，末尾是 NativeAOT 编进程序的 .NET 运行时自己的声明，
+`-Application Cadoryx.Avalonia` 写 Avalonia 界面的 `licenses/THIRD-PARTY-NOTICES.Avalonia.md`（36 个包，末尾附 NativeAOT 编进程序的 .NET 运行时声明），
 由 Avalonia 测试里的 `ThirdPartyNoticesTests` 核对。构建用了 `--artifacts-path` 时加 `-ArtifactsPath <同一目录>`，脚本读那里的还原结果，
 而不是项目自己的 obj 文件夹。2026-12-10 起锁文件和这份声明按 SDK 11.0.101（运行时 11.0.1）生成，`global.json` 要求 11.0.101 或更新的补丁版本。
 
 ## CI
 
-`scripts/ci.ps1`（`-Quick` 不跑集成测试）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，托管的 CI 机器取不到，
+`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，托管的 CI 机器取不到，
 所以没有加 GitHub Actions 工作流：加了也会失败。两种办法，由用户选：
 
 1. 在本机或能访问该目录的机器上装自托管 runner，跑 `ci.ps1`。

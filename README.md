@@ -1,8 +1,8 @@
 # Cadoryx
 
-2026-10-11：当前开发按用户要求暂停于本地提交检查点；A–F尚未全部完成，G实机、安装及交付暂缓。当前应用与隔离候选的结果分列于[暂停检查点](docs/AF_CHECKPOINT_2026-10-11.md)及[当前状态](docs/STATUS.md)。
+> 2026-11-20 起停止新增未完成功能（见 [A–F 第二版第 3a 节](docs/AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)）；2026-12 起已追加与 WPF 功能对等的 NativeAOT Avalonia 前端（`Cadoryx.Avalonia`，见 [Avalonia 移植说明](docs/AVALONIA_PORT.md)），并完成全面审计修复。当前现状与验证范围见 [当前状态](docs/STATUS.md)。
 
-WPF / .NET 11 桌面 3D CAD，使用 OCCT.Wrapper（OCCT.CSharp.Wrapper）NuGet 包。当前已接通基础建模、草图与装配、模型审阅、双视口、大模型按需资产读取和分批显示、BOM/HTML/ZIP 工程交付，以及关联二维工程图。原生文档使用 MessagePack + BRep/XDE 资产；STEP、IGES、STL 均可导入和导出。各阶段实际范围和交付验收边界见[当前进度](docs/STATUS.md)与[M11 工程图](docs/M11_TECHNICAL_DRAWINGS.md)。
+.NET 11 桌面 3D CAD（同时提供 **WPF** `Cadoryx.wpf` 与 **NativeAOT Avalonia** `Cadoryx.Avalonia` 两套界面），使用 `OCCT.Wrapper`（`OCCT.CSharp.Wrapper`）NuGet 包（版本见 [Directory.Build.props](Directory.Build.props)）。当前已接通基础建模、草图与装配、钣金与表面特征、模型审阅、双视口、大模型按需资产读取和分批显示、BOM/HTML/ZIP 工程交付、关联二维工程图（含 DWG/DXF/PDF）、命令行与 MCP/AI 助手。原生文档使用 MessagePack + BRep/XDE 资产；STEP、IGES、STL/OBJ/3MF 与 DWG/DXF 均可按支持边界导入和导出。各阶段实际范围和交付验收边界见 [当前进度](docs/STATUS.md)、[Avalonia 界面](docs/AVALONIA_PORT.md) 与 [交付与打包](docs/DELIVERY.md)。
 
 [交换往返实测](docs/F4_MEASURED_EXCHANGE.md)及各建模、工程图和命令工具有明确的本地限定契约；剩余范围见[产品缺口与七批规划](docs/CAD_PRODUCT_GAPS.md)和[A–F实施跟踪](docs/AF_IMPLEMENTATION_TRACKER.md)。
 
@@ -33,12 +33,21 @@ WPF / .NET 11 桌面 3D CAD，使用 OCCT.Wrapper（OCCT.CSharp.Wrapper）NuGet 
 - [工作网格与视口鼠标建模](docs/VIEWPORT_CONSTRUCTION.md)
 
 ```powershell
+# 构建与测试（建议配合 --artifacts-path 指向 G 盘已登记构建目录）
 dotnet build Cadoryx.slnx -c Release
 dotnet test Cadoryx.slnx -c Release
+
+# 运行 WPF 或 Avalonia 前端
 dotnet run --project Cadoryx.wpf -c Release
+dotnet run --project Cadoryx.Avalonia -c Release
+
+# CI 与打包脚本（支持 Windows PowerShell 5.1）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci.ps1 -Quick
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Wpf
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Avalonia
 ```
 
-环境与本地 NuGet 源配置见文档入口。当前锁定本地 OCCT.Wrapper 包（版本见 Directory.Build.props）；早先原生绑定版本的本机发布版、真实模型和自包含 MSI 的本机安装/卸载验收已通过，当前版本没有重新做，全新机器及公开发布仍未验收。
+环境与本地 NuGet 源配置见 [文档入口](docs/README.md) 与 [交付与打包](docs/DELIVERY.md)。当前锁定本地 `OCCT.Wrapper` 包（版本见 [Directory.Build.props](Directory.Build.props)），并启用全仓库 `TreatWarningsAsErrors=true` 与统一版本号。WPF 与 Avalonia 的 MSI 打包脚本均已具备；全新机器及公开发布仍待独立实机验收。
 
 [M6 功能收尾与实测](docs/M6_COMPLETION.md)：关联截面/封口、工程标注、审阅视图、按需 ZIP 与 XDE 上下文复用；534 项测试和真实 STEP 双视口基准通过，环境验收边界见文档。
 

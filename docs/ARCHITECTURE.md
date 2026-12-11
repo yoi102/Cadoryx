@@ -1,6 +1,10 @@
 # Cadoryx 整体架构
 
-2026-09-13 更新：局部算法历史证据由 Kernel.Occt 在建模时生成，Db 随特征持有，Commands 原子替换，Editor 提供带文档状态的诊断。H2-B1 扩展为多输入协议及 IO/history v2 存储，BooleanCommand 接收可选证据；H2-B2 已通过独立本地 NuGet 接入真实布尔逐源映射，见 [布尔历史](BOOLEAN_HISTORY.md)。严格 BRep 校验失败时不提供映射，通用传播仍有门禁，见 [算法历史](TOPOLOGY_HISTORY.md)及[多输入历史](MULTI_INPUT_HISTORY.md)。
+2026-12 更新：当前采用 **WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共享内核与 ViewModels** 架构，共 29 个解决方案项目（已移除空项目 `Cadoryx.wpf.Controls` 与 `MessagePipe` 依赖）。主要分层约束包括：
+- `Cadoryx.ViewModels` 已与 `Cadoryx.Dwg`、`Cadoryx.Agent.Codex`、`Cadoryx.AI.LmStudio` 和 `MessagePipe` 解耦：通过 `ISketchDwgReader`、`ISheetMetalFlatDxfWriter`、`IApplicationThemeService.ThemeChanged` 与 `Cadoryx.Agent` 共享契约反转依赖，并统一了 `RecoveryHost`、`SideLabelFormatter`、`RepeatableCommands` 与 `DrawingWindowChoices`。
+- `Cadoryx.Rendering.Occt` 托管共享的 Win32 原生视口窗口 `NativeViewportWindow`（`[UnmanagedCallersOnly]` 窗口过程），WPF 与 Avalonia 各自仅保留薄宿主适配层。
+- `Cadoryx.Avalonia` 不直接引用 `Cadoryx.NativeOcct`；`Cadoryx.wpf` 中的开发期冒烟诊断器与直接 `Cadoryx.NativeOcct` 引用受 MSBuild 属性 `CadoryxIncludeDevDiagnostics` 控制（打包安装器传入 `-p:CadoryxIncludeDevDiagnostics=false` 剥离）。
+- 原 2026-09 局部算法历史与多输入协议记录保留如下：局部算法历史证据由 `Kernel.Occt` 在建模时生成，`Db` 随特征持有，`Commands` 原子替换，`Editor` 提供带文档状态的诊断，见 [布尔历史](BOOLEAN_HISTORY.md)、[算法历史](TOPOLOGY_HISTORY.md) 及 [多输入历史](MULTI_INPUT_HISTORY.md)。
 
 ## 1. 产品方向与设计决策
 
@@ -8,7 +12,7 @@
 
 确定采用以下边界：
 
-1. WPF 负责 Windows 窗口和输入；CommunityToolkit.Mvvm 负责界面状态；AvalonDock 负责停靠与文档标签。
+1. `Cadoryx.wpf`（WPF + AvalonDock）与 `Cadoryx.Avalonia`（Avalonia 12 + NativeAOT）负责 Windows 窗口与输入，共享 `Cadoryx.ViewModels`（CommunityToolkit.Mvvm）及 `Cadoryx.Rendering.Occt/NativeViewportWindow`。
 2. `CadDocument` 是业务聚合根。业务元数据、装配结构、建模意图由 Cadoryx 管理；不可变几何资产保存精确结果。两者共同构成文档的持久状态。
 3. OCCT.Wrapper（SWIG 绑定，命名空间 `OCCT`）是几何内核与 OCCT Viewer 的唯一接入路径，使用 NuGet，由 `Cadoryx.NativeOcct` 引用。Cadoryx 不复制生成绑定、不自行新增 OCCT P/Invoke。
 4. 零件定义与装配实例分离；相同零件的多个实例共享几何，通过实例路径区分。
@@ -40,19 +44,26 @@
 |---|---|---|
 | `Cadoryx.Db` | ID、数值、文档快照、定义/实例、体、资产引用、领域验证 | BCL |
 | `Cadoryx.Sketching` | 草图约束方程、托管求解、局部自由度/冗余/冲突报告与预算 | Db、MathNet.Numerics |
-| `Cadoryx.Kernel.Abstractions` | 几何计算、交换、结果资产、能力与诊断契约 | Db |
-| `Cadoryx.Kernel.Occt` | Shape/XDE 适配、几何资产、数值与单位转换 | Kernel.Abstractions、Db、NativeOcct |
+| `Cadoryx.Kernel.Abstractions` | 几何计算、交换、结果资产、图纸/DXF 写入契约、能力与诊断契约 | Db |
+| `Cadoryx.NativeOcct` | `OCCT.Wrapper` SWIG 适配封装、安全句柄与原生资源生命周期 | OCCT.Wrapper.* |
+| `Cadoryx.Kernel.Occt` | Shape/XDE 适配、几何资产、数值与单位转换、受控组合体构建 | Kernel.Abstractions、Db、NativeOcct |
 | `Cadoryx.Commands` | 文档命令、准备/提交、草图候选求解、撤销记录和批量策略 | Db、Kernel.Abstractions、Sketching |
-| `Cadoryx.Editor` | 每文档会话、选中集、工具状态机、预览、任务协调、编辑器命令 | Commands、Db、Kernel.Abstractions、Rendering |
+| `Cadoryx.Editor` | 每文档会话、选中集、工具状态机、预览、草图 DWG 读取契约、任务协调 | Commands、Db、Kernel.Abstractions、Rendering |
 | `Cadoryx.Rendering` | 场景差量、相机/选取/宿主能力契约，无 UI 类型 | Db |
-| `Cadoryx.Rendering.Occt` | Viewer、Presentation 缓存、选取映射、OCCT 导航 | Rendering、Kernel.Occt |
-| `Cadoryx.IO` | 容器、DTO、迁移、资产归档、恢复 | Db、Kernel.Abstractions |
-| `Cadoryx.ViewModels`（已有） | 工作区、文档、树、属性、工具面板的可观察投影 | Editor、ViewModels.Services |
-| `Cadoryx.ViewModels.Services`（已有） | 文件对话框、UI 调度、消息、应用设置等平台服务契约 | BCL |
-| `Cadoryx.wpf.Controls`（已有） | WPF 通用控件；不放文档业务和原生内核 | WPF |
-| `Cadoryx.wpf`（已有） | 组合根、窗口、HwndHost、对话框、DI 注册 | ViewModels、IO、Kernel.Occt、Rendering.Occt、Controls |
-| `Cadoryx.Lang`（已有） | 本地化资源 | 当前资源依赖 |
-| `Cadoryx.*.Tests` | 领域、命令、IO、内核集成与 UI 验收 | 对应项目 |
+| `Cadoryx.Rendering.Occt` | Viewer、Presentation 缓存、选取映射、OCCT 导航、共享 `NativeViewportWindow` | Rendering、Kernel.Occt |
+| `Cadoryx.IO` | 容器、DTO、迁移、资产归档、独立进程安全交换导入、恢复 | Db、Kernel.Abstractions |
+| `Cadoryx.Dwg` | ACadSharp DWG/DXF 读写适配器（实现 `ISketchDwgReader` / `ISheetMetalFlatDxfWriter`） | Db、Editor、Kernel.Abstractions |
+| `Cadoryx.Pdm` | 本地库/修订与校验和清单管理 | Db |
+| `Cadoryx.CommandLine` | 文档命令行语法解析与命令调度 | Db、Commands |
+| `Cadoryx.AI.Contracts` / `Cadoryx.Agent` | AI 工具契约、上下文压缩、协议/Codex 共享契约 | Db |
+| `Cadoryx.AI.LmStudio` / `Cadoryx.Agent.Codex` | LM Studio HTTP 客户端与 Codex app-server 传输实现（组合根注入） | AI.Contracts、Agent |
+| `Cadoryx.Mcp` / `Cadoryx.Cli` | 独立 NativeAOT MCP stdio 桥接程序与批处理 CLI | 各自所需核心层 |
+| `Cadoryx.Lang` | 中/英/日三语言本地化资源（`.resx` 与卫星程序集） | BCL |
+| `Cadoryx.ViewModels.Services` | 文件对话框、UI 调度、主题/语言事件、消息、应用设置等平台服务契约 | BCL |
+| `Cadoryx.ViewModels` | 工作区、文档、树、属性、工具面板与共享前端辅助（`RecoveryHost`、`RepeatableCommands` 等） | Editor、Pdm、CommandLine、Agent、Lang、ViewModels.Services |
+| `Cadoryx.wpf` | WPF 组合根、窗口、薄 `OcctViewportHost`、对话框、DI 注册（开发期诊断受 `CadoryxIncludeDevDiagnostics` 门控） | ViewModels、IO、Dwg、Kernel.Occt、Rendering.Occt、LmStudio、Codex、Mcp |
+| `Cadoryx.Avalonia` | Avalonia 12 + NativeAOT 组合根、窗口、薄 `OcctViewportHost`、对话框、DI 注册（无直接 `NativeOcct` 引用） | ViewModels、IO、Dwg、Kernel.Occt、Rendering.Occt、LmStudio、Codex |
+| `Cadoryx.Tests.*` | Unit、UI、Integration、Window、Avalonia 及 Shared 测试工程 | 对应项目 |
 
 当前 Commands 与 Editor 已独立成项目，分别承载候选编辑/重算和会话提交/历史/保存点。工具参数与预览协调当前位于 CadDocumentViewModel；后续多个前端共用工具时再提取 Editor 工具服务。实际类名、源码入口与完成边界见[实施说明](IMPLEMENTATION.md)。
 
@@ -60,22 +71,33 @@ Sketching 只操作 Db 草图和托管数值，不持有 OCCT 或 UI 对象。M4
 
 ```mermaid
 flowchart TD
-    WPF[Cadoryx.wpf 组合根与宿主] --> VM[ViewModels]
+    WPF["Cadoryx.wpf 组合根"] --> VM[ViewModels]
+    AVA["Cadoryx.Avalonia NativeAOT 组合根"] --> VM
     VM --> E[Editor 会话与工具]
+    VM --> AG[Agent 契约]
     E --> C[Commands 文档事务]
     E --> R[Rendering 契约]
     C --> D[Db 业务状态]
     C --> S[Sketching 约束求解]
     S --> D
-    S --> M[MathNet.Numerics]
     C --> K[Kernel.Abstractions]
     K --> D
     R --> D
-    WPF --> IO[IO 容器与迁移]
+    WPF --> IO[IO 容器与安全导入]
+    AVA --> IO
+    WPF --> DWG[Dwg ACadSharp 适配]
+    AVA --> DWG
+    DWG --> E
+    DWG --> K
+    WPF --> AI["LmStudio / Codex 适配"]
+    AVA --> AI
+    AI --> AG
     IO --> D
     IO --> K
     WPF --> KO[Kernel.Occt]
-    WPF --> RO[Rendering.Occt]
+    AVA --> KO
+    WPF --> RO["Rendering.Occt 与 NativeViewportWindow"]
+    AVA --> RO
     RO --> R
     RO --> KO
     KO --> K

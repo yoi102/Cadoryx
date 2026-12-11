@@ -5,7 +5,7 @@
 （`scripts/build-tools.ps1 -Locked`，锁文件还原）。没有删除任何项目。2026-12-11 的状态见下一节。
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Filter *Thread*] [-Locked] [-Csv 结果.csv] [-LogDirectory 目录]
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Filter *Thread*] [-Locked] [-ArtifactsPath <G盘目录>] [-Csv 结果.csv] [-LogDirectory 目录]
 ```
 
 脚本只编译，不运行探针、不开窗口；写成 Windows PowerShell 5.1 兼容，只在 5.1 上运行过。候选项目会先编译 `Cadoryx.Tests.Integration`。
@@ -22,6 +22,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Fi
 - 从全新目录锁定还原、Release 编译，除下面 11 个以外的 44 个项目全部通过，0 错误 0 警告。
 - 运行过的：`ThreadHoleProbe` 16 项、`ThreadHelixProbe` 默认 4 项和 profile 32 项、`ManagedFeedbackProbe` 185 项、`AgentSelectionContextTests` 69 项、`LmStudioTransportTests` 47 项，全部通过，数目和下表相同。其余 6 个只编译，没有运行（需要模型服务或窗口；`FiniteSurfaceFarProbe` 也没有重跑）。
 - 没有动的 11 个：`FiniteSurfaceBranchCandidate` 的 7 个和 `GeneralSurfaceKernelCandidate` 的 4 个。它们默认从 `Cadoryx.Tests.Integration/bin/<配置>/net11.0` 取应用程序集，编译输出用 `--artifacts-path` 放到别处时那里没有文件，`CandidateBuild.props` 按设计报错停止；这时要用 `-p:CandidatePayload=` 指定目录。这次没有编译它们。
+- 2026-12-11 架构解耦后二次刷新：`scripts/build-tools.ps1` 增加 `-ArtifactsPath` 支持；`CadAgentWorkflowProbe` 与 `CadAgentWorkflowProbeRawTransport` 显式补充对 `Cadoryx.AI.LmStudio`、`Cadoryx.Agent.Codex` 的直接项目引用并刷新 5 个锁文件（移除已删除的 `Cadoryx.wpf.Controls` 与 `MessagePipe` 传递项）；全仓开启 `TreatWarningsAsErrors=true` 后，除上述 11 个历史候选项目外的 44/44 个工具工程锁定还原并 Release 编译通过（0 错误、0 警告）。
 
 ## 做了什么
 

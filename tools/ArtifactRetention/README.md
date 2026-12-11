@@ -1,10 +1,10 @@
 # 产物存储与固定清理工具
 
-后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。当前手动清理期间直接使用该物理目录，仓库 `artifacts` 尚未建立联接；手动删除结束并核对恢复条件后，才建立兼容旧脚本的受控 Windows 目录联接。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。
+后续产物物理存放在 **`G:\proCache\Cadoryx`**，配置见仓库根 `artifact-storage.json`。2026-11-20 旧产物手动删除已结束、手动清理锁已移除（记录 `.local/artifact-retention/manual-cleanup-completed-20261120.json`）；2026-11-25 已使用 pwsh 7.6.9 建立并核验仓库根 `artifacts` 目录联接指向 `G:\proCache\Cadoryx`。G 盘不可用或联接错误时停止，禁止退回 C 盘创建普通目录；不要用 `git clean -x` 或递归删除触碰该联接。每个 checkout 使用独立缓存，所有权标记绑定仓库绝对路径。
 
-需要 **PowerShell 7.4+（pwsh）**。用户仍在手动删除全部旧产物，已明确允许继续任务。手动锁继续保护旧入口并阻止自动清理；现在可以使用独立G盘物理模式构建，完全不访问旧artifacts。真实G物理根已初始化核验，尚未创建仓库联接，也未执行生产删除。恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
+需要 **PowerShell 7.4+（pwsh）**（本机为 `G:\proCache\OCCT.CSharp.Wrapper\tools\pwsh-7.6.9\pwsh\pwsh.exe`，不在 `PATH`）。详细设计与历史恢复步骤见 [存储与恢复说明](../../docs/ARTIFACT_STORAGE.md)。
 
-## 手动删除期间：直接使用物理根
+## 历史说明：手动删除期间的物理直读模式（`-DirectPhysical`）
 
 ```powershell
 ./tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 -Mode Plan -DirectPhysical
@@ -107,7 +107,7 @@ Apply 再次预检，每个目标前复核保护集合与快照。`.journal.json
 
 自测仅在系统 Temp 建假仓库和外部缓存，验证初始化、保留、整目录删除、占用失败及路径/证据/所有权拒绝，保留 verification/failure 回执。不读取生产 artifacts，不需要 G 盘；Apply 测试同样要求消费者空闲。
 
-最初43项隔离检查的[检查清单与源码SHA](../../capability-evidence/diagnostics/artifact-retention/storage-tools-verification.json)保留历史结果；新增直读模式后当前53项及实际恢复检查通过。真实G物理根现已初始化Verify，独立应用构建已恢复，尚未建立旧入口联接或执行生产删除。
+最初 43 项隔离检查的[检查清单与源码SHA](../../capability-evidence/diagnostics/artifact-retention/storage-tools-verification.json)保留历史结果；2026-11-25 建立联接后 53 项自测通过；2026-12-11 移除已删除旧脚本的失效引用后，`Test-ArtifactRetention.ps1` 在 pwsh 7.6.9 下 51 项自测通过（`productionArtifactsTouched = False`），`test_artifact_storage.py` 已支持自动解析 `CADORYX_PWSH` / `PATH` / 本机 pwsh 7.6.9 路径。
 
 Python验收工具需要3.12+，使用 `artifact_storage.py` 先检查手动锁和准确存储，再把物理G路径转换为稳定的 `artifacts/...` 清单引用。不能将 `.resolve()` 得到的G路径直接对C仓库调用 `relative_to`，也不能为兼容联接放开任意子链接。当前候选准备/冻结、恢复发现和local91接收四入口已接入。隔离联接路径及这四个真实入口的手动锁检查共[10项通过](../../capability-evidence/diagnostics/artifact-retention/python-junction-verification.json)：
 

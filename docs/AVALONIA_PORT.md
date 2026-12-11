@@ -106,7 +106,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 删除前的引用检查（`Cadoryx.Commands` 的 `DocumentReferences`）靠反射遍历文档快照的字段：字典改走 `IDictionary`，默认的
   `ImmutableArray` 用枚举异常判断（JIT 结果不变）；文档模型 `Cadoryx.Db` 的字段元数据由 `Cadoryx.Avalonia/TrimmerRoots.xml` 保留。
   不保留时，AOT 版会把仍被引用的实体删掉（自检 delete-referenced 曾失败）。
-- MessagePipe：依赖注入在 AOT 下造不出它的开放泛型消息代理，共享视图模型也不用主题消息，Avalonia 版不引用 MessagePipe，主题服务改发普通事件。
+- MessagePipe：2026-12-11 起 WPF 与 Avalonia 均已彻底移除 `MessagePipe` 依赖，统一通过 `IApplicationThemeService.ThemeChanged` 事件同步主题变化。
+- 双前端共享基础设施（2026-12-11 抽取）：Win32 原生 3D 子窗口（`Cadoryx.Rendering.Occt/NativeViewportWindow.cs`，`[UnmanagedCallersOnly]` 窗口过程）、自动恢复调度器（`Cadoryx.ViewModels/RecoveryHost.cs`）、侧边栏标签格式化（`SideLabelFormatter`）、可重复命令表（`RepeatableCommands`）与 19 个工程图选择项构建器（`DrawingWindowChoices`）均已合并到共享层，WPF 与 Avalonia 的 `OcctViewportHost` 收敛为 ~105 行薄适配器；`Cadoryx.Avalonia` 已移除对 `Cadoryx.NativeOcct` 的直接项目引用。
 - 裁剪/AOT 分析警告：Cadoryx 自己的代码 0 条。第三方包的一行汇总（IL2104/IL3053）在各自用到的路径被自检证明之后才关掉：
   MessagePack（save-and-read）、ACadSharp 及 CSMath/CSUtilities（dwg；ACadSharp 整个保留，`TrimmerRootAssembly`，否则写 DWG 时找不到
   无参构造函数）、Avalonia.Controls.DataGrid（datagrid；行类型在 `TrimmerRoots.xml`）、AvalonDock.DependencyInjection（main-window）。
@@ -131,7 +132,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   Avalonia 是 `avalonia-toolbox-layout.json`。
 - 标题栏：窗口自己画 30 px 的标题栏（`ExtendClientAreaToDecorationsHint`），左边图标、GitHub、文件菜单，中间标题，右边置顶、主题、语言，
   再右是系统按钮（给它们留了固定的 140 px）。全屏时 Avalonia 可能在顶边弹出带关闭按钮的条，WPF 全屏没有标题栏。
-- OCCT 封装的部署清单：NativeAOT 把托管封装编进 exe，发布后步骤只从发布目录的清单里去掉 `kind: managed` 条目，原生文件照常校验 SHA256。
+- OCCT 封装的部署清单：NativeAOT 把托管封装编进 exe，发布后目标 `CadoryxDropManagedOcctManifestFiles` 使用平衡 JSON 分词重写器从发布目录清单中精准移除 `kind: managed` 条目（不再依赖多遍正则），原生文件照常校验 SHA256。
 - 打印：系统打印对话框 + GDI（`Controls/Win32Printing.cs`）。每张图纸用自己的纸张和方向（每页前用对话框返回的设置的副本 `ResetDC`），
   按条带以打印机全分辨率输出；“缺纸”提问与 WPF 相同。经真实驱动只试过 Microsoft Print to PDF（测试：A4 竖、A3 横两张图纸出成两页、
   各用自己的纸），没在实体打印机上试过；选了“缩放到纸张”时每张都用对话框的纸，只按图纸转方向。

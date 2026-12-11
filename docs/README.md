@@ -1,12 +1,14 @@
 # Cadoryx 文档入口
 
-2026-10-12，status209：**A–F 继续推进，尚未全部完成；G 实机、安装及交付暂缓。** 生产仍为 source1000 / SDK26，SDK30基线1063修订5及最新隔离source1068尚未合入。修订5两配置完整6467/6467已独立通过，原Bonsai两场景实际失败。隔离source1068/solver19的原59加新6共65项为41通过/24导出失败；36个正例均在2次迭代完成求解及导出前检查，原预算保持。完整6532、生产窗口与合入仍待验。实时结果见[状态页](STATUS.md)，大批完成标准保持[产品规划第4、5节](CAD_PRODUCT_GAPS.md#4-推荐怎么做下一步)。
+> **当前基线（2026-12）**：.NET 11 SDK（`global.json` 要求 `11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.18`、WPF（`Cadoryx.wpf`）+ NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目。2026-11-20 起停止新增未完成功能（见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)）；最新状态、交付打包与 Avalonia 对等进度见 [当前状态](STATUS.md)、[Avalonia 界面](AVALONIA_PORT.md)、[交付与打包](DELIVERY.md) 和 [tools 状态](TOOLS_STATUS.md)。
 
-当前[Release完整6467/6467](../artifacts/af-sdk30-history-identity-draft-5/full6467-release-1-verification.json)与[Debug完整6467/6467](../artifacts/af-sdk30-history-identity-draft-5/full6467-debug-1-verification.json)均独立通过，零失败/跳过、原用例名称及实际SDK30/native62保持。[原Bonsai两个实际结果](../artifacts/af-sdk30-history-identity-draft-5/provider-both-1-exit.json)均失败：工程图在创建阶段缺少成功收据，跨文档第八轮超原16工具轮预算；不修改提示、身份守卫或预算。当前1066的相关980失败后，[最终应用准备](../artifacts/b18-single-loop-mixed-joints-draft-2/final-app-after-baseline-1-exit.json)按原门禁停止，未启动1066发布或桌面。已发布1063只作基线，不能代替后续修正候选的最终验收；原24和新36须绑定最终载荷后重编译/实际运行。
-
-当前[原WPF24及主壳状态栏36验收程序](A5_MAIN_STATUS_RECOVERY_ACCEPTANCE.md)均已编译、引用载荷已验，运行尚未开始。原24的C#逐字节保持、48保存/52整图及30秒预算不变；新36通过真实生产MainWindow、实际原生失效/绘制消息核对三种语言和两个活动pane的状态绑定、文档历史与144整图。首轮空引用编译失败保留，未调用私有恢复或写状态文本；原上下文/GPU故障仍未验。
-
-[B18重基1066](../artifacts/b18-single-loop-mixed-joints-draft-2/pipeline-after-provider-1-exit.json)两配置构建零警告/错误、发现原6467加59的6526，各17托管已独立通过。原Release相关980实际为953通过/27失败：42混合原生案例中有求解不收敛、非圆/直线偏移导出拒绝和独立源面积精度超限；原日志/TRX保留。Debug相关980及两配置完整6526未运行，未证明全部42或B18完成。两个窗口辅助程序及原窗口/性能条件保持；未控制键鼠。下一步先诊断修复，保留原矩阵、公差和256变量/512方程/80迭代，再验完整门禁。
+| 核心入口 | 内容 |
+|---|---|
+| [当前状态](STATUS.md) | 2026-12 实际现状、质量审计修复与历史检查点记录 |
+| [Avalonia 界面](AVALONIA_PORT.md) | `Cadoryx.Avalonia` NativeAOT 架构、对等对照、共享层处理与测试 |
+| [交付与打包](DELIVERY.md) | WPF / Avalonia MSI 安装包、递归签名、许可清单与 CI 脚本 |
+| [tools 项目状态](TOOLS_STATUS.md) | 55 个受跟踪工具工程的构建与运行状态 |
+| [产物存储与清理](../tools/ArtifactRetention/README.md) | G 盘 `artifacts` 目录联接、运行登记与 Plan/Verify/Apply 清理流程 |
 
 ## 设计入口
 
@@ -85,7 +87,7 @@
 | [M8 大模型交互](M8_LARGE_MODEL_INTERACTION.md) | 分批首帧、输入响应、完整模型相机与真实样本复测 |
 | [M8 实体尺寸手柄](M8_SOLID_HANDLES.md) | Box/Cylinder/Extrude 编辑手柄、发布版窗口验收与剩余边界 |
 
-设计基线日期：2026-09-11；代码实施更新：2026-09-28。现已建立 21 个项目，接通多文档 WPF、真实 OCCT 视口、模型树、属性、基础建模、草图关联重算、装配实例、审阅、工程交付与 M11 关联二维工程图。新增文档命令行、LM Studio/Codex AI Agent 和两个可停靠 Toolbox。M8 为大型模型增加首帧分批显示与状态栏进度，后续补实体尺寸手柄；STEP 内核导入和完整场景建成仍有较长等待。后续单列安装器及实机环境交付验收；当前边界见[进度汇总](STATUS.md)。
+当前解决方案包含 29 个项目（已移除空的 `Cadoryx.wpf.Controls`），涵盖共享核心/内核/IO/DWG/MCP/CLI/Agent 层、`Cadoryx.wpf` 与 NativeAOT `Cadoryx.Avalonia` 双前端以及 6 个测试项目（Unit / UI / Integration / Window / Avalonia / Shared）。历史演进和各阶段验收边界见 [进度汇总](STATUS.md)。
 
 M6 功能收尾及真实大型模型的本机证据见 [M6_COMPLETION.md](M6_COMPLETION.md)。M7 的 BOM、HTML 审阅报告和工程交付包见 [M7_ENGINEERING_DELIVERY.md](M7_ENGINEERING_DELIVERY.md)。M8 的首帧交互与性能边界见 [M8_LARGE_MODEL_INTERACTION.md](M8_LARGE_MODEL_INTERACTION.md)。
 
@@ -112,12 +114,13 @@ M4-T1 已实现 Box 六面/十二边语义引用与持久化；M4-T2 接通 Metr
 
 ## 构建与验证
 
-需要 Windows x64、.NET 10 SDK 和可用 OpenGL 桌面环境。当前应用使用 OCCT.Wrapper 包（`OcctWrapperVersion`，现为 `8.0.1-preview.18`）；[NuGet.Config](../NuGet.Config) 把 `OCCT.Wrapper.*` 指向本地源 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，具体版本以[Directory.Build.props](../Directory.Build.props)和项目 lock 文件为准。移植时需要提供同版本的包。
+需要 Windows x64、.NET 11 SDK（`global.json` 要求 `11.0.101`+）和可用 OpenGL 桌面环境（或 Mesa 软件 OpenGL）。当前应用使用 `OCCT.Wrapper` 包（`OcctWrapperVersion`，现为 `8.0.1-preview.18`）；[NuGet.Config](../NuGet.Config) 把 `OCCT.Wrapper.*` 指向本地源 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，具体版本与 `TreatWarningsAsErrors=true` 设置以 [Directory.Build.props](../Directory.Build.props) 和项目 lock 文件为准。移植时需要提供同版本的包。
 
 ```powershell
-dotnet build Cadoryx.slnx -c Release
-dotnet test Cadoryx.slnx -c Release
+dotnet build Cadoryx.slnx -c Release --artifacts-path G:\proCache\Cadoryx\runs\<runId>\build
+dotnet test Cadoryx.slnx -c Release --artifacts-path G:\proCache\Cadoryx\runs\<runId>\build
 dotnet run --project Cadoryx.wpf -c Release
+dotnet run --project Cadoryx.Avalonia -c Release
 ```
 
 [实施说明](IMPLEMENTATION.md)包含实际源码入口、验证方式和当前限制；[格式契约](COMMANDS_AND_STORAGE.md)说明版本演进。详细设计中的未实现类型仍是后续目标，不能据此推断界面已有对应功能。
