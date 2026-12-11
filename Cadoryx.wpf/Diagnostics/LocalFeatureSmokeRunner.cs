@@ -1,5 +1,3 @@
-using Cadoryx.NativeOcct;
-using Shape = global::OCCT.TopoDS_Shape;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
@@ -20,7 +18,6 @@ using LocalFeatureOperation=Cadoryx.Db.Features.LocalFeatureOperation;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.History;
-using Cadoryx.NativeOcct.Topology;
 
 namespace Cadoryx.wpf.Diagnostics;
 
@@ -148,42 +145,30 @@ internal static class LocalFeatureSmokeRunner
         {
             var editor=dialog.Editor;editor.SelectedBox=editor.Boxes.Single(b=>b.FeatureId==feature.Id);
             var viewport=dialog.Host.Viewport!;
-            using var shape=OcctGeometryBridge.ReadShape(edited.Features[feature.Id].Result,session.Assets);
-            using var map=TopologySnapshot.Create(shape);
-            var edges=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
-            try
+            var generated=OcctGeometryBridge.FindGeneratedBoxEdgeMidpoints(edited.Features[feature.Id].Result,(BoxRecipe)producer.Recipe,session.Assets);
+            Check(generated.Length>0,"Native result includes generated edges");
+            bool picked=false;
+            foreach(var projection in new[]{CadProjection.Front,CadProjection.Back,CadProjection.Left,CadProjection.Right,
+                CadProjection.Top,CadProjection.Bottom,CadProjection.Axonometric})
             {
-                var generated=edges.Select(edge=>(Shape:edge,Index:NativeTopologyEditing.FindTopologyIndex(shape,edge)))
-                    .Where(item=>item.Index>=0&&BoxTopology.Classify(item.Shape,(BoxRecipe)producer.Recipe,TopologyKind.Edge).Count==0)
-                    .DistinctBy(item=>item.Index).ToArray();
-                Check(generated.Length>0,"Native result includes generated edges");
-                bool picked=false;
-                foreach(var projection in new[]{CadProjection.Front,CadProjection.Back,CadProjection.Left,CadProjection.Right,
-                    CadProjection.Top,CadProjection.Bottom,CadProjection.Axonometric})
+                viewport.SetProjection(projection);viewport.FitAll();await Idle();
+                foreach(var item in generated)
                 {
-                    viewport.SetProjection(projection);viewport.FitAll();await Idle();
-                    foreach(var item in generated)
-                    {
-                        var curve=item.Shape.GetEdgeCurveSnapshot();
-                        if(!double.IsFinite(curve.FirstParameter)||!double.IsFinite(curve.LastParameter))continue;
-                        var point=item.Shape.EvaluateEdge((curve.FirstParameter+curve.LastParameter)/2).Point;
-                        var pixel=viewport.WorldToScreen(new(point.X,point.Y,point.Z));
-                        viewport.PointerPressed(0,pixel.X,pixel.Y,0);viewport.PointerReleased(0,pixel.X,pixel.Y,0);
-                        if(editor.ExactEdge?.FullTopologyIndex!=item.Index)continue;
-                        picked=true;break;
-                    }
-                    if(picked)break;
+                    var pixel=viewport.WorldToScreen(item.Midpoint);
+                    viewport.PointerPressed(0,pixel.X,pixel.Y,0);viewport.PointerReleased(0,pixel.X,pixel.Y,0);
+                    if(editor.ExactEdge?.FullTopologyIndex!=item.Index)continue;
+                    picked=true;break;
                 }
-                Check(picked,"Native Viewer generated-edge pick maps to exact full topology index");
-                editor.Operation=LocalFeatureOperation.Chamfer;editor.SelectionKind=TopologyKind.Face;
-                viewport.SetProjection(CadProjection.Top);viewport.FitAll();await Idle();
-                var face=viewport.WorldToScreen(new(5,10,30));
-                viewport.PointerPressed(0,face.X,face.Y,0);viewport.PointerReleased(0,face.X,face.Y,0);
-                Check(editor.SupportFace is {Kind:HistoryShapeKind.Face}&&editor.ExactEdge is not null,
-                    "Native support-face pick retains the exact edge");
-                Check(ReferenceEquals(edited,session.Snapshot),"Generated topology pick is uncommitted");
+                if(picked)break;
             }
-            finally{foreach(var edge in edges)edge?.Dispose();}
+            Check(picked,"Native Viewer generated-edge pick maps to exact full topology index");
+            editor.Operation=LocalFeatureOperation.Chamfer;editor.SelectionKind=TopologyKind.Face;
+            viewport.SetProjection(CadProjection.Top);viewport.FitAll();await Idle();
+            var face=viewport.WorldToScreen(new(5,10,30));
+            viewport.PointerPressed(0,face.X,face.Y,0);viewport.PointerReleased(0,face.X,face.Y,0);
+            Check(editor.SupportFace is {Kind:HistoryShapeKind.Face}&&editor.ExactEdge is not null,
+                "Native support-face pick retains the exact edge");
+            Check(ReferenceEquals(edited,session.Snapshot),"Generated topology pick is uncommitted");
             dialog.Close();
         });
         Check(ReferenceEquals(edited,session.Snapshot),"Generated topology selection cancellation keeps document unchanged");

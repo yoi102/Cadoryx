@@ -173,7 +173,7 @@ public sealed class RibbonLayoutTests
         Assert.Equal(new[]{"BodyEdit:Move","BodyEdit:Scale","BodyEdit:Split","BodyEdit:Thicken","BodyEdit:CurvePattern","BodyEdit:Rib"},
             menu.Descendants(Presentation+"MenuItem").Where(m=>(string?)m.Attribute("Click")=="OnBodyEditClicked").Select(m=>(string?)m.Attribute("Tag")));
         // Space or Enter in the view runs it again, as the other ribbon commands that start an editor.
-        Assert.Contains("\"BodyEditCommand\"",File.ReadAllText(Path.Combine(Path.GetDirectoryName(Source())!,"..","Cadoryx.wpf","Views","MainRibbonView.xaml.cs")));
+        Assert.True(Cadoryx.ViewModels.RepeatableCommands.All.ContainsKey("BodyEditCommand"));
     }
     private static string Source([CallerFilePath] string source="")=>source;
 

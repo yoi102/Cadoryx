@@ -1,7 +1,7 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
-using Cadoryx.Ava.Views.Drawings;
+using Cadoryx.ViewModels.Drawings;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;

@@ -10,7 +10,7 @@ using Avalonia.Threading;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Ava.Services.Dialogs;
 using Cadoryx.Ava.Views.Dialogs;
-using Cadoryx.Ava.Views.Drawings;
+using Cadoryx.ViewModels.Drawings;
 using Cadoryx.Commands;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Db;
@@ -58,26 +58,17 @@ public partial class TechnicalDrawingWindow : Window
         AddHandler(KeyDownEvent,OnInputWhileEditing,RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent,OnInputWhileEditing,RoutingStrategies.Tunnel);
         HoleTableName.Text=Strings.DrawingHoleTable;
-        var strings=Strings.ResourceManager;
-        KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
-            strings.GetString("DrawingView"+kind,Strings.Culture)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
+        KindChoice.ItemsSource=DrawingWindowChoiceLists.ViewChoices();KindChoice.SelectedIndex=0;
         AddSectionPathChoices();
-        MeasureChoice.ItemsSource=Enum.GetValues<DrawingMeasureKind>().Select(kind=>new MeasureChoiceItem(kind,
-            strings.GetString("DrawingMeasure"+kind,Strings.Culture)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer",Strings.Culture)??"Chamfer",true)).ToArray();
+        MeasureChoice.ItemsSource=DrawingWindowChoiceLists.MeasureChoices();
         MeasureChoice.SelectedIndex=0;
         InitializeManufacturing();
-        UnitChoice.ItemsSource=new[]{new UnitChoiceItem(LengthUnit.Millimeter,"mm"),
-            new UnitChoiceItem(LengthUnit.Centimeter,"cm"),new UnitChoiceItem(LengthUnit.Meter,"m"),
-            new UnitChoiceItem(LengthUnit.Inch,"in")};
+        UnitChoice.ItemsSource=DrawingWindowChoiceLists.UnitChoices();
         UnitChoice.SelectedIndex=0;
         StandardChoice.ItemsSource=Enum.GetValues<DrawingStandard>();StandardChoice.SelectedIndex=0;
-        PaperPresetChoice.ItemsSource=new[]{new PaperChoiceItem(null,Strings.DrawingLegacyTemplate)}
-            .Concat(Enum.GetValues<DrawingPaperFormat>().Select(p=>new PaperChoiceItem(p,
-                p==DrawingPaperFormat.Custom?Strings.DrawingCustomPaper:p.ToString()))).ToArray();
-        ProjectionChoice.ItemsSource=new[]{new ProjectionChoiceItem(DrawingProjectionMethod.FirstAngle,Strings.DrawingFirstAngle),
-            new ProjectionChoiceItem(DrawingProjectionMethod.ThirdAngle,Strings.DrawingThirdAngle)};
-        CaptionLanguageChoice.ItemsSource=new[]{new CaptionChoiceItem(DrawingCaptionLanguage.English,"English"),
-            new CaptionChoiceItem(DrawingCaptionLanguage.Chinese,"中文"),new CaptionChoiceItem(DrawingCaptionLanguage.Japanese,"日本語")};
+        PaperPresetChoice.ItemsSource=DrawingWindowChoiceLists.PaperChoices();
+        ProjectionChoice.ItemsSource=DrawingWindowChoiceLists.ProjectionChoices();
+        CaptionLanguageChoice.ItemsSource=DrawingWindowChoiceLists.CaptionLanguageChoices();
         ProjectionChoice.SelectedIndex=0;CaptionLanguageChoice.SelectedIndex=0;
         HoleOriginChoice.ItemsSource=DrawingHoleOriginOptions.All;HoleOriginChoice.SelectedIndex=0;
         ModelItemSourceChoice.ItemsSource=DrawingModelItemSourceOptions.All;ModelItemSourceChoice.SelectedIndex=0;
@@ -123,8 +114,7 @@ public partial class TechnicalDrawingWindow : Window
     private void RenderBookFields()
     {
         var hatchMaterial=(HatchMaterialChoice.SelectedItem as HatchRuleChoice)?.Material;
-        HatchMaterialChoice.ItemsSource=new[]{new HatchRuleChoice(null,Strings.DrawingHatchDefault)}.Concat(document.Session.Snapshot.Materials.Values
-            .OrderBy(m=>m.Name).Select(m=>new HatchRuleChoice(m.Id,m.Name))).ToArray();
+        HatchMaterialChoice.ItemsSource=DrawingWindowChoiceLists.HatchRuleChoices(document.Session.Snapshot);
         HatchMaterialChoice.SelectedItem=HatchMaterialChoice.Items.OfType<HatchRuleChoice>()
             .FirstOrDefault(r=>r.Material==hatchMaterial)??HatchMaterialChoice.Items[0];
         var sheetId=Sheet?.Id;var viewId=View?.Id;var dimensionId=Dimension?.Id;
@@ -139,14 +129,7 @@ public partial class TechnicalDrawingWindow : Window
             DimensionList.ItemsSource=sheet.Dimensions;
             DimensionList.SelectedItem=sheet.Dimensions.FirstOrDefault(d=>d.Id==dimensionId);
             ShowPage(sheet,Array.FindIndex(sheets,s=>s.Id==sheet.Id)+1,sheets.Length);
-            Status.Text=Cadoryx.ViewModels.DrawingStaleText.Of(sheet.Views.FirstOrDefault(v=>v.StaleReason is not null)?.StaleReason??
-                sheet.Dimensions.FirstOrDefault(d=>d.StaleReason is not null)?.StaleReason??
-                sheet.DatumSymbols.FirstOrDefault(d=>d.StaleReason is not null)?.StaleReason??
-                sheet.ControlFrames.FirstOrDefault(f=>f.StaleReason is not null)?.StaleReason??
-                sheet.Balloons.FirstOrDefault(b=>b.StaleReason is not null)?.StaleReason??
-                sheet.HoleTables.FirstOrDefault(t=>t.StaleReason is not null)?.StaleReason??
-                sheet.HoleTables.SelectMany(t=>t.Rows).FirstOrDefault(r=>r.StaleReason is not null)?.StaleReason??
-                sheet.FlatSizes.FirstOrDefault(s=>s.StaleReason is not null)?.StaleReason??string.Empty);
+            Status.Text=Cadoryx.ViewModels.DrawingStaleText.Of(DrawingWindowChoiceLists.FirstStaleReason(sheet));
         }
         else{ViewList.ItemsSource=null;DimensionList.ItemsSource=null;PaperHost.Child=null;}
         RenderAnnotations();

@@ -8,6 +8,7 @@ using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Drawings;
+using Cadoryx.ViewModels.Drawings;
 
 namespace Cadoryx.wpf.Views;
 
@@ -19,13 +20,6 @@ public partial class TechnicalDrawingWindow
     private bool annotationPreparing;
     private long annotationGeneration;
     private readonly CancellationTokenSource annotationLifetime=new();
-    private sealed record AnnotationChoice(int Kind,string Name);
-    private sealed record CharacteristicChoice(DrawingGeometricCharacteristic Kind,string Name);
-    private sealed record TargetChoice(DrawingToleranceTarget Kind,string Name);
-    private sealed record ConditionChoice(DrawingMaterialCondition Kind,string Name);
-    private sealed record ManufacturingDatumChoice(DrawingDatumFeatureType Kind,string Name);
-    private sealed record AnnotationRow(Guid Id,int Kind,object Value,string Name)
-    {public override string ToString()=>Name;}
     private void InitializeAnnotations()
     {
         AnnotationType.ItemsSource=new[]{new AnnotationChoice(0,Strings.DrawingDatumSymbol),new AnnotationChoice(1,Strings.DrawingControlFrame),new AnnotationChoice(2,Strings.DrawingBalloon),new AnnotationChoice(3,Strings.DrawingWeldSymbol),

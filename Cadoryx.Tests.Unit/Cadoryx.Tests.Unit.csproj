@@ -4,6 +4,9 @@
   <Import Project="../Cadoryx.Tests.Shared/Cadoryx.Tests.Shared.props" />
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../Cadoryx.Dwg/Cadoryx.Dwg.csproj" />
+    <ProjectReference Include="../Cadoryx.Agent.Codex/Cadoryx.Agent.Codex.csproj" />
+    <ProjectReference Include="../Cadoryx.AI.LmStudio/Cadoryx.AI.LmStudio.csproj" />
     <ProjectReference Include="../Cadoryx.Editor/Cadoryx.Editor.csproj" />
     <ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" />
     <!-- The MCP bridge tests start the real Cadoryx.Mcp.exe, which this reference copies next to the tests. -->

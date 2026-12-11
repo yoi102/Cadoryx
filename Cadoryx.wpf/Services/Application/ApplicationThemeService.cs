@@ -1,7 +1,5 @@
-﻿using Cadoryx.ViewModels.Services.Events;
-using Cadoryx.ViewModels.Services.Platform.Settings;
+﻿using Cadoryx.ViewModels.Services.Platform.Settings;
 using MaterialDesignThemes.Wpf;
-using MessagePipe;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,12 +10,8 @@ namespace Cadoryx.wpf.Services.Application;
 internal sealed class ApplicationThemeService : IApplicationThemeService
 {
     private readonly PaletteHelper _paletteHelper = new();
-    private readonly IPublisher<ThemeChangedEvent> _publisher;
 
-    public ApplicationThemeService(IPublisher<ThemeChangedEvent> publisher)
-    {
-        _publisher = publisher;
-    }
+    public event EventHandler<bool>? ThemeChanged;
 
     public bool IsDarkTheme => CurrentTheme.GetBaseTheme() == BaseTheme.Dark;
 
@@ -59,7 +53,7 @@ internal sealed class ApplicationThemeService : IApplicationThemeService
     private void Commit(Theme theme, bool isDarkTheme)
     {
         _paletteHelper.SetTheme(theme);
-        _publisher.Publish(new ThemeChangedEvent(isDarkTheme));
+        ThemeChanged?.Invoke(this, isDarkTheme);
     }
 
     private static void SetBaseTheme(Theme theme, bool isDarkTheme)

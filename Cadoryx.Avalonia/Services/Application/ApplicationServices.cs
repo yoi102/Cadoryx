@@ -84,11 +84,7 @@ internal sealed class ApplicationCultureService : IApplicationCultureService
 /// </summary>
 internal sealed class ApplicationThemeService : IApplicationThemeService
 {
-    /// <summary>
-    /// Raised after the theme changed, with whether it is dark. The WPF interface publishes a ThemeChangedEvent through MessagePipe for its
-    /// dock's theme; nothing of the shared view models listens to it, and MessagePipe's open generic brokers cannot be made by the
-    /// dependency container under NativeAOT, so this interface raises a plain event.
-    /// </summary>
+    /// <summary>Raised after the theme changed, with whether it is dark.</summary>
     public event EventHandler<bool>? ThemeChanged;
     private uint primary=0xFF2196F3,secondary=0xFF03A9F4;
     public bool IsDarkTheme=>Avalonia.Application.Current?.ActualThemeVariant==ThemeVariant.Dark;
@@ -161,38 +157,4 @@ public sealed class AvaloniaSessionDispatcher : ISessionDispatcher
         if(Dispatcher.UIThread.CheckAccess()){action();return Task.CompletedTask;}
         return Dispatcher.UIThread.InvokeAsync(action).GetTask();
     }
-}
-
-/// <summary>Writes recovery checkpoints of the open documents every 30 seconds and saves on the interval set (Cadoryx.wpf/Services/Application/RecoveryHost.cs).</summary>
-public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
-{
-    private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(30)};
-    private readonly CancellationTokenSource lifetime=new();
-    private MainWindowViewModel? workspace;
-    private Task tick=Task.CompletedTask;
-    private DateTime lastAutoSave=DateTime.UtcNow;
-    public void Start(MainWindowViewModel workspace)
-    {
-        this.workspace=workspace;
-        recovery.Failed+=OnFailure;timer.Tick+=OnTick;timer.Start();
-    }
-    private void OnFailure(object? sender,Exception ex)=>Dispatcher.UIThread.Post(()=>workspace?.ReportRecoveryFailure(ex));
-    private void OnTick(object? sender,EventArgs e){if(!tick.IsCompleted)return;tick=CheckpointAsync();}
-    private async Task CheckpointAsync()
-    {
-        try{await recovery.CheckpointAllAsync(lifetime.Token);await AutoSaveAsync();}
-        catch(OperationCanceledException) when(lifetime.IsCancellationRequested){}
-        catch(Exception ex){workspace?.ReportRecoveryFailure(ex);}
-    }
-    // G6: as Cadoryx.wpf/Services/Application/RecoveryHost.cs, documents that have a file are saved once the interval set in the settings has
-    // passed; a check that could not save now tries again on the next tick.
-    private async Task AutoSaveAsync()
-    {
-        if(workspace is null||workspace.AutoSaveMinutes<=0){lastAutoSave=DateTime.UtcNow;return;}
-        if(lifetime.IsCancellationRequested||DateTime.UtcNow-lastAutoSave<TimeSpan.FromMinutes(workspace.AutoSaveMinutes))return;
-        if(await workspace.AutoSaveAsync() is not null)lastAutoSave=DateTime.UtcNow;
-    }
-    private bool disposed;
-    public async Task StopAsync(){timer.Stop();if(!disposed)lifetime.Cancel();await tick;await recovery.DrainAsync();}
-    public void Dispose(){if(disposed)return;disposed=true;timer.Stop();timer.Tick-=OnTick;recovery.Failed-=OnFailure;lifetime.Cancel();lifetime.Dispose();}
 }

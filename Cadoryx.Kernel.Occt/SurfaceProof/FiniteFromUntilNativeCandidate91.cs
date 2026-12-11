@@ -238,20 +238,7 @@ internal static partial class FiniteFromUntilNativeCandidate91
         var solids=shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID);
         try
         {
-            IReadOnlyList<Shape> construction108_1Inputs=solids;
-            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
-            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
-            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
-            construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            foreach(var construction108_1Child in construction108_1Inputs)
-            {
-                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
-            }
-            using var covered=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
+            using var covered=NativeBrep.BuildCompound(solids);
             var coverage=covered.GetTopologySummary();
             if(summary.UniqueCounts with{CompoundCount=0}!=coverage.UniqueCounts with{CompoundCount=0}||
                 summary.OccurrenceCounts with{CompoundCount=0}!=coverage.OccurrenceCounts with{CompoundCount=0})

@@ -101,8 +101,9 @@ public sealed class ScreenXamlTests
         // In the group of the selection commands, on the first tab.
         Assert.Equal("HomeTab",Name(column[0].Ancestors(Presentation+"TabItem").Single()));
         Assert.Contains(column[0].Ancestors(Presentation+"HeaderedContentControl").First().Descendants(),e=>Id(e)=="InvertSelection");
-        // The 3D view passes C and L on, and the pane runs the same command.
-        string host=File.ReadAllText(Path(System.IO.Path.Combine("Controls","OcctViewportHost.cs")));Assert.Contains("or 0x43 or 0x4C",host);
+        // The 3D view passes C and L on through the shared NativeViewportWindow, and the pane runs the same command.
+        string host=File.ReadAllText(Path(System.IO.Path.Combine("Controls","OcctViewportHost.cs")));Assert.Contains("NativeViewportWindow.IsViewKey",host);
+        string nativeHost=File.ReadAllText(Path(System.IO.Path.Combine("..","Cadoryx.Rendering.Occt","NativeViewportWindow.cs")));Assert.Contains("or 0x43 or 0x4C",nativeHost);
         string pane=File.ReadAllText(Path(System.IO.Path.Combine("Views","ViewportPane.xaml.cs")));
         Assert.Contains("case 0x43:return Run(main.SelectWithShapeCommand,\"Circle\");",pane);Assert.Contains("case 0x4C:return Run(main.SelectWithShapeCommand,\"Lasso\");",pane);
     }
@@ -127,7 +128,8 @@ public sealed class ScreenXamlTests
         Assert.Equal("ViewTab",Name(walk.Ancestors(Presentation+"TabItem").Single()));
         // Beside the zoom and the projection, which are about how the view is looked at too.
         Assert.Contains(walk.Ancestors(Presentation+"HeaderedContentControl").First().Descendants(),e=>Id(e)=="PerspectiveToggle");
-        string host=File.ReadAllText(Path(System.IO.Path.Combine("Controls","OcctViewportHost.cs")));Assert.Contains("IsWalkKey(int key,int modifiers)=>modifiers==1&&key==0x46",host);
+        string host=File.ReadAllText(Path(System.IO.Path.Combine("Controls","OcctViewportHost.cs")));Assert.Contains("NativeViewportWindow.IsWalkKey",host);
+        string nativeHost=File.ReadAllText(Path(System.IO.Path.Combine("..","Cadoryx.Rendering.Occt","NativeViewportWindow.cs")));Assert.Contains("IsWalkKey(int key, int modifiers) => modifiers == 1 && key == 0x46",nativeHost);
         string pane=File.ReadAllText(Path(System.IO.Path.Combine("Views","ViewportPane.xaml.cs")));Assert.Contains("case 0x46:return Run(main.WalkViewCommand);",pane);
         foreach(var file in new[]{"Strings.resx","Strings.zh-CN.resx","Strings.ja-JP.resx"})
         {

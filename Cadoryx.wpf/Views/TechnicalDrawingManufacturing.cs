@@ -8,13 +8,12 @@ using Cadoryx.Db.Features;
 using Cadoryx.Lang.Strings;
 using Cadoryx.wpf.Controls;
 
+using Cadoryx.ViewModels.Drawings;
 namespace Cadoryx.wpf.Views;
 
 /// <summary>Fits, baseline and ordinate sets, interrupted views, centre lines, the revision table, weld fields and print scale.</summary>
 public partial class TechnicalDrawingWindow
 {
-    private sealed record WeldChoice<T>(T Kind,string Name);
-    private sealed record PrintScaleItem(double? Percent,string Name);
     private static string Text(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
     private static string CentreLineLabel=>Text("DrawingCentreLine","Centre line");
     private void InitializeManufacturing()

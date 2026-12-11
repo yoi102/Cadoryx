@@ -43,6 +43,32 @@ public static partial class NativeBrep
         return members.Extent();
     }
 
+    public static TopoDS_Shape BuildCompound(IReadOnlyList<TopoDS_Shape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        if (shapes.Count == 0)
+            throw new ArgumentException("A compound requires at least one shape.", nameof(shapes));
+        using var compound = new TopoDS_Compound();
+        using var builder = new TopoDS_Builder();
+        builder.MakeCompound(compound);
+        using var alias = new TopoDS_Shape(compound);
+        foreach (var child in shapes)
+        {
+            if (child is null)
+                throw new ArgumentException("A shape collection contains null.", nameof(shapes));
+            builder.Add(alias, child);
+        }
+        return new TopoDS_Shape(compound);
+    }
+
+    public static TopoDS_Shape CombineShapes(IReadOnlyList<TopoDS_Shape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        if (shapes.Count == 0)
+            throw new ArgumentException("A compound requires at least one shape.", nameof(shapes));
+        return shapes.Count == 1 ? shapes[0].Clone() : BuildCompound(shapes);
+    }
+
     public static bool IsValid(TopoDS_Shape shape,bool geometryChecks=true,bool exact=false)
     {
         RequireUsable(shape);

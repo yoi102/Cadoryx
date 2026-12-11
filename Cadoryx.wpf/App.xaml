@@ -29,8 +29,6 @@
 
                 <!--AvalonDock.Themes.Arc-->
                 <ResourceDictionary Source="/AvalonDock.Themes.Arc;component/DarkTheme.xaml" />
-
-                <ResourceDictionary Source="pack://application:,,,/Cadoryx.wpf.Controls;component/Generic.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- MahApps 3.0 RC ColorCanvas omits its themed foreground setter. -->

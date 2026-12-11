@@ -2,7 +2,6 @@ using System.Globalization;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
-using Cadoryx.Dwg;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Lang.Strings;
@@ -51,8 +50,9 @@ public partial class MainWindowViewModel
             using var capture=doc.Session.Capture();
             if(doc.Session.IsRolledBack)throw new CadValidationException(Strings.HistoryExportRequiresEnd);
             var flat=kernel as ISheetMetalFlatPatternKernel??throw new NotSupportedException("Flat pattern kernel unavailable.");
+            var writer=flatDxfWriter??throw new NotSupportedException("Flat pattern DXF writer unavailable.");
             var blank=await flat.DevelopFlatPatternAsync(capture.Snapshot,chosen.BodyId,assets);
-            await Task.Run(()=>SheetMetalFlatDxf.Write(blank,language,path));
+            await Task.Run(()=>writer.Write(blank,language,path));
             StatusText=string.Format(Strings.FlatPatternDxfExportedFormat,Path.GetFileName(path));
             CommandLine.RecordAction(StatusText);
         });

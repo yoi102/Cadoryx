@@ -121,3 +121,8 @@ public static class SketchDwgImport
         return true;
     }
 }
+
+public sealed class SketchDwgReader : ISketchDwgReader
+{
+    public SketchDxfContent Read(string path) => SketchDwgImport.Read(path);
+}

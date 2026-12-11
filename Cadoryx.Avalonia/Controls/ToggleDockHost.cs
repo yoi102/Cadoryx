@@ -641,28 +641,12 @@ public sealed class DockLayoutState
 }
 
 /// <summary>
-/// A panel's name on the narrow side button strips (2026-12-01 in the WPF interface): Chinese and Japanese stand upright one character
-/// under the other, as they are written vertically; other names are turned a quarter to read top down.
+/// A panel's name on the narrow side button strips: delegates to <see cref="Cadoryx.ViewModels.SideLabelFormatter"/>.
 /// </summary>
 public static class SideLabel
 {
-    private static bool IsUpright(char c)=>c is >= '⺀' and <= '鿿' or >= '豈' and <= '﫿' or >= '＀' and <= '￯';
-    public static bool Upright(string? text)=>text?.Any(IsUpright)==true;
-    public static string Text(string? text)
-    {
-        if(string.IsNullOrWhiteSpace(text))return "";
-        if(!Upright(text))return text;
-        var lines=new List<string>();var latin=new System.Text.StringBuilder();
-        void Flush(){if(latin.Length>0){lines.Add(latin.ToString());latin.Clear();}}
-        foreach(char c in text)
-        {
-            if(char.IsWhiteSpace(c)){Flush();continue;}
-            if(IsUpright(c)){Flush();lines.Add(c=='ー'?"｜":c.ToString());}
-            else latin.Append(c);
-        }
-        Flush();
-        return string.Join("\n",lines);
-    }
+    public static bool Upright(string? text)=>Cadoryx.ViewModels.SideLabelFormatter.Upright(text);
+    public static string Text(string? text)=>Cadoryx.ViewModels.SideLabelFormatter.Text(text);
 }
 
 /// <summary>

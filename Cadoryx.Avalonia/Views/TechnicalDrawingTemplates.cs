@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Cadoryx.Ava.Services.Dialogs;
-using Cadoryx.Ava.Views.Drawings;
+using Cadoryx.ViewModels.Drawings;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;

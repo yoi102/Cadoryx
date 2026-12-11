@@ -257,11 +257,6 @@
         "resolved": "3.1.9",
         "contentHash": "/nMSlVz4p8BjlPbgxgBfE9kHyObHvmjczShWp2rGeKMH7oVEyPd0a3Fcd6yO3Xf36Jsf2ax/VvhV28Z7F5ibmQ=="
       },
-      "MessagePipe": {
-        "type": "Transitive",
-        "resolved": "1.8.2",
-        "contentHash": "ZTQERiwXB0ev/3TWDsKmzXOkxQ1a0fwcTljghSRZQq2hLUJ16SNw/gcjEjvyeKOX90DPkbV2sSv86aGb+2ryxQ=="
-      },
       "MicroCom.Runtime": {
         "type": "Transitive",
         "resolved": "0.11.7",
@@ -542,16 +537,17 @@
           "Avalonia.Skia": "[12.2.1, )",
           "Avalonia.Themes.Fluent": "[12.2.1, )",
           "Avalonia.Win32": "[12.2.1, )",
+          "Cadoryx.AI.LmStudio": "[1.0.0, )",
+          "Cadoryx.Agent.Codex": "[1.0.0, )",
+          "Cadoryx.Dwg": "[1.0.0, )",
           "Cadoryx.IO": "[1.0.0, )",
           "Cadoryx.Lang": "[1.0.0, )",
-          "Cadoryx.NativeOcct": "[1.0.0, )",
           "Cadoryx.Rendering.Occt": "[1.0.0, )",
           "Cadoryx.ViewModels": "[1.0.0, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Dirkster.AvalonDock.DependencyInjection": "[5.0.1-preview.127, )",
           "Dirkster.AvalonDock.Serializer.Json": "[5.0.1-preview.127, )",
           "Material.Icons.Avalonia": "[3.0.2, )",
-          "MessagePipe": "[1.8.2, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.0, )"
         }
       },
@@ -651,11 +647,8 @@
       "cadoryx.viewmodels": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.LmStudio": "[1.0.0, )",
           "Cadoryx.Agent": "[1.0.0, )",
-          "Cadoryx.Agent.Codex": "[1.0.0, )",
           "Cadoryx.CommandLine": "[1.0.0, )",
-          "Cadoryx.Dwg": "[1.0.0, )",
           "Cadoryx.Editor": "[1.0.0, )",
           "Cadoryx.Lang": "[1.0.0, )",
           "Cadoryx.Pdm": "[1.0.0, )",
@@ -663,8 +656,7 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Dirkster.AvalonDock.Core": "[5.0.1-preview.127, )",
           "Dirkster.AvalonDock.Mvvm": "[5.0.1-preview.127, )",
-          "Dirkster.AvalonDock.Mvvm.CommunityToolkit": "[5.0.1-preview.127, )",
-          "MessagePipe": "[1.8.2, )"
+          "Dirkster.AvalonDock.Mvvm.CommunityToolkit": "[5.0.1-preview.127, )"
         }
       },
       "cadoryx.viewmodels.services": {

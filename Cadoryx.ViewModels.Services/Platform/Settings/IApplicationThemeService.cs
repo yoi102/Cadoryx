@@ -6,6 +6,7 @@ namespace Cadoryx.ViewModels.Services.Platform.Settings;
 
 public interface IApplicationThemeService
 {
+    event EventHandler<bool>? ThemeChanged;
     bool IsDarkTheme { get; }
     uint PrimaryColor { get; }
     uint SecondaryColor { get; }

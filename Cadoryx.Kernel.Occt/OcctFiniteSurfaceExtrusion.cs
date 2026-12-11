@@ -102,26 +102,7 @@ public sealed partial class OcctGeometryKernel:IFiniteSurfaceExtrusionResolver
             {
                 var starts=shortFaces.Where(f=>FiniteSurfaceIsProfilePlane(f,recipe.Placement,0)).ToArray();
                 if(starts.Length==0)throw CadMessage.Failure("Kernel.NoExactStartProfile","No complete exact starting profile was found.");
-                Shape construction108_1Result;
-                if(starts.Length==1)construction108_1Result=starts[0].Clone();
-                else
-                {
-                    IReadOnlyList<Shape> construction108_1Inputs=starts;
-                    ArgumentNullException.ThrowIfNull(construction108_1Inputs);
-                    if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_1Value=new global::OCCT.TopoDS_Compound();
-                    using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
-                    construction108_1Builder.MakeCompound(construction108_1Value);
-                    using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    foreach(var construction108_1Child in construction108_1Inputs)
-                    {
-                        if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                        construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
-                    }
-                    construction108_1Result=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
-                }
-                var profile = construction108_1Result;
+                using var profile=NativeBrep.CombineShapes(starts);
                 double area=FiniteSurfaceArea(profile);
                 if(Math.Abs(area-FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume))>Math.Max(1e-7,area*1e-9))
                     throw CadMessage.Failure("Kernel.StartFacesMissPrism",$"Starting material faces do not account for the complete exact unit prism, including every hole and island: area={area:R}, volume={FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume):R}, starts={starts.Length}.",area,FiniteSurfaceMeasure(shortPrism,MassPropertyKind.Volume),starts.Length);

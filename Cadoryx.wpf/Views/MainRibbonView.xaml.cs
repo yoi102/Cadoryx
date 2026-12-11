@@ -8,17 +8,7 @@ namespace Cadoryx.wpf.Views;
 
 public partial class MainRibbonView
 {
-    // Ribbon commands that start a modeling tool or editor; Space or Enter in the viewport runs the last one again.
-    // File, history, view and display commands are not repeated.
-    internal static readonly HashSet<string> RepeatableCommands=new(StringComparer.Ordinal)
-    {
-        "StartToolCommand","StartSketchFeatureCommand","NewSketchCommand","SurfaceEditCommand","WeldmentCommand",
-        "SweepCommand","LoftCommand","SketchOnFaceCommand","ShellCommand","DraftCommand","SolidOffsetCommand","PlanarPushPullCommand",
-        "OffsetFacesCommand","DefeatureCommand","ContourFilletCommand","ContourChamferCommand","LocalFeatureCommand",
-        "SheetMetalCommand","StandardPartsCommand","MechanismCommand","StaticStudyCommand","CamCommand","EditHolesCommand","EditExtrusionsCommand",
-        "EditRepetitionsCommand","EditDatumsCommand","EditAssemblyRepetitionsCommand","EditParametersCommand","BodyEditCommand",
-        "ThreadFeatureCommand",
-    };
+    internal static readonly HashSet<string> RepeatableCommands=new(Cadoryx.ViewModels.RepeatableCommands.All.Keys,StringComparer.Ordinal);
 
     public MainRibbonView()
     {
@@ -28,9 +18,9 @@ public partial class MainRibbonView
     private void OnRibbonButtonClicked(object sender,RoutedEventArgs e)
     {
         if(e.OriginalSource is not ButtonBase {Command:{} command} button||DataContext is not MainWindowViewModel main||
-           BindingOperations.GetBinding(button,ButtonBase.CommandProperty)?.Path?.Path is not {} path||!RepeatableCommands.Contains(path))
+           Cadoryx.ViewModels.RepeatableCommands.NameOf(main,command) is not {} name)
             return;
-        main.RememberCommand(command,button.CommandParameter,Cadoryx.wpf.Controls.CommandPalette.NameOf(button)??path);
+        main.RememberCommand(command,button.CommandParameter,Cadoryx.wpf.Controls.CommandPalette.NameOf(button)??name);
     }
     private void OnMeasureMenuClicked(object sender,System.Windows.RoutedEventArgs e)
     {

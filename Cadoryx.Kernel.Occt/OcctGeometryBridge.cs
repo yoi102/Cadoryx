@@ -237,6 +237,34 @@ public static partial class OcctGeometryBridge
         return new(Linear((argb>>16)&255),Linear((argb>>8)&255),Linear(argb&255),(argb>>24)/255.0);
     }
     private static Bounds3d Bounds(global::Cadoryx.NativeOcct.ModelBounds b)=>new(new(b.Minimum.X,b.Minimum.Y,b.Minimum.Z),new(b.Maximum.X,b.Maximum.Y,b.Maximum.Z));
+
+    /// <summary>Returns exact full-topology edge indices and midpoints for edges generated outside the original box boundaries.</summary>
+    public static (int Index, Cadoryx.Db.Vector3d Midpoint)[] FindGeneratedBoxEdgeMidpoints(
+        GeometryAssetRef geometry, Cadoryx.Db.Features.BoxRecipe producer, IAssetStore assets)
+    {
+        using var shape = ReadShape(geometry, assets);
+        var edges = shape.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
+        try
+        {
+            var seen = new HashSet<int>();
+            var results = new List<(int Index, Cadoryx.Db.Vector3d Midpoint)>();
+            foreach (var edge in edges)
+            {
+                int index = NativeTopologyEditing.FindTopologyIndex(shape, edge);
+                if (index < 0 || !seen.Add(index)) continue;
+                if (BoxTopology.Classify(edge, producer, Cadoryx.Db.History.TopologyKind.Edge).Count != 0) continue;
+                var curve = edge.GetEdgeCurveSnapshot();
+                if (!double.IsFinite(curve.FirstParameter) || !double.IsFinite(curve.LastParameter)) continue;
+                var p = edge.EvaluateEdge((curve.FirstParameter + curve.LastParameter) / 2).Point;
+                results.Add((index, new Cadoryx.Db.Vector3d(p.X, p.Y, p.Z)));
+            }
+            return [.. results];
+        }
+        finally
+        {
+            foreach (var edge in edges) edge?.Dispose();
+        }
+    }
 }
 internal sealed class KernelFiles : IDisposable
 {

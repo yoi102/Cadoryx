@@ -254,20 +254,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                             {
                                 pieces.Add(Create(new ExtrudeRecipe(island.Profile,e.Distance,RigidTransform3d.Identity),assets,token,canonicalExpressions));
                             }
-                            IReadOnlyList<Shape> construction108_1Inputs=pieces;
-                            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
-                            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
-                            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
-                            construction108_1Builder.MakeCompound(construction108_1Value);
-                            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                            foreach(var construction108_1Child in construction108_1Inputs)
-                            {
-                                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
-                            }
-                            using var compound=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
+                            using var compound=NativeBrep.BuildCompound(pieces);
                             return Place(compound,e.Placement);
                         }
                         finally{foreach(var piece in pieces)piece?.Dispose();}
@@ -558,20 +545,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 }
             }
             if(shapes.Count==0)throw CadMessage.Failure("Kernel.NoGeometryToExport","There is no geometry to export.");
-            IReadOnlyList<Shape> construction108_2Inputs=shapes;
-            ArgumentNullException.ThrowIfNull(construction108_2Inputs);
-            if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_2Value=new global::OCCT.TopoDS_Compound();
-            using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
-            construction108_2Builder.MakeCompound(construction108_2Value);
-            using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
-            foreach(var construction108_2Child in construction108_2Inputs)
-            {
-                if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
-            }
-            using var compound=new global::OCCT.TopoDS_Shape(construction108_2Value);
-            construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
+            using var compound=NativeBrep.BuildCompound(shapes);
             NativeShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
             token.ThrowIfCancellationRequested();File.Move(temp,full,true);
             var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();

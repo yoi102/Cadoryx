@@ -58,6 +58,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IGuidedEditorHost? guidedEditor;
     private readonly IFaceFeatureEditorHost? faceFeatureEditor;
     private readonly IBodyEditHost? bodyEdit;
+    private readonly Cadoryx.Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter? flatDxfWriter;
+    private readonly Cadoryx.Editor.Sketches.ISketchDwgReader? sketchDwgReader;
     private readonly IContourLocalEditorHost? contourLocalEditor;
     private readonly ISurfaceEditorHost? surfaceEditor;
     private readonly ISheetMetalEditorHost? sheetMetalEditor;
@@ -96,7 +98,7 @@ public partial class MainWindowViewModel : ObservableObject
     IDocumentStorage storage, ICadFileDialogs files, ICadMessageLog log, ICadNotificationService notifications,
     DocumentRecoveryService recovery, IRecoveryStore recoveryStore, IRecoveryDialogService recoveryDialog, IDocumentResourcesDialogService resourcesDialog,
     ISketchEditorHost sketchEditor,Cadoryx.Sketching.ISketchConstraintSolver sketchSolver,ILocalFeatureHost localFeatureHost,IHistoryQueryHost historyQueryHost,IDocumentSettingsHost documentSettingsHost,
-    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null,IWeldmentEditorHost? weldmentEditor=null,IConfigurationEditorHost? configurationEditor=null,IStaticStudyHost? staticStudy=null,ICamEditorHost? camEditor=null,IEditorWindows? editorWindows=null,IBodyEditHost? bodyEdit=null
+    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null,IWeldmentEditorHost? weldmentEditor=null,IConfigurationEditorHost? configurationEditor=null,IStaticStudyHost? staticStudy=null,ICamEditorHost? camEditor=null,IEditorWindows? editorWindows=null,IBodyEditHost? bodyEdit=null,Cadoryx.Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter? flatDxfWriter=null,Cadoryx.Editor.Sketches.ISketchDwgReader? sketchDwgReader=null
     )
     {
         this._dockLayoutService = dockLayoutService;
@@ -122,7 +124,7 @@ public partial class MainWindowViewModel : ObservableObject
         this.assemblyRepetitionEditor=assemblyRepetitionEditor;
         this.holeEditor=holeEditor;this.extrusionEditor=extrusionEditor;
         this.guidedEditor=guidedEditor;this.faceFeatureEditor=faceFeatureEditor;
-        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;this.weldmentEditor=weldmentEditor;this.configurationEditor=configurationEditor;this.staticStudy=staticStudy;this.camEditor=camEditor;this.editorWindows=editorWindows;this.bodyEdit=bodyEdit;
+        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;this.weldmentEditor=weldmentEditor;this.configurationEditor=configurationEditor;this.staticStudy=staticStudy;this.camEditor=camEditor;this.editorWindows=editorWindows;this.bodyEdit=bodyEdit;this.flatDxfWriter=flatDxfWriter;this.sketchDwgReader=sketchDwgReader;
         _applicationSettings = applicationSettingsStore.Load();
 
         ApplySettingsToServices(_applicationSettings);
@@ -604,7 +606,7 @@ public partial class MainWindowViewModel : ObservableObject
         if(datum is not null)part=datum.PartId;
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(part,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),
             datum?.Frame??new Cadoryx.Db.RigidTransform3d(workPlane.Origin,workPlane.Rotation));
-        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum?.Id);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum?.Id,sketchDwgReader);await sketchEditor.ShowAsync(editor);});
     }
     /// <summary>Sketch on face: pick a planar face; a datum plane is made on it and the sketch opens there.</summary>
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task SketchOnFaceAsync()
@@ -626,7 +628,7 @@ public partial class MainWindowViewModel : ObservableObject
            !doc.Session.Snapshot.Datums.Planes.TryGetValue(plane,out var datum))return;
         var withDatum=doc.Session.Snapshot.StateId;
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(datum.PartId,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),datum.Frame);
-        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id,sketchDwgReader);await sketchEditor.ShowAsync(editor);});
         // Cancelling the sketch also takes back the face plane made for it, as if the command never ran (not one that was there before).
         if(!doc.IsDetached&&withDatum!=before&&doc.Session.Snapshot.StateId==withDatum&&doc.Session.CanUndo)await RunAsync(()=>doc.Session.UndoAsync());
     }
@@ -855,7 +857,7 @@ public partial class MainWindowViewModel : ObservableObject
         if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
         var sketches=doc.Session.Snapshot.Sketches;
         if(SketchToEdit(doc.SelectedSketchId,sketches.Keys) is not {} id||!sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
-        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,false);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,false,dwgReader:sketchDwgReader);await sketchEditor.ShowAsync(editor);});
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task DeleteSketchAsync()
     {

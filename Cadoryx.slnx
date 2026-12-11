@@ -19,7 +19,6 @@
   <Folder Name="/app/">
     <Project Path="Cadoryx.ViewModels.Services/Cadoryx.ViewModels.Services.csproj" Id="ebda4ce6-5fdf-4049-b101-36adbbc00e0a" />
     <Project Path="Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" Id="a82748ea-fde8-472e-91aa-63001f76689f" />
-    <Project Path="Cadoryx.wpf.Controls/Cadoryx.wpf.Controls.csproj" Id="874c5bc2-1509-4ee7-b779-9edec329faf8" />
     <Project Path="Cadoryx.wpf/Cadoryx.wpf.csproj" />
     <Project Path="Cadoryx.Avalonia/Cadoryx.Avalonia.csproj" />
   </Folder>

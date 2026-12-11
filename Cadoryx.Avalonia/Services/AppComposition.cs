@@ -68,6 +68,8 @@ public static class AppComposition
         services.AddSingleton<IEditorWindows,EditorWindowService>();
         services.AddSingleton<Kernel.Abstractions.IDocumentDeliveryService,global::Cadoryx.IO.DocumentDeliveryService>();
         services.AddSingleton<Kernel.Abstractions.IDocumentFileService,global::Cadoryx.IO.DocumentFileService>();
+        services.AddSingleton<Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter,global::Cadoryx.Dwg.SheetMetalFlatDxfWriter>();
+        services.AddSingleton<Editor.Sketches.ISketchDwgReader,global::Cadoryx.Dwg.SketchDwgReader>();
         services.AddSingleton<ICadCommandLineService,CadCommandLineService>();
         services.AddSingleton(_=>new HttpClient(new SocketsHttpHandler
         {

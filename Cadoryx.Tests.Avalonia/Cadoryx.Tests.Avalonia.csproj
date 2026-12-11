@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.Avalonia/Cadoryx.Avalonia.csproj" />
+    <ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../Cadoryx.Tests.Shared/Fixtures/Exchange/rotated-colors.step" Link="Fixtures/rotated-colors.step" CopyToOutputDirectory="PreserveNewest" />

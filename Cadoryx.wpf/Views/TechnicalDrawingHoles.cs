@@ -9,13 +9,13 @@ using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Drawings;
 
+using Cadoryx.ViewModels.Drawings;
 namespace Cadoryx.wpf.Views;
 
 public partial class TechnicalDrawingWindow
 {
     private DrawingTopologyReference? holeSource;private bool holePicking;
     private readonly CancellationTokenSource holeLifetime=new();
-    private sealed record HoleCoordinateChoice(Guid? Id,string Name);
     private bool holeChoiceRefresh;
     private DrawingHoleTable? HoleTable=>HoleTableList.SelectedItem as DrawingHoleTable;
     private DrawingHoleRow? HoleRow=>HoleRowList.SelectedItem as DrawingHoleRow;

@@ -70,12 +70,13 @@ public partial class App : Application
         mainWindow.Show();
         var recoveryHost=_serviceProvider.GetRequiredService<RecoveryHost>();
         recoveryHost.Start((MainWindowViewModel)mainWindow.DataContext);
-        if(e.Args.Length>=3&&e.Args[0]=="--m6-benchmark")
+        if(e.Args.Length>=2&&e.Args[0]=="--smoke")
+            _=Diagnostics.SmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
+#if CADORYX_DEV_DIAGNOSTICS
+        else if(e.Args.Length>=3&&e.Args[0]=="--m6-benchmark")
             _=Diagnostics.M6BenchmarkRunner.RunAsync(mainWindow,e.Args[1],e.Args[2],e.Args.Length>=4&&int.TryParse(e.Args[3],out var cycles)?cycles:20);
         else if(e.Args.Length>=3&&e.Args[0]=="--m14-open-benchmark")
             _=Diagnostics.M14OpenBenchmarkRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1],e.Args[2]);
-        else if(e.Args.Length>=2&&e.Args[0]=="--smoke")
-            _=Diagnostics.SmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0]=="--sketch-editor-smoke")
             _=Diagnostics.SketchEditorSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0]=="--b3-sketch-smoke")
@@ -184,6 +185,7 @@ public partial class App : Application
             _=Diagnostics.DrawingPlanarSizeSmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[1]);
         else if(e.Args.Length>=2&&e.Args[0] is "--recovery-seed" or "--recovery-verify")
             _=Diagnostics.RecoverySmokeRunner.RunAsync(mainWindow,_serviceProvider,e.Args[0],e.Args[1]);
+#endif
         else
         {
             var main=(MainWindowViewModel)mainWindow.DataContext;
@@ -220,7 +222,6 @@ public partial class App : Application
     internal static void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<MainWindow>();
-        services.AddMessagePipe();
         services.AddViewModels();
 
 
@@ -286,6 +287,8 @@ public partial class App : Application
         services.AddSingleton<ICadFileDialogs,CadFileDialogs>();
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IDocumentDeliveryService,Cadoryx.IO.DocumentDeliveryService>();
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IDocumentFileService,Cadoryx.IO.DocumentFileService>();
+        services.AddSingleton<Cadoryx.Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter,Cadoryx.Dwg.SheetMetalFlatDxfWriter>();
+        services.AddSingleton<Cadoryx.Editor.Sketches.ISketchDwgReader,Cadoryx.Dwg.SketchDwgReader>();
         services.AddSingleton<Cadoryx.ViewModels.IDeliveryHost,Cadoryx.wpf.Views.DeliveryHost>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<IDialogService>(provider => provider.GetRequiredService<DialogService>());

@@ -6,12 +6,10 @@ using AvalonDock;
 using AvalonDock.DependencyInjection;
 using AvalonDock.Themes;
 using Cadoryx.ViewModels;
-using Cadoryx.ViewModels.Services.Events;
 using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.ViewModels.Services.Platform.Settings;
 using Cadoryx.wpf.Services.Application;
 using CommunityToolkit.Mvvm.DependencyInjection;
-using MessagePipe;
 
 namespace Cadoryx.wpf;
 
@@ -21,14 +19,13 @@ public partial class MainWindow
     private readonly MainWindowViewModel _viewModel;
     private readonly ToolboxLayoutPersistenceService _toolboxLayoutPersistence;
     private readonly DispatcherTimer _toolboxLayoutSaveTimer;
-    private readonly IDisposable _themeChangedSubscription;
+    private readonly IApplicationThemeService _applicationThemeService;
     private bool _isExitConfirmationRunning;
     private bool _isToolboxLayoutPersistenceActive;
     private bool _allowWindowClose;
 
     public MainWindow(
         MainWindowViewModel viewModel,
-        ISubscriber<ThemeChangedEvent> subscriber,
         IApplicationThemeService applicationThemeService,
         ToggleDockOptions dockOptions,
         ToolboxLayoutPersistenceService toolboxLayoutPersistence)
@@ -85,7 +82,8 @@ public partial class MainWindow
         if (Enum.TryParse<DockLayoutPriority>(dockOptions.LayoutPriority, out var priority))
             dockManager.LayoutPriority = priority;
 
-        _themeChangedSubscription = subscriber.Subscribe(OnThemeChanged);
+        _applicationThemeService = applicationThemeService;
+        _applicationThemeService.ThemeChanged += OnThemeChanged;
         Loaded += (_, _) => OnWindowLoaded(applicationThemeService);
         Deactivated += OnWindowDeactivated;
         Closing += OnWindowClosing;
@@ -110,9 +108,9 @@ public partial class MainWindow
             Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>Controls.DockChromeText.RefreshSideButtons(dockManager));
     }
 
-    private void OnThemeChanged(ThemeChangedEvent message)
+    private void OnThemeChanged(object? sender, bool isDark)
     {
-        dockManager.Theme = message.IsDark
+        dockManager.Theme = isDark
             ? new ArcDarkTheme()
             : new ArcLightTheme();
     }
@@ -291,9 +289,8 @@ public partial class MainWindow
     /// <summary>A tool or editor run from the command search is repeated by Space or Enter in the view, as one started from the ribbon (G5, 2026-12-09).</summary>
     private void RememberFromPalette(Controls.PaletteCommand command)
     {
-        foreach (var name in Views.MainRibbonView.RepeatableCommands)
-            if (typeof(MainWindowViewModel).GetProperty(name)?.GetValue(_viewModel) is System.Windows.Input.ICommand repeatable && ReferenceEquals(repeatable, command.Command))
-            { _viewModel.RememberCommand(command.Command, command.Parameter, command.Name); return; }
+        if (RepeatableCommands.NameOf(_viewModel, command.Command) is not null)
+            _viewModel.RememberCommand(command.Command, command.Parameter, command.Name);
     }
     internal IEnumerable<DependencyObject> SearchRoots => LeftWindowCommands is { } menu ? [Ribbon, menu, MainStatusBar] : [Ribbon, MainStatusBar];
 
@@ -338,7 +335,7 @@ public partial class MainWindow
         Deactivated -= OnWindowDeactivated;
         Closing -= OnWindowClosing;
         Closed -= OnWindowClosed;
-        _themeChangedSubscription.Dispose();
+        _applicationThemeService.ThemeChanged -= OnThemeChanged;
     }
 
     private void ScheduleToolboxLayoutSave()

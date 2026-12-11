@@ -5,6 +5,7 @@ using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Drawings;
 using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.wpf.Views;

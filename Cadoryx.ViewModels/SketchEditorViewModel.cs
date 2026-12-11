@@ -149,9 +149,10 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     [ObservableProperty] private double circleRadius=5;
 
     private readonly Guid? datum;
-    public SketchEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,ISketchConstraintSolver solver,CadSketch sketch,bool isNew,Guid? datum=null)
+    private readonly ISketchDwgReader? dwgReader;
+    public SketchEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,ISketchConstraintSolver solver,CadSketch sketch,bool isNew,Guid? datum=null,ISketchDwgReader? dwgReader=null)
     {
-        this.document=document;this.kernel=kernel;this.solver=solver;baseline=document.Session.Capture();generation=document.Session.Generation;
+        this.document=document;this.kernel=kernel;this.solver=solver;this.dwgReader=dwgReader;baseline=document.Session.Capture();generation=document.Session.Generation;
         this.datum=datum;Draft=new(sketch,kernel as IExactSketchExpressionRegions);name=sketch.Name;status="";CanChangePlane=isNew&&datum is null;
         ProjectionSources=baseline.Snapshot.Sketches.Values.Where(s=>s.Id!=sketch.Id&&s.PartId==sketch.PartId).OrderBy(s=>s.Name)
             .SelectMany(s=>SketchProjectionGeometry.Entities(s).Select((id,index)=>new SketchProjectionChoice(s.Id,id,$"{s.Name} · {index+1} · "+
@@ -429,11 +430,13 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         }
         catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=CadMessageText.Of(error);}
     }
-    private static SketchDxfContent ReadDxfOrDwg(string path)
+    private SketchDxfContent ReadDxfOrDwg(string path)
     {
         bool dwg=Path.GetExtension(path).Equals(".dwg",StringComparison.OrdinalIgnoreCase);
         if(!dwg&&new FileInfo(path).Length>256L*1024*1024)throw CadMessage.Failure("Ui.DxfFileTooLarge","The DXF file is too large.");
-        return dwg?Cadoryx.Dwg.SketchDwgImport.Read(path):SketchDxfImport.Read(File.ReadAllText(path));
+        if(!dwg)return SketchDxfImport.Read(File.ReadAllText(path));
+        if(dwgReader is null)throw CadMessage.Failure("IO.DwgNotRead","The DWG file could not be read: DWG reader unavailable.","DWG reader unavailable.");
+        return dwgReader.Read(path);
     }
     private void ApplyImportedDxf(SketchDxfContent content)
     {

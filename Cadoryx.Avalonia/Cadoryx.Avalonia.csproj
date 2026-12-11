@@ -50,9 +50,11 @@
   <ItemGroup>
     <ProjectReference Include="../Cadoryx.Lang/Cadoryx.Lang.csproj" />
     <ProjectReference Include="../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../Cadoryx.Dwg/Cadoryx.Dwg.csproj" />
+    <ProjectReference Include="../Cadoryx.Agent.Codex/Cadoryx.Agent.Codex.csproj" />
+    <ProjectReference Include="../Cadoryx.AI.LmStudio/Cadoryx.AI.LmStudio.csproj" />
     <ProjectReference Include="../Cadoryx.IO/Cadoryx.IO.csproj" />
     <ProjectReference Include="../Cadoryx.Rendering.Occt/Cadoryx.Rendering.Occt.csproj" />
-    <ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -96,28 +98,171 @@
       <Manifests ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
     </ParameterGroup>
     <Task>
-      <!-- The code task compiles against netstandard only (no System.Text.Json): a file entry is a flat object, so a pattern finds it,
-           with the comma that joins it to its neighbour. OCCT's runtime parses the result when it starts. -->
+      <!-- The code task compiles against netstandard only (no System.Text.Json): use a strict balanced JSON tokenizer/rewriter
+           that respects string escapes and nested structures to drop only "files" array objects whose "kind" property equals "managed". -->
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
       <Using Namespace="System.IO" />
-      <Using Namespace="System.Text.RegularExpressions" />
+      <Using Namespace="System.Text" />
       <Code Type="Fragment" Language="cs"><![CDATA[
-        const string Entry = "\\{[^{}]*\"kind\"\\s*:\\s*\"managed\"[^{}]*\\}";
+        int SkipWhitespace(string s, int i)
+        {
+            while (i < s.Length && char.IsWhiteSpace(s[i])) i++;
+            return i;
+        }
+        int ReadString(string s, int i, out string value)
+        {
+            var sb = new StringBuilder();
+            if (i >= s.Length || s[i] != '"') throw new FormatException("Expected JSON string at index " + i);
+            i++;
+            while (i < s.Length)
+            {
+                char c = s[i++];
+                if (c == '"') { value = sb.ToString(); return i; }
+                if (c == '\\')
+                {
+                    if (i >= s.Length) throw new FormatException("Unterminated escape in JSON string.");
+                    char e = s[i++];
+                    switch (e)
+                    {
+                        case '"': sb.Append('"'); break;
+                        case '\\': sb.Append('\\'); break;
+                        case '/': sb.Append('/'); break;
+                        case 'b': sb.Append('\b'); break;
+                        case 'f': sb.Append('\f'); break;
+                        case 'n': sb.Append('\n'); break;
+                        case 'r': sb.Append('\r'); break;
+                        case 't': sb.Append('\t'); break;
+                        case 'u':
+                            if (i + 4 > s.Length) throw new FormatException("Incomplete unicode escape.");
+                            sb.Append((char)Convert.ToInt32(s.Substring(i, 4), 16));
+                            i += 4;
+                            break;
+                        default: sb.Append(e); break;
+                    }
+                }
+                else sb.Append(c);
+            }
+            throw new FormatException("Unterminated JSON string.");
+        }
+        int SkipValue(string s, int i)
+        {
+            i = SkipWhitespace(s, i);
+            if (i >= s.Length) throw new FormatException("Unexpected end of JSON.");
+            char c = s[i];
+            if (c == '"') { string _; return ReadString(s, i, out _); }
+            if (c == '{' || c == '[')
+            {
+                char close = c == '{' ? '}' : ']';
+                int depth = 1;
+                i++;
+                while (i < s.Length && depth > 0)
+                {
+                    if (s[i] == '"') { string _; i = ReadString(s, i, out _); continue; }
+                    if (s[i] == c) depth++;
+                    else if (s[i] == close) depth--;
+                    i++;
+                }
+                if (depth != 0) throw new FormatException("Unbalanced JSON container.");
+                return i;
+            }
+            while (i < s.Length && !char.IsWhiteSpace(s[i]) && s[i] != ',' && s[i] != '}' && s[i] != ']') i++;
+            return i;
+        }
+        bool IsManagedObject(string s, int start, int end)
+        {
+            int i = SkipWhitespace(s, start);
+            if (i >= end || s[i] != '{') return false;
+            i = SkipWhitespace(s, i + 1);
+            while (i < end && s[i] != '}')
+            {
+                string key;
+                i = ReadString(s, i, out key);
+                i = SkipWhitespace(s, i);
+                if (i >= end || s[i] != ':') throw new FormatException("Expected ':' in JSON object.");
+                i = SkipWhitespace(s, i + 1);
+                if (string.Equals(key, "kind", StringComparison.Ordinal) && i < end && s[i] == '"')
+                {
+                    string val;
+                    i = ReadString(s, i, out val);
+                    if (string.Equals(val, "managed", StringComparison.Ordinal)) return true;
+                }
+                else
+                {
+                    i = SkipValue(s, i);
+                }
+                i = SkipWhitespace(s, i);
+                if (i < end && s[i] == ',') i = SkipWhitespace(s, i + 1);
+            }
+            return false;
+        }
         foreach (var item in Manifests)
         {
             var path = item.ItemSpec;
             var text = File.ReadAllText(path);
-            int removed = Regex.Matches(text, Entry).Count;
-            if (removed == 0) continue;
-            text = Regex.Replace(text, ",\\s*" + Entry, "");
-            text = Regex.Replace(text, Entry + "\\s*,", "");
-            text = Regex.Replace(text, Entry, "");
-            if (Regex.IsMatch(text, "\"managed\""))
+            int root = SkipWhitespace(text, 0);
+            if (root >= text.Length || text[root] != '{')
             {
-                Log.LogError($"{Path.GetFileName(path)}: a managed entry could not be left out.");
+                Log.LogError(Path.GetFileName(path) + ": expected JSON object root.");
                 continue;
             }
-            File.WriteAllText(path, text);
-            Log.LogMessage(MessageImportance.Normal, $"{Path.GetFileName(path)}: {removed} managed entries left out for NativeAOT.");
+            var output = new StringBuilder(text.Length);
+            int cursor = 0;
+            int removed = 0;
+            int pos = SkipWhitespace(text, root + 1);
+            while (pos < text.Length && text[pos] != '}')
+            {
+                string prop;
+                pos = ReadString(text, pos, out prop);
+                pos = SkipWhitespace(text, pos);
+                if (pos >= text.Length || text[pos] != ':') throw new FormatException("Expected ':' after property " + prop);
+                pos = SkipWhitespace(text, pos + 1);
+                if (string.Equals(prop, "files", StringComparison.Ordinal) && pos < text.Length && text[pos] == '[')
+                {
+                    int arrStart = pos;
+                    int arrEnd = SkipValue(text, arrStart);
+                    var kept = new List<string>();
+                    int elemPos = SkipWhitespace(text, arrStart + 1);
+                    while (elemPos < arrEnd - 1 && text[elemPos] != ']')
+                    {
+                        int elemStart = elemPos;
+                        int elemEnd = SkipValue(text, elemStart);
+                        if (IsManagedObject(text, elemStart, elemEnd)) removed++;
+                        else kept.Add(text.Substring(elemStart, elemEnd - elemStart));
+                        elemPos = SkipWhitespace(text, elemEnd);
+                        if (elemPos < arrEnd - 1 && text[elemPos] == ',') elemPos = SkipWhitespace(text, elemPos + 1);
+                    }
+                    output.Append(text, cursor, arrStart - cursor);
+                    output.Append('[');
+                    for (int k = 0; k < kept.Count; k++)
+                    {
+                        if (k > 0) output.Append(',');
+                        output.Append(Environment.NewLine).Append("    ").Append(kept[k]);
+                    }
+                    if (kept.Count > 0) output.Append(Environment.NewLine).Append("  ");
+                    output.Append(']');
+                    cursor = arrEnd;
+                    pos = arrEnd;
+                }
+                else
+                {
+                    pos = SkipValue(text, pos);
+                }
+                pos = SkipWhitespace(text, pos);
+                if (pos < text.Length && text[pos] == ',') pos = SkipWhitespace(text, pos + 1);
+            }
+            if (removed == 0) continue;
+            output.Append(text, cursor, text.Length - cursor);
+            var rewritten = output.ToString();
+            // Verify rewritten document parses cleanly with balanced structure.
+            int verifiedEnd = SkipWhitespace(rewritten, SkipValue(rewritten, 0));
+            if (verifiedEnd != rewritten.Length)
+            {
+                Log.LogError(Path.GetFileName(path) + ": rewritten manifest has trailing JSON tokens.");
+                continue;
+            }
+            File.WriteAllText(path, rewritten);
+            Log.LogMessage(MessageImportance.Normal, Path.GetFileName(path) + ": " + removed + " managed entries left out for NativeAOT.");
         }
       ]]></Code>
     </Task>

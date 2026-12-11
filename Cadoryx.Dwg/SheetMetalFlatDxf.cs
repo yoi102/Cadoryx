@@ -5,6 +5,7 @@ using ACadSharp.Tables;
 using ACadSharp.Types.Units;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
+using Cadoryx.Kernel.Abstractions.Drawings;
 using CSMath;
 using Point2d=Cadoryx.Db.Features.Point2d;
 using SheetMetalBendDirection=Cadoryx.Db.Features.SheetMetalBendDirection;
@@ -159,4 +160,10 @@ public static class SheetMetalFlatDxf
                 throw Differs();
         }
     }
+}
+
+public sealed class SheetMetalFlatDxfWriter : ISheetMetalFlatDxfWriter
+{
+    public void Write(SheetMetalFlatPattern blank, DrawingCaptionLanguage language, string path) =>
+        SheetMetalFlatDxf.Write(blank, language, path);
 }

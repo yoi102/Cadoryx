@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
 using Cadoryx.ViewModels;
+using Cadoryx.ViewModels.Drawings;
 using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.wpf.Views;

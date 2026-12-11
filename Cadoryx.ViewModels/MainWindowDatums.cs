@@ -14,6 +14,6 @@ public partial class MainWindowViewModel
         if(!doc.Session.Snapshot.Datums.Planes.TryGetValue(plane,out var datum))return;
         if(datum.IsStale){doc.ToolStatus=Strings.Stale;return;}
         var sketch=Cadoryx.Db.Sketches.CadSketch.Create(datum.PartId,Strings.Sketch+" "+(doc.Session.Snapshot.Sketches.Count+1),datum.Frame);
-        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id);await sketchEditor.ShowAsync(editor);});
+        await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,true,datum.Id,sketchDwgReader);await sketchEditor.ShowAsync(editor);});
     }
 }

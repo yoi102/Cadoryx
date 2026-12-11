@@ -9,6 +9,9 @@
     <UseWPF>true</UseWPF>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- Dev-only milestone smoke runners and their direct NativeOcct reference are omitted from shipping builds (-p:CadoryxIncludeDevDiagnostics=false). -->
+    <CadoryxIncludeDevDiagnostics Condition="'$(CadoryxIncludeDevDiagnostics)' == ''">true</CadoryxIncludeDevDiagnostics>
+    <DefineConstants Condition="'$(CadoryxIncludeDevDiagnostics)' == 'true'">$(DefineConstants);CADORYX_DEV_DIAGNOSTICS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,7 +24,6 @@
     <PackageReference Include="gong-wpf-dragdrop" Version="4.0.0" />
     <PackageReference Include="MahApps.Metro" Version="3.0.0-rc0529" />
     <PackageReference Include="MaterialDesignThemes.MahApps" Version="5.4.0-ci1475" />
-    <PackageReference Include="MessagePipe" Version="1.8.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="WpfNotifications" Version="[1.2.0]" />
   </ItemGroup>
@@ -29,7 +31,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Cadoryx.Lang\Cadoryx.Lang.csproj" />
     <ProjectReference Include="..\Cadoryx.ViewModels\Cadoryx.ViewModels.csproj" />
-    <ProjectReference Include="..\Cadoryx.wpf.Controls\Cadoryx.wpf.Controls.csproj" />
+    <ProjectReference Include="..\Cadoryx.Dwg\Cadoryx.Dwg.csproj" />
+    <ProjectReference Include="..\Cadoryx.Agent.Codex\Cadoryx.Agent.Codex.csproj" />
+    <ProjectReference Include="..\Cadoryx.AI.LmStudio\Cadoryx.AI.LmStudio.csproj" />
     <ProjectReference Include="..\Cadoryx.IO\Cadoryx.IO.csproj" />
     <ProjectReference Include="..\Cadoryx.Rendering.Occt\Cadoryx.Rendering.Occt.csproj" />
     <!-- Ships Cadoryx.Mcp.exe, the MCP stdio server external agents start, next to Cadoryx.wpf.exe. -->
@@ -46,5 +50,33 @@
     <Content Include="../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <ItemGroup><ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(CadoryxIncludeDevDiagnostics)' == 'true'">
+    <ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CadoryxIncludeDevDiagnostics)' != 'true'">
+    <Compile Remove="Diagnostics\*.cs" />
+    <Compile Include="Diagnostics\DiagnosticPaths.cs" />
+    <Compile Include="Diagnostics\SmokeIdle.cs" />
+    <Compile Include="Diagnostics\SmokeRunner.cs" />
+    <Compile Include="Diagnostics\WorkspaceToolsSmokeRunner.cs" />
+    <Compile Include="Diagnostics\ReviewToolsSmokeRunner.cs" />
+    <Compile Include="Diagnostics\RibbonNavigationSmokeRunner.cs" />
+    <Compile Include="Diagnostics\SectionAnalysisSmokeRunner.cs" />
+    <Compile Include="Diagnostics\EngineeringReviewSmokeRunner.cs" />
+    <Compile Include="Diagnostics\DeliverySmokeRunner.cs" />
+    <Compile Include="Diagnostics\ProgressDialogSmokeRunner.cs" />
+    <Compile Include="Diagnostics\NotificationSmokeRunner.cs" />
+    <Compile Include="Diagnostics\ExchangeImportSmokeRunner.cs" />
+    <Compile Include="Diagnostics\ResourceSmokeRunner.cs" />
+    <Compile Include="Diagnostics\SketchSmokeRunner.cs" />
+    <Compile Include="Diagnostics\TopologySmokeRunner.cs" />
+    <Compile Include="Diagnostics\HistorySmokeRunner.cs" />
+    <Compile Include="Diagnostics\LocalFeatureSmokeRunner.cs" />
+    <Compile Include="Diagnostics\CommandAndAgentSmokeRunner.cs" />
+    <Compile Include="Diagnostics\CommandDrawingSmokeRunner.cs" />
+    <Compile Include="Diagnostics\CommandFileSmokeRunner.cs" />
+    <Compile Include="Diagnostics\CommandModelSmokeRunner.cs" />
+    <Compile Include="Diagnostics\CommandWorkspaceSmokeRunner.cs" />
+  </ItemGroup>
 </Project>

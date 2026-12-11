@@ -10,13 +10,12 @@ using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.IO.Drawings;
+using Cadoryx.ViewModels.Drawings;
 
 namespace Cadoryx.wpf.Views;
 
 public partial class TechnicalDrawingWindow
 {
-    private sealed record ContentChoice(Guid Id,string Name,bool Note);
-    private sealed record ContentKindChoice(bool Note,string Name);
     private bool renderingTemplate;
     private void RenderTemplateLibrary()
     {

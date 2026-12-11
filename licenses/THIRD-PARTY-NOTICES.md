@@ -24,7 +24,6 @@ Written by scripts/update-third-party-notices.ps1 from the restored application.
 | MathNet.Numerics | 5.0.0 | MIT | Copyright Math.NET Project |
 | MessagePack.Annotations | 3.1.9 | MIT | © Yoshifumi Kawai and contributors. All rights reserved. |
 | MessagePack | 3.1.9 | MIT | © Yoshifumi Kawai and contributors. All rights reserved. |
-| MessagePipe | 1.8.2 | MIT | © Cysharp, Inc. |
 | Microsoft.Extensions.DependencyInjection | 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.NET.StringTools | 17.11.4 | MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Xaml.Behaviors.Wpf | 1.1.142 | MIT | © Microsoft Corporation. All rights reserved. |

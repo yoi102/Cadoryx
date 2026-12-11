@@ -61,20 +61,7 @@ public sealed partial class OcctGeometryKernel
                     boundaryMaker.Close();using var wire=boundaryMaker.Wire();
                     using var planeMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                     using var plane=planeMaker.Face();
-                    IReadOnlyList<Shape> construction108_1Inputs=solids;
-                    ArgumentNullException.ThrowIfNull(construction108_1Inputs);
-                    if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_1Value=new global::OCCT.TopoDS_Compound();
-                    using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
-                    construction108_1Builder.MakeCompound(construction108_1Value);
-                    using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    foreach(var construction108_1Child in construction108_1Inputs)
-                    {
-                        if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                        construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
-                    }
-                    using var material=new global::OCCT.TopoDS_Shape(construction108_1Value);
-                    construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
+                    using var material=NativeBrep.BuildCompound(solids);
                     using var region=material.Common(plane);
                     if(region.GetTopologySummary().UniqueCounts.FaceCount==0)continue;
                     if(!NativeBrep.IsValid(region))throw CadMessage.Failure("Kernel.SectionRegionInvalidTopology","Section material region has invalid topology.");
@@ -99,20 +86,7 @@ public sealed partial class OcctGeometryKernel
                             hatchLines.Add(hatchEdgeMaker.Edge());
                         }
                         if(hatchLines.Count==0)continue;
-                        IReadOnlyList<Shape> construction108_2Inputs=hatchLines;
-                        ArgumentNullException.ThrowIfNull(construction108_2Inputs);
-                        if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                        using var construction108_2Value=new global::OCCT.TopoDS_Compound();
-                        using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
-                        construction108_2Builder.MakeCompound(construction108_2Value);
-                        using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                        foreach(var construction108_2Child in construction108_2Inputs)
-                        {
-                            if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                            construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
-                        }
-                        using var candidates=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                        construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
+                        using var candidates=NativeBrep.BuildCompound(hatchLines);
                         using var clipped=region.Common(candidates);
                         foreach(var line in TechnicalDrawing.CopyPolylines(clipped,2))
                         {

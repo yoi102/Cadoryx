@@ -16,8 +16,6 @@
     <InternalsVisibleTo Include="Cadoryx.Tests.Unit" />
     <InternalsVisibleTo Include="Cadoryx.Tests.Integration" />
     <InternalsVisibleTo Include="Cadoryx.Tests.UI" />
-    <InternalsVisibleTo Include="Cadoryx.Agent.Tests" />
-    <InternalsVisibleTo Include="Cadoryx.ViewModels.Tests" />
   </ItemGroup>
 
 </Project>
