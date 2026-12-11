@@ -412,14 +412,35 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         if(!CanEdit)return;
         try
         {
-            bool dwg=Path.GetExtension(path).Equals(".dwg",StringComparison.OrdinalIgnoreCase);
-            if(!dwg&&new FileInfo(path).Length>256L*1024*1024)throw CadMessage.Failure("Ui.DxfFileTooLarge","The DXF file is too large.");
-            var content=dwg?Cadoryx.Dwg.SketchDwgImport.Read(path):SketchDxfImport.Read(File.ReadAllText(path));int added=0;
-            Mutate(d=>added=SketchDxfImport.Apply(d,content));
-            if(added>0)Status=string.Format(Strings.ResourceManager.GetString("SketchDxfImported",Strings.Culture)??"Imported {0} entities ({1}).",added,content.Unit)+
-                (content.Skipped.IsEmpty?"":" "+string.Format(Strings.ResourceManager.GetString("SketchDxfSkipped",Strings.Culture)??"Left out: {0}.",content.SkippedText));
+            var content=ReadDxfOrDwg(path);
+            ApplyImportedDxf(content);
         }
         catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=CadMessageText.Of(error);}
+    }
+    /// <summary>Reads a DXF or DWG file off the UI thread and applies its geometry to the sketch.</summary>
+    public async Task ImportDxfAsync(string path)
+    {
+        if(!CanEdit)return;
+        try
+        {
+            var content=await Task.Run(()=>ReadDxfOrDwg(path));
+            if(!CanEdit)return;
+            ApplyImportedDxf(content);
+        }
+        catch(Exception error) when(error is CadValidationException or IOException or UnauthorizedAccessException){Status=CadMessageText.Of(error);}
+    }
+    private static SketchDxfContent ReadDxfOrDwg(string path)
+    {
+        bool dwg=Path.GetExtension(path).Equals(".dwg",StringComparison.OrdinalIgnoreCase);
+        if(!dwg&&new FileInfo(path).Length>256L*1024*1024)throw CadMessage.Failure("Ui.DxfFileTooLarge","The DXF file is too large.");
+        return dwg?Cadoryx.Dwg.SketchDwgImport.Read(path):SketchDxfImport.Read(File.ReadAllText(path));
+    }
+    private void ApplyImportedDxf(SketchDxfContent content)
+    {
+        int added=0;
+        Mutate(d=>added=SketchDxfImport.Apply(d,content));
+        if(added>0)Status=string.Format(Strings.ResourceManager.GetString("SketchDxfImported",Strings.Culture)??"Imported {0} entities ({1}).",added,content.Unit)+
+            (content.Skipped.IsEmpty?"":" "+string.Format(Strings.ResourceManager.GetString("SketchDxfSkipped",Strings.Culture)??"Left out: {0}.",content.SkippedText));
     }
     [RelayCommand(CanExecute=nameof(CanDeleteEntities))] private void DeleteEntities()=>Mutate(d=>d.RemoveEntities(SelectedEntities.ToArray()));
     [RelayCommand] private void ToggleConstruction()

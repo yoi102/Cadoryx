@@ -62,11 +62,15 @@ public partial class SketchEditorWindow : Window
     }
     private async void OnImportDxf(object? sender,RoutedEventArgs e)
     {
-        var files=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        try
         {
-            AllowMultiple=false,FileTypeFilter=[new FilePickerFileType("DXF / DWG"){Patterns=["*.dxf","*.dwg"]}]
-        });
-        if(files.Count>0&&files[0].TryGetLocalPath() is {} path&&File.Exists(path)){Editor.ImportDxf(path);Canvas.Fit();}
+            var files=await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                AllowMultiple=false,FileTypeFilter=[new FilePickerFileType("DXF / DWG"){Patterns=["*.dxf","*.dwg"]}]
+            });
+            if(files.Count>0&&files[0].TryGetLocalPath() is {} path&&File.Exists(path)){await Editor.ImportDxfAsync(path);Canvas.Fit();}
+        }
+        catch(Exception ex){Editor.Status=CadMessageText.Of(ex);}
     }
     private void OnDrawingChanged(object? sender,EventArgs e)
     {

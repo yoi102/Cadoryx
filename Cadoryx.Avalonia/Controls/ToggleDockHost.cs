@@ -123,12 +123,20 @@ public sealed class ToggleDockHost : UserControl
     /// <summary>The side panels of <paramref name="service"/>; called once, with the window's layout service.</summary>
     public void Attach(IDockLayoutService service)
     {
+        Detach();
         layout=service;
         toolboxes=[..service.Anchorables.OfType<IToolbox>()];
         foreach(var toolbox in toolboxes)if(toolbox is INotifyPropertyChanged observable)observable.PropertyChanged+=OnToolboxChanged;
         // One panel per zone: of the panels open by default in a zone, the first stays open.
         foreach(var zone in AllZones)foreach(var extra in toolboxes.Where(t=>t.Zone==zone&&t.IsOpen).Skip(1).ToList())extra.IsOpen=false;
         Build();
+    }
+    /// <summary>Detaches from the layout service and its toolboxes when the host window closes.</summary>
+    public void Detach()
+    {
+        foreach(var toolbox in toolboxes)if(toolbox is INotifyPropertyChanged observable)observable.PropertyChanged-=OnToolboxChanged;
+        toolboxes=[];
+        layout=null;
     }
 
     private IToolbox? OpenIn(DockZone zone)=>toolboxes.FirstOrDefault(t=>t.Zone==zone&&t.IsOpen&&!hidden.Contains(t));

@@ -26,6 +26,7 @@ public sealed partial class CadNotificationService : ICadNotificationService,IDi
 {
     private readonly ICadMessageLog log;
     private readonly CadNotificationPolicy policy=new();
+    private readonly Dictionary<Border,DispatcherTimer> timers=[];
     private NotificationHostWindow? host;
     private bool disposed;
     internal CadNotificationAnchor Anchor {get;private set;}=CadNotificationAnchor.ApplicationWindow;
@@ -116,31 +117,44 @@ public sealed partial class CadNotificationService : ICadNotificationService,IDi
     }
     private void Add(Border card,TimeSpan? duration)
     {
-        host??=new NotificationHostWindow(Anchor);
+        host??=new NotificationHostWindow(Anchor,StopTimer);
         host.Add(card);Shown?.Invoke(card);
         if(duration is {} wait)
         {
             // A card the mouse is over waits (WPF: PauseOnHover).
             var timer=new DispatcherTimer{Interval=wait};
-            timer.Tick+=(_,_)=>{if(card.IsPointerOver)return;timer.Stop();Remove(card);};
+            timer.Tick+=(_,_)=>{if(card.IsPointerOver)return;StopTimer(card);Remove(card);};
+            timers[card]=timer;
             timer.Start();
         }
     }
-    private void Remove(Border card)=>host?.Remove(card);
+    private void StopTimer(Border card)
+    {
+        if(timers.Remove(card,out var timer))timer.Stop();
+    }
+    private void StopAllTimers()
+    {
+        foreach(var timer in timers.Values)timer.Stop();
+        timers.Clear();
+    }
+    private void Remove(Border card){StopTimer(card);host?.Remove(card);}
     /// <summary>Closes every card but a running operation's.</summary>
-    internal void CloseAll(){if(host is not null)foreach(var card in host.Cards.Where(c=>!ReferenceEquals(c,ActiveProgress)).ToArray())host.Remove(card);}
-    public Task StopAsync(){Unsubscribe();host?.Close();host=null;return Task.CompletedTask;}
+    internal void CloseAll(){if(host is not null)foreach(var card in host.Cards.Where(c=>!ReferenceEquals(c,ActiveProgress)).ToArray())Remove(card);}
+    public Task StopAsync(){Unsubscribe();StopAllTimers();host?.Close();host=null;return Task.CompletedTask;}
     private void Unsubscribe(){if(disposed)return;disposed=true;log.MessageAdded-=OnMessageAdded;}
-    public void Dispose(){Unsubscribe();host?.Close();host=null;}
+    public void Dispose(){Unsubscribe();StopAllTimers();host?.Close();host=null;}
 
     /// <summary>A compact window that never takes the focus, kept at the bottom right of the main window's content or of the work area.</summary>
     private sealed partial class NotificationHostWindow : Window
     {
         private readonly StackPanel stack=new(){VerticalAlignment=VerticalAlignment.Bottom};
+        private readonly Action<Border> onEvicted;
+        private Window? trackedMain;
         private CadNotificationAnchor anchor;
         public IEnumerable<Border> Cards=>stack.Children.OfType<Border>();
-        public NotificationHostWindow(CadNotificationAnchor anchor)
+        public NotificationHostWindow(CadNotificationAnchor anchor,Action<Border> onEvicted)
         {
+            this.onEvicted=onEvicted;
             WindowDecorations=Avalonia.Controls.WindowDecorations.None;TransparencyLevelHint=[WindowTransparencyLevel.Transparent];Background=Brushes.Transparent;
             ShowActivated=false;ShowInTaskbar=false;Focusable=false;SizeToContent=SizeToContent.WidthAndHeight;CanResize=false;
             Content=stack;
@@ -150,12 +164,26 @@ public sealed partial class CadNotificationService : ICadNotificationService,IDi
                 Reposition();
             };
             SizeChanged+=(_,_)=>Reposition();
+            Closed+=(_,_)=>DetachMain();
             SetAnchor(anchor);
+        }
+        private void DetachMain()
+        {
+            if(trackedMain is null)return;
+            trackedMain.PositionChanged-=OnOwnerMoved;
+            trackedMain.Resized-=OnOwnerResized;
+            trackedMain=null;
         }
         public void SetAnchor(CadNotificationAnchor value)
         {
             anchor=value;Topmost=value==CadNotificationAnchor.WindowsDesktop;
-            if(MainWindows.Main is {} main){main.PositionChanged-=OnOwnerMoved;main.Resized-=OnOwnerResized;main.PositionChanged+=OnOwnerMoved;main.Resized+=OnOwnerResized;}
+            DetachMain();
+            if(MainWindows.Main is {} main)
+            {
+                trackedMain=main;
+                main.PositionChanged+=OnOwnerMoved;
+                main.Resized+=OnOwnerResized;
+            }
             Reposition();
         }
         private void OnOwnerMoved(object? sender,PixelPointEventArgs e)=>Reposition();
@@ -163,7 +191,11 @@ public sealed partial class CadNotificationService : ICadNotificationService,IDi
         public void Add(Border card)
         {
             // At most three; the oldest message goes, a running operation stays.
-            while(stack.Children.Count>=3&&stack.Children.OfType<Border>().FirstOrDefault(c=>!c.Classes.Contains("working")) is {} oldest)stack.Children.Remove(oldest);
+            while(stack.Children.Count>=3&&stack.Children.OfType<Border>().FirstOrDefault(c=>!c.Classes.Contains("working")) is {} oldest)
+            {
+                onEvicted(oldest);
+                stack.Children.Remove(oldest);
+            }
             stack.Children.Add(card);
             if(!IsVisible){if(anchor==CadNotificationAnchor.ApplicationWindow&&MainWindows.Main is {IsVisible:true} main)Show(main);else Show();}
             Reposition();

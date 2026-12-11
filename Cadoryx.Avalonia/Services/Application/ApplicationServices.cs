@@ -192,6 +192,7 @@ public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
         if(lifetime.IsCancellationRequested||DateTime.UtcNow-lastAutoSave<TimeSpan.FromMinutes(workspace.AutoSaveMinutes))return;
         if(await workspace.AutoSaveAsync() is not null)lastAutoSave=DateTime.UtcNow;
     }
-    public async Task StopAsync(){timer.Stop();lifetime.Cancel();await tick;await recovery.DrainAsync();}
-    public void Dispose(){timer.Stop();timer.Tick-=OnTick;recovery.Failed-=OnFailure;lifetime.Cancel();}
+    private bool disposed;
+    public async Task StopAsync(){timer.Stop();if(!disposed)lifetime.Cancel();await tick;await recovery.DrainAsync();}
+    public void Dispose(){if(disposed)return;disposed=true;timer.Stop();timer.Tick-=OnTick;recovery.Failed-=OnFailure;lifetime.Cancel();lifetime.Dispose();}
 }

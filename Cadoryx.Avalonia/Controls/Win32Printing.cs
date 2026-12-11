@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
+using Cadoryx.Db;
 
 namespace Cadoryx.Ava.Controls;
 
@@ -65,13 +66,13 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
         {
             Free(dialog.DevMode);Free(dialog.DevNames);
             int error=CommDlgExtendedError();
-            if(error!=0)throw new InvalidOperationException($"The print dialog failed ({error}).");
+            if(error!=0)throw new CadMessage("Ui.PrintDialogFailed",$"The print dialog failed ({error}).",error).On(new InvalidOperationException($"The print dialog failed ({error})."));
             return null;
         }
         string printer=PrinterOf(dialog.DevNames);
         var settings=SettingsOf(dialog.DevMode);
         Free(dialog.DevMode);Free(dialog.DevNames);
-        if(dialog.Dc==0)throw new InvalidOperationException("The printer gave no device context.");
+        if(dialog.Dc==0)throw new CadMessage("Ui.PrintNoDeviceContext","The printer gave no device context.").On(new InvalidOperationException("The printer gave no device context."));
         return new Win32PrintJob(dialog.Dc,printer,settings,title);
     }
 
@@ -121,7 +122,7 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
             unsafe
             {
                 fixed(byte* mode=bytes)
-                    if(ResetDCW(dc,mode)==0)throw new InvalidOperationException("The printer did not take the page's settings.");
+                    if(ResetDCW(dc,mode)==0)throw new CadMessage("Ui.PrintPageSettingsRejected","The printer did not take the page's settings.").On(new InvalidOperationException("The printer did not take the page's settings."));
             }
             ReadCaps();
         }
@@ -167,10 +168,10 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
         if(!started)
         {
             var info=new DocInfo{Size=Marshal.SizeOf<DocInfo>(),Name=title,Output=outputFile};
-            if(StartDocW(dc,ref info)<=0)throw new InvalidOperationException("The print job could not start.");
+            if(StartDocW(dc,ref info)<=0)throw new CadMessage("Ui.PrintJobStartFailed","The print job could not start.").On(new InvalidOperationException("The print job could not start."));
             started=true;
         }
-        if(StartPage(dc)<=0)throw new InvalidOperationException("The printer refused a page.");
+        if(StartPage(dc)<=0)throw new CadMessage("Ui.PrintPageRefused","The printer refused a page.").On(new InvalidOperationException("The printer refused a page."));
         pageOpen=true;
         SetStretchBltMode(dc,4); // HALFTONE, which needs the brush origin set after it
         SetBrushOrgEx(dc,0,0,0);
@@ -186,7 +187,7 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
         {
             fixed(byte* bits=bgra)
                 if(StretchDIBits(dc,x-PrintableX,y-PrintableY,targetWidth,targetHeight,0,0,width,height,(nint)bits,ref header,0,0x00CC0020)==0)
-                    throw new InvalidOperationException("The page could not be drawn.");
+                    throw new CadMessage("Ui.PrintPageDrawFailed","The page could not be drawn.").On(new InvalidOperationException("The page could not be drawn."));
         }
     }
     /// <summary>Ends the page begun with <see cref="BeginPage"/>.</summary>
@@ -194,7 +195,7 @@ public sealed partial class Win32PrintJob : IDisposable, IDrawingPrintTarget
     {
         if(!pageOpen)return;
         pageOpen=false;
-        if(EndPage(dc)<=0)throw new InvalidOperationException("The printer refused a page.");
+        if(EndPage(dc)<=0)throw new CadMessage("Ui.PrintPageRefused","The printer refused a page.").On(new InvalidOperationException("The printer refused a page."));
     }
     /// <summary>The largest rectangle with the picture's proportions in the printable area, in its middle (device pixels from the paper's corner).</summary>
     public (int X,int Y,int Width,int Height) Fit(int width,int height)

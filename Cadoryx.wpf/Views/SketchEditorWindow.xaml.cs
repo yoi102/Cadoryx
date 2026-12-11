@@ -67,10 +67,14 @@ public partial class SketchEditorWindow:MetroWindow
         InlineDimensionInput.Visibility=Visibility.Collapsed;
         if(focused)Canvas.Focus();
     }
-    private void OnImportDxf(object sender,RoutedEventArgs e)
+    private async void OnImportDxf(object sender,RoutedEventArgs e)
     {
-        var dialog=new Microsoft.Win32.OpenFileDialog{Filter="DXF / DWG|*.dxf;*.dwg",CheckFileExists=true};
-        if(dialog.ShowDialog(this)==true){Editor.ImportDxf(dialog.FileName);Canvas.Fit();}
+        try
+        {
+            var dialog=new Microsoft.Win32.OpenFileDialog{Filter="DXF / DWG|*.dxf;*.dwg",CheckFileExists=true};
+            if(dialog.ShowDialog(this)==true){await Editor.ImportDxfAsync(dialog.FileName);Canvas.Fit();}
+        }
+        catch(Exception ex){Editor.Status=CadMessageText.Of(ex);}
     }
     private void OnDrawingChanged(object? sender,EventArgs e)
     {

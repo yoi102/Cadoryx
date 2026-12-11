@@ -44,62 +44,23 @@ public partial class MainWindow
         _viewModel.PropertyChanged+=OnScreenModeChanged;
         ApplyShortcuts();
         _viewModel.InitializeWorkspaceTools();
-        // Esc gives a mate that waits for its clicks up wherever the keyboard is: after a click on the ribbon's Mate the keyboard
-        // is on that button, not in the 3D view, whose Esc ends it otherwise (review of 2026-12-06). So it ends Insert component, whose
-        // choice is made in the Properties panel (2026-12-09).
+        // Panel tools (Plane/Axis/Point, Convert to Sheet Metal, Sketched bend, Edge flange, Insert component) and picks handle Enter/Esc centrally.
         PreviewKeyDown+=(_,e)=>
         {
-            // Plane, Axis and Point (2026-12-09): Enter makes the datum and Esc ends the tool wherever the keyboard is, but in an open list.
-            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
-               _viewModel.ActiveDocument is {IsDatumToolActive:true} datums&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
-               datums.DatumTool.IsActive)
-            {
-                if(e.Key==System.Windows.Input.Key.Escape){datums.DatumTool.HandleKey(false);e.Handled=true;return;}
-                // Enter: once a number box under the keyboard has taken what was typed, which it does on this Enter.
-                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>datums.DatumTool.HandleKey(true));
-                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            // Convert to Sheet Metal (2026-12-10): Enter converts and Esc ends the tool wherever the keyboard is, but in an open list, as for the datums.
-            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
-               _viewModel.ActiveDocument is {IsSheetMetalConversionActive:true} converting&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
-               converting.SheetMetalConversionTool.IsActive)
-            {
-                if(e.Key==System.Windows.Input.Key.Escape){converting.SheetMetalConversionTool.HandleKey(false);e.Handled=true;return;}
-                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>converting.SheetMetalConversionTool.HandleKey(true));
-                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            // Sketched bend (2026-12-10): Enter bends and Esc ends the tool in the same way.
-            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
-               _viewModel.ActiveDocument is {IsSketchedBendActive:true} bends&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
-               bends.SketchedBend.IsActive)
-            {
-                if(e.Key==System.Windows.Input.Key.Escape){bends.SketchedBend.HandleKey(false);e.Handled=true;return;}
-                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>bends.SketchedBend.HandleKey(true));
-                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            // Edge flange (2026-12-10): Enter makes the flanges, Esc ends the tool, as for the datums.
-            if(e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape&&System.Windows.Input.Keyboard.Modifiers==System.Windows.Input.ModifierKeys.None&&
-               _viewModel.ActiveDocument is {IsEdgeFlangeToolActive:true} flanges&&System.Windows.Input.Keyboard.FocusedElement is not (System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem)&&
-               flanges.EdgeFlangeTool.IsActive)
-            {
-                if(e.Key==System.Windows.Input.Key.Escape){flanges.EdgeFlangeTool.HandleKey(false);e.Handled=true;return;}
-                Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>flanges.EdgeFlangeTool.HandleKey(true));
-                if(System.Windows.Input.Keyboard.FocusedElement is not System.Windows.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            if(e.Key!=System.Windows.Input.Key.Escape||System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||_viewModel.ActiveDocument is not {} document)return;
-            if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
-            else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}
+            if(e.Key is not (System.Windows.Input.Key.Enter or System.Windows.Input.Key.Escape)||
+               System.Windows.Input.Keyboard.Modifiers!=System.Windows.Input.ModifierKeys.None||
+               _viewModel.ActiveDocument is not {} document)return;
+            bool focusIsCombo=System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.ComboBox or System.Windows.Controls.ComboBoxItem;
+            bool focusIsText=System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.TextBox;
+            if(document.TryHandlePanelToolKey(e.Key==System.Windows.Input.Key.Enter,e.Key==System.Windows.Input.Key.Escape,
+                focusIsCombo,focusIsText,action=>Dispatcher.BeginInvoke(DispatcherPriority.Background,action)))
+                e.Handled=true;
         };
         _viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
-        _viewModel.CustomPropertiesRequested+=(_,request)=>Cadoryx.wpf.Views.CustomPropertiesWindow.Show(this,request);
+        _viewModel.CustomPropertiesRequested+=OnCustomPropertiesRequested;
         _viewModel.WindowLayoutResetRequested+=OnWindowLayoutResetRequested;
         // After the panels have taken the new language, the side buttons take their new names.
-        _viewModel.PropertyChanged+=(_,e)=>{if(e.PropertyName==nameof(MainWindowViewModel.CurrentCultureLCID))
-            Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>Controls.DockChromeText.RefreshSideButtons(dockManager));};
+        _viewModel.PropertyChanged+=OnCultureChanged;
         _toolboxLayoutPersistence = toolboxLayoutPersistence;
         DataContext = _viewModel;
 
@@ -140,6 +101,13 @@ public partial class MainWindow
         drawingWindows.Add(document.Session.SessionId,window);
         window.Closed+=(_,_)=>drawingWindows.Remove(document.Session.SessionId);
         window.Show();
+    }
+
+    private void OnCustomPropertiesRequested(object? sender,CustomPropertiesRequest request)=>Cadoryx.wpf.Views.CustomPropertiesWindow.Show(this,request);
+    private void OnCultureChanged(object? sender,PropertyChangedEventArgs e)
+    {
+        if(e.PropertyName==nameof(MainWindowViewModel.CurrentCultureLCID))
+            Dispatcher.BeginInvoke(DispatcherPriority.Background,()=>Controls.DockChromeText.RefreshSideButtons(dockManager));
     }
 
     private void OnThemeChanged(ThemeChangedEvent message)
@@ -356,6 +324,10 @@ public partial class MainWindow
         _isToolboxLayoutPersistenceActive = false;
         _toolboxLayoutSaveTimer.Stop();
         _toolboxLayoutSaveTimer.Tick -= OnToolboxLayoutSaveTimerTick;
+        _viewModel.PropertyChanged -= OnScreenModeChanged;
+        _viewModel.PropertyChanged -= OnCultureChanged;
+        _viewModel.TechnicalDrawingRequested -= OnTechnicalDrawingRequested;
+        _viewModel.CustomPropertiesRequested -= OnCustomPropertiesRequested;
         _viewModel.LayoutService.AnchorableStateChanged -= OnAnchorableStateChanged;
         _viewModel.WindowLayoutResetRequested -= OnWindowLayoutResetRequested;
         dockManager.LayoutChanged -= OnDockLayoutChanged;
@@ -406,7 +378,8 @@ public partial class MainWindow
         if(paths.Length==0)return;
         e.Handled=true;
         Activate();
-        await _viewModel.OpenDroppedAsync(paths);
+        try{await _viewModel.OpenDroppedAsync(paths);}
+        catch(Exception ex){_viewModel.Report(ex);}
     }
     private void OnDialogOpened(object? sender,MaterialDesignThemes.Wpf.DialogOpenedEventArgs e)
         =>Controls.OcctViewportHost.SuspendAll(true);

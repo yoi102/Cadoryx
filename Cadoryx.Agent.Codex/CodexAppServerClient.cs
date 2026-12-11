@@ -337,13 +337,13 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         var key = $"{options.ExecutablePath.Trim()}|{NormalizeServiceTier(options.ServiceTier)}";
-        if (_transport is not null && string.Equals(_connectionKey, key, StringComparison.Ordinal))
+        if (_transport is not null && _readLoop is { IsCompleted: false } && string.Equals(_connectionKey, key, StringComparison.Ordinal))
             return;
 
         await _lifecycleGate.WaitAsync(cancellationToken);
         try
         {
-            if (_transport is not null && string.Equals(_connectionKey, key, StringComparison.Ordinal))
+            if (_transport is not null && _readLoop is { IsCompleted: false } && string.Equals(_connectionKey, key, StringComparison.Ordinal))
                 return;
 
             StopConnection();
@@ -523,6 +523,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         if (ReferenceEquals(_transport, failedTransport))
         {
             _transport = null;
+            _readLoop = null;
             _connectionKey = null;
             _threadId = null;
             _threadKey = null;

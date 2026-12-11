@@ -6682,4 +6682,5 @@
   <data name="SheetMetalFormNotSheetMetal" xml:space="preserve"><value>Pick a flat face of a sheet-metal body.</value></data>
   <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>Click a flat face of a sheet-metal body to place the form.</value></data>
   <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>Not rebuilt: the planar face the form is placed on is no longer there, or not every point of the form is on it. Edit the form and pick the face and points again.</value></data>
+  <data name="AvaloniaDrawingsUnavailable" xml:space="preserve"><value>Technical drawings: not available in the Avalonia interface yet.</value></data>
 </root>

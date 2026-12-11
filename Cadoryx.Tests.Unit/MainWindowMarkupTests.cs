@@ -37,7 +37,7 @@ public sealed partial class MainWindowAttachmentFailureTests
 
         // Nothing to remove, save or show yet.
         f.Main.MarkupUndoCommand.Execute(null);Assert.Equal(Strings.MarkupEmpty,f.Main.StatusText);
-        f.Main.MarkupSaveCommand.Execute(null);Assert.Equal(Strings.MarkupNothingToSave,f.Main.StatusText);
+        await f.Main.MarkupSaveCommand.ExecuteAsync(null);Assert.Equal(Strings.MarkupNothingToSave,f.Main.StatusText);
 
         f.Main.MarkupToolCommand.Execute("Rectangle");
         markup.Add(new(ViewMarkupKind.Rectangle,[new(0,0),new(10,5)]));markup.Add(new(ViewMarkupKind.Circle,[new(1,1),new(4,5)]));markup.AddText(new(2,2),"核对孔距");
@@ -48,9 +48,9 @@ public sealed partial class MainWindowAttachmentFailureTests
         string path=Path.Combine(Path.GetTempPath(),"cadoryx-marks-"+Guid.NewGuid().ToString("N")+".cadmarkup");
         try
         {
-            f.Main.StatusText="";f.Main.MarkupSaveCommand.Execute(null);Assert.Equal("",f.Main.StatusText);Assert.False(File.Exists(path));
+            f.Main.StatusText="";await f.Main.MarkupSaveCommand.ExecuteAsync(null);Assert.Equal("",f.Main.StatusText);Assert.False(File.Exists(path));
             string? offered=null;f.MarkupSavePath=name=>{offered=name;return path;};
-            f.Main.MarkupSaveCommand.Execute(null);
+            await f.Main.MarkupSaveCommand.ExecuteAsync(null);
             Assert.Equal(doc.Title,offered);Assert.Equal(string.Format(Strings.MarkupSavedFormat,path),f.Main.StatusText);Assert.Equal(markup.Save(),File.ReadAllText(path));
 
             f.Main.MarkupUndoCommand.Execute(null);Assert.Equal(2,markup.Count);
@@ -59,14 +59,14 @@ public sealed partial class MainWindowAttachmentFailureTests
             f.Main.MarkupSheetViewCommand.Execute(null);Assert.Equal(Strings.MarkupEmpty,f.Main.StatusText);Assert.Equal(1,shown);
 
             // Loaded back: the three marks, and the views are asked to show their view. Cancelling the dialog loads nothing.
-            f.Main.StatusText="";f.Main.MarkupLoadCommand.Execute(null);Assert.Equal(0,markup.Count);Assert.Equal("",f.Main.StatusText);
-            f.MarkupOpenPath=()=>path;f.Main.MarkupLoadCommand.Execute(null);
+            f.Main.StatusText="";await f.Main.MarkupLoadCommand.ExecuteAsync(null);Assert.Equal(0,markup.Count);Assert.Equal("",f.Main.StatusText);
+            f.MarkupOpenPath=()=>path;await f.Main.MarkupLoadCommand.ExecuteAsync(null);
             Assert.Equal(3,markup.Count);Assert.Equal("核对孔距",markup.Sheet!.Shapes[2].Text);Assert.Equal(MarkupView,markup.Sheet.Camera);Assert.Equal(2,shown);
             Assert.Equal(string.Format(Strings.MarkupLoadedFormat,3),f.Main.StatusText);
 
             // A file that is not one of marks is refused in words, and the marks shown stay.
             File.WriteAllText(path,"{\"format\":\"something else\"}");
-            f.Main.MarkupLoadCommand.Execute(null);Assert.Equal(Strings.MarkupNotAFile,f.Main.StatusText);Assert.Equal(3,markup.Count);
+            await f.Main.MarkupLoadCommand.ExecuteAsync(null);Assert.Equal(Strings.MarkupNotAFile,f.Main.StatusText);Assert.Equal(3,markup.Count);
         }
         finally{File.Delete(path);}
         // The marks are the session's: the document is as it was and has nothing to undo.

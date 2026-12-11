@@ -43,11 +43,12 @@ public partial class TechnicalDrawingWindow
         InitializeComponent();this.document=document;DataContext=document;sheetTool=new(document);
         PaperZoom.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
         var strings=Cadoryx.Lang.Strings.Strings.ResourceManager;
+        var culture=Cadoryx.Lang.Strings.Strings.Culture;
         KindChoice.ItemsSource=Enum.GetValues<DrawingViewKind>().Select(kind=>new ViewChoice(kind,
-            strings.GetString("DrawingView"+kind)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
+            strings.GetString("DrawingView"+kind,culture)??kind.ToString())).ToArray();KindChoice.SelectedIndex=0;
         AddSectionPathChoices();
         MeasureChoice.ItemsSource=Enum.GetValues<DrawingMeasureKind>().Select(kind=>new MeasureChoiceItem(kind,
-            strings.GetString("DrawingMeasure"+kind)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer")??"Chamfer",true)).ToArray();
+            strings.GetString("DrawingMeasure"+kind,culture)??kind.ToString())).Append(new(DrawingMeasureKind.Angle,strings.GetString("DrawingMeasureChamfer",culture)??"Chamfer",true)).ToArray();
         MeasureChoice.SelectedIndex=0;
         InitializeManufacturing();
         UnitChoice.ItemsSource=new[]{new UnitChoiceItem(LengthUnit.Millimeter,"mm"),

@@ -42,14 +42,15 @@ public partial class ViewportPane
     private void EndGraphicsAttachment()
     {
         graphicsAttachmentEpoch++;
-        pendingGraphicsRecovery?.Cancel();pendingGraphicsRecovery=null;
+        if(pendingGraphicsRecovery is {} pending){pendingGraphicsRecovery=null;pending.Cancel();pending.Dispose();}
         if(!replacingGraphicsHost)FinishGraphicsRecovery(null);
     }
 
     private void ReportViewportFailure(Exception error,OcctViewportHost? failedHost,OcctViewport? failedViewport)
     {
         if(failedHost is not null&&!ReferenceEquals(failedHost,host))return;
-        var vm=document;vm?.Report(error);
+        var vm=document;
+        if(vm is {IsDetached:false,Session.IsClosing:false})vm.Report(error);
         if(retiringGraphicsHost)
         {if(graphicsPrimaryFailure is {} primary)RecordGraphicsRecoveryFailure(primary,error);return;}
         if(vm is null||failedHost is null||!IsLoaded||vm.IsDetached||vm.Session.IsClosing||
@@ -73,6 +74,7 @@ public partial class ViewportPane
             {
                 if(!ReferenceEquals(pendingGraphicsRecovery,pending))return;
                 pendingGraphicsRecovery=null;
+                pending.Dispose();
                 if(epoch!=graphicsAttachmentEpoch||!IsLoaded||vm.IsDetached||vm.Session.IsClosing||
                     !ReferenceEquals(document,vm)||!ReferenceEquals(DataContext,vm)||!ReferenceEquals(host,failedHost)||
                     !ReferenceEquals(failedHost.Viewport,failedViewport))return;

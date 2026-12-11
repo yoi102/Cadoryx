@@ -355,4 +355,25 @@
   <data name="Ui.NoteTextHeightRange" xml:space="preserve">
     <value>文字高さは {0}～{1} mm で入力してください。</value>
   </data>
+  <data name="Ui.ModelTreeFeatureChanged" xml:space="preserve">
+    <value>フィーチャーが変更されました。モデルツリーを更新してください。</value>
+  </data>
+  <data name="Ui.PrintDialogFailed" xml:space="preserve">
+    <value>印刷ダイアログに失敗しました（{0}）。</value>
+  </data>
+  <data name="Ui.PrintNoDeviceContext" xml:space="preserve">
+    <value>プリンターからデバイスコンテキストを取得できませんでした。</value>
+  </data>
+  <data name="Ui.PrintPageSettingsRejected" xml:space="preserve">
+    <value>プリンターがページ設定を受け付けませんでした。</value>
+  </data>
+  <data name="Ui.PrintJobStartFailed" xml:space="preserve">
+    <value>印刷ジョブを開始できませんでした。</value>
+  </data>
+  <data name="Ui.PrintPageRefused" xml:space="preserve">
+    <value>プリンターがページを拒否しました。</value>
+  </data>
+  <data name="Ui.PrintPageDrawFailed" xml:space="preserve">
+    <value>ページを描画できませんでした。</value>
+  </data>
 </root>

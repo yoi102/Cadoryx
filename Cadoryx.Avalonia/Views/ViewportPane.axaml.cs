@@ -237,7 +237,7 @@ public partial class ViewportPane : UserControl
         Retire(EndGraphicsAttachment);
         if(viewport is not null)Retire(()=>
             disposedOwner=viewport.TryObserveRecoverableGraphicsFault(out var observation)&&observation.OwnerDisposed);
-        Retire(CancelSceneLoad);Retire(DetachRadialWindowHook);Retire(StopTurntable);
+        Retire(CancelSceneLoad);Retire(DetachRadialWindowHook);Retire(StopTurntable);Retire(StopGhostTimer);Retire(()=>StopWalk(true));
         Retire(CloseReviewMenu);Retire(radialMenu.Close);
         Retire(()=>{if(reviewMenu is {} menu)menu.DataContext=null;});Retire(StopCameraAnimation);
         if(main is {} previousMain){main=null;Retire(()=>previousMain.PropertyChanged-=OnApplicationSettingsChanged);}
@@ -351,7 +351,7 @@ public partial class ViewportPane : UserControl
     private void OnDocumentDetaching(object? sender,EventArgs e)=>Detach();
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
     private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();if(!IsSecondary)document?.ReportPerspective(c.Perspective);}});
-    private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();StopGhostTimer();Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
+    private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();StopTurntable();StopGhostTimer();StopWalk(true);Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
     private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){RememberScene(vm.Scene);ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
     private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
     // The bodies of the scene shown before the latest change, to tell what a commit made or changed.
@@ -546,7 +546,8 @@ public partial class ViewportPane : UserControl
     {
         menu.Items.Clear();menu.IsVisible=false;
         if(document is not {} vm||host?.Viewport is not {} viewport||vm.PreviewScene is not null||vm.IsViewportConstructing||vm.Review.IsViewportMeasurement||
-           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending)return;
+           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending||
+           vm.AssemblyConstraints.IsPickPending||vm.ModelingMode!=CadModelingMode.None||vm.EditingFeature is not null||vm.HasActivePanelTool)return;
         var (x,y)=ViewPixels(host,screenPoint);
         IReadOnlyList<SceneItem> bodies=[];
         if(!Guard(()=>bodies=viewport.BodiesAt(x,y))||bodies.Count<2)return;
@@ -596,7 +597,7 @@ public partial class ViewportPane : UserControl
            vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending||
            // 2026-12-06: nor while a mate or an assembly pick waits for a click, or a tool or an opened feature is at work (a new
            // selection would close a feature that was opened and left as it was).
-           vm.AssemblyConstraints.IsPickPending||vm.ModelingMode!=CadModelingMode.None||vm.EditingFeature is not null)return;
+           vm.AssemblyConstraints.IsPickPending||vm.ModelingMode!=CadModelingMode.None||vm.EditingFeature is not null||vm.HasActivePanelTool)return;
         var (x,y)=ViewPixels(host,screenPoint);
         IReadOnlyList<SceneItem> bodies=[];
         if(!Guard(()=>bodies=viewport.BodiesAt(x,y))||bodies.Count==0)return;
@@ -742,7 +743,12 @@ public partial class ViewportPane : UserControl
     }
     private void OnEditFeatureClicked(object? sender,RoutedEventArgs e){if(document?.SelectedBodyFeature is {} feature)document.EditFeature(feature);}
     private void OnFitClicked(object? sender,RoutedEventArgs e)=>document?.FitView();
-    private async void OnDeleteSelectionClicked(object? sender,RoutedEventArgs e){if(document is {} vm)await vm.DeleteSelectionAsync();}
+    private async void OnDeleteSelectionClicked(object? sender,RoutedEventArgs e)
+    {
+        if(document is not {} vm)return;
+        try{await vm.DeleteSelectionAsync();}
+        catch(Exception ex){vm.Report(ex);}
+    }
     // One tick in the menu (2026-12-06; before, two rows, "Move / rotate" and "Scale primitive"): ticked, the gizmo sizes a
     // primitive; unticked, it moves and turns as it does from the start. The click turns the gizmo's mode over; the tick shows the
     // mode whenever the menu opens.

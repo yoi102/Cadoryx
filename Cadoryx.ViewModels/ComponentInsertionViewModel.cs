@@ -73,9 +73,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
     {
         if(IsActive||document.IsReadOnly||document.IsClosingRequested)return;
         if(document.RefuseEdit())return;
-        if(document.IsViewportSketching)document.CancelViewportSketch();
-        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
-        document.AssemblyConstraints.CancelPick();
+        document.DeactivateOtherPanelTools(this);
         if(document.Session.IsRolledBack){document.ToolStatus=Strings.HistoryEditRequiresEnd;return;}
         var snapshot=document.Session.Snapshot;
         target=TargetOf(snapshot,document.Selection.Occurrence);

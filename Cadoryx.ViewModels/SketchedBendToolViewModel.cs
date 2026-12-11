@@ -113,11 +113,7 @@ public partial class SketchedBendToolViewModel : ObservableObject
     private bool Prepare()
     {
         if(document.RefuseEdit())return false;
-        if(document.IsViewportSketching)document.CancelViewportSketch();
-        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
-        document.AssemblyConstraints.CancelPick();
-        if(document.IsInsertingComponent)document.ComponentInsertion.Stop();
-        if(document.IsDatumToolActive)document.DatumTool.Stop();
+        document.DeactivateOtherPanelTools(this);
         if(document.Session.IsRolledBack){document.ToolStatus=Strings.HistoryEditRequiresEnd;return false;}
         return true;
     }

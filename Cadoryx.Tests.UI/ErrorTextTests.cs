@@ -41,15 +41,31 @@ public sealed partial class ErrorTextTests
 
     [GeneratedRegex(@"(?:CadMessage\.Failure|new\s+CadMessage)\(\s*""((?:Db|Kernel|IO|Commands|Ui)\.[A-Za-z0-9_.]+)""")] private static partial Regex RaisedKey();
 
+    internal static IEnumerable<string> EnumerateApplicationSourceFiles(string root)
+    {
+        var pending=new Stack<string>();
+        pending.Push(root);
+        while(pending.Count>0)
+        {
+            var current=pending.Pop();
+            foreach(var file in Directory.EnumerateFiles(current,"*.cs"))
+                yield return file;
+            foreach(var dir in Directory.EnumerateDirectories(current))
+            {
+                var name=Path.GetFileName(dir);
+                if(name is "bin" or "obj" or ".git" or ".claude" or ".local" or "artifacts" or "integrations" or "tools" or "TestResults"
+                   ||name.StartsWith("Cadoryx.Tests",StringComparison.Ordinal))
+                    continue;
+                pending.Push(dir);
+            }
+        }
+    }
+
     [Fact]
     public void EveryErrorKeyTheCodeRaisesHasItsText()
     {
         var known=Areas.SelectMany(a=>Texts(a,"").Keys).ToHashSet(StringComparer.Ordinal);
-        var missing=Directory.EnumerateFiles(Root(),"*.cs",SearchOption.AllDirectories)
-            .Where(f=>!f.Contains(Path.DirectorySeparatorChar+"bin"+Path.DirectorySeparatorChar)&&!f.Contains(Path.DirectorySeparatorChar+"obj"+Path.DirectorySeparatorChar)
-                &&!f.Contains(Path.DirectorySeparatorChar+"tools"+Path.DirectorySeparatorChar)
-                // Other checkouts (agent worktrees under .claude, evidence copies under .local) are not this one.
-                &&!f.Contains(Path.DirectorySeparatorChar+".claude"+Path.DirectorySeparatorChar)&&!f.Contains(Path.DirectorySeparatorChar+".local"+Path.DirectorySeparatorChar)&&!Path.GetFileName(Path.GetDirectoryName(f)!).StartsWith("Cadoryx.Tests",StringComparison.Ordinal))
+        var missing=EnumerateApplicationSourceFiles(Root())
             .SelectMany(f=>RaisedKey().Matches(File.ReadAllText(f)).Select(m=>(File:Path.GetRelativePath(Root(),f),Key:m.Groups[1].Value)))
             .Where(x=>!known.Contains(x.Key)).Select(x=>x.File+": "+x.Key).Distinct().ToArray();
         Assert.True(missing.Length==0,"Error keys without a text:\n"+string.Join("\n",missing.Take(40)));

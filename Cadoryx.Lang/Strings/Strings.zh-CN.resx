@@ -6662,4 +6662,5 @@
   <data name="SheetMetalFormNotSheetMetal" xml:space="preserve"><value>请拾取钣金实体的一个平面。</value></data>
   <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>请单击钣金实体的一个平面来放置成形。</value></data>
   <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>未重建：成形所在的平面已不存在，或成形的点并非都在该面上。请编辑该成形，重新拾取面和点。</value></data>
+  <data name="AvaloniaDrawingsUnavailable" xml:space="preserve"><value>工程图：Avalonia 界面暂未提供此功能。</value></data>
 </root>

@@ -56,14 +56,15 @@ public partial class App : Application
         desktop.Exit+=(_,_)=>OnExit(main);
         mainWindow.Show();
         services.GetRequiredService<RecoveryHost>().Start(main);
-        if(args.Length==0)
+        bool diagnosticRun=args.Length>0&&args[0].StartsWith("--",StringComparison.Ordinal);
+        if(!diagnosticRun)
         {
             // Diagnostic runs leave it off, so they never take the pipe from a Cadoryx the user has open.
             main.StartMcpService();
             main.Recent.Load(Path.Combine(UserData.Roaming,"recent-files.json"));
             _=main.CheckForRecoveryAsync();
         }
-        else if(args.Length==1&&File.Exists(args[0]))_=main.OpenPathAsync(args[0]);
+        if(args.Length==1&&!diagnosticRun&&File.Exists(args[0]))_=main.OpenPathAsync(args[0]);
     }
     /// <summary>
     /// Switches to the saved interface language before any window, panel or message is made; done later, the parts made first would keep

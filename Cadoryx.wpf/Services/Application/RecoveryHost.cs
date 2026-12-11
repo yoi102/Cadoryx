@@ -15,9 +15,12 @@ public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
         this.workspace = workspace;
         recovery.Failed += OnFailure; timer.Tick += OnTick; timer.Start();
     }
+    private bool disposed;
     private void OnFailure(object? sender, Exception ex)
     {
-        System.Windows.Application.Current.Dispatcher.BeginInvoke(() => workspace?.ReportRecoveryFailure(ex));
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted) return;
+        dispatcher.BeginInvoke(() => workspace?.ReportRecoveryFailure(ex));
     }
     private void OnTick(object? sender, EventArgs e)
     {
@@ -40,10 +43,13 @@ public sealed class RecoveryHost(DocumentRecoveryService recovery) : IDisposable
     }
     public async Task StopAsync()
     {
-        timer.Stop(); lifetime.Cancel(); await tick; await recovery.DrainAsync();
+        timer.Stop(); if (!disposed) lifetime.Cancel(); await tick; await recovery.DrainAsync();
     }
     public void Dispose()
     {
-        timer.Stop(); timer.Tick -= OnTick; recovery.Failed -= OnFailure; lifetime.Cancel();
+        if (disposed) return;
+        disposed = true;
+        timer.Stop(); timer.Tick -= OnTick; recovery.Failed -= OnFailure;
+        lifetime.Cancel(); lifetime.Dispose();
     }
 }

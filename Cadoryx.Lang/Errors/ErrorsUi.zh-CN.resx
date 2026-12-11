@@ -355,4 +355,25 @@
   <data name="Ui.NoteTextHeightRange" xml:space="preserve">
     <value>请输入 {0} 到 {1} mm 之间的字高。</value>
   </data>
+  <data name="Ui.ModelTreeFeatureChanged" xml:space="preserve">
+    <value>特征已更改，请刷新模型树。</value>
+  </data>
+  <data name="Ui.PrintDialogFailed" xml:space="preserve">
+    <value>打印对话框失败（{0}）。</value>
+  </data>
+  <data name="Ui.PrintNoDeviceContext" xml:space="preserve">
+    <value>打印机未返回设备上下文。</value>
+  </data>
+  <data name="Ui.PrintPageSettingsRejected" xml:space="preserve">
+    <value>打印机未接受此页设置。</value>
+  </data>
+  <data name="Ui.PrintJobStartFailed" xml:space="preserve">
+    <value>无法启动打印作业。</value>
+  </data>
+  <data name="Ui.PrintPageRefused" xml:space="preserve">
+    <value>打印机拒绝了页面。</value>
+  </data>
+  <data name="Ui.PrintPageDrawFailed" xml:space="preserve">
+    <value>无法绘制打印页面。</value>
+  </data>
 </root>

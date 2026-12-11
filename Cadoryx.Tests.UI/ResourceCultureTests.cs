@@ -18,8 +18,8 @@ public sealed class ResourceCultureTests
     public void EveryResourceLookupInTheApplicationNamesTheInterfaceCulture()
     {
         var root=Root();
-        var missing=Directory.EnumerateFiles(root,"*.cs",SearchOption.AllDirectories)
-            .Where(f=>!Regex.IsMatch(Path.GetRelativePath(root,f),@"(^|[\\/])(bin|obj|\.local|artifacts|Cadoryx\.Tests[^\\/]*|tools)[\\/]")&&!f.EndsWith(".Designer.cs"))
+        var missing=ErrorTextTests.EnumerateApplicationSourceFiles(root)
+            .Where(f=>!f.EndsWith(".Designer.cs",StringComparison.Ordinal))
             .SelectMany(f=>File.ReadLines(f).Select((line,i)=>(File:f,Line:i+1,Text:line)))
             .SelectMany(l=>Lookup.Matches(l.Text).Select(m=>(l.File,l.Line,Argument:m.Groups["a"].Value)))
             // A culture is passed as the second argument, outside any nested call.

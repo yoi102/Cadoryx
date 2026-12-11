@@ -155,11 +155,7 @@ public partial class SheetMetalEdgeFlangeToolViewModel : ObservableObject
         if(document.RefuseEdit())return;
         SheetMetalEdgeFlangeRecipe? recipe=null;
         if(feature is {} id&&(!document.Session.Snapshot.Features.TryGetValue(id,out var found)||(recipe=found.Recipe as SheetMetalEdgeFlangeRecipe) is null))return;
-        if(document.IsViewportSketching)document.CancelViewportSketch();
-        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
-        document.AssemblyConstraints.CancelPick();
-        if(document.IsInsertingComponent)document.ComponentInsertion.Stop();
-        if(document.IsDatumToolActive)document.DatumTool.Stop();
+        document.DeactivateOtherPanelTools(this);
         if(document.Session.IsRolledBack){document.ToolStatus=Strings.HistoryEditRequiresEnd;return;}
         Edges.Clear();body=null;geometry=null;fingerprint=null;thickness=0;editing=feature;Status="";
         if(recipe is not null&&feature is {} edited)Load(edited,recipe);

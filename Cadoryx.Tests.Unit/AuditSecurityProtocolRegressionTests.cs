@@ -122,9 +122,9 @@ public sealed class AuditSecurityProtocolRegressionTests
         Assert.Equal(["m1"], firstModels);
         Assert.Single(factory.Transports);
 
-        // Simulate abrupt child exit / stdout EOF on first transport.
+        // Simulate abrupt child exit / stdout EOF on first transport and wait deterministically for teardown.
         factory.Transports[0].CloseOutput();
-        await Task.Delay(50);
+        await factory.Transports[0].DisposedTask.WaitAsync(TimeSpan.FromSeconds(5));
 
         // Next call must start a fresh transport instead of hanging on the dead one.
         var secondModels = await client.GetModelsAsync(options).WaitAsync(TimeSpan.FromSeconds(5));
@@ -244,6 +244,8 @@ public sealed class AuditSecurityProtocolRegressionTests
     private sealed class FakeCodexTransport : ICodexAppServerTransport
     {
         private readonly Channel<string> incoming = Channel.CreateUnbounded<string>();
+        private readonly TaskCompletionSource disposed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task DisposedTask => disposed.Task;
         public void CloseOutput() => incoming.Writer.TryComplete();
         public async Task<string?> ReadLineAsync(CancellationToken cancellationToken)
         {
@@ -267,7 +269,7 @@ public sealed class AuditSecurityProtocolRegressionTests
             return Task.CompletedTask;
         }
         public string GetErrorSummary() => "";
-        public void Dispose() => incoming.Writer.TryComplete();
+        public void Dispose() { incoming.Writer.TryComplete(); disposed.TrySetResult(); }
     }
 
     private sealed class DummyContext : ICadCommandContext

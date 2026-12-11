@@ -24,6 +24,7 @@ public partial class CadDocumentViewModel
     {
         CancelSketchFacePick();CancelModelPick();
         sketchFacePick=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        OnPropertyChanged(nameof(CanChangeSelectionLevel));
         ToolStatus=Strings.ResourceManager.GetString("SketchOnFaceHint",Strings.Culture)??"Click a planar face to sketch on; Esc cancels.";
         SketchFacePickRequested?.Invoke(this,TopologyKind.Face);
         return sketchFacePick.Task;
@@ -32,6 +33,7 @@ public partial class CadDocumentViewModel
     {
         if(sketchFacePick is not {} pending)return;
         sketchFacePick=null;pending.TrySetResult(null);
+        OnPropertyChanged(nameof(CanChangeSelectionLevel));
         SketchFacePickRequested?.Invoke(this,null);
     }
 
@@ -40,6 +42,7 @@ public partial class CadDocumentViewModel
     {
         if(sketchFacePick is not {} pending)return;
         sketchFacePick=null;
+        OnPropertyChanged(nameof(CanChangeSelectionLevel));
         if(IsDetached){pending.TrySetResult(null);return;}
         SketchFacePickRequested?.Invoke(this,null);
         try{pending.TrySetResult(await CreateFaceDatumAsync(path,body,index,fingerprint));}

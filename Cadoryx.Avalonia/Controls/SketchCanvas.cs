@@ -671,7 +671,9 @@ public sealed class SketchCanvas : Control
     }
     protected override async void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        base.OnPointerReleased(e);await ReleaseAsync(e.InitialPressMouseButton);
+        base.OnPointerReleased(e);
+        try{await ReleaseAsync(e.InitialPressMouseButton);}
+        catch(Exception ex){if(editor is {} vm)vm.Status=CadMessageText.Of(ex);}
     }
     /// <summary>The release of <paramref name="button"/>: ends a pan, keeps a circle's new radius or a dragged point's new place.</summary>
     internal async Task ReleaseAsync(MouseButton button)
@@ -722,17 +724,22 @@ public sealed class SketchCanvas : Control
             {
                 dragQueued=false;
                 if(dragging!=point||draggedPosition is not {} target)break;
-                var cancel=new CancellationTokenSource();dragSolve=cancel;
-                var solved=await vm.SolveDragAsync(point,target,cancel.Token);
-                if(cancel.IsCancellationRequested||dragging!=point)break;
-                dragSolution=solved;InvalidateVisual();
-                // A point its relations hold elsewhere does not follow the cursor: say why, instead of leaving the user guessing.
-                var reached=solved?.Points.FirstOrDefault(p=>p.Id==point)?.Position;
-                if(reached is not {} at||Math.Sqrt((at.X-target.X)*(at.X-target.X)+(at.Y-target.Y)*(at.Y-target.Y))*scale>1)vm.Status=Cadoryx.Lang.Strings.Strings.SketchDragHeld;
+                using var cancel=new CancellationTokenSource();dragSolve=cancel;
+                try
+                {
+                    var solved=await vm.SolveDragAsync(point,target,cancel.Token);
+                    if(cancel.IsCancellationRequested||dragging!=point)break;
+                    dragSolution=solved;InvalidateVisual();
+                    // A point its relations hold elsewhere does not follow the cursor: say why, instead of leaving the user guessing.
+                    var reached=solved?.Points.FirstOrDefault(p=>p.Id==point)?.Position;
+                    if(reached is not {} at||Math.Sqrt((at.X-target.X)*(at.X-target.X)+(at.Y-target.Y)*(at.Y-target.Y))*scale>1)vm.Status=Cadoryx.Lang.Strings.Strings.SketchDragHeld;
+                }
+                finally{if(ReferenceEquals(dragSolve,cancel))dragSolve=null;}
             }
             while(dragQueued);
         }
         catch(OperationCanceledException){}
+        catch(Exception ex){vm.Status=CadMessageText.Of(ex);}
         finally{dragSolving=false;}
     }
     private void EndDragSolve(){dragSolve?.Cancel();dragSolve=null;dragSolution=null;dragQueued=false;}

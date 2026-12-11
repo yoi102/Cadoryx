@@ -97,6 +97,7 @@ public sealed class CadFileDialogs(DialogService dialogs) : ICadFileDialogs
             task.ContinueWith(_=>Dispatcher.UIThread.Post(()=>frame.Continue=false),TaskScheduler.Default);
             Dispatcher.UIThread.PushFrame(frame);
         }
-        return task.GetAwaiter().GetResult();
+        // If the nested dispatcher frame exited early (for example during application shutdown), do not deadlock the UI thread.
+        return task.IsCompleted?task.GetAwaiter().GetResult():default!;
     }
 }

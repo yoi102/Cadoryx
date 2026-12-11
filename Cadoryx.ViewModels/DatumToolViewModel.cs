@@ -123,10 +123,7 @@ public partial class DatumToolViewModel : ObservableObject
         if(document.IsReadOnly||document.IsClosingRequested)return;
         if(IsActive){if(Target!=value){Target=value;OnPropertyChanged(nameof(Title));Refresh();}return;}
         if(document.RefuseEdit())return;
-        if(document.IsViewportSketching)document.CancelViewportSketch();
-        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
-        document.AssemblyConstraints.CancelPick();
-        if(document.IsInsertingComponent)document.ComponentInsertion.Stop();
+        document.DeactivateOtherPanelTools(this);
         if(document.Session.IsRolledBack){document.ToolStatus=Strings.HistoryEditRequiresEnd;return;}
         loading=true;
         try

@@ -355,4 +355,25 @@
   <data name="Ui.NoteTextHeightRange" xml:space="preserve">
     <value>Enter a text height from {0} to {1} mm.</value>
   </data>
+  <data name="Ui.ModelTreeFeatureChanged" xml:space="preserve">
+    <value>Feature changed; refresh the model tree.</value>
+  </data>
+  <data name="Ui.PrintDialogFailed" xml:space="preserve">
+    <value>The print dialog failed ({0}).</value>
+  </data>
+  <data name="Ui.PrintNoDeviceContext" xml:space="preserve">
+    <value>The printer gave no device context.</value>
+  </data>
+  <data name="Ui.PrintPageSettingsRejected" xml:space="preserve">
+    <value>The printer did not take the page's settings.</value>
+  </data>
+  <data name="Ui.PrintJobStartFailed" xml:space="preserve">
+    <value>The print job could not start.</value>
+  </data>
+  <data name="Ui.PrintPageRefused" xml:space="preserve">
+    <value>The printer refused a page.</value>
+  </data>
+  <data name="Ui.PrintPageDrawFailed" xml:space="preserve">
+    <value>The page could not be drawn.</value>
+  </data>
 </root>

@@ -29,6 +29,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     internal IGeometryKernel GeometryKernel=>kernel;
     private readonly ICadMessageLog log;
     private readonly SemaphoreSlim gridEditQueue=new(1,1);
+    private readonly CancellationTokenSource detachCancellation=new();
     private DocumentSnapshot observedSnapshot;
     private CadScene? cachedScene;
     private DocumentScaleReport scaleReport;
@@ -36,6 +37,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     private long preparedGeneration;
     private FeatureCursor? preparedCursor,observedCursor;
     private bool preparedKeepsCursor;
+    private bool isConfirming;
     private long previewSequence;
     private CancellationTokenSource? previewCancellation;
     private bool allowClose;
@@ -97,10 +99,54 @@ public partial class CadDocumentViewModel : ObservableDocument
     /// <summary>Extrude and revolve of a sketch profile make an "Extrude" / "Revolve", the polygon tools a "Polygon extrude" / "Polygon revolve".</summary>
     private void SetAutomaticObjectName(){ObjectName=automaticObjectName=UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?Strings.ResourceManager.GetString(ToolKind,Strings.Culture)??ToolKind:ToolName(ToolKind);}
     private bool HasAutomaticObjectName=>string.IsNullOrWhiteSpace(ObjectName)||ObjectName==automaticObjectName;
-    /// <summary>The selection level (body, face, edge) can change now; measuring, sectioning, drawing, a datum pick and feature editing keep it.</summary>
-    public bool CanChangeSelectionLevel=>!Review.HasViewportReview&&!IsViewportConstructing&&!IsDrawingDatumPickPending&&EditingFeature is null;
+    /// <summary>Any Properties-panel tool that takes viewport clicks or keys is currently active.</summary>
+    public bool HasActivePanelTool=>IsInsertingComponent||IsDatumToolActive||IsSheetMetalConversionActive||IsEdgeFlangeToolActive||IsSketchedBendActive;
+    /// <summary>The selection level (body, face, edge) can change now; measuring, sectioning, drawing, picks, panel tools and feature editing keep it.</summary>
+    public bool CanChangeSelectionLevel=>!Review.HasViewportReview&&!IsViewportConstructing&&!IsDrawingDatumPickPending&&!IsSketchFacePickPending&&!IsModelPickPending&&!AssemblyConstraints.IsPickPending&&!HasActivePanelTool&&EditingFeature is null;
     private void OnReviewPropertyChanged(object? sender,PropertyChangedEventArgs e)
     {if(e.PropertyName is null or nameof(DocumentReviewViewModel.HasViewportReview))OnPropertyChanged(nameof(CanChangeSelectionLevel));}
+    private void OnAssemblyDatumPickRequested(object? sender,TopologyKind? kind)=>OnPropertyChanged(nameof(CanChangeSelectionLevel));
+    /// <summary>Stops every viewport pick and Properties-panel tool except <paramref name="except"/> so two tools never fight for the view.</summary>
+    internal void DeactivateOtherPanelTools(object? except=null)
+    {
+        if(!ReferenceEquals(except,this))
+        {
+            if(IsViewportSketching)CancelViewportSketch();
+            if(ModelingMode!=CadModelingMode.None)CancelModeling();
+        }
+        AssemblyConstraints.CancelPick();
+        CancelSketchFacePick();
+        if(!ReferenceEquals(except,componentInsertion)&&IsInsertingComponent)componentInsertion!.Stop();
+        if(!ReferenceEquals(except,datumTool)&&IsDatumToolActive)datumTool!.Stop();
+        if(!ReferenceEquals(except,sheetMetalConversionTool)&&IsSheetMetalConversionActive)sheetMetalConversionTool!.Stop();
+        if(!ReferenceEquals(except,edgeFlangeTool)&&IsEdgeFlangeToolActive)edgeFlangeTool!.Stop();
+        if(!ReferenceEquals(except,sketchedBend)&&IsSketchedBendActive)sketchedBend!.Stop();
+    }
+    /// <summary>Handles unmodified Enter/Esc for whichever Properties-panel tool or viewport pick is currently active.</summary>
+    public bool TryHandlePanelToolKey(bool isEnter,bool isEscape,bool focusIsComboBox,bool focusIsTextBox,Action<Action> deferEnter)
+    {
+        if(!isEnter&&!isEscape)return false;
+        if(!focusIsComboBox)
+        {
+            Func<bool,bool>? handler=
+                IsDatumToolActive&&datumTool is {IsActive:true}?datumTool.HandleKey:
+                IsSheetMetalConversionActive&&sheetMetalConversionTool is {IsActive:true}?sheetMetalConversionTool.HandleKey:
+                IsSketchedBendActive&&sketchedBend is {IsActive:true}?sketchedBend.HandleKey:
+                IsEdgeFlangeToolActive&&edgeFlangeTool is {IsActive:true}?edgeFlangeTool.HandleKey:
+                null;
+            if(handler is not null)
+            {
+                if(isEscape){handler(false);return true;}
+                deferEnter(()=>handler(true));
+                return !focusIsTextBox;
+            }
+        }
+        if(!isEscape)return false;
+        if(IsInsertingComponent){ComponentInsertion.Stop();return true;}
+        if(AssemblyConstraints.IsPickPending){AssemblyConstraints.CancelPick();return true;}
+        if(IsSketchFacePickPending){CancelSketchFacePick();return true;}
+        return false;
+    }
     private static readonly string[] StatusKeys=["ToolStatusHint","ViewportDrawingHint","ViewportSingleStageDrawingHint","ViewportProfileDrawingHint","CalculatingPreview","PreviewReadyStatus",
         "EmptyPreviewStatus","CommittedStatus","CanceledStatus","HistoryCursorHint","LinkedSketchHint","PickProfile","EditingFeatureStatus","HistoryEditRequiresEnd",
         "UnsupportedFeatureEdit","ViewportPlaneUnavailable","ViewportDrawingReadOnly","ViewportDrawingRolledBack"];
@@ -130,13 +176,15 @@ public partial class CadDocumentViewModel : ObservableDocument
     public async Task SetGridAsync(bool? visible=null,double? spacingMm=null,bool? snap=null,
         CancellationToken cancellationToken=default,DocumentCommandExpectation? expectation=null)
     {
-        if(RefuseEdit())return;
-        await gridEditQueue.WaitAsync(cancellationToken);
+        if(IsDetached||RefuseEdit())return;
+        using var linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,detachCancellation.Token);
+        await gridEditQueue.WaitAsync(linked.Token);
         try
         {
+            if(IsDetached)return;
             var grid=Session.Snapshot.Settings.Grid;
             await Session.ExecuteAsync(DocumentEdits.SetGrid(grid with
-            { Visible=visible??grid.Visible, SpacingMm=spacingMm??grid.SpacingMm, Snap=snap??grid.Snap }),cancellationToken,expectation);
+            { Visible=visible??grid.Visible, SpacingMm=spacingMm??grid.SpacingMm, Snap=snap??grid.Snap }),linked.Token,expectation);
         }
         finally {gridEditQueue.Release();}
     }
@@ -369,7 +417,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             if(e.NewItems is not null)foreach(ProfilePointViewModel p in e.NewItems)p.PropertyChanged+=OnProfilePointChanged;
             InvalidatePreview();
         };
-        Placement=new(this);AssemblyConstraints=new(this);RefreshTargets();UpdateTitle();
+        Placement=new(this);AssemblyConstraints=new(this);AssemblyConstraints.DatumPickRequested+=OnAssemblyDatumPickRequested;RefreshTargets();UpdateTitle();
     }
     public override void OnSelected(){Activated?.Invoke(this,EventArgs.Empty);}
     public override bool OnClose(){if(allowClose)return true;CloseRequested?.Invoke(this,EventArgs.Empty);return false;}
@@ -555,6 +603,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void StartTool(string kind)
     {
         if(RefuseEdit())return;
+        if(IsViewportSketching)CancelViewportSketch();
+        DeactivateOtherPanelTools(this);
         preservedCurveProfile=null;originalRevolveAngle=null;independentRevolveAxis=null;SelectedRevolveAxis=null;RefreshRevolveAxes();OnPropertyChanged(nameof(CanEditProfilePoints));
         if(ProfilePoints.Count<3){ProfilePoints.Clear();foreach(var p in new[]{new Point2d(0,0),new(30,0),new(30,20),new(0,20)})ProfilePoints.Add(new(p.X,p.Y));}
         IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
@@ -1229,16 +1279,20 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
-        if(prepared is null||!HasPreview||IsClosingRequested||RefuseEdit())return;
-        var edit=prepared;long expected=preparedGeneration;IsWorking=true;
+        if(prepared is null||!HasPreview||isConfirming||IsClosingRequested||RefuseEdit())return;
+        var edit=prepared;prepared=null;
+        var cursor=preparedCursor;preparedCursor=null;
+        var keepsCursor=preparedKeepsCursor;
+        long expected=preparedGeneration;
+        isConfirming=true;IsWorking=true;
         try
         {
-            await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,preparedCursor,preparedKeepsCursor));
+            await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,cursor,keepsCursor));
             // Confirmed: the tool, or the editing of the feature, is over and the panel shows the selection again.
             IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;IsPreviewWanted=false;ToolStatus=Strings.CommittedStatus;RevealResult();
         }
         catch(Exception ex){Report(ex);InvalidatePreview();}
-        finally{IsWorking=false;}
+        finally{edit.Dispose();isConfirming=false;IsWorking=false;}
     }
     /// <summary>
     /// A value of the tool at work was changed since its last preview (2026-12-05: the form has no "Calculate preview" button;
@@ -1280,7 +1334,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void InvalidatePreview()
     {
         previewSequence++;previewCancellation?.Cancel();prepared?.Dispose();prepared=null;preparedCursor=null;
-        PreviewGeometry=null;PreviewScene=null;HasPreview=false;IsWorking=false;
+        PreviewGeometry=null;PreviewScene=null;HasPreview=false;if(!isConfirming)IsWorking=false;
         // A value of the tool at work was changed (or its preview dropped): the form calculates the preview again by itself.
         if(ModelingMode==CadModelingMode.Tool&&!IsViewportConstructing)IsPreviewWanted=true;
         PreviewChanged?.Invoke(this,EventArgs.Empty);
@@ -1294,6 +1348,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     public async Task StopToolsAsync()
     {
         await Review.StopViewportReviewAsync();
+        DeactivateOtherPanelTools();
         InvalidatePreview();
         var tasks=new[]{PreviewCommand.ExecutionTask,BooleanPreviewCommand.ExecutionTask,CombineBodiesCommand.ExecutionTask,ApplyToolCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>().ToArray();
         try{await Task.WhenAll(tasks);}catch(OperationCanceledException){}
@@ -1301,13 +1356,15 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void Detach()
     {
         if(IsDetached)return;IsDetached=true;
+        detachCancellation.Cancel();
+        DeactivateOtherPanelTools();
         CancelDrawingDatumPick();CancelModelPick();
         // Release native views before the session leases, without waiting for a deferred WPF Unloaded event.
         foreach(var observer in Detaching?.GetInvocationList()??[])
             try{((EventHandler)observer)(this,EventArgs.Empty);}catch(Exception ex){Report(ex);}
         Detaching=null;
         InvalidatePreview();Session.Changed-=OnDocumentChanged;Session.StatusChanged-=OnSessionStatus;Session.ObserverFailed-=OnObserverFailed;
-        PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
+        PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;AssemblyConstraints.DatumPickRequested-=OnAssemblyDatumPickRequested;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
         Placement.Dispose();AssemblyConstraints.Dispose();History.Dispose();Review.Dispose();
     }
     private static string MessageOf(Exception error)=>error.Data[FeatureTimelineFailure.ResourceKey] is string key&&Strings.ResourceManager.GetString(key,Strings.Culture) is {} format?
@@ -1368,6 +1425,11 @@ public partial class CadDocumentViewModel : ObservableDocument
     private void OnPropertiesChanged(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(IsActive)&&IsActive)Activated?.Invoke(this,EventArgs.Empty);
+        if(e.PropertyName is nameof(IsInsertingComponent) or nameof(IsDatumToolActive) or nameof(IsSheetMetalConversionActive) or nameof(IsEdgeFlangeToolActive) or nameof(IsSketchedBendActive))
+        {
+            OnPropertyChanged(nameof(HasActivePanelTool));
+            OnPropertyChanged(nameof(CanChangeSelectionLevel));
+        }
         if(e.PropertyName is nameof(IsViewportConstructing) or nameof(EditingFeature))OnPropertyChanged(nameof(CanChangeSelectionLevel));
         if(e.PropertyName is nameof(IsViewportConstructing) or nameof(EditingFeature) or nameof(ToolKind))OnPropertyChanged(nameof(ModelingHint));
         if(e.PropertyName is nameof(ToolKind) or nameof(ObjectName) or nameof(SizeX) or nameof(SizeY) or nameof(SizeZ) or nameof(SizeW) or nameof(PositionX) or nameof(PositionY) or nameof(PositionZ) or nameof(AngleDegrees))

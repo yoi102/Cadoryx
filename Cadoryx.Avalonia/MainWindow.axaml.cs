@@ -40,50 +40,15 @@ public partial class MainWindow : Window
         DialogHosts.Root=RootDialogs;
         viewModel.PropertyChanged+=OnScreenModeChanged;
         viewModel.InitializeWorkspaceTools();
-        // Esc gives a mate that waits for its clicks up wherever the keyboard is (review of 2026-12-06), and ends Insert component, whose
-        // choice is made in the Properties panel (2026-12-09).
+        // Panel tools (Plane/Axis/Point, Convert to Sheet Metal, Sketched bend, Edge flange, Insert component) and picks handle Enter/Esc centrally.
         AddHandler(KeyDownEvent,(_,e)=>
         {
-            // Plane, Axis and Point (2026-12-09): Enter makes the datum and Esc ends the tool wherever the keyboard is, but in an open list.
-            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsDatumToolActive:true} datums&&
-               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&datums.DatumTool.IsActive)
-            {
-                if(e.Key==Key.Escape){datums.DatumTool.HandleKey(false);e.Handled=true;return;}
-                // Enter: once a number box under the keyboard has taken what was typed, which it does on this Enter.
-                Avalonia.Threading.Dispatcher.UIThread.Post(()=>datums.DatumTool.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
-                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            // Convert to Sheet Metal (2026-12-10): Enter converts and Esc ends the tool wherever the keyboard is, but in an open list, as for the datums.
-            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsSheetMetalConversionActive:true} converting&&
-               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&converting.SheetMetalConversionTool.IsActive)
-            {
-                if(e.Key==Key.Escape){converting.SheetMetalConversionTool.HandleKey(false);e.Handled=true;return;}
-                Avalonia.Threading.Dispatcher.UIThread.Post(()=>converting.SheetMetalConversionTool.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
-                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            // Sketched bend (2026-12-10): Enter bends and Esc ends the tool in the same way.
-            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsSketchedBendActive:true} bends&&
-               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&bends.SketchedBend.IsActive)
-            {
-                if(e.Key==Key.Escape){bends.SketchedBend.HandleKey(false);e.Handled=true;return;}
-                Avalonia.Threading.Dispatcher.UIThread.Post(()=>bends.SketchedBend.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
-                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            // Edge flange (2026-12-10): Enter makes the flanges, Esc ends the tool, as for the datums.
-            if(e.Key is Key.Enter or Key.Escape&&e.KeyModifiers==KeyModifiers.None&&viewModel.ActiveDocument is {IsEdgeFlangeToolActive:true} flanges&&
-               e.Source is not (Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem)&&flanges.EdgeFlangeTool.IsActive)
-            {
-                if(e.Key==Key.Escape){flanges.EdgeFlangeTool.HandleKey(false);e.Handled=true;return;}
-                Avalonia.Threading.Dispatcher.UIThread.Post(()=>flanges.EdgeFlangeTool.HandleKey(true),Avalonia.Threading.DispatcherPriority.Background);
-                if(e.Source is not Avalonia.Controls.TextBox)e.Handled=true;
-                return;
-            }
-            if(e.Key!=Key.Escape||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
-            if(document.IsInsertingComponent){document.ComponentInsertion.Stop();e.Handled=true;}
-            else if(document.AssemblyConstraints.IsPickPending){document.AssemblyConstraints.CancelPick();e.Handled=true;}
+            if(e.Key is not (Key.Enter or Key.Escape)||e.KeyModifiers!=KeyModifiers.None||viewModel.ActiveDocument is not {} document)return;
+            bool focusIsCombo=e.Source is Avalonia.Controls.ComboBox or Avalonia.Controls.ComboBoxItem;
+            bool focusIsText=e.Source is Avalonia.Controls.TextBox;
+            if(document.TryHandlePanelToolKey(e.Key==Key.Enter,e.Key==Key.Escape,focusIsCombo,focusIsText,
+                action=>Avalonia.Threading.Dispatcher.UIThread.Post(action,Avalonia.Threading.DispatcherPriority.Background)))
+                e.Handled=true;
         },Avalonia.Interactivity.RoutingStrategies.Tunnel);
         viewModel.TechnicalDrawingRequested+=OnTechnicalDrawingRequested;
         viewModel.CustomPropertiesRequested+=OnCustomPropertiesRequested;
@@ -91,9 +56,9 @@ public partial class MainWindow : Window
         DataContext=viewModel;
         Dock.ButtonSize=dockOptions.ButtonSize;Dock.DefaultDockWidth=dockOptions.DefaultDockWidth;Dock.DefaultDockHeight=dockOptions.DefaultDockHeight;
         Dock.Attach(viewModel.LayoutService);
-        Dock.LayoutChanged+=(_,_)=>ScheduleLayoutSave();
+        Dock.LayoutChanged+=OnDockLayoutChanged;
         viewModel.LayoutService.AnchorableStateChanged+=OnAnchorableStateChanged;
-        layoutSaveTimer.Tick+=(_,_)=>{layoutSaveTimer.Stop();PersistLayout();};
+        layoutSaveTimer.Tick+=OnLayoutSaveTimerTick;
         ApplyShortcuts();
         Opened+=(_,_)=>OnWindowOpened();
         Deactivated+=(_,_)=>{if(isLayoutPersistenceActive&&!allowWindowClose)PersistLayout();};
@@ -122,7 +87,9 @@ public partial class MainWindow : Window
         if(drawingWindows.TryGetValue(document.Session.SessionId,out var existing)){existing.Activate();return;}
         if(Views.DrawingWindows.Create?.Invoke(document) is not {} window)
         {
-            _=DialogHosts.Require().Show(new Views.Dialogs.MessageDialog("Cadoryx","Technical drawings: not available in the Avalonia interface yet."));
+            var message=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("AvaloniaDrawingsUnavailable",Cadoryx.Lang.Strings.Strings.Culture)
+                ??"Technical drawings: not available in the Avalonia interface yet.";
+            _=DialogHosts.Require().Show(new Views.Dialogs.MessageDialog("Cadoryx",message));
             return;
         }
         drawingWindows.Add(document.Session.SessionId,window);
@@ -131,6 +98,8 @@ public partial class MainWindow : Window
     }
 
     private void OnCustomPropertiesRequested(object? sender,CustomPropertiesRequest request)=>Views.CustomPropertiesWindow.Show(this,request);
+    private void OnDockLayoutChanged(object? sender,EventArgs e)=>ScheduleLayoutSave();
+    private void OnLayoutSaveTimerTick(object? sender,EventArgs e){layoutSaveTimer.Stop();PersistLayout();}
     private void OnAnchorableStateChanged(object? sender,EventArgs e)=>ScheduleLayoutSave();
     private void OnWindowLayoutResetRequested(object? sender,EventArgs e)
     {
@@ -168,10 +137,17 @@ public partial class MainWindow : Window
     private void OnWindowClosed(object? sender,EventArgs e)
     {
         allowWindowClose=true;isLayoutPersistenceActive=false;layoutSaveTimer.Stop();
-        viewModel.LayoutService.AnchorableStateChanged-=OnAnchorableStateChanged;
-        viewModel.WindowLayoutResetRequested-=OnWindowLayoutResetRequested;
-        viewModel.TechnicalDrawingRequested-=OnTechnicalDrawingRequested;
-        viewModel.CustomPropertiesRequested-=OnCustomPropertiesRequested;
+        layoutSaveTimer.Tick-=OnLayoutSaveTimerTick;
+        Dock.LayoutChanged-=OnDockLayoutChanged;
+        Dock.Detach();
+        if(viewModel is not null)
+        {
+            viewModel.PropertyChanged-=OnScreenModeChanged;
+            viewModel.LayoutService.AnchorableStateChanged-=OnAnchorableStateChanged;
+            viewModel.WindowLayoutResetRequested-=OnWindowLayoutResetRequested;
+            viewModel.TechnicalDrawingRequested-=OnTechnicalDrawingRequested;
+            viewModel.CustomPropertiesRequested-=OnCustomPropertiesRequested;
+        }
         DialogHosts.Root=null;
     }
 
@@ -300,6 +276,7 @@ public partial class MainWindow : Window
         var paths=DroppedFiles(e);
         if(paths.Length==0)return;
         e.Handled=true;Activate();
-        await viewModel.OpenDroppedAsync(paths);
+        try{await viewModel.OpenDroppedAsync(paths);}
+        catch(Exception ex){viewModel.Report(ex);}
     }
 }

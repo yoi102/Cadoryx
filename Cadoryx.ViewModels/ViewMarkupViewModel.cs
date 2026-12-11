@@ -60,12 +60,14 @@ public sealed partial class ViewMarkupViewModel : ObservableObject
 
     public void EndTool(){if(Tool is null)return;Tool=null;Raise();}
 
+    private static CadValidationException Refusal(string key)=>new CadMessage(key,key).On(new CadValidationException(key));
+
     /// <summary>Adds a mark drawn in a view to the sheet.</summary>
     public void Add(ViewMarkupShape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);shape.Validate();
         if(Sheet is not {} sheet)throw new InvalidOperationException("A mark needs a sheet; start a markup tool first.");
-        if(sheet.Shapes.Length>=ViewMarkupSheet.MaximumShapes)throw new CadValidationException("MarkupTooMany");
+        if(sheet.Shapes.Length>=ViewMarkupSheet.MaximumShapes)throw Refusal("MarkupTooMany");
         Sheet=sheet with{Shapes=sheet.Shapes.Add(shape)};Raise();
     }
 
@@ -103,7 +105,7 @@ public sealed partial class ViewMarkupViewModel : ObservableObject
     /// <summary>The marks as a file's text: the camera of their view and each mark in the sheet's coordinates (mm).</summary>
     public string Save()
     {
-        if(Sheet is not {} sheet)throw new CadValidationException("MarkupNothingToSave");
+        if(Sheet is not {} sheet)throw Refusal("MarkupNothingToSave");
         // Each coordinate through JsonNode's conversion from double (as the points below), not JsonArray.Add<double>, which needs reflection.
         static JsonArray Vector(Vector3d v)=>new(v.X,v.Y,v.Z);
         var camera=sheet.Camera;
@@ -134,28 +136,28 @@ public sealed partial class ViewMarkupViewModel : ObservableObject
         ViewMarkupSheet sheet;
         try
         {
-            if(JsonNode.Parse(text) is not JsonObject root||(string?)root["format"]!=FileFormat)throw new CadValidationException("MarkupNotAFile");
-            if((int?)root["version"]!=FileVersion)throw new CadValidationException("MarkupUnknownVersion");
-            static double Number(JsonNode? node)=>node is JsonValue value&&value.TryGetValue<double>(out var number)?number:throw new CadValidationException("MarkupInvalid");
-            static string Word(JsonNode? node)=>node is JsonValue value&&value.TryGetValue<string>(out var word)?word:throw new CadValidationException("MarkupInvalid");
-            static Vector3d Vector(JsonNode? node)=>node is JsonArray{Count:3} a?new(Number(a[0]),Number(a[1]),Number(a[2])):throw new CadValidationException("MarkupInvalid");
-            if(root["camera"] is not JsonObject c||root["marks"] is not JsonArray marks)throw new CadValidationException("MarkupInvalid");
-            bool perspective=c["perspective"] is JsonValue flag&&flag.TryGetValue<bool>(out var on)?on:throw new CadValidationException("MarkupInvalid");
+            if(JsonNode.Parse(text) is not JsonObject root||(string?)root["format"]!=FileFormat)throw Refusal("MarkupNotAFile");
+            if((int?)root["version"]!=FileVersion)throw Refusal("MarkupUnknownVersion");
+            static double Number(JsonNode? node)=>node is JsonValue value&&value.TryGetValue<double>(out var number)?number:throw Refusal("MarkupInvalid");
+            static string Word(JsonNode? node)=>node is JsonValue value&&value.TryGetValue<string>(out var word)?word:throw Refusal("MarkupInvalid");
+            static Vector3d Vector(JsonNode? node)=>node is JsonArray{Count:3} a?new(Number(a[0]),Number(a[1]),Number(a[2])):throw Refusal("MarkupInvalid");
+            if(root["camera"] is not JsonObject c||root["marks"] is not JsonArray marks)throw Refusal("MarkupInvalid");
+            bool perspective=c["perspective"] is JsonValue flag&&flag.TryGetValue<bool>(out var on)?on:throw Refusal("MarkupInvalid");
             var camera=new CadCamera(Vector(c["eye"]),Vector(c["target"]),Vector(c["up"]),Number(c["aspect"]),Number(c["scale"]),
                 Number(c["fieldOfViewY"]),Number(c["near"]),Number(c["far"]),perspective,true);
             var shapes=ImmutableArray.CreateBuilder<ViewMarkupShape>();
             foreach(var mark in marks)
             {
                 if(mark is not JsonObject m||!Enum.TryParse<ViewMarkupKind>(Word(m["kind"]),out var kind)||!Enum.IsDefined(kind)||m["points"] is not JsonArray points)
-                    throw new CadValidationException("MarkupInvalid");
-                shapes.Add(new(kind,[..points.Select(p=>p is JsonArray{Count:2} xy?new Point2d(Number(xy[0]),Number(xy[1])):throw new CadValidationException("MarkupInvalid"))],
+                    throw Refusal("MarkupInvalid");
+                shapes.Add(new(kind,[..points.Select(p=>p is JsonArray{Count:2} xy?new Point2d(Number(xy[0]),Number(xy[1])):throw Refusal("MarkupInvalid"))],
                     m["text"] is null?"":Word(m["text"])));
             }
             sheet=new(camera,shapes.ToImmutable());sheet.Validate();
         }
-        catch(JsonException){throw new CadValidationException("MarkupNotAFile");}
+        catch(JsonException){throw Refusal("MarkupNotAFile");}
         // A value of another type than expected (a word where a number belongs).
-        catch(Exception error) when(error is InvalidOperationException or FormatException){throw new CadValidationException("MarkupInvalid");}
+        catch(Exception error) when(error is InvalidOperationException or FormatException){throw Refusal("MarkupInvalid");}
         Sheet=sheet;Tool=null;Raise();SheetViewRequested?.Invoke(this,EventArgs.Empty);
     }
 }

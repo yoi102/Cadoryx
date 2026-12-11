@@ -6662,4 +6662,5 @@
   <data name="SheetMetalFormNotSheetMetal" xml:space="preserve"><value>板金ボディの平面を選んでください。</value></data>
   <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>成形を置くには板金ボディの平面をクリックしてください。</value></data>
   <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>再構築されていません：成形を置いた平面がなくなったか、成形の点がすべてその面上にありません。成形を編集して面と点を選び直してください。</value></data>
+  <data name="AvaloniaDrawingsUnavailable" xml:space="preserve"><value>図面：Avalonia インターフェースではまだ利用できません。</value></data>
 </root>

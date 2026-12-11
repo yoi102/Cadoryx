@@ -137,14 +137,7 @@ public partial class SheetMetalConversionToolViewModel : ObservableObject
         Running=EditGuardedAsync(id,feature.IsStale||!recipe.HasCurrentSource(snapshot));
     }
     /// <summary>Ends what else takes the view's clicks or the Properties panel.</summary>
-    private void TakeView()
-    {
-        if(document.IsViewportSketching)document.CancelViewportSketch();
-        if(document.ModelingMode!=CadModelingMode.None)document.CancelModeling();
-        document.AssemblyConstraints.CancelPick();
-        if(document.IsInsertingComponent)document.ComponentInsertion.Stop();
-        if(document.IsDatumToolActive)document.DatumTool.Stop();
-    }
+    private void TakeView()=>document.DeactivateOtherPanelTools(this);
     private void Load(FeatureId? id,SheetMetalConversionRecipe? recipe)
     {
         loading=true;

@@ -343,7 +343,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         try
         {
             if(!doc.Session.Snapshot.Features.TryGetValue(id,out var feature)||feature.IsSuppressed!=row.IsSuppressed)
-                throw new CadValidationException("Feature changed; refresh the model tree.");
+                throw CadMessage.Failure("Ui.ModelTreeFeatureChanged","Feature changed; refresh the model tree.");
             await doc.Session.ExecuteAsync(new SetFeatureSuppressionCommand(id,suppressed));
         }
         catch(Exception ex){doc.Report(ex);}
