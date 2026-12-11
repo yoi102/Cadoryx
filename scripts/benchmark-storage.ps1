@@ -1,13 +1,18 @@
-param([string]$OutputDirectory)
+param([string]$OutputDirectory,[string]$ArtifactsPath)
 $ErrorActionPreference='Stop'
 $cadRoot=Split-Path -Parent $PSScriptRoot
-if (!$OutputDirectory) { $OutputDirectory=Join-Path $cadRoot ('artifacts\storage-bench-'+(Get-Date -Format 'yyyyMMdd-HHmmss')) }
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
+if (!$OutputDirectory) {
+    $cadArtifacts=Assert-CadArtifactsJunction -RepoRoot $cadRoot
+    $OutputDirectory=Join-Path $cadArtifacts ('storage-bench-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+}
 $OutputDirectory=[IO.Path]::GetFullPath($OutputDirectory)
-dotnet restore (Join-Path $cadRoot 'tools/StorageBench/StorageBench.csproj') --locked-mode --nologo -v minimal
+$cadArtArgs=if($ArtifactsPath){@('--artifacts-path',[IO.Path]::GetFullPath($ArtifactsPath))}else{@()}
+dotnet restore (Join-Path $cadRoot 'tools/StorageBench/StorageBench.csproj') --locked-mode @cadArtArgs --nologo -v minimal
 if ($LASTEXITCODE -ne 0) { throw 'Benchmark locked restore failed.' }
-dotnet build (Join-Path $cadRoot 'tools/StorageBench/StorageBench.csproj') -c Release --no-restore --nologo -v minimal
+dotnet build (Join-Path $cadRoot 'tools/StorageBench/StorageBench.csproj') -c Release --no-restore @cadArtArgs --nologo -v minimal
 if ($LASTEXITCODE -ne 0) { throw 'Benchmark build failed.' }
-$cadBenchmark=Join-Path $cadRoot 'tools/StorageBench/bin/Release/net11.0/StorageBench.dll'
+$cadBenchmark=if($ArtifactsPath){Join-Path ([IO.Path]::GetFullPath($ArtifactsPath)) 'bin/StorageBench/release/StorageBench.dll'}else{Join-Path $cadRoot 'tools/StorageBench/bin/Release/net11.0/StorageBench.dll'}
 foreach ($cadCase in @('shared-25000','brep-8000','opaque-128m')) {
     dotnet $cadBenchmark --case $cadCase $OutputDirectory
     if ($LASTEXITCODE -ne 0) { throw "Storage benchmark failed: $cadCase" }

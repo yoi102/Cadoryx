@@ -27,6 +27,8 @@ public sealed class RuntimeBaselineTests
             root.GetProperty("sectionVersions").EnumerateObject().ToDictionary(p=>p.Name,p=>p.Value.GetInt32()));
         var wrapper=Regex.Match(File.ReadAllText(RepositoryPath("Directory.Build.props")),"<OcctWrapperVersion>(.+?)</OcctWrapperVersion>").Groups[1].Value;
         Assert.Equal(wrapper,root.GetProperty("occtWrapperPackage").GetString());
+        var messagePack=Regex.Match(File.ReadAllText(RepositoryPath("Cadoryx.IO/Cadoryx.IO.csproj")),"Include=\"MessagePack\"\\s+Version=\"([^\"]+)\"").Groups[1].Value;
+        Assert.Equal(messagePack,root.GetProperty("messagePackPackage").GetString());
     }
 
     [Fact]

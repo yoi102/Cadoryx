@@ -4,7 +4,8 @@
            Version="$(var.ProductVersion)"
            UpgradeCode="BD591313-296A-49E8-B6B7-4F0C504D5FE0"
            Scope="perUser" InstallerVersion="500">
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Cadoryx is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Cadoryx is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">
@@ -19,11 +20,18 @@
                 Target="[INSTALLFOLDER]Cadoryx.wpf.exe"
                 WorkingDirectory="INSTALLFOLDER" />
       <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+      <RemoveRegistryKey Id="RemoveCadoryxRegistry" Action="removeOnUninstall" Root="HKCU" Key="Software\Cadoryx" />
       <RegistryValue Root="HKCU" Key="Software\Cadoryx"
                      Name="Installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>
+    <Component Id="InstallFolderCleanup" Directory="INSTALLFOLDER" Guid="*">
+      <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Cadoryx"
+                     Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+    </Component>
     <Feature Id="Complete" Title="Cadoryx" Level="1">
       <ComponentRef Id="ApplicationShortcut" />
+      <ComponentRef Id="InstallFolderCleanup" />
       <ComponentGroupRef Id="ApplicationFiles" />
     </Feature>
   </Package>

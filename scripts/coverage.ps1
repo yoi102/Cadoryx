@@ -1,24 +1,26 @@
-param([string[]]$ReportPath)
+param([string[]]$ReportPath, [string]$ArtifactsPath, [switch]$ExcludeDesktop)
 
 $ErrorActionPreference = 'Stop'
 $cadRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 $cadTestProjects = @('Cadoryx.Tests.Unit', 'Cadoryx.Tests.Integration', 'Cadoryx.Tests.UI')
+if (-not $ExcludeDesktop) {
+    $cadTestProjects += @('Cadoryx.Tests.Window', 'Cadoryx.Tests.Avalonia')
+}
 $cadResults = $null
 
 if (-not $ReportPath) {
     # Results live under the artifacts junction (G: storage). Never create a plain artifacts directory here.
-    $cadArtifacts = Join-Path $cadRoot 'artifacts'
-    $cadArtifactsItem = Get-Item -LiteralPath $cadArtifacts -Force -ErrorAction SilentlyContinue
-    if (-not $cadArtifactsItem -or -not ($cadArtifactsItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        throw "Repository artifacts junction is missing; establish it with tools/ArtifactRetention/Initialize-ArtifactStorage.ps1 (Plan/Apply/Verify) first."
-    }
+    $cadArtifacts = Assert-CadArtifactsJunction -RepoRoot $cadRoot
     $cadStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $cadResults = Join-Path $cadArtifacts "coverage-$cadStamp"
+    $cadArtArgs = @()
+    if ($ArtifactsPath) { $cadArtArgs = @('--artifacts-path', [IO.Path]::GetFullPath($ArtifactsPath)) }
     Push-Location $cadRoot
     try {
         $ReportPath = foreach ($cadProject in $cadTestProjects) {
             $cadProjectResults = Join-Path $cadResults $cadProject
-            dotnet test "$cadProject/$cadProject.csproj" -c Release --no-restore --nologo -v:q `
+            dotnet test "$cadProject/$cadProject.csproj" -c Release --no-restore @cadArtArgs --nologo -v:q `
                 --collect 'Code Coverage;Format=cobertura' --results-directory $cadProjectResults
             if ($LASTEXITCODE -ne 0) { throw "Coverage test run failed: $cadProject." }
             $cadReports = @(Get-ChildItem -LiteralPath $cadProjectResults -Recurse -Filter '*.cobertura.xml')
@@ -131,7 +133,7 @@ $cadSummary = @(
 
 $cadResult = [pscustomobject]@{
     Reports = $ReportPath
-    ScopeNote = 'xUnit-loaded managed assemblies only, merged across the Unit, Integration and UI test processes; WPF executable, native OCCT and desktop smoke are excluded. Merged branch coverage is a lower bound.'
+    ScopeNote = "xUnit-loaded managed assemblies merged across $($cadTestProjects -join ', '); native OCCT C++ and standalone desktop smoke are excluded. Merged branch coverage is a lower bound."
     Summary = $cadSummary
     Assemblies = @($cadProduction | Sort-Object Assembly)
 }

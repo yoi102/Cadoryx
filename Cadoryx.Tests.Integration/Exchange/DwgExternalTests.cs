@@ -76,9 +76,14 @@ public sealed class DwgExternalTests
             Assert.Contains(content.Skipped,s=>s.Type=="TEXT"&&s.Count==1);
         }
         Assert.True(units.Count==0,string.Join("; ",units));
-        // Our own sheets after the other program opened and saved them again.
+    }
+
+    /// <summary>Our own sheets after another DWG program opened and resaved them; skipped explicitly unless cadoryx-sheets-resaved.dwg is provided.</summary>
+    [ExternalDwgFileFact("CADORYX_DWG_IN","cadoryx-sheets-resaved.dwg")]
+    public void ResavedSheetsFromAnotherProgramPreserveEntities()
+    {
+        string folder=Environment.GetEnvironmentVariable("CADORYX_DWG_IN")!;
         string resaved=Path.Combine(folder,"cadoryx-sheets-resaved.dwg"),expectedPath=Path.Combine(folder,"cadoryx-sheets.expected.json");
-        if(!File.Exists(resaved))return;
         using var json=JsonDocument.Parse(File.ReadAllText(expectedPath));var sheets=SketchDwgImport.Read(resaved);
         int Skipped(string type)=>sheets.Skipped.Where(s=>s.Type==type).Sum(s=>s.Count);
         Assert.Equal(json.RootElement.GetProperty("lines").GetInt32(),sheets.Entities.OfType<DxfLine>().Count()+Skipped("LINE (no length)"));
@@ -88,11 +93,22 @@ public sealed class DwgExternalTests
     private static bool Near(Cadoryx.Db.Features.Point2d p,double x,double y)=>Math.Abs(p.X-x)<=1e-9&&Math.Abs(p.Y-y)<=1e-9;
 }
 
-public sealed class ExternalDwgFactAttribute:FactAttribute
+public class ExternalDwgFactAttribute:FactAttribute
 {
     public ExternalDwgFactAttribute(string variable)
     {
         if(Environment.GetEnvironmentVariable(variable) is not {Length:>0} folder||!Directory.Exists(folder))
             Skip=string.Create(CultureInfo.InvariantCulture,$"{variable} names no folder.");
+    }
+}
+
+public sealed class ExternalDwgFileFactAttribute:ExternalDwgFactAttribute
+{
+    public ExternalDwgFileFactAttribute(string variable,string fileName):base(variable)
+    {
+        if(Skip is not null)return;
+        string folder=Environment.GetEnvironmentVariable(variable)!;
+        if(!File.Exists(Path.Combine(folder,fileName)))
+            Skip=string.Create(CultureInfo.InvariantCulture,$"{fileName} is not present in {variable}.");
     }
 }

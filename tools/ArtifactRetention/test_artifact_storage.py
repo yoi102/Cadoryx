@@ -17,6 +17,22 @@ TOOLS = Path(__file__).resolve().parent
 FIXTURES = Path(tempfile.mkdtemp(prefix="cadoryx-python-storage-tests-"))
 
 
+def resolve_pwsh() -> str:
+    configured = os.environ.get("CADORYX_PWSH")
+    if configured and Path(configured).is_file():
+        return configured
+    found = shutil.which("pwsh")
+    if found:
+        return found
+    fallback = Path(r"G:\proCache\OCCT.CSharp.Wrapper\tools\pwsh-7.6.9\pwsh\pwsh.exe")
+    if fallback.is_file():
+        return str(fallback)
+    return "pwsh"
+
+
+PWSH = resolve_pwsh()
+
+
 class StorageTests(unittest.TestCase):
     def fixture(self, *, initialize: bool = True):
         base = FIXTURES / self._testMethodName
@@ -31,7 +47,7 @@ class StorageTests(unittest.TestCase):
                       repositoryAlias="artifacts", persistentLocalRoot=".local")
         (root / "artifact-storage.json").write_text(json.dumps(config), encoding="utf-8")
         if initialize:
-            result = subprocess.run(["pwsh", "-NoProfile", "-File",
+            result = subprocess.run([PWSH, "-NoProfile", "-File",
                                      str(scripts / "Initialize-ArtifactStorage.ps1"), "-Mode", "Apply"],
                                     capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stderr)
@@ -166,7 +182,7 @@ class StorageTests(unittest.TestCase):
     def link(self, alias: Path, target: Path):
         # All arguments come from this test's isolated Temp fixture, never production.
         self.assertTrue(alias.is_relative_to(FIXTURES) and target.is_relative_to(FIXTURES))
-        result = subprocess.run(["pwsh", "-NoProfile", "-Command",
+        result = subprocess.run([PWSH, "-NoProfile", "-Command",
                                  "& { param($alias,$target) New-Item -ItemType Junction -Path $alias -Target $target | Out-Null }",
                                  str(alias), str(target)], capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)

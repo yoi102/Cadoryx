@@ -16,12 +16,12 @@ try{
  $cadWriter=[IO.StreamWriter]::new($cadEntry.Open())
  try{$cadWriter.Write('Synthetic package-cache metadata fixture; no SDK/runtime acceptance.')}finally{$cadWriter.Dispose()}
 }finally{$cadZip.Dispose()}
-$cadHash=[Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($cadPackage)))
+$cadHash=Get-CadSha512Base64 -FilePath $cadPackage
 $cadAssets=Join-Path $cadOutput 'project.assets.json'
 $cadLock=Join-Path $cadOutput 'packages.lock.json'
 function Write-CadCacheFixture([string]$ResolvedVersion,[string]$LockHash,[string]$AssetHash,[string]$CacheRelative){
  @{libraries=@{($cadId+'/'+$cadVersion)=@{type='package';path=$CacheRelative;sha512=$AssetHash}};packageFolders=@{$cadCache=@{}}}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $cadAssets -Encoding utf8
- @{version=1;dependencies=@{'net10.0'=@{$cadId=@{type='Direct';resolved=$ResolvedVersion;contentHash=$LockHash}}}}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $cadLock -Encoding utf8
+ @{version=1;dependencies=@{'net11.0'=@{$cadId=@{type='Direct';resolved=$ResolvedVersion;contentHash=$LockHash}}}}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $cadLock -Encoding utf8
 }
 $cadRows=@()
 function Expect-CadCacheRejection([string]$Name,[string]$ExpectedMessage){

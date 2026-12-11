@@ -2,9 +2,11 @@ param(
     [Parameter(Mandatory=$true)][string]$Installer,
     [string]$Output,
     # A folder with a software opengl32.dll, for machines without a graphics driver; it is put beside the program after its files were checked.
-    [string]$SoftwareOpenGl
+    [string]$SoftwareOpenGl,
+    [switch]$AllowUntrustedTestCert
 )
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 $cadMsi=(Resolve-Path -LiteralPath $Installer).Path
 $cadPackage=Split-Path -Parent $cadMsi
 $cadManifest=Get-Content -LiteralPath (Join-Path $cadPackage 'manifest.json') -Raw | ConvertFrom-Json
@@ -15,26 +17,32 @@ if(Test-Path -LiteralPath $cadOutput){throw 'Choose a new verification output di
 if((Get-FileHash -LiteralPath $cadMsi -Algorithm SHA256).Hash.ToLowerInvariant() -ne $cadManifest.msiSha256){
     throw 'Installer hash differs from the release manifest.'
 }
-if($cadManifest.signingThumbprint){
-    $cadSignature=Get-AuthenticodeSignature -LiteralPath $cadMsi
-    if($cadSignature.SignerCertificate.Thumbprint -ne $cadManifest.signingThumbprint){
-        throw 'Installer signer differs from the manifest.'
-    }
-    if($cadManifest.timestampService -and !$cadSignature.TimeStamperCertificate){throw 'Installer signature has no timestamp.'}
+function Assert-CadSignature([string]$Path,[string]$ExpectedThumbprint,[bool]$RequireTimestamp){
+    $sig=Get-AuthenticodeSignature -LiteralPath $Path
+    $allowed=if($AllowUntrustedTestCert){@('Valid','UnknownError')}else{@('Valid')}
+    if($sig.Status -notin $allowed){throw "Signature status invalid for ${Path}: $($sig.Status) ($($sig.StatusMessage))"}
+    if($null -eq $sig.SignerCertificate -or $sig.SignerCertificate.Thumbprint -ne $ExpectedThumbprint){throw "Signer differs from the manifest for $Path."}
+    if($RequireTimestamp -and !$sig.TimeStamperCertificate){throw "Signature has no timestamp for $Path."}
 }
+if($cadManifest.signingThumbprint){
+    Assert-CadSignature -Path $cadMsi -ExpectedThumbprint $cadManifest.signingThumbprint -RequireTimestamp ([bool]$cadManifest.timestampService)
+}
+$cadProductName=if($cadManifest.PSObject.Properties['product'] -and $cadManifest.product){$cadManifest.product}else{'Cadoryx'}
+$cadEntryExe=if($cadManifest.PSObject.Properties['entryExecutable'] -and $cadManifest.entryExecutable){$cadManifest.entryExecutable}else{'Cadoryx.wpf.exe'}
+$cadIsAvalonia=$cadEntryExe -ieq 'Cadoryx.Avalonia.exe'
 function GetCadoryxRegistration {
     foreach($key in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
                      'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall')){
         Get-ChildItem -Path $key -ErrorAction SilentlyContinue |
             ForEach-Object {Get-ItemProperty $_.PSPath} |
-            Where-Object DisplayName -eq 'Cadoryx'
+            Where-Object DisplayName -eq $cadProductName
     }
 }
-if(@(GetCadoryxRegistration).Count){throw 'Cadoryx is already installed; refusing to replace it during verification.'}
+if(@(GetCadoryxRegistration).Count){throw "$cadProductName is already installed; refusing to replace it during verification."}
 $cadInstall=Join-Path $cadOutput 'Installed'
 if(Test-Path -LiteralPath $cadInstall){throw 'Test installation target already exists.'}
 New-Item -ItemType Directory -Path $cadOutput | Out-Null
-$cadLink=Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Cadoryx\Cadoryx.lnk'
+$cadLink=Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\$cadProductName\$cadProductName.lnk"
 $cadUserData=Join-Path $env:LOCALAPPDATA 'Cadoryx'
 $cadHadData=Test-Path -LiteralPath $cadUserData
 $cadInstalled=$false
@@ -55,45 +63,52 @@ try{
         $hash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
         if($hash -ne $file.sha256){throw "Installed file differs: $($file.path)"}
     }
+    if($cadManifest.signingThumbprint){
+        $payloadBinaries=@(Get-ChildItem -LiteralPath $cadInstall -File -Recurse | Where-Object{$_.Name -match '^Cadoryx\..*\.(exe|dll)$'})
+        if(!$payloadBinaries.Count){throw 'No Cadoryx binaries found in installed folder.'}
+        foreach($bin in $payloadBinaries){
+            Assert-CadSignature -Path $bin.FullName -ExpectedThumbprint $cadManifest.signingThumbprint -RequireTimestamp ([bool]$cadManifest.timestampService)
+        }
+    }
     if($SoftwareOpenGl){Get-ChildItem -LiteralPath $SoftwareOpenGl -Filter *.dll | Copy-Item -Destination $cadInstall}
     $cadSmoke=Join-Path $cadOutput 'smoke'
-    $exe=Join-Path $cadInstall 'Cadoryx.wpf.exe'
+    $exe=Join-Path $cadInstall $cadEntryExe
     $start=[Diagnostics.ProcessStartInfo]::new($exe)
     $start.WorkingDirectory=$cadInstall
     $start.UseShellExecute=$false
     $start.CreateNoWindow=$true
     $start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-    if($PSVersionTable.PSVersion.Major -ge 7){
-        $start.ArgumentList.Add('--smoke')
-        $start.ArgumentList.Add($cadSmoke)
-        $start.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR"
-        $null=$start.Environment.Remove('DOTNET_ROOT')
-    }else{
-        $start.Arguments='--smoke "'+$cadSmoke+'"'
-        $start.EnvironmentVariables['PATH']="$env:WINDIR\System32;$env:WINDIR"
-        $start.EnvironmentVariables.Remove('DOTNET_ROOT')
-    }
+    $smokeArgs=if($cadIsAvalonia){@('--self-check',$cadSmoke)}else{@('--smoke',$cadSmoke)}
+    Set-CadProcessArguments -StartInfo $start -Arguments $smokeArgs
+    Set-CadProcessEnvironment -StartInfo $start -Name 'PATH' -Value "$env:WINDIR\System32;$env:WINDIR"
+    Set-CadProcessEnvironment -StartInfo $start -Name 'DOTNET_ROOT' -Value $null
     $process=[Diagnostics.Process]::Start($start)
     try{
         if(!$process.WaitForExit(180000)){
-            if($PSVersionTable.PSVersion.Major -ge 7){$process.Kill($true)}else{$process.Kill()}
+            Stop-CadProcessTree $process
             throw 'Installed desktop smoke timed out.'
         }
         if($process.ExitCode -ne 0){throw "Installed desktop smoke exited $($process.ExitCode)"}
     }
     finally{$process.Dispose()}
-    $result=Get-Content -LiteralPath (Join-Path $cadSmoke 'result.txt') -Raw
-    if(!$result.StartsWith('PASS:')){throw 'Installed desktop smoke failed.'}
-    if((Get-Item -LiteralPath (Join-Path $cadSmoke 'bindings.log')).Length -ne 0){
-        throw 'Installed desktop smoke recorded WPF binding errors.'
+    if(!$cadIsAvalonia){
+        $result=Get-Content -LiteralPath (Join-Path $cadSmoke 'result.txt') -Raw
+        if(!$result.StartsWith('PASS:')){throw 'Installed desktop smoke failed.'}
+        if((Get-Item -LiteralPath (Join-Path $cadSmoke 'bindings.log')).Length -ne 0){
+            throw 'Installed desktop smoke recorded WPF binding errors.'
+        }
     }
 }
 finally{
     if($cadInstalled){
         if($SoftwareOpenGl){Get-ChildItem -LiteralPath $SoftwareOpenGl -Filter *.dll | ForEach-Object{Remove-Item -LiteralPath (Join-Path $cadInstall $_.Name) -ErrorAction SilentlyContinue}}
         RunMsi @('/x',('"'+$cadMsi+'"')) (Join-Path $cadOutput 'uninstall.log')
-        if(Test-Path -LiteralPath (Join-Path $cadInstall 'Cadoryx.wpf.exe')){
+        if(Test-Path -LiteralPath (Join-Path $cadInstall $cadEntryExe)){
             throw 'Uninstall left the executable behind.'
+        }
+        if(Test-Path -LiteralPath $cadInstall){
+            $remaining=@(Get-ChildItem -LiteralPath $cadInstall -Recurse -Force -ErrorAction SilentlyContinue)
+            if($remaining.Count -gt 0){throw "Uninstall left $($remaining.Count) items behind in $cadInstall."}
         }
         if(Test-Path -LiteralPath $cadLink){throw 'Uninstall left the start-menu shortcut behind.'}
         if(@(GetCadoryxRegistration).Count){throw 'Uninstall registration remains.'}
@@ -102,5 +117,5 @@ finally{
         }
     }
 }
-Set-Content -LiteralPath (Join-Path $cadOutput 'result.txt') -Value "PASS: $($cadManifest.fileCount) installed file hashes, start-menu/uninstall registration, self-contained desktop smoke, zero binding errors, clean uninstall and preserved existing user data."
+Set-Content -LiteralPath (Join-Path $cadOutput 'result.txt') -Value "PASS: $($cadManifest.fileCount) installed file hashes, signature checks, start-menu/uninstall registration, desktop smoke ($cadEntryExe), clean uninstall and preserved existing user data."
 Write-Output "Evidence: $cadOutput"

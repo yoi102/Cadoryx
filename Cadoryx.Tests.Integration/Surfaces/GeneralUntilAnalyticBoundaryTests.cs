@@ -52,7 +52,10 @@ public sealed class GeneralUntilAnalyticBoundaryTests
         var assets = new MemoryAssetStore();
         var kernel = new OcctGeometryKernel();
         string folder = Path.Combine(Path.GetTempPath(), "Cadoryx.GeneralUntilAnalyticBoundary", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(folder); // Keep saved evidence on any assertion failure.
+        Directory.CreateDirectory(folder); // Keep saved evidence on any assertion failure; clean up on pass.
+        bool passed = false;
+        try
+        {
         await using (var session = new CadDocumentSession(DocumentSnapshot.Create("General line boundary"), assets, kernel, new InlineSessionDispatcher()))
         {
             await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(1, 1, 5, RigidTransform3d.Identity), "Target"));
@@ -93,5 +96,8 @@ public sealed class GeneralUntilAnalyticBoundaryTests
             await kernel.ConfirmFiniteSurfaceExtrusionAsync((ExtrudeRecipe)restored.Recipe, restored.Result, assets);
         }
         Assert.Equal(0, assets.Count);
+        passed = true;
+        }
+        finally { if (passed && Directory.Exists(folder)) try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 }

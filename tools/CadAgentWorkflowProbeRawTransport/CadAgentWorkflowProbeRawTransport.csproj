@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Cadoryx.ViewModels/Cadoryx.ViewModels.csproj" />
+    <ProjectReference Include="../../Cadoryx.AI.LmStudio/Cadoryx.AI.LmStudio.csproj" />
+    <ProjectReference Include="../../Cadoryx.Agent.Codex/Cadoryx.Agent.Codex.csproj" />
     <ProjectReference Include="../../Cadoryx.IO/Cadoryx.IO.csproj" />
     <ProjectReference Include="../../Cadoryx.Kernel.Occt/Cadoryx.Kernel.Occt.csproj" />
     <ProjectReference Include="../../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />

@@ -1,11 +1,16 @@
-param([string]$OutputDirectory)
+param([string]$OutputDirectory,[string]$ArtifactsPath)
 $ErrorActionPreference='Stop'
 $cadRoot=Split-Path -Parent $PSScriptRoot
-if(!$OutputDirectory){$OutputDirectory=Join-Path $cadRoot ('artifacts/cli-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))}
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
+if(!$OutputDirectory){
+    $cadArtifacts=Assert-CadArtifactsJunction -RepoRoot $cadRoot
+    $OutputDirectory=Join-Path $cadArtifacts ('cli-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+}
 $cadOutput=[IO.Path]::GetFullPath($OutputDirectory)
 $cadPublish=Join-Path $cadOutput 'publish'
 New-Item -ItemType Directory -Path $cadOutput -Force | Out-Null
-dotnet publish (Join-Path $cadRoot 'Cadoryx.Cli/Cadoryx.Cli.csproj') -c Release --no-restore --self-contained false -o $cadPublish --nologo -v minimal
+$cadArtArgs=if($ArtifactsPath){@('--artifacts-path',[IO.Path]::GetFullPath($ArtifactsPath))}else{@()}
+dotnet publish (Join-Path $cadRoot 'Cadoryx.Cli/Cadoryx.Cli.csproj') -c Release --no-restore --self-contained false @cadArtArgs -o $cadPublish --nologo -v minimal
 if($LASTEXITCODE -ne 0){throw 'CLI publish failed.'}
 $cadFixture=Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Storage/v2-box.cadoryx'
 $script:cadCliRunIndex=0
@@ -18,14 +23,14 @@ function Invoke-CadCli([string[]]$Arguments,[int]$Expected=0) {
     $cadStart.RedirectStandardOutput=$true
     $cadStart.RedirectStandardError=$true
     $cadStart.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-    $cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-    @($cadStart.Environment.Keys) | Where-Object {$_ -match '^(CSF_|CASROOT|OCCT)'} | ForEach-Object {$cadStart.Environment.Remove($_) | Out-Null}
-    foreach($cadArgument in $Arguments){$cadStart.ArgumentList.Add($cadArgument)}
+    Set-CadProcessEnvironment -StartInfo $cadStart -Name 'PATH' -Value "$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
+    Remove-CadProcessEnvironmentPattern -StartInfo $cadStart -Pattern '^(CSF_|CASROOT|OCCT)'
+    Set-CadProcessArguments -StartInfo $cadStart -Arguments $Arguments
     $cadRun=[Diagnostics.Process]::Start($cadStart)
     $cadStdout=$cadRun.StandardOutput.ReadToEndAsync()
     $cadStderr=$cadRun.StandardError.ReadToEndAsync()
     try {
-        if(!$cadRun.WaitForExit(60000)){$cadRun.Kill();throw 'CLI timed out.'}
+        if(!$cadRun.WaitForExit(60000)){Stop-CadProcessTree $cadRun;throw 'CLI timed out.'}
         $script:cadCliRunIndex++
         $cadLog=Join-Path $cadOutput ('{0:D2}-{1}.log' -f $script:cadCliRunIndex,$Arguments[0])
         ($cadStdout.GetAwaiter().GetResult()+$cadStderr.GetAwaiter().GetResult()) | Set-Content -LiteralPath $cadLog
@@ -62,7 +67,7 @@ function Start-CadCacheSeed([string]$Ready) {
     $cadSeedStart.UseShellExecute=$false
     $cadSeedStart.CreateNoWindow=$true
     $cadSeedStart.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-    foreach($cadArg in @('--asset-cache-seed',$cadCacheRoot,$Ready)){$cadSeedStart.ArgumentList.Add($cadArg)}
+    Set-CadProcessArguments -StartInfo $cadSeedStart -Arguments @('--asset-cache-seed',$cadCacheRoot,$Ready)
     return [Diagnostics.Process]::Start($cadSeedStart)
 }
 function Wait-CadCacheSeed($Process,[string]$Ready) {

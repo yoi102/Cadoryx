@@ -1,6 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Publish,[Parameter(Mandatory=$true)][string]$EvidencePrefix,[string[]]$Only=@())
 $ErrorActionPreference='Stop'
 $cadRoot=Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 $cadPublish=[IO.Path]::GetFullPath($Publish)
 $cadPrefix=[IO.Path]::GetFullPath($EvidencePrefix)
 $cadDefinitions=[ordered]@{
@@ -44,12 +45,13 @@ foreach($cadGate in $cadGates){
     $cadStart.FileName=Join-Path $cadPublish 'Cadoryx.wpf.exe';$cadStart.WorkingDirectory=$cadPublish
     $cadStart.UseShellExecute=$false;$cadStart.CreateNoWindow=$true;$cadStart.WindowStyle='Hidden'
     $cadStart.RedirectStandardOutput=$true;$cadStart.RedirectStandardError=$true
-    $cadStart.ArgumentList.Add($cadDefinitions[$cadGate]);$cadStart.ArgumentList.Add($cadOutput)
-    if($cadGate -eq 'window'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Exchange'))}
-    if($cadGate -eq 'a4-cancel'){$cadStart.ArgumentList.Add((Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Drawing/modeled-m6-left-blind.brep'))}
-    $cadStart.Environment['CADORYX_SMOKE_BUTTON_INPUT']='automation-invoke'
-    $cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-    @($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}
+    $cadArgs=@($cadDefinitions[$cadGate],$cadOutput)
+    if($cadGate -eq 'window'){$cadArgs+=(Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Exchange')}
+    if($cadGate -eq 'a4-cancel'){$cadArgs+=(Join-Path $cadRoot 'Cadoryx.Tests.Shared/Fixtures/Drawing/modeled-m6-left-blind.brep')}
+    Set-CadProcessArguments -StartInfo $cadStart -Arguments $cadArgs
+    Set-CadProcessEnvironment -StartInfo $cadStart -Name 'CADORYX_SMOKE_BUTTON_INPUT' -Value 'automation-invoke'
+    Set-CadProcessEnvironment -StartInfo $cadStart -Name 'PATH' -Value "$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
+    Remove-CadProcessEnvironmentPattern -StartInfo $cadStart -Pattern '^(CSF_|CASROOT|OCCT)'
     $cadRun=$null;$cadStdout=$null;$cadStderr=$null
     try{
         $cadRun=[Diagnostics.Process]::Start($cadStart)
@@ -58,7 +60,7 @@ foreach($cadGate in $cadGates){
         $cadMinutes=if($cadGate -eq 'f3g-composed'){10}else{5}
         $cadEntry.timeoutMinutes=$cadMinutes
         $cadDeadline=[DateTimeOffset]::UtcNow.AddMinutes($cadMinutes)
-        while(!$cadRun.WaitForExit(1000)){if([DateTimeOffset]::UtcNow -gt $cadDeadline){$cadRun.Kill();throw "$cadGate timed out"}}
+        while(!$cadRun.WaitForExit(1000)){if([DateTimeOffset]::UtcNow -gt $cadDeadline){Stop-CadProcessTree $cadRun;throw "$cadGate timed out"}}
         $cadEntry.exitCode=$cadRun.ExitCode
         $cadJsonGate=$cadGate -in @('drawing','a4-cancel','f3e-datums','f3c-holes','f3f-history','f3g-composed','f3h-planar')
         $cadResult=Join-Path $cadOutput $(if($cadJsonGate){'result.json'}else{'result.txt'})

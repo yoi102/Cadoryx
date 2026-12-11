@@ -30,7 +30,18 @@ internal static class SoftwareOpenGl
     public static bool Load()=>Loaded.Value;
 }
 /// <summary>A test that shows the native 3D viewport with software OpenGL; skipped where that is not available.</summary>
-public sealed class ViewportFactAttribute:FactAttribute
+public class ViewportFactAttribute:FactAttribute
 {
     public ViewportFactAttribute(){if(SoftwareOpenGl.Folder is null)Skip="Software OpenGL (Mesa) is not on this machine.";}
+}
+
+/// <summary>A viewport test requiring an external large STEP model named in CADORYX_LARGE_STEP; skipped explicitly when unset or missing.</summary>
+public sealed class LargeModelViewportFactAttribute:ViewportFactAttribute
+{
+    public LargeModelViewportFactAttribute()
+    {
+        if(Skip is not null)return;
+        if(Environment.GetEnvironmentVariable("CADORYX_LARGE_STEP") is not {Length:>0} source||!File.Exists(source))
+            Skip="CADORYX_LARGE_STEP does not name an existing STEP file.";
+    }
 }

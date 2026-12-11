@@ -167,10 +167,10 @@ public sealed partial class EditorWindowTests
     private static string SourceFile([System.Runtime.CompilerServices.CallerFilePath] string path="")=>path;
 
     /// <summary>The large assembly named in CADORYX_LARGE_STEP, shown and turned. Software drawing: the times say nothing about a graphics card.</summary>
-    [ViewportFact]
+    [LargeModelViewportFact]
     public Task ALargeAssemblyIsShownAndTurned()=>desktop.Run(async ()=>
     {
-        if(Environment.GetEnvironmentVariable("CADORYX_LARGE_STEP") is not {Length:>0} source||!File.Exists(source))return;
+        string source=Environment.GetEnvironmentVariable("CADORYX_LARGE_STEP")!;
         SoftwareOpenGl.Load();var assets=new MemoryAssetStore();var times=new List<string>();var clock=Stopwatch.StartNew();
         void Time(string what){times.Add(FormattableString.Invariant($"{what} {clock.Elapsed.TotalSeconds:0.00} s"));clock.Restart();}
         using var loaded=await Task.Run(()=>Kernel.ImportAsync(source,assets));Time("import");

@@ -7,9 +7,13 @@ param(
 )
 $ErrorActionPreference='Stop'
 $cadRoot=Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 $cadExe=(Resolve-Path -LiteralPath $Executable).Path
 $cadInputs=@($InputFiles | ForEach-Object {(Resolve-Path -LiteralPath $_).Path})
-if(!$Output){$Output=Join-Path $cadRoot ('artifacts/m6-benchmark-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))}
+if(!$Output){
+    $cadArtifacts=Assert-CadArtifactsJunction -RepoRoot $cadRoot
+    $Output=Join-Path $cadArtifacts ('m6-benchmark-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+}
 $cadOutput=[IO.Path]::GetFullPath($Output)
 if(Test-Path -LiteralPath $cadOutput){throw 'Choose a new output directory to preserve earlier evidence.'}
 $cadStart=[Diagnostics.ProcessStartInfo]::new($cadExe)
@@ -17,15 +21,12 @@ $cadStart.WorkingDirectory=Split-Path -Parent $cadExe
 $cadStart.UseShellExecute=$false
 $cadStart.CreateNoWindow=$true
 $cadStart.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-$cadStart.ArgumentList.Add('--m6-benchmark')
-$cadStart.ArgumentList.Add(($cadInputs -join '|'))
-$cadStart.ArgumentList.Add($cadOutput)
-$cadStart.ArgumentList.Add($Cycles.ToString())
+Set-CadProcessArguments -StartInfo $cadStart -Arguments @('--m6-benchmark',($cadInputs -join '|'),$cadOutput,$Cycles.ToString())
 $cadRun=[Diagnostics.Process]::Start($cadStart)
 try {
     $cadDeadline=[DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
     while(!$cadRun.WaitForExit(1000)) {
-        if([DateTime]::UtcNow -gt $cadDeadline){$cadRun.Kill($true);throw 'Owned M6 benchmark process timed out.'}
+        if([DateTime]::UtcNow -gt $cadDeadline){Stop-CadProcessTree $cadRun;throw 'Owned M6 benchmark process timed out.'}
     }
     $cadResult=Join-Path $cadOutput 'result.txt'
     if(!(Test-Path -LiteralPath $cadResult)){throw "No benchmark result; exit $($cadRun.ExitCode)"}

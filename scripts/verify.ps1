@@ -1,20 +1,26 @@
-﻿param([switch]$PublishSmoke, [switch]$RecoverySmoke, [switch]$WindowSmoke, [switch]$SketchSmoke, [switch]$DrawingSmoke, [switch]$B3SketchSmoke, [switch]$B4SketchSmoke, [switch]$B5SketchSmoke, [switch]$B6SketchSmoke, [switch]$B7SketchSmoke, [switch]$B8RevolveSmoke, [switch]$B9CurveSmoke, [switch]$B10RegionSmoke, [switch]$B11ProjectionSmoke, [switch]$E1HistorySmoke, [switch]$E2AssemblySmoke, [switch]$C1ParameterSmoke, [switch]$C2DatumSmoke, [switch]$C3RepetitionSmoke, [switch]$C3AssemblySmoke, [switch]$C4HoleSmoke, [switch]$D1ExtrusionSmoke, [switch]$D2GuidedSmoke, [switch]$D3FaceFeatureSmoke, [switch]$AutomationButtonInput)
+﻿param([switch]$PublishSmoke, [switch]$RecoverySmoke, [switch]$WindowSmoke, [switch]$SketchSmoke, [switch]$DrawingSmoke, [switch]$B3SketchSmoke, [switch]$B4SketchSmoke, [switch]$B5SketchSmoke, [switch]$B6SketchSmoke, [switch]$B7SketchSmoke, [switch]$B8RevolveSmoke, [switch]$B9CurveSmoke, [switch]$B10RegionSmoke, [switch]$B11ProjectionSmoke, [switch]$E1HistorySmoke, [switch]$E2AssemblySmoke, [switch]$C1ParameterSmoke, [switch]$C2DatumSmoke, [switch]$C3RepetitionSmoke, [switch]$C3AssemblySmoke, [switch]$C4HoleSmoke, [switch]$D1ExtrusionSmoke, [switch]$D2GuidedSmoke, [switch]$D3FaceFeatureSmoke, [switch]$AutomationButtonInput, [string]$ArtifactsPath)
 $ErrorActionPreference = 'Stop'
 $cadRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
+$cadArtArgs = if ($ArtifactsPath) { @('--artifacts-path', [IO.Path]::GetFullPath($ArtifactsPath)) } else { @() }
 Push-Location $cadRoot
 try {
-    dotnet restore Cadoryx.slnx --configfile (Join-Path $cadRoot 'NuGet.Config') --locked-mode --nologo -v minimal
+    dotnet restore Cadoryx.slnx --configfile (Join-Path $cadRoot 'NuGet.Config') --locked-mode @cadArtArgs --nologo -v minimal
     if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed.' }
-    dotnet build Cadoryx.slnx -c Release --no-restore --nologo -v minimal
+    dotnet build Cadoryx.slnx -c Release --no-restore @cadArtArgs --nologo -v minimal -warnaserror
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
-    dotnet test Cadoryx.slnx -c Release --no-build --no-restore --nologo -v minimal
+    dotnet test Cadoryx.slnx -c Release --no-build --no-restore @cadArtArgs --nologo -v minimal --blame-crash --blame-crash-dump-type mini
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
-    if ($PublishSmoke) { & (Join-Path $PSScriptRoot 'verify-cli.ps1') }
+    if ($PublishSmoke) {
+        if ($ArtifactsPath) { & (Join-Path $PSScriptRoot 'verify-cli.ps1') -ArtifactsPath $ArtifactsPath }
+        else { & (Join-Path $PSScriptRoot 'verify-cli.ps1') }
+    }
     if ($PublishSmoke -or $RecoverySmoke -or $WindowSmoke -or $SketchSmoke -or $DrawingSmoke -or $B3SketchSmoke -or $B4SketchSmoke -or $B5SketchSmoke -or $B6SketchSmoke -or $B7SketchSmoke -or $B8RevolveSmoke -or $B9CurveSmoke -or $B10RegionSmoke -or $B11ProjectionSmoke -or $E1HistorySmoke -or $E2AssemblySmoke -or $C1ParameterSmoke -or $C2DatumSmoke -or $C3RepetitionSmoke -or $C3AssemblySmoke -or $C4HoleSmoke -or $D1ExtrusionSmoke -or $D2GuidedSmoke -or $D3FaceFeatureSmoke) {
+        $null = Assert-CadArtifactsJunction -RepoRoot $cadRoot
         $cadStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
         $cadPublish = Join-Path $cadRoot "artifacts\publish\$cadStamp"
         $cadSmoke = Join-Path $cadRoot "artifacts\smoke-$cadStamp"
-        dotnet publish Cadoryx.wpf/Cadoryx.wpf.csproj -c Release --self-contained false --no-restore -o $cadPublish --nologo -v minimal
+        dotnet publish Cadoryx.wpf/Cadoryx.wpf.csproj -c Release --self-contained false --no-restore @cadArtArgs -o $cadPublish --nologo -v minimal
         if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
         foreach ($cadFile in @('OCCT.Wrapper.Foundation.dll','occt\manifests\Foundation.json','runtime-baseline.json','MathNet.Numerics.dll','licenses\MathNet.Numerics\LICENSE.md')) {
             if (!(Test-Path -LiteralPath (Join-Path $cadPublish $cadFile))) { throw "Missing publish asset: $cadFile" }

@@ -4,7 +4,7 @@
 #   scripts/build-tools.ps1 -Filter *Thread*     projects whose path matches
 #   scripts/build-tools.ps1 -Locked              restore in locked mode, as a build machine does
 #   scripts/build-tools.ps1 -Csv results.csv     also write the results to a file
-param([ValidateSet('Debug','Release')][string]$Configuration='Release',[string]$Filter='*',[switch]$Locked,[string]$Csv,[string]$LogDirectory)
+param([ValidateSet('Debug','Release')][string]$Configuration='Release',[string]$Filter='*',[switch]$Locked,[string]$Csv,[string]$LogDirectory,[string]$ArtifactsPath)
 $ErrorActionPreference='Stop'
 if($Csv){$Csv=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Csv)}
 if($LogDirectory){$LogDirectory=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LogDirectory);$null=New-Item -ItemType Directory -Force -Path $LogDirectory}
@@ -18,9 +18,12 @@ try{
     $results=@()
     foreach($project in $projects){
         $restore=@('restore',$project,'--nologo','-v','minimal');if($Locked){$restore+='--locked-mode'}
+        if($ArtifactsPath){$restore+=@('--artifacts-path',[IO.Path]::GetFullPath($ArtifactsPath))}
         $clock=[Diagnostics.Stopwatch]::StartNew();$errors=0;$warnings=0;$first=''
         $output=@(& dotnet $restore);$code=$LASTEXITCODE
-        if($code -eq 0){$output+=@(& dotnet build $project -c $Configuration --no-restore --nologo -v minimal);$code=$LASTEXITCODE}
+        $build=@('build',$project,'-c',$Configuration,'--no-restore','--nologo','-v','minimal')
+        if($ArtifactsPath){$build+=@('--artifacts-path',[IO.Path]::GetFullPath($ArtifactsPath))}
+        if($code -eq 0){$output+=@(& dotnet $build);$code=$LASTEXITCODE}
         $errorLines=@($output|Where-Object{$_ -match '(^|[\s:])error [A-Z]+\d*\s*:|: error :'}|Sort-Object -Unique)
         $warningLines=@($output|Where-Object{$_ -match '(^|[\s:])warning [A-Z]+\d*\s*:|: warning :'}|Sort-Object -Unique)
         $errors=$errorLines.Count;$warnings=$warningLines.Count

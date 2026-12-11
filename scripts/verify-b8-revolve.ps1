@@ -1,5 +1,6 @@
 param([Parameter(Mandatory=$true)][string]$Publish,[Parameter(Mandatory=$true)][string]$OutputDirectory)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 $cadPublish=[IO.Path]::GetFullPath($Publish)
 $cadOutput=[IO.Path]::GetFullPath($OutputDirectory)
 if(Test-Path -LiteralPath $cadOutput){throw "Evidence already exists: $cadOutput"}
@@ -9,14 +10,13 @@ $cadStart.WorkingDirectory=$cadPublish
 $cadStart.UseShellExecute=$false
 $cadStart.CreateNoWindow=$true
 $cadStart.WindowStyle='Hidden'
-$cadStart.ArgumentList.Add('--b8-revolve-smoke')
-$cadStart.ArgumentList.Add($cadOutput)
-$cadStart.Environment['CADORYX_SMOKE_BUTTON_INPUT']='automation-invoke'
-$cadStart.Environment['PATH']="$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
-@($cadStart.Environment.Keys)|Where-Object {$_ -match '^(CSF_|CASROOT|OCCT)'}|ForEach-Object {$cadStart.Environment.Remove($_)|Out-Null}
+Set-CadProcessArguments -StartInfo $cadStart -Arguments @('--b8-revolve-smoke',$cadOutput)
+Set-CadProcessEnvironment -StartInfo $cadStart -Name 'CADORYX_SMOKE_BUTTON_INPUT' -Value 'automation-invoke'
+Set-CadProcessEnvironment -StartInfo $cadStart -Name 'PATH' -Value "$env:WINDIR\System32;$env:WINDIR;$env:ProgramFiles\dotnet"
+Remove-CadProcessEnvironmentPattern -StartInfo $cadStart -Pattern '^(CSF_|CASROOT|OCCT)'
 $cadRun=[Diagnostics.Process]::Start($cadStart)
 try {
-    if(!$cadRun.WaitForExit(240000)){$cadRun.Kill();throw 'B8 production revolve smoke timed out.'}
+    if(!$cadRun.WaitForExit(240000)){Stop-CadProcessTree $cadRun;throw 'B8 production revolve smoke timed out.'}
     $cadText=Get-Content -LiteralPath (Join-Path $cadOutput 'result.txt') -Raw
     Write-Output $cadText
     if($cadRun.ExitCode -ne 0 -or !$cadText.StartsWith('PASS:')){throw 'B8 production revolve smoke failed.'}

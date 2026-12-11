@@ -10,6 +10,8 @@ param(
     [int]$ExpectedGeometries=1185
 )
 $ErrorActionPreference='Stop'
+$cadRoot=Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 if($Runs -lt 1 -or $Runs -gt 10){throw 'Runs must be 1..10.'}
 if($ExpectedVisibleInstances -lt 1 -or $ExpectedGeometries -lt 1){throw 'Expected scene counts must be positive.'}
 # The former 4975/1196 scene contained 11 extra, wrongly located styled roots.
@@ -22,7 +24,10 @@ $actualHash=(Get-FileHash -LiteralPath $cadInput -Algorithm SHA256).Hash.ToLower
 if($ExpectedSha256 -and $actualHash -ne $ExpectedSha256.ToLowerInvariant()){
     throw "Input SHA-256 mismatch: $actualHash"
 }
-if(!$Output){$Output=Join-Path (Split-Path -Parent $PSScriptRoot) ('artifacts/m14-open-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))}
+if(!$Output){
+    $cadArtifacts=Assert-CadArtifactsJunction -RepoRoot $cadRoot
+    $Output=Join-Path $cadArtifacts ('m14-open-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+}
 $cadOutput=[IO.Path]::GetFullPath($Output)
 if(Test-Path -LiteralPath $cadOutput){throw 'Choose a new output directory to preserve earlier evidence.'}
 [IO.Directory]::CreateDirectory($cadOutput) | Out-Null
@@ -34,14 +39,12 @@ for($i=1;$i -le $Runs;$i++){
     $start.UseShellExecute=$false
     $start.CreateNoWindow=$true
     $start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-    $start.ArgumentList.Add('--m14-open-benchmark')
-    $start.ArgumentList.Add($cadInput)
-    $start.ArgumentList.Add($runOutput)
+    Set-CadProcessArguments -StartInfo $start -Arguments @('--m14-open-benchmark',$cadInput,$runOutput)
     $process=[Diagnostics.Process]::Start($start)
     try{
         $deadline=[DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
         while(!$process.WaitForExit(1000)){
-            if([DateTime]::UtcNow -gt $deadline){$process.Kill($true);throw "M14 run $i timed out."}
+            if([DateTime]::UtcNow -gt $deadline){Stop-CadProcessTree $process;throw "M14 run $i timed out."}
         }
         $result=Join-Path $runOutput 'result.txt'
         if(!(Test-Path -LiteralPath $result)){throw "M14 run $i exited without a result (exit $($process.ExitCode))."}

@@ -2,11 +2,6 @@
   "version": 1,
   "dependencies": {
     "net11.0": {
-      "ACadSharp": {
-        "type": "Transitive",
-        "resolved": "3.8.35",
-        "contentHash": "qZwwPGNHfKvNNDTbF6oX8bJqDLCbzY7zHhi5eOEmWGgHWiS1Rq14NHwB63cDdFIaB52FU2K//SCC+s8tDK4L7Q=="
-      },
       "Antelcat.I18N.SourceGenerators": {
         "type": "Transitive",
         "resolved": "2.0.0-preview-2",
@@ -63,11 +58,6 @@
         "type": "Transitive",
         "resolved": "3.1.9",
         "contentHash": "/nMSlVz4p8BjlPbgxgBfE9kHyObHvmjczShWp2rGeKMH7oVEyPd0a3Fcd6yO3Xf36Jsf2ax/VvhV28Z7F5ibmQ=="
-      },
-      "MessagePipe": {
-        "type": "Transitive",
-        "resolved": "1.8.2",
-        "contentHash": "ZTQERiwXB0ev/3TWDsKmzXOkxQ1a0fwcTljghSRZQq2hLUJ16SNw/gcjEjvyeKOX90DPkbV2sSv86aGb+2ryxQ=="
       },
       "Microsoft.NET.StringTools": {
         "type": "Transitive",
@@ -143,15 +133,15 @@
       "cadoryx.agent": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.Contracts": "[1.0.0, )",
-          "Cadoryx.Db": "[1.0.0, )"
+          "Cadoryx.AI.Contracts": "[0.7.28, )",
+          "Cadoryx.Db": "[0.7.28, )"
         }
       },
       "cadoryx.agent.codex": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.Contracts": "[1.0.0, )",
-          "Cadoryx.Agent": "[1.0.0, )"
+          "Cadoryx.AI.Contracts": "[0.7.28, )",
+          "Cadoryx.Agent": "[0.7.28, )"
         }
       },
       "cadoryx.ai.contracts": {
@@ -160,46 +150,38 @@
       "cadoryx.ai.lmstudio": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.Contracts": "[1.0.0, )",
-          "Cadoryx.Db": "[1.0.0, )"
+          "Cadoryx.AI.Contracts": "[0.7.28, )",
+          "Cadoryx.Db": "[0.7.28, )"
         }
       },
       "cadoryx.commandline": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Db": "[1.0.0, )"
+          "Cadoryx.Db": "[0.7.28, )"
         }
       },
       "cadoryx.commands": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Kernel.Abstractions": "[1.0.0, )",
-          "Cadoryx.Lang": "[1.0.0, )",
-          "Cadoryx.Sketching": "[1.0.0, )"
+          "Cadoryx.Kernel.Abstractions": "[0.7.28, )",
+          "Cadoryx.Lang": "[0.7.28, )",
+          "Cadoryx.Sketching": "[0.7.28, )"
         }
       },
       "cadoryx.db": {
         "type": "Project"
       },
-      "cadoryx.dwg": {
-        "type": "Project",
-        "dependencies": {
-          "ACadSharp": "[3.8.35, )",
-          "Cadoryx.Editor": "[1.0.0, )",
-          "Cadoryx.IO": "[1.0.0, )"
-        }
-      },
       "cadoryx.editor": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Commands": "[1.0.0, )",
-          "Cadoryx.Rendering": "[1.0.0, )"
+          "Cadoryx.Commands": "[0.7.28, )",
+          "Cadoryx.Rendering": "[0.7.28, )"
         }
       },
       "cadoryx.io": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Kernel.Abstractions": "[1.0.0, )",
+          "Cadoryx.Kernel.Abstractions": "[0.7.28, )",
           "MessagePack": "[3.1.9, )",
           "PDFsharp": "[6.2.4, )",
           "System.Security.Cryptography.Pkcs": "[8.0.2, )"
@@ -208,14 +190,14 @@
       "cadoryx.kernel.abstractions": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Db": "[1.0.0, )"
+          "Cadoryx.Db": "[0.7.28, )"
         }
       },
       "cadoryx.kernel.occt": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Kernel.Abstractions": "[1.0.0, )",
-          "Cadoryx.NativeOcct": "[1.0.0, )"
+          "Cadoryx.Kernel.Abstractions": "[0.7.28, )",
+          "Cadoryx.NativeOcct": "[0.7.28, )"
         }
       },
       "cadoryx.lang": {
@@ -233,40 +215,36 @@
       "cadoryx.pdm": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Kernel.Abstractions": "[1.0.0, )"
+          "Cadoryx.Kernel.Abstractions": "[0.7.28, )"
         }
       },
       "cadoryx.rendering": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Db": "[1.0.0, )"
+          "Cadoryx.Db": "[0.7.28, )"
         }
       },
       "cadoryx.sketching": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.Db": "[1.0.0, )",
-          "Cadoryx.Kernel.Abstractions": "[1.0.0, )",
+          "Cadoryx.Db": "[0.7.28, )",
+          "Cadoryx.Kernel.Abstractions": "[0.7.28, )",
           "MathNet.Numerics": "[5.0.0, 5.0.0]"
         }
       },
       "cadoryx.viewmodels": {
         "type": "Project",
         "dependencies": {
-          "Cadoryx.AI.LmStudio": "[1.0.0, )",
-          "Cadoryx.Agent": "[1.0.0, )",
-          "Cadoryx.Agent.Codex": "[1.0.0, )",
-          "Cadoryx.CommandLine": "[1.0.0, )",
-          "Cadoryx.Dwg": "[1.0.0, )",
-          "Cadoryx.Editor": "[1.0.0, )",
-          "Cadoryx.Lang": "[1.0.0, )",
-          "Cadoryx.Pdm": "[1.0.0, )",
-          "Cadoryx.ViewModels.Services": "[1.0.0, )",
+          "Cadoryx.Agent": "[0.7.28, )",
+          "Cadoryx.CommandLine": "[0.7.28, )",
+          "Cadoryx.Editor": "[0.7.28, )",
+          "Cadoryx.Lang": "[0.7.28, )",
+          "Cadoryx.Pdm": "[0.7.28, )",
+          "Cadoryx.ViewModels.Services": "[0.7.28, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "Dirkster.AvalonDock.Core": "[5.0.1-preview.127, )",
           "Dirkster.AvalonDock.Mvvm": "[5.0.1-preview.127, )",
-          "Dirkster.AvalonDock.Mvvm.CommunityToolkit": "[5.0.1-preview.127, )",
-          "MessagePipe": "[1.8.2, )"
+          "Dirkster.AvalonDock.Mvvm.CommunityToolkit": "[5.0.1-preview.127, )"
         }
       },
       "cadoryx.viewmodels.services": {

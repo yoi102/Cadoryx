@@ -1,5 +1,9 @@
 # Resolve the archive that actually supplied a locked restore. This works with
 # the global cache or an isolated NUGET_PACKAGES directory; no SDK checkout is needed.
+# Runs on Windows PowerShell 5.1 and PowerShell 7+.
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+. (Join-Path $PSScriptRoot 'process-compat.ps1')
 function Get-CadoryxLockedPackageArchive {
     param(
         [Parameter(Mandatory)][string]$AssetsPath,
@@ -38,9 +42,7 @@ function Get-CadoryxLockedPackageArchive {
         $cadArchivePath = [IO.Path]::GetFullPath((Join-Path $cadCacheRoot ($cadExpectedRelative + '/' + $cadArchiveName)))
         if (!$cadArchivePath.StartsWith($cadCacheRoot,[StringComparison]::OrdinalIgnoreCase)) { throw 'Restored archive escapes its cache root.' }
         if (!(Test-Path -LiteralPath $cadArchivePath -PathType Leaf)) { continue }
-        $cadStream = [IO.File]::OpenRead($cadArchivePath)
-        try { $cadActualHash = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData($cadStream)) }
-        finally { $cadStream.Dispose() }
+        $cadActualHash = Get-CadSha512Base64 -FilePath $cadArchivePath
         $cadContentHash=$cadActualHash
         $cadRepositorySignatureVerified=$false
         if ($cadActualHash -cne $cadHashes[0]) {

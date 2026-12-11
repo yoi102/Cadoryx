@@ -36,6 +36,9 @@ public sealed class GeneralFiniteSurfaceProductTests
     {
         string folder=Path.Combine(Path.GetTempPath(),"Cadoryx.GeneralSurface",Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
+        bool passed=false;
+        try
+        {
         string[] args=[Path.Combine(folder,"result.json")];
         var rows=new List<object>();
     var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
@@ -83,6 +86,7 @@ public sealed class GeneralFiniteSurfaceProductTests
                 session.HistoryUsage==historyUsage&&session.Generation==generation,"General negative changed document/history/assets");
             rows.Add(new{spline,scenario,newBody,hole,atomicRejection=true,reason});
             stored.Dispose();await session.DisposeAsync();Require(assets.Count==0,"Negative retained assets");
+            passed=true;
             return;
         }
         await session.ExecuteAsync(new AddExtrusionCommand(recipe,"General Until",target.PartId,newBody?null:target.Id));
@@ -127,6 +131,9 @@ public sealed class GeneralFiniteSurfaceProductTests
             "Stale general surface selection must not silently rebind or mutate document");
     }
     Require(assets.Count==0,"Session retained assets");
+    passed=true;
+        }
+        finally{if(passed&&Directory.Exists(folder))try{Directory.Delete(folder,true);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
     private static void Require(bool value,string message)=>Xunit.Assert.True(value,message);
 }
