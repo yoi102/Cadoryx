@@ -62,6 +62,16 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             if(extrusionOptions.FromSurface is not null)cancellationToken.ThrowIfCancellationRequested();
             RequireSupportedFiniteSurfaceAuthor(extrusionOptions);
         }
+        // Dispatch out-of-process thread workers outside Queue so they neither block other OCCT calls nor deadlock on re-entry.
+        if(threadExecutor is {} executor)
+        {
+            if(recipe is HoleRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} modeledHole)
+                return executor.EvaluateAsync(modeledHole,assets,cancellationToken);
+            if(recipe is HolePatternRecipe {Template.Thread.Representation:ThreadHoleRepresentation.Modeled} modeledHolePattern)
+                return executor.EvaluateAsync(modeledHolePattern,assets,cancellationToken);
+            if(recipe is ThreadFeatureRecipe {Thread.Representation:ThreadHoleRepresentation.Modeled} modeledThread)
+                return executor.EvaluateAsync(modeledThread,assets,cancellationToken);
+        }
         return Run(()=>
         {
             if(recipe is SweepRecipe or LoftRecipe)

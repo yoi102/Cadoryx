@@ -193,7 +193,7 @@ public sealed partial class VaultStore
             var item=vault.Item(itemId);
             return new(item,item.Latest,Notes(vault,item));
         }
-        finally{if(File.Exists(temp))File.Delete(temp);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
     private static ImmutableArray<string> Notes(VaultSnapshot vault,VaultItem item)
     {
@@ -345,7 +345,7 @@ public sealed partial class VaultStore
                 try{File.Move(temp,path,replace);return;}
                 catch(Exception e) when(replace&&attempt<40&&e is IOException or UnauthorizedAccessException&&File.Exists(temp)){Thread.Sleep(25);}
         }
-        finally{if(File.Exists(temp))File.Delete(temp);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
     private static byte[] ReadBounded(string path,int limit)
     {
@@ -364,7 +364,7 @@ public sealed partial class VaultStore
     private sealed class PreparedCopy(VaultFileReceipt receipt,string? temp,bool replace):IDisposable
     {
         public VaultFileReceipt Publish(){if(temp is not null)File.Move(temp,receipt.Path,replace);return receipt;}
-        public void Dispose(){if(temp is not null&&File.Exists(temp))File.Delete(temp);}
+        public void Dispose(){if(temp is not null&&File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
     private PreparedCopy Prepare(VaultItem item,int number,string path,bool overwrite,CancellationToken token)
     {
@@ -394,9 +394,9 @@ public sealed partial class VaultStore
             }
             if(length!=version.Length||hash!=version.Sha256)
                 throw new VaultDamagedException([new("VAULT.CONTENT_DAMAGED",VaultIssueSeverity.Error,$"The stored content of {item.Name} version {number} does not match its hash.",ContentName(version.Sha256))]);
-            return new(new(path,item.Id,number,hash,length,false),temp,exists);
+            return new(new(path,item.Id,number,hash,length,false),temp,overwrite||exists);
         }
-        catch{if(File.Exists(temp))File.Delete(temp);throw;}
+        catch{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}throw;}
     }
     private VaultIssue? ContentIssue(string hash,long length,CancellationToken token)
     {

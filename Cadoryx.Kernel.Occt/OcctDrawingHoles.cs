@@ -23,13 +23,18 @@ public sealed partial class OcctGeometryKernel:IDrawingHoleResolver
             throw CadMessage.Failure("Kernel.DrawingHoleSelectShaftOrThread","Select a current original shaft wall or a directly authored thread tooth face.");
         using var hold=assets.Acquire(shaft.Asset);
         await ConfirmDrawingAttachmentAsync(document,shaft,assets,token).ConfigureAwait(false);
+        if(modeled&&threadExecutor is {} executor)
+        {
+            var modeledRecipe=(HoleRecipe)document.Features[shaft.FeatureId!.Value].Recipe;
+            var current=document.Bodies[shaft.BodyId].Geometry;
+            return await executor.InspectAsync(modeledRecipe,current,shaft,assets,token).ConfigureAwait(false);
+        }
         return await Run(()=>
         {
             if(modeled)
             {
                 var modeledRecipe=(HoleRecipe)document.Features[shaft.FeatureId!.Value].Recipe;var current=document.Bodies[shaft.BodyId].Geometry;
-                return threadExecutor is {} executor?executor.InspectAsync(modeledRecipe,current,shaft,assets,token).GetAwaiter().GetResult():
-                    InspectModeledThreadDrawing(current,shaft,modeledRecipe,assets,token);
+                return InspectModeledThreadDrawing(current,shaft,modeledRecipe,assets,token);
             }
             using var shape=OcctGeometryBridge.ReadShape(document.Bodies[shaft.BodyId].Geometry,assets);
             NativeHoleInspector.Evidence proof;

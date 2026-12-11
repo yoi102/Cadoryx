@@ -8,7 +8,7 @@ namespace Cadoryx.IO;
 /// <summary>Deterministic migrations over declared section contracts, committed as an atomic section set.</summary>
 public sealed partial class CadSectionMigrationRegistry
 {
-    public const int MaximumMigrationSteps=128;
+    public const int MaximumMigrationSteps=512;
     private readonly List<Migration> sectionMigrations=[];
     private readonly object gate=new();
     public static ImmutableDictionary<string,SectionFormat> CurrentFormats {get;}=new[]

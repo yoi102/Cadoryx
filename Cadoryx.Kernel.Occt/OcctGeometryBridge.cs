@@ -28,8 +28,13 @@ public static partial class OcctGeometryBridge
         {
             var graph=ReadReferencedShape(geometry,assets);
             // Transfer the root to the caller. Members own separate handles into this same graph.
-            foreach(var member in graph.Members)member?.Dispose();
-            return graph.Root;
+            try
+            {
+                foreach(var member in graph.Members)
+                    try{member?.Dispose();}catch(Exception){}
+                return graph.Root;
+            }
+            catch{graph.Root?.Dispose();throw;}
         }
         using var lease=assets.Acquire(geometry.AssetId);using var files=new KernelFiles();
         var format=geometry.Format??AssetFormatPolicy.Inspect(lease.Content.Span);
@@ -254,6 +259,8 @@ internal sealed class KernelFiles : IDisposable
     {
         var boundary=System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Cadoryx"))+System.IO.Path.DirectorySeparatorChar;
         if(!System.IO.Path.GetFullPath(directory).StartsWith(boundary,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Invalid temporary directory.");
-        try{Directory.Delete(directory,true);}catch(IOException){/* Antivirus may briefly hold a file; startup cleanup may reclaim it. */}
+        try{Directory.Delete(directory,true);}
+        catch(IOException){/* Antivirus may briefly hold a file; startup cleanup may reclaim it. */}
+        catch(UnauthorizedAccessException){/* Antivirus or indexer may hold a read-only lock briefly. */}
     }
 }

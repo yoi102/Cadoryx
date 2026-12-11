@@ -27,11 +27,13 @@ public static class SketchDwgImport
     }
     public static SketchDxfContent Read(Stream stream)
     {
+        if(stream.CanSeek&&stream.Length>MaximumBytes)throw CadMessage.Failure("IO.DWGFileTooLarge","The DWG file is too large.");
         var skipped=new SortedDictionary<string,int>(StringComparer.Ordinal);var document=Open(stream);
         var (unit,factor)=Units(document.Header.InsUnits);var entities=ImmutableArray.CreateBuilder<SketchDxfEntity>();
         void Skip(string type)=>skipped[type]=skipped.GetValueOrDefault(type)+1;
+        void CheckLimit(){if(entities.Count>SketchDxfImport.MaximumEntities)throw CadMessage.Failure("IO.SketchTakesUpDWGEntities",$"A sketch takes up to {SketchDxfImport.MaximumEntities} DWG entities.",SketchDxfImport.MaximumEntities);}
         Point2d P(XYZ p)=>new(Finite(p.X)*factor,Finite(p.Y)*factor);
-        void Segment(Point2d a,Point2d b){if(double.Hypot(a.X-b.X,a.Y-b.Y)<=1e-6)Skip("LINE (no length)");else entities.Add(new DxfLine(a,b));}
+        void Segment(Point2d a,Point2d b){if(double.Hypot(a.X-b.X,a.Y-b.Y)<=1e-6)Skip("LINE (no length)");else{entities.Add(new DxfLine(a,b));CheckLimit();}}
         void Polyline((Point2d Point,double Bulge)[] v,bool closed)
         {
             for(int i=0;i<(closed?v.Length:v.Length-1);i++)
@@ -40,6 +42,7 @@ public static class SketchDwgImport
                 if(double.Hypot(a.X-b.X,a.Y-b.Y)<=1e-6)continue;
                 if(Math.Abs(bulge)<1e-12){Segment(a,b);continue;}
                 entities.Add(new DxfArc(a,new((a.X+b.X)/2+bulge*(b.Y-a.Y)/2,(a.Y+b.Y)/2-bulge*(b.X-a.X)/2),b));
+                CheckLimit();
             }
         }
         foreach(var entity in document.Entities)
@@ -49,17 +52,19 @@ public static class SketchDwgImport
             {
                 case Arc arc when Flat(arc.Normal,arc.Thickness,arc.Center.Z):
                 {
-                    var c=P(arc.Center);double r=Positive(arc.Radius)*factor,from=Finite(arc.StartAngle),to=Finite(arc.EndAngle);while(to<=from)to+=Math.Tau;
+                    var c=P(arc.Center);double r=Positive(arc.Radius)*factor,from=Finite(arc.StartAngle),to=Finite(arc.EndAngle);
+                    double span=SketchDxfImport.PositiveAngleSpan(from,to),start=SketchDxfImport.NormalizeLargeAngle(from);
                     Point2d On(double a)=>new(c.X+r*Math.Cos(a),c.Y+r*Math.Sin(a));
-                    if(to-from>=Math.Tau-1e-12)entities.Add(new DxfCircle(c,r));else entities.Add(new DxfArc(On(from),On((from+to)/2),On(to)));break;
+                    if(span>=Math.Tau-1e-12)entities.Add(new DxfCircle(c,r));else entities.Add(new DxfArc(On(start),On(start+span/2),On(start+span)));break;
                 }
                 case Circle circle when entity is not Arc&&Flat(circle.Normal,circle.Thickness,circle.Center.Z):entities.Add(new DxfCircle(P(circle.Center),Positive(circle.Radius)*factor));break;
                 case Line line when Flat(line.Normal,line.Thickness,line.StartPoint.Z,line.EndPoint.Z):Segment(P(line.StartPoint),P(line.EndPoint));break;
                 case Point point when Flat(point.Normal,point.Thickness,point.Location.Z):entities.Add(new DxfPoint(P(point.Location)));break;
                 case Ellipse ellipse when Flat(ellipse.Normal,ellipse.Thickness,ellipse.Center.Z,ellipse.MajorAxisEndPoint.Z):
                 {
-                    var major=P(ellipse.MajorAxisEndPoint);double ratio=Positive(ellipse.RadiusRatio),from=Finite(ellipse.StartParameter),to=Finite(ellipse.EndParameter);while(to<=from)to+=Math.Tau;
-                    var geometry=new SketchEllipseGeometry(P(ellipse.Center),major,new(-major.Y*ratio,major.X*ratio),from,Math.Min(Math.Tau,to-from));geometry.Validate();entities.Add(new DxfEllipse(geometry));break;
+                    var major=P(ellipse.MajorAxisEndPoint);double ratio=Positive(ellipse.RadiusRatio),from=Finite(ellipse.StartParameter),to=Finite(ellipse.EndParameter);
+                    double span=SketchDxfImport.PositiveAngleSpan(from,to),start=SketchDxfImport.NormalizeLargeAngle(from);
+                    var geometry=new SketchEllipseGeometry(P(ellipse.Center),major,new(-major.Y*ratio,major.X*ratio),start,Math.Min(Math.Tau,span));geometry.Validate();entities.Add(new DxfEllipse(geometry));break;
                 }
                 case LwPolyline poly when Flat(poly.Normal,poly.Thickness,poly.Elevation):
                     Polyline([..poly.Vertices.Select(v=>(new Point2d(Finite(v.Location.X)*factor,Finite(v.Location.Y)*factor),v.Bulge))],poly.IsClosed);break;

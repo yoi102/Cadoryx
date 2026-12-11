@@ -17,7 +17,8 @@ public sealed partial class DiskAssetStore : IDeferredAssetStore,IAssetStoreStat
     public string DirectoryPath=>directory;
     public int Count {get {lock(gate)return entries.Count;}}
     public long SizeBytes {get {lock(gate)return entries.Values.Sum(e=>e.Length);}}
-    public long ReadCount {get;private set;}
+    private long readCount;
+    public long ReadCount=>Interlocked.Read(ref readCount);
     public DiskAssetStore(string root)
     {
         root=Path.GetFullPath(root);Directory.CreateDirectory(root);
@@ -36,12 +37,7 @@ public sealed partial class DiskAssetStore : IDeferredAssetStore,IAssetStoreStat
             ObjectDisposedException.ThrowIf(disposed,this);
             if(!entries.TryGetValue(id,out var entry))
             {
-                var path=Path.Combine(directory,id.ToString()+".bin");
-                bool created=false;
-                // This session cache is disposable; document/recovery archives own their durability.
-                // Closing the stream makes bytes readable without forcing one disk flush per BRep.
-                try {using var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None);created=true;file.Write(copy);}
-                catch {if(created&&File.Exists(path))File.Delete(path);throw;}
+                var path=WriteUniquePayload(id,file=>file.Write(copy));
                 entries.Add(id,entry=new(path,copy.Length));
             }
             entry.References++;return new Lease(this,id,entry);
@@ -64,7 +60,7 @@ public sealed partial class DiskAssetStore : IDeferredAssetStore,IAssetStoreStat
             var bytes=File.ReadAllBytes(entry.Path);
             if(bytes.LongLength!=entry.Length||Convert.ToHexStringLower(SHA256.HashData(bytes))!=id.ToString())
                 throw new InvalidDataException($"Asset payload integrity check failed: {id}.");
-            ReadCount++;return bytes;
+            Interlocked.Increment(ref readCount);return bytes;
         }
     }
     private void Release(AssetId id,Entry entry)
@@ -88,6 +84,16 @@ public sealed partial class DiskAssetStore : IDeferredAssetStore,IAssetStoreStat
             // Outstanding consumers keep their files until their own leases close.
             if(entries.Count==0)ReleaseDirectory();
         }
+    }
+    private string WriteUniquePayload(AssetId id,Action<FileStream> write)
+    {
+        var path=Path.Combine(directory,id+".bin");
+        if(File.Exists(path))path=Path.Combine(directory,id+"-"+Guid.NewGuid().ToString("N")[..8]+".bin");
+        bool created=false;
+        // This session cache is disposable; document/recovery archives own their durability.
+        // Closing the stream makes bytes readable without forcing one disk flush per BRep.
+        try{using var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None);created=true;write(file);return path;}
+        catch{if(created&&File.Exists(path))try{File.Delete(path);}catch(IOException){}catch(UnauthorizedAccessException){}throw;}
     }
     private void ReleaseDirectory()
     {

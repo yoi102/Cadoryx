@@ -17,6 +17,7 @@ namespace Cadoryx.Rendering.Occt;
 public sealed class ViewerSource : IDisposable
 {
     private IReadOnlyList<XdePresentationStyle>? styles;
+    private bool resourcesReleased;
 
     internal ViewerSource(NativeViewer viewer, TopoDS_Shape shape, IReadOnlyList<XdePresentationStyle>? styles)
     {
@@ -69,6 +70,16 @@ public sealed class ViewerSource : IDisposable
     public void Dispose() => Viewer.RemoveSource(this);
 
     internal void MarkRemoved() => IsRemoved = true;
+
+    internal void ReleaseResources()
+    {
+        if (resourcesReleased) return;
+        resourcesReleased = true;
+        var previous = styles;
+        styles = null;
+        try { DisposeStyles(previous); }
+        finally { Shape.Dispose(); }
+    }
 
     private static void DisposeStyles(IReadOnlyList<XdePresentationStyle>? values)
     {

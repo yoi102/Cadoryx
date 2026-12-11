@@ -22,11 +22,16 @@ public static class TechnicalDrawingDxf
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
-           snapshot.DrawingSheets.Values.Any(s=>s.SheetNotes.Any(n=>n.IsStale)))
+           snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
+               s.ControlFrames.Any(f=>f.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferences","Refresh or reselect stale drawing references before DXF export.");
         var text=Create(snapshot,fileName);
-        var full=Path.GetFullPath(path);var temp=full+".tmp";
-        File.WriteAllText(temp,text,new UTF8Encoding(false));File.Move(temp,full,true);
+        var full=Path.GetFullPath(path);
+        if(Path.GetDirectoryName(full) is {Length:>0} directory)Directory.CreateDirectory(directory);
+        var temp=full+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try{File.WriteAllText(temp,text,new UTF8Encoding(false));File.Move(temp,full,true);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
 
     /// <summary>The DXF text of every sheet.</summary>

@@ -45,7 +45,7 @@ public sealed class SectionMigrationTests
         registry.RegisterStep("split",[Old],[New,Extra],_=>[new(New,new byte[6]),new(Extra,new byte[6])]);
         Assert.Throws<InvalidDataException>(()=>registry.Migrate([new(Old,new byte[]{1})],new Dictionary<string,SectionFormat>{{"old",New}},maxSectionBytes:8,maxTotalBytes:10));
     }
-    [Theory][InlineData(65,true)][InlineData(128,true)][InlineData(129,false)]
+    [Theory][InlineData(65,true)][InlineData(128,true)][InlineData(CadSectionMigrationRegistry.MaximumMigrationSteps,true)][InlineData(CadSectionMigrationRegistry.MaximumMigrationSteps+1,false)]
     public void BoundedMigrationBudgetAllowsAllCurrentLegacyStepsAndRejectsExcess(int count,bool succeeds)
     {
         var registry=new CadSectionMigrationRegistry(false);

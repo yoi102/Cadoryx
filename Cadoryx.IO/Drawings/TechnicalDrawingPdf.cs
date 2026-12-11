@@ -10,6 +10,7 @@ namespace Cadoryx.IO.Drawings;
 /// <summary>Vector PDF export; each persisted drawing sheet becomes one physical page.</summary>
 public static class TechnicalDrawingPdf
 {
+    private static readonly object FontResolverGate=new();
     /// <param name="fileName">2026-12-10: the document's file name without extension, for a property linked to it.</param>
     public static void Write(DocumentSnapshot snapshot,string path,string? fileName=null)
     {
@@ -22,8 +23,9 @@ public static class TechnicalDrawingPdf
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBefore","Refresh or reselect stale drawing references before PDF export.");
-        if(GlobalFontSettings.FontResolver is null)
-            GlobalFontSettings.FontResolver=new DrawingFontResolver();
+        lock(FontResolverGate)
+            if(GlobalFontSettings.FontResolver is null)
+                GlobalFontSettings.FontResolver=new DrawingFontResolver();
         using var pdf=new PdfDocument();
         pdf.Info.Title=snapshot.Name;
         var sheets=snapshot.DrawingSheets.Values.OrderBy(s=>s.Name,StringComparer.Ordinal).ThenBy(s=>s.Id).ToArray();
@@ -80,13 +82,15 @@ public static class TechnicalDrawingPdf
             }
         }
         // Never replace an existing file until the whole PDF has been generated successfully.
-        var absolute=Path.GetFullPath(path);var temp=absolute+"."+Guid.NewGuid().ToString("N")+".tmp";
+        var absolute=Path.GetFullPath(path);
+        if(Path.GetDirectoryName(absolute) is {Length:>0} directory)Directory.CreateDirectory(directory);
+        var temp=absolute+"."+Guid.NewGuid().ToString("N")+".tmp";
         try
         {
             pdf.Save(temp);
             File.Move(temp,absolute,true);
         }
-        finally{if(File.Exists(temp))File.Delete(temp);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
 
     private static IEnumerable<(string Text,string Family)> Runs(string value)

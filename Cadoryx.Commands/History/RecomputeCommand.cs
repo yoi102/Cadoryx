@@ -15,7 +15,9 @@ public sealed class RecomputeCommand(FeatureId featureId,GeometryRecipe recipe,S
     public string Name=>Strings.EditFeatureParameters;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
-        var doc=context.Snapshot;var original=doc.Features[featureId];
+        var doc=context.Snapshot;
+        if(!doc.Features.TryGetValue(featureId,out var original))
+            throw CadMessage.Failure("Commands.FeatureNotFound","Feature not found.");
         if(FeatureSuppression.Blocked(doc).Contains(featureId))
             throw CadMessage.Failure("Commands.RestoreSuppressedFeatureChain","Restore the suppressed feature chain before editing its parameters.");
         if(original.Recipe.GetType()!=recipe.GetType())throw CadMessage.Failure("Commands.ChangingFeatureKindRequires","Changing feature kind requires a new identity.");

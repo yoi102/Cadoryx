@@ -14,7 +14,7 @@ public sealed class ViewerPresentation : IDisposable
     {
         Viewer = viewer;
         Native = native;
-        Interactive = native.Share().AsAIS_InteractiveObject();
+        using (var shared = native.Share()) Interactive = shared.AsAIS_InteractiveObject();
         Source = source;
         IsSourceInstance = sourceInstance;
     }
@@ -216,18 +216,36 @@ public sealed class ViewerPresentation : IDisposable
         Viewer.Context.Redisplay(Interactive, false);
     }
 
+    private bool RemoveOverrideKey(TopoDS_Shape subshape)
+    {
+        foreach (var key in subshapeOverrides.Keys)
+        {
+            if (!TopologyIdentityComparer.Instance.Equals(key, subshape)) continue;
+            subshapeOverrides.Remove(key);
+            key.Dispose();
+            return true;
+        }
+        return false;
+    }
+
+    private void ClearOverrideKeys()
+    {
+        foreach (var key in subshapeOverrides.Keys) key?.Dispose();
+        subshapeOverrides.Clear();
+    }
+
     public void ClearSubshapeOverrides(TopoDS_Shape subshape)
     {
         Viewer.EnsurePresentation(this);
         ValidateSubshape(subshape);
         if (Source is not null && IsSourceInstance)
         {
-            if (!subshapeOverrides.Remove(subshape)) return;
+            if (!RemoveOverrideKey(subshape)) return;
             RestyleFromSource();
             return;
         }
         Native.UnsetCustomAspects(subshape, true);
-        subshapeOverrides.Remove(subshape);
+        RemoveOverrideKey(subshape);
         Viewer.Context.Redisplay(Interactive, false);
     }
 
@@ -238,12 +256,12 @@ public sealed class ViewerPresentation : IDisposable
         {
             // Source instances keep the copied document styles; only review overrides are dropped.
             if (subshapeOverrides.Count == 0) return;
-            subshapeOverrides.Clear();
+            ClearOverrideKeys();
             RestyleFromSource();
             return;
         }
         Native.ClearCustomAspects();
-        subshapeOverrides.Clear();
+        ClearOverrideKeys();
         Viewer.Context.Redisplay(Interactive, false);
     }
 

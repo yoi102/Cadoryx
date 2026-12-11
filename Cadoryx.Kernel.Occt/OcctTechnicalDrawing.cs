@@ -21,7 +21,7 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
     {
         if(!Enum.IsDefined(kind)||!double.IsFinite(sectionOffsetMm)||Math.Abs(sectionOffsetMm)>1e9)
             throw CadMessage.Failure("Kernel.DrawingProjectionInvalid","Invalid drawing projection.");
-        if(kind==DrawingViewKind.Section&&sectionNormal is not {} normal)
+        if((kind==DrawingViewKind.Section||kind==DrawingViewKind.Auxiliary)&&sectionNormal is not {} normal)
             throw CadMessage.Failure("Kernel.SectionProjectionNeedsPlane","Section projection needs a cutting plane.");
         if(sectionNormal is {} n&&Math.Abs(n.Length-1)>1e-8)
             throw CadMessage.Failure("Kernel.SectionNormalNotUnit","Section normal must be unit length.");
@@ -34,10 +34,10 @@ public sealed partial class OcctGeometryKernel : ITechnicalDrawingKernel
            !double.IsFinite(p.AngleDegrees)||p.AngleDegrees is <0 or >=180||
            !double.IsFinite(p.SpacingMm)||p.SpacingMm<=0||p.SpacingMm>1e9))
             throw CadMessage.Failure("Kernel.BrokenOutHatchPatternsInvalid","Invalid source-aligned section hatch patterns.");
+        if(drawingExecutor is {} executor)
+            return executor.ProjectAsync(inputs,kind,sectionNormal,sectionOffsetMm,assets,token,sectionHatchSpacingMm,patterns);
         return Run(() =>
         {
-            if(drawingExecutor is {} executor)
-                return executor.ProjectAsync(inputs,kind,sectionNormal,sectionOffsetMm,assets,token,sectionHatchSpacingMm,patterns).GetAwaiter().GetResult();
             var shapes=new List<Shape>();
             try
             {

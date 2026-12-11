@@ -57,7 +57,8 @@ public sealed partial class OcctViewport
                 var du=u*sheet.HalfU;var dv=v*sheet.HalfV;
                 using var boundaryMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
                 foreach(var point in new[]{center-du-dv,center+du-dv,center+du+dv,center-du+dv})
-                    boundaryMaker.Add(new global::OCCT.gp_Pnt(point.X,point.Y,point.Z));
+                    using(var nativePoint=new global::OCCT.gp_Pnt(point.X,point.Y,point.Z))
+                        boundaryMaker.Add(nativePoint);
                 boundaryMaker.Close();using var wire=boundaryMaker.Wire();
                 using var faceMaker=new global::OCCT.BRepBuilderAPI_MakeFace(wire,false);
                 var face=faceMaker.Face();

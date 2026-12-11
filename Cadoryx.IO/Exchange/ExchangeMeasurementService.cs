@@ -67,7 +67,7 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                 return new DeliveryResult(path,snapshot.Id,snapshot.StateId,source.BodyInstances,diagnostics.ToImmutable());
             },token).ConfigureAwait(false);
         }
-        finally{try{if(work is not null&&Directory.Exists(work))Directory.Delete(work,true);}finally{foreach(var lease in leases)lease.Dispose();}}
+        finally{try{if(work is not null&&Directory.Exists(work))try{Directory.Delete(work,true);}catch(IOException){}catch(UnauthorizedAccessException){}}finally{foreach(var lease in leases)lease.Dispose();}}
     }
     private static async Task<string> Hash(string path,CancellationToken token)
     {await using var input=File.OpenRead(path);return Convert.ToHexStringLower(await SHA256.HashDataAsync(input,token));}
@@ -83,7 +83,8 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
         ExchangeMeasuredReport report;
         try
         {
-            await using var input=entry.Open();
+            await using var raw=entry.Open();
+            await using var input=new BoundedZipReadStream(raw,Math.Min(entry.Length,4*1024*1024));
             report=await JsonSerializer.DeserializeAsync<ExchangeMeasuredReport>(input,Json.TypeInfo<ExchangeMeasuredReport>(),token)??throw new CadMessage("IO.EmptyMeasurementReport","Empty measurement report.").Corrupt();
         }
         catch(JsonException ex){throw new CadMessage("IO.InvalidMeasurementReportJSON","Invalid measurement report JSON.").Corrupt(ex);}
@@ -110,15 +111,39 @@ public sealed class ExchangeMeasurementService(IGeometryKernel kernel)
                 throw new CadMessage("IO.InvalidMeasuredComparisonsEntry","Invalid measured comparisons or entry.").Corrupt();
             var payload=zip.GetEntry(measured.Entry)??throw new CadMessage("IO.MissingMeasuredExchangeFile","Missing measured exchange file.").Corrupt();
             if(payload.Length!=measured.Bytes)throw new CadMessage("IO.MeasuredExchangeSizeMismatch","Measured exchange size mismatch.").Corrupt();
-            await using var input=payload.Open();if(Convert.ToHexStringLower(await SHA256.HashDataAsync(input,token))!=measured.Sha256)
-                throw new CadMessage("IO.MeasuredExchangeHashMismatch","Measured exchange hash mismatch.").Corrupt();
+            await using(var raw=payload.Open())
+            await using(var input=new BoundedZipReadStream(raw,measured.Bytes))
+            {
+                if(Convert.ToHexStringLower(await SHA256.HashDataAsync(input,token))!=measured.Sha256||input.TotalRead!=measured.Bytes)
+                    throw new CadMessage("IO.MeasuredExchangeHashMismatch","Measured exchange hash mismatch.").Corrupt();
+            }
             if(report.SchemaVersion>=3&&measured.Format!="STL")
             {
-                await using var text=payload.Open();using var reader=new StreamReader(text);
+                await using var rawText=payload.Open();await using var boundedText=new BoundedZipReadStream(rawText,measured.Bytes);using var reader=new StreamReader(boundedText);
                 if(ExchangeMeasuredReport.DeclaredUnit(measured.Format,Lines(reader))!=measured.DeclaredUnit)throw new CadMessage("IO.DeclaredUnitDiffersMeasuredFile","The declared unit differs from the measured file.").Corrupt();
             }
         }
         return report;
+    }
+    private sealed class BoundedZipReadStream(Stream inner,long limit) : Stream
+    {
+        public long TotalRead {get;private set;}
+        public override bool CanRead=>true;public override bool CanSeek=>false;public override bool CanWrite=>false;
+        public override long Length=>throw new NotSupportedException();
+        public override long Position {get=>TotalRead;set=>throw new NotSupportedException();}
+        public override void Flush(){}
+        public override long Seek(long offset,SeekOrigin origin)=>throw new NotSupportedException();
+        public override void SetLength(long value)=>throw new NotSupportedException();
+        public override void Write(byte[] buffer,int offset,int count)=>throw new NotSupportedException();
+        public override int Read(byte[] buffer,int offset,int count)=>Check(inner.Read(buffer,offset,count));
+        public override int Read(Span<byte> buffer)=>Check(inner.Read(buffer));
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer,CancellationToken cancellationToken=default)=>Check(await inner.ReadAsync(buffer,cancellationToken).ConfigureAwait(false));
+        public override async Task<int> ReadAsync(byte[] buffer,int offset,int count,CancellationToken cancellationToken)=>Check(await inner.ReadAsync(buffer.AsMemory(offset,count),cancellationToken).ConfigureAwait(false));
+        private int Check(int read)
+        {
+            if(read>0){TotalRead+=read;if(TotalRead>limit)throw new CadMessage("IO.ExpandedEntryExceedsDeclaredLength","Expanded entry exceeds declared length.").Corrupt();}
+            return read;
+        }
     }
     private static IEnumerable<string> Lines(StreamReader reader){while(reader.ReadLine() is {} line)yield return line;}
     private static bool IsHash(string? value)=>value is {Length:64}&&value.All(c=>c is >= '0' and <= '9' or >= 'a' and <= 'f');

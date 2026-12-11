@@ -61,8 +61,12 @@ public sealed class HistoryStep : IDisposable
         ArgumentNullException.ThrowIfNull(inputs);
         if (inputs.Length == 0) throw new ArgumentException("Name the shapes the algorithm worked on.", nameof(inputs));
         var known = new NCollection_IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher();
-        foreach (var input in inputs) TopExp.MapShapes(input, known);
-        return known;
+        try
+        {
+            foreach (var input in inputs) TopExp.MapShapes(input, known);
+            return known;
+        }
+        catch { known.Dispose(); throw; }
     }
 
     /// <summary>
@@ -96,20 +100,38 @@ public sealed class HistoryStep : IDisposable
                 var (images, deleted) = first.trace(s);
                 var result = new List<TopoDS_Shape>();
                 bool removed = images.Count > 0;
-                foreach (var image in images)
-                    using (image)
+                int index = 0;
+                try
+                {
+                    for (; index < images.Count; index++)
                     {
+                        using var image = images[index];
                         var (later, gone) = next.trace(image);
                         result.AddRange(later);
                         removed &= gone;
                     }
-                return (result, deleted || removed);
+                    return (result, deleted || removed);
+                }
+                catch
+                {
+                    for (int i = index + 1; i < images.Count; i++) images[i]?.Dispose();
+                    foreach (var item in result) item?.Dispose();
+                    throw;
+                }
             },
             s =>
             {
                 var result = Through(first.generated(s), next.Images);
-                result.AddRange(Through(first.trace(s).Images, next.generated));
-                return result;
+                try
+                {
+                    result.AddRange(Through(first.trace(s).Images, next.generated));
+                    return result;
+                }
+                catch
+                {
+                    foreach (var item in result) item?.Dispose();
+                    throw;
+                }
             });
         chained.owned.Add(first);
         chained.owned.Add(next);
@@ -162,17 +184,33 @@ public sealed class HistoryStep : IDisposable
 
     public void Dispose()
     {
-        foreach (var item in owned) item.Dispose();
+        Exception? failure = null;
+        foreach (var item in owned)
+        {
+            try { item?.Dispose(); }
+            catch (Exception error) { failure ??= error; }
+        }
         owned.Clear();
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
     private static List<TopoDS_Shape> Through(IReadOnlyList<TopoDS_Shape> shapes, Func<TopoDS_Shape, IReadOnlyList<TopoDS_Shape>> next)
     {
         var result = new List<TopoDS_Shape>();
-        foreach (var shape in shapes)
-            using (shape)
-                result.AddRange(next(shape));
-        return result;
+        int index = 0;
+        try
+        {
+            for (; index < shapes.Count; index++)
+                using (var shape = shapes[index])
+                    result.AddRange(next(shape));
+            return result;
+        }
+        catch
+        {
+            for (int i = index + 1; i < shapes.Count; i++) shapes[i]?.Dispose();
+            foreach (var item in result) item?.Dispose();
+            throw;
+        }
     }
 
     private static List<TopoDS_Shape> Members(NCollection_List_TopoDS_Shape list)

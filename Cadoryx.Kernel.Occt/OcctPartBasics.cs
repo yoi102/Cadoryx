@@ -134,7 +134,9 @@ public sealed partial class OcctGeometryKernel
                 // The screw motion about the axis: each radian turns by s and rises by pitch/2π.
                 var arm=centroid-helix.Placement.Translation;double s=helix.LeftHanded?-1:1;
                 expected=Math.Tau*helix.Revolutions*area.Mass*Math.Abs(s*axis.Cross(arm).Dot(normal)+helix.Pitch/Math.Tau*axis.Dot(normal));
-                using var nativeFace=global::OCCT.TopoDSFunctions.Face(face);profile=new Shape(global::OCCT.BRepTools.OuterWire(nativeFace));
+                using var nativeFace=global::OCCT.TopoDSFunctions.Face(face);
+                using var outerWire=global::OCCT.BRepTools.OuterWire(nativeFace);
+                profile=new Shape(outerWire);
             }
         }
         finally{foreach(var edge in edges)edge.Dispose();}
@@ -205,7 +207,7 @@ public sealed partial class OcctGeometryKernel
                 using var fillet=new global::OCCT.BRepFilletAPI_MakeFillet(source,global::OCCT.ChFi3d_FilletShape.ChFi3d_Rational);
                 foreach(var edge in edges){using var native=global::OCCT.TopoDSFunctions.Edge(edge);fillet.Add(recipe.Radius,native);}
                 token.ThrowIfCancellationRequested();
-                try{fillet.Build();}catch(Exception){}
+                try{fillet.Build();}catch(Exception error) when(error is InvalidOperationException or ArgumentException or System.Runtime.InteropServices.SEHException){}
                 if(!fillet.IsDone())throw CadMessage.Failure("Kernel.FaceFilletFailed",FormattableString.Invariant($"The faces cannot be rounded with a radius of {recipe.Radius:0.###} mm here: try a smaller radius."),recipe.Radius);
                 using var raw=fillet.Shape();
                 return FinishBlend(source,raw,recipe.Source,assets,token,new("FACE.FILLET",FormattableString.Invariant($"Rounded {edges.Count} edges between {recipe.FirstFaces.Length} and {recipe.SecondFaces.Length} faces with R {recipe.Radius:0.###} mm.")),null);

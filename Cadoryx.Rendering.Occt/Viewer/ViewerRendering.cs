@@ -375,7 +375,8 @@ public sealed class ViewerRendering
         using (var name = new TCollection_AsciiString("texture.png"))
             Require(decoded.Load(stream, name), "Cannot decode copied texture pixels.");
         decoded.SetTopDown(true);
-        return decoded.Share().AsImage_PixMap();
+        using var shared = decoded.Share();
+        return shared.AsImage_PixMap();
     }
 
     private static byte[] EncodePng(ViewerPixelImage image)
@@ -528,7 +529,8 @@ public sealed class ViewerRendering
         {
             using var key = keys.Value(i);
             using var colored = map.Find(key);
-            Add(colored.Share().AsPrs3d_Drawer());
+            using var shared = colored.Share();
+            Add(shared.AsPrs3d_Drawer());
         }
         return result;
     }
@@ -610,7 +612,8 @@ public sealed class ViewerRendering
             using var plane = Handle_Graphic3d_Texture2Dplane.Create(image);
             plane.SetPlaneS((float)a.PlaneS.A, (float)a.PlaneS.B, (float)a.PlaneS.C, (float)a.PlaneS.D);
             plane.SetPlaneT((float)a.PlaneT.A, (float)a.PlaneT.B, (float)a.PlaneT.C, (float)a.PlaneT.D);
-            texture = plane.Share().AsGraphic3d_Texture2D();
+            using var sharedPlane = plane.Share();
+            texture = sharedPlane.AsGraphic3d_Texture2D();
         }
         else texture = Handle_Graphic3d_Texture2D.Create(image);
         using (texture)
@@ -624,7 +627,8 @@ public sealed class ViewerRendering
             using (var translation = new NCollection_Vec2_float_((float)a.TranslationS, (float)a.TranslationT)) parameters.SetTranslation(translation);
             parameters.SetRotation((float)a.RotationDegrees);
             using var map = texture.Share();
-            return Handle_Graphic3d_TextureSet.Create(map.AsGraphic3d_TextureMap());
+            using var textureMap = map.AsGraphic3d_TextureMap();
+            return Handle_Graphic3d_TextureSet.Create(textureMap);
         }
     }
 

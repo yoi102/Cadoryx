@@ -109,17 +109,23 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public Task ExecuteAsync(ICadDocumentCommand command,CancellationToken cancellationToken=default)=>ExecuteAsync(command,cancellationToken,null);
     public async Task ExecuteAsync(ICadDocumentCommand command,CancellationToken cancellationToken,DocumentCommandExpectation? expectation)
     {
-        DocumentCommandContext context;DocumentAssetLease inputLease;
-        using var linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,lifetime.Token);
+        DocumentCommandContext context;DocumentAssetLease inputLease;CancellationTokenSource linked;
         lock(gate)
         {
-            linked.Token.ThrowIfCancellationRequested();expectation?.Validate(snapshot);
-            ThrowIfClosing();if(!snapshot.Extensions.IsDefaultOrEmpty)throw new CadMessage("Commands.UnsupportedExtensionReadOnly","This document contains unsupported extension data and is read-only.").On(new NotSupportedException("This document contains unsupported extension data and is read-only."));
-            if(featureCursor is not null&&(command is not IFeatureCursorCommand cursorCommand||cursorCommand.Cursor!=featureCursor))
-                throw new CadValidationException(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd);
-            inputLease=new(snapshot,Assets);
-            context=new(snapshot,generation,Assets,kernel);StartOperation();
+            ThrowIfClosing();
+            linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,lifetime.Token);
+            try
+            {
+                linked.Token.ThrowIfCancellationRequested();expectation?.Validate(snapshot);
+                if(!snapshot.Extensions.IsDefaultOrEmpty)throw new CadMessage("Commands.UnsupportedExtensionReadOnly","This document contains unsupported extension data and is read-only.").On(new NotSupportedException("This document contains unsupported extension data and is read-only."));
+                if(featureCursor is not null&&(command is not IFeatureCursorCommand cursorCommand||cursorCommand.Cursor!=featureCursor))
+                    throw new CadValidationException(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd);
+                inputLease=new(snapshot,Assets);
+                context=new(snapshot,generation,Assets,kernel);StartOperation();
+            }
+            catch{linked.Dispose();throw;}
         }
+        using var linkedScope=linked;
         try
         {
             using(inputLease)
@@ -161,7 +167,13 @@ public sealed class CadDocumentSession : IAsyncDisposable
                 }).ConfigureAwait(false);
             }
         }
-        finally{lock(gate)EndOperation();await dispatcher.InvokeAsync(()=>Notify(StatusChanged));}
+        finally
+        {
+            try{await dispatcher.InvokeAsync(()=>Notify(StatusChanged)).ConfigureAwait(false);}
+            catch(OperationCanceledException){}
+            catch(ObjectDisposedException){}
+            finally{lock(gate)EndOperation();}
+        }
     }
     public Task UndoAsync()=>MoveHistoryAsync(undo,redo,false);
     public Task RedoAsync()=>MoveHistoryAsync(redo,undo,true);
@@ -237,8 +249,9 @@ public sealed class CadDocumentSession : IAsyncDisposable
     }
     public async Task SaveAsync(IDocumentStorage storage,string path,CancellationToken cancellationToken=default)
     {
-        using var linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,lifetime.Token);
-        lock(gate){ThrowIfClosing();StartOperation();}
+        CancellationTokenSource linked;
+        lock(gate){ThrowIfClosing();linked=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,lifetime.Token);StartOperation();}
+        using var linkedScope=linked;
         bool entered=false;
         try
         {
@@ -256,8 +269,15 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public async Task<DocumentFileReceipt> WriteFileAsync(IDocumentFileService files, DocumentFileRequest request,
         DocumentCommandExpectation expectation, CancellationToken cancellationToken = default)
     {
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
-        lock (gate) { linked.Token.ThrowIfCancellationRequested(); ThrowIfClosing(); expectation.Validate(snapshot); StartOperation(); }
+        CancellationTokenSource linked;
+        lock (gate)
+        {
+            ThrowIfClosing();
+            linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, lifetime.Token);
+            try { linked.Token.ThrowIfCancellationRequested(); expectation.Validate(snapshot); StartOperation(); }
+            catch { linked.Dispose(); throw; }
+        }
+        using var linkedScope = linked;
         bool entered = false;
         try
         {

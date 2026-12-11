@@ -34,7 +34,7 @@ public sealed class ViewerDimension : IDisposable
         ArgumentNullException.ThrowIfNull(style);
         Ensure();
         Configure(Native, Kind, style);
-        using (var interactive = Native.Share()) Viewer.Context.Redisplay(interactive.AsAIS_InteractiveObject(), false);
+        using (var shared = Native.Share()) using (var interactive = shared.AsAIS_InteractiveObject()) Viewer.Context.Redisplay(interactive, false);
         Style = style;
     }
 
@@ -43,8 +43,9 @@ public sealed class ViewerDimension : IDisposable
     private void SetVisible(bool visible)
     {
         Ensure();
-        using var interactive = Native.Share();
-        if (visible) Viewer.Context.Display(interactive.AsAIS_InteractiveObject(), false); else Viewer.Context.Erase(interactive.AsAIS_InteractiveObject(), false);
+        using var shared = Native.Share();
+        using var interactive = shared.AsAIS_InteractiveObject();
+        if (visible) Viewer.Context.Display(interactive, false); else Viewer.Context.Erase(interactive, false);
         IsVisible = visible;
     }
 

@@ -80,8 +80,16 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
             job?.Dispose();
             if(started)
             {
-                if(!assigned&&!process.HasExited)process.Kill(entireProcessTree:true);
-                await process.WaitForExitAsync().ConfigureAwait(false);await drain.ConfigureAwait(false);
+                try{if(!assigned&&!process.HasExited)process.Kill(entireProcessTree:true);}
+                catch(InvalidOperationException){}
+                catch(System.ComponentModel.Win32Exception){}
+                try
+                {
+                    using var exitWait=new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    await process.WaitForExitAsync(exitWait.Token).ConfigureAwait(false);
+                }
+                catch(OperationCanceledException){}
+                try{await drain.ConfigureAwait(false);}catch(Exception){}
             }
             Cleanup(directory);
         }

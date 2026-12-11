@@ -251,32 +251,36 @@ public sealed partial class OcctViewport : ICadViewport
                 double p=i*spacing,extent=20*spacing;
                 var a=gridPlane.ToWorld(-extent,p);var b=gridPlane.ToWorld(extent,p);
                 var c=gridPlane.ToWorld(p,-extent);var d=gridPlane.ToWorld(p,extent);
-                using var firstMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                    new global::OCCT.gp_Pnt(a.X,a.Y,a.Z),new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
-                lines.Add(firstMaker.Edge());
-                using var secondMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                    new global::OCCT.gp_Pnt(c.X,c.Y,c.Z),new global::OCCT.gp_Pnt(d.X,d.Y,d.Z));
-                lines.Add(secondMaker.Edge());
+                using(var pa=new global::OCCT.gp_Pnt(a.X,a.Y,a.Z))
+                using(var pb=new global::OCCT.gp_Pnt(b.X,b.Y,b.Z))
+                using(var firstMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(pa,pb))
+                    lines.Add(firstMaker.Edge());
+                using(var pc=new global::OCCT.gp_Pnt(c.X,c.Y,c.Z))
+                using(var pd=new global::OCCT.gp_Pnt(d.X,d.Y,d.Z))
+                using(var secondMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(pc,pd))
+                    lines.Add(secondMaker.Edge());
             }
-            IReadOnlyList<Shape> construction108_1Inputs=lines;
-            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
-            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
-            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
-            construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            foreach(var construction108_1Child in construction108_1Inputs)
-            {
-                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
-            }
-            workGridShape=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
+            workGridShape=BuildCompound(lines);
             gridDisplaySpacingMm=spacing;
             ShowWorkGrid();
         }
         catch{workGrid?.Dispose();workGrid=null;workGridShape?.Dispose();workGridShape=null;throw;}
         finally{foreach(var line in lines)line?.Dispose();}
+    }
+    private static Shape BuildCompound(IReadOnlyList<Shape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        if(shapes.Count==0)throw new ArgumentException("A compound requires at least one shape.",nameof(shapes));
+        using var compound=new global::OCCT.TopoDS_Compound();
+        using var builder=new global::OCCT.TopoDS_Builder();
+        builder.MakeCompound(compound);
+        using var alias=new global::OCCT.TopoDS_Shape(compound);
+        foreach(var child in shapes)
+        {
+            if(child is null)throw new ArgumentException("A shape collection contains null.",nameof(shapes));
+            builder.Add(alias,child);
+        }
+        return new global::OCCT.TopoDS_Shape(compound);
     }
     private void ShowWorkGrid()
     {
@@ -302,8 +306,9 @@ public sealed partial class OcctViewport : ICadViewport
                 {
                     Shape Edge(Vector3d a,Vector3d b)
                     {
-                        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                            new global::OCCT.gp_Pnt(a.X,a.Y,a.Z),new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
+                        using var pa=new global::OCCT.gp_Pnt(a.X,a.Y,a.Z);
+                        using var pb=new global::OCCT.gp_Pnt(b.X,b.Y,b.Z);
+                        using var maker=new global::OCCT.BRepBuilderAPI_MakeEdge(pa,pb);
                         return maker.Edge();
                     }
                     Vector3d Along(double value)=>axis switch
@@ -322,20 +327,7 @@ public sealed partial class OcctViewport : ICadViewport
                         edges.Add(Edge(Along(size),Along(size-wing)+Wing(wing*0.55)));
                         edges.Add(Edge(Along(size),Along(size-wing)-Wing(wing*0.55)));
                     }
-                    IReadOnlyList<Shape> construction108_2Inputs=edges;
-                    ArgumentNullException.ThrowIfNull(construction108_2Inputs);
-                    if(construction108_2Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-                    using var construction108_2Value=new global::OCCT.TopoDS_Compound();
-                    using var construction108_2Builder=new global::OCCT.TopoDS_Builder();
-                    construction108_2Builder.MakeCompound(construction108_2Value);
-                    using var construction108_2Alias=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                    foreach(var construction108_2Child in construction108_2Inputs)
-                    {
-                        if(construction108_2Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                        construction108_2Builder.Add(construction108_2Alias,construction108_2Child);
-                    }
-                    var shape=new global::OCCT.TopoDS_Shape(construction108_2Value);
-                    construction108_2Alias?.Dispose();construction108_2Value?.Dispose();construction108_2Builder?.Dispose();
+                    var shape=BuildCompound(edges);
                     var color=settings.Style switch
                     {
                         DocumentOriginStyle.ColorAxes=>axis switch

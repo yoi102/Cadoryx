@@ -39,8 +39,8 @@ public sealed partial class OcctViewport
                 var a=measurementOverlayPoints[i-1];var b=measurementOverlayPoints[i];
                 if((b-a).Length<1e-9)continue;
                 using var overlayMaker=new global::OCCT.BRepBuilderAPI_MakePolygon();
-                overlayMaker.Add(new global::OCCT.gp_Pnt(a.X,a.Y,a.Z));
-                overlayMaker.Add(new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
+                using(var pa=new global::OCCT.gp_Pnt(a.X,a.Y,a.Z))overlayMaker.Add(pa);
+                using(var pb=new global::OCCT.gp_Pnt(b.X,b.Y,b.Z))overlayMaker.Add(pb);
                 Add(overlayMaker.Wire(),global::OCCT.TopAbs_ShapeEnum.TopAbs_COMPSOLID);
             }
         }

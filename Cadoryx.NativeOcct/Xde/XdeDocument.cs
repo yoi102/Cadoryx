@@ -16,11 +16,7 @@ public sealed partial class XdeDocument : IDisposable
         this.document = document;
     }
 
-    ~XdeDocument()
-    {
-        try { Dispose(); }
-        catch { /* Native cleanup errors cannot escape a finalizer. */ }
-    }
+    // Do not close the OCAF document from a finalizer: SWIG handles finalize in arbitrary order on the GC thread without OCCT synchronization.
 
     public bool HasOpenTransaction { get { ThrowIfDisposed(); return document.HasOpenCommand(); } }
     public bool IsChanged { get { ThrowIfDisposed(); return document.IsChanged(); } }

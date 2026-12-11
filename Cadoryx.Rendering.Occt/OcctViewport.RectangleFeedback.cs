@@ -73,24 +73,12 @@ public sealed partial class OcctViewport
             for(int index=0;index<4;index++)
             {
                 var a=points[index];var b=points[(index+1)%4];
-                using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(
-                    new global::OCCT.gp_Pnt(a.X,a.Y,a.Z),new global::OCCT.gp_Pnt(b.X,b.Y,b.Z));
+                using var pa=new global::OCCT.gp_Pnt(a.X,a.Y,a.Z);
+                using var pb=new global::OCCT.gp_Pnt(b.X,b.Y,b.Z);
+                using var edgeMaker=new global::OCCT.BRepBuilderAPI_MakeEdge(pa,pb);
                 edges.Add(edgeMaker.Edge());
             }
-            IReadOnlyList<Shape> construction108_1Inputs=edges;
-            ArgumentNullException.ThrowIfNull(construction108_1Inputs);
-            if(construction108_1Inputs.Count==0)throw new ArgumentException("A compound requires at least one shape.","shapes");
-            using var construction108_1Value=new global::OCCT.TopoDS_Compound();
-            using var construction108_1Builder=new global::OCCT.TopoDS_Builder();
-            construction108_1Builder.MakeCompound(construction108_1Value);
-            using var construction108_1Alias=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            foreach(var construction108_1Child in construction108_1Inputs)
-            {
-                if(construction108_1Child is null)throw new ArgumentException("A shape collection contains null.","shapes");
-                construction108_1Builder.Add(construction108_1Alias,construction108_1Child);
-            }
-            shape=new global::OCCT.TopoDS_Shape(construction108_1Value);
-            construction108_1Alias?.Dispose();construction108_1Value?.Dispose();construction108_1Builder?.Dispose();
+            shape=BuildCompound(edges);
             presentation=viewer.Display(shape);
             presentation.SetDisplayMode(ViewerDisplayMode.Wireframe);
             presentation.SetColor(color);

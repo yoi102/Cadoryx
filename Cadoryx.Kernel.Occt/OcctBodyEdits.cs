@@ -117,8 +117,14 @@ public sealed partial class OcctGeometryKernel
     {
         using var shape=OcctGeometryBridge.ReadShape(recipe.Source,assets);using var map=TopologySnapshot.Create(shape);
         var built=MappedHistoryModeling.Build([map],inputs=>OcctWallEdits.ThickenMapped(inputs[0],recipe.Thickness));
-        using var accepted=Create(recipe,assets,token);
-        return SameOffsetResult(built,accepted,token)?FinishTraced(recipe.Source,map,built,assets,token):null;
+        try
+        {
+            using var accepted=Create(recipe,assets,token);
+            if(!SameOffsetResult(built,accepted,token))return null;
+            var owned=built;built=null;
+            return FinishTraced(recipe.Source,map,owned,assets,token);
+        }
+        finally{built?.Dispose();}
     }
     /// <summary>A split that leaves material, with the source followed through it; null for an empty side or an unproved history.</summary>
     private static GeometryResult? EvaluateSplit(SplitRecipe recipe,IAssetStore assets,CancellationToken token)
@@ -127,10 +133,15 @@ public sealed partial class OcctGeometryKernel
         if(map.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))return null;
         using var space=OcctBodyEdits.HalfSpace(recipe.Plane,recipe.KeepPositive);using var toolMap=TopologySnapshot.Create(space);
         var built=BooleanHistoryModeling.Build(TopologyBooleanOperation.Common,[map,toolMap]);
-        if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid){built.Dispose();return null;}
-        using(var kept=TopologySnapshot.Create(built.RequireShape()))
-            if(kept.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID)){built.Dispose();return null;}
-        return FinishTraced(recipe.Source,map,built,assets,token,[toolMap]);
+        try
+        {
+            if(!built.Diagnostics.AlgorithmDone||!built.Diagnostics.ShapeIsValid)return null;
+            using(var kept=TopologySnapshot.Create(built.RequireShape()))
+                if(kept.Topology.All(t=>t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))return null;
+            var owned=built;built=null;
+            return FinishTraced(recipe.Source,map,owned,assets,token,[toolMap]);
+        }
+        finally{built?.Dispose();}
     }
 }
 
@@ -190,7 +201,9 @@ internal static class OcctWallEdits
                 }
                 draft.Build();
                 if(!draft.IsDone())throw CadMessage.Failure("Kernel.DraftBuildFailed","The draft could not be built; try a smaller angle.");
-                var drafted=draft.Shape();step=HistoryStep.Of(draft,source).Owns(draft);return drafted;
+                var drafted=draft.Shape();
+                try{step=HistoryStep.Of(draft,source).Owns(draft);return drafted;}
+                catch{drafted.Dispose();throw;}
             }
             catch{draft.Dispose();throw;}
         }

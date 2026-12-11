@@ -257,11 +257,12 @@ public sealed partial class NativeViewer : IDisposable
             }
             if (native is var interactive)
             {
-                context.Display(interactive.AsAIS_InteractiveObject(), false);
+                using var interactiveObject = interactive.AsAIS_InteractiveObject();
+                context.Display(interactiveObject, false);
                 if (location is not null)
                 {
                     using var placed = new TopLoc_Location(location);
-                    context.SetLocation(interactive.AsAIS_InteractiveObject(), placed);
+                    context.SetLocation(interactiveObject, placed);
                 }
             }
             return presentation;
@@ -271,7 +272,7 @@ public sealed partial class NativeViewer : IDisposable
             if (presentation is not null)
             {
                 presentations.Remove(presentation);
-                try { var interactive = native; context.Remove(interactive.AsAIS_InteractiveObject(), false); }
+                try { using var interactiveObject = native.AsAIS_InteractiveObject(); context.Remove(interactiveObject, false); }
                 catch { /* Preserve the original display failure. */ }
                 presentation.MarkRemoved();
             }
@@ -286,11 +287,13 @@ public sealed partial class NativeViewer : IDisposable
         EnsurePresentation(presentation);
         foreach (var manipulator in manipulators.Where(m => ReferenceEquals(m.Presentation, presentation)).ToArray())
             manipulator.DetachForRemoval();
-        using (var interactive = presentation.Native) context.Remove(interactive.AsAIS_InteractiveObject(), false);
+        context.Remove(presentation.Interactive, false);
         Rendering.ForgetAppearance(presentation);
         presentations.Remove(presentation);
         presentation.MarkRemoved();
         presentation.Native.Dispose();
+        if (presentation.Source is { IsRemoved: true } removedSource && !InstancesOf(removedSource).Any())
+            removedSource.ReleaseResources();
     }
 
     internal ViewerPresentation? FindPresentation(Handle_AIS_InteractiveObject interactive)
@@ -317,13 +320,20 @@ public sealed partial class NativeViewer : IDisposable
         ArgumentNullException.ThrowIfNull(label);
         EnsureThread();
         var shape = label.Shape;
+        IReadOnlyList<global::Cadoryx.NativeOcct.Xde.XdePresentationStyle>? styles = null;
         try
         {
-            var source = new ViewerSource(this, shape, label.GetPresentationStyles());
+            styles = label.GetPresentationStyles();
+            var source = new ViewerSource(this, shape, styles);
             sources.Add(source);
             return source;
         }
-        catch { shape?.Dispose(); throw; }
+        catch
+        {
+            if (styles is not null) foreach (var s in styles) s?.Dispose();
+            shape?.Dispose();
+            throw;
+        }
     }
 
     /// <param name="tessellated">The source's shape was meshed with <see cref="Tessellate"/>.</param>
@@ -353,6 +363,7 @@ public sealed partial class NativeViewer : IDisposable
         if (!disposed) EnsureThread();
         sources.Remove(source);
         source.MarkRemoved();
+        if (!InstancesOf(source).Any()) source.ReleaseResources();
     }
 
     internal IEnumerable<ViewerPresentation> InstancesOf(ViewerSource source) =>
@@ -532,6 +543,7 @@ public sealed partial class NativeViewer : IDisposable
         var camera = GetCamera();
         double bx = camera.Eye.X - camera.Target.X, by = camera.Eye.Y - camera.Target.Y, bz = camera.Eye.Z - camera.Target.Z;
         double length = Math.Sqrt(bx * bx + by * by + bz * bz);
+        if (length <= 1e-12) throw new InvalidOperationException("Viewer camera eye and target coincide.");
         bx /= length; by /= length; bz /= length;
         double radians = angleDegrees * Math.PI / 180.0;
         double cosine = Math.Cos(radians), sine = Math.Sin(radians);
@@ -679,7 +691,7 @@ public sealed partial class NativeViewer : IDisposable
             ViewerDimension.Configure(native, kind, style);
             var dimension = new ViewerDimension(this, native, kind, style);
             dimensions.Add(dimension);
-            try { var interactive = native; context.Display(interactive.AsAIS_InteractiveObject(), false); }
+            try { using var interactive = native.AsAIS_InteractiveObject(); context.Display(interactive, false); }
             catch { dimensions.Remove(dimension); throw; }
             return dimension;
         }
@@ -691,7 +703,7 @@ public sealed partial class NativeViewer : IDisposable
         if (dimension.IsRemoved) return;
         if (disposed) { dimension.MarkRemoved(); return; }
         EnsureThread();
-        using (var interactive = dimension.Native) context.Remove(interactive.AsAIS_InteractiveObject(), false);
+        using (var interactive = dimension.Native.AsAIS_InteractiveObject()) context.Remove(interactive, false);
         dimensions.Remove(dimension);
         dimension.MarkRemoved();
     }
@@ -752,13 +764,20 @@ public sealed partial class NativeViewer : IDisposable
         dimensions.Clear();
         foreach (var text in texts) { text.IsRemoved = true; Run(text.Interactive.Dispose); Run(text.Native.Dispose); }
         texts.Clear();
-        foreach (var presentation in presentations) { presentation.MarkRemoved(); Run(presentation.Native.Dispose); }
+        var detachedSources = new HashSet<ViewerSource>(ReferenceEqualityComparer.Instance);
+        foreach (var presentation in presentations)
+        {
+            if (presentation.Source is { IsRemoved: true } detached) detachedSources.Add(detached);
+            presentation.MarkRemoved();
+            Run(presentation.Native.Dispose);
+        }
         presentations.Clear();
-        foreach (var source in sources) source.MarkRemoved();
+        foreach (var source in detachedSources) Run(source.ReleaseResources);
+        foreach (var source in sources) { source.MarkRemoved(); Run(source.ReleaseResources); }
         sources.Clear();
         Run(ReleaseViewCube);
-        Rendering?.Release();
-        activeFilter?.Dispose(); activeFilter = null;
+        if (Rendering is not null) Run(Rendering.Release);
+        if (activeFilter is not null) { var filter = activeFilter; activeFilter = null; Run(filter.Dispose); }
         foreach (IDisposable? item in new IDisposable?[] { view, context, v3d, driver, window, display })
             if (item is not null) Run(item.Dispose);
         return failure;

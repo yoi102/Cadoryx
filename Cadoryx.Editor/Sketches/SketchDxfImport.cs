@@ -29,6 +29,22 @@ public static partial class SketchDxfImport
     public const int MaximumEntities=5000;
     private const double Join=1e-6;
 
+    /// <summary>Computes the positive angular span from <paramref name="from"/> to <paramref name="to"/> in O(1), avoiding infinite loops on huge angles.</summary>
+    public static double PositiveAngleSpan(double from,double to)
+    {
+        if(to>from)return to-from;
+        double rem=(from-to)%Math.Tau;
+        double span=Math.Tau-rem;
+        return span<=0||span>Math.Tau?Math.Tau:span;
+    }
+
+    public static double NormalizeLargeAngle(double angle)
+    {
+        if(Math.Abs(angle)<=1e6)return angle;
+        double rem=angle%Math.Tau;
+        return rem<0?rem+Math.Tau:rem;
+    }
+
     public static SketchDxfContent Read(string text)
     {
         if(text.StartsWith("AutoCAD Binary DXF",StringComparison.Ordinal))throw CadMessage.Failure("Commands.SaveDXFFileASCII","Save the DXF file as ASCII; binary DXF is not read.");
@@ -65,7 +81,8 @@ public static partial class SketchDxfImport
                 if(at<pairs.Count&&pairs[at] is (0,"SEQEND"))Next();
                 int flags=Integer(group,70);
                 if((flags&~(1|128))!=0||!InPlane(group)||vertices.Any(v=>(Integer(v,70)&~0)!=0&&(Integer(v,70)&(16|64|128))!=0)){Skip(type);continue;}
-                Polyline(vertices.Select(v=>(Point(v,10,factor),Number(v,42))).ToArray(),(flags&1)!=0);continue;
+                Polyline(vertices.Select(v=>(Point(v,10,factor),Number(v,42))).ToArray(),(flags&1)!=0);
+                CheckLimit();continue;
             }
             if(Integer(group,67)==1){Skip(type+" (paper)");continue;}
             if(!InPlane(group)){Skip(type+" (3D)");continue;}
@@ -77,16 +94,16 @@ public static partial class SketchDxfImport
                 case "ARC":
                 {
                     var c=Point(group,10,factor);double r=Positive(group,40)*factor,from=Number(group,50)*Math.PI/180,to=Number(group,51)*Math.PI/180;
-                    while(to<=from)to+=Math.Tau;
+                    double span=PositiveAngleSpan(from,to),start=NormalizeLargeAngle(from);
                     Point2d On(double a)=>new(c.X+r*Math.Cos(a),c.Y+r*Math.Sin(a));
-                    if(to-from>=Math.Tau-1e-12)entities.Add(new DxfCircle(c,r));else entities.Add(new DxfArc(On(from),On((from+to)/2),On(to)));
+                    if(span>=Math.Tau-1e-12)entities.Add(new DxfCircle(c,r));else entities.Add(new DxfArc(On(start),On(start+span/2),On(start+span)));
                     break;
                 }
                 case "ELLIPSE":
                 {
                     var c=Point(group,10,factor);var major=Point(group,11,factor);double ratio=Positive(group,40),from=Has(group,41)?Number(group,41):0,to=Has(group,42)?Number(group,42):Math.Tau;
-                    while(to<=from)to+=Math.Tau;
-                    var geometry=new SketchEllipseGeometry(c,major,new(-major.Y*ratio,major.X*ratio),from,Math.Min(Math.Tau,to-from));geometry.Validate();entities.Add(new DxfEllipse(geometry));break;
+                    double span=PositiveAngleSpan(from,to),start=NormalizeLargeAngle(from);
+                    var geometry=new SketchEllipseGeometry(c,major,new(-major.Y*ratio,major.X*ratio),start,Math.Min(Math.Tau,span));geometry.Validate();entities.Add(new DxfEllipse(geometry));break;
                 }
                 case "LWPOLYLINE":
                 {
@@ -105,8 +122,9 @@ public static partial class SketchDxfImport
         }
         return new(entities.ToImmutable(),[..skipped.Select(s=>(s.Key,s.Value))],unit);
 
+        void CheckLimit(){if(entities.Count>MaximumEntities)throw CadMessage.Failure("Commands.SketchTakesDXFEntities",$"A sketch takes up to {MaximumEntities} DXF entities.",MaximumEntities);}
         void Skip(string type)=>skipped[type]=skipped.GetValueOrDefault(type)+1;
-        void Line(Point2d a,Point2d b){if(double.Hypot(a.X-b.X,a.Y-b.Y)<=Join)Skip("LINE (no length)");else entities.Add(new DxfLine(a,b));}
+        void Line(Point2d a,Point2d b){if(double.Hypot(a.X-b.X,a.Y-b.Y)<=Join)Skip("LINE (no length)");else{entities.Add(new DxfLine(a,b));CheckLimit();}}
         void Polyline((Point2d Point,double Bulge)[] v,bool closed)
         {
             for(int i=0;i<(closed?v.Length:v.Length-1);i++)
@@ -116,6 +134,7 @@ public static partial class SketchDxfImport
                 if(Math.Abs(bulge)<1e-12){Line(a,b);continue;}
                 // The bulge is the tangent of a quarter of the included angle: the arc's middle lies that fraction of half the chord aside.
                 entities.Add(new DxfArc(a,new((a.X+b.X)/2+bulge*(b.Y-a.Y)/2,(a.Y+b.Y)/2-bulge*(b.X-a.X)/2),b));
+                CheckLimit();
             }
         }
         void Spline(List<(int Code,string Value)> group)
@@ -142,11 +161,18 @@ public static partial class SketchDxfImport
             var points=s.Points.ToBuilder();var lines=s.Lines.ToBuilder();var arcs=s.Arcs.ToBuilder();var circles=s.Circles.ToBuilder();
             var ellipses=s.Ellipses.ToBuilder();var freeforms=s.Freeforms.ToBuilder();var constraints=s.Constraints.ToBuilder();
             var grid=new Dictionary<(long,long),List<(Point2d Position,SketchEntityId Id)>>();
+            var far=new List<(Point2d Position,SketchEntityId Id)>();
             SketchEntityId Own(Point2d p){var id=SketchEntityId.New();points.Add(new(id,p){Origin=SketchPointOrigin.CurveGenerated});return id;}
             // Only points of this import are shared, so an existing sketch is not changed.
             SketchEntityId At(Point2d p)
             {
-                long gx=(long)Math.Floor(p.X/(4*Join)),gy=(long)Math.Floor(p.Y/(4*Join));
+                double sx=Math.Floor(p.X/(4*Join)),sy=Math.Floor(p.Y/(4*Join));
+                if(!double.IsFinite(sx)||!double.IsFinite(sy)||Math.Abs(sx)>4e18||Math.Abs(sy)>4e18)
+                {
+                    foreach(var n in far)if(double.Hypot(n.Position.X-p.X,n.Position.Y-p.Y)<=Join)return n.Id;
+                    var fid=Own(p);far.Add((p,fid));return fid;
+                }
+                long gx=(long)sx,gy=(long)sy;
                 for(long x=gx-1;x<=gx+1;x++)for(long y=gy-1;y<=gy+1;y++)
                     if(grid.TryGetValue((x,y),out var near))foreach(var n in near)if(double.Hypot(n.Position.X-p.X,n.Position.Y-p.Y)<=Join)return n.Id;
                 var id=Own(p);if(!grid.TryGetValue((gx,gy),out var cell))grid[(gx,gy)]=cell=[];cell.Add((p,id));return id;

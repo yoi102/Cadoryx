@@ -35,8 +35,12 @@ public static class SheetMetalFlatDxf
     public static void Write(SheetMetalFlatPattern blank,DrawingCaptionLanguage language,string path)
     {
         ArgumentNullException.ThrowIfNull(blank);ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        var bytes=Create(blank,language);var full=Path.GetFullPath(path);var temp=full+".tmp";
-        File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);
+        var bytes=Create(blank,language);
+        var full=Path.GetFullPath(path);
+        if(Path.GetDirectoryName(full) is {Length:>0} directory)Directory.CreateDirectory(directory);
+        var temp=full+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try{File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
 
     public static byte[] Create(SheetMetalFlatPattern blank,DrawingCaptionLanguage language)

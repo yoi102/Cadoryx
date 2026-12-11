@@ -106,7 +106,7 @@ internal static class CustomPropertyUpdate
                 foreach(var (body,instance) in inspection.Bodies.Zip(chunk))
                     if(double.IsFinite(body.AreaMm2)&&body.AreaMm2>=0)areas[instance.Geometry.Revision]=body.AreaMm2;
             }
-            catch(Exception error) when(error is not OperationCanceledException){}
+            catch(Exception error) when(error is CadValidationException or InvalidOperationException or NotSupportedException or IOException){}
         }
         return areas.Count==next.CustomProperties.SurfaceAreas.Count?next:next with{CustomProperties=next.CustomProperties with{SurfaceAreas=areas.ToImmutable()}};
     }

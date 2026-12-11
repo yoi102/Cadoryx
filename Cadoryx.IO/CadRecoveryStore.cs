@@ -310,7 +310,9 @@ public sealed class CadRecoveryStore : IRecoveryStore
         { ObjectDisposedException.ThrowIf(disposed, this); return store.ClearDirectoryAsync(directory, cancellationToken); }
         public override void Dispose()
         {
-            if (disposed) return; disposed = true; document.Dispose(); claim.Dispose(); store.TryDeleteEmptyRun(entry.Key.RunId);
+            if (disposed) return; disposed = true;
+            try { document.Dispose(); }
+            finally { claim.Dispose(); store.TryDeleteEmptyRun(entry.Key.RunId); }
         }
     }
 }

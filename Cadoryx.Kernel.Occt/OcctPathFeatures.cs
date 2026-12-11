@@ -73,9 +73,13 @@ public sealed partial class OcctGeometryKernel
                 if(recipe.Fuse)
                 {
                     var result=copies[0].Clone();
-                    foreach(var copy in copies.Skip(1))
-                    {token.ThrowIfCancellationRequested();var next=result.Fuse(copy);result.Dispose();result=next;}
-                    return result;
+                    try
+                    {
+                        foreach(var copy in copies.Skip(1))
+                        {token.ThrowIfCancellationRequested();var next=result.Fuse(copy);result.Dispose();result=next;}
+                        return result;
+                    }
+                    catch{result.Dispose();throw;}
                 }
                 return Compound(copies);
             }
@@ -164,21 +168,31 @@ public sealed partial class OcctGeometryKernel
             var probe=plane.Apply(new((a.X+b.X)/2+side.X*nudge,(a.Y+b.Y)/2+side.Y*nudge,0));
             using var at=new global::OCCT.gp_Pnt(probe.X,probe.Y,probe.Z);
             Shape? rib=null;
-            foreach(var solid in pieces.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID))
+            var solids=pieces.GetSubShapes(global::OCCT.TopAbs_ShapeEnum.TopAbs_SOLID).ToArray();
+            int solidIndex=0;
+            try
             {
-                if(rib is null)
+                for(;solidIndex<solids.Length;solidIndex++)
                 {
-                    using var classifier=new global::OCCT.BRepClass3d_SolidClassifier(solid,at,1e-7);
-                    if(classifier.State()==global::OCCT.TopAbs_State.TopAbs_IN){rib=solid;continue;}
+                    var solid=solids[solidIndex];
+                    if(rib is null)
+                    {
+                        using var classifier=new global::OCCT.BRepClass3d_SolidClassifier(solid,at,1e-7);
+                        if(classifier.State()==global::OCCT.TopAbs_State.TopAbs_IN){rib=solid;continue;}
+                    }
+                    solid.Dispose();
                 }
-                solid.Dispose();
-            }
-            if(rib is null)throw CadMessage.Failure("Kernel.RibLinesMustRunOutsideBody","The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.");
-            {
+                if(rib is null)throw CadMessage.Failure("Kernel.RibLinesMustRunOutsideBody","The rib lines must run outside the body, with the body on the rib's side; flip the side or move the lines.");
                 var ribBounds=rib.GetBoundingBox();
                 double extent=new Vector3d(ribBounds.Maximum.X-ribBounds.Minimum.X,ribBounds.Maximum.Y-ribBounds.Minimum.Y,ribBounds.Maximum.Z-ribBounds.Minimum.Z).Length;
-                if(extent>2*(size+lines)){rib.Dispose();throw CadMessage.Failure("Kernel.RibNotClosedByBody","The body does not close the rib off on that side; flip the side or extend the lines to the body.");}
-                return rib;
+                if(extent>2*(size+lines))throw CadMessage.Failure("Kernel.RibNotClosedByBody","The body does not close the rib off on that side; flip the side or extend the lines to the body.");
+                var owned=rib;rib=null;return owned;
+            }
+            catch
+            {
+                for(int i=solidIndex+1;i<solids.Length;i++)solids[i]?.Dispose();
+                rib?.Dispose();
+                throw;
             }
         }
     }

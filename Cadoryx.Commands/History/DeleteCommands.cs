@@ -181,12 +181,22 @@ internal static class DocumentReferences
                 IEnumerator enumerator;
                 try{enumerator=items.GetEnumerator();}
                 catch(Exception error) when(error is InvalidOperationException or NullReferenceException&&IsImmutableArray(type)){return false;}
-                while(enumerator.MoveNext())if(Visit(enumerator.Current,depth+1))return true;
-                return false;
+                try
+                {
+                    while(enumerator.MoveNext())if(Visit(enumerator.Current,depth+1))return true;
+                    return false;
+                }
+                finally{(enumerator as IDisposable)?.Dispose();}
             }
             if(type.Namespace?.StartsWith("Cadoryx",StringComparison.Ordinal)!=true&&
-                !(type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(KeyValuePair<,>)))
+                !(type.IsGenericType&&type.GetGenericTypeDefinition()==typeof(KeyValuePair<,>))&&
+                !typeof(System.Runtime.CompilerServices.ITuple).IsAssignableFrom(type))
                 return false;
+            if(value is System.Runtime.CompilerServices.ITuple tuple)
+            {
+                for(int i=0;i<tuple.Length;i++)if(Visit(tuple[i],depth+1))return true;
+                return false;
+            }
             foreach(var field in Fields.GetOrAdd(type,FieldsOf))
                 if(Visit(field.GetValue(value),depth+1))return true;
             return false;
@@ -222,5 +232,13 @@ internal static class DocumentReferences
     }
 
     // "<Datums>k__BackingField" -> "Datums"
-    private static string Describe(FieldInfo field)=>field.Name.StartsWith('<')?field.Name[1..field.Name.IndexOf('>')]:field.Name;
+    private static string Describe(FieldInfo field)
+    {
+        if(field.Name.StartsWith('<'))
+        {
+            int end=field.Name.IndexOf('>');
+            if(end>1)return field.Name[1..end];
+        }
+        return field.Name;
+    }
 }

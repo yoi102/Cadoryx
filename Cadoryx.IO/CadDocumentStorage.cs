@@ -53,9 +53,14 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 foreach(var asset in manifest.Assets)await VerifyStream(entries,asset.Path,asset.Length,asset.Sha256,limits.MaxAssetBytes,cancellationToken).ConfigureAwait(false);
             }
             cancellationToken.ThrowIfCancellationRequested();
-            if(File.Exists(full))File.Replace(temp,full,null);else File.Move(temp,full);
+            if(File.Exists(full))
+            {
+                try{File.Replace(temp,full,null);}
+                catch(FileNotFoundException){File.Move(temp,full,overwrite:true);}
+            }
+            else File.Move(temp,full,overwrite:true);
         }
-        finally{if(File.Exists(temp))File.Delete(temp);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
     private async Task WriteAsync(DocumentSnapshot snapshot,IAssetStore assets,string path,CancellationToken token)
     {
@@ -297,7 +302,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                         var deferredLease=((IDeferredAssetStore)assets).StageDeferred(asset.Id,asset.Length,()=>
                         {
                             using var ownedStream=backing.OpenRead();using var ownedZip=new ZipArchive(ownedStream,ZipArchiveMode.Read);
-                            var ownedEntry=ownedZip.GetEntry(asset.Path)??throw new CadMessage("IO.DeferredPayloadMissing","Deferred payload missing.").Corrupt();
+                            var ownedEntry=ownedZip.GetEntry(asset.Path)??ownedZip.Entries.FirstOrDefault(e=>e.FullName.Equals(asset.Path,StringComparison.OrdinalIgnoreCase))??throw new CadMessage("IO.DeferredPayloadMissing","Deferred payload missing.").Corrupt();
                             var bytes=ReadVerified(new(StringComparer.OrdinalIgnoreCase){{asset.Path,ownedEntry}},asset.Path,asset.Length,asset.Sha256,limits.MaxAssetBytes,CancellationToken.None).GetAwaiter().GetResult();
                             AssetFormatPolicy.VerifyPayload(knownFormat,bytes);return bytes;
                         },backing);
@@ -625,12 +630,24 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
     }
     private static async Task<byte[]> ReadBounded(ZipArchiveEntry entry,long limit,CancellationToken token)
     {
-        if(entry.Length>limit||entry.Length>int.MaxValue)throw new CadMessage("IO.EntryExceedsReadLimit","Entry exceeds read limit.").Corrupt();
-        using var source=entry.Open();var bytes=new byte[(int)entry.Length];
-        try{await source.ReadExactlyAsync(bytes,token).ConfigureAwait(false);}
-        catch(EndOfStreamException ex){throw new CadMessage("IO.TruncatedEntry","Truncated entry.").Corrupt(ex);}
-        if(await source.ReadAsync(new byte[1],token).ConfigureAwait(false)!=0)throw new CadMessage("IO.ExpandedEntryExceedsDeclaredLength","Expanded entry exceeds declared length.").Corrupt();
-        return bytes;
+        if(entry.Length<0||entry.Length>limit||entry.Length>int.MaxValue)throw new CadMessage("IO.EntryExceedsReadLimit","Entry exceeds read limit.").Corrupt();
+        int declared=(int)entry.Length;
+        using var source=entry.Open();
+        using var output=new MemoryStream(Math.Min(declared,65536));
+        var buffer=System.Buffers.ArrayPool<byte>.Shared.Rent(65536);
+        try
+        {
+            long total=0;int count;
+            while((count=await source.ReadAsync(buffer,token).ConfigureAwait(false))!=0)
+            {
+                total+=count;
+                if(total>declared)throw new CadMessage("IO.ExpandedEntryExceedsDeclaredLength","Expanded entry exceeds declared length.").Corrupt();
+                output.Write(buffer,0,count);
+            }
+            if(total<declared)throw new CadMessage("IO.TruncatedEntry","Truncated entry.").Corrupt();
+            return output.ToArray();
+        }
+        finally{System.Buffers.ArrayPool<byte>.Shared.Return(buffer);}
     }
     private static async Task VerifyStream(Dictionary<string,ZipArchiveEntry> entries,string path,long length,string expected,long limit,CancellationToken token)
     {

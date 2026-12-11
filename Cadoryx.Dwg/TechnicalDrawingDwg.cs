@@ -35,10 +35,16 @@ public static class TechnicalDrawingDwg
         snapshot.Validate();
         if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
            snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
-           snapshot.DrawingSheets.Values.Any(s=>s.SheetNotes.Any(n=>n.IsStale)))
+           snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
+               s.ControlFrames.Any(f=>f.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
             throw CadMessage.Failure("IO.RefreshReselectStaleDrawingReferencesBeforeDWG","Refresh or reselect stale drawing references before DWG export.");
-        var bytes=Create(snapshot,fileName);var full=Path.GetFullPath(path);var temp=full+".tmp";
-        File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);
+        var bytes=Create(snapshot,fileName);
+        var full=Path.GetFullPath(path);
+        if(Path.GetDirectoryName(full) is {Length:>0} directory)Directory.CreateDirectory(directory);
+        var temp=full+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try{File.WriteAllBytes(temp,bytes);File.Move(temp,full,true);}
+        finally{if(File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}}
     }
 
     public static byte[] Create(DocumentSnapshot snapshot,string? fileName=null)
