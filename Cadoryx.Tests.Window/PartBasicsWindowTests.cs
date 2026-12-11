@@ -92,7 +92,7 @@ public sealed partial class EditorWindowTests
         Find<NumericUpDown>(faces,"BlendRadiusInput").Value=2.5;await HiddenDesktop.Settle();Assert.Equal(2.5,editor.BlendRadius);
         editor.CancelCommand.Execute(null);
         await Until(()=>!faces.IsLoaded&&!main.IsEditorOpen,()=>"The face editor did not close.");
-        Assert.Empty(document.Session.Snapshot.Features.Values.Where(f=>f.Recipe is FaceFilletRecipe));
+        Assert.DoesNotContain(document.Session.Snapshot.Features.Values,f=>f.Recipe is FaceFilletRecipe);
     });
 
     [Fact]

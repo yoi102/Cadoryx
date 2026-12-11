@@ -280,9 +280,9 @@ public sealed class SheetMetalFlatViewTests
         var outline=entities.Where(e=>e.Layer.Name==SheetMetalFlatDxf.OutlineLayer).ToArray();
         var ends=outline.OfType<Line>().SelectMany(l=>new[]{l.StartPoint,l.EndPoint}).ToArray();
         Assert.Equal(100+2*(20+ba),ends.Max(p=>p.X)-ends.Min(p=>p.X),9);Assert.Equal(60+2*(20+ba),ends.Max(p=>p.Y)-ends.Min(p=>p.Y),9);
-        var circle=Assert.Single(outline.OfType<Circle>().Where(c=>c is not Arc));Assert.Equal(5,circle.Radius,9);Assert.Equal(20,circle.Center.X,9);Assert.Equal(30,circle.Center.Y,9);
+        var circle=Assert.Single(outline.OfType<Circle>(),c=>c is not Arc);Assert.Equal(5,circle.Radius,9);Assert.Equal(20,circle.Center.X,9);Assert.Equal(30,circle.Center.Y,9);
         Assert.Equal(3,entities.OfType<Line>().Count(l=>l.Layer.Name==SheetMetalFlatDxf.BendUpLayer));
-        var down=Assert.Single(entities.OfType<Line>().Where(l=>l.Layer.Name==SheetMetalFlatDxf.BendDownLayer));
+        var down=Assert.Single(entities.OfType<Line>(),l=>l.Layer.Name==SheetMetalFlatDxf.BendDownLayer);
         Assert.Equal(60+ba/2,down.StartPoint.Y,9);Assert.Equal(60+ba/2,down.EndPoint.Y,9);
         Assert.Equal(4,entities.OfType<TextEntity>().Count(t=>t.Layer.Name==SheetMetalFlatDxf.NotesLayer));
         Assert.All(entities,e=>Assert.True(e is Line or Circle or Spline or TextEntity,e.GetType().Name));

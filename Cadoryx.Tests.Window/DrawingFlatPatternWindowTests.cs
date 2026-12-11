@@ -56,9 +56,9 @@ public sealed partial class EditorWindowTests
         var entities=read.Entities.ToArray();
         var ends=entities.OfType<Line>().Where(l=>l.Layer.Name==SheetMetalFlatDxf.OutlineLayer).SelectMany(l=>new[]{l.StartPoint,l.EndPoint}).ToArray();
         Assert.Equal(100+2*(20+FlatAllowance),ends.Max(p=>p.X)-ends.Min(p=>p.X),9);Assert.Equal(60+2*(20+FlatAllowance),ends.Max(p=>p.Y)-ends.Min(p=>p.Y),9);
-        Assert.Equal(5,Assert.Single(entities.OfType<Circle>().Where(c=>c is not Arc)).Radius,9);
+        Assert.Equal(5,Assert.Single(entities.OfType<Circle>(),c=>c is not Arc).Radius,9);
         Assert.Equal(3,entities.OfType<Line>().Count(l=>l.Layer.Name==SheetMetalFlatDxf.BendUpLayer));
-        Assert.Single(entities.OfType<Line>().Where(l=>l.Layer.Name==SheetMetalFlatDxf.BendDownLayer));
+        Assert.Single(entities.OfType<Line>(),l=>l.Layer.Name==SheetMetalFlatDxf.BendDownLayer);
         Assert.Contains(entities.OfType<TextEntity>(),t=>t.Value=="UP 90° R1");
     }
 

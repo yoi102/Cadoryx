@@ -31,7 +31,7 @@ public sealed partial class EditorWindowTests
         Assert.False(Shown("SeedList"));Assert.True(Shown("KindPicker"));Assert.False(Shown("PatternKindPicker"));Assert.False(Shown("CopyList"));
         Find<CheckBox>(window,"RepeatFeaturesInput").IsChecked=true;await HiddenDesktop.Settle();
         Assert.True(editor.RepeatFeatures);Assert.True(Shown("SeedList"));Assert.False(Shown("KindPicker"));Assert.True(Shown("PatternKindPicker"));
-        Assert.Equal(1,Find<ListBox>(window,"SeedList").Items.Count);Assert.True(Shown("SecondSymmetricInput"));Assert.True(Shown("CountInput"));
+        Assert.Single(Find<ListBox>(window,"SeedList").Items);Assert.True(Shown("SecondSymmetricInput"));Assert.True(Shown("CountInput"));
         // A table: no count, spacing or layout frame; its rows, and the origin and rotation its X and Y are measured from.
         Find<ComboBox>(window,"PatternKindPicker").SelectedValue=FeaturePatternKind.Table;await HiddenDesktop.Settle();
         Assert.Equal(FeaturePatternKind.Table,editor.PatternKind);

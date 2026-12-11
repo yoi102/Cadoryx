@@ -127,7 +127,7 @@ public sealed class SketchReferenceDimensionTests
     });
 
     [Fact]
-    public void AReferenceDimensionMeasuresWhatTheSolverWouldAndNeverDrives()
+    public async Task AReferenceDimensionMeasuresWhatTheSolverWouldAndNeverDrives()
     {
         var (_,part)=TestDocuments.SinglePart();
         var a=new SketchPoint(SketchEntityId.New(),new(0,0));var b=new SketchPoint(SketchEntityId.New(),new(3,4));
@@ -162,7 +162,7 @@ public sealed class SketchReferenceDimensionTests
 
         // The solver leaves them out (nothing is fixed by them) and hands back what it found measured. Compared one by one: two
         // ImmutableArrays are equal to xunit only when they share their array.
-        var report=new ManagedSketchConstraintSolver().SolveAsync(sketch).GetAwaiter().GetResult();
+        var report=await new ManagedSketchConstraintSolver().SolveAsync(sketch);
         Assert.True(report.Succeeded,report.Diagnostic);Assert.True(sketch.Points.SequenceEqual(report.Solution!.Points));
         Assert.Equal(measured.Constraints.Length,report.Solution.Constraints.Length);
         foreach(var (e,s) in measured.Constraints.Zip(report.Solution.Constraints))
