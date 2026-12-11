@@ -13,17 +13,16 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
 {
     public async Task<DrawingTemplateDefinition> ReadDrawingTemplateAsync(string path,CancellationToken token=default)
     {
-        if(string.IsNullOrWhiteSpace(path)||path.Length>4096||!Path.IsPathFullyQualified(path))throw CadMessage.Failure("IO.AbsoluteTemplatePathRequired","An absolute template path is required.");
-        token.ThrowIfCancellationRequested();var entry=await Task.Run(()=>DrawingTemplateFile.Read(path),token).ConfigureAwait(false);
+        var fullPath=LocalPathGuard.RequireLocalAbsolutePath(path,"IO.AbsoluteTemplatePathRequired","An absolute template path is required.");
+        token.ThrowIfCancellationRequested();var entry=await Task.Run(()=>DrawingTemplateFile.Read(fullPath),token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();return entry;
     }
     public async Task<DocumentFileReceipt> WriteAsync(DocumentSnapshot snapshot, IAssetStore assets,
         DocumentFileRequest request, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(request.Path) || request.Path.Length > 4096 || !Path.IsPathFullyQualified(request.Path))
-            throw CadMessage.Failure("IO.AbsoluteOutputPathRequired","An absolute output path is required.");
-        var path = Path.GetFullPath(request.Path); var ext = Path.GetExtension(path).ToLowerInvariant();
+        var path = LocalPathGuard.RequireLocalAbsolutePath(request.Path, "IO.AbsoluteOutputPathRequired", "An absolute output path is required.");
+        var ext = Path.GetExtension(path).ToLowerInvariant();
         if((request.Kind=="template_export")!=(request.TemplateId is not null))throw CadMessage.Failure("IO.TemplateIdentityRequiredOnlyTemplate","Template identity is required only for template export.");
         var expected = request.Kind switch
         {
@@ -80,6 +79,6 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
             // Publication has completed. A later cancellation must still return its real receipt.
             return new(request.Kind, path, format, bytes, hash, snapshot.Id, snapshot.StateId, diagnostics);
         }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
+        finally { if (File.Exists(temp)) try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 }

@@ -77,14 +77,32 @@ internal sealed class CadAgentToolset : IAgentToolset
     {
         if (uiContext is null || ReferenceEquals(SynchronizationContext.Current, uiContext))
             return ExecuteCoreAsync(call, cancellationToken);
+        return ExecuteOnUiThreadAsync(call, cancellationToken);
+    }
+
+    private async Task<string> ExecuteOnUiThreadAsync(AiToolCall call, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         var completion = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        uiContext.Post(async _ =>
+        // 0 = queued, 1 = started on UI thread (ExecuteCoreAsync owns cancellation semantics so post-commit receipts survive), 2 = cancelled before starting
+        int state = 0;
+        using var registration = cancellationToken.Register(() =>
         {
+            if (Interlocked.CompareExchange(ref state, 2, 0) == 0)
+                completion.TrySetCanceled(cancellationToken);
+        });
+        uiContext!.Post(async _ =>
+        {
+            if (Interlocked.CompareExchange(ref state, 1, 0) != 0)
+            {
+                completion.TrySetCanceled(cancellationToken);
+                return;
+            }
             try { completion.TrySetResult(await ExecuteCoreAsync(call, cancellationToken)); }
             catch (OperationCanceledException) { completion.TrySetCanceled(cancellationToken); }
             catch (Exception e) { completion.TrySetException(e); }
         }, null);
-        return completion.Task;
+        return await completion.Task.ConfigureAwait(false);
     }
 
     private async Task<string> ExecuteCoreAsync(AiToolCall call, CancellationToken cancellationToken)

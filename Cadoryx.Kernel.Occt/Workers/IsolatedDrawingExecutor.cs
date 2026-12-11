@@ -36,7 +36,7 @@ public sealed class IsolatedDrawingExecutor:INativeDrawingExecutor
         AssetId[] references=[..inputs.SelectMany(i=>i.Geometry.BoundaryAssets().Skip(1)).Distinct()];
         var request=new Request(Contract,inputs,ids,kind,sectionNormal,sectionOffsetMm,sectionHatchSpacingMm,sectionHatchPatterns?.ToArray(),references);
         string directory=Path.Combine(WorkRoot,"projection-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
-        using var process=new Process();MetricThreadWorkerJob? job=null;bool started=false,assigned=false;Task drain=Task.CompletedTask;
+        using var process=new Process();ProcessJobObject? job=null;bool started=false,assigned=false;Task drain=Task.CompletedTask;
         try
         {
             long total=0;

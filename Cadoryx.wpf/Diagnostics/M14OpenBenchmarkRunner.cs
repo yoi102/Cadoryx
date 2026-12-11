@@ -9,7 +9,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.wpf.Controls;
-using Cadoryx.wpf.Services.IO;
+using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.wpf.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Cadoryx.Kernel.Abstractions.Assets;

@@ -1989,4 +1989,5 @@
   <data name="Commands.SketchedBendNotSheetMetal" xml:space="preserve"><value>スケッチ曲げで曲げられるのは板金ボディ（板金フィーチャーまたは展開で作ったボディ）だけです。</value></data>
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>ボディの部品にあり、その平面に描かれたスケッチを選んでください。</value></data>
   <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>成形ツールは板金ボディに配置します。</value></data>
+  <data name="Commands.FeatureNotFound" xml:space="preserve"><value>フィーチャーが見つかりません。</value></data>
 </root>

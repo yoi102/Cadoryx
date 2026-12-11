@@ -16,6 +16,7 @@ public sealed class McpToolServer
 {
     /// <summary>Protocol revisions this server speaks; the newest is offered to clients asking for another one.</summary>
     public static IReadOnlyList<string> SupportedProtocolVersions {get;}=["2025-06-18","2025-03-26","2024-11-05"];
+    public const int MaximumBatchSize=64;
     private readonly IAgentToolset tools;
     private readonly Func<IReadOnlyList<AiToolDefinition>> definitions;
     private readonly string name,version,instructions;
@@ -39,6 +40,7 @@ public sealed class McpToolServer
         if(root is JsonArray batch)
         {
             if(batch.Count==0)return Error(null,-32600,"Invalid Request").ToJsonString();
+            if(batch.Count>MaximumBatchSize)return Error(null,-32600,$"Batch exceeds the maximum of {MaximumBatchSize} requests.").ToJsonString();
             var replies=await Task.WhenAll(batch.Select(item=>HandleOneAsync(item,cancellationToken)));
             var answered=new JsonArray(replies.Where(r=>r is not null).Select(r=>(JsonNode)r!).ToArray());
             return answered.Count==0?null:answered.ToJsonString();
@@ -61,10 +63,14 @@ public sealed class McpToolServer
         var parameters=request["params"] as JsonObject;
         if(notification)
         {
-            if(method=="notifications/cancelled"&&parameters?["requestId"] is {} cancelled&&running.TryGetValue(Key(cancelled),out var source))
-                source.Cancel();
+            if(method=="notifications/cancelled"&&parameters?["requestId"] is {} cancelled&&IsValidId(cancelled)&&running.TryGetValue(Key(cancelled),out var source))
+            {
+                try{source.Cancel();}
+                catch(ObjectDisposedException){}
+            }
             return null;
         }
+        if(!IsValidId(id))return Error(null,-32600,"Invalid Request: id must be a string or number.");
         try
         {
             return method switch
@@ -146,6 +152,7 @@ public sealed class McpToolServer
         catch(JsonException){return false;}
     }
 
+    private static bool IsValidId(JsonNode? id)=>id is JsonValue value&&value.GetValueKind() is JsonValueKind.String or JsonValueKind.Number;
     private static string Key(JsonNode id)=>id.ToJsonString();
     private static JsonNode? IdOf(JsonNode? node)=>node is JsonObject o?o["id"]?.DeepClone():null;
     private static JsonObject Result(JsonNode? id,JsonObject result)=>new(){["jsonrpc"]="2.0",["id"]=id,["result"]=result};

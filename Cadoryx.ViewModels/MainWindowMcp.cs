@@ -92,7 +92,7 @@ public partial class MainWindowViewModel
             if(wantedHttp is (var port,var token))
             {
                 PersistGeneratedMcpToken();
-                var host=new McpHttpHost(CreateMcpServer(),port,token);
+                var host=new McpHttpHost(CreateMcpServer,port,token);
                 try{host.Start();mcpHttp=host;log.Add(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.McpHttpStartedFormat,host.Url),CadMessageLevel.Information,"Mcp");}
                 catch(SocketException ex)
                 {

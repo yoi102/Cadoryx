@@ -204,7 +204,7 @@ public static partial class CadCommandLine
             for(int i=start;i<args.Length;i++)
             {
                 string key=args[i];if(!seen.Add(key))throw new ArgumentException("Duplicate option: "+key);
-                string Value(){if(++i>=args.Length)throw new ArgumentException("Missing value for "+key);return args[i];}
+                string Value(){if(++i>=args.Length||args[i].StartsWith("--",StringComparison.Ordinal))throw new ArgumentException("Missing value for "+key);return args[i];}
                 switch(key)
                 {
                     case "--overwrite":overwrite=true;break;

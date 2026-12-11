@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -9,6 +10,10 @@ namespace Cadoryx.AI.LmStudio;
 
 public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
 {
+    private const int MaxCompletionResponseBytes = 16 * 1024 * 1024;
+    private const int MaxMetadataResponseBytes = 2 * 1024 * 1024;
+    private const int MaxErrorResponseBytes = 256 * 1024;
+    private static readonly TimeSpan DiscoveryTimeout = TimeSpan.FromSeconds(15);
     internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.UseReflection
         ? CadJsonMetadata.Reflection(new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
@@ -20,18 +25,21 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         string endpoint,
         CancellationToken cancellationToken = default)
     {
-        using var response = await httpClient.GetAsync(
-            BuildEndpoint(endpoint, "models"),
-            cancellationToken).ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(DiscoveryTimeout);
+        using var request = new HttpRequestMessage(HttpMethod.Get, BuildEndpoint(endpoint, "models"));
+        using var response = await httpClient.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            timeout.Token).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, timeout.Token).ConfigureAwait(false);
 
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+        using var document = await ReadBoundedJsonAsync(response, MaxMetadataResponseBytes, timeout.Token).ConfigureAwait(false);
         if (!document.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
             return [];
 
         return data.EnumerateArray()
-            .Select(item => item.TryGetProperty("id", out var id) ? id.GetString() : null)
+            .Select(item => item.ValueKind == JsonValueKind.Object && item.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String ? id.GetString() : null)
             .Where(id => !string.IsNullOrWhiteSpace(id))
             .Cast<string>()
             .Distinct(StringComparer.Ordinal)
@@ -61,17 +69,19 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             Stream: false,
             ReasoningEffort: directRecovery ? "none" : null);
 
-        using var response = await httpClient.PostAsJsonAsync(
-            BuildEndpoint(request.Endpoint, "chat/completions"),
-            payload,
+        using var requestMessage = new HttpRequestMessage(HttpMethod.Post, BuildEndpoint(request.Endpoint, "chat/completions"))
+        {
             // The body's metadata from these options (the generated contract where only generated metadata may be used), the same that
             // PostAsJsonAsync with the options would resolve, so no reflection-based default options are involved.
-            SerializerOptions.TypeInfo<ChatCompletionRequestPayload>(),
+            Content = JsonContent.Create(payload, SerializerOptions.TypeInfo<ChatCompletionRequestPayload>())
+        };
+        using var response = await httpClient.SendAsync(
+            requestMessage,
+            HttpCompletionOption.ResponseHeadersRead,
             cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
-        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+        using var document = await ReadBoundedJsonAsync(response, MaxCompletionResponseBytes, cancellationToken).ConfigureAwait(false);
         var root = document.RootElement;
         if (!root.TryGetProperty("choices", out var choices) ||
             choices.ValueKind != JsonValueKind.Array ||
@@ -109,7 +119,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             throw new CadMessage("Ui.LmStudioToolsInFinalRound","LM Studio requested tools in a final response-only round. No tool calls were accepted.").On(new InvalidOperationException("LM Studio requested tools in a final response-only round. No tool calls were accepted."));
         if (finish.ValueKind == JsonValueKind.String && finish.GetString() == "tool_calls" && toolCalls.Count == 0)
             throw InvalidToolCalls();
-        var model = root.TryGetProperty("model", out var modelElement)
+        var model = root.TryGetProperty("model", out var modelElement) && modelElement.ValueKind == JsonValueKind.String
             ? modelElement.GetString()
             : null;
         return new AiChatCompletion(content, toolCalls, model);
@@ -247,10 +257,12 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         if (!normalized.EndsWith("/v1", StringComparison.OrdinalIgnoreCase)) return false;
         try
         {
-            using var response = await httpClient.GetAsync(BuildEndpoint(normalized[..^3], "api/v1/models"), cancellationToken).ConfigureAwait(false);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(DiscoveryTimeout);
+            using var request = new HttpRequestMessage(HttpMethod.Get, BuildEndpoint(normalized[..^3], "api/v1/models"));
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return false;
-            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken).ConfigureAwait(false);
+            using var document = await ReadBoundedJsonAsync(response, MaxMetadataResponseBytes, timeout.Token).ConfigureAwait(false);
             if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("models", out var models) || models.ValueKind != JsonValueKind.Array) return false;
             var matches = models.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.Object &&
                 item.TryGetProperty("loaded_instances", out var instances) && instances.ValueKind == JsonValueKind.Array &&
@@ -262,6 +274,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
                 options.EnumerateArray().Any(option => option.ValueKind == JsonValueKind.String && option.GetString() == "off");
         }
         catch (HttpRequestException) { return false; }
+        catch (InvalidDataException) { return false; }
         catch (JsonException) { return false; }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
     }
@@ -276,8 +289,41 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         {
             throw new CadMessage("Ui.LmStudioEndpointInvalid","LM Studio endpoint must be an absolute HTTP or HTTPS URL.").On(new ArgumentException("LM Studio endpoint must be an absolute HTTP or HTTPS URL.", nameof(endpoint)));
         }
+        if (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) &&
+            !uri.IsLoopback &&
+            !uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Cleartext HTTP endpoints are only allowed for loopback hosts; use HTTPS for remote endpoints.", nameof(endpoint));
+        }
 
         return uri;
+    }
+
+    private static async Task<byte[]> ReadBoundedBytesAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
+    {
+        var declared = response.Content.Headers.ContentLength;
+        if (declared is { } length && length > maxBytes)
+            throw new InvalidDataException($"LM Studio response exceeds the maximum allowed size of {maxBytes} bytes.");
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        using var memory = new MemoryStream(declared is > 0 and <= 65536 ? (int)declared.Value : 4096);
+        var buffer = new byte[16384];
+        int total = 0;
+        while (true)
+        {
+            int read = await stream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+            if (read == 0) break;
+            total += read;
+            if (total > maxBytes)
+                throw new InvalidDataException($"LM Studio response exceeds the maximum allowed size of {maxBytes} bytes.");
+            memory.Write(buffer, 0, read);
+        }
+        return memory.ToArray();
+    }
+
+    private static async Task<JsonDocument> ReadBoundedJsonAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)
+    {
+        var bytes = await ReadBoundedBytesAsync(response, maxBytes, cancellationToken).ConfigureAwait(false);
+        return JsonDocument.Parse(bytes);
     }
 
     private static async Task EnsureSuccessAsync(
@@ -287,7 +333,16 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         if (response.IsSuccessStatusCode)
             return;
 
-        var detail = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        string detail;
+        try
+        {
+            var bytes = await ReadBoundedBytesAsync(response, MaxErrorResponseBytes, cancellationToken).ConfigureAwait(false);
+            detail = Encoding.UTF8.GetString(bytes);
+        }
+        catch (InvalidDataException)
+        {
+            detail = "(error response exceeded size limit)";
+        }
         if (IsContextWindowExceeded(detail))
         {
             var small = $"LM Studio context window is too small. {detail}".Trim();

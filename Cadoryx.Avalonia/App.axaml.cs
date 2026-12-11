@@ -83,8 +83,9 @@ public partial class App : Application
     private void OnExit(MainWindowViewModel main)
     {
         if(services is null)return;
-        // Close the MCP pipe first so agents get a clean disconnect instead of a dead window.
-        main.StopMcpServiceAsync().Wait(TimeSpan.FromSeconds(2));
+        // Close the MCP pipe first on a background task so agents get a clean disconnect without UI-thread re-entry stalls.
+        Task.Run(()=>main.StopMcpServiceAsync()).Wait(TimeSpan.FromSeconds(2));
+        main.AiAssistant.Dispose();
         (services.GetService<ICodexAgentClient>() as IDisposable)?.Dispose();
         services.GetService<HttpClient>()?.Dispose();
         services.GetRequiredService<CadNotificationService>().Dispose();

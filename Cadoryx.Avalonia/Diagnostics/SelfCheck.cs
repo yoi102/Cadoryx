@@ -64,7 +64,7 @@ internal static partial class SelfCheck
             if(exchange is not null)
                 await Step(report,"import-worker",async ()=>
                 {
-                    using var loaded=await new Services.IO.IsolatedExchangeImporter(new CadDocumentStorage()).ImportAsync(exchange,new MemoryAssetStore());
+                    using var loaded=await new Cadoryx.Kernel.Occt.Workers.IsolatedExchangeImporter(new CadDocumentStorage(),Services.AppComposition.WorkerExecutable).ImportAsync(exchange,new MemoryAssetStore());
                     if(loaded.Snapshot.Bodies.Count==0)throw new InvalidOperationException("Nothing was read.");
                     return $"{loaded.Snapshot.Bodies.Count} bodies, {loaded.Diagnostics.Length} diagnostics";
                 });

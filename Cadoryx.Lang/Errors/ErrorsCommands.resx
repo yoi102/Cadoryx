@@ -1989,4 +1989,5 @@
   <data name="Commands.SketchedBendNotSheetMetal" xml:space="preserve"><value>A sketched bend bends a sheet-metal body: one made by a sheet-metal feature or by Unfold.</value></data>
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>Choose a sketch of the body's part, drawn on one of its flat faces.</value></data>
   <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>A forming tool is placed on a sheet-metal body.</value></data>
+  <data name="Commands.FeatureNotFound" xml:space="preserve"><value>Feature not found.</value></data>
 </root>

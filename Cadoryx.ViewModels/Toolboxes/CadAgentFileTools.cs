@@ -86,7 +86,7 @@ internal static class CadAgentFileTools
         save:new FileActionContract(extension:".cadoryx",scope:"Complete author snapshot; allowed during rollback. Retains last captured saved state when edits occur during writing."),
         pdf:new FileActionContract(extension:".pdf",scope:"All drawing sheets, one physical page each, vectors. Every view/dimension/manufacturing annotation/hole row must be current; history end and editable author document required."),
         templateExport:new TemplateExportContract(extension:".json",id:"Exact template ID from cad_drawing.inspect type=template",format:"Detached native v1 author format. Import using cad_drawing.import_template."),
-        export:new ExportContract(extensions:new[]{".step",".stp",".iges",".igs",".stl"},options:new ExportOptionsContract(linearDeflectionMm:.1,angularDeflectionRad:.5,binaryStl:true,visibleOnly:true)),
+        export:new ExportContract(extensions:new[]{".step",".stp",".iges",".igs",".stl",".obj",".3mf"},options:new ExportOptionsContract(linearDeflectionMm:.1,angularDeflectionRad:.5,binaryStl:true,visibleOnly:true)),
         report:new ReportContract(outputs:new[]{"Package","BomCsv","ReviewHtml","ExchangeAudit"},extensions:new[]{".zip",".csv",".html",".zip"},options:new ReportOptionsContract(output:"ExchangeAudit",visibleOnly:true,includeStep:true,includeIges:false,includeStl:false,linearDeflectionMm:.1,angularDeflectionRad:.5)),
         optionsInput:"Strict optionsJson string; terminal accepts options object. Unknown/duplicate fields and numeric enums rejected.",
         result:"Receipt includes captured document/state, actual path/format/bytes/SHA256 and diagnostics. Publication is atomic; cancellation after publication still returns success.",

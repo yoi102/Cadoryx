@@ -8,7 +8,7 @@ using Cadoryx.Kernel.Abstractions;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
-using Cadoryx.wpf.Services.IO;
+using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.wpf.Views.Dialogs;
 using Cadoryx.wpf.Views.Toasts;
 using Cadoryx.wpf.Services.Toasts;

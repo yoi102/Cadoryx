@@ -59,7 +59,7 @@ public sealed class NotificationSettingsTests
     {
         var legacy=JsonSerializer.Deserialize<CadoryxApplicationSettings>("{\"General\":{\"McpHttpPort\":80}}")!;
         legacy.Normalize();
-        Assert.True(legacy.General.EnableMcpHttp);Assert.Equal(CadoryxGeneralSettings.DefaultMcpHttpPort,legacy.General.McpHttpPort);
+        Assert.False(legacy.General.EnableMcpHttp);Assert.Equal(CadoryxGeneralSettings.DefaultMcpHttpPort,legacy.General.McpHttpPort);
         Assert.True(legacy.General.McpHttpToken.Length>=32);
         var store=new TestStore();
         var vm=new ApplicationSettingsViewModel(legacy,store,_=>{});
@@ -70,10 +70,10 @@ public sealed class NotificationSettingsTests
         // The settings show the command with the token hidden until asked; copying takes the full command (2026-12-01).
         Assert.DoesNotContain(token,vm.General.McpHttpRegisterCommandShown);Assert.Contains("Bearer ••••",vm.General.McpHttpRegisterCommandShown);
         vm.General.ShowMcpToken=true;Assert.Equal(vm.General.McpHttpRegisterCommand,vm.General.McpHttpRegisterCommandShown);vm.General.ShowMcpToken=false;
-        vm.General.McpHttpPort=41000;Assert.True(vm.TryApply());
-        Assert.Equal(41000,store.Load().Clone().General.McpHttpPort);Assert.Equal(token,store.Load().Clone().General.McpHttpToken);
+        vm.General.EnableMcpHttp=true;vm.General.McpHttpPort=41000;Assert.True(vm.TryApply());
+        Assert.True(store.Load().Clone().General.EnableMcpHttp);Assert.Equal(41000,store.Load().Clone().General.McpHttpPort);Assert.Equal(token,store.Load().Clone().General.McpHttpToken);
         vm.ResetToDefaults();Assert.True(vm.TryApply());
-        Assert.Equal(token,store.Load().Clone().General.McpHttpToken);Assert.Equal(CadoryxGeneralSettings.DefaultMcpHttpPort,store.Load().Clone().General.McpHttpPort);
+        Assert.False(store.Load().Clone().General.EnableMcpHttp);Assert.Equal(token,store.Load().Clone().General.McpHttpToken);Assert.Equal(CadoryxGeneralSettings.DefaultMcpHttpPort,store.Load().Clone().General.McpHttpPort);
         vm.General.RegenerateMcpTokenCommand.Execute(null);Assert.NotEqual(token,vm.General.McpHttpToken);
         Assert.True(vm.TryApply());Assert.Equal(vm.General.McpHttpToken,store.Load().Clone().General.McpHttpToken);
         vm.General.McpHttpPort=80;Assert.False(vm.TryApply());

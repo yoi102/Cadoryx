@@ -74,7 +74,7 @@ public sealed class IsolatedMetricThreadExecutor:IMetricThreadExecutor
     {
         token.ThrowIfCancellationRequested();string directory=Path.Combine(WorkRoot,"thread-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);bool returned=false,started=false,assigned=false;
-        using var process=new Process();MetricThreadWorkerJob? job=null;Task drain=Task.CompletedTask;
+        using var process=new Process();ProcessJobObject? job=null;Task drain=Task.CompletedTask;
         try
         {
             AssetId[] inputs=[..recipe.AssetInputs.Select(g=>g.AssetId).Concat(current is null?[]:new[]{current.AssetId}).Distinct()];

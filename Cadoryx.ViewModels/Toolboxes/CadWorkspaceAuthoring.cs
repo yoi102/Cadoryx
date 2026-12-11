@@ -105,7 +105,7 @@ internal sealed class CadWorkspaceAuthoring
                 return await AttachAsync(DocumentSnapshot.Create(name), null, [], token);
             }
             var path = RequiredString(args, "path", 4096);
-            if (!Path.IsPathFullyQualified(path)) throw new ArgumentException("Open requires an absolute path.");
+            if (!LocalPathGuard.IsAllowedLocalAbsolutePath(path)) throw new ArgumentException("Open requires a local absolute path.");
             path = Path.GetFullPath(path);
             var native = Path.GetExtension(path).Equals(".cadoryx", StringComparison.OrdinalIgnoreCase);
             if (native)

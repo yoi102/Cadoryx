@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using Cadoryx.Db;
@@ -27,6 +28,7 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
     private const int MaximumErrorLines = 20;
 
     private readonly Process _process;
+    private readonly ProcessJobObject? _job;
     private readonly Task _errorPump;
     private readonly Queue<string> _errorLines = [];
     private readonly object _errorGate = new();
@@ -37,6 +39,22 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
         var startInfo = CreateStartInfo(executable, NormalizeServiceTier(options.ServiceTier));
         _process = Process.Start(startInfo) ??
                    throw new CadMessage("Ui.CodexStartFailed","Unable to start the Codex app-server process.").On(new InvalidOperationException("Unable to start the Codex app-server process."));
+        if (OperatingSystem.IsWindows())
+        {
+            try
+            {
+                _job = new ProcessJobObject();
+                _job.Assign(_process);
+            }
+            catch
+            {
+                _job?.Dispose();
+                _job = null;
+                try { if (!_process.HasExited) _process.Kill(entireProcessTree: true); } catch { }
+                _process.Dispose();
+                throw;
+            }
+        }
         _errorPump = PumpErrorsAsync(_process.StandardError);
     }
 
@@ -74,16 +92,17 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
     {
         try
         {
-            _process.StandardInput.Close();
+            try { _process.StandardInput.Close(); } catch (Exception ex) when (ex is InvalidOperationException or IOException or ObjectDisposedException) { }
             if (!_process.HasExited)
                 _process.Kill(entireProcessTree: true);
             _errorPump.Wait(TimeSpan.FromSeconds(1));
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or IOException or ObjectDisposedException)
         {
         }
         finally
         {
+            _job?.Dispose();
             _process.Dispose();
         }
     }
@@ -128,10 +147,15 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
             StandardErrorEncoding = utf8WithoutBom
         };
 
+        var extension = Path.GetExtension(executable);
         if (OperatingSystem.IsWindows() &&
-            Path.GetExtension(executable) is ".cmd" or ".bat")
+            (extension.Equals(".cmd", StringComparison.OrdinalIgnoreCase) ||
+             extension.Equals(".bat", StringComparison.OrdinalIgnoreCase)))
         {
-            startInfo.FileName = Environment.GetEnvironmentVariable("COMSPEC") ?? "cmd.exe";
+            if (executable.AsSpan().IndexOfAny("&|<>^%!\"\r\n") >= 0)
+                throw new ArgumentException("Codex batch executable path contains unsafe command-shell characters.", nameof(executable));
+
+            startInfo.FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe");
             // cmd.exe does not understand the backslash-escaped quotes produced when a whole
             // batch command is placed in ArgumentList. Build its /s /c command line directly.
             var serviceTierArgument = useFastServiceTier
@@ -170,11 +194,15 @@ internal sealed class ProcessCodexAppServerTransport : ICodexAppServerTransport
         var extensions = OperatingSystem.IsWindows()
             ? new[] { ".exe", ".cmd", ".bat", string.Empty }
             : new[] { string.Empty };
-        foreach (var directory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var rawDirectory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
+            var directory = rawDirectory.Trim().Trim('"');
+            if (directory.Length == 0) continue;
             foreach (var extension in extensions)
             {
-                var candidate = Path.Combine(directory.Trim(), value + extension);
+                string candidate;
+                try { candidate = Path.Combine(directory, value + extension); }
+                catch (ArgumentException) { continue; }
                 if (File.Exists(candidate))
                     return Path.GetFullPath(candidate);
             }

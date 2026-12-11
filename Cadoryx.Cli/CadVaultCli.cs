@@ -53,7 +53,7 @@ public static partial class CadCommandLine
             {
                 var key=args[at];bool isSwitch=allowed.Contains(key+"?");
                 if(!isSwitch&&!allowed.Contains(key)&&!allowed.Contains(key+"!"))throw new ArgumentException("Unsupported option: "+key);
-                if(!isSwitch&&++at>=args.Length)throw new ArgumentException("Missing value for "+key);
+                if(!isSwitch&&(++at>=args.Length||(key is not ("--comment" or "--reason" or "--name" or "--author" or "--holder")&&args[at].StartsWith("--",StringComparison.Ordinal))))throw new ArgumentException("Missing value for "+key);
                 if(!options.TryAdd(key,isSwitch?"":args[at]))throw new ArgumentException("Duplicate option: "+key);
             }
             foreach(var required in allowed.Where(o=>o.EndsWith('!')).Select(o=>o[..^1]))
@@ -131,7 +131,8 @@ public static partial class CadCommandLine
                 {
                     var from=new VaultVersionRef(item.Id,call.Number("--version")!.Value);var to=new VaultVersionRef(vault.Item(call.Text("--target")!).Id,call.Number("--target-version")!.Value);
                     if(call.Verb=="relate")await store.AddRelationAsync(from,call.Kind,to,call.Author,token);else await store.RemoveRelationAsync(from,call.Kind,to,call.Author,token);
-                    await WriteLinks(VaultRelations.Contains(await store.ReadAsync(token),item.Id,from.Version),await store.ReadAsync(token));return 0;
+                    var updated=await store.ReadAsync(token);
+                    await WriteLinks(VaultRelations.Contains(updated,item.Id,from.Version),updated);return 0;
                 }
                 default:
                 {

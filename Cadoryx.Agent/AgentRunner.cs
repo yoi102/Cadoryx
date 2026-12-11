@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Cadoryx.Agent.Mcp;
 using Cadoryx.AI.Contracts;
 using Cadoryx.Db;
 
@@ -103,7 +105,30 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
             foreach (var toolCall in completion.Completion.ToolCalls)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var result = await request.Toolset.ExecuteAsync(toolCall, cancellationToken);
+                string result;
+                if (!completion.AllowedToolNames.Contains(toolCall.Name))
+                {
+                    result = JsonSerializer.Serialize(
+                        new McpToolServer.ToolFailure(false, $"Tool '{toolCall.Name}' is not available in this round."),
+                        AgentJson.Default.TypeInfo<McpToolServer.ToolFailure>());
+                }
+                else
+                {
+                    try
+                    {
+                        result = await request.Toolset.ExecuteAsync(toolCall, cancellationToken);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception error)
+                    {
+                        result = JsonSerializer.Serialize(
+                            new McpToolServer.ToolFailure(false, error.Message),
+                            AgentJson.Default.TypeInfo<McpToolServer.ToolFailure>());
+                    }
+                }
                 request.Conversation.AddToolResult(toolCall, result);
                 await ReportAsync(
                     reportEvent,
@@ -170,7 +195,8 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
                         request.Temperature,
                         context.MaxOutputTokens) { PreferDirectResponseForRecovery = preferDirectResponse, FinalResponseOnly = finalResponseOnly },
                     cancellationToken);
-                return new CompletionAttempt(completion, contextWindowTokens);
+                var allowed = new HashSet<string>(context.Tools.Select(t => t.Name), StringComparer.Ordinal);
+                return new CompletionAttempt(completion, contextWindowTokens, allowed);
             }
             catch (AiContextWindowExceededException exception) when (attempt == 0)
             {
@@ -212,5 +238,6 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
 
     private sealed record CompletionAttempt(
         AiChatCompletion Completion,
-        int ContextWindowTokens);
+        int ContextWindowTokens,
+        HashSet<string> AllowedToolNames);
 }

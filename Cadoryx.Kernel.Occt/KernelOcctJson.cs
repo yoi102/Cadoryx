@@ -1,7 +1,9 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Occt.Workers;
 using Cadoryx.NativeOcct.Features;
 
@@ -25,6 +27,8 @@ internal static class KernelOcctJson
 
 /// <summary>Default settings: the import profile and a worker's refusal with every value one of its arguments can be carried as.</summary>
 [JsonSerializable(typeof(OcctGeometryKernel.ImportProfile))]
+[JsonSerializable(typeof(ImmutableArray<CadDiagnostic>))]
+[JsonSerializable(typeof(ImportWorkerTiming))]
 [JsonSerializable(typeof(WorkerRefusal))]
 [JsonSerializable(typeof(WorkerRefusal[]))]
 [JsonSerializable(typeof(object))]

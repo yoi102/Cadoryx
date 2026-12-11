@@ -200,8 +200,12 @@ public partial class App : Application
     }
     protected override void OnExit(ExitEventArgs e)
     {
-        // Close the MCP pipe first so agents get a clean disconnect instead of a dead window.
-        if(MainWindow?.DataContext is MainWindowViewModel main)main.StopMcpServiceAsync().Wait(TimeSpan.FromSeconds(2));
+        // Close the MCP pipe first on a background task so agents get a clean disconnect without UI-thread re-entry stalls.
+        if(MainWindow?.DataContext is MainWindowViewModel main)
+        {
+            Task.Run(()=>main.StopMcpServiceAsync()).Wait(TimeSpan.FromSeconds(2));
+            main.AiAssistant.Dispose();
+        }
         (_serviceProvider.GetService<ICodexAgentClient>() as IDisposable)?.Dispose();
         (_serviceProvider.GetService<HttpClient>())?.Dispose();
         _serviceProvider.GetRequiredService<Services.Toasts.CadNotificationService>().Dispose();
@@ -236,7 +240,9 @@ public partial class App : Application
             Cadoryx.Kernel.Abstractions.GuidedDocumentEvidencePolicy.PreferCurrentOccurrences));
         services.AddSingleton<Cadoryx.Kernel.Abstractions.IDocumentStorage>(p=>new Cadoryx.IO.CadDocumentStorage(deferGeometryAssets:true,
             datumResolver:(Cadoryx.Kernel.Abstractions.IDatumGeometryResolver)p.GetRequiredService<Cadoryx.Kernel.Abstractions.IGeometryKernel>()));
-        services.AddSingleton<Cadoryx.Kernel.Abstractions.IExchangeImportService,Cadoryx.wpf.Services.IO.IsolatedExchangeImporter>();
+        services.AddSingleton<Cadoryx.Kernel.Abstractions.IExchangeImportService>(p=>new Cadoryx.Kernel.Occt.Workers.IsolatedExchangeImporter(
+            p.GetRequiredService<Cadoryx.Kernel.Abstractions.IDocumentStorage>(),
+            Path.Combine(AppContext.BaseDirectory,"Cadoryx.wpf.exe")));
         services.AddSingleton<Cadoryx.Sketching.ISketchConstraintSolver>(p=>new Cadoryx.Sketching.ManagedSketchConstraintSolver(
             (Cadoryx.Kernel.Abstractions.IExactSketchExpressionRegions)p.GetRequiredService<Cadoryx.Kernel.Abstractions.IGeometryKernel>()));
         services.AddSingleton<ISketchEditorHost,Cadoryx.wpf.Views.SketchEditorHost>();
@@ -286,7 +292,11 @@ public partial class App : Application
         services.AddSingleton<IApplicationSettingsDialogService>(provider => provider.GetRequiredService<DialogService>());
         services.AddSingleton<ToolboxLayoutPersistenceService>();
         services.AddSingleton<ICadCommandLineService, CadCommandLineService>();
-        services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromMinutes(10) });
+        services.AddSingleton(_ => new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+        }) { Timeout = TimeSpan.FromMinutes(10) });
         services.AddSingleton<IAiChatClient, LmStudioChatClient>();
         services.AddSingleton<IAgentRunner, AgentRunner>();
         services.AddSingleton<ICodexAgentClient, CodexAppServerClient>();

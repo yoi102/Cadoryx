@@ -30,29 +30,61 @@ sealed class McpBridge(string pipeName)
     private NamedPipeClientStream? pipe;
     private StreamWriter? toCadoryx;
 
+    private Task? pumpTask;
+    private TaskCompletionSource? drained;
+
     public async Task<int> RunAsync(Stream input,Stream outputStream)
     {
-        stdout=new StreamWriter(outputStream,new UTF8Encoding(false)){NewLine="\n",AutoFlush=true};
+        await using var outWriter=new StreamWriter(outputStream,new UTF8Encoding(false),4096,leaveOpen:true){NewLine="\n",AutoFlush=true};
+        stdout=outWriter;
         using var stdin=new StreamReader(input,new UTF8Encoding(false));
-        while(await stdin.ReadLineAsync() is {} line)
+        try
         {
-            if(line.Length==0)continue;
-            var id=RequestId(line);
-            if(!await EnsureConnectedAsync())
+            while(await stdin.ReadLineAsync() is {} line)
             {
-                if(id is not null)await WriteAsync(ErrorReply(id,NotRunning));
-                continue;
+                if(line.Length==0)continue;
+                var id=RequestId(line);
+                if(!await EnsureConnectedAsync())
+                {
+                    if(id is not null)await WriteAsync(ErrorReply(id,NotRunning));
+                    continue;
+                }
+                if(id is not null)lock(gate){pending.Add(id);drained=null;}
+                try{await toCadoryx!.WriteLineAsync(line);}
+                catch(IOException)
+                {
+                    Drop();
+                    if(id is not null){lock(gate)pending.Remove(id);await WriteAsync(ErrorReply(id,NotRunning));}
+                }
             }
-            if(id is not null)lock(gate)pending.Add(id);
-            try{await toCadoryx!.WriteLineAsync(line);}
-            catch(IOException)
+            // Wait briefly for in-flight replies when stdin closes after pipelined requests.
+            Task? waitDrained=null;
+            lock(gate)
             {
-                Drop();
-                if(id is not null){lock(gate)pending.Remove(id);await WriteAsync(ErrorReply(id,NotRunning));}
+                if(pending.Count>0)
+                {
+                    drained??=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    waitDrained=drained.Task;
+                }
             }
+            if(waitDrained is not null)
+            {
+                try{await waitDrained.WaitAsync(TimeSpan.FromSeconds(5));}
+                catch(TimeoutException){}
+            }
+            Drop();
+            if(pumpTask is {} pump)
+            {
+                try{await pump.WaitAsync(TimeSpan.FromSeconds(2));}
+                catch(TimeoutException){}
+            }
+            return 0;
         }
-        Drop();
-        return 0;
+        finally
+        {
+            Drop();
+            output.Dispose();
+        }
     }
 
     private async Task<bool> EnsureConnectedAsync()
@@ -65,7 +97,7 @@ sealed class McpBridge(string pipeName)
         {await client.DisposeAsync();return false;}
         pipe=client;var requests=new HashSet<string>();lock(gate)pending=requests;
         toCadoryx=new StreamWriter(client,new UTF8Encoding(false),4096,leaveOpen:true){NewLine="\n",AutoFlush=true};
-        _=Task.Run(()=>PumpRepliesAsync(client,requests));
+        pumpTask=Task.Run(()=>PumpRepliesAsync(client,requests));
         return true;
     }
 
@@ -76,14 +108,21 @@ sealed class McpBridge(string pipeName)
             using var reader=new StreamReader(client,new UTF8Encoding(false),false,4096,leaveOpen:true);
             while(await reader.ReadLineAsync() is {} line)
             {
-                if(ResponseId(line) is {} id)lock(gate)requests.Remove(id);
+                if(ResponseId(line) is {} id)
+                {
+                    lock(gate)
+                    {
+                        requests.Remove(id);
+                        if(requests.Count==0)drained?.TrySetResult();
+                    }
+                }
                 await WriteAsync(line);
             }
         }
         catch(Exception error) when(error is IOException or ObjectDisposedException){}
         // Requests Cadoryx accepted but never answered get an error, so the agent does not wait forever.
         string[] lost;
-        lock(gate){lost=[..requests];requests.Clear();}
+        lock(gate){lost=[..requests];requests.Clear();drained?.TrySetResult();}
         foreach(var id in lost)await WriteAsync(ErrorReply(id,Disconnected));
     }
 
@@ -96,9 +135,13 @@ sealed class McpBridge(string pipeName)
 
     private async Task WriteAsync(string line)
     {
-        await output.WaitAsync();
-        try{await stdout!.WriteLineAsync(line);}
-        finally{output.Release();}
+        try
+        {
+            await output.WaitAsync();
+            try{await stdout!.WriteLineAsync(line);}
+            finally{output.Release();}
+        }
+        catch(ObjectDisposedException){}
     }
 
     // Request ids are kept as raw JSON so 1 and "1" stay distinct, exactly as the client sent them.

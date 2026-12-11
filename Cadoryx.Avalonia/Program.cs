@@ -15,10 +15,13 @@ internal static partial class Program
         if(args is ["--native-thread-worker",var threadDirectory])
             return Cadoryx.Kernel.Occt.Workers.IsolatedMetricThreadExecutor.RunWorkerAsync(threadDirectory).GetAwaiter().GetResult();
         if(args is ["--import-worker",var source,var directory])
-            return Services.IO.IsolatedExchangeImporter.RunWorkerAsync(source,directory).GetAwaiter().GetResult();
+            return Cadoryx.Kernel.Occt.Workers.IsolatedExchangeImporter.RunWorkerAsync(source,directory,new Cadoryx.IO.CadDocumentStorage()).GetAwaiter().GetResult();
         try
         {
-            LoadSoftwareOpenGl();
+            // Restrict software OpenGL DLL loading to explicit diagnostic/self-check invocations
+            // so normal launches cannot be redirected via an ambient CADORYX_MESA environment variable.
+            if(args is ["--self-check",..] or ["--software-opengl",..])
+                LoadSoftwareOpenGl();
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
         catch(Exception error) when(args is ["--self-check",var output,..])

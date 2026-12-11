@@ -139,7 +139,7 @@ internal static partial class CadDrawingAuthoring
                 return await DrawingTemplateCommands.Apply(sheet?.Id??throw new ArgumentException("Missing sheetId."),id??throw new ArgumentException("Missing template id.")).PrepareAsync(context,token);
             if(action=="import_template")
             {
-                var path=RequiredString(args,"path",4096);if(!System.IO.Path.IsPathFullyQualified(path))throw new ArgumentException("An absolute template path is required.");
+                var path=RequiredString(args,"path",4096);if(!LocalPathGuard.IsAllowedLocalAbsolutePath(path))throw new ArgumentException("An absolute local template path is required.");
                 var entry=await (files??throw new NotSupportedException("Drawing template import is unavailable.")).ReadDrawingTemplateAsync(path,token);token.ThrowIfCancellationRequested();
                 var prepared=await DrawingTemplateCommands.Import(entry).PrepareAsync(context,token);
                 ResultId=prepared.Snapshot.DrawingTemplates.Keys.Except(doc.DrawingTemplates.Keys).Single();return prepared;

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Cadoryx.Db;
 
@@ -16,6 +17,13 @@ public sealed partial class CadCommandLineService
                     return await context!.EditDrawingAsync(contract.ToJsonString(),token);
                 }
                 if(args.Length!=1||!args[0].StartsWith('{'))throw UsageError("DRAWING CONTRACT [type] | DRAWING {action-specific JSON}");
+                using(var parsed=JsonDocument.Parse(args[0]))
+                {
+                    if(parsed.RootElement.ValueKind!=JsonValueKind.Object)throw new CadMessage("Commands.CommandRequiresObject","DRAWING requires an object.","DRAWING").On(new ArgumentException("DRAWING requires an object."));
+                    var seen=new HashSet<string>(StringComparer.Ordinal);
+                    foreach(var field in parsed.RootElement.EnumerateObject())
+                        if(!seen.Add(field.Name))throw new CadMessage("Commands.DuplicateArgument","Duplicate argument: "+field.Name,field.Name).On(new ArgumentException("Duplicate argument: "+field.Name));
+                }
                 var node=JsonNode.Parse(args[0]) as JsonObject?? throw new CadMessage("Commands.CommandRequiresObject","DRAWING requires an object.","DRAWING").On(new ArgumentException("DRAWING requires an object."));
                 if(node.TryGetPropertyValue("author",out var author))
                 {

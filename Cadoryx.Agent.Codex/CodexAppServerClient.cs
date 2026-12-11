@@ -57,8 +57,8 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
 
         return data.EnumerateArray()
             .Select(item =>
-                item.TryGetProperty("model", out var model) ? model.GetString() :
-                item.TryGetProperty("id", out var id) ? id.GetString() : null)
+                item.TryGetProperty("model", out var model) && model.ValueKind == JsonValueKind.String ? model.GetString() :
+                item.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String ? id.GetString() : null)
             .Where(model => !string.IsNullOrWhiteSpace(model))
             .Cast<string>()
             .Distinct(StringComparer.Ordinal)
@@ -156,7 +156,9 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
                     NormalizeReasoningEffort(request.Options.ReasoningEffort)),
                 cancellationToken);
             if (turnResult.TryGetProperty("turn", out var turn) &&
-                turn.TryGetProperty("id", out var turnId))
+                turn.ValueKind == JsonValueKind.Object &&
+                turn.TryGetProperty("id", out var turnId) &&
+                turnId.ValueKind == JsonValueKind.String)
             {
                 active.TurnId = turnId.GetString();
             }
@@ -417,7 +419,9 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             cancellationToken);
 
         if (!response.TryGetProperty("thread", out var thread) ||
+            thread.ValueKind != JsonValueKind.Object ||
             !thread.TryGetProperty("id", out var id) ||
+            id.ValueKind != JsonValueKind.String ||
             string.IsNullOrWhiteSpace(id.GetString()))
         {
             throw new CadMessage("Ui.CodexNoThreadId","Codex app-server did not return a thread id.").On(new InvalidOperationException("Codex app-server did not return a thread id."));
@@ -494,7 +498,7 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
                     continue;
                 }
 
-                if (message.TryGetProperty("method", out var method))
+                if (message.TryGetProperty("method", out var method) && method.ValueKind == JsonValueKind.String)
                     await HandleNotificationAsync(method.GetString(), message);
             }
 
@@ -507,9 +511,25 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         }
         catch (Exception exception)
         {
-            FailPendingRequests(exception);
+            // Detach the failed transport so the next EnsureConnectedAsync reconnects cleanly
+            // instead of leaving callers waiting forever on a dead process.
+            ResetDeadConnection(transport, exception);
             _activeTurn?.Completion.TrySetException(exception);
         }
+    }
+
+    private void ResetDeadConnection(ICodexAppServerTransport failedTransport, Exception exception)
+    {
+        if (ReferenceEquals(_transport, failedTransport))
+        {
+            _transport = null;
+            _connectionKey = null;
+            _threadId = null;
+            _threadKey = null;
+            _estimatedThreadTokens = 0;
+            try { failedTransport.Dispose(); } catch { }
+        }
+        FailPendingRequests(exception);
     }
 
     private void CompletePendingRequest(long id, JsonElement message)
@@ -518,7 +538,9 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
             return;
         if (message.TryGetProperty("error", out var error))
         {
-            var detail = error.TryGetProperty("message", out var errorMessage)
+            var detail = error.ValueKind == JsonValueKind.Object &&
+                         error.TryGetProperty("message", out var errorMessage) &&
+                         errorMessage.ValueKind == JsonValueKind.String
                 ? errorMessage.GetString()
                 : error.GetRawText();
             completion.TrySetException(new CadMessage("Ui.CodexServerError",$"Codex app-server: {detail}",detail ?? "").On(new InvalidOperationException($"Codex app-server: {detail}")));
@@ -538,7 +560,9 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     {
         try
         {
-            var method = message.GetProperty("method").GetString();
+            var method = message.TryGetProperty("method", out var methodEl) && methodEl.ValueKind == JsonValueKind.String
+                ? methodEl.GetString()
+                : null;
             if (!string.Equals(method, "item/tool/call", StringComparison.Ordinal))
             {
                 await WriteMessageAsync(
@@ -549,7 +573,8 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
 
             var active = _activeTurn ??
                          throw new InvalidOperationException("Codex requested a tool without an active turn.");
-            var parameters = message.GetProperty("params");
+            if (!message.TryGetProperty("params", out var parameters) || parameters.ValueKind != JsonValueKind.Object)
+                throw new InvalidOperationException("Codex tool request parameters must be an object.");
             var toolNamespace = parameters.TryGetProperty("namespace", out var namespaceElement) &&
                                 namespaceElement.ValueKind == JsonValueKind.String
                 ? namespaceElement.GetString()
@@ -560,19 +585,25 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
                     $"Unsupported dynamic tool namespace: {toolNamespace ?? "<missing>"}.");
             }
 
-            var toolName = parameters.GetProperty("tool").GetString() ??
-                           throw new InvalidOperationException("Codex tool request did not include a tool name.");
+            var toolName = parameters.TryGetProperty("tool", out var toolEl) && toolEl.ValueKind == JsonValueKind.String
+                ? toolEl.GetString()
+                : null;
+            if (string.IsNullOrWhiteSpace(toolName))
+                throw new InvalidOperationException("Codex tool request did not include a tool name.");
             var arguments = parameters.TryGetProperty("arguments", out var argumentsElement)
                 ? argumentsElement.GetRawText()
                 : "{}";
             if (active.Toolset is null)
                 throw new InvalidOperationException("CAD tools are disabled.");
 
+            var callId = parameters.TryGetProperty("callId", out var callIdEl) && callIdEl.ValueKind == JsonValueKind.String
+                ? callIdEl.GetString()
+                : null;
             var result = await InvokeAsync(
                 active.SynchronizationContext,
                 () => active.Toolset.ExecuteAsync(
                     new AiToolCall(
-                        parameters.GetProperty("callId").GetString() ?? Guid.NewGuid().ToString("N"),
+                        callId ?? Guid.NewGuid().ToString("N"),
                         toolName,
                         arguments),
                     cancellationToken));
@@ -587,11 +618,18 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         }
         catch (Exception exception)
         {
-            await WriteMessageAsync(
-                new CodexToolReply(id, new CodexToolResult(
-                    [new CodexContentItem("inputText", $"Tool execution failed: {exception.Message}")],
-                    false)),
-                CancellationToken.None);
+            try
+            {
+                await WriteMessageAsync(
+                    new CodexToolReply(id, new CodexToolResult(
+                        [new CodexContentItem("inputText", $"Tool execution failed: {exception.Message}")],
+                        false)),
+                    CancellationToken.None);
+            }
+            catch (Exception)
+            {
+                // Transport may already be closed or disposed; avoid unobserved task exceptions.
+            }
         }
     }
 
@@ -603,9 +641,12 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
 
         if (string.Equals(method, "item/completed", StringComparison.Ordinal) &&
             parameters.TryGetProperty("item", out var item) &&
+            item.ValueKind == JsonValueKind.Object &&
             item.TryGetProperty("type", out var type) &&
+            type.ValueKind == JsonValueKind.String &&
             string.Equals(type.GetString(), "agentMessage", StringComparison.Ordinal) &&
             item.TryGetProperty("text", out var text) &&
+            text.ValueKind == JsonValueKind.String &&
             !string.IsNullOrWhiteSpace(text.GetString()))
         {
             active.AssistantMessageCount++;
@@ -616,12 +657,14 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
         }
 
         if (!string.Equals(method, "turn/completed", StringComparison.Ordinal) ||
-            !parameters.TryGetProperty("turn", out var turn))
+            !parameters.TryGetProperty("turn", out var turn) ||
+            turn.ValueKind != JsonValueKind.Object)
         {
             return;
         }
 
-        var status = turn.TryGetProperty("status", out var statusElement)
+        var status = turn.TryGetProperty("status", out var statusElement) &&
+                     statusElement.ValueKind == JsonValueKind.String
             ? statusElement.GetString()
             : null;
         if (string.Equals(status, "completed", StringComparison.OrdinalIgnoreCase))
@@ -642,10 +685,11 @@ public sealed class CodexAppServerClient : ICodexAgentClient, IDisposable
     {
         try
         {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             await SendRequestAsync(
                 "turn/interrupt",
                 new CodexThreadParams(threadId),
-                CancellationToken.None);
+                timeout.Token);
         }
         catch (Exception)
         {

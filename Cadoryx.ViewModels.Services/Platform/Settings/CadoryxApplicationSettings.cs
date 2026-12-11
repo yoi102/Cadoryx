@@ -108,8 +108,8 @@ public sealed class CadoryxGeneralSettings
     /// <summary>Lets external AI agents operate the open documents through the Cadoryx MCP server (current Windows user only).</summary>
     public bool EnableMcpServer { get; set; } = true;
     public const int DefaultMcpHttpPort = 39127;
-    /// <summary>Also serve MCP over Streamable HTTP on 127.0.0.1 (bearer token required); the stdio bridge works either way.</summary>
-    public bool EnableMcpHttp { get; set; } = true;
+    /// <summary>Also serve MCP over Streamable HTTP on 127.0.0.1 (bearer token required, opt-in); the stdio bridge works either way.</summary>
+    public bool EnableMcpHttp { get; set; } = false;
     public int McpHttpPort { get; set; } = DefaultMcpHttpPort;
     /// <summary>Bearer token HTTP clients must send; generated on first use, regenerated only on request.</summary>
     public string McpHttpToken { get; set; } = "";

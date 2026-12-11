@@ -66,8 +66,18 @@ public sealed class JsonAiAssistantSettingsStore : IAiAssistantSettingsStore
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
-        File.WriteAllText(
-            _filePath,
-            JsonSerializer.Serialize(settings, SerializerOptions.TypeInfo<AiAssistantSettings>()));
+        var temp = _filePath + ".tmp." + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.WriteAllText(
+                temp,
+                JsonSerializer.Serialize(settings, SerializerOptions.TypeInfo<AiAssistantSettings>()));
+            File.Move(temp, _filePath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temp))
+                try { File.Delete(temp); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
     }
 }

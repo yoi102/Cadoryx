@@ -51,7 +51,8 @@ public static class AppComposition
             Kernel.Abstractions.GuidedDocumentEvidencePolicy.PreferCurrentOccurrences));
         services.AddSingleton<Kernel.Abstractions.IDocumentStorage>(p=>new global::Cadoryx.IO.CadDocumentStorage(deferGeometryAssets:true,
             datumResolver:(Kernel.Abstractions.IDatumGeometryResolver)p.GetRequiredService<Kernel.Abstractions.IGeometryKernel>()));
-        services.AddSingleton<Kernel.Abstractions.IExchangeImportService,global::Cadoryx.Ava.Services.IO.IsolatedExchangeImporter>();
+        services.AddSingleton<Kernel.Abstractions.IExchangeImportService>(p=>new Kernel.Occt.Workers.IsolatedExchangeImporter(
+            p.GetRequiredService<Kernel.Abstractions.IDocumentStorage>(),WorkerExecutable));
         services.AddSingleton<Sketching.ISketchConstraintSolver>(p=>new Sketching.ManagedSketchConstraintSolver(
             (Kernel.Abstractions.IExactSketchExpressionRegions)p.GetRequiredService<Kernel.Abstractions.IGeometryKernel>()));
         services.AddSingleton<Editor.ISessionDispatcher,AvaloniaSessionDispatcher>();
@@ -68,7 +69,11 @@ public static class AppComposition
         services.AddSingleton<Kernel.Abstractions.IDocumentDeliveryService,global::Cadoryx.IO.DocumentDeliveryService>();
         services.AddSingleton<Kernel.Abstractions.IDocumentFileService,global::Cadoryx.IO.DocumentFileService>();
         services.AddSingleton<ICadCommandLineService,CadCommandLineService>();
-        services.AddSingleton(new HttpClient{Timeout=TimeSpan.FromMinutes(10)});
+        services.AddSingleton(_=>new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect=false,
+            PooledConnectionLifetime=TimeSpan.FromMinutes(10)
+        }){Timeout=TimeSpan.FromMinutes(10)});
         services.AddSingleton<IAiChatClient,LmStudioChatClient>();
         services.AddSingleton<IAgentRunner,AgentRunner>();
         services.AddSingleton<ICodexAgentClient,CodexAppServerClient>();

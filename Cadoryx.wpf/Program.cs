@@ -10,7 +10,7 @@ internal static class Program
         if(args is ["--native-thread-worker",var threadDirectory])
             return Cadoryx.Kernel.Occt.Workers.IsolatedMetricThreadExecutor.RunWorkerAsync(threadDirectory).GetAwaiter().GetResult();
         if (args is ["--import-worker", var source, var directory])
-            return Services.IO.IsolatedExchangeImporter.RunWorkerAsync(source, directory).GetAwaiter().GetResult();
+            return Cadoryx.Kernel.Occt.Workers.IsolatedExchangeImporter.RunWorkerAsync(source, directory, new Cadoryx.IO.CadDocumentStorage()).GetAwaiter().GetResult();
         var app = new App();app.InitializeComponent();return app.Run();
     }
 }

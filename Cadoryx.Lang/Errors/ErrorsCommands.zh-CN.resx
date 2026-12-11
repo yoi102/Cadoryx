@@ -1989,4 +1989,5 @@
   <data name="Commands.SketchedBendNotSheetMetal" xml:space="preserve"><value>草图折弯只能折弯钣金实体：由钣金特征或展开生成的实体。</value></data>
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>请选择该实体所属零件中的草图，且草图画在实体的某个平面上。</value></data>
   <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>成形工具只能放在钣金实体上。</value></data>
+  <data name="Commands.FeatureNotFound" xml:space="preserve"><value>未找到该特征。</value></data>
 </root>
