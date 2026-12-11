@@ -1,14 +1,27 @@
-# tools 目录各项目的状态（2026-11-25/26）
+# tools 目录各项目的状态（2026-11-25/26，2026-12-11 更新）
 
-受跟踪的 tools 项目共 **54** 个（旧表写 53，漏数 1 个）。它们都不在 `Cadoryx.slnx` 里，不影响应用和测试。
-迁移前不带任何输入时只有 3 个能编译（旧表是静态检查，没有逐个编译）。现在 **54 个全部 Release 编译通过，0 错误、0 警告**
-（`scripts/build-tools.ps1 -Locked`，锁文件还原）。没有删除任何项目。
+受跟踪的 tools 项目共 **55** 个（2026-11-26 时 54 个，之后加了 `OwnerRegistryRaceProbe`；更早的旧表写 53，漏数 1 个）。它们都不在 `Cadoryx.slnx` 里，不影响应用和测试。
+迁移前不带任何输入时只有 3 个能编译（旧表是静态检查，没有逐个编译）。2026-11-26 时 **54 个全部 Release 编译通过，0 错误、0 警告**
+（`scripts/build-tools.ps1 -Locked`，锁文件还原）。没有删除任何项目。2026-12-11 的状态见下一节。
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-tools.ps1 [-Filter *Thread*] [-Locked] [-Csv 结果.csv] [-LogDirectory 目录]
 ```
 
 脚本只编译，不运行探针、不开窗口；写成 Windows PowerShell 5.1 兼容，只在 5.1 上运行过。候选项目会先编译 `Cadoryx.Tests.Integration`。
+
+## 2026-12-11 修复锁文件和两个螺纹探针
+
+11-27 的几次提交改了 tools 引用的项目和源文件，tools 没有跟着更新；升级到 preview.18 时（`docs/AF_RESUME_PLAN.md` 9.65）整体编译，55 个里有 22 个不通过。其中 11 个已修好：
+
+| 项目 | 原因 | 改动 |
+|---|---|---|
+| `AgentConnectionProbe`、`AgentSelectionContextTests`、`CadAgentWorkflowProbe`、`CadAgentWorkflowProbeRawTransport`、`CadFiniteSurfaceWindowProbe/WindowHost`、`CurrentCadCandidate/MainStatusRecoveryRevision`、`FiniteSurfaceFarProbe`、`InspectionDocumentIdentityCandidate/ManagedFeedbackProbe`、`LmStudioTransportTests` | 11-27 起 `Cadoryx.Agent`、`Cadoryx.AI.LmStudio`（06e480f2）和 `Cadoryx.CommandLine`（8e66a546）引用 `Cadoryx.Db`，锁文件没有跟着更新，锁定还原报 NU1004 | 重新生成 9 个锁文件。只多了对 `Cadoryx.Db` 的项目引用，没有一个包的版本或内容哈希变化；还原之后没有编译错误 |
+| `ThreadHelixProbe`、`ThreadHoleProbe` | 11-27 起（c47f3a6a）链接的 `NativeMetricThreadTool.cs`、`NativeHoleInspector.cs` 用 `Cadoryx.Db` 的 `CadMessage` 写拒绝原因 | 把 `Cadoryx.Db/CadMessage.cs` 和 `Identity.cs`（`CadValidationException` 在里面）也链接进来。不用项目引用：两个探针运行时检查旁边没有应用 DLL（`ProbePayload.RequireNoApplication`），引用项目会把 `Cadoryx.Db.dll` 复制到旁边，一运行就会被拒绝 |
+
+- 从全新目录锁定还原、Release 编译，除下面 11 个以外的 44 个项目全部通过，0 错误 0 警告。
+- 运行过的：`ThreadHoleProbe` 16 项、`ThreadHelixProbe` 默认 4 项和 profile 32 项、`ManagedFeedbackProbe` 185 项、`AgentSelectionContextTests` 69 项、`LmStudioTransportTests` 47 项，全部通过，数目和下表相同。其余 6 个只编译，没有运行（需要模型服务或窗口；`FiniteSurfaceFarProbe` 也没有重跑）。
+- 没有动的 11 个：`FiniteSurfaceBranchCandidate` 的 7 个和 `GeneralSurfaceKernelCandidate` 的 4 个。它们默认从 `Cadoryx.Tests.Integration/bin/<配置>/net11.0` 取应用程序集，编译输出用 `--artifacts-path` 放到别处时那里没有文件，`CandidateBuild.props` 按设计报错停止；这时要用 `-p:CandidatePayload=` 指定目录。这次没有编译它们。
 
 ## 做了什么
 

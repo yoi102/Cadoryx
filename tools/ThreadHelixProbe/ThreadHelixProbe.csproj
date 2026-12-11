@@ -3,6 +3,9 @@
   <Import Project="../ProbeNative.props" />
   <ItemGroup>
     <Compile Include="../../Cadoryx.Kernel.Occt/NativeMetricThreadTool.cs" Link="NativeMetricThreadTool.cs" />
+    <!-- The refusals of the linked source are Cadoryx.Db messages: their source is linked too, since the probe refuses to run beside an application DLL (ProbePayload.RequireNoApplication). -->
+    <Compile Include="../../Cadoryx.Db/CadMessage.cs" Link="CadMessage.cs" />
+    <Compile Include="../../Cadoryx.Db/Identity.cs" Link="Identity.cs" />
     <Compile Include="../NativePrimitiveMigration/NativePrimitiveFixtures.cs" Link="NativePrimitiveFixtures.cs" />
   </ItemGroup>
 </Project>
