@@ -110,6 +110,8 @@ public sealed class OcctViewportHost : NativeControlHost
     {
         base.OnAttachedToVisualTree(e);
         if (TopLevel.GetTopLevel(this) is { } top) top.ScalingChanged += OnScalingChanged;
+        if (window.WindowHandle != 0)
+            Dispatcher.UIThread.Post(() => { InvalidateMeasure(); InvalidateArrange(); window.EnsureVisible(); }, DispatcherPriority.Loaded);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

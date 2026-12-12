@@ -95,6 +95,13 @@ public sealed class NativeViewportWindow
         }
     }
 
+    /// <summary>Ensures the native child window is shown after a visual-tree reparent/culture rebuild when not suspended.</summary>
+    public void EnsureVisible()
+    {
+        if (hwnd != 0 && !suspended && isVisible())
+            Native.ShowWindow(hwnd, 5);
+    }
+
     public bool HasInputMethod
     {
         get

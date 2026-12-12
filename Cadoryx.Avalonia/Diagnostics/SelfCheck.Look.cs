@@ -264,10 +264,11 @@ internal sealed class LookSession : IAsyncDisposable
     /// window's scale, within a pixel; and the view's picture must be the native window's size. Null while the view is hidden (a dialog of
     /// the main window hides the native views).
     /// </summary>
-    private async Task<(Bitmap Image,Rect At)?> ViewAsync(LookPicture picture)
+    private async Task<(Bitmap Image,Rect At)?> ViewAsync(LookPicture picture,bool expectVisible=true)
     {
         ViewportPane? pane=null;
-        await Until(()=>(pane=PrimaryPane(window,main)) is {Viewport.VisibleBodyCount:1,IsSceneLoading:false,IsCameraAnimationActive:false,Host.WindowHandle:not 0},
+        await Until(()=>(pane=PrimaryPane(window,main)) is {Viewport.VisibleBodyCount:1,IsSceneLoading:false,IsCameraAnimationActive:false,Host.WindowHandle:not 0}&&
+            (!expectVisible||LookDpi.IsWindowVisible(pane.Host.WindowHandle)),
             ()=>"The main window's 3D view is not ready.");
         var host=pane!.Host!;nint handle=host.WindowHandle;
         if(!LookDpi.IsWindowVisible(handle)){picture.Notes.Add("3D view hidden");return null;}
@@ -535,7 +536,7 @@ internal sealed class LookSession : IAsyncDisposable
         try
         {
             var picture=new LookPicture();
-            var view=await ViewAsync(picture);
+            var view=await ViewAsync(picture,expectVisible:false);
             try{await DrawAsync(window,file,picture,view is {} v?[v]:[]);}
             finally{view?.Image.Dispose();}
             var pixels=Pixels(window);
