@@ -105,7 +105,7 @@
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleFrame}}" />
                 <ComboBox Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
-                <WrapPanel Margin="0,0,0,6">
+                <WrapPanel Orientation="Horizontal" Margin="0,0,0,6">
                     <Button Classes="Filled" Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
                             ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HolePickTip}}" Margin="0,0,8,4" />
                     <Button Classes="Filled" Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4" />

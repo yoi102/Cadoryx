@@ -85,7 +85,7 @@
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleFrame}}"/>
     <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberPath="Label" Margin="0,4,0,12"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
-    <WrapPanel Margin="0,0,0,6">
+    <WrapPanel Orientation="Horizontal" Margin="0,0,0,6">
      <Button x:Name="PickPositionButton" Content="{I18N {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
              ToolTip="{I18N {x:Static r:LangKeys.HolePickTip}}" Margin="0,0,8,4"/>
      <Button x:Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4"/>
