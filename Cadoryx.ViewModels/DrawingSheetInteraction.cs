@@ -10,7 +10,7 @@ using Strings=Cadoryx.Lang.Strings.Strings;
 namespace Cadoryx.ViewModels;
 
 /// <summary>What a click on the sheet does in the drawing window.</summary>
-public enum DrawingSheetTool { None,Place,Projected,Line,Detail,Dimension,Continue,Note,Leader }
+public enum DrawingSheetTool { None,Place,Projected,Line,Detail,Dimension,Continue,Note,Leader,PickTopology }
 
 /// <summary>
 /// 2026-12-09: working on the drawing sheet with the pointer, as other CAD drawings do (comparison D1, D2, D5), shared by the WPF
@@ -32,7 +32,9 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     private Guid? parent;private DrawingViewKind lineKind;
     private DrawingMeasureKind measure;private bool chamfer;private uint argb=0xFF202020;private TechnicalDrawingDimension? replacing,member;
     private Point2d? pointer;
-    private Point2d grabbedAt;private Guid? grabbedView,grabbedDimension;private bool dragging;
+    private Point2d grabbedAt;private Guid? grabbedView,grabbedDimension,grabbedAnnotation,grabbedHoleTable,grabbedBendTable;
+    private bool grabbedPartsTable,grabbedRevisionTable,dragging;
+    private Func<Guid,DrawingTopologyReference,Point2d,Task>? onTopologyPicked;
     private ImmutableArray<DrawingPageLine> picked=[];
     // 2026-12-10: the lines picked on a flat-pattern view for a size measured on its blank.
     private DrawingFlatPick? flatFirst,flatSecond;private Guid? flatView;
@@ -46,7 +48,8 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     public DrawingFlatPick? FlatFirst=>flatFirst;
     public Guid? FlatView=>flatView;
     public bool IsDragging=>dragging;
-    public bool IsBusy=>Tool!=DrawingSheetTool.None||grabbedView is not null||grabbedDimension is not null||grabbedNote is not null;
+    public bool IsBusy=>Tool!=DrawingSheetTool.None||grabbedView is not null||grabbedDimension is not null||grabbedNote is not null||
+        grabbedAnnotation is not null||grabbedHoleTable is not null||grabbedBendTable is not null||grabbedPartsTable||grabbedRevisionTable;
 
     /// <summary>What the current step asks for, or null without a tool.</summary>
     public string? Hint=>Tool switch
@@ -60,6 +63,7 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         DrawingSheetTool.Continue=>Strings.DrawingContinueSetPickHint,
         DrawingSheetTool.Note=>Strings.DrawingNotePlaceHint,
         DrawingSheetTool.Leader=>LeaderHint,
+        DrawingSheetTool.PickTopology=>Strings.DrawingPickFirstLineHint,
         _=>null
     };
 
@@ -69,8 +73,15 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
     public void Cancel()
     {
         Tool=DrawingSheetTool.None;clicks.Clear();place=null;detail=null;parent=null;replacing=null;member=null;picked=[];chamfer=false;flatFirst=null;flatSecond=null;flatView=null;
-        grabbedView=null;grabbedDimension=null;dragging=false;ResetPath();
+        grabbedView=null;grabbedDimension=null;grabbedAnnotation=null;grabbedHoleTable=null;grabbedBendTable=null;
+        grabbedPartsTable=false;grabbedRevisionTable=false;onTopologyPicked=null;dragging=false;ResetPath();
         CancelNotes();
+    }
+
+    /// <summary>Starts 2D direct topology picking on the drawing sheet (no forced jump to the 3D window).</summary>
+    public void StartTopologyPick(Func<Guid,DrawingTopologyReference,Point2d,Task> onPicked)
+    {
+        Cancel();Tool=DrawingSheetTool.PickTopology;onTopologyPicked=onPicked;
     }
 
     /// <summary>The next click places what <paramref name="make"/> makes there (a view, the parts list).</summary>
@@ -121,37 +132,66 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         Cancel();Tool=DrawingSheetTool.Continue;member=from;measure=from.Kind;
     }
 
-    /// <summary>A press on the sheet without a tool: grabs the size text or the view under the pointer; false on empty paper.</summary>
+    /// <summary>A press on the sheet without a tool: grabs any note, annotation, table, size text or view under the pointer.</summary>
     public bool Press(TechnicalDrawingSheet sheet,DrawingPageLayout page,Point2d at)
     {
         if(Tool!=DrawingSheetTool.None)return false;
         grabbedAt=at;dragging=false;
+        grabbedNote=null;grabbedAnnotation=null;grabbedHoleTable=null;grabbedBendTable=null;
+        grabbedPartsTable=false;grabbedRevisionTable=false;grabbedDimension=null;grabbedView=null;
         // 2026-12-10: a sheet note lies over the views and sizes, and is taken first.
-        grabbedNote=NoteUnder(sheet,at);grabbedDimension=grabbedNote is null?DimensionAt(page,at):null;
-        grabbedView=grabbedNote is null&&grabbedDimension is null?DrawingSheetPicks.ViewAt(sheet,at)?.Id:null;
-        return grabbedView is not null||grabbedDimension is not null||grabbedNote is not null;
+        grabbedNote=NoteUnder(sheet,at);
+        if(grabbedNote is not null)return true;
+        grabbedAnnotation=AnnotationUnder(sheet,at);
+        if(grabbedAnnotation is not null)return true;
+        if(InPartsTable(sheet,at)){grabbedPartsTable=true;return true;}
+        if(InRevisionTable(sheet,at)){grabbedRevisionTable=true;return true;}
+        grabbedHoleTable=HoleTableUnder(sheet,at);
+        if(grabbedHoleTable is not null)return true;
+        grabbedBendTable=BendTableUnder(sheet,at);
+        if(grabbedBendTable is not null)return true;
+        grabbedDimension=DimensionAt(page,at);
+        if(grabbedDimension is not null)return true;
+        grabbedView=DrawingSheetPicks.ViewAt(sheet,at)?.Id;
+        return grabbedView is not null;
     }
 
     /// <summary>The pointer moved (pressed or not).</summary>
     public void Move(Point2d at)
     {
         pointer=at;
-        if((grabbedView is not null||grabbedDimension is not null||grabbedNote is not null)&&!dragging&&double.Hypot(at.X-grabbedAt.X,at.Y-grabbedAt.Y)>=DragMm)dragging=true;
+        bool hasGrab=grabbedView is not null||grabbedDimension is not null||grabbedNote is not null||
+            grabbedAnnotation is not null||grabbedHoleTable is not null||grabbedBendTable is not null||grabbedPartsTable||grabbedRevisionTable;
+        if(hasGrab&&!dragging&&double.Hypot(at.X-grabbedAt.X,at.Y-grabbedAt.Y)>=DragMm)dragging=true;
     }
 
     /// <summary>
-    /// The press ended: a drag moves the view (with the views that hang on it) or the size's text; a click chooses what it was on.
+    /// The press ended: a drag moves the view, size, note, annotation or table; a click chooses what it was on.
     /// </summary>
     public (Guid? View,Guid? Dimension,ICadDocumentCommand? Command) Release(TechnicalDrawingSheet sheet,Point2d at)
     {
         var (view,dimension,moved)=(grabbedView,grabbedDimension,dragging);
         var note=grabbedNote;grabbedNote=null;
+        var annotation=grabbedAnnotation;grabbedAnnotation=null;
+        var holeTable=grabbedHoleTable;grabbedHoleTable=null;
+        var bendTable=grabbedBendTable;grabbedBendTable=null;
+        bool partsTable=grabbedPartsTable;grabbedPartsTable=false;
+        bool revisionTable=grabbedRevisionTable;grabbedRevisionTable=false;
         grabbedView=null;grabbedDimension=null;dragging=false;pointer=at;
-        // 2026-12-10: a click chooses the note under it (or none); a drag moves the note.
         if(note!=SelectedNote)SelectedLeader=null;SelectedNote=note;
         if(!moved)return(view,dimension,null);
         var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
         if(note is {} n)return(null,null,MoveNote(sheet,n,delta));
+        if(annotation is {} a&&AnnotationPosition(sheet,a) is {} pos)
+            return(null,null,DrawingAnnotationCommands.Move(sheet.Id,a,ClampToSheet(sheet,new(pos.X+delta.X,pos.Y+delta.Y))));
+        if(partsTable&&sheet.PartsTablePositionMm is {} pt)
+            return(null,null,DrawingAnnotationCommands.SetPartsTable(sheet.Id,ClampToSheet(sheet,new(pt.X+delta.X,pt.Y+delta.Y),DrawingPartsListColumns.Width(sheet),7*(sheet.PartsTableRows+1))));
+        if(revisionTable&&sheet.RevisionTablePositionMm is {} rt)
+            return(null,null,DrawingAnnotationCommands.SetRevisions(sheet.Id,sheet.Revisions,ClampToSheet(sheet,new(rt.X+delta.X,rt.Y+delta.Y),TechnicalDrawingSheet.RevisionTableWidthMm,sheet.RevisionTableHeightMm)));
+        if(holeTable is {} ht&&sheet.HoleTables.FirstOrDefault(t=>t.Id==ht) is {} hole)
+            return(null,null,DrawingHoleTableCommands.Move(sheet.Id,ht,ClampToSheet(sheet,new(hole.PositionMm.X+delta.X,hole.PositionMm.Y+delta.Y))));
+        if(bendTable is {} bt&&sheet.BendTables.FirstOrDefault(t=>t.Id==bt) is {} bend)
+            return(null,null,SheetMetalFlatViewCommands.MoveBendTable(sheet.Id,bt,ClampToSheet(sheet,new(bend.PositionMm.X+delta.X,bend.PositionMm.Y+delta.Y))));
         if(dimension is {} f&&sheet.FlatSizes.FirstOrDefault(x=>x.Id==f) is {} flatSize)
             return(null,f,SheetMetalFlatViewCommands.MoveSize(sheet.Id,f,new(flatSize.TextPositionMm.X+delta.X,flatSize.TextPositionMm.Y+delta.Y)));
         if(dimension is {} d&&sheet.Dimensions.FirstOrDefault(x=>x.Id==d) is {} size)
@@ -161,12 +201,32 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         return(view,dimension,null);
     }
 
-    /// <summary>The sheet as it is shown while something is dragged: the view (and its dependants) or the size's text moved.</summary>
+    /// <summary>The sheet as it is shown while something is dragged: the view, size, note, annotation or table moved.</summary>
     public TechnicalDrawingSheet Shown(TechnicalDrawingSheet sheet)
     {
         if(!dragging||pointer is not {} at)return sheet;
         var delta=new Point2d(at.X-grabbedAt.X,at.Y-grabbedAt.Y);
         if(grabbedNote is not null)return ShownNote(sheet,delta);
+        if(grabbedAnnotation is {} a)
+        {
+            Point2d Shift(Point2d p)=>ClampToSheet(sheet,new(p.X+delta.X,p.Y+delta.Y));
+            return sheet with
+            {
+                DatumSymbols=[..sheet.DatumSymbols.Select(d=>d.Id==a?d with{PositionMm=Shift(d.PositionMm)}:d)],
+                ControlFrames=[..sheet.ControlFrames.Select(f=>f.Id==a?f with{PositionMm=Shift(f.PositionMm)}:f)],
+                Balloons=[..sheet.Balloons.Select(b=>b.Id==a?b with{PositionMm=Shift(b.PositionMm)}:b)],
+                WeldSymbols=[..sheet.WeldSymbols.Select(w=>w.Id==a?w with{PositionMm=Shift(w.PositionMm)}:w)],
+                SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Select(s=>s.Id==a?s with{PositionMm=Shift(s.PositionMm)}:s)]
+            };
+        }
+        if(grabbedPartsTable&&sheet.PartsTablePositionMm is {} pt)
+            return sheet with{PartsTablePositionMm=ClampToSheet(sheet,new(pt.X+delta.X,pt.Y+delta.Y),DrawingPartsListColumns.Width(sheet),7*(sheet.PartsTableRows+1))};
+        if(grabbedRevisionTable&&sheet.RevisionTablePositionMm is {} rt)
+            return sheet with{RevisionTablePositionMm=ClampToSheet(sheet,new(rt.X+delta.X,rt.Y+delta.Y),TechnicalDrawingSheet.RevisionTableWidthMm,sheet.RevisionTableHeightMm)};
+        if(grabbedHoleTable is {} ht)
+            return sheet with{HoleTables=[..sheet.HoleTables.Select(t=>t.Id==ht?t with{PositionMm=ClampToSheet(sheet,new(t.PositionMm.X+delta.X,t.PositionMm.Y+delta.Y))}:t)]};
+        if(grabbedBendTable is {} bt)
+            return sheet with{BendTables=[..sheet.BendTables.Select(t=>t.Id==bt?t with{PositionMm=ClampToSheet(sheet,new(t.PositionMm.X+delta.X,t.PositionMm.Y+delta.Y))}:t)]};
         if(grabbedDimension is {} d)
             return sheet with{Dimensions=[..sheet.Dimensions.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)],
                 FlatSizes=[..sheet.FlatSizes.Select(x=>x.Id==d?x with{TextPositionMm=new(x.TextPositionMm.X+delta.X,x.TextPositionMm.Y+delta.Y)}:x)]};
@@ -174,6 +234,57 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         var moving=new HashSet<Guid>{v};
         for(bool grew=true;grew;)grew=sheet.Views.Where(x=>x.ParentView is {} p&&moving.Contains(p)).Select(x=>moving.Add(x.Id)).ToArray().Any(added=>added);
         return DrawingViewAlignment.Align(sheet with{Views=[..sheet.Views.Select(x=>moving.Contains(x.Id)?x with{CenterMm=new(x.CenterMm.X+delta.X,x.CenterMm.Y+delta.Y)}:x)]});
+    }
+
+    private static Point2d ClampToSheet(TechnicalDrawingSheet sheet,Point2d p,double width=6,double height=6)=>
+        new(Math.Clamp(p.X,2,Math.Max(2,sheet.WidthMm-width-2)),Math.Clamp(p.Y,2,Math.Max(2,sheet.HeightMm-height-2)));
+    private static Point2d? AnnotationPosition(TechnicalDrawingSheet sheet,Guid id)
+    {
+        if(sheet.DatumSymbols.FirstOrDefault(x=>x.Id==id) is {} d)return d.PositionMm;
+        if(sheet.ControlFrames.FirstOrDefault(x=>x.Id==id) is {} f)return f.PositionMm;
+        if(sheet.Balloons.FirstOrDefault(x=>x.Id==id) is {} b)return b.PositionMm;
+        if(sheet.WeldSymbols.FirstOrDefault(x=>x.Id==id) is {} w)return w.PositionMm;
+        if(sheet.SurfaceFinishSymbols.FirstOrDefault(x=>x.Id==id) is {} s)return s.PositionMm;
+        return null;
+    }
+    private static Guid? AnnotationUnder(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        const double hit=7;
+        foreach(var f in sheet.ControlFrames)if(at.X>=f.PositionMm.X-2&&at.X<=f.PositionMm.X+42&&at.Y>=f.PositionMm.Y-8&&at.Y<=f.PositionMm.Y+4)return f.Id;
+        foreach(var d in sheet.DatumSymbols)if(double.Hypot(d.PositionMm.X-at.X,d.PositionMm.Y-at.Y)<=hit)return d.Id;
+        foreach(var b in sheet.Balloons)if(double.Hypot(b.PositionMm.X-at.X,b.PositionMm.Y-at.Y)<=hit)return b.Id;
+        foreach(var w in sheet.WeldSymbols)if(at.X>=w.PositionMm.X-4&&at.X<=w.PositionMm.X+28&&at.Y>=w.PositionMm.Y-8&&at.Y<=w.PositionMm.Y+8)return w.Id;
+        foreach(var s in sheet.SurfaceFinishSymbols)if(double.Hypot(s.PositionMm.X-at.X,s.PositionMm.Y-at.Y)<=hit)return s.Id;
+        return null;
+    }
+    private static bool InPartsTable(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        if(sheet.PartsTablePositionMm is not {} p)return false;
+        double w=DrawingPartsListColumns.Width(sheet),h=Math.Max(14,7*(sheet.PartsTableRows+1));
+        return at.X>=p.X&&at.X<=p.X+w&&at.Y>=p.Y&&at.Y<=p.Y+h;
+    }
+    private static bool InRevisionTable(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        if(sheet.Revisions.IsEmpty||sheet.RevisionTablePositionMm is not {} p)return false;
+        return at.X>=p.X&&at.X<=p.X+TechnicalDrawingSheet.RevisionTableWidthMm&&at.Y>=p.Y&&at.Y<=p.Y+sheet.RevisionTableHeightMm;
+    }
+    private static Guid? HoleTableUnder(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        foreach(var t in sheet.HoleTables)
+        {
+            double w=88,h=Math.Max(14,7*(t.Rows.Length+2));
+            if(at.X>=t.PositionMm.X&&at.X<=t.PositionMm.X+w&&at.Y>=t.PositionMm.Y&&at.Y<=t.PositionMm.Y+h)return t.Id;
+        }
+        return null;
+    }
+    private static Guid? BendTableUnder(TechnicalDrawingSheet sheet,Point2d at)
+    {
+        foreach(var t in sheet.BendTables)
+        {
+            double w=DrawingBendTable.WidthMm,h=Math.Max(14,DrawingBendTable.HeightMm(2));
+            if(at.X>=t.PositionMm.X&&at.X<=t.PositionMm.X+w&&at.Y>=t.PositionMm.Y&&at.Y<=t.PositionMm.Y+h)return t.Id;
+        }
+        return null;
     }
 
     /// <summary>A click with a tool. Returns the command its last step makes, or null while more clicks are needed.</summary>
@@ -245,6 +356,14 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
                 var next=TechnicalDrawingCommands.NextInSet(sheet,member,pick.Datum,DrawingLinearDimensions.IsAlongX(member.Kind)?at.X:at.Y);
                 member=next;return TechnicalDrawingCommands.AddDimension(sheet.Id,next);
             }
+            case DrawingSheetTool.PickTopology:
+            {
+                var callback=onTopologyPicked;
+                var (viewId,reference)=await document.PickDrawingTopologyOnSheetAsync(sheet.Id,at,token).ConfigureAwait(true);
+                Cancel();
+                if(callback is not null)await callback(viewId,reference,at).ConfigureAwait(true);
+                return null;
+            }
             default:return null;
         }
     }
@@ -280,11 +399,14 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         return null;
     }
 
-    /// <summary>What the tool draws over the sheet: the line being drawn, the detail circle, the lines picked for a size.</summary>
+    /// <summary>What the tool draws over the sheet: the line being drawn, the detail circle, the lines picked for a size, or hover highlight.</summary>
     public ImmutableArray<DrawingPageLine> Preview(TechnicalDrawingSheet sheet)
     {
         var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();lines.AddRange(picked);
         NotePreview(sheet,lines);
+        // Subtle stroke highlight under pointer when hovering in pick/dimension tools.
+        if(pointer is {} hoverAt&&Tool is DrawingSheetTool.Dimension or DrawingSheetTool.Continue or DrawingSheetTool.PickTopology or DrawingSheetTool.Leader)
+            lines.AddRange(PickedLines(sheet,hoverAt));
         void Mark(Point2d p){lines.Add(new(new(p.X-1.2,p.Y),new(p.X+1.2,p.Y),false,.25));lines.Add(new(new(p.X,p.Y-1.2),new(p.X,p.Y+1.2),false,.25));}
         if(pointer is not {} at||sheet.Views.FirstOrDefault(v=>v.Id==parent) is not {} from)return lines.ToImmutable();
         if(Tool==DrawingSheetTool.Line&&pathKind is not null)PathPreview(sheet,from,at,lines,Mark);

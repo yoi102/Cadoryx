@@ -134,10 +134,17 @@ public partial class TechnicalDrawingWindow
         if(calculation is not null||outlineSketch is {IsClosed:false}||shownPage is not {} page||shownLayout is not {} layout)return;
         sheetTool.Press(page.Sheet,layout,at);
     }
+    private DrawingStroke? lastHoverStroke;
     private void OnPaperMoved(object? sender,Point2d at)
     {
         sheetTool.Move(at);
-        if(sheetTool.IsDragging||sheetTool.Tool is DrawingSheetTool.Line or DrawingSheetTool.Detail)ShowCurrentPage();
+        if(sheetTool.IsDragging||sheetTool.Tool is DrawingSheetTool.Line or DrawingSheetTool.Detail){ShowCurrentPage();return;}
+        if(sheetTool.Tool is DrawingSheetTool.Dimension or DrawingSheetTool.Continue or DrawingSheetTool.PickTopology or DrawingSheetTool.Leader&&shownPage is {} page)
+        {
+            var hovered=DrawingSheetPicks.StrokeAt(page.Sheet,at)?.Stroke;
+            if(!ReferenceEquals(hovered,lastHoverStroke)){lastHoverStroke=hovered;ShowCurrentPage();}
+        }
+        else lastHoverStroke=null;
     }
     /// <summary>A click with a tool is its next step; without one it chooses the view or size under it, and a drag moves it.</summary>
     private async Task ReleasePaperAsync(Point2d at)

@@ -2001,7 +2001,7 @@
     <value>Refresh projections</value>
   </data>
   <data name="DrawingPdf" xml:space="preserve">
-    <value>Export PDF</value>
+    <value>Export PDF / DXF / DWG</value>
   </data>
   <data name="DrawingPrint" xml:space="preserve">
     <value>Print</value>

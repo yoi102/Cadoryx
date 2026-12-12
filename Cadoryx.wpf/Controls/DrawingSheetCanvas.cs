@@ -24,6 +24,8 @@ public sealed class DrawingSheetCanvas : FrameworkElement
     public event EventHandler<Point2d>? PaperMoved;
     /// <summary>2026-12-10: the left button went down a second time in a row (a double-click), to edit a sheet note in place.</summary>
     public event EventHandler<Point2d>? PaperDoubleClicked;
+    /// <summary>Right-click on the drawing paper for sheet context menu.</summary>
+    public event EventHandler<Point2d>? PaperRightClicked;
     public DrawingSheetCanvas(DrawingPageLayout page)
     {
         Page=page;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;
@@ -46,6 +48,11 @@ public sealed class DrawingSheetCanvas : FrameworkElement
         base.OnMouseLeftButtonUp(e);
         if(IsMouseCaptured)ReleaseMouseCapture();
         PaperClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
+    }
+    protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseRightButtonUp(e);
+        PaperRightClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
     }
     /// <summary>Shows another state of the same page without replacing the control (a drag keeps its pointer).</summary>
     public void Show(DrawingPageLayout page,ImmutableArray<DrawingPageLine> overlay)

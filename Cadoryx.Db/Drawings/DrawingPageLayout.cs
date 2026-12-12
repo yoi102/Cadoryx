@@ -109,6 +109,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                 $"{view.Name}  {DrawingScale.Format(view.Scale)}"+(view.StaleReason is null?"":"  [STALE]"),2.6));
         }
         AddSectionLines(sheet,maps,lines,labels);
+        var fills=ImmutableArray.CreateBuilder<DrawingPageFill>();
         foreach(var dimension in sheet.Dimensions)
         {
             int firstLine=lines.Count,firstLabel=labels.Count;
@@ -116,22 +117,68 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             maps.TryGetValue(view.Id,out var viewMap);
             if(viewMap is not null&&!DrawingLinearDimensions.IsDirectional(dimension.Kind))
             {
-                void Leader(AssemblyDatumReference datum)
+                Point2d? AnchorPoint(AssemblyDatumReference datum)
                 {
                     var source=view.Sources.FirstOrDefault(s=>s.Path.Equals(datum.Path)&&s.Body==datum.BodyId);
-                    if(source is null)return;
-                    var projection=view.Kind==DrawingViewKind.Detail?
-                        sheet.Views.Single(v=>v.Id==view.ParentView):view;
+                    if(source is null)return null;
+                    var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
                     var point=ProjectDatum(projection,DrawingSectionPaths.Shown(projection,datum,source.WorldTransform).Apply(datum.LocalPoint));
-                    // 2026-12-09: an arc length's leader ends on the arc's circle, on the side of its text, not at the centre.
-                    if(dimension.Kind==DrawingMeasureKind.ArcLength)
+                    if(dimension.Kind is DrawingMeasureKind.ArcLength or DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter&&datum.RadiusMm>1e-9)
                     {
                         var text=viewMap.ToView(dimension.TextPositionMm);double reach=double.Hypot(text.X-point.X,text.Y-point.Y);
                         if(reach>1e-9)point=new(point.X+(text.X-point.X)/reach*datum.RadiusMm,point.Y+(text.Y-point.Y)/reach*datum.RadiusMm);
                     }
-                    lines.Add(new(viewMap.ToPage(point),dimension.TextPositionMm,false,.13));
+                    return viewMap.ToPage(point);
                 }
-                Leader(dimension.First);if(dimension.Second is {} other)Leader(other);
+                void Arrow(Point2d tip,Point2d dir)
+                {
+                    var n=new Point2d(-dir.Y,dir.X);
+                    fills.Add(new([tip,new(tip.X+dir.X*2.8+n.X*.7,tip.Y+dir.Y*2.8+n.Y*.7),new(tip.X+dir.X*2.8-n.X*.7,tip.Y+dir.Y*2.8-n.Y*.7)]));
+                }
+                var firstPt=AnchorPoint(dimension.First);
+                var secondPt=dimension.Second is {} other?AnchorPoint(other):null;
+                if(dimension.Kind==DrawingMeasureKind.Length&&firstPt is {} a&&secondPt is {} b)
+                {
+                    double span=double.Hypot(b.X-a.X,b.Y-a.Y);
+                    if(span>1e-6)
+                    {
+                        var u=new Point2d((b.X-a.X)/span,(b.Y-a.Y)/span);
+                        var n=new Point2d(-u.Y,u.X);
+                        double off=(dimension.TextPositionMm.X-a.X)*n.X+(dimension.TextPositionMm.Y-a.Y)*n.Y;
+                        double sign=Math.Abs(off)<1e-6?1:Math.Sign(off);
+                        var p1=new Point2d(a.X+n.X*off,a.Y+n.Y*off);
+                        var p2=new Point2d(b.X+n.X*off,b.Y+n.Y*off);
+                        if(Math.Abs(off)>1e-6)
+                        {
+                            lines.Add(new(new(a.X+n.X*sign,a.Y+n.Y*sign),new(p1.X+n.X*1.5*sign,p1.Y+n.Y*1.5*sign),false,.13));
+                            lines.Add(new(new(b.X+n.X*sign,b.Y+n.Y*sign),new(p2.X+n.X*1.5*sign,p2.Y+n.Y*1.5*sign),false,.13));
+                        }
+                        double tLabel=(dimension.TextPositionMm.X-p1.X)*u.X+(dimension.TextPositionMm.Y-p1.Y)*u.Y;
+                        bool inside=span>=8;
+                        double tMin=Math.Min(0,Math.Min(tLabel,inside?0:-5));
+                        double tMax=Math.Max(span,Math.Max(tLabel,inside?span:span+5));
+                        lines.Add(new(new(p1.X+u.X*tMin,p1.Y+u.Y*tMin),new(p1.X+u.X*tMax,p1.Y+u.Y*tMax),false,.13));
+                        double arrowSign=inside?1:-1;
+                        Arrow(p1,new(u.X*arrowSign,u.Y*arrowSign));
+                        Arrow(p2,new(-u.X*arrowSign,-u.Y*arrowSign));
+                    }
+                    else
+                    {
+                        lines.Add(new(a,dimension.TextPositionMm,false,.13));
+                        lines.Add(new(b,dimension.TextPositionMm,false,.13));
+                    }
+                }
+                else
+                {
+                    void Leader(Point2d? pt)
+                    {
+                        if(pt is not {} p)return;
+                        lines.Add(new(p,dimension.TextPositionMm,false,.13));
+                        double d=double.Hypot(dimension.TextPositionMm.X-p.X,dimension.TextPositionMm.Y-p.Y);
+                        if(d>2.5)Arrow(p,new((dimension.TextPositionMm.X-p.X)/d,(dimension.TextPositionMm.Y-p.Y)/d));
+                    }
+                    Leader(firstPt);Leader(secondPt);
+                }
             }
             var value=dimension.Kind==DrawingMeasureKind.Angle?"°":sheet.Unit switch
             {LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"};
@@ -165,7 +212,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         DrawingAnnotationLayout.Add(sheet,maps,lines,labels,property);
         DrawingHoleTableLayout.Add(sheet,maps,lines,labels);
         DrawingFlatPatternLayout.Add(sheet,maps,lines,labels);
-        var fills=ImmutableArray.CreateBuilder<DrawingPageFill>();DrawingSheetNoteLayout.Add(sheet,lines,labels,fills);
+        DrawingSheetNoteLayout.Add(sheet,lines,labels,fills);
         return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable()){Fills=fills.ToImmutable()};
     }
     private static (Point2d A,Point2d B)? ClipDetail(TechnicalDrawingView view,Point2d a,Point2d b)

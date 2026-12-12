@@ -76,6 +76,8 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public IReadOnlyList<string> RedoNames {get{lock(gate)return redo.AsEnumerable().Reverse().Select(e=>e.Name).ToArray();}}
     public bool IsClosing {get{lock(gate)return closing;}}
     public bool IsBusy {get{lock(gate)return operations>0;}}
+    /// <summary>When enabled, 3D edits mark drawing projections deferred instead of running HLR synchronously on every modeling edit.</summary>
+    public bool DeferDrawingUpdates {get;set;}
 
     public CadDocumentSession(DocumentSnapshot initial,IAssetStore assets,IGeometryKernel kernel,ISessionDispatcher dispatcher,string? path=null)
     {
@@ -121,7 +123,7 @@ public sealed class CadDocumentSession : IAsyncDisposable
                 if(featureCursor is not null&&(command is not IFeatureCursorCommand cursorCommand||cursorCommand.Cursor!=featureCursor))
                     throw new CadValidationException(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd);
                 inputLease=new(snapshot,Assets);
-                context=new(snapshot,generation,Assets,kernel);StartOperation();
+                context=new(snapshot,generation,Assets,kernel,DeferDrawingUpdates);StartOperation();
             }
             catch{linked.Dispose();throw;}
         }

@@ -34,6 +34,7 @@ public partial class TechnicalDrawingWindow
         // The window is driven from its code; the document it works on is its data context, as the designer is told.
         InitializeComponent();this.document=document;DataContext=document;sheetTool=new(document);
         PaperZoom.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
+        DeferUpdatesCheck.IsChecked=document.Session.DeferDrawingUpdates;
         KindChoice.ItemsSource=DrawingWindowChoiceLists.ViewChoices();KindChoice.SelectedIndex=0;
         AddSectionPathChoices();
         MeasureChoice.ItemsSource=DrawingWindowChoiceLists.MeasureChoices();
@@ -319,7 +320,7 @@ public partial class TechnicalDrawingWindow
         if(PaperHost.Child is DrawingSheetCanvas existing&&existing.Page?.WidthMm==layout.WidthMm&&existing.Page?.HeightMm==layout.HeightMm)
         {existing.Show(layout,overlay.ToImmutable());return;}
         var canvas=new DrawingSheetCanvas(layout){Overlay=overlay.ToImmutable()};
-        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;canvas.PaperDoubleClicked+=OnPaperDoubleClicked;PaperHost.Child=canvas;
+        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;canvas.PaperDoubleClicked+=OnPaperDoubleClicked;canvas.PaperRightClicked+=OnPaperRightClicked;PaperHost.Child=canvas;
     }
     /// <summary>Starts clicking a broken-out outline on the selected drawn view (clicking the first corner again closes it); while
     /// an outline is being clicked, the button cancels it.</summary>
@@ -616,7 +617,8 @@ public partial class TechnicalDrawingWindow
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.ModelItems.Any(m=>m.StaleReason is not null)||
-               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)||
+               s.FlatSizes.Any(f=>f.StaleReason is not null)))
             throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }
     private void ExportPdf(object sender,RoutedEventArgs e)
@@ -662,5 +664,81 @@ public partial class TechnicalDrawingWindow
     private void ZoomChanged(object sender,RoutedPropertyChangedEventArgs<double> e)
     {
         if(PaperZoom is not null)PaperZoom.LayoutTransform=new ScaleTransform(e.NewValue,e.NewValue);
+        if(ZoomPercentText is not null)ZoomPercentText.Text=$"{Math.Round(e.NewValue*100):0}%";
+    }
+    private void FitSheet(object? sender,RoutedEventArgs e)
+    {
+        if(Sheet is not {} sheet||PaperScroll is null)return;
+        double vw=Math.Max(100,PaperScroll.ViewportWidth-48),vh=Math.Max(100,PaperScroll.ViewportHeight-48);
+        double fit=Math.Min(vw/(sheet.WidthMm*DrawingSheetCanvas.PixelsPerMm),vh/(sheet.HeightMm*DrawingSheetCanvas.PixelsPerMm));
+        ZoomSlider.Value=Math.Clamp(fit,ZoomSlider.Minimum,ZoomSlider.Maximum);
+        PaperScroll.ScrollToHorizontalOffset(0);PaperScroll.ScrollToVerticalOffset(0);
+    }
+    private void DeferUpdatesChanged(object sender,RoutedEventArgs e)
+    {
+        if(document is not null)document.Session.DeferDrawingUpdates=DeferUpdatesCheck.IsChecked==true;
+    }
+    private Point? panStart;
+    private double panStartH,panStartV;
+    private void OnPaperWheel(object sender,System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if(PaperScroll is null)return;
+        double oldZoom=ZoomSlider.Value;
+        double factor=e.Delta>0?1.15:1d/1.15;
+        double nextZoom=Math.Clamp(oldZoom*factor,ZoomSlider.Minimum,ZoomSlider.Maximum);
+        if(Math.Abs(nextZoom-oldZoom)<1e-6)return;
+        var pos=e.GetPosition(PaperScroll);
+        double anchorX=PaperScroll.HorizontalOffset+pos.X,anchorY=PaperScroll.VerticalOffset+pos.Y;
+        ZoomSlider.Value=nextZoom;
+        PaperScroll.UpdateLayout();
+        double ratio=nextZoom/oldZoom;
+        PaperScroll.ScrollToHorizontalOffset(Math.Max(0,anchorX*ratio-pos.X));
+        PaperScroll.ScrollToVerticalOffset(Math.Max(0,anchorY*ratio-pos.Y));
+        e.Handled=true;
+    }
+    private void OnPaperMiddleDown(object sender,System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if(e.ChangedButton!=System.Windows.Input.MouseButton.Middle||PaperScroll is null)return;
+        panStart=e.GetPosition(PaperScroll);panStartH=PaperScroll.HorizontalOffset;panStartV=PaperScroll.VerticalOffset;
+        PaperScroll.CaptureMouse();e.Handled=true;
+    }
+    private void OnPaperMiddleMove(object sender,System.Windows.Input.MouseEventArgs e)
+    {
+        if(panStart is not {} start||PaperScroll is null)return;
+        var pos=e.GetPosition(PaperScroll);
+        PaperScroll.ScrollToHorizontalOffset(Math.Max(0,panStartH-(pos.X-start.X)));
+        PaperScroll.ScrollToVerticalOffset(Math.Max(0,panStartV-(pos.Y-start.Y)));
+    }
+    private void OnPaperMiddleUp(object sender,System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if(e.ChangedButton!=System.Windows.Input.MouseButton.Middle||panStart is null)return;
+        panStart=null;if(PaperScroll.IsMouseCaptured)PaperScroll.ReleaseMouseCapture();e.Handled=true;
+    }
+    private void OnPaperRightClicked(object? sender,Point2d at)
+    {
+        var menu=new ContextMenu();
+        var fit=new MenuItem{Header="Fit sheet"};fit.Click+=(_,_)=>FitSheet(null,new RoutedEventArgs());menu.Items.Add(fit);
+        var actual=new MenuItem{Header="Zoom 100%"};actual.Click+=(_,_)=>ZoomSlider.Value=1.0;menu.Items.Add(actual);
+        if(sheetTool.IsBusy)
+        {
+            var cancel=new MenuItem{Header=Strings.Cancel};cancel.Click+=(_,_)=>{sheetTool.Cancel();Status.Text=Strings.CanceledStatus;ShowCurrentPage();};
+            menu.Items.Add(new Separator());menu.Items.Add(cancel);
+        }
+        if(Sheet is {} sheet)
+        {
+            if(Dimension is {} dim)
+            {
+                menu.Items.Add(new Separator());
+                var del=new MenuItem{Header=Strings.DrawingDeleteDimension};del.Click+=async (_,_)=>await ExecuteAsync(TechnicalDrawingCommands.DeleteDimension(sheet.Id,dim.Id));
+                menu.Items.Add(del);
+            }
+            else if(View is {} view)
+            {
+                menu.Items.Add(new Separator());
+                var del=new MenuItem{Header=Strings.DrawingDeleteView};del.Click+=async (_,_)=>await ExecuteAsync(TechnicalDrawingCommands.DeleteView(sheet.Id,view.Id));
+                menu.Items.Add(del);
+            }
+        }
+        menu.IsOpen=true;
     }
 }

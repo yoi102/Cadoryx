@@ -13,6 +13,20 @@ public static class UpdateTechnicalDrawings
         DocumentSnapshot next,CancellationToken token)
     {
         if(next.DrawingSheets.Count==0||next.StateId==context.Snapshot.StateId)return new(next);
+        // When deferred updates are enabled and this edit did not directly modify the drawings, mark views deferred instead of running HLR.
+        if(context.DeferDrawingUpdates&&ReferenceEquals(next.DrawingSheets,context.Snapshot.DrawingSheets))
+        {
+            var deferred=next.DrawingSheets.ToBuilder();
+            bool anyDeferred=false;
+            foreach(var sheet in next.DrawingSheets.Values)
+            {
+                if(sheet.Views.IsEmpty)continue;
+                var updatedViews=sheet.Views.Select(v=>v.StaleReason is null?v with{StaleReason="Deferred (click Refresh projections)"}:v).ToImmutableArray();
+                deferred[sheet.Id]=sheet with{Views=updatedViews};
+                anyDeferred=true;
+            }
+            return new(anyDeferred?next with{DrawingSheets=deferred.ToImmutable()}:next);
+        }
         var kernel=context.Kernel as ITechnicalDrawingKernel??throw new NotSupportedException("Drawing kernel unavailable.");
         var sheets=next.DrawingSheets.ToBuilder();
         foreach(var sheet in next.DrawingSheets.Values)

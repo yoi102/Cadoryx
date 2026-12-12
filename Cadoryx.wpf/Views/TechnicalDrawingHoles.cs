@@ -8,7 +8,7 @@ using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Commands.Drawings;
-
+using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Drawings;
 namespace Cadoryx.wpf.Views;
 
@@ -109,13 +109,21 @@ public partial class TechnicalDrawingWindow
     private void PickHole(object sender,RoutedEventArgs e)
     {
         if(View is null)return;annotationGeneration++;holePicking=true;holeSource=null;HoleEvidence.Text="—";
-        document.RequestDrawingTopologyPick(TopologyKind.Face);Owner?.Activate();
+        sheetTool.StartTopologyPick((_,reference,_)=>
+        {
+            document.CancelDrawingDatumPick();
+            OnHolePicked(this,reference);
+            return Task.CompletedTask;
+        });
+        document.RequestDrawingTopologyPick(TopologyKind.Face);
+        Status.Text=sheetTool.Hint??"";ShowCurrentPage();
     }
     private void CancelHolePick(object sender,RoutedEventArgs e)
-    {holePicking=false;document.CancelDrawingDatumPick();}
+    {holePicking=false;document.CancelDrawingDatumPick();if(sheetTool.Tool==DrawingSheetTool.PickTopology){sheetTool.Cancel();ShowCurrentPage();}}
     private void OnHolePicked(object? sender,DrawingTopologyReference reference)
     {
         if(!holePicking)return;holePicking=false;holeSource=reference;
+        if(sheetTool.Tool==DrawingSheetTool.PickTopology)sheetTool.Cancel();
         HoleEvidence.Text=reference.Geometry==DrawingAttachmentGeometry.CylinderFace?Strings.DrawingHoleSelected:Strings.DrawingHolePickShaft;
         Activate();
     }

@@ -1981,7 +1981,7 @@
     <value>刷新投影</value>
   </data>
   <data name="DrawingPdf" xml:space="preserve">
-    <value>导出 PDF</value>
+    <value>导出 PDF / DXF / DWG</value>
   </data>
   <data name="DrawingPrint" xml:space="preserve">
     <value>打印</value>

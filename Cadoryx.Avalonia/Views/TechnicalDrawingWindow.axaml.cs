@@ -52,6 +52,11 @@ public partial class TechnicalDrawingWindow : Window
         // The window is driven from its code; the document it works on is its data context.
         InitializeComponent();this.document=document;DataContext=document;sheetTool=new(document);
         PaperZoom.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
+        DeferUpdatesCheck.IsChecked=document.Session.DeferDrawingUpdates;
+        PaperScroll.AddHandler(PointerWheelChangedEvent,OnPaperWheel,RoutingStrategies.Tunnel);
+        PaperScroll.AddHandler(PointerPressedEvent,OnPaperMiddleDown,RoutingStrategies.Tunnel);
+        PaperScroll.AddHandler(PointerMovedEvent,OnPaperMiddleMove,RoutingStrategies.Tunnel);
+        PaperScroll.AddHandler(PointerReleasedEvent,OnPaperMiddleUp,RoutingStrategies.Tunnel);
         // The questions before printing are asked over the window's own content (WPF asked with a message box).
         dialogs=EditorDialogs.Attach(this);
         AddHandler(PointerPressedEvent,OnInputWhileEditing,RoutingStrategies.Tunnel);
@@ -357,7 +362,7 @@ public partial class TechnicalDrawingWindow : Window
         if(PaperHost.Child is DrawingSheetCanvas existing&&existing.Page?.WidthMm==layout.WidthMm&&existing.Page?.HeightMm==layout.HeightMm)
         {existing.Show(layout,overlay.ToImmutable());return;}
         var canvas=new DrawingSheetCanvas(layout){Overlay=overlay.ToImmutable()};
-        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;canvas.PaperDoubleClicked+=OnPaperDoubleClicked;PaperHost.Child=canvas;
+        canvas.PaperClicked+=OnPaperClicked;canvas.PaperPressed+=OnPaperPressed;canvas.PaperMoved+=OnPaperMoved;canvas.PaperDoubleClicked+=OnPaperDoubleClicked;canvas.PaperRightClicked+=OnPaperRightClicked;PaperHost.Child=canvas;
     }
     /// <summary>Starts clicking a broken-out outline on the selected drawn view (clicking the first corner again closes it); while
     /// an outline is being clicked, the button cancels it.</summary>
@@ -654,7 +659,8 @@ public partial class TechnicalDrawingWindow : Window
            snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
                s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
                s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.ModelItems.Any(m=>m.StaleReason is not null)||
-               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)))
+               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)||
+               s.FlatSizes.Any(f=>f.StaleReason is not null)))
             throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }
     private async void ExportPdf(object? sender,RoutedEventArgs e)
@@ -715,5 +721,79 @@ public partial class TechnicalDrawingWindow : Window
     private void ZoomChanged(object? sender,RangeBaseValueChangedEventArgs e)
     {
         if(PaperZoom is not null)PaperZoom.LayoutTransform=new ScaleTransform(e.NewValue,e.NewValue);
+        if(ZoomPercentText is not null)ZoomPercentText.Text=$"{Math.Round(e.NewValue*100):0}%";
+    }
+    private void FitSheet(object? sender,RoutedEventArgs e)
+    {
+        if(Sheet is not {} sheet||PaperScroll is null)return;
+        double vw=Math.Max(100,PaperScroll.Viewport.Width-48),vh=Math.Max(100,PaperScroll.Viewport.Height-48);
+        double fit=Math.Min(vw/(sheet.WidthMm*DrawingSheetCanvas.PixelsPerMm),vh/(sheet.HeightMm*DrawingSheetCanvas.PixelsPerMm));
+        ZoomSlider.Value=Math.Clamp(fit,ZoomSlider.Minimum,ZoomSlider.Maximum);
+        PaperScroll.Offset=new Avalonia.Vector(0,0);
+    }
+    private void DeferUpdatesChanged(object? sender,RoutedEventArgs e)
+    {
+        if(document is not null)document.Session.DeferDrawingUpdates=DeferUpdatesCheck.IsChecked==true;
+    }
+    private Avalonia.Point? panStart;
+    private Avalonia.Vector panStartOffset;
+    private void OnPaperWheel(object? sender,PointerWheelEventArgs e)
+    {
+        if(PaperScroll is null||Math.Abs(e.Delta.Y)<1e-6)return;
+        double oldZoom=ZoomSlider.Value;
+        double factor=e.Delta.Y>0?1.15:1d/1.15;
+        double nextZoom=Math.Clamp(oldZoom*factor,ZoomSlider.Minimum,ZoomSlider.Maximum);
+        if(Math.Abs(nextZoom-oldZoom)<1e-6)return;
+        var pos=e.GetPosition(PaperScroll);
+        double anchorX=PaperScroll.Offset.X+pos.X,anchorY=PaperScroll.Offset.Y+pos.Y;
+        ZoomSlider.Value=nextZoom;
+        PaperScroll.UpdateLayout();
+        double ratio=nextZoom/oldZoom;
+        PaperScroll.Offset=new Avalonia.Vector(Math.Max(0,anchorX*ratio-pos.X),Math.Max(0,anchorY*ratio-pos.Y));
+        e.Handled=true;
+    }
+    private void OnPaperMiddleDown(object? sender,PointerPressedEventArgs e)
+    {
+        if(PaperScroll is null||!e.GetCurrentPoint(PaperScroll).Properties.IsMiddleButtonPressed)return;
+        panStart=e.GetPosition(PaperScroll);panStartOffset=PaperScroll.Offset;
+        e.Pointer.Capture(PaperScroll);e.Handled=true;
+    }
+    private void OnPaperMiddleMove(object? sender,PointerEventArgs e)
+    {
+        if(panStart is not {} start||PaperScroll is null)return;
+        var pos=e.GetPosition(PaperScroll);
+        PaperScroll.Offset=new Avalonia.Vector(Math.Max(0,panStartOffset.X-(pos.X-start.X)),Math.Max(0,panStartOffset.Y-(pos.Y-start.Y)));
+    }
+    private void OnPaperMiddleUp(object? sender,PointerReleasedEventArgs e)
+    {
+        if(e.InitialPressMouseButton!=MouseButton.Middle||panStart is null)return;
+        panStart=null;if(e.Pointer.Captured==PaperScroll)e.Pointer.Capture(null);e.Handled=true;
+    }
+    private void OnPaperRightClicked(object? sender,Point2d at)
+    {
+        var menu=new ContextMenu();
+        var fit=new MenuItem{Header="Fit sheet"};fit.Click+=(_,_)=>FitSheet(null,new RoutedEventArgs());menu.Items.Add(fit);
+        var actual=new MenuItem{Header="Zoom 100%"};actual.Click+=(_,_)=>ZoomSlider.Value=1.0;menu.Items.Add(actual);
+        if(sheetTool.IsBusy)
+        {
+            var cancel=new MenuItem{Header=Strings.Cancel};cancel.Click+=(_,_)=>{sheetTool.Cancel();Status.Text=Strings.CanceledStatus;ShowCurrentPage();};
+            menu.Items.Add(new Separator());menu.Items.Add(cancel);
+        }
+        if(Sheet is {} sheet)
+        {
+            if(Dimension is {} dim)
+            {
+                menu.Items.Add(new Separator());
+                var del=new MenuItem{Header=Strings.DrawingDeleteDimension};del.Click+=async (_,_)=>await ExecuteAsync(TechnicalDrawingCommands.DeleteDimension(sheet.Id,dim.Id));
+                menu.Items.Add(del);
+            }
+            else if(View is {} view)
+            {
+                menu.Items.Add(new Separator());
+                var del=new MenuItem{Header=Strings.DrawingDeleteView};del.Click+=async (_,_)=>await ExecuteAsync(TechnicalDrawingCommands.DeleteView(sheet.Id,view.Id));
+                menu.Items.Add(del);
+            }
+        }
+        menu.Open(PaperHost);
     }
 }

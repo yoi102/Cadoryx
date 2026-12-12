@@ -1981,7 +1981,7 @@
     <value>投影を更新</value>
   </data>
   <data name="DrawingPdf" xml:space="preserve">
-    <value>PDF 出力</value>
+    <value>PDF / DXF / DWG 出力</value>
   </data>
   <data name="DrawingPrint" xml:space="preserve">
     <value>印刷</value>

@@ -93,6 +93,17 @@ public static class SheetMetalFlatViewCommands
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with{BendTables=[..sheet.BendTables.Where(t=>t.Id!=tableId)]})};
     });
 
+    /// <summary>Moves an existing bend table on the sheet.</summary>
+    public static ICadDocumentCommand MoveBendTable(Guid sheetId,Guid tableId,Point2d position)=>new EditDocumentCommand("Move bend table",document=>
+    {
+        var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","Drawing sheet is missing.");
+        int index=sheet.BendTables.FindIndex(t=>t.Id==tableId);
+        if(index<0)throw CadMessage.Failure("Commands.BendTableIdentity","The bend table to change is missing, or its ID is taken.");
+        var updated=sheet with{BendTables=sheet.BendTables.SetItem(index,sheet.BendTables[index] with{PositionMm=position})};
+        SheetMetalFlatViews.CheckPlace(updated,updated.BendTables[index]);updated.Validate(document.Id);
+        return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)};
+    });
+
     /// <summary>Adds a size measured on the developed blank; refused when the picked lines give no exact value.</summary>
     public static ICadDocumentCommand AddSize(Guid sheetId,DrawingFlatSize size)=>new EditDocumentCommand("Add flat pattern size",document=>
     {

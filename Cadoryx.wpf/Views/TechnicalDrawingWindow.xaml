@@ -53,7 +53,8 @@
    </Grid>
    <Grid Grid.Column="1" Background="#FF696969" Margin="0,0,12,0">
     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="18">
+    <ScrollViewer x:Name="PaperScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="18"
+                  PreviewMouseWheel="OnPaperWheel" PreviewMouseDown="OnPaperMiddleDown" PreviewMouseMove="OnPaperMiddleMove" PreviewMouseUp="OnPaperMiddleUp">
      <Grid x:Name="PaperZoom" HorizontalAlignment="Center" VerticalAlignment="Top">
       <Border x:Name="PaperHost" Background="White"/>
       <TextBox x:Name="NoteEditor" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="NoWrap" MinWidth="60" Padding="0" Background="#F0FFFFFF" AutomationProperties.AutomationId="DrawingNoteEditor"/>
@@ -61,8 +62,11 @@
     </ScrollViewer>
     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="12,8">
      <TextBlock Text="{I18N {x:Static r:LangKeys.DrawingZoom}}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-     <Slider x:Name="ZoomSlider" Minimum="0.2" Maximum="2" Value="0.55" Width="120" ValueChanged="ZoomChanged"
+     <Slider x:Name="ZoomSlider" Minimum="0.2" Maximum="10" Value="0.55" Width="120" ValueChanged="ZoomChanged"
              VerticalAlignment="Center" AutomationProperties.AutomationId="DrawingZoom"/>
+     <TextBlock x:Name="ZoomPercentText" Text="55%" VerticalAlignment="Center" Margin="6,0,8,0" MinWidth="38"/>
+     <Button x:Name="FitSheetButton" Content="Fit" Click="FitSheet" Style="{StaticResource SecondaryAction}" Margin="0,0,12,0" AutomationProperties.AutomationId="DrawingFitSheet"/>
+     <CheckBox x:Name="DeferUpdatesCheck" Content="Defer 3D updates" VerticalAlignment="Center" Checked="DeferUpdatesChanged" Unchecked="DeferUpdatesChanged" AutomationProperties.AutomationId="DrawingDeferUpdates"/>
     </StackPanel>
    </Grid>
    <TabControl x:Name="InspectorTabs" Grid.Column="2" AutomationProperties.AutomationId="DrawingInspectorTabs">

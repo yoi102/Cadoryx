@@ -30,6 +30,8 @@ public sealed class DrawingSheetCanvas : Control
     public event EventHandler<Point2d>? PaperMoved;
     /// <summary>2026-12-10: the left button went down a second time in a row (a double-click), to edit a sheet note in place.</summary>
     public event EventHandler<Point2d>? PaperDoubleClicked;
+    /// <summary>Right-click on the drawing paper for sheet context menu.</summary>
+    public event EventHandler<Point2d>? PaperRightClicked;
     public DrawingSheetCanvas(DrawingPageLayout page)
     {
         Page=page;Width=page.WidthMm*PixelsPerMm;Height=page.HeightMm*PixelsPerMm;
@@ -50,6 +52,11 @@ public sealed class DrawingSheetCanvas : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        if(e.InitialPressMouseButton==MouseButton.Right)
+        {
+            PaperRightClicked?.Invoke(this,Millimetres(e.GetPosition(this)));
+            return;
+        }
         if(e.InitialPressMouseButton!=MouseButton.Left)return;
         if(e.Pointer.Captured==this)e.Pointer.Capture(null);
         PaperClicked?.Invoke(this,Millimetres(e.GetPosition(this)));

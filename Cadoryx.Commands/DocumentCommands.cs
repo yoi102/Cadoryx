@@ -11,7 +11,7 @@ using Cadoryx.Commands.Sketches;
 
 namespace Cadoryx.Commands;
 
-public sealed record DocumentCommandContext(DocumentSnapshot Snapshot,long Generation,IAssetStore Assets,IGeometryKernel Kernel);
+public sealed record DocumentCommandContext(DocumentSnapshot Snapshot,long Generation,IAssetStore Assets,IGeometryKernel Kernel,bool DeferDrawingUpdates=false);
 public interface ICadDocumentCommand
 {
     string Name { get; }

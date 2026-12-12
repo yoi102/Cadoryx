@@ -109,16 +109,37 @@ public partial class TechnicalDrawingWindow
     {
         if(View is null)return;holePicking=false;annotationGeneration++;pickingOppositeAnnotation=false;
         annotationSource=null;annotationOpposite=null;AnnotationEvidence.Text="—";OppositeAnnotationEvidence.Text="—";PlanarSizeEvidence.Text="—";
-        document.RequestDrawingTopologyPick(((DatumChoice)AnnotationDatumKind.SelectedItem!).Kind);Owner?.Activate();
+        // Direct 2D picking on the drawing sheet (no forced jump to 3D); 3D pick remains armed as fallback.
+        sheetTool.StartTopologyPick((viewId,reference,at)=>AcceptSheetAnnotationPickAsync(viewId,reference,at));
+        document.RequestDrawingTopologyPick(((DatumChoice)AnnotationDatumKind.SelectedItem!).Kind);
+        Status.Text=sheetTool.Hint??"";ShowCurrentPage();
     }
     private void PickOppositeAnnotation(object? sender,RoutedEventArgs e)
     {
         if(View is null||annotationSource is null){Status.Text=Strings.DrawingPlanarSizeRequirements;return;}
         annotationGeneration++;holePicking=false;pickingOppositeAnnotation=true;annotationOpposite=null;OppositeAnnotationEvidence.Text="—";PlanarSizeEvidence.Text="—";
-        document.RequestDrawingTopologyPick(TopologyKind.Face);Owner?.Activate();
+        sheetTool.StartTopologyPick((viewId,reference,at)=>AcceptSheetAnnotationPickAsync(viewId,reference,at));
+        document.RequestDrawingTopologyPick(TopologyKind.Face);
+        Status.Text=sheetTool.Hint??"";ShowCurrentPage();
+    }
+    private Task AcceptSheetAnnotationPickAsync(Guid viewId,DrawingTopologyReference reference,Point2d at)
+    {
+        document.CancelDrawingDatumPick();
+        if(Sheet is {} sheet)
+        {
+            if(sheet.Views.FirstOrDefault(v=>v.Id==viewId) is {} pickedView)ViewList.SelectedItem=pickedView;
+            if(!pickingOppositeAnnotation)
+            {
+                double x=Math.Clamp(at.X+12,5,Math.Max(5,sheet.WidthMm-12));
+                double y=Math.Clamp(at.Y-8,8,Math.Max(8,sheet.HeightMm-8));
+                filling++;try{AnnotationX.Text=x.ToString("0.#",CultureInfo.CurrentCulture);AnnotationY.Text=y.ToString("0.#",CultureInfo.CurrentCulture);}finally{filling--;}
+            }
+        }
+        OnAnnotationPicked(this,reference);
+        return Task.CompletedTask;
     }
     private void CancelAnnotationPick(object? sender,RoutedEventArgs e)
-    {annotationGeneration++;pickingOppositeAnnotation=false;document.CancelDrawingDatumPick();}
+    {annotationGeneration++;pickingOppositeAnnotation=false;document.CancelDrawingDatumPick();if(sheetTool.Tool==DrawingSheetTool.PickTopology){sheetTool.Cancel();ShowCurrentPage();}}
     private static string Evidence(DrawingTopologyReference reference)=>reference.HistoryOrigin is not null?Strings.DrawingAttachmentContinued:
         $"{reference.Geometry} · {reference.FullTopologyIndex} · {reference.Fingerprint[..12]}";
     /// <summary>
@@ -128,6 +149,7 @@ public partial class TechnicalDrawingWindow
     private async void OnAnnotationPicked(object? sender,DrawingTopologyReference reference)
     {
         if(holePicking)return;annotationGeneration++;
+        if(sheetTool.Tool==DrawingSheetTool.PickTopology)sheetTool.Cancel();
         if(pickingOppositeAnnotation){annotationOpposite=reference;OppositeAnnotationEvidence.Text=Evidence(reference);pickingOppositeAnnotation=false;}
         else{annotationSource=reference;AnnotationEvidence.Text=Evidence(reference);}
         Status.Text=string.Empty;Activate();
