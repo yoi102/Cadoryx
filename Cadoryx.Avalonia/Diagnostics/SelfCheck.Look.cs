@@ -239,8 +239,18 @@ internal sealed class LookSession : IAsyncDisposable
     /// </summary>
     private static async Task<Bitmap> SnapshotAsync(TopLevel top)
     {
-        var visual=ElementComposition.GetElementVisual(top)??throw new InvalidOperationException($"The {top.GetType().Name} has no composition visual.");
-        return await visual.Compositor.CreateCompositionVisualSnapshot(visual,top.RenderScaling);
+        for(int attempt=0;;attempt++)
+        {
+            var visual=ElementComposition.GetElementVisual(top)??throw new InvalidOperationException($"The {top.GetType().Name} has no composition visual.");
+            try
+            {
+                return await visual.Compositor.CreateCompositionVisualSnapshot(visual,top.RenderScaling);
+            }
+            catch(InvalidOperationException) when(attempt<3&&top.IsVisible)
+            {
+                await Task.Delay(150);
+            }
+        }
     }
     /// <summary>From a window's units to its picture's pixels.</summary>
     private static Func<Rect,Rect> Pixels(TopLevel target)

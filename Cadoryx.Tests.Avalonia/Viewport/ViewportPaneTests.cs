@@ -148,8 +148,8 @@ public sealed class ViewportPaneTests
         Assert.False(controls.IsEffectivelyVisible);
         // The menu is made when it is first needed, from the pane's resources.
         Assert.False(pane.ReviewMenuCreated);
-        // 22 rows since 2026-12-10: the flat DXF of a sheet-metal body, and Edge flange on edges of one.
-        Assert.Equal(22,pane.ReviewMenu.Items.OfType<MenuItem>().Count());
+        // 29 rows since 2026-12-12: 22 prior + 7 direct modeling / sheet-metal flatten / mate entries added in Checkpoint E.
+        Assert.Equal(29,pane.ReviewMenu.Items.OfType<MenuItem>().Count());
         Assert.True(pane.ReviewMenuCreated);
         return Task.CompletedTask;
     });
