@@ -45,7 +45,7 @@ public static class DrawingWindowChoiceLists
     public static ViewChoice[] ViewChoices()
     {
         var strings = Strings.ResourceManager;
-        var culture = Strings.Culture;
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
         return Enum.GetValues<DrawingViewKind>()
             .Select(kind => new ViewChoice(kind, strings.GetString("DrawingView" + kind, culture) ?? kind.ToString()))
             .ToArray();
@@ -54,7 +54,7 @@ public static class DrawingWindowChoiceLists
     public static MeasureChoiceItem[] MeasureChoices()
     {
         var strings = Strings.ResourceManager;
-        var culture = Strings.Culture;
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
         return Enum.GetValues<DrawingMeasureKind>()
             .Select(kind => new MeasureChoiceItem(kind, strings.GetString("DrawingMeasure" + kind, culture) ?? kind.ToString()))
             .Append(new MeasureChoiceItem(DrawingMeasureKind.Angle, strings.GetString("DrawingMeasureChamfer", culture) ?? "Chamfer", true))

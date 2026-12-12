@@ -105,17 +105,17 @@
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleFrame}}" />
                 <ComboBox Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
-                <Button Classes="Filled" Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
-                        ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HolePickTip}}" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                <WrapPanel Margin="0,0,0,6">
+                    <Button Classes="Filled" Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
+                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HolePickTip}}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="ImportSketchPointsButton" Content="From sketch points" Command="{Binding ImportSketchPointsCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="RemoveHolePositionButton" Content="Remove position" Command="{Binding RemoveAdditionalPositionCommand}" IsVisible="{Binding HasAdditionalPositions}" Margin="0,0,8,4" />
+                </WrapPanel>
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)" /><NumericUpDown Name="UInput" c:NumberBoxExpressions.Link="{Binding ULink}" Value="{Binding U, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                     <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)" /><NumericUpDown Name="VInput" c:NumberBoxExpressions.Link="{Binding VLink}" Value="{Binding V, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                 </UniformGrid>
-                <WrapPanel Margin="0,0,0,6">
-                    <Button Classes="Filled" Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4" />
-                    <Button Classes="Filled" Name="ImportSketchPointsButton" Content="From sketch points" Command="{Binding ImportSketchPointsCommand}" Margin="0,0,8,4" />
-                    <Button Classes="Filled" Name="RemoveHolePositionButton" Content="Remove position" Command="{Binding RemoveAdditionalPositionCommand}" Margin="0,0,8,4" />
-                </WrapPanel>
                 <TextBlock Text="{Binding AdditionalPositionsSummary}" Opacity="0.78" Margin="0,0,0,4" IsVisible="{Binding HasAdditionalPositions}" />
                 <ListBox Name="AdditionalPositionsList" ItemsSource="{Binding AdditionalPositions}" SelectedItem="{Binding SelectedAdditionalPosition}" MaxHeight="90" Margin="0,0,0,10" IsVisible="{Binding HasAdditionalPositions}" />
                 <UniformGrid Columns="3" IsVisible="{Binding CanSetFrame}">
