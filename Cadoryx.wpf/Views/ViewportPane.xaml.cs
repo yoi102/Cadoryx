@@ -394,8 +394,8 @@ public partial class ViewportPane
         string key=selected.Level switch{CadSelectionLevel.Edge=>"SelectionEdge",CadSelectionLevel.Vertex=>"SelectionVertex",_=>"SelectionFace"};
         main.StatusText=string.Format(Strings.GeometrySelectionCount,selected.Count,Strings.ResourceManager.GetString(key,Strings.Culture));
         // P9 (2026-12-09): the faces or edges themselves, for a fillet, chamfer, shell or draft started after them or open now.
-        if(document is {} vm&&host?.Viewport is {} viewport)Guard(()=>vm.ReceivePreselection(viewport.ReadSelectedSubshapes()
-            .Select(p=>new ModelSubshape(p.Path,p.Body,p.FullTopologyIndex,p.Fingerprint,p.Kind,p.AdapterVersion,p.AdjacentFace))));
+        if(document is {} vm&&host?.Viewport is {} viewport)Guard(()=>{vm.ReceivePreselection(viewport.ReadSelectedSubshapes()
+            .Select(p=>new ModelSubshape(p.Path,p.Body,p.FullTopologyIndex,p.Fingerprint,p.Kind,p.AdapterVersion,p.AdjacentFace)));DialogKeys.NotifyExternalInput();});
     }
     private void ShowScene(CadScene scene,bool fit=false)
     {

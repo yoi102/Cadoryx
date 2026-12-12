@@ -55,6 +55,10 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private string objectName=Strings.Repetition;
     [ObservableProperty] private int count=3;
     [ObservableProperty] private double step=20;
+    private ParameterLinkSlot? countLink,stepLink;
+    public ParameterLinkSlot CountLink=>countLink??=new(Invalidate);
+    public ParameterLinkSlot StepLink=>stepLink??=new(Invalidate);
+    private (ParameterLinkSlot Slot,string Property)[] LinkPairs=>[(CountLink,"Count"),(StepLink,IsCircular?"Angle":"Spacing")];
     /// <summary>Second direction of a linear grid (90° from the first in the frame): count 1 means a single row.</summary>
     [ObservableProperty] private int secondCount=1;
     [ObservableProperty] private double secondStep=20;
@@ -139,11 +143,13 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 OriginX=r.Frame.Translation.X;OriginY=r.Frame.Translation.Y;OriginZ=r.Frame.Translation.Z;var e=r.Frame.Rotation.ToEulerDegrees();RotationX=e.X;RotationY=e.Y;RotationZ=e.Z;
                 loadedFrameInputs=(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
                 (SecondCount,SecondStep)=SecondDirection(f)??(1,SecondStep);
+                EditorParameterLinks.Reset(baseline.Snapshot,id,LinkPairs);
             }
             else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();
                 // A body that a hole made last: its hole is what is repeated, as the user wants nearly always (2026-12-06: the whole body
                 // was copied unless "Repeat the source hole" was found and ticked).
-                RepeatFeatures=false;ReplayHole=MadeByHole(SelectedSource);if(ReplayHole)Output=RepetitionOutput.Fused;ResetFeaturePattern();}
+                RepeatFeatures=false;ReplayHole=MadeByHole(SelectedSource);if(ReplayHole)Output=RepetitionOutput.Fused;ResetFeaturePattern();
+                EditorParameterLinks.Reset(baseline.Snapshot,null,LinkPairs);}
         }
         finally{loading=false;Invalidate();Notify();}
     }
@@ -181,7 +187,15 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         if(e.PropertyName==nameof(SelectedSource)&&!loading)ListPatternChoices();
         if(e.PropertyName is nameof(SelectedSource) or nameof(SelectedDatum) or nameof(Kind) or nameof(Output) or nameof(StylePolicy) or nameof(ObjectName) or nameof(Count) or nameof(Step) or nameof(IncludeSource) or nameof(FullCircle) or nameof(ReplayHole) or nameof(ReplayExtrusion) or nameof(SecondCount) or nameof(SecondStep)
             or nameof(OriginX) or nameof(OriginY) or nameof(OriginZ) or nameof(RotationX) or nameof(RotationY) or nameof(RotationZ))
-        {if(!loading)Invalidate();Notify();}
+        {
+            if(!loading)
+            {
+                if(e.PropertyName==nameof(Count))countLink?.ValueChanged();
+                else if(e.PropertyName==nameof(Step))stepLink?.ValueChanged();
+                Invalidate();
+            }
+            Notify();
+        }
         else if(IsFeaturePatternInput(e.PropertyName)){if(!loading)Invalidate();Notify();}
         else if(e.PropertyName is nameof(IsWorking) or nameof(IsStale))Notify();
     }
@@ -242,7 +256,8 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 return new AddRepetitionCommand(row,second,name+" 2");
             });
         }
-        return edit is null?new AddRepetitionCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+        ICadDocumentCommand cmd=edit is null?new AddRepetitionCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+        return EditorParameterLinks.Wrap(cmd,edit?.Id,LinkPairs);
     }
     /// <summary>The frame of the origin and rotation inputs: the exact loaded or picked one while they show it unchanged.</summary>
     private RigidTransform3d ManualFrame()=>loadedLayout is not null&&loadedFrameInputs==FrameInputs?loadedLayout.Frame:

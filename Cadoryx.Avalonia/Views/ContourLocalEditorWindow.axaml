@@ -42,7 +42,9 @@
                         <Button x:Name="ClearProgramsButton" Content="{l:Tr {x:Static r:LangKeys.ContourClear}}" Command="{Binding ClearProgramsCommand}" Classes="RowButton" />
                         <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveProgramUpCommand}" Classes="RowButton" />
                         <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveProgramDownCommand}" Classes="RowButton" />
+                        <Button x:Name="ApplyToAllButton" Content="Apply to all" Command="{Binding ApplyToAllCommand}" Classes="RowButton" />
                     </WrapPanel>
+                    <CheckBox x:Name="UniformRadiusCheck" Content="Uniform size across all chains" IsChecked="{Binding UniformRadius}" Margin="0,2,0,6" />
                     <!-- The chosen program's chain and law; nothing while none is chosen. -->
                     <Panel IsVisible="{Binding SelectedProgram, Converter={x:Static cv:IsSetConverter.Set}}">
                         <StackPanel DataContext="{Binding SelectedProgram}" x:DataType="vm:ContourProgramViewModel">
@@ -62,7 +64,7 @@
                                 <ComboBox x:Name="LawPicker" ItemsSource="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).Laws}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding LawKind}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                                 <StackPanel IsVisible="{Binding IsConstant}">
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourRadius}}" />
-                                    <NumericUpDown x:Name="RadiusInput" Value="{Binding Radius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
+                                    <NumericUpDown x:Name="RadiusInput" c:NumberBoxExpressions.Link="{Binding RadiusLink}" Value="{Binding Radius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
                                 </StackPanel>
                                 <StackPanel IsVisible="{Binding HasEnds}">
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourFirstRadius}}" />
@@ -123,7 +125,7 @@
                             <StackPanel IsVisible="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).IsChamfer}">
                                 <TextBlock Text="{Binding SupportLabel}" Margin="0,0,0,6" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.ChamferDistances}}" />
-                                <NumericUpDown x:Name="DistanceInput" Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
+                                <NumericUpDown x:Name="DistanceInput" c:NumberBoxExpressions.Link="{Binding DistanceLink}" Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />
                                 <CheckBox x:Name="SecondDistanceCheck" Content="{l:Tr {x:Static r:LangKeys.ContourSecondDistance}}" IsChecked="{Binding UseSecondDistance}" Margin="0,0,0,8" />
                                 <NumericUpDown x:Name="SecondDistanceInput" Value="{Binding SecondDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" IsVisible="{Binding UseSecondDistance}" Classes="Number" />
                             </StackPanel>

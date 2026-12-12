@@ -24,13 +24,13 @@
                 <StackPanel IsEnabled="{Binding CanEdit}">
                     <StackPanel IsVisible="{Binding IsOffset}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.SolidOffsetDistance}}" />
-                        <NumericUpDown x:Name="OffsetDistanceInput" Value="{Binding OffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                        <NumericUpDown x:Name="OffsetDistanceInput" c:NumberBoxExpressions.Link="{Binding OffsetDistanceLink}" Value="{Binding OffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
                         <CheckBox x:Name="HollowCheck" Content="{l:Tr {x:Static r:LangKeys.FaceHollow}}" IsChecked="{Binding Hollow}" Margin="0,0,0,6" />
                         <CheckBox Content="{l:Tr {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,10" />
                     </StackPanel>
                     <StackPanel IsVisible="{Binding IsShell}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceThickness}}" />
-                        <NumericUpDown x:Name="ThicknessInput" Value="{Binding Thickness, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" Margin="0,4,0,8" />
+                        <NumericUpDown x:Name="ThicknessInput" c:NumberBoxExpressions.Link="{Binding ThicknessLink}" Value="{Binding Thickness, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" Margin="0,4,0,8" />
                         <CheckBox x:Name="OutwardCheck" Content="{l:Tr {x:Static r:LangKeys.FaceOutward}}" IsChecked="{Binding Outward}" Margin="0,0,0,6" />
                         <CheckBox x:Name="SharpCornersCheck" Content="{l:Tr {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,6" />
                         <CheckBox x:Name="PicksWallsCheck" Content="{l:Tr {x:Static r:LangKeys.FacePicksWalls}}" IsChecked="{Binding PicksWalls}" Margin="0,0,0,6" />
@@ -51,7 +51,7 @@
                     </StackPanel>
                     <StackPanel IsVisible="{Binding IsPushPull}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceEditDistance}}" />
-                        <NumericUpDown x:Name="PushPullDistanceInput" Value="{Binding PushPullDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                        <NumericUpDown x:Name="PushPullDistanceInput" c:NumberBoxExpressions.Link="{Binding PushPullDistanceLink}" Value="{Binding PushPullDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
                         <TextBlock x:Name="PlanarNormalText" Text="{Binding PlanarNormalLabel}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     </StackPanel>
                     <StackPanel IsVisible="{Binding IsOffsetFaces}">
@@ -88,7 +88,7 @@
                         </StackPanel>
                         <StackPanel IsVisible="{Binding IsMoveOffset}">
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceOffsetDistance}}" />
-                            <NumericUpDown x:Name="FaceOffsetDistanceInput" Value="{Binding FaceOffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
+                            <NumericUpDown x:Name="FaceOffsetDistanceInput" c:NumberBoxExpressions.Link="{Binding FaceOffsetDistanceLink}" Value="{Binding FaceOffsetDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
                         </StackPanel>
                     </StackPanel>
                     <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the face sets of a face fillet or a full round; a clicked face goes to the set chosen. -->

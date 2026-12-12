@@ -13,6 +13,26 @@ public sealed partial class OcctGeometryKernel
 {
     private GeometryResult EvaluateHole(HoleRecipe recipe,IAssetStore assets,CancellationToken token)
     {
+        if(!recipe.AdditionalPositions.IsDefaultOrEmpty)
+        {
+            var current=recipe.Source;
+            var owned=new List<GeometryResult>();
+            try
+            {
+                foreach(var pos in recipe.AllPositions)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var single=recipe with{Source=current,Position=pos,AdditionalPositions=[]};
+                    var step=EvaluateHole(single,assets,token);
+                    owned.Add(step);
+                    current=step.Geometry;
+                }
+                var final=owned[^1];
+                int nativeStages=owned.Count*(recipe.Head==HoleHead.Plain?1:2);
+                return FinishComposedDrilling(final,owned.Select(o=>o.TopologyHistory).ToArray(),assets,token,nativeStages);
+            }
+            finally{foreach(var item in owned)item.Dispose();}
+        }
         if(recipe.Thread?.Representation==ThreadHoleRepresentation.Modeled)
             return threadExecutor is {} executor?executor.EvaluateAsync(recipe,assets,token).GetAwaiter().GetResult():EvaluateModeledThreadHole(recipe,assets,token);
         // 2026-12-09: a slot or a tapered pilot is one exact cutter (OcctShapedHoles.cs).

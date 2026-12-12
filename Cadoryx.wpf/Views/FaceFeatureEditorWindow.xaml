@@ -24,13 +24,13 @@
      <StackPanel>
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsOffset}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.SolidOffsetDistance}}"/>
-      <mah:NumericUpDown x:Name="OffsetDistanceInput" Value="{Binding OffsetDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/>
+      <mah:NumericUpDown x:Name="OffsetDistanceInput" dk:NumberBoxExpressions.Link="{Binding OffsetDistanceLink}" Value="{Binding OffsetDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/>
       <CheckBox x:Name="HollowCheck" Content="{I18N {x:Static r:LangKeys.FaceHollow}}" IsChecked="{Binding Hollow}" Margin="0,0,0,6"/>
       <CheckBox Content="{I18N {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,10"/>
      </StackPanel>
      <StackPanel>
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsShell}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-      <TextBlock Text="{I18N {x:Static r:LangKeys.FaceThickness}}"/><mah:NumericUpDown x:Name="ThicknessInput" Value="{Binding Thickness,UpdateSourceTrigger=PropertyChanged}" Minimum="0.00001" Margin="0,4,0,8"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.FaceThickness}}"/><mah:NumericUpDown x:Name="ThicknessInput" dk:NumberBoxExpressions.Link="{Binding ThicknessLink}" Value="{Binding Thickness,UpdateSourceTrigger=PropertyChanged}" Minimum="0.00001" Margin="0,4,0,8"/>
       <CheckBox x:Name="OutwardCheck" Content="{I18N {x:Static r:LangKeys.FaceOutward}}" IsChecked="{Binding Outward}" Margin="0,0,0,6"/>
       <CheckBox x:Name="SharpCornersCheck" Content="{I18N {x:Static r:LangKeys.FaceSharpCorners}}" IsChecked="{Binding SharpCorners}" Margin="0,0,0,6"/>
       <CheckBox x:Name="PicksWallsCheck" Content="{I18N {x:Static r:LangKeys.FacePicksWalls}}" IsChecked="{Binding PicksWalls}" Margin="0,0,0,6"/>
@@ -47,7 +47,7 @@
      <StackPanel>
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsPushPull}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.FaceEditDistance}}"/>
-      <mah:NumericUpDown x:Name="PushPullDistanceInput" Value="{Binding PushPullDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/>
+      <mah:NumericUpDown x:Name="PushPullDistanceInput" dk:NumberBoxExpressions.Link="{Binding PushPullDistanceLink}" Value="{Binding PushPullDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/>
       <TextBlock x:Name="PlanarNormalText" Text="{Binding PlanarNormalLabel}" TextWrapping="Wrap" Margin="0,0,0,10"/>
      </StackPanel>
      <StackPanel>
@@ -60,7 +60,7 @@
       <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsMoveRadius}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style><TextBlock Text="{I18N {x:Static r:LangKeys.Radius}}"/><mah:NumericUpDown x:Name="NewRadiusInput" Value="{Binding NewRadius,UpdateSourceTrigger=PropertyChanged}" StringFormat="0.######"/></StackPanel>
       <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsMoveOffset}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.FaceOffsetDistance}}"/>
-      <mah:NumericUpDown x:Name="FaceOffsetDistanceInput" Value="{Binding FaceOffsetDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/></StackPanel>
+      <mah:NumericUpDown x:Name="FaceOffsetDistanceInput" dk:NumberBoxExpressions.Link="{Binding FaceOffsetDistanceLink}" Value="{Binding FaceOffsetDistance,UpdateSourceTrigger=PropertyChanged}" Minimum="-100000" Maximum="100000" StringFormat="0.######" Margin="0,4,0,10"/></StackPanel>
      </StackPanel>
      <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the face sets of a face fillet or a full round; a clicked face goes to the set chosen. -->
      <StackPanel>

@@ -31,8 +31,7 @@ public static class SolidDimensionHandles
             CylinderRecipe c=>[
                 At(SolidDimension.CylinderRadius,new(c.Radius,0,c.Height/2),new(1,0,0),c.Radius),
                 At(SolidDimension.CylinderHeight,new(0,0,c.Height),new(0,0,1),c.Height)],
-            ExtrudeRecipe e=>[
-                At(SolidDimension.ExtrudeDistance,new(0,0,e.Distance),new(0,0,1),e.Distance)],
+            ExtrudeRecipe e=>ExtrudeHandles(e,At),
             RevolveRecipe r=>RevolveHandles(r,At),
             SphereRecipe s=>[At(SolidDimension.SphereRadius,new(s.Radius,0,0),new(1,0,0),s.Radius)],
             ConeRecipe k=>ConeHandles(k,At),
@@ -42,6 +41,19 @@ public static class SolidDimensionHandles
             WedgeRecipe w=>WedgeHandles(w,At),
             _=>[]
         };
+    }
+
+    private static IReadOnlyList<SolidDimensionHandle> ExtrudeHandles(ExtrudeRecipe e,
+        Func<SolidDimension,Vector3d,Vector3d,double,SolidDimensionHandle> at)
+    {
+        if(e.Options is {Side:ExtrusionSide.Negative})
+            return [at(SolidDimension.ExtrudeDistance,new(0,0,-e.Distance),new(0,0,-1),e.Distance)];
+        if(e.Options is {Side:ExtrusionSide.Symmetric})
+            return [at(SolidDimension.ExtrudeDistance,new(0,0,e.Distance/2),new(0,0,1),e.Distance)];
+        if(e.Options is {Side:ExtrusionSide.TwoSides,Backward:>0} o)
+            return [at(SolidDimension.ExtrudeDistance,new(0,0,e.Distance),new(0,0,1),e.Distance),
+                at(SolidDimension.ExtrudeBackward,new(0,0,-o.Backward),new(0,0,-1),o.Backward)];
+        return [at(SolidDimension.ExtrudeDistance,new(0,0,e.Distance),new(0,0,1),e.Distance)];
     }
 
     private static IReadOnlyList<SolidDimensionHandle> ConeHandles(ConeRecipe k,

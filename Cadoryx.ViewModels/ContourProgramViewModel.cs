@@ -53,6 +53,8 @@ public partial class ContourProgramViewModel:ObservableObject,IDisposable
     public ObservableCollection<ContourKnotViewModel> Knots{get;}=[];
     private readonly HashSet<ObservableObject> observed=[];
     private bool loading;
+    public ParameterLinkSlot RadiusLink {get;}
+    public ParameterLinkSlot DistanceLink {get;}
     public event EventHandler? Changed;
     [ObservableProperty] private ContourLawKind lawKind;
     [ObservableProperty] private double radius=1,firstRadius=1,lastRadius=1,firstDerivative,lastDerivative,distance=1,secondDistance=1;
@@ -63,6 +65,8 @@ public partial class ContourProgramViewModel:ObservableObject,IDisposable
     [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveKnotCommand))] private ContourKnotViewModel? selectedKnot;
     public ContourProgramViewModel(ContourLocalProgram value)
     {
+        RadiusLink=new(()=>Changed?.Invoke(this,EventArgs.Empty));
+        DistanceLink=new(()=>Changed?.Invoke(this,EventArgs.Empty));
         Id=value.Id;Seed=value.Seed;SupportFace=value.SupportFace;Chain=value.Chain;loading=true;
         Distance=value.Distance??1;UseSecondDistance=value.SecondDistance is not null;SecondDistance=value.SecondDistance??1;
         switch(value.Radius)
@@ -91,6 +95,11 @@ public partial class ContourProgramViewModel:ObservableObject,IDisposable
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if(!loading)
+        {
+            if(e.PropertyName==nameof(Radius))RadiusLink.ValueChanged();
+            else if(e.PropertyName==nameof(Distance))DistanceLink.ValueChanged();
+        }
         if(!loading&&e.PropertyName is not (nameof(SelectedSample) or nameof(SelectedPole) or nameof(SelectedKnot)))Changed?.Invoke(this,EventArgs.Empty);
     }
     private void OnCollectionChanged(object? sender,System.Collections.Specialized.NotifyCollectionChangedEventArgs e)

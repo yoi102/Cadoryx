@@ -1,3 +1,6 @@
+using Cadoryx.Commands;
+using Cadoryx.Db;
+using Cadoryx.Db.History;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Cadoryx.ViewModels;
@@ -22,4 +25,35 @@ public sealed partial class ParameterLinkSlot(Action? given=null):ObservableObje
     public void ValueChanged(){Changed=true;Formula=null;Tip=null;}
     /// <summary>A tool or a feature was loaded: nothing to change, and <paramref name="drivenBy"/> is what drives the field now.</summary>
     public void Reset(string? drivenBy=null){Changed=false;Formula=null;Tip=drivenBy is null?null:"= "+drivenBy;}
+}
+
+/// <summary>Shared helper so feature editor dialogs persist "=expr" parameter links in the same history step as the feature.</summary>
+public static class EditorParameterLinks
+{
+    public static void Reset(DocumentSnapshot doc,FeatureId? feature,IEnumerable<(ParameterLinkSlot Slot,string Property)> pairs)
+    {
+        foreach(var (slot,property) in pairs)
+            slot.Reset(feature is {} id?ParameterLinks.DrivenBy(doc,ParameterTarget.Feature(id,property)):null);
+    }
+
+    public static ICadDocumentCommand Wrap(ICadDocumentCommand command,FeatureId? editing,IEnumerable<(ParameterLinkSlot Slot,string Property)> pairs)
+    {
+        var list=pairs.ToArray();
+        var given=list.Where(p=>p.Slot.Changed).ToArray();
+        if(given.Length==0)return command;
+        return new LinkParametersCommand(command,(before,after)=>
+        {
+            var id=editing??after.Features.Keys.Where(k=>!before.Features.ContainsKey(k)).Select(k=>(FeatureId?)k).LastOrDefault();
+            if(id is not {} feature||!after.Features.ContainsKey(feature))return [];
+            var links=new List<ParameterLink>();
+            foreach(var (slot,property) in given)
+            {
+                var target=ParameterTarget.Feature(feature,property);
+                try{ParameterTargets.Read(after,target);}catch(CadValidationException){continue;}
+                if(slot.Formula is not null||after.Parameters?.Bindings.Any(b=>b.Target==target)==true)
+                    links.Add(new(target,slot.Formula));
+            }
+            return links;
+        });
+    }
 }

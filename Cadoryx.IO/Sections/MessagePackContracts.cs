@@ -253,7 +253,8 @@ public sealed record PackHole([property:Key(0)] double U,[property:Key(1)] doubl
     [property:Key(12)] Guid? Datum,[property:Key(13)] Guid? DatumRevision,[property:Key(14)] PackMetricThread? Thread=null,
     // 2026-12-09 (docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2): the size of a newer clearance catalog (named by Catalog, NominalMm 0),
     // the fastener seat [catalog, fastener, size] and a slot.
-    [property:Key(15)] string? ClearanceSize=null,[property:Key(16)] string[]? Seat=null,[property:Key(17)] double SlotLength=0,[property:Key(18)] double SlotAngle=0);
+    [property:Key(15)] string? ClearanceSize=null,[property:Key(16)] string[]? Seat=null,[property:Key(17)] double SlotLength=0,[property:Key(18)] double SlotAngle=0,
+    [property:Key(19)] double[][]? AdditionalPositions=null);
 
 [MessagePackObject]
 public sealed record PackMetricThread([property:Key(0)] string Catalog,[property:Key(1)] int NominalMm,

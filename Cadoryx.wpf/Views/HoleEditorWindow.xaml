@@ -50,7 +50,7 @@
     </StackPanel>
     <StackPanel Visibility="{Binding CanSetThreadDepth,Converter={StaticResource VisibleIf}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.HoleThreadDepth}}"/>
-     <mah:NumericUpDown x:Name="ThreadDepthInput" Value="{Binding ThreadDepth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10"/>
+     <mah:NumericUpDown x:Name="ThreadDepthInput" dk:NumberBoxExpressions.Link="{Binding ThreadDepthLink}" Value="{Binding ThreadDepth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10"/>
     </StackPanel>
     </StackPanel>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleHead}}"/>
@@ -71,16 +71,16 @@
     <StackPanel x:Name="SlotFields" Visibility="{Binding ShowsSlot,Converter={StaticResource VisibleIf}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotHint}}" TextWrapping="Wrap" Margin="0,0,0,6"/>
      <UniformGrid Columns="2">
-      <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotLength}}"/><mah:NumericUpDown x:Name="SlotLengthInput" Value="{Binding SlotLength}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
+      <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotLength}}"/><mah:NumericUpDown x:Name="SlotLengthInput" dk:NumberBoxExpressions.Link="{Binding SlotLengthLink}" Value="{Binding SlotLength}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
       <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleSlotAngle}}"/><mah:NumericUpDown x:Name="SlotAngleInput" Value="{Binding SlotAngle}" Minimum="-360" Maximum="360" Margin="0,4,0,0"/></StackPanel>
      </UniformGrid>
     </StackPanel>
     <UniformGrid Columns="2">
-     <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleDiameter}}"/><mah:NumericUpDown x:Name="DiameterInput" Value="{Binding Diameter}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetDiameter}" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsBlind,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleDepth}}"/><mah:NumericUpDown x:Name="DepthInput" Value="{Binding Depth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding HasHead,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDiameter}}"/><mah:NumericUpDown x:Name="HeadDiameterInput" Value="{Binding HeadDiameter}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCounterbore,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDepth}}"/><mah:NumericUpDown x:Name="HeadDepthInput" Value="{Binding HeadDepth}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCountersink,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadAngle}}"/><mah:NumericUpDown x:Name="HeadAngleInput" Value="{Binding HeadAngle}" Minimum="60" Maximum="150" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleDiameter}}"/><mah:NumericUpDown x:Name="DiameterInput" dk:NumberBoxExpressions.Link="{Binding DiameterLink}" Value="{Binding Diameter}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetDiameter}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsBlind,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleDepth}}"/><mah:NumericUpDown x:Name="DepthInput" dk:NumberBoxExpressions.Link="{Binding DepthLink}" Value="{Binding Depth}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding HasHead,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDiameter}}"/><mah:NumericUpDown x:Name="HeadDiameterInput" dk:NumberBoxExpressions.Link="{Binding HeadDiameterLink}" Value="{Binding HeadDiameter}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCounterbore,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadDepth}}"/><mah:NumericUpDown x:Name="HeadDepthInput" dk:NumberBoxExpressions.Link="{Binding HeadDepthLink}" Value="{Binding HeadDepth}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
+     <StackPanel Margin="0,0,12,10" Visibility="{Binding IsCountersink,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.HoleHeadAngle}}"/><mah:NumericUpDown x:Name="HeadAngleInput" dk:NumberBoxExpressions.Link="{Binding HeadAngleLink}" Value="{Binding HeadAngle}" Minimum="60" Maximum="150" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0"/></StackPanel>
     </UniformGrid>
     <TextBlock Text="{I18N {x:Static r:LangKeys.HoleFrame}}"/>
     <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberPath="Label" Margin="0,4,0,12"/>
@@ -88,9 +88,16 @@
     <Button x:Name="PickPositionButton" Content="{I18N {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
             ToolTip="{I18N {x:Static r:LangKeys.HolePickTip}}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
     <UniformGrid Columns="2">
-     <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)"/><mah:NumericUpDown x:Name="UInput" Value="{Binding U}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
-     <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)"/><mah:NumericUpDown x:Name="VInput" Value="{Binding V}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+     <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)"/><mah:NumericUpDown x:Name="UInput" dk:NumberBoxExpressions.Link="{Binding ULink}" Value="{Binding U}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
+     <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)"/><mah:NumericUpDown x:Name="VInput" dk:NumberBoxExpressions.Link="{Binding VLink}" Value="{Binding V}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
     </UniformGrid>
+    <WrapPanel Margin="0,0,0,6">
+     <Button x:Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4"/>
+     <Button x:Name="ImportSketchPointsButton" Content="From sketch points" Command="{Binding ImportSketchPointsCommand}" Margin="0,0,8,4"/>
+     <Button x:Name="RemoveHolePositionButton" Content="Remove position" Command="{Binding RemoveAdditionalPositionCommand}" Margin="0,0,8,4"/>
+    </WrapPanel>
+    <TextBlock Text="{Binding AdditionalPositionsSummary}" Opacity="0.78" Margin="0,0,0,4" Visibility="{Binding HasAdditionalPositions,Converter={StaticResource VisibleIf}}"/>
+    <ListBox x:Name="AdditionalPositionsList" ItemsSource="{Binding AdditionalPositions}" SelectedItem="{Binding SelectedAdditionalPosition}" MaxHeight="90" Margin="0,0,0,10" Visibility="{Binding HasAdditionalPositions,Converter={StaticResource VisibleIf}}"/>
     <UniformGrid Columns="3" Visibility="{Binding CanSetFrame,Converter={StaticResource VisibleIf}}">
      <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)"/><mah:NumericUpDown x:Name="OriginXInput" Value="{Binding OriginX}" Minimum="-1000000" Maximum="1000000"/></StackPanel>
      <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)"/><mah:NumericUpDown Value="{Binding OriginY}" Minimum="-1000000" Maximum="1000000"/></StackPanel>

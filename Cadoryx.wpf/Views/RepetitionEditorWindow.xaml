@@ -53,10 +53,10 @@
     <StackPanel x:Name="LayoutFields" Visibility="{Binding ShowsLayoutFrame,Converter={StaticResource VisibleIf}}">
     <UniformGrid Columns="2">
      <StackPanel Margin="0,0,12,10" Visibility="{Binding IsArray,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap"/>
-      <mah:NumericUpDown x:Name="CountInput" Value="{Binding Count}" Minimum="{Binding CountMinimum}" Maximum="256" Interval="1" NumericInputMode="Numbers" Margin="0,4,0,0"/>
+      <mah:NumericUpDown x:Name="CountInput" dk:NumberBoxExpressions.Link="{Binding CountLink}" Value="{Binding Count}" Minimum="{Binding CountMinimum}" Maximum="256" Interval="1" NumericInputMode="Numbers" Margin="0,4,0,0"/>
      </StackPanel>
      <StackPanel Margin="0,0,12,10" Visibility="{Binding CanSetStep,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding StepLabel}"/>
-      <mah:NumericUpDown x:Name="StepInput" Value="{Binding Step}" Margin="0,4,0,0"/>
+      <mah:NumericUpDown x:Name="StepInput" dk:NumberBoxExpressions.Link="{Binding StepLink}" Value="{Binding Step}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
     <!-- Linear grid: a second direction at right angles (count 1 = a single row). -->

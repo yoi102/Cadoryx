@@ -97,6 +97,12 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     [ObservableProperty] private double offsetDistance=1;
     [ObservableProperty] private double pushPullDistance=1;
     [ObservableProperty] private double faceOffsetDistance=1;
+    private ParameterLinkSlot? thicknessLink,offsetDistanceLink,pushPullDistanceLink,faceOffsetDistanceLink;
+    public ParameterLinkSlot ThicknessLink=>thicknessLink??=new(Edited);
+    public ParameterLinkSlot OffsetDistanceLink=>offsetDistanceLink??=new(Edited);
+    public ParameterLinkSlot PushPullDistanceLink=>pushPullDistanceLink??=new(Edited);
+    public ParameterLinkSlot FaceOffsetDistanceLink=>faceOffsetDistanceLink??=new(Edited);
+    private (ParameterLinkSlot Slot,string Property)[] LinkPairs=>IsShell?[(ThicknessLink,"Thickness")]:IsOffset?[(OffsetDistanceLink,"Distance")]:IsPushPull?[(PushPullDistanceLink,"Distance")]:IsOffsetFaces?[(FaceOffsetDistanceLink,"Distance")]:[];
     [ObservableProperty] private bool outward,isWorking,isStale;
     [ObservableProperty] private string objectName="",status="";
     public event EventHandler? SceneChanged,CloseRequested;
@@ -128,6 +134,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 else foreach(var p in ((DraftRecipe)existing.Recipe).Programs)AddProgram(new(p));
                 if(existing.IsStale)Status=Strings.FaceReselectHint;
                 else Status="";
+                EditorParameterLinks.Reset(doc,id,LinkPairs);
             }
             else
             {
@@ -155,6 +162,14 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
         if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Faces) or nameof(NeutralDatumLabel) or nameof(PlanarNormalLabel)||IsControlPointNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(e.PropertyName is nameof(SelectedProgram) or nameof(SelectedClosingFace) or nameof(SelectedWall) or nameof(PicksWalls) or nameof(SelectedDatum) or nameof(SelectedBlendRow) or nameof(ActiveBlendSet))return;
+        if(!loading)
+        {
+            (e.PropertyName switch
+            {
+                nameof(Thickness)=>thicknessLink,nameof(OffsetDistance)=>offsetDistanceLink,
+                nameof(PushPullDistance)=>pushPullDistanceLink,nameof(FaceOffsetDistance)=>faceOffsetDistanceLink,_=>null
+            })?.ValueChanged();
+        }
         Edited();
     }
     partial void OnSelectedSourceChanged(FaceSourceChoice? value)
@@ -283,6 +298,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             var recipe=BuildRecipe();ICadDocumentCommand command=IsOffset?
                 editing is {} offsetId?new RecomputeCommand(offsetId,recipe):new AddSolidOffsetCommand(SelectedSource!.Body,(SolidOffsetRecipe)recipe,ObjectName.Trim()):
                 editing is {} id?new ReselectFaceFeatureCommand(id,recipe):new AddFaceFeatureCommand(SelectedSource!.Body,recipe,ObjectName.Trim());
+            command=EditorParameterLinks.Wrap(command,editing,LinkPairs);
             var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(Snapshot,generation,Assets,kernel),cancel.Token);
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){candidate.Dispose();return;}
             try

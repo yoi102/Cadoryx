@@ -258,7 +258,7 @@ public sealed partial class OcctGeometryKernel : ITopologyHistoryResolver,IExact
 
     private static int DrillingStageCount(GeometryRecipe recipe)=>recipe switch
     {
-        HoleRecipe hole=>hole.Head==HoleHead.Plain?1:2,
+        HoleRecipe hole=>hole.AllPositions.Length*(hole.Head==HoleHead.Plain?1:2),
         HolePatternRecipe pattern=>(pattern.Layout.Count-1)*(pattern.Template.Head==HoleHead.Plain?1:2),
         _=>1
     };

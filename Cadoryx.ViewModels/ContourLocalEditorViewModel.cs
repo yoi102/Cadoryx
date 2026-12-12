@@ -28,7 +28,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     private PreparedDocumentEdit? prepared;
     private CancellationTokenSource? cancellation;
     private Task? selectionTask,disposal;
-    private bool loading,disposed,committing;
+    private bool loading,disposed,committing,propagating;
     private ContourProgramViewModel? replacement;
     private ExactTopologySelection? pendingSeed;
     public LocalFeatureOperation Operation{get;}
@@ -50,7 +50,8 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     public IEnumerable<ExactTopologySelection> Highlights=>Programs.Where(p=>SelectedSource is {} s&&p.Seed.Revision==Snapshot.Features[s.Feature].Result.Revision)
         .SelectMany(p=>p.Chain.Members.Select(m=>p.Seed with{FullTopologyIndex=m.EdgeIndex}));
     [ObservableProperty] private FaceSourceChoice? selectedSource;
-    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveProgramCommand),nameof(ReselectProgramCommand),nameof(MoveProgramUpCommand),nameof(MoveProgramDownCommand))] private ContourProgramViewModel? selectedProgram;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveProgramCommand),nameof(ReselectProgramCommand),nameof(MoveProgramUpCommand),nameof(MoveProgramDownCommand),nameof(ApplyToAllCommand))] private ContourProgramViewModel? selectedProgram;
+    [ObservableProperty] private bool uniformRadius=true;
     [ObservableProperty] private bool isWorking,isStale,wantsSupportFace;
     [ObservableProperty] private string objectName="",status="";
     public event EventHandler? SceneChanged,CloseRequested;
@@ -66,7 +67,16 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
                 var f=Snapshot.Features[id];if(f.Recipe is not ContourLocalRecipe recipe||recipe.Operation!=operation||f.IsSuppressed||f.Inputs.Length!=1)throw new CadValidationException(Strings.UnsupportedFeatureEdit);
                 var source=Snapshot.Features[f.Inputs[0]];if(source.IsStale||source.IsSuppressed)throw new CadValidationException(Strings.ReferenceStale);
                 Sources.Add(new(source.Id,source.OutputBodyId,source.PartId,source.Name));SelectedSource=Sources[0];ObjectName=f.Name;
-                foreach(var p in recipe.Programs)AddProgram(new(p));SelectedProgram=Programs.FirstOrDefault();Status=f.IsStale?Strings.ContourReselectHint:"";
+                foreach(var p in recipe.Programs)
+                {
+                    var vm=new ContourProgramViewModel(p);
+                    vm.RadiusLink.Reset(ParameterLinks.DrivenBy(Snapshot,ParameterTarget.Feature(id,ContourParameterTargets.Property(p.Id,"Radius"))));
+                    vm.DistanceLink.Reset(ParameterLinks.DrivenBy(Snapshot,ParameterTarget.Feature(id,ContourParameterTargets.Property(p.Id,"Distance"))));
+                    AddProgram(vm);
+                }
+                SelectedProgram=Programs.FirstOrDefault();
+                UniformRadius=IsFillet?Programs.Select(p=>p.Radius).Distinct().Count()<=1:Programs.Select(p=>p.Distance).Distinct().Count()<=1;
+                Status=f.IsStale?Strings.ContourReselectHint:"";
             }
             else
             {
@@ -88,7 +98,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Highlights) or nameof(Hint) or nameof(SelectedProgram))return;
+        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Highlights) or nameof(Hint) or nameof(SelectedProgram) or nameof(UniformRadius))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(e.PropertyName==nameof(WantsSupportFace)){OnPropertyChanged(nameof(Hint));ClearProgramsCommand.NotifyCanExecuteChanged();SceneChanged?.Invoke(this,EventArgs.Empty);return;}
         Edited();
@@ -97,12 +107,35 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     {if(loading)return;ClearRows();replacement=null;pendingSeed=null;WantsSupportFace=false;Edited();}
     private void AddProgram(ContourProgramViewModel row){row.Changed+=OnRowChanged;Programs.Add(row);}
     private void ClearRows(){foreach(var row in Programs){row.Changed-=OnRowChanged;row.Dispose();}Programs.Clear();SelectedProgram=null;}
-    private void OnRowChanged(object? sender,EventArgs e)=>Edited();
+    private void OnRowChanged(object? sender,EventArgs e)
+    {
+        if(!loading&&!propagating&&UniformRadius&&sender is ContourProgramViewModel changed&&Programs.Count>1)
+        {
+            propagating=true;
+            try
+            {
+                foreach(var other in Programs)
+                {
+                    if(ReferenceEquals(other,changed))continue;
+                    if(IsFillet&&changed.LawKind==ContourLawKind.Constant&&other.LawKind==ContourLawKind.Constant&&other.Radius!=changed.Radius)
+                        other.Radius=changed.Radius;
+                    else if(IsChamfer)
+                    {
+                        if(other.Distance!=changed.Distance)other.Distance=changed.Distance;
+                        if(other.UseSecondDistance!=changed.UseSecondDistance)other.UseSecondDistance=changed.UseSecondDistance;
+                        if(other.SecondDistance!=changed.SecondDistance)other.SecondDistance=changed.SecondDistance;
+                    }
+                }
+            }
+            finally{propagating=false;}
+        }
+        Edited();
+    }
     private void Edited(){if(loading)return;Invalidate();Notify();}
     private void Notify()
     {
         foreach(string p in new[]{nameof(CanEdit),nameof(CanChooseSource),nameof(CanConfirm),nameof(HasCandidate),nameof(Highlights)})OnPropertyChanged(p);
-        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,RemoveProgramCommand,ClearProgramsCommand,ReselectProgramCommand,MoveProgramUpCommand,MoveProgramDownCommand})c.NotifyCanExecuteChanged();
+        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,RemoveProgramCommand,ClearProgramsCommand,ReselectProgramCommand,MoveProgramUpCommand,MoveProgramDownCommand,ApplyToAllCommand})c.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();var previous=prepared;prepared=null;document.SetSketchPreview(null);ShowSource();previous?.Dispose();}
     public void ShowSource()
@@ -165,10 +198,27 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
         finally{if(cancel is not null){IsWorking=false;cancel.Dispose();if(ReferenceEquals(cancellation,cancel))cancellation=null;}}
     }
     private bool CanUseSelectedProgram=>CanEdit&&SelectedProgram is not null;
+    private bool CanApplyToAll=>CanEdit&&SelectedProgram is not null&&Programs.Count>1;
     // A pending chamfer seed is cleared too.
     private bool CanClearPrograms=>CanEdit&&(Programs.Count>0||WantsSupportFace);
     private bool CanMoveProgramUp=>CanEdit&&SelectedProgram is {} p&&Programs.IndexOf(p)>0;
     private bool CanMoveProgramDown=>CanEdit&&SelectedProgram is {} p&&Programs.IndexOf(p) is var i&&i>=0&&i<Programs.Count-1;
+    [RelayCommand(CanExecute=nameof(CanApplyToAll))] private void ApplyToAll()
+    {
+        if(SelectedProgram is not {} src)return;
+        propagating=true;
+        try
+        {
+            foreach(var other in Programs)
+            {
+                if(ReferenceEquals(other,src))continue;
+                if(IsFillet&&src.LawKind==ContourLawKind.Constant){other.LawKind=ContourLawKind.Constant;other.Radius=src.Radius;}
+                else if(IsChamfer){other.Distance=src.Distance;other.UseSecondDistance=src.UseSecondDistance;other.SecondDistance=src.SecondDistance;}
+            }
+        }
+        finally{propagating=false;}
+        Edited();
+    }
     [RelayCommand(CanExecute=nameof(CanUseSelectedProgram))] private void RemoveProgram()
     {if(SelectedProgram is {} row){row.Changed-=OnRowChanged;row.Dispose();Programs.Remove(row);if(replacement==row){replacement=null;pendingSeed=null;WantsSupportFace=false;}SelectedProgram=Programs.FirstOrDefault();Edited();}}
     [RelayCommand(CanExecute=nameof(CanClearPrograms))] private void ClearPrograms(){ClearRows();replacement=null;pendingSeed=null;WantsSupportFace=false;Edited();}
@@ -187,6 +237,10 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
         try
         {
             var recipe=BuildRecipe();ICadDocumentCommand command=editing is {} id?new ReselectContourLocalCommand(id,recipe):new AddContourLocalCommand(SelectedSource!.Body,recipe,ObjectName.Trim());
+            var linkPairs=Programs.SelectMany(p=>new (ParameterLinkSlot,string)[]{
+                (p.RadiusLink,ContourParameterTargets.Property(p.Id,"Radius")),
+                (p.DistanceLink,ContourParameterTargets.Property(p.Id,"Distance"))});
+            command=EditorParameterLinks.Wrap(command,editing,linkPairs);
             var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(Snapshot,generation,Assets,kernel),cancel.Token);
             if(disposed||cancel.IsCancellationRequested||IsStale||document.Session.Generation!=generation){candidate.Dispose();return;}
             try

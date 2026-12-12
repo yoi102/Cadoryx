@@ -811,6 +811,12 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(SketchProfiles.Count==0){ToolStatus=Text("ProfileToolNoSketch","This part has no sketch: click in the view to place the outline of the table below and move the pointer for the depth, or draw a sketch first.");return;}
         UseLinkedSketch=true;SetAutomaticObjectName();
         SelectedSketchProfile=SketchProfiles.FirstOrDefault(p=>p.Source.SketchId==sketch)??SketchProfiles.FirstOrDefault();
+        // When extruding or revolving a sketch placed directly on a solid body's face, default to Add (boss) instead of a disconnected NewBody.
+        if(SelectedSketchProfile is {} chosen&&Session.Snapshot.Sketches.TryGetValue(chosen.Source.SketchId,out var sk)&&
+           Session.Snapshot.Datums.SketchBindings.TryGetValue(sk.Id,out var binding)&&
+           Session.Snapshot.Datums.Planes.TryGetValue(binding.Datum,out var dp)&&dp.Primary.Exact is not null&&
+           Session.Snapshot.Bodies.Values.Any(b=>b.PartId==sk.PartId&&b.Geometry.Kind==BodyKind.Solid))
+            SketchFeatureResult="Add";
         ToolStatus=Text("ProfileToolPickRegion","Click the sketch region to use, then move the pointer for the depth and click; or type the values.");
     }
     private void SetPosition(RigidTransform3d p){PositionX=p.Translation.X;PositionY=p.Translation.Y;PositionZ=p.Translation.Z;placementRotation=p.Rotation;}
@@ -855,7 +861,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(IsReadOnly||IsWorking||IsViewportConstructing||EditingFeature is not {} id||
             !Session.Snapshot.Features.TryGetValue(id,out var feature)||feature.IsStale||
             !Session.Snapshot.Bodies.ContainsKey(feature.OutputBodyId))return null;
-        if(feature.Recipe is ExtrudeRecipe {Options:{} handleOptions}&&!(handleOptions.Termination==ExtrusionTermination.Distance&&handleOptions.Side==ExtrusionSide.Positive)||feature.Recipe is RevolveRecipe handleRevolution&&!RevolveEnds.IsPlain(handleRevolution)||feature.Recipe is not (BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe or RevolveRecipe)||
+        if(feature.Recipe is ExtrudeRecipe {Options:{} handleOptions}&&handleOptions.Termination!=ExtrusionTermination.Distance||feature.Recipe is RevolveRecipe handleRevolution&&!RevolveEnds.IsPlain(handleRevolution)||feature.Recipe is not (BoxRecipe or CylinderRecipe or SphereRecipe or ConeRecipe or TorusRecipe or WedgeRecipe or ExtrudeRecipe or RevolveRecipe)||
             feature.Recipe is BoxRecipe&&ToolKind!="Box"||
             feature.Recipe is CylinderRecipe&&ToolKind!="Cylinder"||
             feature.Recipe is SphereRecipe&&ToolKind!="Sphere"||
@@ -878,6 +884,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             case SolidDimension.CylinderRadius when ToolKind=="Cylinder":SizeX=value;break;
             case SolidDimension.CylinderHeight when ToolKind=="Cylinder":SizeZ=value;break;
             case SolidDimension.ExtrudeDistance when ToolKind=="Extrude":SizeZ=value;break;
+            case SolidDimension.ExtrudeBackward when ToolKind=="Extrude":ExtrusionBackward=value;break;
             case SolidDimension.SphereRadius when ToolKind=="Sphere":SizeX=value;break;
             case SolidDimension.ConeBottomRadius when ToolKind=="Cone":SizeX=value;break;
             case SolidDimension.ConeTopRadius when ToolKind=="Cone":SizeY=value;break;

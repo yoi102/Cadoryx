@@ -76,7 +76,7 @@ public static class DialogKeys
         {
             if(e.Key==Key.Escape&&e.KeyModifiers==KeyModifiers.None&&!e.Handled&&Cancel(window))e.Handled=true;
         },RoutingStrategies.Bubble);
-        Dispatcher.UIThread.Post(()=>ShowKeysHint(window),DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(()=>{ShowKeysHint(window);ShowQuickActions(window);},DispatcherPriority.Loaded);
         var live=new LivePreview(window,LivePreview.DefaultDelay);
         // Only the user's own input arms the live preview, so a failed preview is not retried in a loop.
         window.AddHandler(InputElement.KeyUpEvent,(_,e)=>{if(e.Key is not (Key.Enter or Key.Escape or Key.Tab))live.Arm();},RoutingStrategies.Tunnel);
@@ -109,12 +109,15 @@ public static class DialogKeys
             timer=new DispatcherTimer(DispatcherPriority.Background){Interval=delay};
             timer.Tick+=(_,_)=>Fire();
             root.DataContextChanged+=(_,_)=>Attach();
+            ExternalInputArrived+=OnExternalInput;
             Attach();
         }
+        private void OnExternalInput()=>Arm();
         internal void Arm(){if(!stopped)armed=true;}
         internal void Stop()
         {
             stopped=true;armed=false;timer.Stop();
+            ExternalInputArrived-=OnExternalInput;
             if(source is not null)source.PropertyChanged-=OnChanged;
             source=null;
         }
@@ -222,6 +225,31 @@ public static class DialogKeys
         };
         AutomationProperties.SetAutomationId(hint,"EditorKeysHint");
         panel.Children.Insert(panel.Children.IndexOf(first),hint);
+    }
+    /// <summary>Raised when a 3D viewport pick feeds an open editor window so LivePreview arms automatically.</summary>
+    public static event Action? ExternalInputArrived;
+    public static void NotifyExternalInput()=>ExternalInputArrived?.Invoke();
+    private static readonly object QuickActionsTag=new();
+    /// <summary>Compact mouse-clickable ✓ / ✕ chips beside EditorKeysHint on real editor windows (without altering hidden Enter/Cancel button contracts).</summary>
+    private static void ShowQuickActions(Window window)
+    {
+        var hidden=Buttons(window).Where(b=>!b.IsVisible&&(GetEnterAction(b)!=DialogEnterAction.None||b.IsCancel)).ToArray();
+        if(hidden.FirstOrDefault() is not {} first||first.GetLogicalParent() is not Panel panel||panel.Children.OfType<Button>().Any(b=>ReferenceEquals(b.Tag,QuickActionsTag)))return;
+        var ok=new Button
+        {
+            Content="✓",Tag=QuickActionsTag,MinWidth=30,Padding=new Thickness(8,2),Margin=new Thickness(8,0,0,0),Focusable=false
+        };
+        ToolTip.SetTip(ok,Cadoryx.Lang.Strings.Strings.Confirm+" (Enter)");
+        AutomationProperties.SetAutomationId(ok,"QuickConfirmAction");
+        ok.Click+=(_,_)=>Handle(window,null);
+        var cancel=new Button
+        {
+            Content="✕",Tag=QuickActionsTag,MinWidth=30,Padding=new Thickness(8,2),Margin=new Thickness(4,0,0,0),Focusable=false
+        };
+        ToolTip.SetTip(cancel,Cadoryx.Lang.Strings.Strings.Cancel+" (Esc)");
+        AutomationProperties.SetAutomationId(cancel,"QuickCancelAction");
+        cancel.Click+=(_,_)=>Cancel(window);
+        panel.Children.Add(ok);panel.Children.Add(cancel);
     }
     internal static readonly object KeysHintTag=new();
 }

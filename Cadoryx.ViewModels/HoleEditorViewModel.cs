@@ -1,4 +1,7 @@
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Db.History;
@@ -57,6 +60,23 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
     [ObservableProperty] private bool isWorking,isStale,isPicking;
     [ObservableProperty] private string status="";
+    public ObservableCollection<Point2d> AdditionalPositions {get;}=[];
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveAdditionalPositionCommand))] private Point2d? selectedAdditionalPosition;
+    public bool HasAdditionalPositions=>AdditionalPositions.Count>0;
+    public string AdditionalPositionsSummary=>AdditionalPositions.Count==0?"":string.Create(CultureInfo.CurrentCulture,$"+{AdditionalPositions.Count} extra hole(s) ({AdditionalPositions.Count+1} total)");
+    private ParameterLinkSlot? diameterLink,depthLink,threadDepthLink,uLink,vLink,headDiameterLink,headDepthLink,headAngleLink,slotLengthLink;
+    public ParameterLinkSlot DiameterLink=>diameterLink??=new(Invalidate);
+    public ParameterLinkSlot DepthLink=>depthLink??=new(Invalidate);
+    public ParameterLinkSlot ThreadDepthLink=>threadDepthLink??=new(Invalidate);
+    public ParameterLinkSlot ULink=>uLink??=new(Invalidate);
+    public ParameterLinkSlot VLink=>vLink??=new(Invalidate);
+    public ParameterLinkSlot HeadDiameterLink=>headDiameterLink??=new(Invalidate);
+    public ParameterLinkSlot HeadDepthLink=>headDepthLink??=new(Invalidate);
+    public ParameterLinkSlot HeadAngleLink=>headAngleLink??=new(Invalidate);
+    public ParameterLinkSlot SlotLengthLink=>slotLengthLink??=new(Invalidate);
+    private (ParameterLinkSlot Slot,string Property)[] LinkPairs=>[
+        (DiameterLink,"Diameter"),(DepthLink,"Depth"),(ThreadDepthLink,"ThreadDepth"),
+        (ULink,"U"),(VLink,"V"),(HeadDiameterLink,"HeadDiameter"),(HeadDepthLink,"HeadDepth"),(HeadAngleLink,"HeadAngle"),(SlotLengthLink,"SlotLength")];
     public bool CanEdit=>!disposed&&!IsWorking&&!IsStale;
     public bool CanConfirm=>CanEdit&&prepared is not null;
     public bool IsNew=>SelectedFeature?.Feature is null;
@@ -82,6 +102,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             .Select(b=>new HoleSourceChoice(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
         Features=[new(null,Strings.HoleNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is HoleRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new HoleFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
         SelectedSource=DefaultSource();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
+        AdditionalPositions.CollectionChanged+=(_,_)=>{OnPropertyChanged(nameof(HasAdditionalPositions));OnPropertyChanged(nameof(AdditionalPositionsSummary));ClearAdditionalPositionsCommand.NotifyCanExecuteChanged();if(!loading){Invalidate();Notify();}};
         document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;
     }
     /// <summary>
@@ -102,13 +123,16 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             {
                 var f=baseline.Snapshot.Features[id];var r=(HoleRecipe)f.Recipe;SelectedSource=null;ObjectName=f.Name;Head=r.Head;Through=r.Through;Diameter=r.Diameter;Depth=r.Through?6:r.Depth;
                 HeadDiameter=r.HeadDiameter==0?r.Diameter*2:r.HeadDiameter;HeadDepth=r.HeadDepth==0?2:r.HeadDepth;HeadAngle=r.HeadAngle==0?90:r.HeadAngle*180/Math.PI;
-                U=r.Position.X;V=r.Position.Y;RefreshDatums(r.Datum);SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
+                U=r.Position.X;V=r.Position.Y;
+                AdditionalPositions.Clear();foreach(var p in r.AdditionalPositions)AdditionalPositions.Add(p);
+                RefreshDatums(r.Datum);SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
                 LoadStandards(r);ThreadHand=r.Thread?.Hand??ThreadHand.Right;
                 ThreadRepresentation=r.Thread?.Representation??ThreadHoleRepresentation.Symbolic;
                 ThreadDepth=r.Thread is {Through:false} thread?thread.DepthMm:5;
                 SetFrame(r.Frame);
+                EditorParameterLinks.Reset(baseline.Snapshot,id,LinkPairs);
             }
-            else{ObjectName=Strings.Hole;SelectedSource=DefaultSource();}
+            else{ObjectName=Strings.Hole;AdditionalPositions.Clear();SelectedSource=DefaultSource();EditorParameterLinks.Reset(baseline.Snapshot,null,LinkPairs);}
         }
         finally{loading=false;Invalidate();Notify();}
     }
@@ -153,7 +177,19 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             or nameof(Diameter) or nameof(Depth) or nameof(HeadDiameter) or nameof(HeadDepth) or nameof(HeadAngle) or nameof(U) or nameof(V)
             or nameof(OriginX) or nameof(OriginY) or nameof(OriginZ) or nameof(RotationX) or nameof(RotationY) or nameof(RotationZ)
             or nameof(UseThread) or nameof(ThreadNominal) or nameof(ThreadHand) or nameof(ThreadDepth) or nameof(ThreadRepresentation)||StandardProperties.Contains(e.PropertyName))
-        {if(!loading)Invalidate();Notify();}
+        {
+            if(!loading)
+            {
+                (e.PropertyName switch
+                {
+                    nameof(Diameter)=>diameterLink,nameof(Depth)=>depthLink,nameof(ThreadDepth)=>threadDepthLink,
+                    nameof(U)=>uLink,nameof(V)=>vLink,nameof(HeadDiameter)=>headDiameterLink,nameof(HeadDepth)=>headDepthLink,
+                    nameof(HeadAngle)=>headAngleLink,nameof(SlotLength)=>slotLengthLink,_=>null
+                })?.ValueChanged();
+                Invalidate();
+            }
+            Notify();
+        }
         else if(e.PropertyName is nameof(IsWorking) or nameof(IsStale))Notify();
     }
     private void Notify()
@@ -161,6 +197,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         foreach(string name in (string[])[nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseSource),nameof(CanSetFrame),nameof(CanSetDiameter),nameof(IsBlind),nameof(HasHead),nameof(IsCounterbore),nameof(IsCountersink),nameof(SourceDescription),
             nameof(CanUseStandard),nameof(CanUseThread),nameof(CanSetHead),nameof(CanSetThreadDepth),nameof(ThreadDescription),nameof(ThreadRepresentationHint),..StandardStates])OnPropertyChanged(name);
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickPositionCommand.NotifyCanExecuteChanged();
+        AddCurrentPositionCommand.NotifyCanExecuteChanged();RemoveAdditionalPositionCommand.NotifyCanExecuteChanged();ClearAdditionalPositionsCommand.NotifyCanExecuteChanged();ImportSketchPointsCommand.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
     private void OnChanged(object? sender,DocumentChangeSet change){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
@@ -174,9 +211,57 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         if(datum is not null&&datum.PartId!=part)throw new CadValidationException(Strings.HoleSamePart);
         var frame=datum?.Frame??ManualFrame();
         var recipe=new HoleRecipe(geometry,frame,new(U,V),Diameter,Through,Through?0:Depth,Head,HasHead?HeadDiameter:0,
-            IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,null,datum?.Id,datum?.Revision);
+            IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,null,datum?.Id,datum?.Revision){AdditionalPositions=[..AdditionalPositions]};
         recipe=WithStandards(recipe);recipe.Validate();
-        return edit is null?new AddHoleCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+        ICadDocumentCommand cmd=edit is null?new AddHoleCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+        return EditorParameterLinks.Wrap(cmd,edit?.Id,LinkPairs);
+    }
+    private bool CanRemoveAdditionalPosition=>CanEdit&&SelectedAdditionalPosition is not null;
+    private bool CanClearAdditionalPositions=>CanEdit&&AdditionalPositions.Count>0;
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void AddCurrentPosition()
+    {
+        var pt=new Point2d(U,V);
+        if(AdditionalPositions.Any(p=>double.Hypot(p.X-pt.X,p.Y-pt.Y)<1e-4))return;
+        AdditionalPositions.Add(pt);
+    }
+    [RelayCommand(CanExecute=nameof(CanRemoveAdditionalPosition))] private void RemoveAdditionalPosition()
+    {if(SelectedAdditionalPosition is {} p)AdditionalPositions.Remove(p);}
+    [RelayCommand(CanExecute=nameof(CanClearAdditionalPositions))] private void ClearAdditionalPositions()=>AdditionalPositions.Clear();
+    /// <summary>Imports sketch points and circle centres from sketches on the active part lying on this hole's entry plane.</summary>
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void ImportSketchPoints()
+    {
+        var doc=baseline.Snapshot;
+        var part=SelectedFeature?.Feature is {} id?doc.Features[id].PartId:SelectedSource is {} src?doc.Bodies[src.Body].PartId:(DefinitionId?)null;
+        if(part is not {} owner)return;
+        var frame=SelectedDatum?.Datum is {} did?doc.Datums.Planes[did].Frame:ManualFrame();
+        var normal=frame.Rotation.Rotate(Vector3d.UnitZ);
+        var found=new List<Point2d>();
+        foreach(var sk in doc.Sketches.Values.Where(s=>s.PartId==owner))
+        {
+            var skNormal=sk.Plane.Rotation.Rotate(Vector3d.UnitZ);
+            if(Math.Abs(Math.Abs(skNormal.Dot(normal))-1)>1e-4)continue;
+            if(Math.Abs((sk.Plane.Translation-frame.Translation).Dot(normal))>1e-3)continue;
+            // Prefer standalone construction/center points or circle centres; fallback to all sketch points.
+            var candidates=sk.Circles.Select(c=>sk.Points.FirstOrDefault(p=>p.Id==c.Center)).Where(p=>p is not null).Select(p=>p!.Position).ToList();
+            if(candidates.Count==0)candidates=[..sk.Points.Select(p=>p.Position)];
+            foreach(var p2 in candidates)
+            {
+                var world=sk.Plane.Apply(new(p2.X,p2.Y,0));
+                var local=frame.Inverse().Apply(world);
+                var uv=new Point2d(PickedFrames.Clicked(local.X),PickedFrames.Clicked(local.Y));
+                if(!found.Any(e=>double.Hypot(e.X-uv.X,e.Y-uv.Y)<1e-4))found.Add(uv);
+            }
+        }
+        if(found.Count==0){Status="No coplanar sketch points found on this entry plane.";return;}
+        loading=true;
+        try
+        {
+            U=found[0].X;V=found[0].Y;
+            AdditionalPositions.Clear();
+            foreach(var extra in found.Skip(1))AdditionalPositions.Add(extra);
+        }
+        finally{loading=false;Invalidate();Notify();}
+        Status=$"Imported {found.Count} hole position(s) from sketch.";
     }
     /// <summary>
     /// Picks the hole position on a planar face of the body in the main view: the face becomes the entry plane (kept when the frame in

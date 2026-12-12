@@ -63,11 +63,11 @@
                 <StackPanel Name="LayoutFields" IsVisible="{Binding ShowsLayoutFrame}">
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,12,10" IsVisible="{Binding IsArray}"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap" />
-                        <NumericUpDown Name="CountInput" Value="{Binding Count, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="{Binding CountMinimum, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
+                        <NumericUpDown Name="CountInput" c:NumberBoxExpressions.Link="{Binding CountLink}" Value="{Binding Count, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="{Binding CountMinimum, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"
                                        Maximum="256" Increment="1" ParsingNumberStyle="Integer" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Margin="0,0,12,10" IsVisible="{Binding CanSetStep}"><TextBlock Text="{Binding StepLabel}" />
-                        <NumericUpDown Name="StepInput" Value="{Binding Step, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="0,4,0,0" />
+                        <NumericUpDown Name="StepInput" c:NumberBoxExpressions.Link="{Binding StepLink}" Value="{Binding Step, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="0,4,0,0" />
                     </StackPanel>
                 </UniformGrid>
                 <!-- Linear grid: a second direction at right angles (count 1 = a single row). -->

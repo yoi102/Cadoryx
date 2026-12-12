@@ -288,7 +288,8 @@ internal static partial class MessagePackSections
         HoleRecipe h=>new("hole",[],T(h.Frame),[G(h.Source)],[],0,Hole:
             new(h.Position.X,h.Position.Y,h.Diameter,h.Through,h.Depth,(int)h.Head,h.HeadDiameter,h.HeadDepth,h.HeadAngle,
                 h.Standard?.NominalMm,h.Standard is {} spec?(int)spec.Fit:null,h.Standard is null?null:h.Standard.Catalog??MetricClearanceHoles.Catalog,h.Datum,h.DatumRevision,Thread(h.Thread),
-                h.Standard?.Size,HoleSeat(h.Seat),h.SlotLength,h.SlotAngle)),
+                h.Standard?.Size,HoleSeat(h.Seat),h.SlotLength,h.SlotAngle,
+                h.AdditionalPositions.IsDefaultOrEmpty?null:h.AdditionalPositions.Select(p=>new[]{p.X,p.Y}).ToArray())),
         ThreadFeatureRecipe t=>PackThreadFeature(t),
         SheetMetalEdgeFlangeRecipe edgeFlange=>PackSheetMetalEdgeFlange(edgeFlange),
         SheetMetalFormRecipe form=>PackSheetMetalForm(form),
@@ -446,9 +447,15 @@ internal static partial class MessagePackSections
         if(r.Operation!=0||(h.NominalMm is null)!=(h.Fit is null)||(h.NominalMm is null)!=(h.Catalog is null)||
             h.Catalog is not null&&h.Catalog!=MetricClearanceHoles.Catalog&&!NewerClearance(h.Catalog)||
             (h.ClearanceSize is not null)!=NewerClearance(h.Catalog))throw new CadMessage("IO.InvalidHoleCatalogPayload","Invalid hole catalog payload.").Corrupt();
+        ImmutableArray<Point2d> extra=[];
+        if(h.AdditionalPositions is {Length:>0} pts)
+        {
+            if(pts.Any(p=>p is null||p.Length!=2))throw new CadMessage("IO.InvalidHoleCatalogPayload","Invalid hole catalog payload.").Corrupt();
+            extra=[..pts.Select(p=>new Point2d(p[0],p[1]))];
+        }
         var result=new HoleRecipe(G(r.Sources[0]),T(r.Placement!),new(h.U,h.V),h.Diameter,h.Through,h.Depth,(HoleHead)h.Head,
             h.HeadDiameter,h.HeadDepth,h.HeadAngle,h.NominalMm is {} nominal?new(nominal,(ClearanceFit)h.Fit!.Value){Catalog=NewerClearance(h.Catalog)?h.Catalog:null,Size=h.ClearanceSize}:null,
-            h.Datum,h.DatumRevision,Thread(h.Thread)){Seat=HoleSeat(h.Seat),SlotLength=h.SlotLength,SlotAngle=h.SlotAngle};
+            h.Datum,h.DatumRevision,Thread(h.Thread)){Seat=HoleSeat(h.Seat),SlotLength=h.SlotLength,SlotAngle=h.SlotAngle,AdditionalPositions=extra};
         result.Validate();return result;
     }
     private static PackRecipe RevolvePack(RevolveRecipe recipe)

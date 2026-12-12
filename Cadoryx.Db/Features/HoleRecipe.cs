@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Cadoryx.Db.Features;
 
 public enum HoleHead { Plain=0, Counterbore=1, Countersink=2 }
@@ -41,6 +43,9 @@ public sealed record HoleRecipe(GeometryAssetRef Source,RigidTransform3d Frame,P
     /// </summary>
     public double SlotLength {get;init;}
     public double SlotAngle {get;init;}
+    /// <summary>Optional additional (U, V) hole positions on the same entry plane so one Hole feature can drill multiple identical holes.</summary>
+    public ImmutableArray<Point2d> AdditionalPositions {get;init;}=[];
+    [System.Text.Json.Serialization.JsonIgnore] public ImmutableArray<Point2d> AllPositions=>AdditionalPositions.IsDefaultOrEmpty?[Position]:[Position,..AdditionalPositions];
     [System.Text.Json.Serialization.JsonIgnore] public bool IsSlot=>SlotLength!=0;
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
     public double RecessDepth=>Head==HoleHead.Countersink?(HeadDiameter-Diameter)/(2*Math.Tan(HeadAngle/2)):HeadDepth;
@@ -59,6 +64,18 @@ public sealed record HoleRecipe(GeometryAssetRef Source,RigidTransform3d Frame,P
             throw CadMessage.Failure("Db.InvalidCounterboreCountersinkDimensionsBlind","Invalid counterbore/countersink dimensions or blind-hole remaining depth.");
         if(Standard is {} spec&&Math.Abs(Diameter-MetricClearanceHoles.Diameter(spec))>1e-10)
             throw CadMessage.Failure("Db.ClearanceDiameterDiffersCatalogDetach","Clearance diameter differs from its catalog. Detach the standard to edit a custom diameter.");
+        if(!AdditionalPositions.IsDefaultOrEmpty)
+        {
+            if(AdditionalPositions.Length>255)throw CadMessage.Failure("Db.InvalidHoleDimensionsLocationIdentity","Invalid hole dimensions, location or identity.");
+            var all=AllPositions;
+            for(int i=0;i<all.Length;i++)
+            {
+                CadGuard.Finite(all[i].X,all[i].Y);
+                if(Math.Abs(all[i].X)>1_000_000||Math.Abs(all[i].Y)>1_000_000)throw CadMessage.Failure("Db.InvalidHoleDimensionsLocationIdentity","Invalid hole dimensions, location or identity.");
+                for(int j=i+1;j<all.Length;j++)
+                    if(double.Hypot(all[i].X-all[j].X,all[i].Y-all[j].Y)<1e-4)throw CadMessage.Failure("Db.InvalidHoleDimensionsLocationIdentity","Invalid hole dimensions, location or identity.");
+            }
+        }
         Thread?.ValidateForHole(Diameter,Through,Depth,Head,Standard);
         HoleStandardRules.Validate(this);
     }
@@ -76,5 +93,20 @@ public sealed record HoleRecipe(GeometryAssetRef Source,RigidTransform3d Frame,P
             !feature.IsStale&&(source.Result!=Source||source.IsStale||source.IsSuppressed))throw CadMessage.Failure("Db.HoleSourceFeatureIdentityNot","Hole source feature identity is not current.");
         var current=feature.IsStale?this:Refresh(doc,feature.PartId);
         if(!feature.IsStale&&(current.DatumRevision!=DatumRevision||!DatumPlanes.SameFrame(current.Frame,Frame)))throw CadMessage.Failure("Db.HoleDatumCacheStale","Hole datum cache is stale.");
+    }
+    public bool Equals(HoleRecipe? other)=>other is not null&&Source==other.Source&&Frame==other.Frame&&Position==other.Position&&
+        Diameter.Equals(other.Diameter)&&Through==other.Through&&Depth.Equals(other.Depth)&&Head==other.Head&&
+        HeadDiameter.Equals(other.HeadDiameter)&&HeadDepth.Equals(other.HeadDepth)&&HeadAngle.Equals(other.HeadAngle)&&
+        Standard==other.Standard&&Datum==other.Datum&&DatumRevision==other.DatumRevision&&Thread==other.Thread&&
+        Seat==other.Seat&&SlotLength.Equals(other.SlotLength)&&SlotAngle.Equals(other.SlotAngle)&&
+        (AdditionalPositions.IsDefaultOrEmpty?other.AdditionalPositions.IsDefaultOrEmpty:!other.AdditionalPositions.IsDefaultOrEmpty&&AdditionalPositions.SequenceEqual(other.AdditionalPositions));
+    public override int GetHashCode()
+    {
+        var hash=new HashCode();
+        hash.Add(Source);hash.Add(Frame);hash.Add(Position);hash.Add(Diameter);hash.Add(Through);hash.Add(Depth);
+        hash.Add(Head);hash.Add(HeadDiameter);hash.Add(HeadDepth);hash.Add(HeadAngle);hash.Add(Standard);
+        hash.Add(Datum);hash.Add(DatumRevision);hash.Add(Thread);hash.Add(Seat);hash.Add(SlotLength);hash.Add(SlotAngle);
+        if(!AdditionalPositions.IsDefaultOrEmpty)foreach(var p in AdditionalPositions)hash.Add(p);
+        return hash.ToHashCode();
     }
 }

@@ -61,7 +61,7 @@
                     </StackPanel>
                     <StackPanel IsVisible="{Binding CanSetThreadDepth}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleThreadDepth}}" />
-                        <NumericUpDown Name="ThreadDepthInput" Value="{Binding ThreadDepth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10" />
+                        <NumericUpDown Name="ThreadDepthInput" c:NumberBoxExpressions.Link="{Binding ThreadDepthLink}" Value="{Binding ThreadDepth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,10" />
                     </StackPanel>
                 </StackPanel>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleHead}}" />
@@ -85,22 +85,22 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSlotHint}}" TextWrapping="Wrap" Margin="0,0,0,6" />
                     <UniformGrid Columns="2">
                         <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSlotLength}}" />
-                            <NumericUpDown Name="SlotLengthInput" Value="{Binding SlotLength, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
+                            <NumericUpDown Name="SlotLengthInput" c:NumberBoxExpressions.Link="{Binding SlotLengthLink}" Value="{Binding SlotLength, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
                         <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSlotAngle}}" />
                             <NumericUpDown Name="SlotAngleInput" Value="{Binding SlotAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-360" Maximum="360" Margin="0,4,0,0" /></StackPanel>
                     </UniformGrid>
                 </StackPanel>
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleDiameter}}" />
-                        <NumericUpDown Name="DiameterInput" Value="{Binding Diameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetDiameter}" Margin="0,4,0,0" /></StackPanel>
+                        <NumericUpDown Name="DiameterInput" c:NumberBoxExpressions.Link="{Binding DiameterLink}" Value="{Binding Diameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetDiameter}" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,10" IsVisible="{Binding IsBlind}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleDepth}}" />
-                        <NumericUpDown Name="DepthInput" Value="{Binding Depth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
+                        <NumericUpDown Name="DepthInput" c:NumberBoxExpressions.Link="{Binding DepthLink}" Value="{Binding Depth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,10" IsVisible="{Binding HasHead}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleHeadDiameter}}" />
-                        <NumericUpDown Name="HeadDiameterInput" Value="{Binding HeadDiameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0" /></StackPanel>
+                        <NumericUpDown Name="HeadDiameterInput" c:NumberBoxExpressions.Link="{Binding HeadDiameterLink}" Value="{Binding HeadDiameter, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,10" IsVisible="{Binding IsCounterbore}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleHeadDepth}}" />
-                        <NumericUpDown Name="HeadDepthInput" Value="{Binding HeadDepth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0" /></StackPanel>
+                        <NumericUpDown Name="HeadDepthInput" c:NumberBoxExpressions.Link="{Binding HeadDepthLink}" Value="{Binding HeadDepth, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,10" IsVisible="{Binding IsCountersink}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleHeadAngle}}" />
-                        <NumericUpDown Name="HeadAngleInput" Value="{Binding HeadAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="60" Maximum="150" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0" /></StackPanel>
+                        <NumericUpDown Name="HeadAngleInput" c:NumberBoxExpressions.Link="{Binding HeadAngleLink}" Value="{Binding HeadAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="60" Maximum="150" IsEnabled="{Binding CanSetHeadSizes}" Margin="0,4,0,0" /></StackPanel>
                 </UniformGrid>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleFrame}}" />
                 <ComboBox Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,12" />
@@ -108,9 +108,16 @@
                 <Button Classes="Filled" Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
                         ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HolePickTip}}" HorizontalAlignment="Left" Margin="0,0,0,10" />
                 <UniformGrid Columns="2">
-                    <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)" /><NumericUpDown Name="UInput" Value="{Binding U, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
-                    <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)" /><NumericUpDown Name="VInput" Value="{Binding V, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)" /><NumericUpDown Name="UInput" c:NumberBoxExpressions.Link="{Binding ULink}" Value="{Binding U, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                    <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)" /><NumericUpDown Name="VInput" c:NumberBoxExpressions.Link="{Binding VLink}" Value="{Binding V, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                 </UniformGrid>
+                <WrapPanel Margin="0,0,0,6">
+                    <Button Classes="Filled" Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="ImportSketchPointsButton" Content="From sketch points" Command="{Binding ImportSketchPointsCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="RemoveHolePositionButton" Content="Remove position" Command="{Binding RemoveAdditionalPositionCommand}" Margin="0,0,8,4" />
+                </WrapPanel>
+                <TextBlock Text="{Binding AdditionalPositionsSummary}" Opacity="0.78" Margin="0,0,0,4" IsVisible="{Binding HasAdditionalPositions}" />
+                <ListBox Name="AdditionalPositionsList" ItemsSource="{Binding AdditionalPositions}" SelectedItem="{Binding SelectedAdditionalPosition}" MaxHeight="90" Margin="0,0,0,10" IsVisible="{Binding HasAdditionalPositions}" />
                 <UniformGrid Columns="3" IsVisible="{Binding CanSetFrame}">
                     <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="OriginXInput" Value="{Binding OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                     <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="OriginYInput" Value="{Binding OriginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
