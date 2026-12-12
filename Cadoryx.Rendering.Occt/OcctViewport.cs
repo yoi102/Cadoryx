@@ -375,6 +375,7 @@ public sealed partial class OcctViewport : ICadViewport
         {
             if(recipe is null)
             {
+                if(constructionShape is null&&constructionGhost is null)return;
                 CommitPreviewResources(ref constructionShape,ref constructionGhost,null,null,viewer.Redraw);
                 return;
             }
@@ -395,11 +396,11 @@ public sealed partial class OcctViewport : ICadViewport
                     case RevolveRecipe r:return CreateProfileGhost(r.Profile,null,r.AngleRadians);
                     default:throw new NotSupportedException("Only viewport construction recipes are supported.");
                 }
-            },shape=>viewer.Display(shape),presentation=>
+            },shape=>viewer.DisplayInMode(shape,ViewerDisplayMode.Shaded),presentation=>
             {
-                presentation.SetTransform(transform);presentation.SetDisplayMode(ViewerDisplayMode.Shaded);
+                presentation.SetTransform(transform);
                 presentation.SetColor(new(0.1,0.8,0.55));presentation.SetTransparency(0.65);
-                presentation.SetSelectionKind(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE);
+                presentation.SetUnselectable();
             },PreserveGraphicsFailure);
             CommitPreviewResources(ref constructionShape,ref constructionGhost,next.Shape,next.Presentation,viewer.Redraw);
         }
@@ -761,6 +762,8 @@ public sealed partial class OcctViewport : ICadViewport
         ClearGround(); // Fitting all fits the model, not the ground under it.
         foreach(var presentation in originPresentations)presentation?.Dispose();originPresentations.Clear();
         constructionGhost?.Dispose();constructionGhost=null;
+        constructionShape?.Dispose();constructionShape=null;
+        ConstructionGhostRecipe=null;
         var visible=entries.Values.Select(e=>e.Item).ToArray();
         bool hasUnbounded=visible.Any(i=>i.Geometry.PresentationBounds?.HasUnboundedExtents==true);
         if(hasUnbounded)

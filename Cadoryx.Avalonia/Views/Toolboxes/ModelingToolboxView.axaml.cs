@@ -25,6 +25,7 @@ public partial class ModelingToolboxView : UserControl
     private readonly DispatcherTimer previewTimer;
     // Whether the key going down was pressed in a control that keeps Enter and Esc (seen on the way in, before that control used it).
     private bool keyTaken;
+    private bool textEdited;
 
     public ModelingToolboxView()
     {
@@ -32,25 +33,28 @@ public partial class ModelingToolboxView : UserControl
         EditorLock.Attach(this);
         previewTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=PreviewDelay};
         previewTimer.Tick+=OnPreviewTimer;
-        // Whatever can change a value in the form: a box left, a number stepped, a choice made, a box ticked, a row added or removed.
-        AddHandler(LostFocusEvent,(_,_)=>AskForPreview(),RoutingStrategies.Bubble,true);
-        AddHandler(SelectingItemsControl.SelectionChangedEvent,(_,_)=>AskForPreview(),RoutingStrategies.Bubble,true);
-        AddHandler(Button.ClickEvent,(_,_)=>AskForPreview(),RoutingStrategies.Bubble,true);
-        AddHandler(NumericUpDown.ValueChangedEvent,(_,_)=>AskForPreview(),RoutingStrategies.Bubble,true);
+        // Whatever can change a value in the form: a box left after editing, a number stepped, a choice made, a box ticked, a row added or removed.
+        AddHandler(TextInputEvent,(_,_)=>{if(Document is not {IsUpdatingFromViewport:true})textEdited=true;},RoutingStrategies.Tunnel,true);
+        AddHandler(LostFocusEvent,(_,_)=>{bool edited=textEdited;textEdited=false;AskForPreview(userEdited:edited);},RoutingStrategies.Bubble,true);
+        AddHandler(SelectingItemsControl.SelectionChangedEvent,(_,_)=>AskForPreview(userEdited:IsKeyboardFocusWithin),RoutingStrategies.Bubble,true);
+        AddHandler(Button.ClickEvent,(_,_)=>AskForPreview(userEdited:true),RoutingStrategies.Bubble,true);
+        AddHandler(NumericUpDown.ValueChangedEvent,(_,_)=>AskForPreview(userEdited:IsKeyboardFocusWithin),RoutingStrategies.Bubble,true);
         AddHandler(KeyDownEvent,(_,e)=>keyTaken=TakesKey(e.Source as Visual),RoutingStrategies.Tunnel,true);
         AddHandler(KeyDownEvent,OnFormKeyDown,RoutingStrategies.Bubble,true);
-        Unloaded+=(_,_)=>previewTimer.Stop();
+        DataContextChanged+=(_,_)=>{textEdited=false;};
+        Unloaded+=(_,_)=>{textEdited=false;previewTimer.Stop();};
     }
 
     private CadDocumentViewModel? Document=>(DataContext as PropertiesToolboxViewModel)?.Document;
 
     // The timer starts again with every change, so that a value being stepped or typed is previewed once, when it rests.
-    private void AskForPreview()
+    private void AskForPreview(bool userEdited)
     {
-        // A value changed by the keyboard or the mouse in the form, while the tool waits to be drawn in the view: the typed values are the
-        // tool's, and the drawing is given up (2026-12-06). A value the drawing itself sets changes the boxes too, but then the keyboard is
-        // not in the form.
-        if(IsKeyboardFocusWithin)Document?.UseTypedValues();
+        if(Document is not {} document||document.IsUpdatingFromViewport)return;
+        // Only an actual user edit in the form gives up viewport mouse drawing (2026-12-06); merely focusing a field
+        // (or mouse-driven updates while drawing in the 3D view) leaves viewport drawing active.
+        if(userEdited)document.UseTypedValues();
+        if(document.IsViewportConstructing)return;
         previewTimer.Stop();previewTimer.Start();
     }
 

@@ -34,6 +34,7 @@ public sealed partial class NativeViewer : IDisposable
 
     private NativeViewer(nint windowHandle)
     {
+        OcctRuntime.Initialize();
         display = Handle_Aspect_DisplayConnection.Create();
         try
         {

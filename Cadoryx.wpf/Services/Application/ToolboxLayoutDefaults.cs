@@ -108,13 +108,62 @@ internal static class ToolboxLayoutDefaults
         if (column.Parent is not LayoutPanel { Orientation: Orientation.Horizontal } outer)
         {
             outer = new LayoutPanel { Orientation = Orientation.Horizontal };
-            root.RootPanel = outer;
+            if (column.Parent is LayoutPanel parentPanel)
+            {
+                int parentIndex = parentPanel.Children.IndexOf(column);
+                parentPanel.RemoveChild(column);
+                parentPanel.Children.Insert(parentIndex, outer);
+            }
+            else
+            {
+                root.RootPanel = outer;
+            }
             outer.Children.Add(column);
         }
         int at = outer.Children.IndexOf(column);
         foreach (var element in left) outer.Children.Insert(at++, element);
         at = outer.Children.IndexOf(column) + 1;
         foreach (var element in right) outer.Children.Insert(at++, element);
+        CollapseRedundantPanels(root);
+    }
+
+    /// <summary>
+    /// Unwraps redundant single-child nested <see cref="LayoutPanel"/>→<see cref="LayoutPanel"/> chains (e.g.
+    /// Vertical→Horizontal→Vertical wrappers accumulated across dock toggles) so startup layout stays flat and fast
+    /// without disturbing leaf document/anchorable pane containers or their saved sizes.
+    /// </summary>
+    public static void CollapseRedundantPanels(LayoutRoot? root)
+    {
+        if (root?.RootPanel is null) return;
+        bool changed;
+        do
+        {
+            changed = false;
+            while (root.RootPanel.Children.Count == 1 && root.RootPanel.Children[0] is LayoutPanel onlyRootChild)
+            {
+                root.RootPanel.RemoveChild(onlyRootChild);
+                root.RootPanel = onlyRootChild;
+                changed = true;
+            }
+            foreach (var panel in root.RootPanel.Descendents().OfType<LayoutPanel>().ToList())
+            {
+                if (panel.Parent is not LayoutPanel parent) continue;
+                if (panel.Children.Count == 0)
+                {
+                    parent.RemoveChild(panel);
+                    changed = true;
+                }
+                else if (panel.Children.Count == 1 && panel.Children[0] is LayoutPanel inner)
+                {
+                    int index = parent.Children.IndexOf(panel);
+                    if (index < 0) continue;
+                    panel.RemoveChild(inner);
+                    parent.RemoveChild(panel);
+                    parent.Children.Insert(index, inner);
+                    changed = true;
+                }
+            }
+        } while (changed);
     }
 
     private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject

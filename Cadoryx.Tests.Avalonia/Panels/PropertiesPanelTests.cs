@@ -120,6 +120,29 @@ public sealed class PropertiesPanelTests
         Assert.False(session.Document.IsViewportConstructing);
     }
 
+    [AvaloniaFact]
+    public async Task FocusingToolSizeWithoutEditingKeepsViewportConstructionActive()
+    {
+        await using var session=await PanelSession.OpenAsync();
+        var view=session.View<PropertiesToolboxView>();
+        var modeling=PanelSession.Named<ModelingToolboxView>(view,"ModelingParameters");
+        session.Document.StartTool("Cylinder");
+        await PanelSession.Until(()=>session.Main.Properties.IsModeling,"the tool's values");
+        await PanelSession.Settle();
+        Assert.True(session.Document.IsViewportConstructing);
+
+        var x=PanelSession.Named<NumericUpDown>(modeling,"ModelingSizeXInput");
+        x.Focus();
+        await PanelSession.Settle();
+        Assert.True(session.Document.IsViewportConstructing);
+
+        // Actually editing the value switches to typed mode.
+        var box=Assert.Single(x.GetVisualDescendants().OfType<TextBox>());
+        Assert.True(box.Focus());box.SelectAll();await session.TypeAsync("35");
+        await PanelSession.Settle();
+        Assert.False(session.Document.IsViewportConstructing);
+    }
+
     /// <summary>
     /// P12 (2026-12-09, as Cadoryx.Tests.Window's tool form test): a parameter's name typed in a value box of the tool form puts its value in
     /// the box, shows the box in italics with the formula as its tip, and keeps the value linked to the parameter when Enter makes the body;

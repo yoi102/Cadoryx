@@ -1344,9 +1344,10 @@ public partial class ViewportPane
         if(!viewport.TryWorkplanePoint(sample.X,sample.Y,vm.GridSpacingMm,false,vm.WorkPlaneSettings,out var point))return;
         vm.ViewportSketchPress(point,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings));
     });
+    private bool finishingConstruction;
     private async void OnConstructionPointer(object? sender,(int X,int Y,bool Click) sample)
     {
-        if(document is not {} vm||host?.Viewport is not {} viewport)return;
+        if(finishingConstruction||document is not {} vm||host?.Viewport is not {} viewport)return;
         try
         {
             bool hit=viewport.TryWorkplanePoint(sample.X,sample.Y,vm.GridSpacingMm,vm.SnapToGrid,vm.WorkPlaneSettings,out var point);
@@ -1358,13 +1359,15 @@ public partial class ViewportPane
                 if(overlay is not null)viewport.SetSketchOverlay(overlay);
                 return;
             }
-            if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind))
+            // Stage 2 (height drag) uses screen Y rather than a workplane intersection, so moving above the horizon still works.
+            if(!hit&&Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind)&&!vm.IsConstructionHeightStage)
             {vm.ToolStatus=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ViewportPlaneUnavailable",Cadoryx.Lang.Strings.Strings.Culture)??"Switch to a top or axonometric view.";return;}
             if(!hit)point=vm.WorkPlaneSettings.Origin;
             // The first click of extrude or revolve takes the sketch region under it, or a sketch line as the revolve axis (2026-12-09).
             if(sample.Click&&vm.WantsProfilePick&&vm.PickProfileUnder(plane=>
                 viewport.TryWorkplanePoint(sample.X,sample.Y,1,false,plane,out var onPlane)?(onPlane,viewport.PixelsPerMillimeter(onPlane,plane)):null))return;
-            var update=vm.ConstructionPointer(point,sample.X,sample.Y,viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings),sample.Click);
+            double scale=hit?viewport.PixelsPerMillimeter(point,vm.WorkPlaneSettings):1;
+            var update=vm.ConstructionPointer(point,sample.X,sample.Y,scale,sample.Click);
             long since=Environment.TickCount64-lastGhostTick;
             if(sample.Click||since>=40)
             {
@@ -1386,11 +1389,11 @@ public partial class ViewportPane
             }
             if(update.PreviewNow)
             {
-                // The third viewport click completes a primitive. Keep the isolated preview
-                // calculation, then publish it through the normal undoable document command.
-                bool finishPrimitive=Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind);
-                await vm.PreviewCommand.ExecuteAsync(null);
-                if(finishPrimitive&&vm.HasPreview)await vm.ConfirmCommand.ExecuteAsync(null);
+                // The final viewport click completes a primitive or profile tool; cancel any stale preview so IsWorking
+                // cannot silently drop the click, then commit immediately for primitives.
+                finishingConstruction=true;
+                try{await vm.CompleteViewportConstructionAsync(Cadoryx.ViewModels.CadDocumentViewModel.IsPrimitiveKind(vm.ToolKind));}
+                finally{finishingConstruction=false;}
             }
         }
         catch(Exception ex){vm.Report(ex);vm.CancelViewportConstruction();}

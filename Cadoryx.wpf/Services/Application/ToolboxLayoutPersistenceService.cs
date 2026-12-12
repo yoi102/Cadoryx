@@ -120,6 +120,7 @@ public sealed class ToolboxLayoutPersistenceService
 
             serializer.Deserialize(stream);
             EnsureStartupDocuments(dockingManager, startupDocuments.Values);
+            ToolboxLayoutDefaults.CollapseRedundantPanels(dockingManager.Layout);
             SynchronizeToolboxZones(dockingManager);
             return true;
         }

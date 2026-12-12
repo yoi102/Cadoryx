@@ -18,30 +18,35 @@ public partial class ModelingToolboxView
     /// <summary>How long after the last change in the form the preview is calculated.</summary>
     internal static readonly TimeSpan PreviewDelay=TimeSpan.FromMilliseconds(300);
     private readonly DispatcherTimer previewTimer;
+    private bool textEdited;
 
     public ModelingToolboxView()
     {
         InitializeComponent();
         previewTimer=new DispatcherTimer(DispatcherPriority.Background,Dispatcher){Interval=PreviewDelay};
         previewTimer.Tick+=OnPreviewTimer;
-        // Whatever can change a value in the form: a box left, a number stepped, a choice made, a box ticked, a row added or removed.
-        AddHandler(LostKeyboardFocusEvent,new KeyboardFocusChangedEventHandler((_,_)=>AskForPreview()),true);
-        AddHandler(Selector.SelectionChangedEvent,new SelectionChangedEventHandler((_,_)=>AskForPreview()),true);
-        AddHandler(ButtonBase.ClickEvent,new RoutedEventHandler((_,_)=>AskForPreview()),true);
-        AddHandler(MahApps.Metro.Controls.NumericUpDown.ValueChangedEvent,new RoutedPropertyChangedEventHandler<double?>((_,_)=>AskForPreview()),true);
+        // Whatever can change a value in the form: a box left after editing, a number stepped, a choice made, a box ticked, a row added or removed.
+        AddHandler(PreviewTextInputEvent,new TextCompositionEventHandler((_,_)=>{if(Document is not {IsUpdatingFromViewport:true})textEdited=true;}),true);
+        AddHandler(DataObject.PastingEvent,new DataObjectPastingEventHandler((_,_)=>{if(Document is not {IsUpdatingFromViewport:true})textEdited=true;}),true);
+        AddHandler(LostKeyboardFocusEvent,new KeyboardFocusChangedEventHandler((_,_)=>{bool edited=textEdited;textEdited=false;AskForPreview(userEdited:edited);}),true);
+        AddHandler(Selector.SelectionChangedEvent,new SelectionChangedEventHandler((_,_)=>AskForPreview(userEdited:IsKeyboardFocusWithin)),true);
+        AddHandler(ButtonBase.ClickEvent,new RoutedEventHandler((_,_)=>AskForPreview(userEdited:true)),true);
+        AddHandler(MahApps.Metro.Controls.NumericUpDown.ValueChangedEvent,new RoutedPropertyChangedEventHandler<double?>((_,_)=>AskForPreview(userEdited:IsKeyboardFocusWithin)),true);
         AddHandler(KeyDownEvent,new KeyEventHandler(OnFormKeyDown),true);
-        Unloaded+=(_,_)=>previewTimer.Stop();
+        DataContextChanged+=(_,_)=>{textEdited=false;};
+        Unloaded+=(_,_)=>{textEdited=false;previewTimer.Stop();};
     }
 
     private CadDocumentViewModel? Document=>(DataContext as PropertiesToolboxViewModel)?.Document;
 
     // The timer starts again with every change, so that a value being stepped or typed is previewed once, when it rests.
-    private void AskForPreview()
+    private void AskForPreview(bool userEdited)
     {
-        // A value changed by the keyboard or the mouse in the form, while the tool waits to be drawn in the view: the typed values
-        // are the tool's, and the drawing is given up (2026-12-06). A value the drawing itself sets changes the boxes too, but
-        // then the keyboard is not in the form.
-        if(IsKeyboardFocusWithin)Document?.UseTypedValues();
+        if(Document is not {} document||document.IsUpdatingFromViewport)return;
+        // Only an actual user edit in the form gives up viewport mouse drawing (2026-12-06); merely focusing a field
+        // (or mouse-driven updates while drawing in the 3D view) leaves viewport drawing active.
+        if(userEdited)document.UseTypedValues();
+        if(document.IsViewportConstructing)return;
         previewTimer.Stop();previewTimer.Start();
     }
 

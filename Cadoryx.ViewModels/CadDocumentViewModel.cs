@@ -42,6 +42,8 @@ public partial class CadDocumentViewModel : ObservableDocument
     private CancellationTokenSource? previewCancellation;
     private bool allowClose;
     private bool refreshingTargets;
+    private bool updatingFromViewport;
+    private const double MaxConstructionDimensionMm=1_000_000;
     private Quaterniond placementRotation=Quaterniond.Identity;
     private Vector3d constructionAnchor;
     private Vector3d constructionHeightBase;
@@ -50,6 +52,10 @@ public partial class CadDocumentViewModel : ObservableDocument
     private RigidTransform3d constructionOccurrence=RigidTransform3d.Identity;
     /// <summary>The world placement of the part being drawn into; the viewport draws the construction ghost with it.</summary>
     public RigidTransform3d ConstructionOccurrenceTransform=>constructionOccurrence;
+    /// <summary>True while viewport mouse construction is updating the form's live dimensions.</summary>
+    public bool IsUpdatingFromViewport=>updatingFromViewport;
+    /// <summary>True during the height-drag stage of a 3-click primitive, which uses screen Y rather than a workplane hit.</summary>
+    public bool IsConstructionHeightStage=>IsViewportConstructing&&constructionStage==2;
     private int constructionStage,constructionBaseY,constructionStartX;
     private double constructionScale=1;
     public bool GridVisible => Session.Snapshot.Settings.Grid.Visible;
@@ -614,7 +620,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         DeactivateOtherPanelTools(this);
         preservedCurveProfile=null;originalRevolveAngle=null;independentRevolveAxis=null;SelectedRevolveAxis=null;RefreshRevolveAxes();OnPropertyChanged(nameof(CanEditProfilePoints));
         if(ProfilePoints.Count<3){ProfilePoints.Clear();foreach(var p in new[]{new Point2d(0,0),new(30,0),new(30,20),new(0,20)})ProfilePoints.Add(new(p.X,p.Y));}
-        IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;ToolKind=kind;SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
+        IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;UseLinkedSketch=false;SelectedSketchProfile=null;placementRotation=Quaterniond.Identity;bool sameKind=ToolKind==kind;ToolKind=kind;if(sameKind)ApplyDefaultSizes(kind);SetAutomaticObjectName();ToolStatus=Strings.ToolStatusHint;
         if(Selection.Items.FirstOrDefault() is {} selection)SelectedTargetPart=Session.Snapshot.Bodies[selection.BodyId].PartId;
         else if(Selection.Occurrence is {} path&&Session.Snapshot.Definitions[OccurrencePlacement.Resolve(Session.Snapshot,path).Slot.DefinitionId] is PartDefinition part)SelectedTargetPart=part.Id;
         ResetExtrusionEnd();ResetRevolveEnd();ResetHelix();ResetSheetMetalForm();
@@ -649,61 +655,75 @@ public partial class CadDocumentViewModel : ObservableDocument
     public (GeometryRecipe? Ghost,bool PreviewNow) ConstructionPointer(Vector3d point,int x,int y,double pixelsPerMm,bool click)
     {
         if(!IsViewportConstructing||ToolKind==ViewportSketchKind)return(null,false);
-        bool primitive=IsPrimitiveKind(ToolKind);
-        bool rectangular=ToolKind is "Box" or "Wedge";
-        // Spheres and tori are fully defined by the planar drag; the others still need a height.
-        bool singleStage=ToolKind is "Sphere" or "Torus";
-        if(constructionStage==0)
+        updatingFromViewport=true;
+        try
         {
-            if(!click)return(null,false);
-            constructionAnchor=point;constructionBaseY=y;constructionStartX=x;constructionScale=pixelsPerMm;constructionStage=1;RefreshProfileOverlay();
-            constructionOccurrence=TargetOccurrenceTransform();
-            if(!UseLinkedSketch){SetConstructionPosition(point);placementRotation=constructionOccurrence.Rotation.Inverse()*WorkPlaneSettings.Rotation;}
-            return(null,false);
-        }
-        if(constructionStage==1&&primitive)
-        {
-            var anchor=WorkPlaneSettings.ToLocal(constructionAnchor);
-            var local=WorkPlaneSettings.ToLocal(point);
-            double dx=local.X-anchor.X,dy=local.Y-anchor.Y;
-            double radius=Math.Max(0.001,Math.Sqrt(dx*dx+dy*dy));
-            if(rectangular)
+            bool primitive=IsPrimitiveKind(ToolKind);
+            bool rectangular=ToolKind is "Box" or "Wedge";
+            // Spheres and tori are fully defined by the planar drag; the others still need a height.
+            bool singleStage=ToolKind is "Sphere" or "Torus";
+            if(constructionStage==0)
             {
-                var corner=WorkPlaneSettings.ToWorld(Math.Min(local.X,anchor.X),Math.Min(local.Y,anchor.Y));
-                SetConstructionPosition(corner);constructionHeightBase=corner;
-                SizeX=Math.Max(0.001,Math.Abs(dx));SizeY=Math.Max(0.001,Math.Abs(dy));
-                if(ToolKind=="Wedge")SizeW=Math.Clamp(SizeW,0,SizeX);
+                if(!click)return(null,false);
+                if(!double.IsFinite(point.X)||!double.IsFinite(point.Y)||!double.IsFinite(point.Z))return(null,false);
+                constructionAnchor=point;constructionBaseY=y;constructionStartX=x;constructionScale=pixelsPerMm;constructionStage=1;RefreshProfileOverlay();
+                constructionOccurrence=TargetOccurrenceTransform();
+                if(!UseLinkedSketch){SetConstructionPosition(point);placementRotation=constructionOccurrence.Rotation.Inverse()*WorkPlaneSettings.Rotation;}
+                return(null,false);
             }
-            else
+            if(constructionStage==1&&primitive)
             {
-                SetConstructionPosition(constructionAnchor);constructionHeightBase=constructionAnchor;SizeX=radius;
-                if(ToolKind=="Cone"&&!(SizeY>=0&&SizeY<SizeX))SizeY=0;
-                if(ToolKind=="Torus")SizeY=Math.Max(0.0005,SizeX/4);
+                var anchor=WorkPlaneSettings.ToLocal(constructionAnchor);
+                var local=WorkPlaneSettings.ToLocal(point);
+                double dx=local.X-anchor.X,dy=local.Y-anchor.Y;
+                if(!double.IsFinite(dx)||!double.IsFinite(dy))return(null,false);
+                double rawWidth=Math.Abs(dx),rawDepth=Math.Abs(dy),rawRadius=Math.Sqrt(dx*dx+dy*dy);
+                if(!double.IsFinite(rawRadius)||rawWidth>MaxConstructionDimensionMm||rawDepth>MaxConstructionDimensionMm||rawRadius>MaxConstructionDimensionMm)
+                    return(null,false);
+                double radius=Math.Clamp(rawRadius,0.001,MaxConstructionDimensionMm);
+                if(rectangular)
+                {
+                    var corner=WorkPlaneSettings.ToWorld(Math.Min(local.X,anchor.X),Math.Min(local.Y,anchor.Y));
+                    SetConstructionPosition(corner);constructionHeightBase=corner;
+                    SizeX=Math.Clamp(rawWidth,0.001,MaxConstructionDimensionMm);SizeY=Math.Clamp(rawDepth,0.001,MaxConstructionDimensionMm);
+                    if(ToolKind=="Wedge")SizeW=Math.Clamp(SizeW,0,SizeX);
+                }
+                else
+                {
+                    SetConstructionPosition(constructionAnchor);constructionHeightBase=constructionAnchor;SizeX=radius;
+                    if(ToolKind=="Cone"&&(!(SizeY>=0&&SizeY<SizeX)||Math.Abs(SizeX-SizeY)<=1e-6*Math.Max(1,Math.Max(SizeX,SizeY))))SizeY=0;
+                    if(ToolKind=="Torus")SizeY=radius>0.004?Math.Clamp(radius/4,0.001,radius-0.001):0.0005;
+                }
+                bool valid=rectangular?rawWidth>0.001&&rawDepth>0.001:ToolKind=="Torus"?rawRadius>0.004&&SizeY<SizeX:rawRadius>0.001;
+                if(click&&valid&&singleStage){constructionStage=0;IsViewportConstructing=false;return(null,true);}
+                if(click&&valid)
+                {
+                    constructionStage=2;constructionBaseY=y;constructionScale=pixelsPerMm;
+                }
+                return(valid?TryConstructionGhost():null,false);
             }
-            bool valid=rectangular?Math.Abs(dx)>0.001&&Math.Abs(dy)>0.001:Math.Sqrt(dx*dx+dy*dy)>0.001;
-            if(click&&valid&&singleStage){constructionStage=0;IsViewportConstructing=false;return(null,true);}
-            if(click&&valid)
+            if(constructionStage==1&&!primitive)
             {
-                constructionStage=2;constructionBaseY=y;constructionScale=pixelsPerMm;
+                double measure=ToolKind=="Extrude"?Math.Abs(y-constructionBaseY)/Math.Max(constructionScale,0.01):Math.Abs(x-constructionStartX)*0.5;
+                if(!double.IsFinite(measure))return(null,false);
+                measure=Math.Min(measure,MaxConstructionDimensionMm);
+                if(ToolKind=="Extrude")SizeZ=Math.Max(0.001,measure);
+                else AngleDegrees=Math.Clamp(measure,0.01,360);
+                if(click&&measure>0.001){constructionStage=0;IsViewportConstructing=false;return(null,true);}
+                return(TryProfileConstructionGhost(),false);
             }
-            return(Recipe(),false);
+            double signedHeight=(constructionBaseY-y)/Math.Max(constructionScale,0.01);
+            if(!double.IsFinite(signedHeight))return(null,false);
+            signedHeight=Math.Clamp(signedHeight,-MaxConstructionDimensionMm,MaxConstructionDimensionMm);
+            if(SnapToGrid)signedHeight=Math.Round(signedHeight/GridSpacingMm)*GridSpacingMm;
+            double absHeight=Math.Abs(signedHeight);
+            SizeZ=Math.Clamp(absHeight,0.001,MaxConstructionDimensionMm);
+            var origin=constructionHeightBase+WorkPlaneSettings.Normal*Math.Min(0,signedHeight);
+            SetConstructionPosition(origin);
+            if(click&&absHeight>0.001){constructionStage=0;IsViewportConstructing=false;return(null,true);}
+            return(absHeight>0.001?TryConstructionGhost():null,false);
         }
-        if(constructionStage==1&&!primitive)
-        {
-            double measure=ToolKind=="Extrude"?Math.Abs(y-constructionBaseY)/Math.Max(constructionScale,0.01):Math.Abs(x-constructionStartX)*0.5;
-            if(ToolKind=="Extrude")SizeZ=Math.Max(0.001,measure);
-            else AngleDegrees=Math.Clamp(measure,0.01,360);
-            if(click&&measure>0.001){constructionStage=0;IsViewportConstructing=false;return(null,true);}
-            return(TryProfileConstructionGhost(),false);
-        }
-        double signedHeight=(constructionBaseY-y)/Math.Max(constructionScale,0.01);
-        if(SnapToGrid)signedHeight=Math.Round(signedHeight/GridSpacingMm)*GridSpacingMm;
-        SizeZ=Math.Max(0.001,Math.Abs(signedHeight));
-        var origin=constructionHeightBase+WorkPlaneSettings.Normal*Math.Min(0,signedHeight);
-        SetConstructionPosition(origin);
-        var ghost=Recipe();
-        if(click&&Math.Abs(signedHeight)>0.001){constructionStage=0;IsViewportConstructing=false;return(null,true);}
-        return(ghost,false);
+        finally{updatingFromViewport=false;}
     }
     private void SetConstructionPosition(Vector3d world)
     {
@@ -725,12 +745,16 @@ public partial class CadDocumentViewModel : ObservableDocument
         }
         catch(CadValidationException){return RigidTransform3d.Identity;}
     }
+    private GeometryRecipe? TryConstructionGhost()
+    {
+        try{var recipe=Recipe();recipe.Validate();return recipe;}
+        catch(CadValidationException){return null;}
+    }
     private GeometryRecipe? TryProfileConstructionGhost()
     {
         // An unselected or temporarily invalid profile must not abort the pointer gesture.
         if(UseLinkedSketch&&SelectedSketchProfile is null)return null;
-        try{var recipe=Recipe();recipe.Validate();return recipe;}
-        catch(CadValidationException){return null;}
+        return TryConstructionGhost();
     }
     public void EditAssemblyRepetition(OccurrencePath path)
     {
@@ -932,11 +956,15 @@ public partial class CadDocumentViewModel : ObservableDocument
         new AddBodyCommand(recipe,ObjectName,SelectedTargetPart,SelectedCreationLayer,SelectedCreationMaterial,
             UseLinkedSketch&&ToolKind is "Extrude" or "Revolve"?CurrentSketchSource():null),recipe));
     partial void OnUseLinkedSketchChanged(bool value){InvalidatePreview();OnPropertyChanged(nameof(ModelingTitle));RefreshProfileOverlay();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ProfileInputHint));OnPropertyChanged(nameof(CanChooseSketchProfile));OnPropertyChanged(nameof(CanChooseSketchHoles));}
+    private void ApplyDefaultSizes(string kind)
+    {
+        if(DefaultSizes(kind) is {} d){if(double.IsFinite(d.X))SizeX=d.X;if(double.IsFinite(d.Y))SizeY=d.Y;if(double.IsFinite(d.Z))SizeZ=d.Z;if(double.IsFinite(d.W))SizeW=d.W;}
+    }
     partial void OnToolKindChanged(string value){OnPropertyChanged(nameof(ModelingTitle));foreach(var name in new[]{nameof(SizeXLabel),nameof(SizeYLabel),nameof(SizeZLabel),nameof(SizeWLabel),nameof(HasSizeX),nameof(HasSizeY),nameof(HasSizeZ),nameof(HasSizeW)})OnPropertyChanged(name);OnPropertyChanged(nameof(IsProfileTool));NotifyExtrusionEndChanged();NotifyRevolveEndChanged();NotifyHelixChanged();NotifySheetMetalFormChanged();OnPropertyChanged(nameof(IsFrozenProfile));OnPropertyChanged(nameof(IsRevolveTool));OnPropertyChanged(nameof(CanEditProfilePoints));OnPropertyChanged(nameof(ViewportDrawingHint));OnPropertyChanged(nameof(SizeYMinimum));
         // A new tool for a new object (not while a feature is reopened with its own numbers): its default sizes, and its name unless the user typed one.
         if(EditingFeature is null)
         {
-            if(DefaultSizes(value) is {} d){if(double.IsFinite(d.X))SizeX=d.X;if(double.IsFinite(d.Y))SizeY=d.Y;if(double.IsFinite(d.Z))SizeZ=d.Z;if(double.IsFinite(d.W))SizeW=d.W;}
+            ApplyDefaultSizes(value);
             if(HasAutomaticObjectName)SetAutomaticObjectName();
         }
         RefreshSketchProfiles();}
@@ -1253,7 +1281,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     }
 
     // "quiet" is the preview the form asks for by itself: values that cannot be previewed are told in the status and not logged as an error.
-    private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command,bool quiet=false)
+    private async Task PreparePreviewAsync(Func<ICadDocumentCommand> command,bool quiet=false,bool publishPreviewScene=true)
     {
         if(IsClosingRequested||RefuseEdit())return;
         InvalidatePreview();IsPreviewWanted=false;long request=previewSequence;var cancel=new CancellationTokenSource();previewCancellation=cancel;
@@ -1275,21 +1303,43 @@ public partial class CadDocumentViewModel : ObservableDocument
                 // An edit above the cursor is shown as the history rolled back to the cursor shows it.
                 shown=keepsCursor?FeatureTimeline.Preview(candidate.Snapshot,cursor! with{State=candidate.Snapshot.StateId}):candidate.Snapshot;
                 was=keepsCursor?FeatureTimeline.Preview(capture.Snapshot,cursor!):capture.Snapshot;
-                var resultScene=CadScene.FromDocument(shown);
-                PreviewScene=resultScene with{Items=resultScene.Items.Select(item=>
-                    !was.Bodies.TryGetValue(item.BodyId,out var old)||old.Geometry.Revision!=item.Geometry.Revision
-                        ?item with{Argb=0xFF32CCA0,PreserveSourceStyles=false,MaterialAppearance=null}:item).ToImmutableArray()};
+                if(publishPreviewScene)
+                {
+                    var resultScene=CadScene.FromDocument(shown);
+                    PreviewScene=resultScene with{Items=resultScene.Items.Select(item=>
+                        !was.Bodies.TryGetValue(item.BodyId,out var old)||old.Geometry.Revision!=item.Geometry.Revision
+                            ?item with{Argb=0xFF32CCA0,PreserveSourceStyles=false,MaterialAppearance=null}:item).ToImmutableArray()};
+                }
             }
             catch{candidate.Dispose();throw;}
             prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;preparedKeepsCursor=keepsCursor;
             PreviewGeometry=shown.Bodies.Values.FirstOrDefault(b=>!was.Bodies.TryGetValue(b.Id,out var old)||old.Geometry.Revision!=b.Geometry.Revision)?.Geometry;
 
             HasPreview=true;ToolStatus=PreviewGeometry is null?Strings.EmptyPreviewStatus:Strings.PreviewReadyStatus;
-            PreviewChanged?.Invoke(this,EventArgs.Empty);
+            if(publishPreviewScene)PreviewChanged?.Invoke(this,EventArgs.Empty);
         }
         catch(OperationCanceledException){if(request==previewSequence)ToolStatus=Strings.CanceledStatus;}
         catch(Exception ex){if(request==previewSequence){if(quiet)ToolStatus=MessageOf(ex);else Report(ex);}}
         finally{if(request==previewSequence)IsWorking=false;cancel.Dispose();if(ReferenceEquals(previewCancellation,cancel))previewCancellation=null;}
+    }
+    /// <summary>
+    /// Finishes a viewport mouse construction click: cancels any stale in-flight preview so <see cref="IsWorking"/>
+    /// never silently drops the click, evaluates the constructed recipe, and commits immediately for primitives.
+    /// </summary>
+    public async Task CompleteViewportConstructionAsync(bool commitImmediately)
+    {
+        if(IsClosingRequested||RefuseEdit())return;
+        if(previewCancellation is not null||PreviewCommand.IsRunning)
+        {
+            InvalidatePreview();
+            if(PreviewCommand.ExecutionTask is {} running)
+                try{await running;}catch(OperationCanceledException){}
+        }
+        if(!CanPreview())return;
+        await PreparePreviewAsync(ToolCommand,quiet:false,publishPreviewScene:!commitImmediately);
+        if(!commitImmediately)return;
+        if(HasPreview&&CanConfirm())await ConfirmAsync();
+        else if(HasPreview)InvalidatePreview();
     }
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
@@ -1347,11 +1397,12 @@ public partial class CadDocumentViewModel : ObservableDocument
     public void CancelModeling(){CancelViewportConstruction();EditingFeature=null;ModelingMode=CadModelingMode.None;IsPreviewWanted=false;}
     public void InvalidatePreview()
     {
+        bool hadPreviewScene=PreviewScene is not null;
         previewSequence++;previewCancellation?.Cancel();prepared?.Dispose();prepared=null;preparedCursor=null;
         PreviewGeometry=null;PreviewScene=null;HasPreview=false;if(!isConfirming)IsWorking=false;
         // A value of the tool at work was changed (or its preview dropped): the form calculates the preview again by itself.
         if(ModelingMode==CadModelingMode.Tool&&!IsViewportConstructing)IsPreviewWanted=true;
-        PreviewChanged?.Invoke(this,EventArgs.Empty);
+        if(hadPreviewScene)PreviewChanged?.Invoke(this,EventArgs.Empty);
     }
     public void SetSketchPreview(DocumentSnapshot? candidate)
     {
