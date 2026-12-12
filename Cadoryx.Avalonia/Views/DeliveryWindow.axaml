@@ -63,6 +63,8 @@
                         <CheckBox Name="StepCheck" Content="STEP" IsChecked="{Binding IncludeStep}" Margin="0,8" />
                         <CheckBox Name="IgesCheck" Content="IGES" IsChecked="{Binding IncludeIges}" Margin="0,8" />
                         <CheckBox Name="StlCheck" Content="STL" IsChecked="{Binding IncludeStl}" Margin="0,8" />
+                        <CheckBox Name="DrawingPdfCheck" Content="Drawing PDF" IsChecked="{Binding IncludeDrawingPdf}" IsEnabled="{Binding HasDrawings}" Margin="0,8" />
+                        <CheckBox Name="DrawingDxfCheck" Content="Drawing DXF" IsChecked="{Binding IncludeDrawingDxf}" IsEnabled="{Binding HasDrawings}" Margin="0,8" />
                         <!-- The mesh accuracy applies to STL and to the exchange measurement only (2026-12-01: it stayed editable with STL off). -->
                         <StackPanel Name="MeshAccuracyInputs" IsEnabled="{Binding UsesMesh}">
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.DeliveryLinear}}" Margin="0,12,0,6" />

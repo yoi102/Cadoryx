@@ -782,6 +782,16 @@
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="History" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{Binding HistoryQueryTitle}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="ReplaceFace" AutomationProperties.AutomationId="SurfaceReplaceFace"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceReplaceFaceHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SwapHorizontal" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceReplaceFace}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Deform" AutomationProperties.AutomationId="SurfaceDeform"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceDeformHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Wave" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceDeform}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -857,6 +867,11 @@
                                             ToolTip="{I18N {x:Static r:LangKeys.SurfaceRepair}}">
                                         <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Wrench" Style="{StaticResource RibbonSmallIcon}" />
                                             <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceRepair}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding SurfaceEditCommand}" CommandParameter="Analyze" AutomationProperties.AutomationId="SurfaceAnalyze"
+                                            ToolTip="{I18N {x:Static r:LangKeys.SurfaceAnalyzeHint}}">
+                                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ChartLine" Style="{StaticResource RibbonSmallIcon}" />
+                                            <TextBlock Text="{I18N {x:Static r:LangKeys.SurfaceAnalyze}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>

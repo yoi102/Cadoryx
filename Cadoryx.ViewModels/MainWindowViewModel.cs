@@ -249,19 +249,26 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task OpenFileAsync()
     {
         if(IsShuttingDown||RefuseWhileEditing())return;var path=files.OpenDocument();if(path is null)return;
-        await OpenPathAsync(path);
+        CadImportRequest? importOptions=null;
+        if(Path.GetExtension(path).Equals(".stl",StringComparison.OrdinalIgnoreCase))
+        {
+            importOptions=await files.AskImportOptionsAsync(path);
+            if(importOptions is null)return;
+        }
+        await OpenPathAsync(path,importOptions);
     }
-    public async Task OpenPathAsync(string path)
+    public Task OpenPathAsync(string path)=>OpenPathAsync(path,null);
+    public async Task OpenPathAsync(string path,CadImportRequest? importOptions)
     {
         if(RefuseWhileEditing()||!CanStartOperation()||IsOpening)return;
         if(Path.GetExtension(path).Equals(".cadoryx",StringComparison.OrdinalIgnoreCase))
         {await OpenNativePathAsync(path);return;}
         IsOpening=true;
         using var cancellation=new CancellationTokenSource();openingCancellation=cancellation;
-        try{openingTask=OpenExchangeAsync(path,cancellation.Token);await openingTask;}
+        try{openingTask=OpenExchangeAsync(path,importOptions,cancellation.Token);await openingTask;}
         finally{openingTask=null;openingCancellation=null;IsOpening=false;}
     }
-    private async Task OpenExchangeAsync(string path,CancellationToken token)
+    private async Task OpenExchangeAsync(string path,CadImportRequest? importOptions,CancellationToken token)
     {
         try
         {
@@ -272,7 +279,24 @@ public partial class MainWindowViewModel : ObservableObject
                 while(IsBusy||IsEditorOpen||closingDocuments.Count>0)await Task.Delay(50,cancellation);
                 cancellation.ThrowIfCancellationRequested();
                 if(IsShuttingDown)throw new OperationCanceledException(cancellation);
-                await AttachOwnedAsync(workspace.Attach(loaded.Snapshot));
+                var session=workspace.Attach(loaded.Snapshot);
+                await AttachOwnedAsync(session);
+                if(importOptions is not null&&(Math.Abs(importOptions.UnitScale-1.0)>1e-9||importOptions.ConvertYUpToZUp))
+                {
+                    var bodyIds=session.Snapshot.Bodies.Keys.ToArray();
+                    foreach(var bodyId in bodyIds)
+                    {
+                        if(!session.Snapshot.Bodies.ContainsKey(bodyId))continue;
+                        if(Math.Abs(importOptions.UnitScale-1.0)>1e-9)
+                            await session.ExecuteAsync(Commands.Features.BodyEditCommands.Scale(bodyId,importOptions.UnitScale,Vector3d.Zero),cancellation);
+                    }
+                    if(importOptions.ConvertYUpToZUp)
+                    {
+                        var rot=new RigidTransform3d(Vector3d.Zero,Quaterniond.FromAxisAngle(new Vector3d(1,0,0),Math.PI/2));
+                        foreach(var bodyId in session.Snapshot.Bodies.Keys.ToArray())
+                            await session.ExecuteAsync(Commands.Features.BodyEditCommands.Move(bodyId,rot,false),cancellation);
+                    }
+                }
                 Recent.Add(path);
                 foreach(var diagnostic in loaded.Diagnostics)log.Add(diagnostic.Message,CadMessageLevel.Information,diagnostic.Code);
                 StatusText=string.Format(Strings.OpenedFormat,Path.GetFileName(path));
@@ -319,12 +343,13 @@ public partial class MainWindowViewModel : ObservableObject
         if(doc.Session.IsRolledBack){doc.Report(new CadValidationException(Strings.HistoryExportRequiresEnd));return;}
         var shown=doc.Session.Snapshot;
         bool anyHidden=shown.Bodies.Values.Any(body=>!body.IsVisible||!shown.Layers[body.LayerId].IsVisible);
-        var request=await files.ExportDocumentAsync(doc.DisplayName,anyHidden);if(request is null)return;
+        bool hasPmi=shown.DrawingSheets.Count>0;
+        var request=await files.ExportDocumentAsync(doc.DisplayName,anyHidden,hasPmi);if(request is null)return;
         await RunAsync(async()=>
         {
             using var capture=doc.Session.Capture();
             if(doc.Session.IsRolledBack)throw new CadValidationException(Strings.HistoryExportRequiresEnd);
-            var report=await kernel.ExportAsync(capture.Snapshot,assets,request.Path,new CadExportOptions(request.LinearDeflectionMm,request.AngularDeflectionRad,request.BinaryStl,request.VisibleOnly));
+            var report=await kernel.ExportAsync(capture.Snapshot,assets,request.Path,new CadExportOptions(request.LinearDeflectionMm,request.AngularDeflectionRad,request.BinaryStl,request.VisibleOnly,request.IncludePmi));
             foreach(var diagnostic in report.Diagnostics)log.Add(diagnostic.Message,CadMessageLevel.Information,diagnostic.Code);
             StatusText=string.Format(Strings.ExportedFormat,report.Format,Path.GetFileName(report.Path));
             CommandLine.RecordAction(StatusText);

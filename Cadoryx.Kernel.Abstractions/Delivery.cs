@@ -6,7 +6,8 @@ namespace Cadoryx.Kernel.Abstractions;
 
 public enum DeliveryOutput { Package=0, BomCsv=1, ReviewHtml=2, ExchangeAudit=3 }
 public sealed record DeliveryOptions(DeliveryOutput Output=DeliveryOutput.Package,bool VisibleOnly=true,
-    bool IncludeStep=true,bool IncludeIges=false,bool IncludeStl=false,double LinearDeflectionMm=.1,double AngularDeflectionRad=.5)
+    bool IncludeStep=true,bool IncludeIges=false,bool IncludeStl=false,double LinearDeflectionMm=.1,double AngularDeflectionRad=.5,
+    bool IncludeDrawingPdf=false,bool IncludeDrawingDxf=false)
 {
     public void Validate()
     {

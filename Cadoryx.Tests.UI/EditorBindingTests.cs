@@ -108,6 +108,7 @@ public sealed partial class EditorBindingTests
     {
         {"Dialogs/ConfirmationDialog","Cadoryx.wpf.Views.Dialogs.ConfirmationDialog"},
         {"Dialogs/ExportOptionsDialog","Cadoryx.wpf.Views.Dialogs.ExportOptionsDialog"},
+        {"Dialogs/ImportOptionsDialog","Cadoryx.wpf.Views.Dialogs.ImportOptionsDialog"},
         {"Dialogs/MessageDialog","Cadoryx.wpf.Views.Dialogs.MessageDialog"},
         {"Dialogs/ProgressDialog","Cadoryx.wpf.Views.Dialogs.ProgressDialog"},
         {"Dialogs/UnsavedDocumentsDialog","Cadoryx.wpf.Views.Dialogs.UnsavedDocumentsDialog"},

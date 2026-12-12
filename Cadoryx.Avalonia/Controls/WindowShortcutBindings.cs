@@ -1,6 +1,9 @@
 using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Settings;
 
@@ -58,11 +61,41 @@ public static class WindowShortcutBindings
             if(resolved is not {} keys||!TryKey(keys.Key,out var key)||!used.Add(keys))continue;
             ICommand? command=shortcut.Command=="SearchCommands"?search:Commands.TryGetValue(shortcut.Command,out var get)?get(viewModel):null;
             if(command is null)continue;
-            var binding=new KeyBinding{Gesture=new KeyGesture(key,Modifiers(keys)),Command=command};
+            var modifiers=Modifiers(keys);
+            if(IsTextGesture(key,modifiers))command=new TextSafeCommand(window,command);
+            var binding=new KeyBinding{Gesture=new KeyGesture(key,modifiers),Command=command};
             if(shortcut.Parameter is {} parameter)binding.CommandParameter=parameter;
             window.KeyBindings.Add(binding);FromTable.Add(binding);bound.Add((shortcut,keys));
         }
         return bound;
+    }
+    private static bool IsTextGesture(Key key,KeyModifiers modifiers)=>
+        (modifiers&KeyModifiers.Control)!=0&&(modifiers&KeyModifiers.Alt)==0&&
+        key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y;
+    /// <summary>
+    /// True while focus sits inside a text box, selectable text block or numeric box (matching WPF's TextSafeKeyGesture),
+    /// so Ctrl+A/C/V/X/Z/Y never leak out of read-only or empty text fields onto the 3D model.
+    /// </summary>
+    public static bool IsTextInput(object? element)
+    {
+        if(element is TextBox or SelectableTextBlock or NumericUpDown)return true;
+        if(element is Visual visual)
+        {
+            for(var current=visual;current is not null;current=current.GetVisualParent())
+                if(current is TextBox or SelectableTextBlock or NumericUpDown)return true;
+        }
+        if(element is ILogical logical)
+        {
+            for(var current=logical;current is not null;current=current.GetLogicalParent())
+                if(current is TextBox or SelectableTextBlock or NumericUpDown)return true;
+        }
+        return false;
+    }
+    private sealed class TextSafeCommand(Window window,ICommand inner):ICommand
+    {
+        public event EventHandler? CanExecuteChanged {add=>inner.CanExecuteChanged+=value;remove=>inner.CanExecuteChanged-=value;}
+        public bool CanExecute(object? parameter)=>!IsTextInput(window.FocusManager?.GetFocusedElement())&&inner.CanExecute(parameter);
+        public void Execute(object? parameter){if(!IsTextInput(window.FocusManager?.GetFocusedElement()))inner.Execute(parameter);}
     }
     /// <summary>The 3D view's virtual key and modifier bits (1 Shift, 2 Ctrl, 4 Alt) of the bound shortcuts: keys it passes on to the window.</summary>
     public static HashSet<(int Key,int Modifiers)> VirtualKeys(IEnumerable<(WindowShortcut Shortcut,ShortcutKeys Keys)> bound)=>

@@ -34,16 +34,21 @@ public sealed class CadFileDialogs(DialogService dialogs) : ICadFileDialogs
     public string? SaveMarkup(string name)=>Save(Strings.MarkupSave,name,Strings.MarkupFileFilter,".cadmarkup");
     public string? OpenMarkup()=>Open(Strings.MarkupLoad,Strings.MarkupFileFilter);
     public string? SaveDocument(string name)=>Save(Strings.SaveCadoryxDocumentTitle,name,Strings.CadoryxDocumentFilter,".cadoryx");
-    public async Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden=false)
+    public Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden=false)=>ExportDocumentAsync(name,anyHidden,false);
+    public async Task<CadImportRequest?> AskImportOptionsAsync(string path)
+    {
+        var options=new ImportOptionsDialog(path);
+        return await dialogs.ShowDialogAsync(options) is string value&&value==bool.TrueString?options.Request:null;
+    }
+    public async Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden,bool hasPmi)
     {
         var filter=Strings.StepModelFilter+"|"+Strings.IgesModelFilter+"|"+Strings.StlModelFilter+"|"+
             (Strings.ResourceManager.GetString("ObjModelFilter",Strings.Culture)??"OBJ mesh (*.obj)|*.obj")+"|"+
             (Strings.ResourceManager.GetString("ThreeMfModelFilter",Strings.Culture)??"3MF (*.3mf)|*.3mf");
         var path=Save(Strings.ExportModelTitle,name,filter,".step");
         if(path is null)return null;
-        // An exact format (STEP, IGES) is written at once, unless some bodies or layers are hidden: then whether to leave them out is asked
-        // (2026-12-06). A mesh asks how fine it is to be.
-        if(!ExportOptionsDialog.AsksFor(path)&&!anyHidden)return ExportOptionsDialog.Direct(path);
+        bool step=Path.GetExtension(path).ToLowerInvariant() is ".step" or ".stp";
+        if(!ExportOptionsDialog.AsksFor(path)&&!anyHidden&&!(step&&hasPmi))return ExportOptionsDialog.Direct(path);
         var options=new ExportOptionsDialog(path);
         return await dialogs.ShowDialogAsync(options) is string value&&value==bool.TrueString?options.Request:null;
     }

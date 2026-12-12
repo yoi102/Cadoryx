@@ -4,6 +4,7 @@ using Cadoryx.Agent;
 using Cadoryx.Agent.Codex;
 using Cadoryx.AI.Contracts;
 using Cadoryx.CommandLine;
+using Cadoryx.Db;
 using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels.Services.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -28,6 +29,15 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     private readonly IAiChatClient lmClient;
     private readonly ICodexAgentClient codex;
     private readonly ICadCommandLineService commands;
+    private sealed class SavedDocumentChat(AgentConversation conversation, List<CadChatEntry> messages, List<CadChatAttachment> attachments, int undoSteps)
+    {
+        public AgentConversation Conversation { get; } = conversation;
+        public List<CadChatEntry> Messages { get; } = messages;
+        public List<CadChatAttachment> Attachments { get; } = attachments;
+        public int UndoSteps { get; set; } = undoSteps;
+        public long LastUsedTick { get; set; } = Environment.TickCount64;
+    }
+    private readonly Dictionary<DocumentId, SavedDocumentChat> documentChats = [];
     private AgentConversation conversation = new();
     private CadDocumentViewModel? document;
     private CadWorkspaceAuthoring? workspace;
@@ -62,6 +72,16 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     [ObservableProperty] private string codexModel = "";
     [ObservableProperty] private string reasoningEffort = "medium";
     [ObservableProperty] private bool enableCadTools = true;
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(UndoLastAiTurnCommand))] private int lastAiTurnUndoSteps;
+    public bool CanUndoLastAiTurn => !IsBusy && LastAiTurnUndoSteps > 0 && document is not null && !document.IsDetached && document.Session.CanUndo;
+    partial void OnIsBusyChanged(bool value)
+    {
+        UndoLastAiTurnCommand.NotifyCanExecuteChanged();
+        CaptureViewportCommand.NotifyCanExecuteChanged();
+    }
+    public bool CanCaptureViewport => !IsBusy && document is not null && !document.IsDetached;
+    public string CaptureViewportLabel => T("AiCaptureViewport") is var s && s != "AiCaptureViewport" ? s : "Capture 3D viewport";
+    public string UndoLastTurnLabel => T("AiUndoLastTurn") is var s && s != "AiUndoLastTurn" ? s : "Undo last AI turn";
     public Array Providers { get; } = Enum.GetValues<AiAssistantProvider>();
     public IReadOnlyList<string> ReasoningEffortOptions { get; } =
         ["none", "minimal", "low", "medium", "high", "xhigh"];
@@ -92,14 +112,48 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         {
             document = value;
             Messages.Add(DocumentEntry(value));
+            CaptureViewportCommand.NotifyCanExecuteChanged();
+            UndoLastAiTurnCommand.NotifyCanExecuteChanged();
             return;
         }
-        running?.Cancel(); conversationVersion++; document = value; conversation = new AgentConversation();
+        // Preserve the outgoing document's conversation so switching tabs does not wipe chat history.
+        if (document is not null && !document.IsDetached)
+        {
+            var outgoingId = document.Session.Snapshot.Id;
+            documentChats[outgoingId] = new SavedDocumentChat(conversation, [.. Messages], [.. Attachments], LastAiTurnUndoSteps);
+            if (documentChats.Count > 16)
+            {
+                var oldest = documentChats.OrderBy(pair => pair.Value.LastUsedTick).First().Key;
+                if (oldest != outgoingId) documentChats.Remove(oldest);
+            }
+        }
+        else if (document is not null)
+        {
+            documentChats.Remove(document.Session.Snapshot.Id);
+        }
+        running?.Cancel();
+        conversationVersion++;
+        document = value;
         resetTask = codex.ResetConversationAsync();
         Status(() => Strings.Ready);
         Attachments.Clear();
         Messages.Clear();
-        Messages.Add(DocumentEntry(value));
+        if (value is not null && !value.IsDetached && documentChats.TryGetValue(value.Session.Snapshot.Id, out var saved))
+        {
+            saved.LastUsedTick = Environment.TickCount64;
+            conversation = saved.Conversation;
+            foreach (var entry in saved.Messages) Messages.Add(entry);
+            foreach (var attachment in saved.Attachments) Attachments.Add(attachment);
+            LastAiTurnUndoSteps = saved.UndoSteps;
+        }
+        else
+        {
+            conversation = new AgentConversation();
+            LastAiTurnUndoSteps = 0;
+            Messages.Add(DocumentEntry(value));
+        }
+        CaptureViewportCommand.NotifyCanExecuteChanged();
+        UndoLastAiTurnCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnProviderChanged(AiAssistantProvider value)
@@ -233,7 +287,58 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     {
         if (IsBusy) return;
         conversationVersion++; conversation = new AgentConversation(); Messages.Clear(); Attachments.Clear();
+        LastAiTurnUndoSteps = 0;
+        if (document is not null) documentChats.Remove(document.Session.Snapshot.Id);
         resetTask = codex.ResetConversationAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCaptureViewport))]
+    private void CaptureViewport()
+    {
+        if (IsBusy || document is null || document.IsDetached) return;
+        string temp = Path.Combine(Path.GetTempPath(), "cadoryx-ai-view-" + Guid.NewGuid().ToString("N") + ".png");
+        try
+        {
+            if (!document.SaveViewImage(temp) || !File.Exists(temp))
+            {
+                ReportAttachmentError(Strings.ViewImageUnavailable);
+                return;
+            }
+            var bytes = File.ReadAllBytes(temp);
+            if (bytes.Length == 0 || bytes.Length > 8_000_000)
+            {
+                ReportAttachmentError("Viewport capture size out of range.");
+                return;
+            }
+            var name = $"viewport-{DateTime.Now:HHmmss}.png";
+            var part = AiChatContentPart.Image($"data:image/png;base64,{Convert.ToBase64String(bytes)}");
+            if (!AddAttachment(new CadChatAttachment(name, part)))
+                ReportAttachmentError(Strings.AiAttachmentLimitBusy);
+        }
+        catch (Exception e) { ReportAttachmentError(CadMessageText.Of(e)); }
+        finally { try { if (File.Exists(temp)) File.Delete(temp); } catch { } }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndoLastAiTurn))]
+    private async Task UndoLastAiTurnAsync()
+    {
+        if (!CanUndoLastAiTurn || document is null) return;
+        int steps = LastAiTurnUndoSteps;
+        LastAiTurnUndoSteps = 0;
+        int undone = 0;
+        IsBusy = true;
+        try
+        {
+            for (int i = 0; i < steps && document.Session.CanUndo; i++)
+            {
+                await document.Session.UndoAsync();
+                undone++;
+            }
+            if (undone > 0)
+                Messages.Add(new CadChatEntry("System", $"Reverted {undone} AI edit step(s)."));
+        }
+        catch (Exception e) { Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e))); }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
@@ -260,6 +365,8 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         UserInput = ""; Attachments.Clear();
         var selectedDocument = document;
         var requestVersion = conversationVersion;
+        int conversationBaseline = conversation.Messages.Count;
+        int undoBaseline = selectedDocument is not null && !selectedDocument.IsDetached ? selectedDocument.Session.UndoNames.Count : 0;
         Messages.Add(new CadChatEntry("User", files.Length == 0 ? prompt :
             $"{prompt}\n{string.Join(", ", files.Select(x => x.Name))}"));
         running = new CancellationTokenSource(); IsBusy = true; Status(() => T("AiStatusThinking"));
@@ -290,21 +397,45 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         }
         catch (OperationCanceledException)
         {
-            if (requestVersion == conversationVersion) { Status(() => T("AiStatusStopped")); conversation = new AgentConversation(); }
+            if (requestVersion == conversationVersion)
+            {
+                Status(() => T("AiStatusStopped"));
+                // Preserve completed prior turns; only roll back the interrupted turn.
+                conversation.TruncateTo(conversationBaseline);
+            }
         }
         catch (Exception e)
         {
             if (requestVersion == conversationVersion)
             {
-                Status(() => T("AiStatusError")); Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e))); conversation = new AgentConversation();
+                Status(() => T("AiStatusError"));
+                Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e)));
+                // Preserve completed prior turns so transient network/provider errors don't wipe context.
+                conversation.TruncateTo(conversationBaseline);
             }
         }
-        finally { running?.Dispose(); running = null; IsBusy = false; }
+        finally
+        {
+            if (requestVersion == conversationVersion && selectedDocument is not null && !selectedDocument.IsDetached)
+            {
+                int added = Math.Max(0, selectedDocument.Session.UndoNames.Count - undoBaseline);
+                if (added > 0) LastAiTurnUndoSteps = added;
+            }
+            running?.Dispose(); running = null; IsBusy = false;
+        }
     }
 
     private ValueTask ReportAsync(AgentRunEvent entry, int version)
     {
         if (version != conversationVersion) return ValueTask.CompletedTask;
+        if (entry.Kind == AgentRunEventKind.ToolStarting && !string.IsNullOrWhiteSpace(entry.ToolName))
+        {
+            string toolLabel = entry.ToolName;
+            void UpdateStatus() { if (version == conversationVersion) Status(() => $"{toolLabel}…"); }
+            if (uiContext is null || ReferenceEquals(SynchronizationContext.Current, uiContext)) UpdateStatus();
+            else uiContext.Post(_ => UpdateStatus(), null);
+            return ValueTask.CompletedTask;
+        }
         string? content = entry.Kind switch
         {
             AgentRunEventKind.AssistantMessage => entry.Content,
@@ -316,7 +447,13 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         };
         if (!string.IsNullOrWhiteSpace(content))
         {
-            void Add() { if (version != conversationVersion) return; Messages.Add(new CadChatEntry(entry.Kind == AgentRunEventKind.ToolResult ? "Tool" : entry.Kind is AgentRunEventKind.EmptyResponseRetry or AgentRunEventKind.TruncatedResponseRetry ? "System" : "Assistant", content)); while (Messages.Count > 200) Messages.RemoveAt(0); }
+            void Add()
+            {
+                if (version != conversationVersion) return;
+                if (entry.Kind == AgentRunEventKind.ToolResult) Status(() => T("AiStatusThinking"));
+                Messages.Add(new CadChatEntry(entry.Kind == AgentRunEventKind.ToolResult ? "Tool" : entry.Kind is AgentRunEventKind.EmptyResponseRetry or AgentRunEventKind.TruncatedResponseRetry ? "System" : "Assistant", content));
+                while (Messages.Count > 200) Messages.RemoveAt(0);
+            }
             if (uiContext is null || ReferenceEquals(SynchronizationContext.Current, uiContext)) Add();
             else uiContext.Post(_ => Add(), null);
         }

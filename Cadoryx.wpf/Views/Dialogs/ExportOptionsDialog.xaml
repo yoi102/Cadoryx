@@ -13,7 +13,8 @@
  <StackPanel Margin="24">
   <TextBlock x:Name="FormatText" FontSize="22" Margin="0,0,0,12"/>
   <TextBlock x:Name="SemanticsText" TextWrapping="Wrap" Margin="0,0,0,16"/>
-  <CheckBox x:Name="VisibleCheck" Content="{I18N {x:Static r:LangKeys.OnlyVisibleObjects}}" IsChecked="True" Margin="0,0,0,16"/>
+  <CheckBox x:Name="VisibleCheck" Content="{I18N {x:Static r:LangKeys.OnlyVisibleObjects}}" IsChecked="True" Margin="0,0,0,12"/>
+  <CheckBox x:Name="PmiCheck" Content="Include AP242 semantic PMI (STEP)" IsChecked="True" Margin="0,0,0,16" Visibility="Collapsed"/>
   <StackPanel x:Name="StlSettings">
    <TextBlock Text="{I18N {x:Static r:LangKeys.LinearDeviation}}"/>
    <mah:NumericUpDown x:Name="LinearInput" Minimum="0.0001" Maximum="1000" Value="0.1" Interval="0.05" StringFormat="0.####" Margin="0,4,0,12"/>

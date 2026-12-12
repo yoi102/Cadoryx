@@ -39,6 +39,7 @@ public sealed class OcctViewportHost : NativeControlHost
         window.RadialCompleted += (_, r) => RadialCompleted?.Invoke(this, new RadialPointerEventArgs(new Avalonia.Point(r.ScreenX, r.ScreenY), r.Modifiers));
         window.RadialCancelled += (_, _) => RadialCancelled?.Invoke(this, EventArgs.Empty);
         window.RadialWheel += (_, delta) => RadialWheel?.Invoke(this, delta);
+        window.FilesDropped += (_, files) => FilesDropped?.Invoke(this, files);
     }
 
     public bool RadialMenuEnabled { get => window.RadialMenuEnabled; set => window.RadialMenuEnabled = value; }
@@ -63,6 +64,7 @@ public sealed class OcctViewportHost : NativeControlHost
     public event EventHandler? MenuDismissRequested;
     public event EventHandler<Avalonia.Point>? DoubleClicked;
     public event EventHandler? MiddleDoubleClicked;
+    public event EventHandler<string[]>? FilesDropped;
 
     internal static int LiveCount => NativeViewportWindow.LiveCount;
     public static void SuspendAll(bool value) => NativeViewportWindow.SuspendAll(value);

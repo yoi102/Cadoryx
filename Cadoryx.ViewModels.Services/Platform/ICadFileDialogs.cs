@@ -1,15 +1,19 @@
 namespace Cadoryx.ViewModels.Services.Platform;
 public enum SaveDecision { Save, Discard, Cancel }
 public sealed record UnsavedDocument(string Name,string? FilePath);
-public sealed record CadExportRequest(string Path,double LinearDeflectionMm,double AngularDeflectionRad,bool BinaryStl,bool VisibleOnly);
+public sealed record CadExportRequest(string Path,double LinearDeflectionMm,double AngularDeflectionRad,bool BinaryStl,bool VisibleOnly,bool IncludePmi=true);
+public sealed record CadImportRequest(double UnitScale=1.0,bool ConvertYUpToZUp=false);
 public interface ICadFileDialogs
 {
     string? OpenDocument();
+    /// <summary>Optional import options (e.g. STL unit scale or Y-up to Z-up conversion); null cancels the import.</summary>
+    Task<CadImportRequest?> AskImportOptionsAsync(string path)=>Task.FromResult<CadImportRequest?>(new CadImportRequest());
     /// <summary>A saved Cadoryx document to start a new document from (G6), or null when cancelled.</summary>
     string? OpenTemplate()=>null;
     string? SaveDocument(string name);
-    /// <summary>Asks where to export. <paramref name="anyHidden"/>: the document has hidden bodies or layers, which an exact format (STEP, IGES) then asks whether to leave out.</summary>
+    /// <summary>Asks where to export. <paramref name="anyHidden"/>: hidden bodies/layers present; <paramref name="hasPmi"/>: drawing PMI present for STEP.</summary>
     Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden=false);
+    Task<CadExportRequest?> ExportDocumentAsync(string name,bool anyHidden,bool hasPmi)=>ExportDocumentAsync(name,anyHidden);
     Task<SaveDecision> ConfirmSaveAsync(string name);
     /// <summary>One decision per document in input order; null cancels the entire close.</summary>
     Task<IReadOnlyList<SaveDecision>?> ConfirmSaveDocumentsAsync(IReadOnlyList<UnsavedDocument> documents);

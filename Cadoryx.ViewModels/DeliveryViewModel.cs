@@ -18,6 +18,9 @@ public partial class DeliveryViewModel:ObservableObject
     [ObservableProperty] private bool includeStep=true;
     [ObservableProperty] private bool includeIges;
     [ObservableProperty][NotifyPropertyChangedFor(nameof(UsesMesh))] private bool includeStl;
+    [ObservableProperty] private bool includeDrawingPdf;
+    [ObservableProperty] private bool includeDrawingDxf;
+    public bool HasDrawings=>snapshot.DrawingSheets.Count>0;
     [ObservableProperty] private double linearDeflectionMm=.1;
     /// <summary>30°, as the export dialog starts with (it was 0.5 rad, shown as 28.65°).</summary>
     [ObservableProperty] private double angularDeflectionDegrees=30;
@@ -32,6 +35,6 @@ public partial class DeliveryViewModel:ObservableObject
     public DeliveryOptions GetOptions()
     {
         var options=new DeliveryOptions((DeliveryOutput)OutputIndex,VisibleOnly,IncludeStep,IncludeIges,IncludeStl,
-            LinearDeflectionMm,AngularDeflectionDegrees*Math.PI/180);options.Validate();return options;
+            LinearDeflectionMm,AngularDeflectionDegrees*Math.PI/180,IncludeDrawingPdf&&HasDrawings,IncludeDrawingDxf&&HasDrawings);options.Validate();return options;
     }
 }

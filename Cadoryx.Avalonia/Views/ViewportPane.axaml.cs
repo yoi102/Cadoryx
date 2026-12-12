@@ -158,6 +158,7 @@ public partial class ViewportPane : UserControl
         host.RadialModifiersChanged+=OnRadialModifiersChanged;
         host.RadialCompleted+=OnRadialCompleted;host.RadialCancelled+=OnRadialCancelled;
         host.RadialWheel+=OnRadialWheel;
+        host.FilesDropped+=OnFilesDropped;
         vm.SceneChanged+=OnScene;vm.PreviewChanged+=OnPreview;vm.FitRequested+=OnFit;vm.RevealRequested+=OnReveal;
         vm.ProjectionRequested+=OnProjection;vm.DisplayModeRequested+=OnDisplay;vm.ViewRequested+=OnViewRequested;vm.Selection.Changed+=OnSelection;
         vm.ViewportSettingsChanged+=OnViewportSettings;vm.PropertyChanged+=OnDocumentProperty;
@@ -319,6 +320,7 @@ public partial class ViewportPane : UserControl
             Retire(()=>closing.RadialCompleted-=OnRadialCompleted);
             Retire(()=>closing.RadialCancelled-=OnRadialCancelled);
             Retire(()=>closing.RadialWheel-=OnRadialWheel);
+            Retire(()=>closing.FilesDropped-=OnFilesDropped);
             // The native window goes now, as WPF's HwndHost.Dispose did; Avalonia would destroy it later, after the dispatcher's idle.
             Retire(()=>HostPanel.Children.Remove(closing));Retire(closing.Dispose);
         }
@@ -1703,6 +1705,11 @@ public partial class ViewportPane : UserControl
         catch(Exception ex){vm.Report(ex);}
     }
     private void OnError(object? sender,Exception ex)=>ReportViewportFailure(ex,sender as OcctViewportHost,(sender as OcctViewportHost)?.Viewport);
+    private void OnFilesDropped(object? sender,string[] files)
+    {
+        if(!ReferenceEquals(sender,host)||main is null||files.Length==0)return;
+        _=main.OpenDroppedAsync(files);
+    }
     /// <summary>A key as the viewport hands it over; the tests give chords with Shift or Ctrl this way, since a window message cannot carry a modifier.</summary>
     internal void Shortcut(ViewportShortcut shortcut)=>OnShortcut(host,shortcut);
     private void OnShortcut(object? sender,ViewportShortcut shortcut)

@@ -24,16 +24,20 @@
         </Style>
     </UserControl.Styles>
     <Grid Margin="8,6" RowDefinitions="Auto,*,Auto">
-        <Grid Margin="3,0,3,6" ColumnDefinitions="*,Auto,Auto">
+        <Grid Margin="3,0,3,6" ColumnDefinitions="*,Auto,Auto,Auto">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Ellipse Width="8" Height="8" Margin="0,0,7,0" Fill="{DynamicResource AccentFillColorDefaultBrush}" />
                 <TextBlock Name="ConnectionStatusText" Text="{Binding ConnectionStatus}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </StackPanel>
-            <Button Name="SettingsButton" Grid.Column="1" Classes="Flat" Click="OnSettingsClick" Width="30" Height="30"
+            <Button Name="UndoTurnButton" Grid.Column="1" Classes="Flat" Command="{Binding UndoLastAiTurnCommand}" Width="30" Height="30"
+                    ToolTip.Tip="{Binding UndoLastTurnLabel}" AutomationProperties.AutomationId="AiUndoTurnButton">
+                <mi:MaterialIcon Kind="UndoVariant" Width="17" Height="17" />
+            </Button>
+            <Button Name="SettingsButton" Grid.Column="2" Classes="Flat" Click="OnSettingsClick" Width="30" Height="30"
                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiSettings}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiSettings}}">
                 <mi:MaterialIcon Kind="CogOutline" Width="17" Height="17" />
             </Button>
-            <Button Grid.Column="2" Classes="Flat" Command="{Binding ClearConversationCommand}" HorizontalAlignment="Right" Width="30" Height="30"
+            <Button Grid.Column="3" Classes="Flat" Command="{Binding ClearConversationCommand}" HorizontalAlignment="Right" Width="30" Height="30"
                     ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ClearMessages}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.ClearMessages}}">
                 <mi:MaterialIcon Kind="DeleteSweepOutline" Width="17" Height="17" />
             </Button>
@@ -75,6 +79,10 @@
                      ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiPrompt}}"
                      AutomationProperties.AutomationId="AiPrompt" />
             <StackPanel Grid.Row="2" Grid.Column="1" VerticalAlignment="Bottom" Margin="4,0,0,0">
+                <Button Name="CaptureViewportButton" Classes="Flat" Command="{Binding CaptureViewportCommand}" Width="34" Height="34"
+                        ToolTip.Tip="{Binding CaptureViewportLabel}" AutomationProperties.AutomationId="AiCaptureViewportButton">
+                    <mi:MaterialIcon Kind="CameraOutline" Width="18" Height="18" />
+                </Button>
                 <Button Name="AttachButton" Classes="Flat" Click="OnAttachClick" Width="34" Height="34"
                         ToolTip.Tip="{l:Tr {x:Static r:LangKeys.AiAttachFile}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.AiAttachFile}}">
                     <mi:MaterialIcon Kind="Paperclip" Width="18" Height="18" />

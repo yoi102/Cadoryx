@@ -384,6 +384,10 @@
                                 <StackPanel>
                                     <rb:RibbonButton Icon="History" Label="{Binding HistoryQueryTitle}" Command="{Binding HistoryQueryCommand}"
                                                      AutomationProperties.AutomationId="HistoryQuery" ToolTip.Tip="{Binding HistoryQueryTitle}" />
+                                    <rb:RibbonButton Icon="SwapHorizontal" Label="{l:Tr {x:Static r:LangKeys.SurfaceReplaceFace}}" Command="{Binding SurfaceEditCommand}" CommandParameter="ReplaceFace"
+                                                     AutomationProperties.AutomationId="SurfaceReplaceFace" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceReplaceFaceHint}}" />
+                                    <rb:RibbonButton Icon="Wave" Label="{l:Tr {x:Static r:LangKeys.SurfaceDeform}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Deform"
+                                                     AutomationProperties.AutomationId="SurfaceDeform" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceDeformHint}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -425,6 +429,8 @@
                                                      AutomationProperties.AutomationId="SurfaceFill" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceFill}}" />
                                     <rb:RibbonButton Icon="Wrench" Label="{l:Tr {x:Static r:LangKeys.SurfaceRepair}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Repair"
                                                      AutomationProperties.AutomationId="SurfaceRepair" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceRepair}}" />
+                                    <rb:RibbonButton Icon="ChartLine" Label="{l:Tr {x:Static r:LangKeys.SurfaceAnalyze}}" Command="{Binding SurfaceEditCommand}" CommandParameter="Analyze"
+                                                     AutomationProperties.AutomationId="SurfaceAnalyze" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SurfaceAnalyzeHint}}" />
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>

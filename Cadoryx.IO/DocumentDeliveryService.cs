@@ -49,7 +49,9 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                 else
                 {
                     var payload=Path.Combine(work,"payload");Directory.CreateDirectory(payload);
-                    int total=6+(options.IncludeStep?1:0)+(options.IncludeIges?1:0)+(options.IncludeStl?1:0),completed=0;
+                    bool writeDrawingPdf=options.IncludeDrawingPdf&&snapshot.DrawingSheets.Count>0;
+                    bool writeDrawingDxf=options.IncludeDrawingDxf&&snapshot.DrawingSheets.Count>0;
+                    int total=6+(options.IncludeStep?1:0)+(options.IncludeIges?1:0)+(options.IncludeStl?1:0)+(writeDrawingPdf?1:0)+(writeDrawingDxf?1:0),completed=0;
                     void Stage(string name){token.ThrowIfCancellationRequested();progress?.Report(new(name,completed++,total));}
                     Stage("Native document");await storage.SaveAsync(snapshot,assets,Path.Combine(payload,"model.cadoryx"),token);
                     Stage("BOM and review");
@@ -63,6 +65,8 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                             new(options.LinearDeflectionMm,options.AngularDeflectionRad,VisibleOnly:options.VisibleOnly),token);
                         diagnostics.AddRange(result.Diagnostics);
                     }
+                    if(writeDrawingPdf){Stage("Drawing PDF");Drawings.TechnicalDrawingPdf.Write(snapshot,Path.Combine(payload,"drawings.pdf"));}
+                    if(writeDrawingDxf){Stage("Drawing DXF");Drawings.TechnicalDrawingDxf.Write(snapshot,Path.Combine(payload,"drawings.dxf"));}
                     Stage("Exchange capability report");
                     await File.WriteAllTextAsync(Path.Combine(payload,"exchange-loss.json"),
                         JsonSerializer.Serialize(ExchangeLossReport.Create(snapshot,options),Json.TypeInfo<ExchangeLossReport>()),token);
@@ -97,8 +101,8 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
     public static async Task<DeliveryManifest> VerifyAsync(string path,CancellationToken token=default)
     {
         token.ThrowIfCancellationRequested();using var zip=ZipFile.OpenRead(path);
-        var allowed=new HashSet<string>(StringComparer.Ordinal){"manifest.json","model.cadoryx","bom.csv","bom.json","review.html","model.step","model.iges","model.stl","exchange-loss.json"};
-        if(zip.Entries.Count is <5 or >9||zip.Entries.Select(e=>e.FullName).Distinct(StringComparer.Ordinal).Count()!=zip.Entries.Count||
+        var allowed=new HashSet<string>(StringComparer.Ordinal){"manifest.json","model.cadoryx","bom.csv","bom.json","review.html","model.step","model.iges","model.stl","exchange-loss.json","drawings.pdf","drawings.dxf"};
+        if(zip.Entries.Count is <5 or >11||zip.Entries.Select(e=>e.FullName).Distinct(StringComparer.Ordinal).Count()!=zip.Entries.Count||
             zip.Entries.Any(e=>!allowed.Contains(e.FullName)||e.Length<0||e.Length>8L*1024*1024*1024)||zip.Entries.Sum(e=>e.Length)>16L*1024*1024*1024)
             throw new CadMessage("IO.InvalidDeliveryArchiveEntriesSize","Invalid delivery archive entries or size.").Corrupt();
         var manifestEntry=zip.GetEntry("manifest.json")??throw new CadMessage("IO.MissingDeliveryManifest","Missing delivery manifest.").Corrupt();
@@ -113,6 +117,8 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
         var expected=new HashSet<string>(StringComparer.Ordinal){"model.cadoryx","bom.csv","bom.json","review.html"};
         if(manifest.SchemaVersion==2)expected.Add("exchange-loss.json");
         if(manifest.Options.IncludeStep)expected.Add("model.step");if(manifest.Options.IncludeIges)expected.Add("model.iges");if(manifest.Options.IncludeStl)expected.Add("model.stl");
+        if(manifest.Options.IncludeDrawingPdf&&zip.GetEntry("drawings.pdf") is not null)expected.Add("drawings.pdf");
+        if(manifest.Options.IncludeDrawingDxf&&zip.GetEntry("drawings.dxf") is not null)expected.Add("drawings.dxf");
         if(manifest.Options.Output!=DeliveryOutput.Package||!expected.SetEquals(manifest.Files.Select(f=>f.Name)))throw new CadMessage("IO.ManifestPayloadDiffersDeclaredOptions","Manifest payload differs from declared options.").Corrupt();
         if(manifest.SchemaVersion==2)
         {

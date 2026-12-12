@@ -105,6 +105,7 @@ public sealed class AgentRunner(IAiChatClient chatClient) : IAgentRunner
             foreach (var toolCall in completion.Completion.ToolCalls)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                await ReportAsync(reportEvent, new AgentRunEvent(AgentRunEventKind.ToolStarting, null, toolCall.Name));
                 string result;
                 if (!completion.AllowedToolNames.Contains(toolCall.Name))
                 {

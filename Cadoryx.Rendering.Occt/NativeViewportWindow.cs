@@ -79,6 +79,7 @@ public sealed class NativeViewportWindow
     public event EventHandler<(int ScreenX, int ScreenY, int Modifiers)>? RadialCompleted;
     public event EventHandler? RadialCancelled;
     public event EventHandler<int>? RadialWheel;
+    public event EventHandler<string[]>? FilesDropped;
 
     public static int LiveCount => Hosts.Count;
 
@@ -137,6 +138,8 @@ public sealed class NativeViewportWindow
         Hosts.Add(hwnd, this);
         // Detach IME so single-letter and digit keys arrive as plain key messages under CJK IMEs.
         Native.ImmAssociateContext(hwnd, 0);
+        // Accept Explorer file drops directly onto the 3D viewport HWND (otherwise Win32 airspace swallows MainWindow.AllowDrop).
+        Native.DragAcceptFiles(hwnd, true);
         try
         {
             Viewport = new OcctViewport(hwnd, assets);
@@ -609,6 +612,13 @@ public sealed class NativeViewportWindow
                     Native.ScreenToClient(hwnd, ref point);
                     viewer.MouseWheel(unchecked((short)((w >> 16) & 65535)), point.x, point.y, modifiers);
                     return 0;
+                case 0x233:
+                    {
+                        var files = ReadDroppedFiles((nint)w);
+                        if (files.Length > 0)
+                            host.post(() => host.FilesDropped?.Invoke(host, files), false);
+                        return 0;
+                    }
             }
         }
         catch (Exception ex)
@@ -616,6 +626,30 @@ public sealed class NativeViewportWindow
             host.post(() => host.Error?.Invoke(host, ex), false);
         }
         return Native.DefWindowProc(hwnd, message, w, l);
+    }
+
+    private static unsafe string[] ReadDroppedFiles(nint hDrop)
+    {
+        if (hDrop == 0) return [];
+        try
+        {
+            uint count = Native.DragQueryFile(hDrop, 0xFFFFFFFFu, null, 0);
+            if (count == 0 || count > 256) return [];
+            var paths = new List<string>((int)count);
+            for (uint index = 0; index < count; index++)
+            {
+                uint chars = Native.DragQueryFile(hDrop, index, null, 0);
+                if (chars == 0 || chars > 32767) continue;
+                var buffer = new char[chars + 1];
+                fixed (char* ptr = buffer)
+                {
+                    uint copied = Native.DragQueryFile(hDrop, index, ptr, (uint)buffer.Length);
+                    if (copied > 0) paths.Add(new string(ptr, 0, (int)copied));
+                }
+            }
+            return [.. paths];
+        }
+        finally { Native.DragFinish(hDrop); }
     }
 
     private static ushort Register()
@@ -685,5 +719,8 @@ public sealed class NativeViewportWindow
         [DllImport("imm32.dll")] internal static extern nint ImmGetContext(nint hwnd);
         [DllImport("imm32.dll")][return: MarshalAs(UnmanagedType.Bool)] internal static extern bool ImmReleaseContext(nint hwnd, nint context);
         [DllImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] internal static extern bool ShowWindow(nint hwnd, int command);
+        [DllImport("shell32.dll")] internal static extern void DragAcceptFiles(nint hwnd, [MarshalAs(UnmanagedType.Bool)] bool accept);
+        [DllImport("shell32.dll", EntryPoint = "DragQueryFileW", CharSet = CharSet.Unicode)] internal static extern unsafe uint DragQueryFile(nint hDrop, uint fileIndex, char* buffer, uint capacity);
+        [DllImport("shell32.dll")] internal static extern void DragFinish(nint hDrop);
     }
 }

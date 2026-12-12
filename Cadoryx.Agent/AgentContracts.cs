@@ -27,6 +27,13 @@ public sealed class AgentConversation
 
     public void Clear() => _messages.Clear();
 
+    /// <summary>Rolls back an aborted/failed turn without discarding earlier completed turns.</summary>
+    public void TruncateTo(int count)
+    {
+        if (count < 0) count = 0;
+        if (count < _messages.Count) _messages.RemoveRange(count, _messages.Count - count);
+    }
+
     internal void AddAssistant(AiChatCompletion completion) =>
         _messages.Add(AiChatMessage.Assistant(completion.Content, completion.ToolCalls));
 
@@ -48,6 +55,7 @@ public sealed record AgentRunRequest(
 public enum AgentRunEventKind
 {
     AssistantMessage,
+    ToolStarting,
     ToolResult,
     ContextReduced,
     EmptyResponseRetry,

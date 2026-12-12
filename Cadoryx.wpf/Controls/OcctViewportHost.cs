@@ -37,6 +37,7 @@ public sealed class OcctViewportHost : HwndHost
         window.RadialCompleted += (_, r) => RadialCompleted?.Invoke(this, new RadialPointerEventArgs(new System.Windows.Point(r.ScreenX, r.ScreenY), r.Modifiers));
         window.RadialCancelled += (_, _) => RadialCancelled?.Invoke(this, EventArgs.Empty);
         window.RadialWheel += (_, delta) => RadialWheel?.Invoke(this, delta);
+        window.FilesDropped += (_, files) => FilesDropped?.Invoke(this, files);
     }
 
     public bool RadialMenuEnabled { get => window.RadialMenuEnabled; set => window.RadialMenuEnabled = value; }
@@ -58,6 +59,7 @@ public sealed class OcctViewportHost : HwndHost
     public event EventHandler<System.Windows.Point>? ContextMenuRequested;
     public event EventHandler<System.Windows.Point>? DoubleClicked;
     public event EventHandler? MiddleDoubleClicked;
+    public event EventHandler<string[]>? FilesDropped;
 
     internal static int LiveCount => NativeViewportWindow.LiveCount;
     public static void SuspendAll(bool value) => NativeViewportWindow.SuspendAll(value);
