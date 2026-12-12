@@ -70,7 +70,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public ObservableCollection<SketchEntityItem> Entities {get;}=[];
     public ObservableCollection<SketchConstraintItem> Constraints {get;}=[];
     public ObservableCollection<SketchEntityId> SelectedEntities {get;}=[];
-    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","CenterRectangle","ThreePointRectangle","Polygon","Slot","Circle","ThreePointCircle","Ellipse","ArcSegment","CenterArc","TangentArc","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners","Mirror","MoveEntities","RotateEntities","ScaleEntities","LinearPattern","CircularPattern","Split","Text"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
+    public IReadOnlyList<SketchOption> Tools {get;}=new[]{"Select","Dimension","Point","Line","Rectangle","CenterRectangle","ThreePointRectangle","Polygon","Slot","Circle","ThreePointCircle","Ellipse","ArcSegment","CenterArc","TangentArc","BezierSegment","SplineRegion","TrimLine","ExtendLine","TrimCurve","ExtendCurve","OffsetCurve","OffsetLoop","OffsetRegions","Fillet","Chamfer","FilletCorners","ChamferCorners","Mirror","MoveEntities","RotateEntities","ScaleEntities","LinearPattern","CircularPattern","Split","Text","ProjectEdge"}.Select(k=>new SketchOption(k,ToolLabel(k))).ToArray();
     public IReadOnlyList<SketchProjectionChoice> ProjectionSources {get;}
     [ObservableProperty] private SketchProjectionChoice? selectedProjectionSource;
     [ObservableProperty] private double offsetDistance=2;
@@ -89,10 +89,11 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "TrimCurve"=>Strings.TrimCurveHint,"ExtendCurve"=>Strings.ExtendCurveHint,"OffsetCurve"=>Strings.OffsetCurveHint,"OffsetLoop"=>Strings.OffsetLoopHint,"OffsetRegions"=>Strings.OffsetRegionsHint,
         "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,
         "ThreePointCircle"=>Strings.SketchThreePointCircleHint,"Ellipse"=>Strings.SketchEllipseToolHint,"MoveEntities"=>Strings.SketchMoveEntitiesHint,
-        "RotateEntities"=>Strings.SketchRotateEntitiesHint,"ScaleEntities"=>Strings.SketchScaleEntitiesHint,_=>Strings.SketchHint};
+        "RotateEntities"=>Strings.SketchRotateEntitiesHint,"ScaleEntities"=>Strings.SketchScaleEntitiesHint,
+        "ProjectEdge"=>"Click any highlighted model underlay edge on the canvas to project it associatively into the sketch.",_=>Strings.SketchHint};
     partial void OnToolChanged(string value){OnPropertyChanged(nameof(LineEditingHint));if(quickTools is not null)foreach(var button in quickTools)button.Refresh();}
     private static readonly (string Key,string Icon)[] QuickToolKeys=[("Select","CursorDefaultOutline"),("Dimension","RulerSquare"),("Point","CircleSmall"),("Line","VectorLine"),
-        ("Rectangle","VectorRectangle"),("Circle","VectorCircle"),("ArcSegment","VectorCurve"),("TrimCurve","ContentCut"),("Fillet","VectorRadius"),("Mirror","FlipHorizontal")];
+        ("Rectangle","VectorRectangle"),("Circle","VectorCircle"),("ArcSegment","VectorCurve"),("TrimCurve","ContentCut"),("Fillet","VectorRadius"),("Mirror","FlipHorizontal"),("ProjectEdge","VectorPolyline")];
     private SketchToolButton[]? quickTools;
     /// <summary>The tools used most, as buttons above the canvas (2026-12-01: all 31 were only in a drop-down); the drop-down still has every tool.</summary>
     public IReadOnlyList<SketchToolButton> QuickTools=>quickTools??=QuickToolKeys.Select(t=>new SketchToolButton(this,Tools.Single(o=>o.Key==t.Key),t.Icon)).ToArray();
@@ -150,6 +151,10 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
 
     private readonly Guid? datum;
     private readonly ISketchDwgReader? dwgReader;
+    private CancellationTokenSource? underlayLoad;
+    public ImmutableArray<SketchUnderlayEdge> UnderlayEdges {get;private set;}=[];
+    [ObservableProperty] private bool showUnderlay=true;
+    partial void OnShowUnderlayChanged(bool value)=>DrawingChanged?.Invoke(this,EventArgs.Empty);
     public SketchEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,ISketchConstraintSolver solver,CadSketch sketch,bool isNew,Guid? datum=null,ISketchDwgReader? dwgReader=null)
     {
         this.document=document;this.kernel=kernel;this.solver=solver;this.dwgReader=dwgReader;baseline=document.Session.Capture();generation=document.Session.Generation;
@@ -168,6 +173,42 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         newPartName=baseline.Snapshot.Definitions.ContainsKey(sketch.PartId)?null:Cadoryx.Lang.Strings.Strings.Part;
         document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;
         SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DeleteEntitiesCommand.NotifyCanExecuteChanged();RefreshRelationChoices();DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
+        ReloadUnderlay();
+    }
+    private void ReloadUnderlay()
+    {
+        underlayLoad?.Cancel();
+        if(disposed||kernel is not ISketchEdgeProjector projector)return;
+        var cancel=new CancellationTokenSource();underlayLoad=cancel;
+        var doc=baseline.Snapshot;var part=Sketch.PartId;var planeTransform=Sketch.Plane;
+        _=LoadUnderlayCoreAsync(projector,doc,part,planeTransform,cancel);
+    }
+    private async Task LoadUnderlayCoreAsync(ISketchEdgeProjector projector,DocumentSnapshot doc,DefinitionId part,RigidTransform3d planeTransform,CancellationTokenSource cancel)
+    {
+        try
+        {
+            var edges=await projector.ReadUnderlayEdgesAsync(doc,part,planeTransform,document.Session.Assets,cancel.Token);
+            if(disposed||cancel.IsCancellationRequested)return;
+            UnderlayEdges=edges;
+            DrawingChanged?.Invoke(this,EventArgs.Empty);
+        }
+        catch(OperationCanceledException){}
+        catch(Exception){}
+        finally{if(ReferenceEquals(underlayLoad,cancel))underlayLoad=null;cancel.Dispose();}
+    }
+    /// <summary>Projects a model underlay edge directly on the 2D sketch canvas as an associative native projection.</summary>
+    public async Task ProjectUnderlayEdgeAsync(Cadoryx.Db.History.ExactTopologySelection selection)
+    {
+        if(!CanEdit||kernel is not ISketchEdgeProjector projector)return;
+        try
+        {
+            var evidence=await projector.ProjectEdgeAsync(baseline.Snapshot,Sketch.PartId,selection,Sketch.Plane,document.Session.Assets);
+            if(disposed||IsStale)return;
+            SketchEntityId projected=default;
+            Mutate(d=>projected=d.ProjectNative(evidence,linked:true));
+            if(projected!=default){Select(projected);Status=$"Projected edge #{selection.FullTopologyIndex} into sketch.";}
+        }
+        catch(Exception ex){if(!disposed)Status=ErrorMessage(ex);}
     }
     partial void OnIsWorkingChanged(bool value)=>NotifyState();
     partial void OnIsStaleChanged(bool value)=>NotifyState();
@@ -575,6 +616,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "Chamfer"=>Strings.SketchChamfer,
         "FilletCorners"=>Strings.BatchFillet,
         "ChamferCorners"=>Strings.BatchChamfer,
+        "ProjectEdge"=>"Project model edge",
         _=>key
     };
     private static string ConstraintLabel(string key)=>key switch
@@ -664,7 +706,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
+        disposed=true;underlayLoad?.Cancel();Invalidate();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
         var tasks=new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>();
         try{if(nativePicker is {} picker)await picker.DisposeAsync();await Task.WhenAll(tasks);}finally{baseline.Dispose();}
     }

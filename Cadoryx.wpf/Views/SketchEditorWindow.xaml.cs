@@ -103,6 +103,7 @@ public partial class SketchEditorWindow:MetroWindow
         // Values typed on the canvas while drawing (2026-12-08) take Backspace, Tab, Esc and Enter first: Esc clears them before it
         // steps back, and Enter places the point as typed instead of previewing.
         if(Keyboard.FocusedElement==Canvas&&e.Key is Key.Back or Key.Tab or Key.Escape or Key.Enter&&Canvas.TypedKey(e.Key)){e.Handled=true;return;}
+        if(Keyboard.FocusedElement==Canvas&&e.Key==Key.Enter&&Canvas.FinishSpline()){e.Handled=true;return;}
         // Esc steps back one level: the gesture, then the drawing tool, then the selection. It never discards the
         // sketch; that is the Cancel button (before 2026-11-26 a second Esc closed the editor and lost the draft).
         if(e.Key==Key.Escape)
@@ -114,9 +115,26 @@ public partial class SketchEditorWindow:MetroWindow
             }
             e.Handled=true;
         }
-        else if(e.Key==Key.Enter&&Editor.CanEdit){await Editor.PreviewCommand.ExecuteAsync(null);e.Handled=true;}
+        else if(e.Key==Key.Enter&&Editor.CanEdit)
+        {
+            bool ctrl=(Keyboard.Modifiers&ModifierKeys.Control)!=0;
+            e.Handled=true;
+            if(ctrl)
+            {
+                if(!Editor.CanConfirm)await Editor.PreviewCommand.ExecuteAsync(null);
+                if(Editor.CanConfirm)await Editor.ConfirmCommand.ExecuteAsync(null);
+            }
+            else if(Keyboard.FocusedElement==Canvas&&Editor.CanConfirm)await Editor.ConfirmCommand.ExecuteAsync(null);
+            else await Editor.PreviewCommand.ExecuteAsync(null);
+        }
         else if((Keyboard.Modifiers&ModifierKeys.Control)!=0&&Keyboard.FocusedElement is not TextBox)
         {if(e.Key==Key.Z){Editor.UndoCommand.Execute(null);e.Handled=true;}if(e.Key==Key.Y){Editor.RedoCommand.Execute(null);e.Handled=true;}}
+        else if(Keyboard.FocusedElement==Canvas&&(Keyboard.Modifiers&(ModifierKeys.Control|ModifierKeys.Alt))==0&&!Canvas.IsTyping&&e.Key is Key.X or Key.A)
+        {
+            if(e.Key==Key.X)Editor.ToggleConstructionCommand.Execute(null);
+            else Editor.Tool=Editor.Tool=="Line"?"TangentArc":"Line";
+            e.Handled=true;
+        }
         else if(e.Key==Key.Delete&&Keyboard.FocusedElement==Canvas){Editor.DeleteEntitiesCommand.Execute(null);e.Handled=true;}
     }
     internal static bool OwnsKeys(DependencyObject? focused)

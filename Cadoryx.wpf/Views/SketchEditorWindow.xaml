@@ -103,6 +103,7 @@
                 </Button>
             </StackPanel>
             <CheckBox Content="{I18N {x:Static r:LangKeys.SnapGridEndpoints}}" IsChecked="{Binding Snap}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+            <CheckBox x:Name="ShowUnderlayInput" Content="Model underlay" IsChecked="{Binding ShowUnderlay}" Margin="0,0,6,0" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
                 <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Tool}" Value="Fillet"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding Tool}" Value="FilletCorners"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                 <TextBlock Text="{I18N {x:Static r:LangKeys.FilletRadius}}" VerticalAlignment="Center" Margin="0,0,6,0"/>

@@ -10,6 +10,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.Editor.Sketches;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.Sketches;
+using Cadoryx.Kernel.Abstractions;
 
 namespace Cadoryx.wpf.Controls;
 
@@ -39,11 +40,18 @@ public sealed class SketchCanvas:FrameworkElement
     private Point pointer;
     private Point panStart;
     private bool panning;
+    private Point? boxStart;
+    private Point boxCurrent;
+    private bool boxExtend;
+    private bool trimming;
+    private readonly List<Point> trimTrail=[];
+    private SketchEntityId? lastTrimmed;
     private bool initialized;
     private CadSketch? mixedCacheSketch;
     private HashSet<SketchEntityId> mixedCacheIds=[];
     // The values typed while drawing (2026-12-08); null until the first character, dropped at every click and cancel.
     private SketchTypedInput? typed;
+    internal bool IsTyping=>typed is {IsTyped:true};
     public SketchCanvas()
     {
         Focusable=true;ClipToBounds=true;
@@ -177,6 +185,28 @@ public sealed class SketchCanvas:FrameworkElement
             for(double y=((offset.Y%pixel)+pixel)%pixel;y<ActualHeight;y+=pixel)dc.DrawLine(grid,new(0,y),new(ActualWidth,y));
         }
         dc.DrawLine(new(Brushes.IndianRed,1),new(0,offset.Y),new(ActualWidth,offset.Y));dc.DrawLine(new(Brushes.SeaGreen,1),new(offset.X,0),new(offset.X,ActualHeight));
+        if(editor.ShowUnderlay&&!editor.UnderlayEdges.IsDefaultOrEmpty)
+        {
+            var hoveredUnderlay=editor.Tool=="ProjectEdge"?HitUnderlay(pointer):null;
+            var coplanarPen=new Pen(new SolidColorBrush(Color.FromRgb(112,136,160)),1.3);
+            var nonCoplanarPen=new Pen(new SolidColorBrush(Color.FromRgb(69,84,104)),0.8);
+            var hoverPen=new Pen(new SolidColorBrush(Color.FromRgb(79,195,247)),2.4);
+            foreach(var edge in editor.UnderlayEdges)
+            {
+                if(edge.Points.Length<2)continue;
+                var pen=ReferenceEquals(edge,hoveredUnderlay)?hoverPen:edge.Coplanar?coplanarPen:nonCoplanarPen;
+                if(edge.Points.Length==2)dc.DrawLine(pen,ToScreen(edge.Points[0]),ToScreen(edge.Points[1]));
+                else
+                {
+                    var g=new StreamGeometry();using(var context=g.Open())
+                    {
+                        context.BeginFigure(ToScreen(edge.Points[0]),false,false);
+                        for(int i=1;i<edge.Points.Length;i++)context.LineTo(ToScreen(edge.Points[i]),true,false);
+                    }
+                    g.Freeze();dc.DrawGeometry(null,pen,g);
+                }
+            }
+        }
         var solvedDrag=dragging is not null?dragSolution:null;
         var s=solvedDrag??editor.Sketch;var points=s.Points.ToDictionary(p=>p.Id,p=>solvedDrag is null&&p.Id==dragging&&draggedPosition is {} pos?pos:p.Position);
         if(!ReferenceEquals(mixedCacheSketch,s))
@@ -270,6 +300,45 @@ public sealed class SketchCanvas:FrameworkElement
                 conflicts.Contains(c.Id)?Brushes.OrangeRed:editor.SelectedConstraint?.Id==c.Id?Brushes.Gold:c.IsReference?Brushes.Silver:Brushes.LightGreen,VisualTreeHelper.GetDpi(this).PixelsPerDip);
             var labelAt=anchor+new Vector(6,-22);dc.DrawText(label,labelAt);dimensionLabels.Add((c.Id,new Rect(labelAt,new Size(label.Width,label.Height))));
         }
+        constraintBadges.Clear();
+        var badgeSlots=new Dictionary<(int X,int Y),int>();
+        var badgeFill=new SolidColorBrush(Color.FromArgb(215,38,50,68));
+        var badgeNormalPen=new Pen(new SolidColorBrush(Color.FromRgb(110,165,215)),1);
+        var badgeSelectedPen=new Pen(Brushes.Gold,1);
+        var badgeConflictPen=new Pen(Brushes.OrangeRed,1);
+        var badgeNormalText=new SolidColorBrush(Color.FromRgb(165,214,255));
+        double dpi=VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        foreach(var c in s.Constraints.Where(c=>c.IsEnabled&&!c.IsReference))
+        {
+            if(ConstraintBadge(s,c,points) is not var (symbol,worldAnchor))continue;
+            var sc=ToScreen(worldAnchor);
+            var cell=((int)Math.Round(sc.X/18),(int)Math.Round(sc.Y/18));
+            badgeSlots.TryGetValue(cell,out int slot);badgeSlots[cell]=slot+1;
+            bool isConflict=conflicts.Contains(c.Id),isSelected=editor.SelectedConstraint?.Id==c.Id;
+            var glyph=new FormattedText(symbol,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),10,
+                isConflict?Brushes.OrangeRed:isSelected?Brushes.Gold:badgeNormalText,dpi);
+            double bw=Math.Max(14,glyph.Width+6),bh=Math.Max(14,glyph.Height+2);
+            var rect=new Rect(sc.X+5+slot*17,sc.Y+4,bw,bh);
+            dc.DrawRoundedRectangle(badgeFill,isConflict?badgeConflictPen:isSelected?badgeSelectedPen:badgeNormalPen,rect,3,3);
+            dc.DrawText(glyph,new Point(rect.X+(bw-glyph.Width)/2,rect.Y+(bh-glyph.Height)/2));
+            constraintBadges.Add((c.Id,rect));
+        }
+        if(editor.Snap&&editor.Tool is not ("Select" or "Dimension" or "ProjectEdge" or "TrimLine" or "TrimCurve" or "ExtendLine" or "ExtendCurve" or "OffsetCurve" or "OffsetLoop" or "OffsetRegions" or "Fillet" or "Chamfer" or "FilletCorners" or "ChamferCorners" or "Mirror" or "Split"))
+        {
+            var snapInfo=SnapPointDetailed(pointer);
+            var guidePen=new Pen(new SolidColorBrush(Color.FromArgb(140,79,195,247)),1){DashStyle=DashStyles.Dot};
+            var snapAt=ToScreen(snapInfo.Position);
+            if(snapInfo.AlignXFrom is {} ax)dc.DrawLine(guidePen,ToScreen(ax),snapAt);
+            if(snapInfo.AlignYFrom is {} ay)dc.DrawLine(guidePen,ToScreen(ay),snapAt);
+            if(snapInfo.Midpoint is {} mid)
+            {
+                var mp=ToScreen(mid);var mpPen=new Pen(new SolidColorBrush(Color.FromRgb(79,195,247)),1.2);
+                dc.DrawLine(mpPen,new(mp.X,mp.Y-5),new(mp.X+5,mp.Y));
+                dc.DrawLine(mpPen,new(mp.X+5,mp.Y),new(mp.X,mp.Y+5));
+                dc.DrawLine(mpPen,new(mp.X,mp.Y+5),new(mp.X-5,mp.Y));
+                dc.DrawLine(mpPen,new(mp.X-5,mp.Y),new(mp.X,mp.Y-5));
+            }
+        }
         if(pending is {} firstWorld)
         {
             var first=ToScreen(firstWorld);var pen=new Pen(Brushes.White,1){DashStyle=DashStyles.Dash};var end=ToScreen(GesturePoint().Position);
@@ -291,11 +360,15 @@ public sealed class SketchCanvas:FrameworkElement
             else if(editor.Tool=="Rectangle")dc.DrawRectangle(null,pen,new Rect(first,end));
             else if(editor.Tool=="Line")
             {
-                // Show the horizontal / vertical the line will snap to, as the sketcher will add that relation.
+                // Show the horizontal, vertical, perpendicular or parallel relation the line will snap to.
                 var snapped=GesturePoint();bool infer=typed is not {IsTyped:true} input||input.ValueOf(1) is not {} angle||Math.Abs(angle/90-Math.Round(angle/90))<1e-9;
-                var (target,relation)=infer?SketchEditorViewModel.InferLine(firstWorld,snapped.Position,snapped.Id is not null):(snapped.Position,null);
+                var (target,relation,_)=infer?SketchEditorViewModel.InferLine(s,firstWorld,snapped.Position,pendingId,snapped.Id is not null):(snapped.Position,null,null);
                 var at=ToScreen(target);dc.DrawLine(pen,first,at);
-                if(relation is not null)Text(dc,relation=="Horizontal"?"—":"|",at+new Vector(10,-18),Brushes.LightGreen);
+                if(relation is not null)
+                {
+                    string glyph=relation switch{"Horizontal"=>"—","Vertical"=>"|","Perpendicular"=>"⊥","Parallel"=>"∥",_=>relation};
+                    Text(dc,glyph,at+new Vector(10,-18),Brushes.LightGreen);
+                }
             }
             else dc.DrawLine(pen,first,end);
         }
@@ -340,10 +413,25 @@ public sealed class SketchCanvas:FrameworkElement
             Text(dc,values.Describe(gesture,ToWorld(pointer)),at,values.Error is null?Brushes.Gold:Brushes.OrangeRed);
             if(!values.IsTyped)Text(dc,Cadoryx.Lang.Strings.Strings.SketchTypedHint,at+new Vector(0,16),Brushes.Gray);
         }
+        if(boxStart is {} bs&&(boxCurrent-bs).Length>=4)
+        {
+            bool windowBox=boxCurrent.X>=bs.X;
+            var rect=new Rect(bs,boxCurrent);
+            var fill=new SolidColorBrush(windowBox?Color.FromArgb(40,79,195,247):Color.FromArgb(40,102,187,106));
+            var border=new Pen(new SolidColorBrush(windowBox?Color.FromRgb(79,195,247):Color.FromRgb(102,187,106)),1);
+            if(!windowBox)border.DashStyle=DashStyles.Dash;
+            dc.DrawRectangle(fill,border,rect);
+        }
+        if(trimming&&trimTrail.Count>=2)
+        {
+            var swipePen=new Pen(Brushes.OrangeRed,1.5){DashStyle=DashStyles.Dash};
+            for(int i=1;i<trimTrail.Count;i++)dc.DrawLine(swipePen,trimTrail[i-1],trimTrail[i]);
+        }
         var world=ToWorld(pointer);Text(dc,$"X {world.X:F3}   Y {world.Y:F3} mm",new(12,Math.Max(0,ActualHeight-26)),Brushes.LightGray);
     }
     // Where each dimension value was drawn, for a click on it (P4, 2026-12-09).
     private readonly List<(SketchConstraintId Id,Rect Bounds)> dimensionLabels=[];
+    private readonly List<(SketchConstraintId Id,Rect Bounds)> constraintBadges=[];
     private SketchConstraintId? LabelAt(Point at)
     {
         for(int index=dimensionLabels.Count-1;index>=0;index--)
@@ -352,6 +440,59 @@ public sealed class SketchCanvas:FrameworkElement
             if(at.X>=bounds.X-3&&at.X<=bounds.X+bounds.Width+3&&at.Y>=bounds.Y-3&&at.Y<=bounds.Y+bounds.Height+3)return dimensionLabels[index].Id;
         }
         return null;
+    }
+    private SketchConstraintId? BadgeAt(Point at)
+    {
+        for(int index=constraintBadges.Count-1;index>=0;index--)
+        {
+            var bounds=constraintBadges[index].Bounds;
+            if(at.X>=bounds.X-2&&at.X<=bounds.X+bounds.Width+2&&at.Y>=bounds.Y-2&&at.Y<=bounds.Y+bounds.Height+2)return constraintBadges[index].Id;
+        }
+        return null;
+    }
+    private static (string Symbol,Point2d Anchor)? ConstraintBadge(CadSketch s,SketchConstraint c,IReadOnlyDictionary<SketchEntityId,Point2d> pts)
+    {
+        Point2d Mid(Point2d a,Point2d b)=>new((a.X+b.X)/2,(a.Y+b.Y)/2);
+        Point2d? LineMid(SketchEntityId id)=>s.Lines.FirstOrDefault(l=>l.Id==id) is {} l&&pts.TryGetValue(l.Start,out var a)&&pts.TryGetValue(l.End,out var b)?Mid(a,b):null;
+        Point2d? EntityAnchor(SketchEntityId id)
+        {
+            if(pts.TryGetValue(id,out var p))return p;
+            if(LineMid(id) is {} lm)return lm;
+            if(s.Circles.FirstOrDefault(x=>x.Id==id) is {} ci&&pts.TryGetValue(ci.Center,out var cc))return new(cc.X,cc.Y+ci.Radius);
+            if(s.Arcs.FirstOrDefault(x=>x.Id==id) is {} ar&&pts.TryGetValue(ar.Middle,out var am))return am;
+            if(s.Ellipses.FirstOrDefault(x=>x.Id==id) is {} el)return el.Geometry.Center;
+            return null;
+        }
+        Point2d? PairAnchor(SketchEntityId a,SketchEntityId b)
+        {
+            if(s.Lines.FirstOrDefault(l=>l.Id==a) is {} la&&s.Lines.FirstOrDefault(l=>l.Id==b) is {} lb)
+            {
+                if(la.Start==lb.Start||la.Start==lb.End)return pts.GetValueOrDefault(la.Start);
+                if(la.End==lb.Start||la.End==lb.End)return pts.GetValueOrDefault(la.End);
+            }
+            return EntityAnchor(a) is {} pa&&EntityAnchor(b) is {} pb?Mid(pa,pb):EntityAnchor(a)??EntityAnchor(b);
+        }
+        return c switch
+        {
+            HorizontalConstraint h when LineMid(h.Line) is {} a=>("H",a),
+            VerticalConstraint v when LineMid(v.Line) is {} a=>("V",a),
+            PerpendicularConstraint p when PairAnchor(p.A,p.B) is {} a=>("⊥",a),
+            ParallelConstraint p when PairAnchor(p.A,p.B) is {} a=>("∥",a),
+            TangentConstraint t when EntityAnchor(t.Line) is {} a=>("T",a),
+            EndpointTangentConstraint t when pts.TryGetValue(t.Joint,out var a)=>("T",a),
+            EndpointCurvatureConstraint t when pts.TryGetValue(t.Joint,out var a)=>("G2",a),
+            EqualLengthConstraint e when PairAnchor(e.A,e.B) is {} a=>("=",a),
+            EqualRadiusConstraint e when PairAnchor(e.A,e.B) is {} a=>("=",a),
+            EqualArcLengthConstraint e when PairAnchor(e.A,e.B) is {} a=>("=",a),
+            ConcentricConstraint cc when EntityAnchor(cc.A) is {} a=>("◎",a),
+            CollinearConstraint cl when PairAnchor(cl.A,cl.B) is {} a=>("—",a),
+            MidpointConstraint m when pts.TryGetValue(m.Point,out var a)=>("M",a),
+            SymmetryConstraint sym when LineMid(sym.Axis) is {} a=>("⇄",a),
+            CurveSymmetryConstraint sym when LineMid(sym.Axis) is {} a=>("⇄",a),
+            FixPointConstraint f when pts.TryGetValue(f.Point,out var a)=>("⚓",a),
+            PointOnCurveConstraint poc when pts.TryGetValue(poc.Point,out var a)=>("•",a),
+            _=>null
+        };
     }
     /// <summary>Where the value of a dimension is drawn on the canvas (its top left corner), or null when it has none or is off the canvas.</summary>
     public Point? DimensionLabelPoint(SketchConstraintId id)
@@ -362,13 +503,23 @@ public sealed class SketchCanvas:FrameworkElement
         var label=ToScreen(at)+new Vector(6,-22);
         return label.X>=0&&label.Y>=-20&&label.X<=ActualWidth&&label.Y<=ActualHeight?label:null;
     }
-    /// <summary>In the select tool a click on a dimension's value selects the dimension, and a double click opens the value to be typed.</summary>
+    /// <summary>In the select tool a click on a dimension's value or constraint badge selects it, and a double click on a dimension opens its value.</summary>
     internal bool PressLabel(Point at,int clicks)
     {
-        if(editor is not {CanEdit:true,Tool:"Select"}||LabelAt(at) is not {} label)return false;
-        Focus();CancelGesture();
-        if(clicks>=2)editor.EditDimension(label);else editor.SelectDimension(label);
-        InvalidateVisual();return true;
+        if(editor is not {CanEdit:true,Tool:"Select"})return false;
+        if(LabelAt(at) is {} label)
+        {
+            Focus();CancelGesture();
+            if(clicks>=2)editor.EditDimension(label);else editor.SelectDimension(label);
+            InvalidateVisual();return true;
+        }
+        if(BadgeAt(at) is {} badge)
+        {
+            Focus();CancelGesture();
+            editor.SelectDimension(badge);
+            InvalidateVisual();return true;
+        }
+        return false;
     }
     private void Text(DrawingContext dc,string text,Point at,Brush brush)=>dc.DrawText(new FormattedText(text,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),12,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip),at);
     private void DrawArc(DrawingContext dc,SketchArcGeometry arc,Pen pen)
@@ -429,11 +580,144 @@ public sealed class SketchCanvas:FrameworkElement
     }
     private (Point2d Position,SketchEntityId? Id) SnapPoint(Point screen)
     {
-        var position=ToWorld(screen);if(editor is null||!editor.Snap)return(position,null);
-        var point=editor.Sketch.Points.OrderBy(p=>(ToScreen(p.Position)-screen).Length).FirstOrDefault();
-        if(point is not null&&(ToScreen(point.Position)-screen).Length<=9)return(point.Position,point.Id);
-        double grid=editor.GridStep;if(double.IsFinite(grid)&&grid>0)position=new(Math.Round(position.X/grid)*grid,Math.Round(position.Y/grid)*grid);
-        return(position,null);
+        var r=SnapPointDetailed(screen);
+        return (r.Position,r.Id);
+    }
+    private (Point2d Position,SketchEntityId? Id,Point2d? Midpoint,Point2d? AlignXFrom,Point2d? AlignYFrom) SnapPointDetailed(Point screen)
+    {
+        var position=ToWorld(screen);if(editor is null||!editor.Snap)return(position,null,null,null,null);
+        var s=editor.Sketch;
+        var point=s.Points.Where(p=>p.Id!=dragging).OrderBy(p=>(ToScreen(p.Position)-screen).Length).FirstOrDefault();
+        if(point is not null&&(ToScreen(point.Position)-screen).Length<=9)return(point.Position,point.Id,null,null,null);
+        // Snap to line midpoints.
+        var pts=s.Points.ToDictionary(p=>p.Id,p=>p.Position);
+        Point2d? bestMid=null;double bestMidDist=8;
+        foreach(var l in s.Lines)
+        {
+            if(l.Start==dragging||l.End==dragging)continue;
+            var a=pts[l.Start];var b=pts[l.End];var mid=new Point2d((a.X+b.X)/2,(a.Y+b.Y)/2);
+            double d=(ToScreen(mid)-screen).Length;
+            if(d<bestMidDist){bestMidDist=d;bestMid=mid;}
+        }
+        if(bestMid is {} mp)return(mp,null,mp,null,null);
+        // Snap to coplanar 3D underlay edge endpoints.
+        if(editor.ShowUnderlay&&!editor.UnderlayEdges.IsDefaultOrEmpty)
+        {
+            Point2d? bestUnderlay=null;double bestUDist=8;
+            foreach(var edge in editor.UnderlayEdges)
+            {
+                if(!edge.Coplanar||edge.Points.Length==0)continue;
+                foreach(var endPt in edge.Points.Length==1?[edge.Points[0]]:new[]{edge.Points[0],edge.Points[^1]})
+                {
+                    double d=(ToScreen(endPt)-screen).Length;
+                    if(d<bestUDist){bestUDist=d;bestUnderlay=endPt;}
+                }
+            }
+            if(bestUnderlay is {} up)return(up,null,null,null,null);
+        }
+        // Horizontal / vertical alignment guides to existing sketch points.
+        Point2d? alignX=null,alignY=null;double bestAx=5,bestAy=5;
+        foreach(var p in s.Points)
+        {
+            if(p.Id==dragging)continue;
+            var sc=ToScreen(p.Position);
+            double dx=Math.Abs(sc.X-screen.X),dy=Math.Abs(sc.Y-screen.Y);
+            if(dx<bestAx&&dy>9){bestAx=dx;alignX=p.Position;}
+            if(dy<bestAy&&dx>9){bestAy=dy;alignY=p.Position;}
+        }
+        double grid=editor.GridStep;bool hasGrid=double.IsFinite(grid)&&grid>0;
+        double x=alignX is {} ax?ax.X:hasGrid?Math.Round(position.X/grid)*grid:position.X;
+        double y=alignY is {} ay?ay.Y:hasGrid?Math.Round(position.Y/grid)*grid:position.Y;
+        return(new(x,y),null,null,alignX,alignY);
+    }
+    private SketchUnderlayEdge? HitUnderlay(Point screen)
+    {
+        if(editor is null||!editor.ShowUnderlay||editor.UnderlayEdges.IsDefaultOrEmpty)return null;
+        SketchUnderlayEdge? bestCoplanar=null;double bestCoplanarDist=8;
+        SketchUnderlayEdge? bestAny=null;double bestAnyDist=8;
+        foreach(var edge in editor.UnderlayEdges)
+        {
+            if(edge.Points.Length<2)continue;
+            double d=double.PositiveInfinity;
+            var prev=ToScreen(edge.Points[0]);
+            for(int i=1;i<edge.Points.Length;i++)
+            {
+                var next=ToScreen(edge.Points[i]);
+                d=Math.Min(d,DistanceToSegment(screen,prev,next));
+                prev=next;
+            }
+            if(edge.Coplanar&&d<bestCoplanarDist){bestCoplanarDist=d;bestCoplanar=edge;}
+            if(d<bestAnyDist){bestAnyDist=d;bestAny=edge;}
+        }
+        return bestCoplanar??bestAny;
+    }
+    internal bool FinishSpline()
+    {
+        if(editor is not {CanEdit:true,Tool:"SplineRegion"}||splinePoints.Count<4)return false;
+        try{editor.Mutate(d=>d.AddSpline(splinePoints,editor.Construction,splineStartId,null));}
+        catch(CadValidationException ex){editor.Status=Cadoryx.ViewModels.CadMessageText.Of(ex);}
+        splinePoints.Clear();splineStartId=null;InvalidateVisual();return true;
+    }
+    private void ApplyBoxSelection(Point a,Point b,bool extend)
+    {
+        if(editor is null)return;
+        var rect=new Rect(a,b);bool windowBox=b.X>=a.X;
+        var s=editor.Sketch;var pts=s.Points.ToDictionary(p=>p.Id,p=>ToScreen(p.Position));
+        bool SegmentMatches(Point p1,Point p2)
+        {
+            if(windowBox)return rect.Contains(p1)&&rect.Contains(p2);
+            if(rect.Contains(p1)||rect.Contains(p2))return true;
+            var tl=rect.TopLeft;var tr=rect.TopRight;var bl=rect.BottomLeft;var br=rect.BottomRight;
+            return SegmentsIntersect(p1,p2,tl,tr)||SegmentsIntersect(p1,p2,tr,br)||SegmentsIntersect(p1,p2,br,bl)||SegmentsIntersect(p1,p2,bl,tl);
+        }
+        bool CurveMatches(Func<double,Point2d> eval,int steps)
+        {
+            var prev=ToScreen(eval(0));bool allInside=rect.Contains(prev);
+            for(int i=1;i<=steps;i++)
+            {
+                var cur=ToScreen(eval(i/(double)steps));
+                if(!windowBox&&SegmentMatches(prev,cur))return true;
+                if(windowBox&&!rect.Contains(cur))allInside=false;
+                prev=cur;
+            }
+            return windowBox&&allInside;
+        }
+        var matched=new List<SketchEntityId>();
+        foreach(var l in s.Lines)if(SegmentMatches(pts[l.Start],pts[l.End]))matched.Add(l.Id);
+        foreach(var c in s.Circles)
+        {
+            var cp=pts[c.Center];double r=c.Radius*scale;
+            var cb=new Rect(cp.X-r,cp.Y-r,r*2,r*2);
+            if(windowBox?rect.Contains(cb):rect.IntersectsWith(cb))matched.Add(c.Id);
+        }
+        foreach(var arc in s.Arcs)
+        {
+            var g=SketchArcGeometry.Through(s.Points.Single(p=>p.Id==arc.Start).Position,s.Points.Single(p=>p.Id==arc.Middle).Position,s.Points.Single(p=>p.Id==arc.End).Position);
+            if(CurveMatches(g.At,32))matched.Add(arc.Id);
+        }
+        foreach(var bz in s.Beziers)
+        {
+            var p0=s.Points.Single(p=>p.Id==bz.Start).Position;var p1=s.Points.Single(p=>p.Id==bz.Control).Position;var p2=s.Points.Single(p=>p.Id==bz.End).Position;
+            if(CurveMatches(t=>SketchBezierGeometry.At(p0,p1,p2,t),32))matched.Add(bz.Id);
+        }
+        foreach(var sp in s.Splines)
+        {
+            var ctrls=sp.Controls.Select(id=>s.Points.Single(p=>p.Id==id).Position).ToImmutableArray();
+            if(CurveMatches(t=>SketchSplineGeometry.At(ctrls,t,sp.Knots),32))matched.Add(sp.Id);
+        }
+        foreach(var el in s.Ellipses)if(CurveMatches(el.Geometry.At,48))matched.Add(el.Id);
+        foreach(var ff in s.Freeforms)if(CurveMatches(ff.Geometry.At,48))matched.Add(ff.Id);
+        foreach(var ex in s.ExpressionCurves)if(CurveMatches(ex.Geometry.At,48))matched.Add(ex.Id);
+        foreach(var p in s.Points)if(rect.Contains(pts[p.Id]))matched.Add(p.Id);
+        if(!extend)editor.Select(null);
+        foreach(var id in matched)if(!editor.SelectedEntities.Contains(id))editor.SelectedEntities.Add(id);
+        InvalidateVisual();
+    }
+    private static bool SegmentsIntersect(Point a,Point b,Point c,Point d)
+    {
+        static double Cross(Point o,Point p,Point q)=>(p.X-o.X)*(q.Y-o.Y)-(p.Y-o.Y)*(q.X-o.X);
+        double d1=Cross(c,d,a),d2=Cross(c,d,b),d3=Cross(a,b,c),d4=Cross(a,b,d);
+        return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0));
     }
     private SketchEntityId? Hit(Point at,bool geometryOnly=false)
     {
@@ -496,6 +780,7 @@ public sealed class SketchCanvas:FrameworkElement
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
         base.OnMouseDown(e);
+        if(e.ChangedButton==MouseButton.Left&&e.ClickCount>=2&&FinishSpline()){e.Handled=true;return;}
         if(e.ChangedButton==MouseButton.Left&&PressLabel(e.GetPosition(this),e.ClickCount)){e.Handled=true;return;}
         PointerPressed(e.GetPosition(this),e.ChangedButton,Keyboard.Modifiers);
         if(e.ChangedButton is MouseButton.Left or MouseButton.Middle)e.Handled=true;
@@ -523,27 +808,45 @@ public sealed class SketchCanvas:FrameworkElement
             CancelGesture();var id=Hit(pointer,true);if(id is not null)editor.Select(id,true);
             InvalidateVisual();return;
         }
-        if(editor.Tool is "TrimCurve" or "ExtendCurve" or "OffsetCurve" or "OffsetLoop")
+        if(editor.Tool=="ProjectEdge")
+        {
+            CancelGesture();
+            if(HitUnderlay(pointer) is {} underlay)_=editor.ProjectUnderlayEdgeAsync(underlay.Selection);
+            InvalidateVisual();return;
+        }
+        if(editor.Tool=="TrimCurve")
+        {
+            CancelGesture();trimming=true;trimTrail.Clear();trimTrail.Add(pointer);CaptureMouse();
+            var hit=Hit(pointer,true);if(hit is not null){lastTrimmed=hit;editor.EditCurve(hit,ToWorld(pointer));}
+            InvalidateVisual();return;
+        }
+        if(editor.Tool is "ExtendCurve" or "OffsetCurve" or "OffsetLoop")
         {
             CancelGesture();editor.EditCurve(Hit(pointer,true),ToWorld(pointer));InvalidateVisual();return;
         }
         if(editor.Tool=="Dimension")
         {
-            // A circle or arc (radius); two points (distance); a line, then empty space (length) or a second line (angle).
+            // A circle or arc (radius); two points (distance or H/V offset); a line, then empty space (length) or a second line (angle or parallel distance).
             pending=null;pendingId=null;
             if(Hit(pointer) is not {} picked)
             {
-                if(dimensionPicks.Count==1)editor.AddDimension(dimensionPicks);
+                if(dimensionPicks.Count==1)editor.AddDimension(dimensionPicks,ToWorld(pointer));
                 dimensionPicks.Clear();InvalidateVisual();return;
             }
             dimensionPicks.Add(picked);editor.Select(picked,dimensionPicks.Count>1);
             if(dimensionPicks.Count==1&&editor.Sketch.Lines.Any(l=>l.Id==picked))
                 editor.Status=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DimensionLineHint",Cadoryx.Lang.Strings.Strings.Culture)??
                     "Click empty space for the length, or another line for the angle.";
-            else if(editor.AddDimension(dimensionPicks)||dimensionPicks.Count>=2)dimensionPicks.Clear();
+            else if(editor.AddDimension(dimensionPicks,ToWorld(pointer))||dimensionPicks.Count>=2)dimensionPicks.Clear();
             InvalidateVisual();return;
         }
-        if(editor.Tool is "TrimLine" or "ExtendLine")
+        if(editor.Tool=="TrimLine")
+        {
+            CancelGesture();trimming=true;trimTrail.Clear();trimTrail.Add(pointer);CaptureMouse();
+            var hit=HitLine(pointer);if(hit is not null){lastTrimmed=hit;editor.EditLine(hit,ToWorld(pointer));}
+            InvalidateVisual();return;
+        }
+        if(editor.Tool=="ExtendLine")
         {
             CancelGesture();editor.EditLine(HitLine(pointer),ToWorld(pointer));InvalidateVisual();return;
         }
@@ -578,8 +881,17 @@ public sealed class SketchCanvas:FrameworkElement
                     InvalidateVisual();return;
                 }
             }
-            var id=Hit(pointer);bool extend=(modifiers&ModifierKeys.Control)!=0;editor.Select(id,extend);
-            if(!extend&&id is {} point&&editor.Sketch.Points.Any(p=>p.Id==point)){dragging=point;draggedPosition=null;CaptureMouse();}
+            var id=Hit(pointer);bool extend=(modifiers&ModifierKeys.Control)!=0;
+            if(id is null)
+            {
+                boxStart=pointer;boxCurrent=pointer;boxExtend=extend;CaptureMouse();
+                if(!extend)editor.Select(null);
+            }
+            else
+            {
+                editor.Select(id,extend);
+                if(!extend&&editor.Sketch.Points.Any(p=>p.Id==id)){dragging=id;draggedPosition=null;CaptureMouse();}
+            }
         }
         else
         {
@@ -640,6 +952,19 @@ public sealed class SketchCanvas:FrameworkElement
     {
         pointer=position;
         if(panning){offset+=pointer-panStart;panStart=pointer;}
+        else if(boxStart is not null){boxCurrent=pointer;}
+        else if(trimming&&editor is {CanEdit:true})
+        {
+            trimTrail.Add(pointer);
+            var hit=editor.Tool=="TrimLine"?HitLine(pointer):Hit(pointer,true);
+            if(hit is not null&&hit!=lastTrimmed)
+            {
+                lastTrimmed=hit;
+                if(editor.Tool=="TrimLine")editor.EditLine(hit,ToWorld(pointer));
+                else editor.EditCurve(hit,ToWorld(pointer));
+            }
+            else if(hit is null)lastTrimmed=null;
+        }
         else if(dragging is not null){draggedPosition=SnapPoint(pointer).Position;SolveDrag();}
         else if(resizingCircle is {} id&&editor is {} vm)
         {
@@ -662,6 +987,16 @@ public sealed class SketchCanvas:FrameworkElement
     internal async Task PointerReleased(MouseButton button)
     {
         if(button==MouseButton.Middle){panning=false;ReleaseMouseCapture();return;}
+        if(button==MouseButton.Left&&boxStart is {} bs)
+        {
+            var end=boxCurrent;bool extend=boxExtend;boxStart=null;ReleaseMouseCapture();
+            if((end-bs).Length>=4)ApplyBoxSelection(bs,end,extend);
+            InvalidateVisual();return;
+        }
+        if(button==MouseButton.Left&&trimming)
+        {
+            trimming=false;trimTrail.Clear();lastTrimmed=null;ReleaseMouseCapture();InvalidateVisual();return;
+        }
         if(button==MouseButton.Left&&resizingCircle is {} circle)
         {
             var radius=resizedRadius;resizingCircle=null;resizedRadius=null;ReleaseMouseCapture();
@@ -681,7 +1016,7 @@ public sealed class SketchCanvas:FrameworkElement
             }
         }
     }
-    protected override void OnLostMouseCapture(MouseEventArgs e){base.OnLostMouseCapture(e);dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;InvalidateVisual();}
+    protected override void OnLostMouseCapture(MouseEventArgs e){base.OnLostMouseCapture(e);dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;boxStart=null;trimming=false;trimTrail.Clear();lastTrimmed=null;InvalidateVisual();}
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);var at=e.GetPosition(this);var before=ToWorld(at);scale=Math.Clamp(scale*Math.Pow(1.15,e.Delta/120d),0.01,5000);
@@ -720,7 +1055,7 @@ public sealed class SketchCanvas:FrameworkElement
     private void EndDragSolve(){dragSolve?.Cancel();dragSolve=null;dragSolution=null;dragQueued=false;}
     public bool CancelGesture()
     {
-        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;typed=null;
+        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||boxStart is not null||trimming||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;boxStart=null;trimming=false;trimTrail.Clear();lastTrimmed=null;typed=null;
         if(IsMouseCaptured)ReleaseMouseCapture();InvalidateVisual();return active;
     }
 }

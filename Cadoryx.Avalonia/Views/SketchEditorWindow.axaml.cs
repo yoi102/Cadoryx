@@ -106,6 +106,7 @@ public partial class SketchEditorWindow : Window
         // steps back, and Enter places the point as typed instead of previewing. Tab does not move the focus off the canvas then.
         if(ReferenceEquals(focused,Canvas)&&e.Key is Key.Back or Key.Tab or Key.Escape or Key.Enter&&Canvas.TypedKey(e.Key))
         {e.Handled=true;return;}
+        if(ReferenceEquals(focused,Canvas)&&e.Key==Key.Enter&&Canvas.FinishSpline()){e.Handled=true;return;}
         // Esc steps back one level: the gesture, then the drawing tool, then the selection. It never discards the
         // sketch; that is the Cancel button (before 2026-11-26 a second Esc closed the editor and lost the draft).
         if(e.Key==Key.Escape)
@@ -119,12 +120,25 @@ public partial class SketchEditorWindow : Window
         }
         else if(e.Key==Key.Enter&&Editor.CanEdit)
         {
+            bool ctrl=(e.KeyModifiers&KeyModifiers.Control)!=0;
             // The value being typed reaches the editor before the sketch is solved (WPF's boxes had it already).
             e.Handled=true;DialogKeys.CommitFocused(focused);
-            await Editor.PreviewCommand.ExecuteAsync(null);
+            if(ctrl)
+            {
+                if(!Editor.CanConfirm)await Editor.PreviewCommand.ExecuteAsync(null);
+                if(Editor.CanConfirm)await Editor.ConfirmCommand.ExecuteAsync(null);
+            }
+            else if(ReferenceEquals(focused,Canvas)&&Editor.CanConfirm)await Editor.ConfirmCommand.ExecuteAsync(null);
+            else await Editor.PreviewCommand.ExecuteAsync(null);
         }
         else if((e.KeyModifiers&KeyModifiers.Control)!=0&&focused is not TextBox)
         {if(e.Key==Key.Z){Editor.UndoCommand.Execute(null);e.Handled=true;}if(e.Key==Key.Y){Editor.RedoCommand.Execute(null);e.Handled=true;}}
+        else if(ReferenceEquals(focused,Canvas)&&(e.KeyModifiers&(KeyModifiers.Control|KeyModifiers.Alt))==0&&!Canvas.IsTyping&&e.Key is Key.X or Key.A)
+        {
+            if(e.Key==Key.X)Editor.ToggleConstructionCommand.Execute(null);
+            else Editor.Tool=Editor.Tool=="Line"?"TangentArc":"Line";
+            e.Handled=true;
+        }
         else if(e.Key==Key.Delete&&ReferenceEquals(focused,Canvas)){Editor.DeleteEntitiesCommand.Execute(null);e.Handled=true;}
     }
     /// <summary>Whether Esc and Enter belong to the control that has the focus: a multi-line box, or an open drop-down.</summary>

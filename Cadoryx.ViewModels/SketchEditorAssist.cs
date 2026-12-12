@@ -57,14 +57,61 @@ public partial class SketchEditorViewModel
     }
 
     /// <summary>
-    /// Draws one segment of a line chain, snapping it horizontal or vertical when it nearly is (with the relation).
+    /// Context-aware line inference: Horizontal, Vertical, Perpendicular to an adjacent line at <paramref name="startId"/>, or Parallel to an existing line.
+    /// </summary>
+    public static (Point2d End,string? Relation,SketchEntityId? ReferenceLine) InferLine(CadSketch sketch,Point2d start,Point2d end,SketchEntityId? startId,bool endFixed)
+    {
+        var (basicEnd,basicRel)=InferLine(start,end,endFixed);
+        if(basicRel is not null)return (basicEnd,basicRel,null);
+        double dx=end.X-start.X,dy=end.Y-start.Y,len=double.Hypot(dx,dy);
+        if(len<1e-9)return (end,null,null);
+        var pts=sketch.Points.ToDictionary(p=>p.Id,p=>p.Position);
+        // Prefer perpendicular to a line already meeting startId.
+        if(startId is {} sid)
+        {
+            foreach(var line in sketch.Lines)
+            {
+                if(line.Start!=sid&&line.End!=sid)continue;
+                var a=pts[line.Start];var b=pts[line.End];
+                double ux=b.X-a.X,uy=b.Y-a.Y,ul=double.Hypot(ux,uy);
+                if(ul<1e-9)continue;
+                ux/=ul;uy/=ul;
+                double dot=Math.Abs((dx*ux+dy*uy)/len);
+                if(Math.Asin(Math.Clamp(dot,0,1))<=InferenceToleranceRadians)
+                {
+                    if(endFixed)return Math.Abs(dot)<1e-6?(end,"Perpendicular",line.Id):(end,null,null);
+                    double nx=-uy,ny=ux;double proj=dx*nx+dy*ny;
+                    return (new(start.X+nx*proj,start.Y+ny*proj),"Perpendicular",line.Id);
+                }
+            }
+        }
+        // Check parallel to any existing non-degenerate line.
+        foreach(var line in sketch.Lines)
+        {
+            var a=pts[line.Start];var b=pts[line.End];
+            double ux=b.X-a.X,uy=b.Y-a.Y,ul=double.Hypot(ux,uy);
+            if(ul<1e-9)continue;
+            ux/=ul;uy/=ul;
+            double cross=Math.Abs((dx*uy-dy*ux)/len);
+            if(Math.Asin(Math.Clamp(cross,0,1))<=InferenceToleranceRadians)
+            {
+                if(endFixed)return Math.Abs(cross)<1e-6?(end,"Parallel",line.Id):(end,null,null);
+                double proj=dx*ux+dy*uy;
+                return (new(start.X+ux*proj,start.Y+uy*proj),"Parallel",line.Id);
+            }
+        }
+        return (end,null,null);
+    }
+
+    /// <summary>
+    /// Draws one segment of a line chain, snapping it horizontal, vertical, perpendicular or parallel when it nearly is (with the relation).
     /// Returns the end point to continue from, or null when nothing was drawn. A typed <paramref name="length"/> (2026-12-08) becomes
     /// the line's length dimension; <paramref name="infer"/> false keeps a typed angle that lies near an axis off it.
     /// </summary>
     public SketchEntityId? DrawLine(Point2d start,Point2d end,SketchEntityId? startId,SketchEntityId? endId,double? length=null,bool infer=true)
     {
         if(!CanEdit)return null;
-        var (target,relation)=infer?InferLine(start,end,endId is not null):(end,null);
+        var (target,relation,refLine)=infer?InferLine(Sketch,start,end,startId,endId is not null):(end,null,null);
         var before=Sketch;
         Mutate(d=>
         {
@@ -72,17 +119,19 @@ public partial class SketchEditorViewModel
             var line=d.Value.Lines[^1];
             if(relation=="Horizontal")d.Change(s=>s with{Constraints=s.Constraints.Add(new HorizontalConstraint(SketchConstraintId.New(),line.Id))});
             else if(relation=="Vertical")d.Change(s=>s with{Constraints=s.Constraints.Add(new VerticalConstraint(SketchConstraintId.New(),line.Id))});
+            else if(relation=="Perpendicular"&&refLine is {} perpRef)d.Change(s=>s with{Constraints=s.Constraints.Add(new PerpendicularConstraint(SketchConstraintId.New(),perpRef,line.Id))});
+            else if(relation=="Parallel"&&refLine is {} parRef)d.Change(s=>s with{Constraints=s.Constraints.Add(new ParallelConstraint(SketchConstraintId.New(),parRef,line.Id))});
             if(length is {} typed)d.Change(s=>s with{Constraints=s.Constraints.Add(new LengthConstraint(SketchConstraintId.New(),line.Id,Math.Abs(typed)))});
         });
         return ReferenceEquals(before,Sketch)?null:Sketch.Lines[^1].End;
     }
 
     /// <summary>
-    /// The Dimension tool: a line gets its length, a circle or arc its radius, an ellipse its semi-axes, two points their distance, a point and
-    /// a line theirs and two lines their angle, each with the current value so nothing moves; the new dimension is selected for editing.
+    /// The Dimension tool: a line gets its length, a circle or arc its radius, an ellipse its semi-axes, two points their distance (or H/V offset
+    /// when dragged off-axis), a point and a line theirs, two parallel lines their perpendicular distance, and two non-parallel lines their angle.
     /// Returns false while a second pick is still needed (or the picks cannot be dimensioned).
     /// </summary>
-    public bool AddDimension(IReadOnlyList<SketchEntityId> picks)
+    public bool AddDimension(IReadOnlyList<SketchEntityId> picks,Point2d? clickWorld=null)
     {
         if(!CanEdit||picks.Count==0)return false;
         var s=Sketch;
@@ -90,14 +139,35 @@ public partial class SketchEditorViewModel
         SketchLine? Line(SketchEntityId id)=>s.Lines.FirstOrDefault(l=>l.Id==id);
         bool IsPoint(SketchEntityId id)=>s.Points.Any(p=>p.Id==id);
         var id=SketchConstraintId.New();
+        SketchConstraint? TwoPoints(SketchEntityId a,SketchEntityId b)
+        {
+            var pa=P(a);var pb=P(b);
+            if(clickWorld is {} c)
+            {
+                double dx=Math.Abs(pb.X-pa.X),dy=Math.Abs(pb.Y-pa.Y);
+                double midX=(pa.X+pb.X)/2,midY=(pa.Y+pb.Y)/2;
+                if(dx>1e-6&&dy>1e-6)
+                {
+                    if(Math.Abs(c.Y-midY)>dy*0.75&&Math.Abs(c.X-midX)<dx*0.5)return new OffsetXConstraint(id,a,b,pb.X-pa.X);
+                    if(Math.Abs(c.X-midX)>dx*0.75&&Math.Abs(c.Y-midY)<dy*0.5)return new OffsetYConstraint(id,a,b,pb.Y-pa.Y);
+                }
+            }
+            return new DistanceConstraint(id,a,b,Distance(pa,pb));
+        }
+        SketchConstraint? TwoLines(SketchEntityId a,SketchEntityId b,SketchLine first,SketchLine second)
+        {
+            if(LineAngle(P(first.Start),P(first.End),P(second.Start),P(second.End)) is {} angle)return new AngleConstraint(id,a,b,angle);
+            // Parallel lines: place perpendicular distance between first line's start point and the second line!
+            if(Relation("PointLineDistance",first.Start,b) is PointLineDistanceConstraint {Distance:>1e-9} d)return d;
+            return null;
+        }
         SketchConstraint? constraint=picks switch
         {
             [var a] when Line(a) is {} line=>new LengthConstraint(id,a,Distance(P(line.Start),P(line.End))),
             [var a] when s.Circles.FirstOrDefault(c=>c.Id==a) is {} circle=>new RadiusConstraint(id,a,circle.Radius),
             [var a] when s.Arcs.FirstOrDefault(c=>c.Id==a) is {} arc&&Circumradius(P(arc.Start),P(arc.Middle),P(arc.End)) is {} r=>new RadiusConstraint(id,a,r),
-            [var a,var b] when IsPoint(a)&&IsPoint(b)&&a!=b=>new DistanceConstraint(id,a,b,Distance(P(a),P(b))),
-            [var a,var b] when Line(a) is {} first&&Line(b) is {} second&&a!=b&&LineAngle(P(first.Start),P(first.End),P(second.Start),P(second.End)) is {} angle=>
-                new AngleConstraint(id,a,b,angle),
+            [var a,var b] when IsPoint(a)&&IsPoint(b)&&a!=b=>TwoPoints(a,b),
+            [var a,var b] when Line(a) is {} first&&Line(b) is {} second&&a!=b=>TwoLines(a,b,first,second),
             [var a,var b] when (IsPoint(a)&&Line(b) is {}||IsPoint(b)&&Line(a) is {})&&Relation("PointLineDistance",a,b) is PointLineDistanceConstraint {Distance:>1e-9} distance=>distance,
             [var a] when s.Ellipses.Any(e=>e.Id==a)=>Relation(s.Constraints.OfType<EllipseAxisConstraint>().Any(c=>c.IsEnabled&&c.Ellipse==a&&c.Axis==EllipseAxis.Major)?
                 "EllipseMinorAxis":"EllipseMajorAxis",a),

@@ -88,4 +88,57 @@ public sealed partial class OcctGeometryKernel:ISketchEdgeProjector
         else throw CadMessage.Failure("Kernel.CurveFamilyUnsupported","Unsupported exact curve family; unknown native edges are not sampled.");
         var result=new ExactSketchEdgeProjection(part,selection,source,plane,curve);result.Validate();return result;
     }
+
+    public async Task<ImmutableArray<SketchUnderlayEdge>> ReadUnderlayEdgesAsync(DocumentSnapshot document,DefinitionId part,
+        RigidTransform3d targetPlane,IAssetStore assets,CancellationToken token=default)
+    {
+        targetPlane.Validate();
+        if(!document.Definitions.TryGetValue(part,out var def)||def is not PartDefinition)return [];
+        var bodies=document.Bodies.Values.Where(b=>b.PartId==part&&b.IsVisible&&b.Producer is {} p&&
+            document.Features.TryGetValue(p,out var feat)&&!feat.IsStale&&!feat.IsSuppressed&&b.Geometry.Kind!=BodyKind.Empty).ToArray();
+        if(bodies.Length==0)return [];
+        return await Run(()=>
+        {
+            var result=ImmutableArray.CreateBuilder<SketchUnderlayEdge>();
+            var inverse=targetPlane.Inverse();
+            const int maxEdges=500;
+            foreach(var body in bodies)
+            {
+                if(result.Count>=maxEdges)break;
+                token.ThrowIfCancellationRequested();
+                using var hold=assets.Acquire(body.Geometry.AssetId);
+                using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
+                using var map=TopologySnapshot.Create(shape);
+                for(int index=0;index<map.Topology.Count&&result.Count<maxEdges;index++)
+                {
+                    if(map.Topology[index].Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)continue;
+                    token.ThrowIfCancellationRequested();
+                    try
+                    {
+                        using var edge=map.CopySubshape(map.Select(index));
+                        var info=edge.GetEdgeCurveSnapshot();
+                        double start=info.FirstParameter,sweep=info.LastParameter-start;
+                        if(!double.IsFinite(start)||!double.IsFinite(sweep)||sweep<=1e-12)continue;
+                        int samples=info.CurveType==global::OCCT.GeomAbs_CurveType.GeomAbs_Line?1:24;
+                        var pts=ImmutableArray.CreateBuilder<Point2d>(samples+1);
+                        bool coplanar=true;
+                        for(int i=0;i<=samples;i++)
+                        {
+                            double t=start+sweep*i/samples;
+                            var d=edge.EvaluateEdgeDerivatives(t);
+                            var local=inverse.Apply(new(d.Point.X,d.Point.Y,d.Point.Z));
+                            if(Math.Abs(local.Z)>1e-2)coplanar=false;
+                            pts.Add(new(local.X,local.Y));
+                        }
+                        if(pts.Count<2)continue;
+                        var sel=new ExactTopologySelection(document.Id,body.Producer!.Value,body.Geometry.Revision,
+                            body.Geometry.AssetId,map.Fingerprint,index,HistoryShapeKind.Edge,HistoryAdapterVersion);
+                        result.Add(new(sel,pts.ToImmutable(),coplanar));
+                    }
+                    catch(Exception ex) when(ex is not OperationCanceledException){}
+                }
+            }
+            return result.ToImmutable();
+        },token).ConfigureAwait(false);
+    }
 }
