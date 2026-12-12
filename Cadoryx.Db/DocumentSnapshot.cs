@@ -23,6 +23,7 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public MechanismBook Mechanisms {get;init;}=MechanismBook.Empty;
     public Cadoryx.Db.Cam.CamBook Cam {get;init;}=Cadoryx.Db.Cam.CamBook.Empty;
     public ConfigurationBook Configurations {get;init;}=ConfigurationBook.Empty;
+    public ExplodedViewBook ExplodedViews {get;init;}=ExplodedViewBook.Empty;
     public ImmutableDictionary<Guid,AssemblyRepetition> AssemblyPatterns {get;init;}=ImmutableDictionary<Guid,AssemblyRepetition>.Empty;
     public ImmutableDictionary<FeatureId,AssociatedSection> AssociatedSections {get;init;}=ImmutableDictionary<FeatureId,AssociatedSection>.Empty;
     public ImmutableDictionary<Guid,EngineeringDimension> Dimensions {get;init;}=ImmutableDictionary<Guid,EngineeringDimension>.Empty;

@@ -21,7 +21,9 @@ public sealed record StaticStudyChoice(Guid Id,string Name);
 public sealed record StaticStudyBodyChoice(BodyId Body,string Label);
 public sealed record StaticStudyValue(string Name,string Value);
 public sealed record StaticConvergenceRow(string Size,int Elements,string Displacement,string Stress,string Energy,string VolumeError);
-public enum StaticStudyPlotKind { VonMises, Displacement }
+public enum StaticStudyPlotKind { VonMises, Displacement, SafetyFactor }
+/// <summary>3D visual glyph on the FEA plot: green pin for a fixture, red-orange arrow for a load.</summary>
+public sealed record StaticStudyGlyph(Vector3d Origin,Vector3d Direction,bool IsFixture);
 
 /// <summary>A face of the body that can be chosen for fixtures and loads.</summary>
 public sealed partial class StaticStudyFaceViewModel(AnalysisFace face):ObservableObject
@@ -62,8 +64,8 @@ public sealed partial class StaticLoadViewModel(Guid id,ImmutableArray<ExactTopo
         _=>new(Id,Kind,Faces,new(VectorX,VectorY,VectorZ))
     };
 }
-/// <summary>What the window draws: plain triangles, the face each belongs to and, for a result, a value per point.</summary>
-public sealed record StaticStudyPlot(Vector3d[] Points,int[] Triangles,int[] TriangleFaces,double[]? Values,double Minimum,double Maximum,string Unit);
+/// <summary>What the window draws: plain triangles, the face each belongs to and, for a result, a value per point (plus optional original mesh node ids for probing).</summary>
+public sealed record StaticStudyPlot(Vector3d[] Points,int[] Triangles,int[] TriangleFaces,double[]? Values,double Minimum,double Maximum,string Unit,int[]? MeshNodes=null);
 
 /// <summary>Defines, runs and shows linear static studies of the document. Results live in this session only.</summary>
 public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposable,IUnsavedChangesEditor
@@ -91,7 +93,8 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     public IReadOnlyList<ExtrusionChoice<StudyLoadKind>> LoadKinds {get;}=
         [new(StudyLoadKind.Force,L("StaticStudyForce","Force")),new(StudyLoadKind.Pressure,L("StaticStudyPressure","Pressure")),new(StudyLoadKind.Gravity,L("StaticStudyGravity","Gravity"))];
     public IReadOnlyList<ExtrusionChoice<StaticStudyPlotKind>> PlotKinds {get;}=
-        [new(StaticStudyPlotKind.VonMises,L("StaticStudyVonMises","Von Mises stress")),new(StaticStudyPlotKind.Displacement,L("StaticStudyDisplacement","Displacement"))];
+        [new(StaticStudyPlotKind.VonMises,L("StaticStudyVonMises","Von Mises stress")),new(StaticStudyPlotKind.Displacement,L("StaticStudyDisplacement","Displacement")),
+        new(StaticStudyPlotKind.SafetyFactor,L("StaticStudySafetyFactor","Safety factor"))];
     [ObservableProperty] private StaticStudyChoice? selectedStudy;
     [ObservableProperty] private StaticStudyBodyChoice? selectedBody;
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(ReselectFixtureCommand),nameof(RemoveFixtureCommand))] private StaticFixtureViewModel? selectedFixture;
@@ -103,10 +106,11 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     [ObservableProperty] private double deformation;
     [ObservableProperty] private bool isWorking;
     [ObservableProperty] private double progress;
-    [ObservableProperty] private string resultLabel="",warnings="",legendMinimum="",legendMaximum="";
+    [ObservableProperty] private string resultLabel="",warnings="",legendMinimum="",legendMaximum="",probeReadout="";
     [ObservableProperty] private string status=L("StaticStudyHint","Choose faces, then add fixtures and loads.");
     public StaticStudyResult? Result {get;private set;}
     public StaticStudyPlot? Plot {get;private set;}
+    public ImmutableArray<StaticStudyGlyph> Glyphs {get;private set;}=[];
     public bool CanEdit=>!disposed&&!IsWorking&&!document.IsReadOnly;
     public bool HasResult=>Result is not null;
     public event EventHandler? CloseRequested;
@@ -266,14 +270,22 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     }
     private void MakePlot()
     {
+        ProbeReadout="";
         if(Result is {} r)
         {
-            var m=r.Mesh;bool stress=PlotKind==StaticStudyPlotKind.VonMises;
-            var used=new Dictionary<int,int>();var points=new List<Vector3d>();var values=new List<double>();var triangles=new int[12*m.TriangleCount];var faces=new int[4*m.TriangleCount];
+            var m=r.Mesh;var kind=PlotKind;
+            var used=new Dictionary<int,int>();var points=new List<Vector3d>();var values=new List<double>();var meshNodes=new List<int>();var triangles=new int[12*m.TriangleCount];var faces=new int[4*m.TriangleCount];
             int Vertex(int node)
             {
                 if(used.TryGetValue(node,out int k))return k;
-                k=points.Count;used.Add(node,k);points.Add(m.Nodes[node]+r.Displacement(node)*(double.IsFinite(Deformation)?Deformation:0));values.Add(stress?r.Solution.NodalVonMises[node]:r.Displacement(node).Length);return k;
+                k=points.Count;used.Add(node,k);points.Add(m.Nodes[node]+r.Displacement(node)*(double.IsFinite(Deformation)?Deformation:0));meshNodes.Add(node);
+                double val=kind switch
+                {
+                    StaticStudyPlotKind.VonMises=>r.Solution.NodalVonMises[node],
+                    StaticStudyPlotKind.SafetyFactor=>r.Solution.NodalVonMises[node]>1e-9?Math.Min(15.0,r.YieldStrengthMPa/r.Solution.NodalVonMises[node]):15.0,
+                    _=>r.Displacement(node).Length
+                };
+                values.Add(val);return k;
             }
             ReadOnlySpan<int> split=[0,3,5,3,1,4,5,4,2,3,4,5];
             for(int t=0;t<m.TriangleCount;t++)
@@ -282,7 +294,8 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
                 for(int k=0;k<4;k++)faces[4*t+k]=m.TriangleFaces[t];
             }
             double low=values.Count==0?0:values.Min(),high=values.Count==0?0:values.Max();
-            Plot=new([..points],triangles,faces,[..values],low,high,stress?"MPa":"mm");
+            string unit=kind switch{StaticStudyPlotKind.VonMises=>"MPa",StaticStudyPlotKind.SafetyFactor=>"SF",_=>"mm"};
+            Plot=new([..points],triangles,faces,[..values],low,high,unit,[..meshNodes]);
         }
         else if(Faces.Count>0)
         {
@@ -290,8 +303,59 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
             Plot=new(points,[..Enumerable.Range(0,points.Length)],faces,null,0,0,"");
         }
         else Plot=null;
+        Glyphs=BuildGlyphs();
         LegendMinimum=Plot?.Values is null?"":$"{Plot.Minimum.ToString("G4",CultureInfo.CurrentCulture)} {Plot.Unit}";LegendMaximum=Plot?.Values is null?"":$"{Plot.Maximum.ToString("G4",CultureInfo.CurrentCulture)} {Plot.Unit}";
         PlotChanged?.Invoke(this,EventArgs.Empty);
+    }
+    private ImmutableArray<StaticStudyGlyph> BuildGlyphs()
+    {
+        if(Faces.Count==0)return [];
+        var byIndex=Faces.ToDictionary(f=>f.Face.Index,f=>f.Face);
+        static (Vector3d Center,Vector3d Normal)? FaceFrame(AnalysisFace face)
+        {
+            if(face.Triangles.IsDefaultOrEmpty)return null;
+            var sum=Vector3d.Zero;
+            foreach(var p in face.Triangles)sum+=p;
+            var center=sum*(1.0/face.Triangles.Length);
+            var normal=face.Normal is {} n&&n.Length>1e-9?n.Normalized():new Vector3d(0,0,1);
+            return (center,normal);
+        }
+        var list=ImmutableArray.CreateBuilder<StaticStudyGlyph>();
+        foreach(var fixture in Fixtures)
+            foreach(var sel in fixture.Faces)
+                if(byIndex.TryGetValue(sel.FullTopologyIndex,out var face)&&FaceFrame(face) is {} frame)
+                    list.Add(new(frame.Center,frame.Normal,IsFixture:true));
+        foreach(var load in Loads)
+        {
+            if(load.Kind==StudyLoadKind.Gravity)continue;
+            var forceVec=new Vector3d(load.VectorX,load.VectorY,load.VectorZ);
+            foreach(var sel in load.Faces)
+                if(byIndex.TryGetValue(sel.FullTopologyIndex,out var face)&&FaceFrame(face) is {} frame)
+                {
+                    var dir=load.Kind==StudyLoadKind.Pressure
+                        ?(load.Pressure>=0?frame.Normal*-1:frame.Normal)
+                        :(forceVec.Length>1e-9?forceVec.Normalized():frame.Normal*-1);
+                    list.Add(new(frame.Center,dir,IsFixture:false));
+                }
+        }
+        return list.ToImmutable();
+    }
+    /// <summary>Probes the nearest solved mesh node to <paramref name="world"/> and updates <see cref="ProbeReadout"/>.</summary>
+    public void ProbePoint(Vector3d world)
+    {
+        if(Result is not {} r||Plot is not {Points.Length:>0,MeshNodes:{} nodes})return;
+        int best=0;double bestD2=double.PositiveInfinity;
+        var pts=Plot.Points;
+        for(int i=0;i<pts.Length;i++)
+        {
+            var d=pts[i]-world;double d2=d.X*d.X+d.Y*d.Y+d.Z*d.Z;
+            if(d2<bestD2){bestD2=d2;best=i;}
+        }
+        int node=nodes[best];
+        double vm=r.Solution.NodalVonMises[node];
+        double disp=r.Displacement(node).Length;
+        string sfText=vm>1e-9?(r.YieldStrengthMPa/vm).ToString("G4",CultureInfo.CurrentCulture):"∞";
+        ProbeReadout=string.Create(CultureInfo.CurrentCulture,$"Probe node #{node}: σ = {vm:G5} MPa, u = {disp:G5} mm, SF = {sfText}");
     }
 
     // ---- faces

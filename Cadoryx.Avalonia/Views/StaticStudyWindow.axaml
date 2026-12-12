@@ -141,7 +141,7 @@
                 </DataGrid>
             </StackPanel>
         </ScrollViewer>
-        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto">
             <WrapPanel>
                 <ComboBox x:Name="PlotPicker" ItemsSource="{Binding PlotKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding PlotKind}" Width="180" Margin="0,4,8,4" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyDeformation}}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -154,6 +154,7 @@
                 <TextBlock x:Name="LegendHigh" DockPanel.Dock="Right" Text="{Binding LegendMaximum}" Margin="8,0,0,0" />
                 <Rectangle x:Name="LegendBar" Height="14" IsVisible="{Binding HasResult}" />
             </DockPanel>
+            <TextBlock x:Name="ProbeReadoutText" Grid.Row="3" Text="{Binding ProbeReadout}" FontSize="12" Opacity="0.85" Margin="0,4,0,0" />
         </Grid>
         <ProgressBar x:Name="StudyProgress" Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="6" MinHeight="6" Margin="0,8,0,0" />
         <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,4,0,0">

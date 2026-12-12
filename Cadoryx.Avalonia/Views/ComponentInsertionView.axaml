@@ -19,6 +19,7 @@
         <Button Name="FromFileButton" Classes="PanelSecondary" HorizontalAlignment="Left" Margin="0,6,0,0"
                 AutomationProperties.AutomationId="InsertComponentFromFile" Content="{Binding FromFileLabel}" ToolTip.Tip="{Binding FromFileHint}"
                 Command="{Binding FromFileCommand}" IsVisible="{Binding CanChooseFile}" />
+        <CheckBox Name="AutoFixFirstInput" Content="Auto-fix first component" IsChecked="{Binding AutoFixFirst}" Margin="0,6,0,0" />
         <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
         <TextBlock Text="{Binding PickHint}" Classes="PanelHint" />
     </StackPanel>

@@ -548,12 +548,31 @@ public partial class ViewportPane : UserControl
     {
         menu.Items.Clear();menu.IsVisible=false;
         if(document is not {} vm||host?.Viewport is not {} viewport||vm.PreviewScene is not null||vm.IsViewportConstructing||vm.Review.IsViewportMeasurement||
-           vm.Review.SelectionLevel!=CadSelectionLevel.Entity||vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending||
+           vm.IsModelPickPending||vm.IsSketchFacePickPending||vm.IsDrawingDatumPickPending||
            vm.AssemblyConstraints.IsPickPending||vm.ModelingMode!=CadModelingMode.None||vm.EditingFeature is not null||vm.HasActivePanelTool)return;
         var (x,y)=ViewPixels(host,screenPoint);
+        var snapshot=vm.Session.Snapshot;
+        if(vm.Review.SelectionLevel is CadSelectionLevel.Face or CadSelectionLevel.Edge)
+        {
+            IReadOnlyList<(SubshapePick Pick,int DetectedRank)> shapes=[];
+            if(!Guard(()=>shapes=viewport.SubshapesAt(x,y))||shapes.Count<2)return;
+            foreach(var (pick,rank) in shapes)
+            {
+                string bodyName=snapshot.Bodies.TryGetValue(pick.Body,out var rec)?rec.Name:"Body";
+                string kindText=pick.Kind==TopologyKind.Edge?"Edge":"Face";
+                var item=new MenuItem{Header=$"{kindText} #{pick.FullTopologyIndex} — {bodyName}",ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
+                    IsChecked=vm.PreselectedSubshapes.Any(s=>s.Body==pick.Body&&s.Index==pick.FullTopologyIndex&&s.Kind==pick.Kind)};
+                int chosenRank=rank;
+                item.Click+=(_,_)=>Guard(()=>{if(viewport.SelectSubshapeAt(x,y,chosenRank))vm.ReceivePreselection(viewport.ReadSelectedSubshapes()
+                    .Select(s=>new ModelSubshape(s.Path,s.Body,s.FullTopologyIndex,s.Fingerprint,s.Kind,s.AdapterVersion,s.AdjacentFace)));});
+                menu.Items.Add(item);
+            }
+            if(menu.Items.Count>=2)menu.IsVisible=true;else menu.Items.Clear();
+            return;
+        }
+        if(vm.Review.SelectionLevel!=CadSelectionLevel.Entity)return;
         IReadOnlyList<SceneItem> bodies=[];
         if(!Guard(()=>bodies=viewport.BodiesAt(x,y))||bodies.Count<2)return;
-        var snapshot=vm.Session.Snapshot;
         var instances=snapshot.EnumerateOccurrences().ToDictionary(o=>o.Path,o=>o.Name);
         // Bodies of one part show their names alone; when they belong to several instances each says which.
         bool several=bodies.Select(b=>b.Path).Distinct().Count()>1;
@@ -621,6 +640,9 @@ public partial class ViewportPane : UserControl
         int bodies=vm.Selection.Items.Select(i=>i.BodyId).Distinct().Count();
         bool any=bodies>0||vm.Selection.Occurrence is not null,hidden=review.ShowAllCommand.CanExecute(null);
         bool busy=vm.IsLockedByEditor||vm.IsReadOnly||vm.IsClosingRequested;
+        bool hasPreselectedFaces=review.SelectionLevel==CadSelectionLevel.Face&&vm.PreselectedSubshapes.Any(s=>s.Kind==TopologyKind.Face);
+        bool hasPreselectedEdges=review.SelectionLevel==CadSelectionLevel.Edge&&vm.PreselectedSubshapes.Any(s=>s.Kind==TopologyKind.Edge);
+        bool hasPreselectedSubshapes=hasPreselectedFaces||hasPreselectedEdges;
         foreach(var item in ReviewMenu.Items.OfType<MenuItem>())
         {
             bool shown=true,enabled=true;
@@ -639,8 +661,15 @@ public partial class ViewportPane : UserControl
                 case "BodyEdit":shown=bodies==1;enabled=vm.CanDeleteSelection;break;
                 // 2026-12-10: the flat DXF of the one selected body, when it is sheet metal.
                 case "FlatPatternDxf":shown=bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ExportFlatPatternDxfCommand.CanExecute(null)==true;break;
+                case "SheetMetalFlat3D":shown=bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ToggleSheetMetalFlatCommand.CanExecute(null)==true;break;
                 // 2026-12-10: Edge flange, with edges of one sheet-metal body selected in the view.
                 case "EdgeFlange":shown=vm.CanEdgeFlangeSelectedEdges;break;
+                case "Face:SketchOnFace":shown=hasPreselectedFaces;enabled=!busy&&main?.SketchOnFaceCommand.CanExecute(null)==true;break;
+                case "Face:PushPull":shown=hasPreselectedFaces;enabled=!busy&&main?.PlanarPushPullCommand.CanExecute(null)==true;break;
+                case "Face:Shell":shown=hasPreselectedFaces;enabled=!busy&&main?.ShellCommand.CanExecute(null)==true;break;
+                case "Edge:Fillet":shown=hasPreselectedEdges;enabled=!busy&&main?.ContourFilletCommand.CanExecute(null)==true;break;
+                case "Edge:Chamfer":shown=hasPreselectedEdges;enabled=!busy&&main?.ContourChamferCommand.CanExecute(null)==true;break;
+                case "Subshape:Mate":shown=hasPreselectedSubshapes;enabled=!busy&&vm.AssemblyConstraints.StartMateCommand.CanExecute(null);break;
                 case "DeleteSelection":shown=any;enabled=vm.CanDeleteSelection;break;
                 case "SelectionBack":shown=vm.CanSelectionBack;break;
                 case "SelectionForward":shown=vm.CanSelectionForward;break;
@@ -697,6 +726,25 @@ public partial class ViewportPane : UserControl
     private void OnFlatPatternDxfClicked(object? sender,RoutedEventArgs e)
     {
         if(main?.ExportFlatPatternDxfCommand is {} command&&command.CanExecute(null))command.Execute(null);
+    }
+    private void OnToggleSheetMetalFlatClicked(object? sender,RoutedEventArgs e)
+    {
+        if(main?.ToggleSheetMetalFlatCommand is {} command&&command.CanExecute(null))command.Execute(null);
+    }
+    private void OnDirectModelingClicked(object? sender,RoutedEventArgs e)
+    {
+        if(sender is not MenuItem {Tag:string tag})return;
+        System.Windows.Input.ICommand? command=tag switch
+        {
+            "Face:SketchOnFace"=>main?.SketchOnFaceCommand,
+            "Face:PushPull"=>main?.PlanarPushPullCommand,
+            "Face:Shell"=>main?.ShellCommand,
+            "Edge:Fillet"=>main?.ContourFilletCommand,
+            "Edge:Chamfer"=>main?.ContourChamferCommand,
+            "Subshape:Mate"=>document?.AssemblyConstraints.StartMateCommand,
+            _=>null
+        };
+        if(command is not null&&command.CanExecute(null))command.Execute(null);
     }
     // 2026-12-10: Edge flange on the edges selected in the view, as the ribbon's Edge flange started with them.
     private void OnEdgeFlangeClicked(object? sender,RoutedEventArgs e)
@@ -1717,6 +1765,14 @@ public partial class ViewportPane : UserControl
         // During a walk the keys move the camera (read by its timer); only Esc, which gives it up, and Enter, which keeps it, are commands.
         if(IsWalking){if(shortcut.Key==27)EndWalk(false);else if(shortcut.Key==0x0D&&shortcut.Modifiers==0)EndWalk(true);return;}
         if(HandleKeyedKey(shortcut))return;
+        // X / Y / Z rotate the ghost component preview 90° (Shift for -90°) while inserting components.
+        if(document?.IsInsertingComponent==true&&shortcut.Key is 0x58 or 0x59 or 0x5A&&(shortcut.Modifiers&~1)==0)
+        {
+            double degrees=(shortcut.Modifiers&1)!=0?-90:90;
+            var axis=shortcut.Key switch{0x58=>new Vector3d(1,0,0),0x59=>new Vector3d(0,1,0),_=>new Vector3d(0,0,1)};
+            document.ComponentInsertion.RotatePreview(axis,degrees);
+            return;
+        }
         // Esc stops the turntable and does nothing else.
         if(shortcut.Key==27&&document is {IsTurntable:true} turning){turning.SetTurntable(false);if(main is not null)main.StatusText=Strings.TurntableOffStatus;return;}
         if(document?.IsViewportSketching==true&&shortcut.Key==0x0D&&shortcut.Modifiers==0){_=FinishViewportSketchAsync();return;}

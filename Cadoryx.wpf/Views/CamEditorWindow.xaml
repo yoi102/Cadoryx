@@ -90,14 +90,21 @@
     <StackPanel Visibility="{Binding HasOperation,Converter={StaticResource Shown}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamTool}}"/><ComboBox x:Name="ToolPicker" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedOperation.Tool}" DisplayMemberPath="Label" Margin="0,2,0,4"/>
      <StackPanel Visibility="{Binding SelectedOperation.IsMilling,Converter={StaticResource Shown},FallbackValue=Collapsed}">
-      <TextBlock Text="{I18N {x:Static r:LangKeys.CamGeometry}}"/><ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberPath="Label" Margin="0,2,0,4"/>
+      <TextBlock Text="{I18N {x:Static r:LangKeys.CamGeometry}}"/>
+      <DockPanel Margin="0,2,0,4">
+       <Button x:Name="PickGeometry3DButton" DockPanel.Dock="Right" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Style="{StaticResource EditorButton}" Margin="6,0,0,0"/>
+       <ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberPath="Label"/>
+      </DockPanel>
      </StackPanel>
      <StackPanel Visibility="{Binding SelectedOperation.IsDrilling,Converter={StaticResource Shown},FallbackValue=Collapsed}">
       <TextBlock Text="{I18N {x:Static r:LangKeys.CamHoles}}"/>
       <ListBox x:Name="HoleList" ItemsSource="{Binding Holes}" Height="130" Margin="0,2,0,4">
        <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:CamHoleChoice}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}"/></DataTemplate></ListBox.ItemTemplate>
       </ListBox>
-      <Button x:Name="MatchingHolesButton" HorizontalAlignment="Left" Content="{I18N {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Style="{StaticResource EditorButton}"/>
+      <WrapPanel>
+       <Button x:Name="PickHole3DButton" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Style="{StaticResource EditorButton}"/>
+       <Button x:Name="MatchingHolesButton" Content="{I18N {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Style="{StaticResource EditorButton}"/>
+      </WrapPanel>
       <CheckBox x:Name="TipAtBottomBox" Content="{I18N {x:Static r:LangKeys.CamTipAtBottom}}" IsChecked="{Binding SelectedOperation.TipAtBottom}" Margin="0,2,0,4"/>
      </StackPanel>
      <StackPanel Visibility="{Binding SelectedOperation.IsContour,Converter={StaticResource Shown},FallbackValue=Collapsed}">
@@ -131,21 +138,33 @@
    </StackPanel>
   </ScrollViewer>
   <Grid Grid.Column="4">
-   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <TextBlock Text="{I18N {x:Static r:LangKeys.CamPreview}}" FontWeight="SemiBold"/>
-   <Border Grid.Row="1" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" Margin="0,4,0,8">
+   <Border Grid.Row="1" BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1" Margin="0,4,0,4">
     <Viewbox Stretch="Uniform">
      <Canvas x:Name="PreviewCanvas" Width="560" Height="400" ClipToBounds="True">
       <Path x:Name="StockPath" Data="{Binding StockData}" Stroke="{DynamicResource MahApps.Brushes.Gray}" StrokeThickness="1" StrokeDashArray="6 3"/>
       <Path x:Name="RapidPath" Data="{Binding RapidData}" Stroke="{DynamicResource MahApps.Brushes.Gray}" StrokeThickness="0.8" StrokeDashArray="3 3"/>
       <Path x:Name="BoundaryPath" Data="{Binding BoundaryData}" Stroke="{DynamicResource MahApps.Brushes.ThemeForeground}" StrokeThickness="1.6"/>
-      <Path x:Name="CutPath" Data="{Binding CutData}" Stroke="#FF1E88E5" StrokeThickness="1"/>
+      <Path x:Name="CutPath" Data="{Binding CutData}" Stroke="#FF1E88E5" StrokeThickness="1" Opacity="0.45"/>
+      <Path x:Name="BackplotPath" Data="{Binding BackplotCutData}" Stroke="#FF00E676" StrokeThickness="1.8"/>
       <Path x:Name="PlungePath" Data="{Binding PlungeData}" Stroke="#FFEF6C00" StrokeThickness="1.2"/>
+      <Ellipse x:Name="ToolMarker" Width="10" Height="10" Fill="#FFFFD600" Stroke="Black" StrokeThickness="1"
+               Canvas.Left="{Binding ToolMarkerX}" Canvas.Top="{Binding ToolMarkerY}"
+               Visibility="{Binding HasBackplot,Converter={StaticResource Shown}}"/>
      </Canvas>
     </Viewbox>
    </Border>
-   <TextBlock Grid.Row="2" Text="{I18N {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold"/>
-   <ListBox x:Name="MessageList" Grid.Row="3" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+   <DockPanel Grid.Row="2" Margin="0,0,0,6" Visibility="{Binding HasBackplot,Converter={StaticResource Shown}}">
+    <TextBlock DockPanel.Dock="Left" Text="Backplot" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <Slider x:Name="BackplotSlider" Minimum="0" Maximum="1" Value="{Binding BackplotProgress}"/>
+   </DockPanel>
+   <DockPanel Grid.Row="3" Margin="0,0,0,6">
+    <TextBlock DockPanel.Dock="Left" Text="Post-processor" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedPost}" SelectedValuePath="Value" DisplayMemberPath="Label"/>
+   </DockPanel>
+   <TextBlock Grid.Row="4" Text="{I18N {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold"/>
+   <ListBox x:Name="MessageList" Grid.Row="5" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
     <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:CamMessage}"><TextBlock Text="{Binding Text}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate>
    </ListBox>
   </Grid>

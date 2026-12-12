@@ -63,9 +63,18 @@
             <!-- 2026-12-10: with one sheet-metal body selected, its developed blank as a DXF file for cutting (the File menu has it too). -->
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.ExportFlatPatternDxf}}" Tag="FlatPatternDxf" Click="OnFlatPatternDxfClicked"
                       AutomationProperties.AutomationId="ViewportFlatPatternDxf" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SheetMetalUnfold}}" Tag="SheetMetalFlat3D" Click="OnToggleSheetMetalFlatClicked"
+                      AutomationProperties.AutomationId="ViewportSheetMetalFlat3D" />
             <!-- 2026-12-10 (step 4 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): with edges of one sheet-metal body selected, Edge flange on them. -->
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.EdgeFlange}}" Tag="EdgeFlange" Click="OnEdgeFlangeClicked" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.EdgeFlangeTip}}"
                       AutomationProperties.AutomationId="ViewportEdgeFlange" />
+            <!-- Direct modeling shortcuts shown only when faces or edges are preselected in Face/Edge selection mode. -->
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.SketchOnFace}}" Tag="Face:SketchOnFace" Click="OnDirectModelingClicked" AutomationProperties.AutomationId="ViewportFaceSketch" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.FacePushPull}}" Tag="Face:PushPull" Click="OnDirectModelingClicked" AutomationProperties.AutomationId="ViewportFacePushPull" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.FaceShell}}" Tag="Face:Shell" Click="OnDirectModelingClicked" AutomationProperties.AutomationId="ViewportFaceShell" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ContourFillet}}" Tag="Edge:Fillet" Click="OnDirectModelingClicked" AutomationProperties.AutomationId="ViewportEdgeFillet" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.ContourChamfer}}" Tag="Edge:Chamfer" Click="OnDirectModelingClicked" AutomationProperties.AutomationId="ViewportEdgeChamfer" />
+            <MenuItem Header="{l:Tr {x:Static r:LangKeys.RibbonMate}}" Tag="Subshape:Mate" Click="OnDirectModelingClicked" AutomationProperties.AutomationId="ViewportSubshapeMate" />
             <Separator />
             <MenuItem Header="{l:Tr {x:Static r:LangKeys.Delete}}" Tag="DeleteSelection" InputGesture="Delete" sh:MenuGesture.Text="Del" Click="OnDeleteSelectionClicked"
                       AutomationProperties.AutomationId="ViewportDeleteSelection" />

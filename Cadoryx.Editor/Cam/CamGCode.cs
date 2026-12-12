@@ -11,9 +11,12 @@ namespace Cadoryx.Editor.Cam;
 /// <summary>One verified operation in a program.</summary>
 public sealed record CamProgramStep(CamOperation Operation,CamTool Tool,CamPath Path);
 
+/// <summary>Supported CNC controller post-processor dialects.</summary>
+public enum CamPostProcessor { GenericIso, Grbl, Fanuc, Haas, LinuxCnc }
+
 /// <summary>
-/// Generic ISO post-processor: millimetres, absolute positions, XY plane, arcs with incremental centres (I J), four decimals, a full turn as two half turns.
-/// The same input gives the same bytes. The header says what is not verified.
+/// Post-processor for ISO, GRBL, Fanuc, Haas, and LinuxCNC controls: millimetres, absolute positions, XY plane, arcs with incremental centres (I J),
+/// four decimals, a full turn as two half turns. The same input gives the same bytes. The header says what is not verified.
 /// </summary>
 public static class CamGCode
 {
@@ -26,20 +29,36 @@ public static class CamGCode
         return "("+(plain.Length>100?plain[..100]:plain)+")";
     }
 
-    public static string Write(string documentName,CamSetup setup,double stockTop,IReadOnlyList<CamProgramStep> steps)
+    public static string Write(string documentName,CamSetup setup,double stockTop,IReadOnlyList<CamProgramStep> steps,CamPostProcessor post=CamPostProcessor.GenericIso)
     {
         if(steps.Count==0)throw CadMessage.Failure("Commands.GeneratedOperationExport","There is no generated operation to export.");
         var text=new StringBuilder();
         void Line(string s)=>text.Append(s).Append("\r\n");
-        Line("%");
+        bool isGrbl=post==CamPostProcessor.Grbl;
+        bool usesCannedDrill=post is CamPostProcessor.Fanuc or CamPostProcessor.Haas or CamPostProcessor.LinuxCnc;
+        if(!isGrbl)Line("%");
+        if(post is CamPostProcessor.Fanuc or CamPostProcessor.Haas)Line("O0001");
         Line(Comment("CADORYX "+documentName+" - "+setup.Name));
-        Line(Comment("GENERIC ISO POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME"));
+        string dialectLabel=post switch
+        {
+            CamPostProcessor.Grbl=>"GRBL 1.1 POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME",
+            CamPostProcessor.Fanuc=>"FANUC 0I/31I POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME",
+            CamPostProcessor.Haas=>"HAAS NGC POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME",
+            CamPostProcessor.LinuxCnc=>"LINUXCNC POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME",
+            _=>"GENERIC ISO POST, MM, 2.5 AXIS, TOOL TIP POSITIONS, G54 = SETUP FRAME"
+        };
+        Line(Comment(dialectLabel));
         Line(Comment("CHECKED: TOOL AGAINST THE FINISHED PART; RAPIDS ABOVE THE STOCK TOP Z"+N(stockTop)));
         Line(Comment("NOT VERIFIED: MACHINE LIMITS, FIXTURES, CLAMPS, TOOL HOLDERS, TOOL LENGTHS"));
         Line(Comment("NOT VERIFIED: CUTTING DATA, THIS PROGRAM ON ANY REAL CONTROL OR MACHINE"));
         foreach(var tool in steps.Select(s=>s.Tool).DistinctBy(t=>t.Id).OrderBy(t=>t.Number))
             Line(Comment($"T{tool.Number} {tool.Name} D{N(tool.Diameter)}{(tool.Kind==CamToolKind.Drill?" DRILL TIP "+N(tool.TipAngleDegrees):" FLAT END MILL")}"));
-        Line("G90 G17 G21 G40 G49 G80 G94");
+        Line(post switch
+        {
+            CamPostProcessor.Grbl=>"G90 G17 G21 G94",
+            CamPostProcessor.LinuxCnc=>"G90 G17 G21 G40 G49 G64 P0.01 G80 G94",
+            _=>"G90 G17 G21 G40 G49 G80 G94"
+        });
         Line("G54");
         CamTool? current=null;
         foreach(var step in steps)
@@ -48,15 +67,16 @@ public static class CamGCode
             Line(Comment($"OPERATION {step.Operation.Name}"));
             if(current!=step.Tool)
             {
-                if(current is not null){Line("M5");Line("G49");}
-                Line($"T{step.Tool.Number} M6");
+                if(current is not null){Line("M5");if(!isGrbl)Line("G49");}
+                if(!isGrbl)Line($"T{step.Tool.Number} M6");
                 Line($"S{N(step.Tool.SpindleRpm)} M3");
                 // The length offset moves to the safe height before anything moves sideways.
-                Line($"G0 G43 H{step.Tool.Number} Z{N(first.Z)}");
+                if(!isGrbl)Line($"G0 G43 H{step.Tool.Number} Z{N(first.Z)}");
                 current=step.Tool;
             }
             Line($"G0 Z{N(first.Z)}");
             Line($"G0 X{N(first.X)} Y{N(first.Y)}");
+            if(usesCannedDrill&&step.Operation.Kind==CamOperationKind.Drill&&TryEmitCannedDrill(step,Line))continue;
             var at=new Vector3d(Round(first.X),Round(first.Y),Round(first.Z));double feed=double.NaN;
             foreach(var m in moves)
                 foreach(var piece in Pieces(m))Emit(piece);
@@ -80,10 +100,44 @@ public static class CamGCode
             }
         }
         Line("M5");
-        Line("G49");
-        Line("M30");
-        Line("%");
+        if(post==CamPostProcessor.Haas)Line("G53 G0 Z0.");
+        if(!isGrbl)Line("G49");
+        Line(post is CamPostProcessor.Grbl or CamPostProcessor.LinuxCnc?"M2":"M30");
+        if(!isGrbl)Line("%");
         return text.ToString();
+    }
+
+    private static bool TryEmitCannedDrill(CamProgramStep step,Action<string> line)
+    {
+        var holes=new List<(double X,double Y,double R,double Z)>();
+        foreach(var m in step.Path.Moves)
+        {
+            if(m.Kind!=CamMoveKind.Plunge||!m.IsVertical)continue;
+            double x=Round(m.To.X),y=Round(m.To.Y),r=Round(m.From.Z),z=Round(m.To.Z);
+            if(holes.Count>0&&holes[^1].X==x&&holes[^1].Y==y)
+            {
+                var prev=holes[^1];
+                holes[^1]=(prev.X,prev.Y,Math.Max(prev.R,r),Math.Min(prev.Z,z));
+            }
+            else holes.Add((x,y,r,z));
+        }
+        if(holes.Count==0)return false;
+        double peck=step.Operation.StepDown;
+        bool isPeck=peck>1e-6;
+        for(int i=0;i<holes.Count;i++)
+        {
+            var h=holes[i];
+            if(i==0)
+            {
+                string cycle=isPeck
+                    ?$"G98 G83 X{N(h.X)} Y{N(h.Y)} Z{N(h.Z)} R{N(h.R)} Q{N(peck)} F{N(step.Tool.PlungeFeed)}"
+                    :$"G98 G81 X{N(h.X)} Y{N(h.Y)} Z{N(h.Z)} R{N(h.R)} F{N(step.Tool.PlungeFeed)}";
+                line(cycle);
+            }
+            else line($"X{N(h.X)} Y{N(h.Y)} Z{N(h.Z)} R{N(h.R)}");
+        }
+        line("G80");
+        return true;
     }
     /// <summary>Arcs of more than half a turn are split, so that their end never coincides with their start.</summary>
     public static IEnumerable<CamMove> Pieces(CamMove m)

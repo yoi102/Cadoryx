@@ -6,8 +6,17 @@ namespace Cadoryx.Db;
 /// <summary>One parameter value of a configuration: the expression the named parameter takes (for example "30 mm").</summary>
 public sealed record ConfigurationValue(Guid Parameter,string Expression);
 
-/// <summary>A named configuration (one row of the part family table): the expressions it gives to document parameters.</summary>
-public sealed record ParameterConfiguration(Guid Id,string Name,ImmutableArray<ConfigurationValue> Values);
+/// <summary>A named configuration (one row of the part family table): parameter expressions plus optional suppressed features and assembly slots.</summary>
+public sealed record ParameterConfiguration(Guid Id,string Name,ImmutableArray<ConfigurationValue> Values,
+    ImmutableArray<FeatureId> SuppressedFeatures=default,ImmutableArray<ComponentSlotId> SuppressedSlots=default)
+{
+    public ImmutableArray<FeatureId> EffectiveSuppressedFeatures=>SuppressedFeatures.IsDefault?[]:SuppressedFeatures;
+    public ImmutableArray<ComponentSlotId> EffectiveSuppressedSlots=>SuppressedSlots.IsDefault?[]:SuppressedSlots;
+    public bool HasSuppressionOverrides=>!EffectiveSuppressedFeatures.IsEmpty||!EffectiveSuppressedSlots.IsEmpty;
+    public bool SameAs(ParameterConfiguration other)=>Id==other.Id&&Name==other.Name&&Values.SequenceEqual(other.Values)&&
+        EffectiveSuppressedFeatures.SequenceEqual(other.EffectiveSuppressedFeatures)&&
+        EffectiveSuppressedSlots.SequenceEqual(other.EffectiveSuppressedSlots);
+}
 
 /// <summary>
 /// Part family / design table. Each configuration overrides some document parameters; activating one writes its expressions into

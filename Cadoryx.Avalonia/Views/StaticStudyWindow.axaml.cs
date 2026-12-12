@@ -22,7 +22,9 @@ public partial class StaticStudyWindow : Window
     {
         Study=study;InitializeComponent();ClosePrompt.Attach(this,study);DataContext=study;
         LegendBar.Fill=StudyPlotView.ScaleBrush();Study.PlotChanged+=OnPlot;Study.CloseRequested+=OnClose;Closed+=OnClosed;Loaded+=OnLoaded;
-        PlotView.FacePicked+=(_,face)=>Study.ToggleFace(face);Draw();
+        PlotView.FacePicked+=(_,face)=>{if(!Study.HasResult)Study.ToggleFace(face);};
+        PlotView.PointProbed+=(_,world)=>{if(Study.HasResult)Study.ProbePoint(world);};
+        Draw();
     }
     private async void OnLoaded(object? sender,RoutedEventArgs e)=>await Study.InitializeAsync();
     /// <summary>Whether the kind of the load ignores the value of this column (a typed value would be dropped without a word).</summary>
@@ -35,13 +37,15 @@ public partial class StaticStudyWindow : Window
     {if(e.Row.DataContext is StaticLoadViewModel load&&Ignores(load,e.Column.SortMemberPath))e.Cancel=true;}
     private void OnPlot(object? sender,EventArgs e)=>Draw();
     /// <summary>One shape per face, so that a click finds its face; coloured by value when there is a result.</summary>
-    private void Draw()=>PlotView.Show(Study.Plot,Study.Faces.Where(f=>f.IsSelected).Select(f=>f.Face.Index));
+    private void Draw()=>PlotView.Show(Study.Plot,Study.Faces.Where(f=>f.IsSelected).Select(f=>f.Face.Index),Study.Glyphs);
     private void OnFit(object? sender,RoutedEventArgs e)=>PlotView.Fit();
-    /// <summary>Chooses or releases the face under a point of the picture.</summary>
+    /// <summary>Chooses or releases the face under a point of the picture, or probes results when solved.</summary>
     internal bool Pick(Point point)
     {
-        if(PlotView.FaceAt(point) is not {} face)return false;
-        Study.ToggleFace(face);return true;
+        if(PlotView.HitAt(point) is not {} hit)return false;
+        if(Study.HasResult)Study.ProbePoint(hit.World);
+        else Study.ToggleFace(hit.Face);
+        return true;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosed(object? sender,EventArgs e){Study.PlotChanged-=OnPlot;Study.CloseRequested-=OnClose;await Study.DisposeAsync();}

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -27,7 +28,14 @@ public sealed partial class ConfigurationRowViewModel:ObservableObject
     [ObservableProperty] private string name="";
     [ObservableProperty] private bool isActive;
     public ObservableCollection<ConfigurationValueViewModel> Values {get;}=[];
-    public ParameterConfiguration Value=>new(Id,Name.Trim(),[..Values.Where(v=>!string.IsNullOrWhiteSpace(v.Expression)).Select(v=>new ConfigurationValue(v.Parameter,v.Expression.Trim()))]);
+    [ObservableProperty] private ImmutableArray<FeatureId> suppressedFeatures=[];
+    [ObservableProperty] private ImmutableArray<ComponentSlotId> suppressedSlots=[];
+    public string SuppressionSummary=>SuppressedFeatures.IsEmpty&&SuppressedSlots.IsEmpty?"":$"{SuppressedFeatures.Length} feat, {SuppressedSlots.Length} comp suppressed";
+    partial void OnSuppressedFeaturesChanged(ImmutableArray<FeatureId> value)=>OnPropertyChanged(nameof(SuppressionSummary));
+    partial void OnSuppressedSlotsChanged(ImmutableArray<ComponentSlotId> value)=>OnPropertyChanged(nameof(SuppressionSummary));
+    public ParameterConfiguration Value=>new(Id,Name.Trim(),
+        [..Values.Where(v=>!string.IsNullOrWhiteSpace(v.Expression)).Select(v=>new ConfigurationValue(v.Parameter,v.Expression.Trim()))],
+        SuppressedFeatures,SuppressedSlots);
 }
 
 /// <summary>
@@ -74,7 +82,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
         get
         {
             var now=Edited();
-            return now.Length!=saved.Length||now.Zip(saved).Any(p=>p.First.Id!=p.Second.Id||p.First.Name!=p.Second.Name||!p.First.Values.SequenceEqual(p.Second.Values));
+            return now.Length!=saved.Length||now.Zip(saved).Any(p=>!p.First.SameAs(p.Second));
         }
     }
     public bool NeedsCloseQuestion=>dialogs is not null&&HasUnsavedChanges;
@@ -85,7 +93,8 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
     });
     private ConfigurationRowViewModel Row(ParameterConfiguration configuration,bool active)
     {
-        var row=new ConfigurationRowViewModel{Id=configuration.Id,Name=configuration.Name,IsActive=active};
+        var row=new ConfigurationRowViewModel{Id=configuration.Id,Name=configuration.Name,IsActive=active,
+            SuppressedFeatures=configuration.EffectiveSuppressedFeatures,SuppressedSlots=configuration.EffectiveSuppressedSlots};
         var values=configuration.Values.ToDictionary(v=>v.Parameter,v=>v.Expression);
         foreach(var parameter in parameters)row.Values.Add(new(){Parameter=parameter.Id,ParameterName=parameter.Name,Expression=values.GetValueOrDefault(parameter.Id,"")});
         return row;
@@ -96,7 +105,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
         if(e.PropertyName is nameof(SelectedRow) or nameof(IsWorking))
         {
             OnPropertyChanged(nameof(CanEdit));OnPropertyChanged(nameof(CanUseRow));
-            foreach(var c in new IRelayCommand[]{AddCommand,RemoveCommand,SaveCommand,ActivateCommand,ExportCommand})c.NotifyCanExecuteChanged();
+            foreach(var c in new IRelayCommand[]{AddCommand,RemoveCommand,CaptureSuppressionCommand,SaveCommand,ActivateCommand,ExportCommand})c.NotifyCanExecuteChanged();
         }
     }
     public ConfigurationBook BuildBook()
@@ -109,7 +118,19 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
     {
         int n=Rows.Count+1;string name;
         do name=string.Format(CultureInfo.CurrentCulture,L("ConfigurationDefaultName","Configuration {0}"),n++);while(Rows.Any(r=>r.Name==name));
-        var row=Row(ConfigurationBook.Capture(document.Session.Snapshot.Parameters,name),false);Rows.Add(row);SelectedRow=row;
+        var snapshot=document.Session.Snapshot;
+        var suppressedFeatures=snapshot.Features.Values.Where(f=>f.IsSuppressed).Select(f=>f.Id).ToImmutableArray();
+        var suppressedSlots=snapshot.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Where(s=>!s.IsVisible).Select(s=>s.Id).Distinct().ToImmutableArray();
+        var captured=ConfigurationBook.Capture(snapshot.Parameters,name) with{SuppressedFeatures=suppressedFeatures,SuppressedSlots=suppressedSlots};
+        var row=Row(captured,false);Rows.Add(row);SelectedRow=row;
+    }
+    [RelayCommand(CanExecute=nameof(CanUseRow))] private void CaptureSuppression()
+    {
+        if(SelectedRow is not {} row)return;
+        var snapshot=document.Session.Snapshot;
+        row.SuppressedFeatures=[..snapshot.Features.Values.Where(f=>f.IsSuppressed).Select(f=>f.Id)];
+        row.SuppressedSlots=[..snapshot.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Where(s=>!s.IsVisible).Select(s=>s.Id).Distinct()];
+        Status=$"Captured suppression state ({row.SuppressedFeatures.Length} features, {row.SuppressedSlots.Length} components) for {row.Name}.";
     }
     [RelayCommand(CanExecute=nameof(CanUseRow))] private void Remove()
     {

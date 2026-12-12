@@ -20,8 +20,15 @@
    </TextBlock>
    <TextBlock Text="{I18N {x:Static r:LangKeys.BomEmpty}}" TextWrapping="Wrap" Opacity="0.65" AutomationProperties.AutomationId="BomEmpty"
               Visibility="{Binding IsEmpty,Converter={StaticResource BoolVisibility}}"/>
-   <TextBlock Text="{Binding Summary}" Margin="0,0,0,8" AutomationProperties.AutomationId="BomSummary"
-              Visibility="{Binding HasParts,Converter={StaticResource BoolVisibility}}"/>
+   <DockPanel Margin="0,0,0,8" Visibility="{Binding HasDocument,Converter={StaticResource BoolVisibility}}">
+    <Button x:Name="ExportBomCsvButton" DockPanel.Dock="Right" Content="Export CSV" Command="{Binding ExportCsvCommand}"
+            Style="{StaticResource MaterialDesignFlatButton}" Padding="6,2" Height="24"
+            Visibility="{Binding HasParts,Converter={StaticResource BoolVisibility}}"/>
+    <CheckBox x:Name="IncludeHiddenInput" DockPanel.Dock="Right" Content="Include hidden" IsChecked="{Binding IncludeHidden}"
+              VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" AutomationProperties.AutomationId="BomSummary"
+               Visibility="{Binding HasParts,Converter={StaticResource BoolVisibility}}"/>
+   </DockPanel>
   </StackPanel>
   <DataGrid x:Name="BomGrid" Grid.Row="1" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart,Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True"
             SelectionMode="Single" CanUserAddRows="False" HeadersVisibility="Column" AutomationProperties.AutomationId="BomGrid"

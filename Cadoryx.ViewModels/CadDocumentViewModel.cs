@@ -324,7 +324,8 @@ public partial class CadDocumentViewModel : ObservableDocument
             var current=Session.DisplaySnapshot;
             var assembled=cachedScene is {} cached&&cached.StateId==current.StateId
                 ?cached:cachedScene=CadScene.FromDocument(current);
-            return ExplodeFactor>0?Explode(assembled,ExplodeFactor):assembled;
+            var shaped=ApplySheetMetalFlat(assembled);
+            return ExplodeFactor>0?Explode(shaped,ExplodeFactor,current.ExplodedViews.ActiveView):shaped;
         }
     }
     public CadScene? PreviewScene {get;private set;}
@@ -1370,6 +1371,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         foreach(var observer in Detaching?.GetInvocationList()??[])
             try{((EventHandler)observer)(this,EventArgs.Empty);}catch(Exception ex){Report(ex);}
         Detaching=null;
+        ClearSheetMetalFlat();
         InvalidatePreview();Session.Changed-=OnDocumentChanged;Session.StatusChanged-=OnSessionStatus;Session.ObserverFailed-=OnObserverFailed;
         PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;AssemblyConstraints.DatumPickRequested-=OnAssemblyDatumPickRequested;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
         Placement.Dispose();AssemblyConstraints.Dispose();History.Dispose();Review.Dispose();
@@ -1390,6 +1392,7 @@ public partial class CadDocumentViewModel : ObservableDocument
                           BackgroundTopArgb=next.Settings.BackgroundTopArgb,
                           BackgroundBottomArgb=next.Settings.BackgroundBottomArgb})==next.Settings;
         observedSnapshot=next;
+        if(flattenedSheetMetal is {} flat&&flat.State!=next.StateId)ClearSheetMetalFlat();
         cachedScene=null;
         scaleReport=DocumentScaleReport.Measure(next,Session.Assets);
         OnPropertyChanged(nameof(ScaleReport));OnPropertyChanged(nameof(ScaleSummary));

@@ -30,6 +30,8 @@ public partial class ComponentInsertionViewModel : ObservableObject
     /// <summary>A point on the work plane the view gave for a click beside the model; the waiting pick is ended so that it is placed.</summary>
     private Vector3d? pending;
     private bool waiting;
+    private Quaterniond previewRotation=Quaterniond.Identity;
+    private Vector3d? lastHoverWorld;
     /// <summary>The files whose parts are choices of this run, kept open so that their bodies can be shown under the pointer.</summary>
     private readonly Dictionary<string,LoadedDocument> sources=new(StringComparer.OrdinalIgnoreCase);
     private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
@@ -41,6 +43,8 @@ public partial class ComponentInsertionViewModel : ObservableObject
     /// <summary>The command is running: the Properties panel shows what to insert, and clicks in the view place it.</summary>
     [ObservableProperty] private bool isActive;
     [ObservableProperty] private ComponentChoice? selectedChoice;
+    /// <summary>Automatically grounds (fixes) the first component placed into an empty assembly.</summary>
+    [ObservableProperty] private bool autoFixFirst=true;
     /// <summary>The assembly the components go into, in words.</summary>
     [ObservableProperty] private string targetText="";
     /// <summary>What the last click did, or why nothing can be placed.</summary>
@@ -59,7 +63,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
     public string ChoicesLabel=>Label("InsertComponentChoices","What to insert");
     public string FromFileLabel=>Label("InsertComponentFromFile","From file…");
     public string FromFileHint=>Label("InsertComponentFromFileHint","Link a part of another .cadoryx file; it is placed as the others are.");
-    public string PickHint=>Label("InsertComponentPick","Click a face, or a place beside the model, where the component goes; each click places one more. Esc ends.");
+    public string PickHint=>Label("InsertComponentPick","Click a face, or a place beside the model, where the component goes; each click places one more. Press X/Y/Z to rotate 90°. Esc ends.");
     public bool CanChooseFile=>document.ExternalPartStorage is not null&&document.ExternalPartFiles is not null;
     public void RefreshLanguage(){OnPropertyChanged(string.Empty);if(IsActive)LoadChoices(null);}
 
@@ -78,7 +82,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
         var snapshot=document.Session.Snapshot;
         target=TargetOf(snapshot,document.Selection.Occurrence);
         TargetText=string.Format(Label("InsertComponentIntoFormat","Into: {0}"),TargetName(snapshot,target));
-        Placed=0;Status="";
+        Placed=0;Status="";previewRotation=Quaterniond.Identity;lastHoverWorld=null;
         LoadChoices(null);
         IsActive=true;
         Running=RunGuardedAsync();
@@ -94,7 +98,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
         // Ended (Esc, another command, a failure): the preview goes, and the files of the run are let go.
         if(!value)
         {
-            PreviewPlacement=null;
+            PreviewPlacement=null;previewRotation=Quaterniond.Identity;lastHoverWorld=null;
             foreach(var source in sources.Values)source.Dispose();
             sources.Clear();
         }
@@ -103,9 +107,22 @@ public partial class ComponentInsertionViewModel : ObservableObject
     }
     /// <summary>
     /// The point the view has under the pointer (2026-12-09): on the face there, or on the work plane beside the model, as the click there
-    /// gives it; null when there is none. The component's preview stands there, with the axes it is placed with.
+    /// gives it; null when there is none. The component's preview stands there, rotated by any X/Y/Z steps applied.
     /// </summary>
-    public void Hover(Vector3d? world)=>PreviewPlacement=IsActive&&world is {} point?RigidTransform3d.Translate(point.X,point.Y,point.Z):null;
+    public void Hover(Vector3d? world)
+    {
+        lastHoverWorld=world;
+        PreviewPlacement=IsActive&&world is {} point?new RigidTransform3d(point,previewRotation):null;
+    }
+    /// <summary>Rotates the ghost insertion preview (and subsequent placements) by <paramref name="degrees"/> around <paramref name="axis"/>.</summary>
+    public void RotatePreview(Vector3d axis,double degrees=90)
+    {
+        if(!IsActive||axis.Length<=1e-9)return;
+        previewRotation=Quaterniond.FromAxisAngle(axis.Normalized(),degrees*Math.PI/180.0)*previewRotation;
+        if(lastHoverWorld is {} point)PreviewPlacement=new RigidTransform3d(point,previewRotation);
+        string axisName=Math.Abs(axis.X)>0.5?"X":Math.Abs(axis.Y)>0.5?"Y":"Z";
+        Status=document.ToolStatus=$"Rotated preview {degrees:+0;-0}° around {axisName}.";
+    }
     private void RefreshPreview()=>PreviewItems=IsActive&&SelectedChoice is {} choice?ItemsOf(choice):[];
     /// <summary>The bodies of a choice in its own coordinates: a part's, or an assembly's through the places of its components.</summary>
     private ImmutableArray<SceneItem> ItemsOf(ComponentChoice choice)
@@ -168,14 +185,17 @@ public partial class ComponentInsertionViewModel : ObservableObject
         try
         {
             var snapshot=document.Session.Snapshot;var parent=target??new OccurrencePath(snapshot.Id,[]);
-            // The clicked point in the coordinates of the assembly it goes into, with the assembly's axes.
-            var local=AssemblyComponentCommands.WorldOf(snapshot,parent).Inverse()*RigidTransform3d.Translate(world.X,world.Y,world.Z);
+            var targetAssemblyId=parent.Slots.IsEmpty?snapshot.RootAssemblyId:OccurrencePlacement.Resolve(snapshot,parent).Slot.DefinitionId;
+            bool wasEmpty=snapshot.Definitions.TryGetValue(targetAssemblyId,out var parentDef)&&parentDef is AssemblyDefinition asm&&asm.Children.IsEmpty;
+            var slotId=ComponentSlotId.New();
+            // The clicked point in the coordinates of the assembly it goes into, carrying the preview rotation.
+            var local=AssemblyComponentCommands.WorldOf(snapshot,parent).Inverse()*new RigidTransform3d(world,previewRotation);
             if(choice.SourcePath is {} file)
             {
                 if(document.ExternalPartStorage is not {} storage)return;
                 var definition=DefinitionId.New();
-                var link=ExternalPartCommands.Link(storage,file,parent,definition,ComponentSlotId.New(),choice.Name,choice.Id,document.Session.FilePath);
-                await document.Session.ExecuteAsync(AssemblyComponentCommands.PlaceLinked(link,local));
+                var link=ExternalPartCommands.Link(storage,file,parent,definition,slotId,choice.Name,choice.Id,document.Session.FilePath);
+                await document.Session.ExecuteAsync(AssemblyComponentCommands.PlaceLinked(link,local,AutoFixFirst&&wasEmpty,choice.Name));
                 // The part is in the document now: the next clicks place more of the same definition, not more links.
                 LoadChoices(definition);
             }
@@ -183,7 +203,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
             {
                 if(!AssemblyComponentCommands.CanGoInto(snapshot,choice.Id,parent))
                     throw CadMessage.Failure("Ui.ComponentCannotGoInto","{0} cannot go into {1}: an assembly cannot hold itself.",choice.Name,TargetName(snapshot,parent));
-                await document.Session.ExecuteAsync(AssemblyComponentCommands.Place(parent,choice.Id,ComponentSlotId.New(),choice.Name,local));
+                await document.Session.ExecuteAsync(AssemblyComponentCommands.Place(parent,choice.Id,slotId,choice.Name,local,AutoFixFirst&&wasEmpty));
             }
             Placed++;
             Status=document.ToolStatus=string.Format(Label("InsertComponentPlacedFormat","{0} placed. Click again for another; Esc ends."),choice.Name);

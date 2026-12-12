@@ -21,6 +21,7 @@
           AutomationProperties.AutomationId="InsertComponentFromFile" Content="{Binding FromFileLabel}" ToolTip="{Binding FromFileHint}"
           Command="{Binding FromFileCommand}"
           Visibility="{Binding CanChooseFile,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
+  <CheckBox x:Name="AutoFixFirstInput" Content="Auto-fix first component" IsChecked="{Binding AutoFixFirst}" Margin="0,6,0,0"/>
   <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
   <TextBlock Text="{Binding PickHint}" Style="{StaticResource PanelHint}"/>
  </StackPanel>

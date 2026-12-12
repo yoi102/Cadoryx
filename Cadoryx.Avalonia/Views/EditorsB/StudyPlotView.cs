@@ -33,6 +33,7 @@ public sealed class StudyPlotView : Control
     private StaticStudyPlot? plot;
     private (double X,double Y,double Z)[] cornerNormals=[];
     private HashSet<int> chosen=[];
+    private StaticStudyGlyph[] glyphs=[];
     private double yaw=-35,pitch=25,width=100;
     private (double X,double Y,double Z) target;
     private bool fitted;
@@ -46,12 +47,14 @@ public sealed class StudyPlotView : Control
     public int FaceCount {get;private set;}
     /// <summary>A face chosen or released by a click.</summary>
     public event EventHandler<int>? FacePicked;
+    /// <summary>A 3D point probed on the solved plot by a click.</summary>
+    public event EventHandler<Cadoryx.Db.Vector3d>? PointProbed;
 
-    /// <summary>Shows <paramref name="value"/> with the faces in <paramref name="picked"/> highlighted; the first picture is fitted.</summary>
-    public void Show(StaticStudyPlot? value,IEnumerable<int> picked)
+    /// <summary>Shows <paramref name="value"/> with the faces in <paramref name="picked"/> highlighted and optional 3D load/fixture glyphs; the first picture is fitted.</summary>
+    public void Show(StaticStudyPlot? value,IEnumerable<int> picked,IEnumerable<StaticStudyGlyph>? studyGlyphs=null)
     {
         if(!ReferenceEquals(plot,value))cornerNormals=value is null?[]:CornerNormals(value);
-        plot=value;chosen=[..picked];
+        plot=value;chosen=[..picked];glyphs=studyGlyphs is null?[]:[..studyGlyphs];
         FaceCount=plot is null?0:plot.TriangleFaces.Distinct().Count();
         if(!fitted&&FaceCount>0)Fit();
         InvalidateVisual();
@@ -156,6 +159,45 @@ public sealed class StudyPlotView : Control
             }
         }
         context.DrawImage(bitmap,new Rect(0,0,w/scaling,h/scaling));
+        if(glyphs.Length>0&&plot is not null)DrawGlyphs(context);
+    }
+    private void DrawGlyphs(DrawingContext context)
+    {
+        var camera=Camera();double scale=Bounds.Width/width;
+        Point Project3D(Cadoryx.Db.Vector3d p)
+        {
+            var d=(X:p.X-target.X,Y:p.Y-target.Y,Z:p.Z-target.Z);
+            return new(Bounds.Width/2+Dot(d,camera.Right)*scale,Bounds.Height/2-Dot(d,camera.Up)*scale);
+        }
+        double len=width*0.12;
+        var fixPen=new Pen(new SolidColorBrush(Color.FromRgb(0x43,0xA0,0x47)),2);
+        var fixBrush=new SolidColorBrush(Color.FromRgb(0x43,0xA0,0x47));
+        var loadPen=new Pen(new SolidColorBrush(Color.FromRgb(0xF4,0x51,0x1E)),2);
+        var loadBrush=new SolidColorBrush(Color.FromRgb(0xF4,0x51,0x1E));
+        foreach(var g in glyphs)
+        {
+            var d=g.Direction.Length>1e-9?g.Direction.Normalized():new Cadoryx.Db.Vector3d(0,0,1);
+            var tip=Project3D(g.Origin);
+            if(g.IsFixture)
+            {
+                var tail=Project3D(g.Origin+d*(len*0.6));
+                context.DrawLine(fixPen,tip,tail);
+                context.DrawEllipse(fixBrush,null,tip,4,4);
+            }
+            else
+            {
+                var tail=Project3D(g.Origin-d*len);
+                context.DrawLine(loadPen,tail,tip);
+                var dv=new Vector(tip.X-tail.X,tip.Y-tail.Y);
+                if(dv.Length>2)
+                {
+                    var u=dv/dv.Length;var n=new Vector(-u.Y,u.X);
+                    var head=new StreamGeometry();
+                    using(var c=head.Open()){c.BeginFigure(tip,true);c.LineTo(tip-u*9+n*4);c.LineTo(tip-u*9-n*4);c.EndFigure(true);}
+                    context.DrawGeometry(loadBrush,null,head);
+                }
+            }
+        }
     }
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -244,9 +286,13 @@ public sealed class StudyPlotView : Control
     }
 
     /// <summary>The face under <paramref name="point"/> (in this control), the nearest one where several overlap; null on the background.</summary>
-    public int? FaceAt(Point point)
+    public int? FaceAt(Point point)=>HitAt(point)?.Face;
+
+    /// <summary>The face and interpolated 3D world point under <paramref name="point"/>; null on the background.</summary>
+    public (int Face,Cadoryx.Db.Vector3d World)? HitAt(Point point)
     {
-        int? found=null;double best=double.NegativeInfinity;
+        if(plot is not {} shown)return null;
+        (int Face,Cadoryx.Db.Vector3d World)? found=null;double best=double.NegativeInfinity;
         foreach(var t in Project())
         {
             double d=(t.B.Y-t.C.Y)*(t.A.X-t.C.X)+(t.C.X-t.B.X)*(t.A.Y-t.C.Y);
@@ -256,7 +302,14 @@ public sealed class StudyPlotView : Control
             double w2=1-w0-w1;
             if(w0<-1e-9||w1<-1e-9||w2<-1e-9)continue;
             double depth=w0*t.DepthA+w1*t.DepthB+w2*t.DepthC;
-            if(depth>best){best=depth;found=t.Face;}
+            if(depth>best)
+            {
+                best=depth;
+                var p0=shown.Points[shown.Triangles[3*t.Triangle]];
+                var p1=shown.Points[shown.Triangles[3*t.Triangle+1]];
+                var p2=shown.Points[shown.Triangles[3*t.Triangle+2]];
+                found=(t.Face,p0*w0+p1*w1+p2*w2);
+            }
         }
         return found;
     }
@@ -275,7 +328,11 @@ public sealed class StudyPlotView : Control
         if(!dragging)return;
         dragging=false;e.Pointer.Capture(null);
         var at=e.GetPosition(this);
-        if(e.InitialPressMouseButton==MouseButton.Left&&Distance(at,pressed)<4&&FaceAt(at) is {} face)FacePicked?.Invoke(this,face);
+        if(e.InitialPressMouseButton==MouseButton.Left&&Distance(at,pressed)<4&&HitAt(at) is {} hit)
+        {
+            FacePicked?.Invoke(this,hit.Face);
+            PointProbed?.Invoke(this,hit.World);
+        }
         // The picture drawn while dragging had a sample a pixel; the still one has four again.
         InvalidateVisual();
         e.Handled=true;

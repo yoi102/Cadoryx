@@ -28,6 +28,7 @@ namespace Cadoryx.IO;
 [JsonSerializable(typeof(CadMaterialAppearance))]
 [JsonSerializable(typeof(CamBook))]
 [JsonSerializable(typeof(ConfigurationTableData))]
+[JsonSerializable(typeof(ExplodedViewBookData))]
 [JsonSerializable(typeof(DrawingManufacturingSection.ManufacturingData))]
 [JsonSerializable(typeof(DrawingManufacturingSection.PathData))]
 [JsonSerializable(typeof(DrawingWorkflowSection.WorkflowData))]

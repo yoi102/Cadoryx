@@ -17,7 +17,13 @@
                        AutomationProperties.AutomationId="BomNoDocument" />
             <TextBlock Name="EmptyText" Text="{l:Tr {x:Static r:LangKeys.BomEmpty}}" TextWrapping="Wrap" Opacity="0.65" IsVisible="{Binding IsEmpty}"
                        AutomationProperties.AutomationId="BomEmpty" />
-            <TextBlock Name="SummaryText" Text="{Binding Summary}" Margin="0,0,0,8" IsVisible="{Binding HasParts}" AutomationProperties.AutomationId="BomSummary" />
+            <DockPanel Margin="0,0,0,8" IsVisible="{Binding HasDocument}">
+                <Button Name="ExportBomCsvButton" DockPanel.Dock="Right" Content="Export CSV" Command="{Binding ExportCsvCommand}"
+                        Classes="Flat" Padding="6,2" Height="24" IsVisible="{Binding HasParts}" />
+                <CheckBox Name="IncludeHiddenInput" DockPanel.Dock="Right" Content="Include hidden" IsChecked="{Binding IncludeHidden}"
+                          VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Name="SummaryText" Text="{Binding Summary}" VerticalAlignment="Center" IsVisible="{Binding HasParts}" AutomationProperties.AutomationId="BomSummary" />
+            </DockPanel>
         </StackPanel>
         <DataGrid Name="BomGrid" Grid.Row="1" ItemsSource="{Binding Parts}" SelectedItem="{Binding SelectedPart, Mode=TwoWay}" AutoGenerateColumns="False"
                   IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column" CanUserReorderColumns="False" IsVisible="{Binding HasParts}"

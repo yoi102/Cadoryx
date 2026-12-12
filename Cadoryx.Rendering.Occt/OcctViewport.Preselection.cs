@@ -54,6 +54,53 @@ public sealed partial class OcctViewport
         finally{foreach(var item in picked)item?.Dispose();}
     }
 
+    /// <summary>Every face or edge detected under a client pixel (nearest first), with its detected rank for occluded "Select other".</summary>
+    public IReadOnlyList<(SubshapePick Pick,int DetectedRank)> SubshapesAt(int x,int y)
+    {
+        if(reviewSelectionLevel==CadSelectionLevel.Entity||selectionKind is not null||assemblyDatumSelection is not null||MeasuresGeometry)return [];
+        var detected=viewer.DetectAllShapesAt(x,y);
+        try
+        {
+            bool binding=exactSelectionSource is not null||UsesMeasurementBinding;
+            var result=new List<(SubshapePick,int)>();
+            var seen=new HashSet<(OccurrencePath,BodyId,int,TopologyKind)>();
+            for(int rank=0;rank<detected.Count;rank++)
+            {
+                var item=detected[rank];
+                Entry? entry=null;KeyValuePair<(OccurrencePath,BodyId),Entry>? key=null;
+                foreach(var pair in entries)if(ReferenceEquals(pair.Value.Presentation,item.Presentation)){entry=pair.Value;key=pair;break;}
+                if(entry is null||key is not {} found)continue;
+                if(!binding&&entry.Geometry.Label is not null)continue;
+                var table=entry.Geometry.Subshapes(binding);
+                int index=table.IndexOf(item.Shape);
+                if(index<0)continue;
+                var shapeKind=table.Kinds[index];
+                if(shapeKind is not (global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE or global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE))continue;
+                bool edge=shapeKind==global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
+                var kind=edge?TopologyKind.Edge:TopologyKind.Face;
+                if(!seen.Add((found.Key.Item1,found.Key.Item2,index,kind)))continue;
+                result.Add((new(found.Key.Item1,found.Key.Item2,index,table.Fingerprint,kind,
+                    OcctGeometryKernel.HistoryAdapterVersion,edge&&table.AdjacentFace(index) is var face&&face>=0?face:null),rank));
+            }
+            SuppressHover();
+            return result;
+        }
+        catch(Exception failure)when(failure is not OutOfMemoryException)
+        {
+            System.Diagnostics.Trace.WriteLine($"Occluded subshapes could not be mapped: {failure.Message}");
+            return [];
+        }
+        finally{foreach(var item in detected)item?.Dispose();}
+    }
+
+    /// <summary>Selects a specific occluded face/edge detected at <paramref name="x"/>,<paramref name="y"/> by rank.</summary>
+    public bool SelectSubshapeAt(int x,int y,int detectedRank)
+    {
+        bool ok=viewer.SelectDetectedAt(x,y,detectedRank);
+        SuppressHover();
+        return ok;
+    }
+
     /// <summary>
     /// P10 (2026-12-09): the body under the pixel and the model point there, in the view's (world) coordinates and in the body's own; null
     /// over empty space. The point lies on the meshed body, near its exact face.

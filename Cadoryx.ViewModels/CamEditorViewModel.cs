@@ -139,13 +139,25 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     public IReadOnlyList<ExtrusionChoice<CamEntry>> Entries {get;}=[new(CamEntry.Ramp,Strings.CamRamp),new(CamEntry.Plunge,Strings.CamPlunge)];
     public IReadOnlyList<ExtrusionChoice<CamHeightKind>> HeightKinds {get;}=[new(CamHeightKind.StockTop,Strings.CamHeightStockTop),new(CamHeightKind.StockBottom,Strings.CamHeightStockBottom),
         new(CamHeightKind.Geometry,Strings.CamHeightGeometry),new(CamHeightKind.Face,Strings.CamHeightFace),new(CamHeightKind.Value,Strings.CamHeightValue)];
+    public IReadOnlyList<ExtrusionChoice<CamPostProcessor>> PostProcessors {get;}=[
+        new(CamPostProcessor.GenericIso,"Generic ISO (G-code)"),
+        new(CamPostProcessor.Grbl,"GRBL 1.1"),
+        new(CamPostProcessor.Fanuc,"Fanuc 0i / 31i"),
+        new(CamPostProcessor.Haas,"Haas NGC"),
+        new(CamPostProcessor.LinuxCnc,"LinuxCNC")];
+    [ObservableProperty] private CamPostProcessor selectedPost=CamPostProcessor.GenericIso;
     [ObservableProperty] private CamSetupRow? selectedSetup;
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveToolCommand))] private CamToolRow? selectedTool;
     [ObservableProperty] private CamOperationRow? selectedOperation;
     // What was checked and what not is said once, under the status line of the window.
     [ObservableProperty] private string status="";
     [ObservableProperty] private bool isWorking;
-    [ObservableProperty] private string stockData="",boundaryData="",rapidData="",plungeData="",cutData="";
+    [ObservableProperty] private string stockData="",boundaryData="",rapidData="",plungeData="",cutData="",backplotCutData="";
+    [ObservableProperty] private double backplotProgress=1.0;
+    [ObservableProperty] private double toolMarkerX=-20,toolMarkerY=-20;
+    [ObservableProperty] private bool hasBackplot;
+    private double previewLeft,previewLow,previewScale=1;
+    private ImmutableArray<CamMove> previewPieces=[];
     public event EventHandler? CloseRequested;
     public bool CanEdit=>!disposed&&!IsWorking&&!document.IsReadOnly;
     public bool HasSetup=>SelectedSetup is not null;
@@ -176,7 +188,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     private void NotifyCommands()
     {
         foreach(var c in new IRelayCommand[]{RemoveSetupCommand,RemoveToolCommand,AddContourCommand,AddPocketCommand,AddDrillingCommand,RemoveOperationCommand,MoveUpCommand,SelectMatchingHolesCommand,
-            PlaceOriginCommand,GenerateCommand,GenerateAllCommand,UpdateReferencesCommand,ExportCommand})c.NotifyCanExecuteChanged();
+            PickIn3DCommand,PlaceOriginCommand,GenerateCommand,GenerateAllCommand,UpdateReferencesCommand,ExportCommand})c.NotifyCanExecuteChanged();
     }
 
     private void Reload(CamBook book)
@@ -393,6 +405,29 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         if(SelectedOperation is not {IsDrilling:true,Tool:{} tool})return;
         foreach(var h in Holes)h.IsSelected=Math.Abs(h.Diameter-tool.Diameter)<1e-6;
     }
+    /// <summary>Picks a face or cylindrical hole directly in the 3D viewport for the selected machining operation.</summary>
+    [RelayCommand(CanExecute=nameof(CanUseOperation))] private async Task PickIn3DAsync()
+    {
+        if(!CanUseOperation||SelectedSetup?.Body is not {} body||SelectedOperation is not {} op)return;
+        Status="Click a face or hole on the model in the 3D view (Esc to cancel)...";
+        var pick=await document.PickModelAsync(TopologyKind.Face,Status);
+        if(disposed||pick is null){Status="";return;}
+        if(pick.Body!=body.Id){Status="Picked face belongs to a different body than the setup body.";return;}
+        if(op.IsDrilling)
+        {
+            var hole=Holes.FirstOrDefault(h=>h.Face.Face.FullTopologyIndex==pick.Index);
+            if(hole is null){Status=$"Face #{pick.Index} is not a vertical cylindrical hole in this setup.";return;}
+            hole.IsSelected=!hole.IsSelected;
+            Status=hole.IsSelected?$"Selected hole #{pick.Index} ({hole.Label}).":$"Cleared hole #{pick.Index}.";
+        }
+        else
+        {
+            var geom=Geometries.FirstOrDefault(g=>g.Face?.Face.FullTopologyIndex==pick.Index);
+            if(geom is null){Status=$"Face #{pick.Index} is not a horizontal planar face in this setup.";return;}
+            op.Geometry=geom;
+            Status=$"Selected face #{pick.Index} ({geom.Label}).";
+        }
+    }
     /// <summary>Moves the origin to the top of the stock, keeping the directions of the setup.</summary>
     [RelayCommand(CanExecute=nameof(CanUseSetup))] private async Task PlaceOriginAsync(string where)
     {
@@ -461,7 +496,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     {
         if(SelectedSetup is not {} setup)return;
         var (cam,references)=Native();var book=CheckedBook();
-        var program=await CamService.ProgramAsync(document.Session.Snapshot,book,setup.Id,cam,references,document.Session.Assets,token);
+        var program=await CamService.ProgramAsync(document.Session.Snapshot,book,setup.Id,cam,references,document.Session.Assets,token,SelectedPost);
         foreach(var m in program.Messages)Messages.Add(m);
         foreach(var r in program.Results)results[r.Operation.Id]=r;
         await Store(CamService.Record(book,setup.Id,program.Results),token);await ReadBodyAsync();
@@ -471,10 +506,39 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     });
     [RelayCommand] private void Close(){cancellation?.Cancel();CloseRequested?.Invoke(this,EventArgs.Empty);}
 
+    partial void OnBackplotProgressChanged(double value)=>UpdateBackplot();
+    private string FormatPoint(Point2d p)=>string.Create(CultureInfo.InvariantCulture,$"{10+(p.X-previewLeft)*previewScale:0.##},{PreviewHeight-10-(p.Y-previewLow)*previewScale:0.##}");
+    private (double X,double Y) CanvasPoint(Point2d p)=>(10+(p.X-previewLeft)*previewScale,PreviewHeight-10-(p.Y-previewLow)*previewScale);
+    private void DrawMove(StringBuilder text,CamMove piece,ref Point2d? at)
+    {
+        var s=piece.Plan;
+        if(at!=s.Start)text.Append('M').Append(FormatPoint(s.Start));
+        if(s.IsArc){var radius=(s.Radius*previewScale).ToString("0.###",CultureInfo.InvariantCulture);text.Append('A').Append(radius).Append(',').Append(radius).Append(" 0 0 ").Append(s.Sweep>0?'0':'1').Append(' ').Append(FormatPoint(s.End));}
+        else text.Append('L').Append(FormatPoint(s.End));
+        at=s.End;
+    }
+    private void UpdateBackplot()
+    {
+        if(previewPieces.IsDefaultOrEmpty){BackplotCutData="";HasBackplot=false;ToolMarkerX=-20;ToolMarkerY=-20;return;}
+        HasBackplot=true;
+        double progress=Math.Clamp(BackplotProgress,0,1);
+        int count=Math.Clamp((int)Math.Round(progress*previewPieces.Length),0,previewPieces.Length);
+        var done=new StringBuilder();Point2d? at=null;Point2d marker=previewPieces[0].Plan.Start;
+        for(int i=0;i<count;i++)
+        {
+            var piece=previewPieces[i];
+            if(!piece.IsVertical&&piece.Kind!=CamMoveKind.Rapid)DrawMove(done,piece,ref at);
+            marker=piece.Plan.End;
+        }
+        BackplotCutData=done.ToString();
+        var (cx,cy)=CanvasPoint(marker);
+        ToolMarkerX=cx-5;ToolMarkerY=cy-5;
+    }
+
     /// <summary>The top view of the selected operation's last path: stock, boundary and the moves, scaled into the preview.</summary>
     private void ShowPath()
     {
-        StockData=BoundaryData=RapidData=PlungeData=CutData="";
+        StockData=BoundaryData=RapidData=PlungeData=CutData=BackplotCutData="";previewPieces=[];HasBackplot=false;ToolMarkerX=-20;ToolMarkerY=-20;
         if(SelectedSetup is not {} setup||features is not {} found)return;
         var r=SelectedOperation is {} op&&results.TryGetValue(op.Id,out var last)?last:null;
         double x0=found.Bounds.Min.X-setup.MarginX,x1=found.Bounds.Max.X+setup.MarginX,y0=found.Bounds.Min.Y-setup.MarginY,y1=found.Bounds.Max.Y+setup.MarginY;
@@ -483,30 +547,27 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
         {
             var b=CamGeometry.Bounds(m.Plan);left=Math.Min(left,b.MinX);right=Math.Max(right,b.MaxX);low=Math.Min(low,b.MinY);high=Math.Max(high,b.MaxY);
         }
-        double scale=Math.Min((PreviewWidth-20)/Math.Max(right-left,1e-6),(PreviewHeight-20)/Math.Max(high-low,1e-6));
-        string P(Point2d p)=>string.Create(CultureInfo.InvariantCulture,$"{10+(p.X-left)*scale:0.##},{PreviewHeight-10-(p.Y-low)*scale:0.##}");
+        previewLeft=left;previewLow=low;
+        previewScale=Math.Min((PreviewWidth-20)/Math.Max(right-left,1e-6),(PreviewHeight-20)/Math.Max(high-low,1e-6));
         void Draw(StringBuilder text,CamMove move,ref Point2d? at)
         {
-            foreach(var piece in CamGCode.Pieces(move))
-            {
-                var s=piece.Plan;
-                if(at!=s.Start)text.Append('M').Append(P(s.Start));
-                if(s.IsArc){var radius=(s.Radius*scale).ToString("0.###",CultureInfo.InvariantCulture);text.Append('A').Append(radius).Append(',').Append(radius).Append(" 0 0 ").Append(s.Sweep>0?'0':'1').Append(' ').Append(P(s.End));}
-                else text.Append('L').Append(P(s.End));
-                at=s.End;
-            }
+            foreach(var piece in CamGCode.Pieces(move))DrawMove(text,piece,ref at);
         }
-        StockData=$"M{P(new(x0,y0))}L{P(new(x1,y0))}L{P(new(x1,y1))}L{P(new(x0,y1))}Z";
+        StockData=$"M{FormatPoint(new(x0,y0))}L{FormatPoint(new(x1,y0))}L{FormatPoint(new(x1,y1))}L{FormatPoint(new(x0,y1))}Z";
         if(r is null)return;
         var boundary=new StringBuilder();Point2d? b0=null;
         foreach(var s in r.Boundary)Draw(boundary,new(CamMoveKind.Cut,new(s.Start.X,s.Start.Y,0),new(s.End.X,s.End.Y,0),s.Center,s.Sweep),ref b0);
         StringBuilder rapid=new(),plunge=new(),cut=new();Point2d? a0=null,a1=null,a2=null;
+        var flatPieces=ImmutableArray.CreateBuilder<CamMove>();
         foreach(var m in r.Path.Moves)
         {
+            foreach(var piece in CamGCode.Pieces(m))flatPieces.Add(piece);
             if(m.IsVertical)continue;
             if(m.Kind==CamMoveKind.Rapid)Draw(rapid,m,ref a0);else if(m.Kind==CamMoveKind.Plunge)Draw(plunge,m,ref a1);else Draw(cut,m,ref a2);
         }
         (BoundaryData,RapidData,PlungeData,CutData)=(boundary.ToString(),rapid.ToString(),plunge.ToString(),cut.ToString());
+        previewPieces=flatPieces.ToImmutable();
+        UpdateBackplot();
     }
     public ValueTask DisposeAsync()
     {

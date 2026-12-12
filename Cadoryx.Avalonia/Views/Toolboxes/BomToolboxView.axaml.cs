@@ -1,7 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using Cadoryx.Ava.Services.Dialogs;
 using Cadoryx.Db.Assemblies;
 using Cadoryx.ViewModels.Toolboxes;
 
@@ -25,11 +27,20 @@ public partial class BomToolboxView : UserControl
     }
     private void Attach(BomToolboxViewModel? next)
     {
-        if(model is not null)model.PropertyColumnsChanged-=OnPropertyColumns;
+        if(model is not null){model.PropertyColumnsChanged-=OnPropertyColumns;if(model.ChooseCsvPath==ChooseCsvPath)model.ChooseCsvPath=null;}
         model=next;
-        if(model is not null)model.PropertyColumnsChanged+=OnPropertyColumns;
+        if(model is not null){model.PropertyColumnsChanged+=OnPropertyColumns;model.ChooseCsvPath??=ChooseCsvPath;}
         ShowPropertyColumns();
     }
+    private string? ChooseCsvPath(string suggested)=>CadFileDialogs.Wait(async ()=>
+    {
+        if(TopLevel.GetTopLevel(this) is not {} owner)return null;
+        var file=await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName=CadFileDialogs.SafeName(suggested),DefaultExtension="csv",FileTypeChoices=CadFileDialogs.Types("CSV|*.csv"),ShowOverwritePrompt=true
+        });
+        return file?.TryGetLocalPath();
+    });
     private void OnPropertyColumns(object? sender,EventArgs e)=>ShowPropertyColumns();
     /// <summary>What a cell of a property column shows: the property's name (its row's part is its data context).</summary>
     private sealed record PropertyCell(string Name);

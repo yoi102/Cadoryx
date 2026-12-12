@@ -124,6 +124,60 @@ public sealed partial class NativeViewer
         return result.AsReadOnly();
     }
 
+    /// <summary>Every detected topology shape with its presentation under a client pixel, nearest first.</summary>
+    public IReadOnlyList<ViewerSelectionItem> DetectAllShapesAt(int x, int y)
+    {
+        EnsureThread();
+        context.MoveTo(x, y, view, false);
+        var result = new List<ViewerSelectionItem>();
+        try
+        {
+            for (context.InitDetected(); context.MoreDetected(); context.NextDetected())
+            {
+                using var interactive = context.DetectedCurrentObject();
+                if (interactive is null || interactive.IsNull()) continue;
+                if (FindPresentation(interactive) is not { } presentation) continue;
+                var shape = context.DetectedCurrentShape();
+                if (shape is null || shape.IsNull()) { shape?.Dispose(); continue; }
+                result.Add(new ViewerSelectionItem(presentation, shape));
+            }
+            return result.AsReadOnly();
+        }
+        catch
+        {
+            foreach (var item in result) item?.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Selects the <paramref name="detectedRank"/>-th detected shape owner under a client pixel (0 = nearest).</summary>
+    public bool SelectDetectedAt(int x, int y, int detectedRank)
+    {
+        if (detectedRank < 0) return false;
+        EnsureThread();
+        context.MoveTo(x, y, view, false);
+        int rank = 0;
+        for (context.InitDetected(); context.MoreDetected(); context.NextDetected())
+        {
+            using var interactive = context.DetectedCurrentObject();
+            if (interactive is null || interactive.IsNull()) continue;
+            if (FindPresentation(interactive) is null) continue;
+            using var shape = context.DetectedCurrentShape();
+            if (shape is null || shape.IsNull()) continue;
+            if (rank == detectedRank)
+            {
+                using var owner = context.DetectedCurrentOwner();
+                if (owner is null || owner.IsNull()) return false;
+                context.ClearSelected(false);
+                context.SetSelected(owner, true);
+                context.UpdateCurrentViewer();
+                return true;
+            }
+            rank++;
+        }
+        return false;
+    }
+
     public void ClearSelection()
     {
         EnsureThread();

@@ -314,7 +314,7 @@ public static class CamService
         =>new(face,(await OriginsAsync(doc,body,kernel,assets,token).ConfigureAwait(false)).GetValueOrDefault(face.FullTopologyIndex));
 
     /// <summary>Generates every enabled operation of a setup again and writes one program. Any refused operation refuses the whole program.</summary>
-    public static async Task<CamProgram> ProgramAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default)
+    public static async Task<CamProgram> ProgramAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default,CamPostProcessor post=CamPostProcessor.GenericIso)
     {
         var setup=book.Setup(setupId)??throw CadMessage.Failure("Commands.MachiningSetupDoesNotExist","The machining setup does not exist.");
         var results=ImmutableArray.CreateBuilder<CamResult>();var messages=ImmutableArray.CreateBuilder<string>();
@@ -325,7 +325,7 @@ public static class CamService
             messages.AddRange(results[^1].Messages.Select(m=>op.Name+": "+m));
         }
         if(results.Count==0)throw CadMessage.Failure("Commands.EnabledOperationExport","There is no enabled operation to export.");
-        var code=CamGCode.Write(doc.Name,setup,results[0].Heights.StockTop,[..results.Select(r=>new CamProgramStep(r.Operation,r.Tool,r.Path))]);
+        var code=CamGCode.Write(doc.Name,setup,results[0].Heights.StockTop,[..results.Select(r=>new CamProgramStep(r.Operation,r.Tool,r.Path))],post);
         return new(code,results.ToImmutable(),messages.ToImmutable());
     }
     /// <summary>The book with the generation records of these results.</summary>

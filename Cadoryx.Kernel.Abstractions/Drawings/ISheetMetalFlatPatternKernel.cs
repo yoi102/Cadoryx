@@ -14,4 +14,7 @@ namespace Cadoryx.Kernel.Abstractions.Drawings;
 public interface ISheetMetalFlatPatternKernel
 {
     Task<SheetMetalFlatPattern> DevelopFlatPatternAsync(DocumentSnapshot document,BodyId body,IAssetStore assets,CancellationToken token=default);
+    /// <summary>Builds a temporary 3D solid of the developed flat blank for non-destructive 3D Flatten/Fold viewport preview.</summary>
+    Task<GeometryResult> DevelopFlatBodyAsync(DocumentSnapshot document,BodyId body,IAssetStore assets,CancellationToken token=default)=>
+        throw new NotSupportedException("3D flat blank preview is unavailable in this kernel.");
 }

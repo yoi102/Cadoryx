@@ -276,6 +276,111 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
         var joint=new MechanismJointViewModel{Path=occurrence.Path,Name=occurrence.Label,OriginX=world.X,OriginY=world.Y,OriginZ=world.Z};
         AttachJoint(joint);SelectedJoint=joint;StudyDriver??=joint.Coordinates[0];ClearStudy();
     }
+    /// <summary>Derives mechanism joints automatically from existing enabled assembly mates (Coaxial+Planar→Revolute, Parallel+Planar→Slider, Coaxial→Cylindrical, Coincident→Ball, Planar→Planar).</summary>
+    [RelayCommand(CanExecute=nameof(CanEdit))] private void ImportFromMates()
+    {
+        var snapshot=document.Session.Snapshot;
+        var occurrences=snapshot.EnumerateOccurrences().ToDictionary(o=>o.Path);
+        var fixedPaths=snapshot.AssemblyConstraints.Values.Where(c=>c.IsEnabled&&c.Kind==AssemblyConstraintKind.Fixed).Select(c=>c.PrimaryPath).ToHashSet();
+        var pairMates=new Dictionary<(OccurrencePath A,OccurrencePath B),List<AssemblyConstraint>>();
+        foreach(var c in snapshot.AssemblyConstraints.Values.Where(c=>c.IsEnabled&&c.SecondaryPath is not null))
+        {
+            if(!occurrences.ContainsKey(c.PrimaryPath)||!occurrences.ContainsKey(c.SecondaryPath!))continue;
+            var a=c.PrimaryPath;var b=c.SecondaryPath!;
+            // Prefer fixed occurrence (or lexicographically first) as carrier.
+            bool bFixed=fixedPaths.Contains(b)&&!fixedPaths.Contains(a);
+            if(bFixed||(fixedPaths.Contains(a)==fixedPaths.Contains(b)&&string.CompareOrdinal(b.ToString(),a.ToString())<0))
+                (a,b)=(b,a);
+            var key=(a,b);
+            if(!pairMates.TryGetValue(key,out var list))pairMates[key]=list=[];
+            list.Add(c);
+        }
+        int added=0;
+        foreach(var ((carrierPath,childPath),mates) in pairMates)
+        {
+            if(Joints.Any(j=>j.Path.Equals(childPath)))continue;
+            var childOcc=occurrences[childPath];
+            var coaxial=mates.FirstOrDefault(m=>m.Kind==AssemblyConstraintKind.Coaxial);
+            var planars=mates.Where(m=>m.Kind==AssemblyConstraintKind.PlanarMate).ToArray();
+            var parallel=mates.FirstOrDefault(m=>m.Kind==AssemblyConstraintKind.ParallelAxes);
+            var coincident=mates.FirstOrDefault(m=>m.Kind==AssemblyConstraintKind.Coincident);
+
+            Vector3d WorldPoint(AssemblyConstraint m,bool primary)
+            {
+                var p=primary?m.PrimaryPath:m.SecondaryPath!;
+                var lp=primary?m.PrimaryLocalPoint:m.SecondaryLocalPoint;
+                return occurrences[p].WorldTransform.Apply(lp);
+            }
+            Vector3d WorldAxis(AssemblyConstraint m,bool primary)
+            {
+                var p=primary?m.PrimaryPath:m.SecondaryPath!;
+                var la=primary?m.PrimaryLocalAxis:m.SecondaryLocalAxis;
+                var w=occurrences[p].WorldTransform.Rotation.Rotate(la);
+                return w.Length>1e-9?w.Normalized():new(0,0,1);
+            }
+            MechanismJointKind? kind=null;
+            Vector3d origin=childOcc.WorldTransform.Translation;
+            Vector3d axis=new(0,0,1);
+            if(coaxial is not null&&planars.Length>0)
+            {
+                kind=MechanismJointKind.Revolute;
+                axis=WorldAxis(coaxial,true);
+                var pAx=WorldPoint(coaxial,true);
+                var pPl=WorldPoint(planars[0],true);
+                origin=pAx+axis*(pPl-pAx).Dot(axis);
+            }
+            else if(coaxial is not null)
+            {
+                kind=MechanismJointKind.Cylindrical;
+                axis=WorldAxis(coaxial,true);
+                origin=WorldPoint(coaxial,true);
+            }
+            else if(planars.Length>=2)
+            {
+                var n0=WorldAxis(planars[0],true);var n1=WorldAxis(planars[1],true);
+                var cross=n0.Cross(n1);
+                if(cross.Length>1e-4)
+                {
+                    kind=MechanismJointKind.Slider;
+                    axis=cross.Normalized();
+                    origin=WorldPoint(planars[0],true);
+                }
+            }
+            else if(parallel is not null&&planars.Length>0)
+            {
+                kind=MechanismJointKind.Slider;
+                axis=WorldAxis(parallel,true);
+                origin=WorldPoint(planars[0],true);
+            }
+            else if(coincident is not null)
+            {
+                kind=MechanismJointKind.Ball;
+                origin=WorldPoint(coincident,true);
+            }
+            else if(planars.Length==1)
+            {
+                kind=MechanismJointKind.Planar;
+                axis=WorldAxis(planars[0],true);
+                origin=WorldPoint(planars[0],true);
+            }
+            if(kind is null)continue;
+            var carrierChoice=fixedPaths.Contains(carrierPath)?Carriers[0]:Carriers.FirstOrDefault(c=>c.Path is not null&&c.Path.Equals(carrierPath))??Carriers[0];
+            var refDir=Math.Abs(axis.X)<0.9?axis.Cross(new(1,0,0)).Normalized():axis.Cross(new(0,1,0)).Normalized();
+            var label=Occurrences.FirstOrDefault(o=>o.Path.Equals(childPath))?.Label??childOcc.Name;
+            var joint=new MechanismJointViewModel
+            {
+                Path=childPath,Name=label,Kind=kind.Value,Carrier=carrierChoice,
+                OriginX=origin.X,OriginY=origin.Y,OriginZ=origin.Z,
+                AxisX=axis.X,AxisY=axis.Y,AxisZ=axis.Z,
+                DirectionX=refDir.X,DirectionY=refDir.Y,DirectionZ=refDir.Z
+            };
+            AttachJoint(joint);
+            SelectedJoint??=joint;StudyDriver??=joint.Coordinates[0];
+            added++;
+        }
+        if(added>0){ClearStudy();Status=$"Imported {added} joint(s) from assembly mates.";}
+        else Status="No additional mappable assembly mates found.";
+    }
     [RelayCommand(CanExecute=nameof(CanRemoveJoint))] private void RemoveJoint()
     {
         if(SelectedJoint is not {} joint)return;

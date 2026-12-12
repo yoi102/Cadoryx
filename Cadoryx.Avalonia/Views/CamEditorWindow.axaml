@@ -111,7 +111,10 @@
                     <ComboBox x:Name="ToolPicker" ItemsSource="{Binding Tools}" SelectedItem="{Binding SelectedOperation.Tool}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
                     <StackPanel IsVisible="{Binding SelectedOperation.IsMilling, FallbackValue=False}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamGeometry}}" />
-                        <ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                        <DockPanel Margin="0,2,0,4">
+                            <Button x:Name="PickGeometry3DButton" DockPanel.Dock="Right" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Classes="EditorButton" Margin="6,0,0,0" />
+                            <ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                        </DockPanel>
                     </StackPanel>
                     <StackPanel IsVisible="{Binding SelectedOperation.IsDrilling, FallbackValue=False}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamHoles}}" />
@@ -120,7 +123,10 @@
                                 <DataTemplate x:DataType="vm:CamHoleChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" /></DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <Button x:Name="MatchingHolesButton" HorizontalAlignment="Left" Content="{l:Tr {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Classes="EditorButton" />
+                        <WrapPanel>
+                            <Button x:Name="PickHole3DButton" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Classes="EditorButton" />
+                            <Button x:Name="MatchingHolesButton" Content="{l:Tr {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Classes="EditorButton" />
+                        </WrapPanel>
                         <CheckBox x:Name="TipAtBottomBox" Content="{l:Tr {x:Static r:LangKeys.CamTipAtBottom}}" IsChecked="{Binding SelectedOperation.TipAtBottom}" Margin="0,2,0,4" />
                     </StackPanel>
                     <StackPanel IsVisible="{Binding SelectedOperation.IsContour, FallbackValue=False}">
@@ -173,21 +179,32 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
-        <Grid Grid.Column="4" RowDefinitions="Auto,Auto,Auto,*">
+        <Grid Grid.Column="4" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamPreview}}" FontWeight="SemiBold" />
-            <Border Grid.Row="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" Margin="0,4,0,8">
+            <Border Grid.Row="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" Margin="0,4,0,4">
                 <Viewbox Stretch="Uniform">
                     <Canvas x:Name="PreviewCanvas" Width="560" Height="400" ClipToBounds="True">
                         <Path x:Name="StockPath" Data="{Binding StockData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="Gray" StrokeThickness="1" StrokeDashArray="6,3" />
                         <Path x:Name="RapidPath" Data="{Binding RapidData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="Gray" StrokeThickness="0.8" StrokeDashArray="3,3" />
                         <Path x:Name="BoundaryPath" Data="{Binding BoundaryData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}" StrokeThickness="1.6" />
-                        <Path x:Name="CutPath" Data="{Binding CutData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="#FF1E88E5" StrokeThickness="1" />
+                        <Path x:Name="CutPath" Data="{Binding CutData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="#FF1E88E5" StrokeThickness="1" Opacity="0.45" />
+                        <Path x:Name="BackplotPath" Data="{Binding BackplotCutData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="#FF00E676" StrokeThickness="1.8" />
                         <Path x:Name="PlungePath" Data="{Binding PlungeData, Converter={x:Static eb:PathDataConverter.Instance}}" Stroke="#FFEF6C00" StrokeThickness="1.2" />
+                        <Ellipse x:Name="ToolMarker" Width="10" Height="10" Fill="#FFFFD600" Stroke="Black" StrokeThickness="1"
+                                 Canvas.Left="{Binding ToolMarkerX}" Canvas.Top="{Binding ToolMarkerY}" IsVisible="{Binding HasBackplot}" />
                     </Canvas>
                 </Viewbox>
             </Border>
-            <TextBlock Grid.Row="2" Text="{l:Tr {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold" />
-            <ListBox x:Name="MessageList" Grid.Row="3" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <DockPanel Grid.Row="2" Margin="0,0,0,6" IsVisible="{Binding HasBackplot}">
+                <TextBlock DockPanel.Dock="Left" Text="Backplot" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Slider x:Name="BackplotSlider" Minimum="0" Maximum="1" Value="{Binding BackplotProgress}" />
+            </DockPanel>
+            <DockPanel Grid.Row="3" Margin="0,0,0,6">
+                <TextBlock DockPanel.Dock="Left" Text="Post-processor" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedPost}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+            </DockPanel>
+            <TextBlock Grid.Row="4" Text="{l:Tr {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold" />
+            <ListBox x:Name="MessageList" Grid.Row="5" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:CamMessage"><TextBlock Text="{Binding Text}" TextWrapping="Wrap" /></DataTemplate>
                 </ListBox.ItemTemplate>

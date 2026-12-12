@@ -14,7 +14,10 @@ public static class ConfigurationSectionStorage
         if(snapshot.Configurations.IsEmpty)throw new CadMessage("IO.ConfigurationPartitionRequiresConfigurations","Configuration partition requires configurations.").Corrupt();
         snapshot.Configurations.Validate(snapshot.Parameters);
         var book=snapshot.Configurations;
-        var data=new ConfigurationTableData(book.Configurations.Select(c=>new ConfigurationData(c.Id,c.Name,c.Values.Select(v=>new ConfigurationValueData(v.Parameter,v.Expression)).ToArray())).ToArray(),book.Active);
+        var data=new ConfigurationTableData(book.Configurations.Select(c=>new ConfigurationData(
+            c.Id,c.Name,c.Values.Select(v=>new ConfigurationValueData(v.Parameter,v.Expression)).ToArray(),
+            c.EffectiveSuppressedFeatures.IsEmpty?null:c.EffectiveSuppressedFeatures.Select(f=>f.Value).ToArray(),
+            c.EffectiveSuppressedSlots.IsEmpty?null:c.EffectiveSuppressedSlots.Select(s=>s.Value).ToArray())).ToArray(),book.Active);
         return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options.TypeInfo<ConfigurationTableData>());
     }
     public static ConfigurationBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,ParameterBook parameters)
@@ -23,12 +26,15 @@ public static class ConfigurationSectionStorage
         var data=JsonSerializer.Deserialize<ConfigurationTableData>(bytes.Span,CadJson.Options.TypeInfo<ConfigurationTableData>());
         if(data?.Configurations is null||data.Configurations.Any(c=>c?.Values is null||c.Name is null||c.Values.Any(v=>v?.Expression is null)))
             throw new CadMessage("IO.MalformedConfigurationPartition","Malformed configuration partition.").Corrupt();
-        var book=new ConfigurationBook([..data.Configurations.Select(c=>new ParameterConfiguration(c.Id,c.Name,[..c.Values.Select(v=>new ConfigurationValue(v.Parameter,v.Expression))]))],data.Active);
+        var book=new ConfigurationBook([..data.Configurations.Select(c=>new ParameterConfiguration(
+            c.Id,c.Name,[..c.Values.Select(v=>new ConfigurationValue(v.Parameter,v.Expression))],
+            c.SuppressedFeatures is {Length:>0} sf?[..sf.Select(id=>new FeatureId(id))]:default,
+            c.SuppressedSlots is {Length:>0} ss?[..ss.Select(id=>new ComponentSlotId(id))]:default))],data.Active);
         if(book.IsEmpty)throw new CadMessage("IO.EmptyConfigurationPartition","Empty configuration partition.").Corrupt();
         book.Validate(parameters);return book;
     }
 }
 
 internal sealed record ConfigurationValueData(Guid Parameter,string Expression);
-internal sealed record ConfigurationData(Guid Id,string Name,ConfigurationValueData[] Values);
+internal sealed record ConfigurationData(Guid Id,string Name,ConfigurationValueData[] Values,Guid[]? SuppressedFeatures=null,Guid[]? SuppressedSlots=null);
 internal sealed record ConfigurationTableData(ConfigurationData[] Configurations,Guid? Active);

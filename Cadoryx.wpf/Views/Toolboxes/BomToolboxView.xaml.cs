@@ -25,10 +25,15 @@ public partial class BomToolboxView
     }
     private void Attach(BomToolboxViewModel? next)
     {
-        if(model is not null)model.PropertyColumnsChanged-=OnPropertyColumns;
+        if(model is not null){model.PropertyColumnsChanged-=OnPropertyColumns;if(model.ChooseCsvPath==ChooseCsvPath)model.ChooseCsvPath=null;}
         model=next;
-        if(model is not null)model.PropertyColumnsChanged+=OnPropertyColumns;
+        if(model is not null){model.PropertyColumnsChanged+=OnPropertyColumns;model.ChooseCsvPath??=ChooseCsvPath;}
         ShowPropertyColumns();
+    }
+    private string? ChooseCsvPath(string suggested)
+    {
+        var dialog=new Microsoft.Win32.SaveFileDialog{FileName=suggested,DefaultExt=".csv",Filter="CSV|*.csv",AddExtension=true};
+        return dialog.ShowDialog(Window.GetWindow(this))==true?dialog.FileName:null;
     }
     private void OnPropertyColumns(object? sender,EventArgs e)=>ShowPropertyColumns();
     private void ShowPropertyColumns()

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
 using Cadoryx.Db.Features;
+using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.NativeOcct;
@@ -36,6 +37,30 @@ public sealed partial class OcctGeometryKernel : ISheetMetalFlatPatternKernel
                 _=>throw NotSheetMetal()
             };
             blank.Validate();return blank;
+        },token);
+    }
+
+    public Task<GeometryResult> DevelopFlatBodyAsync(DocumentSnapshot document,BodyId body,IAssetStore assets,CancellationToken token=default)
+    {
+        var recipe=FlatPatternRecipe(document,body);
+        return Run(()=>
+        {
+            token.ThrowIfCancellationRequested();
+            Shape flat;
+            if(recipe is SheetMetalRecipe sheet)flat=SheetMetalShape(sheet with{Flat=true},token);
+            else if(recipe is SurfaceEditRecipe unfold)
+            {
+                if(unfold.Inputs.IsDefaultOrEmpty)throw NotSheetMetal();
+                using var input=OcctGeometryBridge.ReadShape(unfold.Inputs[0],assets);
+                flat=Unfold(input,unfold.Value,unfold.Option,[],token);
+            }
+            else if(recipe is ISheetMetalFeatureRecipe feature)
+            {
+                using var input=OcctGeometryBridge.ReadShape(document.Bodies[body].Geometry,assets);
+                flat=Unfold(input,feature.KFactor,0,[],token);
+            }
+            else throw NotSheetMetal();
+            using(flat)return OcctGeometryBridge.StoreShape(flat,assets);
         },token);
     }
 

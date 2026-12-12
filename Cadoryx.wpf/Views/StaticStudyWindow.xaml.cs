@@ -69,9 +69,42 @@ public partial class StaticStudyWindow:MetroWindow
                 mesh.Freeze();Material material=chosen.Contains(face.Key)?picked:plot.Values is null?plain:scale;
                 var model=new GeometryModel3D(mesh,material){BackMaterial=material};faces.Add(model,face.Key);group.Children.Add(model);
             }
+            if(!Study.Glyphs.IsDefaultOrEmpty&&plot.Points.Length>0)
+            {
+                double minX=double.MaxValue,minY=double.MaxValue,minZ=double.MaxValue,maxX=double.MinValue,maxY=double.MinValue,maxZ=double.MinValue;
+                foreach(var p in plot.Points){minX=Math.Min(minX,p.X);minY=Math.Min(minY,p.Y);minZ=Math.Min(minZ,p.Z);maxX=Math.Max(maxX,p.X);maxY=Math.Max(maxY,p.Y);maxZ=Math.Max(maxZ,p.Z);}
+                double glyphLen=Math.Max(1.0,Math.Sqrt((maxX-minX)*(maxX-minX)+(maxY-minY)*(maxY-minY)+(maxZ-minZ)*(maxZ-minZ))*0.14);
+                var fixMat=new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(0x43,0xA0,0x47)));
+                var loadMat=new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(0xF4,0x51,0x1E)));
+                foreach(var glyph in Study.Glyphs)
+                {
+                    var gMesh=BuildConeMesh(glyph.Origin,glyph.Direction,glyphLen,glyphLen*0.32,glyph.IsFixture);
+                    group.Children.Add(new GeometryModel3D(gMesh,glyph.IsFixture?fixMat:loadMat){BackMaterial=glyph.IsFixture?fixMat:loadMat});
+                }
+            }
         }
         PlotModel.Content=group;
         if(!fitted&&group.Children.Count>0)Fit();
+    }
+    private static MeshGeometry3D BuildConeMesh(Cadoryx.Db.Vector3d origin,Cadoryx.Db.Vector3d dir,double length,double radius,bool isFixture)
+    {
+        var d=dir.Length>1e-9?dir.Normalized():new Cadoryx.Db.Vector3d(0,0,1);
+        var u=Math.Abs(d.X)<0.9?d.Cross(new(1,0,0)).Normalized():d.Cross(new(0,1,0)).Normalized();
+        var v=d.Cross(u).Normalized();
+        // Fixture: green pyramid apex touching face, base offset outward; Load: orange arrow tip touching face pointing along load.
+        var tip=isFixture?origin:origin;
+        var baseCenter=isFixture?origin+d*(length*0.65):origin-d*length;
+        var mesh=new MeshGeometry3D();
+        mesh.Positions.Add(new(tip.X,tip.Y,tip.Z));
+        const int sides=6;
+        for(int i=0;i<sides;i++)
+        {
+            double a=i*Math.Tau/sides;
+            var p=baseCenter+(u*Math.Cos(a)+v*Math.Sin(a))*radius;
+            mesh.Positions.Add(new(p.X,p.Y,p.Z));
+        }
+        for(int i=0;i<sides;i++){mesh.TriangleIndices.Add(0);mesh.TriangleIndices.Add(1+i);mesh.TriangleIndices.Add(1+(i+1)%sides);}
+        mesh.Freeze();return mesh;
     }
     private void OnFit(object sender,RoutedEventArgs e)=>Fit();
     private void Fit()
@@ -108,8 +141,10 @@ public partial class StaticStudyWindow:MetroWindow
     /// <summary>Chooses or releases the face under a point of the picture.</summary>
     internal bool Pick(Point point)
     {
-        if(VisualTreeHelper.HitTest(PlotView,point) is not RayMeshGeometry3DHitTestResult {ModelHit:GeometryModel3D model}||!faces.TryGetValue(model,out int face))return false;
-        Study.ToggleFace(face);return true;
+        if(VisualTreeHelper.HitTest(PlotView,point) is not RayMeshGeometry3DHitTestResult {ModelHit:GeometryModel3D model} hit||!faces.TryGetValue(model,out int face))return false;
+        if(Study.HasResult)Study.ProbePoint(new(hit.PointHit.X,hit.PointHit.Y,hit.PointHit.Z));
+        else Study.ToggleFace(face);
+        return true;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();
     private async void OnClosed(object? sender,EventArgs e){Study.PlotChanged-=OnPlot;Study.CloseRequested-=OnClose;await Study.DisposeAsync();}
