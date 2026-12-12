@@ -78,6 +78,8 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public bool IsBusy {get{lock(gate)return operations>0;}}
     /// <summary>When enabled, 3D edits mark drawing projections deferred instead of running HLR synchronously on every modeling edit.</summary>
     public bool DeferDrawingUpdates {get;set;}
+    /// <summary>When enabled, unambiguous face/edge topology references are automatically re-matched across parametric rebuilds.</summary>
+    public bool AutoRematchTopology {get;set;}
 
     public CadDocumentSession(DocumentSnapshot initial,IAssetStore assets,IGeometryKernel kernel,ISessionDispatcher dispatcher,string? path=null)
     {
@@ -123,7 +125,7 @@ public sealed class CadDocumentSession : IAsyncDisposable
                 if(featureCursor is not null&&(command is not IFeatureCursorCommand cursorCommand||cursorCommand.Cursor!=featureCursor))
                     throw new CadValidationException(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd);
                 inputLease=new(snapshot,Assets);
-                context=new(snapshot,generation,Assets,kernel,DeferDrawingUpdates);StartOperation();
+                context=new(snapshot,generation,Assets,kernel,DeferDrawingUpdates,AutoRematchTopology);StartOperation();
             }
             catch{linked.Dispose();throw;}
         }
@@ -145,7 +147,8 @@ public sealed class CadDocumentSession : IAsyncDisposable
                         var next=drawn.Snapshot;
                         // An edit above the cursor (P13, 2026-12-09) leaves the history rolled back where it was; an insertion returns to the end.
                         bool keepsCursor=featureCursor is not null&&command is IFeatureCursorCommand{KeepsCursor:true};
-                        if(featureCursor is not null)next=keepsCursor?FeatureTimeline.CompleteEdit(snapshot,next,featureCursor):FeatureTimeline.CompleteInsertion(snapshot,next,featureCursor);
+                        if(featureCursor is not null&&command is not IFeatureCursorCommand{HandlesCompletion:true})
+                            next=keepsCursor?FeatureTimeline.CompleteEdit(snapshot,next,featureCursor):FeatureTimeline.CompleteInsertion(snapshot,next,featureCursor);
                         next.Validate();
                         if(ReferenceEquals(next,snapshot)||next.StateId==snapshot.StateId)return;
                         if(next.Id!=snapshot.Id)throw new CadValidationException("A command cannot replace document identity.");

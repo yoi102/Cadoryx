@@ -8,7 +8,7 @@
  d:DataContext="{d:DesignInstance Type=vm:DatumEditorViewModel, IsDesignTimeCreatable=False}"
  xmlns:views="clr-namespace:Cadoryx.wpf.Views"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.DatumToolsTitle}}"
- Width="1320" Height="880" MinWidth="1060" MinHeight="600" WindowStartupLocation="CenterOwner">
+ Width="1320" Height="880" MinWidth="640" MinHeight="600" WindowStartupLocation="CenterOwner">
  <!-- The preview takes a column of its own share and the rest of its height (2026-12-01: a 330 x 210 strip in a 1580 px window). -->
  <Grid Margin="16">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

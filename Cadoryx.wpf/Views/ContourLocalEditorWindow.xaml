@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels" xmlns:sys="clr-namespace:System;assembly=mscorlib"
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ContourLocalEditorViewModel}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
- Width="1320" Height="850" MinWidth="1000" MinHeight="650" WindowStartupLocation="CenterOwner">
+ Width="1320" Height="850" MinWidth="640" MinHeight="650" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources>
   <BooleanToVisibilityConverter x:Key="VisibleIf"/>
   <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,6,4"/></Style>

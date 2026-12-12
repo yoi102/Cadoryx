@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:FaceFeatureEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
- Width="1220" Height="820" MinWidth="960" MinHeight="650" WindowStartupLocation="CenterOwner">
+ Width="1220" Height="820" MinWidth="640" MinHeight="650" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
  </mah:MetroWindow.Resources>

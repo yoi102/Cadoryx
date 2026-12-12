@@ -189,7 +189,7 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
         {
             var recipe=BuildRecipe();
             ICadDocumentCommand command=editing is {} id?new RecomputeCommand(id,recipe):new AddBodyCommand(recipe,ObjectName.Trim(),document.SelectedTargetPart);
-            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
+            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(baseline.Snapshot,generation,document.Session.Assets,kernel,document.Session.DeferDrawingUpdates,document.Session.AutoRematchTopology),cancel.Token);
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){candidate.Dispose();return;}
             try
             {
@@ -209,7 +209,9 @@ public partial class SheetMetalEditorViewModel:ObservableObject,IAsyncDisposable
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
-        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,ObjectName.Trim()));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
+        var cursor=document.Session.FeatureCursor;
+        bool keepsCursor=cursor is not null&&prepared.Snapshot.Features.Count==baseline.Snapshot.Features.Count;
+        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,ObjectName.Trim(),cursor,keepsCursor));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
         catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }

@@ -336,7 +336,7 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
                 }
             }
             else command=new LocalFeatureCommand(Selection!,Operation,Size,EffectiveSecondDistance(),AdditionalEdges,EffectiveEndRadius());
-            var result=await UpdateAssociatedSections.PrepareCommandAsync(command,new(Snapshot,generation,Assets,kernel),cancel.Token);
+            var result=await UpdateAssociatedSections.PrepareCommandAsync(command,new(Snapshot,generation,Assets,kernel,session.DeferDrawingUpdates,session.AutoRematchTopology),cancel.Token);
             if(disposed||IsStale||cancel.IsCancellationRequested||session.Generation!=generation){result.Dispose();return;}
             try
             {
@@ -361,7 +361,9 @@ public partial class LocalFeatureViewModel : ObservableObject,IAsyncDisposable
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
-        try{await session.ExecuteAsync(new Commit(prepared.Snapshot,generation));CloseRequested?.Invoke(this,EventArgs.Empty);}
+        var cursor=session.FeatureCursor;
+        bool keepsCursor=cursor is not null&&prepared.Snapshot.Features.Count==Snapshot.Features.Count;
+        try{await session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.LocalFeatureTitle,cursor,keepsCursor));CloseRequested?.Invoke(this,EventArgs.Empty);}
         catch(Exception ex){IsStale=true;Invalidate();Status=ErrorText(ex);}
         finally{committing=false;IsWorking=false;}
     }

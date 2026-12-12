@@ -18,6 +18,7 @@ using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Cadoryx.ViewModels.Settings;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
+using Cadoryx.Commands.History;
 
 namespace Cadoryx.ViewModels;
 
@@ -877,12 +878,16 @@ public partial class MainWindowViewModel : ObservableObject
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task EditSketchAsync()
     {
-        // A sketch is edited at the end of the history only (P13 edits the features above the cursor in the Properties panel); say so.
-        if(ActiveDocument is {} rolledBack&&rolledBack.Session.IsRolledBack){StatusText=Strings.HistoryEditRequiresEnd;return;}
         if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
         var sketches=doc.Session.Snapshot.Sketches;
         if(SketchToEdit(doc.SelectedSketchId,sketches.Keys) is not {} id||!sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
+        if(doc.Session.FeatureCursor is {} cursor&&!EditSketchBeforeCursor.CanEdit(doc.Session.Snapshot,cursor,id)){StatusText=Strings.HistoryEditRequiresEnd;return;}
         await RunEditorAsync(async()=>{await using var editor=new SketchEditorViewModel(doc,kernel,sketchSolver,sketch,false,dwgReader:sketchDwgReader);await sketchEditor.ShowAsync(editor);});
+    }
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task RepairStaleFeaturesAsync()
+    {
+        if(ActiveDocument is not {} doc||RefuseWhileEditing())return;
+        await RunAsync(()=>doc.Session.ExecuteAsync(new RepairStaleTopologyCommand(sketchSolver)));
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task DeleteSketchAsync()
     {
@@ -970,10 +975,12 @@ public partial class MainWindowViewModel : ObservableObject
         ManageResourcesCommand.NotifyCanExecuteChanged();
         NewSketchCommand.NotifyCanExecuteChanged();SketchOnFaceCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();WeldmentCommand.NotifyCanExecuteChanged();ConfigurationsCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StaticStudyCommand.NotifyCanExecuteChanged();CamCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();BodyEditCommand.NotifyCanExecuteChanged();
         ThreadFeatureCommand.NotifyCanExecuteChanged();
+        RepairStaleFeaturesCommand.NotifyCanExecuteChanged();
         OpenDocumentPropertiesCommand.NotifyCanExecuteChanged();
     }
     private CadDocumentViewModel Attach(CadDocumentSession session)
     {
+        session.AutoRematchTopology=true;
         var previousActive=ActiveDocument;
         var doc=new CadDocumentViewModel(session,kernel,log,storage,files,documentFiles);
         doc.Review.HighlightWhileHover=_applicationSettings.Interaction.EnablePreselection;

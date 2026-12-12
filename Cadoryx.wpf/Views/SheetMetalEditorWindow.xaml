@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:SheetMetalEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.SheetMetal}}"
- Width="1240" Height="780" MinWidth="980" MinHeight="580" WindowStartupLocation="Manual" Left="40" Top="100">
+ Width="1240" Height="780" MinWidth="640" MinHeight="580" WindowStartupLocation="Manual" Left="40" Top="100">
  <mah:MetroWindow.Resources>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
  </mah:MetroWindow.Resources>

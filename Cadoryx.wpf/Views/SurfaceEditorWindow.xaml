@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:SurfaceEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.RibbonSurfaces}}"
- Width="1100" Height="720" MinWidth="860" MinHeight="520" WindowStartupLocation="Manual" Left="40" Top="120">
+ Width="1100" Height="720" MinWidth="640" MinHeight="520" WindowStartupLocation="Manual" Left="40" Top="120">
  <mah:MetroWindow.Resources>
   <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
  </mah:MetroWindow.Resources>

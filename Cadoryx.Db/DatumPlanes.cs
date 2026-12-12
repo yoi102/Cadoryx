@@ -197,6 +197,20 @@ public static class DatumPlanes
             Visit(('F',id.Value));return features.ToImmutable();
         });
     }
+    /// <summary>Features that a datum (plane, axis, or point) transitively depends on.</summary>
+    public static ImmutableHashSet<FeatureId> DatumFeatureDependencies(DocumentSnapshot doc,Guid datumId)
+    {
+        var nodes=DependencyNodes(doc);
+        var visited=new HashSet<(char,Guid)>();
+        var features=ImmutableHashSet.CreateBuilder<FeatureId>();
+        void Visit((char,Guid) key)
+        {
+            if(!visited.Add(key)||!nodes.TryGetValue(key,out var deps))return;
+            foreach(var dep in deps){if(dep.Item1=='F')features.Add(new(dep.Item2));Visit(dep);}
+        }
+        Visit(('D',datumId));
+        return features.ToImmutable();
+    }
     internal static Dictionary<(char,Guid),List<(char,Guid)>> DependencyNodes(DocumentSnapshot doc)
     {
         if(doc.Datums is null||doc.Datums.Planes is null||doc.Datums.Axes is null||doc.Datums.Points is null||doc.Datums.SketchBindings is null||doc.Datums.Planes.Count+doc.Datums.Axes.Count+doc.Datums.Points.Count>256||doc.Datums.SketchBindings.Count>4096)

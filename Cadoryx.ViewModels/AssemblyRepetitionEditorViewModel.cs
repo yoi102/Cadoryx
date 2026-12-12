@@ -212,7 +212,7 @@ public partial class AssemblyRepetitionEditorViewModel:ObservableObject,IAsyncDi
         IsWorking=true;var cancel=new CancellationTokenSource();cancellation=cancel;
         try
         {
-            var edit=await UpdateAssociatedSections.PrepareCommandAsync(command(),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
+            var edit=await UpdateAssociatedSections.PrepareCommandAsync(command(),new(baseline.Snapshot,generation,document.Session.Assets,kernel,document.Session.DeferDrawingUpdates,document.Session.AutoRematchTopology),cancel.Token);
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){edit.Dispose();return;}
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Status=detach?Strings.AssemblyPatternDetachReady:Strings.ParameterPreviewReady;
@@ -224,7 +224,9 @@ public partial class AssemblyRepetitionEditorViewModel:ObservableObject,IAsyncDi
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
-        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.AssemblyPattern));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
+        var cursor=document.Session.FeatureCursor;
+        bool keepsCursor=cursor is not null&&prepared.Snapshot.Features.Count==baseline.Snapshot.Features.Count;
+        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.AssemblyPattern,cursor,keepsCursor));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
         catch(Exception ex){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
         finally{committing=false;IsWorking=false;}
     }

@@ -170,7 +170,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
         {
             token.ThrowIfCancellationRequested();
             using var edit=await UpdateAssociatedSections.PrepareCommandAsync(new ActivateConfigurationCommand(configuration.Id),
-                new(baseline,session.Generation,session.Assets,kernel),token);
+                new(baseline,session.Generation,session.Assets,kernel,session.DeferDrawingUpdates,session.AutoRematchTopology),token);
             var snapshot=edit.Snapshot with{Name=baseline.Name+" - "+configuration.Name};
             snapshot.Validate();
             if(snapshot.Features.Values.Any(f=>f.IsStale))throw new CadValidationException(string.Format(CultureInfo.CurrentCulture,

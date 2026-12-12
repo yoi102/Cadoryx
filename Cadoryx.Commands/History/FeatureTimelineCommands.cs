@@ -13,6 +13,8 @@ public interface IFeatureCursorCommand:ICadDocumentCommand
     /// without it inserts new features at the cursor and returns to the end.
     /// </summary>
     bool KeepsCursor=>false;
+    /// <summary>True when the command already ran cursor merge and downstream recomputation itself (e.g. serial mid-history insertion).</summary>
+    bool HandlesCompletion=>false;
 }
 
 /// <summary>
@@ -44,16 +46,66 @@ public sealed class EditFeatureBeforeCursorCommand(ICadDocumentCommand command,F
     }
 }
 
-/// <summary>Evaluate a new feature against explicitly visible intermediate outputs, then restore the complete graph.</summary>
-public sealed class InsertFeatureAtCursorCommand(ICadDocumentCommand command,FeatureCursor cursor):IFeatureCursorCommand
+/// <summary>Allows editing a sketch while rolled back when it does not depend on a feature below the rollback cursor.</summary>
+public static class EditSketchBeforeCursor
+{
+    public static bool CanEdit(DocumentSnapshot snapshot,FeatureCursor cursor,SketchId sketchId)
+    {
+        if(!snapshot.Sketches.TryGetValue(sketchId,out var sketch))return false;
+        if(sketch.PartId!=cursor.Part)return true;
+        if(snapshot.Definitions.GetValueOrDefault(cursor.Part) is not PartDefinition part)return false;
+        if(snapshot.Datums.SketchBindings.TryGetValue(sketchId,out var binding)&&snapshot.Datums.Planes.TryGetValue(binding.Datum,out var plane))
+        {
+            foreach(var dep in DatumPlanes.DatumFeatureDependencies(snapshot,plane.Id))
+            {
+                int idx=part.Features.IndexOf(dep);
+                if(idx>=cursor.Position)return false;
+            }
+        }
+        foreach(var proj in sketch.NativeProjections)
+        {
+            int idx=part.Features.IndexOf(proj.Selection.FeatureId);
+            if(idx>=cursor.Position)return false;
+        }
+        return true;
+    }
+}
+
+/// <summary>Evaluate a new feature against explicitly visible intermediate outputs, then restore the complete graph (as a branch by default, or serially rewiring immediate downstream consumers when <paramref name="serial"/> is true).</summary>
+public sealed class InsertFeatureAtCursorCommand(ICadDocumentCommand command,FeatureCursor cursor,bool serial=false):IFeatureCursorCommand
 {
     public FeatureCursor Cursor=>cursor;
+    public bool HandlesCompletion=>serial;
     public string Name=>command.Name;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();var view=FeatureTimeline.Preview(context.Snapshot,cursor);
         var result=await command.PrepareAsync(context with{Snapshot=view},token).ConfigureAwait(false);
-        try{return new(FeatureTimeline.CompleteInsertion(context.Snapshot,result.Snapshot,cursor),[result]);}
+        try
+        {
+            var merged=FeatureTimeline.CompleteInsertion(context.Snapshot,result.Snapshot,cursor);
+            if(!serial)return new(merged,[result]);
+            var added=merged.Features.Keys.Except(context.Snapshot.Features.Keys).ToArray();
+            if(added.Length!=1)return new(merged,[result]);
+            var inserted=merged.Features[added[0]];
+            if(inserted.Inputs.Length!=1)return new(merged,[result]);
+            var predecessor=inserted.Inputs[0];
+            var part=(PartDefinition)merged.Definitions[cursor.Part];
+            int insertedAt=part.Features.IndexOf(inserted.Id);
+            var downstream=part.Features.Skip(insertedAt+1)
+                .Where(id=>merged.Features[id].Inputs.Contains(predecessor))
+                .ToArray();
+            if(downstream.Length==0)return new(merged,[result]);
+            var rewired=merged;
+            foreach(var downId in downstream)
+            {
+                var df=rewired.Features[downId];
+                var nextInputs=df.Inputs.Select(i=>i==predecessor?inserted.Id:i).ToImmutableArray();
+                rewired=rewired with{Features=rewired.Features.SetItem(downId,df with{Inputs=nextInputs})};
+            }
+            var recomputed=await FeatureRecompute.PrepareAsync(context with{Snapshot=rewired},downstream,null,token,reconcileOutputs:true,geometryBaseline:merged).ConfigureAwait(false);
+            return new(recomputed.Snapshot,[result,recomputed]);
+        }
         catch{result.Dispose();throw;}
     }
 }

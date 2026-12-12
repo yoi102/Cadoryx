@@ -670,7 +670,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         try
         {
             var edit=await UpdateAssociatedSections.PrepareCommandAsync(WithParameterLinks(new UpsertSketchCommand(Sketch,reporting,newPartName:newPartName,
-                cornerReplacements:Draft.CornerReplacements,updateProfiles:FeatureProfileUpdates.Where(f=>f.IsSelected).Select(f=>f.Id).ToArray(),datum:datum)),new(baseline.Snapshot,generation,document.Session.Assets,kernel),cancel.Token);
+                cornerReplacements:Draft.CornerReplacements,updateProfiles:FeatureProfileUpdates.Where(f=>f.IsSelected).Select(f=>f.Id).ToArray(),datum:datum)),
+                new(baseline.Snapshot,generation,document.Session.Assets,kernel,document.Session.DeferDrawingUpdates,document.Session.AutoRematchTopology),cancel.Token);
             if(cancel.IsCancellationRequested||IsStale||disposed||document.Session.Generation!=generation){edit.Dispose();return;}
             try{edit.Snapshot.Validate();document.SetSketchPreview(edit.Snapshot);}catch{edit.Dispose();throw;}
             prepared=edit;Report=reporting.Report!;Draft.UseSolvedCoordinates(Report.Solution!);Diagnostics=Report;diagnosed=Sketch;Refresh();
@@ -696,7 +697,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         if(prepared is null)return;IsWorking=true;committing=true;
         try
         {
-            await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.EditSketch));
+            var cursor=document.Session.FeatureCursor;
+            await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Strings.EditSketch,cursor,keepsCursor:cursor is not null));
             document.SelectedSketchId=Sketch.Id;document.SelectedTargetPart=Sketch.PartId;document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);
         }
         catch(Exception ex){Invalidate();IsStale=true;Status=CadMessageText.Of(ex);}

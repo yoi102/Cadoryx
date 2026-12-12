@@ -5,7 +5,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:GuidedEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
- Width="1320" Height="900" MinWidth="1080" MinHeight="450" WindowStartupLocation="CenterOwner">
+ Width="1320" Height="900" MinWidth="640" MinHeight="450" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources>
   <DataTemplate x:Key="FrameTemplate" DataType="{x:Type vm:GuidedFrameViewModel}">
    <UniformGrid Columns="3">

@@ -8,7 +8,7 @@
         x:Class="Cadoryx.Ava.Views.FaceFeatureEditorWindow"
         x:DataType="vm:FaceFeatureEditorViewModel"
         Title="{Binding Title}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
-        Width="1220" Height="820" MinWidth="960" MinHeight="650">
+        Width="1220" Height="820" MinWidth="640" MinHeight="650">
     <!-- Cadoryx.wpf/Views/FaceFeatureEditorWindow.xaml: shell, draft, solid offset, push-pull, defeature and face moves on picked faces. -->
     <Window.Styles>
         <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>

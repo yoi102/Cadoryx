@@ -8,7 +8,7 @@
         x:Class="Cadoryx.Ava.Views.GuidedEditorWindow"
         x:DataType="vm:GuidedEditorViewModel"
         Title="{Binding Title}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
-        Width="1320" Height="900" MinWidth="1080" MinHeight="450">
+        Width="1320" Height="900" MinWidth="640" MinHeight="450">
     <!-- Cadoryx.wpf/Views/GuidedEditorWindow.xaml: a sweep (a section along a path) or a loft (sections at stations). -->
     <Window.Resources>
         <DataTemplate x:Key="FrameTemplate" x:DataType="vm:GuidedFrameViewModel">

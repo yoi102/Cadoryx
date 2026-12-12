@@ -397,6 +397,12 @@ public partial class CadDocumentViewModel : ObservableDocument
     [ObservableProperty] private GeometryAssetRef? previewGeometry;
     [ObservableProperty] private FeatureId? editingFeature;
     public bool IsReadOnly=>!Session.Snapshot.Extensions.IsDefaultOrEmpty||Session.IsRolledBack;
+    /// <summary>When enabled, unambiguous face/edge topology references are automatically re-matched across parametric rebuilds.</summary>
+    public bool AutoRematchTopology
+    {
+        get=>Session.AutoRematchTopology;
+        set{if(Session.AutoRematchTopology!=value){Session.AutoRematchTopology=value;OnPropertyChanged();}}
+    }
 
     public CadDocumentViewModel(CadDocumentSession session,IGeometryKernel kernel,ICadMessageLog log,
         IDocumentStorage? externalPartStorage=null,ICadFileDialogs? externalPartFiles=null,IDocumentFileService? fileService=null)
@@ -745,8 +751,8 @@ public partial class CadDocumentViewModel : ObservableDocument
         feature.Recipe is ExtrudeRecipe&&!IsFrozenExtrusion(feature);
     public void EditFeature(FeatureId id)
     {
-        // While the history is rolled back, a feature above the cursor whose values are in the Properties panel is edited (P13, 2026-12-09).
-        if(Session.FeatureCursor is {} rolledBack&&!(EditFeatureBeforeCursorCommand.CanEdit(Session.Snapshot,rolledBack,id)&&OpensInForm(Session.Snapshot.Features[id])))
+        // While the history is rolled back, any feature above the cursor (panel form or editor window) can be edited and keeps the cursor.
+        if(Session.FeatureCursor is {} rolledBack&&!EditFeatureBeforeCursorCommand.CanEdit(Session.Snapshot,rolledBack,id))
         {ToolStatus=Strings.HistoryEditRequiresEnd;return;}
         var feature=Session.Snapshot.Features[id];IsViewportConstructing=false;InvalidatePreview();ModelingMode=CadModelingMode.None;EditingFeature=id;SelectedTargetPart=feature.PartId;ObjectName=feature.Name;
         if(feature.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe){EditingFeature=null;RepetitionEditRequested?.Invoke(this,id);return;}
@@ -1260,7 +1266,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             // At the cursor a new feature is inserted; a feature above it is edited, and the history stays rolled back (P13).
             bool keepsCursor=cursor is not null&&EditingFeature is not null&&ModelingMode==CadModelingMode.Tool;
             if(cursor is not null)operation=keepsCursor?new EditFeatureBeforeCursorCommand(operation,cursor,EditingFeature!.Value):new InsertFeatureAtCursorCommand(operation,cursor);
-            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(operation,new(capture.Snapshot,generation,Session.Assets,kernel),cancel.Token);
+            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(operation,new(capture.Snapshot,generation,Session.Assets,kernel,Session.DeferDrawingUpdates,Session.AutoRematchTopology),cancel.Token);
             DocumentSnapshot shown,was;
             if(cancel.IsCancellationRequested||request!=previewSequence||Session.IsClosing||generation!=Session.Generation){candidate.Dispose();return;}
             try

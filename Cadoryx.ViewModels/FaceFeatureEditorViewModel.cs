@@ -299,7 +299,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
                 editing is {} offsetId?new RecomputeCommand(offsetId,recipe):new AddSolidOffsetCommand(SelectedSource!.Body,(SolidOffsetRecipe)recipe,ObjectName.Trim()):
                 editing is {} id?new ReselectFaceFeatureCommand(id,recipe):new AddFaceFeatureCommand(SelectedSource!.Body,recipe,ObjectName.Trim());
             command=EditorParameterLinks.Wrap(command,editing,LinkPairs);
-            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(Snapshot,generation,Assets,kernel),cancel.Token);
+            var candidate=await UpdateAssociatedSections.PrepareCommandAsync(command,new(Snapshot,generation,Assets,kernel,document.Session.DeferDrawingUpdates,document.Session.AutoRematchTopology),cancel.Token);
             if(cancel.IsCancellationRequested||disposed||IsStale||document.Session.Generation!=generation){candidate.Dispose();return;}
             try
             {
@@ -318,7 +318,9 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     [RelayCommand(CanExecute=nameof(CanConfirm))] private async Task ConfirmAsync()
     {
         if(prepared is null)return;IsWorking=true;committing=true;
-        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
+        var cursor=document.Session.FeatureCursor;
+        bool keepsCursor=cursor is not null&&prepared.Snapshot.Features.Count==baseline.Snapshot.Features.Count;
+        try{await document.Session.ExecuteAsync(new CommitPreparedDocumentCommand(prepared.Snapshot,generation,Title,cursor,keepsCursor));document.RevealResult();CloseRequested?.Invoke(this,EventArgs.Empty);}
         catch(Exception e){Invalidate();IsStale=true;Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
         finally{committing=false;IsWorking=false;}
     }

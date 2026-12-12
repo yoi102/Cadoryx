@@ -156,10 +156,23 @@ internal static class FeatureRecompute
                     done.Add(f.Id);
                 }
                 if(f.IsSuppressed||f.Inputs.Any(input=>doc.Features[input].IsStale)){Freeze();continue;}
+                if(context.AutoRematchTopology&&!doc.Datums.IsEmpty)
+                {
+                    var (rematchedDoc,datumChanged)=await TopologyRematchHelper.RematchExactDatumsAsync(context with{Snapshot=doc},doc,cancellationToken).ConfigureAwait(false);
+                    if(datumChanged)doc=DatumRecompute.Refresh(rematchedDoc,new HashSet<SketchId>());
+                }
                 if(!doc.Datums.IsEmpty)doc=DatumRecompute.RefreshPlanes(doc);
                 if(DatumPlanes.HasStaleInput(doc,f.Id)){Freeze();continue;}
                 GeometryRecipe current=replacements?.GetValueOrDefault(f.Id)??f.Recipe;
                 var sketchSource=sketchSourceReplacements?.GetValueOrDefault(f.Id)??f.SketchSource;
+                if(context.AutoRematchTopology)
+                {
+                    foreach(var sid in GuidedAuthoringSources.Sketches(current).Concat(sketchSource is {} sel?[sel.SketchId]:[]).Distinct())
+                    {
+                        var (projDoc,projUpdated)=await TopologyRematchHelper.RematchSketchProjectionsAsync(context with{Snapshot=doc},doc,sid,null,cancellationToken).ConfigureAwait(false);
+                        if(projUpdated)doc=projDoc;
+                    }
+                }
                 if(sketchSource?.HasUnavailableEntities(doc)==true||GuidedAuthoringSources.HasUnavailableEntities(doc,current))
                 {Freeze();continue;}
                 foreach(var id in GuidedAuthoringSources.Sketches(current).Concat(sketchSource is {} selected?[selected.SketchId]:[]))
@@ -242,17 +255,34 @@ internal static class FeatureRecompute
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);
                 if(current is ExtrusionPatternRecipe extrusionPattern)current=extrusionPattern.Refresh(doc,f.PartId);
                 if(current is FeaturePatternRecipe featurePattern)current=featurePattern.Refresh(doc,f);
-                if(current is ContourLocalRecipe contourRecipe&&!contourRecipe.HasCurrentSource(doc)){Freeze();continue;}
+                if(current is ContourLocalRecipe contourRecipe&&!contourRecipe.HasCurrentSource(doc))
+                {
+                    var overrideSource=f.Inputs.Length==1?f.Inputs[0]:(FeatureId?)null;
+                    if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchContourAsync(context with{Snapshot=doc},doc,contourRecipe,cancellationToken,overrideSource).ConfigureAwait(false) is not {} rematchedContour)
+                    {Freeze();continue;}
+                    current=rematchedContour;
+                }
                 if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe)
                 {
-                    if(!FaceFeatureRecipes.HasCurrentSource(doc,current)){Freeze();continue;}
+                    if(!FaceFeatureRecipes.HasCurrentSource(doc,current))
+                    {
+                        var overrideSource=f.Inputs.Length==1?f.Inputs[0]:(FeatureId?)null;
+                        if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchFaceFeatureAsync(context with{Snapshot=doc},doc,current,cancellationToken,overrideSource).ConfigureAwait(false) is not {} rematchedFace)
+                        {Freeze();continue;}
+                        current=rematchedFace;
+                    }
                     if(current is DraftRecipe draft)current=draft.Refresh(doc,f.PartId);
                     await FaceFeatureCommandGuard.ConfirmAsync(context with{Snapshot=doc},current,cancellationToken);
                 }
                 if(current is ExtrudeRecipe {Options:{} extrusionOptions} extrusion)
                 {
                     if(extrusionOptions.FromSurface is not null&&!context.Kernel.Supports(extrusion)){Freeze();continue;}
-                    if(!extrusionOptions.HasCurrentFace(doc)){Freeze();continue;}
+                    if(!extrusionOptions.HasCurrentFace(doc))
+                    {
+                        if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchExtrusionOptionsAsync(context with{Snapshot=doc},doc,extrusionOptions,cancellationToken).ConfigureAwait(false) is not {} rematchedOpts)
+                        {Freeze();continue;}
+                        extrusionOptions=rematchedOpts;
+                    }
                     if(f.Inputs.Length==1)extrusionOptions=extrusionOptions with{Source=doc.Features[f.Inputs[0]].Result};
                     current=extrusion with{Options=extrusionOptions.Refresh(doc,f.PartId)};
                     if(extrusionOptions.LimitFace is {} face)await AddExtrusionCommand.ConfirmLimitAsync(context with{Snapshot=doc},face,cancellationToken);
@@ -267,10 +297,17 @@ internal static class FeatureRecompute
                 if(current is HistoryFilletRecipe or HistoryChamferRecipe)
                 {
                     var binding=f.TopologyBinding??throw CadMessage.Failure("Commands.BoundLocalFeatureSelection","Bound local feature has no selection.");
-                    if(f.Inputs.Length!=1||f.Inputs[0]!=binding.TargetFeatureId)throw CadMessage.Failure("Commands.BoundLocalFeatureDependency","Bound local feature dependency changed.");
-                    var upstream=doc.Features[binding.TargetFeatureId];
-                    if(upstream.Result.Revision!=binding.TargetRevision||upstream.Result.AssetId!=binding.TargetAsset)
-                    {Freeze();continue;}
+                    if(f.Inputs.Length!=1)throw CadMessage.Failure("Commands.BoundLocalFeatureDependency","Bound local feature dependency changed.");
+                    var targetId=f.Inputs[0];
+                    if(targetId!=binding.TargetFeatureId&&!context.AutoRematchTopology)throw CadMessage.Failure("Commands.BoundLocalFeatureDependency","Bound local feature dependency changed.");
+                    var upstream=doc.Features[targetId];
+                    if(targetId!=binding.TargetFeatureId||upstream.Result.Revision!=binding.TargetRevision||upstream.Result.AssetId!=binding.TargetAsset)
+                    {
+                        if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchHistoryLocalAsync(context with{Snapshot=doc},doc,f,current,cancellationToken).ConfigureAwait(false) is not {} rematchedLocal)
+                        {Freeze();continue;}
+                        current=rematchedLocal.Recipe;binding=rematchedLocal.Binding;
+                        f=f with{TopologyBinding=binding};
+                    }
                     if(binding.Origin is {} origin)
                         await FeatureBindingGuard.ConfirmAsync(context with{Snapshot=doc},origin,
                             binding.TargetFeatureId,new(binding.TargetRevision,binding.TargetAsset,binding.FullTopologyIndex,HistoryShapeKind.Edge,binding.AdapterVersion),cancellationToken);
@@ -328,7 +365,35 @@ internal static class FeatureRecompute
                 }while(added);
                 doc=ReconcileFeatureBodies(doc,touched);
             }
-            if(pending.Count>0&&!doc.Datums.IsEmpty)doc=DatumRecompute.Refresh(doc,new HashSet<SketchId>());
+            if(pending.Count>0&&!doc.Datums.IsEmpty)
+            {
+                var changedSketches=new HashSet<SketchId>();
+                if(context.AutoRematchTopology)
+                {
+                    var (rematchedDoc,datumChanged)=await TopologyRematchHelper.RematchExactDatumsAsync(context with{Snapshot=doc},doc,cancellationToken).ConfigureAwait(false);
+                    if(datumChanged)doc=rematchedDoc;
+                }
+                doc=DatumRecompute.Refresh(doc,changedSketches);
+                if(context.AutoRematchTopology)
+                {
+                    foreach(var sid in doc.Sketches.Keys.ToArray())
+                    {
+                        var (projDoc,projUpdated)=await TopologyRematchHelper.RematchSketchProjectionsAsync(context with{Snapshot=doc},doc,sid,null,cancellationToken).ConfigureAwait(false);
+                        if(projUpdated){doc=projDoc;changedSketches.Add(sid);}
+                    }
+                    // Cascade to any feature depending on a newly refreshed sketch that was not already rebuilt in this pass.
+                    var cascade=doc.Features.Values
+                        .Where(feat=>!done.Contains(feat.Id)&&!feat.IsSuppressed&&GuidedAuthoringSources.Sketches(feat).Any(changedSketches.Contains))
+                        .Select(feat=>feat.Id)
+                        .ToArray();
+                    if(cascade.Length>0)
+                    {
+                        var follow=await PrepareAsync(context with{Snapshot=doc},cascade,null,cancellationToken,reconcileOutputs:reconcileOutputs,geometryBaseline:geometryBaseline).ConfigureAwait(false);
+                        resources.Add(follow);
+                        return new(follow.Snapshot,resources);
+                    }
+                }
+            }
             return new(doc.WithNewState(),resources);
         }
         catch{foreach(var resource in resources)resource.Dispose();throw;}
