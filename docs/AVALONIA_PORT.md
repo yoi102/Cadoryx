@@ -108,6 +108,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   不保留时，AOT 版会把仍被引用的实体删掉（自检 delete-referenced 曾失败）。
 - MessagePipe：2026-12-11 起 WPF 与 Avalonia 均已彻底移除 `MessagePipe` 依赖，统一通过 `IApplicationThemeService.ThemeChanged` 事件同步主题变化。
 - 双前端共享基础设施（2026-12-11 抽取）：Win32 原生 3D 子窗口（`Cadoryx.Rendering.Occt/NativeViewportWindow.cs`，`[UnmanagedCallersOnly]` 窗口过程）、自动恢复调度器（`Cadoryx.ViewModels/RecoveryHost.cs`）、侧边栏标签格式化（`SideLabelFormatter`）、可重复命令表（`RepeatableCommands`）与 19 个工程图选择项构建器（`DrawingWindowChoices`）均已合并到共享层，WPF 与 Avalonia 的 `OcctViewportHost` 收敛为 ~105 行薄适配器；`Cadoryx.Avalonia` 已移除对 `Cadoryx.NativeOcct` 的直接项目引用。
+- 2026-12-11/12 流程与人体工学对等更新（`6e2b9902`..`d3c2865b`）：Avalonia 同步落地文本框安全快捷键、3D 视口 `WM_DROPFILES` 拖放、工程图缩放/平移/2D 拓扑拾取/拖拽与 ISO 实心箭头、`DialogKeys` `✓`/`✕` 操作芯片、草图 3D 投影底图/约束胶囊/框选/捕捉、遮挡 `SelectOther`、面/边直接建模菜单、爆炸线、配置特征/槽位压缩、非破坏式钣金 3D 展平、CAM 后处理与回放、FEA 安全系数/节点探针/3D 图示、无歧义拓扑重匹配、回滚编辑及 6 个宽编辑器 `MinWidth = 640` 收敛；全部保持编译绑定与零反射 AOT 契约，并更新 `TrimmerRoots.xml` / JSON 源生成上下文。
 - 裁剪/AOT 分析警告：Cadoryx 自己的代码 0 条。第三方包的一行汇总（IL2104/IL3053）在各自用到的路径被自检证明之后才关掉：
   MessagePack（save-and-read）、ACadSharp 及 CSMath/CSUtilities（dwg；ACadSharp 整个保留，`TrimmerRootAssembly`，否则写 DWG 时找不到
   无参构造函数）、Avalonia.Controls.DataGrid（datagrid；行类型在 `TrimmerRoots.xml`）、AvalonDock.DependencyInjection（main-window）。

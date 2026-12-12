@@ -87,7 +87,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## CI
 
-`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，托管的 CI 机器取不到，
+`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验；工程交付对话框现亦支持随包一键导出工程图 PDF/DXF）。OCCT.Wrapper 的包源在 `G:\proCache\Cadoryx\persistent\occt-wrapper-p97\feed`，托管的 CI 机器取不到，
 所以没有加 GitHub Actions 工作流：加了也会失败。两种办法，由用户选：
 
 1. 在本机或能访问该目录的机器上装自托管 runner，跑 `ci.ps1`。

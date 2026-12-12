@@ -11,6 +11,11 @@
   - ViewModels/WPF/Avalonia 生命周期与 i18n：修复异步提交竞态、面板工具互斥、键盘集中分发、定时器/窗口句柄释放及多语言文案漏翻。
   - 分层与双前端去重：移除 `MessagePipe` 与空项目 `Cadoryx.wpf.Controls`，解除 `Cadoryx.ViewModels` 对 `Dwg`/`Codex`/`LmStudio` 的编译耦合，统一 `NativeViewportWindow`、`RecoveryHost`、`SideLabelFormatter`、`RepeatableCommands`、`DrawingWindowChoices`，以平衡 JSON 分词器替换 Avalonia 清单正则，并对 WPF 开发期冒烟实施 `CadoryxIncludeDevDiagnostics` 门控。
   - 构建治理/测试/脚本/打包：全仓启用 `TreatWarningsAsErrors=true` 与统一版本号及 `.editorconfig`；修复静默绿跳测试、区域设置泄漏、隐藏桌面 JobObject 清理；补全 13 个脚本的 Windows PowerShell 5.1 兼容与联接守卫；新增 `installer/Cadoryx.Avalonia.wxs` 及递归签名校验；修复 `ArtifactRetention` 自测与 44/44 活跃 `tools/` 工程锁定构建。
+- **2026-12-11/12 对标竞品 CAD 操作流程与人体工学升级（Checkpoints A–F，`6e2b9902`..`d3c2865b`）**：
+  - 壳层/AI/导出（`6e2b9902`）：Avalonia 文本框安全快捷键、3D 视口拖放、AI 会话持久化/回滚/视口截屏、功能区曲面入口、PMI 导出开关、STL 导入设置与工程交付图纸打包。
+  - 工程图（`5c39dd0f`）：光标滚轮缩放、中键平移、右键菜单、2D 图纸直接拓扑拾取、符号/表格拖拽、ISO 实心箭头、可选延迟 HLR 投影（`DeferDrawingUpdates`）与展开尺寸过期守卫。
+  - 实体/草图（`1913e853`、`7a2ae8d1`）：`✓`/`✕` 芯片、多边统一圆角/倒角、多点孔特征、双向/反向拉伸手柄、编辑器 `=expr` 参数持久化；草图 3D 投影底图与一键投影、几何约束胶囊、窗选/交叉框选、平行/定向智能尺寸、强力裁剪轨迹、捕捉推断与快捷键。
+  - 装配/钣金/CAM/FEA/拓扑与回滚（`99952c93`、`d3c2865b`）：`SelectOther` 遮挡拾取、面/边直接建模菜单、插装预览 ±90° 旋转与原子首件固定、保存分步爆炸视图与爆炸线、BOM 含隐藏与 CSV、配置压缩特征与槽位、配合导入机构运动副、非破坏式钣金 3D 展平切换、CAM 3D 拾取/刀路回放与 GRBL/Fanuc/Haas/LinuxCNC 后处理、FEA 安全系数/节点探针/3D 图示、`ITopologyRematcher` 无歧义拓扑重匹配与一键修复、回滚状态下编辑草图与全部编辑器窗口特征、串联中段插入及 6 个编辑器 `MinWidth = 640` 收敛。
 - **验证边界**：具体实跑验证范围与回执见 `.local/evidence/audit-fixes-20261211/receipt.json`；本轮未在全新干净机器运行 MSI 安装验收，亦未向用户活动桌面发送键鼠输入。
 
 下文为 2026-11-20 之前的历史记录。

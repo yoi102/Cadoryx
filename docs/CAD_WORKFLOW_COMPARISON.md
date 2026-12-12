@@ -268,3 +268,15 @@
 6. **其余：** 第 1 节的 B–E，P1，A6，A7，曲面、模具、网格、分析、加工的扩展，再按用户的取舍排。
 
 工作量都是粗估，每一项仍由用户决定做不做。
+
+## 6. 2026-12-11/12 对标竞品全量流程与人体工学升级（用户：“全部去做 / 去全部做完”）
+
+按检查点 A–F 在 `Cadoryx.wpf` 与 NativeAOT `Cadoryx.Avalonia` 双前端及共享核心/内核/命令层落地以下改进（所有检查点均已编译与对应测试验证，最终全套复验与回执见 `.local/evidence/audit-fixes-20261211/receipt.json`）：
+
+- **Checkpoint A（`6e2b9902`，壳层、AI 助手与导出）**：Avalonia 文本框安全快捷键（输入时不再劫持字母快捷键）；3D 视口 `WM_DROPFILES` 拖放打开/导入；AI 助手按文档持久化会话、停止后文档回滚、一键视口截屏上下文与“撤销上一轮 AI 修改”；功能区显式“曲面”入口；STEP/IGES 导出 PMI 开关；STL 单位/分面参数导入框；工程交付一键打包工程图 PDF/DXF。
+- **Checkpoint B（`5c39dd0f`，工程图交互）**：20–1000% 滚轮以光标为中心缩放、适配按钮、中键平移、右键上下文菜单；在 2D 图纸上直接点选几何拓扑添加形位公差/基准/气泡/焊接/粗糙度/孔表；所有符号与表格支持画布直接拖拽移动；悬停轮廓高亮；对齐尺寸界线与 ISO 实心填充箭头（`DrawingPageLayout.Fills`）；可选延迟工程图投影更新（`DeferDrawingUpdates`）与展开尺寸过期导出拦截。
+- **Checkpoint C（`1913e853`，实体建模与参数关联）**：`DialogKeys` 紧凑鼠标可点 `✓`/`✕` 操作芯片（双前端）与 3D 拾取触发即时预览（`NotifyExternalInput`）；多边圆角/倒角统一半径与 `ApplyToAllCommand`；单孔特征多点阵列（`HoleRecipe.AdditionalPositions` + “从草图点导入”）；反向/对称/双侧拉伸 3D 拖拽手柄（`ExtrudeBackward`）与面上草图默认“添加”；`EditorParameterLinks` 将 `=表达式` 持久化绑定扩展至孔、轮廓局部、面特征与阵列编辑器。
+- **Checkpoint D（`7a2ae8d1`，草图绘制体验 — 补齐 P1 关键路径）**：草图画布直接叠加 3D 模型投影底图并一键点选投影（`ProjectEdge` / `ReadUnderlayEdgesAsync`）；几何约束视觉胶囊徽章（`H/V/⊥/∥/T/=/◎/M/⇄/⚓`）；左右方向框选（左→右蓝窗选 / 右→左绿交叉选）；智能尺寸支持平行线距离与两点水平/垂直定向偏移；强力裁剪滑动轨迹；中点/底图/对齐参考线捕捉；垂直/平行直线推断；快捷键 `X`（构造线）、`A`（切线弧）、样条双击/Enter 结束与二次 Enter / `Ctrl+Enter` 快速确认。
+- **Checkpoint E（`99952c93`，遮挡拾取、装配 A6/A7/A8、钣金/CAM/FEA）**：遮挡面/边 `SelectOther` 循环选择（`DetectAllShapesAt` / `SelectDetectedAt`）；面/边本地化直接建模右键菜单；零部件插入 `X/Y/Z` ±90° 预览旋转与首个零部件原子自动固定（`AutoFixFirst` 单步撤销）；可保存分步爆炸视图（`ExplodedViewBook` + 持久化节 + 顺序展开 + `ExplodeTrails` 爆炸线，补齐 A7）；BOM 面板“含隐藏”开关与 RFC-4180 CSV 导出（补齐 A8）；配置支持压缩特征与装配槽位（`SuppressedFeatures` / `SuppressedSlots`）；配合一键导入机构运动副（`ImportFromMatesCommand`，补齐 A6）；非破坏式钣金 3D 展平/折回切换（`DevelopFlatBodyAsync`）；CAM 3D 视口拾取、进度条刀路回放与 GRBL / Fanuc / Haas / LinuxCNC 后处理器（含 `G81`/`G83` 固定循环）；FEA 安全系数云图（`SafetyFactor`）、点选节点探针与 3D 载荷/约束箭头图示。
+- **Checkpoint F（`d3c2865b`，无歧义拓扑持久性、回滚编辑 P13 与窗口收敛）**：新增 `ITopologyRematcher` / `OcctTopologyRematcher` / `TopologyRematchHelper` 与 `RepairStaleTopologyCommand`，在参数化重建时自动无歧义重匹配轮廓圆角/倒角、面特征、拉伸限制面、历史局部特征、精确基准与草图原生投影（交互会话通过 `MainWindowViewModel.Attach` 默认开启 `AutoRematchTopology = true`，拓扑删除/对称分裂/歧义时诚实冻结 `IsStale = true`，独立 `CadDocumentSession` 默认关闭以保留既有严格冻结测试）；回滚游标（`FeatureCursor`）以上允许直接编辑草图及全部编辑器窗口特征并保持游标位置，新增 `InsertFeatureAtCursorCommand(..., serial: true)` 串联中段插入；6 个宽编辑器窗口在 WPF 与 Avalonia 下统一收敛至 `MinWidth = 640`。
+- **仍保留的诚实边界**：草图仍在 2D 草图画布窗口编辑（叠加 3D 投影底图并一键投影），而非原地 3D 视口直接草绘；多实体/接触/非线性 FEA 与 3 轴以上联动 CAM 不在本轮范围内；未对全新干净系统运行 MSI 安装验收，亦未向用户真实桌面发送自动化键鼠输入。
