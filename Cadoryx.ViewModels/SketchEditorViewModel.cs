@@ -90,8 +90,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "Fillet"=>Strings.FilletHint,"Chamfer"=>Strings.ChamferHint,"FilletCorners" or "ChamferCorners"=>Strings.BatchCornersHint,
         "ThreePointCircle"=>Strings.SketchThreePointCircleHint,"Ellipse"=>Strings.SketchEllipseToolHint,"MoveEntities"=>Strings.SketchMoveEntitiesHint,
         "RotateEntities"=>Strings.SketchRotateEntitiesHint,"ScaleEntities"=>Strings.SketchScaleEntitiesHint,
-        "ProjectEdge"=>"Click any highlighted model underlay edge on the canvas to project it associatively into the sketch.",_=>Strings.SketchHint};
-    partial void OnToolChanged(string value){OnPropertyChanged(nameof(LineEditingHint));if(quickTools is not null)foreach(var button in quickTools)button.Refresh();}
+        "ProjectEdge"=>Strings.SketchProjectEdgeHint,_=>Strings.SketchHint};
+    partial void OnToolChanged(string value){dimensionPicks.Clear();OnPropertyChanged(nameof(LineEditingHint));if(quickTools is not null)foreach(var button in quickTools)button.Refresh();}
     private static readonly (string Key,string Icon)[] QuickToolKeys=[("Select","CursorDefaultOutline"),("Dimension","RulerSquare"),("Point","CircleSmall"),("Line","VectorLine"),
         ("Rectangle","VectorRectangle"),("Circle","VectorCircle"),("ArcSegment","VectorCurve"),("TrimCurve","ContentCut"),("Fillet","VectorRadius"),("Mirror","FlipHorizontal"),("ProjectEdge","VectorPolyline")];
     private SketchToolButton[]? quickTools;
@@ -152,9 +152,21 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     private readonly Guid? datum;
     private readonly ISketchDwgReader? dwgReader;
     private CancellationTokenSource? underlayLoad;
+    // The plane the underlay was last read for (or is being read for), and whether that read failed; a projection in progress (2026-12-14).
+    private RigidTransform3d? underlayPlane;
+    private bool underlayFailed,projecting;
     public ImmutableArray<SketchUnderlayEdge> UnderlayEdges {get;private set;}=[];
+    /// <summary>A task that completes when the underlay being read is there (or failed); for tests.</summary>
+    internal Task UnderlayLoad {get;private set;}=Task.CompletedTask;
+    /// <summary>Whether a model edge is being projected: the canvas's further clicks are ignored until it is in the sketch.</summary>
+    public bool IsProjectingEdge=>projecting;
     [ObservableProperty] private bool showUnderlay=true;
-    partial void OnShowUnderlayChanged(bool value)=>DrawingChanged?.Invoke(this,EventArgs.Empty);
+    partial void OnShowUnderlayChanged(bool value)
+    {
+        // Shown again after a failed read: read again, the model may be readable now.
+        if(value&&underlayFailed)ReloadUnderlay(true);
+        DrawingChanged?.Invoke(this,EventArgs.Empty);
+    }
     public SketchEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,ISketchConstraintSolver solver,CadSketch sketch,bool isNew,Guid? datum=null,ISketchDwgReader? dwgReader=null)
     {
         this.document=document;this.kernel=kernel;this.solver=solver;this.dwgReader=dwgReader;baseline=document.Session.Capture();generation=document.Session.Generation;
@@ -175,13 +187,22 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         SelectedEntities.CollectionChanged+=(_,_)=>{UpdateCoordinates();OnPropertyChanged(nameof(CornerSelectionSummary));DeleteEntitiesCommand.NotifyCanExecuteChanged();RefreshRelationChoices();DrawingChanged?.Invoke(this,EventArgs.Empty);};Refresh();ScheduleLiveSolve();
         ReloadUnderlay();
     }
-    private void ReloadUnderlay()
+    /// <summary>
+    /// Reads the edges of the model under the sketch in the plane the inputs say (2026-12-14: before, they were read once, in the plane the
+    /// sketch was opened with, and a failure left the canvas without them and without a word). The edges of another plane are not kept while the
+    /// new ones are read; a failed read says why, and showing the underlay again reads it again.
+    /// </summary>
+    private void ReloadUnderlay(bool force=false)
     {
-        underlayLoad?.Cancel();
         if(disposed||kernel is not ISketchEdgeProjector projector)return;
-        var cancel=new CancellationTokenSource();underlayLoad=cancel;
-        var doc=baseline.Snapshot;var part=Sketch.PartId;var planeTransform=Sketch.Plane;
-        _=LoadUnderlayCoreAsync(projector,doc,part,planeTransform,cancel);
+        RigidTransform3d planeTransform;
+        // An origin being typed may not be a number yet: the underlay waits for one.
+        try{planeTransform=InputPlane();planeTransform.Validate();}catch(Exception e) when(e is CadValidationException or ArgumentException){return;}
+        if(!force&&underlayPlane==planeTransform)return;
+        underlayLoad?.Cancel();
+        var cancel=new CancellationTokenSource();underlayLoad=cancel;underlayPlane=planeTransform;underlayFailed=false;
+        if(!UnderlayEdges.IsEmpty){UnderlayEdges=[];DrawingChanged?.Invoke(this,EventArgs.Empty);}
+        UnderlayLoad=LoadUnderlayCoreAsync(projector,baseline.Snapshot,Sketch.PartId,planeTransform,cancel);
     }
     private async Task LoadUnderlayCoreAsync(ISketchEdgeProjector projector,DocumentSnapshot doc,DefinitionId part,RigidTransform3d planeTransform,CancellationTokenSource cancel)
     {
@@ -193,30 +214,54 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             DrawingChanged?.Invoke(this,EventArgs.Empty);
         }
         catch(OperationCanceledException){}
-        catch(Exception){}
+        catch(Exception error)
+        {
+            if(disposed||cancel.IsCancellationRequested)return;
+            underlayFailed=true;UnderlayEdges=[];
+            Status=string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.SketchUnderlayFailedFormat,ErrorMessage(error));
+            DrawingChanged?.Invoke(this,EventArgs.Empty);
+        }
         finally{if(ReferenceEquals(underlayLoad,cancel))underlayLoad=null;cancel.Dispose();}
     }
-    /// <summary>Projects a model underlay edge directly on the 2D sketch canvas as an associative native projection.</summary>
-    public async Task ProjectUnderlayEdgeAsync(Cadoryx.Db.History.ExactTopologySelection selection)
+    /// <summary>
+    /// Projects a model underlay edge directly on the 2D sketch canvas as an associative native projection, onto the plane the inputs say.
+    /// One projection at a time: a click while one is in progress is ignored, so that a double click does not project the edge twice.
+    /// </summary>
+    public Task ProjectUnderlayEdgeAsync(Cadoryx.Db.History.ExactTopologySelection selection)
     {
-        if(!CanEdit||kernel is not ISketchEdgeProjector projector)return;
+        if(!CanEdit||projecting||kernel is not ISketchEdgeProjector projector)return Task.CompletedTask;
+        projecting=true;
+        // Kept so that closing the editor waits for it before the document data it reads is let go.
+        return projection=ProjectUnderlayEdgeCoreAsync(projector,selection);
+    }
+    private Task projection=Task.CompletedTask;
+    private async Task ProjectUnderlayEdgeCoreAsync(ISketchEdgeProjector projector,Cadoryx.Db.History.ExactTopologySelection selection)
+    {
         try
         {
+            // The projection is made for the sketch's own plane, which follows the inputs only when they are applied.
+            ApplyMetadata();
             var evidence=await projector.ProjectEdgeAsync(baseline.Snapshot,Sketch.PartId,selection,Sketch.Plane,document.Session.Assets);
             if(disposed||IsStale)return;
             SketchEntityId projected=default;
             Mutate(d=>projected=d.ProjectNative(evidence,linked:true));
-            if(projected!=default){Select(projected);Status=$"Projected edge #{selection.FullTopologyIndex} into sketch.";}
+            if(projected!=default)
+            {
+                Select(projected);
+                Status=string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.SketchProjectedEdgeFormat,selection.FullTopologyIndex);
+            }
         }
         catch(Exception ex){if(!disposed)Status=ErrorMessage(ex);}
+        finally{projecting=false;}
     }
     partial void OnIsWorkingChanged(bool value)=>NotifyState();
     partial void OnIsStaleChanged(bool value)=>NotifyState();
     partial void OnNameChanged(string value)=>Invalidate();
-    partial void OnPlaneChanged(string value)=>Invalidate();
-    partial void OnOriginXChanged(double value)=>Invalidate();
-    partial void OnOriginYChanged(double value)=>Invalidate();
-    partial void OnOriginZChanged(double value)=>Invalidate();
+    // A change of the plane also reads the model underlay again, in the new plane.
+    partial void OnPlaneChanged(string value){Invalidate();ReloadUnderlay();}
+    partial void OnOriginXChanged(double value){Invalidate();ReloadUnderlay();}
+    partial void OnOriginYChanged(double value){Invalidate();ReloadUnderlay();}
+    partial void OnOriginZChanged(double value){Invalidate();ReloadUnderlay();}
     partial void OnDimensionValueChanged(double value){if(!loadingInputs)DimensionLink.ValueChanged();DimensionInputChanged();}
     partial void OnDimensionYChanged(double value)=>DimensionInputChanged();
     partial void OnPointXChanged(double value)=>CoordinateInputChanged();
@@ -433,10 +478,12 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
             Constraints=s.Constraints.Select(c=>c is RadiusConstraint radius&&radius.Circle==id?radius with{Radius=CircleRadius}:c).ToImmutableArray()});
         pendingCoordinates=false;
     }
+    /// <summary>The plane the plane and origin inputs say: the one <see cref="ApplyMetadata"/> gives the sketch.</summary>
+    private RigidTransform3d InputPlane()=>CanChangePlane?new(new(OriginX,OriginY,OriginZ),Plane==DocumentPlane?document.WorkPlaneSettings.Rotation:Plane switch
+        {"XY"=>Quaterniond.Identity,"XZ"=>Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2),"YZ"=>Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2),_=>Sketch.Plane.Rotation}):Sketch.Plane;
     private void ApplyMetadata()
     {
-        var next=Sketch with{Name=Name,Plane=CanChangePlane?new(new(OriginX,OriginY,OriginZ),Plane==DocumentPlane?document.WorkPlaneSettings.Rotation:Plane switch
-            {"XY"=>Quaterniond.Identity,"XZ"=>Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2),"YZ"=>Quaterniond.FromAxisAngle(new(0,1,0),Math.PI/2),_=>Sketch.Plane.Rotation}):Sketch.Plane};
+        var next=Sketch with{Name=Name,Plane=InputPlane()};
         next.Validate();if(next!=Sketch)Draft.Change(_=>next);
     }
     [RelayCommand] private void Undo(){if(!CanEdit)return;Draft.Undo();RestoreMetadata();Invalidate();Refresh();ScheduleLiveSolve();}
@@ -616,7 +663,7 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
         "Chamfer"=>Strings.SketchChamfer,
         "FilletCorners"=>Strings.BatchFillet,
         "ChamferCorners"=>Strings.BatchChamfer,
-        "ProjectEdge"=>"Project model edge",
+        "ProjectEdge"=>Strings.SketchProjectEdgeTool,
         _=>key
     };
     private static string ConstraintLabel(string key)=>key switch
@@ -709,7 +756,8 @@ public partial class SketchEditorViewModel : ObservableObject,IAsyncDisposable
     private async Task DisposeCoreAsync()
     {
         disposed=true;underlayLoad?.Cancel();Invalidate();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;
-        var tasks=new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>();
+        // The underlay being read and an edge being projected hold the document's data too: they end (cancelled or not) before it is let go.
+        var tasks=new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,UnderlayLoad,projection}.Where(t=>t is not null).Cast<Task>();
         try{if(nativePicker is {} picker)await picker.DisposeAsync();await Task.WhenAll(tasks);}finally{baseline.Dispose();}
     }
     private sealed class ReportingSolver(ISketchConstraintSolver inner):ISketchConstraintSolver

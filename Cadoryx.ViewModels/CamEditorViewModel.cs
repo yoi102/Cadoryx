@@ -103,6 +103,12 @@ public sealed partial class CamSetupRow:ObservableObject
     [ObservableProperty] private string name="";
     [ObservableProperty] private CamBodyChoice? body;
     [ObservableProperty] private double originX,originY,originZ,angleX,angleY,angleZ,marginX=2,marginY=2,marginTop=1,marginBottom,safeHeight=20,retractHeight=2,rapidRate=5000;
+    /// <summary>The control the program is written for, kept with the setup (2026-12-14).</summary>
+    [ObservableProperty,NotifyPropertyChangedFor(nameof(UsesProgramNumber))] private CamPostProcessor postProcessor;
+    /// <summary>The program number of a Fanuc or Haas program (the O word); not stored for the other controls, nor when it is 1.</summary>
+    [ObservableProperty] private int programNumber=1;
+    /// <summary>Only Fanuc and Haas programs carry a program number.</summary>
+    public bool UsesProgramNumber=>PostProcessor is CamPostProcessor.Fanuc or CamPostProcessor.Haas;
     public ObservableCollection<CamOperationRow> Operations {get;}=[];
     /// <summary>The stored rotation; used unchanged while its angles are not edited.</summary>
     public Quaterniond? Rotation {get;set;}
@@ -110,7 +116,8 @@ public sealed partial class CamSetupRow:ObservableObject
     partial void OnAngleYChanged(double value)=>Rotation=null;
     partial void OnAngleZChanged(double value)=>Rotation=null;
     public RigidTransform3d Frame=>new(new(OriginX,OriginY,OriginZ),Rotation??Quaterniond.FromEulerDegrees(AngleX,AngleY,AngleZ));
-    public CamSetup Value=>new(Id,Name.Trim(),Body?.Id??throw new CadValidationException(Strings.CamNoBody),Frame,new(MarginX,MarginY,MarginTop,MarginBottom),SafeHeight,RetractHeight,[..Operations.Select(o=>o.Value)]){RapidRate=RapidRate};
+    public CamSetup Value=>new(Id,Name.Trim(),Body?.Id??throw new CadValidationException(Strings.CamNoBody),Frame,new(MarginX,MarginY,MarginTop,MarginBottom),SafeHeight,RetractHeight,[..Operations.Select(o=>o.Value)])
+        {RapidRate=RapidRate,PostProcessor=PostProcessor,ProgramNumber=UsesProgramNumber&&ProgramNumber!=1?ProgramNumber:null};
 }
 
 /// <summary>Setups, tools and operations of 2.5-axis machining: editing, generation with verification, a top view and the G-code program.</summary>
@@ -139,13 +146,10 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     public IReadOnlyList<ExtrusionChoice<CamEntry>> Entries {get;}=[new(CamEntry.Ramp,Strings.CamRamp),new(CamEntry.Plunge,Strings.CamPlunge)];
     public IReadOnlyList<ExtrusionChoice<CamHeightKind>> HeightKinds {get;}=[new(CamHeightKind.StockTop,Strings.CamHeightStockTop),new(CamHeightKind.StockBottom,Strings.CamHeightStockBottom),
         new(CamHeightKind.Geometry,Strings.CamHeightGeometry),new(CamHeightKind.Face,Strings.CamHeightFace),new(CamHeightKind.Value,Strings.CamHeightValue)];
+    /// <summary>The controls a program can be written for; the choice is a value of the selected setup.</summary>
     public IReadOnlyList<ExtrusionChoice<CamPostProcessor>> PostProcessors {get;}=[
-        new(CamPostProcessor.GenericIso,"Generic ISO (G-code)"),
-        new(CamPostProcessor.Grbl,"GRBL 1.1"),
-        new(CamPostProcessor.Fanuc,"Fanuc 0i / 31i"),
-        new(CamPostProcessor.Haas,"Haas NGC"),
-        new(CamPostProcessor.LinuxCnc,"LinuxCNC")];
-    [ObservableProperty] private CamPostProcessor selectedPost=CamPostProcessor.GenericIso;
+        new(CamPostProcessor.GenericIso,Strings.CamPostGenericIso),new(CamPostProcessor.Grbl,Strings.CamPostGrbl),new(CamPostProcessor.Fanuc,Strings.CamPostFanuc),
+        new(CamPostProcessor.Haas,Strings.CamPostHaas),new(CamPostProcessor.LinuxCnc,Strings.CamPostLinuxCnc)];
     [ObservableProperty] private CamSetupRow? selectedSetup;
     [ObservableProperty,NotifyCanExecuteChangedFor(nameof(RemoveToolCommand))] private CamToolRow? selectedTool;
     [ObservableProperty] private CamOperationRow? selectedOperation;
@@ -207,7 +211,8 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
                 if(choice is null){choice=new(s.Body,Strings.CamStaleReference);Bodies.Add(choice);}
                 var angles=s.Frame.Rotation.ToEulerDegrees();
                 var row=new CamSetupRow{Id=s.Id,Name=s.Name,Body=choice,OriginX=s.Frame.Translation.X,OriginY=s.Frame.Translation.Y,OriginZ=s.Frame.Translation.Z,AngleX=angles.X,AngleY=angles.Y,AngleZ=angles.Z,
-                    MarginX=s.Stock.SideX,MarginY=s.Stock.SideY,MarginTop=s.Stock.Top,MarginBottom=s.Stock.Bottom,SafeHeight=s.SafeHeight,RetractHeight=s.RetractHeight,RapidRate=s.RapidRate};
+                    MarginX=s.Stock.SideX,MarginY=s.Stock.SideY,MarginTop=s.Stock.Top,MarginBottom=s.Stock.Bottom,SafeHeight=s.SafeHeight,RetractHeight=s.RetractHeight,RapidRate=s.RapidRate,
+                    PostProcessor=s.PostProcessor,ProgramNumber=s.Program};
                 row.Rotation=s.Frame.Rotation;
                 foreach(var o in s.Operations)row.Operations.Add(Row(o));
                 Setups.Add(row);
@@ -409,23 +414,23 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     [RelayCommand(CanExecute=nameof(CanUseOperation))] private async Task PickIn3DAsync()
     {
         if(!CanUseOperation||SelectedSetup?.Body is not {} body||SelectedOperation is not {} op)return;
-        Status="Click a face or hole on the model in the 3D view (Esc to cancel)...";
+        Status=op.IsDrilling?Strings.CamPickHolePrompt:Strings.CamPickFacePrompt;
         var pick=await document.PickModelAsync(TopologyKind.Face,Status);
         if(disposed||pick is null){Status="";return;}
-        if(pick.Body!=body.Id){Status="Picked face belongs to a different body than the setup body.";return;}
+        if(pick.Body!=body.Id){Status=Strings.CamPickOtherBody;return;}
         if(op.IsDrilling)
         {
             var hole=Holes.FirstOrDefault(h=>h.Face.Face.FullTopologyIndex==pick.Index);
-            if(hole is null){Status=$"Face #{pick.Index} is not a vertical cylindrical hole in this setup.";return;}
+            if(hole is null){Status=L(Strings.CamPickNotHoleFormat,pick.Index);return;}
             hole.IsSelected=!hole.IsSelected;
-            Status=hole.IsSelected?$"Selected hole #{pick.Index} ({hole.Label}).":$"Cleared hole #{pick.Index}.";
+            Status=hole.IsSelected?L(Strings.CamPickHoleSelectedFormat,pick.Index,hole.Label):L(Strings.CamPickHoleClearedFormat,pick.Index);
         }
         else
         {
             var geom=Geometries.FirstOrDefault(g=>g.Face?.Face.FullTopologyIndex==pick.Index);
-            if(geom is null){Status=$"Face #{pick.Index} is not a horizontal planar face in this setup.";return;}
+            if(geom is null){Status=L(Strings.CamPickNotFaceFormat,pick.Index);return;}
             op.Geometry=geom;
-            Status=$"Selected face #{pick.Index} ({geom.Label}).";
+            Status=L(Strings.CamPickFaceSelectedFormat,pick.Index,geom.Label);
         }
     }
     /// <summary>Moves the origin to the top of the stock, keeping the directions of the setup.</summary>
@@ -496,7 +501,7 @@ public partial class CamEditorViewModel:ObservableObject,IAsyncDisposable,IUnsav
     {
         if(SelectedSetup is not {} setup)return;
         var (cam,references)=Native();var book=CheckedBook();
-        var program=await CamService.ProgramAsync(document.Session.Snapshot,book,setup.Id,cam,references,document.Session.Assets,token,SelectedPost);
+        var program=await CamService.ProgramAsync(document.Session.Snapshot,book,setup.Id,cam,references,document.Session.Assets,token);
         foreach(var m in program.Messages)Messages.Add(m);
         foreach(var r in program.Results)results[r.Operation.Id]=r;
         await Store(CamService.Record(book,setup.Id,program.Results),token);await ReadBodyAsync();

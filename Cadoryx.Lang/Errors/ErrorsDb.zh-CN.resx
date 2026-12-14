@@ -3619,4 +3619,5 @@
   <data name="Db.SheetMetalFormBridgeTooShort" xml:space="preserve"><value>就其高度和折弯半径而言，桥形切口太短：斜坡和折弯共需 {0} mm；请加长或降低高度。</value></data>
   <data name="Db.InvalidFlatPatternForm" xml:space="preserve"><value>展开图上的成形特征无效。</value></data>
   <data name="Db.FormOutlineVisible" xml:space="preserve"><value>展开图上的成形轮廓必须是可见的假想线。</value></data>
+  <data name="Db.InvalidMachiningSetupControl" xml:space="preserve"><value>加工程序的数控系统未知。</value></data>
 </root>

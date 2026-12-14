@@ -92,7 +92,7 @@
      <StackPanel Visibility="{Binding SelectedOperation.IsMilling,Converter={StaticResource Shown},FallbackValue=Collapsed}">
       <TextBlock Text="{I18N {x:Static r:LangKeys.CamGeometry}}"/>
       <DockPanel Margin="0,2,0,4">
-       <Button x:Name="PickGeometry3DButton" DockPanel.Dock="Right" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Style="{StaticResource EditorButton}" Margin="6,0,0,0"/>
+       <Button x:Name="PickGeometry3DButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.CamPickIn3D}}" ToolTip="{I18N {x:Static r:LangKeys.CamPickIn3DHint}}" Command="{Binding PickIn3DCommand}" Style="{StaticResource EditorButton}" Margin="6,0,0,0"/>
        <ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberPath="Label"/>
       </DockPanel>
      </StackPanel>
@@ -102,7 +102,7 @@
        <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:CamHoleChoice}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}"/></DataTemplate></ListBox.ItemTemplate>
       </ListBox>
       <WrapPanel>
-       <Button x:Name="PickHole3DButton" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Style="{StaticResource EditorButton}"/>
+       <Button x:Name="PickHole3DButton" Content="{I18N {x:Static r:LangKeys.CamPickIn3D}}" ToolTip="{I18N {x:Static r:LangKeys.CamPickIn3DHint}}" Command="{Binding PickIn3DCommand}" Style="{StaticResource EditorButton}"/>
        <Button x:Name="MatchingHolesButton" Content="{I18N {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Style="{StaticResource EditorButton}"/>
       </WrapPanel>
       <CheckBox x:Name="TipAtBottomBox" Content="{I18N {x:Static r:LangKeys.CamTipAtBottom}}" IsChecked="{Binding SelectedOperation.TipAtBottom}" Margin="0,2,0,4"/>
@@ -156,12 +156,19 @@
     </Viewbox>
    </Border>
    <DockPanel Grid.Row="2" Margin="0,0,0,6" Visibility="{Binding HasBackplot,Converter={StaticResource Shown}}">
-    <TextBlock DockPanel.Dock="Left" Text="Backplot" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <TextBlock DockPanel.Dock="Left" Text="{I18N {x:Static r:LangKeys.CamBackplot}}" VerticalAlignment="Center" Margin="0,0,8,0"/>
     <Slider x:Name="BackplotSlider" Minimum="0" Maximum="1" Value="{Binding BackplotProgress}"/>
    </DockPanel>
-   <DockPanel Grid.Row="3" Margin="0,0,0,6">
-    <TextBlock DockPanel.Dock="Left" Text="Post-processor" VerticalAlignment="Center" Margin="0,0,8,0"/>
-    <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedPost}" SelectedValuePath="Value" DisplayMemberPath="Label"/>
+   <!-- The control and the program number are values of the selected setup and are saved with it. -->
+   <DockPanel Grid.Row="3" Margin="0,0,0,6" IsEnabled="{Binding HasSetup}">
+    <TextBlock x:Name="PostProcessorLabel" DockPanel.Dock="Left" Text="{I18N {x:Static r:LangKeys.CamPostProcessor}}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding SelectedSetup.UsesProgramNumber,Converter={StaticResource Shown},FallbackValue=Collapsed}">
+     <TextBlock x:Name="ProgramNumberLabel" Text="{I18N {x:Static r:LangKeys.CamProgramNumber}}" VerticalAlignment="Center" Margin="8,0,4,0"/>
+     <mah:NumericUpDown x:Name="ProgramNumberInput" Value="{Binding SelectedSetup.ProgramNumber}" Minimum="1" Maximum="9999" Interval="1" NumericInputMode="Numbers" StringFormat="0"
+                        ToolTip="{I18N {x:Static r:LangKeys.CamProgramNumberHint}}" AutomationProperties.Name="{I18N {x:Static r:LangKeys.CamProgramNumber}}" Style="{StaticResource EditorNumber}"/>
+    </StackPanel>
+    <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedSetup.PostProcessor}" SelectedValuePath="Value" DisplayMemberPath="Label"
+              AutomationProperties.Name="{I18N {x:Static r:LangKeys.CamPostProcessor}}"/>
    </DockPanel>
    <TextBlock Grid.Row="4" Text="{I18N {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold"/>
    <ListBox x:Name="MessageList" Grid.Row="5" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

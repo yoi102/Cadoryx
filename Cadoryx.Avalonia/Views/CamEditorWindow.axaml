@@ -112,7 +112,7 @@
                     <StackPanel IsVisible="{Binding SelectedOperation.IsMilling, FallbackValue=False}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamGeometry}}" />
                         <DockPanel Margin="0,2,0,4">
-                            <Button x:Name="PickGeometry3DButton" DockPanel.Dock="Right" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Classes="EditorButton" Margin="6,0,0,0" />
+                            <Button x:Name="PickGeometry3DButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.CamPickIn3D}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CamPickIn3DHint}}" Command="{Binding PickIn3DCommand}" Classes="EditorButton" Margin="6,0,0,0" />
                             <ComboBox x:Name="GeometryPicker" ItemsSource="{Binding Geometries}" SelectedItem="{Binding SelectedOperation.Geometry}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                         </DockPanel>
                     </StackPanel>
@@ -124,7 +124,7 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <WrapPanel>
-                            <Button x:Name="PickHole3DButton" Content="Pick in 3D" Command="{Binding PickIn3DCommand}" Classes="EditorButton" />
+                            <Button x:Name="PickHole3DButton" Content="{l:Tr {x:Static r:LangKeys.CamPickIn3D}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CamPickIn3DHint}}" Command="{Binding PickIn3DCommand}" Classes="EditorButton" />
                             <Button x:Name="MatchingHolesButton" Content="{l:Tr {x:Static r:LangKeys.CamAllHoles}}" Command="{Binding SelectMatchingHolesCommand}" Classes="EditorButton" />
                         </WrapPanel>
                         <CheckBox x:Name="TipAtBottomBox" Content="{l:Tr {x:Static r:LangKeys.CamTipAtBottom}}" IsChecked="{Binding SelectedOperation.TipAtBottom}" Margin="0,2,0,4" />
@@ -196,12 +196,19 @@
                 </Viewbox>
             </Border>
             <DockPanel Grid.Row="2" Margin="0,0,0,6" IsVisible="{Binding HasBackplot}">
-                <TextBlock DockPanel.Dock="Left" Text="Backplot" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{l:Tr {x:Static r:LangKeys.CamBackplot}}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <Slider x:Name="BackplotSlider" Minimum="0" Maximum="1" Value="{Binding BackplotProgress}" />
             </DockPanel>
-            <DockPanel Grid.Row="3" Margin="0,0,0,6">
-                <TextBlock DockPanel.Dock="Left" Text="Post-processor" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedPost}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+            <!-- The control and the program number are values of the selected setup and are saved with it. -->
+            <DockPanel Grid.Row="3" Margin="0,0,0,6" IsEnabled="{Binding HasSetup}">
+                <TextBlock x:Name="PostProcessorLabel" DockPanel.Dock="Left" Text="{l:Tr {x:Static r:LangKeys.CamPostProcessor}}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="{Binding SelectedSetup.UsesProgramNumber, FallbackValue=False}">
+                    <TextBlock x:Name="ProgramNumberLabel" Text="{l:Tr {x:Static r:LangKeys.CamProgramNumber}}" VerticalAlignment="Center" Margin="8,0,4,0" />
+                    <NumericUpDown x:Name="ProgramNumberInput" Value="{Binding SelectedSetup.ProgramNumber, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1" Maximum="9999" Increment="1" FormatString="0" ParsingNumberStyle="Integer"
+                                   ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CamProgramNumberHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CamProgramNumber}}" Classes="EditorNumber" />
+                </StackPanel>
+                <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedSetup.PostProcessor}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CamPostProcessor}}" />
             </DockPanel>
             <TextBlock Grid.Row="4" Text="{l:Tr {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold" />
             <ListBox x:Name="MessageList" Grid.Row="5" ItemsSource="{Binding Messages}" Margin="0,4,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">

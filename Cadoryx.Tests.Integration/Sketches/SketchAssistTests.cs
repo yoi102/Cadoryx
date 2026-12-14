@@ -9,6 +9,7 @@ using Cadoryx.Sketching;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -77,6 +78,48 @@ public sealed class SketchAssistTests
         Assert.True(editor.AddDimension([editor.Sketch.Arcs[0].Id]));
         Assert.Equal(5,editor.Sketch.Constraints.OfType<RadiusConstraint>().Single(c=>c.Circle==editor.Sketch.Arcs[0].Id).Radius,9);
         Assert.False(editor.AddDimension([editor.Sketch.Lines[0].Id,editor.Sketch.Arcs[0].Id]));
+        await Task.CompletedTask;return 0;
+    });
+
+    [Theory]
+    [InlineData(5,20,"OffsetX",10)]
+    [InlineData(5,-14,"OffsetX",10)]
+    [InlineData(25,3,"OffsetY",6)]
+    [InlineData(-15,3,"OffsetY",6)]
+    [InlineData(5,3,"Distance",11.661903789690601)]
+    public Task TwoPointsApartGetTheDimensionTheClickAfterThemPlaces(double x,double y,string kind,double value)=>WithEditor(async editor=>
+    {
+        // 2026-12-14: the click on the second point placed the dimension, on that point, so the horizontal and vertical offsets could not be had.
+        editor.Tool="Dimension";editor.Mutate(d=>{d.AddPoint(new(0,0));d.AddPoint(new(10,6));});
+        var a=editor.Sketch.Points[0].Id;var b=editor.Sketch.Points[1].Id;
+        Assert.True(editor.DimensionClick(a,new(0,0)));Assert.False(editor.IsPlacingDimension);
+        Assert.True(editor.DimensionClick(b,new(10,6)));Assert.True(editor.IsPlacingDimension);
+        Assert.Empty(editor.Sketch.Constraints);Assert.Equal(Strings.SketchDimensionPlaceHint,editor.Status);
+        // The placement click places, even on one of the points.
+        Assert.False(editor.DimensionClick(null,new(x,y)));Assert.Empty(editor.DimensionPicks);
+        var constraint=Assert.Single(editor.Sketch.Constraints);
+        Assert.Equal(kind switch{"OffsetX"=>typeof(OffsetXConstraint),"OffsetY"=>typeof(OffsetYConstraint),_=>typeof(DistanceConstraint)},constraint.GetType());
+        Assert.Equal(value,constraint switch{OffsetXConstraint o=>o.Offset,OffsetYConstraint o=>o.Offset,DistanceConstraint o=>o.Distance,_=>double.NaN},9);
+        await Task.CompletedTask;return 0;
+    });
+
+    [Fact]
+    public Task PointsInLineAreDimensionedAtOnceAndPicksEndWithTheTool()=>WithEditor(async editor=>
+    {
+        editor.Tool="Dimension";editor.Mutate(d=>{d.AddPoint(new(0,0));d.AddPoint(new(10,0));d.AddPoint(new(10,6));});
+        var a=editor.Sketch.Points[0].Id;var b=editor.Sketch.Points[1].Id;var c=editor.Sketch.Points[2].Id;
+        // Two points in line need no placement: their distance is all there is.
+        Assert.True(editor.DimensionClick(a,new(0,0)));Assert.False(editor.DimensionClick(b,new(10,0)));
+        Assert.Equal(10,Assert.Single(editor.Sketch.Constraints.OfType<DistanceConstraint>()).Distance,9);
+        // Another tool, or a cancel, drops the picks.
+        Assert.True(editor.DimensionClick(a,new(0,0)));Assert.True(editor.DimensionClick(c,new(10,6)));Assert.True(editor.IsPlacingDimension);
+        editor.Tool="Select";Assert.Empty(editor.DimensionPicks);Assert.False(editor.IsPlacingDimension);
+        editor.Tool="Dimension";Assert.True(editor.DimensionClick(a,new(0,0)));Assert.True(editor.CancelDimension());Assert.False(editor.CancelDimension());
+        Assert.Single(editor.Sketch.Constraints);
+        // A line, then empty space, still gives its length.
+        editor.Tool="Dimension";editor.DrawLine(new(20,0),new(28,0),null,null);
+        Assert.True(editor.DimensionClick(editor.Sketch.Lines[0].Id,new(24,0)));Assert.False(editor.DimensionClick(null,new(24,5)));
+        Assert.Equal(8,Assert.Single(editor.Sketch.Constraints.OfType<LengthConstraint>()).Length,9);
         await Task.CompletedTask;return 0;
     });
 

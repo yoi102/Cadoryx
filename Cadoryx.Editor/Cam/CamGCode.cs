@@ -11,15 +11,15 @@ namespace Cadoryx.Editor.Cam;
 /// <summary>One verified operation in a program.</summary>
 public sealed record CamProgramStep(CamOperation Operation,CamTool Tool,CamPath Path);
 
-/// <summary>Supported CNC controller post-processor dialects.</summary>
-public enum CamPostProcessor { GenericIso, Grbl, Fanuc, Haas, LinuxCnc }
-
 /// <summary>
-/// Post-processor for ISO, GRBL, Fanuc, Haas, and LinuxCNC controls: millimetres, absolute positions, XY plane, arcs with incremental centres (I J),
-/// four decimals, a full turn as two half turns. The same input gives the same bytes. The header says what is not verified.
+/// Post-processor for ISO, GRBL, Fanuc, Haas, and LinuxCNC controls (<see cref="CamPostProcessor"/>, kept with the setup): millimetres, absolute
+/// positions, XY plane, arcs with incremental centres (I J), four decimals, a full turn as two half turns. The same input gives the same bytes.
+/// The header says what is not verified.
 /// Fanuc and Haas read a value without a decimal point in the least input increment (Z5 is 0.005 mm while parameter 3401#0 is 0, the usual
-/// setting), so their dimension and feed words always carry one (Z5.0) and their spindle speed is a whole number. GRBL has no tool changer
-/// (it refuses M6): a change of tool stops the spindle, goes to the next operation's start height and pauses with M0 for the operator.
+/// setting), so their dimension and feed words always carry one (Z5.0) and their spindle speed is a whole number. Their programs carry the
+/// setup's program number (Fanuc O and four digits, Haas NGC O and five), and Z goes home before every tool change: Fanuc with
+/// G91 G28 Z0. and back to G90, Haas in machine coordinates with G53 G0 Z0. GRBL has no tool changer (it refuses M6): a change of tool stops the
+/// spindle, goes to the next operation's start height and pauses with M0 for the operator.
 /// </summary>
 public static class CamGCode
 {
@@ -46,7 +46,9 @@ public static class CamGCode
         Func<double,string> V=NeedsDecimalPoint(post)?Decimal:N;
         string Spindle(double rpm)=>NeedsDecimalPoint(post)?Math.Round(rpm,MidpointRounding.AwayFromZero).ToString("0",CultureInfo.InvariantCulture):N(rpm);
         if(!isGrbl)Line("%");
-        if(post is CamPostProcessor.Fanuc or CamPostProcessor.Haas)Line("O0001");
+        if(!(setup.Program is >=1 and <=CamSetup.MaxProgramNumber))throw CadMessage.Failure("CamProgramNumberRange","The program number must be between 1 and 9999.");
+        if(post==CamPostProcessor.Fanuc)Line("O"+setup.Program.ToString("D4",CultureInfo.InvariantCulture));
+        else if(post==CamPostProcessor.Haas)Line("O"+setup.Program.ToString("D5",CultureInfo.InvariantCulture));
         Line(Comment("CADORYX "+documentName+" - "+setup.Name));
         string dialectLabel=post switch
         {
@@ -76,7 +78,12 @@ public static class CamGCode
             Line(Comment($"OPERATION {step.Operation.Name}"));
             if(current!=step.Tool)
             {
-                if(current is not null){Line("M5");if(!isGrbl)Line("G49");}
+                if(current is not null)Line("M5");
+                // Z goes home before the changer moves; the length offset is cancelled there, where cancelling it moves nothing towards the part.
+                // The first change homes too: where Z is when the program starts is not known.
+                if(post==CamPostProcessor.Fanuc){Line("G91 G28 Z0.");Line("G90");}
+                else if(post==CamPostProcessor.Haas)Line("G53 G0 Z0.");
+                if(current is not null&&!isGrbl)Line("G49");
                 if(!isGrbl)Line($"T{step.Tool.Number} M6");
                 else if(current is not null)
                 {
@@ -116,43 +123,85 @@ public static class CamGCode
             }
         }
         Line("M5");
-        if(post==CamPostProcessor.Haas)Line("G53 G0 Z0.");
+        if(post==CamPostProcessor.Fanuc){Line("G91 G28 Z0.");Line("G90");}
+        else if(post==CamPostProcessor.Haas)Line("G53 G0 Z0.");
         if(!isGrbl)Line("G49");
         Line(post is CamPostProcessor.Grbl or CamPostProcessor.LinuxCnc?"M2":"M30");
         if(!isGrbl)Line("%");
         return text.ToString();
     }
 
+    /// <summary>
+    /// How far above the depth already drilled G83 comes down at rapid before its next peck. The control sets it (Fanuc parameter 5115, Haas
+    /// setting 22, a fixed small distance on LinuxCNC); the path stands for it with this distance.
+    /// </summary>
+    public const double PeckClearance=0.5;
+    /// <summary>The depths of the pecks of G83 from R down to Z: R less one, two... pecks, the last one ending at Z.</summary>
+    public static IEnumerable<double> PeckDepths(double r,double z,double peck)
+    {
+        for(int k=1;r-k*peck>z+1e-9;k++)yield return r-k*peck;
+        yield return z;
+    }
+
+    /// <summary>
+    /// The holes of a drilling step as one canned cycle (G81 one stroke, G83 pecks), when the cycle moves the tool exactly as the path does, so
+    /// that the program does what the backplot shows: the cycle starts at the height of the path's first point, rapids to R (the height every
+    /// hole is plunged from), pecks from R down by the peck depth with a rapid back to R and down to <see cref="PeckClearance"/> above the depth
+    /// reached, and returns to R between holes (G99), where the path travels; after G80 the tool goes to the path's last height. A path that
+    /// moves otherwise (another R, other depths, other moves) is written move by move.
+    /// </summary>
     private static bool TryEmitCannedDrill(CamProgramStep step,Action<string> line,Func<double,string> V)
     {
-        var holes=new List<(double X,double Y,double R,double Z)>();
-        foreach(var m in step.Path.Moves)
+        var moves=step.Path.Moves;
+        var holes=new List<(double X,double Y,double Z)>();double r=double.NaN;
+        foreach(var m in moves)
         {
-            if(m.Kind!=CamMoveKind.Plunge||!m.IsVertical)continue;
-            double x=Round(m.To.X),y=Round(m.To.Y),r=Round(m.From.Z),z=Round(m.To.Z);
-            if(holes.Count>0&&holes[^1].X==x&&holes[^1].Y==y)
-            {
-                var prev=holes[^1];
-                holes[^1]=(prev.X,prev.Y,Math.Max(prev.R,r),Math.Min(prev.Z,z));
-            }
-            else holes.Add((x,y,r,z));
+            if(m.Kind==CamMoveKind.Cut||m.Sweep!=0)return false;
+            if(m.Kind!=CamMoveKind.Plunge)continue;
+            if(!m.IsVertical)return false;
+            double x=Round(m.To.X),y=Round(m.To.Y),z=Round(m.To.Z);
+            if(holes.Count>0&&holes[^1].X==x&&holes[^1].Y==y)holes[^1]=(x,y,Math.Min(holes[^1].Z,z));
+            else{if(double.IsNaN(r))r=Round(m.From.Z);holes.Add((x,y,z));}
         }
         if(holes.Count==0)return false;
         double peck=step.Operation.StepDown;
         bool isPeck=peck>1e-6;
+        if(isPeck)peck=Round(peck);
+        if(holes.Any(h=>!(r-h.Z>1e-9))||isPeck&&(!(peck>0)||holes.Any(h=>(r-h.Z)/peck>5000)))return false;
+        // The moves the cycle makes, as the control makes them from the rounded words.
+        var expected=new List<CamMove>();var at=moves[0].From;at=new(Round(at.X),Round(at.Y),Round(at.Z));
+        void Go(CamMoveKind kind,Vector3d to){if(to!=at)expected.Add(new(kind,at,to));at=to;}
+        foreach(var (x,y,z) in holes)
+        {
+            Go(CamMoveKind.Rapid,new(x,y,at.Z));Go(CamMoveKind.Rapid,new(x,y,r));
+            if(!isPeck)Go(CamMoveKind.Plunge,new(x,y,z));
+            else
+            {
+                double reached=double.NaN;
+                foreach(double depth in PeckDepths(r,z,peck))
+                {
+                    if(!double.IsNaN(reached)){Go(CamMoveKind.Rapid,new(x,y,r));if(reached+PeckClearance<r)Go(CamMoveKind.Rapid,new(x,y,reached+PeckClearance));}
+                    Go(CamMoveKind.Plunge,new(x,y,depth));reached=depth;
+                }
+            }
+            Go(CamMoveKind.Rapid,new(x,y,r));
+        }
+        double last=Round(moves[^1].To.Z);
+        Go(CamMoveKind.Rapid,new(at.X,at.Y,last));
+        var actual=moves.Where(m=>m.Length>0).ToList();
+        const double tolerance=1e-3;
+        if(actual.Count!=expected.Count||actual.Zip(expected).Any(p=>p.First.Kind!=p.Second.Kind||(p.First.From-p.Second.From).Length>tolerance||(p.First.To-p.Second.To).Length>tolerance))
+            return false;
+        string feed=V(step.Tool.PlungeFeed);
         for(int i=0;i<holes.Count;i++)
         {
             var h=holes[i];
-            if(i==0)
-            {
-                string cycle=isPeck
-                    ?$"G98 G83 X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(h.R)} Q{V(peck)} F{V(step.Tool.PlungeFeed)}"
-                    :$"G98 G81 X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(h.R)} F{V(step.Tool.PlungeFeed)}";
-                line(cycle);
-            }
-            else line($"X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(h.R)}");
+            if(i==0)line(isPeck?$"G99 G83 X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(r)} Q{V(peck)} F{feed}":$"G99 G81 X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(r)} F{feed}");
+            // Z and R stay as they were in the cycle; a hole of another depth says its own.
+            else line($"X{V(h.X)} Y{V(h.Y)}"+(h.Z!=holes[i-1].Z?$" Z{V(h.Z)}":""));
         }
         line("G80");
+        if(last!=r)line($"G0 Z{V(last)}");
         return true;
     }
     /// <summary>Arcs of more than half a turn are split, so that their end never coincides with their start.</summary>

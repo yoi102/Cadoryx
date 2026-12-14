@@ -24,6 +24,9 @@ public static class CamService
 {
     // 2: pockets are cut over islands above their tops (2026-11-26); records of version 1 are stale.
     private const string Algorithm="cadoryx-cam-2";
+    // 3: pecks are counted from the retract height, as G83 counts them from R (2026-12-14); pecked drilling records of version 2 are stale, other
+    // operations (one stroke drilling too) keep version 2 and stay current.
+    private const string DrillAlgorithm="cadoryx-cam-3";
     public const double StepOverSlack=1e-9;
     /// <summary>An island stands at a level when its top is higher than the level by more than this (mm).</summary>
     public const double IslandTolerance=1e-9;
@@ -74,7 +77,7 @@ public static class CamService
         // Where a face came from says nothing about the path, only the face does.
         static CamFaceReference Bare(CamFaceReference f)=>f with{Origin=null};
         static CamHeight Level(CamHeight h)=>h.Face is {} f?h with{Face=Bare(f)}:h;
-        var bytes=JsonSerializer.SerializeToUtf8Bytes(new CamInputs(Algorithm,setup.Body,setup.Frame,setup.Stock,setup.SafeHeight,setup.RetractHeight,geometry?.AssetId,geometry?.Revision,
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new CamInputs(op.Kind==CamOperationKind.Drill&&op.StepDown>0?DrillAlgorithm:Algorithm,setup.Body,setup.Frame,setup.Stock,setup.SafeHeight,setup.RetractHeight,geometry?.AssetId,geometry?.Revision,
             tool is null?null:tool with{Name="-",Number=1},op with{Name="-",IsEnabled=true,Generated=null,Faces=[..op.Faces.Select(Bare)],Top=Level(op.Top),Bottom=Level(op.Bottom)}),
             EditorJson.Default.TypeInfo<CamInputs>());
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
@@ -313,8 +316,11 @@ public static class CamService
     public static async Task<CamFaceReference> ReferenceAsync(DocumentSnapshot doc,BodyId body,ExactTopologySelection face,ICamKernel kernel,IAssetStore assets,CancellationToken token=default)
         =>new(face,(await OriginsAsync(doc,body,kernel,assets,token).ConfigureAwait(false)).GetValueOrDefault(face.FullTopologyIndex));
 
-    /// <summary>Generates every enabled operation of a setup again and writes one program. Any refused operation refuses the whole program.</summary>
-    public static async Task<CamProgram> ProgramAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default,CamPostProcessor post=CamPostProcessor.GenericIso)
+    /// <summary>
+    /// Generates every enabled operation of a setup again and writes one program for the setup's control (<see cref="CamSetup.PostProcessor"/>).
+    /// Any refused operation refuses the whole program.
+    /// </summary>
+    public static async Task<CamProgram> ProgramAsync(DocumentSnapshot doc,CamBook book,Guid setupId,ICamKernel kernel,IExactTopologyResolver references,IAssetStore assets,CancellationToken token=default)
     {
         var setup=book.Setup(setupId)??throw CadMessage.Failure("Commands.MachiningSetupDoesNotExist","The machining setup does not exist.");
         var results=ImmutableArray.CreateBuilder<CamResult>();var messages=ImmutableArray.CreateBuilder<string>();
@@ -325,7 +331,7 @@ public static class CamService
             messages.AddRange(results[^1].Messages.Select(m=>op.Name+": "+m));
         }
         if(results.Count==0)throw CadMessage.Failure("Commands.EnabledOperationExport","There is no enabled operation to export.");
-        var code=CamGCode.Write(doc.Name,setup,results[0].Heights.StockTop,[..results.Select(r=>new CamProgramStep(r.Operation,r.Tool,r.Path))],post);
+        var code=CamGCode.Write(doc.Name,setup,results[0].Heights.StockTop,[..results.Select(r=>new CamProgramStep(r.Operation,r.Tool,r.Path))],setup.PostProcessor);
         return new(code,results.ToImmutable(),messages.ToImmutable());
     }
     /// <summary>The book with the generation records of these results.</summary>

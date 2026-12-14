@@ -6544,5 +6544,32 @@ namespace Cadoryx.Lang.Strings {
         public static string SheetMetalFormNotSheetMetal => ResourceManager.GetString("SheetMetalFormNotSheetMetal", resourceCulture)!;
         public static string SheetMetalFormNeedsPoints => ResourceManager.GetString("SheetMetalFormNeedsPoints", resourceCulture)!;
         public static string FeatureProblemSheetMetalForm => ResourceManager.GetString("FeatureProblemSheetMetalForm", resourceCulture)!;
+        public static string CamBackplot => ResourceManager.GetString("CamBackplot", resourceCulture);
+        public static string CamPickFacePrompt => ResourceManager.GetString("CamPickFacePrompt", resourceCulture);
+        public static string CamPickFaceSelectedFormat => ResourceManager.GetString("CamPickFaceSelectedFormat", resourceCulture);
+        public static string CamPickHoleClearedFormat => ResourceManager.GetString("CamPickHoleClearedFormat", resourceCulture);
+        public static string CamPickHolePrompt => ResourceManager.GetString("CamPickHolePrompt", resourceCulture);
+        public static string CamPickHoleSelectedFormat => ResourceManager.GetString("CamPickHoleSelectedFormat", resourceCulture);
+        public static string CamPickIn3D => ResourceManager.GetString("CamPickIn3D", resourceCulture);
+        public static string CamPickIn3DHint => ResourceManager.GetString("CamPickIn3DHint", resourceCulture);
+        public static string CamPickNotFaceFormat => ResourceManager.GetString("CamPickNotFaceFormat", resourceCulture);
+        public static string CamPickNotHoleFormat => ResourceManager.GetString("CamPickNotHoleFormat", resourceCulture);
+        public static string CamPickOtherBody => ResourceManager.GetString("CamPickOtherBody", resourceCulture);
+        public static string CamPostFanuc => ResourceManager.GetString("CamPostFanuc", resourceCulture);
+        public static string CamPostGenericIso => ResourceManager.GetString("CamPostGenericIso", resourceCulture);
+        public static string CamPostGrbl => ResourceManager.GetString("CamPostGrbl", resourceCulture);
+        public static string CamPostHaas => ResourceManager.GetString("CamPostHaas", resourceCulture);
+        public static string CamPostLinuxCnc => ResourceManager.GetString("CamPostLinuxCnc", resourceCulture);
+        public static string CamPostProcessor => ResourceManager.GetString("CamPostProcessor", resourceCulture);
+        public static string CamProgramNumber => ResourceManager.GetString("CamProgramNumber", resourceCulture);
+        public static string CamProgramNumberHint => ResourceManager.GetString("CamProgramNumberHint", resourceCulture);
+        public static string CamProgramNumberRange => ResourceManager.GetString("CamProgramNumberRange", resourceCulture);
+        public static string SketchDimensionPlaceHint => ResourceManager.GetString("SketchDimensionPlaceHint", resourceCulture);
+        public static string SketchModelUnderlay => ResourceManager.GetString("SketchModelUnderlay", resourceCulture);
+        public static string SketchModelUnderlayHint => ResourceManager.GetString("SketchModelUnderlayHint", resourceCulture);
+        public static string SketchProjectEdgeHint => ResourceManager.GetString("SketchProjectEdgeHint", resourceCulture);
+        public static string SketchProjectEdgeTool => ResourceManager.GetString("SketchProjectEdgeTool", resourceCulture);
+        public static string SketchProjectedEdgeFormat => ResourceManager.GetString("SketchProjectedEdgeFormat", resourceCulture);
+        public static string SketchUnderlayFailedFormat => ResourceManager.GetString("SketchUnderlayFailedFormat", resourceCulture);
     }
 }

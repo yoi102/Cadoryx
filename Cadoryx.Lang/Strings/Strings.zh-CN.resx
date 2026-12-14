@@ -6663,4 +6663,31 @@
   <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>请单击钣金实体的一个平面来放置成形。</value></data>
   <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>未重建：成形所在的平面已不存在，或成形的点并非都在该面上。请编辑该成形，重新拾取面和点。</value></data>
   <data name="AvaloniaDrawingsUnavailable" xml:space="preserve"><value>工程图：Avalonia 界面暂未提供此功能。</value></data>
+  <data name="CamProgramNumberRange" xml:space="preserve"><value>程序号必须在 1 到 9999 之间。</value></data>
+  <data name="CamPostProcessor" xml:space="preserve"><value>后处理器</value></data>
+  <data name="CamPostGenericIso" xml:space="preserve"><value>通用 ISO（G 代码）</value></data>
+  <data name="CamPostGrbl" xml:space="preserve"><value>GRBL 1.1</value></data>
+  <data name="CamPostFanuc" xml:space="preserve"><value>FANUC 0i / 31i</value></data>
+  <data name="CamPostHaas" xml:space="preserve"><value>Haas NGC</value></data>
+  <data name="CamPostLinuxCnc" xml:space="preserve"><value>LinuxCNC</value></data>
+  <data name="CamProgramNumber" xml:space="preserve"><value>程序号</value></data>
+  <data name="CamProgramNumberHint" xml:space="preserve"><value>发那科或哈斯程序的 O 号，1 到 9999；与后处理器一起随装夹保存。</value></data>
+  <data name="CamPickIn3D" xml:space="preserve"><value>在三维视图中拾取</value></data>
+  <data name="CamPickIn3DHint" xml:space="preserve"><value>直接在三维视图中点击面或孔，而不必从列表中选择。</value></data>
+  <data name="CamBackplot" xml:space="preserve"><value>刀路回放</value></data>
+  <data name="CamPickFacePrompt" xml:space="preserve"><value>请在三维视图中点击装夹实体上的一个水平平面（Esc 取消）。</value></data>
+  <data name="CamPickHolePrompt" xml:space="preserve"><value>请在三维视图中点击装夹实体上的孔，以选中或取消选中（Esc 取消）。</value></data>
+  <data name="CamPickOtherBody" xml:space="preserve"><value>拾取的面不属于该装夹的实体。</value></data>
+  <data name="CamPickNotHoleFormat" xml:space="preserve"><value>面 #{0} 不是该装夹中的竖直圆柱孔。</value></data>
+  <data name="CamPickHoleSelectedFormat" xml:space="preserve"><value>已选中孔 #{0}（{1}）。</value></data>
+  <data name="CamPickHoleClearedFormat" xml:space="preserve"><value>已取消选中孔 #{0}。</value></data>
+  <data name="CamPickNotFaceFormat" xml:space="preserve"><value>面 #{0} 不是该装夹中的水平平面。</value></data>
+  <data name="CamPickFaceSelectedFormat" xml:space="preserve"><value>已选中面 #{0}（{1}）。</value></data>
+  <data name="SketchProjectEdgeTool" xml:space="preserve"><value>投影模型边</value></data>
+  <data name="SketchProjectEdgeHint" xml:space="preserve"><value>点击画布上高亮显示的模型底图边，将其投影到草图中，并与模型保持关联。</value></data>
+  <data name="SketchProjectedEdgeFormat" xml:space="preserve"><value>已将边 #{0} 投影到草图中。</value></data>
+  <data name="SketchUnderlayFailedFormat" xml:space="preserve"><value>无法读取模型边作为底图：{0}</value></data>
+  <data name="SketchModelUnderlay" xml:space="preserve"><value>模型底图</value></data>
+  <data name="SketchModelUnderlayHint" xml:space="preserve"><value>在草图平面中显示模型的边，供“投影模型边”使用。读取失败后，重新勾选即可再次读取。</value></data>
+  <data name="SketchDimensionPlaceHint" xml:space="preserve"><value>点击放置尺寸：放在两点上方或下方为水平距离，放在旁边为竖直距离，放在两点之间为直线距离。</value></data>
 </root>

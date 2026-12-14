@@ -54,6 +54,8 @@ public sealed class CamRefusalMessageTests
         Assert.Equal("CamRetractRange",KeyOf(()=>(Setup(Contour) with{RetractHeight=20}).Validate(Doc)));
         Assert.Equal("CamSafeHeightRange",KeyOf(()=>(Setup(Contour) with{SafeHeight=20_000}).Validate(Doc)));
         Assert.Equal("CamRapidRateRange",KeyOf(()=>(Setup(Contour) with{RapidRate=0}).Validate(Doc)));
+        Assert.Equal("CamProgramNumberRange",KeyOf(()=>(Setup(Contour) with{ProgramNumber=0}).Validate(Doc)));
+        Assert.Equal("Db.InvalidMachiningSetupControl",KeyOf(()=>(Setup(Contour) with{PostProcessor=(CamPostProcessor)7}).Validate(Doc)));
         Assert.Equal("CamOperationToolMissing",KeyOf(()=>new CamBook([],[Setup(Contour)]).Validate(Doc)));
         Assert.Equal("CamToolKindMismatch",KeyOf(()=>new CamBook([Mill],[Setup(Contour with{Kind=CamOperationKind.Drill,StepDown=0})]).Validate(Doc)));
     }

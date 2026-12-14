@@ -150,9 +150,9 @@ public sealed class CamPathTests
     {
         var tool=Drill();var op=Operation(CamOperationKind.Drill,tool) with{StepDown=4};
         var path=new CamPathBuilder(op,Heights).Drill([new(new(5,5),0,-1.8),new(new(15,5),0,-1.8)],10).Finish().Build();
-        // Pecks at 6, 2 and -1.8: each starts half a millimetre above the last depth.
-        Assert.Equal([6d,2,-1.8],path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Take(3).Select(m=>m.To.Z));
-        Assert.Equal([12d,6.5,2.5],path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Take(3).Select(m=>m.From.Z));
+        // Pecks counted from the retract height 12, as G83 counts them from R: at 8, 4, 0 and -1.8; each starts half a millimetre above the last depth.
+        Assert.Equal([8d,4,0,-1.8],path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Take(4).Select(m=>m.To.Z));
+        Assert.Equal([12d,8.5,4.5,0.5],path.Moves.Where(m=>m.Kind==CamMoveKind.Plunge).Take(4).Select(m=>m.From.Z));
         CamPathChecks.Rapids(path,10);
         // The same rapid without the drilled column, a sideways rapid in the stock, and a torn path are refused.
         var down=new CamMove(CamMoveKind.Rapid,new(0,0,12),new(0,0,5));
@@ -195,7 +195,12 @@ public sealed class CamPathTests
         static Vector3d Round(Vector3d p)=>new(Math.Round(p.X,4,MidpointRounding.AwayFromZero),Math.Round(p.Y,4,MidpointRounding.AwayFromZero),Math.Round(p.Z,4,MidpointRounding.AwayFromZero));
     }
 
-    /// <summary>Whole-number positions and a two-tool program (a pocket with a mill, then pecked holes with a drill), as the dialect checks use them.</summary>
+    /// <summary>The heights of <see cref="TwoToolProgram"/>: safe 15, retract 5 above the stock top 0, holes down to -12.</summary>
+    private static readonly CamHeights PlateHeights=new(15,5,0,-20,0,-12);
+    /// <summary>
+    /// Whole-number positions and a two-tool program (a pocket with a mill, then two pecked holes with a drill, as the path builder drills
+    /// them), as the dialect checks use them.
+    /// </summary>
     private static (CamSetup Setup,CamProgramStep[] Steps) TwoToolProgram()
     {
         var mill=Mill(10,1) with{SpindleRpm=8000.4};var drill=Drill(6,2);
@@ -204,10 +209,8 @@ public sealed class CamPathTests
         CamPath Pocket()=>new([
             new(CamMoveKind.Rapid,new(0,0,15),new(10,20,15)),new(CamMoveKind.Plunge,new(10,20,15),new(10,20,-2)),
             new(CamMoveKind.Cut,new(10,20,-2),new(30,20,-2)),new(CamMoveKind.Rapid,new(30,20,-2),new(30,20,15))]);
-        CamPath Holes()=>new([
-            new(CamMoveKind.Rapid,new(30,20,15),new(40,20,15)),new(CamMoveKind.Rapid,new(40,20,15),new(40,20,5)),
-            new(CamMoveKind.Plunge,new(40,20,5),new(40,20,-12)),new(CamMoveKind.Rapid,new(40,20,-12),new(40,20,15))]);
-        return (setup,[new(pocket,mill,Pocket()),new(holes,drill,Holes())]);
+        var drilled=new CamPathBuilder(holes,PlateHeights).Drill([new(new(40,20),0,-12),new(new(55,20),0,-12)],0).Finish().Build();
+        return (setup,[new(pocket,mill,Pocket()),new(holes,drill,drilled)]);
     }
 
     [Theory]
@@ -224,10 +227,68 @@ public sealed class CamPathTests
         Assert.NotEmpty(words);
         Assert.All(words,w=>Assert.Matches(@"^-?\d+\.\d*$",w.Groups[2].Value));
         Assert.Contains("G0 Z15.0",code);Assert.Contains("G0 X10.0 Y20.0",code);
-        Assert.Contains("G98 G83 X40.0 Y20.0 Z-12.0 R5.0 Q2.0 F120.0",code);
+        // Back to R between the holes (G99), where the path travels; the next hole repeats the cycle.
+        Assert.Contains("G99 G83 X40.0 Y20.0 Z-12.0 R5.0 Q2.0 F120.0",code);Assert.Contains("X55.0 Y20.0",code);
         // Spindle speeds are whole numbers (a decimal point in S is refused).
         Assert.Contains("S8000 M3",code);Assert.Contains("S2000 M3",code);
         Assert.Contains("T2 M6",code);
+    }
+
+    /// <summary>
+    /// The program number is the setup's (Fanuc O and four digits, Haas NGC O and five), and Z goes home before every tool change and at the end:
+    /// Fanuc through the current position in incremental mode and back to absolute, Haas in machine coordinates. The length offset is cancelled
+    /// only there, at home.
+    /// </summary>
+    [Theory]
+    [InlineData(CamPostProcessor.Fanuc,"O0042",new[]{"G91 G28 Z0.","G90"})]
+    [InlineData(CamPostProcessor.Haas,"O00042",new[]{"G53 G0 Z0."})]
+    public void FanucAndHaasCarryTheProgramNumberAndGoHomeBeforeEveryToolChange(CamPostProcessor post,string number,string[] home)
+    {
+        var (setup,steps)=TwoToolProgram();setup=setup with{ProgramNumber=42};
+        var lines=CamGCode.Write("Plate",setup,0,steps,post).Split("\r\n");
+        Assert.Equal(["%",number],lines[..2]);
+        int first=Array.IndexOf(lines,"T1 M6"),second=Array.IndexOf(lines,"T2 M6"),end=Array.IndexOf(lines,"M30");
+        Assert.Equal(home,lines[(first-home.Length)..first]);
+        Assert.Equal(["M5",..home,"G49"],lines[(second-home.Length-2)..second]);
+        Assert.Equal(["M5",..home,"G49"],lines[(end-home.Length-2)..end]);
+        Assert.Equal(2,lines.Count(l=>l=="G49"));
+        var read=CamGCodeReader.Read(string.Join("\r\n",lines));
+        Assert.Equal(42,read.ProgramNumber);Assert.Equal([true,true],read.ToolChangesFromHome);Assert.Equal(3,read.HomeReturns);
+        // The number of the first program is written as 1; the generic and the other dialects carry none and do not go home.
+        Assert.Equal(post==CamPostProcessor.Fanuc?"O0001":"O00001",CamGCode.Write("Plate",setup with{ProgramNumber=null},0,steps,post).Split("\r\n")[1]);
+        var generic=CamGCodeReader.Read(CamGCode.Write("Plate",setup,0,steps,CamPostProcessor.GenericIso));
+        Assert.Null(generic.ProgramNumber);Assert.Equal(0,generic.HomeReturns);Assert.False(generic.ToolChangesFromHome[1]);
+        Assert.Throws<CadValidationException>(()=>CamGCode.Write("Plate",setup with{ProgramNumber=10_000},0,steps,post));
+    }
+
+    /// <summary>
+    /// A drilling cycle moves the tool as the path does, so the program drills what the backplot shows: read back with the cycles expanded as a
+    /// control runs them (G83 pecks counted from R, back to R between holes with G99), every move is the path's. A path the cycle cannot make is
+    /// written move by move and still reads back as the path.
+    /// </summary>
+    [Theory]
+    [InlineData(CamPostProcessor.Fanuc)]
+    [InlineData(CamPostProcessor.Haas)]
+    [InlineData(CamPostProcessor.LinuxCnc)]
+    public void DrillingCyclesDrillAsThePathShows(CamPostProcessor post)
+    {
+        var (setup,steps)=TwoToolProgram();
+        var single=steps[1] with{Operation=steps[1].Operation with{StepDown=0},Path=new CamPathBuilder(steps[1].Operation with{StepDown=0},PlateHeights).Drill([new(new(40,20),0,-12)],0).Finish().Build()};
+        // A path that pecks otherwise than G83 would (here once, from the hole top): the cycle would drill other depths, so it is not used.
+        var odd=steps[1] with{Path=new([
+            new(CamMoveKind.Rapid,new(40,20,15),new(40,20,5)),new(CamMoveKind.Plunge,new(40,20,5),new(40,20,-12)),new(CamMoveKind.Rapid,new(40,20,-12),new(40,20,15))])};
+        foreach(var (drilling,cycle,blocks) in new[]{(steps[1],"G83",2),(single,"G81",1),(odd,"",0)})
+        {
+            var text=CamGCode.Write("Plate",setup,0,[steps[0],drilling],post);
+            var read=CamGCodeReader.Read(text);
+            Assert.Equal(cycle!="",text.Contains("G99 G8",StringComparison.Ordinal));
+            if(cycle!="")Assert.Contains("G99 "+cycle,text,StringComparison.Ordinal);
+            Assert.DoesNotContain("G98",text,StringComparison.Ordinal);
+            Assert.Equal(blocks,read.CycleBlocks);
+            int start=read.Starts[1];
+            Assert.InRange(CamGCodeReader.Compare(read.Motions.GetRange(start,read.Motions.Count-start),drilling.Path.Moves,drilling.Tool.Feed,drilling.Tool.PlungeFeed),0,1e-6);
+        }
+        if(post==CamPostProcessor.LinuxCnc)Assert.Contains("G99 G83 X40 Y20 Z-12 R5 Q2 F120",CamGCode.Write("Plate",setup,0,steps,post).Split("\r\n"));
     }
 
     [Fact]
@@ -262,6 +323,10 @@ public sealed class CamPathTests
         Bad(new([mill],[setup with{Operations=[op with{StepDown=0}]}]));Bad(new([mill],[setup with{Operations=[op with{RampAngleDegrees=double.NaN}]}]));Bad(new([mill],[setup with{Operations=[op with{Faces=[]}]}]));
         Bad(new([mill],[setup with{Operations=[op with{ChordTolerance=0}]}]));Bad(new([mill],[setup with{Operations=[op with{Top=new(CamHeightKind.Face)}]}]));Bad(new([mill],[setup with{Operations=[op,op]}]));
         Bad(new([mill],[setup with{Operations=[op with{Faces=[Face() with{Face=Face().Face with{DocumentId=DocumentId.New()}}]}]}]));
+        // The control and the program number of the setup (2026-12-14).
+        new CamBook([mill],[setup with{PostProcessor=CamPostProcessor.Haas,ProgramNumber=9999}]).Validate(Doc);
+        Bad(new([mill],[setup with{ProgramNumber=0}]));Bad(new([mill],[setup with{ProgramNumber=10_000}]));Bad(new([mill],[setup with{PostProcessor=(CamPostProcessor)9}]));
+        Assert.NotEqual(setup,setup with{PostProcessor=CamPostProcessor.Fanuc});Assert.NotEqual(setup,setup with{ProgramNumber=2});Assert.Equal(1,setup.Program);
         Assert.Throws<CadValidationException>(()=>CamPathBuilder.Levels(0,0,1));Assert.Throws<CadValidationException>(()=>CamPathBuilder.Levels(1,double.NaN,1));
         Assert.Equal([7.5,5,2.5,0],CamPathBuilder.Levels(10,0,2.5).ToArray());Assert.Equal([1d],CamPathBuilder.Levels(2,1,5).ToArray());
         Assert.Equal(3/Math.Tan(59*Math.PI/180),drill.TipLength,12);
