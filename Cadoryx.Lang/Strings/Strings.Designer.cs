@@ -3907,6 +3907,15 @@ namespace Cadoryx.Lang.Strings {
         public static string DrawingApplyDimension => ResourceManager.GetString("DrawingApplyDimension", resourceCulture);
         public static string DrawingSectionPlane => ResourceManager.GetString("DrawingSectionPlane", resourceCulture);
         public static string DrawingZoom => ResourceManager.GetString("DrawingZoom", resourceCulture);
+        public static string DrawingFitSheet => ResourceManager.GetString("DrawingFitSheet", resourceCulture);
+        public static string DrawingZoomActualSize => ResourceManager.GetString("DrawingZoomActualSize", resourceCulture);
+        public static string DrawingDeferUpdates => ResourceManager.GetString("DrawingDeferUpdates", resourceCulture);
+        public static string DrawingDeferUpdatesHint => ResourceManager.GetString("DrawingDeferUpdatesHint", resourceCulture);
+        public static string DrawingTemplateFileType => ResourceManager.GetString("DrawingTemplateFileType", resourceCulture);
+        public static string ExportIncludePmi => ResourceManager.GetString("ExportIncludePmi", resourceCulture);
+        public static string DeliveryDrawingPdf => ResourceManager.GetString("DeliveryDrawingPdf", resourceCulture);
+        public static string DeliveryDrawingDxf => ResourceManager.GetString("DeliveryDrawingDxf", resourceCulture);
+        public static string DeliveryDrawingsLeftOut => ResourceManager.GetString("DeliveryDrawingsLeftOut", resourceCulture);
         public static string DrawingTitle => ResourceManager.GetString("DrawingTitle", resourceCulture);
         public static string DrawingAuthor => ResourceManager.GetString("DrawingAuthor", resourceCulture);
         public static string DrawingPaperSize => ResourceManager.GetString("DrawingPaperSize", resourceCulture);

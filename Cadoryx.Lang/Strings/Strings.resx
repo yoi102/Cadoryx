@@ -2270,6 +2270,33 @@
   <data name="DrawingZoom" xml:space="preserve">
     <value>Zoom</value>
   </data>
+  <data name="DrawingFitSheet" xml:space="preserve">
+    <value>Fit sheet</value>
+  </data>
+  <data name="DrawingZoomActualSize" xml:space="preserve">
+    <value>Zoom 100%</value>
+  </data>
+  <data name="DrawingDeferUpdates" xml:space="preserve">
+    <value>Defer 3D updates</value>
+  </data>
+  <data name="DrawingDeferUpdatesHint" xml:space="preserve">
+    <value>While this window is open, 3D edits mark the views as deferred instead of projecting them again. Closing the window projects them.</value>
+  </data>
+  <data name="DrawingTemplateFileType" xml:space="preserve">
+    <value>Cadoryx template</value>
+  </data>
+  <data name="ExportIncludePmi" xml:space="preserve">
+    <value>Include AP242 semantic PMI (STEP)</value>
+  </data>
+  <data name="DeliveryDrawingPdf" xml:space="preserve">
+    <value>Drawing PDF</value>
+  </data>
+  <data name="DeliveryDrawingDxf" xml:space="preserve">
+    <value>Drawing DXF</value>
+  </data>
+  <data name="DeliveryDrawingsLeftOut" xml:space="preserve">
+    <value>Delivery created: {0}. Out-of-date drawing sheets were left out of its drawing files: {1}. Refresh or reselect their references and deliver again.</value>
+  </data>
   <data name="DrawingTitle" xml:space="preserve">
     <value>Drawing title</value>
   </data>

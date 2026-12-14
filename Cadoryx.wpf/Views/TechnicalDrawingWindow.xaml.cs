@@ -66,6 +66,8 @@ public partial class TechnicalDrawingWindow
             document.Session.Changed-=OnDocumentChanged;
             document.Detaching-=OnDocumentDetaching;
             document.DrawingDatumPickFailed-=OnDatumFailed;
+            // 2026-12-14: "Defer 3D updates" ends with this window; the views it put off are projected now.
+            _=document.EndDrawingUpdateDeferralAsync();
         };
         RenderBook();
     }
@@ -264,7 +266,7 @@ public partial class TechnicalDrawingWindow
     {
         if(datum is null)return "—";
         var instance=document.Session.Snapshot.EnumerateOccurrences().FirstOrDefault(o=>o.Path.Equals(datum.Path));
-        return $"{instance?.Name??datum.Path.Slots[^1].Value.ToString("N")[..8]} · {datum.Geometry} · #{datum.FullTopologyIndex}";
+        return $"{instance?.Name??datum.Path.Slots[^1].Value.ToString("N")[..8]} · {AssemblyConstraintsViewModel.GeometryName(datum.Geometry)} · #{datum.FullTopologyIndex}";
     }
     private static double Number(TextBox box)=>double.TryParse(box.Text,NumberStyles.Float,CultureInfo.CurrentCulture,out var n)?n:
         throw new CadValidationException(FieldName(box) is {Length:>0} name?string.Format(CultureInfo.CurrentCulture,Strings.DrawingNumberInvalidFormat,name):Strings.DrawingNumberInvalid);
@@ -612,13 +614,7 @@ public partial class TechnicalDrawingWindow
     }
     private static void EnsureCurrent(DocumentSnapshot snapshot)
     {
-        if(snapshot.DrawingSheets.Values.SelectMany(s=>s.Views).Any(v=>v.StaleReason is not null)||
-           snapshot.DrawingSheets.Values.SelectMany(s=>s.Dimensions).Any(d=>d.StaleReason is not null)||
-           snapshot.DrawingSheets.Values.Any(s=>s.DatumSymbols.Any(d=>d.StaleReason is not null)||
-               s.ControlFrames.Any(f=>f.StaleReason is not null)||s.WeldSymbols.Any(w=>w.StaleReason is not null)||s.SurfaceFinishSymbols.Any(f=>f.StaleReason is not null)||
-               s.CentreMarks.Any(c=>c.StaleReason is not null)||s.Balloons.Any(b=>b.StaleReason is not null)||s.ModelItems.Any(m=>m.StaleReason is not null)||
-               s.HoleTables.Any(t=>t.StaleReason is not null||t.Rows.Any(r=>r.StaleReason is not null))||s.SheetNotes.Any(n=>n.IsStale)||
-               s.FlatSizes.Any(f=>f.StaleReason is not null)))
+        if(snapshot.DrawingSheets.Values.Any(DrawingStaleness.IsStale))
             throw CadMessage.Failure("Ui.RefreshStaleDrawingReferences","Refresh or reselect stale drawing references before delivery.");
     }
     private void ExportPdf(object sender,RoutedEventArgs e)
@@ -687,13 +683,14 @@ public partial class TechnicalDrawingWindow
         double factor=e.Delta>0?1.15:1d/1.15;
         double nextZoom=Math.Clamp(oldZoom*factor,ZoomSlider.Minimum,ZoomSlider.Maximum);
         if(Math.Abs(nextZoom-oldZoom)<1e-6)return;
-        var pos=e.GetPosition(PaperScroll);
-        double anchorX=PaperScroll.HorizontalOffset+pos.X,anchorY=PaperScroll.VerticalOffset+pos.Y;
+        // 2026-12-14: the point of the paper under the pointer stays there; where the paper starts in the scroll viewer (its padding and
+        // centring) is measured before and after, not scaled with the paper.
+        var pos=e.GetPosition(PaperScroll);var before=PaperZoom.TranslatePoint(new Point(0,0),PaperScroll);
         ZoomSlider.Value=nextZoom;
         PaperScroll.UpdateLayout();
-        double ratio=nextZoom/oldZoom;
-        PaperScroll.ScrollToHorizontalOffset(Math.Max(0,anchorX*ratio-pos.X));
-        PaperScroll.ScrollToVerticalOffset(Math.Max(0,anchorY*ratio-pos.Y));
+        double ratio=nextZoom/oldZoom;var after=PaperZoom.TranslatePoint(new Point(0,0),PaperScroll);
+        PaperScroll.ScrollToHorizontalOffset(DrawingSheetInteraction.ZoomScrollOffset(PaperScroll.HorizontalOffset,after.X,before.X,pos.X,ratio));
+        PaperScroll.ScrollToVerticalOffset(DrawingSheetInteraction.ZoomScrollOffset(PaperScroll.VerticalOffset,after.Y,before.Y,pos.Y,ratio));
         e.Handled=true;
     }
     private void OnPaperMiddleDown(object sender,System.Windows.Input.MouseButtonEventArgs e)
@@ -717,27 +714,22 @@ public partial class TechnicalDrawingWindow
     private void OnPaperRightClicked(object? sender,Point2d at)
     {
         var menu=new ContextMenu();
-        var fit=new MenuItem{Header="Fit sheet"};fit.Click+=(_,_)=>FitSheet(null,new RoutedEventArgs());menu.Items.Add(fit);
-        var actual=new MenuItem{Header="Zoom 100%"};actual.Click+=(_,_)=>ZoomSlider.Value=1.0;menu.Items.Add(actual);
+        var fit=new MenuItem{Header=Strings.DrawingFitSheet};fit.Click+=(_,_)=>FitSheet(null,new RoutedEventArgs());menu.Items.Add(fit);
+        if(Math.Abs(ZoomSlider.Value-1)>1e-6)
+        {
+            var actual=new MenuItem{Header=Strings.DrawingZoomActualSize};actual.Click+=(_,_)=>ZoomSlider.Value=1.0;menu.Items.Add(actual);
+        }
         if(sheetTool.IsBusy)
         {
             var cancel=new MenuItem{Header=Strings.Cancel};cancel.Click+=(_,_)=>{sheetTool.Cancel();Status.Text=Strings.CanceledStatus;ShowCurrentPage();};
             menu.Items.Add(new Separator());menu.Items.Add(cancel);
         }
-        if(Sheet is {} sheet)
+        // 2026-12-14: the size or view under the pointer is deleted, not the one chosen in the lists; over empty paper there is no such row.
+        if(shownPage is {} page&&shownLayout is {} layout&&DrawingSheetInteraction.DeleteAt(page.Sheet,layout,at) is {} delete)
         {
-            if(Dimension is {} dim)
-            {
-                menu.Items.Add(new Separator());
-                var del=new MenuItem{Header=Strings.DrawingDeleteDimension};del.Click+=async (_,_)=>await ExecuteAsync(TechnicalDrawingCommands.DeleteDimension(sheet.Id,dim.Id));
-                menu.Items.Add(del);
-            }
-            else if(View is {} view)
-            {
-                menu.Items.Add(new Separator());
-                var del=new MenuItem{Header=Strings.DrawingDeleteView};del.Click+=async (_,_)=>await ExecuteAsync(TechnicalDrawingCommands.DeleteView(sheet.Id,view.Id));
-                menu.Items.Add(del);
-            }
+            menu.Items.Add(new Separator());
+            var del=new MenuItem{Header=delete.Header};del.Click+=async (_,_)=>await ExecuteAsync(delete.Command);
+            menu.Items.Add(del);
         }
         menu.IsOpen=true;
     }

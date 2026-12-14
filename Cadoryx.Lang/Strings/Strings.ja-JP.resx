@@ -2250,6 +2250,33 @@
   <data name="DrawingZoom" xml:space="preserve">
     <value>ズーム</value>
   </data>
+  <data name="DrawingFitSheet" xml:space="preserve">
+    <value>シートをウィンドウに合わせる</value>
+  </data>
+  <data name="DrawingZoomActualSize" xml:space="preserve">
+    <value>100% 表示</value>
+  </data>
+  <data name="DrawingDeferUpdates" xml:space="preserve">
+    <value>3D 変更の反映を保留</value>
+  </data>
+  <data name="DrawingDeferUpdatesHint" xml:space="preserve">
+    <value>このウィンドウを開いている間、3D の編集はビューを保留中にするだけで再投影しません。ウィンドウを閉じると投影されます。</value>
+  </data>
+  <data name="DrawingTemplateFileType" xml:space="preserve">
+    <value>Cadoryx テンプレート</value>
+  </data>
+  <data name="ExportIncludePmi" xml:space="preserve">
+    <value>AP242 セマンティック PMI を含める (STEP)</value>
+  </data>
+  <data name="DeliveryDrawingPdf" xml:space="preserve">
+    <value>図面 PDF</value>
+  </data>
+  <data name="DeliveryDrawingDxf" xml:space="preserve">
+    <value>図面 DXF</value>
+  </data>
+  <data name="DeliveryDrawingsLeftOut" xml:space="preserve">
+    <value>納品ファイルを作成：{0}。古くなった次の図面シートは図面ファイルに含めていません：{1}。投影を更新するか参照を選び直してから、もう一度納品してください。</value>
+  </data>
   <data name="DrawingTitle" xml:space="preserve">
     <value>図面タイトル</value>
   </data>

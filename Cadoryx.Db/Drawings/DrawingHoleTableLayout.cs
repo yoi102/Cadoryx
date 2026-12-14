@@ -21,13 +21,13 @@ internal static class DrawingHoleTableLayout
             string[] headings=[Caption("No.","孔号","穴番号"),"X","Y",Caption("Diameter","直径","直径"),
                 Caption("Depth","深度","深さ"),Caption("Head / standard","孔头 / 规格","座ぐり / 規格"),Caption("Specification","规格来源","仕様の出典")];
             string units=sheet.Unit switch{LengthUnit.Centimeter=>"cm",LengthUnit.Meter=>"m",LengthUnit.Inch=>"in",_=>"mm"};
-            labels.Add(new(new(x,y+4.5),table.Name+" · "+units,2.6,MaxWidthMm:150));y+=7;
-            Line(x,y,x+150,y);Line(x,y+height,x+150,y+height);Line(x,y,x,y+height);double cell=x;
+            labels.Add(new(new(x,y+4.5),table.Name+" · "+units,2.6,MaxWidthMm:DrawingHoleTable.WidthMm));y+=7;
+            Line(x,y,x+DrawingHoleTable.WidthMm,y);Line(x,y+height,x+DrawingHoleTable.WidthMm,y+height);Line(x,y,x,y+height);double cell=x;
             for(int i=0;i<widths.Length;i++)
             {labels.Add(new(new(cell+1,y+5),headings[i],2.1,MaxWidthMm:widths[i]-2));cell+=widths[i];Line(cell,y,cell,y+height);}
             for(int i=0;i<rows.Length;i++)
             {
-                var row=rows[i];var e=row.Evidence;double top=y+7*(i+1);Line(x,top,x+150,top);
+                var row=rows[i];var e=row.Evidence;double top=y+7*(i+1);Line(x,top,x+DrawingHoleTable.WidthMm,top);
                 string head=e.Head switch{HoleHead.Counterbore=>"CB "+Number(e.HeadDiameterMm)+" x "+Number(e.HeadDepthMm),
                     HoleHead.Countersink=>"CS "+Number(e.HeadDiameterMm)+" x "+(e.HeadAngle*180/Math.PI).ToString("0.###",CultureInfo.InvariantCulture)+" deg",_=>"—"};
                 if(e.Standard is {} standard)head+=" · "+standard.Designation+" "+standard.Fit;

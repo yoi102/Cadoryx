@@ -105,8 +105,8 @@
                     <Slider Name="ZoomSlider" Minimum="0.2" Maximum="10" Value="0.55" Width="120" ValueChanged="ZoomChanged"
                             VerticalAlignment="Center" AutomationProperties.AutomationId="DrawingZoom" />
                     <TextBlock Name="ZoomPercentText" Text="55%" VerticalAlignment="Center" Margin="6,0,8,0" MinWidth="38" />
-                    <Button Name="FitSheetButton" Content="Fit" Click="FitSheet" Classes="SecondaryAction" Margin="0,0,12,0" AutomationProperties.AutomationId="DrawingFitSheet" />
-                    <CheckBox Name="DeferUpdatesCheck" Content="Defer 3D updates" VerticalAlignment="Center" IsCheckedChanged="DeferUpdatesChanged" AutomationProperties.AutomationId="DrawingDeferUpdates" />
+                    <Button Name="FitSheetButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="FitSheet" Classes="SecondaryAction" Margin="0,0,12,0" AutomationProperties.AutomationId="DrawingFitSheet" />
+                    <CheckBox Name="DeferUpdatesCheck" Content="{l:Tr {x:Static r:LangKeys.DrawingDeferUpdates}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingDeferUpdatesHint}}" VerticalAlignment="Center" IsCheckedChanged="DeferUpdatesChanged" AutomationProperties.AutomationId="DrawingDeferUpdates" />
                 </StackPanel>
             </Grid>
             <TabControl Name="InspectorTabs" Grid.Column="2" AutomationProperties.AutomationId="DrawingInspectorTabs">

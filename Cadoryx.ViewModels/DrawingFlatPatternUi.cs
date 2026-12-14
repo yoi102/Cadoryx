@@ -38,7 +38,9 @@ public static class DrawingFlatPatternUi
 
 /// <summary>
 /// 2026-12-10: a stale reason is kept in the document in English (it is written to files); shown, it is the interface's text for the
-/// refusal that has that English text, when one has no arguments; any other reason is shown as kept.
+/// refusal that has that English text, when one has no arguments; any other reason is shown as kept. 2026-12-14: a reason kept as a
+/// language-neutral code (an error key without arguments, such as <see cref="UpdateTechnicalDrawings.DeferredReason"/>) is shown in the
+/// interface language too.
 /// </summary>
 public static class DrawingStaleText
 {
@@ -55,6 +57,11 @@ public static class DrawingStaleText
         return keys;
     });
 
-    public static string Of(string reason)=>
-        reason.Length>0&&Keys.Value.TryGetValue(reason,out var key)&&ErrorTexts.Format(key,Strings.Culture) is {} text?text:reason;
+    public static string Of(string reason)
+    {
+        ArgumentNullException.ThrowIfNull(reason);
+        if(reason.Length==0)return reason;
+        if(ErrorTexts.Format(reason,Strings.Culture) is {} coded&&!coded.Contains('{'))return coded;
+        return Keys.Value.TryGetValue(reason,out var key)&&ErrorTexts.Format(key,Strings.Culture) is {} text?text:reason;
+    }
 }

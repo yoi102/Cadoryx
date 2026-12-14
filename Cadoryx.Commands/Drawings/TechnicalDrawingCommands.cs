@@ -226,9 +226,21 @@ public static class TechnicalDrawingCommands
         return new(Guid.NewGuid(),member.ViewId,member.Kind,member.First,second,alongX?new(along,level):new(level,along),0,member.Argb);
     }
 
-    public static ICadDocumentCommand Refresh()=>new EditDocumentCommand("Refresh drawing views",document=>
+    public static ICadDocumentCommand Refresh()=>new EditDocumentCommand(CommandText.Of("DrawingRefresh","Refresh projections"),document=>
         document with{DrawingSheets=document.DrawingSheets.ToImmutableDictionary(pair=>pair.Key,pair=>pair.Value with
             {Views=[..pair.Value.Views.Select(v=>v with{StaleReason="Refresh requested"})]})});
+
+    /// <summary>
+    /// 2026-12-14: brings the drawings up to date without projecting the current views again: the views that are not current (deferred,
+    /// refresh requested, failed) are projected again and every size, annotation and table is checked against the model, as after any edit.
+    /// One undo step; used when the drawing window closes with updates deferred and before drawings are delivered.
+    /// </summary>
+    public static ICadDocumentCommand RefreshStale()=>new EditDocumentCommand(CommandText.Of("DrawingRefresh","Refresh projections"),document=>
+    {
+        // A new set of the same sheets: the update that follows any edit of the drawings does the rest (a stale view is projected again).
+        var sheets=ImmutableDictionary.CreateBuilder<Guid,TechnicalDrawingSheet>();sheets.AddRange(document.DrawingSheets);
+        return document with{DrawingSheets=sheets.ToImmutable()};
+    });
 
     public static ICadDocumentCommand SetSectionHatching(Guid sheetId,Guid viewId,DrawingSectionHatching settings)=>
         new EditDocumentCommand("Edit section hatching",document=>

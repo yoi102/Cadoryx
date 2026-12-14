@@ -2250,6 +2250,33 @@
   <data name="DrawingZoom" xml:space="preserve">
     <value>缩放</value>
   </data>
+  <data name="DrawingFitSheet" xml:space="preserve">
+    <value>图纸适应窗口</value>
+  </data>
+  <data name="DrawingZoomActualSize" xml:space="preserve">
+    <value>缩放至 100%</value>
+  </data>
+  <data name="DrawingDeferUpdates" xml:space="preserve">
+    <value>延迟 3D 更新</value>
+  </data>
+  <data name="DrawingDeferUpdatesHint" xml:space="preserve">
+    <value>此窗口打开期间，3D 编辑只将视图标记为已延迟，不重新投影；关闭窗口时将投影这些视图。</value>
+  </data>
+  <data name="DrawingTemplateFileType" xml:space="preserve">
+    <value>Cadoryx 模板</value>
+  </data>
+  <data name="ExportIncludePmi" xml:space="preserve">
+    <value>包含 AP242 语义 PMI（STEP）</value>
+  </data>
+  <data name="DeliveryDrawingPdf" xml:space="preserve">
+    <value>工程图 PDF</value>
+  </data>
+  <data name="DeliveryDrawingDxf" xml:space="preserve">
+    <value>工程图 DXF</value>
+  </data>
+  <data name="DeliveryDrawingsLeftOut" xml:space="preserve">
+    <value>已生成交付文件：{0}。以下过期的工程图纸未写入其中的工程图文件：{1}。请刷新投影或重新选择其参考后再次交付。</value>
+  </data>
   <data name="DrawingTitle" xml:space="preserve">
     <value>图纸标题</value>
   </data>

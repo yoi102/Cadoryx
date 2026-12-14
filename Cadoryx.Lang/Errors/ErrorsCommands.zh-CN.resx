@@ -444,6 +444,33 @@
   <data name="Commands.DrawingDimensionMissing" xml:space="preserve">
     <value>工程图尺寸不存在。</value>
   </data>
+  <data name="Commands.DrawingUpdatesDeferred" xml:space="preserve">
+    <value>已延迟（请单击“刷新投影”）</value>
+  </data>
+  <data name="Commands.DrawingRefreshRequested" xml:space="preserve">
+    <value>等待刷新投影</value>
+  </data>
+  <data name="Commands.DrawingNotMeasuredYet" xml:space="preserve">
+    <value>尚未测量。</value>
+  </data>
+  <data name="Commands.DrawingViewStale" xml:space="preserve">
+    <value>工程图视图已过期。</value>
+  </data>
+  <data name="Commands.DrawingParentProjectionStale" xml:space="preserve">
+    <value>父视图的投影已过期。</value>
+  </data>
+  <data name="Commands.DrawingViewSourceChangedReselect" xml:space="preserve">
+    <value>视图来源已更改，请重新选择尺寸基准。</value>
+  </data>
+  <data name="Commands.DrawingModelItemPartNotShown" xml:space="preserve">
+    <value>模型项目已过期：其零件已不在该视图中显示。</value>
+  </data>
+  <data name="Commands.DrawingDatumReselectedConfirmFrame" xml:space="preserve">
+    <value>已重新选择基准要素，请明确确认几何公差框格。</value>
+  </data>
+  <data name="Commands.DrawingSourceMissingReselect" xml:space="preserve">
+    <value>工程图来源缺失或已过期，请明确重新选择。</value>
+  </data>
   <data name="Commands.DrawingSheetIDExists" xml:space="preserve">
     <value>图纸 ID 已存在。</value>
   </data>

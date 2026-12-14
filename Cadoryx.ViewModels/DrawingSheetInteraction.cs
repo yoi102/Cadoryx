@@ -268,20 +268,23 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         if(sheet.Revisions.IsEmpty||sheet.RevisionTablePositionMm is not {} p)return false;
         return at.X>=p.X&&at.X<=p.X+TechnicalDrawingSheet.RevisionTableWidthMm&&at.Y>=p.Y&&at.Y<=p.Y+sheet.RevisionTableHeightMm;
     }
-    private static Guid? HoleTableUnder(TechnicalDrawingSheet sheet,Point2d at)
+    /// <summary>The hole table under the pointer, over all of it as drawn (2026-12-14: it was taken only over its left 88 of 150 mm).</summary>
+    internal static Guid? HoleTableUnder(TechnicalDrawingSheet sheet,Point2d at)
     {
         foreach(var t in sheet.HoleTables)
         {
-            double w=88,h=Math.Max(14,7*(t.Rows.Length+2));
+            double w=DrawingHoleTable.WidthMm,h=DrawingHoleTable.HeightMm(t.Rows.Length);
             if(at.X>=t.PositionMm.X&&at.X<=t.PositionMm.X+w&&at.Y>=t.PositionMm.Y&&at.Y<=t.PositionMm.Y+h)return t.Id;
         }
         return null;
     }
-    private static Guid? BendTableUnder(TechnicalDrawingSheet sheet,Point2d at)
+    /// <summary>The bend table under the pointer, with the rows of its view's bends as drawn (2026-12-14: it was taken over two rows, whatever it had).</summary>
+    internal static Guid? BendTableUnder(TechnicalDrawingSheet sheet,Point2d at)
     {
         foreach(var t in sheet.BendTables)
         {
-            double w=DrawingBendTable.WidthMm,h=Math.Max(14,DrawingBendTable.HeightMm(2));
+            var view=sheet.Views.FirstOrDefault(v=>v.Id==t.ViewId);int rows=view is null?0:SheetMetalFlatViews.Shown(view)?.Bends.Length??0;
+            double w=DrawingBendTable.WidthMm,h=DrawingBendTable.HeightMm(rows);
             if(at.X>=t.PositionMm.X&&at.X<=t.PositionMm.X+w&&at.Y>=t.PositionMm.Y&&at.Y<=t.PositionMm.Y+h)return t.Id;
         }
         return null;
@@ -477,6 +480,39 @@ public sealed partial class DrawingSheetInteraction(CadDocumentViewModel documen
         var centre=new Point2d((a2*(b.Y-c.Y)+b2*(c.Y-a.Y)+c2*(a.Y-b.Y))/d,(a2*(c.X-b.X)+b2*(a.X-c.X)+c2*(b.X-a.X))/d);
         double r=double.Hypot(a.X-centre.X,a.Y-centre.Y);
         return r>1e-9&&points.All(p=>Math.Abs(double.Hypot(p.X-centre.X,p.Y-centre.Y)-r)<=1e-6*Math.Max(1,r))?centre:null;
+    }
+
+    /// <summary>
+    /// 2026-12-14: the row of the sheet's right-click menu that deletes what is under <paramref name="at"/>: the size (or flat-pattern size)
+    /// whose text or lines are there, else the view there; null over empty paper, where the menu has no such row. The menu used to delete the
+    /// size or view chosen in the lists, wherever the click was.
+    /// </summary>
+    public static (string Header,ICadDocumentCommand Command)? DeleteAt(TechnicalDrawingSheet sheet,DrawingPageLayout page,Point2d at)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);ArgumentNullException.ThrowIfNull(page);
+        var (view,dimension,flatSize)=Under(sheet,page,at);
+        if(dimension is {} d)return(Strings.DrawingDeleteDimension,TechnicalDrawingCommands.DeleteDimension(sheet.Id,d));
+        if(flatSize is {} f)return(Strings.DrawingDeleteDimension,SheetMetalFlatViewCommands.DeleteSize(sheet.Id,f));
+        return view is {} v?(Strings.DrawingDeleteView,TechnicalDrawingCommands.DeleteView(sheet.Id,v)):null;
+    }
+    /// <summary>
+    /// 2026-12-14: the scroll offset (on one axis) that keeps the paper under the pointer still while the mouse wheel zooms by
+    /// <paramref name="ratio"/>. <paramref name="paperBefore"/> and <paramref name="paperAfter"/> are where the paper starts in the scroll
+    /// viewer before the zoom and once it is laid out again (at <paramref name="offsetAfter"/>), so the margin around the paper and its
+    /// centring count; the wheel used to scale the margin with the paper and drift by it.
+    /// </summary>
+    public static double ZoomScrollOffset(double offsetAfter,double paperAfter,double paperBefore,double pointer,double ratio)=>
+        Math.Max(0,offsetAfter+paperAfter+(pointer-paperBefore)*ratio-pointer);
+
+    /// <summary>The size, flat-pattern size or view under <paramref name="at"/>: a size before the view it is drawn on.</summary>
+    internal static (Guid? View,Guid? Dimension,Guid? FlatSize) Under(TechnicalDrawingSheet sheet,DrawingPageLayout page,Point2d at)
+    {
+        if(DimensionAt(page,at) is {} id)
+        {
+            if(sheet.Dimensions.Any(d=>d.Id==id))return(null,id,null);
+            if(sheet.FlatSizes.Any(s=>s.Id==id))return(null,null,id);
+        }
+        return(DrawingSheetPicks.ViewAt(sheet,at)?.Id,null,null);
     }
 
     /// <summary>The size whose text or lines are under the pointer.</summary>
