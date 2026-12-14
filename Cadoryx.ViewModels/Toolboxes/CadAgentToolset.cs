@@ -39,10 +39,12 @@ internal sealed class CadAgentToolset : IAgentToolset
     private static readonly AiToolDefinition MaterialDefinition = Define("cad_material",
         "Inspect/set complete material profiles and owned texture descriptors. Read contract; exact document/state. assign also needs body/revision. Imported styles require explicit override; pixel imports never persist paths.", CadMaterialAuthoring.Schema);
 
-    public CadAgentToolset(ICadCommandLineService commands, CadDocumentViewModel? document, CadWorkspaceAuthoring? workspace = null)
+    private readonly CadHistoryAuthor? author;
+    /// <param name="author">Marks the undo steps the tools commit (the assistant's turn), so they can be undone by identity later.</param>
+    public CadAgentToolset(ICadCommandLineService commands, CadDocumentViewModel? document, CadWorkspaceAuthoring? workspace = null, CadHistoryAuthor? author = null)
     {
         this.commands = commands; this.document = document;
-        this.workspace = workspace;
+        this.workspace = workspace; this.author = author;
         uiContext = SynchronizationContext.Current;
     }
 
@@ -108,6 +110,8 @@ internal sealed class CadAgentToolset : IAgentToolset
     private async Task<string> ExecuteCoreAsync(AiToolCall call, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        // Set here, on the flow that runs the tool, so it reaches the session whichever thread or context the call came from.
+        using var authored = author is null ? default : author.Enter();
         var document = workspace is null ? this.document : workspace.ActiveDocument;
         if (call.Name == "cad_workspace") return await CadAgentWorkspaceTools.ExecuteAsync(call, workspace, cancellationToken);
         if (call.Name == "cad_status")

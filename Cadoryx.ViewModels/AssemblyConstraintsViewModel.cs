@@ -108,9 +108,10 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
         if(e.PropertyName is nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested))Refresh(sender,EventArgs.Empty);
         // A tool, an editor or a sketch drawn in the view takes the view's clicks: a mate or a pick that waited for one is given up
         // (review of 2026-12-06: it stayed armed, and two clicks on faces much later added a relation and moved a part).
+        // A close that asks about saving does not give it up: Cancel there keeps it (audit of 2026-12-14); a close that goes ahead stops it.
         if(e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or nameof(CadDocumentViewModel.IsViewportConstructing)
-           or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested)
-           &&(document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested))CancelPick();
+           or nameof(CadDocumentViewModel.IsReadOnly)
+           &&(document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly))CancelPick();
         if(e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsReadOnly))Options.Load(SelectedConstraint);
     }
     private void Refresh(object? sender,EventArgs e)
@@ -307,6 +308,8 @@ public partial class AssemblyConstraintsViewModel : ObservableObject, IDisposabl
     public async Task ReceiveDatumPickAsync(OccurrencePath path,BodyId body,int index,string fingerprint)
     {
         IsPickPending=false;
+        // While a close asks about saving nothing is added; a click then gives the pick up.
+        if(document.IsClosingRequested){CancelPick();return;}
         try
         {
             if(document.GeometryKernel is not IAssemblyDatumResolver resolver)

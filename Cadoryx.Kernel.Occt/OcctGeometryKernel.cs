@@ -510,7 +510,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 if(!read.Order(StringComparer.Ordinal).SequenceEqual(meant))
                     throw CadMessage.Failure("Kernel.StepPmiReadBackMismatch","The STEP file does not read back with the PMI of the drawings (missing: "+string.Join("; ",meant.Except(read).Take(10))+"; extra: "+string.Join("; ",read.Except(meant).Take(10))+"). Export without PMI.",string.Join("; ",meant.Except(read).Take(10)),string.Join("; ",read.Except(meant).Take(10)));
             }
-            cancellationToken.ThrowIfCancellationRequested();File.Move(temp,fullPath,true);
+            cancellationToken.ThrowIfCancellationRequested();CadDurableFile.Replace(temp,fullPath);
         }
         finally{if(File.Exists(temp))File.Delete(temp);}
         var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
@@ -547,7 +547,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             if(shapes.Count==0)throw CadMessage.Failure("Kernel.NoGeometryToExport","There is no geometry to export.");
             using var compound=NativeBrep.BuildCompound(shapes);
             NativeShapeExchange.WriteStl(compound,temp,new StlWriteOptions(options.LinearDeflectionMm,options.AngularDeflectionRad,options.BinaryStl));
-            token.ThrowIfCancellationRequested();File.Move(temp,full,true);
+            token.ThrowIfCancellationRequested();CadDurableFile.Replace(temp,full);
             var diagnostics=ImmutableArray.CreateBuilder<CadDiagnostic>();
             diagnostics.Add(new("EXPORT.STL_SEMANTICS","STL contains a triangulated surface in millimeter coordinates; it has no intrinsic units, assembly names, colors, constraints or feature history."));
             if(HasThreadIntent(snapshot))diagnostics.Add(ThreadExchangeLoss());

@@ -452,10 +452,11 @@ public partial class DatumToolViewModel : ObservableObject
     };
     private void OnDocumentProperty(object? sender,PropertyChangedEventArgs e)
     {
-        // A tool, an editor or a sketch drawn in the view takes the view's clicks: the datum tool ends (as Insert component does).
+        // A tool, an editor or a sketch drawn in the view takes the view's clicks: the datum tool ends (as Insert component does). A close
+        // that asks about saving does not end it: Cancel there keeps it (audit of 2026-12-14); a close that goes ahead stops it.
         if(IsActive&&e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or
-               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested) or
+               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or
                nameof(CadDocumentViewModel.IsInsertingComponent)&&
-           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested||document.IsInsertingComponent))Stop();
+           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsInsertingComponent))Stop();
     }
 }

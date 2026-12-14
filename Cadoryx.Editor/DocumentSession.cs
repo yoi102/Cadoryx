@@ -19,6 +19,25 @@ public sealed class StaleDocumentException : InvalidOperationException
     public StaleDocumentException():base(Text){new CadMessage("Commands.DocumentChangedWhilePreparing",Text).On(this);}
 }
 public sealed record CadDocumentCommandActivity(string Verb,string Name,string DocumentName);
+/// <summary>
+/// Who started the commands of an async flow (2026-12-14: an AI turn). A step committed while an author is current keeps it, so the author
+/// can later find its own steps on the undo stack by identity: whatever else was committed meanwhile and however full the history is.
+/// </summary>
+public sealed class CadHistoryAuthor
+{
+    private static readonly AsyncLocal<CadHistoryAuthor?> current=new();
+    /// <summary>The author of the commands the calling async flow starts, if any.</summary>
+    public static CadHistoryAuthor? Current=>current.Value;
+    /// <summary>Makes this the author of the commands the calling flow starts until the scope is disposed.</summary>
+    public Scope Enter(){var previous=current.Value;current.Value=this;return new(previous);}
+    /// <summary>Puts the previous author back; a default scope changes nothing.</summary>
+    public readonly struct Scope:IDisposable
+    {
+        private readonly CadHistoryAuthor? previous;private readonly bool entered;
+        internal Scope(CadHistoryAuthor? previous){this.previous=previous;entered=true;}
+        public void Dispose(){if(entered)current.Value=previous;}
+    }
+}
 
 public sealed class DocumentCapture(DocumentSnapshot snapshot,DocumentAssetLease lease,bool isDirty=false,string? filePath=null) : IDisposable
 {
@@ -114,6 +133,8 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public async Task ExecuteAsync(ICadDocumentCommand command,CancellationToken cancellationToken,DocumentCommandExpectation? expectation)
     {
         DocumentCommandContext context;DocumentAssetLease inputLease;CancellationTokenSource linked;
+        // Read before the first await: the author belongs to the flow that started the command.
+        var author=CadHistoryAuthor.Current;
         lock(gate)
         {
             ThrowIfClosing();
@@ -154,7 +175,7 @@ public sealed class CadDocumentSession : IAsyncDisposable
                         if(next.Id!=snapshot.Id)throw new CadValidationException("A command cannot replace document identity.");
                         var keptCursor=keepsCursor?featureCursor! with{State=next.StateId}:null;var keptView=keptCursor is null?null:FeatureTimeline.Preview(next,keptCursor);
                         using var candidate=new CommitResources(snapshot,next,Assets);
-                        var entry=candidate.CreateEntry(command.Name);
+                        var entry=candidate.CreateEntry(command.Name,author);
                         var nextLease=candidate.TakeCurrentLease();
                         var previous=snapshot;snapshot=next;generation++;
                         featureCursor=keptCursor;historyView=keptView;
@@ -184,7 +205,31 @@ public sealed class CadDocumentSession : IAsyncDisposable
     public Task RedoAsync()=>MoveHistoryAsync(redo,undo,true);
     public Task UndoAsync(CancellationToken token,DocumentCommandExpectation? expectation=null)=>MoveHistoryAsync(undo,redo,false,token,expectation);
     public Task RedoAsync(CancellationToken token,DocumentCommandExpectation? expectation=null)=>MoveHistoryAsync(redo,undo,true,token,expectation);
-    private Task MoveHistoryAsync(List<HistoryEntry> from,List<HistoryEntry> to,bool forward,CancellationToken token=default,DocumentCommandExpectation? expectation=null)=>dispatcher.InvokeAsync(()=>
+    /// <summary>How many steps on top of the undo stack <paramref name="author"/> committed, counted down to the first step of anyone else.</summary>
+    public int CountUndoStepsOnTop(CadHistoryAuthor author)
+    {
+        ArgumentNullException.ThrowIfNull(author);
+        lock(gate){int count=0;for(int i=undo.Count-1;i>=0&&ReferenceEquals(undo[i].Author,author);i--)count++;return count;}
+    }
+    /// <summary>Whether any step <paramref name="author"/> committed can still be undone, wherever it lies in the undo stack.</summary>
+    public bool HasUndoStepsBy(CadHistoryAuthor author)
+    {
+        ArgumentNullException.ThrowIfNull(author);
+        lock(gate)return undo.Any(e=>ReferenceEquals(e.Author,author));
+    }
+    /// <summary>
+    /// Undoes the top step when <paramref name="author"/> committed it, checked in the same lock as the undo itself, so a step anyone else
+    /// committed meanwhile is never taken back; false, changing nothing, when the top step is someone else's or there is none.
+    /// </summary>
+    public async Task<bool> UndoStepByAsync(CadHistoryAuthor author,CancellationToken token=default)
+    {
+        ArgumentNullException.ThrowIfNull(author);
+        bool moved=false;
+        await MoveHistoryAsync(undo,redo,false,token,null,entry=>moved=ReferenceEquals(entry.Author,author)).ConfigureAwait(false);
+        return moved;
+    }
+    private Task MoveHistoryAsync(List<HistoryEntry> from,List<HistoryEntry> to,bool forward,CancellationToken token=default,DocumentCommandExpectation? expectation=null,
+        Func<HistoryEntry,bool>? accept=null)=>dispatcher.InvokeAsync(()=>
     {
         DocumentChangeSet? change=null;
         CadDocumentCommandActivity? activity=null;
@@ -192,7 +237,8 @@ public sealed class CadDocumentSession : IAsyncDisposable
         {
             token.ThrowIfCancellationRequested();expectation?.Validate(snapshot);
             ThrowIfClosing();if(from.Count==0)return;
-            var entry=from[^1];var next=forward?entry.After:entry.Before;
+            var entry=from[^1];if(accept is not null&&!accept(entry))return;
+            var next=forward?entry.After:entry.Before;
             var lease=new DocumentAssetLease(next,Assets);var previous=snapshot;
             from.RemoveAt(from.Count-1);to.Add(entry);snapshot=next;featureCursor=null;historyView=null;generation++;
             currentLease.Dispose();currentLease=lease;
@@ -352,10 +398,12 @@ public sealed class CadDocumentSession : IAsyncDisposable
     }
     private void ReportObserver(Exception ex){try{ObserverFailed?.Invoke(this,ex);}catch{/* An observer cannot roll back a committed document. */}}
     private sealed class HistoryEntry(string name,DocumentSnapshot before,DocumentSnapshot after,DocumentAssetLease a,DocumentAssetLease b,
-        IReadOnlyDictionary<AssetId,long> assetSizes) : IDisposable
+        IReadOnlyDictionary<AssetId,long> assetSizes,CadHistoryAuthor? author) : IDisposable
     {
         public IReadOnlyDictionary<AssetId,long> AssetSizes {get;}=assetSizes;
         public string Name {get;}=name;
+        /// <summary>Who started the command that made this step; it stays with the step through undo and redo.</summary>
+        public CadHistoryAuthor? Author {get;}=author;
         public DocumentSnapshot Before {get;}=before;
         public DocumentSnapshot After {get;}=after;
         public void Dispose(){a.Dispose();b.Dispose();}
@@ -369,10 +417,10 @@ public sealed class CadDocumentSession : IAsyncDisposable
             this.a=a;this.b=b;
             try{before=new(a,store);after=new(b,store);current=new(b,store);}catch{Dispose();throw;}
         }
-        public HistoryEntry CreateEntry(string name)
+        public HistoryEntry CreateEntry(string name,CadHistoryAuthor? author)
         {
             var sizes=before!.PayloadSizes().Concat(after!.PayloadSizes()).DistinctBy(p=>p.Key).ToDictionary(p=>p.Key,p=>p.Value);
-            var e=new HistoryEntry(name,a,b,before,after,sizes);before=null;after=null;return e;
+            var e=new HistoryEntry(name,a,b,before,after,sizes,author);before=null;after=null;return e;
         }
         public DocumentAssetLease TakeCurrentLease(){var result=current!;current=null;return result;}
         public void Dispose(){before?.Dispose();after?.Dispose();current?.Dispose();}

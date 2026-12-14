@@ -157,20 +157,85 @@ public sealed class AuditSecurityProtocolRegressionTests
     {
         using var okHandler = new StaticHandler("{\"data\":[{\"id\":\"m1\"}]}");
         using var http = new HttpClient(okHandler);
-        var client = new LmStudioChatClient(http);
+        var lookups = new List<string>();
+        var client = new LmStudioChatClient(http) { ResolveHostAsync = (host, _) => { lookups.Add(host); throw new InvalidOperationException("No lookup expected for " + host); } };
 
-        // Non-loopback cleartext HTTP is rejected
-        await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync("http://192.168.1.50:1234/v1"));
-        await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync("http://llm.example.com/v1"));
+        // Cleartext HTTP to a public host is rejected, a public name without being looked up (12-11; message translated since 12-14).
+        var publicName = await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync("http://llm.example.com/v1"));
+        Assert.Equal("Ui.LmStudioCleartextPublic", Assert.IsType<CadMessage>(publicName.Data[CadMessage.DataKey]).Key);
+        await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync("http://8.8.8.8:1234/v1"));
+        await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync("http://[2001:4860::8888]:1234/v1"));
+        Assert.Empty(lookups);
 
         // Loopback HTTP and remote HTTPS are allowed
         Assert.Equal(["m1"], await client.GetModelsAsync("http://127.0.0.1:1234/v1"));
         Assert.Equal(["m1"], await client.GetModelsAsync("https://llm.example.com/v1"));
+        // 2026-12-14: LM Studio on another machine of the local network (it was refused with an English error).
+        Assert.Equal(["m1"], await client.GetModelsAsync("http://192.168.1.50:1234/v1"));
 
         // Oversized metadata response (> 2 MB) is rejected
         using var bigHandler = new StaticHandler(new string(' ', 3 * 1024 * 1024));
         using var bigHttp = new HttpClient(bigHandler);
         await Assert.ThrowsAsync<InvalidDataException>(() => new LmStudioChatClient(bigHttp).GetModelsAsync("http://localhost:1234/v1"));
+    }
+
+    /// <summary>2026-12-14: plain HTTP to LM Studio stays on this computer or the local network.</summary>
+    [Theory]
+    [InlineData("http://10.0.0.7:1234/v1", true)]
+    [InlineData("http://172.16.0.1:1234/v1", true)]
+    [InlineData("http://172.31.255.254:1234/v1", true)]
+    [InlineData("http://192.168.0.20:1234/v1", true)]
+    [InlineData("http://169.254.10.10:1234/v1", true)]
+    [InlineData("http://[fe80::1]:1234/v1", true)]
+    [InlineData("http://[fd12:3456::1]:1234/v1", true)]
+    [InlineData("http://[::1]:1234/v1", true)]
+    [InlineData("http://[::ffff:192.168.1.2]:1234/v1", true)]
+    [InlineData("http://localhost:1234/v1", true)]
+    [InlineData("http://172.32.0.1:1234/v1", false)]
+    [InlineData("http://172.15.255.255:1234/v1", false)]
+    [InlineData("http://11.0.0.1:1234/v1", false)]
+    [InlineData("http://100.64.0.1:1234/v1", false)]
+    [InlineData("http://[::ffff:8.8.8.8]:1234/v1", false)]
+    [InlineData("http://[2606:4700::1111]:1234/v1", false)]
+    [InlineData("http://0.0.0.0:1234/v1", false)]
+    [InlineData("http://lmstudio.example:1234/v1", false)]
+    public async Task LmStudioAllowsPlainHttpOnlyOnTheLocalNetwork(string endpoint, bool allowed)
+    {
+        using var okHandler = new StaticHandler("{\"data\":[{\"id\":\"m1\"}]}");
+        using var http = new HttpClient(okHandler);
+        var client = new LmStudioChatClient(http) { ResolveHostAsync = (host, _) => throw new InvalidOperationException("No lookup expected for " + host) };
+        if (allowed) Assert.Equal(["m1"], await client.GetModelsAsync(endpoint));
+        else await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync(endpoint));
+    }
+
+    /// <summary>An mDNS or bare machine name is looked up once; every address it has must be local. A failed lookup refuses.</summary>
+    [Theory]
+    [InlineData("http://lmstudio.local:1234/v1", "192.168.1.20", true)]
+    [InlineData("http://LMSTUDIO-PC:1234/v1", "10.1.2.3|fe80::2", true)]
+    [InlineData("http://lmstudio.local:1234/v1", "192.168.1.20|8.8.8.8", false)]
+    [InlineData("http://gpu-box:1234/v1", "", false)]
+    [InlineData("http://gpu-box:1234/v1", "fail", false)]
+    public async Task LmStudioLooksUpLocalNamesBeforePlainHttp(string endpoint, string addresses, bool allowed)
+    {
+        using var okHandler = new StaticHandler("{\"data\":[{\"id\":\"m1\"}]}");
+        using var http = new HttpClient(okHandler);
+        var lookups = new List<string>();
+        var client = new LmStudioChatClient(http)
+        {
+            ResolveHostAsync = (host, _) =>
+            {
+                lookups.Add(host);
+                if (addresses == "fail") throw new SocketException((int)SocketError.HostNotFound);
+                return Task.FromResult(addresses.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(IPAddress.Parse).ToArray());
+            }
+        };
+        if (allowed) Assert.Equal(["m1"], await client.GetModelsAsync(endpoint));
+        else
+        {
+            var refused = await Assert.ThrowsAsync<ArgumentException>(() => client.GetModelsAsync(endpoint));
+            Assert.Equal("Ui.LmStudioCleartextPublic", Assert.IsType<CadMessage>(refused.Data[CadMessage.DataKey]).Key);
+        }
+        Assert.Single(lookups);
     }
 
     [Fact]

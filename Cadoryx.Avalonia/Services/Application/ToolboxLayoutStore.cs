@@ -19,9 +19,8 @@ public sealed class ToolboxLayoutStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var temporary=$"{path}.{Guid.NewGuid():N}.tmp";
-            try{File.WriteAllText(temporary,JsonSerializer.Serialize(state,LayoutJson.Default.DockLayoutState));File.Move(temporary,path,overwrite:true);}
-            finally{if(File.Exists(temporary))File.Delete(temporary);}
+            // Flushed before it replaces the old layout (as the WPF interface's layout file is).
+            Cadoryx.Db.CadDurableFile.WriteAllText(path,JsonSerializer.Serialize(state,LayoutJson.Default.DockLayoutState));
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){Debug.WriteLine($"Failed to save Cadoryx toolbox layout: {ex}");}
     }

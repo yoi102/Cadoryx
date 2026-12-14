@@ -171,6 +171,9 @@
   <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
     <value>カーネルは履歴の診断をサポートしていません。</value>
   </data>
+  <data name="Ui.LmStudioCleartextPublic" xml:space="preserve">
+    <value>暗号化されていない HTTP を使えるのは、このコンピューターまたはローカル ネットワーク上の LM Studio だけです。{0} はローカル ネットワークのアドレスではありません。ほかのサーバーには HTTPS を使用してください。</value>
+  </data>
   <data name="Ui.LmStudioContextTooSmall" xml:space="preserve">
     <value>LM Studio のコンテキスト ウィンドウが小さすぎます。{0}</value>
   </data>

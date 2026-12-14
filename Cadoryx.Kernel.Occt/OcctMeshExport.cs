@@ -25,7 +25,7 @@ public sealed partial class OcctGeometryKernel
             token.ThrowIfCancellationRequested();
             bool obj=Path.GetExtension(full).Equals(".obj",StringComparison.OrdinalIgnoreCase);
             if(obj)WriteObj(temp,snapshot.Name,vertices,triangles);else Write3Mf(temp,snapshot.Name,vertices,triangles);
-            File.Move(temp,full,true);
+            CadDurableFile.Replace(temp,full);
             var diagnostics=ImmutableArray.Create(new CadDiagnostic(obj?"EXPORT.OBJ_SEMANTICS":"EXPORT.3MF_SEMANTICS",
                 (obj?"OBJ":"3MF")+" contains the triangulated surface in millimetres (the STL tessellation settings); it has no assembly names, colours, constraints or feature history."));
             // The tessellation's own warnings (threads and expressions that a mesh cannot keep, say) apply to this file too.

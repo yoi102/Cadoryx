@@ -54,7 +54,9 @@ public partial class AiAssistantToolboxView : UserControl
         if (DataContext is not AiAssistantToolboxViewModel model || model.IsBusy) return;
         var picker = new OpenFileDialog
         {
-            Filter = "Supported files|*.png;*.jpg;*.jpeg;*.txt;*.md;*.csv;*.json|Images|*.png;*.jpg;*.jpeg|Text|*.txt;*.md;*.csv;*.json",
+            Filter = Cadoryx.Lang.Strings.Strings.AiAttachmentFilesSupported + "|*.png;*.jpg;*.jpeg;*.txt;*.md;*.csv;*.json|" +
+                Cadoryx.Lang.Strings.Strings.AiAttachmentFilesImages + "|*.png;*.jpg;*.jpeg|" +
+                Cadoryx.Lang.Strings.Strings.AiAttachmentFilesText + "|*.txt;*.md;*.csv;*.json",
             Multiselect = true
         };
         if (picker.ShowDialog(Window.GetWindow(this)) != true) return;

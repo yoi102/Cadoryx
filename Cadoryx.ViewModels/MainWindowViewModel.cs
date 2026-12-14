@@ -250,6 +250,16 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task OpenFileAsync()
     {
         if(IsShuttingDown||RefuseWhileEditing())return;var path=files.OpenDocument();if(path is null)return;
+        await OpenPathAsync(path);
+    }
+    /// <summary>
+    /// Opens a file the way every entry point does (File > Open, recent files, a file dropped on the window, the command line, the PDM
+    /// vault): an STL file, which carries no units, first asks for its source units and axes; Cancel there opens nothing. Before
+    /// 2026-12-14 only File > Open asked, and the others imported at scale 1.
+    /// </summary>
+    public async Task OpenPathAsync(string path)
+    {
+        if(RefuseWhileEditing()||!CanStartOperation()||IsOpening)return;
         CadImportRequest? importOptions=null;
         if(Path.GetExtension(path).Equals(".stl",StringComparison.OrdinalIgnoreCase))
         {
@@ -258,7 +268,6 @@ public partial class MainWindowViewModel : ObservableObject
         }
         await OpenPathAsync(path,importOptions);
     }
-    public Task OpenPathAsync(string path)=>OpenPathAsync(path,null);
     public async Task OpenPathAsync(string path,CadImportRequest? importOptions)
     {
         if(RefuseWhileEditing()||!CanStartOperation()||IsOpening)return;
@@ -537,16 +546,7 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 var directory=Path.GetDirectoryName(localPath);
                 if(!string.IsNullOrEmpty(directory))Directory.CreateDirectory(directory);
-                var tmp=Path.Combine(directory??".",$".{Path.GetFileName(localPath)}.{Guid.NewGuid():N}.tmp");
-                try
-                {
-                    System.IO.File.WriteAllText(tmp,json);
-                    System.IO.File.Move(tmp,localPath,overwrite:true);
-                }
-                finally
-                {
-                    if(System.IO.File.Exists(tmp))try{System.IO.File.Delete(tmp);}catch(IOException){}
-                }
+                CadDurableFile.WriteAllText(localPath,json);
             });
             StatusText=string.Format(Strings.MarkupSavedFormat,path);CommandLine.RecordAction(StatusText);
         }
@@ -1024,11 +1024,27 @@ public partial class MainWindowViewModel : ObservableObject
         RefreshCommandState();
         try{if(await CanCloseAsync(doc))await CloseDocumentAsync(doc);}catch(Exception ex){Report(ex);}finally{doc.IsClosingRequested=false;closingDocuments.Remove(doc);RefreshCommandState();}
     }
+    /// <summary>
+    /// Asks about saving, then stops what is in progress. Commands already running end first, so what they keep is in the question and
+    /// in the save; a sketch drawn in the view, a tool or a preview waiting for Enter stays until the close is decided, so Cancel keeps it
+    /// (audit of 2026-12-14: they were stopped before the question).
+    /// </summary>
     private async Task<bool> CanCloseAsync(CadDocumentViewModel doc)
     {
-        await doc.StopToolsAsync();if(!doc.Session.IsDirty)return true;
-        return await files.ConfirmSaveAsync(doc.DisplayName) switch
-        {SaveDecision.Discard=>true,SaveDecision.Save=>await SaveDocumentAsync(doc,false),_=>false};
+        await doc.FinishRunningCommandsAsync();
+        bool discarded=false;
+        if(doc.Session.IsDirty)
+        {
+            switch(await files.ConfirmSaveAsync(doc.DisplayName))
+            {
+                case SaveDecision.Discard:discarded=true;break;
+                case SaveDecision.Save:if(!await SaveDocumentAsync(doc,false))return false;break;
+                default:return false;
+            }
+        }
+        await doc.StopToolsAsync();
+        // A change kept while the tools stopped was in no answer: the document stays open rather than lose it.
+        return discarded||!doc.Session.IsDirty;
     }
     private async Task CloseDocumentAsync(CadDocumentViewModel doc)
     {
@@ -1062,8 +1078,10 @@ public partial class MainWindowViewModel : ObservableObject
             if(openingTask is {} pendingOpen)await pendingOpen;
             var documents=Documents.ToArray();
             foreach(var doc in documents)doc.IsClosingRequested=true;
-            foreach(var doc in documents)await doc.StopToolsAsync();
+            // Commands already running end before the question; what is in progress stops only once every answer is in (CanCloseAsync).
+            foreach(var doc in documents)await doc.FinishRunningCommandsAsync();
             var modified=documents.Where(doc=>doc.Session.IsDirty).ToArray();
+            var discarded=new HashSet<CadDocumentViewModel>();
             if(modified.Length>0)
             {
                 var decisions=await files.ConfirmSaveDocumentsAsync(modified.Select(doc=>
@@ -1076,7 +1094,12 @@ public partial class MainWindowViewModel : ObservableObject
                     if(decisions[i]==SaveDecision.Save&&!await SaveDocumentAsync(modified[i],false))return false;
                 for(int i=0;i<modified.Length;i++)
                     if(decisions[i]==SaveDecision.Save&&modified[i].Session.IsDirty)return false;
+                for(int i=0;i<modified.Length;i++)
+                    if(decisions[i]==SaveDecision.Discard)discarded.Add(modified[i]);
             }
+            foreach(var doc in documents)await doc.StopToolsAsync();
+            // A change kept while the tools stopped was in no answer: everything stays open rather than lose it.
+            if(documents.Any(doc=>doc.Session.IsDirty&&!discarded.Contains(doc)))return false;
             // Nothing is unsaved: the window closes without a question (2026-12-06; before, "Are you sure you want to exit?" was
             // asked every time; what is not kept yet is asked about above).
             foreach(var doc in documents)await CloseDocumentAsync(doc);

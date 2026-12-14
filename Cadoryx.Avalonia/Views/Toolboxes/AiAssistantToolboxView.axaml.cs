@@ -61,12 +61,12 @@ public partial class AiAssistantToolboxView : UserControl
         await new AiAssistantSettingsWindow{DataContext=model}.ShowDialog<bool?>(owner);
     }
 
-    /// <summary>The kinds of file the assistant takes, as the file dialog offers them.</summary>
-    internal static readonly IReadOnlyList<FilePickerFileType> AttachmentTypes=
+    /// <summary>The kinds of file the assistant takes, as the file dialog offers them (named in the language shown now).</summary>
+    internal static IReadOnlyList<FilePickerFileType> AttachmentTypes=>
     [
-        new("Supported files"){Patterns=["*.png","*.jpg","*.jpeg","*.txt","*.md","*.csv","*.json"]},
-        new("Images"){Patterns=["*.png","*.jpg","*.jpeg"]},
-        new("Text"){Patterns=["*.txt","*.md","*.csv","*.json"]},
+        new(Strings.AiAttachmentFilesSupported){Patterns=["*.png","*.jpg","*.jpeg","*.txt","*.md","*.csv","*.json"]},
+        new(Strings.AiAttachmentFilesImages){Patterns=["*.png","*.jpg","*.jpeg"]},
+        new(Strings.AiAttachmentFilesText){Patterns=["*.txt","*.md","*.csv","*.json"]},
     ];
 
     private async void OnAttachClick(object? sender,RoutedEventArgs e)

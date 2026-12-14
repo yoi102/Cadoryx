@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><PlatformTarget>x64</PlatformTarget><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
   <Import Project="../build/SwigBindings.props" />
+  <ItemGroup><InternalsVisibleTo Include="Cadoryx.Tests.Integration" /></ItemGroup>
 </Project>

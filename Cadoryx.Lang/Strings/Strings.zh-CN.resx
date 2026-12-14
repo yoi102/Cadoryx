@@ -5591,6 +5591,24 @@
   <data name="AiAttachmentLimitBusy" xml:space="preserve"><value>最多只能添加五个附件，且请求运行期间不能添加文件。</value></data>
   <data name="AiAttachmentLimit" xml:space="preserve"><value>最多只能添加五个附件。</value></data>
   <data name="AiClipboardErrorFormat" xml:space="preserve"><value>剪贴板：{0}</value></data>
+  <data name="AiCaptureViewport" xml:space="preserve"><value>截取三维视图</value></data>
+  <data name="AiUndoLastTurn" xml:space="preserve"><value>撤销 AI 上一轮的修改</value></data>
+  <data name="AiUndoTurnDoneFormat" xml:space="preserve"><value>已撤销 AI 助手上一轮所做的 {0} 处修改。</value></data>
+  <data name="AiUndoTurnPartialFormat" xml:space="preserve"><value>已撤销 AI 助手上一轮所做的 {0} 处修改。它更早的修改之后还有其他修改，因此保留了下来；要一并撤销，请先撤销那些修改。</value></data>
+  <data name="AiUndoTurnBlocked" xml:space="preserve"><value>AI 助手上一轮的修改之后还有其他修改，不会代替你撤销它们。请先撤销那些修改，或用“撤销”逐步撤销。</value></data>
+  <data name="AiUndoTurnGone" xml:space="preserve"><value>AI 助手上一轮的修改已无法撤销：它们已被撤销，或已不在撤销历史中。</value></data>
+  <data name="AiViewportCaptureSizeOutOfRange" xml:space="preserve"><value>视图截图过小或过大，无法附加。</value></data>
+  <data name="AiAnalyzeAttachments" xml:space="preserve"><value>请分析附加的文件。</value></data>
+  <data name="AiAttachmentFilesSupported" xml:space="preserve"><value>支持的文件</value></data>
+  <data name="AiAttachmentFilesImages" xml:space="preserve"><value>图片</value></data>
+  <data name="AiAttachmentFilesText" xml:space="preserve"><value>文本</value></data>
+  <data name="ImportOptionsStlNote" xml:space="preserve"><value>STL 文件不含单位。请选择文件原本使用的单位和朝上的轴：</value></data>
+  <data name="ImportOptionsSourceUnits" xml:space="preserve"><value>原始单位</value></data>
+  <data name="ImportUnitMillimeters" xml:space="preserve"><value>毫米（mm，1×）</value></data>
+  <data name="ImportUnitCentimeters" xml:space="preserve"><value>厘米（cm，10×）</value></data>
+  <data name="ImportUnitMeters" xml:space="preserve"><value>米（m，1000×）</value></data>
+  <data name="ImportUnitInches" xml:space="preserve"><value>英寸（in，25.4×）</value></data>
+  <data name="ImportConvertYUpToZUp" xml:space="preserve"><value>将 Y 轴朝上转换为 Z 轴朝上（绕 X 轴旋转 +90°）</value></data>
   <data name="TerminalExecuted" xml:space="preserve"><value>已执行</value></data>
   <data name="ResetWindowLayout" xml:space="preserve"><value>重置布局</value></data>
   <data name="ResetWindowLayoutHint" xml:space="preserve"><value>把侧边面板恢复到默认的位置、大小和打开状态。</value></data>

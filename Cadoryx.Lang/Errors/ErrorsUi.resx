@@ -171,6 +171,9 @@
   <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
     <value>Kernel does not support history diagnostics.</value>
   </data>
+  <data name="Ui.LmStudioCleartextPublic" xml:space="preserve">
+    <value>Plain HTTP is only allowed for LM Studio on this computer or the local network; {0} is not a local network address. Use HTTPS for other servers.</value>
+  </data>
   <data name="Ui.LmStudioContextTooSmall" xml:space="preserve">
     <value>LM Studio context window is too small. {0}</value>
   </data>

@@ -1,4 +1,6 @@
+using System.Net;
 using System.Net.Http.Json;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -27,7 +29,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(DiscoveryTimeout);
-        using var request = new HttpRequestMessage(HttpMethod.Get, BuildEndpoint(endpoint, "models"));
+        using var request = new HttpRequestMessage(HttpMethod.Get, await BuildEndpointAsync(endpoint, "models", timeout.Token).ConfigureAwait(false));
         using var response = await httpClient.SendAsync(
             request,
             HttpCompletionOption.ResponseHeadersRead,
@@ -69,7 +71,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             Stream: false,
             ReasoningEffort: directRecovery ? "none" : null);
 
-        using var requestMessage = new HttpRequestMessage(HttpMethod.Post, BuildEndpoint(request.Endpoint, "chat/completions"))
+        using var requestMessage = new HttpRequestMessage(HttpMethod.Post, await BuildEndpointAsync(request.Endpoint, "chat/completions", cancellationToken).ConfigureAwait(false))
         {
             // The body's metadata from these options (the generated contract where only generated metadata may be used), the same that
             // PostAsJsonAsync with the options would resolve, so no reflection-based default options are involved.
@@ -259,7 +261,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(DiscoveryTimeout);
-            using var request = new HttpRequestMessage(HttpMethod.Get, BuildEndpoint(normalized[..^3], "api/v1/models"));
+            using var request = new HttpRequestMessage(HttpMethod.Get, await BuildEndpointAsync(normalized[..^3], "api/v1/models", timeout.Token).ConfigureAwait(false));
             using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return false;
             using var document = await ReadBoundedJsonAsync(response, MaxMetadataResponseBytes, timeout.Token).ConfigureAwait(false);
@@ -279,7 +281,17 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
     }
 
-    private static Uri BuildEndpoint(string endpoint, string relativePath)
+    /// <summary>Resolves a host name for the plain-HTTP check (replaced in tests so no real lookup is made).</summary>
+    internal Func<string, CancellationToken, Task<IPAddress[]>> ResolveHostAsync { get; init; } = Dns.GetHostAddressesAsync;
+
+    /// <summary>
+    /// The URL of <paramref name="relativePath"/> under the endpoint. Prompts, attachments and replies must not cross the internet in clear
+    /// text (12-11), so plain HTTP is allowed only to this computer and the local network (2026-12-14: LM Studio often runs on another
+    /// machine of the same LAN, e.g. http://192.168.1.20:1234/v1): loopback, the private IPv4 ranges 10/8, 172.16/12 and 192.168/16,
+    /// link-local 169.254/16, IPv6 unique-local fc00::/7 and link-local fe80::/10, and ".local" or single-label names that resolve only to
+    /// such addresses. Any other host needs HTTPS; a public name is refused without being looked up.
+    /// </summary>
+    private async Task<Uri> BuildEndpointAsync(string endpoint, string relativePath, CancellationToken cancellationToken)
     {
         var normalized = string.IsNullOrWhiteSpace(endpoint)
             ? AiAssistantSettings.DefaultEndpoint
@@ -289,14 +301,50 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         {
             throw new CadMessage("Ui.LmStudioEndpointInvalid","LM Studio endpoint must be an absolute HTTP or HTTPS URL.").On(new ArgumentException("LM Studio endpoint must be an absolute HTTP or HTTPS URL.", nameof(endpoint)));
         }
-        if (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) &&
-            !uri.IsLoopback &&
-            !uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        if (uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase) && !await IsLocalNetworkHostAsync(uri, cancellationToken).ConfigureAwait(false))
         {
-            throw new ArgumentException("Cleartext HTTP endpoints are only allowed for loopback hosts; use HTTPS for remote endpoints.", nameof(endpoint));
+            var text = $"Plain HTTP is only allowed for LM Studio on this computer or the local network; {uri.Host} is not a local network address. Use HTTPS for other servers.";
+            throw new CadMessage("Ui.LmStudioCleartextPublic", text, uri.Host).On(new ArgumentException(text, nameof(endpoint)));
         }
 
         return uri;
+    }
+
+    private async Task<bool> IsLocalNetworkHostAsync(Uri uri, CancellationToken cancellationToken)
+    {
+        if (uri.IsLoopback) return true;
+        var host = uri.DnsSafeHost.TrimEnd('.');
+        if (IPAddress.TryParse(host, out var literal)) return IsLocalNetworkAddress(literal);
+        if (uri.HostNameType != UriHostNameType.Dns) return false;
+        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)) return true;
+        // Only names that cannot be public are looked up: an mDNS name (lmstudio.local) or a bare machine name (lmstudio-pc).
+        if (!host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) && host.Contains('.', StringComparison.Ordinal)) return false;
+        IPAddress[] addresses;
+        try { addresses = await ResolveHostAsync(host, cancellationToken).ConfigureAwait(false); }
+        catch (SocketException) { return false; }
+        catch (ArgumentException) { return false; }
+        // Every address must be local: the connection may use any of them.
+        return addresses.Length > 0 && addresses.All(IsLocalNetworkAddress);
+    }
+
+    /// <summary>Whether plain HTTP to this address stays on this computer or the local network.</summary>
+    internal static bool IsLocalNetworkAddress(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (IPAddress.IsLoopback(address)) return true;
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            Span<byte> b = stackalloc byte[4];
+            if (!address.TryWriteBytes(b, out _)) return false;
+            return b[0] == 10 || (b[0] == 172 && (b[1] & 0xF0) == 16) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254);
+        }
+        if (address.AddressFamily == AddressFamily.InterNetworkV6)
+        {
+            Span<byte> b = stackalloc byte[16];
+            if (!address.TryWriteBytes(b, out _)) return false;
+            return (b[0] & 0xFE) == 0xFC || (b[0] == 0xFE && (b[1] & 0xC0) == 0x80);
+        }
+        return false;
     }
 
     private static async Task<byte[]> ReadBoundedBytesAsync(HttpResponseMessage response, int maxBytes, CancellationToken cancellationToken)

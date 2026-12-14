@@ -282,11 +282,12 @@ public partial class SketchedBendToolViewModel : ObservableObject
         if(!IsActive)return;
         // A sketch selected in the model tree while the tool runs is the bend sketch.
         if(e.PropertyName==nameof(CadDocumentViewModel.SelectedSketchId)){TakeSelectedSketch();return;}
-        // A tool, an editor or a sketch drawn in the view takes the view's clicks: the tool ends (as the datum tool does).
+        // A tool, an editor or a sketch drawn in the view takes the view's clicks: the tool ends (as the datum tool does). A close that
+        // asks about saving does not end it: Cancel there keeps it (audit of 2026-12-14); a close that goes ahead stops it.
         if(e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or
-               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested) or
+               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or
                nameof(CadDocumentViewModel.IsInsertingComponent) or nameof(CadDocumentViewModel.IsDatumToolActive)&&
-           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested||
+           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||
             document.IsInsertingComponent||document.IsDatumToolActive))Stop();
     }
 }

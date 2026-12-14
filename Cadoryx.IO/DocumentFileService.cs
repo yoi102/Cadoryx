@@ -75,7 +75,8 @@ public sealed class DocumentFileService(IDocumentStorage storage, IGeometryKerne
             long bytes; string hash;
             await using (var stream = File.OpenRead(temp))
             { bytes = stream.Length; hash = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, token).ConfigureAwait(false)); }
-            token.ThrowIfCancellationRequested(); File.Move(temp, path, request.Overwrite);
+            // Flushed to the disk before it takes the destination's name (CadDurableFile).
+            token.ThrowIfCancellationRequested(); CadDurableFile.Replace(temp, path, request.Overwrite);
             // Publication has completed. A later cancellation must still return its real receipt.
             return new(request.Kind, path, format, bytes, hash, snapshot.Id, snapshot.StateId, diagnostics);
         }

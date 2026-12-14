@@ -5611,6 +5611,24 @@
   <data name="AiAttachmentLimitBusy" xml:space="preserve"><value>Only five attachments are allowed, and files cannot be added while a request is running.</value></data>
   <data name="AiAttachmentLimit" xml:space="preserve"><value>Only five attachments are allowed.</value></data>
   <data name="AiClipboardErrorFormat" xml:space="preserve"><value>Clipboard: {0}</value></data>
+  <data name="AiCaptureViewport" xml:space="preserve"><value>Capture 3D viewport</value></data>
+  <data name="AiUndoLastTurn" xml:space="preserve"><value>Undo last AI turn</value></data>
+  <data name="AiUndoTurnDoneFormat" xml:space="preserve"><value>Undid {0} change(s) the assistant made in its last turn.</value></data>
+  <data name="AiUndoTurnPartialFormat" xml:space="preserve"><value>Undid {0} change(s) the assistant made in its last turn. Its earlier changes lie under edits made after them and were kept; undo those edits first to take them back too.</value></data>
+  <data name="AiUndoTurnBlocked" xml:space="preserve"><value>Edits were made after the assistant's last changes, and they are not undone in its place. Undo those edits first, or use Undo step by step.</value></data>
+  <data name="AiUndoTurnGone" xml:space="preserve"><value>The assistant's last changes can no longer be undone: they were undone already or are no longer in the undo history.</value></data>
+  <data name="AiViewportCaptureSizeOutOfRange" xml:space="preserve"><value>The picture of the view is too small or too large to attach.</value></data>
+  <data name="AiAnalyzeAttachments" xml:space="preserve"><value>Please analyze the attached files.</value></data>
+  <data name="AiAttachmentFilesSupported" xml:space="preserve"><value>Supported files</value></data>
+  <data name="AiAttachmentFilesImages" xml:space="preserve"><value>Images</value></data>
+  <data name="AiAttachmentFilesText" xml:space="preserve"><value>Text</value></data>
+  <data name="ImportOptionsStlNote" xml:space="preserve"><value>STL files carry no units. Choose the units the file was made in and its up axis:</value></data>
+  <data name="ImportOptionsSourceUnits" xml:space="preserve"><value>Source units</value></data>
+  <data name="ImportUnitMillimeters" xml:space="preserve"><value>Millimeters (mm, 1×)</value></data>
+  <data name="ImportUnitCentimeters" xml:space="preserve"><value>Centimeters (cm, 10×)</value></data>
+  <data name="ImportUnitMeters" xml:space="preserve"><value>Meters (m, 1000×)</value></data>
+  <data name="ImportUnitInches" xml:space="preserve"><value>Inches (in, 25.4×)</value></data>
+  <data name="ImportConvertYUpToZUp" xml:space="preserve"><value>Convert Y-up to Z-up (+90° around X)</value></data>
   <data name="TerminalExecuted" xml:space="preserve"><value>Executed</value></data>
   <data name="ResetWindowLayout" xml:space="preserve"><value>Reset layout</value></data>
   <data name="ResetWindowLayoutHint" xml:space="preserve"><value>Put the side panels back in their default places, sizes and open state.</value></data>
