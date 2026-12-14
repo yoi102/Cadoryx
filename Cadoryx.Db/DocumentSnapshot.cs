@@ -191,7 +191,8 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
                 binding.Validate(Id);
                 var source=f.Recipe is HistoryFilletRecipe fillet?fillet.Source:((HistoryChamferRecipe)f.Recipe).Source;
                 var edgeIndex=f.Recipe is HistoryFilletRecipe f1?f1.FullTopologyIndex:((HistoryChamferRecipe)f.Recipe).FullTopologyIndex;
-                if(f.Inputs.Length!=1||f.Inputs[0]!=binding.TargetFeatureId||edgeIndex!=binding.FullTopologyIndex||
+                // A frozen one keeps its binding, also when its input is now another feature of the part (2026-12-14).
+                if(f.Inputs.Length!=1||!f.IsStale&&f.Inputs[0]!=binding.TargetFeatureId||edgeIndex!=binding.FullTopologyIndex||
                     source.Revision!=binding.TargetRevision||source.AssetId!=binding.TargetAsset||
                     !Features.TryGetValue(binding.TargetFeatureId,out var target)||target.PartId!=f.PartId||
                     !f.IsStale&&(target.Result.Revision!=binding.TargetRevision||target.Result.AssetId!=binding.TargetAsset||target.IsStale))

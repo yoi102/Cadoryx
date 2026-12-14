@@ -48,8 +48,10 @@ public static class SolidDimensionHandles
     {
         if(e.Options is {Side:ExtrusionSide.Negative})
             return [at(SolidDimension.ExtrudeDistance,new(0,0,-e.Distance),new(0,0,-1),e.Distance)];
+        // A symmetric extrusion's handle sits at half the distance: one millimetre of distance moves it half a millimetre,
+        // so its axis is half a unit long and the handle keeps up with the cursor (2026-12-14 audit).
         if(e.Options is {Side:ExtrusionSide.Symmetric})
-            return [at(SolidDimension.ExtrudeDistance,new(0,0,e.Distance/2),new(0,0,1),e.Distance)];
+            return [at(SolidDimension.ExtrudeDistance,new(0,0,e.Distance/2),new(0,0,0.5),e.Distance)];
         if(e.Options is {Side:ExtrusionSide.TwoSides,Backward:>0} o)
             return [at(SolidDimension.ExtrudeDistance,new(0,0,e.Distance),new(0,0,1),e.Distance),
                 at(SolidDimension.ExtrudeBackward,new(0,0,-o.Backward),new(0,0,-1),o.Backward)];

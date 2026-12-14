@@ -22,6 +22,8 @@ using Cadoryx.Commands.Features;
 using Cadoryx.Commands.History;
 using Cadoryx.Commands.Sketches;
 using Cadoryx.NativeOcct.Topology;
+using Cadoryx.ViewModels.Services.Platform;
+using Cadoryx.ViewModels.Toolboxes;
 
 namespace Cadoryx.Tests.History;
 
@@ -317,6 +319,157 @@ public sealed class FeatureTimelineTests
             Assert.Same(before,f.Session.Snapshot);Assert.Equal(cursor,f.Session.FeatureCursor);
         }
         finally{document.Detach();}
+    }
+
+    /// <summary>
+    /// 2026-12-14 audit: while the history was rolled back the editors' windows were refused (the main window asked IsReadOnly, which is
+    /// true while rolled back), so P13's edit above the cursor was reachable only for features whose values are in the Properties panel. A
+    /// hole above the cursor now opens in its window and its edit keeps the cursor; a hole below the cursor is not offered there and its
+    /// request is answered with why; a body edit made above the cursor is the cursor's edit command.
+    /// </summary>
+    [Fact] public async Task AHoleAboveTheRollbackBarIsEditedInItsWindowAndOneBelowItIsNotOffered()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Rolled back holes"),assets,kernel,new InlineSessionDispatcher());
+        var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,10,RigidTransform3d.Identity),"Block"));
+            var block=session.Snapshot.Features.Values.Single();
+            await session.ExecuteAsync(new AddHoleCommand(block.OutputBodyId,new HoleRecipe(block.Result,RigidTransform3d.Translate(0,0,10),new Point2d(10,15),4),"Upper"));
+            var upper=session.Snapshot.Features.Values.Single(f=>f.Name=="Upper");
+            await session.ExecuteAsync(new AddHoleCommand(upper.OutputBodyId,new HoleRecipe(upper.Result,RigidTransform3d.Translate(0,0,10),new Point2d(30,15),4),"Lower"));
+            var lower=session.Snapshot.Features.Values.Single(f=>f.Name=="Lower");
+            await session.RollbackFeaturesAsync(block.PartId,2);
+            Assert.True(document.IsReadOnly);Assert.False(document.IsExtensionReadOnly);
+            Assert.True(document.CanEditFeatureInHistory(block.Id));Assert.True(document.CanEditFeatureInHistory(upper.Id));Assert.False(document.CanEditFeatureInHistory(lower.Id));
+            var plain=new RecomputeCommand(upper.Id,upper.Recipe);
+            Assert.IsType<EditFeatureBeforeCursorCommand>(document.AtHistoryCursor(plain,upper.Id));
+            FeatureId? requested=null;document.HoleEditRequested+=(_,id)=>requested=id;
+            document.EditFeature(lower.Id);Assert.Null(requested);Assert.Equal(Cadoryx.Lang.Strings.Strings.HistoryEditRequiresEnd,document.ToolStatus);
+            document.EditFeature(upper.Id);Assert.Equal(upper.Id,requested);
+            await using(var editor=new HoleEditorViewModel(document,kernel,upper.Id))
+            {
+                Assert.DoesNotContain(editor.Features,c=>c.Feature==lower.Id);Assert.Equal(upper.Id,editor.SelectedFeature!.Feature);
+                editor.Diameter=6;await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);
+                await editor.ConfirmCommand.ExecuteAsync(null);
+            }
+            var after=session.Snapshot;after.Validate();
+            Assert.Equal(6,((HoleRecipe)after.Features[upper.Id].Recipe).Diameter);
+            Assert.True(session.IsRolledBack);Assert.Equal(2,session.FeatureCursor!.Position);
+            // The hole below the cursor was rebuilt on the wider one.
+            Assert.False(after.Features[lower.Id].IsStale);Assert.Equal(after.Features[upper.Id].Result,((HoleRecipe)after.Features[lower.Id].Recipe).Source);
+            Assert.InRange(after.Features[lower.Id].Result.VolumeMm3,40*30*10-Math.PI*(9+4)*10-1e-3,40*30*10-Math.PI*(9+4)*10+1e-3);
+            await session.ReturnToHistoryEndAsync();
+            Assert.Same(plain,document.AtHistoryCursor(plain,upper.Id));Assert.True(document.CanEditFeatureInHistory(lower.Id));
+        }
+        finally{document.Detach();}
+    }
+
+    /// <summary>
+    /// 2026-12-14 audit: a feature inserted in series before a contour fillet, a face feature or an extrusion stopped at a finite surface
+    /// always threw, because these keep the edge or face they were picked on, on the feature before the insertion. They are now matched again
+    /// on the inserted feature (here a blind hole away from what they use), or, without matching, frozen with their picks kept for a
+    /// reselection; the document stays valid either way.
+    /// </summary>
+    [Theory]
+    [InlineData("contour",true)][InlineData("contour",false)]
+    [InlineData("face",true)][InlineData("face",false)]
+    [InlineData("extrusion",true)][InlineData("extrusion",false)]
+    public async Task SerialInsertionMatchesOrFreezesTheFeaturesPickedOnTheFeatureBefore(string kind,bool rematch)
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using(var session=new CadDocumentSession(DocumentSnapshot.Create("Serial"),assets,kernel,new InlineSessionDispatcher()){AutoRematchTopology=rematch})
+        {
+            FeatureDefinition first,later;
+            if(kind=="extrusion")
+            {
+                var recipe=await Cadoryx.Tests.Surfaces.FiniteSurfaceExtrusionTests.Seed(session,assets,"plane");
+                var target=session.Snapshot.Bodies.Values.Single(b=>b.Geometry==recipe.Options!.Source);
+                first=session.Snapshot.Features[target.Producer!.Value];
+                await session.ExecuteAsync(new AddExtrusionCommand(recipe,"Until finite surface",target.PartId,target.Id));
+                later=session.Snapshot.Features.Values.Single(f=>f.Recipe is ExtrudeRecipe);
+            }
+            else
+            {
+                await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,5,RigidTransform3d.Identity),"Target"));
+                first=session.Snapshot.Features.Values.Single();
+                if(kind=="contour")
+                {
+                    var edge=Pick(session.Snapshot,first,assets,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>b.SizeZ>4.9&&b.Maximum.X<1e-4&&b.Maximum.Y<1e-4);
+                    var chain=await kernel.DiscoverContourAsync(session.Snapshot,edge,LocalFeatureOperation.Fillet,null,assets);
+                    await session.ExecuteAsync(new AddContourLocalCommand(first.OutputBodyId,new ContourLocalRecipe(first.Result,LocalFeatureOperation.Fillet,
+                        [new ContourLocalProgram(Guid.NewGuid(),edge,chain,new ConstantContourRadius(1))]),"Fillet"));
+                    later=session.Snapshot.Features.Values.Single(f=>f.Recipe is ContourLocalRecipe);
+                }
+                else
+                {
+                    var face=Pick(session.Snapshot,first,assets,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Minimum.X-10)<1e-4&&Math.Abs(b.Maximum.X-10)<1e-4);
+                    await session.ExecuteAsync(new AddFaceFeatureCommand(first.OutputBodyId,new PlanarPushPullRecipe(first.Result,face,2,new Vector3d(1,0,0)),"Push"));
+                    later=session.Snapshot.Features.Values.Single(f=>f.Recipe is PlanarPushPullRecipe);
+                }
+            }
+            Assert.False(later.IsStale);double volume=later.Result.VolumeMm3;
+
+            // A blind Ø1 hole, 2 deep, in the top face at (8.5, 8.5): away from the filleted edge, the pushed face and the extruded square.
+            await session.RollbackFeaturesAsync(first.PartId,1);
+            var hole=new HoleRecipe(first.Result,RigidTransform3d.Translate(0,0,5),new Point2d(8.5,8.5),1,Through:false,Depth:2);
+            await session.ExecuteAsync(new InsertFeatureAtCursorCommand(new AddHoleCommand(first.OutputBodyId,hole,"Pin hole"),session.FeatureCursor!,serial:true));
+            var after=session.Snapshot;after.Validate();Assert.False(session.IsRolledBack);
+            var inserted=after.Features.Values.Single(f=>f.Recipe is HoleRecipe);
+            var rebuilt=after.Features[later.Id];
+            Assert.Equal(inserted.Id,Assert.Single(rebuilt.Inputs));
+            FeatureId picked=rebuilt.Recipe switch
+            {
+                ContourLocalRecipe contour=>contour.Programs[0].Seed.FeatureId,
+                PlanarPushPullRecipe push=>push.Face.FeatureId,
+                ExtrudeRecipe extrusion=>extrusion.Options!.SupportFace!.FeatureId,
+                _=>throw new InvalidOperationException()
+            };
+            if(rematch)
+            {
+                Assert.False(rebuilt.IsStale,$"{rebuilt.Name} was frozen.");
+                Assert.Equal(inserted.Id,picked);
+                Assert.InRange(rebuilt.Result.VolumeMm3,volume-Math.PI/2-1e-3,volume-Math.PI/2+1e-3);
+            }
+            else
+            {
+                Assert.True(rebuilt.IsStale);Assert.Equal(first.Id,picked);
+                // The frozen feature's row offers "Repair stale references" (its one place); a healthy row does not. The repair matches the
+                // picks again on the inserted feature.
+                var document=new CadDocumentViewModel(session,kernel,new CadMessageLog());var tree=new ModelTreeToolboxViewModel(new Icons());
+                try
+                {
+                    tree.Bind(document);
+                    tree.RepairStale=new CommunityToolkit.Mvvm.Input.AsyncRelayCommand(()=>session.ExecuteAsync(new RepairStaleTopologyCommand()));
+                    static IEnumerable<ModelTreeItemViewModel> Expand(IEnumerable<ModelTreeItemViewModel> items)
+                    {foreach(var item in items.ToArray()){item.IsExpanded=true;yield return item;foreach(var child in Expand(item.Children))yield return child;}}
+                    var rows=Expand(tree.Items).Where(r=>r.Feature is not null).ToArray();
+                    var frozen=rows.First(r=>r.Feature==later.Id);var healthy=rows.First(r=>r.Feature==inserted.Id);
+                    Assert.Equal(Cadoryx.ViewModels.Toolboxes.FeatureProblemKind.Error,frozen.Problem);
+                    Assert.True(tree.CanRepairStale(frozen));Assert.False(tree.CanRepairStale(healthy));
+                    await tree.RepairStale.ExecuteAsync(null);
+                    var repaired=session.Snapshot.Features[later.Id];
+                    Assert.False(repaired.IsStale,$"{repaired.Name} was not repaired.");
+                    Assert.InRange(repaired.Result.VolumeMm3,volume-Math.PI/2-1e-3,volume-Math.PI/2+1e-3);
+                    Assert.Equal(Cadoryx.Lang.Strings.Strings.RepairStaleReferences,session.UndoNames[0]);
+                    await session.UndoAsync();
+                }
+                finally{tree.Bind(null);document.Detach();}
+            }
+            await session.UndoAsync();Assert.Equal(later,session.Snapshot.Features[later.Id]);
+        }
+        Assert.Equal(0,assets.Count);
+    }
+    private sealed class Icons:IToolboxIconProvider
+    {public object ModelTree=>"";public object Properties=>"";public object Modeling=>"";public object Messages=>"";}
+
+    private static ExactTopologySelection Pick(DocumentSnapshot doc,FeatureDefinition feature,IAssetStore assets,global::OCCT.TopAbs_ShapeEnum kind,Func<ModelBounds,bool> match)
+    {
+        using var shape=OcctGeometryBridge.ReadShape(feature.Result,assets);using var map=TopologySnapshot.Create(shape);
+        var entry=map.Topology.Single(t=>{if(t.Kind!=kind)return false;using var sub=map.CopySubshape(t.Selection);return match(sub.GetBoundingBox());});
+        return new(doc.Id,feature.Id,feature.Result.Revision,feature.Result.AssetId,map.Fingerprint,entry.Selection.Index,
+            kind==global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE?HistoryShapeKind.Face:HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
     }
 
     private sealed class DelayedInsertion(TaskCompletionSource started,TaskCompletionSource release,ICadDocumentCommand inner):ICadDocumentCommand

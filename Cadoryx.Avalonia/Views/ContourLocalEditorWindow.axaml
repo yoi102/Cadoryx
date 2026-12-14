@@ -42,9 +42,9 @@
                         <Button x:Name="ClearProgramsButton" Content="{l:Tr {x:Static r:LangKeys.ContourClear}}" Command="{Binding ClearProgramsCommand}" Classes="RowButton" />
                         <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveProgramUpCommand}" Classes="RowButton" />
                         <Button Content="{l:Tr {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveProgramDownCommand}" Classes="RowButton" />
-                        <Button x:Name="ApplyToAllButton" Content="Apply to all" Command="{Binding ApplyToAllCommand}" Classes="RowButton" />
+                        <Button x:Name="ApplyToAllButton" Content="{l:Tr {x:Static r:LangKeys.ContourApplyToAll}}" Command="{Binding ApplyToAllCommand}" Classes="RowButton" />
                     </WrapPanel>
-                    <CheckBox x:Name="UniformRadiusCheck" Content="Uniform size across all chains" IsChecked="{Binding UniformRadius}" Margin="0,2,0,6" />
+                    <CheckBox x:Name="UniformRadiusCheck" Content="{l:Tr {x:Static r:LangKeys.ContourUniformSize}}" IsChecked="{Binding UniformRadius}" Margin="0,2,0,6" />
                     <!-- The chosen program's chain and law; nothing while none is chosen. -->
                     <Panel IsVisible="{Binding SelectedProgram, Converter={x:Static cv:IsSetConverter.Set}}">
                         <StackPanel DataContext="{Binding SelectedProgram}" x:DataType="vm:ContourProgramViewModel">

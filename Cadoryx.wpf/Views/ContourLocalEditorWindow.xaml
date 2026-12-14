@@ -38,9 +38,9 @@
       <Button x:Name="ClearProgramsButton" Content="{I18N {x:Static r:LangKeys.ContourClear}}" Command="{Binding ClearProgramsCommand}" Style="{StaticResource RowButton}"/>
       <Button Content="{I18N {x:Static r:LangKeys.ContourMoveUp}}" Command="{Binding MoveProgramUpCommand}" Style="{StaticResource RowButton}"/>
       <Button Content="{I18N {x:Static r:LangKeys.ContourMoveDown}}" Command="{Binding MoveProgramDownCommand}" Style="{StaticResource RowButton}"/>
-      <Button x:Name="ApplyToAllButton" Content="Apply to all" Command="{Binding ApplyToAllCommand}" Style="{StaticResource RowButton}"/>
+      <Button x:Name="ApplyToAllButton" Content="{I18N {x:Static r:LangKeys.ContourApplyToAll}}" Command="{Binding ApplyToAllCommand}" Style="{StaticResource RowButton}"/>
      </WrapPanel>
-     <CheckBox x:Name="UniformRadiusCheck" Content="Uniform size across all chains" IsChecked="{Binding UniformRadius}" Margin="0,2,0,6"/>
+     <CheckBox x:Name="UniformRadiusCheck" Content="{I18N {x:Static r:LangKeys.ContourUniformSize}}" IsChecked="{Binding UniformRadius}" Margin="0,2,0,6"/>
      <StackPanel DataContext="{Binding SelectedProgram}">
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.ContourChain}}" Margin="0,8,0,4"/>

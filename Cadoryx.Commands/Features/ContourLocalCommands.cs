@@ -28,7 +28,7 @@ public sealed class AddContourLocalCommand(BodyId bodyId,ContourLocalRecipe reci
 }
 public sealed class ReselectContourLocalCommand(FeatureId id,ContourLocalRecipe recipe):ICadDocumentCommand
 {
-    public string Name=>"Reselect contour source";
+    public string Name=>Cadoryx.Lang.Strings.Strings.ReselectContourSource;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         recipe.Validate();var doc=context.Snapshot;

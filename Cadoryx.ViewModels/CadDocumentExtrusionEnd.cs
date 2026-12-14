@@ -211,15 +211,18 @@ public partial class CadDocumentViewModel
 
     /// <summary>
     /// The body an extrusion or revolution is added to or cut from: the one selected, or with nothing selected the only solid of the part
-    /// the shape is made in (2026-12-06: the cut failed, and the body could not be selected while the tool was at work).
+    /// the shape is made in (2026-12-06: the cut failed, and the body could not be selected while the tool was at work). While the history
+    /// is rolled back it is a body shown at the rollback bar (2026-12-14: the body at the end was taken, which the insertion at the bar
+    /// refused, so a feature added to or cut from a body could not be inserted there, in series or not).
     /// </summary>
     private BodyId ResultTargetBody()
     {
         var bodies=Selection.Items.Select(i=>i.BodyId).Distinct().ToArray();
-        var parts=Session.Snapshot.Definitions.Values.OfType<PartDefinition>().Select(p=>p.Id).Take(2).ToArray();
+        var shown=Session.DisplaySnapshot;
+        var parts=shown.Definitions.Values.OfType<PartDefinition>().Select(p=>p.Id).Take(2).ToArray();
         if(bodies.Length==0&&(SelectedTargetPart??(parts.Length==1?parts[0]:null)) is {} part)
         {
-            var only=Session.Snapshot.Bodies.Values.Where(b=>b.PartId==part&&b.Geometry.Kind==BodyKind.Solid).Select(b=>b.Id).Take(2).ToArray();
+            var only=shown.Bodies.Values.Where(b=>b.PartId==part&&b.Geometry.Kind==BodyKind.Solid).Select(b=>b.Id).Take(2).ToArray();
             if(only.Length==1)bodies=only;
         }
         if(bodies.Length!=1)throw new CadValidationException(Text("FeatureResultNeedsBody","Select the one body to add to or cut from."));

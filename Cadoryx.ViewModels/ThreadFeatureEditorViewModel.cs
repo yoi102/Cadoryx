@@ -71,7 +71,7 @@ public partial class ThreadFeatureEditorViewModel:ObservableObject,IAsyncDisposa
     public ThreadFeatureEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,FeatureId? feature=null)
     {
         this.document=document;this.kernel=kernel;baseline=document.Session.Capture();generation=document.Session.Generation;
-        Features=[new(null,Strings.ThreadFeatureNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is ThreadFeatureRecipe&&!f.IsStale&&!f.IsSuppressed)
+        Features=[new(null,Strings.ThreadFeatureNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is ThreadFeatureRecipe&&!f.IsStale&&!f.IsSuppressed&&document.IsEditableAtCursor(f.Id))
             .Select(f=>new ThreadFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
         SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
         document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;

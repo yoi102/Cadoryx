@@ -781,7 +781,8 @@ public partial class ViewportPane : UserControl
                     Path=BodyEditCommands.SketchPath(current,feature.PartId,r.Sketch,true)},
                 _=>throw new InvalidOperationException()
             };
-            await vm.Session.ExecuteAsync(BodyEditCommands.EditFeature(current,id,updated));
+            // While the history is rolled back the feature is above the cursor (EditFeature checked it): an edit there keeps the cursor (2026-12-14).
+            await vm.Session.ExecuteAsync(vm.AtHistoryCursor(BodyEditCommands.EditFeature(current,id,updated),id));
         }
         catch(Exception ex){vm.Report(ex);}
     }

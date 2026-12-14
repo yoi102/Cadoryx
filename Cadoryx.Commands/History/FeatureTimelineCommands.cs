@@ -96,6 +96,12 @@ public sealed class InsertFeatureAtCursorCommand(ICadDocumentCommand command,Fea
                 .Where(id=>merged.Features[id].Inputs.Contains(predecessor))
                 .ToArray();
             if(downstream.Length==0)return new(merged,[result]);
+            // A hole or extrusion replay is bound to the feature it repeats, which must stay its input: it cannot follow the new one.
+            // The features matched on their input again (contour and face features, extrusions from a face, bound fillets) are rematched
+            // on the new feature by the recompute, or frozen for an explicit reselection (2026-12-14 audit: they threw).
+            if(downstream.Select(id=>merged.Features[id]).FirstOrDefault(f=>f.Recipe is Cadoryx.Db.Features.HolePatternRecipe or Cadoryx.Db.Features.ExtrusionPatternRecipe) is {} replay)
+                throw CadMessage.Failure("Commands.SerialInsertReplay",
+                    $"\"{replay.Name}\" repeats the feature before the cursor, so it cannot be moved onto the new feature. Turn off Insert in series to add the new feature as a branch.",replay.Name);
             var rewired=merged;
             foreach(var downId in downstream)
             {

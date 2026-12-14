@@ -1990,4 +1990,5 @@
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>请选择该实体所属零件中的草图，且草图画在实体的某个平面上。</value></data>
   <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>成形工具只能放在钣金实体上。</value></data>
   <data name="Commands.FeatureNotFound" xml:space="preserve"><value>未找到该特征。</value></data>
+  <data name="Commands.SerialInsertReplay" xml:space="preserve"><value>“{0}”重复的是游标前的特征，不能改接到新特征上。请关闭“串联插入”，以分支方式添加新特征。</value></data>
 </root>

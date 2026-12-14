@@ -127,6 +127,26 @@ public sealed class WorkflowAuditUnitTests
         var updatedParams = session.Snapshot.Parameters.Parameters.Select(p => p.Id == widthParam.Id ? p with { Expression = "120 mm" } : p).ToImmutableArray();
         await session.ExecuteAsync(new SetParametersCommand(session.Snapshot.Parameters with { Parameters = updatedParams }));
         Assert.Equal(60.0, ((BoxRecipe)session.Snapshot.Features[feat.Id].Recipe).X, 6);
+
+        // 2026-12-14 audit: the name promised clearing, which was not checked. The feature opened again shows its link; a number typed
+        // without a parameter takes the link away in the same step as the edit, and the parameter no longer drives the value.
+        EditorParameterLinks.Reset(session.Snapshot, feat.Id, [(slot, "X")]);
+        Assert.False(slot.Changed); Assert.Equal("Width / 2", slot.Link); Assert.Equal("= Width / 2", slot.Tip);
+        slot.Typed(null);
+        Assert.True(slot.Changed); Assert.Null(slot.Link); Assert.Null(slot.Tip);
+        int steps = session.UndoNames.Count;
+        await session.ExecuteAsync(EditorParameterLinks.Wrap(
+            new RecomputeCommand(feat.Id, new BoxRecipe(25, 20, 10, RigidTransform3d.Identity)), feat.Id, [(slot, "X")]));
+        Assert.Equal(steps + 1, session.UndoNames.Count);
+        Assert.Null(ParameterLinks.DrivenBy(session.Snapshot, ParameterTarget.Feature(feat.Id, "X")));
+        Assert.Equal(25.0, ((BoxRecipe)session.Snapshot.Features[feat.Id].Recipe).X, 6);
+        var widened = session.Snapshot.Parameters.Parameters.Select(p => p.Id == widthParam.Id ? p with { Expression = "200 mm" } : p).ToImmutableArray();
+        await session.ExecuteAsync(new SetParametersCommand(session.Snapshot.Parameters with { Parameters = widened }));
+        Assert.Equal(25.0, ((BoxRecipe)session.Snapshot.Features[feat.Id].Recipe).X, 6);
+        // Undoing the parameter change and the edit brings the link back with the value it gave.
+        await session.UndoAsync(); await session.UndoAsync();
+        Assert.Equal("Width / 2", ParameterLinks.DrivenBy(session.Snapshot, ParameterTarget.Feature(feat.Id, "X")));
+        Assert.Equal(60.0, ((BoxRecipe)session.Snapshot.Features[feat.Id].Recipe).X, 6);
     }
 
     [Fact]

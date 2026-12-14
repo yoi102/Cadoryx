@@ -305,6 +305,7 @@ public partial class ModelTreeToolboxView : UserControl
             }
         }
         else if(item.Target is not null||item.Branch is not null)menu=new ContextMenu();
+        else if(vm.CanInsertInSeries(item))menu=CreateRollbackBarMenu(vm);
         // A body or an instance gets what the viewport menu offers for it: focus, isolate, hide, show all (2026-11-30).
         if(menu is not null&&(item.Target is not null||ModelTreeToolboxViewModel.IsInstanceRow(item))&&vm.Review is {} review)AddViewItems(menu,vm,review,item);
         // 2026-12-10: a sheet-metal body's developed blank as a DXF file for cutting, as File > Export flat pattern DXF.
@@ -370,13 +371,32 @@ public partial class ModelTreeToolboxView : UserControl
         }
         return menu;
     }
+    /// <summary>
+    /// The rollback bar's menu while the history is rolled back (2026-12-14): whether a feature added at the bar goes in series, the
+    /// features after it then building on it, or beside them as a branch.
+    /// </summary>
+    internal static ContextMenu CreateRollbackBarMenu(ModelTreeToolboxViewModel vm)
+    {
+        var menu=new ContextMenu();
+        var serial=new MenuItem{Header=Strings.InsertInSeries,ToggleType=MenuItemToggleType.CheckBox,IsChecked=vm.InsertsInSeries};
+        ToolTip.SetTip(serial,Strings.InsertInSeriesTip);
+        serial.Click+=(_,_)=>{vm.InsertsInSeries=!vm.InsertsInSeries;serial.IsChecked=vm.InsertsInSeries;};menu.Items.Add(serial);
+        return menu;
+    }
     internal ContextMenu CreateFeatureMenu(ModelTreeItemViewModel feature)
     {
         var vm=(ModelTreeToolboxViewModel)DataContext!;
         var suppressed=feature.IsSuppressed;
         var menu=new ContextMenu();
         var edit=new MenuItem{Header=Strings.EditFeature,FontWeight=FontWeight.SemiBold};
-        edit.Click+=(_,_)=>vm.EditFeature(feature);menu.Items.Add(edit);menu.Items.Add(new Separator());
+        edit.Click+=(_,_)=>vm.EditFeature(feature);menu.Items.Add(edit);
+        // 2026-12-14: a feature that could not be rebuilt offers the repair of the stale references (their only place).
+        if(vm.CanRepairStale(feature)&&vm.RepairStale is {} repairStale)
+        {
+            var repair=new MenuItem{Header=Strings.RepairStaleReferences};ToolTip.SetTip(repair,Strings.RepairStaleReferencesTip);
+            repair.Click+=async (_,_)=>await repairStale.ExecuteAsync(null);menu.Items.Add(repair);
+        }
+        menu.Items.Add(new Separator());
         var action=new MenuItem{Header=Strings.ResourceManager.GetString(suppressed?"RestoreFeature":"SuppressFeature",Strings.Culture)};
         action.Click+=async (_,_)=>await vm.SetFeatureSuppressionAsync(feature,!suppressed);
         menu.Items.Add(action);

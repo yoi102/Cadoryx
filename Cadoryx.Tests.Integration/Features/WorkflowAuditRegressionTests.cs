@@ -123,7 +123,10 @@ public sealed class WorkflowAuditRegressionTests
         };
         await session.ExecuteAsync(new AddHoleCommand(plate.OutputBodyId, holeRecipe, "MountingHoles"));
         var holes = session.Snapshot.Features.Values.Single(f => f.Recipe is HoleRecipe);
-        Assert.True(holes.Result.VolumeMm3 < plate.Result.VolumeMm3 - 1000, "All 4 counterbored holes should remove volume.");
+        // 2026-12-14 audit: "less than the plate minus 1000 mm³" passed with one hole (one counterbore removes about 1049 mm³). Each of the
+        // four removes the counterbore (Ø11 x 6) and the rest of the through hole (Ø6.6 x 14).
+        double oneHole = Math.PI * (5.5 * 5.5 * 6 + 3.3 * 3.3 * 14);
+        Assert.InRange(holes.Result.VolumeMm3, plate.Result.VolumeMm3 - 4 * oneHole - 0.5, plate.Result.VolumeMm3 - 4 * oneHole + 0.5);
 
         // 3. 4x R5 vertical corner ContourLocal fillets
         var cornerEdges = SelectAllEdges(session.Snapshot, holes, assets, b =>
@@ -230,11 +233,18 @@ public sealed class WorkflowAuditRegressionTests
 
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40, 40, 20, RigidTransform3d.Identity), "Base", part));
         var baseFeat = session.Snapshot.Features.Values.Single();
-        // Start with a non-intersecting tool box so Base + Cut initially preserves one intact XMax face.
+        // 2026-12-14 audit: with a plain 40 x 40 box the halves of the split face lay 0.275 from the old centre in bounding-box coordinates,
+        // outside the 0.15 window, so the freeze came from "no candidate" and the tie of two candidates was never reached. A wing along Y,
+        // away from the face, makes the body three times as long as the face: the halves now lie inside the window (checked below).
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10, 120, 20, RigidTransform3d.Translate(0, -40, 0)), "Wing", part));
+        var wing = session.Snapshot.Features.Values.Single(f => f.Name == "Wing");
+        await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Fuse, [baseFeat.OutputBodyId, wing.OutputBodyId]));
+        var fused = session.Snapshot.Features.Values.Single(f => f.Recipe is BooleanRecipe);
+        // Start with a non-intersecting tool box so the cut initially preserves one intact XMax face.
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20, 4, 30, RigidTransform3d.Translate(60, 18, -5)), "Splitter", part));
-        var splitter = session.Snapshot.Features.Values.Single(f => f.Id != baseFeat.Id);
-        await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut, [baseFeat.OutputBodyId, splitter.OutputBodyId]));
-        var cut = session.Snapshot.Features.Values.Single(f => f.Recipe is BooleanRecipe);
+        var splitter = session.Snapshot.Features.Values.Single(f => f.Name == "Splitter");
+        await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut, [fused.OutputBodyId, splitter.OutputBodyId]));
+        var cut = session.Snapshot.Features.Values.Single(f => f.Recipe is BooleanRecipe && f.Id != fused.Id);
 
         // Bind a PlanarPushPull face feature to the single XMax face (x = 40, y in [0, 40])
         var xMaxFace = SelectTopology(session.Snapshot, cut, assets, global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,
@@ -243,12 +253,36 @@ public sealed class WorkflowAuditRegressionTests
             cut.OutputBodyId, new PlanarPushPullRecipe(cut.Result, xMaxFace, 5.0, new Vector3d(1, 0, 0)), "PushFront"));
         var pushPull = session.Snapshot.Features.Values.Single(f => f.Recipe is PlanarPushPullRecipe);
         Assert.False(pushPull.IsStale);
+        double pushed = pushPull.Result.VolumeMm3;
+
+        // Control: a slot that leaves the face whole (x in [5, 25]) changes the cut, and the face is matched again on it.
+        await session.ExecuteAsync(new RecomputeCommand(splitter.Id,
+            new BoxRecipe(20, 4, 30, RigidTransform3d.Translate(5, 18, -5))));
+        Assert.False(session.Snapshot.Features[pushPull.Id].IsStale, "A face the slot does not touch is matched again on the changed cut.");
+        Assert.InRange(session.Snapshot.Features[pushPull.Id].Result.VolumeMm3, pushed - 20 * 4 * 20 - 0.01, pushed - 20 * 4 * 20 + 0.01);
 
         // Move the splitter to cut directly down the Y-symmetry axis (y in [18, 22]), splitting XMax into two identical faces!
         await session.ExecuteAsync(new RecomputeCommand(splitter.Id,
             new BoxRecipe(20, 4, 30, RigidTransform3d.Translate(30, 18, -5))));
         var after = session.Snapshot;
         Assert.False(after.Features[cut.Id].IsStale);
+        // Both halves are candidates (inside the window): the freeze is the tie of two, not a face that is gone.
+        var source = after.Features[cut.Id].Result;
+        using (var shape = OcctGeometryBridge.ReadShape(source, assets))
+        using (var map = TopologySnapshot.Create(shape))
+        {
+            var halves = new List<double>();
+            foreach (var entry in map.Topology)
+            {
+                if (entry.Kind != global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE) continue;
+                using var sub = map.CopySubshape(entry.Selection);
+                var b = sub.GetBoundingBox();
+                if (Math.Abs(b.Minimum.X - 40) < 1e-4 && Math.Abs(b.Maximum.X - 40) < 1e-4)
+                    halves.Add(((b.Minimum.Y + b.Maximum.Y) / 2 - source.Bounds.Min.Y) / (source.Bounds.Max.Y - source.Bounds.Min.Y));
+            }
+            Assert.Equal(2, halves.Count);
+            Assert.All(halves, y => Assert.InRange(Math.Abs(y - 0.5), 0.01, OcctGeometryKernel.RelativeWindow));
+        }
         Assert.True(after.Features[pushPull.Id].IsStale,
             "Ambiguous symmetric face split must honestly freeze the downstream face feature instead of guessing.");
     }

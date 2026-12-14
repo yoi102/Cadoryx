@@ -8,7 +8,7 @@ namespace Cadoryx.Commands.History;
 /// <summary>Register or explicitly reselect a reference only after unique native resolution.</summary>
 public sealed class UpsertTopologyReferenceCommand(TopologyReference reference) : ICadDocumentCommand
 {
-    public string Name=>"Set topology reference";
+    public string Name=>Cadoryx.Lang.Strings.Strings.SetTopologyReference;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         reference.Validate();
@@ -25,7 +25,7 @@ public sealed class UpsertTopologyReferenceCommand(TopologyReference reference) 
 }
 public sealed class RemoveTopologyReferenceCommand(TopologyReferenceId id) : ICadDocumentCommand
 {
-    public string Name=>"Remove topology reference";
+    public string Name=>Cadoryx.Lang.Strings.Strings.RemoveTopologyReference;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

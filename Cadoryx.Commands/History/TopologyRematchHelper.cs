@@ -157,8 +157,9 @@ internal static class TopologyRematchHelper
     }
 
     public static async Task<ExtrusionOptions?> RematchExtrusionOptionsAsync(
-        DocumentCommandContext context, DocumentSnapshot doc, ExtrusionOptions options, CancellationToken token)
+        DocumentCommandContext context, DocumentSnapshot doc, ExtrusionOptions options, CancellationToken token, FeatureId? supportTarget = null)
     {
+        // supportTarget: the feature the starting support now lies on, the extrusion's input (another one when a feature was inserted before it).
         if (context.Kernel is not ITopologyRematcher rematcher) return null;
         var updated = options;
         if (options.LimitFace is { } lf && options.LimitGeometry is { } oldLimitGeom)
@@ -173,10 +174,11 @@ internal static class TopologyRematchHelper
         }
         if (options.SupportFace is { } sf && options.Source is { } oldSource)
         {
-            if (!doc.Features.TryGetValue(sf.FeatureId, out var target) || target.IsStale || target.IsSuppressed) return null;
-            if (target.Result != oldSource)
+            var supportId = supportTarget ?? sf.FeatureId;
+            if (!doc.Features.TryGetValue(supportId, out var target) || target.IsStale || target.IsSuppressed) return null;
+            if (target.Result != oldSource || supportId != sf.FeatureId)
             {
-                var rf = await rematcher.RematchAsync(doc.Id, sf.FeatureId, oldSource, target.Result, sf, context.Assets, token).ConfigureAwait(false);
+                var rf = await rematcher.RematchAsync(doc.Id, supportId, oldSource, target.Result, sf, context.Assets, token).ConfigureAwait(false);
                 if (rf is null) return null;
                 updated = updated with { SupportFace = rf, Source = target.Result };
             }
@@ -402,7 +404,7 @@ internal static class TopologyRematchHelper
 /// <summary>Attempts unambiguous topological re-matching and recomputation for all stale features, datums, and native sketch projections.</summary>
 public sealed class RepairStaleTopologyCommand(ISketchConstraintSolver? solver = null) : ICadDocumentCommand
 {
-    public string Name => "Repair stale references";
+    public string Name => Cadoryx.Lang.Strings.Strings.RepairStaleReferences;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context, CancellationToken cancellationToken)
     {
         var rematchCtx = context with { AutoRematchTopology = true };

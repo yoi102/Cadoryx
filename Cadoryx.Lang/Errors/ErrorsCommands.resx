@@ -1990,4 +1990,5 @@
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>Choose a sketch of the body's part, drawn on one of its flat faces.</value></data>
   <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>A forming tool is placed on a sheet-metal body.</value></data>
   <data name="Commands.FeatureNotFound" xml:space="preserve"><value>Feature not found.</value></data>
+  <data name="Commands.SerialInsertReplay" xml:space="preserve"><value>"{0}" repeats the feature before the cursor, so it cannot be moved onto the new feature. Turn off Insert in series to add the new feature as a branch.</value></data>
 </root>

@@ -194,6 +194,42 @@ public sealed class PartWorkflowBatchOneTests
         editor.CancelCommand.Execute(null);
     }
 
+    /// <summary>
+    /// 2026-12-14 audit: insertion in series had no way in from the interface. With Insert in series on (the rollback bar's menu), a
+    /// revolution added to the block at the bar carries the cut that was built on the block: the cut is made from it. Off, the same
+    /// insertion is a branch and the cut stays on the block.
+    /// </summary>
+    [Fact]
+    public async Task AFeatureAddedAtTheRollbackBarInSeriesCarriesTheLaterFeatures()
+    {
+        await using var p=new Part();await p.Block();await p.Square();
+        var block=p.Body.Producer!.Value;
+        p.Document.StartSketchFeature("Extrude");p.Document.SketchFeatureResult="Cut";p.Document.SizeZ=5;p.Document.UseTypedValues();
+        await p.Document.ApplyToolCommand.ExecuteAsync(null);
+        var cut=p.Body.Producer!.Value;Assert.NotEqual(block,cut);Assert.Equal(block,Assert.Single(p.Session.Snapshot.Features[cut].Inputs));
+        async Task<FeatureDefinition> InsertRevolution(bool serial)
+        {
+            await p.Session.RollbackFeaturesAsync(p.PartId,1);Assert.True(p.Session.IsRolledBack);
+            p.Document.InsertsInSeries=serial;
+            p.Document.StartSketchFeature("Revolve");p.Document.SketchFeatureResult="Add";p.Document.UseTypedValues();
+            await p.Document.ApplyToolCommand.ExecuteAsync(null);
+            Assert.False(p.Session.IsRolledBack,p.Document.ToolStatus);
+            var inserted=p.Session.Snapshot;inserted.Validate();
+            Assert.Equal(3,((PartDefinition)inserted.Definitions[p.PartId]).Features.Length);
+            return inserted.Features.Values.Single(f=>f.Recipe is RevolveRecipe);
+        }
+        var branch=await InsertRevolution(false);
+        Assert.Equal(block,Assert.Single(p.Session.Snapshot.Features[cut].Inputs));
+        Assert.Equal(block,Assert.Single(branch.Inputs));
+        await p.Session.UndoAsync();
+        var series=await InsertRevolution(true);
+        var after=p.Session.Snapshot;
+        Assert.Equal(new[]{block,series.Id,cut},((PartDefinition)after.Definitions[p.PartId]).Features.ToArray());
+        Assert.Equal(series.Id,Assert.Single(after.Features[cut].Inputs));
+        Assert.Equal(after.Features[series.Id].Result,((ExtrudeRecipe)after.Features[cut].Recipe).Options!.Source);
+        Assert.False(after.Features[cut].IsStale);Assert.Equal(cut,p.Body.Producer);
+    }
+
     [Fact]
     public async Task ARevolutionCutFromABodyIsOneFeatureThatFollowsItsSource()
     {

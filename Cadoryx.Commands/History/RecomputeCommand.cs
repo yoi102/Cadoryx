@@ -123,6 +123,8 @@ public sealed class SetFeatureSuppressionCommand(FeatureId featureId,bool suppre
 
 internal static class FeatureRecompute
 {
+    /// <summary>Whether the feature's one input is another feature than <paramref name="picked"/>, the one its references were picked on.</summary>
+    private static bool PickedOnAnother(FeatureDefinition feature,FeatureId picked)=>feature.Inputs.Length==1&&feature.Inputs[0]!=picked;
     internal static async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,IEnumerable<FeatureId> roots,
         IReadOnlyDictionary<FeatureId,GeometryRecipe>? replacements,CancellationToken cancellationToken,
         IReadOnlyDictionary<FeatureId,SketchProfileReference>? sketchSourceReplacements=null,bool reconcileOutputs=false,
@@ -255,7 +257,9 @@ internal static class FeatureRecompute
                 if(current is HolePatternRecipe pattern)current=pattern.Refresh(doc,f.PartId);
                 if(current is ExtrusionPatternRecipe extrusionPattern)current=extrusionPattern.Refresh(doc,f.PartId);
                 if(current is FeaturePatternRecipe featurePattern)current=featurePattern.Refresh(doc,f);
-                if(current is ContourLocalRecipe contourRecipe&&!contourRecipe.HasCurrentSource(doc))
+                // 2026-12-14 audit: a feature whose input is now another feature than the one its edges or faces were picked on (a feature
+                // inserted in series before it) is not current either: it is matched again on its input, or frozen for an explicit reselection.
+                if(current is ContourLocalRecipe contourRecipe&&(!contourRecipe.HasCurrentSource(doc)||PickedOnAnother(f,contourRecipe.Programs[0].Seed.FeatureId)))
                 {
                     var overrideSource=f.Inputs.Length==1?f.Inputs[0]:(FeatureId?)null;
                     if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchContourAsync(context with{Snapshot=doc},doc,contourRecipe,cancellationToken,overrideSource).ConfigureAwait(false) is not {} rematchedContour)
@@ -264,7 +268,7 @@ internal static class FeatureRecompute
                 }
                 if(current is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe)
                 {
-                    if(!FaceFeatureRecipes.HasCurrentSource(doc,current))
+                    if(!FaceFeatureRecipes.HasCurrentSource(doc,current)||PickedOnAnother(f,FaceFeatureRecipes.Faces(current).First().FeatureId))
                     {
                         var overrideSource=f.Inputs.Length==1?f.Inputs[0]:(FeatureId?)null;
                         if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchFaceFeatureAsync(context with{Snapshot=doc},doc,current,cancellationToken,overrideSource).ConfigureAwait(false) is not {} rematchedFace)
@@ -277,9 +281,10 @@ internal static class FeatureRecompute
                 if(current is ExtrudeRecipe {Options:{} extrusionOptions} extrusion)
                 {
                     if(extrusionOptions.FromSurface is not null&&!context.Kernel.Supports(extrusion)){Freeze();continue;}
-                    if(!extrusionOptions.HasCurrentFace(doc))
+                    if(!extrusionOptions.HasCurrentFace(doc)||extrusionOptions.SupportFace is {} supportFace&&PickedOnAnother(f,supportFace.FeatureId))
                     {
-                        if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchExtrusionOptionsAsync(context with{Snapshot=doc},doc,extrusionOptions,cancellationToken).ConfigureAwait(false) is not {} rematchedOpts)
+                        var supportTarget=f.Inputs.Length==1?f.Inputs[0]:(FeatureId?)null;
+                        if(!context.AutoRematchTopology||await TopologyRematchHelper.RematchExtrusionOptionsAsync(context with{Snapshot=doc},doc,extrusionOptions,cancellationToken,supportTarget).ConfigureAwait(false) is not {} rematchedOpts)
                         {Freeze();continue;}
                         extrusionOptions=rematchedOpts;
                     }
@@ -299,7 +304,8 @@ internal static class FeatureRecompute
                     var binding=f.TopologyBinding??throw CadMessage.Failure("Commands.BoundLocalFeatureSelection","Bound local feature has no selection.");
                     if(f.Inputs.Length!=1)throw CadMessage.Failure("Commands.BoundLocalFeatureDependency","Bound local feature dependency changed.");
                     var targetId=f.Inputs[0];
-                    if(targetId!=binding.TargetFeatureId&&!context.AutoRematchTopology)throw CadMessage.Failure("Commands.BoundLocalFeatureDependency","Bound local feature dependency changed.");
+                    // Bound to another feature than its input (one inserted in series before it): matched again below, or frozen.
+                    if(targetId!=binding.TargetFeatureId&&!context.AutoRematchTopology){Freeze();continue;}
                     var upstream=doc.Features[targetId];
                     if(targetId!=binding.TargetFeatureId||upstream.Result.Revision!=binding.TargetRevision||upstream.Result.AssetId!=binding.TargetAsset)
                     {

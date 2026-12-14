@@ -6,7 +6,7 @@ namespace Cadoryx.Commands.History;
 
 public sealed class UpsertHistoryQueryCommand(HistoryQuery query) : ICadDocumentCommand
 {
-    public string Name=>"Save history query";
+    public string Name=>Cadoryx.Lang.Strings.Strings.SaveHistoryQuery;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();query.Validate(context.Snapshot.Id);
@@ -19,7 +19,7 @@ public sealed class UpsertHistoryQueryCommand(HistoryQuery query) : ICadDocument
 
 public sealed class RemoveHistoryQueryCommand(HistoryQueryId id) : ICadDocumentCommand
 {
-    public string Name=>"Remove history query";
+    public string Name=>Cadoryx.Lang.Strings.Strings.RemoveHistoryQuery;
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

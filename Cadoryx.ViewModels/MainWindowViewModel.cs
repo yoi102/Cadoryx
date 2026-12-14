@@ -707,7 +707,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnExtrusionEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||extrusionEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||extrusionEditor is null)return;
         try{await RunEditorAsync(async()=>{await using var editor=new ExtrusionEditorViewModel(doc,kernel,id);await extrusionEditor.ShowAsync(editor);});}
         catch(Exception ex){doc.Report(ex);}
     }
@@ -764,13 +764,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnWeldmentEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||weldmentEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||weldmentEditor is null)return;
         try{await RunEditorAsync(async()=>{await using var editor=new WeldmentEditorViewModel(doc,kernel,feature:id);await weldmentEditor.ShowAsync(editor);});}
         catch(Exception ex){doc.Report(ex);}
     }
     private async void OnSheetMetalEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||sheetMetalEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||sheetMetalEditor is null)return;
         try{await RunEditorAsync(async()=>{await using var editor=new SheetMetalEditorViewModel(doc,kernel,id);await sheetMetalEditor.ShowAsync(editor);});}
         catch(Exception ex){doc.Report(ex);}
     }
@@ -792,7 +792,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnContourLocalEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||contourLocalEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||contourLocalEditor is null)return;
         try
         {
             if(!doc.Session.Snapshot.Features.TryGetValue(id,out var feature)||feature.Recipe is not ContourLocalRecipe contour)
@@ -808,7 +808,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnFaceFeatureEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||faceFeatureEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||faceFeatureEditor is null)return;
         try
         {
             if(!doc.Session.Snapshot.Features.TryGetValue(id,out var feature))
@@ -821,7 +821,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnGuidedEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||guidedEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||guidedEditor is null)return;
         try
         {
             if(!doc.Session.Snapshot.Features.TryGetValue(id,out var feature))
@@ -833,7 +833,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnHoleEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||holeEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||holeEditor is null)return;
         try
         {
             // A thread on a cylinder (2026-12-09) opens in the thread editor, which the hole editor's host shows.
@@ -849,13 +849,13 @@ public partial class MainWindowViewModel : ObservableObject
     }
     private async void OnLocalFeatureEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc))return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc))return;
         try{await RunEditorAsync(async()=>{await using var editor=new LocalFeatureViewModel(doc.Session,kernel,id);await localFeatureHost.ShowAsync(editor);});}
         catch(Exception ex){doc.Report(ex);}
     }
     private async void OnRepetitionEditRequested(object? sender,FeatureId id)
     {
-        if(sender is not CadDocumentViewModel doc||doc.IsReadOnly||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||repetitionEditor is null)return;
+        if(sender is not CadDocumentViewModel doc||!doc.CanEditFeatureInHistory(id)||doc.IsClosingRequested||!ReferenceEquals(ActiveDocument,doc)||repetitionEditor is null)return;
         try{await RunEditorAsync(async()=>{await using var editor=new RepetitionEditorViewModel(doc,kernel,id);await repetitionEditor.ShowAsync(editor);});}
         catch(Exception ex){doc.Report(ex);}
     }
@@ -878,7 +878,9 @@ public partial class MainWindowViewModel : ObservableObject
     }
     [RelayCommand(CanExecute=nameof(CanUseDocument))] private async Task EditSketchAsync()
     {
-        if(ActiveDocument is not {} doc||doc.IsReadOnly||RefuseWhileEditing())return;
+        // 2026-12-14 audit: refused for a rolled back history too (IsReadOnly), so the check of the cursor below never ran: a sketch
+        // above the cursor is edited while it is rolled back (P13), one below it is answered with why.
+        if(ActiveDocument is not {} doc||doc.IsExtensionReadOnly||RefuseWhileEditing())return;
         var sketches=doc.Session.Snapshot.Sketches;
         if(SketchToEdit(doc.SelectedSketchId,sketches.Keys) is not {} id||!sketches.TryGetValue(id,out var sketch)){StatusText=Strings.PickSketch;return;}
         if(doc.Session.FeatureCursor is {} cursor&&!EditSketchBeforeCursor.CanEdit(doc.Session.Snapshot,cursor,id)){StatusText=Strings.HistoryEditRequiresEnd;return;}
@@ -903,6 +905,7 @@ public partial class MainWindowViewModel : ObservableObject
             if(!ReferenceEquals(doc,value)){doc.IsActive=false;doc.InvalidatePreview();}
         }
         if(value is not null){value.IsActive=true;if(!ReferenceEquals(_dockLayoutService.ActiveDockable,value))_dockLayoutService.ActiveDockable=value;}
+        ModelTree.RepairStale=RepairStaleFeaturesCommand;
         ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);Bom.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
         RefreshCommandState();
         FollowInputHints(value);

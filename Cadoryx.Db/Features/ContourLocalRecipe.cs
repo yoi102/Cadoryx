@@ -63,7 +63,9 @@ public sealed record ContourLocalRecipe(GeometryAssetRef Source,LocalFeatureOper
     public void ValidateApplied(DocumentSnapshot document,FeatureDefinition feature)
     {
         var seed=Programs[0].Seed;
-        if(seed.DocumentId!=document.Id||feature.Inputs.Length!=1||feature.Inputs[0]!=seed.FeatureId||feature.SketchSource is not null||
+        // A frozen feature keeps the edges it was picked on for an explicit reselection, also when its input is now another feature of the
+        // part (one inserted in series before it, 2026-12-14).
+        if(seed.DocumentId!=document.Id||feature.Inputs.Length!=1||!feature.IsStale&&feature.Inputs[0]!=seed.FeatureId||feature.SketchSource is not null||
             !document.Features.TryGetValue(seed.FeatureId,out var source)||source.PartId!=feature.PartId||!feature.IsStale&&!feature.IsSuppressed&&!HasCurrentSource(document))
             throw CadMessage.Failure("Db.ContourFeatureInputForeignStale","Contour feature input is foreign or stale.");
     }

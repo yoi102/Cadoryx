@@ -3363,8 +3363,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>端部の多項式を延長</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>履歴カーソルより後</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}：履歴カーソル {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>中間結果を表示中です。ここに新しいフィーチャーをプレビューするか、カーソルより上で値がプロパティ パネルにあるフィーチャーを編集できます。後続のフィーチャーも再構築され、末尾に戻ると表示されます。挿入時は既存の後続参照を保持します。</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>ロールバック中に編集できるのは、カーソルより上で値がプロパティ パネルにあるフィーチャーだけです。これを編集するには履歴の末尾に戻るか、現在のカーソルに新しいフィーチャーを挿入してください。</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>中間結果を表示中です。ここに新しいフィーチャーを追加するか、カーソルより上のフィーチャーやスケッチを編集できます。後続のフィーチャーも再構築され、末尾に戻ると表示されます。新しいフィーチャーは後続のフィーチャーを変更しません（ロールバック バーのメニューで「直列に挿入」をオンにした場合を除く）。</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>ロールバック中に編集できるのは、カーソルより上のフィーチャーやスケッチだけです。これを編集するには履歴の末尾に戻るか、現在のカーソルに新しいフィーチャーを挿入してください。</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>完全なモデルの書き出し前に履歴の末尾に戻ってください。</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>フィーチャーを前へ移動</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>フィーチャーを後へ移動</value></data>
@@ -6663,4 +6663,29 @@
   <data name="SheetMetalFormNeedsPoints" xml:space="preserve"><value>成形を置くには板金ボディの平面をクリックしてください。</value></data>
   <data name="FeatureProblemSheetMetalForm" xml:space="preserve"><value>再構築されていません：成形を置いた平面がなくなったか、成形の点がすべてその面上にありません。成形を編集して面と点を選び直してください。</value></data>
   <data name="AvaloniaDrawingsUnavailable" xml:space="preserve"><value>図面：Avalonia インターフェースではまだ利用できません。</value></data>
+  <data name="HolePositionFormat" xml:space="preserve"><value>U {0:0.###} mm、V {1:0.###} mm</value></data>
+  <data name="HoleAdditionalPositionsSummary" xml:space="preserve"><value>追加の穴 {0} 個（合計 {1} 個）</value></data>
+  <data name="HoleSketchPointsNone" xml:space="preserve"><value>この入口平面上にスケッチ点や円の中心がありません。</value></data>
+  <data name="HoleSketchPointsImported" xml:space="preserve"><value>スケッチ点から {0} 個の穴位置を取り込みました。</value></data>
+  <data name="HoleAddPosition" xml:space="preserve"><value>別の穴位置を選択</value></data>
+  <data name="HoleAddPositionTip" xml:space="preserve"><value>メインビューで入口面上の、もう 1 つ穴をあける点をクリックします。穴のサイズと深さはこのフィーチャーと同じです。</value></data>
+  <data name="HoleAddPositionHint" xml:space="preserve"><value>入口面上の、もう 1 つ穴をあける点をクリックします。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="HoleAddPositionOffPlane" xml:space="preserve"><value>追加の穴は最初の穴の入口平面上に置きます。その面上の点をクリックしてください。</value></data>
+  <data name="HoleAddPositionTaken" xml:space="preserve"><value>そこにはすでに穴があります。別の点をクリックしてください。</value></data>
+  <data name="HoleFromSketchPoints" xml:space="preserve"><value>スケッチ点から</value></data>
+  <data name="HoleRemovePosition" xml:space="preserve"><value>穴位置を削除</value></data>
+  <data name="ContourApplyToAll" xml:space="preserve"><value>すべてに適用</value></data>
+  <data name="ContourUniformSize" xml:space="preserve"><value>すべてのチェーンで同じサイズ</value></data>
+  <data name="RepairStaleReferences" xml:space="preserve"><value>古い参照を修復</value></data>
+  <data name="RepairStaleReferencesTip" xml:space="preserve"><value>再構築できなかったフィーチャーの面・エッジ・スケッチ参照を現在のモデル上で探し直し、一意に決まる一致だけを採用します。一致が見つからないフィーチャーはマークされたままです。</value></data>
+  <data name="SetTopologyReference" xml:space="preserve"><value>トポロジー参照を設定</value></data>
+  <data name="RemoveTopologyReference" xml:space="preserve"><value>トポロジー参照を削除</value></data>
+  <data name="SaveHistoryQuery" xml:space="preserve"><value>履歴クエリを保存</value></data>
+  <data name="RemoveHistoryQuery" xml:space="preserve"><value>履歴クエリを削除</value></data>
+  <data name="ReselectContourSource" xml:space="preserve"><value>輪郭のソースを選び直す</value></data>
+  <data name="ReselectFaceFeature" xml:space="preserve"><value>面フィーチャーを選び直す</value></data>
+  <data name="ReselectBoundFilletEdge" xml:space="preserve"><value>関連付けたフィレットのエッジを選び直す</value></data>
+  <data name="ReselectLocalTopology" xml:space="preserve"><value>局所トポロジーを選び直す</value></data>
+  <data name="InsertInSeries" xml:space="preserve"><value>直列に挿入</value></data>
+  <data name="InsertInSeriesTip" xml:space="preserve"><value>ロールバック バーで追加したフィーチャーを前後のフィーチャーの間に挿入します。後続のフィーチャーは新しいフィーチャーを基にし、参照もその上で照合し直します。オフのときは分岐として追加し、後続のフィーチャーは変更しません。</value></data>
 </root>
