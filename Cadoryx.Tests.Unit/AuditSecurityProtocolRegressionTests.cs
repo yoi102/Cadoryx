@@ -42,7 +42,7 @@ public sealed class AuditSecurityProtocolRegressionTests
     }
 
     [Fact]
-    public async Task McpHttpHostValidatesHostOriginContentTypeAndPerConnectionServer()
+    public async Task McpHttpHostValidatesHostOriginContentTypeAndPerSessionServer()
     {
         const string token = "audit-http-token-0123456789abcdef";
         int serverCount = 0;
@@ -89,7 +89,27 @@ public sealed class AuditSecurityProtocolRegressionTests
         var ok = await RawRequestAsync(host.Port,
             $"POST /mcp HTTP/1.1\r\nHost: localhost:{host.Port}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {ping.Length}\r\nConnection: close\r\n\r\n{ping}");
         Assert.StartsWith("HTTP/1.1 200 ", ok, StringComparison.Ordinal);
-        Assert.True(serverCount >= 5);
+        // A request without a session is answered by the host's one shared server, whatever connection carries it.
+        Assert.Equal(1, serverCount);
+
+        // Each initialize opens a session with its own server; its id routes later requests on any connection.
+        string Raw(string body, string? session) =>
+            $"POST /mcp HTTP/1.1\r\nHost: localhost:{host.Port}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\n" +
+            (session is null ? "" : $"Mcp-Session-Id: {session}\r\n") + $"Content-Length: {body.Length}\r\nConnection: close\r\n\r\n{body}";
+        static string SessionOf(string response) =>
+            response.Split("\r\n").Single(l => l.StartsWith("Mcp-Session-Id: ", StringComparison.Ordinal))["Mcp-Session-Id: ".Length..];
+        const string init = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"}}";
+        var first = SessionOf(await RawRequestAsync(host.Port, Raw(init, null)));
+        var second = SessionOf(await RawRequestAsync(host.Port, Raw(init, null)));
+        Assert.Matches("^[0-9A-F]{32}$", first);
+        Assert.NotEqual(first, second);
+        Assert.Equal(3, serverCount);
+        Assert.StartsWith("HTTP/1.1 200 ", await RawRequestAsync(host.Port, Raw(ping, first)), StringComparison.Ordinal);
+        Assert.Equal(3, serverCount);
+        Assert.StartsWith("HTTP/1.1 404 ", await RawRequestAsync(host.Port, Raw(ping, "0123456789ABCDEF")), StringComparison.Ordinal);
+        var delete = $"DELETE /mcp HTTP/1.1\r\nHost: localhost:{host.Port}\r\nAuthorization: Bearer {token}\r\nMcp-Session-Id: {first}\r\nConnection: close\r\n\r\n";
+        Assert.StartsWith("HTTP/1.1 200 ", await RawRequestAsync(host.Port, delete), StringComparison.Ordinal);
+        Assert.StartsWith("HTTP/1.1 404 ", await RawRequestAsync(host.Port, Raw(ping, first)), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -183,7 +203,18 @@ public sealed class AuditSecurityProtocolRegressionTests
     [InlineData(@"\\.\pipe\cadoryx", false)]
     [InlineData(@"\\?\C:\temp\file.step", false)]
     [InlineData(@"relative\file.step", false)]
+    [InlineData(@"\??\UNC\server\share\file.step", false)]
+    [InlineData(@"/??/UNC/server/share/file.step", false)]
+    [InlineData(@"\??\C:\temp\file.step", false)]
+    [InlineData(@"\Device\Mup\server\share\file.step", false)]
+    [InlineData(@"\temp\file.step", false)]
+    [InlineData(@"C:file.step", false)]
+    [InlineData(@"C:\temp\NUL", false)]
+    [InlineData(@"C:\temp\com1.step", false)]
+    [InlineData(@"C:\temp\lpt1 .step", false)]
     [InlineData(@"C:\temp\file.step", true)]
+    [InlineData(@"C:/temp/file.step", true)]
+    [InlineData(@"D:\Console\nullable.step", true)]
     public void LocalPathGuardRejectsUncDeviceAndRelativePaths(string path, bool expected)
     {
         Assert.Equal(expected, LocalPathGuard.IsAllowedLocalAbsolutePath(path));

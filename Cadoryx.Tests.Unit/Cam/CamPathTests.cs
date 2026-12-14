@@ -195,6 +195,60 @@ public sealed class CamPathTests
         static Vector3d Round(Vector3d p)=>new(Math.Round(p.X,4,MidpointRounding.AwayFromZero),Math.Round(p.Y,4,MidpointRounding.AwayFromZero),Math.Round(p.Z,4,MidpointRounding.AwayFromZero));
     }
 
+    /// <summary>Whole-number positions and a two-tool program (a pocket with a mill, then pecked holes with a drill), as the dialect checks use them.</summary>
+    private static (CamSetup Setup,CamProgramStep[] Steps) TwoToolProgram()
+    {
+        var mill=Mill(10,1) with{SpindleRpm=8000.4};var drill=Drill(6,2);
+        var pocket=Operation(CamOperationKind.Pocket,mill);var holes=Operation(CamOperationKind.Drill,drill) with{StepDown=2};
+        var setup=new CamSetup(Guid.NewGuid(),"Setup",BodyId.New(),RigidTransform3d.Identity,new(1,1,1,0),15,5,[pocket,holes]);
+        CamPath Pocket()=>new([
+            new(CamMoveKind.Rapid,new(0,0,15),new(10,20,15)),new(CamMoveKind.Plunge,new(10,20,15),new(10,20,-2)),
+            new(CamMoveKind.Cut,new(10,20,-2),new(30,20,-2)),new(CamMoveKind.Rapid,new(30,20,-2),new(30,20,15))]);
+        CamPath Holes()=>new([
+            new(CamMoveKind.Rapid,new(30,20,15),new(40,20,15)),new(CamMoveKind.Rapid,new(40,20,15),new(40,20,5)),
+            new(CamMoveKind.Plunge,new(40,20,5),new(40,20,-12)),new(CamMoveKind.Rapid,new(40,20,-12),new(40,20,15))]);
+        return (setup,[new(pocket,mill,Pocket()),new(holes,drill,Holes())]);
+    }
+
+    [Theory]
+    [InlineData(CamPostProcessor.Fanuc)]
+    [InlineData(CamPostProcessor.Haas)]
+    public void FanucAndHaasWordsCarryADecimalPoint(CamPostProcessor post)
+    {
+        // Z5 is 0.005 mm on these controls while parameter 3401#0 is 0: every dimension and feed word needs its decimal point.
+        var (setup,steps)=TwoToolProgram();
+        var text=CamGCode.Write("Plate",setup,0,steps,post);
+        Assert.True(CamGCode.NeedsDecimalPoint(post));
+        var code=text.Split("\r\n").Where(l=>l.Length>0&&l[0]!='(').ToArray();
+        var words=code.SelectMany(l=>System.Text.RegularExpressions.Regex.Matches(l,@"(?<=^| )([XYZIJRQF])(-?[0-9.]+)(?= |$)")).ToArray();
+        Assert.NotEmpty(words);
+        Assert.All(words,w=>Assert.Matches(@"^-?\d+\.\d*$",w.Groups[2].Value));
+        Assert.Contains("G0 Z15.0",code);Assert.Contains("G0 X10.0 Y20.0",code);
+        Assert.Contains("G98 G83 X40.0 Y20.0 Z-12.0 R5.0 Q2.0 F120.0",code);
+        // Spindle speeds are whole numbers (a decimal point in S is refused).
+        Assert.Contains("S8000 M3",code);Assert.Contains("S2000 M3",code);
+        Assert.Contains("T2 M6",code);
+    }
+
+    [Fact]
+    public void GrblPausesForEachChangeOfTool()
+    {
+        var (setup,steps)=TwoToolProgram();
+        var lines=CamGCode.Write("Plate",setup,0,steps,CamPostProcessor.Grbl).Split("\r\n");
+        Assert.DoesNotContain(lines,l=>l.Contains("M6")||l.Contains("G43"));
+        // The first tool is loaded before the start; the second one stops the spindle, lifts, and waits for the operator.
+        Assert.Single(lines,l=>l=="M0");
+        int pause=Array.IndexOf(lines,"M0");
+        Assert.Equal("M5",lines[pause-3]);Assert.Equal("G0 Z15",lines[pause-2]);
+        Assert.StartsWith("(TOOL CHANGE: LOAD T2 Drill D6",lines[pause-1]);
+        Assert.Equal("S2000 M3",lines[pause+1]);
+        Assert.True(Array.FindIndex(lines,l=>l.StartsWith("G1 ",StringComparison.Ordinal))<pause,"The first operation cuts before the pause.");
+        Assert.True(Array.FindLastIndex(lines,l=>l.StartsWith("G1 ",StringComparison.Ordinal))>pause,"The second operation cuts after it.");
+        // The other dialects keep their own forms.
+        Assert.False(CamGCode.NeedsDecimalPoint(CamPostProcessor.Grbl));Assert.False(CamGCode.NeedsDecimalPoint(CamPostProcessor.LinuxCnc));
+        Assert.Contains("G0 Z15",CamGCode.Write("Plate",setup,0,steps,CamPostProcessor.GenericIso).Split("\r\n"));
+    }
+
     [Fact]
     public void DataIsValidated()
     {

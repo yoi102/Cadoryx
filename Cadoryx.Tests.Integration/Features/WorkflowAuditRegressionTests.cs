@@ -253,6 +253,96 @@ public sealed class WorkflowAuditRegressionTests
             "Ambiguous symmetric face split must honestly freeze the downstream face feature instead of guessing.");
     }
 
+    /// <summary>A plate of the given width with through holes of Ø6 at the given X positions (Y = 20), as one hole feature.</summary>
+    private static async Task<FeatureDefinition> DrilledPlate(CadDocumentSession session, DefinitionId part, string name, double width, params double[] xs)
+    {
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(width, 40, 10, RigidTransform3d.Identity), name, part));
+        var plate = session.Snapshot.Features.Values.Single(f => f.Name == name);
+        var recipe = new HoleRecipe(plate.Result, RigidTransform3d.Translate(0, 0, 10), new Point2d(xs[0], 20), Diameter: 6, Through: true, Depth: 0)
+        {
+            AdditionalPositions = [.. xs.Skip(1).Select(x => new Point2d(x, 20))]
+        };
+        await session.ExecuteAsync(new AddHoleCommand(plate.OutputBodyId, recipe, name + " holes"));
+        return session.Snapshot.Features.Values.Single(f => f.Recipe is HoleRecipe h && h.Source == plate.Result);
+    }
+
+    private static bool HoleWall(ModelBounds b, double x) =>
+        Math.Abs(b.Minimum.X - (x - 3)) < 1e-3 && Math.Abs(b.Maximum.X - (x + 3)) < 1e-3 && b.SizeZ > 9.9;
+
+    private static bool HoleRim(ModelBounds b, double x) =>
+        Math.Abs(b.Minimum.X - (x - 3)) < 1e-3 && Math.Abs(b.Maximum.X - (x + 3)) < 1e-3 &&
+        Math.Abs(b.Minimum.Z - 10) < 1e-3 && Math.Abs(b.Maximum.Z - 10) < 1e-3;
+
+    [Fact]
+    public async Task TopologicalPersistence_FreezesWhenLikeHolesShareTheWindow_InsteadOfPickingTheNearest()
+    {
+        var (initial, part) = TestDocuments.SinglePart();
+        var assets = new MemoryAssetStore();
+        var kernel = new OcctGeometryKernel();
+        await using var session = new CadDocumentSession(initial, assets, kernel, new InlineSessionDispatcher());
+        var face = global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE;
+        var edge = global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE;
+
+        // Widening a plate from 100 to 125 moves the bounding-box position of the hole at x = 50 from 0.5 to 0.4 and that of the hole at
+        // x = 60 from 0.6 to 0.48: the wrong hole is the nearer one, so only "two candidates = ambiguous" keeps the reference from moving to it.
+        var narrow = await DrilledPlate(session, part, "Narrow", 100, 50, 60);
+        var wide = await DrilledPlate(session, part, "Wide", 125, 50, 60);
+        var wall = SelectTopology(session.Snapshot, narrow, assets, face, b => HoleWall(b, 50));
+        Assert.Null(await kernel.RematchAsync(session.Snapshot.Id, wide.Id, narrow.Result, wide.Result, wall, assets));
+        var rim = SelectTopology(session.Snapshot, narrow, assets, edge, b => HoleRim(b, 50));
+        Assert.Null(await kernel.RematchAsync(session.Snapshot.Id, wide.Id, narrow.Result, wide.Result, rim, assets));
+
+        // The hole at x = 50 deleted: the one at x = 60 is the only candidate, but it descends from its own old hole as well, so the match is not mutual.
+        var deleted = await DrilledPlate(session, part, "Deleted", 100, 60);
+        Assert.Null(await kernel.RematchAsync(session.Snapshot.Id, deleted.Id, narrow.Result, deleted.Result, wall, assets));
+        Assert.Null(await kernel.RematchAsync(session.Snapshot.Id, deleted.Id, narrow.Result, deleted.Result, rim, assets));
+
+        // With one hole the same resize is unambiguous and the wall and the rim move to that hole.
+        var single = await DrilledPlate(session, part, "Single", 100, 50);
+        var singleWide = await DrilledPlate(session, part, "SingleWide", 125, 50);
+        using var shape = OcctGeometryBridge.ReadShape(singleWide.Result, assets);
+        using var map = TopologySnapshot.Create(shape);
+        foreach (var (kind, at) in new (global::OCCT.TopAbs_ShapeEnum, Func<ModelBounds, bool>)[] { (face, b => HoleWall(b, 50)), (edge, b => HoleRim(b, 50)) })
+        {
+            var selection = SelectTopology(session.Snapshot, single, assets, kind, at);
+            var rebound = await kernel.RematchAsync(session.Snapshot.Id, singleWide.Id, single.Result, singleWide.Result, selection, assets);
+            Assert.NotNull(rebound);
+            using var found = map.CopySubshape(map.Select(rebound!.FullTopologyIndex));
+            Assert.True(at(found.GetBoundingBox()));
+        }
+    }
+
+    [Fact]
+    public async Task TopologicalPersistence_FreezesHonestly_WhenReferencedFaceSplitsUnevenly()
+    {
+        // An uneven split leaves the larger fragment as the only face inside the window; it is still a split, so the face feature freezes.
+        var (initial, part) = TestDocuments.SinglePart();
+        var assets = new MemoryAssetStore();
+        var kernel = new OcctGeometryKernel();
+        await using var session = new CadDocumentSession(initial, assets, kernel, new InlineSessionDispatcher()) { AutoRematchTopology = true };
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40, 40, 20, RigidTransform3d.Identity), "Base", part));
+        var baseFeat = session.Snapshot.Features.Values.Single();
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20, 2, 30, RigidTransform3d.Translate(60, 34, -5)), "Splitter", part));
+        var splitter = session.Snapshot.Features.Values.Single(f => f.Id != baseFeat.Id);
+        await session.ExecuteAsync(new BooleanCommand(BooleanOperation.Cut, [baseFeat.OutputBodyId, splitter.OutputBodyId]));
+        var cut = session.Snapshot.Features.Values.Single(f => f.Recipe is BooleanRecipe);
+        var xMaxFace = SelectTopology(session.Snapshot, cut, assets, global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,
+            b => Math.Abs(b.Minimum.X - 40) < 1e-4 && Math.Abs(b.Maximum.X - 40) < 1e-4);
+        await session.ExecuteAsync(new AddFaceFeatureCommand(
+            cut.OutputBodyId, new PlanarPushPullRecipe(cut.Result, xMaxFace, 5.0, new Vector3d(1, 0, 0)), "PushFront"));
+        var pushPull = session.Snapshot.Features.Values.Single(f => f.Recipe is PlanarPushPullRecipe);
+        Assert.False(pushPull.IsStale);
+        // A slot at y in [34, 36] splits the XMax face into y in [0, 34] (centre 0.425, inside the window) and y in [36, 40] (centre 0.95).
+        await session.ExecuteAsync(new RecomputeCommand(splitter.Id, new BoxRecipe(20, 2, 30, RigidTransform3d.Translate(30, 34, -5))));
+        Assert.False(session.Snapshot.Features[cut.Id].IsStale);
+        Assert.True(session.Snapshot.Features[pushPull.Id].IsStale, "An uneven split must freeze, not bind the larger fragment.");
+
+        // Moving the slot clear of the face again leaves one face on that plane, which re-matches.
+        await session.ExecuteAsync(new RecomputeCommand(splitter.Id, new BoxRecipe(20, 2, 30, RigidTransform3d.Translate(60, 34, -5))));
+        await session.ExecuteAsync(new RepairStaleTopologyCommand());
+        Assert.False(session.Snapshot.Features[pushPull.Id].IsStale);
+    }
+
     [Fact]
     public async Task RollbackEditing_SketchAndHoleAboveCursor_AndSerialMidHistoryInsertion()
     {

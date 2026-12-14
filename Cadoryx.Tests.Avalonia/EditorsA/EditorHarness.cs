@@ -124,6 +124,8 @@ internal sealed class EditorHarness : IAsyncDisposable
         var keyed=window.GetLogicalDescendants().OfType<Button>().Where(b=>DialogKeys.GetEnterAction(b)!=DialogEnterAction.None||b.IsCancel).ToArray();
         Assert.Equal(3,keyed.Length);
         Assert.All(keyed,b=>Assert.False(b.IsVisible,(b.Name??"")+" is shown."));
+        // Nor small ✓ / ✕ stand-ins for them (removed at the user's request on 2026-12-05).
+        Assert.DoesNotContain(window.GetLogicalDescendants().OfType<Button>(),b=>b.Content as string is "✓" or "✕");
         // In their place, the line that names the keys.
         var hint=Assert.Single(window.GetLogicalDescendants().OfType<TextBlock>(),t=>AutomationProperties.GetAutomationId(t)=="EditorKeysHint");
         Assert.True(hint.IsVisible);

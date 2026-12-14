@@ -230,7 +230,7 @@ public sealed partial class OcctGeometryKernel:IFeaturePatternResolver
         catch{shape.Dispose();throw;}
     }
 
-    /// <summary>The seed hole at a copy: its frame moved, or reflected as the hole pattern reflects it (a proper frame, U and its coordinate flipped).</summary>
+    /// <summary>The seed hole at a copy: its frame moved, or reflected as the hole pattern reflects it (a proper frame, U and every U coordinate flipped).</summary>
     private static HoleRecipe HoleAt(HoleRecipe hole,PatternInstance instance,FeaturePatternRecipe recipe)
     {
         if(!instance.Mirror)return hole with{Frame=instance.Motion*hole.Frame,Datum=null,DatumRevision=null};
@@ -238,7 +238,7 @@ public sealed partial class OcctGeometryKernel:IFeaturePatternResolver
         Vector3d Reflect(Vector3d v)=>v-normal*(2*v.Dot(normal));
         var point=frame.Translation+Reflect(hole.Frame.Translation-frame.Translation);
         var placement=DatumConstructions.Frame(point,Reflect(hole.Frame.Rotation.Rotate(Vector3d.UnitZ)),Reflect(hole.Frame.Rotation.Rotate(new(1,0,0)))*-1);
-        return hole with{Frame=placement,Position=hole.Position with{X=-hole.Position.X},Datum=null,DatumRevision=null};
+        return (hole with{Frame=placement,Datum=null,DatumRevision=null}).WithLocalUReversed();
     }
 
     /// <summary>The material a seed added or cut, as the difference of its result and its input.</summary>

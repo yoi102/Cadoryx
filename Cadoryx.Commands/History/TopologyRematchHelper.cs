@@ -198,6 +198,8 @@ internal static class TopologyRematchHelper
         DocumentCommandContext context, DocumentSnapshot doc, FeatureDefinition feature, GeometryRecipe recipe, CancellationToken token)
     {
         if (context.Kernel is not ITopologyRematcher rematcher || feature.TopologyBinding is not { } binding) return null;
+        // A semantic binding (Origin) is tracked by its own history query, which a geometric guess must not replace: it freezes as before.
+        if (binding.Origin is not null || binding.ExactEdge is not { } oldEdge) return null;
         var targetFeatureId = feature.Inputs.Length == 1 ? feature.Inputs[0] : binding.TargetFeatureId;
         if (!doc.Features.TryGetValue(targetFeatureId, out var upstream) || upstream.IsStale || upstream.IsSuppressed) return null;
         GeometryAssetRef oldSource = recipe switch
@@ -207,9 +209,6 @@ internal static class TopologyRematchHelper
             _ => default!
         };
         if (oldSource is null || (oldSource == upstream.Result && targetFeatureId == binding.TargetFeatureId)) return null;
-        var oldEdge = binding.ExactEdge ?? new ExactTopologySelection(
-            doc.Id, binding.TargetFeatureId, binding.TargetRevision, binding.TargetAsset,
-            "", binding.FullTopologyIndex, HistoryShapeKind.Edge, binding.AdapterVersion);
         var newEdge = await rematcher.RematchAsync(doc.Id, targetFeatureId, oldSource, upstream.Result, oldEdge, context.Assets, token).ConfigureAwait(false);
         if (newEdge is null) return null;
         ExactTopologySelection? newSupport = null;
@@ -218,6 +217,8 @@ internal static class TopologyRematchHelper
             newSupport = await rematcher.RematchAsync(doc.Id, targetFeatureId, oldSource, upstream.Result, oldSupport, context.Assets, token).ConfigureAwait(false);
             if (newSupport is null) return null;
         }
+        // A chamfer is defined on its support face: without one it cannot be rebuilt.
+        if (recipe is HistoryChamferRecipe && newSupport is null) return null;
         var nextBinding = binding with
         {
             TargetFeatureId = targetFeatureId,
@@ -225,10 +226,11 @@ internal static class TopologyRematchHelper
             TargetAsset = upstream.Result.AssetId,
             FullTopologyIndex = newEdge.FullTopologyIndex,
             AdapterVersion = newEdge.AdapterVersion,
-            ExactEdge = binding.ExactEdge is not null ? newEdge : null,
-            SupportFace = newSupport,
-            Origin = null
+            ExactEdge = newEdge,
+            SupportFace = newSupport
         };
+        try { nextBinding.Validate(doc.Id); }
+        catch (CadValidationException) { return null; }
         GeometryRecipe nextRecipe = recipe switch
         {
             HistoryFilletRecipe hf => hf with { Source = upstream.Result, FullTopologyIndex = newEdge.FullTopologyIndex },

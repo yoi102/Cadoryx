@@ -17,12 +17,19 @@ public enum CamPostProcessor { GenericIso, Grbl, Fanuc, Haas, LinuxCnc }
 /// <summary>
 /// Post-processor for ISO, GRBL, Fanuc, Haas, and LinuxCNC controls: millimetres, absolute positions, XY plane, arcs with incremental centres (I J),
 /// four decimals, a full turn as two half turns. The same input gives the same bytes. The header says what is not verified.
+/// Fanuc and Haas read a value without a decimal point in the least input increment (Z5 is 0.005 mm while parameter 3401#0 is 0, the usual
+/// setting), so their dimension and feed words always carry one (Z5.0) and their spindle speed is a whole number. GRBL has no tool changer
+/// (it refuses M6): a change of tool stops the spindle, goes to the next operation's start height and pauses with M0 for the operator.
 /// </summary>
 public static class CamGCode
 {
     public const int Decimals=4;
     private static double Round(double v){v=Math.Round(v,Decimals,MidpointRounding.AwayFromZero);return v==0?0:v;}
     private static string N(double v)=>Round(v).ToString("0.####",CultureInfo.InvariantCulture);
+    /// <summary>A value that always has a decimal point, for controls that read a whole number in their least increment.</summary>
+    private static string Decimal(double v)=>Round(v).ToString("0.0###",CultureInfo.InvariantCulture);
+    /// <summary>Whether the control reads dimension words without a decimal point in its least input increment.</summary>
+    public static bool NeedsDecimalPoint(CamPostProcessor post)=>post is CamPostProcessor.Fanuc or CamPostProcessor.Haas;
     private static string Comment(string text)
     {
         var plain=new string([..text.Select(c=>c is >=' ' and <='~' and not ('(' or ')' or '%')?c:'_')]);
@@ -36,6 +43,8 @@ public static class CamGCode
         void Line(string s)=>text.Append(s).Append("\r\n");
         bool isGrbl=post==CamPostProcessor.Grbl;
         bool usesCannedDrill=post is CamPostProcessor.Fanuc or CamPostProcessor.Haas or CamPostProcessor.LinuxCnc;
+        Func<double,string> V=NeedsDecimalPoint(post)?Decimal:N;
+        string Spindle(double rpm)=>NeedsDecimalPoint(post)?Math.Round(rpm,MidpointRounding.AwayFromZero).ToString("0",CultureInfo.InvariantCulture):N(rpm);
         if(!isGrbl)Line("%");
         if(post is CamPostProcessor.Fanuc or CamPostProcessor.Haas)Line("O0001");
         Line(Comment("CADORYX "+documentName+" - "+setup.Name));
@@ -69,14 +78,21 @@ public static class CamGCode
             {
                 if(current is not null){Line("M5");if(!isGrbl)Line("G49");}
                 if(!isGrbl)Line($"T{step.Tool.Number} M6");
-                Line($"S{N(step.Tool.SpindleRpm)} M3");
+                else if(current is not null)
+                {
+                    // GRBL cannot change tools: lift with the spindle stopped, then wait for the operator to load the tool and set its length.
+                    Line($"G0 Z{V(first.Z)}");
+                    Line(Comment($"TOOL CHANGE: LOAD T{step.Tool.Number} {step.Tool.Name} D{N(step.Tool.Diameter)}, SET Z ZERO, THEN RESUME"));
+                    Line("M0");
+                }
+                Line($"S{Spindle(step.Tool.SpindleRpm)} M3");
                 // The length offset moves to the safe height before anything moves sideways.
-                if(!isGrbl)Line($"G0 G43 H{step.Tool.Number} Z{N(first.Z)}");
+                if(!isGrbl)Line($"G0 G43 H{step.Tool.Number} Z{V(first.Z)}");
                 current=step.Tool;
             }
-            Line($"G0 Z{N(first.Z)}");
-            Line($"G0 X{N(first.X)} Y{N(first.Y)}");
-            if(usesCannedDrill&&step.Operation.Kind==CamOperationKind.Drill&&TryEmitCannedDrill(step,Line))continue;
+            Line($"G0 Z{V(first.Z)}");
+            Line($"G0 X{V(first.X)} Y{V(first.Y)}");
+            if(usesCannedDrill&&step.Operation.Kind==CamOperationKind.Drill&&TryEmitCannedDrill(step,Line,V))continue;
             var at=new Vector3d(Round(first.X),Round(first.Y),Round(first.Z));double feed=double.NaN;
             foreach(var m in moves)
                 foreach(var piece in Pieces(m))Emit(piece);
@@ -87,14 +103,14 @@ public static class CamGCode
                 if(to==at)return;
                 bool arc=m.Sweep!=0&&(to.X!=at.X||to.Y!=at.Y);
                 var words=new StringBuilder(m.Kind==CamMoveKind.Rapid?"G0":arc?m.Sweep>0?"G3":"G2":"G1");
-                if(arc||to.X!=at.X)words.Append(" X").Append(N(to.X));
-                if(arc||to.Y!=at.Y)words.Append(" Y").Append(N(to.Y));
-                if(to.Z!=at.Z)words.Append(" Z").Append(N(to.Z));
-                if(arc)words.Append(" I").Append(N(m.Center.X-at.X)).Append(" J").Append(N(m.Center.Y-at.Y));
+                if(arc||to.X!=at.X)words.Append(" X").Append(V(to.X));
+                if(arc||to.Y!=at.Y)words.Append(" Y").Append(V(to.Y));
+                if(to.Z!=at.Z)words.Append(" Z").Append(V(to.Z));
+                if(arc)words.Append(" I").Append(V(m.Center.X-at.X)).Append(" J").Append(V(m.Center.Y-at.Y));
                 if(m.Kind!=CamMoveKind.Rapid)
                 {
                     double f=m.Kind==CamMoveKind.Plunge?step.Tool.PlungeFeed:step.Tool.Feed;
-                    if(f!=feed){words.Append(" F").Append(N(f));feed=f;}
+                    if(f!=feed){words.Append(" F").Append(V(f));feed=f;}
                 }
                 Line(words.ToString());at=to;
             }
@@ -107,7 +123,7 @@ public static class CamGCode
         return text.ToString();
     }
 
-    private static bool TryEmitCannedDrill(CamProgramStep step,Action<string> line)
+    private static bool TryEmitCannedDrill(CamProgramStep step,Action<string> line,Func<double,string> V)
     {
         var holes=new List<(double X,double Y,double R,double Z)>();
         foreach(var m in step.Path.Moves)
@@ -130,11 +146,11 @@ public static class CamGCode
             if(i==0)
             {
                 string cycle=isPeck
-                    ?$"G98 G83 X{N(h.X)} Y{N(h.Y)} Z{N(h.Z)} R{N(h.R)} Q{N(peck)} F{N(step.Tool.PlungeFeed)}"
-                    :$"G98 G81 X{N(h.X)} Y{N(h.Y)} Z{N(h.Z)} R{N(h.R)} F{N(step.Tool.PlungeFeed)}";
+                    ?$"G98 G83 X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(h.R)} Q{V(peck)} F{V(step.Tool.PlungeFeed)}"
+                    :$"G98 G81 X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(h.R)} F{V(step.Tool.PlungeFeed)}";
                 line(cycle);
             }
-            else line($"X{N(h.X)} Y{N(h.Y)} Z{N(h.Z)} R{N(h.R)}");
+            else line($"X{V(h.X)} Y{V(h.Y)} Z{V(h.Z)} R{V(h.R)}");
         }
         line("G80");
         return true;

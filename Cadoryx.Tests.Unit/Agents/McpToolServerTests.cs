@@ -165,6 +165,36 @@ public sealed class McpToolServerTests
         Assert.ThrowsAny<System.Net.Sockets.SocketException>(second.Start);
     }
 
+    [Fact]
+    public async Task HttpCancellationOnAnotherConnectionStopsOnlyThatSessionsCall()
+    {
+        // A call keeps its connection busy until it is answered, so the client sends the cancellation on another one.
+        const string token="test-token-0123456789abcdef";
+        await using var host=new McpHttpHost(Server,0,token);host.Start();
+        using var calls=new HttpClient();using var notices=new HttpClient();
+        const string init="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"}}";
+        async Task<string> Open()=>(await calls.SendAsync(Post(host,init,token))).Headers.GetValues("Mcp-Session-Id").Single();
+        var first=await Open();var second=await Open();Assert.NotEqual(first,second);
+        HttpRequestMessage In(string session,string json){var request=Post(host,json,token,version:"2025-06-18");request.Headers.Add("Mcp-Session-Id",session);return request;}
+        // Both sessions use request id 7: a cancellation is the sender's own.
+        const string wait="{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"wait\"}}";
+        const string cancel="{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":7}}";
+        var firstCall=calls.SendAsync(In(first,wait));var secondCall=calls.SendAsync(In(second,wait));
+        async Task<JsonNode> Cancel(string session,Task<HttpResponseMessage> call)
+        {
+            // Repeated until the call has started and ends: a cancellation that arrives before its call is ignored.
+            for(int i=0;i<50&&!call.IsCompleted;i++)
+            {
+                Assert.Equal(202,(int)(await notices.SendAsync(In(session,cancel))).StatusCode);
+                await Task.WhenAny(call,Task.Delay(200));
+            }
+            return JsonNode.Parse(await (await call.WaitAsync(TimeSpan.FromSeconds(10))).Content.ReadAsStringAsync())!;
+        }
+        Assert.Equal(-32800,(int)(await Cancel(first,firstCall))["error"]!["code"]!);
+        await Task.Delay(300);Assert.False(secondCall.IsCompleted);
+        Assert.Equal(-32800,(int)(await Cancel(second,secondCall))["error"]!["code"]!);
+    }
+
     private static Process StartBridge(string pipe)
     {
         var exe=Path.Combine(AppContext.BaseDirectory,"Cadoryx.Mcp.exe");

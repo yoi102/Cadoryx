@@ -27,6 +27,8 @@ public sealed partial class EditorWindowTests
         foreach(var name in new[]{"PreviewButton","ConfirmButton","CancelButton"})Assert.False(Find<Button>(window,name).IsVisible,name+" is shown.");
         Assert.True(Find<Button>(window,"FitViewButton").IsVisible);
         Assert.DoesNotContain(Tree(window).OfType<Button>().Where(b=>b.IsVisible),b=>b.Content as string==Strings.CalculatePreview||b.Content as string==Strings.Confirm||b.Content as string==Strings.Cancel);
+        // Nor small ✓ / ✕ stand-ins for them (removed at the user's request on 2026-12-05, re-added once, removed again on 2026-12-14).
+        Assert.DoesNotContain(Tree(window).OfType<Button>(),b=>b.Content as string is "✓" or "✕");
         // In their place: the line that names the keys.
         var hint=Assert.Single(Tree(window).OfType<TextBlock>(),t=>System.Windows.Automation.AutomationProperties.GetAutomationId(t)=="EditorKeysHint");
         Assert.True(hint.IsVisible);Assert.Equal(Strings.EditorKeysHint,hint.Text);
@@ -101,6 +103,8 @@ public sealed partial class EditorWindowTests
         var hidden=Tree(window).OfType<Button>().Where(b=>DialogKeys.GetEnterAction(b)!=DialogEnterAction.None||b.IsCancel).ToArray();
         Assert.Equal(3,hidden.Length);Assert.All(hidden,b=>Assert.False(b.IsVisible,(b.Content as string)+" is shown."));
         Assert.DoesNotContain(Tree(window).OfType<Button>().Where(b=>b.IsVisible),b=>b.Content as string==Strings.CalculatePreview||b.Content as string==Strings.Confirm||b.Content as string==Strings.Cancel);
+        // Nor small ✓ / ✕ stand-ins for them (removed at the user's request on 2026-12-05, re-added once, removed again on 2026-12-14).
+        Assert.DoesNotContain(Tree(window).OfType<Button>(),b=>b.Content as string is "✓" or "✕");
         // The line that names the keys: shown, all of its text, inside the window.
         var hint=Assert.Single(Tree(window).OfType<TextBlock>(),t=>System.Windows.Automation.AutomationProperties.GetAutomationId(t)=="EditorKeysHint");
         Assert.True(hint.IsVisible&&hint.ActualWidth>40&&hint.ActualHeight>8,$"The line is {hint.ActualWidth:0}x{hint.ActualHeight:0}.");

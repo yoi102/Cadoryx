@@ -66,6 +66,41 @@ public sealed class HolePatternTests
         int count=f.Assets.Count;await Assert.ThrowsAsync<InvalidDataException>(()=>storage.LoadAsync(path,f.Assets));Assert.Equal(count,f.Assets.Count);
     }
 
+    [Fact] public async Task MirrorReflectsEveryPositionAndTheSlotDirectionOfTheSeed()
+    {
+        var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("Mirrored positions"),assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(30,30,5,RigidTransform3d.Identity),"Plate"));var box=session.Snapshot.Features.Values.Single();
+        var hole=new HoleRecipe(box.Result,RigidTransform3d.Translate(0,0,5),new(5,5),2){AdditionalPositions=[new(5,12)]};
+        await session.ExecuteAsync(new AddHoleCommand(box.OutputBodyId,hole,"Seed"));var seed=session.Snapshot.Features.Values.Single(f=>f.Recipe is HoleRecipe);
+        var plane=new RigidTransform3d(new(15,0,0),Quaterniond.FromEulerDegrees(0,90,0));
+        var layout=new RepetitionRecipe(seed.Result,RepetitionKind.Mirror,plane,2,0,[Guid.NewGuid(),Guid.NewGuid()],RepetitionOutput.Fused,true,false);
+        var recipe=new HolePatternRecipe(seed.Id,(HoleRecipe)seed.Recipe,layout);
+        static Vector3d World(HoleRecipe h,Point2d p)=>h.Frame.Translation+h.Frame.Rotation.Rotate(new(p.X,p.Y,0));
+        static Vector3d Reflect(Vector3d v)=>v with{X=30-v.X};
+        var copy=recipe.At(1,seed.Result);
+        Assert.Equal(recipe.Template.AllPositions.Length,copy.AllPositions.Length);
+        foreach(var (from,to) in recipe.Template.AllPositions.Zip(copy.AllPositions))
+            Assert.True((World(copy,to)-Reflect(World(recipe.Template,from))).Length<1e-9,$"{from} should land on its reflection, not {World(copy,to)}.");
+        // A slot's long axis is reflected too (its axis at -angle in the copy's reversed U is the mirror image of its axis at angle).
+        var slotted=recipe with{Template=recipe.Template with{SlotLength=4,SlotAngle=0.3}};var slotCopy=slotted.At(1,seed.Result);
+        var seedAxis=slotted.Template.Frame.Rotation.Rotate(new(Math.Cos(0.3),Math.Sin(0.3),0));
+        var copyAxis=slotCopy.Frame.Rotation.Rotate(new(Math.Cos(slotCopy.SlotAngle),Math.Sin(slotCopy.SlotAngle),0));
+        Assert.True(Math.Abs(Math.Abs(copyAxis.Dot(seedAxis with{X=-seedAxis.X}))-1)<1e-9);
+        Assert.Equal(0,recipe.At(1,seed.Result).SlotAngle);
+
+        await session.ExecuteAsync(new AddHolePatternCommand(seed.OutputBodyId,recipe,"Mirrored"));session.Snapshot.Validate();
+        var body=Assert.Single(session.Snapshot.Bodies.Values);Assert.Equal(4500-4*5*Math.PI,body.Geometry.VolumeMm3,5);
+        using var shape=OcctGeometryBridge.ReadShape(body.Geometry,assets);
+        foreach(var (x,y) in new[]{(25.0,5.0),(25.0,12.0)})
+        {
+            // A Ø3 probe around each mirrored hole holds only the ring of material outside the Ø2 hole.
+            using var probe=NativePrimitiveFixtures.CreateCylinder(1.5,5);using var move=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(x,y,0));
+            using var at=probe.Transformed(move);using var common=shape.Common(at);
+            Assert.Equal(Math.PI*(1.5*1.5-1)*5,common.InspectVolumeProperties().Mass,5);
+        }
+    }
+
     [Fact] public async Task SeedAndLayoutDriversRebuildSuccessorDrawingSurvivingCopiesSuppressionAndIndependentPart()
     {
         await using var f=new Fixture();await f.Initialize();

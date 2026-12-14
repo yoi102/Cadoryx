@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
@@ -11,7 +12,10 @@ namespace Cadoryx.Agent.Mcp;
 /// Only the loopback interface is bound; every request needs a valid local <c>Host</c> header, <c>Authorization: Bearer &lt;token&gt;</c>,
 /// and any browser <c>Origin</c> must use http/https on localhost/loopback (DNS-rebinding protection).
 /// POST carries one JSON-RPC message or batch and is answered with <c>application/json</c> (202 when nothing is answered);
-/// the server opens no server-to-client stream, so GET is 405. A minimal HTTP/1.1 implementation on a socket keeps this
+/// the server opens no server-to-client stream, so GET is 405. An <c>initialize</c> request opens a session (<c>Mcp-Session-Id</c>)
+/// with its own <see cref="McpToolServer"/>; later requests carrying that header reach the same server on any connection, which is
+/// how a <c>notifications/cancelled</c> sent while a call keeps its own connection busy reaches that call. Requests without a session
+/// share one server. DELETE ends a session. A minimal HTTP/1.1 implementation on a socket keeps this
 /// free of http.sys URL reservations (no administrator rights) and of an ASP.NET Core dependency.
 /// </summary>
 public sealed class McpHttpHost : IAsyncDisposable
@@ -26,6 +30,11 @@ public sealed class McpHttpHost : IAsyncDisposable
     private readonly CancellationTokenSource stopping=new();
     private readonly List<Task> connections=[];
     private readonly Lock gate=new();
+    private const string SessionHeader="mcp-session-id";
+    private const int MaxSessions=64;
+    private readonly ConcurrentDictionary<string,McpToolServer> sessions=new(StringComparer.Ordinal);
+    private readonly ConcurrentQueue<string> sessionOrder=new();
+    private McpToolServer? shared;
     private Task? accepting;
 
     public McpHttpHost(McpToolServer server,int port,string bearerToken)
@@ -89,7 +98,6 @@ public sealed class McpHttpHost : IAsyncDisposable
 
     private async Task ServeAsync(TcpClient client)
     {
-        var server=createServer();
         try
         {
             using(client)
@@ -105,7 +113,7 @@ public sealed class McpHttpHost : IAsyncDisposable
                         readTimeout.CancelAfter(RequestReadTimeout);
                         var request=await reader.ReadRequestAsync(readTimeout.Token).ConfigureAwait(false);
                         if(request is null)return;
-                        var (status,body,extra)=await RespondAsync(server,request).ConfigureAwait(false);
+                        var (status,body,extra)=await RespondAsync(request).ConfigureAwait(false);
                         bool close=request.WantsClose;
                         using var writeTimeout=CancellationTokenSource.CreateLinkedTokenSource(stopping.Token);
                         writeTimeout.CancelAfter(ResponseWriteTimeout);
@@ -129,7 +137,7 @@ public sealed class McpHttpHost : IAsyncDisposable
         finally{connectionSlots.Release();}
     }
 
-    private async Task<(int Status,string? Body,string? Extra)> RespondAsync(McpToolServer server,HttpRequest request)
+    private async Task<(int Status,string? Body,string? Extra)> RespondAsync(HttpRequest request)
     {
         if(request.Header("host") is not {} host||host.Length==0)return(400,null,null);
         if(!IsAllowedHost(host))return(403,null,null);
@@ -142,11 +150,39 @@ public sealed class McpHttpHost : IAsyncDisposable
             case "POST":
                 if(request.Body is not {} body)return(411,null,null);
                 if(!IsJsonContentType(request.Header("content-type")))return(415,null,null);
-                var reply=await server.HandleAsync(Encoding.UTF8.GetString(body),stopping.Token).ConfigureAwait(false);
-                return reply is null?(202,null,null):(200,reply,null);
-            case "DELETE":return(200,null,null);
+                var message=Encoding.UTF8.GetString(body);
+                McpToolServer server;string? issued=null;
+                if(request.Header(SessionHeader) is {} session)
+                {
+                    // An unknown or ended session is answered 404, which tells the client to initialize again.
+                    if(!sessions.TryGetValue(session,out server!))return(404,null,null);
+                }
+                else if(McpToolServer.IsInitializeRequest(message))(issued,server)=OpenSession();
+                else server=Shared();
+                var reply=await server.HandleAsync(message,stopping.Token).ConfigureAwait(false);
+                var sessionHeader=issued is null?null:$"Mcp-Session-Id: {issued}\r\n";
+                return reply is null?(202,null,sessionHeader):(200,reply,sessionHeader);
+            case "DELETE":
+                if(request.Header(SessionHeader) is {} ended&&!sessions.TryRemove(ended,out _))return(404,null,null);
+                return(200,null,null);
             default:return(405,null,"Allow: POST, DELETE\r\n");
         }
+    }
+
+    /// <summary>A new session with its own server, so a client's request ids (and their cancellation) are its own.</summary>
+    private (string Id,McpToolServer Server) OpenSession()
+    {
+        var id=Convert.ToHexString(RandomNumberGenerator.GetBytes(16));var server=createServer();
+        sessions[id]=server;sessionOrder.Enqueue(id);
+        // The oldest sessions are forgotten first; their clients are answered 404 and initialize again.
+        while(sessions.Count>MaxSessions&&sessionOrder.TryDequeue(out var oldest))sessions.TryRemove(oldest,out _);
+        return(id,server);
+    }
+
+    /// <summary>The server for clients that keep no session: one for the host, so a cancellation sent on another connection reaches its call.</summary>
+    private McpToolServer Shared()
+    {
+        lock(gate)return shared??=createServer();
     }
 
     private bool IsAllowedHost(string host)

@@ -47,6 +47,16 @@ public sealed record HoleRecipe(GeometryAssetRef Source,RigidTransform3d Frame,P
     public ImmutableArray<Point2d> AdditionalPositions {get;init;}=[];
     [System.Text.Json.Serialization.JsonIgnore] public ImmutableArray<Point2d> AllPositions=>AdditionalPositions.IsDefaultOrEmpty?[Position]:[Position,..AdditionalPositions];
     [System.Text.Json.Serialization.JsonIgnore] public bool IsSlot=>SlotLength!=0;
+    /// <summary>
+    /// This hole in a frame whose local U axis is reversed, as a mirror copy's proper frame is: the U coordinate of every position and
+    /// the slot's direction flip together, so each hole lands on the reflection of its seed (a slot's axis at -angle is its axis at π-angle).
+    /// </summary>
+    public HoleRecipe WithLocalUReversed()=>this with
+    {
+        Position=Position with{X=-Position.X},
+        AdditionalPositions=AdditionalPositions.IsDefaultOrEmpty?AdditionalPositions:[..AdditionalPositions.Select(p=>p with{X=-p.X})],
+        SlotAngle=SlotAngle==0?0:-SlotAngle
+    };
     public override IEnumerable<GeometryAssetRef> AssetInputs=>[Source];
     public double RecessDepth=>Head==HoleHead.Countersink?(HeadDiameter-Diameter)/(2*Math.Tan(HeadAngle/2)):HeadDepth;
     public override void Validate()

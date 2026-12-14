@@ -92,6 +92,23 @@ public sealed class FeaturePatternTests
         using var shape=OcctGeometryBridge.ReadShape(f.Body.Geometry,f.Assets);Assert.True(shape.GetValidationReport(true,true).IsValid);
     }
 
+    [Fact] public async Task AMirroredHoleSeedReflectsEveryOneOfItsPositions()
+    {
+        await using var f=new Fixture();await f.Initialize();
+        var hole=await f.AddHole(10,10,[new(10,20)]);Assert.Equal(Plate-2*Hole,f.Body.Geometry.VolumeMm3,4);
+        var mirror=new RepetitionRecipe(f.Body.Geometry,RepetitionKind.Mirror,new(new(30,0,0),Quaterniond.FromEulerDegrees(0,90,0)),2,0,
+            [Guid.NewGuid(),Guid.NewGuid()],RepetitionOutput.Fused,true);
+        await f.Session.ExecuteAsync(new AddFeaturePatternCommand(f.Body.Id,f.Pattern(FeaturePatternKind.Mirror,[hole.Id])with{Layout=mirror},"Mirrored"));
+        f.Session.Snapshot.Validate();Assert.Equal(Plate-4*Hole,f.Body.Geometry.VolumeMm3,4);
+        using var shape=OcctGeometryBridge.ReadShape(f.Body.Geometry,f.Assets);
+        foreach(var (x,y) in new[]{(50.0,10.0),(50.0,20.0)})
+        {
+            using var probe=NativePrimitiveFixtures.CreateCylinder(1.5,5);using var move=OcctGeometryBridge.ToNative(RigidTransform3d.Translate(x,y,0));
+            using var at=probe.Transformed(move);using var common=shape.Common(at);
+            Assert.Equal(Math.PI*(1.5*1.5-1)*5,common.InspectVolumeProperties().Mass,4);
+        }
+    }
+
     [Fact] public async Task SketchPointsAndCentresTakeCopiesAndFollowTheSketch()
     {
         await using var f=new Fixture();await f.Initialize();var hole=await f.AddHole(20,20);
@@ -178,9 +195,10 @@ public sealed class FeaturePatternTests
                 "Square",targetBody:body.Id));
             return Session.Snapshot.Features[Body.Producer!.Value];
         }
-        public async Task<FeatureDefinition> AddHole(double x,double y)
+        public async Task<FeatureDefinition> AddHole(double x,double y,ImmutableArray<Point2d> more=default)
         {
-            var body=Body;await Session.ExecuteAsync(new AddHoleCommand(body.Id,new(body.Geometry,RigidTransform3d.Translate(0,0,5),new(x,y),2,true,0),"Hole"));
+            var body=Body;
+            await Session.ExecuteAsync(new AddHoleCommand(body.Id,new(body.Geometry,RigidTransform3d.Translate(0,0,5),new(x,y),2,true,0){AdditionalPositions=more.IsDefault?[]:more},"Hole"));
             return Session.Snapshot.Features[Body.Producer!.Value];
         }
         public RepetitionRecipe Linear(int count,double step)=>new(Body.Geometry,RepetitionKind.Linear,RigidTransform3d.Identity,count,step,

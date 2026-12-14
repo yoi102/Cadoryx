@@ -8,7 +8,8 @@ namespace Cadoryx.Agent.Mcp;
 
 /// <summary>
 /// Model Context Protocol server for an agent tool set: answers the JSON-RPC 2.0 messages of one MCP connection
-/// (initialize, ping, tools/list, tools/call, notifications/cancelled). Transport-free: the caller frames messages.
+/// (initialize, ping, tools/list, tools/call, notifications/cancelled). Transport-free: the caller frames messages, and gives each
+/// client (a pipe connection, an HTTP session) its own server so request ids and their cancellation stay that client's.
 /// Tool results are the tool set's own JSON receipts, returned as text content; a receipt with
 /// <c>"success": false</c> is marked <c>isError</c> so the client sees the refusal as a tool error.
 /// </summary>
@@ -29,6 +30,18 @@ public sealed class McpToolServer
         this.tools=tools??throw new ArgumentNullException(nameof(tools));
         this.definitions=definitions??throw new ArgumentNullException(nameof(definitions));
         this.name=name;this.version=version;this.instructions=instructions;
+    }
+
+    /// <summary>Whether a message is a single <c>initialize</c> request, which a transport with sessions answers by opening one.</summary>
+    public static bool IsInitializeRequest(string message)
+    {
+        if(!message.Contains("\"initialize\"",StringComparison.Ordinal))return false;
+        try
+        {
+            return JsonNode.Parse(message) is JsonObject request&&request.ContainsKey("id")&&
+                request["method"] is JsonValue method&&method.GetValueKind()==JsonValueKind.String&&(string?)method=="initialize";
+        }
+        catch(JsonException){return false;}
     }
 
     /// <summary>Handles one JSON-RPC message (or batch); returns the response text, or null when nothing is answered.</summary>

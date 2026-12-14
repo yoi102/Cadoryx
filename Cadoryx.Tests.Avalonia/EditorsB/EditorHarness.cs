@@ -114,6 +114,8 @@ internal sealed class EditorHarness : IAsyncDisposable
         Assert.Equal(DialogEnterAction.Preview,DialogKeys.GetEnterAction(Find<Button>(window,"PreviewButton")));
         Assert.Equal(DialogEnterAction.Confirm,DialogKeys.GetEnterAction(Find<Button>(window,"ConfirmButton")));
         Assert.True(Find<Button>(window,"CancelButton").IsCancel);
+        // Nor small ✓ / ✕ stand-ins for them (removed at the user's request on 2026-12-05).
+        Assert.DoesNotContain(Controls(window).OfType<Button>(),b=>b.Content as string is "✓" or "✕");
         var hint=Assert.Single(Controls(window).OfType<TextBlock>(),t=>AutomationProperties.GetAutomationId(t)=="EditorKeysHint");
         Assert.True(hint.IsEffectivelyVisible);Assert.Equal(Cadoryx.Lang.Strings.Strings.EditorKeysHint,hint.Text);
         Assert.Same(Find<Button>(window,"ConfirmButton").GetLogicalParent(),hint.GetLogicalParent());

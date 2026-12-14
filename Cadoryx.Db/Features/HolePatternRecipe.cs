@@ -34,17 +34,17 @@ public sealed record HolePatternRecipe(FeatureId Seed,HoleRecipe Template,Repeti
     {
         Validate();if(index<0||index>=Layout.Count)throw CadMessage.Failure("Db.HoleReplayIndexExceedsAuthored","Hole replay index exceeds its authored layout.");
         if(Layout.IncludeSource&&index==0)return Template with{Source=target,Datum=null,DatumRevision=null};
-        var frame=Layout.Frame;RigidTransform3d placement;var position=Template.Position;
+        var frame=Layout.Frame;RigidTransform3d placement;var mirrored=false;
         if(Layout.Kind==RepetitionKind.Mirror)
         {
             var normal=frame.Rotation.Rotate(Vector3d.UnitZ);
             Vector3d Reflect(Vector3d v)=>v-normal*(2*v.Dot(normal));
             var point=frame.Translation+Reflect(Template.Frame.Translation-frame.Translation);
-            // A reflected frame has negative determinant. Flip local U and its coordinate together
+            // A reflected frame has negative determinant. Flip local U and every U coordinate together
             // to retain the reflected directed drilling line in a proper authoring frame.
             placement=DatumConstructions.Frame(point,Reflect(Template.Frame.Rotation.Rotate(Vector3d.UnitZ)),
                 Reflect(Template.Frame.Rotation.Rotate(new(1,0,0)))*-1);
-            position=position with{X=-position.X};
+            mirrored=true;
         }
         else
         {
@@ -59,6 +59,7 @@ public sealed record HolePatternRecipe(FeatureId Seed,HoleRecipe Template,Repeti
             }
             placement=transform*Template.Frame;
         }
-        return Template with{Source=target,Frame=placement,Position=position,Datum=null,DatumRevision=null};
+        var copy=Template with{Source=target,Frame=placement,Datum=null,DatumRevision=null};
+        return mirrored?copy.WithLocalUReversed():copy;
     }
 }
