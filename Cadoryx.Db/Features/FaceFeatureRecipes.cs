@@ -80,7 +80,8 @@ public static class FaceFeatureRecipes
     public static void ValidateApplied(DocumentSnapshot doc,FeatureDefinition feature)
     {
         if(feature.Recipe is not (ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe or FaceOffsetRecipe or FaceFilletRecipe or FullRoundFilletRecipe))return;var faces=Faces(feature.Recipe).ToArray();var first=faces[0];
-        if(first.DocumentId!=doc.Id||feature.Inputs.Length!=1||feature.Inputs[0]!=first.FeatureId||
+        // A frozen feature keeps the faces it was picked on, also when its input is now another feature of the part (2026-12-14).
+        if(first.DocumentId!=doc.Id||feature.Inputs.Length!=1||!feature.IsStale&&feature.Inputs[0]!=first.FeatureId||
             !doc.Features.TryGetValue(first.FeatureId,out var target)||target.PartId!=feature.PartId||feature.SketchSource is not null||
             !feature.IsStale&&!HasCurrentSource(doc,feature.Recipe))throw CadMessage.Failure("Db.FaceFeatureSourceForeignStale","Face feature source is foreign or stale.");
         if(feature.Recipe is DraftRecipe draft)

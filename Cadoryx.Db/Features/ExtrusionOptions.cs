@@ -98,7 +98,8 @@ public sealed record ExtrusionOptions(ExtrusionSide Side=ExtrusionSide.Positive,
         if(LimitFace is {} face&&(face.DocumentId!=doc.Id||!doc.Features.TryGetValue(face.FeatureId,out var limit)||limit.PartId!=feature.PartId||
             face.Asset!=LimitGeometry!.AssetId||face.Revision!=LimitGeometry.Revision||!feature.IsStale&&!HasCurrentFace(doc)))
             throw CadMessage.Failure("Db.ExtrusionLimitFaceStaleAnother","Extrusion limit face is stale or in another context. Reselect explicitly.");
-        if(SupportFace is {} support&&(support.DocumentId!=doc.Id||feature.Inputs.SingleOrDefault()!=support.FeatureId||
+        // A frozen extrusion keeps the support it was picked on, also when its input is now another feature of the part (2026-12-14).
+        if(SupportFace is {} support&&(support.DocumentId!=doc.Id||feature.Inputs.Length!=1||!feature.IsStale&&feature.Inputs[0]!=support.FeatureId||
             !doc.Features.TryGetValue(support.FeatureId,out var supportTarget)||supportTarget.PartId!=feature.PartId||
             support.Asset!=Source!.AssetId||support.Revision!=Source.Revision||!feature.IsStale&&!HasCurrentFace(doc)))
             throw CadMessage.Failure("Db.ExtrusionStartingSupportStaleBelongs","Extrusion starting support is stale or belongs to another exact target. Reselect explicitly.");

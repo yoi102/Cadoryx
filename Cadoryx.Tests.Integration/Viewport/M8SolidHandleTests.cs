@@ -39,6 +39,30 @@ public sealed class M8SolidHandleTests
             new ExtrudeRecipe(profile,8,RigidTransform3d.Identity),RigidTransform3d.Identity)).Dimension);
     }
 
+    /// <summary>
+    /// 2026-12-14 audit: a size ball stays under the cursor while it is dragged, a symmetric extrusion's too. That ball sits at half the
+    /// distance, so its axis is half a unit long; with a whole unit it moved at half the cursor's speed. The viewport's arithmetic is
+    /// replayed here on a side view at 2 px/mm: a 100 px axis stretch, a 20 px drag, then the ball of the dragged value is found again.
+    /// </summary>
+    [Theory]
+    [InlineData(ExtrusionSide.Positive)]
+    [InlineData(ExtrusionSide.Negative)]
+    [InlineData(ExtrusionSide.Symmetric)]
+    public void TheExtrusionSizeBallFollowsTheCursor(ExtrusionSide side)
+    {
+        const double perMillimetre=2;
+        static (int X,int Y) Screen(Vector3d p)=>((int)Math.Round(p.X*perMillimetre),(int)Math.Round(-p.Z*perMillimetre));
+        var profile=new SketchProfile([new(0,0),new(4,0),new(0,4)]);
+        ExtrudeRecipe At(double distance)=>new(profile,distance,RigidTransform3d.Identity,new ExtrusionOptions(side));
+        var handle=Assert.Single(SolidDimensionHandles.Describe(At(20),RigidTransform3d.Identity));
+        double units=100/(perMillimetre*handle.WorldAxis.Length);
+        var ball=Screen(handle.WorldPoint);var axis=Screen(handle.WorldPoint+handle.WorldAxis*units);
+        int dx=Math.Sign(axis.X-ball.X)*20,dy=Math.Sign(axis.Y-ball.Y)*20;
+        double value=SolidDimensionHandles.DragValue(handle.Value,ball.X,ball.Y,ball.X+dx,ball.Y+dy,ball,axis,axisUnits:units);
+        var moved=Screen(Assert.Single(SolidDimensionHandles.Describe(At(value),RigidTransform3d.Identity)).WorldPoint);
+        Assert.Equal((ball.X+dx,ball.Y+dy),moved);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -421,6 +421,25 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         catch(Exception ex){doc.Report(ex);}
     }
     public static bool IsRollbackBar(ModelTreeItemViewModel row)=>row.Kind==RollbackBarKind;
+    /// <summary>
+    /// Whether the rollback bar's menu offers insertion in series (2026-12-14): while the history of its part is rolled back, a feature
+    /// added at the bar can go in series, the features after it then building on it, instead of beside them as a branch.
+    /// </summary>
+    public bool CanInsertInSeries(ModelTreeItemViewModel row)=>IsRollbackBar(row)&&
+        document is {IsExtensionReadOnly:false,IsClosingRequested:false} doc&&doc.Session.FeatureCursor is {} cursor&&cursor.Part==row.Part;
+    /// <summary>Whether features added at the rollback bar go in series (see <see cref="CadDocumentViewModel.InsertsInSeries"/>).</summary>
+    public bool InsertsInSeries
+    {
+        get=>document?.InsertsInSeries==true;
+        set{if(document is {} doc&&doc.InsertsInSeries!=value){doc.InsertsInSeries=value;OnPropertyChanged();}}
+    }
+    /// <summary>
+    /// Whether a feature row's menu offers to repair the stale references (2026-12-14): on a feature that could not be rebuilt, or that
+    /// waits on one, while the document can change.
+    /// </summary>
+    public bool CanRepairStale(ModelTreeItemViewModel row)=>CanChange&&row.Feature is not null&&row.Problem!=FeatureProblemKind.None&&RepairStale?.CanExecute(null)==true;
+    /// <summary>The main window's repair of stale references, which the menu of a failed feature runs (set by the main window).</summary>
+    public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand? RepairStale {get;set;}
 
     /// <summary>
     /// Dropping the rollback bar on a feature row rolls history back to just before it (or after it, for the lower
@@ -439,9 +458,10 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         catch(Exception ex){doc.Report(ex);}
     }
     /// <summary>Whether <paramref name="dragged"/> can be dropped on <paramref name="target"/> in the same history.</summary>
+    /// <remarks>2026-12-14: the rollback bar is dragged on while the history is rolled back too (only a feature waits for its end).</remarks>
     public bool CanDropOnFeature(ModelTreeItemViewModel dragged,ModelTreeItemViewModel target)=>
-        CanChange&&target.Feature is not null&&dragged.Part==target.Part&&!ReferenceEquals(dragged,target)&&
-        (IsRollbackBar(dragged)||dragged.Feature is not null);
+        target.Feature is not null&&dragged.Part==target.Part&&!ReferenceEquals(dragged,target)&&
+        (IsRollbackBar(dragged)?document is {IsClosingRequested:false}:CanChange&&dragged.Feature is not null);
     /// <summary>Dragging a feature onto another moves it there (before it, or after it for the lower half of the row).</summary>
     public async Task MoveFeatureToAsync(ModelTreeItemViewModel row,ModelTreeItemViewModel target,bool after)
     {

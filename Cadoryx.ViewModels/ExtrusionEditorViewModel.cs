@@ -140,7 +140,7 @@ public partial class ExtrusionEditorViewModel:ObservableObject,IAsyncDisposable
             seed=initial.Recipe;
             var doc=baseline.Snapshot;
             Targets=doc.Bodies.Values.Where(b=>b.Producer is {} p&&!doc.Features[p].IsStale&&!doc.Features[p].IsSuppressed).Select(b=>new ExtrusionChoice<BodyId>(b.Id,doc.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
-            Features=[new(null,Strings.ExtrusionNew),..doc.Features.Values.Where(f=>f.Recipe is ExtrudeRecipe&&!f.IsSuppressed).Select(f=>new ExtrusionChoice<FeatureId?>(f.Id,doc.Definitions[f.PartId].Name+" · "+f.Name))];
+            Features=[new(null,Strings.ExtrusionNew),..doc.Features.Values.Where(f=>f.Recipe is ExtrudeRecipe&&!f.IsSuppressed&&document.IsEditableAtCursor(f.Id)).Select(f=>new ExtrusionChoice<FeatureId?>(f.Id,doc.Definitions[f.PartId].Name+" · "+f.Name))];
             Parts=[new(null,Strings.SelectTargetPart),..doc.Definitions.Values.OfType<PartDefinition>().Select(p=>new ExtrusionChoice<DefinitionId?>(p.Id,p.Name))];
             Profiles.Add(new(null,Strings.ExtrusionProfile));foreach(var p in document.SketchProfiles)Profiles.Add(new(p.Source,p.Label));
             // The advanced editor can open while the main tool is a primitive or another part is active.

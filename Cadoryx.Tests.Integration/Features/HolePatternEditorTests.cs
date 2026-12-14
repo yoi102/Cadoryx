@@ -115,6 +115,38 @@ public sealed class HolePatternEditorTests
         editor.SelectedSource=plate;Assert.True(editor.ReplayHole);
     }
 
+    /// <summary>
+    /// 2026-12-14 audit: a hole replay, an extrusion replay and a grid kept the count and spacing typed as "=parameter" only as numbers,
+    /// without a word; like a plain pattern they are linked now (the grid's on its row, whose count and spacing they are).
+    /// </summary>
+    [Fact]
+    public async Task TheReplayAndTheGridKeepTheirParameterLinks()
+    {
+        await using var f=new Fixture();await f.Initialize();
+        await f.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10,10,10,RigidTransform3d.Translate(50,0,0)),"Block"));
+        var count=new CadParameter(Guid.NewGuid(),"N",ParameterDimension.Scalar,"3");var spacing=new CadParameter(Guid.NewGuid(),"S",ParameterDimension.Length,"8 mm");
+        await f.Session.ExecuteAsync(new SetParametersCommand(new([count,spacing],[])));
+        await using(var editor=new RepetitionEditorViewModel(f.Document,f.Kernel))
+        {
+            editor.SelectedSource=editor.Sources.Single(s=>!s.Label.EndsWith("Block",StringComparison.Ordinal));Assert.True(editor.ReplayHole);
+            editor.Kind=RepetitionKind.Linear;editor.Count=3;editor.CountLink.Typed("N");editor.Step=8;editor.StepLink.Typed("S");
+            await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);await editor.ConfirmCommand.ExecuteAsync(null);
+        }
+        var pattern=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is HolePatternRecipe);
+        Assert.Equal("N",ParameterLinks.DrivenBy(f.Session.Snapshot,ParameterTarget.Feature(pattern.Id,"Count")));
+        Assert.Equal("S",ParameterLinks.DrivenBy(f.Session.Snapshot,ParameterTarget.Feature(pattern.Id,"Spacing")));
+        await using(var editor=new RepetitionEditorViewModel(f.Document,f.Kernel))
+        {
+            editor.SelectedSource=editor.Sources.Single(s=>s.Label.EndsWith("Block",StringComparison.Ordinal));Assert.False(editor.ReplayHole);
+            editor.Kind=RepetitionKind.Linear;editor.Count=3;editor.CountLink.Typed("N");editor.Step=20;editor.SecondCount=2;editor.SecondStep=20;
+            await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);await editor.ConfirmCommand.ExecuteAsync(null);
+        }
+        var grid=f.Session.Snapshot.Features.Values.Where(p=>p.Recipe is RepetitionRecipe).ToArray();Assert.Equal(2,grid.Length);
+        var row=grid.Single(p=>((RepetitionRecipe)p.Recipe).Count==3);var columns=grid.Single(p=>p!=row);
+        Assert.Equal("N",ParameterLinks.DrivenBy(f.Session.Snapshot,ParameterTarget.Feature(row.Id,"Count")));
+        Assert.Null(ParameterLinks.DrivenBy(f.Session.Snapshot,ParameterTarget.Feature(columns.Id,"Count")));
+    }
+
     private static void Configure(RepetitionEditorViewModel editor,RepetitionKind kind,bool include)
     {
         editor.ReplayHole=true;editor.Kind=kind;editor.Count=3;editor.Step=8;editor.IncludeSource=include;

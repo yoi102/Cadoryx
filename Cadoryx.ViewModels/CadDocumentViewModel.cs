@@ -36,7 +36,7 @@ public partial class CadDocumentViewModel : ObservableDocument
     private PreparedDocumentEdit? prepared;
     private long preparedGeneration;
     private FeatureCursor? preparedCursor,observedCursor;
-    private bool preparedKeepsCursor;
+    private bool preparedKeepsCursor,preparedSerial;
     private bool isConfirming;
     private long previewSequence;
     private CancellationTokenSource? previewCancellation;
@@ -403,6 +403,28 @@ public partial class CadDocumentViewModel : ObservableDocument
     [ObservableProperty] private GeometryAssetRef? previewGeometry;
     [ObservableProperty] private FeatureId? editingFeature;
     public bool IsReadOnly=>!Session.Snapshot.Extensions.IsDefaultOrEmpty||Session.IsRolledBack;
+    /// <summary>Whether the document carries data this version does not know, which keeps it read-only even at the end of its history.</summary>
+    public bool IsExtensionReadOnly=>!Session.Snapshot.Extensions.IsDefaultOrEmpty;
+    /// <summary>
+    /// Whether the feature can be edited now: at the end of the history, or, while it is rolled back, when the feature is above the
+    /// cursor (P13). 2026-12-14 audit: the editors' windows were refused by <see cref="IsReadOnly"/> while rolled back, though the
+    /// commands support the edit.
+    /// </summary>
+    public bool CanEditFeatureInHistory(FeatureId id)=>!IsExtensionReadOnly&&Session.Snapshot.Features.ContainsKey(id)&&IsEditableAtCursor(id);
+    /// <summary>
+    /// Whether the feature is above the cursor while the history is rolled back (always true at its end). The editors list only these
+    /// for editing: an edit committed while rolled back keeps the cursor and is not refused for a feature below it.
+    /// </summary>
+    public bool IsEditableAtCursor(FeatureId id)=>Session.FeatureCursor is not {} cursor||EditFeatureBeforeCursorCommand.CanEdit(Session.Snapshot,cursor,id);
+    /// <summary>A command editing <paramref name="edited"/>, made an edit above the cursor while the history is rolled back.</summary>
+    public ICadDocumentCommand AtHistoryCursor(ICadDocumentCommand command,FeatureId edited)=>
+        Session.FeatureCursor is {} cursor?new EditFeatureBeforeCursorCommand(command,cursor,edited):command;
+    /// <summary>
+    /// Whether a feature added at the rollback bar goes in series (2026-12-14): the features that built on the one before the bar then
+    /// build on the new one. Otherwise it is a branch beside them, which leaves them as they are.
+    /// </summary>
+    [ObservableProperty] private bool insertsInSeries;
+    partial void OnInsertsInSeriesChanged(bool value)=>InvalidatePreview();
     /// <summary>When enabled, unambiguous face/edge topology references are automatically re-matched across parametric rebuilds.</summary>
     public bool AutoRematchTopology
     {
@@ -1293,7 +1315,9 @@ public partial class CadDocumentViewModel : ObservableDocument
             var cursor=Session.FeatureCursor;var operation=command();
             // At the cursor a new feature is inserted; a feature above it is edited, and the history stays rolled back (P13).
             bool keepsCursor=cursor is not null&&EditingFeature is not null&&ModelingMode==CadModelingMode.Tool;
-            if(cursor is not null)operation=keepsCursor?new EditFeatureBeforeCursorCommand(operation,cursor,EditingFeature!.Value):new InsertFeatureAtCursorCommand(operation,cursor);
+            // In series (2026-12-14), the features that built on the one before the cursor build on the new one.
+            bool serial=cursor is not null&&!keepsCursor&&InsertsInSeries;
+            if(cursor is not null)operation=keepsCursor?new EditFeatureBeforeCursorCommand(operation,cursor,EditingFeature!.Value):new InsertFeatureAtCursorCommand(operation,cursor,serial);
             var candidate=await UpdateAssociatedSections.PrepareCommandAsync(operation,new(capture.Snapshot,generation,Session.Assets,kernel,Session.DeferDrawingUpdates,Session.AutoRematchTopology),cancel.Token);
             DocumentSnapshot shown,was;
             if(cancel.IsCancellationRequested||request!=previewSequence||Session.IsClosing||generation!=Session.Generation){candidate.Dispose();return;}
@@ -1312,7 +1336,7 @@ public partial class CadDocumentViewModel : ObservableDocument
                 }
             }
             catch{candidate.Dispose();throw;}
-            prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;preparedKeepsCursor=keepsCursor;
+            prepared=candidate;preparedGeneration=generation;preparedCursor=cursor;preparedKeepsCursor=keepsCursor;preparedSerial=serial;
             PreviewGeometry=shown.Bodies.Values.FirstOrDefault(b=>!was.Bodies.TryGetValue(b.Id,out var old)||old.Geometry.Revision!=b.Geometry.Revision)?.Geometry;
 
             HasPreview=true;ToolStatus=PreviewGeometry is null?Strings.EmptyPreviewStatus:Strings.PreviewReadyStatus;
@@ -1346,12 +1370,12 @@ public partial class CadDocumentViewModel : ObservableDocument
         if(prepared is null||!HasPreview||isConfirming||IsClosingRequested||RefuseEdit())return;
         var edit=prepared;prepared=null;
         var cursor=preparedCursor;preparedCursor=null;
-        var keepsCursor=preparedKeepsCursor;
+        var keepsCursor=preparedKeepsCursor;var serial=preparedSerial;
         long expected=preparedGeneration;
         isConfirming=true;IsWorking=true;
         try
         {
-            await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,cursor,keepsCursor));
+            await Session.ExecuteAsync(new CommitPreparedDocumentCommand(edit.Snapshot,expected,Strings.Modeling,cursor,keepsCursor,handlesCompletion:serial));
             // Confirmed: the tool, or the editing of the feature, is over and the panel shows the selection again.
             IsViewportConstructing=false;InvalidatePreview();EditingFeature=null;ModelingMode=CadModelingMode.None;IsPreviewWanted=false;ToolStatus=Strings.CommittedStatus;RevealResult();
         }

@@ -282,11 +282,16 @@ public sealed class M6WorkspaceToolsTests
 
             // Dropping the bar on the upper half of Pad rolls back before it; on its lower half returns to the end.
             var bar=History().Single(r=>r.IsRollbackBar);
-            Assert.True(tree.CanDropOnFeature(bar,Row("Pad")));
+            Assert.True(tree.CanDropOnFeature(bar,Row("Pad")));Assert.False(tree.CanInsertInSeries(bar));
             await tree.MoveRollbackBarAsync(Row("Pad"),after:false);
             Assert.True(session.IsRolledBack);
             Assert.Equal(new[]{"Block",null,"Pad"},History().Select(r=>r.IsRollbackBar?null:r.Name));
             Assert.True(Row("Pad").IsAfterCursor);
+            // 2026-12-14: rolled back, the bar is still dragged on and its menu offers insertion in series; a feature waits for the end.
+            var rolled=History().Single(r=>r.IsRollbackBar);
+            Assert.True(tree.CanDropOnFeature(rolled,Row("Pad")));Assert.False(tree.CanDropOnFeature(Row("Block"),Row("Pad")));
+            Assert.True(tree.CanInsertInSeries(rolled));Assert.False(tree.InsertsInSeries);
+            tree.InsertsInSeries=true;Assert.True(vm.InsertsInSeries);tree.InsertsInSeries=false;Assert.False(vm.InsertsInSeries);
             await tree.MoveRollbackBarAsync(Row("Pad"),after:true);
             Assert.False(session.IsRolledBack);
             Assert.Null(History()[^1].IsRollbackBar?null:"not the bar");

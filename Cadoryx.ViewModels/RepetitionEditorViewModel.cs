@@ -112,7 +112,7 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
         this.document=document;this.kernel=kernel;baseline=document.Session.Capture();generation=document.Session.Generation;
         Sources=baseline.Snapshot.Bodies.Values.Where(b=>b.Producer is {} p&&!baseline.Snapshot.Features[p].IsStale&&!baseline.Snapshot.Features[p].IsSuppressed)
             .Select(b=>new RepetitionSourceChoice(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
-        Features=[new(null,Strings.RepetitionNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new RepetitionFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
+        Features=[new(null,Strings.RepetitionNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is RepetitionRecipe or HolePatternRecipe or ExtrusionPatternRecipe or FeaturePatternRecipe&&!f.IsStale&&!f.IsSuppressed&&document.IsEditableAtCursor(f.Id)).Select(f=>new RepetitionFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
         Datums=[new(null,Strings.RepetitionManualFrame),..baseline.Snapshot.Datums.Planes.Values.Where(p=>!p.IsStale).Select(p=>new RepetitionDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name)),
             ..baseline.Snapshot.Datums.Axes.Values.Where(p=>!p.IsStale).Select(p=>new RepetitionDatumChoice(p.Id,baseline.Snapshot.Definitions[p.PartId].Name+" · "+p.Name))];
         SelectedSource=DefaultSource();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
@@ -229,14 +229,15 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             var seed=edit is null?doc.Features[source!.Producer!.Value]:doc.Features[edit.Inputs.Single()];
             if(seed.Recipe is not ExtrudeRecipe {Options:{Operation:ExtrusionOperation.Fuse or ExtrusionOperation.Cut}} extrusion)throw new CadValidationException(Strings.RepetitionReplaySelectExtrusion);
             var pattern=new ExtrusionPatternRecipe(seed.Id,extrusion,recipe);
-            return edit is null?new AddExtrusionPatternCommand(source!.Id,pattern,ObjectName.Trim()):new RecomputeCommand(edit.Id,pattern);
+            // 2026-12-14 audit: the replays and the grid keep the count's and the spacing's (or angle's) "=parameter" too.
+            return EditorParameterLinks.Wrap(edit is null?new AddExtrusionPatternCommand(source!.Id,pattern,ObjectName.Trim()):new RecomputeCommand(edit.Id,pattern),edit?.Id,LinkPairs);
         }
         if(ReplayHole)
         {
             var seed=edit is null?doc.Features[source!.Producer!.Value]:doc.Features[edit.Inputs.Single()];
             if(seed.Recipe is not HoleRecipe hole)throw new CadValidationException(Strings.RepetitionReplaySelectHole);
             var pattern=new HolePatternRecipe(seed.Id,hole,recipe);
-            return edit is null?new AddHolePatternCommand(source!.Id,pattern,ObjectName.Trim()):new RecomputeCommand(edit.Id,pattern);
+            return EditorParameterLinks.Wrap(edit is null?new AddHolePatternCommand(source!.Id,pattern,ObjectName.Trim()):new RecomputeCommand(edit.Id,pattern),edit?.Id,LinkPairs);
         }
         if(edit is null&&Kind==RepetitionKind.Linear&&SecondCount>1)
         {
@@ -248,7 +249,8 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 "A grid uses the origin and rotation inputs; clear the datum to make one.");
             var name=ObjectName.Trim();var columns=new RigidTransform3d(frame.Translation,frame.Rotation*Quaterniond.FromAxisAngle(new(0,0,1),Math.PI/2));
             int rows=SecondCount;double spacing=SecondStep;
-            return new ChainedCommand(new AddRepetitionCommand(source!.Id,recipe,name),(before,after)=>
+            // The count and spacing typed are the row's: their links go on the row, linked before the columns are made from it.
+            return new ChainedCommand(EditorParameterLinks.Wrap(new AddRepetitionCommand(source!.Id,recipe,name),null,LinkPairs),(before,after)=>
             {
                 var row=ChainedCommand.NewBody(before,after);
                 var second=new RepetitionRecipe(after.Bodies[row].Geometry,RepetitionKind.Linear,columns,rows,spacing,

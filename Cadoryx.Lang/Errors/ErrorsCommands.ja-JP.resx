@@ -2017,4 +2017,5 @@
   <data name="Commands.SketchedBendSketchInPart" xml:space="preserve"><value>ボディの部品にあり、その平面に描かれたスケッチを選んでください。</value></data>
   <data name="Commands.SheetMetalFormNeedsSheetMetal" xml:space="preserve"><value>成形ツールは板金ボディに配置します。</value></data>
   <data name="Commands.FeatureNotFound" xml:space="preserve"><value>フィーチャーが見つかりません。</value></data>
+  <data name="Commands.SerialInsertReplay" xml:space="preserve"><value>「{0}」はカーソル直前のフィーチャーを繰り返すため、新しいフィーチャーにつなぎ替えられません。「直列に挿入」をオフにして、分岐として追加してください。</value></data>
 </root>

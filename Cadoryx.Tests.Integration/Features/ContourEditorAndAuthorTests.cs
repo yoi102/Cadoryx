@@ -58,6 +58,51 @@ public sealed partial class ContourLocalTests
         Assert.Same(before,await UndoReturn());
         async Task<DocumentSnapshot> UndoReturn(){await f.Session.UndoAsync();return f.Session.Snapshot;}
     }
+    /// <summary>
+    /// 2026-12-14 audit: with a uniform size, a row linked to a parameter links the other rows too (the value alone went over, which took
+    /// their links away), and a chamfer's second distance stays each row's own (it went to every row, though the uniform size is the distance).
+    /// The number box's order is played: the value first, then the formula.
+    /// </summary>
+    [Fact]public async Task AUniformSizeTakesTheParameterLinkToEveryRowAndLeavesTheSecondDistance()
+    {
+        await using var f=await Fixture.Create();
+        var parameter=new CadParameter(Guid.NewGuid(),"R",ParameterDimension.Length,"0.6 mm");
+        await f.Session.ExecuteAsync(new SetParametersCommand(new([parameter],[])));
+        var left=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>14.99);
+        var right=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,b=>b.Minimum.X>9.99&&b.Minimum.Y>11.99&&b.SizeZ>14.99);
+        await using(var chamfer=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Chamfer))
+        {
+            chamfer.SelectedSource=Assert.Single(chamfer.Sources);
+            var leftFace=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>Math.Abs(b.Maximum.X)<1e-5);
+            var rightFace=f.Select(global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,b=>b.Minimum.X>9.99);
+            await chamfer.PickExactAsync(left);await chamfer.PickExactAsync(leftFace);await chamfer.PickExactAsync(right);await chamfer.PickExactAsync(rightFace);
+            Assert.Equal(2,chamfer.Programs.Count);Assert.True(chamfer.UniformRadius);
+            var (one,two)=(chamfer.Programs[0],chamfer.Programs[1]);
+            one.UseSecondDistance=true;one.SecondDistance=2;
+            Assert.False(two.UseSecondDistance);Assert.Equal(1,two.SecondDistance);
+            one.Distance=.5;one.DistanceLink.Typed("R");
+            Assert.Equal(.5,two.Distance);Assert.Equal("R",two.DistanceLink.Formula);Assert.False(two.UseSecondDistance);
+        }
+        await using(var editor=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Fillet))
+        {
+            editor.SelectedSource=Assert.Single(editor.Sources);await editor.PickExactAsync(left);await editor.PickExactAsync(right);
+            Assert.Equal(2,editor.Programs.Count);Assert.True(editor.UniformRadius);
+            var (first,second)=(editor.Programs[0],editor.Programs[1]);
+            first.Radius=.6;first.RadiusLink.Typed("R");
+            Assert.Equal(.6,second.Radius);Assert.Equal("R",second.RadiusLink.Formula);Assert.Equal("= R",second.RadiusLink.Tip);
+            await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);await editor.ConfirmCommand.ExecuteAsync(null);
+        }
+        var feature=f.Session.Snapshot.Features.Values.Single(v=>v.Recipe is ContourLocalRecipe);
+        foreach(var program in ((ContourLocalRecipe)feature.Recipe).Programs)
+            Assert.Equal("R",ParameterLinks.DrivenBy(f.Session.Snapshot,ParameterTarget.Feature(feature.Id,ContourParameterTargets.Property(program.Id,"Radius"))));
+        // Reopened, both rows are driven by R; a number typed in one row with a uniform size takes both off it.
+        await using(var edit=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Fillet,feature.Id))
+        {
+            Assert.True(edit.UniformRadius);Assert.All(edit.Programs,p=>Assert.Equal("R",p.RadiusLink.Link));
+            edit.Programs[1].Radius=.7;edit.Programs[1].RadiusLink.Typed(null);
+            Assert.All(edit.Programs,p=>{Assert.Equal(.7,p.Radius);Assert.True(p.RadiusLink.Changed);Assert.Null(p.RadiusLink.Link);});
+        }
+    }
     [Fact]public async Task EachStaleContourMustBeExplicitlyReselectedAndSurvivingProgramDriversFollowIdsAfterReordering()
     {
         await using var f=await Fixture.Create();await using(var create=new ContourLocalEditorViewModel(f.Document,f.Kernel,Operation.Fillet))

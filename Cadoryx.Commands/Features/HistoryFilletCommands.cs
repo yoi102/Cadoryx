@@ -133,7 +133,7 @@ public sealed class HistoryChamferCommand(TopologyReference origin,FeatureId tar
 /// <summary>Explicitly replaces one consumer binding after the caller reviewed an exact history target.</summary>
 public sealed class RebindHistoryFilletCommand(FeatureId consumer,TopologyReference origin,HistoryTarget confirmedTarget) : ICadDocumentCommand
 {
-    public string Name=>"Reselect bound fillet edge";
+    public string Name=>Strings.ReselectBoundFilletEdge;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         var doc=context.Snapshot;
@@ -152,7 +152,7 @@ public sealed class RebindHistoryFilletCommand(FeatureId consumer,TopologyRefere
 public sealed class RebindExactLocalFeatureCommand(FeatureId consumer,ExactTopologySelection edge,
     ExactTopologySelection? supportFace,double size,double? secondDistance=null,double? endRadius=null) : ICadDocumentCommand
 {
-    public string Name=>"Reselect local topology";
+    public string Name=>Strings.ReselectLocalTopology;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         var doc=context.Snapshot;

@@ -107,6 +107,11 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     {if(loading)return;ClearRows();replacement=null;pendingSeed=null;WantsSupportFace=false;Edited();}
     private void AddProgram(ContourProgramViewModel row){row.Changed+=OnRowChanged;Programs.Add(row);}
     private void ClearRows(){foreach(var row in Programs){row.Changed-=OnRowChanged;row.Dispose();}Programs.Clear();SelectedProgram=null;}
+    /// <summary>
+    /// With a uniform size, the radius of a constant fillet row, or the distance of a chamfer row, goes to the other rows together with
+    /// its parameter link. 2026-12-14 audit: the value alone went over, which took the other rows' links away, and a chamfer's second
+    /// distance went over too, though the uniform size is the (first) distance only, as when the editor opens.
+    /// </summary>
     private void OnRowChanged(object? sender,EventArgs e)
     {
         if(!loading&&!propagating&&UniformRadius&&sender is ContourProgramViewModel changed&&Programs.Count>1)
@@ -117,13 +122,15 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
                 foreach(var other in Programs)
                 {
                     if(ReferenceEquals(other,changed))continue;
-                    if(IsFillet&&changed.LawKind==ContourLawKind.Constant&&other.LawKind==ContourLawKind.Constant&&other.Radius!=changed.Radius)
-                        other.Radius=changed.Radius;
+                    if(IsFillet&&changed.LawKind==ContourLawKind.Constant&&other.LawKind==ContourLawKind.Constant)
+                    {
+                        if(other.Radius!=changed.Radius){other.Radius=changed.Radius;other.RadiusLink.Follow(changed.RadiusLink);}
+                        else if(changed.RadiusLink.Changed&&other.RadiusLink.Link!=changed.RadiusLink.Link)other.RadiusLink.Follow(changed.RadiusLink);
+                    }
                     else if(IsChamfer)
                     {
-                        if(other.Distance!=changed.Distance)other.Distance=changed.Distance;
-                        if(other.UseSecondDistance!=changed.UseSecondDistance)other.UseSecondDistance=changed.UseSecondDistance;
-                        if(other.SecondDistance!=changed.SecondDistance)other.SecondDistance=changed.SecondDistance;
+                        if(other.Distance!=changed.Distance){other.Distance=changed.Distance;other.DistanceLink.Follow(changed.DistanceLink);}
+                        else if(changed.DistanceLink.Changed&&other.DistanceLink.Link!=changed.DistanceLink.Link)other.DistanceLink.Follow(changed.DistanceLink);
                     }
                 }
             }
@@ -212,8 +219,9 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
             foreach(var other in Programs)
             {
                 if(ReferenceEquals(other,src))continue;
-                if(IsFillet&&src.LawKind==ContourLawKind.Constant){other.LawKind=ContourLawKind.Constant;other.Radius=src.Radius;}
-                else if(IsChamfer){other.Distance=src.Distance;other.UseSecondDistance=src.UseSecondDistance;other.SecondDistance=src.SecondDistance;}
+                // The parameter link goes with the value (2026-12-14 audit).
+                if(IsFillet&&src.LawKind==ContourLawKind.Constant){other.LawKind=ContourLawKind.Constant;other.Radius=src.Radius;other.RadiusLink.Follow(src.RadiusLink);}
+                else if(IsChamfer){other.Distance=src.Distance;other.DistanceLink.Follow(src.DistanceLink);other.UseSecondDistance=src.UseSecondDistance;other.SecondDistance=src.SecondDistance;}
             }
         }
         finally{propagating=false;}

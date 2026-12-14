@@ -51,7 +51,7 @@ public sealed class AddFaceFeatureCommand(BodyId bodyId,GeometryRecipe recipe,st
 /// <summary>Replaces author-confirmed faces on the same source feature; never reuses an old map slot by itself.</summary>
 public sealed class ReselectFaceFeatureCommand(FeatureId id,GeometryRecipe recipe):ICadDocumentCommand
 {
-    public string Name=>"Reselect face feature";
+    public string Name=>Cadoryx.Lang.Strings.Strings.ReselectFaceFeature;
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         var old=context.Snapshot.Features[id];

@@ -15,16 +15,29 @@ namespace Cadoryx.ViewModels;
 public sealed partial class ParameterLinkSlot(Action? given=null):ObservableObject
 {
     [ObservableProperty] private string? tip;
+    /// <summary>What drives the field in the document since it was loaded, or null.</summary>
+    private string? drivenBy;
     /// <summary>Whether the box was given something since the tool or the feature was loaded.</summary>
     public bool Changed {get;private set;}
     /// <summary>The formula to link, while <see cref="Changed"/>; null takes the field's link away.</summary>
     public string? Formula {get;private set;}
+    /// <summary>The formula the field is to have once applied: the one given, else what drives it in the document.</summary>
+    public string? Link=>Changed?Formula:drivenBy;
     /// <summary>The number box committed <paramref name="formula"/>: a parameter expression, or null for a value without parameters.</summary>
     public void Typed(string? formula){Changed=true;Formula=formula;Tip=formula is null?null:"= "+formula;given?.Invoke();}
     /// <summary>The value changed some other way than by a formula.</summary>
     public void ValueChanged(){Changed=true;Formula=null;Tip=null;}
     /// <summary>A tool or a feature was loaded: nothing to change, and <paramref name="drivenBy"/> is what drives the field now.</summary>
-    public void Reset(string? drivenBy=null){Changed=false;Formula=null;Tip=drivenBy is null?null:"= "+drivenBy;}
+    public void Reset(string? drivenBy=null){this.drivenBy=drivenBy;Changed=false;Formula=null;Tip=drivenBy is null?null:"= "+drivenBy;}
+    /// <summary>
+    /// The field takes the link of <paramref name="source"/>, whose value it was given: a row of a uniform size follows the row typed in,
+    /// its parameter included (2026-12-14 audit: the value alone came over, and it took the other rows' links away). The callback does not run.
+    /// </summary>
+    public void Follow(ParameterLinkSlot source)
+    {
+        if(!Changed&&source.Link==drivenBy)return;
+        Changed=true;Formula=source.Link;Tip=Formula is null?null:"= "+Formula;
+    }
 }
 
 /// <summary>Shared helper so feature editor dialogs persist "=expr" parameter links in the same history step as the feature.</summary>

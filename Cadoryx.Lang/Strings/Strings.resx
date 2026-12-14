@@ -3410,8 +3410,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>Continue endpoint polynomial</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>After history cursor</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}: history cursor {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>Viewing intermediate results. Preview a new feature here, or edit a feature above the cursor whose values are in the Properties panel: the features after it are rebuilt too and appear again at the end. Insertion preserves existing downstream references.</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>While the history is rolled back, only a feature above the cursor whose values are in the Properties panel can be edited. Return to the history end to edit this one, or insert a new feature at the cursor.</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>Viewing intermediate results. Add a new feature here, or edit a feature or sketch above the cursor: the features after it are rebuilt too and appear again at the end. A new feature leaves the later features as they are, unless Insert in series is on in the rollback bar's menu.</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>While the history is rolled back, only a feature or sketch above the cursor can be edited. Return to the history end to edit this one, or insert a new feature at the cursor.</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>Return to the history end before exporting the complete model.</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>Move feature earlier</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>Move feature later</value></data>
@@ -6796,4 +6796,29 @@
   <data name="SketchModelUnderlay" xml:space="preserve"><value>Model underlay</value></data>
   <data name="SketchModelUnderlayHint" xml:space="preserve"><value>Shows the model's edges in the sketch plane, for Project model edge. After a failed read, turn it on again to read them again.</value></data>
   <data name="SketchDimensionPlaceHint" xml:space="preserve"><value>Click where the dimension goes: above or below the points for the horizontal distance, beside them for the vertical one, between them for the straight distance.</value></data>
+  <data name="HolePositionFormat" xml:space="preserve"><value>U {0:0.###} mm · V {1:0.###} mm</value></data>
+  <data name="HoleAdditionalPositionsSummary" xml:space="preserve"><value>+{0} more holes ({1} in all)</value></data>
+  <data name="HoleSketchPointsNone" xml:space="preserve"><value>No sketch point or circle centre lies on this entry plane.</value></data>
+  <data name="HoleSketchPointsImported" xml:space="preserve"><value>{0} hole positions taken from sketch points.</value></data>
+  <data name="HoleAddPosition" xml:space="preserve"><value>Pick another hole</value></data>
+  <data name="HoleAddPositionTip" xml:space="preserve"><value>Click the point on the entry face in the main view where another hole of this feature goes; it gets the same size and depth.</value></data>
+  <data name="HoleAddPositionHint" xml:space="preserve"><value>Click the point on the entry face where another hole goes; Esc in the main view cancels.</value></data>
+  <data name="HoleAddPositionOffPlane" xml:space="preserve"><value>Another hole goes on the entry plane of the first one; click a point on that face.</value></data>
+  <data name="HoleAddPositionTaken" xml:space="preserve"><value>A hole is already there; click another point.</value></data>
+  <data name="HoleFromSketchPoints" xml:space="preserve"><value>From sketch points</value></data>
+  <data name="HoleRemovePosition" xml:space="preserve"><value>Remove position</value></data>
+  <data name="ContourApplyToAll" xml:space="preserve"><value>Apply to all</value></data>
+  <data name="ContourUniformSize" xml:space="preserve"><value>Uniform size across all chains</value></data>
+  <data name="RepairStaleReferences" xml:space="preserve"><value>Repair stale references</value></data>
+  <data name="RepairStaleReferencesTip" xml:space="preserve"><value>Finds the faces, edges and sketch references of the features that could not be rebuilt again on the current model, where one match is certain; a feature left without one stays marked.</value></data>
+  <data name="SetTopologyReference" xml:space="preserve"><value>Set topology reference</value></data>
+  <data name="RemoveTopologyReference" xml:space="preserve"><value>Remove topology reference</value></data>
+  <data name="SaveHistoryQuery" xml:space="preserve"><value>Save history query</value></data>
+  <data name="RemoveHistoryQuery" xml:space="preserve"><value>Remove history query</value></data>
+  <data name="ReselectContourSource" xml:space="preserve"><value>Reselect contour source</value></data>
+  <data name="ReselectFaceFeature" xml:space="preserve"><value>Reselect face feature</value></data>
+  <data name="ReselectBoundFilletEdge" xml:space="preserve"><value>Reselect bound fillet edge</value></data>
+  <data name="ReselectLocalTopology" xml:space="preserve"><value>Reselect local topology</value></data>
+  <data name="InsertInSeries" xml:space="preserve"><value>Insert in series</value></data>
+  <data name="InsertInSeriesTip" xml:space="preserve"><value>A feature added at the rollback bar goes between the features before and after it: the later features build on the new one and are matched on it again. Off, it is added as a branch and leaves the later features as they are.</value></data>
 </root>

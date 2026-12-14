@@ -108,16 +108,17 @@
                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,6">
                     <Button Classes="Filled" Name="PickPositionButton" Content="{l:Tr {x:Static r:LangKeys.PickPositionOnModel}}" Command="{Binding PickPositionCommand}"
                             ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HolePickTip}}" Margin="0,0,8,4" />
-                    <Button Classes="Filled" Name="AddHolePositionButton" Content="Add position" Command="{Binding AddCurrentPositionCommand}" Margin="0,0,8,4" />
-                    <Button Classes="Filled" Name="ImportSketchPointsButton" Content="From sketch points" Command="{Binding ImportSketchPointsCommand}" Margin="0,0,8,4" />
-                    <Button Classes="Filled" Name="RemoveHolePositionButton" Content="Remove position" Command="{Binding RemoveAdditionalPositionCommand}" IsVisible="{Binding HasAdditionalPositions}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="AddHolePositionButton" Content="{l:Tr {x:Static r:LangKeys.HoleAddPosition}}" Command="{Binding AddPositionCommand}"
+                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.HoleAddPositionTip}}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="ImportSketchPointsButton" Content="{l:Tr {x:Static r:LangKeys.HoleFromSketchPoints}}" Command="{Binding ImportSketchPointsCommand}" Margin="0,0,8,4" />
+                    <Button Classes="Filled" Name="RemoveHolePositionButton" Content="{l:Tr {x:Static r:LangKeys.HoleRemovePosition}}" Command="{Binding RemoveAdditionalPositionCommand}" IsVisible="{Binding HasAdditionalPositions}" Margin="0,0,8,4" />
                 </WrapPanel>
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,12,10"><TextBlock Text="U (mm)" /><NumericUpDown Name="UInput" c:NumberBoxExpressions.Link="{Binding ULink}" Value="{Binding U, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                     <StackPanel Margin="0,0,0,10"><TextBlock Text="V (mm)" /><NumericUpDown Name="VInput" c:NumberBoxExpressions.Link="{Binding VLink}" Value="{Binding V, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                 </UniformGrid>
                 <TextBlock Text="{Binding AdditionalPositionsSummary}" Opacity="0.78" Margin="0,0,0,4" IsVisible="{Binding HasAdditionalPositions}" />
-                <ListBox Name="AdditionalPositionsList" ItemsSource="{Binding AdditionalPositions}" SelectedItem="{Binding SelectedAdditionalPosition}" MaxHeight="90" Margin="0,0,0,10" IsVisible="{Binding HasAdditionalPositions}" />
+                <ListBox Name="AdditionalPositionsList" ItemsSource="{Binding AdditionalPositions}" SelectedItem="{Binding SelectedAdditionalPosition}" DisplayMemberBinding="{Binding Label}" MaxHeight="90" Margin="0,0,0,10" IsVisible="{Binding HasAdditionalPositions}" />
                 <UniformGrid Columns="3" IsVisible="{Binding CanSetFrame}">
                     <StackPanel Margin="0,0,10,10"><TextBlock Text="X (mm)" /><NumericUpDown Name="OriginXInput" Value="{Binding OriginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                     <StackPanel Margin="0,0,10,10"><TextBlock Text="Y (mm)" /><NumericUpDown Name="OriginYInput" Value="{Binding OriginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>

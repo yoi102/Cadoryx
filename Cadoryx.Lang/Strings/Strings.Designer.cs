@@ -6639,5 +6639,30 @@ namespace Cadoryx.Lang.Strings {
         public static string SketchProjectEdgeTool => ResourceManager.GetString("SketchProjectEdgeTool", resourceCulture);
         public static string SketchProjectedEdgeFormat => ResourceManager.GetString("SketchProjectedEdgeFormat", resourceCulture);
         public static string SketchUnderlayFailedFormat => ResourceManager.GetString("SketchUnderlayFailedFormat", resourceCulture);
+        public static string HolePositionFormat => ResourceManager.GetString("HolePositionFormat", resourceCulture)!;
+        public static string HoleAdditionalPositionsSummary => ResourceManager.GetString("HoleAdditionalPositionsSummary", resourceCulture)!;
+        public static string HoleSketchPointsNone => ResourceManager.GetString("HoleSketchPointsNone", resourceCulture)!;
+        public static string HoleSketchPointsImported => ResourceManager.GetString("HoleSketchPointsImported", resourceCulture)!;
+        public static string HoleAddPosition => ResourceManager.GetString("HoleAddPosition", resourceCulture)!;
+        public static string HoleAddPositionTip => ResourceManager.GetString("HoleAddPositionTip", resourceCulture)!;
+        public static string HoleAddPositionHint => ResourceManager.GetString("HoleAddPositionHint", resourceCulture)!;
+        public static string HoleAddPositionOffPlane => ResourceManager.GetString("HoleAddPositionOffPlane", resourceCulture)!;
+        public static string HoleAddPositionTaken => ResourceManager.GetString("HoleAddPositionTaken", resourceCulture)!;
+        public static string HoleFromSketchPoints => ResourceManager.GetString("HoleFromSketchPoints", resourceCulture)!;
+        public static string HoleRemovePosition => ResourceManager.GetString("HoleRemovePosition", resourceCulture)!;
+        public static string ContourApplyToAll => ResourceManager.GetString("ContourApplyToAll", resourceCulture)!;
+        public static string ContourUniformSize => ResourceManager.GetString("ContourUniformSize", resourceCulture)!;
+        public static string RepairStaleReferences => ResourceManager.GetString("RepairStaleReferences", resourceCulture)!;
+        public static string RepairStaleReferencesTip => ResourceManager.GetString("RepairStaleReferencesTip", resourceCulture)!;
+        public static string SetTopologyReference => ResourceManager.GetString("SetTopologyReference", resourceCulture)!;
+        public static string RemoveTopologyReference => ResourceManager.GetString("RemoveTopologyReference", resourceCulture)!;
+        public static string SaveHistoryQuery => ResourceManager.GetString("SaveHistoryQuery", resourceCulture)!;
+        public static string RemoveHistoryQuery => ResourceManager.GetString("RemoveHistoryQuery", resourceCulture)!;
+        public static string ReselectContourSource => ResourceManager.GetString("ReselectContourSource", resourceCulture)!;
+        public static string ReselectFaceFeature => ResourceManager.GetString("ReselectFaceFeature", resourceCulture)!;
+        public static string ReselectBoundFilletEdge => ResourceManager.GetString("ReselectBoundFilletEdge", resourceCulture)!;
+        public static string ReselectLocalTopology => ResourceManager.GetString("ReselectLocalTopology", resourceCulture)!;
+        public static string InsertInSeries => ResourceManager.GetString("InsertInSeries", resourceCulture)!;
+        public static string InsertInSeriesTip => ResourceManager.GetString("InsertInSeriesTip", resourceCulture)!;
     }
 }

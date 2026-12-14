@@ -24,6 +24,11 @@ public sealed record HoleHeadChoice(HoleHead Value,string Label);
 public sealed record HoleFitChoice(ClearanceFit Value,string Label);
 public sealed record HoleThreadHandChoice(ThreadHand Value,string Label);
 public sealed record HoleThreadRepresentationChoice(ThreadHoleRepresentation Value,string Label);
+/// <summary>Another hole of the feature, shown as its U/V in millimetres in the user's culture (2026-12-14: before, the list showed the record).</summary>
+public sealed record HolePositionChoice(Point2d Position,string Label)
+{
+    public static HolePositionChoice Of(Point2d position)=>new(position,string.Format(CultureInfo.CurrentCulture,Strings.HolePositionFormat,position.X,position.Y));
+}
 public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
 {
     private readonly CadDocumentViewModel document;
@@ -60,10 +65,10 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private double originX,originY,originZ,rotationX,rotationY,rotationZ;
     [ObservableProperty] private bool isWorking,isStale,isPicking;
     [ObservableProperty] private string status="";
-    public ObservableCollection<Point2d> AdditionalPositions {get;}=[];
-    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveAdditionalPositionCommand))] private Point2d? selectedAdditionalPosition;
+    public ObservableCollection<HolePositionChoice> AdditionalPositions {get;}=[];
+    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveAdditionalPositionCommand))] private HolePositionChoice? selectedAdditionalPosition;
     public bool HasAdditionalPositions=>AdditionalPositions.Count>0;
-    public string AdditionalPositionsSummary=>AdditionalPositions.Count==0?"":string.Create(CultureInfo.CurrentCulture,$"+{AdditionalPositions.Count} extra hole(s) ({AdditionalPositions.Count+1} total)");
+    public string AdditionalPositionsSummary=>AdditionalPositions.Count==0?"":string.Format(CultureInfo.CurrentCulture,Strings.HoleAdditionalPositionsSummary,AdditionalPositions.Count,AdditionalPositions.Count+1);
     private ParameterLinkSlot? diameterLink,depthLink,threadDepthLink,uLink,vLink,headDiameterLink,headDepthLink,headAngleLink,slotLengthLink;
     public ParameterLinkSlot DiameterLink=>diameterLink??=new(Invalidate);
     public ParameterLinkSlot DepthLink=>depthLink??=new(Invalidate);
@@ -100,7 +105,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         this.document=document;this.kernel=kernel;baseline=document.Session.Capture();generation=document.Session.Generation;
         Sources=baseline.Snapshot.Bodies.Values.Where(b=>b.Producer is {} p&&!baseline.Snapshot.Features[p].IsStale&&!baseline.Snapshot.Features[p].IsSuppressed)
             .Select(b=>new HoleSourceChoice(b.Id,baseline.Snapshot.Definitions[b.PartId].Name+" · "+b.Name)).ToArray();
-        Features=[new(null,Strings.HoleNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is HoleRecipe&&!f.IsStale&&!f.IsSuppressed).Select(f=>new HoleFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
+        Features=[new(null,Strings.HoleNew),..baseline.Snapshot.Features.Values.Where(f=>f.Recipe is HoleRecipe&&!f.IsStale&&!f.IsSuppressed&&document.IsEditableAtCursor(f.Id)).Select(f=>new HoleFeatureChoice(f.Id,baseline.Snapshot.Definitions[f.PartId].Name+" · "+f.Name))];
         SelectedSource=DefaultSource();SelectedDatum=Datums[0];SelectedFeature=Features.FirstOrDefault(f=>f.Feature==feature)??Features[0];
         AdditionalPositions.CollectionChanged+=(_,_)=>{OnPropertyChanged(nameof(HasAdditionalPositions));OnPropertyChanged(nameof(AdditionalPositionsSummary));ClearAdditionalPositionsCommand.NotifyCanExecuteChanged();if(!loading){Invalidate();Notify();}};
         document.InvalidatePreview();document.Session.Changed+=OnChanged;document.Detaching+=OnDetached;
@@ -124,7 +129,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
                 var f=baseline.Snapshot.Features[id];var r=(HoleRecipe)f.Recipe;SelectedSource=null;ObjectName=f.Name;Head=r.Head;Through=r.Through;Diameter=r.Diameter;Depth=r.Through?6:r.Depth;
                 HeadDiameter=r.HeadDiameter==0?r.Diameter*2:r.HeadDiameter;HeadDepth=r.HeadDepth==0?2:r.HeadDepth;HeadAngle=r.HeadAngle==0?90:r.HeadAngle*180/Math.PI;
                 U=r.Position.X;V=r.Position.Y;
-                AdditionalPositions.Clear();foreach(var p in r.AdditionalPositions)AdditionalPositions.Add(p);
+                AdditionalPositions.Clear();foreach(var p in r.AdditionalPositions)AdditionalPositions.Add(HolePositionChoice.Of(p));
                 RefreshDatums(r.Datum);SelectedDatum=Datums.Single(d=>d.Datum==r.Datum);
                 LoadStandards(r);ThreadHand=r.Thread?.Hand??ThreadHand.Right;
                 ThreadRepresentation=r.Thread?.Representation??ThreadHoleRepresentation.Symbolic;
@@ -197,7 +202,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         foreach(string name in (string[])[nameof(CanEdit),nameof(CanConfirm),nameof(IsNew),nameof(CanChooseSource),nameof(CanSetFrame),nameof(CanSetDiameter),nameof(IsBlind),nameof(HasHead),nameof(IsCounterbore),nameof(IsCountersink),nameof(SourceDescription),
             nameof(CanUseStandard),nameof(CanUseThread),nameof(CanSetHead),nameof(CanSetThreadDepth),nameof(ThreadDescription),nameof(ThreadRepresentationHint),..StandardStates])OnPropertyChanged(name);
         PreviewCommand.NotifyCanExecuteChanged();ConfirmCommand.NotifyCanExecuteChanged();PickPositionCommand.NotifyCanExecuteChanged();
-        AddCurrentPositionCommand.NotifyCanExecuteChanged();RemoveAdditionalPositionCommand.NotifyCanExecuteChanged();ClearAdditionalPositionsCommand.NotifyCanExecuteChanged();ImportSketchPointsCommand.NotifyCanExecuteChanged();
+        AddPositionCommand.NotifyCanExecuteChanged();RemoveAdditionalPositionCommand.NotifyCanExecuteChanged();ClearAdditionalPositionsCommand.NotifyCanExecuteChanged();ImportSketchPointsCommand.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();prepared?.Dispose();prepared=null;document.SetSketchPreview(null);OnPropertyChanged(nameof(CanConfirm));ConfirmCommand.NotifyCanExecuteChanged();}
     private void OnChanged(object? sender,DocumentChangeSet change){if(!committing){IsStale=true;Invalidate();Status=Strings.Stale;}}
@@ -211,18 +216,49 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         if(datum is not null&&datum.PartId!=part)throw new CadValidationException(Strings.HoleSamePart);
         var frame=datum?.Frame??ManualFrame();
         var recipe=new HoleRecipe(geometry,frame,new(U,V),Diameter,Through,Through?0:Depth,Head,HasHead?HeadDiameter:0,
-            IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,null,datum?.Id,datum?.Revision){AdditionalPositions=[..AdditionalPositions]};
+            IsCounterbore?HeadDepth:0,IsCountersink?HeadAngle*Math.PI/180:0,null,datum?.Id,datum?.Revision){AdditionalPositions=[..AdditionalPositions.Select(p=>p.Position)]};
         recipe=WithStandards(recipe);recipe.Validate();
         ICadDocumentCommand cmd=edit is null?new AddHoleCommand(source!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
         return EditorParameterLinks.Wrap(cmd,edit?.Id,LinkPairs);
     }
     private bool CanRemoveAdditionalPosition=>CanEdit&&SelectedAdditionalPosition is not null;
     private bool CanClearAdditionalPositions=>CanEdit&&AdditionalPositions.Count>0;
-    [RelayCommand(CanExecute=nameof(CanEdit))] private void AddCurrentPosition()
+    /// <summary>The frame the hole is drilled from: the chosen datum plane's, else the one of the origin and rotation inputs.</summary>
+    private RigidTransform3d CurrentFrame()=>SelectedDatum?.Datum is {} id?baseline.Snapshot.Datums.Planes[id].Frame:ManualFrame();
+    /// <summary>Whether a hole at <paramref name="position"/> would stand where one already is (a hole feature cannot drill one place twice).</summary>
+    private static bool Taken(Point2d position,Point2d main,IEnumerable<Point2d> others)=>
+        double.Hypot(position.X-main.X,position.Y-main.Y)<1e-4||others.Any(p=>double.Hypot(p.X-position.X,p.Y-position.Y)<1e-4);
+    /// <summary>
+    /// Another hole of the feature, picked on the entry plane in the main view; the hole is then previewed. 2026-12-14 audit: the button
+    /// added the main position again, a hole on top of the first one, which no hole feature allows. A pick off the entry plane, or on a
+    /// place that already has a hole, is refused with a word on the status line.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanEdit),AllowConcurrentExecutions=true)] private async Task AddPositionAsync()
     {
-        var pt=new Point2d(U,V);
-        if(AdditionalPositions.Any(p=>double.Hypot(p.X-pt.X,p.Y-pt.Y)<1e-4))return;
-        AdditionalPositions.Add(pt);
+        Invalidate();IsPicking=true;Status=Strings.HoleAddPositionHint;
+        ModelPick? pick;
+        try{pick=await document.PickModelAsync(TopologyKind.Face,Strings.HoleAddPositionHint);}
+        finally{IsPicking=false;}
+        if(disposed)return;
+        if(pick is null){if(Status==Strings.HoleAddPositionHint)Status="";return;}
+        try
+        {
+            if(IsStale||document.Session.Generation!=generation){IsStale=true;Status=Strings.Stale;return;}
+            var doc=baseline.Snapshot;
+            bool drillable=SelectedFeature?.Feature is {} id?doc.Features[id].OutputBodyId==pick.Body:SelectedSource?.Body==pick.Body;
+            if(!drillable){Status=Strings.HolePickOtherBody;return;}
+            var geometry=await document.ResolveModelPickAsync(pick,closing.Token);
+            if(disposed||IsStale)return;
+            if(geometry.Kind!=PickedGeometryKind.Plane||pick.LocalPoint is not {} clicked){Status=Strings.HolePickPlanar;return;}
+            var normal=geometry.Direction.Normalized();var point=clicked-normal*(clicked-geometry.Point).Dot(normal);
+            var frame=CurrentFrame();
+            if(!PickedFrames.IsOnPlane(frame,point,normal)){Status=Strings.HoleAddPositionOffPlane;return;}
+            var local=frame.Inverse().Apply(point);var added=new Point2d(PickedFrames.Clicked(local.X),PickedFrames.Clicked(local.Y));
+            if(Taken(added,new(U,V),AdditionalPositions.Select(p=>p.Position))){Status=Strings.HoleAddPositionTaken;return;}
+            AdditionalPositions.Add(HolePositionChoice.Of(added));
+            await PreviewCommand.ExecuteAsync(null);
+        }
+        catch(Exception ex){if(!disposed)Status=string.Format(Strings.ParameterError,CadMessageText.Of(ex));}
     }
     [RelayCommand(CanExecute=nameof(CanRemoveAdditionalPosition))] private void RemoveAdditionalPosition()
     {if(SelectedAdditionalPosition is {} p)AdditionalPositions.Remove(p);}
@@ -233,7 +269,7 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
         var doc=baseline.Snapshot;
         var part=SelectedFeature?.Feature is {} id?doc.Features[id].PartId:SelectedSource is {} src?doc.Bodies[src.Body].PartId:(DefinitionId?)null;
         if(part is not {} owner)return;
-        var frame=SelectedDatum?.Datum is {} did?doc.Datums.Planes[did].Frame:ManualFrame();
+        var frame=CurrentFrame();
         var normal=frame.Rotation.Rotate(Vector3d.UnitZ);
         var found=new List<Point2d>();
         foreach(var sk in doc.Sketches.Values.Where(s=>s.PartId==owner))
@@ -252,16 +288,16 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
                 if(!found.Any(e=>double.Hypot(e.X-uv.X,e.Y-uv.Y)<1e-4))found.Add(uv);
             }
         }
-        if(found.Count==0){Status="No coplanar sketch points found on this entry plane.";return;}
+        if(found.Count==0){Status=Strings.HoleSketchPointsNone;return;}
         loading=true;
         try
         {
             U=found[0].X;V=found[0].Y;
             AdditionalPositions.Clear();
-            foreach(var extra in found.Skip(1))AdditionalPositions.Add(extra);
+            foreach(var extra in found.Skip(1))AdditionalPositions.Add(HolePositionChoice.Of(extra));
         }
         finally{loading=false;Invalidate();Notify();}
-        Status=$"Imported {found.Count} hole position(s) from sketch.";
+        Status=string.Format(CultureInfo.CurrentCulture,Strings.HoleSketchPointsImported,found.Count);
     }
     /// <summary>
     /// Picks the hole position on a planar face of the body in the main view: the face becomes the entry plane (kept when the frame in
@@ -294,14 +330,39 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     private void PlaceOn(Vector3d planePoint,Vector3d normal,Vector3d clicked)
     {
         normal=normal.Normalized();var point=clicked-normal*(clicked-planePoint).Dot(normal);
-        var frame=SelectedDatum?.Datum is {} id?baseline.Snapshot.Datums.Planes[id].Frame:ManualFrame();
+        var frame=CurrentFrame();
         if(!PickedFrames.IsOnPlane(frame,point,normal))
         {
+            var from=frame;var fromMain=new Point2d(U,V);
             frame=PickedFrames.OnPlane(planePoint,normal);
             if(SelectedDatum?.Datum is not null)SelectedDatum=Datums[0];
             SetFrame(frame);
+            var at=frame.Inverse().Apply(point);
+            MoveAdditionalPositions(from,frame,fromMain,new(PickedFrames.Clicked(at.X),PickedFrames.Clicked(at.Y)));
         }
         var local=frame.Inverse().Apply(point);U=PickedFrames.Clicked(local.X);V=PickedFrames.Clicked(local.Y);
+    }
+    /// <summary>
+    /// The other holes when a pick moves the entry plane to another face (2026-12-14 audit: their U/V stayed as numbers on the new frame,
+    /// so they landed anywhere). On a parallel face each hole stays where it was, seen along the drilling direction, as it does when the
+    /// pick keeps the frame; on a face at an angle they keep their places around the first hole. A hole that would fall on another is
+    /// left out. A datum plane chosen in the list is a frame of its own: the holes keep their U/V on it, the first one as well.
+    /// </summary>
+    private void MoveAdditionalPositions(RigidTransform3d from,RigidTransform3d to,Point2d fromMain,Point2d toMain)
+    {
+        if(AdditionalPositions.Count==0)return;
+        bool parallel=Math.Abs(from.Rotation.Rotate(Vector3d.UnitZ).Dot(to.Rotation.Rotate(Vector3d.UnitZ)))>1-1e-9;
+        var inverse=to.Inverse();var moved=new List<Point2d>();
+        foreach(var p in AdditionalPositions.Select(c=>c.Position))
+        {
+            Point2d next;
+            if(parallel){var local=inverse.Apply(from.Apply(new(p.X,p.Y,0)));next=new(PickedFrames.Clicked(local.X),PickedFrames.Clicked(local.Y));}
+            else next=new(PickedFrames.Clicked(toMain.X+p.X-fromMain.X),PickedFrames.Clicked(toMain.Y+p.Y-fromMain.Y));
+            if(!Taken(next,toMain,moved))moved.Add(next);
+        }
+        loading=true;
+        try{AdditionalPositions.Clear();foreach(var p in moved)AdditionalPositions.Add(HolePositionChoice.Of(p));}
+        finally{loading=false;}
     }
     [RelayCommand(CanExecute=nameof(CanEdit))] private async Task PreviewAsync()
     {
@@ -332,6 +393,6 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
     private async Task DisposeCoreAsync()
     {
         disposed=true;if(IsPicking)document.CancelModelPick();closing.Cancel();Invalidate();document.Session.Changed-=OnChanged;document.Detaching-=OnDetached;
-        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickPositionCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();closing.Dispose();}
+        try{await Task.WhenAll(new[]{PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickPositionCommand.ExecutionTask,AddPositionCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();closing.Dispose();}
     }
 }

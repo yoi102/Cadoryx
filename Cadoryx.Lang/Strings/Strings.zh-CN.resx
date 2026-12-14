@@ -3390,8 +3390,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>延续端部多项式</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>位于历史游标之后</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}：历史游标 {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>正在查看中间结果。可在此预览新特征，或修改游标以上、数值在属性面板中的特征：其后的特征也一并重建，返回末端时显示。插入会保留原有后继引用。</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>回退状态下只能修改游标以上、数值在属性面板中的特征。要修改这一项请返回历史末端，或在当前游标插入新特征。</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>正在查看中间结果。可在此添加新特征，或修改游标以上的特征或草图：其后的特征也一并重建，返回末端时显示。新特征不改动其后的特征，除非在回退控制棒的右键菜单中打开了“串联插入”。</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>回退状态下只能修改游标以上的特征或草图。要修改这一项请返回历史末端，或在当前游标插入新特征。</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>导出完整模型前请返回历史末端。</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>特征前移</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>特征后移</value></data>
@@ -6776,4 +6776,29 @@
   <data name="SketchModelUnderlay" xml:space="preserve"><value>模型底图</value></data>
   <data name="SketchModelUnderlayHint" xml:space="preserve"><value>在草图平面中显示模型的边，供“投影模型边”使用。读取失败后，重新勾选即可再次读取。</value></data>
   <data name="SketchDimensionPlaceHint" xml:space="preserve"><value>点击放置尺寸：放在两点上方或下方为水平距离，放在旁边为竖直距离，放在两点之间为直线距离。</value></data>
+  <data name="HolePositionFormat" xml:space="preserve"><value>U {0:0.###} mm · V {1:0.###} mm</value></data>
+  <data name="HoleAdditionalPositionsSummary" xml:space="preserve"><value>另加 {0} 个孔（共 {1} 个）</value></data>
+  <data name="HoleSketchPointsNone" xml:space="preserve"><value>此入口平面上没有草图点或圆心。</value></data>
+  <data name="HoleSketchPointsImported" xml:space="preserve"><value>已从草图点取得 {0} 个孔位置。</value></data>
+  <data name="HoleAddPosition" xml:space="preserve"><value>拾取另一个孔位</value></data>
+  <data name="HoleAddPositionTip" xml:space="preserve"><value>在主视图中点选入口面上要再打一个孔的位置；该孔的尺寸和深度与本特征相同。</value></data>
+  <data name="HoleAddPositionHint" xml:space="preserve"><value>点选入口面上要再打一个孔的位置；在主视图中按 Esc 取消。</value></data>
+  <data name="HoleAddPositionOffPlane" xml:space="preserve"><value>另一个孔须位于第一个孔的入口平面上；请点选该面上的点。</value></data>
+  <data name="HoleAddPositionTaken" xml:space="preserve"><value>该位置已有孔；请点选其他位置。</value></data>
+  <data name="HoleFromSketchPoints" xml:space="preserve"><value>取自草图点</value></data>
+  <data name="HoleRemovePosition" xml:space="preserve"><value>删除孔位</value></data>
+  <data name="ContourApplyToAll" xml:space="preserve"><value>应用到全部</value></data>
+  <data name="ContourUniformSize" xml:space="preserve"><value>所有边链使用相同尺寸</value></data>
+  <data name="RepairStaleReferences" xml:space="preserve"><value>修复失效引用</value></data>
+  <data name="RepairStaleReferencesTip" xml:space="preserve"><value>在当前模型上为未能重建的特征重新查找其面、边和草图引用，只采用唯一确定的匹配；仍找不到的特征保持标记。</value></data>
+  <data name="SetTopologyReference" xml:space="preserve"><value>设置拓扑引用</value></data>
+  <data name="RemoveTopologyReference" xml:space="preserve"><value>删除拓扑引用</value></data>
+  <data name="SaveHistoryQuery" xml:space="preserve"><value>保存历史查询</value></data>
+  <data name="RemoveHistoryQuery" xml:space="preserve"><value>删除历史查询</value></data>
+  <data name="ReselectContourSource" xml:space="preserve"><value>重新选择轮廓来源</value></data>
+  <data name="ReselectFaceFeature" xml:space="preserve"><value>重新选择面特征</value></data>
+  <data name="ReselectBoundFilletEdge" xml:space="preserve"><value>重新选择绑定的圆角边</value></data>
+  <data name="ReselectLocalTopology" xml:space="preserve"><value>重新选择局部拓扑</value></data>
+  <data name="InsertInSeries" xml:space="preserve"><value>串联插入</value></data>
+  <data name="InsertInSeriesTip" xml:space="preserve"><value>在回退控制棒处添加的特征插在前后特征之间：其后的特征改为基于新特征，并在新特征上重新匹配引用。关闭时作为分支添加，不改动其后的特征。</value></data>
 </root>

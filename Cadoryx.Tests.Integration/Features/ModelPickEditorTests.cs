@@ -121,6 +121,64 @@ public sealed class ModelPickEditorTests
         Assert.False(f.Document.IsModelPickPending);
     }
 
+    /// <summary>
+    /// 2026-12-14 audit of the hole editor's other holes. "Add position" picks another hole on the entry plane (it added the main position
+    /// again, which no hole feature allows); a pick off that plane or on a place that has a hole is refused. The list shows millimetres in
+    /// the user's culture, not the record. A pick that moves the entry plane to another face takes the other holes along: on a parallel face
+    /// they stay where they were, on a face at an angle they keep their places around the first hole.
+    /// </summary>
+    [Fact]
+    public async Task OtherHolesArePickedOnTheEntryPlaneShownInMillimetresAndFollowANewFace()
+    {
+        await using var f=new Fixture();await f.Initialize();FeatureId drilled;
+        await using(var editor=new HoleEditorViewModel(f.Document,f.Kernel))
+        {
+            editor.SelectedSource=editor.Sources.Single(s=>s.Body==f.Body("Block").Id);
+            Assert.Equal((10.0,20.0,15.0),(editor.OriginZ,editor.U,editor.V));
+            editor.ImportSketchPointsCommand.Execute(null);Assert.Equal(Strings.HoleSketchPointsNone,editor.Status);
+
+            var picking=editor.AddPositionCommand.ExecuteAsync(null);
+            Assert.True(f.Document.IsModelPickPending);Assert.Equal(Strings.HoleAddPositionHint,editor.Status);
+            f.Document.ReceiveModelPick(await f.Face("Block",new(0,0,1),new(5.0004,6,10)));
+            await picking;Assert.True(editor.CanConfirm,editor.Status);
+            var added=Assert.Single(editor.AdditionalPositions);Assert.Equal(new Point2d(5,6),added.Position);
+            Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.HolePositionFormat,5.0,6.0),added.Label);
+            Assert.DoesNotContain("Point2d",added.Label);
+            Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture,Strings.HoleAdditionalPositionsSummary,1,2),editor.AdditionalPositionsSummary);
+
+            // The main position, and one already in the list, are refused; so is a face off the entry plane.
+            foreach(var (normal,clicked,status) in new[]{(new Vector3d(0,0,1),new Vector3d(20,15,10),Strings.HoleAddPositionTaken),
+                (new Vector3d(0,0,1),new Vector3d(5,6,10),Strings.HoleAddPositionTaken),(new Vector3d(1,0,0),new Vector3d(40,10,4),Strings.HoleAddPositionOffPlane)})
+            {
+                picking=editor.AddPositionCommand.ExecuteAsync(null);
+                f.Document.ReceiveModelPick(await f.Face("Block",normal,clicked));
+                await picking;Assert.Equal(status,editor.Status);Assert.Single(editor.AdditionalPositions);
+            }
+
+            // The first hole moves to the bottom face, parallel to the top: the other one stays at (5, 6) seen from above.
+            picking=editor.PickPositionCommand.ExecuteAsync(null);
+            f.Document.ReceiveModelPick(await f.Face("Block",new(0,0,-1),new(30,20,0)));
+            await picking;Assert.True(editor.CanConfirm,editor.Status);Assert.Equal(0,editor.OriginZ);
+            await editor.ConfirmCommand.ExecuteAsync(null);
+            drilled=f.Session.Snapshot.Features.Values.Single(x=>x.Recipe is HoleRecipe).Id;
+        }
+        var hole=(HoleRecipe)f.Session.Snapshot.Features[drilled].Recipe;
+        Assert.True(Same(hole.Frame.Apply(new(hole.Position.X,hole.Position.Y,0)),new(30,20,0),1e-9));
+        var other=Assert.Single(hole.AdditionalPositions);Assert.True(Same(hole.Frame.Apply(new(other.X,other.Y,0)),new(5,6,0),1e-9));
+        Assert.Equal(12000-2*10*Math.PI*hole.Diameter*hole.Diameter/4,f.Session.Snapshot.Features[drilled].Result.VolumeMm3,3);
+
+        // On the side at x = 40, at an angle to the bottom: the other hole keeps its place around the first one.
+        var drilledBody=f.Session.Snapshot.Bodies[f.Session.Snapshot.Features[drilled].OutputBodyId].Name;
+        await using(var editor=new HoleEditorViewModel(f.Document,f.Kernel,drilled))
+        {
+            var first=new Point2d(editor.U,editor.V);var offset=(X:other.X-first.X,Y:other.Y-first.Y);
+            var picking=editor.PickPositionCommand.ExecuteAsync(null);
+            f.Document.ReceiveModelPick(await f.Face(drilledBody,new(1,0,0),new(40,10,4)));
+            await picking;Assert.Equal((10.0,4.0),(editor.U,editor.V));
+            Assert.Equal(new Point2d(PickedFrames.Clicked(10+offset.X),PickedFrames.Clicked(4+offset.Y)),Assert.Single(editor.AdditionalPositions).Position);
+        }
+    }
+
     [Fact]
     public async Task APatternTakesItsDirectionAxisOrMirrorPlaneFromThePick()
     {
