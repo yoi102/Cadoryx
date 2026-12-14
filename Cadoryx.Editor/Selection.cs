@@ -22,8 +22,9 @@ public sealed class SelectionService
     {
         var paths=snapshot.EnumerateOccurrences().ToDictionary(o=>o.Path);
         var previous=Occurrence;
+        // A body of an instance that became suppressed leaves the selection: it would still count in a measured mass or an interference check.
         var next=Items.Where(i=>i.Path.DocumentId==snapshot.Id&&snapshot.Bodies.TryGetValue(i.BodyId,out var body)&&body.Geometry.Revision==i.GeometryRevision&&
-            paths.TryGetValue(i.Path,out var occurrence)&&occurrence.DefinitionId==body.PartId).ToArray();
+            paths.TryGetValue(i.Path,out var occurrence)&&occurrence.DefinitionId==body.PartId&&!occurrence.IsSuppressed).ToArray();
         if(next.Length==0&&previous is not null&&paths.ContainsKey(previous))SelectOccurrence(previous);else Replace(next);
     }
 }

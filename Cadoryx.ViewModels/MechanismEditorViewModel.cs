@@ -276,29 +276,72 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
         var joint=new MechanismJointViewModel{Path=occurrence.Path,Name=occurrence.Label,OriginX=world.X,OriginY=world.Y,OriginZ=world.Z};
         AttachJoint(joint);SelectedJoint=joint;StudyDriver??=joint.Coordinates[0];ClearStudy();
     }
+    /// <summary>
+    /// Which instance carries which in the mate graph of <paramref name="snapshot"/>: breadth first from the fixed instances, so that an
+    /// instance's carriers are the instances mated to it one step nearer to a fixed one (the first in the tree first). A group of instances
+    /// with no fixed one starts from its first instance in the tree, which carries the others and gets no joint itself. Suppressed instances
+    /// and disabled mates are left out. 2026-12-14: carrier and carried were chosen by the text order of the instances' ids, so a part mated
+    /// to the fixed base could carry the base's other parts, or the base itself.
+    /// </summary>
+    internal static IReadOnlyList<(OccurrencePath Child,IReadOnlyList<OccurrencePath> Carriers,IReadOnlyList<AssemblyConstraint> Mates)> MateTree(DocumentSnapshot snapshot,
+        out IReadOnlySet<OccurrencePath> fixedPaths)
+    {
+        var occurrences=snapshot.EnumerateOccurrences().Where(o=>!o.IsSuppressed).Select((o,i)=>(o.Path,i)).ToDictionary(x=>x.Path,x=>x.i);
+        var fixedSet=snapshot.AssemblyConstraints.Values.Where(c=>c.IsEnabled&&c.Kind==AssemblyConstraintKind.Fixed&&occurrences.ContainsKey(c.PrimaryPath))
+            .Select(c=>c.PrimaryPath).ToHashSet();
+        fixedPaths=fixedSet;
+        (OccurrencePath,OccurrencePath) Key(OccurrencePath a,OccurrencePath b)=>occurrences[a]<occurrences[b]?(a,b):(b,a);
+        var pairMates=new Dictionary<(OccurrencePath,OccurrencePath),List<AssemblyConstraint>>();
+        var neighbours=new Dictionary<OccurrencePath,SortedSet<int>>();
+        var byIndex=occurrences.ToDictionary(x=>x.Value,x=>x.Key);
+        foreach(var c in snapshot.AssemblyConstraints.Values.Where(c=>c.IsEnabled&&c.SecondaryPath is not null).OrderBy(c=>c.Name,StringComparer.Ordinal).ThenBy(c=>c.Id.Value))
+        {
+            var a=c.PrimaryPath;var b=c.SecondaryPath!;
+            if(a.Equals(b)||!occurrences.ContainsKey(a)||!occurrences.ContainsKey(b))continue;
+            var key=Key(a,b);
+            if(!pairMates.TryGetValue(key,out var list))pairMates[key]=list=[];
+            list.Add(c);Link(a,b);Link(b,a);
+        }
+        void Link(OccurrencePath from,OccurrencePath to)
+        {
+            if(!neighbours.TryGetValue(from,out var set))neighbours[from]=set=[];
+            set.Add(occurrences[to]);
+        }
+        var depth=new Dictionary<OccurrencePath,int>();var reached=new List<OccurrencePath>();
+        // All fixed instances are roots at once: a fixed instance is never carried by another one.
+        void Spread(IEnumerable<OccurrencePath> roots)
+        {
+            var queue=new Queue<OccurrencePath>();
+            foreach(var root in roots)if(depth.TryAdd(root,0))queue.Enqueue(root);
+            while(queue.TryDequeue(out var at))
+                foreach(int next in neighbours.GetValueOrDefault(at)??[])
+                {
+                    var path=byIndex[next];
+                    if(!depth.TryAdd(path,depth[at]+1))continue;
+                    reached.Add(path);queue.Enqueue(path);
+                }
+        }
+        Spread(fixedSet.OrderBy(p=>occurrences[p]));
+        foreach(var path in neighbours.Keys.OrderBy(p=>occurrences[p]))if(!depth.ContainsKey(path))Spread([path]);
+        return [..reached.Select(child=>
+        {
+            var carriers=neighbours[child].Select(i=>byIndex[i]).Where(p=>depth[p]<depth[child]).ToArray();
+            return (child,(IReadOnlyList<OccurrencePath>)carriers,(IReadOnlyList<AssemblyConstraint>)carriers.SelectMany(p=>pairMates[Key(p,child)]).ToArray());
+        })];
+    }
     /// <summary>Derives mechanism joints automatically from existing enabled assembly mates (Coaxial+Planar→Revolute, Parallel+Planar→Slider, Coaxial→Cylindrical, Coincident→Ball, Planar→Planar).</summary>
     [RelayCommand(CanExecute=nameof(CanEdit))] private void ImportFromMates()
     {
         var snapshot=document.Session.Snapshot;
         var occurrences=snapshot.EnumerateOccurrences().ToDictionary(o=>o.Path);
-        var fixedPaths=snapshot.AssemblyConstraints.Values.Where(c=>c.IsEnabled&&c.Kind==AssemblyConstraintKind.Fixed).Select(c=>c.PrimaryPath).ToHashSet();
-        var pairMates=new Dictionary<(OccurrencePath A,OccurrencePath B),List<AssemblyConstraint>>();
-        foreach(var c in snapshot.AssemblyConstraints.Values.Where(c=>c.IsEnabled&&c.SecondaryPath is not null))
-        {
-            if(!occurrences.ContainsKey(c.PrimaryPath)||!occurrences.ContainsKey(c.SecondaryPath!))continue;
-            var a=c.PrimaryPath;var b=c.SecondaryPath!;
-            // Prefer fixed occurrence (or lexicographically first) as carrier.
-            bool bFixed=fixedPaths.Contains(b)&&!fixedPaths.Contains(a);
-            if(bFixed||(fixedPaths.Contains(a)==fixedPaths.Contains(b)&&string.CompareOrdinal(b.ToString(),a.ToString())<0))
-                (a,b)=(b,a);
-            var key=(a,b);
-            if(!pairMates.TryGetValue(key,out var list))pairMates[key]=list=[];
-            list.Add(c);
-        }
         int added=0;
-        foreach(var ((carrierPath,childPath),mates) in pairMates)
+        var tree=MateTree(snapshot,out var fixedPaths);
+        foreach(var (childPath,carrierPaths,allMates) in tree)
+        foreach(var carrierPath in carrierPaths)
         {
-            if(Joints.Any(j=>j.Path.Equals(childPath)))continue;
+            // One joint an instance: with the first carrier whose mates make one (the carriers are one step nearer to a fixed instance).
+            if(Joints.Any(j=>j.Path.Equals(childPath)))break;
+            var mates=allMates.Where(m=>m.PrimaryPath.Equals(carrierPath)||m.SecondaryPath?.Equals(carrierPath)==true).ToList();
             var childOcc=occurrences[childPath];
             var coaxial=mates.FirstOrDefault(m=>m.Kind==AssemblyConstraintKind.Coaxial);
             var planars=mates.Where(m=>m.Kind==AssemblyConstraintKind.PlanarMate).ToArray();
@@ -378,8 +421,8 @@ public partial class MechanismEditorViewModel:ObservableObject,IAsyncDisposable,
             SelectedJoint??=joint;StudyDriver??=joint.Coordinates[0];
             added++;
         }
-        if(added>0){ClearStudy();Status=$"Imported {added} joint(s) from assembly mates.";}
-        else Status="No additional mappable assembly mates found.";
+        if(added>0){ClearStudy();Status=string.Format(CultureInfo.CurrentCulture,L("MechanismImportedFromMatesFormat","{0} joint(s) made from the assembly mates."),added);}
+        else Status=L("MechanismNoMatesToImport","No further assembly mates make a joint.");
     }
     [RelayCommand(CanExecute=nameof(CanRemoveJoint))] private void RemoveJoint()
     {

@@ -21,9 +21,14 @@ public partial class CadDocumentViewModel
     /// <summary>Active saved multi-step exploded view of the document, or null when using automatic radial explosion.</summary>
     public ExplodedViewDefinition? ActiveExplodedView=>Session.DisplaySnapshot.ExplodedViews.ActiveView;
 
+    /// <summary>The exploded scene drawn again after the saved exploded views changed (the exploded view editor).</summary>
+    public void RefreshExplodedView(){OnPropertyChanged(nameof(ActiveExplodedView));SceneChanged?.Invoke(this,EventArgs.Empty);}
+
     /// <summary>Appends a step to the active saved exploded view (creating one if none exists yet).</summary>
-    public async Task AddExplodeStepAsync(ComponentSlotId slot,Vector3d direction,double distanceMm,string viewName="Exploded View 1")
+    public async Task AddExplodeStepAsync(ComponentSlotId slot,Vector3d direction,double distanceMm,string? viewName=null)
     {
+        viewName??=string.Format(System.Globalization.CultureInfo.CurrentCulture,
+            Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ExplodedViewDefaultName",Cadoryx.Lang.Strings.Strings.Culture)??"Exploded view {0}",1);
         var book=Session.Snapshot.ExplodedViews;
         var active=book.ActiveView;
         var step=new ExplodedViewStep(slot,direction,distanceMm);

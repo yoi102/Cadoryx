@@ -3,6 +3,7 @@
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ComponentInsertionViewModel}"
  AutomationProperties.AutomationId="ComponentInsertion">
  <!-- 2026-12-09 (A1 of the comparison with other CAD): while Insert component runs, the Properties panel shows what to insert, as a tool
@@ -21,7 +22,7 @@
           AutomationProperties.AutomationId="InsertComponentFromFile" Content="{Binding FromFileLabel}" ToolTip="{Binding FromFileHint}"
           Command="{Binding FromFileCommand}"
           Visibility="{Binding CanChooseFile,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}"/>
-  <CheckBox x:Name="AutoFixFirstInput" Content="Auto-fix first component" IsChecked="{Binding AutoFixFirst}" Margin="0,6,0,0"/>
+  <CheckBox x:Name="AutoFixFirstInput" Content="{I18N {x:Static r:LangKeys.InsertComponentAutoFixFirst}}" ToolTip="{I18N {x:Static r:LangKeys.InsertComponentAutoFixFirstHint}}" IsChecked="{Binding AutoFixFirst}" Margin="0,6,0,0"/>
   <TextBlock x:Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0"/>
   <TextBlock Text="{Binding PickHint}" Style="{StaticResource PanelHint}"/>
  </StackPanel>

@@ -200,6 +200,13 @@ public sealed partial class EditorWindowTests
         // Filled again, the selected one is checked.
         pane.FillSelectOther(other,screen);
         Assert.Equal(new[]{false,true},other.Items.OfType<MenuItem>().Select(i=>i.IsChecked));
+        // The check marks toggle (2026-12-14: a click replaced the selection): the near one joins it, the far one leaves it again.
+        other.Items.OfType<MenuItem>().First().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));await HiddenDesktop.Settle(80);
+        Assert.Equal(2,document.Selection.Items.Length);
+        pane.FillSelectOther(other,screen);
+        other.Items.OfType<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));await HiddenDesktop.Settle(80);
+        Assert.NotEqual(far.Id,Assert.Single(document.Selection.Items).BodyId);
+        document.Selection.Replace([Target(far.Id)]);await HiddenDesktop.Settle(80);
         // Where one body is alone, or beside the model, the entry is not shown.
         var beside=host.PointToScreen(new Point(3,3));pane.FillSelectOther(other,beside);
         Assert.Equal(Visibility.Collapsed,other.Visibility);Assert.Empty(other.Items);

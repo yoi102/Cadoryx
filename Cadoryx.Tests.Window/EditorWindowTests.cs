@@ -154,6 +154,15 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
     public Task Surface()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new SurfaceEditorWindow(new(d,Kernel)),d);});
     [Fact]
     public Task Configurations()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ConfigurationEditorWindow(new(d,Kernel,new CadDocumentStorage())),d);});
+    // 2026-12-14: the exploded view editor makes a view at once; the steps show only while a view is chosen.
+    [Fact]
+    public Task ExplodedViews()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ExplodedViewEditorWindow(new(d)),d);},async (window,document)=>
+    {
+        Assert.False(Find<DataGrid>(window,"ExplodedStepGrid").IsVisible);
+        await Press(Find<Button>(window,"NewExplodedViewButton"));await Until(()=>!document.Session.Snapshot.ExplodedViews.IsEmpty);await HiddenDesktop.Settle();
+        Assert.True(Find<DataGrid>(window,"ExplodedStepGrid").IsVisible);Assert.Single(Find<ListBox>(window,"ExplodedViewList").Items);
+        await Press(Find<Button>(window,"CloseExplodedViewsButton"));await Until(()=>!window.IsLoaded);
+    });
     [Fact]
     public Task Mechanism()=>Show(async ()=>{var d=await Document((Block,"Block"),(new BoxRecipe(5,5,5,RigidTransform3d.Translate(80,0,0)),"Small"));return(new MechanismEditorWindow(new(d,Kernel)),d);});
     [Fact]

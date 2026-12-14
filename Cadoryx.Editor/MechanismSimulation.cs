@@ -21,7 +21,8 @@ public static class MechanismSimulation
         var result=new List<GeometryInstance>();
         foreach(var occurrence in snapshot.EnumerateOccurrences())
         {
-            if(snapshot.Definitions[occurrence.DefinitionId] is not PartDefinition part)continue;
+            // A suppressed instance is out of the model and collides with nothing.
+            if(occurrence.IsSuppressed||snapshot.Definitions[occurrence.DefinitionId] is not PartDefinition part)continue;
             var world=frame is not null&&frame.Motions.TryGetValue(occurrence.Path,out var motion)?motion*occurrence.WorldTransform:occurrence.WorldTransform;
             foreach(var id in part.Bodies)
             {

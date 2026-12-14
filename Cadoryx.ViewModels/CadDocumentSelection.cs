@@ -16,6 +16,17 @@ public partial class CadDocumentViewModel
         }
     }
 
+    /// <summary>
+    /// "Select other" (2026-12-14): the body of <paramref name="item"/> joins the selection, or leaves it when it is selected, as its check
+    /// mark in the menu says. Before, choosing one replaced the selection, so a body behind another could not be added to it.
+    /// </summary>
+    public void ToggleInSelection(Cadoryx.Rendering.SceneItem item)
+    {
+        if(SelectionTargetsOf([item]) is not [var target])return;
+        var items=Selection.Items;
+        var kept=items.Where(s=>!(s.Path.Equals(target.Path)&&s.BodyId==target.BodyId)).ToArray();
+        Selection.Replace(kept.Length<items.Length?kept:items.Add(target));
+    }
     /// <summary>Ctrl+A: selects every visible body in every instance of the document.</summary>
     public void SelectAllBodies()=>Selection.Replace(VisibleBodyTargets());
     /// <summary>

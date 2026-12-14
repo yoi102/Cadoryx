@@ -14,7 +14,7 @@ public static class AssemblyComponentCommands
     public static ICadDocumentCommand Place(OccurrencePath parent,DefinitionId definition,ComponentSlotId slot,string name,RigidTransform3d local,bool fixPlaced=false)
     {
         var steps=new List<ICadDocumentCommand>{AssemblyOccurrenceCommands.Insert(parent,definition,slot,name,local)};
-        if(fixPlaced)steps.Add(AssemblyConstraintCommands.AddFixed(AssemblyConstraintId.New(),"Fixed "+name,new OccurrencePath(parent.DocumentId,parent.Slots.Add(slot))));
+        if(fixPlaced)steps.Add(AssemblyConstraintCommands.AddFixed(AssemblyConstraintId.New(),FixedName(name),new OccurrencePath(parent.DocumentId,parent.Slots.Add(slot))));
         return new Sequence(CommandText.Of("InsertComponentStep","Insert component"),steps);
     }
 
@@ -22,9 +22,15 @@ public static class AssemblyComponentCommands
     public static ICadDocumentCommand PlaceLinked(ExternalPartCommands.LinkExternalPartCommand link,RigidTransform3d local,bool fixPlaced=false,string? fixedName=null)
     {
         var steps=new List<ICadDocumentCommand>{link,DocumentEdits.MoveOccurrence(link.ResultPath,local)};
-        if(fixPlaced)steps.Add(AssemblyConstraintCommands.AddFixed(AssemblyConstraintId.New(),"Fixed "+(fixedName??"Component"),link.ResultPath));
+        if(fixPlaced)steps.Add(AssemblyConstraintCommands.AddFixed(AssemblyConstraintId.New(),FixedName(fixedName??link.InstanceName),link.ResultPath));
         return new Sequence(CommandText.Of("InsertComponentStep","Insert component"),steps);
     }
+
+    /// <summary>
+    /// The name of the fixed mate an inserted first component gets, as the mates list names one (2026-12-14: always the English "Fixed …",
+    /// written so into the document whatever the interface language).
+    /// </summary>
+    public static string FixedName(string component)=>CommandText.Of("AssemblyFixedName","Fixed")+" "+component;
 
     /// <summary>The world transform of an assembly instance (the identity for the document's top assembly, the empty path).</summary>
     public static RigidTransform3d WorldOf(DocumentSnapshot document,OccurrencePath assembly)=>assembly.Slots.IsEmpty?RigidTransform3d.Identity:

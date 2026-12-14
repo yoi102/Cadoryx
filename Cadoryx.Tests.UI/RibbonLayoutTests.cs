@@ -281,7 +281,7 @@ public sealed class RibbonLayoutTests
     /// projection and hidden line commands the view tab no longer fitted in 1280 px, in English by almost 300 px).
     /// </summary>
     [Theory][InlineData("ViewMeasureButton")][InlineData("ViewSectionButton")][InlineData("SectionSettingsButton")][InlineData("SectionFillToggle")]
-    [InlineData("SaveViewImageButton")][InlineData("CopyViewImageButton")][InlineData("ExportViewPdfButton")][InlineData("PrintViewButton")]
+    [InlineData("ExplodedViewsButton")][InlineData("SaveViewImageButton")][InlineData("CopyViewImageButton")][InlineData("ExportViewPdfButton")][InlineData("PrintViewButton")]
     public void TheInspectTabHoldsMeasuringSectionsAndPictures(string automationId)
     {
         var control=Assert.Single(Ribbon().Descendants().Where(IsControl),c=>(string?)c.Attribute(XName.Get("AutomationProperties.AutomationId"))==automationId);

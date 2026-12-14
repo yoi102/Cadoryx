@@ -150,8 +150,11 @@ public sealed partial class NativeViewer
         }
     }
 
-    /// <summary>Selects the <paramref name="detectedRank"/>-th detected shape owner under a client pixel (0 = nearest).</summary>
-    public bool SelectDetectedAt(int x, int y, int detectedRank)
+    /// <summary>
+    /// Selects the <paramref name="detectedRank"/>-th detected shape owner under a client pixel (0 = nearest); with <paramref name="toggle"/>
+    /// it is added to the selection or taken out of it, as Ctrl+click does, instead of replacing it.
+    /// </summary>
+    public bool SelectDetectedAt(int x, int y, int detectedRank, bool toggle = false)
     {
         if (detectedRank < 0) return false;
         EnsureThread();
@@ -168,8 +171,12 @@ public sealed partial class NativeViewer
             {
                 using var owner = context.DetectedCurrentOwner();
                 if (owner is null || owner.IsNull()) return false;
-                context.ClearSelected(false);
-                context.SetSelected(owner, true);
+                if (toggle) context.AddOrRemoveSelected(owner, true);
+                else
+                {
+                    context.ClearSelected(false);
+                    context.SetSelected(owner, true);
+                }
                 context.UpdateCurrentViewer();
                 return true;
             }

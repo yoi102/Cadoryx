@@ -512,9 +512,12 @@ public sealed class WorkflowAuditRegressionTests
         var hole = session.Snapshot.Features.Values.Single(f => f.Recipe is HoleRecipe);
         await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(10, 40, 20, RigidTransform3d.Identity), "GuardBody", p2));
 
-        var fullCfg = new ParameterConfiguration(Guid.NewGuid(), "Full", []);
+        // 2026-12-14: "Full" captured its suppression and it is empty: it restores everything. "Keep" never captured any: it leaves the
+        // suppression as it is. Before, an empty list meant either, depending on whether another row had a list.
+        var fullCfg = new ParameterConfiguration(Guid.NewGuid(), "Full", [], [], []);
         var simpleCfg = new ParameterConfiguration(Guid.NewGuid(), "Simplified", [], [hole.Id], [s2]);
-        await session.ExecuteAsync(new SetConfigurationsCommand(new ConfigurationBook([fullCfg, simpleCfg], fullCfg.Id)));
+        var keepCfg = new ParameterConfiguration(Guid.NewGuid(), "Keep", []);
+        await session.ExecuteAsync(new SetConfigurationsCommand(new ConfigurationBook([fullCfg, simpleCfg, keepCfg], fullCfg.Id)));
 
         using var files = new TestFiles();
         var path = files.PathFor("configs.cadoryx");
@@ -526,17 +529,45 @@ public sealed class WorkflowAuditRegressionTests
             var restoredSimple = loaded.Snapshot.Configurations.Configurations.Single(c => c.Name == "Simplified");
             Assert.Equal([hole.Id], restoredSimple.EffectiveSuppressedFeatures.ToArray());
             Assert.Equal([s2], restoredSimple.EffectiveSuppressedSlots.ToArray());
+            var restoredFull = loaded.Snapshot.Configurations.Configurations.Single(c => c.Name == "Full");
+            Assert.True(restoredFull.SetsFeatureSuppression && restoredFull.SetsSlotSuppression);
+            Assert.Empty(restoredFull.EffectiveSuppressedFeatures);Assert.Empty(restoredFull.EffectiveSuppressedSlots);
+            var restoredKeep = loaded.Snapshot.Configurations.Configurations.Single(c => c.Name == "Keep");
+            Assert.False(restoredKeep.SetsFeatureSuppression || restoredKeep.SetsSlotSuppression);
         }
 
         await session.ExecuteAsync(new ActivateConfigurationCommand(simpleCfg.Id));
         Assert.True(session.Snapshot.Features[hole.Id].IsSuppressed);
-        var rootAfterSimple = (AssemblyDefinition)session.Snapshot.Definitions[session.Snapshot.RootAssemblyId];
-        Assert.False(rootAfterSimple.Children.Single(c => c.Id == s2).IsVisible);
+        AssertGuard(suppressed: true);
+
+        // A suppressed instance is saved as one.
+        var suppressedPath = files.PathFor("suppressed.cadoryx");
+        await session.SaveAsync(storage, suppressedPath);
+        using (var loaded = await storage.LoadAsync(suppressedPath, assets))
+            Assert.True(((AssemblyDefinition)loaded.Snapshot.Definitions[loaded.Snapshot.RootAssemblyId]).Children.Single(c => c.Id == s2).IsSuppressed);
+
+        // A configuration that never captured the suppression leaves it.
+        await session.ExecuteAsync(new ActivateConfigurationCommand(keepCfg.Id));
+        Assert.True(session.Snapshot.Features[hole.Id].IsSuppressed);
+        AssertGuard(suppressed: true);
 
         await session.ExecuteAsync(new ActivateConfigurationCommand(fullCfg.Id));
         Assert.False(session.Snapshot.Features[hole.Id].IsSuppressed);
-        var rootAfterFull = (AssemblyDefinition)session.Snapshot.Definitions[session.Snapshot.RootAssemblyId];
-        Assert.True(rootAfterFull.Children.Single(c => c.Id == s2).IsVisible);
+        AssertGuard(suppressed: false);
+
+        void AssertGuard(bool suppressed)
+        {
+            var snapshot = session.Snapshot;
+            var slot = ((AssemblyDefinition)snapshot.Definitions[snapshot.RootAssemblyId]).Children.Single(c => c.Id == s2);
+            // Suppression is not visibility: the instance keeps its own visibility and is out of the model while suppressed.
+            Assert.Equal(suppressed, slot.IsSuppressed);
+            Assert.True(slot.IsVisible);
+            var occurrence = snapshot.EnumerateOccurrences().Single(o => o.Path.Slots[^1] == s2);
+            Assert.Equal(suppressed, occurrence.IsSuppressed);
+            Assert.Equal(!suppressed, occurrence.IsVisible);
+            Assert.Equal(!suppressed, BillOfMaterials.Create(snapshot, visibleOnly: false).Parts.Any(p => p.DefinitionId == p2));
+            Assert.Equal(!suppressed, CadScene.FromDocument(snapshot).Items.Any(i => i.Path.Slots[^1] == s2));
+        }
     }
 
     [Fact]
@@ -568,6 +599,17 @@ public sealed class WorkflowAuditRegressionTests
             Assert.Equal(featureCountBefore, session.Snapshot.Features.Count);
             double flatMaxZ = vm.Scene.Items.Single().Geometry.Bounds.Max.Z;
             Assert.InRange(flatMaxZ, 1.9, 2.1);
+
+            // 2026-12-14: a click on the flattened body picks the body itself (the scene shows the blank's geometry, another revision, and
+            // the pick was dropped), so its right-click menu, where Fold is, is reached; a scene item of no current revision is still dropped.
+            var flatItem = vm.Scene.Items.Single();
+            var body = session.Snapshot.Bodies[flatItem.BodyId];
+            Assert.NotEqual(body.Geometry.Revision, flatItem.Geometry.Revision);
+            var picked = vm.SelectionTargetsOf([flatItem]);
+            Assert.Equal([new SelectionTarget(flatItem.Path, body.Id, body.Geometry.Revision)], picked);
+            Assert.Empty(vm.SelectionTargetsOf([flatItem with { Geometry = flatItem.Geometry with { Revision = GeometryRevisionId.New() } }]));
+            vm.Selection.Replace(picked);
+            Assert.True(vm.IsSheetMetalSelected);
 
             bool flatOff = await vm.ToggleSheetMetalFlatAsync(kernel);
             Assert.False(flatOff);
@@ -645,7 +687,7 @@ public sealed class WorkflowAuditRegressionTests
 
             loadFace.IsSelected = true;
             vm.AddLoadCommand.Execute(StudyLoadKind.Force);
-            vm.SelectedLoad!.VectorZ = -100;
+            vm.SelectedLoad!.VectorZ = -1000; // well below the 15 the safety factor plot is capped at
             vm.MeshSize = 10;
 
             await vm.RunCommand.ExecuteAsync(null);
@@ -654,14 +696,35 @@ public sealed class WorkflowAuditRegressionTests
             Assert.Contains(vm.Glyphs, g => g.IsFixture);
             Assert.Contains(vm.Glyphs, g => !g.IsFixture);
 
+            // Von Mises: the largest stress is the red (right) end of the scale.
+            var stress = vm.Plot!;
+            Assert.False(stress.LowIsCritical);
+            Assert.Equal(1, stress.ScaleFraction(stress.Maximum));
+            Assert.EndsWith("MPa", vm.LegendMaximum);
+
             vm.PlotKind = StaticStudyPlotKind.SafetyFactor;
             Assert.NotNull(vm.Plot);
-            Assert.Equal("SF", vm.Plot!.Unit);
+            // 2026-12-14: a safety factor has no unit ("SF" was shown as one) and its lowest value, the weakest place, is red.
+            Assert.Equal("", vm.Plot!.Unit);
             Assert.True(vm.Plot.Minimum > 0 && double.IsFinite(vm.Plot.Minimum));
+            Assert.True(vm.Plot.LowIsCritical);
+            Assert.True(vm.Plot.Maximum > vm.Plot.Minimum);
+            Assert.Equal(1, vm.Plot.ScaleFraction(vm.Plot.Minimum));
+            Assert.Equal(0, vm.Plot.ScaleFraction(vm.Plot.Maximum));
+            // The legend's right end (red) is the smallest safety factor, its left end (blue) the largest.
+            Assert.Equal(vm.Plot.Minimum.ToString("G4", System.Globalization.CultureInfo.CurrentCulture), vm.LegendMaximum);
+            Assert.Equal(vm.Plot.Maximum.ToString("G4", System.Globalization.CultureInfo.CurrentCulture), vm.LegendMinimum);
 
             vm.ProbePoint(new Vector3d(30, 10, 5));
             Assert.Contains("MPa", vm.ProbeReadout);
-            Assert.Contains("SF", vm.ProbeReadout);
+            Assert.Contains("mm", vm.ProbeReadout);
+            Assert.DoesNotContain("SF =", vm.ProbeReadout);
+
+            // After solving, a click on the picture still chooses or releases a face (and reads the values there).
+            bool wasChosen = loadFace.IsSelected;
+            vm.Pick(loadFace.Face.Index, new Vector3d(60, 10, 5));
+            Assert.NotEqual(wasChosen, loadFace.IsSelected);
+            Assert.NotEqual("", vm.ProbeReadout);
         }
         finally { docVm.Detach(); }
     }

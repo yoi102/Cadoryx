@@ -83,6 +83,18 @@ public static class AssemblyOccurrenceCommands
             {Children=owner.Children.SetItem(index,slot with{Name=name})});
     });
 
+    /// <summary>
+    /// Suppresses an instance or restores it (2026-12-14): a suppressed instance is out of the model, so it is not drawn, not listed and
+    /// counts in no mass or interference; hiding only takes it out of sight. A configuration captures this, not the visibility.
+    /// </summary>
+    public static ICadDocumentCommand SetSuppression(OccurrencePath path,bool suppressed)=>
+        new EditDocumentCommand(Label(suppressed?"AssemblySuppressComponent":"AssemblyRestoreComponent",suppressed?"Suppress component":"Restore component"),document=>
+    {
+        var (owner,slot,index)=Slot(document,path);
+        return slot.IsSuppressed==suppressed?document:WithOwner(document,owner with
+            {Children=owner.Children.SetItem(index,slot with{IsSuppressed=suppressed})});
+    });
+
     public static ICadDocumentCommand RenameDefinition(DefinitionId id,string name)=>
         new EditDocumentCommand(Label("RenameDefinition","Rename definition"),document=>
     {

@@ -241,7 +241,7 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
             definition is PartDefinition p&&(!p.Bodies.IsEmpty||!p.Features.IsEmpty||
                 snapshot.Sketches.Values.Any(s=>s.PartId==p.Id)||HasDatums(snapshot,p.Id));
         var node=new ModelTreeItemViewModel(label,definition is PartDefinition?Strings.Part:Strings.Assembly,
-            path:path,loadChildren:hasChildren?Load:null){Icon=definition is PartDefinition?"PackageVariantClosed":"PackageVariant"};
+            path:path,loadChildren:hasChildren?Load:null,isSuppressed:slot.IsSuppressed){Icon=definition is PartDefinition?"PackageVariantClosed":"PackageVariant"};
         occurrenceNodes.Add(path,node);return node;
     }
     /// <summary>
@@ -312,6 +312,18 @@ public partial class ModelTreeToolboxViewModel : CadToolboxViewModelBase
         }
         catch(Exception ex){doc.Report(ex);}
     }
+    /// <summary>
+    /// Suppresses an instance or restores it (2026-12-14): suppressed, it is out of the model (not drawn, not in the bill of materials, no
+    /// mass, no interference) until restored; a configuration captures it. Hiding it only takes it out of sight.
+    /// </summary>
+    public async Task SetComponentSuppressionAsync(ModelTreeItemViewModel row,bool suppressed)
+    {
+        if(document is not {} doc||!CanChange||!IsInstanceRow(row)||row.Path is not {} path)return;
+        try{await doc.Session.ExecuteAsync(AssemblyOccurrenceCommands.SetSuppression(path,suppressed));}
+        catch(Exception ex){doc.Report(ex);}
+    }
+    /// <summary>Whether the menu of the row offers to suppress or restore its instance.</summary>
+    public bool CanSuppressComponent(ModelTreeItemViewModel row)=>CanChange&&IsInstanceRow(row);
     /// <summary>Ctrl+click on a body row adds it to the selection or takes it out, as in other CAD trees.</summary>
     public void ToggleInSelection(ModelTreeItemViewModel item){if(item.Target is not null)item.IsChecked=!item.IsChecked;}
     /// <summary>The eye on a body row shows or hides the body: an undoable document change, like the Properties panel's Visible.</summary>

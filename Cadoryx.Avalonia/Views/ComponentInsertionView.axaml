@@ -3,6 +3,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Cadoryx.ViewModels"
+             xmlns:l="using:Cadoryx.Ava.Localization"
+             xmlns:r="using:Cadoryx.Lang"
              x:Class="Cadoryx.Ava.Views.ComponentInsertionView"
              x:DataType="vm:ComponentInsertionViewModel"
              AutomationProperties.AutomationId="ComponentInsertion"
@@ -19,7 +21,7 @@
         <Button Name="FromFileButton" Classes="PanelSecondary" HorizontalAlignment="Left" Margin="0,6,0,0"
                 AutomationProperties.AutomationId="InsertComponentFromFile" Content="{Binding FromFileLabel}" ToolTip.Tip="{Binding FromFileHint}"
                 Command="{Binding FromFileCommand}" IsVisible="{Binding CanChooseFile}" />
-        <CheckBox Name="AutoFixFirstInput" Content="Auto-fix first component" IsChecked="{Binding AutoFixFirst}" Margin="0,6,0,0" />
+        <CheckBox Name="AutoFixFirstInput" Content="{l:Tr {x:Static r:LangKeys.InsertComponentAutoFixFirst}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.InsertComponentAutoFixFirstHint}}" IsChecked="{Binding AutoFixFirst}" Margin="0,6,0,0" />
         <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,0" />
         <TextBlock Text="{Binding PickHint}" Classes="PanelHint" />
     </StackPanel>

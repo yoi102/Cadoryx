@@ -1376,6 +1376,12 @@
   <data name="Db.InvalidConfiguration" xml:space="preserve">
     <value>配置无效。</value>
   </data>
+  <data name="Db.ExplodedStepDirectionZero" xml:space="preserve">
+    <value>爆炸视图的步骤需要一个方向。</value>
+  </data>
+  <data name="Db.ExplodedStepDistanceInvalid" xml:space="preserve">
+    <value>爆炸视图的步骤移动零部件的距离必须大于或等于 0 mm。</value>
+  </data>
   <data name="Db.InvalidConfigurationTable" xml:space="preserve">
     <value>配置表无效。</value>
   </data>

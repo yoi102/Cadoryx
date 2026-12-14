@@ -18,7 +18,11 @@ public sealed class SetConfigurationsCommand(ConfigurationBook configurations):I
     }
 }
 
-/// <summary>Writes a configuration's expressions, feature suppression, and component visibility overrides into the document and recomputes in one commit.</summary>
+/// <summary>
+/// Writes a configuration's expressions, feature suppression and component suppression into the document and recomputes in one commit.
+/// A suppression list the configuration never captured leaves that suppression as it is; a captured one, also an empty one, sets it whole
+/// (2026-12-14: an empty list restored everything only when another row had a list, and component "suppression" only hid the instance).
+/// </summary>
 public sealed class ActivateConfigurationCommand(Guid configuration,ISketchConstraintSolver? solver=null):IParameterEditCommand
 {
     public string Name=>Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("ConfigurationActivate",Cadoryx.Lang.Strings.Strings.Culture)??"Activate configuration";
@@ -28,8 +32,7 @@ public sealed class ActivateConfigurationCommand(Guid configuration,ISketchConst
         var row=book.Configurations.FirstOrDefault(c=>c.Id==configuration)??throw CadMessage.Failure("Commands.ConfigurationLongerExists","The configuration no longer exists.");
         var next=context.Snapshot with{Parameters=ConfigurationBook.Apply(context.Snapshot.Parameters,row),Configurations=book with{Active=row.Id}};
         var changedFeatures=new List<FeatureId>();
-        bool anyFeatureSuppression=book.Configurations.Any(c=>!c.EffectiveSuppressedFeatures.IsEmpty);
-        if(anyFeatureSuppression)
+        if(row.SetsFeatureSuppression)
         {
             var suppressed=row.EffectiveSuppressedFeatures.ToHashSet();
             var features=next.Features.ToBuilder();
@@ -44,18 +47,17 @@ public sealed class ActivateConfigurationCommand(Guid configuration,ISketchConst
             }
             if(changedFeatures.Count>0)next=next with{Features=features.ToImmutable()};
         }
-        bool anySlotSuppression=book.Configurations.Any(c=>!c.EffectiveSuppressedSlots.IsEmpty);
-        if(anySlotSuppression)
+        if(row.SetsSlotSuppression)
         {
-            var hiddenSlots=row.EffectiveSuppressedSlots.ToHashSet();
+            var suppressedSlots=row.EffectiveSuppressedSlots.ToHashSet();
             var defs=next.Definitions.ToBuilder();bool changedSlots=false;
             foreach(var assembly in next.Definitions.Values.OfType<AssemblyDefinition>())
             {
                 bool modified=false;
                 var children=assembly.Children.Select(slot=>
                 {
-                    bool visible=!hiddenSlots.Contains(slot.Id);
-                    if(slot.IsVisible!=visible){modified=true;return slot with{IsVisible=visible};}
+                    bool suppressed=suppressedSlots.Contains(slot.Id);
+                    if(slot.IsSuppressed!=suppressed){modified=true;return slot with{IsSuppressed=suppressed};}
                     return slot;
                 }).ToImmutableArray();
                 if(modified){defs[assembly.Id]=assembly with{Children=children};changedSlots=true;}

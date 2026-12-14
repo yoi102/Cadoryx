@@ -26,6 +26,7 @@ public sealed class LibraryAndQueryTests
         Assert.IsType<SheetMetalEditorHost>(s.GetRequiredService<ISheetMetalEditorHost>());
         Assert.IsType<WeldmentEditorHost>(s.GetRequiredService<IWeldmentEditorHost>());
         Assert.IsType<ConfigurationEditorHost>(s.GetRequiredService<IConfigurationEditorHost>());
+        Assert.IsType<ExplodedViewEditorHost>(s.GetRequiredService<IExplodedViewEditorHost>());
         Assert.IsType<MechanismEditorHost>(s.GetRequiredService<IMechanismEditorHost>());
         Assert.IsType<CamEditorHost>(s.GetRequiredService<ICamEditorHost>());
         Assert.IsType<StaticStudyHost>(s.GetRequiredService<IStaticStudyHost>());
@@ -62,6 +63,30 @@ public sealed class LibraryAndQueryTests
         Press(window,PhysicalKey.Escape);
         await WaitClosed(closed,()=>"Esc did not close the library.");
         await Until(()=>!h.Main.IsEditorOpen);
+    }
+
+    /// <summary>The exploded view editor (2026-12-14) makes a view at once; its steps show only while a view is chosen; Close closes it.</summary>
+    [AvaloniaFact]
+    public async Task TheExplodedViewEditorMakesAViewAtOnceAndShowsItsSteps()
+    {
+        await using var h=await StartAsync((Block,"Block"));
+        var window=await h.OpenAsync<ExplodedViewEditorWindow>(h.Main.ExplodedViewsCommand);
+        var editor=window.Editor;
+        Assert.Same(editor,window.DataContext);
+        Assert.True(editor.IsExploded);Assert.True(Find<CheckBox>(window,"ShowExplodedToggle").IsChecked);
+        Assert.False(Find<DataGrid>(window,"ExplodedStepGrid").IsEffectivelyVisible);
+        Click(Find<Button>(window,"NewExplodedViewButton"));
+        await Until(()=>!h.Document.Session.Snapshot.ExplodedViews.IsEmpty,()=>editor.Status);
+        Assert.Same(editor.SelectedView,Find<ListBox>(window,"ExplodedViewList").SelectedItem);
+        Assert.Same(editor.Steps,Find<DataGrid>(window,"ExplodedStepGrid").ItemsSource);
+        Assert.True(Find<DataGrid>(window,"ExplodedStepGrid").IsEffectivelyVisible);
+        Assert.Equal(editor.SelectedComponentText,Find<TextBlock>(window,"ExplodedViewComponentText").Text);
+        Assert.Same(editor.AddStepCommand,Find<Button>(window,"AddExplodedStepButton").Command);
+        var closed=Closed(window);
+        Click(Find<Button>(window,"CloseExplodedViewsButton"));
+        await WaitClosed(closed,()=>"Close did not close the exploded view editor.");
+        await Until(()=>!h.Main.IsEditorOpen);
+        Assert.Single(h.Document.Session.Snapshot.ExplodedViews.Views);
     }
 
     [AvaloniaFact]

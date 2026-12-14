@@ -36,7 +36,7 @@ public sealed partial class OcctGeometryKernel:IExchangeObservationService
             bool value=snapshot.Definitions[id] switch
             {
                 PartDefinition part=>part.Bodies.Any(IncludeBody),
-                AssemblyDefinition assembly=>assembly.Children.Any(s=>(!visibleOnly||s.IsVisible)&&IncludeDefinition(s.DefinitionId)),
+                AssemblyDefinition assembly=>assembly.Children.Any(s=>!s.IsSuppressed&&(!visibleOnly||s.IsVisible)&&IncludeDefinition(s.DefinitionId)),
                 _=>false
             };
             included.Add(id,value);return value;

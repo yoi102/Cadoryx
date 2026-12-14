@@ -16,8 +16,9 @@ public static class ConfigurationSectionStorage
         var book=snapshot.Configurations;
         var data=new ConfigurationTableData(book.Configurations.Select(c=>new ConfigurationData(
             c.Id,c.Name,c.Values.Select(v=>new ConfigurationValueData(v.Parameter,v.Expression)).ToArray(),
-            c.EffectiveSuppressedFeatures.IsEmpty?null:c.EffectiveSuppressedFeatures.Select(f=>f.Value).ToArray(),
-            c.EffectiveSuppressedSlots.IsEmpty?null:c.EffectiveSuppressedSlots.Select(s=>s.Value).ToArray())).ToArray(),book.Active);
+            // A list never captured is left out (null); a captured one is written even when empty: it restores everything.
+            c.SetsFeatureSuppression?c.SuppressedFeatures.Select(f=>f.Value).ToArray():null,
+            c.SetsSlotSuppression?c.SuppressedSlots.Select(s=>s.Value).ToArray():null)).ToArray(),book.Active);
         return JsonSerializer.SerializeToUtf8Bytes(data,CadJson.Options.TypeInfo<ConfigurationTableData>());
     }
     public static ConfigurationBook Read(ReadOnlyMemory<byte> bytes,string encoding,int version,ParameterBook parameters)
@@ -28,8 +29,8 @@ public static class ConfigurationSectionStorage
             throw new CadMessage("IO.MalformedConfigurationPartition","Malformed configuration partition.").Corrupt();
         var book=new ConfigurationBook([..data.Configurations.Select(c=>new ParameterConfiguration(
             c.Id,c.Name,[..c.Values.Select(v=>new ConfigurationValue(v.Parameter,v.Expression))],
-            c.SuppressedFeatures is {Length:>0} sf?[..sf.Select(id=>new FeatureId(id))]:default,
-            c.SuppressedSlots is {Length:>0} ss?[..ss.Select(id=>new ComponentSlotId(id))]:default))],data.Active);
+            c.SuppressedFeatures is {} sf?[..sf.Select(id=>new FeatureId(id))]:default,
+            c.SuppressedSlots is {} ss?[..ss.Select(id=>new ComponentSlotId(id))]:default))],data.Active);
         if(book.IsEmpty)throw new CadMessage("IO.EmptyConfigurationPartition","Empty configuration partition.").Corrupt();
         book.Validate(parameters);return book;
     }

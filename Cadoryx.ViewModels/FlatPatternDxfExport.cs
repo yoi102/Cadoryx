@@ -3,6 +3,7 @@ using System.Globalization;
 using Cadoryx.Commands.Drawings;
 using Cadoryx.Db;
 using Cadoryx.Db.Drawings;
+using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Drawings;
 using Cadoryx.Lang.Strings;
@@ -39,7 +40,7 @@ public partial class CadDocumentViewModel
         {
             ClearSheetMetalFlat();
             SceneChanged?.Invoke(this,EventArgs.Empty);
-            ToolStatus="Folded sheet-metal body restored.";
+            ToolStatus=Strings.ResourceManager.GetString("SheetMetalFoldedStatus",Strings.Culture)??"The sheet-metal body is folded again.";
             return false;
         }
         var chosen=FlatPatternBody();
@@ -50,7 +51,7 @@ public partial class CadDocumentViewModel
         flattenedSheetMetal=(chosen.BodyId,snapshot.StateId,flat);
         IsSheetMetalFlattened=true;
         SceneChanged?.Invoke(this,EventArgs.Empty);
-        ToolStatus="Showing 3D flattened sheet-metal preview (history unchanged).";
+        ToolStatus=Strings.ResourceManager.GetString("SheetMetalFlattenedStatus",Strings.Culture)??"The sheet-metal body is shown flattened; the history is unchanged. Its right-click menu folds it again.";
         return true;
     }
 
@@ -69,6 +70,20 @@ public partial class CadDocumentViewModel
         if(flattenedSheetMetal is not {} active||active.State!=scene.StateId)return scene;
         return scene with{Items=[..scene.Items.Select(item=>item.BodyId==active.Body?item with{Geometry=active.Flat.Geometry}:item)]};
     }
+
+    /// <summary>
+    /// The selection a pick in the view makes of <paramref name="items"/>: those that are bodies of the document as it is now. A body shown
+    /// flattened has the flat blank's geometry in the scene, not its own revision; it is picked as the body itself (2026-12-14: it could
+    /// not be picked at all, so neither its menu nor Fold could be reached from it).
+    /// </summary>
+    public SelectionTarget[] SelectionTargetsOf(IEnumerable<SceneItem> items)
+    {
+        var snapshot=Session.Snapshot;var flat=flattenedSheetMetal is {} active&&active.State==snapshot.StateId?active:default((BodyId Body,DocumentStateId State,GeometryResult Flat)?);
+        return [..items.Where(item=>item.Path.DocumentId==snapshot.Id).Select(item=>
+            snapshot.Bodies.TryGetValue(item.BodyId,out var body)&&(body.Geometry.Revision==item.Geometry.Revision||
+                flat is {} shown&&shown.Body==item.BodyId&&shown.Flat.Geometry.Revision==item.Geometry.Revision)?
+                new SelectionTarget(item.Path,item.BodyId,body.Geometry.Revision):null).OfType<SelectionTarget>()];
+    }
 }
 
 public partial class MainWindowViewModel
@@ -84,7 +99,7 @@ public partial class MainWindowViewModel
         await RunAsync(async()=>
         {
             bool flattened=await doc.ToggleSheetMetalFlatAsync(kernel);
-            StatusText=flattened?"Sheet metal flattened (3D preview).":"Sheet metal folded.";
+            StatusText=doc.ToolStatus;
             CommandLine.RecordAction(StatusText);
         });
     }

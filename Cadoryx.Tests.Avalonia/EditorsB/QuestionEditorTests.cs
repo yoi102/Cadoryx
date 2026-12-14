@@ -176,6 +176,10 @@ public sealed class QuestionEditorTests
         Assert.Equal(9,study.Values.Count);Assert.Same(study.Values,Find<DataGrid>(window,"ValueGrid").ItemsSource);
         Assert.True(Find<Rectangle>(window,"LegendBar").IsEffectivelyVisible);Assert.NotNull(Find<Rectangle>(window,"LegendBar").Fill);
         Assert.Contains("MPa",Find<TextBlock>(window,"LegendHigh").Text);
+        // On the result a click still chooses or releases the face and reads the values there (2026-12-14: it only read them).
+        int chosenBefore=study.Faces.Count(f=>f.IsSelected);
+        Assert.True(window.Pick(centre));Assert.NotEqual(chosenBefore,study.Faces.Count(f=>f.IsSelected));Assert.Contains("MPa",study.ProbeReadout);
+        window.Pick(centre);Assert.Equal(chosenBefore,study.Faces.Count(f=>f.IsSelected));
         Assert.StartsWith("Numerical approximation",Find<TextBlock>(window,"ResultLabelText").Text);
         Assert.True(Find<Button>(window,"ExportStudyButton").IsEffectivelyEnabled);
         Click(Find<Button>(window,"SaveStudyButton"));await Until(()=>h.Document.Session.Snapshot.StaticStudies.Count==1,()=>study.Status);

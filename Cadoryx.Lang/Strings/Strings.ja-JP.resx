@@ -4349,6 +4349,47 @@
   <data name="ConfigurationNeedsParameters" xml:space="preserve"><value>先に文書パラメーターを追加してください。コンフィギュレーションはその値を設定します。</value></data>
   <data name="ConfigurationDefaultName" xml:space="preserve"><value>コンフィギュレーション {0}</value></data>
   <data name="ConfigurationSaved" xml:space="preserve"><value>コンフィギュレーション表を保存しました。</value></data>
+  <data name="ConfigurationCaptureSuppression" xml:space="preserve"><value>抑制状態を取り込む</value></data>
+  <data name="ConfigurationCaptureSuppressionHint" xml:space="preserve"><value>現在抑制されているフィーチャーと構成部品を記録します。コンフィギュレーションを有効にするとそれらを抑制し、それ以外を復元します。非表示の構成部品は抑制とみなしません。</value></data>
+  <data name="ConfigurationSuppressionFormat" xml:space="preserve"><value>フィーチャー {0} 個と構成部品 {1} 個を抑制し、それ以外を復元します。</value></data>
+  <data name="ConfigurationSuppressionCapturedFormat" xml:space="preserve"><value>{0}: 有効にするとフィーチャー {1} 個と構成部品 {2} 個を抑制し、それ以外を復元します。</value></data>
+  <data name="AssemblySuppressComponent" xml:space="preserve"><value>構成部品を抑制</value></data>
+  <data name="AssemblyRestoreComponent" xml:space="preserve"><value>構成部品を復元</value></data>
+  <data name="BomExportCsv" xml:space="preserve"><value>CSV をエクスポート</value></data>
+  <data name="BomIncludeHidden" xml:space="preserve"><value>非表示を含める</value></data>
+  <data name="BomIncludeHiddenHint" xml:space="preserve"><value>非表示の構成部品も一覧に含めます。抑制された構成部品は含めません。</value></data>
+  <data name="BomExportedFormat" xml:space="preserve"><value>部品表を {0} に書き出しました。</value></data>
+  <data name="MechanismImportFromMates" xml:space="preserve"><value>合致から作成</value></data>
+  <data name="MechanismImportFromMatesHint" xml:space="preserve"><value>アセンブリの合致からジョイントを作成します。固定された構成部品から始め、各構成部品は合致している相手のうち固定ベースに近い方に運ばれます。</value></data>
+  <data name="MechanismImportedFromMatesFormat" xml:space="preserve"><value>アセンブリの合致からジョイントを {0} 個作成しました。</value></data>
+  <data name="MechanismNoMatesToImport" xml:space="preserve"><value>ジョイントにできるアセンブリの合致はもうありません。</value></data>
+  <data name="InsertComponentAutoFixFirst" xml:space="preserve"><value>最初の構成部品を自動で固定</value></data>
+  <data name="InsertComponentAutoFixFirstHint" xml:space="preserve"><value>空のアセンブリに最初に置いた構成部品を固定し、ほかの構成部品をそれに合致させられるようにします。</value></data>
+  <data name="StaticStudySafetyFactor" xml:space="preserve"><value>安全率</value></data>
+  <data name="StaticStudyProbeFormat" xml:space="preserve"><value>節点 {0}: σ = {1:G5} MPa、u = {2:G5} mm、安全率 {3}</value></data>
+  <data name="SheetMetalFold3D" xml:space="preserve"><value>板金ボディを曲げ戻す</value></data>
+  <data name="SheetMetalFoldedStatus" xml:space="preserve"><value>板金ボディを曲げ戻しました。</value></data>
+  <data name="SheetMetalFlattenedStatus" xml:space="preserve"><value>板金ボディを展開した状態で表示しています。履歴は変わりません。右クリックメニューから曲げ戻せます。</value></data>
+  <data name="SelectionBody" xml:space="preserve"><value>ボディ</value></data>
+  <data name="ExplodedViewEdit" xml:space="preserve"><value>ビューを編集</value></data>
+  <data name="ExplodedViewEditHint" xml:space="preserve"><value>保存された分解図を作成・編集します。各ステップは構成部品を指定方向に指定距離だけ動かします。スライダーで選択した分解図を再生します。</value></data>
+  <data name="ExplodedViewEditorTitle" xml:space="preserve"><value>分解図</value></data>
+  <data name="ExplodedViewEditorHint" xml:space="preserve"><value>3D ビューで構成部品を選択し、方向と距離を選んでからステップを追加します。リボンのスライダーで選択した分解図を再生します。</value></data>
+  <data name="ExplodedViewNew" xml:space="preserve"><value>新しい分解図</value></data>
+  <data name="ExplodedViewSteps" xml:space="preserve"><value>選択した分解図のステップ</value></data>
+  <data name="ExplodedViewSelectedComponent" xml:space="preserve"><value>動かす構成部品</value></data>
+  <data name="ExplodedViewPickComponent" xml:space="preserve"><value>3D ビューで構成部品を選択してください。</value></data>
+  <data name="ExplodedViewComponent" xml:space="preserve"><value>構成部品</value></data>
+  <data name="ExplodedViewDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="ExplodedViewDistance" xml:space="preserve"><value>距離 (mm)</value></data>
+  <data name="ExplodedViewAddStep" xml:space="preserve"><value>ステップを追加</value></data>
+  <data name="ExplodedViewRemoveStep" xml:space="preserve"><value>ステップを削除</value></data>
+  <data name="ExplodedViewShowExploded" xml:space="preserve"><value>分解して表示</value></data>
+  <data name="ExplodedViewApplied" xml:space="preserve"><value>分解図を更新しました。</value></data>
+  <data name="ExplodedViewNameEmpty" xml:space="preserve"><value>分解図には名前が必要です。</value></data>
+  <data name="ExplodedViewDistanceInvalid" xml:space="preserve"><value>距離は 0 以上にしてください。</value></data>
+  <data name="ExplodedViewDefaultName" xml:space="preserve"><value>分解図 {0}</value></data>
+  <data name="ExplodedViewEditStep" xml:space="preserve"><value>分解図の編集</value></data>
   <data name="ConfigurationActivated" xml:space="preserve"><value>{0} がアクティブです。</value></data>
   <data name="ConfigurationStale" xml:space="preserve"><value>コンフィギュレーション {0} では再計算できないフィーチャーが残ります。</value></data>
   <data name="ConfigurationExported" xml:space="preserve"><value>{0} 個のファミリー文書を {1} に書き出しました。</value></data>
@@ -6141,7 +6182,7 @@
   <data name="InsertComponentChoices" xml:space="preserve"><value>挿入するもの</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>ファイルから…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>別の .cadoryx ファイルのパーツをリンクします。置き方は他と同じです。</value></data>
-  <data name="InsertComponentPick" xml:space="preserve"><value>構成部品を置く面、またはモデルの横の場所をクリックします。クリックするたびに 1 つ置きます。Esc で終わります。</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>構成部品を置く面、またはモデルの横の場所をクリックします。クリックするたびに 1 つ置きます。X、Y、Z キーでその軸の周りに 90° 回転します（Shift で逆方向）。Esc で終わります。</value></data>
   <data name="InsertComponentIntoFormat" xml:space="preserve"><value>挿入先：{0}</value></data>
   <data name="InsertComponentTopAssembly" xml:space="preserve"><value>最上位アセンブリ</value></data>
   <data name="InsertComponentNothing" xml:space="preserve"><value>挿入できるパーツやアセンブリがまだありません。先にパーツを作るか、「ファイルから…」を選んでください。</value></data>

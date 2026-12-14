@@ -81,7 +81,8 @@ public sealed record PackSlot(
     [property: Key(2)] string Name,
     [property: Key(3)] PackTransform Transform,
     [property: Key(4)] bool Visible,
-    [property: Key(5)] PackAppearance? Appearance);
+    [property: Key(5)] PackAppearance? Appearance,
+    [property: Key(6)] bool Suppressed = false);
 
 [MessagePackObject]
 public sealed record PackTransform(

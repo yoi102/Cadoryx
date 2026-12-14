@@ -6,7 +6,7 @@ namespace Cadoryx.Commands.Assemblies;
 /// <summary>Replaces the document's saved exploded view definitions.</summary>
 public sealed class SetExplodedViewsCommand(ExplodedViewBook views):ICadDocumentCommand
 {
-    public string Name=>"Exploded views";
+    public string Name=>CommandText.Of("ExplodedViewEditStep","Edit exploded views");
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();

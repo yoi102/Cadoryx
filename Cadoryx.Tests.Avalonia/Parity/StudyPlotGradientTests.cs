@@ -101,6 +101,23 @@ public sealed class StudyPlotGradientTests
     }
 
     [AvaloniaFact]
+    public void ASafetyFactorIsRedWhereItIsLowest()
+    {
+        // The plate's values as a safety factor: 0 at x = 0 is the weakest place, so the red end of the scale (2026-12-14: it was blue).
+        var plate=Plate() with{LowIsCritical=true,Unit=""};
+        var (window,view)=Shown(plate);
+        try
+        {
+            var picture=view.Picture();
+            Near(Lit(StudyPlotView.Interpolate(.9)),Pixel(picture,OnPlate(view,10,45)),3,"safety factor 0.1");
+            Near(Lit(StudyPlotView.Interpolate(.3)),Pixel(picture,OnPlate(view,70,45)),3,"safety factor 0.7");
+            Assert.Equal(1,plate.ScaleFraction(plate.Minimum));Assert.Equal(0,plate.ScaleFraction(plate.Maximum));
+            Assert.Equal(plate.Maximum,plate.HarmlessEnd);Assert.Equal(plate.Minimum,plate.CriticalEnd);
+        }
+        finally{window.Close();}
+    }
+
+    [AvaloniaFact]
     public void TheNearerFaceHidesTheFartherWhateverTheirOrderAndChosenFacesAreAmber()
     {
         var (window,view)=Shown(Plate());
@@ -110,12 +127,14 @@ public sealed class StudyPlotGradientTests
             var centre=Centre(view,0);
             Assert.Equal(1,view.FaceAt(centre));
             Near(Lit(StudyPlotView.Interpolate(1)),Pixel(view.Picture(),centre),2,"the square above the plate");
-            // A chosen face is amber, lit as before; the others keep their values.
+            // On a result a chosen face keeps its value, tinted amber (2026-12-14: it was solid amber, so faces were not chosen after solving);
+            // the others keep their values.
             view.Show(Plate(),[1]);Ui.Settle(window);
-            Near(Lit(Color.FromRgb(0xFF,0xB3,0x00)),Pixel(view.Picture(),centre),2,"the chosen square");
+            Near(Lit(StudyPlotView.Tint(StudyPlotView.Interpolate(1))),Pixel(view.Picture(),centre),2,"the chosen square");
             Near(Lit(StudyPlotView.Interpolate(.3)),Pixel(view.Picture(),OnPlate(view,30,45)),3,"the plate beside it");
-            // Without a result the body is plain.
-            view.Show(Plate(values:false),[]);Ui.Settle(window);
+            // Without a result the body is plain and a chosen face amber, lit as before.
+            view.Show(Plate(values:false),[1]);Ui.Settle(window);
+            Near(Lit(Color.FromRgb(0xFF,0xB3,0x00)),Pixel(view.Picture(),centre),2,"the chosen square without a result");
             Near(Lit(Color.FromRgb(0x94,0xB8,0xD8)),Pixel(view.Picture(),OnPlate(view,30,45)),1,"the plain plate");
         }
         finally{window.Close();}

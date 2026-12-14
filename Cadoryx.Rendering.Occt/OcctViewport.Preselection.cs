@@ -93,10 +93,13 @@ public sealed partial class OcctViewport
         finally{foreach(var item in detected)item?.Dispose();}
     }
 
-    /// <summary>Selects a specific occluded face/edge detected at <paramref name="x"/>,<paramref name="y"/> by rank.</summary>
-    public bool SelectSubshapeAt(int x,int y,int detectedRank)
+    /// <summary>
+    /// Selects a specific occluded face/edge detected at <paramref name="x"/>,<paramref name="y"/> by rank; with <paramref name="toggle"/>
+    /// adds it to the faces or edges chosen or takes it out (the "Select other" menu's check marks).
+    /// </summary>
+    public bool SelectSubshapeAt(int x,int y,int detectedRank,bool toggle=false)
     {
-        bool ok=viewer.SelectDetectedAt(x,y,detectedRank);
+        bool ok=viewer.SelectDetectedAt(x,y,detectedRank,toggle);
         SuppressHover();
         return ok;
     }
