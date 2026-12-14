@@ -25,7 +25,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 - 2026-11-26 用登记的运行 `installer-20261126-001` 构建 `Cadoryx-0.7.22-win-x64.msi`，682 个文件解包后与清单一致，未签名。
 - **干净机器上的安装没有验证成功**：本机的 Windows 沙盒起不来（`wsb start` 返回 `0x80070490`，用户没有授权查看沙盒窗口），没有改系统设置。
-  `verify-installer.ps1` 加了 `-SoftwareOpenGl`，没有显卡驱动的机器上可以带软件 OpenGL 跑启动检查；这条路径也还没有运行过。
+  `verify-installer.ps1` 加了 `-SoftwareOpenGl`，没有显卡驱动的机器上可以带软件 OpenGL 跑启动检查（2026-12-15 第一次用上，见下）。
 - 发布目录里的程序用临时用户目录（`CADORYX_USER_DATA`）在本机真实桌面上启动过一次，窗口正常响应，没有用鼠标键盘操作。
 
 - 2026-11-26 第二轮：运行 `installer-20261126-002` 构建 `Cadoryx-0.7.23-win-x64.msi`（提交 `ce6cc84`），682 个文件解包一致；`verify-installer.ps1` 在本机按用户
@@ -61,6 +61,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
   - `installer-20261201-002`（`2cdb59a0`）：第一次在通知入场动画检查失败（卡片显示约 1 秒后就开始关闭，宿主窗口随之变小；第二次同一步通过，原因未查明）；第二次在资源步骤失败——冒烟脚本仍把新零件名写进重命名框，提交 `539a610f` 修正。登记为 Failed。
   - `installer-20261201-003`（`539a610f`）：682 个文件一致，本机按用户安装验证 2 次通过（哈希、开始菜单与卸载登记、冒烟、0 绑定错误、卸载干净）。
   - 清理计划 3 个目标：删除了 `installer-20261127-001`、`-002` 的构建目录（各 686 个文件，共 1,151,080,030 字节逻辑大小，重放需重新编译）；删 `installer-20261127-003` 之前用户打开了 Visual Studio（另一个解决方案），它的 MSBuild 节点让工具按规则停止。用户关掉 Visual Studio、构建进程全部退出后，重新生成计划（1 个目标），核对、验证后执行，删除了 `installer-20261127-003` 的构建目录（686 个文件、575,584,417 字节逻辑大小，重放需重新编译；证据和回执保留）。
+- 2026-12-15：run `wrapper-p97-followup-20261215` 用 master `8ade6b37`（OCCT.Wrapper preview.18）编译 0.7.28，678 个文件；`verify-installer.ps1` 带 `-SoftwareOpenGl`（Mesa）在隐藏桌面上本机按用户真实安装通过（哈希、开始菜单和卸载登记、冒烟、0 绑定错误、卸载干净、用户数据保留）。机器忙时第一次冒烟超过脚本的 180 秒上限失败，空闲时要 145 秒。见[恢复计划 9.67 节](AF_RESUME_PLAN.md)。
 
 ## 签名与时间戳
 
