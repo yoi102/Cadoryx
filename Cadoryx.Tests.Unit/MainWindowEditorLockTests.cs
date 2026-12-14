@@ -79,6 +79,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         await New(f.Main);var editing=f.Main.EditParametersCommand.ExecuteAsync(null);Assert.True(f.Main.IsEditorOpen);
         f.BatchReply=documents=>Task.FromResult<IReadOnlyList<SaveDecision>?>([..documents.Select(_=>SaveDecision.Discard)]);
         Assert.True(await f.Main.CloseAllAsync());
-        Assert.Equal(1,editors.CloseCalls);Assert.True(editing.IsCompleted);Assert.False(f.Main.IsEditorOpen);Assert.Empty(f.Main.Documents);
+        // The editor command ends on its own continuation, which the test framework may run a moment after CloseAllAsync returns.
+        Assert.Equal(1,editors.CloseCalls);await editing.WaitAsync(TimeSpan.FromSeconds(10));Assert.False(f.Main.IsEditorOpen);Assert.Empty(f.Main.Documents);
     }
 }

@@ -253,6 +253,12 @@ public sealed partial class MainWindowAttachmentFailureTests
         internal Func<string,string?> MarkupSavePath=_=>null;
         internal Func<string?> MarkupOpenPath=()=>null;
         internal Func<string?> TemplatePath=()=>null;
+        /// <summary>How often closing one document asked about saving it, and the answer it gets.</summary>
+        internal int SaveQuestions;
+        internal Func<string,Task<SaveDecision>> SaveReply=_=>Task.FromResult(SaveDecision.Cancel);
+        /// <summary>The files an STL's units were asked for, and the answer (null: Cancel).</summary>
+        internal List<string> ImportQuestions { get; } = [];
+        internal Func<string,Task<CadImportRequest?>> ImportOptionsReply=_=>Task.FromResult<CadImportRequest?>(null);
         internal CadoryxApplicationSettings? SettingsOffered;
         internal Action<CadoryxApplicationSettings>? SettingsApply;
         /// <summary>The page the settings window was asked to open on.</summary>
@@ -332,6 +338,8 @@ public sealed partial class MainWindowAttachmentFailureTests
                 if(method.Name=="SaveMarkup")return MarkupSavePath((string)args![0]!);
                 if(method.Name=="OpenMarkup")return MarkupOpenPath();
                 if(method.Name=="OpenTemplate")return TemplatePath();
+                if(method.Name=="ConfirmSaveAsync"){SaveQuestions++;return SaveReply((string)args![0]!);}
+                if(method.Name=="AskImportOptionsAsync"){ImportQuestions.Add((string)args![0]!);return ImportOptionsReply((string)args[0]!);}
                 throw new InvalidOperationException("Unexpected file dialog: "+method.Name);
             });
             var importer = Proxy<IExchangeImportService>((method, args) =>
@@ -355,7 +363,7 @@ public sealed partial class MainWindowAttachmentFailureTests
         }
         internal async Task<string> Input(string entry)
         {
-            var path = files.PathFor(entry == "native" ? "loaded.cadoryx" : "imported.step");
+            var path = files.PathFor(entry switch { "native" => "loaded.cadoryx", "stl" => "imported.stl", _ => "imported.step" });
             using (var asset = Assets.Stage([19, 23, 29]))
             {
                 var snapshot = DocumentSnapshot.Create("Loaded author") with { Extensions = [new("vendor.attachment", 1, asset.Id, "vendor")] };

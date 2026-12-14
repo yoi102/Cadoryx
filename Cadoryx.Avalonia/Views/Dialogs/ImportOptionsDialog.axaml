@@ -6,15 +6,15 @@
              Width="440">
     <StackPanel Margin="24">
         <TextBlock Name="FileTitle" FontSize="20" Margin="0,0,0,12" TextTrimming="CharacterEllipsis" />
-        <TextBlock Text="STL files carry no unit metadata. Choose the source units and axis orientation:" TextWrapping="Wrap" Margin="0,0,0,12" />
-        <TextBlock Text="Source units" Margin="0,0,0,4" />
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ImportOptionsStlNote}}" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <TextBlock Text="{l:Tr {x:Static r:LangKeys.ImportOptionsSourceUnits}}" Margin="0,0,0,4" />
         <ComboBox Name="UnitCombo" SelectedIndex="0" Margin="0,0,0,14" HorizontalAlignment="Stretch">
-            <ComboBoxItem Content="Millimeters (mm, 1×)" Tag="1" />
-            <ComboBoxItem Content="Centimeters (cm, 10×)" Tag="10" />
-            <ComboBoxItem Content="Meters (m, 1000×)" Tag="1000" />
-            <ComboBoxItem Content="Inches (in, 25.4×)" Tag="25.4" />
+            <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.ImportUnitMillimeters}}" Tag="1" />
+            <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.ImportUnitCentimeters}}" Tag="10" />
+            <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.ImportUnitMeters}}" Tag="1000" />
+            <ComboBoxItem Content="{l:Tr {x:Static r:LangKeys.ImportUnitInches}}" Tag="25.4" />
         </ComboBox>
-        <CheckBox Name="ConvertYUpCheck" Content="Convert Y-up to Z-up (+90° around X)" Margin="0,0,0,18" />
+        <CheckBox Name="ConvertYUpCheck" Content="{l:Tr {x:Static r:LangKeys.ImportConvertYUpToZUp}}" Margin="0,0,0,18" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.Cancel}}" IsCancel="True" Click="CancelClicked" Margin="0,0,8,0" />
             <Button Name="ImportButton" Content="{l:Tr {x:Static r:LangKeys.Ok}}" IsDefault="True" Classes="accent" Click="ImportClicked" />

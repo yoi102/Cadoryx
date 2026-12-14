@@ -5564,6 +5564,24 @@
   <data name="AiAttachmentLimitBusy" xml:space="preserve"><value>添付できるのは 5 件までで、要求の実行中はファイルを追加できません。</value></data>
   <data name="AiAttachmentLimit" xml:space="preserve"><value>添付できるのは 5 件までです。</value></data>
   <data name="AiClipboardErrorFormat" xml:space="preserve"><value>クリップボード: {0}</value></data>
+  <data name="AiCaptureViewport" xml:space="preserve"><value>3D ビューをキャプチャ</value></data>
+  <data name="AiUndoLastTurn" xml:space="preserve"><value>AI の直前のターンを元に戻す</value></data>
+  <data name="AiUndoTurnDoneFormat" xml:space="preserve"><value>AI アシスタントが直前のターンで行った変更 {0} 件を元に戻しました。</value></data>
+  <data name="AiUndoTurnPartialFormat" xml:space="preserve"><value>AI アシスタントが直前のターンで行った変更 {0} 件を元に戻しました。それより前の変更の後には別の編集があるため残しています。それらも戻すには、先にその編集を元に戻してください。</value></data>
+  <data name="AiUndoTurnBlocked" xml:space="preserve"><value>AI アシスタントの直前の変更の後に別の編集があり、それを代わりに元に戻すことはしません。先にその編集を元に戻すか、「元に戻す」で 1 つずつ戻してください。</value></data>
+  <data name="AiUndoTurnGone" xml:space="preserve"><value>AI アシスタントの直前の変更はもう元に戻せません。すでに元に戻されたか、元に戻す履歴に残っていません。</value></data>
+  <data name="AiViewportCaptureSizeOutOfRange" xml:space="preserve"><value>ビューの画像が小さすぎるか大きすぎるため、添付できません。</value></data>
+  <data name="AiAnalyzeAttachments" xml:space="preserve"><value>添付したファイルを分析してください。</value></data>
+  <data name="AiAttachmentFilesSupported" xml:space="preserve"><value>対応しているファイル</value></data>
+  <data name="AiAttachmentFilesImages" xml:space="preserve"><value>画像</value></data>
+  <data name="AiAttachmentFilesText" xml:space="preserve"><value>テキスト</value></data>
+  <data name="ImportOptionsStlNote" xml:space="preserve"><value>STL ファイルには単位がありません。ファイル作成時の単位と上方向の軸を選んでください:</value></data>
+  <data name="ImportOptionsSourceUnits" xml:space="preserve"><value>元の単位</value></data>
+  <data name="ImportUnitMillimeters" xml:space="preserve"><value>ミリメートル (mm、1×)</value></data>
+  <data name="ImportUnitCentimeters" xml:space="preserve"><value>センチメートル (cm、10×)</value></data>
+  <data name="ImportUnitMeters" xml:space="preserve"><value>メートル (m、1000×)</value></data>
+  <data name="ImportUnitInches" xml:space="preserve"><value>インチ (in、25.4×)</value></data>
+  <data name="ImportConvertYUpToZUp" xml:space="preserve"><value>Y 軸上向きを Z 軸上向きに変換 (X 軸周りに +90°)</value></data>
   <data name="TerminalExecuted" xml:space="preserve"><value>実行</value></data>
   <data name="ResetWindowLayout" xml:space="preserve"><value>レイアウトをリセット</value></data>
   <data name="ResetWindowLayoutHint" xml:space="preserve"><value>サイドパネルを既定の位置・サイズ・表示状態に戻します。</value></data>

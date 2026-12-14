@@ -171,6 +171,9 @@
   <data name="Ui.KernelNoHistoryDiagnostics" xml:space="preserve">
     <value>内核不支持历史诊断。</value>
   </data>
+  <data name="Ui.LmStudioCleartextPublic" xml:space="preserve">
+    <value>只有本机或局域网中的 LM Studio 才能使用不加密的 HTTP；{0} 不是局域网地址。连接其他服务器请使用 HTTPS。</value>
+  </data>
   <data name="Ui.LmStudioContextTooSmall" xml:space="preserve">
     <value>LM Studio 的上下文窗口太小。{0}</value>
   </data>

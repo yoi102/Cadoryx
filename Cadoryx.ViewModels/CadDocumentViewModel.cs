@@ -1415,6 +1415,15 @@ public partial class CadDocumentViewModel : ObservableDocument
         await Review.StopViewportReviewAsync();
         DeactivateOtherPanelTools();
         InvalidatePreview();
+        await FinishRunningCommandsAsync();
+    }
+    /// <summary>
+    /// Waits for the commands already running (a preview being made, a result being kept) and stops nothing: what is in progress (a
+    /// sketch drawn in the view, a tool, a preview waiting for Enter) stays. Closing waits for this before it asks about saving, and
+    /// stops the tools only once the close is decided (audit of 2026-12-14: Cancel in the question had lost the sketch).
+    /// </summary>
+    public async Task FinishRunningCommandsAsync()
+    {
         var tasks=new[]{PreviewCommand.ExecutionTask,BooleanPreviewCommand.ExecutionTask,CombineBodiesCommand.ExecutionTask,ApplyToolCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.Where(t=>t is not null).Cast<Task>().ToArray();
         try{await Task.WhenAll(tasks);}catch(OperationCanceledException){}
     }

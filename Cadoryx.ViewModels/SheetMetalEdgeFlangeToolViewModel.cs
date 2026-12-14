@@ -324,11 +324,12 @@ public partial class SheetMetalEdgeFlangeToolViewModel : ObservableObject
 
     private void OnDocumentProperty(object? sender,PropertyChangedEventArgs e)
     {
-        // A tool, an editor, a sketch drawn in the view or the datum tool takes the view's clicks: the edge flange tool ends.
+        // A tool, an editor, a sketch drawn in the view or the datum tool takes the view's clicks: the edge flange tool ends. A close that
+        // asks about saving does not end it: Cancel there keeps it (audit of 2026-12-14); a close that goes ahead stops it.
         if(IsActive&&e.PropertyName is nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsLockedByEditor) or
-               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or nameof(CadDocumentViewModel.IsClosingRequested) or
+               nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.IsReadOnly) or
                nameof(CadDocumentViewModel.IsInsertingComponent) or nameof(CadDocumentViewModel.IsDatumToolActive)&&
-           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||document.IsClosingRequested||
+           (document.ModelingMode!=CadModelingMode.None||document.IsLockedByEditor||document.IsViewportConstructing||document.IsReadOnly||
             document.IsInsertingComponent||document.IsDatumToolActive))Stop();
     }
 }

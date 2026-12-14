@@ -64,9 +64,8 @@ public sealed class RecentFiles
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(storePath)!);
-            var temp=storePath+".tmp";
-            File.WriteAllText(temp,JsonSerializer.Serialize(Items.Select(i=>i.Path),JsonOptions.TypeInfo<IEnumerable<string>>()));
-            File.Move(temp,storePath,true);
+            // Flushed before it replaces the old list, under a name of its own (two windows no longer share one ".tmp").
+            CadDurableFile.WriteAllText(storePath,JsonSerializer.Serialize(Items.Select(i=>i.Path),JsonOptions.TypeInfo<IEnumerable<string>>()));
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){}
     }

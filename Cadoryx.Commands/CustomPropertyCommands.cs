@@ -83,7 +83,8 @@ public static class CustomPropertyCommands
 
 /// <summary>
 /// 2026-12-10: after every command, the custom properties of definitions that are gone are dropped and the surface area of each body
-/// geometry a linked area needs is measured once by the kernel (bodies it cannot measure keep an unknown area, shown empty).
+/// geometry a linked area needs is measured by the kernel (bodies it cannot measure keep an unknown area, shown empty, and are tried again
+/// after the next command).
 /// </summary>
 internal static class CustomPropertyUpdate
 {
@@ -106,7 +107,11 @@ internal static class CustomPropertyUpdate
                 foreach(var (body,instance) in inspection.Bodies.Zip(chunk))
                     if(double.IsFinite(body.AreaMm2)&&body.AreaMm2>=0)areas[instance.Geometry.Revision]=body.AreaMm2;
             }
-            catch(Exception error) when(error is CadValidationException or InvalidOperationException or NotSupportedException or IOException){}
+            // The measurement is a courtesy of every command: whatever the kernel cannot measure (an OCCT failure keeps its mapped .NET
+            // type, e.g. ArgumentException or a NullReferenceException, see OCCT.Native.StandardFailure) stays unknown and is shown
+            // empty. It must not fail the command, or every later one would fail on the same unmeasured body (audit of 2026-12-14).
+            // Only the caller's cancellation and running out of memory go on.
+            catch(Exception error) when(!(error is OperationCanceledException&&token.IsCancellationRequested)&&error is not OutOfMemoryException){}
         }
         return areas.Count==next.CustomProperties.SurfaceAreas.Count?next:next with{CustomProperties=next.CustomProperties with{SurfaceAreas=areas.ToImmutable()}};
     }

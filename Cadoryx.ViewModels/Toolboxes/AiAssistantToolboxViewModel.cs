@@ -5,6 +5,7 @@ using Cadoryx.Agent.Codex;
 using Cadoryx.AI.Contracts;
 using Cadoryx.CommandLine;
 using Cadoryx.Db;
+using Cadoryx.Editor;
 using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels.Services.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,12 +30,12 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     private readonly IAiChatClient lmClient;
     private readonly ICodexAgentClient codex;
     private readonly ICadCommandLineService commands;
-    private sealed class SavedDocumentChat(AgentConversation conversation, List<CadChatEntry> messages, List<CadChatAttachment> attachments, int undoSteps)
+    private sealed class SavedDocumentChat(AgentConversation conversation, List<CadChatEntry> messages, List<CadChatAttachment> attachments, CadHistoryAuthor? lastTurn)
     {
         public AgentConversation Conversation { get; } = conversation;
         public List<CadChatEntry> Messages { get; } = messages;
         public List<CadChatAttachment> Attachments { get; } = attachments;
-        public int UndoSteps { get; set; } = undoSteps;
+        public CadHistoryAuthor? LastTurn { get; set; } = lastTurn;
         public long LastUsedTick { get; set; } = Environment.TickCount64;
     }
     private readonly Dictionary<DocumentId, SavedDocumentChat> documentChats = [];
@@ -72,16 +73,25 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     [ObservableProperty] private string codexModel = "";
     [ObservableProperty] private string reasoningEffort = "medium";
     [ObservableProperty] private bool enableCadTools = true;
-    [ObservableProperty][NotifyCanExecuteChangedFor(nameof(UndoLastAiTurnCommand))] private int lastAiTurnUndoSteps;
-    public bool CanUndoLastAiTurn => !IsBusy && LastAiTurnUndoSteps > 0 && document is not null && !document.IsDetached && document.Session.CanUndo;
+    private CadHistoryAuthor? lastAiTurn;
+    /// <summary>
+    /// The author the undo steps of the assistant's last turn in this document carry (2026-12-14: tracked by identity, not by how much the
+    /// undo stack grew, so the user's own steps are never taken for the assistant's and a full history does not hide them).
+    /// </summary>
+    private CadHistoryAuthor? LastAiTurn
+    {
+        get => lastAiTurn;
+        set { lastAiTurn = value; UndoLastAiTurnCommand.NotifyCanExecuteChanged(); }
+    }
+    public bool CanUndoLastAiTurn => !IsBusy && lastAiTurn is not null && document is { IsDetached: false };
     partial void OnIsBusyChanged(bool value)
     {
         UndoLastAiTurnCommand.NotifyCanExecuteChanged();
         CaptureViewportCommand.NotifyCanExecuteChanged();
     }
     public bool CanCaptureViewport => !IsBusy && document is not null && !document.IsDetached;
-    public string CaptureViewportLabel => T("AiCaptureViewport") is var s && s != "AiCaptureViewport" ? s : "Capture 3D viewport";
-    public string UndoLastTurnLabel => T("AiUndoLastTurn") is var s && s != "AiUndoLastTurn" ? s : "Undo last AI turn";
+    public string CaptureViewportLabel => T("AiCaptureViewport");
+    public string UndoLastTurnLabel => T("AiUndoLastTurn");
     public Array Providers { get; } = Enum.GetValues<AiAssistantProvider>();
     public IReadOnlyList<string> ReasoningEffortOptions { get; } =
         ["none", "minimal", "low", "medium", "high", "xhigh"];
@@ -120,7 +130,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         if (document is not null && !document.IsDetached)
         {
             var outgoingId = document.Session.Snapshot.Id;
-            documentChats[outgoingId] = new SavedDocumentChat(conversation, [.. Messages], [.. Attachments], LastAiTurnUndoSteps);
+            documentChats[outgoingId] = new SavedDocumentChat(conversation, [.. Messages], [.. Attachments], LastAiTurn);
             if (documentChats.Count > 16)
             {
                 var oldest = documentChats.OrderBy(pair => pair.Value.LastUsedTick).First().Key;
@@ -144,12 +154,12 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             conversation = saved.Conversation;
             foreach (var entry in saved.Messages) Messages.Add(entry);
             foreach (var attachment in saved.Attachments) Attachments.Add(attachment);
-            LastAiTurnUndoSteps = saved.UndoSteps;
+            LastAiTurn = saved.LastTurn;
         }
         else
         {
             conversation = new AgentConversation();
-            LastAiTurnUndoSteps = 0;
+            LastAiTurn = null;
             Messages.Add(DocumentEntry(value));
         }
         CaptureViewportCommand.NotifyCanExecuteChanged();
@@ -287,7 +297,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     {
         if (IsBusy) return;
         conversationVersion++; conversation = new AgentConversation(); Messages.Clear(); Attachments.Clear();
-        LastAiTurnUndoSteps = 0;
+        LastAiTurn = null;
         if (document is not null) documentChats.Remove(document.Session.Snapshot.Id);
         resetTask = codex.ResetConversationAsync();
     }
@@ -307,7 +317,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             var bytes = File.ReadAllBytes(temp);
             if (bytes.Length == 0 || bytes.Length > 8_000_000)
             {
-                ReportAttachmentError("Viewport capture size out of range.");
+                ReportAttachmentError(T("AiViewportCaptureSizeOutOfRange"));
                 return;
             }
             var name = $"viewport-{DateTime.Now:HHmmss}.png";
@@ -322,20 +332,21 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     [RelayCommand(CanExecute = nameof(CanUndoLastAiTurn))]
     private async Task UndoLastAiTurnAsync()
     {
-        if (!CanUndoLastAiTurn || document is null) return;
-        int steps = LastAiTurnUndoSteps;
-        LastAiTurnUndoSteps = 0;
+        if (!CanUndoLastAiTurn || document is not { } target || lastAiTurn is not { } turn) return;
+        // While an editor works on the document nothing else changes it, undo included; the main window says why and shows the editor.
+        if (target.RefuseEdit()) { Messages.Add(SystemEntry("EditorOpenBlocked")); return; }
+        var session = target.Session;
+        if (!session.HasUndoStepsBy(turn)) { LastAiTurn = null; Messages.Add(SystemEntry("AiUndoTurnGone")); return; }
+        // Only the assistant's steps that are still on top are taken back: the user's own later steps are never undone in its place.
+        if (session.CountUndoStepsOnTop(turn) == 0) { Messages.Add(SystemEntry("AiUndoTurnBlocked")); return; }
         int undone = 0;
         IsBusy = true;
         try
         {
-            for (int i = 0; i < steps && document.Session.CanUndo; i++)
-            {
-                await document.Session.UndoAsync();
-                undone++;
-            }
-            if (undone > 0)
-                Messages.Add(new CadChatEntry("System", $"Reverted {undone} AI edit step(s)."));
+            while (await session.UndoStepByAsync(turn)) undone++;
+            bool rest = session.HasUndoStepsBy(turn);
+            if (!rest) LastAiTurn = null;
+            Messages.Add(SystemEntry(rest ? "AiUndoTurnPartialFormat" : "AiUndoTurnDoneFormat", undone));
         }
         catch (Exception e) { Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e))); }
         finally { IsBusy = false; }
@@ -358,22 +369,25 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e)));
             return;
         }
-        var prompt = string.IsNullOrWhiteSpace(UserInput) ? "Please analyze the attached files." : UserInput.Trim();
+        var prompt = string.IsNullOrWhiteSpace(UserInput) ? T("AiAnalyzeAttachments") : UserInput.Trim();
         var files = Attachments.ToArray();
         var contentParts = new List<AiChatContentPart> { AiChatContentPart.TextPart(prompt) };
         contentParts.AddRange(files.Select(x => x.ContentPart));
         UserInput = ""; Attachments.Clear();
         var selectedDocument = document;
         var requestVersion = conversationVersion;
-        int conversationBaseline = conversation.Messages.Count;
-        int undoBaseline = selectedDocument is not null && !selectedDocument.IsDetached ? selectedDocument.Session.UndoNames.Count : 0;
+        // The turn keeps its own conversation: a document switch saves this one away mid-turn, and an interrupted turn is rolled back in it.
+        var turnConversation = conversation;
+        int conversationBaseline = turnConversation.Messages.Count;
+        // Every undo step this turn's tools commit carries this author.
+        var turn = new CadHistoryAuthor();
         Messages.Add(new CadChatEntry("User", files.Length == 0 ? prompt :
             $"{prompt}\n{string.Join(", ", files.Select(x => x.Name))}"));
         running = new CancellationTokenSource(); IsBusy = true; Status(() => T("AiStatusThinking"));
         try
         {
             await resetTask;
-            var toolset = settings.EnableCadTools ? new CadAgentToolset(commands, selectedDocument, workspace) : null;
+            var toolset = settings.EnableCadTools ? new CadAgentToolset(commands, selectedDocument, workspace, turn) : null;
             var context = selectedDocument is null || selectedDocument.IsDetached ? "No active document." :
                 $"Active document: {selectedDocument.Session.Snapshot.Name}; bodies: {selectedDocument.Session.Snapshot.Bodies.Count}; selected: {selectedDocument.Selection.Items.Length}.";
             if (settings.Provider == AiAssistantProvider.Codex)
@@ -385,10 +399,10 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             }
             else
             {
-                conversation.AddUser(prompt, contentParts);
+                turnConversation.AddUser(prompt, contentParts);
                 var result = await runner.RunAsync(new AgentRunRequest(settings.Endpoint, settings.Model,
                     "You are Cadoryx's 3D CAD assistant. Use CAD tools to inspect the current document before stating its contents. Only claim an edit succeeded after a tool confirms it. " + context,
-                    prompt, conversation, settings.ContextWindowTokens, settings.Temperature, toolset),
+                    prompt, turnConversation, settings.ContextWindowTokens, settings.Temperature, toolset),
                     entry => ReportAsync(entry, requestVersion), running.Token);
                 if (result.ResponseWasEmpty && requestVersion == conversationVersion)
                     Messages.Add(SystemEntry("AiNoText"));
@@ -397,12 +411,10 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
         }
         catch (OperationCanceledException)
         {
-            if (requestVersion == conversationVersion)
-            {
-                Status(() => T("AiStatusStopped"));
-                // Preserve completed prior turns; only roll back the interrupted turn.
-                conversation.TruncateTo(conversationBaseline);
-            }
+            if (requestVersion == conversationVersion) Status(() => T("AiStatusStopped"));
+            // Preserve completed prior turns; only roll back the interrupted turn. This is also done when a document switch interrupted
+            // it: the conversation saved for that document then keeps no tool calls without their results.
+            turnConversation.TruncateTo(conversationBaseline);
         }
         catch (Exception e)
         {
@@ -410,17 +422,17 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
             {
                 Status(() => T("AiStatusError"));
                 Messages.Add(new CadChatEntry("Error", CadMessageText.Of(e)));
-                // Preserve completed prior turns so transient network/provider errors don't wipe context.
-                conversation.TruncateTo(conversationBaseline);
             }
+            // Preserve completed prior turns so transient network/provider errors don't wipe context.
+            turnConversation.TruncateTo(conversationBaseline);
         }
         finally
         {
-            if (requestVersion == conversationVersion && selectedDocument is not null && !selectedDocument.IsDetached)
-            {
-                int added = Math.Max(0, selectedDocument.Session.UndoNames.Count - undoBaseline);
-                if (added > 0) LastAiTurnUndoSteps = added;
-            }
+            // The turn's steps are in the document it started in (whose chat a switch may have saved away) or, after a workspace tool
+            // made another document active, in the one shown now. A turn that changed nothing leaves the last one that did.
+            if (document is { IsDetached: false } shown && shown.Session.HasUndoStepsBy(turn)) LastAiTurn = turn;
+            if (selectedDocument is { IsDetached: false } && !ReferenceEquals(selectedDocument, document) && selectedDocument.Session.HasUndoStepsBy(turn) &&
+                documentChats.TryGetValue(selectedDocument.Session.Snapshot.Id, out var saved)) saved.LastTurn = turn;
             running?.Dispose(); running = null; IsBusy = false;
         }
     }
@@ -476,6 +488,7 @@ public partial class AiAssistantToolboxViewModel : CadToolboxViewModelBase, IDis
     public void RefreshLanguage()
     {
         Retitle(T("AiAssistant"));
+        OnPropertyChanged(nameof(CaptureViewportLabel)); OnPropertyChanged(nameof(UndoLastTurnLabel));
         if (statusText is { } status) ConnectionStatus = status();
         for (int i = 0; i < Messages.Count; i++)
             Messages[i] = Messages[i] is { TextKey: { } key } entry ? entry with { Content = string.Format(T(key), entry.TextArgs) } : Messages[i] with { };

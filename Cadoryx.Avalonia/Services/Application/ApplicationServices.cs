@@ -44,13 +44,8 @@ internal sealed class JsonApplicationSettingsStore : IApplicationSettingsStore
         settings.Normalize();
         var directory=Path.GetDirectoryName(filePath);
         if(!string.IsNullOrWhiteSpace(directory))Directory.CreateDirectory(directory);
-        var temporary=$"{filePath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            File.WriteAllText(temporary,JsonSerializer.Serialize(settings,ApplicationSettingsJson.Default.CadoryxApplicationSettings));
-            File.Move(temporary,filePath,overwrite:true);
-        }
-        finally{if(File.Exists(temporary))File.Delete(temporary);}
+        // Flushed before it replaces the old file: a crash leaves the old settings or the new ones, never an empty file.
+        Cadoryx.Db.CadDurableFile.WriteAllText(filePath,JsonSerializer.Serialize(settings,ApplicationSettingsJson.Default.CadoryxApplicationSettings));
     }
     private static CadoryxApplicationSettings CreateDefault(){var settings=CadoryxApplicationSettings.CreateDefault();settings.Normalize();return settings;}
 }
