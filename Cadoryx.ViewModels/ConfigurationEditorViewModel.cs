@@ -28,11 +28,16 @@ public sealed partial class ConfigurationRowViewModel:ObservableObject
     [ObservableProperty] private string name="";
     [ObservableProperty] private bool isActive;
     public ObservableCollection<ConfigurationValueViewModel> Values {get;}=[];
-    [ObservableProperty] private ImmutableArray<FeatureId> suppressedFeatures=[];
-    [ObservableProperty] private ImmutableArray<ComponentSlotId> suppressedSlots=[];
-    public string SuppressionSummary=>SuppressedFeatures.IsEmpty&&SuppressedSlots.IsEmpty?"":$"{SuppressedFeatures.Length} feat, {SuppressedSlots.Length} comp suppressed";
-    partial void OnSuppressedFeaturesChanged(ImmutableArray<FeatureId> value)=>OnPropertyChanged(nameof(SuppressionSummary));
-    partial void OnSuppressedSlotsChanged(ImmutableArray<ComponentSlotId> value)=>OnPropertyChanged(nameof(SuppressionSummary));
+    /// <summary>The suppressed features and instances the row sets; <c>default</c> when it never captured them and leaves them as they are.</summary>
+    [ObservableProperty] private ImmutableArray<FeatureId> suppressedFeatures;
+    [ObservableProperty] private ImmutableArray<ComponentSlotId> suppressedSlots;
+    /// <summary>What activating the row does to the suppression; empty for a row that leaves it as it is.</summary>
+    public string SuppressionSummary=>SuppressedFeatures.IsDefault&&SuppressedSlots.IsDefault?"":
+        string.Format(CultureInfo.CurrentCulture,Strings.ResourceManager.GetString("ConfigurationSuppressionFormat",Strings.Culture)??"Suppresses {0} feature(s) and {1} component(s); restores the rest.",
+            SuppressedFeatures.IsDefault?0:SuppressedFeatures.Length,SuppressedSlots.IsDefault?0:SuppressedSlots.Length);
+    public bool HasSuppression=>!SuppressedFeatures.IsDefault||!SuppressedSlots.IsDefault;
+    partial void OnSuppressedFeaturesChanged(ImmutableArray<FeatureId> value){OnPropertyChanged(nameof(SuppressionSummary));OnPropertyChanged(nameof(HasSuppression));}
+    partial void OnSuppressedSlotsChanged(ImmutableArray<ComponentSlotId> value){OnPropertyChanged(nameof(SuppressionSummary));OnPropertyChanged(nameof(HasSuppression));}
     public ParameterConfiguration Value=>new(Id,Name.Trim(),
         [..Values.Where(v=>!string.IsNullOrWhiteSpace(v.Expression)).Select(v=>new ConfigurationValue(v.Parameter,v.Expression.Trim()))],
         SuppressedFeatures,SuppressedSlots);
@@ -94,7 +99,7 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
     private ConfigurationRowViewModel Row(ParameterConfiguration configuration,bool active)
     {
         var row=new ConfigurationRowViewModel{Id=configuration.Id,Name=configuration.Name,IsActive=active,
-            SuppressedFeatures=configuration.EffectiveSuppressedFeatures,SuppressedSlots=configuration.EffectiveSuppressedSlots};
+            SuppressedFeatures=configuration.SuppressedFeatures,SuppressedSlots=configuration.SuppressedSlots};
         var values=configuration.Values.ToDictionary(v=>v.Parameter,v=>v.Expression);
         foreach(var parameter in parameters)row.Values.Add(new(){Parameter=parameter.Id,ParameterName=parameter.Name,Expression=values.GetValueOrDefault(parameter.Id,"")});
         return row;
@@ -118,19 +123,19 @@ public partial class ConfigurationEditorViewModel:ObservableObject,IUnsavedChang
     {
         int n=Rows.Count+1;string name;
         do name=string.Format(CultureInfo.CurrentCulture,L("ConfigurationDefaultName","Configuration {0}"),n++);while(Rows.Any(r=>r.Name==name));
+        // The new row is the model as it is now: its values and its suppression (suppressed features and instances; hidden ones are only hidden).
         var snapshot=document.Session.Snapshot;
-        var suppressedFeatures=snapshot.Features.Values.Where(f=>f.IsSuppressed).Select(f=>f.Id).ToImmutableArray();
-        var suppressedSlots=snapshot.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Where(s=>!s.IsVisible).Select(s=>s.Id).Distinct().ToImmutableArray();
+        var (suppressedFeatures,suppressedSlots)=ConfigurationBook.CaptureSuppression(snapshot);
         var captured=ConfigurationBook.Capture(snapshot.Parameters,name) with{SuppressedFeatures=suppressedFeatures,SuppressedSlots=suppressedSlots};
         var row=Row(captured,false);Rows.Add(row);SelectedRow=row;
     }
     [RelayCommand(CanExecute=nameof(CanUseRow))] private void CaptureSuppression()
     {
         if(SelectedRow is not {} row)return;
-        var snapshot=document.Session.Snapshot;
-        row.SuppressedFeatures=[..snapshot.Features.Values.Where(f=>f.IsSuppressed).Select(f=>f.Id)];
-        row.SuppressedSlots=[..snapshot.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Where(s=>!s.IsVisible).Select(s=>s.Id).Distinct()];
-        Status=$"Captured suppression state ({row.SuppressedFeatures.Length} features, {row.SuppressedSlots.Length} components) for {row.Name}.";
+        var (features,slots)=ConfigurationBook.CaptureSuppression(document.Session.Snapshot);
+        row.SuppressedFeatures=features;row.SuppressedSlots=slots;
+        Status=string.Format(CultureInfo.CurrentCulture,L("ConfigurationSuppressionCapturedFormat","{0}: suppresses {1} feature(s) and {2} component(s) and restores the rest when activated."),
+            row.Name,features.Length,slots.Length);
     }
     [RelayCommand(CanExecute=nameof(CanUseRow))] private void Remove()
     {

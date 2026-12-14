@@ -1376,6 +1376,12 @@
   <data name="Db.InvalidConfiguration" xml:space="preserve">
     <value>Invalid configuration.</value>
   </data>
+  <data name="Db.ExplodedStepDirectionZero" xml:space="preserve">
+    <value>An exploded view step needs a direction.</value>
+  </data>
+  <data name="Db.ExplodedStepDistanceInvalid" xml:space="preserve">
+    <value>An exploded view step moves its component zero or more mm.</value>
+  </data>
   <data name="Db.InvalidConfigurationTable" xml:space="preserve">
     <value>Invalid configuration table.</value>
   </data>

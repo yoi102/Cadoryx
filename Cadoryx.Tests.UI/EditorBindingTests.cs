@@ -44,6 +44,7 @@ public sealed partial class EditorBindingTests
         {"ExtrusionEditorWindow",typeof(ExtrusionEditorViewModel)},
         {"WeldmentEditorWindow",typeof(WeldmentEditorViewModel)},
         {"ConfigurationEditorWindow",typeof(ConfigurationEditorViewModel)},
+        {"ExplodedViewEditorWindow",typeof(ExplodedViewEditorViewModel)},
         {"PdmVaultWindow",typeof(PdmVaultViewModel)},
         {"FaceFeatureEditorWindow",typeof(FaceFeatureEditorViewModel)},
         {"GuidedEditorWindow",typeof(GuidedEditorViewModel)},

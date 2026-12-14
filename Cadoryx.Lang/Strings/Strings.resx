@@ -4342,6 +4342,47 @@
   <data name="ConfigurationNeedsParameters" xml:space="preserve"><value>Add document parameters first; configurations set their values.</value></data>
   <data name="ConfigurationDefaultName" xml:space="preserve"><value>Configuration {0}</value></data>
   <data name="ConfigurationSaved" xml:space="preserve"><value>Configuration table saved.</value></data>
+  <data name="ConfigurationCaptureSuppression" xml:space="preserve"><value>Capture suppression</value></data>
+  <data name="ConfigurationCaptureSuppressionHint" xml:space="preserve"><value>Records which features and components are suppressed now: activating the configuration suppresses them and restores the rest. Hidden components are not suppressed.</value></data>
+  <data name="ConfigurationSuppressionFormat" xml:space="preserve"><value>Suppresses {0} feature(s) and {1} component(s); restores the rest.</value></data>
+  <data name="ConfigurationSuppressionCapturedFormat" xml:space="preserve"><value>{0}: suppresses {1} feature(s) and {2} component(s) and restores the rest when activated.</value></data>
+  <data name="AssemblySuppressComponent" xml:space="preserve"><value>Suppress component</value></data>
+  <data name="AssemblyRestoreComponent" xml:space="preserve"><value>Restore component</value></data>
+  <data name="BomExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="BomIncludeHidden" xml:space="preserve"><value>Include hidden</value></data>
+  <data name="BomIncludeHiddenHint" xml:space="preserve"><value>Lists hidden components too; suppressed components are never listed.</value></data>
+  <data name="BomExportedFormat" xml:space="preserve"><value>Bill of materials written to {0}.</value></data>
+  <data name="MechanismImportFromMates" xml:space="preserve"><value>From mates</value></data>
+  <data name="MechanismImportFromMatesHint" xml:space="preserve"><value>Makes joints from the assembly mates, starting at the fixed components: each component is carried by the one it is mated to nearer the fixed base.</value></data>
+  <data name="MechanismImportedFromMatesFormat" xml:space="preserve"><value>{0} joint(s) made from the assembly mates.</value></data>
+  <data name="MechanismNoMatesToImport" xml:space="preserve"><value>No further assembly mates make a joint.</value></data>
+  <data name="InsertComponentAutoFixFirst" xml:space="preserve"><value>Auto-fix first component</value></data>
+  <data name="InsertComponentAutoFixFirstHint" xml:space="preserve"><value>The first component placed in an empty assembly is fixed, so that the others can be mated to it.</value></data>
+  <data name="StaticStudySafetyFactor" xml:space="preserve"><value>Safety factor</value></data>
+  <data name="StaticStudyProbeFormat" xml:space="preserve"><value>Node {0}: σ = {1:G5} MPa, u = {2:G5} mm, safety factor {3}</value></data>
+  <data name="SheetMetalFold3D" xml:space="preserve"><value>Fold sheet-metal body</value></data>
+  <data name="SheetMetalFoldedStatus" xml:space="preserve"><value>The sheet-metal body is folded again.</value></data>
+  <data name="SheetMetalFlattenedStatus" xml:space="preserve"><value>The sheet-metal body is shown flattened; the history is unchanged. Its right-click menu folds it again.</value></data>
+  <data name="SelectionBody" xml:space="preserve"><value>Body</value></data>
+  <data name="ExplodedViewEdit" xml:space="preserve"><value>Edit views</value></data>
+  <data name="ExplodedViewEditHint" xml:space="preserve"><value>Makes and edits the saved exploded views: each step moves a component along a direction by a distance. The slider plays the chosen view.</value></data>
+  <data name="ExplodedViewEditorTitle" xml:space="preserve"><value>Exploded views</value></data>
+  <data name="ExplodedViewEditorHint" xml:space="preserve"><value>Select a component in the 3D view, choose a direction and a distance, then add a step. The slider on the ribbon plays the chosen view.</value></data>
+  <data name="ExplodedViewNew" xml:space="preserve"><value>New view</value></data>
+  <data name="ExplodedViewSteps" xml:space="preserve"><value>Steps of the chosen view</value></data>
+  <data name="ExplodedViewSelectedComponent" xml:space="preserve"><value>Component to move</value></data>
+  <data name="ExplodedViewPickComponent" xml:space="preserve"><value>Select a component in the 3D view.</value></data>
+  <data name="ExplodedViewComponent" xml:space="preserve"><value>Component</value></data>
+  <data name="ExplodedViewDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="ExplodedViewDistance" xml:space="preserve"><value>Distance (mm)</value></data>
+  <data name="ExplodedViewAddStep" xml:space="preserve"><value>Add step</value></data>
+  <data name="ExplodedViewRemoveStep" xml:space="preserve"><value>Remove step</value></data>
+  <data name="ExplodedViewShowExploded" xml:space="preserve"><value>Show exploded</value></data>
+  <data name="ExplodedViewApplied" xml:space="preserve"><value>The exploded view is updated.</value></data>
+  <data name="ExplodedViewNameEmpty" xml:space="preserve"><value>An exploded view needs a name.</value></data>
+  <data name="ExplodedViewDistanceInvalid" xml:space="preserve"><value>The distance must be zero or more.</value></data>
+  <data name="ExplodedViewDefaultName" xml:space="preserve"><value>Exploded view {0}</value></data>
+  <data name="ExplodedViewEditStep" xml:space="preserve"><value>Edit exploded views</value></data>
   <data name="ConfigurationActivated" xml:space="preserve"><value>{0} is active.</value></data>
   <data name="ConfigurationStale" xml:space="preserve"><value>Configuration {0} leaves features that cannot be recomputed.</value></data>
   <data name="ConfigurationExported" xml:space="preserve"><value>{0} family documents written to {1}.</value></data>
@@ -6116,7 +6157,7 @@
   <data name="InsertComponentChoices" xml:space="preserve"><value>What to insert</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>From file…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>Link a part of another .cadoryx file; it is placed as the others are.</value></data>
-  <data name="InsertComponentPick" xml:space="preserve"><value>Click a face, or a place beside the model, where the component goes; each click places one more. Esc ends.</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>Click a face, or a place beside the model, where the component goes; each click places one more. X, Y or Z turns it 90° about that axis (Shift turns it back). Esc ends.</value></data>
   <data name="InsertComponentIntoFormat" xml:space="preserve"><value>Into: {0}</value></data>
   <data name="InsertComponentTopAssembly" xml:space="preserve"><value>the top assembly</value></data>
   <data name="InsertComponentNothing" xml:space="preserve"><value>There is no part or assembly to insert yet: make a part first, or choose From file…</value></data>

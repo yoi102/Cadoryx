@@ -24,7 +24,7 @@
                     <DockPanel>
                         <Button x:Name="RemoveJointButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveJointCommand}" Classes="EditorButton" />
                         <Button x:Name="AddJointButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.MechanismAddJoint}}" Command="{Binding AddJointCommand}" Classes="EditorButton" />
-                        <Button x:Name="ImportMatesButton" DockPanel.Dock="Right" Content="From mates" Command="{Binding ImportFromMatesCommand}" Classes="EditorButton" />
+                        <Button x:Name="ImportMatesButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.MechanismImportFromMates}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MechanismImportFromMatesHint}}" Command="{Binding ImportFromMatesCommand}" Classes="EditorButton" />
                         <Button x:Name="PickJointAxisButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.MechanismPickAxis}}" Command="{Binding PickJointAxisCommand}"
                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.MechanismPickAxisHint}}" Classes="EditorButton" />
                         <ComboBox x:Name="MechanismInstancePicker" ItemsSource="{Binding Occurrences}" SelectedItem="{Binding SelectedOccurrence}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,8,4" />

@@ -1376,6 +1376,12 @@
   <data name="Db.InvalidConfiguration" xml:space="preserve">
     <value>コンフィギュレーションが無効です。</value>
   </data>
+  <data name="Db.ExplodedStepDirectionZero" xml:space="preserve">
+    <value>分解図のステップには方向が必要です。</value>
+  </data>
+  <data name="Db.ExplodedStepDistanceInvalid" xml:space="preserve">
+    <value>分解図のステップで構成部品を動かす距離は 0 mm 以上にしてください。</value>
+  </data>
   <data name="Db.InvalidConfigurationTable" xml:space="preserve">
     <value>コンフィギュレーション テーブルが無効です。</value>
   </data>

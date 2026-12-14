@@ -453,7 +453,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             bool include=snapshot.Definitions[id] switch
             {
                 PartDefinition part=>part.Bodies.Any(IncludeBody),
-                AssemblyDefinition assembly=>assembly.Children.Any(s=>(!options.VisibleOnly||s.IsVisible)&&IncludeDefinition(s.DefinitionId)),
+                AssemblyDefinition assembly=>assembly.Children.Any(s=>!s.IsSuppressed&&(!options.VisibleOnly||s.IsVisible)&&IncludeDefinition(s.DefinitionId)),
                 _=>false
             };
             included[id]=include;return include;
@@ -474,7 +474,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
                 if(definition is AssemblyDefinition a)
                     foreach(var slot in a.Children)
                     {
-                        if(options.VisibleOnly&&!slot.IsVisible||!IncludeDefinition(slot.DefinitionId))continue;
+                        if(slot.IsSuppressed||options.VisibleOnly&&!slot.IsVisible||!IncludeDefinition(slot.DefinitionId))continue;
                         using var t=OcctGeometryBridge.ToNative(slot.LocalTransform);using var location=new global::OCCT.TopLoc_Location(t);
                         var occurrence=native.AddComponent(label,Define(slot.DefinitionId),location);occurrence.Name=slot.Name;
                         if(slot.AppearanceOverride is {} c)occurrence.Color=OcctGeometryBridge.ToXdeColor(c.Argb);
@@ -535,7 +535,7 @@ public sealed partial class OcctGeometryKernel : IGeometryKernel, ITopologyResol
             foreach(var occurrence in snapshot.EnumerateOccurrences())
             {
                 token.ThrowIfCancellationRequested();
-                if(options.VisibleOnly&&!occurrence.IsVisible||snapshot.Definitions[occurrence.DefinitionId] is not PartDefinition part)continue;
+                if(occurrence.IsSuppressed||options.VisibleOnly&&!occurrence.IsVisible||snapshot.Definitions[occurrence.DefinitionId] is not PartDefinition part)continue;
                 foreach(var bodyId in part.Bodies)
                 {
                     var body=snapshot.Bodies[bodyId];

@@ -16,7 +16,8 @@ public sealed record BillOfMaterials(DocumentId DocumentId,DocumentStateId State
         var rows=ImmutableArray.CreateBuilder<BomOccurrence>();
         foreach(var o in document.EnumerateOccurrences())
         {
-            token.ThrowIfCancellationRequested();if(visibleOnly&&!o.IsVisible)continue;
+            // A suppressed instance is out of the model: it is not listed, not even with the hidden ones.
+            token.ThrowIfCancellationRequested();if(o.IsSuppressed||visibleOnly&&!o.IsVisible)continue;
             var definition=document.Definitions[o.DefinitionId];
             var bodies=definition is PartDefinition p?p.Bodies.Select(id=>document.Bodies[id])
                 .Where(b=>!visibleOnly||b.IsVisible&&document.Layers[b.LayerId].IsVisible).ToArray():[];
@@ -37,5 +38,27 @@ public sealed record BillOfMaterials(DocumentId DocumentId,DocumentStateId State
             return new BomPart(group.Key,first.DefinitionName,count,first.BodyCount,first.VolumeMm3,first.MassKg,total);
         }).OrderBy(p=>p.Name,StringComparer.Ordinal).ThenBy(p=>p.DefinitionId.ToString(),StringComparer.Ordinal).ToImmutableArray();
         return new(document.Id,document.StateId,visibleOnly,rows.ToImmutable(),parts);
+    }
+
+    /// <summary>
+    /// The parts as CSV, the one format of the engineering delivery and of the BOM panel (2026-12-14: the panel wrote other columns and
+    /// no formula guard): DefinitionId, Name, Quantity, BodiesPerInstance, UnitVolumeMm3, UnitMassKg, TotalMassKg, VisibleOnly, DocumentId,
+    /// StateId, then with <paramref name="document"/> a column for each custom property the listed parts have, in the order the BOM panel
+    /// shows them (empty where a part has none). Every cell is quoted and neutralised (<see cref="CsvText"/>). <paramref name="fileName"/>
+    /// is the document's file name without extension, for a property linked to it.
+    /// </summary>
+    public string ToCsv(DocumentSnapshot? document=null,string? fileName=null)
+    {
+        static string N(double? value)=>value?.ToString("G17",System.Globalization.CultureInfo.InvariantCulture)??"";
+        var invariant=System.Globalization.CultureInfo.InvariantCulture;
+        var properties=document is null?ImmutableArray<string>.Empty:CustomPropertyValues.NamesOf(document,Parts.Select(p=>p.DefinitionId));
+        var b=new System.Text.StringBuilder("DefinitionId,Name,Quantity,BodiesPerInstance,UnitVolumeMm3,UnitMassKg,TotalMassKg,VisibleOnly,DocumentId,StateId");
+        foreach(var name in properties)b.Append(',').Append(CsvText.Cell(name,true));
+        b.Append("\r\n");
+        foreach(var p in Parts)
+            b.Append(string.Join(",",new[]{p.DefinitionId.ToString(),p.Name,p.Quantity.ToString(invariant),p.BodiesPerInstance.ToString(invariant),
+                N(p.UnitVolumeMm3),N(p.UnitMassKg),N(p.TotalMassKg),VisibleOnly.ToString(),DocumentId.ToString(),StateId.ToString()}
+                .Concat(properties.Select(name=>CustomPropertyValues.Find(document!,p.DefinitionId,name,fileName)??"")).Select(c=>CsvText.Cell(c,true)))).Append("\r\n");
+        return b.ToString();
     }
 }

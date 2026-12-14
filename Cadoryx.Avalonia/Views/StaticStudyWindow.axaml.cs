@@ -22,7 +22,8 @@ public partial class StaticStudyWindow : Window
     {
         Study=study;InitializeComponent();ClosePrompt.Attach(this,study);DataContext=study;
         LegendBar.Fill=StudyPlotView.ScaleBrush();Study.PlotChanged+=OnPlot;Study.CloseRequested+=OnClose;Closed+=OnClosed;Loaded+=OnLoaded;
-        PlotView.FacePicked+=(_,face)=>{if(!Study.HasResult)Study.ToggleFace(face);};
+        // A click chooses or releases the face and, on a result, also reads the values there (StaticStudyViewModel.Pick; 2026-12-14).
+        PlotView.FacePicked+=(_,face)=>Study.ToggleFace(face);
         PlotView.PointProbed+=(_,world)=>{if(Study.HasResult)Study.ProbePoint(world);};
         Draw();
     }
@@ -39,12 +40,11 @@ public partial class StaticStudyWindow : Window
     /// <summary>One shape per face, so that a click finds its face; coloured by value when there is a result.</summary>
     private void Draw()=>PlotView.Show(Study.Plot,Study.Faces.Where(f=>f.IsSelected).Select(f=>f.Face.Index),Study.Glyphs);
     private void OnFit(object? sender,RoutedEventArgs e)=>PlotView.Fit();
-    /// <summary>Chooses or releases the face under a point of the picture, or probes results when solved.</summary>
+    /// <summary>Chooses or releases the face under a point of the picture and, on a result, reads the values there.</summary>
     internal bool Pick(Point point)
     {
         if(PlotView.HitAt(point) is not {} hit)return false;
-        if(Study.HasResult)Study.ProbePoint(hit.World);
-        else Study.ToggleFace(hit.Face);
+        Study.Pick(hit.Face,hit.World);
         return true;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();

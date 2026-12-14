@@ -186,8 +186,8 @@ internal static partial class MessagePackSections
         if(d.Children.Length>0)throw new CadMessage("IO.PartCannotOwnAssemblySlots","Part cannot own assembly slots.").Corrupt();
         return new PartDefinition(new(d.Id),d.Name,d.Bodies.Select(x=>new BodyId(x)).ToImmutableArray(),d.Features.Select(x=>new FeatureId(x)).ToImmutableArray());
     }
-    private static PackSlot S(ComponentSlot s)=>new(s.Id.Value,s.DefinitionId.Value,s.Name,T(s.LocalTransform),s.IsVisible,s.AppearanceOverride is {} a?A(a):null);
-    private static ComponentSlot S(PackSlot s)=>new(new(s.Id),new(s.DefinitionId),s.Name,T(s.Transform),s.Visible,s.Appearance is {} a?A(a):null);
+    private static PackSlot S(ComponentSlot s)=>new(s.Id.Value,s.DefinitionId.Value,s.Name,T(s.LocalTransform),s.IsVisible,s.AppearanceOverride is {} a?A(a):null,s.IsSuppressed);
+    private static ComponentSlot S(PackSlot s)=>new(new(s.Id),new(s.DefinitionId),s.Name,T(s.Transform),s.Visible,s.Appearance is {} a?A(a):null,s.Suppressed);
     private static PackTransform T(RigidTransform3d t)=>new(t.Translation.X,t.Translation.Y,t.Translation.Z,t.Rotation.X,t.Rotation.Y,t.Rotation.Z,t.Rotation.W);
     private static RigidTransform3d T(PackTransform t)=>new(new(t.X,t.Y,t.Z),new(t.Qx,t.Qy,t.Qz,t.Qw));
     private static PackAppearance A(CadAppearance a)=>new(a.Argb,a.ByLayer,a.PreserveSourceStyles);

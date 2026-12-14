@@ -66,6 +66,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ISheetMetalEditorHost? sheetMetalEditor;
     private readonly IWeldmentEditorHost? weldmentEditor;
     private readonly IConfigurationEditorHost? configurationEditor;
+    private readonly IExplodedViewEditorHost? explodedViewEditor;
     private readonly IMechanismEditorHost? mechanismEditor;
     private readonly ICamEditorHost? camEditor;
     private readonly IEditorWindows? editorWindows;
@@ -99,7 +100,7 @@ public partial class MainWindowViewModel : ObservableObject
     IDocumentStorage storage, ICadFileDialogs files, ICadMessageLog log, ICadNotificationService notifications,
     DocumentRecoveryService recovery, IRecoveryStore recoveryStore, IRecoveryDialogService recoveryDialog, IDocumentResourcesDialogService resourcesDialog,
     ISketchEditorHost sketchEditor,Cadoryx.Sketching.ISketchConstraintSolver sketchSolver,ILocalFeatureHost localFeatureHost,IHistoryQueryHost historyQueryHost,IDocumentSettingsHost documentSettingsHost,
-    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null,IWeldmentEditorHost? weldmentEditor=null,IConfigurationEditorHost? configurationEditor=null,IStaticStudyHost? staticStudy=null,ICamEditorHost? camEditor=null,IEditorWindows? editorWindows=null,IBodyEditHost? bodyEdit=null,Cadoryx.Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter? flatDxfWriter=null,Cadoryx.Editor.Sketches.ISketchDwgReader? sketchDwgReader=null
+    IDocumentDeliveryService delivery,IDeliveryHost deliveryHost,IParameterEditorHost? parameterEditor=null,IDatumEditorHost? datumEditor=null,IRepetitionEditorHost? repetitionEditor=null,IHoleEditorHost? holeEditor=null,IExtrusionEditorHost? extrusionEditor=null,IGuidedEditorHost? guidedEditor=null,IFaceFeatureEditorHost? faceFeatureEditor=null,IAssemblyRepetitionEditorHost? assemblyRepetitionEditor=null,IDocumentFileService? documentFiles=null,IContourLocalEditorHost? contourLocalEditor=null,IMaterialTextureImportService? materialTextureImports=null,ISurfaceEditorHost? surfaceEditor=null,ISheetMetalEditorHost? sheetMetalEditor=null,IMechanismEditorHost? mechanismEditor=null,IStandardPartHost? standardParts=null,IWeldmentEditorHost? weldmentEditor=null,IConfigurationEditorHost? configurationEditor=null,IStaticStudyHost? staticStudy=null,ICamEditorHost? camEditor=null,IEditorWindows? editorWindows=null,IBodyEditHost? bodyEdit=null,Cadoryx.Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter? flatDxfWriter=null,Cadoryx.Editor.Sketches.ISketchDwgReader? sketchDwgReader=null,IExplodedViewEditorHost? explodedViewEditor=null
     )
     {
         this._dockLayoutService = dockLayoutService;
@@ -125,7 +126,7 @@ public partial class MainWindowViewModel : ObservableObject
         this.assemblyRepetitionEditor=assemblyRepetitionEditor;
         this.holeEditor=holeEditor;this.extrusionEditor=extrusionEditor;
         this.guidedEditor=guidedEditor;this.faceFeatureEditor=faceFeatureEditor;
-        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;this.weldmentEditor=weldmentEditor;this.configurationEditor=configurationEditor;this.staticStudy=staticStudy;this.camEditor=camEditor;this.editorWindows=editorWindows;this.bodyEdit=bodyEdit;this.flatDxfWriter=flatDxfWriter;this.sketchDwgReader=sketchDwgReader;
+        this.contourLocalEditor=contourLocalEditor;this.surfaceEditor=surfaceEditor;this.sheetMetalEditor=sheetMetalEditor;this.mechanismEditor=mechanismEditor;this.standardParts=standardParts;this.weldmentEditor=weldmentEditor;this.configurationEditor=configurationEditor;this.staticStudy=staticStudy;this.camEditor=camEditor;this.editorWindows=editorWindows;this.bodyEdit=bodyEdit;this.flatDxfWriter=flatDxfWriter;this.sketchDwgReader=sketchDwgReader;this.explodedViewEditor=explodedViewEditor;
         _applicationSettings = applicationSettingsStore.Load();
 
         ApplySettingsToServices(_applicationSettings);
@@ -757,6 +758,15 @@ public partial class MainWindowViewModel : ObservableObject
         var kind=Enum.TryParse<WeldmentMode>(mode,true,out var parsed)?parsed:WeldmentMode.Member;
         await RunEditorAsync(async()=>{await using var editor=new WeldmentEditorViewModel(doc,kernel,kind);await weldmentEditor.ShowAsync(editor);});
     }
+    /// <summary>
+    /// The exploded views of the assembly (2026-12-14): made, renamed and deleted, and their steps added by moving components, in an editor
+    /// beside the 3D view; the slider of the ribbon's Exploded view group plays the chosen one.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ExplodedViewsAsync()
+    {
+        if(ActiveDocument is not {} doc||explodedViewEditor is null)return;
+        await RunEditorAsync(async()=>{using var editor=new ExplodedViewEditorViewModel(doc);await explodedViewEditor.ShowAsync(editor);});
+    }
     [RelayCommand(CanExecute=nameof(CanEditDocument))] private async Task ConfigurationsAsync()
     {
         if(ActiveDocument is not {} doc||configurationEditor is null)return;
@@ -973,7 +983,7 @@ public partial class MainWindowViewModel : ObservableObject
         SolidOffsetCommand.NotifyCanExecuteChanged();PlanarPushPullCommand.NotifyCanExecuteChanged();DefeatureCommand.NotifyCanExecuteChanged();OffsetFacesCommand.NotifyCanExecuteChanged();ContourFilletCommand.NotifyCanExecuteChanged();ContourChamferCommand.NotifyCanExecuteChanged();
         OpenRecoveryCommand.NotifyCanExecuteChanged();OpenVaultCommand.NotifyCanExecuteChanged();
         ManageResourcesCommand.NotifyCanExecuteChanged();
-        NewSketchCommand.NotifyCanExecuteChanged();SketchOnFaceCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();WeldmentCommand.NotifyCanExecuteChanged();ConfigurationsCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StaticStudyCommand.NotifyCanExecuteChanged();CamCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();BodyEditCommand.NotifyCanExecuteChanged();
+        NewSketchCommand.NotifyCanExecuteChanged();SketchOnFaceCommand.NotifyCanExecuteChanged();EditSketchCommand.NotifyCanExecuteChanged();DeleteSketchCommand.NotifyCanExecuteChanged();StartSketchFeatureCommand.NotifyCanExecuteChanged();LocalFeatureCommand.NotifyCanExecuteChanged();HistoryQueryCommand.NotifyCanExecuteChanged();EditParametersCommand.NotifyCanExecuteChanged();EditDatumsCommand.NotifyCanExecuteChanged();EditRepetitionsCommand.NotifyCanExecuteChanged();EditAssemblyRepetitionsCommand.NotifyCanExecuteChanged();EditHolesCommand.NotifyCanExecuteChanged();EditExtrusionsCommand.NotifyCanExecuteChanged();SweepCommand.NotifyCanExecuteChanged();LoftCommand.NotifyCanExecuteChanged();SurfaceEditCommand.NotifyCanExecuteChanged();SheetMetalCommand.NotifyCanExecuteChanged();WeldmentCommand.NotifyCanExecuteChanged();ConfigurationsCommand.NotifyCanExecuteChanged();ExplodedViewsCommand.NotifyCanExecuteChanged();MechanismCommand.NotifyCanExecuteChanged();StaticStudyCommand.NotifyCanExecuteChanged();CamCommand.NotifyCanExecuteChanged();StandardPartsCommand.NotifyCanExecuteChanged();ShellCommand.NotifyCanExecuteChanged();DraftCommand.NotifyCanExecuteChanged();BodyEditCommand.NotifyCanExecuteChanged();
         ThreadFeatureCommand.NotifyCanExecuteChanged();
         RepairStaleFeaturesCommand.NotifyCanExecuteChanged();
         OpenDocumentPropertiesCommand.NotifyCanExecuteChanged();

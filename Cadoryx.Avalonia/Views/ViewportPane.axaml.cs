@@ -558,12 +558,13 @@ public partial class ViewportPane : UserControl
             if(!Guard(()=>shapes=viewport.SubshapesAt(x,y))||shapes.Count<2)return;
             foreach(var (pick,rank) in shapes)
             {
-                string bodyName=snapshot.Bodies.TryGetValue(pick.Body,out var rec)?rec.Name:"Body";
-                string kindText=pick.Kind==TopologyKind.Edge?"Edge":"Face";
+                string bodyName=snapshot.Bodies.TryGetValue(pick.Body,out var rec)?rec.Name:Strings.ResourceManager.GetString("SelectionBody",Strings.Culture)??"Body";
+                string kindText=pick.Kind==TopologyKind.Edge?Strings.SelectionEdge:Strings.SelectionFace;
                 var item=new MenuItem{Header=$"{kindText} #{pick.FullTopologyIndex} — {bodyName}",ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
                     IsChecked=vm.PreselectedSubshapes.Any(s=>s.Body==pick.Body&&s.Index==pick.FullTopologyIndex&&s.Kind==pick.Kind)};
                 int chosenRank=rank;
-                item.Click+=(_,_)=>Guard(()=>{if(viewport.SelectSubshapeAt(x,y,chosenRank))vm.ReceivePreselection(viewport.ReadSelectedSubshapes()
+                // The check mark toggles: the face or edge joins the chosen ones or leaves them (2026-12-14: it replaced them).
+                item.Click+=(_,_)=>Guard(()=>{if(viewport.SelectSubshapeAt(x,y,chosenRank,toggle:true))vm.ReceivePreselection(viewport.ReadSelectedSubshapes()
                     .Select(s=>new ModelSubshape(s.Path,s.Body,s.FullTopologyIndex,s.Fingerprint,s.Kind,s.AdapterVersion,s.AdjacentFace)));});
                 menu.Items.Add(item);
             }
@@ -582,7 +583,8 @@ public partial class ViewportPane : UserControl
             string name=several&&instances.TryGetValue(body.Path,out var instance)?instance+" / "+record.Name:record.Name;
             var item=new MenuItem{Header=name,ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
                 IsChecked=vm.Selection.Items.Any(s=>s.Path.Equals(body.Path)&&s.BodyId==body.BodyId)};
-            var chosen=body;item.Click+=(_,_)=>OnNativeSelection(this,[chosen]);
+            // The check mark toggles: the body joins the selection or leaves it (2026-12-14: it replaced the selection).
+            var chosen=body;item.Click+=(_,_)=>Guard(()=>vm.ToggleInSelection(chosen));
             menu.Items.Add(item);
         }
         if(menu.Items.Count>=2)menu.IsVisible=true;else menu.Items.Clear();
@@ -661,7 +663,9 @@ public partial class ViewportPane : UserControl
                 case "BodyEdit":shown=bodies==1;enabled=vm.CanDeleteSelection;break;
                 // 2026-12-10: the flat DXF of the one selected body, when it is sheet metal.
                 case "FlatPatternDxf":shown=bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ExportFlatPatternDxfCommand.CanExecute(null)==true;break;
-                case "SheetMetalFlat3D":shown=bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ToggleSheetMetalFlatCommand.CanExecute(null)==true;break;
+                // A flattened body folds again from here, whatever is selected (2026-12-14: the row needed the body selected and said "Unfold").
+                case "SheetMetalFlat3D":shown=vm.IsSheetMetalFlattened||bodies==1&&vm.IsSheetMetalSelected;enabled=main?.ToggleSheetMetalFlatCommand.CanExecute(null)==true;
+                    item.Header=Strings.ResourceManager.GetString(vm.IsSheetMetalFlattened?"SheetMetalFold3D":"SheetMetalUnfold",Strings.Culture);break;
                 // 2026-12-10: Edge flange, with edges of one sheet-metal body selected in the view.
                 case "EdgeFlange":shown=vm.CanEdgeFlangeSelectedEdges;break;
                 case "Face:SketchOnFace":shown=hasPreselectedFaces;enabled=!busy&&main?.SketchOnFaceCommand.CanExecute(null)==true;break;
@@ -1473,11 +1477,8 @@ public partial class ViewportPane : UserControl
     {
         ActivatePane();
         if(document is not {} vm||vm.PreviewScene is not null)return;
-        var snapshot=vm.Session.Snapshot;
-        var targets=items.Where(item=>item.Path.DocumentId==snapshot.Id&&
-            snapshot.Bodies.TryGetValue(item.BodyId,out var body)&&
-            body.Geometry.Revision==item.Geometry.Revision)
-            .Select(item=>new SelectionTarget(item.Path,item.BodyId,item.Geometry.Revision)).ToArray();
+        // A body shown flattened (3D flatten) is picked as the body itself: the flat blank is not its revision (2026-12-14).
+        var targets=vm.SelectionTargetsOf(items);
         try
         {
             if(vm.Review.IsViewportMeasurement)await vm.Review.AcceptViewportMeasurementAsync(targets);

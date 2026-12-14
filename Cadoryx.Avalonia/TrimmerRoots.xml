@@ -26,6 +26,8 @@
     <type fullname="Cadoryx.ViewModels.ContourSampleViewModel" preserve="all" />
     <type fullname="Cadoryx.ViewModels.ContourPoleViewModel" preserve="all" />
     <type fullname="Cadoryx.ViewModels.ContourKnotViewModel" preserve="all" />
+    <!-- ExplodedViewEditorWindow (2026-12-14) -->
+    <type fullname="Cadoryx.ViewModels.ExplodedViewStepRowViewModel" preserve="all" />
     <!-- DatumAxisEditorPanel, DatumEditorWindow, DatumPointEditorPanel -->
     <type fullname="Cadoryx.ViewModels.DatumAxisRow" preserve="all" />
     <type fullname="Cadoryx.ViewModels.DatumPlaneRow" preserve="all" />

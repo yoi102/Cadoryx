@@ -259,6 +259,7 @@ public partial class App : Application
         services.AddSingleton<ISheetMetalEditorHost,Cadoryx.wpf.Views.SheetMetalEditorHost>();
         services.AddSingleton<IWeldmentEditorHost,Cadoryx.wpf.Views.WeldmentEditorHost>();
         services.AddSingleton<IConfigurationEditorHost,Cadoryx.wpf.Views.ConfigurationEditorHost>();
+        services.AddSingleton<IExplodedViewEditorHost,Cadoryx.wpf.Views.ExplodedViewEditorHost>();
         services.AddSingleton<IMechanismEditorHost,Cadoryx.wpf.Views.MechanismEditorHost>();
         services.AddSingleton<ICamEditorHost,Cadoryx.wpf.Views.CamEditorHost>();
         services.AddSingleton<IStaticStudyHost,Cadoryx.wpf.Views.StaticStudyHost>();

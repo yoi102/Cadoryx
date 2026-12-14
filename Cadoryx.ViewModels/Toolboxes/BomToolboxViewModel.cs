@@ -81,28 +81,15 @@ public partial class BomToolboxViewModel:CadToolboxViewModelBase
         finally{refreshing=false;}
         PropertyColumnsChanged?.Invoke(this,EventArgs.Empty);
     }
-    /// <summary>Builds RFC 4180 CSV text for the current BOM table including all custom property columns.</summary>
+    /// <summary>
+    /// The CSV of the table: the engineering delivery's format (2026-12-14: the panel wrote its own columns and no formula guard, so the two
+    /// files of one assembly differed and a name such as "=1+1" ran as a formula in a spreadsheet). See <see cref="BillOfMaterials.ToCsv"/>.
+    /// </summary>
     public string BuildCsv()
     {
-        static string Cell(string value)=>value.IndexOfAny([',','"','\n','\r'])>=0?"\""+value.Replace("\"","\"\"")+"\"":value;
-        static string Num(double? value)=>value is {} v?v.ToString("0.######",CultureInfo.InvariantCulture):"";
-        var sb=new StringBuilder();
-        var header=new List<string>{"Part","Quantity","Unit mass (kg)","Total mass (kg)"};
-        header.AddRange(PropertyColumns);
-        sb.AppendLine(string.Join(',',header.Select(Cell)));
-        foreach(var part in Parts)
-        {
-            var cells=new List<string>
-            {
-                part.Name,
-                part.Quantity.ToString(CultureInfo.InvariantCulture),
-                Num(part.UnitMassKg),
-                Num(part.TotalMassKg)
-            };
-            foreach(var col in PropertyColumns)cells.Add(PropertyValue(part,col));
-            sb.AppendLine(string.Join(',',cells.Select(Cell)));
-        }
-        return sb.ToString();
+        var snapshot=document?.Session.DisplaySnapshot;
+        if(snapshot is null)return "";
+        return BillOfMaterials.Create(snapshot,visibleOnly:!IncludeHidden).ToCsv(snapshot,document!.FileStem);
     }
     [RelayCommand(CanExecute=nameof(HasParts))] private async Task ExportCsvAsync()
     {
@@ -113,7 +100,7 @@ public partial class BomToolboxViewModel:CadToolboxViewModelBase
         try
         {
             await File.WriteAllTextAsync(path,BuildCsv(),new UTF8Encoding(true));
-            doc.ToolStatus=$"BOM exported to {Path.GetFileName(path)}.";
+            doc.ToolStatus=string.Format(CultureInfo.CurrentCulture,Strings.ResourceManager.GetString("BomExportedFormat",Strings.Culture)??"Bill of materials written to {0}.",Path.GetFileName(path));
         }
         catch(Exception ex){doc.Report(ex);}
     }
@@ -122,7 +109,7 @@ public partial class BomToolboxViewModel:CadToolboxViewModelBase
         if(refreshing||value is null||document is not {} doc)return;
         var snapshot=doc.Session.DisplaySnapshot;
         if(snapshot.Definitions.GetValueOrDefault(value.DefinitionId) is not PartDefinition part)return;
-        var targets=snapshot.EnumerateOccurrences().Where(o=>o.DefinitionId==part.Id&&(IncludeHidden||o.IsVisible))
+        var targets=snapshot.EnumerateOccurrences().Where(o=>o.DefinitionId==part.Id&&!o.IsSuppressed&&(IncludeHidden||o.IsVisible))
             .SelectMany(o=>part.Bodies.Where(snapshot.Bodies.ContainsKey).Select(b=>snapshot.Bodies[b]).Where(b=>IncludeHidden||b.IsVisible)
                 .Select(b=>new SelectionTarget(o.Path,b.Id,b.Geometry.Revision)));
         doc.Selection.Replace(targets);

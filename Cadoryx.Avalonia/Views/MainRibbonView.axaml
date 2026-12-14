@@ -733,10 +733,15 @@
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
-                        <!-- Exploded view: display only, the model's placements do not change. -->
+                        <!-- Exploded view: display only, the model's placements do not change. 2026-12-14: the saved views and their steps are made
+                             in the exploded view editor; the slider plays the chosen one. -->
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.ExplodedView}}">
-                            <Slider Name="ExplodeSlider" Width="110" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" VerticalAlignment="Center"
-                                    Value="{Binding ActiveDocument.ExplodeFactor, Mode=TwoWay}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExplodedView}}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <rb:RibbonButton Icon="ArrowAll" Label="{l:Tr {x:Static r:LangKeys.ExplodedViewEdit}}" Command="{Binding ExplodedViewsCommand}"
+                                                 AutomationProperties.AutomationId="ExplodedViewsButton" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExplodedViewEditHint}}" />
+                                <Slider Name="ExplodeSlider" Width="110" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25" VerticalAlignment="Center"
+                                        Value="{Binding ActiveDocument.ExplodeFactor, Mode=TwoWay}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.ExplodedView}}" />
+                            </StackPanel>
                         </HeaderedContentControl>
                         <!-- 2026-12-04: a picture of the 3D view as it is drawn, to a file or to the clipboard. -->
                         <HeaderedContentControl Theme="{StaticResource RibbonGroup}" Header="{l:Tr {x:Static r:LangKeys.RibbonViewImage}}">

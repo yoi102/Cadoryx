@@ -1,0 +1,66 @@
+<mah:MetroWindow x:Class="Cadoryx.wpf.Views.ExplodedViewEditorWindow"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+ xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
+ d:DataContext="{d:DesignInstance Type=vm:ExplodedViewEditorViewModel, IsDesignTimeCreatable=False}"
+ Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.ExplodedViewEditorTitle}}"
+ Width="640" Height="500" MinWidth="520" MinHeight="380" WindowStartupLocation="CenterOwner">
+ <!-- 2026-12-14: the saved exploded views and their steps. Every change is a step of the document at once (no save or confirm button). -->
+ <mah:MetroWindow.Resources>
+  <Style x:Key="EditorButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,8,4"/></Style>
+ </mah:MetroWindow.Resources>
+ <Grid Margin="12" IsEnabled="{Binding CanEdit}">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <DockPanel Margin="0,0,12,0">
+   <TextBlock DockPanel.Dock="Top" Text="{I18N {x:Static r:LangKeys.ExplodedViewEditorTitle}}" Margin="0,0,0,4"/>
+   <WrapPanel DockPanel.Dock="Bottom">
+    <Button x:Name="NewExplodedViewButton" Content="{I18N {x:Static r:LangKeys.ExplodedViewNew}}" Command="{Binding NewViewCommand}" Style="{StaticResource EditorButton}"/>
+    <Button x:Name="DeleteExplodedViewButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteViewCommand}" Style="{StaticResource EditorButton}"/>
+   </WrapPanel>
+   <ListBox x:Name="ExplodedViewList" ItemsSource="{Binding Views}" SelectedItem="{Binding SelectedView}">
+    <ListBox.ItemTemplate>
+     <DataTemplate DataType="{x:Type vm:ExplodedViewRowViewModel}">
+      <TextBox Text="{Binding Name}" MinWidth="140"/>
+     </DataTemplate>
+    </ListBox.ItemTemplate>
+   </ListBox>
+  </DockPanel>
+  <!-- The steps of the chosen view; hidden while there is none. -->
+  <DockPanel Grid.Column="1" Visibility="{Binding SelectedView,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance}}">
+   <TextBlock DockPanel.Dock="Top" Text="{I18N {x:Static r:LangKeys.ExplodedViewSteps}}" Margin="0,0,0,4"/>
+   <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+    <TextBlock Text="{I18N {x:Static r:LangKeys.ExplodedViewSelectedComponent}}"/>
+    <TextBlock x:Name="ExplodedViewComponentText" Text="{Binding SelectedComponentText}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,2,0,6"/>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <TextBlock Text="{I18N {x:Static r:LangKeys.ExplodedViewDirection}}"/>
+     <TextBlock Grid.Column="2" Text="{I18N {x:Static r:LangKeys.ExplodedViewDistance}}"/>
+     <ComboBox x:Name="ExplodedStepDirectionPicker" Grid.Row="1" ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}" DisplayMemberPath="Label" Margin="0,2,0,0"/>
+     <mah:NumericUpDown x:Name="ExplodedStepDistanceInput" Grid.Row="1" Grid.Column="2" Value="{Binding Distance,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100000" Interval="10" Margin="0,2,0,0"/>
+    </Grid>
+    <WrapPanel Margin="0,4,0,0">
+     <Button x:Name="AddExplodedStepButton" Content="{I18N {x:Static r:LangKeys.ExplodedViewAddStep}}" Command="{Binding AddStepCommand}" Style="{StaticResource EditorButton}"/>
+     <Button x:Name="RemoveExplodedStepButton" Content="{I18N {x:Static r:LangKeys.ExplodedViewRemoveStep}}" Command="{Binding RemoveStepCommand}" Style="{StaticResource EditorButton}"/>
+    </WrapPanel>
+   </StackPanel>
+   <DataGrid x:Name="ExplodedStepGrid" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False">
+    <DataGrid.Columns>
+     <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ExplodedViewComponent}}" Binding="{Binding Component,Mode=OneWay}" IsReadOnly="True" Width="2*"/>
+     <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ExplodedViewDirection}}" Binding="{Binding DirectionText,Mode=OneWay}" IsReadOnly="True" Width="*"/>
+     <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ExplodedViewDistance}}" Binding="{Binding Distance}" Width="*"/>
+    </DataGrid.Columns>
+   </DataGrid>
+  </DockPanel>
+  <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+  <CheckBox x:Name="ShowExplodedToggle" Grid.Row="2" VerticalAlignment="Center" Content="{I18N {x:Static r:LangKeys.ExplodedViewShowExploded}}" IsChecked="{Binding IsExploded}"/>
+  <WrapPanel Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right">
+   <Button x:Name="CloseExplodedViewsButton" Content="{I18N {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Style="{StaticResource EditorButton}"/>
+  </WrapPanel>
+ </Grid>
+</mah:MetroWindow>

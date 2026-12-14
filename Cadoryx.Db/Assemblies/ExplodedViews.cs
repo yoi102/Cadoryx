@@ -9,8 +9,8 @@ public sealed record ExplodedViewStep(ComponentSlotId Slot,Vector3d Direction,do
     public void Validate()
     {
         CadGuard.Id(Slot);Direction.Validate();
-        if(Direction.Length<=1e-12)throw new CadValidationException("Exploded view step direction cannot be zero.");
-        if(!double.IsFinite(DistanceMm)||DistanceMm<0||DistanceMm>1e9)throw new CadValidationException("Exploded view step distance must be finite and non-negative.");
+        if(Direction.Length<=1e-12)throw CadMessage.Failure("Db.ExplodedStepDirectionZero","An exploded view step needs a direction.");
+        if(!double.IsFinite(DistanceMm)||DistanceMm<0||DistanceMm>1e9)throw CadMessage.Failure("Db.ExplodedStepDistanceInvalid","An exploded view step moves its component zero or more mm.");
     }
 }
 

@@ -210,7 +210,7 @@ public sealed class RibbonTests
                 var ribbon=RibbonOf(window);
                 Assert.Null(main.ActiveDocument);
                 string[] documentControls=["ViewSectionButton","SectionAddXButton","SectionClearButton","SectionFillToggle","SectionSettingsButton","ViewMeasureButton",
-                    "AxonometricMenuButton","VisualEffectsMenuButton","DisplayShaded","PerspectiveToggle","LassoSelectToggle","MarkupRectangle","ReviewSplitToggle","RibbonMate"];
+                    "AxonometricMenuButton","VisualEffectsMenuButton","DisplayShaded","PerspectiveToggle","LassoSelectToggle","MarkupRectangle","ReviewSplitToggle","RibbonMate","ExplodedViewsButton"];
                 foreach(var id in documentControls)Assert.False(ById<Button>(ribbon,id).IsEffectivelyEnabled,id+" is enabled without a document");
                 Assert.False(ribbon.FocusButton.IsEffectivelyEnabled);Assert.Null(ribbon.FocusButton.Command);
                 Assert.True(ById<Button>(ribbon,"SearchCommandsButton").IsEffectivelyEnabled);

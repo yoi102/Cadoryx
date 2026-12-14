@@ -50,6 +50,7 @@ public partial class StaticStudyWindow:MetroWindow
         {
             var chosen=Study.Faces.Where(f=>f.IsSelected).Select(f=>f.Face.Index).ToHashSet();
             var scale=new DiffuseMaterial(ScaleBrush());var plain=new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(0x94,0xB8,0xD8)));var picked=new DiffuseMaterial(new SolidColorBrush(Color.FromRgb(0xFF,0xB3,0x00)));
+            var pickedResult=new MaterialGroup{Children={scale,new EmissiveMaterial(new SolidColorBrush(Color.FromArgb(0x70,0xFF,0xB3,0x00)))}};
             foreach(var face in Enumerable.Range(0,plot.TriangleFaces.Length).GroupBy(t=>plot.TriangleFaces[t]))
             {
                 var mesh=new MeshGeometry3D();var index=new Dictionary<int,int>();
@@ -60,13 +61,15 @@ public partial class StaticStudyWindow:MetroWindow
                         if(!index.TryGetValue(node,out int own))
                         {
                             own=index.Count;index.Add(node,own);var p=plot.Points[node];mesh.Positions.Add(new(p.X,p.Y,p.Z));
-                            double v=plot.Values is {} values&&plot.Maximum>plot.Minimum?(values[node]-plot.Minimum)/(plot.Maximum-plot.Minimum):0;mesh.TextureCoordinates.Add(new(v,0));
+                            // Blue to red from the harmless to the critical end: for a safety factor the low values are red (2026-12-14).
+                            double v=plot.Values is {} values?plot.ScaleFraction(values[node]):0;mesh.TextureCoordinates.Add(new(v,0));
                         }
                         mesh.TriangleIndices.Add(own);
                     }
                 // The texture spans exactly 0 to 1 on every face only if both ends are present.
                 if(plot.Values is not null){mesh.TextureCoordinates.Add(new(0,0));mesh.TextureCoordinates.Add(new(1,0));mesh.Positions.Add(mesh.Positions[0]);mesh.Positions.Add(mesh.Positions[0]);}
-                mesh.Freeze();Material material=chosen.Contains(face.Key)?picked:plot.Values is null?plain:scale;
+                // On a result a chosen face keeps its values, tinted, so that faces can be chosen again after solving (2026-12-14).
+                mesh.Freeze();Material material=plot.Values is null?(chosen.Contains(face.Key)?picked:plain):chosen.Contains(face.Key)?pickedResult:scale;
                 var model=new GeometryModel3D(mesh,material){BackMaterial=material};faces.Add(model,face.Key);group.Children.Add(model);
             }
             if(!Study.Glyphs.IsDefaultOrEmpty&&plot.Points.Length>0)
@@ -138,12 +141,11 @@ public partial class StaticStudyWindow:MetroWindow
         else if((at-pressed).Length>=4){yaw-=d.X*.5;pitch=Math.Clamp(pitch+d.Y*.5,-89,89);Aim();}
     }
     private void OnWheel(object sender,MouseWheelEventArgs e)=>PlotCamera.Width=Math.Clamp(PlotCamera.Width*Math.Pow(1.0015,-e.Delta),1e-9,1e12);
-    /// <summary>Chooses or releases the face under a point of the picture.</summary>
+    /// <summary>Chooses or releases the face under a point of the picture and, on a result, reads the values there (<see cref="StaticStudyViewModel.Pick"/>).</summary>
     internal bool Pick(Point point)
     {
         if(VisualTreeHelper.HitTest(PlotView,point) is not RayMeshGeometry3DHitTestResult {ModelHit:GeometryModel3D model} hit||!faces.TryGetValue(model,out int face))return false;
-        if(Study.HasResult)Study.ProbePoint(new(hit.PointHit.X,hit.PointHit.Y,hit.PointHit.Z));
-        else Study.ToggleFace(face);
+        Study.Pick(face,new(hit.PointHit.X,hit.PointHit.Y,hit.PointHit.Z));
         return true;
     }
     private void OnClose(object? sender,EventArgs e)=>Close();

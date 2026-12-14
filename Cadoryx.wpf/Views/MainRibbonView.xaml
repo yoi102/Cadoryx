@@ -1328,12 +1328,20 @@
                                 </StackPanel>
                             </StackPanel>
                         </HeaderedContentControl>
-                        <!-- Exploded view: display only, the model's placements do not change. -->
+                        <!-- Exploded view: display only, the model's placements do not change. 2026-12-14: the saved views and their steps are made
+                             in the exploded view editor; the slider plays the chosen one. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}"
                                                 Header="{I18N {x:Static r:LangKeys.ExplodedView}}">
-                            <Slider x:Name="ExplodeSlider" Width="110" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25"
-                                    VerticalAlignment="Center"
-                                    Value="{Binding ActiveDocument.ExplodeFactor}" ToolTip="{I18N {x:Static r:LangKeys.ExplodedView}}"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <Button Style="{StaticResource RibbonSmallButton}" Command="{Binding ExplodedViewsCommand}"
+                                        AutomationProperties.AutomationId="ExplodedViewsButton" ToolTip="{I18N {x:Static r:LangKeys.ExplodedViewEditHint}}">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ArrowAll" Style="{StaticResource RibbonSmallIcon}" />
+                                        <TextBlock Text="{I18N {x:Static r:LangKeys.ExplodedViewEdit}}" Style="{StaticResource RibbonSmallLabel}" /></StackPanel>
+                                </Button>
+                                <Slider x:Name="ExplodeSlider" Width="110" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.25"
+                                        VerticalAlignment="Center"
+                                        Value="{Binding ActiveDocument.ExplodeFactor}" ToolTip="{I18N {x:Static r:LangKeys.ExplodedView}}"/>
+                            </StackPanel>
                         </HeaderedContentControl>
                         <!-- 2026-12-04: a picture of the 3D view as it is drawn, to a file or to the clipboard. -->
                         <HeaderedContentControl Style="{StaticResource RibbonGroup}" Header="{I18N {x:Static r:LangKeys.RibbonViewImage}}">

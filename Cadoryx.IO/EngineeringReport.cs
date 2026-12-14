@@ -10,30 +10,13 @@ namespace Cadoryx.IO;
 public static class EngineeringReport
 {
     private static string N(double? value)=>value?.ToString("G17",CultureInfo.InvariantCulture)??"";
-    // Quote all fields, and neutralize spreadsheet formulas even after leading whitespace.
-    private static string Cell(string text)
-    {
-        var trimmed=text.TrimStart();
-        if(trimmed.Length>0&&"=+-@".Contains(trimmed[0])||text.StartsWith('\t')||text.StartsWith('\r'))text="'"+text;
-        return "\""+text.Replace("\"","\"\"")+"\"";
-    }
     public static string Csv(BillOfMaterials bom)=>Csv(bom,null);
     /// <summary>
     /// 2026-12-10 (step 3 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): with <paramref name="document"/>, a column after the others for each
     /// custom property the listed parts have, in the order the BOM panel shows them (empty where a part has none); a document without
-    /// properties writes the columns of before.
+    /// properties writes the columns of before. Since 2026-12-14 the BOM panel exports the same file (<see cref="BillOfMaterials.ToCsv"/>).
     /// </summary>
-    public static string Csv(BillOfMaterials bom,DocumentSnapshot? document)
-    {
-        var properties=document is null?ImmutableArray<string>.Empty:CustomPropertyValues.NamesOf(document,bom.Parts.Select(p=>p.DefinitionId));
-        var b=new StringBuilder("DefinitionId,Name,Quantity,BodiesPerInstance,UnitVolumeMm3,UnitMassKg,TotalMassKg,VisibleOnly,DocumentId,StateId");
-        foreach(var name in properties)b.Append(',').Append(Cell(name));
-        b.Append("\r\n");
-        foreach(var p in bom.Parts)b.AppendLine(string.Join(",",new[]{p.DefinitionId.ToString(),p.Name,p.Quantity.ToString(CultureInfo.InvariantCulture),
-            p.BodiesPerInstance.ToString(CultureInfo.InvariantCulture),N(p.UnitVolumeMm3),N(p.UnitMassKg),N(p.TotalMassKg),bom.VisibleOnly.ToString(),bom.DocumentId.ToString(),bom.StateId.ToString()}
-            .Concat(properties.Select(name=>CustomPropertyValues.Find(document!,p.DefinitionId,name)??"")).Select(Cell)));
-        return b.ToString();
-    }
+    public static string Csv(BillOfMaterials bom,DocumentSnapshot? document)=>bom.ToCsv(document);
     public static string Html(DocumentSnapshot doc,BillOfMaterials bom,CancellationToken token=default)
     {
         string E(object? value)=>WebUtility.HtmlEncode(Convert.ToString(value,CultureInfo.InvariantCulture)??"");

@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
+        xmlns:l="using:Cadoryx.Ava.Localization"
+        xmlns:r="using:Cadoryx.Lang"
+        xmlns:vm="using:Cadoryx.ViewModels"
+        x:Class="Cadoryx.Ava.Views.ExplodedViewEditorWindow"
+        x:DataType="vm:ExplodedViewEditorViewModel"
+        Title="{l:Tr {x:Static r:LangKeys.ExplodedViewEditorTitle}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
+        Width="640" Height="500" MinWidth="520" MinHeight="380">
+    <!-- Cadoryx.wpf/Views/ExplodedViewEditorWindow.xaml (2026-12-14): the saved exploded views and their steps. Every change is a step of the
+         document at once (no save or confirm button). -->
+    <Window.Styles>
+        <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
+    </Window.Styles>
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="200,*" IsEnabled="{Binding CanEdit}">
+        <DockPanel Margin="0,0,12,0">
+            <TextBlock DockPanel.Dock="Top" Text="{l:Tr {x:Static r:LangKeys.ExplodedViewEditorTitle}}" Margin="0,0,0,4" />
+            <WrapPanel DockPanel.Dock="Bottom">
+                <Button x:Name="NewExplodedViewButton" Content="{l:Tr {x:Static r:LangKeys.ExplodedViewNew}}" Command="{Binding NewViewCommand}" Classes="EditorButton" />
+                <Button x:Name="DeleteExplodedViewButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding DeleteViewCommand}" Classes="EditorButton" />
+            </WrapPanel>
+            <ListBox x:Name="ExplodedViewList" ItemsSource="{Binding Views}" SelectedItem="{Binding SelectedView}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ExplodedViewRowViewModel">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MinWidth="140" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <!-- The steps of the chosen view; hidden while there is none. -->
+        <DockPanel Grid.Column="1" IsVisible="{Binding SelectedView, Converter={x:Static cv:IsSetConverter.Set}}">
+            <TextBlock DockPanel.Dock="Top" Text="{l:Tr {x:Static r:LangKeys.ExplodedViewSteps}}" Margin="0,0,0,4" />
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExplodedViewSelectedComponent}}" />
+                <TextBlock x:Name="ExplodedViewComponentText" Text="{Binding SelectedComponentText}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,2,0,6" />
+                <Grid ColumnDefinitions="*,8,*" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExplodedViewDirection}}" />
+                    <TextBlock Grid.Column="2" Text="{l:Tr {x:Static r:LangKeys.ExplodedViewDistance}}" />
+                    <ComboBox x:Name="ExplodedStepDirectionPicker" Grid.Row="1" ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}" HorizontalAlignment="Stretch" Margin="0,2,0,0">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ExplodedViewDirectionChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <NumericUpDown x:Name="ExplodedStepDistanceInput" Grid.Row="1" Grid.Column="2" Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Increment="10" Margin="0,2,0,0" />
+                </Grid>
+                <WrapPanel Margin="0,4,0,0">
+                    <Button x:Name="AddExplodedStepButton" Content="{l:Tr {x:Static r:LangKeys.ExplodedViewAddStep}}" Command="{Binding AddStepCommand}" Classes="EditorButton" />
+                    <Button x:Name="RemoveExplodedStepButton" Content="{l:Tr {x:Static r:LangKeys.ExplodedViewRemoveStep}}" Command="{Binding RemoveStepCommand}" Classes="EditorButton" />
+                </WrapPanel>
+            </StackPanel>
+            <DataGrid x:Name="ExplodedStepGrid" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" AutoGenerateColumns="False" CanUserSortColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ExplodedViewComponent}}" Binding="{Binding Component, Mode=OneWay}" IsReadOnly="True" Width="2*" />
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ExplodedViewDirection}}" Binding="{Binding DirectionText, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.ExplodedViewDistance}}" Binding="{Binding Distance}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <CheckBox x:Name="ShowExplodedToggle" Grid.Row="2" VerticalAlignment="Center" Content="{l:Tr {x:Static r:LangKeys.ExplodedViewShowExploded}}" IsChecked="{Binding IsExploded}" />
+        <WrapPanel Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right">
+            <Button x:Name="CloseExplodedViewsButton" Content="{l:Tr {x:Static r:LangKeys.Close}}" Command="{Binding CloseCommand}" IsCancel="True" Classes="EditorButton" />
+        </WrapPanel>
+    </Grid>
+</Window>

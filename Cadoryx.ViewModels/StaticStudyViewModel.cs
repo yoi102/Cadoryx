@@ -65,7 +65,25 @@ public sealed partial class StaticLoadViewModel(Guid id,ImmutableArray<ExactTopo
     };
 }
 /// <summary>What the window draws: plain triangles, the face each belongs to and, for a result, a value per point (plus optional original mesh node ids for probing).</summary>
-public sealed record StaticStudyPlot(Vector3d[] Points,int[] Triangles,int[] TriangleFaces,double[]? Values,double Minimum,double Maximum,string Unit,int[]? MeshNodes=null);
+public sealed record StaticStudyPlot(Vector3d[] Points,int[] Triangles,int[] TriangleFaces,double[]? Values,double Minimum,double Maximum,string Unit,int[]? MeshNodes=null,
+    bool LowIsCritical=false)
+{
+    /// <summary>
+    /// Where <paramref name="value"/> lies on the colour scale, from 0 at its blue (harmless) end to 1 at its red (critical) end, the same
+    /// in both interfaces and on the legend. Stress and displacement are critical when high, a safety factor when low (<see cref="LowIsCritical"/>;
+    /// 2026-12-14: the safety factor was coloured as a stress, so the weakest places were blue and the safe ones red).
+    /// </summary>
+    public double ScaleFraction(double value)
+    {
+        double range=Maximum-Minimum;
+        double u=range>0&&double.IsFinite(value)?Math.Clamp((value-Minimum)/range,0,1):0;
+        return LowIsCritical&&range>0?1-u:u;
+    }
+    /// <summary>The value at the blue (harmless) end of the scale, drawn at its left.</summary>
+    public double HarmlessEnd=>LowIsCritical?Maximum:Minimum;
+    /// <summary>The value at the red (critical) end of the scale, drawn at its right.</summary>
+    public double CriticalEnd=>LowIsCritical?Minimum:Maximum;
+}
 
 /// <summary>Defines, runs and shows linear static studies of the document. Results live in this session only.</summary>
 public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposable,IUnsavedChangesEditor
@@ -106,6 +124,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     [ObservableProperty] private double deformation;
     [ObservableProperty] private bool isWorking;
     [ObservableProperty] private double progress;
+    /// <summary>LegendMinimum and LegendMaximum are the values at the blue (left) and red (right) ends of the colour scale; see <see cref="StaticStudyPlot.ScaleFraction"/>.</summary>
     [ObservableProperty] private string resultLabel="",warnings="",legendMinimum="",legendMaximum="",probeReadout="";
     [ObservableProperty] private string status=L("StaticStudyHint","Choose faces, then add fixtures and loads.");
     public StaticStudyResult? Result {get;private set;}
@@ -294,8 +313,9 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
                 for(int k=0;k<4;k++)faces[4*t+k]=m.TriangleFaces[t];
             }
             double low=values.Count==0?0:values.Min(),high=values.Count==0?0:values.Max();
-            string unit=kind switch{StaticStudyPlotKind.VonMises=>"MPa",StaticStudyPlotKind.SafetyFactor=>"SF",_=>"mm"};
-            Plot=new([..points],triangles,faces,[..values],low,high,unit,[..meshNodes]);
+            // A safety factor has no unit; low is where the part is weakest, so it is the red end of the scale.
+            string unit=kind switch{StaticStudyPlotKind.VonMises=>"MPa",StaticStudyPlotKind.SafetyFactor=>"",_=>"mm"};
+            Plot=new([..points],triangles,faces,[..values],low,high,unit,[..meshNodes],LowIsCritical:kind==StaticStudyPlotKind.SafetyFactor);
         }
         else if(Faces.Count>0)
         {
@@ -304,9 +324,11 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         }
         else Plot=null;
         Glyphs=BuildGlyphs();
-        LegendMinimum=Plot?.Values is null?"":$"{Plot.Minimum.ToString("G4",CultureInfo.CurrentCulture)} {Plot.Unit}";LegendMaximum=Plot?.Values is null?"":$"{Plot.Maximum.ToString("G4",CultureInfo.CurrentCulture)} {Plot.Unit}";
+        // The legend's ends are the scale's: blue at the left, red at the right (for a safety factor the largest value is at the left).
+        LegendMinimum=Plot?.Values is null?"":LegendText(Plot.HarmlessEnd,Plot.Unit);LegendMaximum=Plot?.Values is null?"":LegendText(Plot.CriticalEnd,Plot.Unit);
         PlotChanged?.Invoke(this,EventArgs.Empty);
     }
+    private static string LegendText(double value,string unit)=>unit.Length==0?value.ToString("G4",CultureInfo.CurrentCulture):$"{value.ToString("G4",CultureInfo.CurrentCulture)} {unit}";
     private ImmutableArray<StaticStudyGlyph> BuildGlyphs()
     {
         if(Faces.Count==0)return [];
@@ -355,7 +377,7 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
         double vm=r.Solution.NodalVonMises[node];
         double disp=r.Displacement(node).Length;
         string sfText=vm>1e-9?(r.YieldStrengthMPa/vm).ToString("G4",CultureInfo.CurrentCulture):"∞";
-        ProbeReadout=string.Create(CultureInfo.CurrentCulture,$"Probe node #{node}: σ = {vm:G5} MPa, u = {disp:G5} mm, SF = {sfText}");
+        ProbeReadout=string.Format(CultureInfo.CurrentCulture,L("StaticStudyProbeFormat","Node {0}: σ = {1:G5} MPa, u = {2:G5} mm, safety factor {3}"),node,vm,disp,sfText);
     }
 
     // ---- faces
@@ -378,8 +400,17 @@ public sealed partial class StaticStudyViewModel:ObservableObject,IAsyncDisposab
     }
     private void ClearFaces(){foreach(var f in Faces)f.PropertyChanged-=OnFaceChanged;Faces.Clear();facesBody=null;MakePlot();}
     private void OnFaceChanged(object? sender,System.ComponentModel.PropertyChangedEventArgs e)=>PlotChanged?.Invoke(this,EventArgs.Empty);
-    /// <summary>A click on the picture.</summary>
+    /// <summary>Chooses or releases a face of the picture.</summary>
     public void ToggleFace(int index){if(Faces.FirstOrDefault(f=>f.Face.Index==index) is {} face)face.IsSelected=!face.IsSelected;}
+    /// <summary>
+    /// A click on the picture: it chooses or releases the face there and, on a result, also reads the values at that point (2026-12-14:
+    /// after solving a click only read values, so no face could be chosen to move a fixture or a load and solve again).
+    /// </summary>
+    public void Pick(int face,Vector3d world)
+    {
+        ToggleFace(face);
+        if(HasResult)ProbePoint(world);
+    }
     private ImmutableArray<ExactTopologySelection> Chosen()
     {
         var list=Faces.Where(f=>f.IsSelected).Select(f=>f.Face.Selection).ToImmutableArray();

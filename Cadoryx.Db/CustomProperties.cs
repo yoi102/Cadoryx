@@ -175,7 +175,8 @@ public static class CustomPropertyValues
             var (id,depth)=stack.Pop();
             if(depth>128||!document.Definitions.TryGetValue(id,out var current))continue;
             if(current is PartDefinition part){foreach(var body in part.Bodies)if(document.Bodies.TryGetValue(body,out var found))yield return found;}
-            else if(current is AssemblyDefinition assembly)foreach(var child in assembly.Children)stack.Push((child.DefinitionId,depth+1));
+            // A suppressed instance is out of the model: its mass, volume and area count nowhere.
+            else if(current is AssemblyDefinition assembly)foreach(var child in assembly.Children)if(!child.IsSuppressed)stack.Push((child.DefinitionId,depth+1));
         }
     }
     private static bool Measurable(DocumentSnapshot document,CadBody body)=>body.Geometry.Kind==BodyKind.Solid&&

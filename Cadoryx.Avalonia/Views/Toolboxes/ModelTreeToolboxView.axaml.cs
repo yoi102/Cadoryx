@@ -289,6 +289,12 @@ public partial class ModelTreeToolboxView : UserControl
         {
             menu=new ContextMenu();var array=new MenuItem{Header=Strings.AssemblyPattern};
             array.Click+=(_,_)=>vm.EditAssemblyRepetition(item);menu.Items.Add(array);
+            // 2026-12-14: suppress the instance (out of the model: not drawn, listed, weighed or checked for interference) or restore it.
+            if(vm.CanSuppressComponent(item))
+            {
+                var suppression=new MenuItem{Header=Strings.ResourceManager.GetString(item.IsSuppressed?"AssemblyRestoreComponent":"AssemblySuppressComponent",Strings.Culture)};
+                suppression.Click+=async (_,_)=>await vm.SetComponentSuppressionAsync(item,!item.IsSuppressed);menu.Items.Add(suppression);
+            }
             // 2026-12-10: the custom properties of the part or assembly the instance places.
             if(vm.DefinitionOf(item) is {} owner&&EditorLock.MainOf(this) is {} owning)
             {var properties=new MenuItem{Header=Strings.CustomPropertiesMenu};properties.Click+=(_,_)=>owning.OpenCustomProperties(owner);menu.Items.Add(properties);}

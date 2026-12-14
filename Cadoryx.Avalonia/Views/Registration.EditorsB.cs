@@ -21,6 +21,7 @@ internal static class EditorsBRegistration
         ServiceRegistry.Add(s=>s.AddSingleton<ISheetMetalEditorHost,SheetMetalEditorHost>());
         ServiceRegistry.Add(s=>s.AddSingleton<IWeldmentEditorHost,WeldmentEditorHost>());
         ServiceRegistry.Add(s=>s.AddSingleton<IConfigurationEditorHost,ConfigurationEditorHost>());
+        ServiceRegistry.Add(s=>s.AddSingleton<IExplodedViewEditorHost,ExplodedViewEditorHost>());
         ServiceRegistry.Add(s=>s.AddSingleton<IMechanismEditorHost,MechanismEditorHost>());
         ServiceRegistry.Add(s=>s.AddSingleton<ICamEditorHost,CamEditorHost>());
         ServiceRegistry.Add(s=>s.AddSingleton<IStaticStudyHost,StaticStudyHost>());

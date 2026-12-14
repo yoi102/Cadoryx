@@ -93,6 +93,7 @@ public static class ExternalPartCommands
         public string Name=>"Link external part";
         public DefinitionId ResultPartId=>targetPartId;
         public OccurrencePath ResultPath=>parent.Append(slotId);
+        public string InstanceName=>name;
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
         {
             CadGuard.Id(targetPartId);CadGuard.Id(slotId);CadGuard.Name(name);

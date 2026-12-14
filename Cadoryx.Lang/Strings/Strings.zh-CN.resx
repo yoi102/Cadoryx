@@ -4322,6 +4322,47 @@
   <data name="ConfigurationNeedsParameters" xml:space="preserve"><value>请先添加文档参数；配置用来设定这些参数的值。</value></data>
   <data name="ConfigurationDefaultName" xml:space="preserve"><value>配置 {0}</value></data>
   <data name="ConfigurationSaved" xml:space="preserve"><value>配置表已保存。</value></data>
+  <data name="ConfigurationCaptureSuppression" xml:space="preserve"><value>记录抑制状态</value></data>
+  <data name="ConfigurationCaptureSuppressionHint" xml:space="preserve"><value>记录当前被抑制的特征和零部件：激活该配置时抑制它们，并恢复其余的。隐藏的零部件不算被抑制。</value></data>
+  <data name="ConfigurationSuppressionFormat" xml:space="preserve"><value>抑制 {0} 个特征和 {1} 个零部件；其余的恢复。</value></data>
+  <data name="ConfigurationSuppressionCapturedFormat" xml:space="preserve"><value>{0}：激活时抑制 {1} 个特征和 {2} 个零部件，并恢复其余的。</value></data>
+  <data name="AssemblySuppressComponent" xml:space="preserve"><value>抑制零部件</value></data>
+  <data name="AssemblyRestoreComponent" xml:space="preserve"><value>恢复零部件</value></data>
+  <data name="BomExportCsv" xml:space="preserve"><value>导出 CSV</value></data>
+  <data name="BomIncludeHidden" xml:space="preserve"><value>包括隐藏的</value></data>
+  <data name="BomIncludeHiddenHint" xml:space="preserve"><value>隐藏的零部件也列出；被抑制的零部件从不列出。</value></data>
+  <data name="BomExportedFormat" xml:space="preserve"><value>材料明细表已写入 {0}。</value></data>
+  <data name="MechanismImportFromMates" xml:space="preserve"><value>从配合生成</value></data>
+  <data name="MechanismImportFromMatesHint" xml:space="preserve"><value>从装配配合生成运动副，从固定的零部件开始：每个零部件由与它配合、离固定基座更近的那个零部件带动。</value></data>
+  <data name="MechanismImportedFromMatesFormat" xml:space="preserve"><value>已从装配配合生成 {0} 个运动副。</value></data>
+  <data name="MechanismNoMatesToImport" xml:space="preserve"><value>没有更多可生成运动副的装配配合。</value></data>
+  <data name="InsertComponentAutoFixFirst" xml:space="preserve"><value>自动固定第一个零部件</value></data>
+  <data name="InsertComponentAutoFixFirstHint" xml:space="preserve"><value>在空装配中放置的第一个零部件被固定，其他零部件可以与它配合。</value></data>
+  <data name="StaticStudySafetyFactor" xml:space="preserve"><value>安全系数</value></data>
+  <data name="StaticStudyProbeFormat" xml:space="preserve"><value>节点 {0}：σ = {1:G5} MPa，u = {2:G5} mm，安全系数 {3}</value></data>
+  <data name="SheetMetalFold3D" xml:space="preserve"><value>折回钣金实体</value></data>
+  <data name="SheetMetalFoldedStatus" xml:space="preserve"><value>钣金实体已折回。</value></data>
+  <data name="SheetMetalFlattenedStatus" xml:space="preserve"><value>钣金实体以展开状态显示，历史未改变。在它的右键菜单中可以折回。</value></data>
+  <data name="SelectionBody" xml:space="preserve"><value>实体</value></data>
+  <data name="ExplodedViewEdit" xml:space="preserve"><value>编辑视图</value></data>
+  <data name="ExplodedViewEditHint" xml:space="preserve"><value>创建和编辑保存的爆炸视图：每一步把一个零部件沿某个方向移动一段距离。滑块播放所选的视图。</value></data>
+  <data name="ExplodedViewEditorTitle" xml:space="preserve"><value>爆炸视图</value></data>
+  <data name="ExplodedViewEditorHint" xml:space="preserve"><value>在三维视图中选择一个零部件，选择方向和距离，然后添加步骤。功能区上的滑块播放所选的视图。</value></data>
+  <data name="ExplodedViewNew" xml:space="preserve"><value>新建视图</value></data>
+  <data name="ExplodedViewSteps" xml:space="preserve"><value>所选视图的步骤</value></data>
+  <data name="ExplodedViewSelectedComponent" xml:space="preserve"><value>要移动的零部件</value></data>
+  <data name="ExplodedViewPickComponent" xml:space="preserve"><value>请在三维视图中选择一个零部件。</value></data>
+  <data name="ExplodedViewComponent" xml:space="preserve"><value>零部件</value></data>
+  <data name="ExplodedViewDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="ExplodedViewDistance" xml:space="preserve"><value>距离 (mm)</value></data>
+  <data name="ExplodedViewAddStep" xml:space="preserve"><value>添加步骤</value></data>
+  <data name="ExplodedViewRemoveStep" xml:space="preserve"><value>删除步骤</value></data>
+  <data name="ExplodedViewShowExploded" xml:space="preserve"><value>显示爆炸状态</value></data>
+  <data name="ExplodedViewApplied" xml:space="preserve"><value>爆炸视图已更新。</value></data>
+  <data name="ExplodedViewNameEmpty" xml:space="preserve"><value>爆炸视图需要一个名称。</value></data>
+  <data name="ExplodedViewDistanceInvalid" xml:space="preserve"><value>距离必须大于或等于零。</value></data>
+  <data name="ExplodedViewDefaultName" xml:space="preserve"><value>爆炸视图 {0}</value></data>
+  <data name="ExplodedViewEditStep" xml:space="preserve"><value>编辑爆炸视图</value></data>
   <data name="ConfigurationActivated" xml:space="preserve"><value>{0} 已激活。</value></data>
   <data name="ConfigurationStale" xml:space="preserve"><value>配置 {0} 会使部分特征无法重新计算。</value></data>
   <data name="ConfigurationExported" xml:space="preserve"><value>已将 {0} 个系列文档写入 {1}。</value></data>
@@ -6096,7 +6137,7 @@
   <data name="InsertComponentChoices" xml:space="preserve"><value>要插入的内容</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>从文件…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>链接另一个 .cadoryx 文件中的零件；放置方式与其他相同。</value></data>
-  <data name="InsertComponentPick" xml:space="preserve"><value>单击一个面或模型旁的位置来放置零部件；每单击一次放置一个。Esc 结束。</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>单击一个面或模型旁的位置来放置零部件；每单击一次放置一个。按 X、Y 或 Z 绕该轴旋转 90°（按住 Shift 反向）。Esc 结束。</value></data>
   <data name="InsertComponentIntoFormat" xml:space="preserve"><value>插入到：{0}</value></data>
   <data name="InsertComponentTopAssembly" xml:space="preserve"><value>顶层装配体</value></data>
   <data name="InsertComponentNothing" xml:space="preserve"><value>还没有可插入的零件或装配体：请先创建零件，或选择“从文件…”。</value></data>

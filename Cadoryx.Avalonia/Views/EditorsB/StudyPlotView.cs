@@ -234,7 +234,7 @@ public sealed class StudyPlotView : Control
     private void Rasterize(StaticStudyPlot shown,int sw,int sh,double scale)
     {
         var camera=Camera();var away=camera.Away;
-        bool values=shown.Values is not null;double range=shown.Maximum-shown.Minimum;
+        bool values=shown.Values is not null;
         Span<double> x=stackalloc double[3],y=stackalloc double[3],z=stackalloc double[3],u=stackalloc double[3],light=stackalloc double[3];
         for(int t=0;t<shown.TriangleFaces.Length;t++)
         {
@@ -242,7 +242,8 @@ public sealed class StudyPlotView : Control
             {
                 int node=shown.Triangles[3*t+k];var (point,depth)=At(node,camera);
                 x[k]=point.X*scale;y[k]=point.Y*scale;z[k]=depth;
-                u[k]=values&&range>0?Math.Clamp((shown.Values![node]-shown.Minimum)/range,0,1):0;
+                // Blue to red from the harmless to the critical end: for a safety factor the low values are red (2026-12-14).
+                u[k]=values?shown.ScaleFraction(shown.Values![node]):0;
             }
             double area=(x[1]-x[0])*(y[2]-y[0])-(x[2]-x[0])*(y[1]-y[0]);
             if(Math.Abs(area)<1e-12)continue;
@@ -250,7 +251,9 @@ public sealed class StudyPlotView : Control
             double facing=Dot(Normal(shown,t),away)>=0?1:-1;
             for(int k=0;k<3;k++)light[k]=Math.Min(1,LightLevel*(1+Math.Max(0,facing*Dot(cornerNormals[3*t+k],away))));
             int face=shown.TriangleFaces[t];
-            Color? solid=chosen.Contains(face)?Picked:!values?Plain:(Color?)null;
+            // On a result a chosen face keeps its values, tinted, so that faces can be chosen again after solving (WPF: an emissive amber).
+            bool tinted=values&&chosen.Contains(face);
+            Color? solid=values?null:chosen.Contains(face)?Picked:Plain;
             int x0=Math.Max(0,(int)Math.Floor(Math.Min(x[0],Math.Min(x[1],x[2])))),x1=Math.Min(sw-1,(int)Math.Ceiling(Math.Max(x[0],Math.Max(x[1],x[2]))));
             int y0=Math.Max(0,(int)Math.Floor(Math.Min(y[0],Math.Min(y[1],y[2])))),y1=Math.Min(sh-1,(int)Math.Ceiling(Math.Max(y[0],Math.Max(y[1],y[2]))));
             for(int py=y0;py<=y1;py++)
@@ -265,6 +268,7 @@ public sealed class StudyPlotView : Control
                     if(depth<=depths[at])continue;
                     depths[at]=depth;
                     var colour=solid??ScaleTable[(int)Math.Round(Math.Clamp(w0*u[0]+w1*u[1]+w2*u[2],0,1)*(ScaleSteps-1))];
+                    if(tinted)colour=Tint(colour);
                     samples[at]=Pack(colour,w0*light[0]+w1*light[1]+w2*light[2]);
                 }
             }
@@ -276,6 +280,13 @@ public sealed class StudyPlotView : Control
         double at=value*(Scale.Length-1);int i=Math.Min((int)at,Scale.Length-2);double f=at-i;
         var a=Scale[i];var b=Scale[i+1];
         return Color.FromRgb((byte)Math.Round(a.R+(b.R-a.R)*f),(byte)Math.Round(a.G+(b.G-a.G)*f),(byte)Math.Round(a.B+(b.B-a.B)*f));
+    }
+    /// <summary>A colour of the scale on a chosen face of a result: brightened towards amber (WPF: an amber emissive material, #70 alpha, added).</summary>
+    public static Color Tint(Color colour)
+    {
+        const double a=0x70/255.0;
+        static byte Add(byte c,byte t)=>(byte)Math.Min(255,Math.Round(c+t*a));
+        return Color.FromRgb(Add(colour.R,Picked.R),Add(colour.G,Picked.G),Add(colour.B,Picked.B));
     }
     /// <summary>A gradient of the scale from left to right, for the legend.</summary>
     public static IBrush ScaleBrush()

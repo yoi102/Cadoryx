@@ -31,8 +31,13 @@ public sealed record CadMaterial(MaterialId Id, string Name, double DensityKgPer
 }
 public sealed record CadBody(BodyId Id, DefinitionId PartId, string Name, GeometryAssetRef Geometry,
     FeatureId? Producer, LayerId LayerId, CadAppearance Appearance, bool IsVisible = true, MaterialId? MaterialId = null);
+/// <summary>
+/// One instance in an assembly. <see cref="IsVisible"/> only hides it; <see cref="IsSuppressed"/> (2026-12-14) takes it out of the model:
+/// a suppressed instance and everything under it is not drawn, not listed in the bill of materials (hidden ones included), and counts in
+/// no mass, volume or interference.
+/// </summary>
 public sealed record ComponentSlot(ComponentSlotId Id, DefinitionId DefinitionId, string Name,
-    RigidTransform3d LocalTransform, bool IsVisible = true, CadAppearance? AppearanceOverride = null);
+    RigidTransform3d LocalTransform, bool IsVisible = true, CadAppearance? AppearanceOverride = null, bool IsSuppressed = false);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(PartDefinition), "part")]
@@ -57,5 +62,6 @@ public sealed class OccurrencePath : IEquatable<OccurrencePath>
     public override int GetHashCode() { var hash=new HashCode(); hash.Add(DocumentId); foreach(var id in Slots) hash.Add(id); return hash.ToHashCode(); }
     public override string ToString() => DocumentId + "/" + string.Join("/",Slots);
 }
+/// <summary>An instance as the assembly places it. A suppressed one (itself or an assembly above it) is never <see cref="IsVisible"/>.</summary>
 public sealed record CadOccurrence(OccurrencePath Path, DefinitionId DefinitionId, string Name,
-    RigidTransform3d WorldTransform, bool IsVisible, CadAppearance? AppearanceOverride);
+    RigidTransform3d WorldTransform, bool IsVisible, CadAppearance? AppearanceOverride, bool IsSuppressed = false);

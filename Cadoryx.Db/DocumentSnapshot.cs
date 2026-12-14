@@ -346,18 +346,20 @@ public sealed record DocumentSnapshot(DocumentId Id,DocumentStateId StateId,stri
     public IEnumerable<CadOccurrence> EnumerateOccurrences(int limit=100000)
     {
         int count=0;
-        IEnumerable<CadOccurrence> Expand(DefinitionId id,OccurrencePath path,RigidTransform3d world,bool visible,CadAppearance? appearance,int depth)
+        IEnumerable<CadOccurrence> Expand(DefinitionId id,OccurrencePath path,RigidTransform3d world,bool visible,bool suppressed,CadAppearance? appearance,int depth)
         {
             if(depth>128)throw CadMessage.Failure("Db.AssemblyDepthExceeds128","Assembly depth exceeds 128.");
             if(Definitions[id] is not AssemblyDefinition assembly)yield break;
             foreach(var slot in assembly.Children)
             {
                 if(++count>limit)throw CadMessage.Failure("Db.ExpandedOccurrenceLimitExceeded","Expanded occurrence limit exceeded.");
-                var p=path.Append(slot.Id);var t=world*slot.LocalTransform;var v=visible&&slot.IsVisible;var a=slot.AppearanceOverride??appearance;
-                yield return new(p,slot.DefinitionId,slot.Name,t,v,a);
-                foreach(var child in Expand(slot.DefinitionId,p,t,v,a,depth+1))yield return child;
+                // A suppressed instance is out of the model, and so is everything under it: it is never shown either.
+                var s=suppressed||slot.IsSuppressed;
+                var p=path.Append(slot.Id);var t=world*slot.LocalTransform;var v=visible&&slot.IsVisible&&!s;var a=slot.AppearanceOverride??appearance;
+                yield return new(p,slot.DefinitionId,slot.Name,t,v,a,s);
+                foreach(var child in Expand(slot.DefinitionId,p,t,v,s,a,depth+1))yield return child;
             }
         }
-        return Expand(RootAssemblyId,new(Id,[]),RigidTransform3d.Identity,true,null,0);
+        return Expand(RootAssemblyId,new(Id,[]),RigidTransform3d.Identity,true,false,null,0);
     }
 }

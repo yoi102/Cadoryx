@@ -63,7 +63,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
     public string ChoicesLabel=>Label("InsertComponentChoices","What to insert");
     public string FromFileLabel=>Label("InsertComponentFromFile","From file…");
     public string FromFileHint=>Label("InsertComponentFromFileHint","Link a part of another .cadoryx file; it is placed as the others are.");
-    public string PickHint=>Label("InsertComponentPick","Click a face, or a place beside the model, where the component goes; each click places one more. Press X/Y/Z to rotate 90°. Esc ends.");
+    public string PickHint=>Label("InsertComponentPick","Click a face, or a place beside the model, where the component goes; each click places one more. X, Y or Z turns it 90° about that axis (Shift turns it back). Esc ends.");
     public bool CanChooseFile=>document.ExternalPartStorage is not null&&document.ExternalPartFiles is not null;
     public void RefreshLanguage(){OnPropertyChanged(string.Empty);if(IsActive)LoadChoices(null);}
 

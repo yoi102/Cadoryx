@@ -39,6 +39,8 @@ public sealed class AssemblyWorkflowXamlTests
         {
             var texts=Texts(language);
             Assert.Contains("Esc",texts["InsertComponentHint"]);Assert.Contains("Esc",texts["InsertComponentPick"]);Assert.Contains("{0}",texts["InsertComponentPlacedFormat"]);
+            // 2026-12-14: the prompt names the keys that turn the component 90° (X, Y, Z; Shift the other way).
+            foreach(var part in new[]{"X","Y","Z","90°","Shift"})Assert.Contains(part,texts["InsertComponentPick"]);
         }
         Assert.Equal("插入零部件",Texts("Strings.zh-CN.resx")["InsertComponent"]);
     }

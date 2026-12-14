@@ -5,6 +5,7 @@
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
+ xmlns:cv="clr-namespace:Cadoryx.wpf.Converters"
  d:DataContext="{d:DesignInstance Type=vm:ConfigurationEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Configurations}}"
  Width="720" Height="520" MinWidth="520" MinHeight="380" WindowStartupLocation="CenterOwner">
@@ -31,6 +32,9 @@
   </DockPanel>
   <DockPanel Grid.Column="1" IsEnabled="{Binding CanUseRow}">
    <TextBlock DockPanel.Dock="Top" Text="{I18N {x:Static r:LangKeys.ConfigurationValues}}" Margin="0,0,0,4"/>
+   <!-- What activating the row does to the suppression; shown only for a row that sets it (2026-12-14). -->
+   <TextBlock x:Name="SuppressionSummaryText" DockPanel.Dock="Bottom" Text="{Binding SelectedRow.SuppressionSummary}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0"
+              Visibility="{Binding SelectedRow.HasSuppression,Converter={x:Static cv:DefaultToVisibilityConverter.NotCollapsedInstance},FallbackValue=Collapsed}"/>
    <DataGrid x:Name="ConfigurationValueGrid" ItemsSource="{Binding SelectedRow.Values}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False">
     <DataGrid.Columns>
      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding ParameterName,Mode=OneWay}" IsReadOnly="True" Width="*"/>
@@ -43,7 +47,7 @@
   <Button x:Name="EditParametersButton" Grid.Row="2" HorizontalAlignment="Left" VerticalAlignment="Top" Content="{I18N {x:Static r:LangKeys.ConfigurationEditParameters}}" Click="OnEditParameters" Style="{StaticResource EditorButton}"/>
   <WrapPanel Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right">
    <Button x:Name="AddConfigurationButton" Content="{I18N {x:Static r:LangKeys.ConfigurationAdd}}" Command="{Binding AddCommand}" Style="{StaticResource EditorButton}"/>
-   <Button x:Name="CaptureSuppressionButton" Content="Capture suppression" Command="{Binding CaptureSuppressionCommand}" Style="{StaticResource EditorButton}"/>
+   <Button x:Name="CaptureSuppressionButton" Content="{I18N {x:Static r:LangKeys.ConfigurationCaptureSuppression}}" ToolTip="{I18N {x:Static r:LangKeys.ConfigurationCaptureSuppressionHint}}" Command="{Binding CaptureSuppressionCommand}" Style="{StaticResource EditorButton}"/>
    <Button x:Name="RemoveConfigurationButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveCommand}" Style="{StaticResource EditorButton}"/>
    <Button x:Name="SaveConfigurationsButton" Content="{I18N {x:Static r:LangKeys.ConfigurationSave}}" Command="{Binding SaveCommand}" Style="{StaticResource EditorButton}"/>
    <Button x:Name="ActivateConfigurationButton" Content="{I18N {x:Static r:LangKeys.ConfigurationActivate}}" Command="{Binding ActivateCommand}" Style="{StaticResource EditorButton}"/>
