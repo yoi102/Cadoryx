@@ -259,7 +259,8 @@ public sealed class CamTests(ITestOutputHelper output)
         var op=p.Op(CamOperationKind.Drill,through) with{Bottom=new(CamHeightKind.Geometry,-.5),StepDown=0};
         var r=await p.Generate(op);double tip=3/Math.Tan(59*Math.PI/180);
         Assert.Equal(-.5-tip,r.Path.Moves.Min(m=>m.To.Z),9);Assert.Equal(2*(22+.5+tip),r.Path.CutLength,8);
-        Assert.Equal(6,(await p.Generate(op with{StepDown=8})).Path.Moves.Count(m=>m.Kind==CamMoveKind.Plunge));
+        // Pecks of 8 counted from the retract height Z22, as G83 counts them from R: Z14, Z6, Z-2 and the tip, for each of the two holes.
+        Assert.Equal(8,(await p.Generate(op with{StepDown=8})).Path.Moves.Count(m=>m.Kind==CamMoveKind.Plunge));
         Assert.Contains((await p.Generate(op with{Bottom=new(CamHeightKind.Geometry,1)})).Messages,m=>m.Contains("not drilled through"));
         // The flat bottom of a blind hole is cut by the tip unless the tip stops there.
         var dead=p.Op(CamOperationKind.Drill,blind) with{StepDown=0};
@@ -350,7 +351,23 @@ public sealed class CamTests(ITestOutputHelper output)
         await Broken(m=>m with{Sections=m.Sections.RemoveAll(s=>s.Kind==CamSectionStorage.Kind)});
         await Broken(m=>m with{Sections=[..m.Sections.Select(s=>s.Kind==CamSectionStorage.Kind?s with{Required=false}:s)]});
         var bytes=CamSectionStorage.Encode(p.Doc);
-        Assert.Equal(book,CamSectionStorage.Read(bytes,"json",1,p.Doc.Id));Assert.Throws<NotSupportedException>(()=>CamSectionStorage.Read(bytes,"json",2,p.Doc.Id));
+        Assert.Equal(book,CamSectionStorage.Read(bytes,"json",1,p.Doc.Id));Assert.Equal(book,CamSectionStorage.Read(bytes,"json",2,p.Doc.Id));
+        Assert.Throws<NotSupportedException>(()=>CamSectionStorage.Read(bytes,"json",3,p.Doc.Id));
+        // A file without a chosen control is written as before: version 1, without the new members.
+        Assert.Equal(1,manifest.Sections.Single(s=>s.Kind==CamSectionStorage.Kind).SchemaVersion);
+        Assert.DoesNotContain("postProcessor",System.Text.Encoding.UTF8.GetString(bytes));Assert.DoesNotContain("programNumber",System.Text.Encoding.UTF8.GetString(bytes));
+        // The control and the program number are kept with the setup (2026-12-14), in version 2, which a reader of version 1 refuses.
+        var chosen=book with{Setups=[book.Setups[0] with{PostProcessor=CamPostProcessor.Haas,ProgramNumber=42}]};
+        await p.Session.ExecuteAsync(new SetCamCommand(chosen));await p.Session.SaveAsync(new CadDocumentStorage(),path);
+        Assert.Equal(CamSectionStorage.ProgramOptionsVersion,CadoryxArchive.Manifest(path).Sections.Single(s=>s.Kind==CamSectionStorage.Kind).SchemaVersion);
+        using(var loaded=await new CadDocumentStorage().LoadAsync(path,new MemoryAssetStore()))
+        {
+            Assert.Equal(chosen,loaded.Snapshot.Cam);Assert.Equal((CamPostProcessor.Haas,(int?)42),(loaded.Snapshot.Cam.Setups[0].PostProcessor,loaded.Snapshot.Cam.Setups[0].ProgramNumber));
+        }
+        var chosenBytes=CamSectionStorage.Encode(p.Doc);
+        Assert.Contains("\"postProcessor\": \"Haas\"",System.Text.Encoding.UTF8.GetString(chosenBytes));
+        Assert.ThrowsAny<Exception>(()=>CamSectionStorage.Read(chosenBytes,"json",1,p.Doc.Id));
+        await p.Session.UndoAsync();Assert.Equal(book,p.Doc.Cam);
         Assert.ThrowsAny<Exception>(()=>CamSectionStorage.Read(bytes,"json",1,DocumentId.New()));Assert.Throws<CadValidationException>(()=>CamSectionStorage.Read("{}"u8.ToArray(),"json",1,p.Doc.Id));
         // Invalid data never enters the document.
         await Assert.ThrowsAsync<CadValidationException>(()=>p.Session.ExecuteAsync(new SetCamCommand(book with{Tools=[]})));

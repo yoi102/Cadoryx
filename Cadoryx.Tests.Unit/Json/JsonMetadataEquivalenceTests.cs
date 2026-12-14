@@ -46,6 +46,11 @@ public sealed class JsonMetadataEquivalenceTests
         ["CadJson"]=Of(()=>CadJson.Options,CadBefore,new GuidedModelingStage(GuidedModelingOperation.Sweep,"path é",Guid.Parse("8d3f0c5e-6a51-4d4f-9a0e-1b2c3d4e5f60"),2,
             [Hash],Hash,1e-6,1e-5,0.01,64,8,3.5e-8,true,true,true,0,2,"done <\"ok\">","{\"tolerance3d\":1e-6}")),
         ["CadJsonSection"]=Of(()=>CadJson.Options,CadBefore,new SectionEntry("features","sections/features.json",3,true,42,Hash)),
+        // A setup with a control and a program number (2026-12-14): the enum as its name, the program number written only when there is one.
+        ["CadJsonCam"]=Of(()=>CadJson.Options,CadBefore,new Cadoryx.Db.Cam.CamBook([],[new Cadoryx.Db.Cam.CamSetup(Guid.Parse("11111111-2222-3333-4444-555555555555"),"Setup é",
+            new BodyId(Guid.Parse("66666666-7777-8888-9999-aaaaaaaaaaaa")),RigidTransform3d.Identity,new(1,2,3,4),5,2,[]){PostProcessor=Cadoryx.Db.Cam.CamPostProcessor.Haas,ProgramNumber=42},
+            new Cadoryx.Db.Cam.CamSetup(Guid.Parse("8d3f0c5e-6a51-4d4f-9a0e-1b2c3d4e5f60"),"Plain",new BodyId(Guid.Parse("66666666-7777-8888-9999-aaaaaaaaaaaa")),
+            RigidTransform3d.Identity,new(0,0,0,0),5,2,[])])),
         ["GuidedModelingReport"]=Of<GeometryRecipe>(()=>GuidedModelingReport.JsonOptions,CadBefore,new BoxRecipe(40,30.5,-2e-9,RigidTransform3d.Identity)),
         ["VaultRecords"]=Of(()=>VaultRecords.Json,()=>new JsonSerializerOptions
         {

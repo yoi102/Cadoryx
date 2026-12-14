@@ -23,7 +23,6 @@ public sealed class SketchCanvas:FrameworkElement
     // The clicks of a gesture are kept in sketch millimetres, so that zooming or panning in between keeps them where they were clicked.
     private Point2d? pending;
     private SketchEntityId? pendingId;
-    private readonly List<SketchEntityId> dimensionPicks=[];
     private readonly List<(Point2d Position,SketchEntityId? Id)> shapeClicks=[];
     private Point2d? arcMiddle;
     private SketchEntityId? arcMiddleId;
@@ -45,7 +44,8 @@ public sealed class SketchCanvas:FrameworkElement
     private bool boxExtend;
     private bool trimming;
     private readonly List<Point> trimTrail=[];
-    private SketchEntityId? lastTrimmed;
+    // The power trim of TrimLine and TrimCurve: a drag trims only past its threshold (shared with the Avalonia canvas).
+    private readonly SketchPowerTrim powerTrim=new();
     private bool initialized;
     private CadSketch? mixedCacheSketch;
     private HashSet<SketchEntityId> mixedCacheIds=[];
@@ -811,13 +811,14 @@ public sealed class SketchCanvas:FrameworkElement
         if(editor.Tool=="ProjectEdge")
         {
             CancelGesture();
-            if(HitUnderlay(pointer) is {} underlay)_=editor.ProjectUnderlayEdgeAsync(underlay.Selection);
+            // One projection at a time: the view model ignores a click while one is in progress.
+            if(!editor.IsProjectingEdge&&HitUnderlay(pointer) is {} underlay)_=editor.ProjectUnderlayEdgeAsync(underlay.Selection);
             InvalidateVisual();return;
         }
         if(editor.Tool=="TrimCurve")
         {
             CancelGesture();trimming=true;trimTrail.Clear();trimTrail.Add(pointer);CaptureMouse();
-            var hit=Hit(pointer,true);if(hit is not null){lastTrimmed=hit;editor.EditCurve(hit,ToWorld(pointer));}
+            if(powerTrim.Press(pointer.X,pointer.Y,Hit(pointer,true)) is {} hit)editor.EditCurve(hit,ToWorld(pointer));
             InvalidateVisual();return;
         }
         if(editor.Tool is "ExtendCurve" or "OffsetCurve" or "OffsetLoop")
@@ -826,24 +827,16 @@ public sealed class SketchCanvas:FrameworkElement
         }
         if(editor.Tool=="Dimension")
         {
-            // A circle or arc (radius); two points (distance or H/V offset); a line, then empty space (length) or a second line (angle or parallel distance).
+            // A circle or arc (radius); two points (distance, or a click placing the H/V offset); a line, then empty space (length) or a second
+            // line (angle or parallel distance). The view model keeps the picks (SketchEditorViewModel.DimensionClick, the same in Avalonia).
             pending=null;pendingId=null;
-            if(Hit(pointer) is not {} picked)
-            {
-                if(dimensionPicks.Count==1)editor.AddDimension(dimensionPicks,ToWorld(pointer));
-                dimensionPicks.Clear();InvalidateVisual();return;
-            }
-            dimensionPicks.Add(picked);editor.Select(picked,dimensionPicks.Count>1);
-            if(dimensionPicks.Count==1&&editor.Sketch.Lines.Any(l=>l.Id==picked))
-                editor.Status=Cadoryx.Lang.Strings.Strings.ResourceManager.GetString("DimensionLineHint",Cadoryx.Lang.Strings.Strings.Culture)??
-                    "Click empty space for the length, or another line for the angle.";
-            else if(editor.AddDimension(dimensionPicks,ToWorld(pointer))||dimensionPicks.Count>=2)dimensionPicks.Clear();
+            editor.DimensionClick(editor.IsPlacingDimension?null:Hit(pointer),ToWorld(pointer));
             InvalidateVisual();return;
         }
         if(editor.Tool=="TrimLine")
         {
             CancelGesture();trimming=true;trimTrail.Clear();trimTrail.Add(pointer);CaptureMouse();
-            var hit=HitLine(pointer);if(hit is not null){lastTrimmed=hit;editor.EditLine(hit,ToWorld(pointer));}
+            if(powerTrim.Press(pointer.X,pointer.Y,HitLine(pointer)) is {} hit)editor.EditLine(hit,ToWorld(pointer));
             InvalidateVisual();return;
         }
         if(editor.Tool=="ExtendLine")
@@ -956,14 +949,11 @@ public sealed class SketchCanvas:FrameworkElement
         else if(trimming&&editor is {CanEdit:true})
         {
             trimTrail.Add(pointer);
-            var hit=editor.Tool=="TrimLine"?HitLine(pointer):Hit(pointer,true);
-            if(hit is not null&&hit!=lastTrimmed)
+            if(powerTrim.Move(pointer.X,pointer.Y,editor.Tool=="TrimLine"?HitLine(pointer):Hit(pointer,true)) is {} hit)
             {
-                lastTrimmed=hit;
                 if(editor.Tool=="TrimLine")editor.EditLine(hit,ToWorld(pointer));
                 else editor.EditCurve(hit,ToWorld(pointer));
             }
-            else if(hit is null)lastTrimmed=null;
         }
         else if(dragging is not null){draggedPosition=SnapPoint(pointer).Position;SolveDrag();}
         else if(resizingCircle is {} id&&editor is {} vm)
@@ -995,7 +985,7 @@ public sealed class SketchCanvas:FrameworkElement
         }
         if(button==MouseButton.Left&&trimming)
         {
-            trimming=false;trimTrail.Clear();lastTrimmed=null;ReleaseMouseCapture();InvalidateVisual();return;
+            trimming=false;trimTrail.Clear();powerTrim.End();ReleaseMouseCapture();InvalidateVisual();return;
         }
         if(button==MouseButton.Left&&resizingCircle is {} circle)
         {
@@ -1016,7 +1006,7 @@ public sealed class SketchCanvas:FrameworkElement
             }
         }
     }
-    protected override void OnLostMouseCapture(MouseEventArgs e){base.OnLostMouseCapture(e);dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;boxStart=null;trimming=false;trimTrail.Clear();lastTrimmed=null;InvalidateVisual();}
+    protected override void OnLostMouseCapture(MouseEventArgs e){base.OnLostMouseCapture(e);dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;boxStart=null;trimming=false;trimTrail.Clear();powerTrim.End();InvalidateVisual();}
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);var at=e.GetPosition(this);var before=ToWorld(at);scale=Math.Clamp(scale*Math.Pow(1.15,e.Delta/120d),0.01,5000);
@@ -1055,7 +1045,7 @@ public sealed class SketchCanvas:FrameworkElement
     private void EndDragSolve(){dragSolve?.Cancel();dragSolve=null;dragSolution=null;dragQueued=false;}
     public bool CancelGesture()
     {
-        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||boxStart is not null||trimming||splinePoints.Count>0||dimensionPicks.Count>0||shapeClicks.Count>0;dimensionPicks.Clear();shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;boxStart=null;trimming=false;trimTrail.Clear();lastTrimmed=null;typed=null;
+        bool active=pending is not null||dragging is not null||resizingCircle is not null||panning||boxStart is not null||trimming||splinePoints.Count>0||shapeClicks.Count>0;active|=editor?.CancelDimension()??false;shapeClicks.Clear();pending=null;pendingId=null;arcMiddle=null;arcMiddleId=null;splinePoints.Clear();splineStartId=null;dragging=null;draggedPosition=null;EndDragSolve();resizingCircle=null;resizedRadius=null;panning=false;boxStart=null;trimming=false;trimTrail.Clear();powerTrim.End();typed=null;
         if(IsMouseCaptured)ReleaseMouseCapture();InvalidateVisual();return active;
     }
 }

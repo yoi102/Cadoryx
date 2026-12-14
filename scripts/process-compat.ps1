@@ -37,18 +37,20 @@ function Set-CadProcessArguments {
 }
 
 function Set-CadProcessEnvironment {
+    # -Value $null removes the variable from the child's environment. The value is not a [string] parameter: PowerShell turns $null passed to
+    # one into '', so the variable stayed, empty (2026-12-14).
     param(
         [Parameter(Mandatory)][Diagnostics.ProcessStartInfo]$StartInfo,
         [Parameter(Mandatory)][string]$Name,
-        [AllowNull()][string]$Value
+        [AllowNull()][object]$Value
     )
     if ($PSVersionTable.PSVersion.Major -ge 7) {
         if ($null -eq $Value) { $null = $StartInfo.Environment.Remove($Name) }
-        else { $StartInfo.Environment[$Name] = $Value }
+        else { $StartInfo.Environment[$Name] = [string]$Value }
     }
     else {
         if ($null -eq $Value) { $StartInfo.EnvironmentVariables.Remove($Name) }
-        else { $StartInfo.EnvironmentVariables[$Name] = $Value }
+        else { $StartInfo.EnvironmentVariables[$Name] = [string]$Value }
     }
 }
 
@@ -66,21 +68,20 @@ function Remove-CadProcessEnvironmentPattern {
 }
 
 function Stop-CadProcessTree {
+    # Each step has its own try: a step that fails (the process already gone, a child that cannot be ended) does not skip the next one
+    # (2026-12-14: Windows PowerShell 5.1 turns taskkill's redirected error text into error records, which stop a caller running with
+    # $ErrorActionPreference = 'Stop', and the one try around everything then skipped the fallback Kill() and the wait).
     param([Parameter(Mandatory)][Diagnostics.Process]$Process)
-    try {
-        if ($Process.HasExited) { return }
-        if ($PSVersionTable.PSVersion.Major -ge 7) {
-            $Process.Kill($true)
-        }
-        else {
-            & taskkill.exe /PID $Process.Id /T /F 2>$null | Out-Null
-            if (-not $Process.HasExited) { $Process.Kill() }
-        }
-        $null = $Process.WaitForExit(10000)
+    $ErrorActionPreference = 'Continue'
+    try { if ($Process.HasExited) { return } } catch { return }
+    if ($PSVersionTable.PSVersion.Major -ge 7) {
+        try { $Process.Kill($true) } catch { }
     }
-    catch {
-        # Process may have already exited.
+    else {
+        try { & taskkill.exe /PID $Process.Id /T /F 2>$null | Out-Null } catch { }
     }
+    try { if (-not $Process.HasExited) { $Process.Kill() } } catch { }
+    try { $null = $Process.WaitForExit(10000) } catch { }
 }
 
 function Get-CadSha512Base64 {

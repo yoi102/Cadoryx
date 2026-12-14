@@ -113,10 +113,14 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
         return this;
     }
 
-    /// <summary>One vertical stroke per hole, or pecks with a full retract; a peck returns at rapid to just above the drilled depth.</summary>
+    /// <summary>
+    /// One vertical stroke per hole, or pecks with a full retract; a peck returns at rapid to just above the drilled depth. The pecks are counted
+    /// from the retract height, where every hole is plunged from, as a control counts the pecks of G83 from its R plane: the canned cycle of the
+    /// program then drills as this path does (2026-12-14; before, the pecks were counted from the top of the hole and the program pecked at
+    /// other depths than the backplot showed).
+    /// </summary>
     public CamPathBuilder Drill(IEnumerable<CamDrillStroke> strokes,double topZ)
     {
-        const double clearance=0.5;
         foreach(var s in strokes)
         {
             Approach(s.At,false);
@@ -126,12 +130,12 @@ public sealed class CamPathBuilder(CamOperation operation,CamHeights heights)
             else
             {
                 double reached=double.NaN;
-                foreach(double z in Levels(top,s.TipZ,operation.StepDown))
+                foreach(double z in Levels(heights.Retract,s.TipZ,operation.StepDown))
                 {
                     if(!double.IsNaN(reached))
                     {
                         Retract();
-                        double back=reached+clearance;
+                        double back=reached+CamGCode.PeckClearance;
                         if(back<heights.Retract)Add(CamMoveKind.Rapid,new(s.At.X,s.At.Y,back));
                     }
                     Add(CamMoveKind.Plunge,new(s.At.X,s.At.Y,z));reached=z;

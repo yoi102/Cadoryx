@@ -101,7 +101,7 @@ public sealed partial class CadDocumentStorage(CadSectionMigrationRegistry? migr
                 bool hasMechanisms=!snapshot.Mechanisms.IsEmpty,hasExtendedModeling=ExtendedModelingCapability.Uses(snapshot);
                 if(hasMechanisms)await Section(new(MechanismSectionStorage.Format,MechanismSectionStorage.Encode(snapshot)));
                 bool hasCam=!snapshot.Cam.IsEmpty;
-                if(hasCam)await Section(new(CamSectionStorage.Format,CamSectionStorage.Encode(snapshot)));
+                if(hasCam)await Section(new(CamSectionStorage.FormatFor(snapshot),CamSectionStorage.Encode(snapshot)));
                 bool hasBranches=!snapshot.FeatureBranches.IsEmpty;
                 if(hasBranches)await Section(new(FeatureBranchSectionStorage.Format,FeatureBranchSectionStorage.Encode(snapshot)));
                 bool hasStudies=!snapshot.StaticStudies.IsEmpty;

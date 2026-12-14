@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Globalization;
 using Cadoryx.NativeOcct;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -13,6 +15,7 @@ using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests.Sketches;
 
@@ -100,6 +103,89 @@ public sealed class SketchNativeProjectionEditorTests
         }
         finally{kernel.Release.TrySetResult();await picker.DisposeAsync();await parent.DisposeAsync();doc.Detach();}
         await session.DisposeAsync();Assert.Equal(0,assets.Count);
+    }
+    [Fact]
+    public async Task TheUnderlayFollowsThePlaneInputsAndSaysWhyItCouldNotBeRead()
+    {
+        // 2026-12-14: the underlay was read once, in the plane the sketch was opened with, and a failed read was swallowed.
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new UnderlayKernel(new OcctGeometryKernel());
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
+        kernel.Edge=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            await using var editor=new SketchEditorViewModel(doc,kernel,new ManagedSketchConstraintSolver(),CadSketch.Create(part,"Draft",Plane),true);
+            async Task Loaded()=>await editor.UnderlayLoad.WaitAsync(TimeSpan.FromSeconds(15));
+            await Loaded();Assert.Equal(Plane,Assert.Single(kernel.UnderlayPlanes));Assert.Single(editor.UnderlayEdges);
+            editor.OriginZ=40;await Loaded();
+            Assert.Equal(2,kernel.UnderlayPlanes.Count);Assert.Equal(new Vector3d(1,2,40),kernel.UnderlayPlanes[^1].Translation);Assert.Single(editor.UnderlayEdges);
+            editor.Plane="XY";await Loaded();
+            Assert.Equal(3,kernel.UnderlayPlanes.Count);Assert.Equal(Quaterniond.Identity,kernel.UnderlayPlanes[^1].Rotation);
+            // A failed read leaves no edges of another plane and says why.
+            kernel.UnderlayError=new InvalidOperationException("The section failed.");
+            editor.OriginX=5;await Loaded();
+            Assert.Equal(4,kernel.UnderlayPlanes.Count);Assert.Empty(editor.UnderlayEdges);
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture,Strings.SketchUnderlayFailedFormat,"The section failed."),editor.Status);
+            // Showing the underlay again reads it again.
+            kernel.UnderlayError=null;editor.ShowUnderlay=false;Assert.Equal(4,kernel.UnderlayPlanes.Count);
+            editor.ShowUnderlay=true;await Loaded();
+            Assert.Equal(5,kernel.UnderlayPlanes.Count);Assert.Single(editor.UnderlayEdges);
+            // Without a failure, showing it again keeps what was read.
+            editor.ShowUnderlay=false;editor.ShowUnderlay=true;Assert.Equal(5,kernel.UnderlayPlanes.Count);
+        }
+        finally{doc.Detach();}
+    }
+    [Fact]
+    public async Task AnEdgeIsProjectedOnceHoweverOftenItIsClickedAndOntoThePlaneTheInputsSay()
+    {
+        // 2026-12-14: a second click during a projection projected the edge twice, onto the plane the sketch had before the inputs changed.
+        var (initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new UnderlayKernel(new OcctGeometryKernel()){GateProjection=true};
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());await session.ExecuteAsync(new AddBodyCommand(new CylinderRecipe(5,10,RigidTransform3d.Identity),"Source",part));
+        var selection=SketchEllipseProjectionTests.Pick(session.Snapshot,assets,global::OCCT.GeomAbs_CurveType.GeomAbs_Circle);var doc=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            await using var editor=new SketchEditorViewModel(doc,kernel,new ManagedSketchConstraintSolver(),CadSketch.Create(part,"Draft",Plane),true){Tool="ProjectEdge"};
+            Assert.Equal(Strings.SketchProjectEdgeHint,editor.LineEditingHint);
+            editor.OriginZ=30;
+            var first=editor.ProjectUnderlayEdgeAsync(selection);
+            await kernel.Projecting.Task.WaitAsync(TimeSpan.FromSeconds(15));Assert.True(editor.IsProjectingEdge);
+            await editor.ProjectUnderlayEdgeAsync(selection).WaitAsync(TimeSpan.FromSeconds(15));
+            kernel.Release.TrySetResult();await first.WaitAsync(TimeSpan.FromSeconds(15));
+            Assert.False(editor.IsProjectingEdge);Assert.Equal(30,Assert.Single(kernel.ProjectionPlanes).Translation.Z);
+            Assert.Single(editor.Sketch.NativeProjections);Assert.Equal(30,editor.Sketch.Plane.Translation.Z);
+            Assert.Equal(string.Format(CultureInfo.CurrentCulture,Strings.SketchProjectedEdgeFormat,selection.FullTopologyIndex),editor.Status);
+        }
+        finally{kernel.Release.TrySetResult();doc.Detach();}
+    }
+    /// <summary>A kernel that records the planes the underlay and the projections are asked for; it can fail the underlay and hold a projection.</summary>
+    private sealed class UnderlayKernel(OcctGeometryKernel native):IGeometryKernel,ISketchEdgeProjector
+    {
+        public List<RigidTransform3d> UnderlayPlanes {get;}=[];
+        public List<RigidTransform3d> ProjectionPlanes {get;}=[];
+        public ExactTopologySelection? Edge {get;set;}
+        public Exception? UnderlayError {get;set;}
+        public bool GateProjection {get;init;}
+        public TaskCompletionSource Projecting {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Release {get;}=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public string Version=>native.Version;
+        public bool Supports(GeometryRecipe recipe)=>native.Supports(recipe);
+        public Task<GeometryResult> EvaluateAsync(GeometryRecipe recipe,IAssetStore assets,CancellationToken token=default)=>native.EvaluateAsync(recipe,assets,token);
+        public Task<LoadedDocument> ImportAsync(string path,IAssetStore assets,CancellationToken token=default)=>native.ImportAsync(path,assets,token);
+        public Task ExportAsync(DocumentSnapshot doc,IAssetStore assets,string path,CancellationToken token=default)=>native.ExportAsync(doc,assets,path,token);
+        public Task<CadExportReport> ExportAsync(DocumentSnapshot doc,IAssetStore assets,string path,CadExportOptions options,CancellationToken token=default)=>native.ExportAsync(doc,assets,path,options,token);
+        public Task ConfirmEdgeProjectionAsync(ExactSketchEdgeProjection value,IAssetStore assets,CancellationToken token=default)=>native.ConfirmEdgeProjectionAsync(value,assets,token);
+        public async Task<ExactSketchEdgeProjection> ProjectEdgeAsync(DocumentSnapshot doc,DefinitionId part,ExactTopologySelection selection,RigidTransform3d plane,IAssetStore assets,CancellationToken token=default)
+        {
+            ProjectionPlanes.Add(plane);
+            var result=await native.ProjectEdgeAsync(doc,part,selection,plane,assets,CancellationToken.None);
+            if(GateProjection){Projecting.TrySetResult();await Release.Task;}
+            return result;
+        }
+        public async Task<ImmutableArray<SketchUnderlayEdge>> ReadUnderlayEdgesAsync(DocumentSnapshot doc,DefinitionId part,RigidTransform3d plane,IAssetStore assets,CancellationToken token=default)
+        {
+            UnderlayPlanes.Add(plane);await Task.Yield();
+            if(UnderlayError is {} error)throw error;
+            return Edge is null?[]:[new SketchUnderlayEdge(Edge,[new(0,0),new(10,0)],false)];
+        }
     }
     private sealed class GatedKernel(OcctGeometryKernel native):IGeometryKernel,ISketchEdgeProjector
     {

@@ -3625,4 +3625,5 @@
   <data name="Db.SheetMetalFormBridgeTooShort" xml:space="preserve"><value>The bridge is too short for its height and bend radius: its ramps and bends need {0} mm; make it longer or lower.</value></data>
   <data name="Db.InvalidFlatPatternForm" xml:space="preserve"><value>Invalid form on a flat pattern.</value></data>
   <data name="Db.FormOutlineVisible" xml:space="preserve"><value>A form outline on a flat pattern is a visible phantom line.</value></data>
+  <data name="Db.InvalidMachiningSetupControl" xml:space="preserve"><value>Unknown control for the machining program.</value></data>
 </root>

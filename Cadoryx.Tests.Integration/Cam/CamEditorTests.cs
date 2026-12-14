@@ -70,6 +70,45 @@ public sealed class CamEditorTests
         }
     }
 
+    /// <summary>
+    /// The control (post-processor) and the program number are values of the setup (2026-12-14): the export writes for them, they are stored
+    /// with the setup and the next window shows them again; back at the generic control and number 1 the setup is as before.
+    /// </summary>
+    [Fact]
+    public async Task TheControlAndTheProgramNumberAreKeptWithTheSetup()
+    {
+        await using var p=await Pocketed();using var files=new TestFiles();var target=files.PathFor("program.nc");
+        var document=new CadDocumentViewModel(p.Session,Kernel,new CadMessageLog());
+        await using(var editor=new CamEditorViewModel(document,Kernel,_=>target))
+        {
+            editor.AddSetupCommand.Execute(null);editor.AddDrillToolCommand.Execute(null);await editor.ReadBodyAsync();
+            editor.AddDrillingCommand.Execute(null);editor.SelectMatchingHolesCommand.Execute(null);
+            editor.SelectedOperation!.Bottom.Offset=-1;editor.SelectedOperation.StepDown=4;
+            var setup=editor.SelectedSetup!;Assert.Equal(CamPostProcessor.GenericIso,setup.PostProcessor);Assert.False(setup.UsesProgramNumber);
+            Assert.Equal(editor.PostProcessors.Select(c=>c.Value),Enum.GetValues<CamPostProcessor>());
+            Assert.Equal(Strings.CamPostGenericIso,editor.PostProcessors[0].Label);
+            setup.PostProcessor=CamPostProcessor.Fanuc;Assert.True(setup.UsesProgramNumber);setup.ProgramNumber=42;
+            Assert.True(editor.HasUnsavedChanges);
+            await editor.ExportCommand.ExecuteAsync(null);Assert.Contains(target,editor.Status);
+            var text=await File.ReadAllTextAsync(target);Assert.StartsWith("%\r\nO0042\r\n",text);Assert.Contains("G99 G83",text);
+            var read=CamGCodeReader.Read(text);Assert.Equal(42,read.ProgramNumber);Assert.Equal([true],read.ToolChangesFromHome);
+            Assert.Equal((CamPostProcessor.Fanuc,(int?)42),(p.Doc.Cam.Setups[0].PostProcessor,p.Doc.Cam.Setups[0].ProgramNumber));
+            Assert.False(editor.HasUnsavedChanges);
+        }
+        await using(var again=new CamEditorViewModel(document,Kernel))
+        {
+            var setup=again.SelectedSetup!;Assert.Equal((CamPostProcessor.Fanuc,42),(setup.PostProcessor,setup.ProgramNumber));Assert.False(again.HasUnsavedChanges);
+            // The generic control has no program number: none is stored, and the setup is as it was before it had a control.
+            setup.PostProcessor=CamPostProcessor.GenericIso;await again.SaveCommand.ExecuteAsync(null);
+            Assert.Equal((CamPostProcessor.GenericIso,(int?)null),(p.Doc.Cam.Setups[0].PostProcessor,p.Doc.Cam.Setups[0].ProgramNumber));
+            Assert.False(p.Doc.Cam.Setups[0].HasProgramOptions);
+            // A number out of range is refused with its own message and not stored (saving read the setups again: the row is a new one).
+            setup=again.SelectedSetup!;Assert.Equal(CamPostProcessor.GenericIso,setup.PostProcessor);
+            setup.PostProcessor=CamPostProcessor.Haas;setup.ProgramNumber=10_000;var before=p.Doc;await again.SaveCommand.ExecuteAsync(null);Assert.Same(before,p.Doc);
+            Assert.Contains(again.Messages,m=>m.Text.Contains(Strings.CamProgramNumberRange,StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public async Task AChangedBodyIsShownAsStaleAndFollowed()
     {

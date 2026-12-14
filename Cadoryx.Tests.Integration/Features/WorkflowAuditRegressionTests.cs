@@ -630,13 +630,9 @@ public sealed class WorkflowAuditRegressionTests
         };
         var setup = new CamSetup(Guid.NewGuid(), "Op1", BodyId.New(), RigidTransform3d.Identity,
             new CamStock(2, 2, 1, 0), 15, 5, [drillOp]);
-        var path = new CamPath(
-        [
-            new CamMove(CamMoveKind.Rapid, new(0, 0, 15), new(10, 20, 15)),
-            new CamMove(CamMoveKind.Rapid, new(10, 20, 15), new(10, 20, 5)),
-            new CamMove(CamMoveKind.Plunge, new(10, 20, 5), new(10, 20, -12)),
-            new CamMove(CamMoveKind.Rapid, new(10, 20, -12), new(10, 20, 15))
-        ]);
+        // The holes as the path builder pecks them (from the retract height, as G83 counts from R): the cycle is used only when it drills so.
+        var path = new CamPathBuilder(drillOp, new CamHeights(15, 5, 0, -20, 0, -12))
+            .Drill([new CamDrillStroke(new(10, 20), 0, -12), new CamDrillStroke(new(30, 20), 0, -12)], 0).Finish().Build();
         var steps = new[] { new CamProgramStep(drillOp, tool, path) };
 
         string grbl = CamGCode.Write("Plate", setup, 0, steps, CamPostProcessor.Grbl);
@@ -647,15 +643,20 @@ public sealed class WorkflowAuditRegressionTests
 
         string fanuc = CamGCode.Write("Plate", setup, 0, steps, CamPostProcessor.Fanuc);
         Assert.Contains("%", fanuc);
-        Assert.Contains("O0001", fanuc);
-        Assert.Contains("G98 G83", fanuc);
+        Assert.Contains("\r\nO0001\r\n", fanuc);
+        // G99: back to R between holes, where the path travels (G98 went up to the initial height the backplot never shows).
+        Assert.Contains("G99 G83 X10.0 Y20.0 Z-12.0 R5.0 Q4.0", fanuc);
+        Assert.DoesNotContain("G98", fanuc);
         Assert.Contains("G80", fanuc);
         Assert.Contains("M30", fanuc);
+        // Z goes home before the tool change.
+        Assert.Contains("G91 G28 Z0.\r\nG90\r\nT2 M6", fanuc);
 
-        string haas = CamGCode.Write("Plate", setup, 0, steps, CamPostProcessor.Haas);
-        Assert.Contains("O0001", haas);
-        Assert.True(haas.Contains("G81") || haas.Contains("G83"), "Haas post should emit a canned drill cycle.");
-        Assert.Contains("G53 G0 Z0.", haas);
+        // Haas NGC numbers programs with five digits; the setup's number is used.
+        string haas = CamGCode.Write("Plate", setup with { ProgramNumber = 7 }, 0, steps, CamPostProcessor.Haas);
+        Assert.Contains("\r\nO00007\r\n", haas);
+        Assert.Contains("G99 G83", haas);
+        Assert.Contains("G53 G0 Z0.\r\nT2 M6", haas);
 
         string linux = CamGCode.Write("Plate", setup, 0, steps, CamPostProcessor.LinuxCnc);
         Assert.Contains("G64 P0.01", linux);

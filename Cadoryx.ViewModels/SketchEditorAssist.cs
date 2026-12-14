@@ -131,6 +131,45 @@ public partial class SketchEditorViewModel
     /// when dragged off-axis), a point and a line theirs, two parallel lines their perpendicular distance, and two non-parallel lines their angle.
     /// Returns false while a second pick is still needed (or the picks cannot be dimensioned).
     /// </summary>
+    private readonly List<SketchEntityId> dimensionPicks=[];
+    /// <summary>What the Dimension tool has picked for the dimension being made.</summary>
+    public IReadOnlyList<SketchEntityId> DimensionPicks=>dimensionPicks;
+    /// <summary>Two points apart in X and in Y are picked: the next click places the dimension, and where it is says which one.</summary>
+    public bool IsPlacingDimension=>dimensionPicks.Count==2&&ArePointsApart(dimensionPicks[0],dimensionPicks[1]);
+    private bool ArePointsApart(SketchEntityId a,SketchEntityId b)
+    {
+        if(Sketch.Points.FirstOrDefault(p=>p.Id==a) is not {} first||Sketch.Points.FirstOrDefault(p=>p.Id==b) is not {} second||a==b)return false;
+        return Math.Abs(first.Position.X-second.Position.X)>1e-6&&Math.Abs(first.Position.Y-second.Position.Y)>1e-6;
+    }
+    /// <summary>
+    /// One click of the Dimension tool on <paramref name="picked"/> (null for empty space) at <paramref name="world"/> in the sketch: a circle or
+    /// arc gives its radius; two points their distance, or, when they are apart in X and in Y, the click after them places the dimension, above or
+    /// below them for the horizontal offset, beside them for the vertical one and between them for the distance (2026-12-14: the click on the
+    /// second point placed it, on that point, so the offsets could not be had); a line, then empty space its length, or a second line the angle
+    /// or the distance. Returns whether the dimension still waits for a click.
+    /// </summary>
+    public bool DimensionClick(SketchEntityId? picked,Point2d world)
+    {
+        if(!CanEdit){dimensionPicks.Clear();return false;}
+        if(IsPlacingDimension)
+        {
+            // The placement click places, whatever is under it.
+            var points=dimensionPicks.ToArray();dimensionPicks.Clear();AddDimension(points,world);return false;
+        }
+        if(picked is not {} id)
+        {
+            if(dimensionPicks.Count==1)AddDimension(dimensionPicks.ToArray(),world);
+            dimensionPicks.Clear();return false;
+        }
+        dimensionPicks.Add(id);Select(id,dimensionPicks.Count>1);
+        if(dimensionPicks.Count==1&&Sketch.Lines.Any(l=>l.Id==id)){Status=Text("DimensionLineHint","Click empty space for the length, or another line for the angle.");return true;}
+        if(IsPlacingDimension){Status=Strings.SketchDimensionPlaceHint;return true;}
+        if(AddDimension(dimensionPicks.ToArray(),world)||dimensionPicks.Count>=2){dimensionPicks.Clear();return false;}
+        return true;
+    }
+    /// <summary>Drops what the Dimension tool has picked (Esc, another tool).</summary>
+    public bool CancelDimension(){bool active=dimensionPicks.Count>0;dimensionPicks.Clear();return active;}
+
     public bool AddDimension(IReadOnlyList<SketchEntityId> picks,Point2d? clickWorld=null)
     {
         if(!CanEdit||picks.Count==0)return false;

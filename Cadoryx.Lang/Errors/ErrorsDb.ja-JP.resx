@@ -3625,4 +3625,5 @@
   <data name="Db.SheetMetalFormBridgeTooShort" xml:space="preserve"><value>高さと曲げ半径に対してブリッジが短すぎます。斜面と曲げに {0} mm 必要です。長くするか、低くしてください。</value></data>
   <data name="Db.InvalidFlatPatternForm" xml:space="preserve"><value>展開図上の成形フィーチャーが無効です。</value></data>
   <data name="Db.FormOutlineVisible" xml:space="preserve"><value>展開図上の成形の輪郭は、表示される想像線でなければなりません。</value></data>
+  <data name="Db.InvalidMachiningSetupControl" xml:space="preserve"><value>加工プログラムの制御装置が不明です。</value></data>
 </root>

@@ -38,7 +38,7 @@ public sealed class EditorInputLimitsTests
     [InlineData("RampAngleInput",0.1,45)][InlineData("ChordToleranceInput",0.0005,1)][InlineData("RetractHeightInput",0.1,10000)][InlineData("SafeHeightInput",0.1,10000)]
     [InlineData("StepOverInput",0.001,1000)][InlineData("StepDownInput",0,1000)][InlineData("StockSideInput",0,100)][InlineData("StockFloorInput",0,100)]
     [InlineData("MarginXInput",0,10000)][InlineData("MarginBottomInput",0,10000)][InlineData("TopOffsetInput",-100000,100000)][InlineData("BottomOffsetInput",-100000,100000)]
-    [InlineData("RapidRateInput",0.001,1000000)][InlineData("OriginZInput",-1000000,1000000)]
+    [InlineData("RapidRateInput",0.001,1000000)][InlineData("OriginZInput",-1000000,1000000)][InlineData("ProgramNumberInput",1,9999)]
     public void MachiningBoxesStopAtTheLimitsOfTheModel(string name,double minimum,double maximum)
     {
         var box=Named(View("CamEditorWindow"),name);
