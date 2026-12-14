@@ -17,7 +17,7 @@ namespace Cadoryx.Ava.Views;
 /// <summary>The template library, the sheet's own fields and notes, and the frame zones (Cadoryx.wpf/Views/TechnicalDrawingTemplates.cs).</summary>
 public partial class TechnicalDrawingWindow
 {
-    private const string TemplateFilter="Cadoryx template|*.cadtemplate";
+    private static string TemplateFilter=>Strings.DrawingTemplateFileType+"|*.cadtemplate";
     private bool renderingTemplate;
     private void RenderTemplateLibrary()
     {

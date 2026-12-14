@@ -76,7 +76,7 @@ public partial class TechnicalDrawingWindow
     {if(TemplateLibraryChoice.SelectedItem is DrawingTemplateDefinition entry)await ExecuteAsync(DrawingTemplateCommands.Delete(entry.Id));}
     private async void ImportTemplate(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFileDialog{Filter="Cadoryx template|*.cadtemplate",CheckFileExists=true};
+        var dialog=new OpenFileDialog{Filter=Strings.DrawingTemplateFileType+"|*.cadtemplate",CheckFileExists=true};
         if(dialog.ShowDialog(this)!=true)return;
         try{await ExecuteAsync(DrawingTemplateCommands.Import(DrawingTemplateFile.Read(dialog.FileName)));}
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
@@ -84,7 +84,7 @@ public partial class TechnicalDrawingWindow
     private void ExportTemplate(object sender,RoutedEventArgs e)
     {
         if(TemplateLibraryChoice.SelectedItem is not DrawingTemplateDefinition entry)return;
-        var dialog=new SaveFileDialog{Filter="Cadoryx template|*.cadtemplate",DefaultExt=".cadtemplate",FileName="Drawing.cadtemplate"};
+        var dialog=new SaveFileDialog{Filter=Strings.DrawingTemplateFileType+"|*.cadtemplate",DefaultExt=".cadtemplate",FileName="Drawing.cadtemplate"};
         if(dialog.ShowDialog(this)!=true)return;
         try{DrawingTemplateFile.Write(entry,dialog.FileName);Status.Text=string.Empty;}
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}

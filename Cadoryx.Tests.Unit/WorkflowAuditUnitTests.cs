@@ -276,7 +276,8 @@ public sealed class WorkflowAuditUnitTests
         session.DeferDrawingUpdates = true;
         await session.ExecuteAsync(new RecomputeCommand(plate.Id, new BoxRecipe(60, 20, 10, RigidTransform3d.Identity)));
         Assert.Equal(callsAfterAdd, kernel.ProjectionCalls);
-        Assert.False(string.IsNullOrEmpty(session.Snapshot.DrawingSheets[sheet.Id].Views[0].StaleReason));
+        // 2026-12-14: kept as a language-neutral code, shown in the interface language.
+        Assert.Equal(UpdateTechnicalDrawings.DeferredReason, session.Snapshot.DrawingSheets[sheet.Id].Views[0].StaleReason);
 
         // Explicit Refresh with DeferDrawingUpdates = false runs HLR and clears StaleReason
         session.DeferDrawingUpdates = false;

@@ -58,6 +58,9 @@ public sealed record DrawingHoleRow(Guid Id,int Number,DrawingHoleEvidence Evide
 public sealed record DrawingHoleTable(Guid Id,Guid ViewId,string Name,OccurrencePath CoordinatePath,
     DefinitionId CoordinateDefinition,RigidTransform3d LocalFrame,Point2d PositionMm)
 {
+    /// <summary>2026-12-14: the drawn table's width and height on paper (its name line, the heading row and one row per hole).</summary>
+    public const double WidthMm=150,RowMm=7;
+    public static double HeightMm(int rows)=>RowMm*(rows+2);
     public ImmutableArray<DrawingHoleRow> Rows {get;init;}=[];
     public string? StaleReason {get;init;}
     public DrawingHoleCoordinateBinding? CoordinateBinding {get;init;}

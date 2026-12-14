@@ -117,12 +117,19 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
             maps.TryGetValue(view.Id,out var viewMap);
             if(viewMap is not null&&!DrawingLinearDimensions.IsDirectional(dimension.Kind))
             {
-                Point2d? AnchorPoint(AssemblyDatumReference datum)
+                var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
+                // A picked face where the view draws it: its model point and axis.
+                (Vector3d Point,Vector3d Axis)? Placed(AssemblyDatumReference datum)
                 {
                     var source=view.Sources.FirstOrDefault(s=>s.Path.Equals(datum.Path)&&s.Body==datum.BodyId);
                     if(source is null)return null;
-                    var projection=view.Kind==DrawingViewKind.Detail?sheet.Views.Single(v=>v.Id==view.ParentView):view;
-                    var point=ProjectDatum(projection,DrawingSectionPaths.Shown(projection,datum,source.WorldTransform).Apply(datum.LocalPoint));
+                    var shown=DrawingSectionPaths.Shown(projection,datum,source.WorldTransform);
+                    return(shown.Apply(datum.LocalPoint),shown.Rotation.Rotate(datum.LocalAxis));
+                }
+                Point2d? AnchorPoint(AssemblyDatumReference datum)
+                {
+                    if(Placed(datum) is not {} placed)return null;
+                    var point=ProjectDatum(projection,placed.Point);
                     if(dimension.Kind is DrawingMeasureKind.ArcLength or DrawingMeasureKind.Radius or DrawingMeasureKind.Diameter&&datum.RadiusMm>1e-9)
                     {
                         var text=viewMap.ToView(dimension.TextPositionMm);double reach=double.Hypot(text.X-point.X,text.Y-point.Y);
@@ -139,21 +146,28 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                 var secondPt=dimension.Second is {} other?AnchorPoint(other):null;
                 if(dimension.Kind==DrawingMeasureKind.Length&&firstPt is {} a&&secondPt is {} b)
                 {
-                    double span=double.Hypot(b.X-a.X,b.Y-a.Y);
+                    // 2026-12-14: the dimension line runs the way the length is measured, with the extension lines square to it: square
+                    // to two parallel faces (horizontal between faces seen edge-on as vertical lines), as the value is; only a length
+                    // measured point to point runs along the line joining its two points (it was always drawn so, slanted between faces
+                    // picked at different heights).
+                    var u=MeasuredDirection(dimension,Placed,projection)??
+                        (double.Hypot(b.X-a.X,b.Y-a.Y) is var spread&&spread>1e-6?new Point2d((b.X-a.X)/spread,(b.Y-a.Y)/spread):new Point2d(1,0));
+                    double span=(b.X-a.X)*u.X+(b.Y-a.Y)*u.Y;
+                    if(span<0){u=new(-u.X,-u.Y);span=-span;}
                     if(span>1e-6)
                     {
-                        var u=new Point2d((b.X-a.X)/span,(b.Y-a.Y)/span);
-                        var n=new Point2d(-u.Y,u.X);
-                        double off=(dimension.TextPositionMm.X-a.X)*n.X+(dimension.TextPositionMm.Y-a.Y)*n.Y;
-                        double sign=Math.Abs(off)<1e-6?1:Math.Sign(off);
-                        var p1=new Point2d(a.X+n.X*off,a.Y+n.Y*off);
-                        var p2=new Point2d(b.X+n.X*off,b.Y+n.Y*off);
-                        if(Math.Abs(off)>1e-6)
+                        var n=new Point2d(-u.Y,u.X);var at=dimension.TextPositionMm;
+                        // Each extension line reaches from its point to the dimension line through the text.
+                        double offA=(at.X-a.X)*n.X+(at.Y-a.Y)*n.Y,offB=(at.X-b.X)*n.X+(at.Y-b.Y)*n.Y;
+                        var p1=new Point2d(a.X+n.X*offA,a.Y+n.Y*offA);
+                        var p2=new Point2d(b.X+n.X*offB,b.Y+n.Y*offB);
+                        void Extension(Point2d from,Point2d to,double off)
                         {
-                            lines.Add(new(new(a.X+n.X*sign,a.Y+n.Y*sign),new(p1.X+n.X*1.5*sign,p1.Y+n.Y*1.5*sign),false,.13));
-                            lines.Add(new(new(b.X+n.X*sign,b.Y+n.Y*sign),new(p2.X+n.X*1.5*sign,p2.Y+n.Y*1.5*sign),false,.13));
+                            if(Math.Abs(off)<=1e-6)return;double sign=Math.Sign(off);
+                            lines.Add(new(new(from.X+n.X*sign,from.Y+n.Y*sign),new(to.X+n.X*1.5*sign,to.Y+n.Y*1.5*sign),false,.13));
                         }
-                        double tLabel=(dimension.TextPositionMm.X-p1.X)*u.X+(dimension.TextPositionMm.Y-p1.Y)*u.Y;
+                        Extension(a,p1,offA);Extension(b,p2,offB);
+                        double tLabel=(at.X-p1.X)*u.X+(at.Y-p1.Y)*u.Y;
                         bool inside=span>=8;
                         double tMin=Math.Min(0,Math.Min(tLabel,inside?0:-5));
                         double tMax=Math.Max(span,Math.Max(tLabel,inside?span:span+5));
@@ -214,6 +228,21 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         DrawingFlatPatternLayout.Add(sheet,maps,lines,labels);
         DrawingSheetNoteLayout.Add(sheet,lines,labels,fills);
         return new(sheet.WidthMm,sheet.HeightMm,lines.ToImmutable(),labels.ToImmutable()){Fills=fills.ToImmutable()};
+    }
+    /// <summary>
+    /// 2026-12-14: the page direction a length between two picked faces is measured along (<see cref="DrawingLinearDimensions.LengthDirection"/>),
+    /// or null when it runs point to point or straight out of the page.
+    /// </summary>
+    private static Point2d? MeasuredDirection(TechnicalDrawingDimension dimension,Func<AssemblyDatumReference,(Vector3d Point,Vector3d Axis)?> placed,
+        TechnicalDrawingView projection)
+    {
+        if(dimension.Second is not {} other||placed(dimension.First) is not {} first||placed(other) is not {} second||
+           DrawingLinearDimensions.LengthDirection(dimension.First.Geometry,first.Point,first.Axis,other.Geometry,second.Point,second.Axis) is not {} direction)
+            return null;
+        var p=ProjectDatum(projection,first.Point);var q=ProjectDatum(projection,first.Point+direction);
+        // The page runs down where the projection runs up.
+        double dx=q.X-p.X,dy=p.Y-q.Y,length=double.Hypot(dx,dy);
+        return length>1e-6?new Point2d(dx/length,dy/length):null;
     }
     private static (Point2d A,Point2d B)? ClipDetail(TechnicalDrawingView view,Point2d a,Point2d b)
     {

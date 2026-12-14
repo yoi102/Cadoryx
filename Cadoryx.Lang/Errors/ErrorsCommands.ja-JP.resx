@@ -444,6 +444,33 @@
   <data name="Commands.DrawingDimensionMissing" xml:space="preserve">
     <value>図面の寸法が見つかりません。</value>
   </data>
+  <data name="Commands.DrawingUpdatesDeferred" xml:space="preserve">
+    <value>保留中（「投影を更新」をクリック）</value>
+  </data>
+  <data name="Commands.DrawingRefreshRequested" xml:space="preserve">
+    <value>投影の更新待ち</value>
+  </data>
+  <data name="Commands.DrawingNotMeasuredYet" xml:space="preserve">
+    <value>まだ測定されていません。</value>
+  </data>
+  <data name="Commands.DrawingViewStale" xml:space="preserve">
+    <value>図面ビューが古くなっています。</value>
+  </data>
+  <data name="Commands.DrawingParentProjectionStale" xml:space="preserve">
+    <value>親ビューの投影が古くなっています。</value>
+  </data>
+  <data name="Commands.DrawingViewSourceChangedReselect" xml:space="preserve">
+    <value>ビューのソースが変更されました。寸法の基準を選び直してください。</value>
+  </data>
+  <data name="Commands.DrawingModelItemPartNotShown" xml:space="preserve">
+    <value>モデル アイテムが古くなっています。その部品はビューに表示されなくなりました。</value>
+  </data>
+  <data name="Commands.DrawingDatumReselectedConfirmFrame" xml:space="preserve">
+    <value>データム形体が選び直されました。幾何公差枠を明示的に確認してください。</value>
+  </data>
+  <data name="Commands.DrawingSourceMissingReselect" xml:space="preserve">
+    <value>図面のソースが見つからないか古くなっています。明示的に選び直してください。</value>
+  </data>
   <data name="Commands.DrawingSheetIDExists" xml:space="preserve">
     <value>図面シート ID はすでに存在します。</value>
   </data>

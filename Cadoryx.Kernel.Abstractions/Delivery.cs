@@ -18,6 +18,12 @@ public sealed record DeliveryOptions(DeliveryOutput Output=DeliveryOutput.Packag
     }
 }
 public sealed record DeliveryProgress(string Stage,int Completed,int Total);
+/// <summary>Codes of delivery diagnostics the interface shows in its own words.</summary>
+public static class DeliveryDiagnostics
+{
+    /// <summary>2026-12-14: out-of-date drawing sheets were left out of the package's drawing files (the rest was written).</summary>
+    public const string StaleDrawings="DELIVERY.DRAWINGS.STALE";
+}
 public sealed record DeliveryResult(string Path,DocumentId DocumentId,DocumentStateId StateId,int PartInstances,
     ImmutableArray<CadDiagnostic> Diagnostics);
 public interface IDocumentDeliveryService

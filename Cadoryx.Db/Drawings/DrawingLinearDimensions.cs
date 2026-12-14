@@ -37,6 +37,28 @@ public static class DrawingLinearDimensions
         return world.Apply(datum.LocalPoint).Dot(direction);
     }
 
+    /// <summary>
+    /// 2026-12-14: the model direction a length between two picked faces is measured along, as TechnicalDrawingCommands measures it: square
+    /// to parallel planes, square to a plane from an axis running along it or from a sphere's centre, square to two parallel axes. Null when the
+    /// length runs point to point (along the line joining its two points), or when the two axes are one.
+    /// </summary>
+    public static Vector3d? LengthDirection(AssemblyDatumGeometry first,Vector3d firstPoint,Vector3d firstAxis,
+        AssemblyDatumGeometry second,Vector3d secondPoint,Vector3d secondAxis)
+    {
+        var between=secondPoint-firstPoint;
+        bool planeA=first==AssemblyDatumGeometry.PlaneFace,planeB=second==AssemblyDatumGeometry.PlaneFace;
+        bool axisA=first==AssemblyDatumGeometry.CylinderFace,axisB=second==AssemblyDatumGeometry.CylinderFace;
+        double turn=Math.Abs(firstAxis.Dot(secondAxis));
+        if(planeA&&planeB&&turn>1-1e-9||planeA&&axisB&&turn<1e-9||planeA&&second==AssemblyDatumGeometry.SphereFace)return firstAxis;
+        if(axisA&&planeB&&turn<1e-9||planeB&&first==AssemblyDatumGeometry.SphereFace)return secondAxis;
+        if(axisA&&axisB&&turn>1-1e-9)
+        {
+            var across=between-firstAxis*between.Dot(firstAxis);double length=across.Length;
+            return length>1e-9?across*(1/length):null;
+        }
+        return null;
+    }
+
     internal static void Add(TechnicalDrawingSheet sheet,TechnicalDrawingDimension dimension,TechnicalDrawingView view,DrawingViewMap map,string text,bool zero,
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {

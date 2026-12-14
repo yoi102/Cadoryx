@@ -49,8 +49,13 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                 else
                 {
                     var payload=Path.Combine(work,"payload");Directory.CreateDirectory(payload);
-                    bool writeDrawingPdf=options.IncludeDrawingPdf&&snapshot.DrawingSheets.Count>0;
-                    bool writeDrawingDxf=options.IncludeDrawingDxf&&snapshot.DrawingSheets.Count>0;
+                    // 2026-12-14: an out-of-date sheet is left out of the drawing files and named in the diagnostics; the rest of the package
+                    // is still written (one stale view used to fail the whole package). The caller refreshes the drawings first where it can.
+                    var drawn=Db.Drawings.DrawingStaleness.WithCurrentSheets(snapshot,out var stale);
+                    if((options.IncludeDrawingPdf||options.IncludeDrawingDxf)&&stale.Length>0)
+                        diagnostics.Add(new(DeliveryDiagnostics.StaleDrawings,"Out-of-date drawing sheets were left out of the drawing files: "+string.Join(", ",stale)+"."));
+                    bool writeDrawingPdf=options.IncludeDrawingPdf&&drawn.DrawingSheets.Count>0;
+                    bool writeDrawingDxf=options.IncludeDrawingDxf&&drawn.DrawingSheets.Count>0;
                     int total=6+(options.IncludeStep?1:0)+(options.IncludeIges?1:0)+(options.IncludeStl?1:0)+(writeDrawingPdf?1:0)+(writeDrawingDxf?1:0),completed=0;
                     void Stage(string name){token.ThrowIfCancellationRequested();progress?.Report(new(name,completed++,total));}
                     Stage("Native document");await storage.SaveAsync(snapshot,assets,Path.Combine(payload,"model.cadoryx"),token);
@@ -65,8 +70,8 @@ public sealed class DocumentDeliveryService(IDocumentStorage storage,IGeometryKe
                             new(options.LinearDeflectionMm,options.AngularDeflectionRad,VisibleOnly:options.VisibleOnly),token);
                         diagnostics.AddRange(result.Diagnostics);
                     }
-                    if(writeDrawingPdf){Stage("Drawing PDF");Drawings.TechnicalDrawingPdf.Write(snapshot,Path.Combine(payload,"drawings.pdf"));}
-                    if(writeDrawingDxf){Stage("Drawing DXF");Drawings.TechnicalDrawingDxf.Write(snapshot,Path.Combine(payload,"drawings.dxf"));}
+                    if(writeDrawingPdf){Stage("Drawing PDF");Drawings.TechnicalDrawingPdf.Write(drawn,Path.Combine(payload,"drawings.pdf"));}
+                    if(writeDrawingDxf){Stage("Drawing DXF");Drawings.TechnicalDrawingDxf.Write(drawn,Path.Combine(payload,"drawings.dxf"));}
                     Stage("Exchange capability report");
                     await File.WriteAllTextAsync(Path.Combine(payload,"exchange-loss.json"),
                         JsonSerializer.Serialize(ExchangeLossReport.Create(snapshot,options),Json.TypeInfo<ExchangeLossReport>()),token);

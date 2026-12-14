@@ -60,7 +60,7 @@ public partial class TechnicalDrawingWindow
         UpdateActions();
         if(HoleRow is not {} row)return;holeSource=row.Evidence.Source;HoleNumber.Text=row.Number.ToString(CultureInfo.CurrentCulture);
         var head=row.Evidence.Head switch{HoleHead.Counterbore=>Strings.HoleCounterbore,HoleHead.Countersink=>Strings.HoleCountersink,_=>Strings.HolePlain};
-        HoleEvidence.Text=row.StaleReason??$"{row.Evidence.DiameterMm:G6} mm · {row.Evidence.DepthMm:G6} mm · {head}";
+        HoleEvidence.Text=row.StaleReason is {} stale?Cadoryx.ViewModels.DrawingStaleText.Of(stale):$"{row.Evidence.DiameterMm:G6} mm · {row.Evidence.DepthMm:G6} mm · {head}";
     }
     private static string Text(double value)=>value.ToString("G17",CultureInfo.CurrentCulture);
     private RigidTransform3d ReadHoleFrame()=>ReadHoleCoordinateBinding() is not null?HoleTable?.LocalFrame??RigidTransform3d.Identity:new(new(Number(HoleOriginX),Number(HoleOriginY),Number(HoleOriginZ)),

@@ -121,11 +121,19 @@ public static class TechnicalDrawingDxf
                 var (tx,ty)=P(labels[0].Position);var (ax,ay)=P(lines[0].A);var (bx,by)=P(lines.Length>1?lines[1].A:lines[0].B);
                 int type=dimension.Kind switch{DrawingMeasureKind.Angle=>2,DrawingMeasureKind.Diameter=>3,DrawingMeasureKind.Radius=>4,DrawingMeasureKind.OrdinateX=>6+64,DrawingMeasureKind.OrdinateY=>6,
                     DrawingMeasureKind.Length=>1,_=>0};
+                double? rotation=dimension.Kind==DrawingMeasureKind.Vertical?90:null;
+                // 2026-12-14: a length measured square to faces (its dimension line, drawn last, not along its two points) is a rotated linear dimension along that line.
+                if(dimension.Kind==DrawingMeasureKind.Length&&lines.Length>=3)
+                {
+                    var (lx1,ly1)=P(lines[^1].A);var (lx2,ly2)=P(lines[^1].B);
+                    double along=Math.Atan2(ly2-ly1,lx2-lx1),points=Math.Atan2(by-ay,bx-ax);
+                    if(Math.Abs(Math.Sin(along-points))>1e-9){type=0;rotation=(along*180/Math.PI%180+180)%180;}
+                }
                 G(0,"DIMENSION");G(8,"VISIBLE");G(2,block);N(10,tx);N(20,ty);N(30,0);N(11,tx);N(21,ty);N(31,0);
                 G(70,type.ToString(CultureInfo.InvariantCulture));G(1,Escape(labels[0].Text));
                 N(13,ax);N(23,ay);N(33,0);N(14,bx);N(24,by);N(34,0);
                 if(type is 2 or 3 or 4){N(15,bx);N(25,by);N(35,0);}
-                if(dimension.Kind==DrawingMeasureKind.Vertical)N(50,90);
+                if(rotation is {} degrees)N(50,degrees);
             }
             offset+=layout.WidthMm+20;
         }

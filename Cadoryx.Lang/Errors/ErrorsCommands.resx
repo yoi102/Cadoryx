@@ -444,6 +444,33 @@
   <data name="Commands.DrawingDimensionMissing" xml:space="preserve">
     <value>Drawing dimension is missing.</value>
   </data>
+  <data name="Commands.DrawingUpdatesDeferred" xml:space="preserve">
+    <value>Deferred (click Refresh projections)</value>
+  </data>
+  <data name="Commands.DrawingRefreshRequested" xml:space="preserve">
+    <value>Refresh requested</value>
+  </data>
+  <data name="Commands.DrawingNotMeasuredYet" xml:space="preserve">
+    <value>Not measured yet.</value>
+  </data>
+  <data name="Commands.DrawingViewStale" xml:space="preserve">
+    <value>Drawing view is stale.</value>
+  </data>
+  <data name="Commands.DrawingParentProjectionStale" xml:space="preserve">
+    <value>Parent drawing projection is stale.</value>
+  </data>
+  <data name="Commands.DrawingViewSourceChangedReselect" xml:space="preserve">
+    <value>View source changed; reselect dimension datums.</value>
+  </data>
+  <data name="Commands.DrawingModelItemPartNotShown" xml:space="preserve">
+    <value>Model item is stale: its part is no longer drawn in the view.</value>
+  </data>
+  <data name="Commands.DrawingDatumReselectedConfirmFrame" xml:space="preserve">
+    <value>A datum feature was reselected; explicitly confirm the control frame.</value>
+  </data>
+  <data name="Commands.DrawingSourceMissingReselect" xml:space="preserve">
+    <value>A drawing source is missing or stale; reselect it explicitly.</value>
+  </data>
   <data name="Commands.DrawingSheetIDExists" xml:space="preserve">
     <value>Drawing sheet ID already exists.</value>
   </data>

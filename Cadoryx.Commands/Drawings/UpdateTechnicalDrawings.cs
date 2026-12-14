@@ -9,6 +9,14 @@ namespace Cadoryx.Commands.Drawings;
 /// <summary>Rebuilds drawing caches in the initiating edit; failures retain the previous lines and mark them stale.</summary>
 public static class UpdateTechnicalDrawings
 {
+    /// <summary>
+    /// 2026-12-14: the stale reason of a view whose update was deferred ("Defer 3D updates"), kept in the file as a language-neutral code (an
+    /// error key) and shown in the interface language. Files written before carry the English <see cref="LegacyDeferredReason"/>, which still
+    /// reads as deferred.
+    /// </summary>
+    public const string DeferredReason="Commands.DrawingUpdatesDeferred";
+    public const string LegacyDeferredReason="Deferred (click Refresh projections)";
+    public static bool IsDeferred(string? reason)=>reason is DeferredReason or LegacyDeferredReason;
     public static async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,
         DocumentSnapshot next,CancellationToken token)
     {
@@ -21,7 +29,7 @@ public static class UpdateTechnicalDrawings
             foreach(var sheet in next.DrawingSheets.Values)
             {
                 if(sheet.Views.IsEmpty)continue;
-                var updatedViews=sheet.Views.Select(v=>v.StaleReason is null?v with{StaleReason="Deferred (click Refresh projections)"}:v).ToImmutableArray();
+                var updatedViews=sheet.Views.Select(v=>v.StaleReason is null?v with{StaleReason=DeferredReason}:v).ToImmutableArray();
                 deferred[sheet.Id]=sheet with{Views=updatedViews};
                 anyDeferred=true;
             }
