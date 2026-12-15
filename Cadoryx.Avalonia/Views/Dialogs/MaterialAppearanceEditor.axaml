@@ -45,7 +45,7 @@
             <CheckBox Content="{l:Tr {x:Static r:LangKeys.MaterialOverrideSource}}" IsChecked="{Binding OverrideSourceStyles}" Margin="0,0,0,6" />
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialSourceStylesHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialShading}}" />
-            <ComboBox Name="ShadingBox" ItemsSource="{Binding ShadingChoices}" SelectedValue="{Binding Shading, Mode=TwoWay}"
+            <ComboBox Name="ShadingBox" ItemsSource="{Binding ShadingChoices}" SelectedValue="{Binding Shading, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}"
                       SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
                       HorizontalAlignment="Stretch" Margin="0,4,0,12" />
             <ContentControl Name="FrontSurface" Content="{Binding Front}" ContentTemplate="{StaticResource SurfaceEditor}" />
@@ -54,11 +54,11 @@
                 <ContentControl Name="BackSurface" Content="{Binding Back}" ContentTemplate="{StaticResource SurfaceEditor}" Margin="0,8,0,0" />
             </Expander>
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialCulling}}" />
-            <ComboBox Name="CullingBox" ItemsSource="{Binding CullingChoices}" SelectedValue="{Binding Culling, Mode=TwoWay}"
+            <ComboBox Name="CullingBox" ItemsSource="{Binding CullingChoices}" SelectedValue="{Binding Culling, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}"
                       SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
                       HorizontalAlignment="Stretch" Margin="0,4,0,12" />
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialTransparency}}" />
-            <ComboBox Name="AlphaModeBox" ItemsSource="{Binding AlphaModeChoices}" SelectedValue="{Binding AlphaMode, Mode=TwoWay}"
+            <ComboBox Name="AlphaModeBox" ItemsSource="{Binding AlphaModeChoices}" SelectedValue="{Binding AlphaMode, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}"
                       SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
                       HorizontalAlignment="Stretch" Margin="0,4,0,12" />
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialAlphaCutoff}}" />
@@ -99,11 +99,11 @@
                 <NumericUpDown Value="{Binding RotationDegrees, Mode=TwoWay, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Margin="0,4,0,12" />
                 <CheckBox Content="{l:Tr {x:Static r:LangKeys.MaterialRepeat}}" IsChecked="{Binding Repeat}" Margin="0,0,0,8" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialSampling}}" />
-                <ComboBox Name="FilterBox" ItemsSource="{Binding FilterChoices}" SelectedValue="{Binding Filter, Mode=TwoWay}"
+                <ComboBox Name="FilterBox" ItemsSource="{Binding FilterChoices}" SelectedValue="{Binding Filter, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}"
                           SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
                           HorizontalAlignment="Stretch" Margin="0,4,0,12" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.MaterialAnisotropy}}" />
-                <ComboBox Name="AnisotropyBox" ItemsSource="{Binding AnisotropyChoices}" SelectedValue="{Binding Anisotropy, Mode=TwoWay}"
+                <ComboBox Name="AnisotropyBox" ItemsSource="{Binding AnisotropyChoices}" SelectedValue="{Binding Anisotropy, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}"
                           SelectedValueBinding="{Binding Converter={x:Static local:ChoiceConverter.Value}}" ItemTemplate="{StaticResource ChoiceItem}"
                           HorizontalAlignment="Stretch" Margin="0,4,0,12" />
             </StackPanel>

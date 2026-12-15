@@ -40,7 +40,7 @@
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,3" />
                                 <TextBox Name="PlaneNameInput" Text="{Binding PlaneName}" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumKind}}" Margin="0,8,0,3" />
-                                <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Kind}" SelectedValue="{Binding Kind}" DisplayMemberBinding="{Binding Label}"
+                                <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Kind}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                           HorizontalAlignment="Stretch" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumPrimary}}" Margin="0,8,0,3" />
                                 <ComboBox Name="PrimarySource" ItemsSource="{Binding Sources}" SelectedItem="{Binding Primary}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />

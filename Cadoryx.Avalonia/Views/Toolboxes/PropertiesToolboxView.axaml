@@ -89,7 +89,7 @@
                     </HeaderedContentControl>
                     <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Layer}}">
                         <ComboBox Name="LayerInput" ItemsSource="{Binding Layers}" HorizontalAlignment="Stretch"
-                                  SelectedValueBinding="{Binding Id, DataType=db:CadLayer}" SelectedValue="{Binding SelectedLayer}">
+                                  SelectedValueBinding="{Binding Id, DataType=db:CadLayer}" SelectedValue="{Binding SelectedLayer, Converter={x:Static cv:ListValueConverter.Chosen}}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="db:CadLayer"><TextBlock Text="{Binding Name}" /></DataTemplate>
                             </ComboBox.ItemTemplate>

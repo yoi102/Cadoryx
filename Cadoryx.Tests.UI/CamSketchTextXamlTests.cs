@@ -35,7 +35,8 @@ public sealed partial class CamSketchTextXamlTests
     {
         var view=View(avalonia,"CamEditorWindow");
         var picker=Named(view,"PostProcessorPicker");
-        Assert.Equal("{Binding SelectedSetup.PostProcessor}",(string?)picker.Attribute("SelectedValue"));
+        // An Avalonia list keeps "nothing chosen" from the view model (ListValueConverter, 2026-12-16).
+        Assert.Equal(avalonia?"{Binding SelectedSetup.PostProcessor, Converter={x:Static cv:ListValueConverter.Chosen}}":"{Binding SelectedSetup.PostProcessor}",(string?)picker.Attribute("SelectedValue"));
         Assert.Contains("LangKeys.CamPostProcessor}",(string?)picker.Attribute("AutomationProperties.Name"));
         var number=Named(view,"ProgramNumberInput");
         Assert.StartsWith("{Binding SelectedSetup.ProgramNumber",(string?)number.Attribute("Value"));

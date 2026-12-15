@@ -54,7 +54,12 @@ public partial class GuidedEditorViewModel
     [ObservableProperty] private GuidedSweepStationViewModel? selectedSweepStation;
     private SweepPath? frozenGuide;
     private SweepSupport? frozenSupport;
-    partial void OnSupportKindChanged(SweepSupportKind? value){if(!loading)FreezeSupport(null);}
+    /// <summary>
+    /// The row of <see cref="SupportKinds"/>, for a picker: "none" is a row whose value is null, while a null from a picker is one that lost
+    /// its list, which is no choice and is ignored (2026-12-16).
+    /// </summary>
+    public GuidedChoice<SweepSupportKind?>? SupportKindChoice {get=>SupportKinds.FirstOrDefault(k=>k.Value==SupportKind);set{if(value is not null)SupportKind=value.Value;}}
+    partial void OnSupportKindChanged(SweepSupportKind? value){if(!loading)FreezeSupport(null);OnPropertyChanged(nameof(SupportKindChoice));}
     partial void OnSupportRadiusChanged(double value){if(!loading&&SupportKind!=SweepSupportKind.Freeform)FreezeSupport(null);}
     partial void OnSupportHalfAngleChanged(double value){if(!loading&&SupportKind!=SweepSupportKind.Freeform)FreezeSupport(null);}
     /// <summary>Bodies whose faces can be copied as a freeform support, and the faces read from the chosen one.</summary>

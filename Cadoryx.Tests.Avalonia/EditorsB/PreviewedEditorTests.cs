@@ -5,6 +5,8 @@ using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Cadoryx.Ava.Controls;
 using Cadoryx.Ava.Views;
+using Cadoryx.Commands;
+using Cadoryx.Db;
 using Cadoryx.Db.Features;
 using Cadoryx.Db.History;
 using Cadoryx.Db.Sketches;
@@ -148,6 +150,26 @@ public sealed class PreviewedEditorTests
         Assert.Same(before,h.Document.Session.Snapshot);
     }
 
+    /// <summary>
+    /// 2026-12-16: "along the normals" is the first row of the ways to move faces and chosen like the others: after a move was chosen, the
+    /// faces can be offset again. Its value is null in the view model, and a list keeps null to itself (ListValueConverter), so the list is
+    /// bound by its row.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task FacesToBeMovedCanBeOffsetAlongTheirNormalsAgain()
+    {
+        await using var h=await StartAsync((Block,"Block"));
+        var window=await h.OpenAsync<FaceFeatureEditorWindow>(h.Main.OffsetFacesCommand);
+        var editor=window.Editor;var ways=Find<ComboBox>(window,"MoveKindChoice");
+        Assert.Null(editor.MoveKind);Assert.True(editor.IsMoveOffset);Assert.Equal(0,ways.SelectedIndex);
+        Assert.False(Find<NumericUpDown>(window,"MoveXInput").IsEffectivelyVisible);
+        ways.SelectedIndex=1;await Settle();
+        Assert.Equal(FaceMoveKind.Translate,editor.MoveKind);Assert.True(Find<NumericUpDown>(window,"MoveXInput").IsEffectivelyVisible);
+        ways.SelectedIndex=0;await Settle();
+        Assert.Null(editor.MoveKind);Assert.True(editor.IsMoveOffset);Assert.Equal(0,ways.SelectedIndex);
+        Assert.False(Find<NumericUpDown>(window,"MoveXInput").IsEffectivelyVisible);
+    }
+
     [AvaloniaFact]
     public async Task ALocalFilletOnAPickedEdgeIsKeptByOneEnter()
     {
@@ -213,6 +235,51 @@ public sealed class PreviewedEditorTests
         await WaitClosed(closed,()=>"Esc did not cancel the sweep.");
         // The editor's own 3D view is let go of with the window.
         Assert.Null(Find<Border>(window,"ViewportContainer").Child);
+    }
+
+    /// <summary>2026-12-16: "none" is a row of the list of surfaces a sweep can follow: the list shows it, and choosing it takes the surface away again.</summary>
+    [AvaloniaFact]
+    public async Task TheSurfaceASweepFollowsIsChosenAndTakenAwayAgain()
+    {
+        await using var h=await StartAsync((Block,"Block"));
+        var window=await h.OpenAsync<GuidedEditorWindow>(h.Main.SweepCommand);
+        var editor=window.Editor;
+        Find<Expander>(window,"SweepAdvanced").IsExpanded=true;await Settle();
+        var kinds=Find<ComboBox>(window,"SupportKindPicker");
+        Assert.Null(editor.SupportKind);Assert.Equal(0,kinds.SelectedIndex);
+        kinds.SelectedIndex=1;await Settle();
+        Assert.Equal(SweepSupportKind.Cylinder,editor.SupportKind);
+        kinds.SelectedIndex=0;await Settle();
+        Assert.Null(editor.SupportKind);Assert.Equal(0,kinds.SelectedIndex);
+    }
+
+    /// <summary>
+    /// 2026-12-16: a sweep that follows a copied face still has the copy when it is opened again. The list of the kinds of surface let go
+    /// of its value while its window was made; the editor takes another kind for another surface and forgets the copied one.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ASweepOpenedAgainKeepsTheFaceItFollows()
+    {
+        await using var h=await StartAsync();
+        // A square along a straight path on a flat face, its X along the face's normal.
+        var face=new SweepSupportSurface(1,1,[0,1],[2,2],[0,1],[2,2],2,[new(-5,-5,0),new(-5,5,0),new(25,-5,0),new(25,5,0)]);double half=Math.Sqrt(.5);
+        var recipe=new SweepRecipe(new(new([new(-1,-1),new(1,-1),new(1,1),new(-1,1)]),new(Vector3d.Zero,new(half,0,half,0))),
+            new([new(new(0,0),new(20,0))],RigidTransform3d.Identity)){Options=new(){Support=SweepSupport.FromSurface(face,RigidTransform3d.Identity)}};
+        await h.Document.Session.ExecuteAsync(new AddBodyCommand(recipe,"Rail"));await Settle();
+        var feature=Assert.Single(h.Document.Session.Snapshot.Features.Values).Id;
+        h.Document.EditFeature(feature);
+        await Until(()=>EditorWindows.Current is GuidedEditorWindow {IsVisible:true,IsLoaded:true},()=>"No sweep editor: "+h.Main.StatusText);
+        var window=(GuidedEditorWindow)EditorWindows.Current!;var editor=window.Editor;await Settle();
+        var kinds=Find<ComboBox>(window,"SupportKindPicker");
+        Assert.Equal(SweepSupportKind.Freeform,editor.SupportKind);Assert.Equal(SweepSupportKind.Freeform,((GuidedChoice<SweepSupportKind?>)kinds.SelectedItem!).Value);
+        Assert.NotEqual("",editor.SupportSurfaceLabel);Assert.Equal(editor.SupportSurfaceLabel,Find<TextBlock>(window,"SupportSurfaceText").Text);
+        // Kept with another corner only, it follows the same copy.
+        Find<ComboBox>(window,"CornerPicker").SelectedIndex=1;await Settle();
+        var closed=Closed(window);
+        Press(window,PhysicalKey.Enter);
+        await WaitClosed(closed,()=>"One Enter did not preview and keep: "+editor.Status);
+        var kept=(SweepRecipe)h.Document.Session.Snapshot.Features[feature].Recipe;
+        Assert.Equal(SweepCorner.RightCorner,kept.Corner);Assert.True(recipe.Options!.SameAs(kept.Options));
     }
 
     [AvaloniaFact]

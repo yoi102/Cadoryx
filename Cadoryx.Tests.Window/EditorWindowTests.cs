@@ -146,6 +146,39 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
     public Task Extrusion()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ExtrusionEditorWindow(new(d,Kernel)),d);});
     [Fact]
     public Task Guided()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new GuidedEditorWindow(new(d,Kernel,GuidedEditorKind.Sweep)),d);});
+    // 2026-12-16: "none" (the surface a sweep follows) and "along the normals" (the way faces are moved) are rows whose value is null: the
+    // lists show them at first, and they can be chosen again after another row (Avalonia: PreviewedEditorTests).
+    [Fact]
+    public Task TheSurfaceASweepFollowsIsChosenAndTakenAwayAgain()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new GuidedEditorWindow(new(d,Kernel,GuidedEditorKind.Sweep)),d);},async (window,_)=>
+    {
+        var editor=((GuidedEditorWindow)window).Editor;var kinds=Find<ComboBox>(window,"SupportKindPicker");
+        Assert.Null(editor.SupportKind);Assert.Equal(0,kinds.SelectedIndex);
+        kinds.SelectedIndex=1;await HiddenDesktop.Settle();Assert.Equal(SweepSupportKind.Cylinder,editor.SupportKind);
+        kinds.SelectedIndex=0;await HiddenDesktop.Settle();Assert.Null(editor.SupportKind);Assert.Equal(0,kinds.SelectedIndex);
+    });
+    [Fact]
+    public Task FacesToBeMovedCanBeOffsetAlongTheirNormalsAgain()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new FaceFeatureEditorWindow(new(d,Kernel,FaceFeatureKind.OffsetFaces)),d);},async (window,_)=>
+    {
+        var editor=((FaceFeatureEditorWindow)window).Editor;var ways=Find<ComboBox>(window,"MoveKindChoice");
+        Assert.Null(editor.MoveKind);Assert.Equal(0,ways.SelectedIndex);
+        ways.SelectedIndex=1;await HiddenDesktop.Settle();Assert.Equal(FaceMoveKind.Translate,editor.MoveKind);
+        ways.SelectedIndex=0;await HiddenDesktop.Settle();Assert.Null(editor.MoveKind);Assert.True(editor.IsMoveOffset);Assert.Equal(0,ways.SelectedIndex);
+    });
+    // 2026-12-16: a sweep that follows a copied face still has the copy when it is opened again.
+    [Fact]
+    public Task ASweepOpenedAgainKeepsTheFaceItFollows()=>Show(async ()=>
+    {
+        // A square along a straight path on a flat face, its X along the face's normal.
+        var face=new SweepSupportSurface(1,1,[0,1],[2,2],[0,1],[2,2],2,[new(-5,-5,0),new(-5,5,0),new(25,-5,0),new(25,5,0)]);double half=Math.Sqrt(.5);
+        var d=await Document((new SweepRecipe(new(new([new(-1,-1),new(1,-1),new(1,1),new(-1,1)]),new(Vector3d.Zero,new(half,0,half,0))),
+            new([new(new(0,0),new(20,0))],RigidTransform3d.Identity)){Options=new(){Support=SweepSupport.FromSurface(face,RigidTransform3d.Identity)}},"Rail"));
+        return(new GuidedEditorWindow(new(d,Kernel,GuidedEditorKind.Sweep,d.Session.Snapshot.Features.Values.Single().Id)),d);
+    },async (window,_)=>
+    {
+        var editor=((GuidedEditorWindow)window).Editor;await HiddenDesktop.Settle();
+        Assert.Equal(SweepSupportKind.Freeform,editor.SupportKind);Assert.Equal(4,Find<ComboBox>(window,"SupportKindPicker").SelectedIndex);
+        Assert.NotEqual("",editor.SupportSurfaceLabel);Assert.Equal(editor.SupportSurfaceLabel,Find<TextBlock>(window,"SupportSurfaceText").Text);
+    });
     [Fact]
     public Task Parameters()=>Show(async ()=>{var d=await Document((Block,"Block"));return(new ParameterEditorWindow(new(d,Kernel)),d);});
     [Fact]

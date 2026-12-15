@@ -28,7 +28,7 @@
                 <!-- 2026-12-09 (step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5): the kinds of fillet behind the one fillet button; a face fillet or a full round opens the face editor. -->
                 <StackPanel IsVisible="{Binding CanChooseFilletType}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.FilletType}}" />
-                    <ComboBox x:Name="FilletTypePicker" ItemsSource="{Binding FilletTypes}" SelectedValue="{Binding FilletType}" SelectedValueBinding="{Binding Value}"
+                    <ComboBox x:Name="FilletTypePicker" ItemsSource="{Binding FilletTypes}" SelectedValue="{Binding FilletType, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}"
                               DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 </StackPanel>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceSource}}" />
@@ -61,7 +61,7 @@
                             </DataGrid>
                             <StackPanel IsVisible="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).IsFillet}">
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourLaw}}" />
-                                <ComboBox x:Name="LawPicker" ItemsSource="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).Laws}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding LawKind}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                                <ComboBox x:Name="LawPicker" ItemsSource="{Binding $parent[Window].((vm:ContourLocalEditorViewModel)DataContext).Laws}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding LawKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                                 <StackPanel IsVisible="{Binding IsConstant}">
                                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourRadius}}" />
                                     <NumericUpDown x:Name="RadiusInput" c:NumberBoxExpressions.Link="{Binding RadiusLink}" Value="{Binding Radius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" Classes="Number" />

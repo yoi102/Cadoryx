@@ -127,13 +127,13 @@
             <TextBlock Text="{Binding SolvePreviewSummary}" Classes="PanelHint" />
             <Expander Name="StepByStepExpander" Header="{Binding MoreRelationsLabel}" IsExpanded="False" Margin="0,4,0,0">
                 <StackPanel Margin="0,2,0,4">
-                    <ComboBox Name="DatumKindInput" ItemsSource="{Binding DatumKindChoices}" SelectedValue="{Binding DatumPickKind}" HorizontalAlignment="Stretch" Margin="0,0,0,2" />
+                    <ComboBox Name="DatumKindInput" ItemsSource="{Binding DatumKindChoices}" SelectedValue="{Binding DatumPickKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,0,0,2" />
                     <Button Classes="PanelSecondary" Name="PickReferenceDatumButton" HorizontalAlignment="Left" Content="{Binding PickReferenceDatumLabel}" Command="{Binding PickReferenceDatumCommand}" />
                     <TextBlock Text="{Binding ReferenceDatumLabel}" Classes="PanelHint" />
                     <Button Classes="PanelSecondary" Name="PickMovingDatumButton" HorizontalAlignment="Left" Content="{Binding PickMovingDatumLabel}" Command="{Binding PickMovingDatumCommand}" />
                     <TextBlock Text="{Binding MovingDatumLabel}" Classes="PanelHint" />
                     <Grid ColumnDefinitions="*,Auto">
-                        <ComboBox Name="DatumRelationInput" ItemsSource="{Binding DatumRelationChoices}" SelectedValue="{Binding DatumRelationKind}" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        <ComboBox Name="DatumRelationInput" ItemsSource="{Binding DatumRelationChoices}" SelectedValue="{Binding DatumRelationKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
                         <Button Classes="PanelSecondary" Name="AddDatumRelationButton" Grid.Column="1" Margin="6,3,0,3" Content="{Binding AddDatumRelationLabel}" Command="{Binding AddDatumRelationCommand}" />
                     </Grid>
                     <WrapPanel IsEnabled="{Binding CanEditSelected}">

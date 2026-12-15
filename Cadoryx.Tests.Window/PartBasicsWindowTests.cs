@@ -1,7 +1,12 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Cadoryx.Commands;
 using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
+using Cadoryx.Kernel.Occt;
+using Cadoryx.NativeOcct;
+using Cadoryx.NativeOcct.Topology;
 using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Cadoryx.wpf.Views.Toolboxes;
@@ -69,6 +74,79 @@ public sealed partial class EditorWindowTests
         document.CancelModeling();
     });
 
+    /// <summary>
+    /// 2026-12-16 (Avalonia: PartBasicsPanelTests, where the lists of the tool form wrote "nothing chosen" to the document when their rows
+    /// were made again): what was typed for an extrusion stays when its result is chosen (the ends are listed again for it), and while
+    /// another document is shown a document keeps its extrusion's profile and the part and the layer of its new bodies.
+    /// </summary>
+    [ViewportFact]
+    public Task WhatWasTypedForAnExtrusionStaysWhenItsResultIsChosen()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        window.Width=1366;window.Height=768;await HiddenDesktop.Settle(300);
+        await Ready(window);var document=main.ActiveDocument!;
+        var modeling=await ExtrusionAsync(window,document);
+        T Named<T>(string name) where T:FrameworkElement=>Assert.IsType<T>(modeling.FindName(name),false);
+        Named<NumericUpDown>("ExtrusionDraftInput").Value=5;Named<NumericUpDown>("ExtrusionThinInput").Value=2;await HiddenDesktop.Settle(200);
+        Assert.Equal((5d,2d),(document.ExtrusionDraftDegrees,document.ExtrusionThinWall));
+        // "Up to next" comes with a body to add to.
+        int ends=document.ExtrusionEnds.Count;
+        Named<ComboBox>("SketchFeatureResultInput").SelectedValue="Add";await HiddenDesktop.Settle(300);
+        Assert.Equal("Add",document.SketchFeatureResult);Assert.Equal(ends+1,Named<ComboBox>("ExtrusionEndInput").Items.Count);
+        Assert.True(document.ExtrusionDraftDegrees==5&&document.ExtrusionThinWall==2,
+            $"After the result was chosen the draft angle is {document.ExtrusionDraftDegrees} and the thin wall {document.ExtrusionThinWall}; 5 and 2 were typed.");
+        Assert.Equal("Blind",document.ExtrusionEnd);Assert.Equal("Blind",Named<ComboBox>("ExtrusionEndInput").SelectedValue);
+        Assert.Equal(5,Named<NumericUpDown>("ExtrusionDraftInput").Value);Assert.Equal(2,Named<NumericUpDown>("ExtrusionThinInput").Value);
+        document.CancelModeling();
+    });
+
+    [ViewportFact]
+    public Task AnExtrusionKeepsItsProfileWhileAnotherDocumentIsShown()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        await Ready(window);var document=main.ActiveDocument!;
+        var modeling=await ExtrusionAsync(window,document);
+        var profiles=Assert.IsType<ComboBox>(modeling.FindName("SketchProfileInput"),false);
+        document.ExtrusionDraftDegrees=5;document.ExtrusionThinWall=2;
+        var profile=document.SelectedSketchProfile;
+        Assert.NotNull(profile);Assert.Same(profile,profiles.SelectedItem);
+        main.NewCommand.Execute(null);await Until(()=>main.Documents.Count==2&&main.ActiveDocument!=document);await HiddenDesktop.Settle(300);
+        Assert.True(ReferenceEquals(profile,document.SelectedSketchProfile),$"While another document is shown the extrusion's profile is {document.SelectedSketchProfile?.Label??"none"}; it was {profile.Label}.");
+        Assert.Null(profiles.SelectedItem);
+        main.ActiveDocument=document;document.IsActive=true;await HiddenDesktop.Settle(300);
+        Assert.Same(profile,document.SelectedSketchProfile);Assert.Same(profile,profiles.SelectedItem);
+        Assert.Equal((5d,2d,"Blind"),(document.ExtrusionDraftDegrees,document.ExtrusionThinWall,document.ExtrusionEnd));
+        document.CancelModeling();
+    });
+
+    /// <summary>A rectangle drawn in the document beside a block and the Extrude tool started on it: the tool form in the Properties panel.</summary>
+    private static async Task<ModelingToolboxView> ExtrusionAsync(Window window,CadDocumentViewModel document)
+    {
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));await HiddenDesktop.Settle(200);
+        document.StartViewportSketch("Rectangle");
+        document.ViewportSketchPointer(new(10,10,0),true);document.ViewportSketchPointer(new(20,20,0),true);
+        Assert.True(await document.FinishViewportSketchAsync(),document.ToolStatus);
+        document.Selection.Replace([]);
+        var properties=Tree(window).OfType<PropertiesToolboxView>().Single(v=>v.IsVisible);
+        document.StartSketchFeature("Extrude");document.SketchFeatureResult="NewBody";await HiddenDesktop.Settle(300);
+        return (ModelingToolboxView)properties.FindName("ModelingParameters");
+    }
+
+    [ViewportFact]
+    public Task ADocumentKeepsThePartAndTheLayerOfItsNewBodiesWhileAnotherDocumentIsShown()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        await Ready(window);var document=main.ActiveDocument!;
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));await HiddenDesktop.Settle(200);
+        var part=document.SelectedTargetPart;var layer=document.SelectedCreationLayer;
+        Assert.NotNull(part);Assert.NotNull(layer);
+        string Goes(CadDocumentViewModel d)=>$"part {d.SelectedTargetPart?.ToString()??"none"}, layer {d.SelectedCreationLayer?.ToString()??"none"}";
+        main.NewCommand.Execute(null);await Until(()=>main.Documents.Count==2&&main.ActiveDocument!=document);await HiddenDesktop.Settle(300);
+        var other=main.ActiveDocument!;var otherLayer=other.SelectedCreationLayer;
+        Assert.NotNull(otherLayer);
+        Assert.True(document.SelectedTargetPart==part&&document.SelectedCreationLayer==layer,$"While the new document is shown the first one's new bodies go to {Goes(document)}; they went to part {part}, layer {layer}.");
+        main.ActiveDocument=document;document.IsActive=true;await HiddenDesktop.Settle(300);
+        Assert.True(other.SelectedCreationLayer==otherLayer,$"While the first document is shown the new one's bodies go to {Goes(other)}; they went to layer {otherLayer}.");
+        Assert.True(document.SelectedTargetPart==part&&document.SelectedCreationLayer==layer,$"Shown again, the first document's new bodies go to {Goes(document)}; they went to part {part}, layer {layer}.");
+    });
+
     [ViewportFact]
     public Task AFaceFilletChosenInTheFilletWindowOpensTheFaceEditorWithItsSets()=>InMainWindow(_=>{},async (window,main,_)=>
     {
@@ -93,6 +171,62 @@ public sealed partial class EditorWindowTests
         editor.CancelCommand.Execute(null);
         await Until(()=>!faces.IsLoaded&&!main.IsEditorOpen,()=>"The face editor did not close.");
         Assert.DoesNotContain(document.Session.Snapshot.Features.Values,f=>f.Recipe is FaceFilletRecipe);
+    });
+
+    /// <summary>
+    /// 2026-12-16 (Avalonia: PartBasicsEditorTests, where the full-round editor opened by itself after every new fillet of edges): the
+    /// fillet command ends with its window, cancelled or kept, and no other editor follows.
+    /// </summary>
+    [ViewportFact]
+    public Task NoOtherEditorFollowsAFilletOfEdgesCancelledOrKept()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        await Ready(window);var document=main.ActiveDocument!;
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Block"));await HiddenDesktop.Settle(200);
+        var before=document.Session.Snapshot;
+        async Task<ContourLocalEditorWindow> Open()
+        {
+            main.ContourFilletCommand.Execute(null);ContourLocalEditorWindow? contour=null;
+            await Until(()=>(contour=EditorWindows.Current as ContourLocalEditorWindow) is {IsLoaded:true},()=>"The fillet window did not open: "+main.StatusText);
+            await HiddenDesktop.Settle(300);
+            Assert.Equal("Edges",contour!.Editor.FilletType);Assert.Equal("Edges",Find<ComboBox>(contour,"FilletTypePicker").SelectedValue);
+            return contour;
+        }
+        async Task NothingFollows(string after)
+        {
+            // The command goes on for as long as an editor it opened is open.
+            await Until(()=>main.ContourFilletCommand.ExecutionTask is null or {IsCompleted:true},
+                ()=>$"After the fillet was {after} the fillet command went on with {EditorWindows.Current?.GetType().Name??"no window"} \"{EditorWindows.Current?.Title}\".");
+            await HiddenDesktop.Settle(300);
+            Assert.Null(EditorWindows.Current);Assert.False(main.IsEditorOpen);
+        }
+        var contour=await Open();
+        contour.Editor.CancelCommand.Execute(null);
+        await Until(()=>!contour.IsLoaded,()=>"The fillet window did not close.");
+        await NothingFollows("cancelled");
+        Assert.Same(before,document.Session.Snapshot);
+
+        contour=await Open();var editor=contour.Editor;
+        if(editor.SelectedSource is null)editor.SelectedSource=Assert.Single(editor.Sources);
+        // The upright edge at the origin.
+        var source=before.Features.Values.Single();ExactTopologySelection edge;
+        using(var shape=OcctGeometryBridge.ReadShape(source.Result,document.Session.Assets))
+        using(var map=TopologySnapshot.Create(shape))
+        {
+            var row=map.Topology.Single(t=>
+            {
+                if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE)return false;
+                using var part=map.CopySubshape(t.Selection);var b=part.GetBoundingBox();
+                return Math.Abs(b.Maximum.X)<1e-5&&Math.Abs(b.Maximum.Y)<1e-5&&b.SizeZ>19;
+            });
+            edge=new(before.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,row.Selection.Index,HistoryShapeKind.Edge,OcctGeometryKernel.HistoryAdapterVersion);
+        }
+        await editor.PickExactAsync(edge);await HiddenDesktop.Settle();
+        Assert.True(editor.Programs.Count==1,editor.Status);
+        PressKey(contour,Key.Enter,preview:true);
+        await Until(()=>!contour.IsLoaded,()=>"One Enter did not preview and keep the fillet: "+editor.Status);
+        await NothingFollows("kept");
+        Assert.Equal(before.Features.Count+1,document.Session.Snapshot.Features.Count);
+        Assert.True(document.Session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3<40*30*20-1e-3);
     });
 
     [Fact]

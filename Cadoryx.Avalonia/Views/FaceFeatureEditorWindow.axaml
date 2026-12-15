@@ -55,7 +55,7 @@
                         <TextBlock x:Name="PlanarNormalText" Text="{Binding PlanarNormalLabel}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     </StackPanel>
                     <StackPanel IsVisible="{Binding IsOffsetFaces}">
-                        <ComboBox x:Name="MoveKindChoice" ItemsSource="{Binding MoveKinds}" SelectedValue="{Binding MoveKind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,10" />
+                        <ComboBox x:Name="MoveKindChoice" ItemsSource="{Binding MoveKinds}" SelectedItem="{Binding MoveKindChoice}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,10" />
                         <StackPanel IsVisible="{Binding IsMoveControlPoint}">
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceMoveControlPointIndex}}" />
                             <NumericUpDown x:Name="ControlPointInput" Value="{Binding ControlPoint, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="999999" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
@@ -98,7 +98,7 @@
                             <NumericUpDown x:Name="BlendRadiusInput" Value="{Binding BlendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.00001" Maximum="100000" FormatString="0.######" Margin="0,4,0,10" />
                         </StackPanel>
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceBlendPickInto}}" />
-                        <ComboBox x:Name="BlendSetPicker" ItemsSource="{Binding BlendSets}" SelectedValue="{Binding ActiveBlendSet}" SelectedValueBinding="{Binding Index, DataType=vm:FaceBlendSetChoice}"
+                        <ComboBox x:Name="BlendSetPicker" ItemsSource="{Binding BlendSets}" SelectedValue="{Binding ActiveBlendSet, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Index, DataType=vm:FaceBlendSetChoice}"
                                   DisplayMemberBinding="{Binding Label, DataType=vm:FaceBlendSetChoice}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                         <ListBox x:Name="BlendFaceList" ItemsSource="{Binding BlendRows}" SelectedItem="{Binding SelectedBlendRow}" DisplayMemberBinding="{Binding Label, DataType=vm:FaceBlendRow}" Height="130" Margin="0,0,0,8" />
                     </StackPanel>
@@ -122,7 +122,7 @@
                                     <StackPanel Margin="0,0,6,0"><TextBlock Text="Z" /><NumericUpDown x:Name="PullZInput" Value="{Binding PullZ, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" /></StackPanel>
                                 </UniformGrid>
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.FacePropagation}}" />
-                                <ComboBox x:Name="PropagationPicker" ItemsSource="{Binding $parent[Window].((vm:FaceFeatureEditorViewModel)DataContext).Propagations}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Propagation}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                                <ComboBox x:Name="PropagationPicker" ItemsSource="{Binding $parent[Window].((vm:FaceFeatureEditorViewModel)DataContext).Propagations}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Propagation, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.FaceNeutral}}" TextWrapping="Wrap" />
                                 <StackPanel IsEnabled="{Binding CanSetNeutral}">
                                     <UniformGrid Columns="3" Margin="0,4,0,4">

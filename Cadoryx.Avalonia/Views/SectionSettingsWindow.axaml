@@ -33,7 +33,7 @@
         <Grid IsEnabled="{Binding PatternEnabled}" Margin="0,0,0,16" ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.SectionPatternStyle}}" VerticalAlignment="Center" Margin="0,0,12,8" />
             <ComboBox Grid.Column="1" Name="PatternStyleCombo" ItemsSource="{Binding PatternChoices}" HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                      SelectedValueBinding="{Binding Value, x:DataType=vm:SectionHatchChoice}" SelectedValue="{Binding Pattern, Mode=TwoWay}">
+                      SelectedValueBinding="{Binding Value, x:DataType=vm:SectionHatchChoice}" SelectedValue="{Binding Pattern, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:SectionHatchChoice">
                         <TextBlock Text="{Binding Label}" />

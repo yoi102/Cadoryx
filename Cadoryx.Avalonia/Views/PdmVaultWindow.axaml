@@ -2,6 +2,7 @@
      operations on the chosen item and version. An editor window beside the 3D view; its questions are asked in its own dialog host. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
         xmlns:l="using:Cadoryx.Ava.Localization"
         xmlns:r="using:Cadoryx.Lang"
         xmlns:local="using:Cadoryx.Ava.Views"
@@ -170,7 +171,7 @@
                         </DataGrid>
                         <WrapPanel Grid.Row="4" Margin="0,8,0,0">
                             <ComboBox Name="VaultRelationKindBox" ItemsSource="{Binding RelationKinds}" ItemTemplate="{StaticResource ChoiceItem}"
-                                      SelectedValue="{Binding RelationKind, Mode=TwoWay}" SelectedValueBinding="{Binding Converter={x:Static dlg:ChoiceConverter.Value}}"
+                                      SelectedValue="{Binding RelationKind, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Converter={x:Static dlg:ChoiceConverter.Value}}"
                                       Width="140" Margin="0,0,8,0" VerticalAlignment="Center" />
                             <ComboBox Name="VaultRelationItemBox" ItemsSource="{Binding Items}" SelectedItem="{Binding RelationItem}" Width="200" Margin="0,0,8,0" VerticalAlignment="Center">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>

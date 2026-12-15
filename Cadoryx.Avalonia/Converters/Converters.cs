@@ -30,6 +30,25 @@ public sealed class IsSetConverter(bool whenSet) : IValueConverter
     private static readonly object AvaloniaPropertyUnset=Avalonia.AvaloniaProperty.UnsetValue;
 }
 
+/// <summary>
+/// For the value of a drop-down list (SelectedValue="{Binding ..., Converter={x:Static cv:ListValueConverter.Chosen}}"): what is chosen goes
+/// to the view model, "nothing chosen" does not (2026-12-16). Avalonia's list clears its value whenever it gets its items: when its window or
+/// panel is made, when another document is shown in the panel, when the view model makes the list again. A two-way binding wrote that to
+/// the view model as null, and the value the list found again a moment later could not undo what the null had done there: a new fillet of
+/// edges was followed by the full-round editor, a draft angle typed for an extrusion went back to 0 when its result was chosen, and a
+/// document that was not shown for a moment lost the part and the layer its next body goes to. Every SelectedValue binding of the views has
+/// this converter, and so has the row (SelectedItem) of a list whose rows are the shown document's: shown another document, such a list let
+/// go of its row and wrote that to the document shown before, whose tool lost its sketch profile. ListValues selects the same row again when
+/// the rows are made again. A row whose value is null ("none") cannot be chosen through the converter: a list that has one is bound by its
+/// row, to a property that ignores null (SupportKindChoice, MoveKindChoice). ListValueBindingTests holds the views to all of this.
+/// </summary>
+public sealed class ListValueConverter : IValueConverter
+{
+    public static readonly ListValueConverter Chosen=new();
+    public object? Convert(object? value,Type targetType,object? parameter,CultureInfo culture)=>value;
+    public object? ConvertBack(object? value,Type targetType,object? parameter,CultureInfo culture)=>value??BindingOperations.DoNothing;
+}
+
 /// <summary>True when an enum value equals the parameter (the enum member's name); back: the parameter's member when checked.</summary>
 public sealed class EnumToBooleanConverter : IValueConverter
 {

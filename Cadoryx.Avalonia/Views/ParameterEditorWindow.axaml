@@ -2,6 +2,7 @@
      row being edited and the dimension to bind. Changes are previewed by themselves; Enter keeps them, Esc cancels. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:cv="using:Cadoryx.Ava.Converters"
         xmlns:l="using:Cadoryx.Ava.Localization"
         xmlns:r="using:Cadoryx.Lang"
         xmlns:vm="using:Cadoryx.ViewModels"
@@ -34,7 +35,7 @@
                     <TextBox Name="ParameterNameInput" Text="{Binding ParameterName}" Margin="0,4,0,10" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ParameterDimension}}" />
                     <ComboBox Name="DimensionPicker" ItemsSource="{Binding Dimensions}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}"
-                              SelectedValue="{Binding Dimension}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                              SelectedValue="{Binding Dimension, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                     <CheckBox Name="ReferenceMode" Content="{l:Tr {x:Static r:LangKeys.ParameterReferenceMode}}" IsChecked="{Binding IsReference}" Margin="0,4,0,10" />
                     <ComboBox Name="ReferencePicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding ReferenceTarget}" ToolTip.Tip="{Binding ReferenceTarget.Label, FallbackValue={x:Null}}"
                               IsEnabled="{Binding IsReference}" HorizontalAlignment="Stretch" Margin="0,0,0,10">

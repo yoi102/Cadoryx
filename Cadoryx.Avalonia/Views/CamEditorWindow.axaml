@@ -131,18 +131,18 @@
                     </StackPanel>
                     <StackPanel IsVisible="{Binding SelectedOperation.IsContour, FallbackValue=False}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamSide}}" />
-                        <ComboBox x:Name="SidePicker" ItemsSource="{Binding Sides}" SelectedValue="{Binding SelectedOperation.Side}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
+                        <ComboBox x:Name="SidePicker" ItemsSource="{Binding Sides}" SelectedValue="{Binding SelectedOperation.Side, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
                         <CheckBox x:Name="InnerBoundariesBox" Content="{l:Tr {x:Static r:LangKeys.CamInnerBoundaries}}" IsChecked="{Binding SelectedOperation.InnerBoundaries}" Margin="0,2,0,4" />
                     </StackPanel>
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamTop}}" TextWrapping="Wrap" />
                     <UniformGrid Columns="2">
-                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamReferenceShort}}" Classes="FieldCaption" /><ComboBox x:Name="TopKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Top.Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamReferenceShort}}" Classes="FieldCaption" /><ComboBox x:Name="TopKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Top.Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
                         <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOffsetShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="TopOffsetInput" Value="{Binding SelectedOperation.Top.Offset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" Classes="EditorNumber" /></StackPanel>
                     </UniformGrid>
                     <ComboBox x:Name="TopFacePicker" ItemsSource="{Binding HeightFaces}" SelectedItem="{Binding SelectedOperation.Top.Face}" DisplayMemberBinding="{Binding Label}" IsVisible="{Binding SelectedOperation.Top.NeedsFace, FallbackValue=False}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamBottom}}" TextWrapping="Wrap" />
                     <UniformGrid Columns="2">
-                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamReferenceShort}}" Classes="FieldCaption" /><ComboBox x:Name="BottomKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Bottom.Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamReferenceShort}}" Classes="FieldCaption" /><ComboBox x:Name="BottomKindPicker" ItemsSource="{Binding HeightKinds}" SelectedValue="{Binding SelectedOperation.Bottom.Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
                         <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOffsetShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="BottomOffsetInput" Value="{Binding SelectedOperation.Bottom.Offset, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-100000" Maximum="100000" Classes="EditorNumber" /></StackPanel>
                     </UniformGrid>
                     <ComboBox x:Name="BottomFacePicker" ItemsSource="{Binding HeightFaces}" SelectedItem="{Binding SelectedOperation.Bottom.Face}" DisplayMemberBinding="{Binding Label}" IsVisible="{Binding SelectedOperation.Bottom.NeedsFace, FallbackValue=False}" HorizontalAlignment="Stretch" Margin="0,2,0,4" />
@@ -170,7 +170,7 @@
                         <TextBlock x:Name="EntryRampLabel" Text="{l:Tr {x:Static r:LangKeys.CamEntryRamp}}" TextWrapping="Wrap" IsVisible="{Binding SelectedOperation.UsesRamp, FallbackValue=False}" />
                         <TextBlock x:Name="EntryLabel" Text="{l:Tr {x:Static r:LangKeys.CamEntry}}" TextWrapping="Wrap" IsVisible="{Binding !SelectedOperation.UsesRamp, FallbackValue=True}" />
                         <UniformGrid Columns="2">
-                            <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamEntryShort}}" Classes="FieldCaption" /><ComboBox x:Name="EntryPicker" ItemsSource="{Binding Entries}" SelectedValue="{Binding SelectedOperation.Entry}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
+                            <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamEntryShort}}" Classes="FieldCaption" /><ComboBox x:Name="EntryPicker" ItemsSource="{Binding Entries}" SelectedValue="{Binding SelectedOperation.Entry, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,2,6,2" /></StackPanel>
                             <StackPanel IsVisible="{Binding SelectedOperation.UsesRamp, FallbackValue=False}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamRampShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="RampAngleInput" Value="{Binding SelectedOperation.RampAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.1" Maximum="45" Classes="EditorNumber" /></StackPanel>
                         </UniformGrid>
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamChordTolerance}}" TextWrapping="Wrap" />
@@ -207,7 +207,7 @@
                     <NumericUpDown x:Name="ProgramNumberInput" Value="{Binding SelectedSetup.ProgramNumber, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="1" Maximum="9999" Increment="1" FormatString="0" ParsingNumberStyle="Integer"
                                    ToolTip.Tip="{l:Tr {x:Static r:LangKeys.CamProgramNumberHint}}" AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CamProgramNumber}}" Classes="EditorNumber" />
                 </StackPanel>
-                <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedSetup.PostProcessor}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
+                <ComboBox x:Name="PostProcessorPicker" ItemsSource="{Binding PostProcessors}" SelectedValue="{Binding SelectedSetup.PostProcessor, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch"
                           AutomationProperties.Name="{l:Tr {x:Static r:LangKeys.CamPostProcessor}}" />
             </DockPanel>
             <TextBlock Grid.Row="4" Text="{l:Tr {x:Static r:LangKeys.CamMessages}}" FontWeight="SemiBold" />

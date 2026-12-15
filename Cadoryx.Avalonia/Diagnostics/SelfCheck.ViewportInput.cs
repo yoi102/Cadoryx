@@ -44,6 +44,8 @@ internal static partial class SelfCheck
             await Run("input-keys-hide-show",i=>i.HideShowKeysAsync());
             await Run("input-keys-delete",i=>i.DeleteKeyAsync());
             await Run("input-keyed-move",i=>i.KeyedMoveAsync());
+            await Run("input-fillet-window-alone",i=>i.FilletWindowAloneAsync());
+            await Run("input-dialog-over-the-view",i=>i.DialogOverTheViewAsync());
         }
         finally{if(input is not null)await input.DisposeAsync();}
     }

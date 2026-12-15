@@ -46,6 +46,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | 没有样式的 `Button`（Material Design 的隐式样式） | `Classes="Filled"`；`MaterialDesignFlatButton` → `Flat`，`MaterialDesignFlatSecondaryButton` → `FlatSecondary`；不要写对所有 Button 的样式（全局的或视图里只写 `Button` 的选择器，会改到别的控件模板里的按钮）；类已给 Material Design 的高度、内边距、圆角和拉满，按钮的大小、外边距和对齐照写 WPF 的属性，按钮之间的空用外边距而不是面板的 `Spacing`；`Shell/ButtonClassParityTests` 核对每个按钮的外观和大小 |
 | `dk:DialogKeys.EnterAction="Confirm"` | `c:DialogKeys.EnterAction="Confirm"`（`xmlns:c="using:Cadoryx.Ava.Controls"`），`BeforePreview` 同理 |
 | `RelativeSource AncestorType` 取上层 DataContext | `{Binding $parent[ItemsControl].((vm:T)DataContext).X}` |
+| `SelectedValue="{Binding P}"`（下拉框、列表） | 一律写成 `SelectedValue="{Binding P, Converter={x:Static cv:ListValueConverter.Chosen}}"`。Avalonia 的列表每次拿到条目（窗口或面板生成、面板换了文档、视图模型重做列表）都会先清空 `SelectedValue`，双向绑定把这个 null 写回视图模型，随后找回的值抵消不了 null 已经触发的处理（2026-12-16：圆角后弹出全圆角编辑器、选了结果类型后拔模角归零、切换文档后丢掉目标零件和图层、再次打开沿拷贝面扫掠的特征时丢掉拷贝的面）。转换器不把“未选中”写回；`ListValueBindingTests` 逐个检查所有视图。按行绑定（`SelectedItem`）的下拉框，条目和选中行都经过同一个会换的对象（`{Binding Document.…}`，工具表单的草图轮廓、基准面、旋转轴、螺旋平面、弹簧截面）时也要加：换文档时它把 null 写给换走的那个文档，拉伸工具的轮廓就丢了。自己的 DataContext 随文档换的工具视图不受影响（实测）。条目重做后由 `Controls/ListValues` 重新选中同一行。有一行的值就是 null 的下拉框（扫掠支撑面的“无”、移动面的“沿法向”）不能按值绑定：转换器会把选中这一行当成“未选中”。这种下拉框按行绑定到一个忽略 null 的属性（`SelectedItem="{Binding SupportKindChoice}"`、`MoveKindChoice`；孔编辑器的 `SeatChoice` 用空字符串表示“无”，也是同一做法），同一组测试会指出漏改的 |
 | `ToolTip="..."` | `ToolTip.Tip="..."` |
 | `AutomationProperties.AutomationId` | 原样保留同样的 Id（测试按 Id 找控件） |
 | 打印（PrintDialog） | Avalonia 没有打印接口：系统打印对话框 + GDI（`Controls/Win32Printing.cs`） |
@@ -69,7 +70,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   - `dwg`：工程图经 ACadSharp 写 DWG、写 DXF 再读回；`datagrid`：参数表的可编辑列和按列排序；
   - `title-bar`：Windows 对标题栏各点的命中（空白处与标题是标题栏，命令是内容，系统按钮不是标题栏）、双击最大化与还原、全屏铺满显示器；
   - `input-*`：向主窗口 3D 视图的原生窗口发鼠标和键盘消息：点选、点空处清除、右拖旋转、中拖平移、滚轮缩放、双击编辑、右键菜单、
-    菜单打开时按键只关菜单、F 适配、H/Alt+H、Delete（被引用时拒绝）、G 键盘移动；
+    菜单打开时按键只关菜单、F 适配、H/Alt+H、Delete（被引用时拒绝）、G 键盘移动；取消新圆角后命令结束、不再打开别的编辑器
+    （`input-fillet-window-alone`）；主窗口的对话框打开时上方没有原生窗口，关闭后视图回到原处（`input-dialog-over-the-view`）；
   - `look-*`：主窗口（含 3D 视图）、3D 视图的右键菜单、文件菜单、功能区按钮的提示框、设置对话框、草图编辑器、工程图窗口，按明暗两种
     主题、中英两种语言（另加浅色日文），以及 125 %（浅色英文）和 150 %（暗色中文）的缩放画成 PNG，逐像素检查（不透明、文字和图标画出、
     3D 视图画出方块、对话框卡片盖住底下、主题与语言对；125 %、150 % 的每张图都是 100 % 的按比例放大：各部分误差 4 像素内，缩回 100 %
@@ -131,6 +133,12 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   不是放置区（WPF 相同）；但拖过 3D 视图时，跟随指针的面板名被原生子窗口挡住（WPF 的覆盖层是单独的窗口）。区名跟界面语言（WPF 的
   AvalonDock 只有英文）。布局文件不同：WPF 是 `toolbox-layout-2.json`，
   Avalonia 是 `avalonia-toolbox-layout.json`。
+- 主窗口的对话框与 3D 视图：Avalonia 的对话框由主窗口自己画，原生 3D 视图是独立的子窗口，会盖在它上面，所以对话框打开时要藏起来
+  （`DialogHost` → `OcctViewportHost.SuspendAll`）。Avalonia 把原生控件放在自己的容器窗口（`AvaloniaDumbWindow`）里，只有控件本身不可见时
+  才隐藏容器，所以连控件一起设为不可见（2026-12-16：此前只隐藏原生子窗口，容器窗口停在最后一帧画面上盖住对话框，用户只看到变暗、
+  点不动的窗口）。发布版自检的 `input-dialog-over-the-view` 步骤用 Win32 枚举主窗口的子窗口，对话框卡片上方不许有可见的原生窗口。
+  WPF 没有这个问题：它的对话框是独立的弹出窗口，在 3D 视图前面（`ADialogOfTheMainWindowLiesInFrontOfTheThreeDView`）；那里 `SuspendAll`
+  藏起视图约 50 毫秒后，WPF 的 HwndHost 在下一次布局时又把它显示出来，所以对话框旁边的视图仍可见、可点。
 - 标题栏：窗口自己画 30 px 的标题栏（`ExtendClientAreaToDecorationsHint`），左边图标、GitHub、文件菜单，中间标题，右边置顶、主题、语言，
   再右是系统按钮（给它们留了固定的 140 px）。全屏时 Avalonia 可能在顶边弹出带关闭按钮的条，WPF 全屏没有标题栏。
 - OCCT 封装的部署清单：NativeAOT 把托管封装编进 exe，发布后目标 `CadoryxDropManagedOcctManifestFiles` 使用平衡 JSON 分词重写器从发布目录清单中精准移除 `kind: managed` 条目（不再依赖多遍正则），原生文件照常校验 SHA256。

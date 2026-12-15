@@ -17,12 +17,12 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel IsEnabled="{Binding CanEdit}">
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentMode}}" />
-                <ComboBox x:Name="WeldmentModePicker" ItemsSource="{Binding Modes}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Mode}" IsEnabled="{Binding CanChooseMode}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                <ComboBox x:Name="WeldmentModePicker" ItemsSource="{Binding Modes}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Mode, Converter={x:Static cv:ListValueConverter.Chosen}}" IsEnabled="{Binding CanChooseMode}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
                 <TextBox x:Name="WeldmentNameInput" Text="{Binding ObjectName}" Margin="0,4,0,8" />
                 <StackPanel IsVisible="{Binding IsMember}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentProfile}}" />
-                    <ComboBox x:Name="WeldmentProfilePicker" ItemsSource="{Binding ProfileKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding ProfileKind}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <ComboBox x:Name="WeldmentProfilePicker" ItemsSource="{Binding ProfileKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding ProfileKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                     <UniformGrid Columns="3" Margin="0,0,0,8">
                         <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentWidth}}" /><NumericUpDown x:Name="WeldmentWidthInput" Value="{Binding Width, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" FormatString="0.###" /></StackPanel>
                         <StackPanel Margin="0,0,8,0" IsEnabled="{Binding UsesHeight}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentHeight}}" /><NumericUpDown x:Name="WeldmentHeightInput" Value="{Binding Height, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
@@ -33,7 +33,7 @@
                 </StackPanel>
                 <StackPanel IsVisible="{Binding IsSketch3D}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DCurve}}" />
-                    <ComboBox x:Name="Sketch3DCurvePicker" ItemsSource="{Binding Curves}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Curve}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <ComboBox x:Name="Sketch3DCurvePicker" ItemsSource="{Binding Curves}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Curve, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                     <StackPanel IsEnabled="{Binding CanSetBendRadius}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DBendRadius}}" />
                         <NumericUpDown x:Name="Sketch3DBendRadiusInput" Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="100000" FormatString="0.###" Margin="0,4,0,8" />
@@ -71,7 +71,7 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DConstraintList}}" />
                     <ListBox x:Name="Sketch3DConstraintList" ItemsSource="{Binding ConstraintRows}" SelectedItem="{Binding SelectedConstraintRow}" DisplayMemberBinding="{Binding Label}" Height="110" Margin="0,4,0,6" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.Sketch3DNewConstraint}}" />
-                    <ComboBox x:Name="Sketch3DConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding NewConstraintKind}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                    <ComboBox x:Name="Sketch3DConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding NewConstraintKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
                     <Grid Margin="0,0,0,4" ColumnDefinitions="*,8,*,8,110">
                         <ComboBox x:Name="Sketch3DFirstPicker" ItemsSource="{Binding FirstReferences}" SelectedItem="{Binding NewConstraintFirst}" DisplayMemberBinding="{Binding Label}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" />
                         <ComboBox x:Name="Sketch3DSecondPicker" Grid.Column="2" ItemsSource="{Binding SecondReferences}" SelectedItem="{Binding NewConstraintSecond}" DisplayMemberBinding="{Binding Label}" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"

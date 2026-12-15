@@ -40,7 +40,7 @@
                  become the other (P11, 2026-12-09). -->
             <ComboBox Name="SketchFeatureResultInput" ItemsSource="{Binding Document.SketchFeatureResults}" HorizontalAlignment="Stretch"
                       IsEnabled="{Binding Document.CanChooseSketchFeatureResult, FallbackValue=False}"
-                      SelectedValueBinding="{Binding Key, DataType=doc:SketchFeatureResultChoice}" SelectedValue="{Binding Document.SketchFeatureResult}" Margin="0,2">
+                      SelectedValueBinding="{Binding Key, DataType=doc:SketchFeatureResultChoice}" SelectedValue="{Binding Document.SketchFeatureResult, Converter={x:Static cv:ListValueConverter.Chosen}}" Margin="0,2">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="doc:SketchFeatureResultChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                 </ComboBox.ItemTemplate>
@@ -49,7 +49,7 @@
                 <!-- The sketch's outline only while the shape follows a sketch (2026-12-06: it stood here greyed out for a shape drawn in the view). -->
                 <HeaderedContentControl Name="SketchProfileRow" Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SourceSketchLoop}}"
                                         IsVisible="{Binding Document.UseLinkedSketch, FallbackValue=False}">
-                    <ComboBox Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile}"
+                    <ComboBox Name="SketchProfileInput" ItemsSource="{Binding Document.SketchProfiles}" SelectedItem="{Binding Document.SelectedSketchProfile, Converter={x:Static cv:ListValueConverter.Chosen}}"
                               IsEnabled="{Binding Document.CanChooseSketchProfile, FallbackValue=False}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="doc:SketchProfileChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
@@ -115,7 +115,7 @@
         <StackPanel Name="ExtrusionEndSection" IsVisible="{Binding Document.IsExtrudeTool, FallbackValue=False}">
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.ExtrusionEnd}}">
                 <ComboBox Name="ExtrusionEndInput" ItemsSource="{Binding Document.ExtrusionEnds}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="ExtrusionEnd"
-                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.ExtrusionEnd}">
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.ExtrusionEnd, Converter={x:Static cv:ListValueConverter.Chosen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -132,7 +132,7 @@
                         Content="{l:Tr {x:Static r:LangKeys.ExtrusionPickAgain}}" Command="{Binding Document.PickExtrusionLimitCommand}" />
             </Grid>
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.ExtrusionEndPlane}}" IsVisible="{Binding Document.UsesExtrusionDatum, FallbackValue=False}">
-                <ComboBox Name="ExtrusionDatumInput" ItemsSource="{Binding Document.ExtrusionDatums}" SelectedItem="{Binding Document.SelectedExtrusionDatum}" HorizontalAlignment="Stretch">
+                <ComboBox Name="ExtrusionDatumInput" ItemsSource="{Binding Document.ExtrusionDatums}" SelectedItem="{Binding Document.SelectedExtrusionDatum, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionDatumChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -165,7 +165,7 @@
         <!-- The revolve axis and angle belong to the revolve only; the primitives have no such values. -->
         <StackPanel IsVisible="{Binding Document.IsRevolveTool, FallbackValue=False}">
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.RevolveAxis}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RevolveAxisHint}}">
-                <ComboBox Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis}" HorizontalAlignment="Stretch">
+                <ComboBox Name="RevolveAxisInput" ItemsSource="{Binding Document.RevolveAxes}" SelectedItem="{Binding Document.SelectedRevolveAxis, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:RevolveAxisChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -184,7 +184,7 @@
                  an angle either way, mid-plane, two angles, or up to a flat face or a vertex clicked in the view. -->
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.ExtrusionEnd}}">
                 <ComboBox Name="RevolveEndInput" ItemsSource="{Binding Document.RevolveEndChoices}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="RevolveEnd"
-                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.RevolveEnd}">
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.RevolveEnd, Converter={x:Static cv:ListValueConverter.Chosen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -211,7 +211,7 @@
         <StackPanel Name="HelixSection" IsVisible="{Binding Document.IsHelixTool, FallbackValue=False}">
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixShape}}">
                 <ComboBox Name="HelixShapeInput" ItemsSource="{Binding Document.HelixShapes}" HorizontalAlignment="Stretch"
-                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.HelixShape}">
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.HelixShape, Converter={x:Static cv:ListValueConverter.Chosen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -219,7 +219,7 @@
             </HeaderedContentControl>
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixDefinedBy}}" IsVisible="{Binding Document.UsesHelixDefinedBy, FallbackValue=False}">
                 <ComboBox Name="HelixDefinedByInput" ItemsSource="{Binding Document.HelixInputs}" HorizontalAlignment="Stretch"
-                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.HelixDefinedBy}">
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.HelixDefinedBy, Converter={x:Static cv:ListValueConverter.Chosen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -245,7 +245,7 @@
             </HeaderedContentControl>
             <CheckBox Name="HelixLeftHandedInput" Content="{l:Tr {x:Static r:LangKeys.HelixLeftHanded}}" IsChecked="{Binding Document.HelixLeftHanded}" Margin="0,2" />
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.HelixPlacedOn}}">
-                <ComboBox Name="HelixPlaneInput" ItemsSource="{Binding Document.HelixPlanes}" SelectedItem="{Binding Document.SelectedHelixPlane}" HorizontalAlignment="Stretch">
+                <ComboBox Name="HelixPlaneInput" ItemsSource="{Binding Document.HelixPlanes}" SelectedItem="{Binding Document.SelectedHelixPlane, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:HelixPlaneChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -260,7 +260,7 @@
             </WrapPanel>
             <StackPanel IsVisible="{Binding Document.IsSpringTool, FallbackValue=False}">
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SpringProfile}}">
-                    <ComboBox Name="SpringProfileInput" ItemsSource="{Binding Document.SpringProfiles}" SelectedItem="{Binding Document.SelectedSpringProfile}" HorizontalAlignment="Stretch">
+                    <ComboBox Name="SpringProfileInput" ItemsSource="{Binding Document.SpringProfiles}" SelectedItem="{Binding Document.SelectedSpringProfile, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="doc:SpringProfileChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -277,7 +277,7 @@
         <StackPanel Name="SheetMetalFormSection" IsVisible="{Binding Document.IsSheetMetalFormTool, FallbackValue=False}">
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormToolLabel}}">
                 <ComboBox Name="SheetMetalFormToolInput" ItemsSource="{Binding Document.SheetMetalFormTools}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SheetMetalFormTool"
-                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.SheetMetalFormTool}">
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.SheetMetalFormTool, Converter={x:Static cv:ListValueConverter.Chosen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -285,7 +285,7 @@
             </HeaderedContentControl>
             <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.SheetMetalFormDirection}}">
                 <ComboBox Name="SheetMetalFormDirectionInput" ItemsSource="{Binding Document.SheetMetalFormDirections}" HorizontalAlignment="Stretch"
-                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.SheetMetalFormDirection}">
+                          SelectedValueBinding="{Binding Key, DataType=doc:ExtrusionEndChoice}" SelectedValue="{Binding Document.SheetMetalFormDirection, Converter={x:Static cv:ListValueConverter.Chosen}}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="doc:ExtrusionEndChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -353,7 +353,7 @@
             <StackPanel IsEnabled="{Binding Document.IsCreating, FallbackValue=False}" Margin="0,2,0,4">
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.TargetPart}}">
                     <ComboBox ItemsSource="{Binding Document.TargetParts}" HorizontalAlignment="Stretch"
-                              SelectedValueBinding="{Binding Id, DataType=db:PartDefinition}" SelectedValue="{Binding Document.SelectedTargetPart, Mode=TwoWay}">
+                              SelectedValueBinding="{Binding Id, DataType=db:PartDefinition}" SelectedValue="{Binding Document.SelectedTargetPart, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="db:PartDefinition"><TextBlock Text="{Binding Name}" /></DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -362,7 +362,7 @@
                 <TextBlock Text="{Binding Document.TargetPartHint}" Classes="PanelHint" />
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Layer}}">
                     <ComboBox ItemsSource="{Binding Document.CreationLayers}" HorizontalAlignment="Stretch"
-                              SelectedValueBinding="{Binding Id, DataType=db:CadLayer}" SelectedValue="{Binding Document.SelectedCreationLayer, Mode=TwoWay}">
+                              SelectedValueBinding="{Binding Id, DataType=db:CadLayer}" SelectedValue="{Binding Document.SelectedCreationLayer, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="db:CadLayer"><TextBlock Text="{Binding Name}" /></DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -371,7 +371,7 @@
                 <HeaderedContentControl Theme="{StaticResource PanelField}" Header="{l:Tr {x:Static r:LangKeys.Material}}">
                     <Grid ColumnDefinitions="*,Auto">
                         <ComboBox ItemsSource="{Binding Document.CreationMaterials}" HorizontalAlignment="Stretch"
-                                  SelectedValueBinding="{Binding Id, DataType=db:CadMaterial}" SelectedValue="{Binding Document.SelectedCreationMaterial, Mode=TwoWay}">
+                                  SelectedValueBinding="{Binding Id, DataType=db:CadMaterial}" SelectedValue="{Binding Document.SelectedCreationMaterial, Mode=TwoWay, Converter={x:Static cv:ListValueConverter.Chosen}}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="db:CadMaterial"><TextBlock Text="{Binding Name}" /></DataTemplate>
                             </ComboBox.ItemTemplate>

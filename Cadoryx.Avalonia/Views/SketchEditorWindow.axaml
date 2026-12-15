@@ -57,7 +57,7 @@
             </ItemsControl>
             <TextBlock Text="{l:Tr {x:Static r:LangKeys.MoreSketchTools}}" VerticalAlignment="Center" Margin="8,0,6,4" Opacity="0.75" />
             <ComboBox Name="ToolPicker" Width="200" ItemsSource="{Binding Tools}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
-                      SelectedValue="{Binding Tool}" Margin="0,0,0,4" />
+                      SelectedValue="{Binding Tool, Converter={x:Static cv:ListValueConverter.Chosen}}" Margin="0,0,0,4" />
             <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
                         IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=SplineRegion}">
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SplineControlCount}}" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -97,7 +97,7 @@
                             IsVisible="{Binding Tool, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=OffsetLoop|OffsetRegions}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.OffsetJoinLabel}}" VerticalAlignment="Center" Margin="0,0,6,0" />
                     <ComboBox Name="OffsetJoinPicker" Width="100" ItemsSource="{Binding OffsetJoins}" DisplayMemberBinding="{Binding Label}"
-                              SelectedValueBinding="{Binding Key}" SelectedValue="{Binding OffsetJoin}" />
+                              SelectedValueBinding="{Binding Key}" SelectedValue="{Binding OffsetJoin, Converter={x:Static cv:ListValueConverter.Chosen}}" />
                     <Button Classes="Filled" Name="SetCornerJoinButton" Content="{l:Tr {x:Static r:LangKeys.SketchCornerJoinSet}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.SketchCornerJoinHint}}"
                             Command="{Binding SetCornerJoinCommand}" Margin="6,0,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="6,0,0,0" IsVisible="{Binding HasCornerJoins}">
@@ -194,19 +194,19 @@
                     <Button Classes="Filled" Name="DeleteConstraintButton" Content="{l:Tr {x:Static r:LangKeys.DeleteSelected}}" Command="{Binding DeleteConstraintCommand}" Margin="0,0,0,8" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.SketchAllRelations}}" Margin="0,0,0,4" />
                     <ComboBox Name="ConstraintKindPicker" ItemsSource="{Binding ConstraintKinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
-                              SelectedValue="{Binding ConstraintKind}" HorizontalAlignment="Stretch" />
+                              SelectedValue="{Binding ConstraintKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" />
                     <TextBlock Text="{Binding ConstraintSelectionHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <StackPanel Margin="0,6,0,0" IsVisible="{Binding ShowContactBranch}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.CircularContactBranch}}" Margin="0,0,0,4" />
                         <ComboBox Name="ContactBranchPicker" ItemsSource="{Binding ContactBranches}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Key}"
-                                  SelectedValue="{Binding ContactBranch}" HorizontalAlignment="Stretch" />
+                                  SelectedValue="{Binding ContactBranch, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" />
                         <Button Classes="Filled" Name="ApplyContactBranchButton" Content="{l:Tr {x:Static r:LangKeys.ContactApplyBranch}}" Command="{Binding ApplyContactBranchCommand}" Margin="0,4,0,0" />
                     </StackPanel>
                     <Button Classes="Filled" Name="AddConstraintButton" Content="{l:Tr {x:Static r:LangKeys.AddConstraint}}" Command="{Binding AddConstraintCommand}" Margin="0,6,0,0" />
                     <StackPanel Name="FiniteContactInputs" Margin="0,6,0,0" IsVisible="{Binding ShowFiniteContact}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactMode}}" TextWrapping="Wrap" />
                         <ComboBox Name="ContactParameterModePicker" ItemsSource="{Binding FiniteContactParameterModes}" DisplayMemberBinding="{Binding Label}"
-                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactParameterMode}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
+                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactParameterMode, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,4" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactResult}}" TextWrapping="Wrap" />
                         <UniformGrid Columns="2" Margin="0,4,0,4">
                             <NumericUpDown Name="ContactParameterAInput" IsEnabled="{Binding ContactParameterAWritable}" FormatString="0.########"
@@ -234,10 +234,10 @@
                         </StackPanel>
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.SlidingContactHint}}" TextWrapping="Wrap" Margin="0,0,0,4" />
                         <ComboBox Name="FiniteContactBranchPicker" ItemsSource="{Binding FiniteContactBranches}" DisplayMemberBinding="{Binding Label}"
-                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding FiniteContactBranch}" HorizontalAlignment="Stretch" />
+                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding FiniteContactBranch, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.FiniteContactContinuity}}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         <ComboBox Name="FiniteContactContinuityPicker" ItemsSource="{Binding FiniteContactContinuities}" DisplayMemberBinding="{Binding Label}"
-                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactContinuity}" HorizontalAlignment="Stretch" />
+                                  SelectedValueBinding="{Binding Key}" SelectedValue="{Binding ContactContinuity, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" />
                         <Button Classes="Filled" Name="ApplyFiniteContactButton" Content="{l:Tr {x:Static r:LangKeys.FiniteContactApply}}" Command="{Binding ApplyFiniteContactCommand}" Margin="0,4,0,0" />
                     </StackPanel>
                     <Expander Name="GeometrySection" Header="{l:Tr {x:Static r:LangKeys.Geometry}}" IsExpanded="False">

@@ -18,7 +18,7 @@
         <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0" />
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel IsEnabled="{Binding CanEdit}">
-                <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Operation}" HorizontalAlignment="Stretch" Margin="0,0,0,8" />
+                <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding Operation, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,0,0,8" />
                 <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,10" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" />
                 <TextBox x:Name="SurfaceNameInput" Text="{Binding ObjectName}" Margin="0,4,0,10" />
@@ -63,7 +63,7 @@
                     <NumericUpDown x:Name="BoundaryIndexInput" Value="{Binding BoundaryIndex, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1023" FormatString="0" ParsingNumberStyle="Integer" Margin="0,4,0,8" />
                     <TextBlock x:Name="BoundaryPickHint" Text="{Binding PickHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceContinuity}}" />
-                    <ComboBox x:Name="FillContinuityPicker" ItemsSource="{Binding Continuities}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding FillContinuity}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
+                    <ComboBox x:Name="FillContinuityPicker" ItemsSource="{Binding Continuities}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding FillContinuity, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                 </StackPanel>
                 <StackPanel IsVisible="{Binding IsUnfold}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalKFactor}}" />

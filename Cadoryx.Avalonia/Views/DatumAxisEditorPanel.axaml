@@ -24,7 +24,7 @@
                 <ComboBox Name="AxisPartPicker" ItemsSource="{Binding Parts}" SelectedItem="{Binding Part}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Name}}" Margin="0,8,0,3" />
                 <TextBox Name="AxisNameInput" Text="{Binding AxisName}" />
-                <ComboBox Name="AxisKindInput" ItemsSource="{Binding AxisKinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding AxisKind}" DisplayMemberBinding="{Binding Label}"
+                <ComboBox Name="AxisKindInput" ItemsSource="{Binding AxisKinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding AxisKind, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                           HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                 <ComboBox Name="BasisAxisPicker" ItemsSource="{Binding BasisAxes}" SelectedItem="{Binding BasisAxis}" IsEnabled="{Binding AxisNeedsBasis}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumFirstSource}}" Margin="0,8,0,3" />

@@ -26,10 +26,10 @@
                 <!-- 2026-12-09 (docs/CAD_WORKFLOW_COMPARISON.md 5.5 step 2): the standard, then the type (a diameter of one's own, a clearance hole,
                      a tapped hole or a pipe thread), then its size and the clearance class, as the SOLIDWORKS Hole Wizard asks for them. -->
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleStandardLabel}}" />
-                <ComboBox Name="StandardPicker" ItemsSource="{Binding Standards}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Standard}" DisplayMemberBinding="{Binding Label}"
+                <ComboBox Name="StandardPicker" ItemsSource="{Binding Standards}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Standard, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                           HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleKindLabel}}" />
-                <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Kind}" DisplayMemberBinding="{Binding Label}"
+                <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                           HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 <!-- What a choice does not use is not shown (2026-12-06: before, the standard's, the thread's and the head's fields stood greyed out). -->
                 <StackPanel Name="StandardFields" IsVisible="{Binding UseStandard}">
@@ -37,7 +37,7 @@
                         <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSize}}" />
                             <ComboBox Name="NominalPicker" ItemsSource="{Binding ClearanceSizes}" SelectedItem="{Binding ClearanceSize}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                         <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleFit}}" />
-                            <ComboBox Name="FitPicker" ItemsSource="{Binding Fits}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Fit}" DisplayMemberBinding="{Binding Label}"
+                            <ComboBox Name="FitPicker" ItemsSource="{Binding Fits}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Fit, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                       HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                     </UniformGrid>
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleCatalogHint}}" TextWrapping="Wrap" Margin="0,0,0,10" />
@@ -47,7 +47,7 @@
                         <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSize}}" />
                             <ComboBox Name="ThreadNominalPicker" ItemsSource="{Binding ThreadSizes}" SelectedItem="{Binding ThreadSize}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                         <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleThreadHand}}" />
-                            <ComboBox Name="ThreadHandPicker" ItemsSource="{Binding ThreadHands}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ThreadHand}"
+                            <ComboBox Name="ThreadHandPicker" ItemsSource="{Binding ThreadHands}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ThreadHand, Converter={x:Static cv:ListValueConverter.Chosen}}"
                                       DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                     </UniformGrid>
                     <TextBlock Name="ThreadDescriptionText" Text="{Binding ThreadDescription}" Margin="0,0,0,6" />
@@ -55,7 +55,7 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.HolePipeHint}}" TextWrapping="Wrap" Margin="0,0,0,10" IsVisible="{Binding IsPipe}" />
                     <StackPanel IsVisible="{Binding CanModelThread}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleThreadRepresentation}}" />
-                        <ComboBox Name="ThreadRepresentationPicker" ItemsSource="{Binding ThreadRepresentations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ThreadRepresentation}"
+                        <ComboBox Name="ThreadRepresentationPicker" ItemsSource="{Binding ThreadRepresentations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ThreadRepresentation, Converter={x:Static cv:ListValueConverter.Chosen}}"
                                   DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                         <TextBlock Text="{Binding ThreadRepresentationHint}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     </StackPanel>
@@ -65,12 +65,12 @@
                     </StackPanel>
                 </StackPanel>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleHead}}" />
-                <ComboBox Name="HeadPicker" ItemsSource="{Binding Heads}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Head}" DisplayMemberBinding="{Binding Label}"
+                <ComboBox Name="HeadPicker" ItemsSource="{Binding Heads}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Head, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                           IsEnabled="{Binding CanSetHead}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 <!-- The fastener a counterbore or countersink is made for gives its sizes; None leaves them to be typed. -->
                 <StackPanel Name="SeatFields" IsVisible="{Binding CanChooseSeat}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSeat}}" />
-                    <ComboBox Name="SeatPicker" ItemsSource="{Binding Seats}" SelectedValueBinding="{Binding Fastener}" SelectedValue="{Binding SeatChoice}" DisplayMemberBinding="{Binding Label}"
+                    <ComboBox Name="SeatPicker" ItemsSource="{Binding Seats}" SelectedValueBinding="{Binding Fastener}" SelectedValue="{Binding SeatChoice, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                               HorizontalAlignment="Stretch" Margin="0,4,0,6" />
                     <StackPanel IsVisible="{Binding CanChooseSeatSize}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleSeatSize}}" />

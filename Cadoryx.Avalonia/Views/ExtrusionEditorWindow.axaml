@@ -39,24 +39,24 @@
                           HorizontalAlignment="Stretch" Margin="0,4,0,12" />
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,12,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionOperation}}" />
-                        <ComboBox Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation}" DisplayMemberBinding="{Binding Label}"
+                        <ComboBox Name="OperationPicker" ItemsSource="{Binding Operations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                   IsEnabled="{Binding IsNew}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,0,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionTargetBody}}" />
                         <ComboBox Name="TargetPicker" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" DisplayMemberBinding="{Binding Label}" IsEnabled="{Binding CanChooseTarget}"
                                   IsVisible="{Binding IsNew}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                         <TextBlock Text="{Binding SourceDescription}" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionDirection}}" />
-                        <ComboBox Name="DirectionPicker" ItemsSource="{Binding Directions}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Side}" DisplayMemberBinding="{Binding Label}"
+                        <ComboBox Name="DirectionPicker" ItemsSource="{Binding Directions}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Side, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                   HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,0,12"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionTermination}}" />
-                        <ComboBox Name="TerminationPicker" ItemsSource="{Binding Terminations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Termination}" DisplayMemberBinding="{Binding Label}"
+                        <ComboBox Name="TerminationPicker" ItemsSource="{Binding Terminations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Termination, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                   HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,12" IsVisible="{Binding CanSetDistance}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionDistance}}" />
                         <NumericUpDown Name="DistanceInput" Value="{Binding Distance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,12" IsVisible="{Binding CanSetBackward}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionBackward}}" />
                         <NumericUpDown Name="BackwardInput" Value="{Binding Backward, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" /></StackPanel>
                     <StackPanel Margin="0,0,12,12" IsVisible="{Binding IsTwoSided}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionBackwardTermination}}" />
-                        <ComboBox Name="BackwardTerminationPicker" ItemsSource="{Binding BackwardTerminations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding BackwardTermination}"
+                        <ComboBox Name="BackwardTerminationPicker" ItemsSource="{Binding BackwardTerminations}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding BackwardTermination, Converter={x:Static cv:ListValueConverter.Chosen}}"
                                   DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" /></StackPanel>
                 </UniformGrid>
                 <!-- What the chosen direction and end do not use is not shown (2026-12-06: before, it stood greyed out). -->
@@ -99,7 +99,7 @@
                 </StackPanel>
                 <StackPanel Name="StartReferenceFields" Margin="0,4,0,12" IsVisible="{Binding ShowStartReference}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionStartReference}}" />
-                    <ComboBox Name="StartReferencePicker" ItemsSource="{Binding StartReferences}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding StartReference}"
+                    <ComboBox Name="StartReferencePicker" ItemsSource="{Binding StartReferences}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding StartReference, Converter={x:Static cv:ListValueConverter.Chosen}}"
                               DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                     <StackPanel IsVisible="{Binding StartReference, Converter={x:Static e:ValueIsConverter.Instance}, ConverterParameter=FiniteSurface}">
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFromHint}}" TextWrapping="Wrap" Margin="0,0,0,8" />
@@ -107,7 +107,7 @@
                         <ComboBox Name="FromSurfacePicker" ItemsSource="{Binding FromSurfaces}" SelectedItem="{Binding SelectedFromSurface}" DisplayMemberBinding="{Binding Label}"
                                   HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionFromBranch}}" />
-                        <ComboBox Name="FromSurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FromSurfaceBranch}"
+                        <ComboBox Name="FromSurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FromSurfaceBranch, Converter={x:Static cv:ListValueConverter.Chosen}}"
                                   DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                     </StackPanel>
                 </StackPanel>
@@ -125,7 +125,7 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurface}}" Margin="0,0,0,4" />
                     <ComboBox Name="SurfacePicker" ItemsSource="{Binding Surfaces}" SelectedItem="{Binding SelectedSurface}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,12" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ExtrusionSurfaceBranch}}" Margin="0,0,0,4" />
-                    <ComboBox Name="SurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SurfaceBranch}"
+                    <ComboBox Name="SurfaceBranchPicker" ItemsSource="{Binding SurfaceBranches}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SurfaceBranch, Converter={x:Static cv:ListValueConverter.Chosen}}"
                               DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,0,12" />
                 </StackPanel>
             </StackPanel>

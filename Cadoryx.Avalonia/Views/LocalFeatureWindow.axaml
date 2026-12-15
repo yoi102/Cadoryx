@@ -19,11 +19,11 @@
                 <ComboBox x:Name="BoxPicker" ItemsSource="{Binding Boxes}" SelectedItem="{Binding SelectedBox}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 <TextBlock Text="{Binding ChainedSourceHint}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding IsChainedSource}" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.SelectionKind}}" />
-                <ComboBox x:Name="SelectionKindPicker" ItemsSource="{Binding Kinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SelectionKind}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <ComboBox x:Name="SelectionKindPicker" ItemsSource="{Binding Kinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SelectionKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
             </StackPanel>
             <StackPanel IsEnabled="{Binding CanEdit}">
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.LocalFeatureOperation}}" />
-                <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation}" IsEnabled="{Binding CanChangeOperation}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation, Converter={x:Static cv:ListValueConverter.Chosen}}" IsEnabled="{Binding CanChangeOperation}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.RadiusOrDistance}}" />
                 <NumericUpDown x:Name="SizeInput" Value="{Binding Size, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
                 <StackPanel IsVisible="{Binding IsChamfer}">

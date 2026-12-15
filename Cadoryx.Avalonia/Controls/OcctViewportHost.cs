@@ -67,7 +67,39 @@ public sealed class OcctViewportHost : NativeControlHost
     public event EventHandler<string[]>? FilesDropped;
 
     internal static int LiveCount => NativeViewportWindow.LiveCount;
-    public static void SuspendAll(bool value) => NativeViewportWindow.SuspendAll(value);
+    private static bool suspendedAll;
+    private static event Action? SuspensionChanged;
+    private bool hiddenForDialog;
+
+    /// <summary>
+    /// Hides every native 3D view while a dialog of the main window is open, and shows them again when it has closed. The view's own
+    /// window is hidden and the control with it: Avalonia keeps a native control in a holder window of its own (AvaloniaDumbWindow),
+    /// which it hides only when the control is not visible. With the view's window alone hidden the holder stayed on screen with the
+    /// last picture and covered the dialog, which the main window draws itself, so the user saw a dimmed window that took no input
+    /// (2026-12-16). The WPF interface's dialogs are popup windows in front of the view.
+    /// </summary>
+    public static void SuspendAll(bool value)
+    {
+        NativeViewportWindow.SuspendAll(value);
+        suspendedAll = value;
+        SuspensionChanged?.Invoke();
+    }
+
+    // Only what was hidden for the dialog is shown after it: a view that is not visible for another reason stays so.
+    private void ApplySuspension()
+    {
+        if (suspendedAll)
+        {
+            if (!IsVisible) return;
+            hiddenForDialog = true;
+            SetCurrentValue(IsVisibleProperty, false);
+        }
+        else if (hiddenForDialog)
+        {
+            hiddenForDialog = false;
+            SetCurrentValue(IsVisibleProperty, true);
+        }
+    }
     public void FocusView() => window.FocusView();
 
     internal static bool IsViewKey(int key, int modifiers) => NativeViewportWindow.IsViewKey(key, modifiers);
@@ -109,6 +141,9 @@ public sealed class OcctViewportHost : NativeControlHost
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        // A view that comes into a window while a dialog is open is hidden with the others, and one that was away when it closed is shown.
+        SuspensionChanged += ApplySuspension;
+        ApplySuspension();
         if (TopLevel.GetTopLevel(this) is { } top) top.ScalingChanged += OnScalingChanged;
         if (window.WindowHandle != 0)
             Dispatcher.UIThread.Post(() => { InvalidateMeasure(); InvalidateArrange(); window.EnsureVisible(); }, DispatcherPriority.Loaded);
@@ -116,6 +151,7 @@ public sealed class OcctViewportHost : NativeControlHost
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        SuspensionChanged -= ApplySuspension;
         if (TopLevel.GetTopLevel(this) is { } top) top.ScalingChanged -= OnScalingChanged;
         base.OnDetachedFromVisualTree(e);
     }

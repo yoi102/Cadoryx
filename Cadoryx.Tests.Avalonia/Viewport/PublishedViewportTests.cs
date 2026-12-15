@@ -31,7 +31,12 @@ public sealed class PublishedViewportTests
         // F and the middle double click fit; H hides, Alt+H shows all; Delete is refused while a face is referenced, accepted otherwise.
         "input-keys-fit","input-keys-hide-show","input-keys-delete",
         // G, X, 12.5, Enter moves the box 12.5 mm along X.
-        "input-keyed-move"
+        "input-keyed-move",
+        // A new fillet of edges is cancelled, and no other editor follows (2026-12-16: the full-round editor opened after every new fillet).
+        "input-fillet-window-alone",
+        // A dialog of the main window over the view: no native window is left on screen over it (2026-12-16: the holder window Avalonia
+        // keeps the view in stayed there with the last picture and covered the dialog), and the view is back when it has closed.
+        "input-dialog-over-the-view"
     ];
 
     [Fact]
@@ -64,9 +69,13 @@ public sealed class PublishedViewportTests
             Assert.StartsWith("left click: menu closed, nothing selected; next click selected",steps["input-menu-takes-the-click"].Detail);
             Assert.StartsWith("refused while referenced:",steps["input-keys-delete"].Detail);
             Assert.Contains("the box moved 12.5 mm along X",steps["input-keyed-move"].Detail);
+            Assert.EndsWith("the command ended and no other editor opened",steps["input-fillet-window-alone"].Detail);
+            Assert.StartsWith("dialog open: no native window over its card",steps["input-dialog-over-the-view"].Detail);
+            Assert.Contains("closed: the view is back in its place",steps["input-dialog-over-the-view"].Detail);
             PublishedApplicationTests.AssertDrawsTheBox(Path.Combine(output,"viewport.bmp"));
             PublishedApplicationTests.AssertDrawsTheBox(Path.Combine(output,"main-window.bmp"));
             AssertInputPictures(Path.Combine(output,"input"));
+            PublishedApplicationTests.AssertDrawsTheBox(Path.Combine(output,"input","dialog-after.bmp"));
         }
         finally
         {

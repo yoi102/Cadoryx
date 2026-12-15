@@ -39,23 +39,23 @@
                 <TextBox Name="NameInput" Text="{Binding ObjectName}" IsEnabled="{Binding IsNew}" Margin="0,4,0,10" />
                 <StackPanel Name="PatternKindFields" IsVisible="{Binding RepeatFeatures}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternLayout}}" />
-                    <ComboBox Name="PatternKindPicker" ItemsSource="{Binding PatternKinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding PatternKind}" DisplayMemberBinding="{Binding Label}"
+                    <ComboBox Name="PatternKindPicker" ItemsSource="{Binding PatternKinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding PatternKind, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                               IsEnabled="{Binding CanChangeKind}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
                 </StackPanel>
                 <UniformGrid Columns="2" IsVisible="{Binding ShowsBodyKinds}">
                     <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.RepetitionKind}}" />
-                        <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Kind}" DisplayMemberBinding="{Binding Label}"
+                        <ComboBox Name="KindPicker" ItemsSource="{Binding Kinds}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                   IsEnabled="{Binding CanChangeKind}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.RepetitionOutput}}" />
-                        <ComboBox Name="OutputPicker" ItemsSource="{Binding Outputs}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Output}" DisplayMemberBinding="{Binding Label}"
+                        <ComboBox Name="OutputPicker" ItemsSource="{Binding Outputs}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Output, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                                   IsEnabled="{Binding CanSetOutput}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                     </StackPanel>
                 </UniformGrid>
                 <!-- What the chosen kind does not use is not shown (2026-12-06: before, a mirror showed the count, the spacing and the second direction greyed out). -->
                 <StackPanel Name="StylePolicyFields" IsVisible="{Binding CanSetStylePolicy}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.RepetitionStyleHint}}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.RepetitionStylePolicy}}" />
-                    <ComboBox Name="StylePolicyPicker" ItemsSource="{Binding StylePolicies}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding StylePolicy}" DisplayMemberBinding="{Binding Label}"
+                    <ComboBox Name="StylePolicyPicker" ItemsSource="{Binding StylePolicies}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding StylePolicy, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}"
                               HorizontalAlignment="Stretch" Margin="0,4,0,8" />
                 </StackPanel>
                 <TextBlock Text="{Binding PresentationSummary}" TextWrapping="Wrap" Margin="0,0,0,10" />
@@ -106,7 +106,7 @@
                         <ComboBox Name="PatternSketchPicker" ItemsSource="{Binding PatternSketches}" SelectedItem="{Binding SelectedPatternSketch}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternSketchSites}}" />
-                        <ComboBox Name="SketchSitesPicker" ItemsSource="{Binding SiteChoices}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SketchSites}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                        <ComboBox Name="SketchSitesPicker" ItemsSource="{Binding SiteChoices}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SketchSites, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                     </StackPanel>
                 </UniformGrid>
                 <!-- At the rows of a table: X and Y in mm and an angle in degrees, in the frame of a datum plane, a sketch or the values below. -->
@@ -145,7 +145,7 @@
                     <TextBlock Text="{Binding FillFaceDescription}" Margin="0,0,0,8" />
                     <UniformGrid Columns="2">
                         <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternGrid}}" />
-                            <ComboBox Name="FillGridPicker" ItemsSource="{Binding Grids}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FillGrid}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                            <ComboBox Name="FillGridPicker" ItemsSource="{Binding Grids}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FillGrid, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternSpacing}}" />
                             <NumericUpDown Name="FillSpacingInput" Value="{Binding FillSpacing, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" />
@@ -157,7 +157,7 @@
                             <NumericUpDown Name="FillAngleInput" Value="{Binding FillAngle, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-360" Maximum="360" Margin="0,4,0,0" />
                         </StackPanel>
                         <StackPanel Margin="0,0,12,10"><TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternShape}}" />
-                            <ComboBox Name="FillShapePicker" ItemsSource="{Binding Shapes}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FillShape}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
+                            <ComboBox Name="FillShapePicker" ItemsSource="{Binding Shapes}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FillShape, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,0" />
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10" IsVisible="{Binding ShowsFillSize}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternSize}}" />
                             <NumericUpDown Name="FillSizeInput" Value="{Binding FillSize, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0" />
@@ -171,7 +171,7 @@
                 <StackPanel Name="ReferenceFields" IsVisible="{Binding ShowsReference}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternReference}}" />
                     <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,10">
-                        <ComboBox Name="ReferencePicker" ItemsSource="{Binding References}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Reference}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
+                        <ComboBox Name="ReferencePicker" ItemsSource="{Binding References}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Reference, Converter={x:Static cv:ListValueConverter.Chosen}}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
                         <Button Classes="Filled" Name="ReferencePointPickButton" Grid.Column="1" Content="{l:Tr {x:Static r:LangKeys.FeaturePatternPickVertex}}" Command="{Binding PickReferencePointCommand}"
                                 ToolTip.Tip="{l:Tr {x:Static r:LangKeys.FeaturePatternPickVertexHint}}" />
                     </Grid>

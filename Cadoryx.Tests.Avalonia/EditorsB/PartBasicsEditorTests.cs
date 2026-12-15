@@ -21,12 +21,14 @@ namespace Cadoryx.Tests.Ava.EditorsB;
 /// </summary>
 public sealed class PartBasicsEditorTests
 {
-    private static ExactTopologySelection Face(EditorHarness h,Func<ModelBounds,bool> where)
+    private static ExactTopologySelection Face(EditorHarness h,Func<ModelBounds,bool> where)=>Pick(h,global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE,HistoryShapeKind.Face,where);
+    private static ExactTopologySelection Edge(EditorHarness h,Func<ModelBounds,bool> where)=>Pick(h,global::OCCT.TopAbs_ShapeEnum.TopAbs_EDGE,HistoryShapeKind.Edge,where);
+    private static ExactTopologySelection Pick(EditorHarness h,global::OCCT.TopAbs_ShapeEnum kind,HistoryShapeKind picked,Func<ModelBounds,bool> where)
     {
         var snapshot=h.Document.Session.Snapshot;var source=snapshot.Features.Values.Single();
         using var shape=OcctGeometryBridge.ReadShape(source.Result,h.Document.Session.Assets);using var map=TopologySnapshot.Create(shape);
-        var row=map.Topology.Single(t=>{if(t.Kind!=global::OCCT.TopAbs_ShapeEnum.TopAbs_FACE)return false;using var face=map.CopySubshape(t.Selection);return where(face.GetBoundingBox());});
-        return new(snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,row.Selection.Index,HistoryShapeKind.Face,OcctGeometryKernel.HistoryAdapterVersion);
+        var row=map.Topology.Single(t=>{if(t.Kind!=kind)return false;using var part=map.CopySubshape(t.Selection);return where(part.GetBoundingBox());});
+        return new(snapshot.Id,source.Id,source.Result.Revision,source.Result.AssetId,map.Fingerprint,row.Selection.Index,picked,OcctGeometryKernel.HistoryAdapterVersion);
     }
     private static bool Near(double a,double b)=>Math.Abs(a-b)<1e-5;
 
@@ -83,5 +85,46 @@ public sealed class PartBasicsEditorTests
         Press(window,PhysicalKey.Escape);
         await WaitClosed(cancelled,()=>"Esc did not cancel the full round.");
         Assert.Same(before,h.Document.Session.Snapshot);
+    }
+
+    /// <summary>
+    /// 2026-12-16, found by hand in the published application: after a new fillet of edges, kept or cancelled, the full-round editor
+    /// opened. The list of the fillet's kinds writes "nothing chosen" to the view model while the window is made (Avalonia's ComboBox,
+    /// when it gets its items), which was taken as the choice of a full round and kept by the main window until the fillet window closed.
+    /// The fillet command ends with its window now, and no other editor follows.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task NoOtherEditorFollowsAFilletOfEdgesCancelledOrKept()
+    {
+        await using var h=await StartAsync((Block,"Block"));
+        var before=h.Document.Session.Snapshot;
+        async Task NothingFollows(string after)
+        {
+            // The command goes on for as long as an editor it opened is open.
+            await Until(()=>h.Main.ContourFilletCommand.ExecutionTask is null or {IsCompleted:true},
+                ()=>$"After the fillet was {after} the fillet command went on with {EditorWindows.Current?.GetType().Name??"no window"} \"{EditorWindows.Current?.Title}\".",10);
+            await Settle(300);
+            Assert.Null(EditorWindows.Current);Assert.False(h.Main.IsEditorOpen);
+        }
+        var contour=await h.OpenAsync<ContourLocalEditorWindow>(h.Main.ContourFilletCommand);
+        Assert.Equal("Edges",contour.Editor.FilletType);Assert.Equal("Edges",Find<ComboBox>(contour,"FilletTypePicker").SelectedValue);
+        var cancelled=Closed(contour);
+        Press(contour,PhysicalKey.Escape);
+        await WaitClosed(cancelled,()=>"Esc did not cancel the fillet.");
+        await NothingFollows("cancelled");
+        Assert.Same(before,h.Document.Session.Snapshot);
+
+        contour=await h.OpenAsync<ContourLocalEditorWindow>(h.Main.ContourFilletCommand);
+        var editor=contour.Editor;
+        if(editor.SelectedSource is null)editor.SelectedSource=Assert.Single(editor.Sources);
+        // The upright edge at the origin.
+        await editor.PickExactAsync(Edge(h,b=>Near(b.Maximum.X,0)&&Near(b.Maximum.Y,0)&&Near(b.SizeZ,20)));await Settle();
+        Assert.True(editor.Programs.Count==1,editor.Status);
+        var kept=Closed(contour);
+        Press(contour,PhysicalKey.Enter);
+        await WaitClosed(kept,()=>"One Enter did not preview and keep the fillet: "+editor.Status);
+        await NothingFollows("kept");
+        Assert.Equal(before.Features.Count+1,h.Document.Session.Snapshot.Features.Count);
+        Assert.True(h.Document.Session.Snapshot.Bodies.Values.Single().Geometry.VolumeMm3<40*30*20-1e-3);
     }
 }

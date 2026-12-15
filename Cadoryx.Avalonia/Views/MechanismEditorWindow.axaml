@@ -36,7 +36,7 @@
                             <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismKind}}" Width="110">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="vm:MechanismJointViewModel">
-                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).JointKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).JointKinds}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -83,7 +83,7 @@
                             <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismKind}}" Width="1.5*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="vm:MechanismRelationViewModel">
-                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).RelationKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).RelationKinds}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -137,7 +137,7 @@
                             <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.MechanismKind}}" Width="100">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="vm:MechanismLoopViewModel">
-                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).LoopKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:MechanismEditorViewModel)DataContext).LoopKinds}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

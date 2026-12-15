@@ -12,6 +12,9 @@ namespace Cadoryx.Ava.Controls;
 /// was empty after the box was selected, let go and selected again (the panel makes its layer list again for each selection, and the layer,
 /// the same as before, is no change the list hears of). The lists whose items are made again (layers, parts, materials, references) are all
 /// of this kind; a list with nothing chosen, or whose value has no item, is left as it is.
+/// A list bound by its row (SelectedItem) is kept the same way: without a SelectedValueBinding its value is the row, and the rows are records,
+/// equal by what they say. Since 2026-12-16 the tool lists of the shown document depend on it (ListValueConverter.Chosen: they no longer tell
+/// the document "nothing chosen" when their rows are made again, so the document's same row is no change they would hear of).
 /// </summary>
 internal static class ListValues
 {

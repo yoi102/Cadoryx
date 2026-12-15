@@ -276,4 +276,28 @@ public sealed class PartBasicsFormTests
             Assert.Equal(kind,requested);Assert.True(closed);Assert.Same(before,p.Session.Snapshot);
         }
     }
+
+    /// <summary>
+    /// 2026-12-16: a drop-down list bound to the fillet's kind writes "nothing chosen" while its window is made (Avalonia's ComboBox, when
+    /// it gets its items) and the kind again afterwards. Everything but "Edges" was taken as a request, so that null asked for a full
+    /// round, which the main window opened after every new fillet.
+    /// </summary>
+    [Fact]
+    public async Task OnlyAFaceFilletOrAFullRoundChosenInTheFilletWindowIsARequestForTheFaceEditor()
+    {
+        await using var p=new Part();
+        await p.Add(new BoxRecipe(10,12,15,RigidTransform3d.Identity),"Box");
+        await using var editor=new ContourLocalEditorViewModel(p.Document,p.Kernel,LocalFeatureOperation.Fillet);
+        int requests=0,closes=0;
+        editor.FaceBlendRequested+=(_,_)=>requests++;editor.CloseRequested+=(_,_)=>closes++;
+        // What the list writes while its window is made, then a value that is no kind at all, then the edges again.
+        foreach(string? written in new[]{null,"Edges",""," ","edges","Round","Edges"})
+        {
+            editor.FilletType=written!;
+            Assert.True(requests==0&&closes==0,$"\"{written??"<null>"}\" asked for the face editor ({requests}) or closed the window ({closes}).");
+        }
+        Assert.True(editor.CanChooseFilletType);Assert.Equal("Edges",editor.FilletType);
+        editor.FilletType="FullRound";
+        Assert.Equal((1,1),(requests,closes));
+    }
 }

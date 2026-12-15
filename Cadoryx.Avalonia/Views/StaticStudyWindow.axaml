@@ -67,7 +67,7 @@
                             <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyKind}}" IsReadOnly="True" Width="1.2*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate x:DataType="vm:StaticLoadViewModel">
-                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:StaticStudyViewModel)DataContext).LoadKinds}" SelectedValue="{Binding Kind}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}"
+                                        <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:StaticStudyViewModel)DataContext).LoadKinds}" SelectedValue="{Binding Kind, Converter={x:Static cv:ListValueConverter.Chosen}}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}"
                                                   IsHitTestVisible="False" Focusable="False" HorizontalAlignment="Stretch" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -143,7 +143,7 @@
         </ScrollViewer>
         <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto">
             <WrapPanel>
-                <ComboBox x:Name="PlotPicker" ItemsSource="{Binding PlotKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding PlotKind}" Width="180" Margin="0,4,8,4" />
+                <ComboBox x:Name="PlotPicker" ItemsSource="{Binding PlotKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding PlotKind, Converter={x:Static cv:ListValueConverter.Chosen}}" Width="180" Margin="0,4,8,4" />
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.StaticStudyDeformation}}" VerticalAlignment="Center" Margin="0,0,8,0" />
                 <NumericUpDown x:Name="DeformationInput" Value="{Binding Deformation, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1000000" Width="130" Margin="0,4,8,4" />
                 <Button x:Name="FitPlotButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Classes="EditorButton" />

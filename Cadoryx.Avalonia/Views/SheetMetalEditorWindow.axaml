@@ -83,7 +83,7 @@
                         <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalDirection}}" Width="*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate x:DataType="vm:SheetMetalFlangeViewModel">
-                                    <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:SheetMetalEditorViewModel)DataContext).Directions}" SelectedValue="{Binding Direction}"
+                                    <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:SheetMetalEditorViewModel)DataContext).Directions}" SelectedValue="{Binding Direction, Converter={x:Static cv:ListValueConverter.Chosen}}"
                                               SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
