@@ -157,9 +157,14 @@ public sealed class QuestionEditorTests
         await using var h=await StudyAsync();
         var window=await h.OpenAsync<StaticStudyWindow>(h.Main.StaticStudyCommand);
         var study=window.Study;
+        // The window at the width it is designed for (2026-12-15). Beside this harness's main window an editor gets its least width
+        // (760), and the headless platform measures every character wide: the status text beside the five buttons kept some 20 px,
+        // wrapped a character a line (687 px high once the study was solved) and left the picture no height, so the click on the
+        // result below hit nothing. With the application's fonts that row is 40 px high at 760, 960 and 1180 px, in the three languages.
+        window.Width=1180;
         await Until(()=>study.Faces.Count==6,()=>study.Status);await Settle();
         var plot=Find<StudyPlotView>(window,"PlotView");
-        Assert.Equal(6,plot.FaceCount);
+        Assert.Equal(6,plot.FaceCount);Assert.True(plot.Bounds.Height>200,$"The picture is {plot.Bounds.Width:0} x {plot.Bounds.Height:0}.");
         // A click in the middle of the picture hits the body; a second one releases the face again; a corner is the background.
         var centre=new Point(plot.Bounds.Width/2,plot.Bounds.Height/2);
         Assert.True(window.Pick(centre));Assert.Single(study.Faces,f=>f.IsSelected);
@@ -178,6 +183,7 @@ public sealed class QuestionEditorTests
         Assert.Contains("MPa",Find<TextBlock>(window,"LegendHigh").Text);
         // On the result a click still chooses or releases the face and reads the values there (2026-12-14: it only read them).
         int chosenBefore=study.Faces.Count(f=>f.IsSelected);
+        Assert.True(plot.Bounds.Height>200,$"The solved picture is {plot.Bounds.Width:0} x {plot.Bounds.Height:0}.");
         Assert.True(window.Pick(centre));Assert.NotEqual(chosenBefore,study.Faces.Count(f=>f.IsSelected));Assert.Contains("MPa",study.ProbeReadout);
         window.Pick(centre);Assert.Equal(chosenBefore,study.Faces.Count(f=>f.IsSelected));
         Assert.StartsWith("Numerical approximation",Find<TextBlock>(window,"ResultLabelText").Text);
