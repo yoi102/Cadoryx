@@ -46,8 +46,8 @@
   - 根因与排查：Avalonia 的列表每次拿到条目都先清空自己的值，双向绑定把这个 null 写回视图模型。查出的其他后果：选了拉伸的结果类型或重开属性面板后，拔模角和薄壁归零；切换文档后，原文档丢掉新实体的目标零件、图层和拉伸工具的草图轮廓；再次打开沿拷贝面扫掠的特征时丢掉拷贝的面；“支撑面：无”和“移动面：沿法向”两行一开始显示为空。统一用 `ListValueConverter.Chosen` 挡住（85 处 `SelectedValue`、5 处经 `Document` 的 `SelectedItem`）；值本身就是 null 的两行改为按行绑定。规则见 [Avalonia 界面](AVALONIA_PORT.md)，`ListValueBindingTests` 检查所有视图。
   - WPF 核实：圆角、上述列表和两行 null 值都正常；它的主窗口对话框是独立的弹出窗口，在 3D 视图前面。另外看到、没有改：WPF 打开对话框时 3D 视图隐藏约 50 毫秒后又显示出来，所以对话框旁边的视图仍可见、可点。
   - 反向验证：新测试换回旧代码时按预期失败（圆角、列表、对话框各自的测试；发布版自检的 `input-fillet-window-alone` 在旧代码上报 “Full round fillet” 窗口打开，`input-dialog-over-the-view` 在旧代码上报容器窗口仍在对话框上方；自检的这两次反向验证用的是普通构建，不是 NativeAOT）。WPF 的圆角测试在新旧代码上都通过，说明它本来就没有这个问题。
-  - 实跑验证：五个测试项目 Debug 与 `Cadoryx.slnx` Release `-warnaserror` 均 0 警告 0 错误，Cadoryx.Avalonia NativeAOT 发布成功。单元 1633、Avalonia 228（含发布版应用测试，两个新自检步骤都通过）全部通过；窗口 213 通过 / 2 项按需跳过（之后补的一条 WPF 圆角测试单独跑通过）；集成测试跑了五批，4198 通过 / 10 跳过（外部工具或按需）/ 0 失败。界面测试首轮 606 通过 / 1 失败：`CamSketchTextXamlTests` 逐字比对后处理下拉框的绑定文字，加了转换器后期望值要跟着改；改后整套重跑 607 通过，Release 按最终源码重新编译过。
-  - 没有做：没有在真实桌面上用新的发布版再手动走一遍；集成测试的曲面批没有重跑，草图批只跑了用到改动视图模型的三个测试类（两批在 5a301fe0 上都全过）。
+  - 实跑验证：五个测试项目 Debug 与 `Cadoryx.slnx` Release `-warnaserror` 均 0 警告 0 错误，Cadoryx.Avalonia NativeAOT 发布成功。单元 1633、Avalonia 228（含发布版应用测试，两个新自检步骤都通过）全部通过；窗口 214 通过 / 2 项按需跳过；集成测试六批 7770 通过 / 10 跳过（外部工具或按需）/ 0 失败。其中窗口整套、曲面批和草图批是提交 `ce395dcd` 之后用同一批编译结果补跑的，结果在该运行证据目录的 `rest` 下，不在回执里。界面测试首轮 606 通过 / 1 失败：`CamSketchTextXamlTests` 逐字比对后处理下拉框的绑定文字，加了转换器后期望值要跟着改；改后整套重跑 607 通过，Release 按最终源码重新编译过。
+  - 没有做：没有在真实桌面上用新的发布版再手动走一遍。
 - **验证边界**：具体实跑验证范围与回执见 `.local/evidence/avalonia-dialog-fillet-20261216/receipt.json`（此前为 `.local/evidence/remaining-fixes-20261214/receipt.json`、`.local/evidence/severe-fixes-20261214/receipt.json`、`.local/evidence/audit-fixes-20261211/receipt.json`）；未在全新干净机器运行 MSI 安装验收。自动化测试不向用户活动桌面发送键鼠输入；唯一的例外是 2026-12-16 经用户同意、在上述发布版 Avalonia 测试实例上做的手动复查。
 
 下文为 2026-11-20 之前的历史记录。
