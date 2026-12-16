@@ -9,6 +9,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Cadoryx.wpf.Views.Toolboxes;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests;
 
@@ -32,6 +33,8 @@ public sealed partial class EditorWindowTests
         var tool=document.DatumTool;
         await Press(Tree(ribbon).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="DatumAxis"));
         await Until(()=>document.IsDatumToolActive&&document.IsModelPickPending,()=>document.ToolStatus);
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16: it stayed there after the tool had ended).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,main.StatusText);
         var properties=Tree(window).OfType<PropertiesToolboxView>().Single(v=>v.IsVisible);
         var form=Tree(properties).OfType<DatumToolView>().Single();
         Assert.True(form.IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
@@ -50,6 +53,7 @@ public sealed partial class EditorWindowTests
         await Until(()=>!document.IsDatumToolActive,()=>tool.Status);await tool.Running;await HiddenDesktop.Settle(80);
         var axis=Assert.Single(document.Session.Snapshot.Datums.Axes.Values);
         Assert.Equal(DatumAxisKind.Construction,axis.Kind);Assert.False(document.IsModelPickPending);
+        Assert.Equal(string.Format(Strings.DatumToolMadeFormat,axis.Name),main.StatusText);
         Assert.Equal(1,viewport.DatumGlyphCount);
 
         // The Point tool takes the block's top corner as a vertex; Esc ends it without a point.
@@ -61,5 +65,6 @@ public sealed partial class EditorWindowTests
         name.Focus();RaiseKey(name,Key.Escape,preview:true);
         await Until(()=>!document.IsDatumToolActive);await tool.Running;await HiddenDesktop.Settle(80);
         Assert.Empty(document.Session.Snapshot.Datums.Points);Assert.False(form.IsVisible);Assert.Equal(1,viewport.DatumGlyphCount);
+        Assert.Equal(Strings.Ready,main.StatusText);
     });
 }

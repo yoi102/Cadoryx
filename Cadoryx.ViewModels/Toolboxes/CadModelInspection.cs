@@ -124,7 +124,8 @@ internal static partial class CadModelAuthoring
                 }break;
         }
     }
-    private static async Task<PreparedDocumentEdit> DetachAsync(DocumentCommandContext context,FeatureDefinition feature,string action,CancellationToken token)
+    private static async Task<PreparedDocumentEdit> DetachAsync(DocumentCommandContext context,FeatureDefinition feature,string action,
+        Func<ICadDocumentCommand,DocumentCommandContext,CancellationToken,Task<PreparedDocumentEdit>> prepare,CancellationToken token)
     {
         var recipe=feature.Recipe;var source=feature.SketchSource;
         if(action=="detach_profile")
@@ -153,7 +154,7 @@ internal static partial class CadModelAuthoring
         var replacement=feature with{Recipe=recipe,SketchSource=source};
         if(SameAuthor(context.Snapshot,feature,replacement))return new(context.Snapshot);
         var staged=context.Snapshot with{Features=context.Snapshot.Features.SetItem(feature.Id,replacement)};
-        return await new RecomputeCommand(feature.Id,recipe).PrepareAsync(context with{Snapshot=staged},token);
+        return await prepare(new RecomputeCommand(feature.Id,recipe),context with{Snapshot=staged},token);
     }
     private static IEnumerable<Guid> CopyIds(GeometryRecipe? recipe)=>recipe switch{RepetitionRecipe r=>r.CopyIds,HolePatternRecipe p=>p.Layout.CopyIds,ExtrusionPatternRecipe p=>p.Layout.CopyIds,_=>[]};
     private static IEnumerable<Guid> ChannelIds(GeometryRecipe? recipe)=>recipe is LoftRecipe l?l.Channels.Select(c=>c.Id):[];

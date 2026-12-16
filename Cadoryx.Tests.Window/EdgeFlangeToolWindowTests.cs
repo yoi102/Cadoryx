@@ -37,6 +37,8 @@ public sealed partial class EditorWindowTests
         var tool=document.EdgeFlangeTool;
         await Press(Tree(ribbon).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="SheetMetalEdgeFlange"));
         await Until(()=>document.IsEdgeFlangeToolActive&&document.IsModelPickPending,()=>document.ToolStatus);
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,main.StatusText);
         var properties=Tree(window).OfType<PropertiesToolboxView>().Single(v=>v.IsVisible);
         var form=Tree(properties).OfType<EdgeFlangeToolView>().Single();
         Assert.True(form.IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
@@ -60,6 +62,7 @@ public sealed partial class EditorWindowTests
         Assert.False(feature.IsStale);Assert.Equal(15,((SheetMetalEdgeFlangeRecipe)feature.Recipe).Length);
         Assert.Single(((SheetMetalEdgeFlangeRecipe)feature.Recipe).Edges);
         Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);
+        Assert.Equal(string.Format(Strings.EdgeFlangeMadeFormat,feature.Name),main.StatusText);
         await Until(()=>viewport.VisibleBodyCount==1);
         Assert.True(document.Session.Snapshot.Bodies[feature.OutputBodyId].Geometry.VolumeMm3>100*60*2);
 
@@ -101,7 +104,7 @@ public sealed partial class EditorWindowTests
         name.Focus();RaiseKey(name,Key.Escape,preview:true);
         await Until(()=>!document.IsEdgeFlangeToolActive);await tool.Running;await HiddenDesktop.Settle(80);
         Assert.Single(document.Session.Snapshot.Features.Values,f=>f.Recipe is SheetMetalEdgeFlangeRecipe);
-        Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);
+        Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);Assert.Equal(Strings.Ready,main.StatusText);
         Assert.Equal(Strings.EdgeFlange,(string)row.Header);
     });
 }

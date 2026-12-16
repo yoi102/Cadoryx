@@ -23,6 +23,7 @@
     <ProjectReference Include="../Cadoryx.NativeOcct/Cadoryx.NativeOcct.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Cadoryx.Tests.Shared/StatusBarTexts.cs" Link="Shared/StatusBarTexts.cs" />
     <None Include="../Cadoryx.Tests.Shared/Fixtures/Exchange/rotated-colors.step" Link="Fixtures/rotated-colors.step" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -64,8 +64,9 @@ public sealed class ScreenXamlTests
         Assert.Equal(new[]{"{Binding ToggleViewMaximizedCommand}","{Binding ToggleFullScreenCommand}"},toggles.Select(t=>(string?)t.Attribute("Command")));
         // Not among the things of the open document: they are in reach on the start page and with no document too.
         Assert.DoesNotContain(panel.Ancestors(),a=>Name(a)=="DocumentStatus");
-        Assert.Equal("3",(string?)panel.Attribute("Grid.Column"));
-        Assert.Equal(4,bar.Descendants(Presentation+"ColumnDefinition").Count());
+        // After the message with the key hints and the document's part.
+        Assert.Equal("2",(string?)panel.Attribute("Grid.Column"));
+        Assert.Equal(3,bar.Descendants(Presentation+"ColumnDefinition").Count());
     }
 
     [Theory]

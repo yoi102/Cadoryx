@@ -47,7 +47,7 @@ public partial class CadDocumentViewModel
         CancelModelPick();CancelSketchFacePick();
         if(IsDetached)return Task.FromResult<ModelPick?>(null);
         var pending=new TaskCompletionSource<ModelPick?>(TaskCreationOptions.RunContinuationsAsynchronously);modelPick=pending;
-        ModelPickTakesEdges=edgesToo;ModelPickTakesVertices=verticesToo;ToolStatus=hint;
+        ModelPickTakesEdges=edgesToo;ModelPickTakesVertices=verticesToo;pickPrompt=ToolStatus=hint;
         OnPropertyChanged(nameof(CanChangeSelectionLevel));
         ModelPickRequested?.Invoke(this,kind);
         return pending.Task;
@@ -56,21 +56,21 @@ public partial class CadDocumentViewModel
     {
         if(modelPick is not {} pending)return;
         modelPick=null;ModelPickTakesEdges=ModelPickTakesVertices=false;pending.TrySetResult(null);
-        OnPropertyChanged(nameof(CanChangeSelectionLevel));
+        EndPickPrompt();OnPropertyChanged(nameof(CanChangeSelectionLevel));
         ModelPickRequested?.Invoke(this,null);
     }
     /// <summary>The view's exact pick: completes <see cref="PickModelAsync"/>.</summary>
     public void ReceiveModelPick(ModelPick pick)
     {
         if(modelPick is not {} pending)return;
-        modelPick=null;ModelPickTakesEdges=ModelPickTakesVertices=false;OnPropertyChanged(nameof(CanChangeSelectionLevel));ModelPickRequested?.Invoke(this,null);
+        modelPick=null;ModelPickTakesEdges=ModelPickTakesVertices=false;EndPickPrompt();OnPropertyChanged(nameof(CanChangeSelectionLevel));ModelPickRequested?.Invoke(this,null);
         pending.TrySetResult(IsDetached?null:pick);
     }
     /// <summary>A click that hit no face or edge of the model: the pick goes on waiting.</summary>
     public void RejectModelPick()
     {
         if(modelPick is null)return;
-        ToolStatus=Strings.ResourceManager.GetString("ModelPickMissed",Strings.Culture)??"Nothing picked there; click a face or edge of the model, or press Esc.";
+        pickPrompt=ToolStatus=Strings.ResourceManager.GetString("ModelPickMissed",Strings.Culture)??"Nothing picked there; click a face or edge of the model, or press Esc.";
     }
 
     /// <summary>The plane, axis or line of a picked face or edge, in the coordinates of its part; the document must not have changed since.</summary>

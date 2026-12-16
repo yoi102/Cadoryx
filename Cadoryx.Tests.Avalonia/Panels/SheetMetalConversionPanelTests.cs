@@ -14,6 +14,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Toolboxes;
 using Avalonia.Headless.XUnit;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests.Ava.Panels;
 
@@ -61,6 +62,8 @@ public sealed class SheetMetalConversionPanelTests
         Assert.Same(tool.StartCommand,button.Command);
         button.Command!.Execute(null);
         await PanelSession.Until(()=>document.IsSheetMetalConversionActive&&document.IsModelPickPending&&document.ModelPickTakesEdges,"the tool to wait for a pick");
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,session.Main.StatusText);
         await PanelSession.Settle();
         var view=session.View<PropertiesToolboxView>();
         var form=PanelSession.Named<SheetMetalConversionToolView>(view,"SheetMetalConversionTool");
@@ -107,6 +110,7 @@ public sealed class SheetMetalConversionPanelTests
         Assert.Equal("Tray",feature.Name);Assert.Equal(4,recipe.Bends.Length);Assert.Equal(2,recipe.Thickness);Assert.False(feature.IsStale);
         Assert.Equal(feature.Id,session.Body("Tray").Producer);
         Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));Assert.Empty(tool.PreviewGlyphs);
+        Assert.Equal(string.Format(Strings.SheetMetalConversionDoneFormat,"Tray"),session.Main.StatusText);
 
         // The conversion is a row of the history; opened from there its values are edited and Enter applies them.
         var tree=session.Main.ModelTree;
@@ -137,6 +141,6 @@ public sealed class SheetMetalConversionPanelTests
         await PanelSession.Until(()=>!document.IsSheetMetalConversionActive,"Esc to end the tool");
         await tool.Running;
         Assert.Single(document.Session.Snapshot.Features.Values,f=>f.Recipe is SheetMetalConversionRecipe);
-        Assert.Empty(tool.PreviewGlyphs);Assert.False(document.IsModelPickPending);
+        Assert.Empty(tool.PreviewGlyphs);Assert.False(document.IsModelPickPending);Assert.Equal(Strings.Ready,session.Main.StatusText);
     }
 }

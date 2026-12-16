@@ -66,10 +66,9 @@ internal static partial class CadModelAuthoring
             selection:result.VerifiedSelection is {} selection?CadDatumJson.Selection(selection):null,
             contract:"Explicit copy choice plus replayed native path. Splits, shared targets, deleted/unmapped slots and multiple document paths stop; no model edit or automatic rebinding."),CadAuthoringInspection.JsonOptions);
     }
-    private sealed class ModelCommand(JsonElement args,string action,JsonElement? author):ICadDocumentCommand
+    private sealed class ModelCommand(JsonElement args,string action,JsonElement? author):CadAuthoringCommand
     {
-        public string Name=>"Model "+action;
-        public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
+        public override async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var doc=context.Snapshot;FeatureDefinition? old=null;
             if(action!="create")
@@ -80,7 +79,7 @@ internal static partial class CadModelAuthoring
             }
             var part=old?.PartId??new DefinitionId(RequiredGuid(args,"partId"));
             if(doc.Definitions.GetValueOrDefault(part) is not PartDefinition||doc.ExternalParts.ContainsKey(part))throw new ArgumentException("Select an exact local part.");
-            if(action.StartsWith("detach_",StringComparison.Ordinal))return await DetachAsync(context,old!,action,token);
+            if(action.StartsWith("detach_",StringComparison.Ordinal))return await DetachAsync(context,old!,action,DoAsync,token);
             var authored=RequiredString(author!.Value,"type",32)=="contour_local"?
                 await ParseContoursAsync(context,part,author.Value,old,token):RequiredString(author.Value,"type",32)=="planar_push_pull"?
                 await ParsePlanarFaceEditAsync(context,part,author.Value,token):Parse(doc,part,author.Value,old);
@@ -92,13 +91,13 @@ internal static partial class CadModelAuthoring
                 GuardAssociations(old.Recipe,authored.Recipe);
                 if(action=="reselect")
                 {
-                    if(authored.Recipe is ContourLocalRecipe contour)return await new ReselectContourLocalCommand(old.Id,contour).PrepareAsync(context,token);
-                    if(authored.Recipe is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe)return await new ReselectFaceFeatureCommand(old.Id,authored.Recipe).PrepareAsync(context,token);
+                    if(authored.Recipe is ContourLocalRecipe contour)return await DoAsync(new ReselectContourLocalCommand(old.Id,contour),context,token);
+                    if(authored.Recipe is ShellRecipe or DraftRecipe or PlanarPushPullRecipe or DefeatureRecipe)return await DoAsync(new ReselectFaceFeatureCommand(old.Id,authored.Recipe),context,token);
                     if(authored.Recipe is not ExtrudeRecipe{Options:{LimitFace:not null}})throw new ArgumentException("Explicit reselection supports shell/draft faces and exact extrusion limit faces.");
                 }
                 var proposed=old with{Recipe=authored.Recipe,SketchSource=authored.ProfileSource};
                 if(SameAuthor(doc,old,proposed))return new(doc);
-                return await new RecomputeCommand(old.Id,authored.Recipe,authored.ProfileSource).PrepareAsync(context,token);
+                return await DoAsync(new RecomputeCommand(old.Id,authored.Recipe,authored.ProfileSource),context,token);
             }
             var name=RequiredString(args,"name",64);ICadDocumentCommand command=authored.Recipe switch
             {
@@ -114,7 +113,7 @@ internal static partial class CadModelAuthoring
                 ContourLocalRecipe r=>new AddContourLocalCommand(DisplayedBody(doc,authored.Inputs.Single()),r,name),
                 _=>throw new ArgumentException("Unsupported model creation recipe.")
             };
-            var prepared=await command.PrepareAsync(context,token);
+            var prepared=await DoAsync(command,context,token);
             if(authored.Recipe is not BooleanRecipe)return prepared;
             try
             {

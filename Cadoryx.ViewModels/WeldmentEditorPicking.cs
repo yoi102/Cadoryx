@@ -24,6 +24,8 @@ public partial class WeldmentEditorViewModel
         var hint=L("WeldmentPickPointsHint","Click edges of the model for the path: the nearer end of a straight edge, the centre of a round one. Esc ends.");
         bool replace=Path==ExamplePath&&editing is null;
         IsPickingPoints=true;Status=hint;
+        // One point after the other: what is asked for stands between two clicks too.
+        using var waiting=document.HoldToolPrompt();
         try
         {
             while(CanEdit)

@@ -17,7 +17,7 @@ public static class DrawingAutoCentreLines
 
     private sealed class Command(Guid sheetId,Guid viewId):ICadDocumentCommand
     {
-        public string Name=>"Add centre lines";
+        public string Name=>CommandText.Of("DrawingAutoCentreLinesStep","Add centre lines");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];var view=sheet.Views.SingleOrDefault(v=>v.Id==viewId)??throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");

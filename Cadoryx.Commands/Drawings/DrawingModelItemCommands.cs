@@ -13,7 +13,7 @@ public static class DrawingModelItemCommands
 {
     /// <summary>Adds what <paramref name="sources"/> chooses to the view <paramref name="viewId"/>, or to every view of the sheet when it is null.</summary>
     public static ICadDocumentCommand Insert(Guid sheetId,Guid? viewId,DrawingModelItemSources sources)=>
-        new EditDocumentCommand("Insert model items",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingInsertModelItems","Insert model items"),document=>
         {
             if(!Enum.IsDefined(sources))throw new ArgumentOutOfRangeException(nameof(sources));
             var sheet=document.DrawingSheets[sheetId];
@@ -34,7 +34,7 @@ public static class DrawingModelItemCommands
 
     /// <summary>Takes the model items off the view <paramref name="viewId"/>, or off every view of the sheet when it is null.</summary>
     public static ICadDocumentCommand Remove(Guid sheetId,Guid? viewId)=>
-        new EditDocumentCommand("Remove model items",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingRemoveModelItems","Remove model items"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];
             var kept=sheet.ModelItems.RemoveAll(m=>viewId is null||m.ViewId==viewId);

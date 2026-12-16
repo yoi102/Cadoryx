@@ -177,7 +177,7 @@ internal static partial class CadDrawingAuthoring
     }
     private sealed class DrawingSequenceCommand(params ICadDocumentCommand[] commands):ICadDocumentCommand
     {
-        public string Name=>"Reselect complete drawing view";
+        public string Name=>commands[^1].Name;
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var prepared=new List<PreparedDocumentEdit>();var next=context.Snapshot;

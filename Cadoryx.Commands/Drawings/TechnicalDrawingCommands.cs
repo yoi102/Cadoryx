@@ -11,7 +11,7 @@ namespace Cadoryx.Commands.Drawings;
 public static class TechnicalDrawingCommands
 {
     public static ICadDocumentCommand AddSheet(TechnicalDrawingSheet sheet)=>
-        new EditDocumentCommand("Create drawing sheet",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingAddSheetStep","Create drawing sheet"),document=>
         {
             sheet.Validate(document.Id);
             if(document.DrawingSheets.ContainsKey(sheet.Id))throw CadMessage.Failure("Commands.DrawingSheetIDExists","Drawing sheet ID already exists.");
@@ -20,7 +20,7 @@ public static class TechnicalDrawingCommands
 
     public static ICadDocumentCommand EditSheet(Guid id,string name,double widthMm,double heightMm,
         LengthUnit unit,string title,string? author,DrawingStandard? standard=null,
-        DrawingSheetTemplate? template=null,bool useLegacyTemplate=false)=>new EditDocumentCommand("Edit drawing sheet",document=>
+        DrawingSheetTemplate? template=null,bool useLegacyTemplate=false)=>new EditDocumentCommand(CommandText.Of("DrawingEditSheetStep","Edit drawing sheet"),document=>
     {
         var current=document.DrawingSheets[id];var updated=current with
             {Name=name,WidthMm=widthMm,HeightMm=heightMm,Unit=unit,Title=title,Author=author,
@@ -29,7 +29,7 @@ public static class TechnicalDrawingCommands
         return document with{DrawingSheets=document.DrawingSheets.SetItem(id,updated)};
     });
 
-    public static ICadDocumentCommand DeleteSheet(Guid id)=>new EditDocumentCommand("Delete drawing sheet",document=>
+    public static ICadDocumentCommand DeleteSheet(Guid id)=>new EditDocumentCommand(CommandText.Of("DrawingDeleteSheetStep","Delete drawing sheet"),document=>
         document with{DrawingSheets=document.DrawingSheets.Remove(id)});
 
     public static ICadDocumentCommand AddView(Guid sheetId,Guid viewId,string name,DrawingViewKind kind,
@@ -40,7 +40,7 @@ public static class TechnicalDrawingCommands
             detailCenter,detailRadius,hatching,breakBoundary,sourceFrom);
 
     public static ICadDocumentCommand EditView(Guid sheetId,Guid viewId,Point2d centerMm,double scale)=>
-        new EditDocumentCommand("Edit drawing view",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingEditViewStep","Edit drawing view"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];int index=sheet.Views.FindIndex(v=>v.Id==viewId);
             if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
@@ -77,7 +77,7 @@ public static class TechnicalDrawingCommands
     /// and <paramref name="radius"/>. The view is marked for refresh; nothing changes when the break is the same.
     /// </summary>
     public static ICadDocumentCommand EditBreakOutline(Guid sheetId,Guid viewId,IReadOnlyList<Point2d>? outline,Point2d center,double radius)=>
-        new EditDocumentCommand("Edit broken-out outline",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingBreakOutlineStep","Edit broken-out outline"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
             if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
@@ -98,7 +98,7 @@ public static class TechnicalDrawingCommands
     /// <summary>Edits complete view author data without changing its kind, parent or selected sources.</summary>
     public static ICadDocumentCommand EditViewAuthor(Guid sheetId,Guid viewId,string name,Point2d centerMm,double scale,
         Vector3d? sectionNormal,double sectionOffsetMm,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching)=>
-        new EditDocumentCommand("Edit drawing view author",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingEditViewStep","Edit drawing view"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
             if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
@@ -130,7 +130,7 @@ public static class TechnicalDrawingCommands
         });
 
     public static ICadDocumentCommand DeleteView(Guid sheetId,Guid viewId)=>
-        new EditDocumentCommand("Delete drawing view",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingDeleteViewStep","Delete drawing view"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];
             if(sheet.Views.Any(v=>v.ParentView==viewId))throw CadMessage.Failure("Commands.DeleteDependentViews","Delete dependent views first.");
@@ -154,7 +154,7 @@ public static class TechnicalDrawingCommands
         new AddDrawingDimensionCommand(sheetId,dimension,true);
 
     public static ICadDocumentCommand DeleteDimension(Guid sheetId,Guid dimensionId)=>
-        new EditDocumentCommand("Delete drawing dimension",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingDeleteDimensionStep","Delete drawing dimension"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with
@@ -162,7 +162,7 @@ public static class TechnicalDrawingCommands
         });
 
     public static ICadDocumentCommand MoveDimension(Guid sheetId,Guid dimensionId,Point2d textPosition,uint? argb=null)=>
-        new EditDocumentCommand("Move drawing dimension",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingMoveDimensionStep","Move drawing dimension"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];
             var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
@@ -173,7 +173,7 @@ public static class TechnicalDrawingCommands
         });
 
     public static ICadDocumentCommand SetDimensionTolerance(Guid sheetId,Guid dimensionId,double upper,double lower)=>
-        new EditDocumentCommand("Edit drawing tolerance",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingToleranceStep","Edit drawing tolerance"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];
             var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
@@ -186,7 +186,7 @@ public static class TechnicalDrawingCommands
 
     /// <summary>An ISO 286 class or fit on a size (null removes it); it replaces plain tolerances.</summary>
     public static ICadDocumentCommand SetDimensionFit(Guid sheetId,Guid dimensionId,string? fit)=>
-        new EditDocumentCommand("Edit drawing fit",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingFitStep","Edit drawing fit"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Dimensions.FindIndex(d=>d.Id==dimensionId);
             if(index<0)throw CadMessage.Failure("Commands.DrawingDimensionMissing","Drawing dimension is missing.");
@@ -198,7 +198,7 @@ public static class TechnicalDrawingCommands
 
     /// <summary>Leaves stretches of a view out of the drawing, or (empty) draws all of it again. Its projection and sizes do not change.</summary>
     public static ICadDocumentCommand SetViewGaps(Guid sheetId,Guid viewId,IReadOnlyList<DrawingViewGap> gaps)=>
-        new EditDocumentCommand("Edit view gaps",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingViewGapsStep","Edit view gaps"),document=>
         {
             var sheet=document.DrawingSheets[sheetId];var index=sheet.Views.FindIndex(v=>v.Id==viewId);
             if(index<0)throw CadMessage.Failure("Commands.DrawingViewMissing","Drawing view is missing.");
@@ -243,7 +243,7 @@ public static class TechnicalDrawingCommands
     });
 
     public static ICadDocumentCommand SetSectionHatching(Guid sheetId,Guid viewId,DrawingSectionHatching settings)=>
-        new EditDocumentCommand("Edit section hatching",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingHatchingStep","Edit section hatching"),document=>
         {
             settings.Validate();
             if(settings.Materials.Any(rule=>!document.Materials.ContainsKey(rule.Material)))
@@ -258,7 +258,7 @@ public static class TechnicalDrawingCommands
 
     private sealed class ReselectDrawingViewCommand(Guid sheetId,Guid viewId,OccurrencePath? path):ICadDocumentCommand
     {
-        public string Name=>"Reselect drawing view source";
+        public string Name=>CommandText.Of("DrawingReselectViewStep","Reselect drawing view source");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var doc=context.Snapshot;var sheet=doc.DrawingSheets[sheetId];
@@ -283,7 +283,7 @@ public static class TechnicalDrawingCommands
         Point2d center,double scale,OccurrencePath? sourcePath,Guid? parentView,
         Vector3d? normal,double offset,Point2d? detailCenter,double detailRadius,DrawingSectionHatching? hatching,IReadOnlyList<Point2d>? breakBoundary=null,TechnicalDrawingView? sourceFrom=null):ICadDocumentCommand
     {
-        public string Name=>"Create drawing view";
+        public string Name=>CommandText.Of("DrawingAddViewStep","Create drawing view");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];
@@ -336,7 +336,7 @@ public static class TechnicalDrawingCommands
 
     private sealed class AddDrawingDimensionCommand(Guid sheetId,TechnicalDrawingDimension dimension,bool replace=false):ICadDocumentCommand
     {
-        public string Name=>"Add drawing dimension";
+        public string Name=>replace?CommandText.Of("DrawingReselectDimensionStep","Reselect drawing dimension"):CommandText.Of("DrawingAddDimensionStep","Add drawing dimension");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];

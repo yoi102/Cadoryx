@@ -99,7 +99,7 @@ public static class UpdateAssociatedSections
 
 public sealed class EditAssociatedSectionCommand(FeatureId id,Vector3d normal,double offset,SectionOutput output,bool detach=false) : ICadDocumentCommand
 {
-    public string Name=>"Edit section association";
+    public string Name=>detach?CommandText.Of("SectionAssociationDetachStep","Detach section association"):CommandText.Of("SectionAssociationEditStep","Edit section association");
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();var doc=context.Snapshot;var section=doc.AssociatedSections[id];
@@ -114,7 +114,7 @@ public sealed class EditAssociatedSectionCommand(FeatureId id,Vector3d normal,do
 
 public sealed class EditDimensionCommand(EngineeringDimension dimension,bool remove=false) : ICadDocumentCommand
 {
-    public string Name=>remove?"Delete engineering dimension":"Edit engineering dimension";
+    public string Name=>remove?CommandText.Of("EngineeringDimensionDeleteStep","Delete engineering dimension"):CommandText.Of("EngineeringDimensionEditStep","Edit engineering dimension");
     public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();dimension.Validate();

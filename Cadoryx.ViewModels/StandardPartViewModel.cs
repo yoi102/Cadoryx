@@ -80,7 +80,7 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
             document.RevealResult();
             Status=string.Format(target is not null?L("StandardInsertedInHole","Inserted {0} in the hole and mated it there."):
                 command.Shared?L("StandardInsertedShared","Inserted one more {0}: it is an instance of the part the document has already."):
-                L("StandardInserted","Inserted {0}."),Spec.DisplayName);
+                L("StandardInserted","Inserted {0}."),command.Name);
             if(target is not null)onHole=null;
         }
         catch(Exception e){Status=string.Format(Strings.ParameterError,CadMessageText.Of(e));}
@@ -94,7 +94,7 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
     [RelayCommand(AllowConcurrentExecutions=true)] private async Task PickPositionAsync()
     {
         // 2026-12-09 (A5): a bolt, a nut or a washer also goes in a hole whose wall or rim is clicked; the rim says from which end.
-        var hint=IsFastener?L("StandardPickHoleHint","Click a face of the model in the main view to place the part there, or the wall of a hole to put it in the hole; Esc in the main view cancels."):
+        var hint=IsFastener?L("StandardPickHoleHint","In the main view click a face to place the part there, or a hole's wall or rim to put it in the hole (from that rim's end); Esc there cancels."):
             L("StandardPickHint","Click a face of the model in the main view to place the part there; Esc in the main view cancels.");
         IsPicking=true;Status=hint;ModelPick? pick;
         try{pick=await (IsFastener?document.PickModelFaceOrEdgeAsync(hint):document.PickModelAsync(TopologyKind.Face,hint));}

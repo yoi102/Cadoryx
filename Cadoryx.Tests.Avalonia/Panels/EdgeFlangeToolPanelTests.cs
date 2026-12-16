@@ -120,7 +120,7 @@ public sealed class EdgeFlangeToolPanelTests
         var flanged=document.Session.Snapshot.Bodies[feature.OutputBodyId];
         Assert.Equal(feature.Id,flanged.Producer);Assert.True(flanged.Geometry.VolumeMm3>100*60*T);
         Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));
-        Assert.Equal(string.Format(Strings.EdgeFlangeMadeFormat,feature.Name),document.ToolStatus);
+        Assert.Equal(string.Format(Strings.EdgeFlangeMadeFormat,feature.Name),document.ToolStatus);Assert.Equal(document.ToolStatus,session.Main.StatusText);
 
         // The model tree shows it with its edges, length and angle; editing it opens the tool with its values, without a name box.
         var tree=session.Main.ModelTree;
@@ -172,6 +172,6 @@ public sealed class EdgeFlangeToolPanelTests
         await PanelSession.Until(()=>!document.IsEdgeFlangeToolActive,"Esc to end the tool");
         await tool.Running;
         Assert.Single(document.Session.Snapshot.Features.Values,f=>f.Recipe is SheetMetalEdgeFlangeRecipe);
-        Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));
+        Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));Assert.Equal(Strings.Ready,session.Main.StatusText);
     }
 }

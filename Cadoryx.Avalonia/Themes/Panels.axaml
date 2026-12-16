@@ -26,6 +26,49 @@
         <Setter Property="Padding" Value="4,3,2,4" />
     </Style>
 
+    <!-- Scroll bars (2026-12-16): beside what they scroll, as the WPF interface's are (App.xaml, MaterialDesignScrollBarMinimal): a flat
+         10 px thumb in its own column, without arrows. Fluent's lie over the content and widen on the pointer, which covered the arrows of
+         the choices and the up and down buttons of the number boxes at the right edge of every editor. The thumb has Material Design's
+         colour, a quarter of the text's and 40 % while it is dragged.
+         The viewers of lists, trees and text boxes take AllowAutoHide from their templates, which a plain style does not change; one with a
+         class in its selector does. A viewer whose bar is to lie over its content takes the class BarOverContent (none does). -->
+    <Style Selector="ScrollViewer:not(.BarOverContent)">
+        <Setter Property="AllowAutoHide" Value="False" />
+    </Style>
+    <Style Selector="ScrollBar /template/ RepeatButton#PART_LineUpButton, ScrollBar /template/ RepeatButton#PART_LineDownButton, ScrollBar /template/ Rectangle#TrackRect">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ScrollViewer /template/ Panel#PART_ScrollBarsSeparator">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ScrollBar:vertical /template/ Thumb">
+        <Setter Property="Width" Value="10" />
+    </Style>
+    <Style Selector="ScrollBar:horizontal /template/ Thumb">
+        <Setter Property="Height" Value="10" />
+    </Style>
+    <!-- (A bar that does not hide is always expanded, and Fluent's rule for its thumb then is one with a condition.) -->
+    <Style Selector="ScrollBar[IsExpanded=True] /template/ Thumb">
+        <Setter Property="Background" Value="{DynamicResource CadoryxScrollThumbBrush}" />
+    </Style>
+    <Style Selector="ScrollBar /template/ Thumb:pressed">
+        <Setter Property="Background" Value="{DynamicResource CadoryxScrollThumbDraggedBrush}" />
+    </Style>
+    <!-- A table's rows and header stop before its bars too (its template lays them under the bars, over two columns and rows): the last
+         column is whole and the last row stands above the bar. The columns that share the width share what the header has. -->
+    <Style Selector="DataGrid">
+        <Setter Property="ScrollViewer.AllowAutoHide" Value="False" />
+    </Style>
+    <Style Selector="DataGrid:not(.BarOverContent) /template/ DataGridRowsPresenter#PART_RowsPresenter">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Grid.RowSpan" Value="1" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="DataGrid:not(.BarOverContent) /template/ DataGridColumnHeadersPresenter#PART_ColumnHeadersPresenter">
+        <Setter Property="Grid.ColumnSpan" Value="1" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
     <!-- A section of a panel or window (2026-12-02): a thin rule and a small semibold heading instead of a tall filled header. Every
          Expander takes it. -->
     <Style Selector="Expander">

@@ -32,7 +32,7 @@ public static class DrawingSheetNoteCommands
 
     /// <summary>A note without leaders at <paramref name="position"/> (its top left corner).</summary>
     public static ICadDocumentCommand AddNote(Guid sheetId,Guid noteId,string text,Point2d position,double textHeightMm,DrawingNoteBorder border=DrawingNoteBorder.None)=>
-        new EditDocumentCommand("Add sheet note",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingAddNoteStep","Add sheet note"),document=>
         {
             if(!document.DrawingSheets.TryGetValue(sheetId,out var sheet))throw CadMessage.Failure("Commands.DrawingSheetMissing","The drawing sheet is missing.");
             if(sheet.SheetNotes.Any(n=>n.Id==noteId))throw CadMessage.Failure("Commands.SheetNoteMissing","The note is no longer on the sheet.");
@@ -42,7 +42,7 @@ public static class DrawingSheetNoteCommands
 
     /// <summary>The text, height and border of a note; nothing changes when they are the same.</summary>
     public static ICadDocumentCommand EditNote(Guid sheetId,Guid noteId,string text,double textHeightMm,DrawingNoteBorder border)=>
-        new EditDocumentCommand("Edit sheet note",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingEditNoteStep","Edit sheet note"),document=>
         {
             var (sheet,index)=Find(document,sheetId,noteId);var old=sheet.SheetNotes[index];
             var next=old with{Text=DrawingSheetNotes.Normalize(text),TextHeightMm=textHeightMm,Border=border};
@@ -52,7 +52,7 @@ public static class DrawingSheetNoteCommands
 
     /// <summary>A note moved to <paramref name="position"/>; its leaders stay on the model and their bends where they are.</summary>
     public static ICadDocumentCommand MoveNote(Guid sheetId,Guid noteId,Point2d position)=>
-        new EditDocumentCommand("Move sheet note",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingMoveNoteStep","Move sheet note"),document=>
         {
             var (sheet,index)=Find(document,sheetId,noteId);var old=sheet.SheetNotes[index];
             if(old.PositionMm==position)return document;
@@ -60,14 +60,14 @@ public static class DrawingSheetNoteCommands
         });
 
     public static ICadDocumentCommand DeleteNote(Guid sheetId,Guid noteId)=>
-        new EditDocumentCommand("Delete sheet note",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingDeleteNoteStep","Delete sheet note"),document=>
         {
             var (sheet,index)=Find(document,sheetId,noteId);
             return With(document,sheet with{SheetNotes=sheet.SheetNotes.RemoveAt(index)});
         });
 
     public static ICadDocumentCommand RemoveLeader(Guid sheetId,Guid noteId,Guid leaderId)=>
-        new EditDocumentCommand("Remove note leader",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingRemoveLeaderStep","Remove note leader"),document=>
         {
             var (sheet,index)=Find(document,sheetId,noteId);var note=sheet.SheetNotes[index];
             if(note.Leaders.All(l=>l.Id!=leaderId))throw CadMessage.Failure("Commands.NoteLeaderMissing","The leader is no longer on the note.");
@@ -76,7 +76,7 @@ public static class DrawingSheetNoteCommands
 
     /// <summary>A leader's arrowhead and bend (null for a straight leader).</summary>
     public static ICadDocumentCommand EditLeader(Guid sheetId,Guid noteId,Guid leaderId,DrawingLeaderArrowhead arrowhead,Point2d? bend)=>
-        new EditDocumentCommand("Edit note leader",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingEditLeaderStep","Edit note leader"),document=>
         {
             var (sheet,index)=Find(document,sheetId,noteId);var note=sheet.SheetNotes[index];
             int at=note.Leaders.FindIndex(l=>l.Id==leaderId);
@@ -94,7 +94,7 @@ public static class DrawingSheetNoteCommands
 
     private sealed class AddLeaderCommand(Guid sheetId,Guid noteId,DrawingNoteLeader leader,bool replace):ICadDocumentCommand
     {
-        public string Name=>replace?"Reselect note leader":"Add note leader";
+        public string Name=>replace?CommandText.Of("DrawingReselectLeaderStep","Reselect note leader"):CommandText.Of("DrawingAddLeaderStep","Add note leader");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var (sheet,index)=Find(document,sheetId,noteId);var note=sheet.SheetNotes[index];

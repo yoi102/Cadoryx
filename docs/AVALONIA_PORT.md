@@ -49,6 +49,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | `SelectedValue="{Binding P}"`（下拉框、列表） | 一律写成 `SelectedValue="{Binding P, Converter={x:Static cv:ListValueConverter.Chosen}}"`。Avalonia 的列表每次拿到条目（窗口或面板生成、面板换了文档、视图模型重做列表）都会先清空 `SelectedValue`，双向绑定把这个 null 写回视图模型，随后找回的值抵消不了 null 已经触发的处理（2026-12-16：圆角后弹出全圆角编辑器、选了结果类型后拔模角归零、切换文档后丢掉目标零件和图层、再次打开沿拷贝面扫掠的特征时丢掉拷贝的面）。转换器不把“未选中”写回；`ListValueBindingTests` 逐个检查所有视图。按行绑定（`SelectedItem`）的下拉框，条目和选中行都经过同一个会换的对象（`{Binding Document.…}`，工具表单的草图轮廓、基准面、旋转轴、螺旋平面、弹簧截面）时也要加：换文档时它把 null 写给换走的那个文档，拉伸工具的轮廓就丢了。自己的 DataContext 随文档换的工具视图不受影响（实测）。条目重做后由 `Controls/ListValues` 重新选中同一行。有一行的值就是 null 的下拉框（扫掠支撑面的“无”、移动面的“沿法向”）不能按值绑定：转换器会把选中这一行当成“未选中”。这种下拉框按行绑定到一个忽略 null 的属性（`SelectedItem="{Binding SupportKindChoice}"`、`MoveKindChoice`；孔编辑器的 `SeatChoice` 用空字符串表示“无”，也是同一做法），同一组测试会指出漏改的 |
 | `ToolTip="..."` | `ToolTip.Tip="..."` |
 | `AutomationProperties.AutomationId` | 原样保留同样的 Id（测试按 Id 找控件） |
+| 滚动条（`MaterialDesignScrollBarMinimal`） | 不用写：`Themes/Panels.axaml` 的全局样式让每个滚动条站在内容旁边（10 px 平直滑块、无箭头、不自动隐藏），表格的表头和行也让开它。Fluent 原来的滚动条浮在内容上、指针移上去还会变宽，盖住右边缘的下拉箭头和数字框的上下按钮（2026-12-16）。列表、树和文本框的模板自己给 `AllowAutoHide` 赋值，普通样式改不动，所以选择器带一个类条件；真要让滚动条浮在内容上的视图加类 `BarOverContent`（目前没有） |
+| 主窗口状态栏的提示与按键提示 | `c:MessageAndHintsPanel`、`c:HintRow`，两套界面各有一份，分宽度的规则在共享的 `StatusBarShare`（长提示要多少给多少，按键提示整条让位） |
 | 打印（PrintDialog） | Avalonia 没有打印接口：系统打印对话框 + GDI（`Controls/Win32Printing.cs`） |
 | `InputGestureText="Alt+←"` | `InputGesture` 留给命令搜索，显示的文字用 `sh:MenuGesture.Text="Alt+←"`（`Controls/Shell/MenuGesture.cs`） |
 
@@ -71,10 +73,12 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   - `title-bar`：Windows 对标题栏各点的命中（空白处与标题是标题栏，命令是内容，系统按钮不是标题栏）、双击最大化与还原、全屏铺满显示器；
   - `input-*`：向主窗口 3D 视图的原生窗口发鼠标和键盘消息：点选、点空处清除、右拖旋转、中拖平移、滚轮缩放、双击编辑、右键菜单、
     菜单打开时按键只关菜单、F 适配、H/Alt+H、Delete（被引用时拒绝）、G 键盘移动；取消新圆角后命令结束、不再打开别的编辑器
-    （`input-fillet-window-alone`）；主窗口的对话框打开时上方没有原生窗口，关闭后视图回到原处（`input-dialog-over-the-view`）；
+    （`input-fillet-window-alone`）；主窗口的对话框打开时上方没有原生窗口，关闭后视图回到原处（`input-dialog-over-the-view`）。
+    每条消息之前先松开线程键盘状态里的所有键：线程开始时带着用户键盘上正按着的键，隐藏桌面又收不到松键（2026-12-16：留着一个 Shift，
+    点空处不清除，右键不出菜单，F 变成漫游）；
   - `look-*`：主窗口（含 3D 视图）、3D 视图的右键菜单、文件菜单、功能区按钮的提示框、设置对话框、草图编辑器、工程图窗口，按明暗两种
     主题、中英两种语言（另加浅色日文），以及 125 %（浅色英文）和 150 %（暗色中文）的缩放画成 PNG，逐像素检查（不透明、文字和图标画出、
-    3D 视图画出方块、对话框卡片盖住底下、主题与语言对；125 %、150 % 的每张图都是 100 % 的按比例放大：各部分误差 4 像素内，缩回 100 %
+    3D 视图画出方块、对话框卡片盖住底下、滚动条不压住输入框、按钮、文字和表格单元（`UnderBars`）、主题与语言对；125 %、150 % 的每张图都是 100 % 的按比例放大：各部分误差 4 像素内，缩回 100 %
     后按 12 像素的块比亮度，差 24 以上的块不超过 2 %），并核对中日文字实际排版用的字体。窗口和弹出窗口取合成器的快照
     （`Compositor.CreateCompositionVisualSnapshot`，按自己的缩放，与屏幕同一条绘制路径）；不用 `RenderTargetBitmap`：Avalonia 12.2.1 里
     它在高于 100 % 时把带阴影的 Border 里的内容（对话框卡片）再缩放一次（`ParityRenderingTests` 有对应测试）。快照画不到的部分照屏幕上的位置补上：3D 视图用它自己的截图贴在原生子窗口
@@ -86,6 +90,9 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 - 3D 视图（原生 OCCT 子窗口）在无头平台上不创建；它的行为由发布版自检覆盖。
 - 要 Skia 真正画出像素或排版的测试（工程图画布、打印条带、应力图、经 Microsoft Print to PDF 的真实驱动打印、中日文实际用到的字体）
   在单独的测试进程里跑（`DrawingRenderingProcessTests`、`ParityRenderingProcessTests` 启动它们）；没装该打印机或这些字体的机器上那一项跳过。
+  `SkiaTestProcess.RunAsync(测试类)` 启动这样的进程；其中 `SkiaTestAppBuilder` 是完整的应用（样式、视图、`UiFonts`）加 Skia，文字与屏幕上一样宽，
+  `StatusBarFontTests` 用它量状态栏的每条提示。应用在里面跑过的 `HeadlessUnitTestSession` 不要释放：Avalonia.Headless 12.2.1 会在那里一直等，
+  进程随测试结束。
   无头测试只能核对字体属性，不能核对排版实际取的字体（2026-12-08 字体链在无头测试里对、在发布版里不对）。
 - 发布目录里要有的文件（`Cadoryx.Mcp.exe` 且无 `Cadoryx.Mcp.dll`、`LICENSE`、`licenses/`）由 `PublishedApplicationTests` 检查；
   `Parity/ThirdPartyNoticesTests` 核对 Avalonia 的第三方声明与它的锁文件一致。
@@ -197,7 +204,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
   还不同的：按下的波纹不从按下点扩散；不能用的填满按钮四周浅一圈（见上）；文本框、下拉框、数字框、复选框的外形是模板不同（Material Design 是下划线式，这里是框）；
   标签的字比 WPF 大（见下），右栏仍比 WPF 长十来像素；编辑器和工程图窗口
   用系统标题栏，WPF 是蓝条；文档标签没有“活动”状态（3D 视图是原生子窗口，跟踪不到它的焦点）；选中行的底色从最左边铺起；面板宽度等
-  布局尺寸有几像素的差。Fluent 的字比 MahApps 的大（窗口的字 14，MahApps 是 12），个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按
+  布局尺寸有几像素的差。Fluent 的字比 MahApps 的大（窗口的字 14，MahApps 是 12；主窗口状态栏 2026-12-16 起是 12，同 WPF），个别固定宽度的控件加宽了（通知位置下拉 300 而不是 260）。数字框的上下按钮按
   MahApps 改成 22 px 宽。
 - 字体：WPF 按元素的 `Language`（界面语言，`InterfaceLanguage.cs`）取中日文字体；Avalonia 的文字没有语言，缺字时交给系统回退，
   中文一行曾排成 Meiryo 夹一个繁体 JhengHei UI 的字，日文曾用中文字体。FontFamily 里写的逗号字体链在 Avalonia 12 不参与回退。现在

@@ -60,7 +60,7 @@ public static class DrawingSectionPathCommands
 
     private sealed class AddCommand(Guid sheetId,Guid parentId,DrawingSectionPathKind kind,ImmutableArray<Point2d> cornersPage,Point2d placePage):ICadDocumentCommand
     {
-        public string Name=>"Add stepped or aligned section";
+        public string Name=>kind==DrawingSectionPathKind.Aligned?CommandText.Of("DrawingAlignedSectionStep","Add aligned section"):CommandText.Of("DrawingSteppedSectionStep","Add stepped section");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=Sheet(document,sheetId);
@@ -79,7 +79,7 @@ public static class DrawingSectionPathCommands
 
     private sealed class RedrawCommand(Guid sheetId,Guid viewId,DrawingSectionPathKind? kind,ImmutableArray<Point2d> cornersPage,Point2d sidePage):ICadDocumentCommand
     {
-        public string Name=>"Redraw section cutting line";
+        public string Name=>CommandText.Of("DrawingRedrawSectionLine","Redraw cutting line");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=Sheet(document,sheetId);

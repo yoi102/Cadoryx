@@ -405,12 +405,12 @@ public sealed class StandardPartHoleTests
         {
             var library=new StandardPartViewModel(document){Kind=StandardPartKind.HexBolt,Size="M8",Length=30};
             var picking=library.PickPositionCommand.ExecuteAsync(null);
-            Assert.True(document.IsModelPickPending);Assert.Equal(Strings.StandardPickHoleHint,document.ToolStatus);
+            Assert.True(document.IsModelPickPending);Assert.Equal(Strings.StandardPickHoleHint,document.ToolStatus);Assert.Equal(Strings.StandardPickHoleHint,document.ToolPrompt);
             // A fastener's pick takes the rims of holes as well as their walls (2026-12-09).
             Assert.True(document.ModelPickTakesEdges);
             document.ReceiveModelPick(new ModelPick(plate,body,wall,fingerprint,new(34.5,20,8),new(34.5,20,8)));
             Assert.False(document.ModelPickTakesEdges);
-            await picking;
+            await picking;Assert.Null(document.ToolPrompt);Assert.Equal(Strings.ToolStatusHint,document.ToolStatus);
             // A 9 mm hole is the normal ISO 273 clearance of M8 (2026-12-09): the status names it and the size stays M8.
             Assert.Equal(string.Format(Strings.StandardPickedHoleSize,9.0,"M8"),library.Status);Assert.Equal("M8",library.Size);
             Assert.Equal((30.0,20.0,10.0),(library.PositionX,library.PositionY,library.PositionZ));

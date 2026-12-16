@@ -22,7 +22,7 @@ public sealed record StandardPartHole(OccurrencePath Path,BodyId Body,int Face,s
 public sealed class InsertStandardPartCommand(StandardPartSpec spec,RigidTransform3d placement,string? name=null,StandardPartHole? hole=null,
     string? coaxialName=null,string? seatName=null):ICadDocumentCommand
 {
-    public string Name=>name??spec.DisplayName;
+    public string Name=>name??StandardPartCommands.StepName(spec);
     /// <summary>The definition the new instance is of, after the command has run.</summary>
     public DefinitionId? Definition {get;private set;}
     /// <summary>Whether the instance shares a definition the document had already.</summary>
@@ -30,7 +30,7 @@ public sealed class InsertStandardPartCommand(StandardPartSpec spec,RigidTransfo
     public OccurrencePath? Instance {get;private set;}
     public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
     {
-        placement.Validate();var recipes=StandardParts.Recipes(spec);var title=Name.Trim();CadGuard.Name(title);
+        placement.Validate();var recipes=StandardParts.Recipes(spec);var title=(name??spec.DisplayName).Trim();CadGuard.Name(title);
         var doc=context.Snapshot;var at=placement;AssemblyHole? seat=null;
         if(hole is not null)
         {
@@ -118,6 +118,16 @@ public static class StandardPartCommands
 {
     /// <summary>Bolts, nuts and washers go in a hole; gears and racks do not.</summary>
     public static bool GoesInAHole(StandardPartKind kind)=>kind is StandardPartKind.HexBolt or StandardPartKind.HexNut or StandardPartKind.Washer;
+    /// <summary>
+    /// What inserting the part is called in the undo list and the command log: a gear and a rack in the user's language (2026-12-16). The
+    /// part itself keeps the specification's name, the same in every language, by which the document finds and shares it.
+    /// </summary>
+    internal static string StepName(StandardPartSpec spec)=>spec.Kind switch
+    {
+        StandardPartKind.SpurGear=>$"{CommandText.Of("StandardSpurGear","Spur gear")} m{spec.Module:0.###} z{spec.Teeth}",
+        StandardPartKind.Rack=>$"{CommandText.Of("StandardRack","Gear rack")} m{spec.Module:0.###} ×{spec.Teeth}",
+        _=>spec.DisplayName
+    };
     /// <summary>2026-12-10: the custom properties a new library part comes with: its part number (the specification's name) and description.</summary>
     public static ImmutableArray<CustomProperty> Properties(StandardPartSpec spec)=>
     [

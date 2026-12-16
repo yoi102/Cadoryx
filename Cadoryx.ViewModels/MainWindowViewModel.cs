@@ -229,8 +229,10 @@ public partial class MainWindowViewModel : ObservableObject
     {
         foreach(var name in new[]{nameof(HistoryQueryTitle),nameof(GridVisibleLabel),nameof(GridSpacingLabel),nameof(GridSnapLabel),nameof(GridDisplayHint),nameof(DocumentSettingsTitle)})
             OnPropertyChanged(name);
-        // A status the documents only put into the new language is not news for the status bar.
-        retranslating=true;try{foreach(var doc in Documents)doc.RefreshLanguage();}finally{retranslating=false;}
+        // A status the documents only put into the new language is not news for the status bar; a prompt shown there is put into it too.
+        retranslating=true;int asked=Array.IndexOf(prompts,StatusText);
+        try{foreach(var doc in Documents)doc.RefreshLanguage();}finally{retranslating=false;}
+        RetranslatePrompts(asked);
         RaiseStartPage();
         ModelTree.RefreshLanguage();Properties.RefreshLanguage();Review.RefreshLanguage();Bom.RefreshLanguage();
         Messages.RefreshLanguage();CommandLine.RefreshLanguage();AiAssistant.RefreshLanguage();
@@ -517,11 +519,7 @@ public partial class MainWindowViewModel : ObservableObject
         if(ActiveDocument is not {} doc||!Enum.TryParse<ViewMarkupKind>(kind,out var tool)||!Enum.IsDefined(tool))return;
         if(doc.Markup.Tool==tool){doc.Markup.EndTool();StatusText=Strings.Ready;return;}
         if(!doc.Markup.StartTool(tool)){StatusText=Strings.MarkupNoView;return;}
-        StatusText=tool switch
-        {
-            ViewMarkupKind.Circle=>Strings.MarkupCircleHint,ViewMarkupKind.Cloud=>Strings.MarkupCloudHint,ViewMarkupKind.Freehand=>Strings.MarkupFreehandHint,
-            ViewMarkupKind.Text=>Strings.MarkupTextHint,_=>Strings.MarkupRectangleHint
-        };
+        StatusText=MarkupPrompt(tool);
     }
     /// <summary>Removes the mark made last.</summary>
     [RelayCommand(CanExecute=nameof(CanUseDocument))]
@@ -918,7 +916,7 @@ public partial class MainWindowViewModel : ObservableObject
         ModelTree.RepairStale=RepairStaleFeaturesCommand;
         ModelTree.Bind(value);Properties.Bind(value);Review.Bind(value);Bom.Bind(value);CommandLine.Bind(value);AiAssistant.Bind(value);
         RefreshCommandState();
-        FollowInputHints(value);
+        FollowInputHints(value);FollowPrompts();ShowWaitingPrompt();
     }
     /// <summary>
     /// What the mouse and the keys do in the active document's 3D view now, for the status bar (2026-12-04, as Blender's status
@@ -951,11 +949,12 @@ public partial class MainWindowViewModel : ObservableObject
         // the Properties panel no longer has a line for it (2026-12-05).
         // Not the idle "select a tool", and not a status that was only put into another language.
         if(e.PropertyName==nameof(CadDocumentViewModel.ToolStatus)&&!retranslating&&sender is CadDocumentViewModel {ToolStatus:{Length:>0} told} telling&&ReferenceEquals(telling,ActiveDocument)&&told!=Strings.ToolStatusHint)StatusText=told;
+        if(e.PropertyName is nameof(CadDocumentViewModel.ToolStatus) or nameof(CadDocumentViewModel.ToolPrompt) or nameof(CadDocumentViewModel.IsTurntable) or nameof(DocumentReviewViewModel.ViewportMeasurementMode))FollowPrompts();
         if(e.PropertyName is null or nameof(CadDocumentViewModel.IsZoomWindowPending) or nameof(CadDocumentViewModel.SelectionShape) or nameof(CadDocumentViewModel.IsWalking) or nameof(CadDocumentViewModel.HasPreview) or nameof(CadDocumentViewModel.ModelingMode) or nameof(CadDocumentViewModel.IsViewportConstructing) or nameof(CadDocumentViewModel.ToolKind)
            or nameof(CadDocumentViewModel.IsKeyedTransform)
-           or nameof(DocumentReviewViewModel.IsViewportMeasurement) or nameof(DocumentReviewViewModel.IsViewportSection))RefreshInputHints();
+           or nameof(DocumentReviewViewModel.IsViewportMeasurement) or nameof(DocumentReviewViewModel.IsViewportSection)){RefreshInputHints();FollowPrompts();}
     }
-    private void OnHintedDocumentEvent(object? sender,EventArgs e)=>RefreshInputHints();
+    private void OnHintedDocumentEvent(object? sender,EventArgs e){RefreshInputHints();FollowPrompts();}
     private void OnHintedPick(object? sender,Cadoryx.Db.History.TopologyKind? kind)=>RefreshInputHints();
     private void RefreshInputHints()
     {
@@ -1150,7 +1149,9 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task ShowEditorAsync(Func<Task> show)
     {
         IsEditorOpen=true;
-        try{await show();}catch(OperationCanceledException){StatusText=Strings.CanceledStatus;}catch(Exception ex){Report(ex);}finally{IsEditorOpen=false;}
+        try{await show();}catch(OperationCanceledException){StatusText=Strings.CanceledStatus;}catch(Exception ex){Report(ex);}
+        // "An editor window is open" goes with the window.
+        finally{IsEditorOpen=false;if(StatusText==Strings.EditorOpenBlocked)StatusText=Strings.Ready;}
     }
     /// <summary>True, after saying so in the status bar and bringing the editor to the front, while an editor window is open.</summary>
     public bool RefuseWhileEditing()

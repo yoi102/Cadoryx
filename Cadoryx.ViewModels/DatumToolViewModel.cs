@@ -138,7 +138,7 @@ public partial class DatumToolViewModel : ObservableObject
     private async Task RunGuardedAsync()
     {
         try{await RunAsync();}
-        catch(Exception ex){document.Report(ex);}
+        catch(Exception ex){Close();document.Report(ex);}
         finally{Close();}
     }
     private async Task RunAsync()
@@ -380,8 +380,8 @@ public partial class DatumToolViewModel : ObservableObject
                 .Where(n=>!document.Session.Snapshot.Datums.Planes.ContainsKey(n.Id)&&!document.Session.Snapshot.Datums.Axes.ContainsKey(n.Id)&&!document.Session.Snapshot.Datums.Points.ContainsKey(n.Id))
                 .Select(n=>n.Name).ToArray();
             await document.Session.ExecuteAsync(new SetDatumsCommand(book));
-            document.ToolStatus=string.Format(Label("DatumToolMadeFormat","{0} made."),string.Join(", ",names));
-            Close();
+            // The tool ends first: what is said while it waits is its prompt and goes with it.
+            Close();document.ToolStatus=string.Format(Label("DatumToolMadeFormat","{0} made."),string.Join(", ",names));
         }
         catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }

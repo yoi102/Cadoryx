@@ -67,7 +67,7 @@ public partial class SketchedBendToolViewModel : ObservableObject
     public string RadiusLabel=>Label("SketchedBendRadius","Bend radius (mm)");
     public string KFactorLabel=>Label("SketchedBendKFactor","K-factor");
     public string NameLabel=>Label("SketchedBendName","Name");
-    public string PickHint=>Label("SketchedBendPick","Click the face the bend lines are drawn on, on the side of the wall that stays (or select their sketch in the model tree first). Enter bends, Esc ends.");
+    public string PickHint=>Label("SketchedBendPick","Click the face with the bend lines, on the side of the wall that stays (or select their sketch in the model tree first). Enter bends, Esc ends.");
     /// <summary>The chosen sketch and how many bend lines it has, or what to do to choose one.</summary>
     public string SketchText=>Sketch is {} id&&document.Session.Snapshot.Sketches.TryGetValue(id,out var s)?
         string.Format(CultureInfo.CurrentCulture,Label("SketchedBendSketchFormat","{0} · {1} line(s)"),s.Name,SheetMetalSketchedBends.Lines(s).Length):
@@ -130,7 +130,7 @@ public partial class SketchedBendToolViewModel : ObservableObject
     private async Task RunGuardedAsync()
     {
         try{await RunAsync();}
-        catch(Exception ex){document.Report(ex);}
+        catch(Exception ex){Close();document.Report(ex);}
         finally{Close();}
     }
     private async Task RunAsync()
@@ -237,13 +237,14 @@ public partial class SketchedBendToolViewModel : ObservableObject
         var direction=Flip?SheetMetalBendDirection.Down:SheetMetalBendDirection.Up;var position=SelectedPosition?.Position??SheetMetalBendPosition.BendCenterline;
         try
         {
+            string told;
             if(Editing is {} id)
             {
                 if(!snapshot.Features.TryGetValue(id,out var feature)||feature.Recipe is not SheetMetalSketchedBendRecipe old){Close();return;}
                 var recipe=(old with{Sketch=sketchId,FixedPoint=at,AngleDegrees=Angle,Direction=direction,Position=position,BendRadius=BendRadius,KFactor=KFactor}).Refresh(snapshot);
                 recipe.Validate();
                 await document.Session.ExecuteAsync(new RecomputeCommand(id,recipe));
-                document.ToolStatus=string.Format(CultureInfo.CurrentCulture,Label("SketchedBendChangedFormat","{0} changed."),feature.Name);
+                told=string.Format(CultureInfo.CurrentCulture,Label("SketchedBendChangedFormat","{0} changed."),feature.Name);
             }
             else
             {
@@ -252,9 +253,10 @@ public partial class SketchedBendToolViewModel : ObservableObject
                 var recipe=new SheetMetalSketchedBendRecipe(made.Result,sketchId,chosen.Plane,SheetMetalSketchedBends.Lines(chosen),at,Angle,direction,position,BendRadius,KFactor);
                 var text=Name.Trim() is {Length:>0} typed?typed:NextName(snapshot);
                 await document.Session.ExecuteAsync(new AddSheetMetalSketchedBendCommand(bodyId,recipe,text));
-                document.ToolStatus=string.Format(CultureInfo.CurrentCulture,Label("SketchedBendMadeFormat","{0} made."),text);
+                told=string.Format(CultureInfo.CurrentCulture,Label("SketchedBendMadeFormat","{0} made."),text);
             }
-            Close();
+            // The tool ends first: what is said while it waits is its prompt and goes with it.
+            Close();document.ToolStatus=told;
         }
         catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }

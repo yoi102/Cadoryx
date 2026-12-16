@@ -34,14 +34,19 @@ public sealed class ViewerReferenceXamlTests
         var bar=Xaml(Path.Combine("Views","MainStatusBarView.xaml"));
         var hints=Assert.Single(bar.Descendants(Presentation+"ItemsControl"),i=>Id(i)=="InputHints");
         Assert.Equal("{Binding InputHints}",(string?)hints.Attribute("ItemsSource"));
-        Assert.Equal("1",(string?)hints.Attribute(XName.Get("Grid.Column")));
+        // 2026-12-16: the message and the hints share the free width; the panel hears of every other message.
+        var shared=hints.Parent!;Assert.Equal("MessageAndHintsPanel",shared.Name.LocalName);Assert.Equal("{Binding StatusText}",(string?)shared.Attribute("Message"));
+        Assert.Equal(2,shared.Elements().Count());Assert.Same(hints,shared.Elements().Last());
+        var message=Assert.Single(shared.Elements().First().Descendants(Presentation+"TextBlock"));
+        Assert.Equal("{Binding StatusText}",(string?)message.Attribute("Text"));Assert.Equal("{Binding StatusText}",(string?)message.Attribute("ToolTip"));
+        Assert.Equal("CharacterEllipsis",(string?)message.Attribute("TextTrimming"));
         // One row: what does not fit is cut off whole, not squeezed, and the hints never take the keyboard.
         Assert.Equal("True",(string?)hints.Attribute("ClipToBounds"));Assert.Equal("False",(string?)hints.Attribute("Focusable"));
-        Assert.Single(hints.Descendants(Presentation+"WrapPanel"));
+        Assert.Single(hints.Descendants(),e=>e.Name.LocalName=="HintRow");
         var texts=hints.Descendants(Presentation+"TextBlock").Select(t=>(string?)t.Attribute("Text")).ToList();
         Assert.Equal(new[]{"{Binding Keys}","{Binding Action}"},texts);
         var document=Assert.Single(bar.Descendants(Presentation+"StackPanel"),p=>(string?)p.Attribute(XName.Get("Name","http://schemas.microsoft.com/winfx/2006/xaml"))=="DocumentStatus");
-        Assert.Equal("2",(string?)document.Attribute(XName.Get("Grid.Column")));
+        Assert.Equal("1",(string?)document.Attribute(XName.Get("Grid.Column")));
     }
 
     [Theory][InlineData("IsolateCommand","Shift+H")][InlineData("HideCommand","H")][InlineData("ShowAllCommand","Alt+H")]

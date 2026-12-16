@@ -58,7 +58,7 @@ public static class DrawingViewWorkflow
 
     private sealed class StandardViewsCommand(Guid sheetId,OccurrencePath? sourcePath):ICadDocumentCommand
     {
-        public string Name=>"Add standard drawing views";
+        public string Name=>CommandText.Of("DrawingStandardViewsStep","Add standard drawing views");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=Sheet(document,sheetId);
@@ -95,7 +95,7 @@ public static class DrawingViewWorkflow
 
     private sealed class ProjectedViewCommand(Guid sheetId,Guid parentId,Point2d pagePoint):ICadDocumentCommand
     {
-        public string Name=>"Add projected drawing view";
+        public string Name=>CommandText.Of("DrawingProjectedViewStep","Add projected drawing view");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=Sheet(document,sheetId);
@@ -118,7 +118,7 @@ public static class DrawingViewWorkflow
 
     private sealed class CutViewCommand(Guid sheetId,Guid parentId,DrawingViewKind kind,Point2d startPage,Point2d endPage,Point2d placePage):ICadDocumentCommand
     {
-        public string Name=>"Add drawing view from a line";
+        public string Name=>kind==DrawingViewKind.Section?CommandText.Of("DrawingSectionViewStep","Add section view"):CommandText.Of("DrawingAuxiliaryViewStep","Add auxiliary view");
         public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=Sheet(document,sheetId);

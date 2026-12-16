@@ -1263,7 +1263,7 @@
   </data>
   <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>Click the centre, then move and click to set the size. Or type the size below and press Enter. Esc cancels.</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
-    <value>Click to start, move to preview the solid, then click to set the extrusion distance or revolution angle. Or type it below and press Enter. Esc cancels.</value>
+    <value>Click to start, move to preview the solid, click to set the distance or the angle; or type it below and press Enter. Esc cancels.</value>
   </data>
   <data name="HideGrid" xml:space="preserve">
     <value>Hide work grid</value>
@@ -3410,8 +3410,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>Continue endpoint polynomial</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>After history cursor</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}: history cursor {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>Viewing intermediate results. Add a new feature here, or edit a feature or sketch above the cursor: the features after it are rebuilt too and appear again at the end. A new feature leaves the later features as they are, unless Insert in series is on in the rollback bar's menu.</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>While the history is rolled back, only a feature or sketch above the cursor can be edited. Return to the history end to edit this one, or insert a new feature at the cursor.</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>Rolled back: a new feature is added here, and the features and sketches above can be edited. The later features are shown again at the end.</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>While rolled back, only a feature or sketch above the cursor can be edited. Return to the history end, or insert a new feature here.</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>Return to the history end before exporting the complete model.</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>Move feature earlier</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>Move feature later</value></data>
@@ -3772,7 +3772,7 @@
   <data name="ThreadFeatureModeled" xml:space="preserve"><value>Modeled 60° groove</value></data>
   <data name="EdgeFlange" xml:space="preserve"><value>Edge flange</value></data>
   <data name="EdgeFlangeTip" xml:space="preserve"><value>Edge flange: flanges on straight edges of a sheet-metal body, picked in the view</value></data>
-  <data name="EdgeFlangePick" xml:space="preserve"><value>Click straight edges of one sheet-metal body in the view: a click adds an edge, another click on it takes it away. Enter makes the flanges, Esc ends.</value></data>
+  <data name="EdgeFlangePick" xml:space="preserve"><value>Click straight edges of one sheet-metal body in the view; a second click takes an edge away. Enter makes the flanges, Esc ends.</value></data>
   <data name="EdgeFlangeEditTitleFormat" xml:space="preserve"><value>Edit edge flange "{0}"</value></data>
   <data name="EdgeFlangeEditHint" xml:space="preserve"><value>The edges stay those the flanges were made on: change the values or remove edges. Enter applies, Esc ends.</value></data>
   <data name="EdgeFlangeEdges" xml:space="preserve"><value>Edges</value></data>
@@ -4575,7 +4575,7 @@
     <value>Ellipse: click the centre, the end of the major axis, then a point giving the minor radius. Enter or double-click keeps the sketch, Esc cancels.</value>
   </data>
   <data name="ViewportSketchSplineHint" xml:space="preserve">
-    <value>Spline: click its control points (at least four with the start); choose another shape or press Enter to end it, click the first point to close. Drag a control point (marked with a cross) to reshape it. Esc cancels.</value>
+    <value>Spline: click at least four control points, the first again to close it; Enter or another shape ends it, Esc cancels. Drag a point to reshape it.</value>
   </data>
   <data name="ViewportSketchSplineTooShort" xml:space="preserve">
     <value>A spline needs at least four control points; the last one was dropped.</value>
@@ -5779,14 +5779,14 @@
   <data name="PickEdge" xml:space="preserve"><value>Pick edge</value></data>
   <data name="PickFace" xml:space="preserve"><value>Pick face</value></data>
   <data name="RepetitionPickMirrorHint" xml:space="preserve"><value>Click a planar face in the main view; it becomes the mirror plane. Esc in the main view cancels.</value></data>
-  <data name="RepetitionPickLinearHint" xml:space="preserve"><value>Click a straight edge (its direction), a planar face (its normal), or a round face or circular edge (its axis) in the main view. Esc in the main view cancels.</value></data>
+  <data name="RepetitionPickLinearHint" xml:space="preserve"><value>In the main view click a straight edge (its direction), a flat face (its normal), or a round face or edge (its axis); Esc there cancels.</value></data>
   <data name="RepetitionPickCircularHint" xml:space="preserve"><value>Click a round face, a circular edge or a straight edge in the main view; its axis becomes the rotation axis. Esc in the main view cancels.</value></data>
   <data name="RepetitionPickOtherPart" xml:space="preserve"><value>Pick a face or edge of the part being patterned.</value></data>
   <data name="RepetitionPickNeedsPlane" xml:space="preserve"><value>A mirror needs a planar face; pick a planar face.</value></data>
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>A circular pattern needs an axis; pick a round face, a circular edge or a straight edge.</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>Rotation X, Y, Z (°)</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>The part stands on the clicked face, its axis along the face's normal; Insert places it there.</value></data>
-  <data name="StandardPickHoleHint" xml:space="preserve"><value>Click a face of the model in the main view to place the part there, or the wall or a rim of a hole to put it in the hole (from the end of that rim); Esc in the main view cancels.</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>In the main view click a face to place the part there, or a hole's wall or rim to put it in the hole (from that rim's end); Esc there cancels.</value></data>
   <data name="StandardPickedHole" xml:space="preserve"><value>The part goes in the hole (⌀{0:0.###} mm) against the face round it; Insert places it there and mates it to the hole.</value></data>
   <data name="StandardHoleRefused" xml:space="preserve"><value>The part cannot go in this hole: {0} The position is the clicked point.</value></data>
   <data name="StandardInsertedInHole" xml:space="preserve"><value>Inserted {0} in the hole and mated it there.</value></data>
@@ -6202,7 +6202,7 @@
   <data name="InsertComponentChoices" xml:space="preserve"><value>What to insert</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>From file…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>Link a part of another .cadoryx file; it is placed as the others are.</value></data>
-  <data name="InsertComponentPick" xml:space="preserve"><value>Click a face, or a place beside the model, where the component goes; each click places one more. X, Y or Z turns it 90° about that axis (Shift turns it back). Esc ends.</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>Click a face or a place beside the model: each click places one component there. X, Y or Z turns it 90° (Shift: back). Esc ends.</value></data>
   <data name="InsertComponentIntoFormat" xml:space="preserve"><value>Into: {0}</value></data>
   <data name="InsertComponentTopAssembly" xml:space="preserve"><value>the top assembly</value></data>
   <data name="InsertComponentNothing" xml:space="preserve"><value>There is no part or assembly to insert yet: make a part first, or choose From file…</value></data>
@@ -6723,7 +6723,7 @@
   <data name="SketchedBendRadius" xml:space="preserve"><value>Bend radius (mm)</value></data>
   <data name="SketchedBendKFactor" xml:space="preserve"><value>K-factor</value></data>
   <data name="SketchedBendName" xml:space="preserve"><value>Name</value></data>
-  <data name="SketchedBendPick" xml:space="preserve"><value>Click the face the bend lines are drawn on, on the side of the wall that stays (or select their sketch in the model tree first). Enter bends, Esc ends.</value></data>
+  <data name="SketchedBendPick" xml:space="preserve"><value>Click the face with the bend lines, on the side of the wall that stays (or select their sketch in the model tree first). Enter bends, Esc ends.</value></data>
   <data name="SketchedBendNameFormat" xml:space="preserve"><value>Sketched bend {0}</value></data>
   <data name="SketchedBendMadeFormat" xml:space="preserve"><value>{0} made.</value></data>
   <data name="SketchedBendChangedFormat" xml:space="preserve"><value>{0} changed.</value></data>
@@ -6821,4 +6821,77 @@
   <data name="ReselectLocalTopology" xml:space="preserve"><value>Reselect local topology</value></data>
   <data name="InsertInSeries" xml:space="preserve"><value>Insert in series</value></data>
   <data name="InsertInSeriesTip" xml:space="preserve"><value>A feature added at the rollback bar goes between the features before and after it: the later features build on the new one and are matched on it again. Off, it is added as a branch and leaves the later features as they are.</value></data>
+  <data name="AssemblyPatternEditStep" xml:space="preserve"><value>Edit assembly array</value></data>
+  <data name="AssemblyPatternDetachStep" xml:space="preserve"><value>Detach assembly array</value></data>
+  <data name="ExternalPartLinkStep" xml:space="preserve"><value>Link external part</value></data>
+  <data name="ExternalPartRefreshStep" xml:space="preserve"><value>Refresh external part</value></data>
+  <data name="ExternalPartRelocateStep" xml:space="preserve"><value>Relocate external source</value></data>
+  <data name="ExternalPartDetachStep" xml:space="preserve"><value>Detach external part</value></data>
+  <data name="DrawingAddSheetStep" xml:space="preserve"><value>Create drawing sheet</value></data>
+  <data name="DrawingEditSheetStep" xml:space="preserve"><value>Edit drawing sheet</value></data>
+  <data name="DrawingDeleteSheetStep" xml:space="preserve"><value>Delete drawing sheet</value></data>
+  <data name="DrawingAddViewStep" xml:space="preserve"><value>Create drawing view</value></data>
+  <data name="DrawingEditViewStep" xml:space="preserve"><value>Edit drawing view</value></data>
+  <data name="DrawingDeleteViewStep" xml:space="preserve"><value>Delete drawing view</value></data>
+  <data name="DrawingReselectViewStep" xml:space="preserve"><value>Reselect drawing view source</value></data>
+  <data name="DrawingStandardViewsStep" xml:space="preserve"><value>Add standard drawing views</value></data>
+  <data name="DrawingProjectedViewStep" xml:space="preserve"><value>Add projected drawing view</value></data>
+  <data name="DrawingSectionViewStep" xml:space="preserve"><value>Add section view</value></data>
+  <data name="DrawingAuxiliaryViewStep" xml:space="preserve"><value>Add auxiliary view</value></data>
+  <data name="DrawingSteppedSectionStep" xml:space="preserve"><value>Add stepped section</value></data>
+  <data name="DrawingAlignedSectionStep" xml:space="preserve"><value>Add aligned section</value></data>
+  <data name="DrawingBreakOutlineStep" xml:space="preserve"><value>Edit broken-out outline</value></data>
+  <data name="DrawingViewGapsStep" xml:space="preserve"><value>Edit view gaps</value></data>
+  <data name="DrawingHatchingStep" xml:space="preserve"><value>Edit section hatching</value></data>
+  <data name="DrawingAddDimensionStep" xml:space="preserve"><value>Add drawing dimension</value></data>
+  <data name="DrawingReselectDimensionStep" xml:space="preserve"><value>Reselect drawing dimension</value></data>
+  <data name="DrawingMoveDimensionStep" xml:space="preserve"><value>Move drawing dimension</value></data>
+  <data name="DrawingDeleteDimensionStep" xml:space="preserve"><value>Delete drawing dimension</value></data>
+  <data name="DrawingToleranceStep" xml:space="preserve"><value>Edit drawing tolerance</value></data>
+  <data name="DrawingFitStep" xml:space="preserve"><value>Edit drawing fit</value></data>
+  <data name="DrawingAddAnnotationStep" xml:space="preserve"><value>Add manufacturing annotation</value></data>
+  <data name="DrawingEditAnnotationStep" xml:space="preserve"><value>Edit manufacturing annotation</value></data>
+  <data name="DrawingMoveAnnotationStep" xml:space="preserve"><value>Move manufacturing annotation</value></data>
+  <data name="DrawingDeleteAnnotationStep" xml:space="preserve"><value>Delete manufacturing annotation</value></data>
+  <data name="DrawingRenameDatumStep" xml:space="preserve"><value>Rename drawing datum</value></data>
+  <data name="DrawingAutoBalloonStep" xml:space="preserve"><value>Add automatic balloons</value></data>
+  <data name="DrawingAutoCentreLinesStep" xml:space="preserve"><value>Add centre lines</value></data>
+  <data name="DrawingRevisionTableStep" xml:space="preserve"><value>Edit revision table</value></data>
+  <data name="DrawingAddHoleTableStep" xml:space="preserve"><value>Add hole table</value></data>
+  <data name="DrawingEditHoleTableStep" xml:space="preserve"><value>Edit hole table</value></data>
+  <data name="DrawingMoveHoleTableStep" xml:space="preserve"><value>Move hole table</value></data>
+  <data name="DrawingDeleteHoleRowStep" xml:space="preserve"><value>Delete hole row</value></data>
+  <data name="DrawingAddNoteStep" xml:space="preserve"><value>Add sheet note</value></data>
+  <data name="DrawingEditNoteStep" xml:space="preserve"><value>Edit sheet note</value></data>
+  <data name="DrawingMoveNoteStep" xml:space="preserve"><value>Move sheet note</value></data>
+  <data name="DrawingDeleteNoteStep" xml:space="preserve"><value>Delete sheet note</value></data>
+  <data name="DrawingAddLeaderStep" xml:space="preserve"><value>Add note leader</value></data>
+  <data name="DrawingEditLeaderStep" xml:space="preserve"><value>Edit note leader</value></data>
+  <data name="DrawingReselectLeaderStep" xml:space="preserve"><value>Reselect note leader</value></data>
+  <data name="DrawingRemoveLeaderStep" xml:space="preserve"><value>Remove note leader</value></data>
+  <data name="DrawingImportTemplateStep" xml:space="preserve"><value>Import drawing template</value></data>
+  <data name="DrawingSaveTemplateStep" xml:space="preserve"><value>Save drawing template</value></data>
+  <data name="DrawingApplyTemplateStep" xml:space="preserve"><value>Apply drawing template</value></data>
+  <data name="DrawingDeleteTemplateStep" xml:space="preserve"><value>Delete drawing template</value></data>
+  <data name="DrawingAddFieldStep" xml:space="preserve"><value>Add custom drawing field</value></data>
+  <data name="DrawingEditFieldStep" xml:space="preserve"><value>Edit custom drawing field</value></data>
+  <data name="DrawingAddManufacturingNoteStep" xml:space="preserve"><value>Add manufacturing note</value></data>
+  <data name="DrawingEditManufacturingNoteStep" xml:space="preserve"><value>Edit manufacturing note</value></data>
+  <data name="DrawingDeleteSheetContentStep" xml:space="preserve"><value>Delete custom sheet content</value></data>
+  <data name="DrawingFrameZonesStep" xml:space="preserve"><value>Edit drawing frame zones</value></data>
+  <data name="DrawingAddFlatViewStep" xml:space="preserve"><value>Create flat-pattern view</value></data>
+  <data name="DrawingReselectFlatBodyStep" xml:space="preserve"><value>Reselect flat-pattern body</value></data>
+  <data name="DrawingTurnFlatPatternStep" xml:space="preserve"><value>Turn flat pattern</value></data>
+  <data name="DrawingAddBendTableStep" xml:space="preserve"><value>Add bend table</value></data>
+  <data name="DrawingEditBendTableStep" xml:space="preserve"><value>Edit bend table</value></data>
+  <data name="DrawingMoveBendTableStep" xml:space="preserve"><value>Move bend table</value></data>
+  <data name="DrawingAddFlatSizeStep" xml:space="preserve"><value>Add flat pattern size</value></data>
+  <data name="DrawingAddFlatOverallSizeStep" xml:space="preserve"><value>Add overall flat pattern size</value></data>
+  <data name="DrawingMoveFlatSizeStep" xml:space="preserve"><value>Move flat pattern size</value></data>
+  <data name="DrawingDeleteFlatSizeStep" xml:space="preserve"><value>Delete flat pattern size</value></data>
+  <data name="SectionAssociationEditStep" xml:space="preserve"><value>Edit section association</value></data>
+  <data name="SectionAssociationDetachStep" xml:space="preserve"><value>Detach section association</value></data>
+  <data name="EngineeringDimensionEditStep" xml:space="preserve"><value>Edit engineering dimension</value></data>
+  <data name="EngineeringDimensionDeleteStep" xml:space="preserve"><value>Delete engineering dimension</value></data>
+  <data name="InsertComponentRotatedFormat" xml:space="preserve"><value>Turned {0:+0;-0}° about {1}.</value></data>
 </root>

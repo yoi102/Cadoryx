@@ -10,8 +10,8 @@ namespace Cadoryx.Tests.Ava.Viewport;
 /// satellite assemblies compiled into the executable), and at Windows' scales of 125 % (light, English) and 150 % (dark, Chinese). Read by
 /// their pixels: nothing is see-through, the texts of the ribbon, the status bar, the panels, the side buttons, the menus, the tool tip and
 /// the windows are drawn, the side buttons show their icons, the 3D view shows the box, the dialog's card covers what is under it, the theme
-/// and the language are the ones asked for, no control was laid out with no width or height, and at 125 % and 150 % the main window is the
-/// one at 100 % scaled.
+/// and the language are the ones asked for, no control was laid out with no width or height, no scroll bar lies over a control, and at 125 %
+/// and 150 % the main window is the one at 100 % scaled.
 /// </summary>
 internal static class PublishedLook
 {
@@ -26,7 +26,7 @@ internal static class PublishedLook
     public sealed record LookText(string Text,Rect Rect);
     public sealed record Icon(string Name,Rect Rect);
     public sealed record Picture(string File,string Kind,string Window,string Theme,string Language,double Scale,string ActualTheme,int Width,int Height,
-        List<Area> Areas,List<Icon> Icons,List<string> ZeroSized,List<string>? Cut,List<string>? Notes)
+        List<Area> Areas,List<Icon> Icons,List<string> ZeroSized,List<string> UnderBars,List<string>? Cut,List<string>? Notes)
     {
         /// <summary>"light-en", "dark-zh-150": the file's name without its kind.</summary>
         public string Variant=>File[(Kind.Length+1)..^".png".Length];
@@ -156,6 +156,7 @@ internal static class PublishedLook
         int clear=png.Pixels.Count(p=>p>>24!=0xFF);
         Assert.True(clear==0,$"{name}: {clear} pixels are not opaque.");
         Assert.True(picture.ZeroSized.Count==0,$"{name}: laid out with no size: {string.Join("; ",picture.ZeroSized)}");
+        Assert.True(picture.UnderBars.Count==0,$"{name}: under a scroll bar: {string.Join("; ",picture.UnderBars)}");
         Assert.NotEmpty(picture.Areas);
         foreach(var area in picture.Areas)Assert.True(area.Rect.Width>0&&area.Rect.Height>0,$"{name}: {area.Name} has no size.");
         // The sketch editor's panel shows its "Delete selected" whole and as wide as the panel, as the WPF editor does (2026-12-08: the button

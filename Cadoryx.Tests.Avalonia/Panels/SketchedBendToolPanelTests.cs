@@ -13,6 +13,7 @@ using Cadoryx.Editor.Sketches;
 using Cadoryx.Sketching;
 using Cadoryx.ViewModels;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests.Ava.Panels;
 
@@ -40,6 +41,8 @@ public sealed class SketchedBendToolPanelTests
         Assert.Same(tool.StartCommand,button.Command);
         button.Command!.Execute(null);
         await PanelSession.Until(()=>document.IsSketchedBendActive&&document.IsModelPickPending,"the tool to wait for a pick");
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,session.Main.StatusText);
         await PanelSession.Settle();
         var view=session.View<PropertiesToolboxView>();
         var form=PanelSession.Named<SketchedBendToolView>(view,"SketchedBendTool");
@@ -62,6 +65,7 @@ public sealed class SketchedBendToolPanelTests
         await tool.Running;await PanelSession.Settle();
         var feature=Assert.Single(document.Session.Snapshot.Features.Values,f=>f.Recipe is SheetMetalSketchedBendRecipe);
         Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));
+        Assert.Equal(string.Format(Strings.SketchedBendMadeFormat,feature.Name),session.Main.StatusText);
         Assert.Equal(40+1.5862833,document.Session.Snapshot.Bodies[feature.OutputBodyId].Geometry.Bounds.Max.X,4);
 
         // The model tree's Edit opens the tool with the feature's values; Esc ends it without a change.
@@ -73,5 +77,6 @@ public sealed class SketchedBendToolPanelTests
         await PanelSession.Until(()=>!document.IsSketchedBendActive,"Esc to end the tool");
         await tool.Running;
         Assert.Same(feature,document.Session.Snapshot.Features[feature.Id]);Assert.False(PanelSession.Shown(form));
+        Assert.Equal(Strings.Ready,session.Main.StatusText);
     }
 }

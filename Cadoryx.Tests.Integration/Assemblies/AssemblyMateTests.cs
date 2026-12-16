@@ -64,14 +64,16 @@ public sealed class AssemblyMateTests
         editor.StartMateCommand.Execute(null);
         Assert.True(editor.IsMating);Assert.Equal(new TopologyKind?[]{TopologyKind.Face},asked);Assert.Equal(Strings.AssemblyMatePickFirst,editor.Status);
         // The prompt is in the status bar too (the document's tool status is shown there), where it is seen while the view is clicked.
-        Assert.Equal(Strings.AssemblyMatePickFirst,s.Document.ToolStatus);Assert.True(editor.IsPickPending);
+        Assert.Equal(Strings.AssemblyMatePickFirst,s.Document.ToolStatus);Assert.True(editor.IsPickPending);Assert.Equal(Strings.AssemblyMatePickFirst,s.Document.ToolPrompt);
         // The first click (the right side of the box that stays): the second click is asked for by itself.
         await editor.ReceiveDatumPickAsync(s.First,s.Body,s.Faces[(1,0,0)],s.Fingerprint);
         Assert.True(editor.IsMating);Assert.Equal(new TopologyKind?[]{TopologyKind.Face,TopologyKind.Face},asked);Assert.Equal(Strings.AssemblyMatePickSecond,editor.Status);
-        Assert.Empty(s.Session.Snapshot.AssemblyConstraints);Assert.Equal(apart,s.Place(s.Second));
+        Assert.Empty(s.Session.Snapshot.AssemblyConstraints);Assert.Equal(apart,s.Place(s.Second));Assert.Equal(Strings.AssemblyMatePickSecond,s.Document.ToolPrompt);
         // The second click (the left side of the box that moves): two flat faces are a planar mate, added and solved at once.
         await editor.ReceiveDatumPickAsync(s.Second,s.Body,s.Faces[(-1,0,0)],s.Fingerprint);
         Assert.False(editor.IsMating);Assert.Equal(2,asked.Count);
+        // Nothing is asked for any more; what came of it is told (2026-12-16).
+        Assert.Null(s.Document.ToolPrompt);Assert.NotEqual(Strings.AssemblyMatePickSecond,s.Document.ToolStatus);Assert.NotEqual(Strings.ToolStatusHint,s.Document.ToolStatus);
         var relation=Assert.Single(s.Session.Snapshot.AssemblyConstraints.Values);
         Assert.Equal(AssemblyConstraintKind.PlanarMate,relation.Kind);Assert.Equal(s.First,relation.PrimaryPath);Assert.Equal(s.Second,relation.SecondaryPath);
         Assert.False(editor.HasSolvePreview);Assert.Null(s.Document.PreviewScene);
@@ -112,6 +114,7 @@ public sealed class AssemblyMateTests
         Assert.True(editor.IsMating);Assert.StartsWith("not a flat face ",editor.Status);Assert.Contains(Strings.AssemblyMatePickFirst,editor.Status);Assert.Equal(before2+1,asked);
         var last=(TopologyKind?)TopologyKind.Edge;editor.DatumPickRequested+=(_,kind)=>last=kind;
         editor.CancelPick();Assert.False(editor.IsMating);Assert.False(editor.IsPickPending);Assert.Null(last);Assert.Equal(Strings.AssemblyMateCanceled,editor.Status);
+        Assert.Null(s.Document.ToolPrompt);Assert.Equal(Strings.AssemblyMateCanceled,s.Document.ToolStatus);
         editor.CancelPick();Assert.Equal(Strings.AssemblyMateCanceled,editor.Status);
         // The step-by-step buttons are not a mate: one pick, and the relation is added with its own button as before.
         editor.StartMateCommand.Execute(null);editor.PickReferenceDatumCommand.Execute(null);Assert.False(editor.IsMating);

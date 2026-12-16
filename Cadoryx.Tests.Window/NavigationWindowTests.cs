@@ -159,7 +159,7 @@ public sealed partial class EditorWindowTests
         // The hints have their own part of the status bar: they do not cover the message or the document's controls.
         var message=(FrameworkElement)Tree(window).OfType<TextBlock>().Single(t=>t.Name=="StatusMessage");
         var status=(FrameworkElement)Tree(window).OfType<StackPanel>().Single(p=>p.Name=="DocumentStatus");
-        var bar=(Visual)VisualTreeHelper.GetParent(hints);
+        var bar=(Visual)VisualTreeHelper.GetParent(status);
         Assert.True(Bounds(hints,bar).Left>=Bounds(message,bar).Right-0.5&&Bounds(hints,bar).Right<=Bounds(status,bar).Left+0.5,
             $"Message to {Bounds(message,bar).Right:0}, hints {Bounds(hints,bar).Left:0}..{Bounds(hints,bar).Right:0}, document from {Bounds(status,bar).Left:0}.");
         Assert.True(hints.ActualWidth>150,$"The hints have {hints.ActualWidth:0} px.");

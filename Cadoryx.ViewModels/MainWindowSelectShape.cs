@@ -20,7 +20,7 @@ public partial class MainWindowViewModel
         if(ActiveDocument is not {} doc||!Enum.TryParse<CadSelectionShape>(shape,out var wanted)||wanted==CadSelectionShape.None)return;
         if(doc.SelectionShape==wanted){doc.EndSelectionShape();StatusText=Strings.ShapeSelectEnded;return;}
         if(!doc.BeginSelectionShape(wanted)){StatusText=Strings.ShapeSelectUnavailable;return;}
-        StatusText=wanted==CadSelectionShape.Lasso?Strings.LassoSelectStatus:Strings.CircleSelectStatus;
+        StatusText=ShapePrompt(wanted);
         CommandLine.RecordAction(wanted==CadSelectionShape.Lasso?Strings.LassoSelect:Strings.CircleSelect);
     }
 }

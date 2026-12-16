@@ -452,7 +452,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             if(e.NewItems is not null)foreach(ProfilePointViewModel p in e.NewItems)p.PropertyChanged+=OnProfilePointChanged;
             InvalidatePreview();
         };
-        Placement=new(this);AssemblyConstraints=new(this);AssemblyConstraints.DatumPickRequested+=OnAssemblyDatumPickRequested;RefreshTargets();UpdateTitle();
+        Placement=new(this);AssemblyConstraints=new(this);AssemblyConstraints.DatumPickRequested+=OnAssemblyDatumPickRequested;AssemblyConstraints.PropertyChanged+=OnAssemblyPropertyChanged;RefreshTargets();UpdateTitle();
     }
     public override void OnSelected(){Activated?.Invoke(this,EventArgs.Empty);}
     public override bool OnClose(){if(allowClose)return true;CloseRequested?.Invoke(this,EventArgs.Empty);return false;}
@@ -649,6 +649,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         BeginViewportConstruction();
         // A document that cannot be changed gets no tool; one whose history is rolled back takes a body typed in at the cursor.
         ModelingMode=IsViewportConstructing||CanPreview()?CadModelingMode.Tool:CadModelingMode.None;
+        AdoptToolPrompt();
         ResetParameterLinks(null);IsPreviewWanted=false;
         // 2026-12-10: the forming tool picks its face and places in the main view at once.
         if(IsSheetMetalFormTool&&ModelingMode==CadModelingMode.Tool){ToolStatus=Strings.SheetMetalFormPickFaceHint;StartSheetMetalFormPick();}
@@ -1463,7 +1464,7 @@ public partial class CadDocumentViewModel : ObservableDocument
         Detaching=null;
         ClearSheetMetalFlat();
         InvalidatePreview();Session.Changed-=OnDocumentChanged;Session.StatusChanged-=OnSessionStatus;Session.ObserverFailed-=OnObserverFailed;
-        PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;AssemblyConstraints.DatumPickRequested-=OnAssemblyDatumPickRequested;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
+        PropertyChanged-=OnPropertiesChanged;Review.PropertyChanged-=OnReviewPropertyChanged;AssemblyConstraints.DatumPickRequested-=OnAssemblyDatumPickRequested;AssemblyConstraints.PropertyChanged-=OnAssemblyPropertyChanged;foreach(var p in ProfilePoints)p.PropertyChanged-=OnProfilePointChanged;
         Placement.Dispose();AssemblyConstraints.Dispose();History.Dispose();Review.Dispose();
     }
     private static string MessageOf(Exception error)=>error.Data[FeatureTimelineFailure.ResourceKey] is string key&&Strings.ResourceManager.GetString(key,Strings.Culture) is {} format?
@@ -1509,6 +1510,8 @@ public partial class CadDocumentViewModel : ObservableDocument
             observedCursor=cursor;cachedScene=null;IsViewportConstructing=false;InvalidatePreview();
             Selection.Reconcile(Session.DisplaySnapshot);
             if(cursor is not null){EditingFeature=null;SelectedTargetPart=cursor.Part;ToolStatus=Strings.HistoryCursorHint;}
+            // At the end again: the note about the intermediate results goes with them.
+            else if(ToolStatus==Strings.HistoryCursorHint)ToolStatus=Strings.ToolStatusHint;
             SceneChanged?.Invoke(this,EventArgs.Empty);
         }
         UpdateTitle();OnPropertyChanged(nameof(IsReadOnly));
@@ -1536,6 +1539,7 @@ public partial class CadDocumentViewModel : ObservableDocument
             InvalidatePreview();
         if(!refreshingTargets&&e.PropertyName is nameof(SelectedTargetPart) or nameof(SelectedCreationLayer) or nameof(SelectedCreationMaterial))InvalidatePreview();
         OnLinkedValueChanged(e.PropertyName);
+        if(e.PropertyName is nameof(ModelingMode) or nameof(IsViewportConstructing) or nameof(CanChangeSelectionLevel) or nameof(HasActivePanelTool))EndToolPrompt();
     }
 }
 public sealed record SketchProfileChoice(string Label,SketchProfileReference Source);

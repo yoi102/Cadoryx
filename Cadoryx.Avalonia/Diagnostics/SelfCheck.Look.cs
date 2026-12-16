@@ -190,6 +190,7 @@ internal sealed class LookSession : IAsyncDisposable
                 picture.ActualTheme=Avalonia.Application.Current?.ActualThemeVariant?.ToString()??"";
                 Report.Pictures.Add(picture);
                 if(picture.ZeroSized.Count>0)throw new InvalidOperationException($"{file}: laid out with no size: "+string.Join("; ",picture.ZeroSized));
+                if(picture.UnderBars.Count>0)throw new InvalidOperationException($"{file}: under a scroll bar: "+string.Join("; ",picture.UnderBars));
                 if(picture.Areas.Count==0||picture.Areas.Any(a=>a.Rect.Width<=0||a.Rect.Height<=0))
                     throw new InvalidOperationException($"{file}: a part has no size: "+string.Join(", ",picture.Areas.Where(a=>a.Rect.Width<=0||a.Rect.Height<=0).Select(a=>a.Name)));
                 CheckFonts(file,variant.Language,picture);
@@ -406,7 +407,7 @@ internal sealed class LookSession : IAsyncDisposable
             picture.Icons.Add(new LookIcon{Name=AutomationProperties.GetAutomationId(button)!,Rect=LookRect.Of(icon is null?default:pixels(VisibleRect(icon,window)??default))});
         }
         picture.Areas.Add(new LookArea{Name="SideStrips",Rect=LookRect.Of(pixels(strips)),Texts=Texts(buttons,window,pixels)});
-        picture.ZeroSized.AddRange(ZeroSized(window));picture.Cut.AddRange(Cut(window,window));
+        picture.ZeroSized.AddRange(ZeroSized(window));picture.Cut.AddRange(Cut(window,window));picture.UnderBars.AddRange(UnderBars(window));
         // The title bar at this scale: its free part is the caption, the File menu the window's content.
         var handle=window.TryGetPlatformHandle()?.Handle??throw new InvalidOperationException("The main window has no window handle.");
         var bar=window.TitleBar;var left=window.LeftWindowCommands;
@@ -452,7 +453,7 @@ internal sealed class LookSession : IAsyncDisposable
             try{await DrawAsync(window,file,picture,view is {} v?[v,(popup.Image,popup.At)]:[(popup.Image,popup.At)],root);}
             finally{view?.Image.Dispose();popup.Image.Dispose();}
             picture.Areas.Add(Area("Menu",menu,root,popup.Pixels));
-            picture.ZeroSized.AddRange(ZeroSized(root));picture.Cut.AddRange(Cut(root,root));
+            picture.ZeroSized.AddRange(ZeroSized(root));picture.Cut.AddRange(Cut(root,root));picture.UnderBars.AddRange(UnderBars(root));
             picture.Notes.Add($"menu at {root.RenderScaling:P0}, {menu.Items.OfType<MenuItem>().Count(i=>i.IsVisible)} rows; the panel shows the layer {layer.Name}");
             return picture;
         }
@@ -481,7 +482,7 @@ internal sealed class LookSession : IAsyncDisposable
             try{await DrawAsync(window,file,picture,view is {} v?[v,(drawn.Image,drawn.At)]:[(drawn.Image,drawn.At)],root);}
             finally{view?.Image.Dispose();drawn.Image.Dispose();}
             picture.Areas.Add(Area("FileMenu",content,root,drawn.Pixels));
-            picture.ZeroSized.AddRange(ZeroSized(root));picture.Cut.AddRange(Cut(root,root));
+            picture.ZeroSized.AddRange(ZeroSized(root));picture.Cut.AddRange(Cut(root,root));picture.UnderBars.AddRange(UnderBars(root));
             picture.Notes.Add($"menu at {root.RenderScaling:P0}");
             return picture;
         }
@@ -518,7 +519,7 @@ internal sealed class LookSession : IAsyncDisposable
             try{await DrawAsync(window,file,picture,view is {} v?[v,(drawn.Image,drawn.At)]:[(drawn.Image,drawn.At)],root);}
             finally{view?.Image.Dispose();drawn.Image.Dispose();}
             picture.Areas.Add(Area("ToolTip",tip,root,drawn.Pixels));
-            picture.ZeroSized.AddRange(ZeroSized(root));picture.Cut.AddRange(Cut(root,root));
+            picture.ZeroSized.AddRange(ZeroSized(root));picture.Cut.AddRange(Cut(root,root));picture.UnderBars.AddRange(UnderBars(root));
             picture.Notes.Add($"tip \"{ToolTip.GetTip(button)}\" at {root.RenderScaling:P0}");
             return picture;
         }
@@ -541,7 +542,7 @@ internal sealed class LookSession : IAsyncDisposable
             finally{view?.Image.Dispose();}
             var pixels=Pixels(window);
             picture.Areas.Add(new LookArea{Name="Card",Rect=LookRect.Of(pixels(Bounds(card!,window))),Texts=Texts([card!],window,pixels)});
-            picture.ZeroSized.AddRange(ZeroSized(card!));picture.Cut.AddRange(Cut(card!,window));
+            picture.ZeroSized.AddRange(ZeroSized(card!));picture.Cut.AddRange(Cut(card!,window));picture.UnderBars.AddRange(UnderBars(card!));
             return picture;
         }
         finally{host.Close(bool.FalseString);await Until(()=>!host.IsOpen,()=>"The settings dialog did not close.");}
@@ -570,7 +571,7 @@ internal sealed class LookSession : IAsyncDisposable
                 picture.Areas.Add(new LookArea{Name="ConstraintPanel",Rect=LookRect.Of(Pixels(editor!)(Bounds(inView,editor!)))});
                 picture.Areas.Add(new LookArea{Name="DeleteSelected",Rect=LookRect.Of(Pixels(editor!)(Bounds(sketch.DeleteConstraintButton,editor!)))});
             }
-            picture.ZeroSized.AddRange(ZeroSized(editor!));picture.Cut.AddRange(Cut(editor!,editor!));
+            picture.ZeroSized.AddRange(ZeroSized(editor!));picture.Cut.AddRange(Cut(editor!,editor!));picture.UnderBars.AddRange(UnderBars(editor!));
             return picture;
         }
         finally
@@ -599,7 +600,7 @@ internal sealed class LookSession : IAsyncDisposable
             picture.Areas.Add(new LookArea{Name="FilledButton",Rect=LookRect.Of(Pixels(drawing!)(Bounds(drawing!.AddSheetButton,drawing!)))});
             if(!drawing!.AddViewButton.IsEffectivelyEnabled)
                 picture.Areas.Add(new LookArea{Name="DisabledFilledButton",Rect=LookRect.Of(Pixels(drawing!)(Bounds(drawing!.AddViewButton,drawing!)))});
-            picture.ZeroSized.AddRange(ZeroSized(drawing!));picture.Cut.AddRange(Cut(drawing!,drawing!));
+            picture.ZeroSized.AddRange(ZeroSized(drawing!));picture.Cut.AddRange(Cut(drawing!,drawing!));picture.UnderBars.AddRange(UnderBars(drawing!));
             return picture;
         }
         finally
@@ -664,6 +665,34 @@ internal sealed class LookSession : IAsyncDisposable
         Walk(root);
         return found;
     }
+    /// <summary>
+    /// What a scroll bar lies over: the inputs, buttons, texts and table cells in sight that a bar in sight covers by a pixel or more. The
+    /// bars stand beside what they scroll (2026-12-16, Themes/Panels.axaml): Fluent's lay over it, on the arrows of the choices and on the
+    /// up and down buttons of the number boxes.
+    /// </summary>
+    internal static IEnumerable<string> UnderBars(Visual root)
+    {
+        var bars=Bars(root);
+        if(bars.Count==0)yield break;
+        foreach(var control in root.GetVisualDescendants().OfType<Control>())
+        {
+            if(control is not (Button or ComboBox or TextBox or NumericUpDown or DataGridCell)&&!(control is TextBlock {Text:{} text}&&!string.IsNullOrWhiteSpace(text)))continue;
+            if(!control.IsEffectivelyVisible||control.FindAncestorOfType<ScrollBar>() is not null||VisibleRect(control,root) is not {} rect)continue;
+            foreach(var (bar,at) in bars)
+            {
+                // A text box of several lines has its bar inside it.
+                if(control.IsVisualAncestorOf(bar))continue;
+                var over=rect.Intersect(at);
+                if(over.Width>=1&&over.Height>=1)yield return $"{Describe(control,root)} under {bar.Name} by {over.Width:0.#}x{over.Height:0.#}";
+            }
+        }
+    }
+    /// <summary>The scroll bars in sight in <paramref name="root"/> and where they are.</summary>
+    internal static IReadOnlyList<(ScrollBar Bar,Rect Rect)> Bars(Visual root)=>
+    [
+        ..root.GetVisualDescendants().OfType<ScrollBar>().Where(b=>b.IsEffectivelyVisible&&Opacity(b,root)>=0.05)
+            .Select(b=>(Bar:b,Rect:VisibleRect(b,root))).Where(b=>b.Rect is not null).Select(b=>(b.Bar,b.Rect!.Value))
+    ];
     private static bool Checked(Control control)=>control switch
     {
         TextBlock text=>!string.IsNullOrWhiteSpace(text.Text),
@@ -787,6 +816,8 @@ internal sealed class LookPicture
     public List<LookArea> Areas {get;set;}=[];
     public List<LookIcon> Icons {get;set;}=[];
     public List<string> ZeroSized {get;set;}=[];
+    /// <summary>The controls a scroll bar lies over (<see cref="LookSession.UnderBars"/>).</summary>
+    public List<string> UnderBars {get;set;}=[];
     /// <summary>Texts shown only in part (told, not refused).</summary>
     public List<string> Cut {get;set;}=[];
     /// <summary>The fonts the window's Chinese and Japanese characters were laid out in (their glyph runs' font families).</summary>

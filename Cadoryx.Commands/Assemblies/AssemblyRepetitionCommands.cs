@@ -8,7 +8,7 @@ namespace Cadoryx.Commands.Assemblies;
 
 public static class AssemblyRepetitionCommands
 {
-    public static ICadDocumentCommand Set(OccurrencePath source,AssemblyRepetition pattern)=>new EditDocumentCommand("Edit assembly array",doc=>
+    public static ICadDocumentCommand Set(OccurrencePath source,AssemblyRepetition pattern)=>new EditDocumentCommand(CommandText.Of("AssemblyPatternEditStep","Edit assembly array"),doc=>
     {
         pattern.Validate();var placement=OccurrencePlacement.Resolve(doc,source);
         if(!placement.CanMoveIndependently||placement.OwnerId!=pattern.Owner||placement.Slot.Id!=pattern.Source)
@@ -30,7 +30,7 @@ public static class AssemblyRepetitionCommands
         return doc with{AssemblyPatterns=doc.AssemblyPatterns.SetItem(pattern.Id,pattern),
             Definitions=doc.Definitions.SetItem(owner.Id,owner with{Children=owner.Children.Where(s=>!removed.Contains(s.Id)).ToImmutableArray()})};
     });
-    public static ICadDocumentCommand Detach(Guid id)=>new EditDocumentCommand("Detach assembly array",doc=>
+    public static ICadDocumentCommand Detach(Guid id)=>new EditDocumentCommand(CommandText.Of("AssemblyPatternDetachStep","Detach assembly array"),doc=>
     {
         if(!doc.AssemblyPatterns.ContainsKey(id))throw CadMessage.Failure("Commands.AssemblyArrayLongerExists","Assembly array no longer exists.");
         if(doc.Parameters.Parameters.Any(p=>p.Reference?.Kind==ParameterTargetKind.AssemblyPattern&&p.Reference.Owner==id)||

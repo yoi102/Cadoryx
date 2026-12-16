@@ -95,7 +95,7 @@ public partial class CadDocumentViewModel
         ViewportSketchShape.Circle=>SketchText("ViewportSketchCircleHint","Circle: click the centre, then a point on the circle. Enter or double-click keeps the sketch, Esc cancels."),
         ViewportSketchShape.Rectangle=>SketchText("ViewportSketchRectangleHint","Rectangle: click two opposite corners. Enter or double-click keeps the sketch, Esc cancels."),
         ViewportSketchShape.Ellipse=>SketchText("ViewportSketchEllipseHint","Ellipse: click the centre, the end of the major axis, then a point giving the minor radius. Enter or double-click keeps the sketch, Esc cancels."),
-        ViewportSketchShape.Spline=>SketchText("ViewportSketchSplineHint","Spline: click its control points (at least four with the start); choose another shape or press Enter to end it, click the first point to close. Drag a control point (marked with a cross) to reshape it. Esc cancels."),
+        ViewportSketchShape.Spline=>SketchText("ViewportSketchSplineHint","Spline: click at least four control points, the first again to close it; Enter or another shape ends it, Esc cancels. Drag a point to reshape it."),
         _=>SketchText("ViewportSketchHint","Click points on the work plane; click the first point to close. Enter or double-click keeps the sketch, Esc cancels.")
     };
 

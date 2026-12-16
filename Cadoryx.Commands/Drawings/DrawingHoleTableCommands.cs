@@ -9,13 +9,13 @@ namespace Cadoryx.Commands.Drawings;
 public static class DrawingHoleTableCommands
 {
     public static ICadDocumentCommand Put(Guid sheet,DrawingHoleTable table,bool replace=false)=>new PutCommand(sheet,table,replace);
-    public static ICadDocumentCommand Delete(Guid sheet,Guid id)=>new EditDocumentCommand("Delete hole table",document=>
+    public static ICadDocumentCommand Delete(Guid sheet,Guid id)=>new EditDocumentCommand(CommandText.Of("DrawingHoleDeleteTable","Delete hole table"),document=>
     {
         var current=document.DrawingSheets[sheet];
         if(!current.HoleTables.Any(t=>t.Id==id))throw CadMessage.Failure("Commands.HoleTableMissing","Hole table is missing.");
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheet,current with{HoleTables=[..current.HoleTables.Where(t=>t.Id!=id)]})};
     });
-    public static ICadDocumentCommand DeleteRow(Guid sheet,Guid table,Guid row)=>new EditDocumentCommand("Delete hole row",document=>
+    public static ICadDocumentCommand DeleteRow(Guid sheet,Guid table,Guid row)=>new EditDocumentCommand(CommandText.Of("DrawingDeleteHoleRowStep","Delete hole row"),document=>
     {
         var current=document.DrawingSheets[sheet];int index=current.HoleTables.FindIndex(t=>t.Id==table);
         if(index<0||!current.HoleTables[index].Rows.Any(r=>r.Id==row))throw CadMessage.Failure("Commands.HoleTableRowMissing","Hole table row is missing.");
@@ -23,7 +23,7 @@ public static class DrawingHoleTableCommands
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheet,current with
         {HoleTables=current.HoleTables.SetItem(index,value with{Rows=[..value.Rows.Where(r=>r.Id!=row)]})})};
     });
-    public static ICadDocumentCommand Move(Guid sheet,Guid table,Point2d position)=>new EditDocumentCommand("Move hole table",document=>
+    public static ICadDocumentCommand Move(Guid sheet,Guid table,Point2d position)=>new EditDocumentCommand(CommandText.Of("DrawingMoveHoleTableStep","Move hole table"),document=>
     {
         var current=document.DrawingSheets[sheet];int index=current.HoleTables.FindIndex(t=>t.Id==table);
         if(index<0)throw CadMessage.Failure("Commands.HoleTableMissing","Hole table is missing.");
@@ -93,7 +93,7 @@ public static class DrawingHoleTableCommands
     }
     private sealed class PutCommand(Guid sheetId,DrawingHoleTable table,bool replace):ICadDocumentCommand
     {
-        public string Name=>"Set current manufacturing hole table";
+        public string Name=>replace?CommandText.Of("DrawingEditHoleTableStep","Edit hole table"):CommandText.Of("DrawingAddHoleTableStep","Add hole table");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;

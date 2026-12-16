@@ -21,7 +21,7 @@ public static class ExternalPartCommands
     public static RelocateExternalPartCommand Relocate(IDocumentStorage storage,DefinitionId targetPartId,
         string newPath,string? targetDocumentPath=null)=>new(storage,targetPartId,newPath,targetDocumentPath);
 
-    public static ICadDocumentCommand Detach(DefinitionId partId)=>new EditDocumentCommand("Detach external part",document=>
+    public static ICadDocumentCommand Detach(DefinitionId partId)=>new EditDocumentCommand(CommandText.Of("ExternalPartDetachStep","Detach external part"),document=>
         document.ExternalParts.ContainsKey(partId)?document with{ExternalParts=document.ExternalParts.Remove(partId)}:
             throw CadMessage.Failure("Commands.PartExternallyLinked","Part is not externally linked."));
 
@@ -90,7 +90,7 @@ public static class ExternalPartCommands
         DefinitionId targetPartId,ComponentSlotId slotId,string name,DefinitionId? sourcePartId,
         string? targetDocumentPath) : ICadDocumentCommand
     {
-        public string Name=>"Link external part";
+        public string Name=>CommandText.Of("ExternalPartLinkStep","Link external part");
         public DefinitionId ResultPartId=>targetPartId;
         public OccurrencePath ResultPath=>parent.Append(slotId);
         public string InstanceName=>name;
@@ -141,7 +141,7 @@ public static class ExternalPartCommands
     public sealed class RefreshExternalPartCommand(IDocumentStorage storage,DefinitionId targetPartId,
         string? targetDocumentPath) : ICadDocumentCommand
     {
-        public string Name=>"Refresh external part";
+        public string Name=>CommandText.Of("ExternalPartRefreshStep","Refresh external part");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken cancellationToken)
         {
             var target=context.Snapshot;
@@ -183,7 +183,7 @@ public static class ExternalPartCommands
     public sealed class RelocateExternalPartCommand(IDocumentStorage storage,DefinitionId targetPartId,
         string newPath,string? targetDocumentPath) : ICadDocumentCommand
     {
-        public string Name=>"Relocate external source";
+        public string Name=>CommandText.Of("ExternalPartRelocateStep","Relocate external source");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var target=context.Snapshot;

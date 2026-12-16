@@ -1243,7 +1243,7 @@
   </data>
   <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>中心をクリックし、移動してクリックでサイズを確定します。下にサイズを入力して Enter でも作成できます。Esc で中止。</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
-    <value>クリックして開始し、移動中に立体を確認してから、クリックして押し出し距離または回転角度を確定します。下に入力して Enter でも確定できます。Esc で中止。</value>
+    <value>クリックで開始し、移動して立体を確認し、クリックで押し出し距離か回転角度を確定します。下に入力して Enter でも確定できます。Esc で中止。</value>
   </data>
   <data name="HideGrid" xml:space="preserve">
     <value>作業グリッドを非表示</value>
@@ -3390,8 +3390,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>端部の多項式を延長</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>履歴カーソルより後</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}：履歴カーソル {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>中間結果を表示中です。ここに新しいフィーチャーを追加するか、カーソルより上のフィーチャーやスケッチを編集できます。後続のフィーチャーも再構築され、末尾に戻ると表示されます。新しいフィーチャーは後続のフィーチャーを変更しません（ロールバック バーのメニューで「直列に挿入」をオンにした場合を除く）。</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>ロールバック中に編集できるのは、カーソルより上のフィーチャーやスケッチだけです。これを編集するには履歴の末尾に戻るか、現在のカーソルに新しいフィーチャーを挿入してください。</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>ロールバック中：ここに新しいフィーチャーを追加でき、カーソルより上のフィーチャーやスケッチを編集できます。後続は末尾に戻ると表示されます。</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>ロールバック中に編集できるのは、カーソルより上のフィーチャーやスケッチだけです。履歴の末尾に戻るか、ここに新しいフィーチャーを挿入してください。</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>完全なモデルの書き出し前に履歴の末尾に戻ってください。</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>フィーチャーを前へ移動</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>フィーチャーを後へ移動</value></data>
@@ -4555,7 +4555,7 @@
     <value>楕円：中心、長軸の端点、短半径を決める点の順にクリックします。Enter またはダブルクリックでスケッチを保存、Esc で取り消します。</value>
   </data>
   <data name="ViewportSketchSplineHint" xml:space="preserve">
-    <value>スプライン：制御点を順にクリックします（始点を含め 4 点以上）。別の形状を選ぶか Enter で終了、最初の点をクリックすると閉じます。制御点（十字の印）をドラッグすると形を変えられます。Esc で取り消します。</value>
+    <value>スプライン：制御点を 4 点以上クリックし、最初の点で閉じます。Enter か別の形状で終了、Esc で取り消し。制御点はドラッグで動かせます。</value>
   </data>
   <data name="ViewportSketchSplineTooShort" xml:space="preserve">
     <value>スプラインには 4 点以上の制御点が必要です。最後のスプラインは保持されませんでした。</value>
@@ -5759,14 +5759,14 @@
   <data name="PickEdge" xml:space="preserve"><value>エッジを選択</value></data>
   <data name="PickFace" xml:space="preserve"><value>面を選択</value></data>
   <data name="RepetitionPickMirrorHint" xml:space="preserve"><value>メインビューで平面をクリックすると鏡像平面になります。メインビューで Esc を押すと取り消します。</value></data>
-  <data name="RepetitionPickLinearHint" xml:space="preserve"><value>メインビューで直線エッジ（その方向）、平面（その法線）、円筒面や円形エッジ（その軸）をクリックします。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="RepetitionPickLinearHint" xml:space="preserve"><value>メインビューで直線エッジ（その方向）、平面（その法線）、円筒面や円形エッジ（その軸）をクリックします。メインビューの Esc で取り消します。</value></data>
   <data name="RepetitionPickCircularHint" xml:space="preserve"><value>メインビューで円筒面、円形エッジまたは直線エッジをクリックすると、その軸が回転軸になります。メインビューで Esc を押すと取り消します。</value></data>
   <data name="RepetitionPickOtherPart" xml:space="preserve"><value>パターン化する部品の面またはエッジを選択してください。</value></data>
   <data name="RepetitionPickNeedsPlane" xml:space="preserve"><value>鏡像には平面が必要です。平面を選択してください。</value></data>
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>円形パターンには軸が必要です。円筒面、円形エッジまたは直線エッジを選択してください。</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>回転 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>部品はクリックした平面上に立ち、軸は面の法線方向です。「挿入」でそこに配置します。</value></data>
-  <data name="StandardPickHoleHint" xml:space="preserve"><value>メインビューでモデルの面をクリックすると部品をそこに置き、穴の内壁か縁をクリックすると穴に入れます（縁ならその端から入れます）。メインビューで Esc を押すと取り消します。</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>メインビューで面をクリックするとそこに置き、穴の内壁か縁をクリックすると穴に入れます（縁ならその端から）。メインビューの Esc で取り消します。</value></data>
   <data name="StandardPickedHole" xml:space="preserve"><value>部品は穴（⌀{0:0.###} mm）に入り、穴の周りの面に当たります。「挿入」でそこに置き、穴に合致させます。</value></data>
   <data name="StandardHoleRefused" xml:space="preserve"><value>部品をこの穴に入れられません：{0} 位置はクリックした点です。</value></data>
   <data name="StandardInsertedInHole" xml:space="preserve"><value>{0} を穴に挿入し、そこで合致させました。</value></data>
@@ -6182,7 +6182,7 @@
   <data name="InsertComponentChoices" xml:space="preserve"><value>挿入するもの</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>ファイルから…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>別の .cadoryx ファイルのパーツをリンクします。置き方は他と同じです。</value></data>
-  <data name="InsertComponentPick" xml:space="preserve"><value>構成部品を置く面、またはモデルの横の場所をクリックします。クリックするたびに 1 つ置きます。X、Y、Z キーでその軸の周りに 90° 回転します（Shift で逆方向）。Esc で終わります。</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>面またはモデルの横をクリックするたびに構成部品を 1 つ置きます。X、Y、Z でその軸の周りに 90° 回転（Shift で逆方向）。Esc で終わります。</value></data>
   <data name="InsertComponentIntoFormat" xml:space="preserve"><value>挿入先：{0}</value></data>
   <data name="InsertComponentTopAssembly" xml:space="preserve"><value>最上位アセンブリ</value></data>
   <data name="InsertComponentNothing" xml:space="preserve"><value>挿入できるパーツやアセンブリがまだありません。先にパーツを作るか、「ファイルから…」を選んでください。</value></data>
@@ -6801,4 +6801,77 @@
   <data name="ReselectLocalTopology" xml:space="preserve"><value>局所トポロジーを選び直す</value></data>
   <data name="InsertInSeries" xml:space="preserve"><value>直列に挿入</value></data>
   <data name="InsertInSeriesTip" xml:space="preserve"><value>ロールバック バーで追加したフィーチャーを前後のフィーチャーの間に挿入します。後続のフィーチャーは新しいフィーチャーを基にし、参照もその上で照合し直します。オフのときは分岐として追加し、後続のフィーチャーは変更しません。</value></data>
+  <data name="AssemblyPatternEditStep" xml:space="preserve"><value>アセンブリのインスタンスパターンを編集</value></data>
+  <data name="AssemblyPatternDetachStep" xml:space="preserve"><value>アセンブリのインスタンスパターンを解除</value></data>
+  <data name="ExternalPartLinkStep" xml:space="preserve"><value>外部部品をリンク</value></data>
+  <data name="ExternalPartRefreshStep" xml:space="preserve"><value>外部部品を更新</value></data>
+  <data name="ExternalPartRelocateStep" xml:space="preserve"><value>外部ソースを再配置</value></data>
+  <data name="ExternalPartDetachStep" xml:space="preserve"><value>外部部品のリンクを解除</value></data>
+  <data name="DrawingAddSheetStep" xml:space="preserve"><value>図面を追加</value></data>
+  <data name="DrawingEditSheetStep" xml:space="preserve"><value>図面を編集</value></data>
+  <data name="DrawingDeleteSheetStep" xml:space="preserve"><value>図面を削除</value></data>
+  <data name="DrawingAddViewStep" xml:space="preserve"><value>図面ビューを作成</value></data>
+  <data name="DrawingEditViewStep" xml:space="preserve"><value>図面ビューを編集</value></data>
+  <data name="DrawingDeleteViewStep" xml:space="preserve"><value>図面ビューを削除</value></data>
+  <data name="DrawingReselectViewStep" xml:space="preserve"><value>図面ビューのソースを再選択</value></data>
+  <data name="DrawingStandardViewsStep" xml:space="preserve"><value>標準三面図を追加</value></data>
+  <data name="DrawingProjectedViewStep" xml:space="preserve"><value>投影ビューを追加</value></data>
+  <data name="DrawingSectionViewStep" xml:space="preserve"><value>断面図を追加</value></data>
+  <data name="DrawingAuxiliaryViewStep" xml:space="preserve"><value>補助投影図を追加</value></data>
+  <data name="DrawingSteppedSectionStep" xml:space="preserve"><value>階段断面図を追加</value></data>
+  <data name="DrawingAlignedSectionStep" xml:space="preserve"><value>回転断面図を追加</value></data>
+  <data name="DrawingBreakOutlineStep" xml:space="preserve"><value>部分断面の輪郭を編集</value></data>
+  <data name="DrawingViewGapsStep" xml:space="preserve"><value>ビューの破断を編集</value></data>
+  <data name="DrawingHatchingStep" xml:space="preserve"><value>断面ハッチングを編集</value></data>
+  <data name="DrawingAddDimensionStep" xml:space="preserve"><value>図面寸法を追加</value></data>
+  <data name="DrawingReselectDimensionStep" xml:space="preserve"><value>図面寸法の基準を再選択</value></data>
+  <data name="DrawingMoveDimensionStep" xml:space="preserve"><value>図面寸法を移動</value></data>
+  <data name="DrawingDeleteDimensionStep" xml:space="preserve"><value>図面寸法を削除</value></data>
+  <data name="DrawingToleranceStep" xml:space="preserve"><value>寸法公差を編集</value></data>
+  <data name="DrawingFitStep" xml:space="preserve"><value>はめあいを編集</value></data>
+  <data name="DrawingAddAnnotationStep" xml:space="preserve"><value>製造注記を追加</value></data>
+  <data name="DrawingEditAnnotationStep" xml:space="preserve"><value>製造注記を編集</value></data>
+  <data name="DrawingMoveAnnotationStep" xml:space="preserve"><value>製造注記を移動</value></data>
+  <data name="DrawingDeleteAnnotationStep" xml:space="preserve"><value>製造注記を削除</value></data>
+  <data name="DrawingRenameDatumStep" xml:space="preserve"><value>図面のデータム名を変更</value></data>
+  <data name="DrawingAutoBalloonStep" xml:space="preserve"><value>自動バルーンを追加</value></data>
+  <data name="DrawingAutoCentreLinesStep" xml:space="preserve"><value>中心線を追加</value></data>
+  <data name="DrawingRevisionTableStep" xml:space="preserve"><value>改訂表を編集</value></data>
+  <data name="DrawingAddHoleTableStep" xml:space="preserve"><value>穴一覧を追加</value></data>
+  <data name="DrawingEditHoleTableStep" xml:space="preserve"><value>穴一覧を編集</value></data>
+  <data name="DrawingMoveHoleTableStep" xml:space="preserve"><value>穴一覧を移動</value></data>
+  <data name="DrawingDeleteHoleRowStep" xml:space="preserve"><value>穴の行を削除</value></data>
+  <data name="DrawingAddNoteStep" xml:space="preserve"><value>図面の注記を追加</value></data>
+  <data name="DrawingEditNoteStep" xml:space="preserve"><value>図面の注記を編集</value></data>
+  <data name="DrawingMoveNoteStep" xml:space="preserve"><value>図面の注記を移動</value></data>
+  <data name="DrawingDeleteNoteStep" xml:space="preserve"><value>図面の注記を削除</value></data>
+  <data name="DrawingAddLeaderStep" xml:space="preserve"><value>注記の引出線を追加</value></data>
+  <data name="DrawingEditLeaderStep" xml:space="preserve"><value>注記の引出線を編集</value></data>
+  <data name="DrawingReselectLeaderStep" xml:space="preserve"><value>注記の引出線の端を再選択</value></data>
+  <data name="DrawingRemoveLeaderStep" xml:space="preserve"><value>注記の引出線を削除</value></data>
+  <data name="DrawingImportTemplateStep" xml:space="preserve"><value>図面テンプレートをインポート</value></data>
+  <data name="DrawingSaveTemplateStep" xml:space="preserve"><value>図面テンプレートを保存</value></data>
+  <data name="DrawingApplyTemplateStep" xml:space="preserve"><value>図面テンプレートを適用</value></data>
+  <data name="DrawingDeleteTemplateStep" xml:space="preserve"><value>図面テンプレートを削除</value></data>
+  <data name="DrawingAddFieldStep" xml:space="preserve"><value>図面のカスタム欄を追加</value></data>
+  <data name="DrawingEditFieldStep" xml:space="preserve"><value>図面のカスタム欄を編集</value></data>
+  <data name="DrawingAddManufacturingNoteStep" xml:space="preserve"><value>製造注記の文章を追加</value></data>
+  <data name="DrawingEditManufacturingNoteStep" xml:space="preserve"><value>製造注記の文章を編集</value></data>
+  <data name="DrawingDeleteSheetContentStep" xml:space="preserve"><value>図面内容を削除</value></data>
+  <data name="DrawingFrameZonesStep" xml:space="preserve"><value>図枠の区域を編集</value></data>
+  <data name="DrawingAddFlatViewStep" xml:space="preserve"><value>展開図ビューを作成</value></data>
+  <data name="DrawingReselectFlatBodyStep" xml:space="preserve"><value>展開図のボディを再選択</value></data>
+  <data name="DrawingTurnFlatPatternStep" xml:space="preserve"><value>展開図の向きを変更</value></data>
+  <data name="DrawingAddBendTableStep" xml:space="preserve"><value>曲げ表を追加</value></data>
+  <data name="DrawingEditBendTableStep" xml:space="preserve"><value>曲げ表を編集</value></data>
+  <data name="DrawingMoveBendTableStep" xml:space="preserve"><value>曲げ表を移動</value></data>
+  <data name="DrawingAddFlatSizeStep" xml:space="preserve"><value>展開図の寸法を追加</value></data>
+  <data name="DrawingAddFlatOverallSizeStep" xml:space="preserve"><value>展開図の全体寸法を追加</value></data>
+  <data name="DrawingMoveFlatSizeStep" xml:space="preserve"><value>展開図の寸法を移動</value></data>
+  <data name="DrawingDeleteFlatSizeStep" xml:space="preserve"><value>展開図の寸法を削除</value></data>
+  <data name="SectionAssociationEditStep" xml:space="preserve"><value>断面の関連付けを変更</value></data>
+  <data name="SectionAssociationDetachStep" xml:space="preserve"><value>断面の関連付けを解除</value></data>
+  <data name="EngineeringDimensionEditStep" xml:space="preserve"><value>寸法注記を編集</value></data>
+  <data name="EngineeringDimensionDeleteStep" xml:space="preserve"><value>寸法注記を削除</value></data>
+  <data name="InsertComponentRotatedFormat" xml:space="preserve"><value>{1} 軸まわりに {0:+0;-0}° 回転しました。</value></data>
 </root>

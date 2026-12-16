@@ -163,6 +163,8 @@ public sealed class AssemblyWorkflowPanelTests
         Assert.Same(insertion.StartCommand,button.Command);
         button.Command!.Execute(null);
         await PanelSession.Until(()=>document.IsInsertingComponent&&document.IsModelPickPending,"the command to wait for a click");
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,session.Main.StatusText);
         await PanelSession.Settle();
         var view=session.View<PropertiesToolboxView>();
         var form=PanelSession.Named<ComponentInsertionView>(view,"ComponentInsertion");
@@ -186,7 +188,7 @@ public sealed class AssemblyWorkflowPanelTests
         await PanelSession.Until(()=>!document.IsInsertingComponent,"Esc to end the command");
         await insertion.Running;
         await PanelSession.Settle();
-        Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));
+        Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));Assert.Equal(Strings.Ready,session.Main.StatusText);
     }
 
     /// <summary>

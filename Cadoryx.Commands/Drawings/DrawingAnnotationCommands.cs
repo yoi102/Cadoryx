@@ -23,7 +23,7 @@ public static class DrawingAnnotationCommands
     /// <summary>Attaches a centre line to a complete cylinder; its axis and length are proved by the kernel.</summary>
     public static ICadDocumentCommand PutCentreMark(Guid sheet,DrawingCentreMark value,bool replace=false)=>new PutAnnotationCommand(sheet,value,replace);
     /// <summary>The revision table: its rows and its place (null hides it).</summary>
-    public static ICadDocumentCommand SetRevisions(Guid sheetId,IReadOnlyList<DrawingRevision> rows,Point2d? position)=>new EditDocumentCommand("Edit revision table",document=>
+    public static ICadDocumentCommand SetRevisions(Guid sheetId,IReadOnlyList<DrawingRevision> rows,Point2d? position)=>new EditDocumentCommand(CommandText.Of("DrawingRevisionTableStep","Edit revision table"),document=>
     {
         var sheet=document.DrawingSheets[sheetId] with{Revisions=[..rows],RevisionTablePositionMm=position};sheet.Validate(document.Id);
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet)};
@@ -32,7 +32,7 @@ public static class DrawingAnnotationCommands
     internal static double WeldLeg(DocumentSnapshot document,DrawingTopologyReference source)=>
         document.Bodies.TryGetValue(source.BodyId,out var body)&&body.Producer is {} producer&&document.Features.TryGetValue(producer,out var feature)&&
         feature.Recipe is FilletWeldRecipe weld?weld.Leg:throw CadMessage.Failure("Commands.AttachWeldSymbolsFillet","Attach weld symbols to a fillet weld bead.");
-    public static ICadDocumentCommand Delete(Guid sheetId,Guid id)=>new EditDocumentCommand("Delete manufacturing annotation",document=>
+    public static ICadDocumentCommand Delete(Guid sheetId,Guid id)=>new EditDocumentCommand(CommandText.Of("DrawingDeleteAnnotationStep","Delete manufacturing annotation"),document=>
     {
         var sheet=document.DrawingSheets[sheetId];
         if(sheet.ControlFrames.Any(f=>f.ReferencedDatumIds.Contains(id)))throw CadMessage.Failure("Commands.DeleteDependentControlFrames","Delete dependent control frames before deleting their datum.");
@@ -40,7 +40,7 @@ public static class DrawingAnnotationCommands
         {DatumSymbols=[..sheet.DatumSymbols.Where(d=>d.Id!=id)],ControlFrames=[..sheet.ControlFrames.Where(f=>f.Id!=id)],Balloons=[..sheet.Balloons.Where(b=>b.Id!=id)],WeldSymbols=[..sheet.WeldSymbols.Where(w=>w.Id!=id)],
             SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Where(f=>f.Id!=id)],CentreMarks=[..sheet.CentreMarks.Where(m=>m.Id!=id)]})};
     });
-    public static ICadDocumentCommand Move(Guid sheetId,Guid id,Point2d position)=>new EditDocumentCommand("Move manufacturing annotation",document=>
+    public static ICadDocumentCommand Move(Guid sheetId,Guid id,Point2d position)=>new EditDocumentCommand(CommandText.Of("DrawingMoveAnnotationStep","Move manufacturing annotation"),document=>
     {
         var sheet=document.DrawingSheets[sheetId];
         if(!sheet.DatumSymbols.Any(d=>d.Id==id)&&!sheet.ControlFrames.Any(f=>f.Id==id)&&!sheet.Balloons.Any(b=>b.Id==id)&&!sheet.WeldSymbols.Any(w=>w.Id==id)&&!sheet.SurfaceFinishSymbols.Any(f=>f.Id==id))
@@ -52,7 +52,7 @@ public static class DrawingAnnotationCommands
             SurfaceFinishSymbols=[..sheet.SurfaceFinishSymbols.Select(f=>f.Id==id?f with{PositionMm=position}:f)]};next.Validate(document.Id);
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
     });
-    public static ICadDocumentCommand RenameDatum(Guid sheetId,Guid id,string name)=>new EditDocumentCommand("Rename drawing datum",document=>
+    public static ICadDocumentCommand RenameDatum(Guid sheetId,Guid id,string name)=>new EditDocumentCommand(CommandText.Of("DrawingRenameDatumStep","Rename drawing datum"),document=>
     {
         var sheet=document.DrawingSheets[sheetId];var index=sheet.DatumSymbols.FindIndex(d=>d.Id==id);
         if(index<0)throw CadMessage.Failure("Commands.DrawingDatumMissing","Drawing datum is missing.");
@@ -60,7 +60,8 @@ public static class DrawingAnnotationCommands
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,next)};
     });
     /// <summary>Places, moves or (null) removes the parts table; removing it removes a parts list from the bill of materials too.</summary>
-    public static ICadDocumentCommand SetPartsTable(Guid sheetId,Point2d? position)=>new EditDocumentCommand("Place assembly parts table",document=>
+    public static ICadDocumentCommand SetPartsTable(Guid sheetId,Point2d? position)=>new EditDocumentCommand(
+        position is null?CommandText.Of("DrawingRemovePartsTable","Remove parts table"):CommandText.Of("DrawingPlacePartsTable","Place parts table"),document=>
     {
         var sheet=document.DrawingSheets[sheetId] with{PartsTablePositionMm=position};
         if(position is null)sheet=sheet with{PartsList=[]};
@@ -72,7 +73,7 @@ public static class DrawingAnnotationCommands
     /// sheet, numbered in the order of the bill of materials, placed at <paramref name="position"/> (top left); the sheet's balloons
     /// take their numbers from it. Placed again, it is moved and made anew.
     /// </summary>
-    public static ICadDocumentCommand InsertPartsList(Guid sheetId,Point2d position)=>new EditDocumentCommand("Insert parts list",document=>
+    public static ICadDocumentCommand InsertPartsList(Guid sheetId,Point2d position)=>new EditDocumentCommand(CommandText.Of("DrawingInsertPartsList","Insert parts list"),document=>
     {
         var sheet=document.DrawingSheets[sheetId];
         if(sheet.Views.IsEmpty)throw CadMessage.Failure("Commands.PartsListNeedsViews","Add a view first: the parts list lists the parts drawn on the sheet.");
@@ -119,7 +120,7 @@ public static class DrawingAnnotationCommands
     }
     private sealed class PutAnnotationCommand(Guid sheetId,object value,bool replace):ICadDocumentCommand
     {
-        public string Name=>"Set manufacturing annotation";
+        public string Name=>replace?CommandText.Of("DrawingEditAnnotationStep","Edit manufacturing annotation"):CommandText.Of("DrawingAddAnnotationStep","Add manufacturing annotation");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var sheet=document.DrawingSheets[sheetId];

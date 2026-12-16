@@ -28,14 +28,13 @@ internal static partial class CadModelAuthoring
             createdSlotIds:after.Definitions.Values.OfType<AssemblyDefinition>().SelectMany(a=>a.Children).Select(s=>s.Id).Except(oldSlots).Select(s=>s.ToString()).ToArray(),
             copySlots:pattern?.CopySlots.Select(s=>s.ToString()).ToArray()??[],coordinateSpace:"parent_local"),CadAuthoringInspection.JsonOptions);
     }
-    private sealed class AssemblyModelCommand(JsonElement args,string action,Guid id):ICadDocumentCommand
+    private sealed class AssemblyModelCommand(JsonElement args,string action,Guid id):CadAuthoringCommand
     {
-        public string Name=>"Assembly model "+action;
-        public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
+        public override async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var doc=context.Snapshot;doc.AssemblyPatterns.TryGetValue(id,out var old);
             if(args.TryGetProperty("id",out _)&&old is null)throw new ArgumentException("Exact assembly pattern is missing.");
-            if(action=="detach_assembly")return await AssemblyRepetitionCommands.Detach(id).PrepareAsync(context,token);
+            if(action=="detach_assembly")return await DoAsync(AssemblyRepetitionCommands.Detach(id),context,token);
             var pathText=RequiredString(args,"path",8192);var occurrence=doc.EnumerateOccurrences().SingleOrDefault(o=>o.Path.ToString()==pathText)??throw new ArgumentException("Exact source occurrence path is missing.");
             var placement=OccurrencePlacement.Resolve(doc,occurrence.Path);
             if(!placement.CanMoveIndependently)throw new ArgumentException("Select a source under an independent parent assembly.");
@@ -63,7 +62,7 @@ internal static partial class CadModelAuthoring
                 CadModelJson.Bool(author,"fullCircle"),datum,revision){Mirrors=old?.Mirrors??[]};pattern.Validate();
             if(old is not null&&CadAgentJson.Serialize(AssemblyAuthor(old),CadAuthoringInspection.JsonOptions)==CadAgentJson.Serialize(AssemblyAuthor(pattern),CadAuthoringInspection.JsonOptions)&&old.Name==pattern.Name)
                 return new(doc);
-            return await AssemblyRepetitionCommands.Set(occurrence.Path,pattern).PrepareAsync(context,token);
+            return await DoAsync(AssemblyRepetitionCommands.Set(occurrence.Path,pattern),context,token);
         }
     }
     private static Dictionary<string,object> AssemblyAuthor(AssemblyRepetition pattern)

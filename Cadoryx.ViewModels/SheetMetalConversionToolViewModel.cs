@@ -181,7 +181,7 @@ public partial class SheetMetalConversionToolViewModel : ObservableObject
     private async Task RunGuardedAsync()
     {
         try{await RunAsync();}
-        catch(Exception ex){document.Report(ex);}
+        catch(Exception ex){if(!IsEditing)Close();document.Report(ex);}
         finally{if(!IsEditing)Close();}
     }
     private async Task RunAsync()
@@ -353,20 +353,20 @@ public partial class SheetMetalConversionToolViewModel : ObservableObject
         if(document.IsReadOnly||document.IsClosingRequested||document.RefuseEdit())return;
         try
         {
+            string name;
             if(editing is {} id)
             {
                 await document.Session.ExecuteAsync(new RecomputeCommand(id,recipe));
-                document.ToolStatus=string.Format(CultureInfo.CurrentCulture,Label("SheetMetalConversionDoneFormat","{0}: the solid is sheet metal now."),
-                    document.Session.Snapshot.Features.TryGetValue(id,out var feature)?feature.Name:Name);
+                name=document.Session.Snapshot.Features.TryGetValue(id,out var feature)?feature.Name:Name;
             }
             else
             {
                 if(body is not {} solid)return;
-                var typed=Name.Trim();var name=typed.Length>0?typed:DefaultName(document.Session.Snapshot);
+                var typed=Name.Trim();name=typed.Length>0?typed:DefaultName(document.Session.Snapshot);
                 await document.Session.ExecuteAsync(new AddSheetMetalConversionCommand(solid,recipe,name));
-                document.ToolStatus=string.Format(CultureInfo.CurrentCulture,Label("SheetMetalConversionDoneFormat","{0}: the solid is sheet metal now."),name);
             }
-            Close();
+            // The tool ends first: what is said while it waits is its prompt and goes with it.
+            Close();document.ToolStatus=string.Format(CultureInfo.CurrentCulture,Label("SheetMetalConversionDoneFormat","{0}: the solid is sheet metal now."),name);
         }
         catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
     }

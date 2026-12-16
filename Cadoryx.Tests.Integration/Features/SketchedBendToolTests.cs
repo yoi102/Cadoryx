@@ -66,6 +66,7 @@ public sealed class SketchedBendToolTests
         // The ribbon's button starts the tool: its values take the Properties panel and the view waits for a face.
         tool.StartCommand.Execute(null);
         Assert.True(tool.IsActive);Assert.True(document.IsSketchedBendActive);Assert.True(document.IsModelPickPending);
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolStatus,document.ToolPrompt);
         Assert.Null(tool.Sketch);Assert.Equal(Text("SketchedBendNoSketch"),tool.SketchText);Assert.True(tool.ShowsName);
         // Enter before anything is chosen says what is missing and keeps the tool.
         Assert.True(tool.HandleKey(true));
@@ -100,7 +101,7 @@ public sealed class SketchedBendToolTests
         Assert.Equal(string.Format(Text("SketchedBendNameFormat"),1),feature.Name);
         Assert.Equal((sketch,new Point2d(10,10),90.0,SheetMetalBendDirection.Up,SheetMetalBendPosition.MaterialOutside,1.5,.45),
             (recipe.Sketch,recipe.FixedPoint,recipe.AngleDegrees,recipe.Direction,recipe.Position,recipe.BendRadius,recipe.KFactor));
-        Assert.Equal(string.Format(Text("SketchedBendMadeFormat"),feature.Name),document.ToolStatus);
+        Assert.Equal(string.Format(Text("SketchedBendMadeFormat"),feature.Name),document.ToolStatus);Assert.Null(document.ToolPrompt);
         // Material outside: the turned wall's inner face passes through the line, so it stands at x = 40 to 42.
         var bounds=b.Body("Plate").Geometry.Bounds;Assert.Equal(42,bounds.Max.X,4);
 

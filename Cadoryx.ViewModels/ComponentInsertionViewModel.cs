@@ -63,7 +63,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
     public string ChoicesLabel=>Label("InsertComponentChoices","What to insert");
     public string FromFileLabel=>Label("InsertComponentFromFile","From file…");
     public string FromFileHint=>Label("InsertComponentFromFileHint","Link a part of another .cadoryx file; it is placed as the others are.");
-    public string PickHint=>Label("InsertComponentPick","Click a face, or a place beside the model, where the component goes; each click places one more. X, Y or Z turns it 90° about that axis (Shift turns it back). Esc ends.");
+    public string PickHint=>Label("InsertComponentPick","Click a face or a place beside the model: each click places one component there. X, Y or Z turns it 90° (Shift: back). Esc ends.");
     public bool CanChooseFile=>document.ExternalPartStorage is not null&&document.ExternalPartFiles is not null;
     public void RefreshLanguage(){OnPropertyChanged(string.Empty);if(IsActive)LoadChoices(null);}
 
@@ -90,8 +90,10 @@ public partial class ComponentInsertionViewModel : ObservableObject
     private async Task RunGuardedAsync()
     {
         try{await RunAsync();}
-        catch(Exception ex){document.Report(ex);}
-        finally{waiting=false;pending=null;IsActive=false;}
+        // The command ends first: what is said while it waits is its prompt and goes with it.
+        catch(Exception ex){End();document.Report(ex);}
+        finally{End();}
+        void End(){waiting=false;pending=null;IsActive=false;}
     }
     partial void OnIsActiveChanged(bool value)
     {
@@ -121,7 +123,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
         previewRotation=Quaterniond.FromAxisAngle(axis.Normalized(),degrees*Math.PI/180.0)*previewRotation;
         if(lastHoverWorld is {} point)PreviewPlacement=new RigidTransform3d(point,previewRotation);
         string axisName=Math.Abs(axis.X)>0.5?"X":Math.Abs(axis.Y)>0.5?"Y":"Z";
-        Status=document.ToolStatus=$"Rotated preview {degrees:+0;-0}° around {axisName}.";
+        Status=document.ToolStatus=string.Format(System.Globalization.CultureInfo.CurrentCulture,Label("InsertComponentRotatedFormat","Turned {0:+0;-0}° about {1}."),degrees,axisName);
     }
     private void RefreshPreview()=>PreviewItems=IsActive&&SelectedChoice is {} choice?ItemsOf(choice):[];
     /// <summary>The bodies of a choice in its own coordinates: a part's, or an assembly's through the places of its components.</summary>

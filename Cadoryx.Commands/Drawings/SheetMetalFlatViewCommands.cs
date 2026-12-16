@@ -60,7 +60,7 @@ public static class SheetMetalFlatViewCommands
 
     /// <summary>Turns or flips the blank in the view; its sizes are measured again in the new directions.</summary>
     public static ICadDocumentCommand SetOrientation(Guid sheetId,Guid viewId,FlatPatternOrientation orientation)=>
-        new EditDocumentCommand("Turn flat pattern",document=>
+        new EditDocumentCommand(CommandText.Of("DrawingTurnFlatPatternStep","Turn flat pattern"),document=>
         {
             orientation.Validate();
             var (sheet,index,view)=FlatView(document,sheetId,viewId);
@@ -74,7 +74,7 @@ public static class SheetMetalFlatViewCommands
 
     /// <summary>Places a bend table of a flat-pattern view, or moves and renames it with <paramref name="replace"/>.</summary>
     public static ICadDocumentCommand PutBendTable(Guid sheetId,DrawingBendTable table,bool replace=false)=>
-        new EditDocumentCommand(replace?"Edit bend table":"Add bend table",document=>
+        new EditDocumentCommand(replace?CommandText.Of("DrawingEditBendTableStep","Edit bend table"):CommandText.Of("DrawingAddBendTableStep","Add bend table"),document=>
         {
             table.Validate();
             var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","Drawing sheet is missing.");
@@ -87,14 +87,14 @@ public static class SheetMetalFlatViewCommands
             return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)};
         });
 
-    public static ICadDocumentCommand DeleteBendTable(Guid sheetId,Guid tableId)=>new EditDocumentCommand("Delete bend table",document=>
+    public static ICadDocumentCommand DeleteBendTable(Guid sheetId,Guid tableId)=>new EditDocumentCommand(CommandText.Of("DrawingBendTableDelete","Delete bend table"),document=>
     {
         var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","Drawing sheet is missing.");
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with{BendTables=[..sheet.BendTables.Where(t=>t.Id!=tableId)]})};
     });
 
     /// <summary>Moves an existing bend table on the sheet.</summary>
-    public static ICadDocumentCommand MoveBendTable(Guid sheetId,Guid tableId,Point2d position)=>new EditDocumentCommand("Move bend table",document=>
+    public static ICadDocumentCommand MoveBendTable(Guid sheetId,Guid tableId,Point2d position)=>new EditDocumentCommand(CommandText.Of("DrawingMoveBendTableStep","Move bend table"),document=>
     {
         var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","Drawing sheet is missing.");
         int index=sheet.BendTables.FindIndex(t=>t.Id==tableId);
@@ -105,7 +105,7 @@ public static class SheetMetalFlatViewCommands
     });
 
     /// <summary>Adds a size measured on the developed blank; refused when the picked lines give no exact value.</summary>
-    public static ICadDocumentCommand AddSize(Guid sheetId,DrawingFlatSize size)=>new EditDocumentCommand("Add flat pattern size",document=>
+    public static ICadDocumentCommand AddSize(Guid sheetId,DrawingFlatSize size)=>new EditDocumentCommand(CommandText.Of("DrawingAddFlatSizeStep","Add flat pattern size"),document=>
     {
         size.Validate();
         var (sheet,_,view)=FlatView(document,sheetId,size.ViewId);
@@ -118,7 +118,7 @@ public static class SheetMetalFlatViewCommands
     });
 
     /// <summary>The overall width and height of the blank, beside the view (below it and to its left).</summary>
-    public static ICadDocumentCommand AddOverallSizes(Guid sheetId,Guid viewId)=>new EditDocumentCommand("Add overall flat pattern size",document=>
+    public static ICadDocumentCommand AddOverallSizes(Guid sheetId,Guid viewId)=>new EditDocumentCommand(CommandText.Of("DrawingAddFlatOverallSizeStep","Add overall flat pattern size"),document=>
     {
         var (sheet,_,view)=FlatView(document,sheetId,viewId);
         if(view.StaleReason is not null||SheetMetalFlatViews.Shown(view) is not {} shown||DrawingViewMap.Create(view) is not {} map)
@@ -131,7 +131,7 @@ public static class SheetMetalFlatViewCommands
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)};
     });
 
-    public static ICadDocumentCommand MoveSize(Guid sheetId,Guid sizeId,Point2d textPosition)=>new EditDocumentCommand("Move flat pattern size",document=>
+    public static ICadDocumentCommand MoveSize(Guid sheetId,Guid sizeId,Point2d textPosition)=>new EditDocumentCommand(CommandText.Of("DrawingMoveFlatSizeStep","Move flat pattern size"),document=>
     {
         var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","Drawing sheet is missing.");
         int index=sheet.FlatSizes.FindIndex(s=>s.Id==sizeId);if(index<0)throw CadMessage.Failure("Commands.FlatSizeMissing","The flat pattern size is missing.");
@@ -139,7 +139,7 @@ public static class SheetMetalFlatViewCommands
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,updated)};
     });
 
-    public static ICadDocumentCommand DeleteSize(Guid sheetId,Guid sizeId)=>new EditDocumentCommand("Delete flat pattern size",document=>
+    public static ICadDocumentCommand DeleteSize(Guid sheetId,Guid sizeId)=>new EditDocumentCommand(CommandText.Of("DrawingDeleteFlatSizeStep","Delete flat pattern size"),document=>
     {
         var sheet=document.DrawingSheets.GetValueOrDefault(sheetId)??throw CadMessage.Failure("Commands.DrawingSheetMissing","Drawing sheet is missing.");
         return document with{DrawingSheets=document.DrawingSheets.SetItem(sheetId,sheet with{FlatSizes=[..sheet.FlatSizes.Where(s=>s.Id!=sizeId)]})};
@@ -197,7 +197,7 @@ public static class SheetMetalFlatViewCommands
     private sealed class AddFlatViewCommand(Guid sheetId,Guid viewId,string name,Point2d center,double scale,OccurrencePath? path,BodyId? body,
         FlatPatternOrientation orientation):ICadDocumentCommand
     {
-        public string Name=>"Create flat-pattern view";
+        public string Name=>CommandText.Of("DrawingAddFlatViewStep","Create flat-pattern view");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;
@@ -215,7 +215,7 @@ public static class SheetMetalFlatViewCommands
 
     private sealed class ReselectFlatViewCommand(Guid sheetId,Guid viewId,OccurrencePath? path,BodyId? body):ICadDocumentCommand
     {
-        public string Name=>"Reselect flat-pattern body";
+        public string Name=>CommandText.Of("DrawingReselectFlatBodyStep","Reselect flat-pattern body");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;var (sheet,index,view)=FlatView(document,sheetId,viewId);

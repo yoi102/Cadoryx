@@ -306,6 +306,7 @@ public sealed class AssemblyWorkflowTests
             // The panel shows what to insert instead of the selection, and the view waits for a click on a face.
             Assert.False(properties.ShowsSelection);Assert.Same(insertion,properties.ComponentInsertion);
             Assert.True(s.Document.IsModelPickPending);Assert.Equal(TopologyKind.Face,asked.Last());Assert.Equal(insertion.PickHint,s.Document.ToolStatus);
+            Assert.Equal(insertion.PickHint,s.Document.ToolPrompt);
             // A part instance was selected: the component goes into the top assembly.
             Assert.Equal(string.Format(Strings.InsertComponentIntoFormat,Strings.InsertComponentTopAssembly),insertion.TargetText);
             var choice=Assert.Single(insertion.Choices);Assert.Equal(s.Part,choice.Id);Assert.Same(choice,insertion.SelectedChoice);Assert.Null(choice.SourcePath);
@@ -333,6 +334,8 @@ public sealed class AssemblyWorkflowTests
             // Esc ends it: nothing waits, and the panel shows the selection again.
             s.Document.CancelModelPick();await insertion.Running;
             Assert.False(insertion.IsActive);Assert.False(s.Document.IsInsertingComponent);Assert.False(s.Document.IsModelPickPending);Assert.True(properties.ShowsSelection);
+            // What it asked for goes with it (2026-12-16).
+            Assert.Null(s.Document.ToolPrompt);Assert.Equal(Strings.ToolStatusHint,s.Document.ToolStatus);
 
             // The mate ends it; a tool ends it; a click on a face after that places nothing.
             insertion.StartCommand.Execute(null);Assert.True(insertion.IsActive);

@@ -9,6 +9,7 @@ using Cadoryx.Rendering;
 using Cadoryx.wpf.Views;
 using Cadoryx.wpf.Views.Toolboxes;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests;
 
@@ -33,6 +34,8 @@ public sealed partial class EditorWindowTests
         var tool=document.SheetMetalConversionTool;
         await Press(Tree(ribbon).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="SheetMetalConvert"));
         await Until(()=>document.IsSheetMetalConversionActive&&document.IsModelPickPending&&document.ModelPickTakesEdges,()=>document.ToolStatus);
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,main.StatusText);
         var properties=Tree(window).OfType<PropertiesToolboxView>().Single(v=>v.IsVisible);
         var form=Tree(properties).OfType<SheetMetalConversionToolView>().Single();
         Assert.True(form.IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
@@ -66,6 +69,7 @@ public sealed partial class EditorWindowTests
         Assert.Equal(4,((SheetMetalConversionRecipe)feature.Recipe).Bends.Length);Assert.False(feature.IsStale);
         Assert.Equal(feature.Id,Assert.Single(document.Session.Snapshot.Bodies.Values).Producer);
         Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);Assert.Equal(before,viewport.DatumGlyphCount);
+        Assert.Equal(string.Format(Strings.SheetMetalConversionDoneFormat,feature.Name),main.StatusText);
 
         // Opened from the tree: its values without a name, its picks drawn; Esc ends it as it was.
         document.EditFeature(feature.Id);

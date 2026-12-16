@@ -189,7 +189,7 @@ public partial class SheetMetalEdgeFlangeToolViewModel : ObservableObject
     private async Task RunGuardedAsync(ImmutableArray<ModelSubshape> preselected)
     {
         try{await RunAsync(preselected);}
-        catch(Exception ex){document.Report(ex);}
+        catch(Exception ex){Close();document.Report(ex);}
         finally{Close();}
     }
     private async Task RunAsync(ImmutableArray<ModelSubshape> preselected)
@@ -316,8 +316,8 @@ public partial class SheetMetalEdgeFlangeToolViewModel : ObservableObject
             if(BuildCommand() is not {} command)return;
             var made=editing is {} id?document.Session.Snapshot.Features[id].Name:Name.Trim();
             await document.Session.ExecuteAsync(command);
-            document.ToolStatus=string.Format(Strings.EdgeFlangeMadeFormat,made);
-            Close();
+            // The tool ends first: what is said while it waits is its prompt and goes with it.
+            Close();document.ToolStatus=string.Format(Strings.EdgeFlangeMadeFormat,made);
         }
         catch(Exception ex){Status=CadMessageText.Of(ex);}
     }

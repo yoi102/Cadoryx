@@ -1,6 +1,7 @@
 using Cadoryx.Commands;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
+using Cadoryx.Db.History;
 using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
@@ -119,6 +120,46 @@ public sealed class ModelPickEditorTests
             picking=editor.PickPositionCommand.ExecuteAsync(null);Assert.True(f.Document.IsModelPickPending);
         }
         Assert.False(f.Document.IsModelPickPending);
+    }
+
+    /// <summary>
+    /// 2026-12-16: what a pick asks for is the status bar's as long as it waits. "Click where the hole goes" and the pattern's "click a straight
+    /// edge" stayed there after the click, after Esc and after the editor had closed, as if the next click were still theirs.
+    /// </summary>
+    [Fact]
+    public async Task WhatAPickAsksForGoesWithTheClickWithEscAndWithTheEditor()
+    {
+        await using var f=new Fixture();await f.Initialize();var document=f.Document;var block=f.Body("Block").Id;
+        void Idle(){Assert.Null(document.ToolPrompt);Assert.False(document.IsToolWaiting);Assert.Equal(Strings.ToolStatusHint,document.ToolStatus);}
+        void Asks(string text){Assert.Equal(text,document.ToolPrompt);Assert.Equal(text,document.ToolStatus);}
+        Idle();
+        await using(var editor=new HoleEditorViewModel(document,f.Kernel))
+        {
+            editor.SelectedSource=editor.Sources.Single(s=>s.Body==block);Idle();
+            var picking=editor.PickPositionCommand.ExecuteAsync(null);Asks(Strings.HolePickHint);
+            // A click beside the model: told why, and it still waits.
+            document.RejectModelPick();Asks(Strings.ModelPickMissed);
+            document.ReceiveModelPick(await f.Face("Block",new(0,0,1),new(5,6,10)));await picking;Assert.True(editor.CanConfirm,editor.Status);Idle();
+            // Esc in the view.
+            picking=editor.PickPositionCommand.ExecuteAsync(null);Asks(Strings.HolePickHint);
+            document.CancelModelPick();await picking;Idle();
+            // One more, which still waits when the editor is closed.
+            picking=editor.PickPositionCommand.ExecuteAsync(null);Asks(Strings.HolePickHint);
+        }
+        Assert.False(document.IsModelPickPending);Idle();
+        await using(var editor=new RepetitionEditorViewModel(document,f.Kernel))
+        {
+            editor.SelectedSource=editor.Sources.Single(s=>s.Body==block);editor.Kind=RepetitionKind.Linear;
+            var edge=(await f.Topology("Block","edge")).First(t=>Math.Abs(t.Geometry!.Direction.Y)>0.999);
+            var picking=editor.PickReferenceCommand.ExecuteAsync("Edge");Asks(Strings.RepetitionPickLinearHint);
+            document.ReceiveModelPick(new(f.Path,block,edge.Index,edge.Fingerprint,null,null));await picking;Idle();
+            picking=editor.PickReferenceCommand.ExecuteAsync("Edge");Asks(Strings.RepetitionPickLinearHint);
+            document.CancelModelPick();await picking;Idle();
+        }
+        // Something else said meanwhile is not taken back with the prompt.
+        var waiting=document.PickModelAsync(TopologyKind.Face,Strings.HolePickHint);Asks(Strings.HolePickHint);
+        document.ReceiveModelPick(await f.Face("Block",new(0,0,1),new(5,6,10)));document.ToolStatus=Strings.CommittedStatus;
+        Assert.NotNull(await waiting);Assert.Equal(Strings.CommittedStatus,document.ToolStatus);Assert.Null(document.ToolPrompt);
     }
 
     /// <summary>

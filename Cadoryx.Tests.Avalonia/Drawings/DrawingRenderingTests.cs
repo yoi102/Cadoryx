@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Media.Imaging;
@@ -24,36 +23,11 @@ public sealed class DrawingRenderingSession:IDisposable
     public void Dispose()=>session.Dispose();
 }
 
-/// <summary>
-/// The sheets drawn into bitmaps with pixels. The other tests' headless platform draws nothing (UseHeadlessDrawing), and Avalonia keeps the
-/// renderer of the first text it shapes for the rest of the process (GlyphRun's static render interface), so the drawing tests run with
-/// Skia in a test process of their own: <see cref="DrawingRenderingTests"/> are explicit and this test starts them.
-/// </summary>
+/// <summary>The sheets drawn into bitmaps with pixels: <see cref="DrawingRenderingTests"/> are explicit, and this test starts them in a process of their own.</summary>
 public sealed class DrawingRenderingProcessTests
 {
     [Fact]
-    public async Task TheSheetsAreDrawnWithSkiaInATestProcessOfTheirOwn()
-    {
-        var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Cadoryx.Tests.Avalonia.exe"))
-        {
-            UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,WorkingDirectory=AppContext.BaseDirectory
-        };
-        foreach(var argument in new[]{"-class",typeof(DrawingRenderingTests).FullName!,"-explicit","only","-noColor","-parallel","none"})start.ArgumentList.Add(argument);
-        start.Environment["AVALONIA_TELEMETRY_OPTOUT"]="1";
-        using var deadline=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        deadline.CancelAfter(TimeSpan.FromMinutes(3));
-        using var process=Process.Start(start)!;
-        try
-        {
-            var output=process.StandardOutput.ReadToEndAsync(deadline.Token);var errors=process.StandardError.ReadToEndAsync(deadline.Token);
-            await process.WaitForExitAsync(deadline.Token);
-            string report=await output+await errors;
-            Assert.True(process.ExitCode==0,report);
-            int count=typeof(DrawingRenderingTests).GetMethods().Count(m=>m.GetCustomAttributes(typeof(FactAttribute),false).Length>0);
-            Assert.Contains($"Total: {count}, Errors: 0, Failed: 0, Skipped: 0",report);
-        }
-        finally{if(!process.HasExited)process.Kill(entireProcessTree:true);}
-    }
+    public Task TheSheetsAreDrawnWithSkiaInATestProcessOfTheirOwn()=>SkiaTestProcess.RunAsync(typeof(DrawingRenderingTests));
 }
 
 /// <summary>Started by <see cref="DrawingRenderingProcessTests"/>, in a process whose only renderer is Skia.</summary>

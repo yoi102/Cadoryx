@@ -19,7 +19,7 @@ public static class DrawingAutoBalloons
 
     private sealed class AutoBalloonCommand(Guid sheetId,Guid viewId):ICadDocumentCommand
     {
-        public string Name=>"Add automatic balloons";
+        public string Name=>CommandText.Of("DrawingAutoBalloonStep","Add automatic balloons");
         public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var document=context.Snapshot;

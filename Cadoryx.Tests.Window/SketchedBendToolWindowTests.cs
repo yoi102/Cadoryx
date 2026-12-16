@@ -13,6 +13,7 @@ using Cadoryx.ViewModels;
 using Cadoryx.wpf.Views;
 using Cadoryx.wpf.Views.Toolboxes;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests;
 
@@ -39,6 +40,8 @@ public sealed partial class EditorWindowTests
         var tool=document.SketchedBend;
         await Press(Tree(ribbon).OfType<Button>().Single(b=>AutomationProperties.GetAutomationId(b)=="SketchedBend"));
         await Until(()=>document.IsSketchedBendActive&&document.IsModelPickPending,()=>document.ToolStatus);
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,main.StatusText);
         var properties=Tree(window).OfType<PropertiesToolboxView>().Single(v=>v.IsVisible);
         var form=Tree(properties).OfType<SketchedBendToolView>().Single();
         Assert.True(form.IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
@@ -54,6 +57,7 @@ public sealed partial class EditorWindowTests
         await Until(()=>!document.IsSketchedBendActive,()=>tool.Status);await tool.Running;await HiddenDesktop.Settle(80);
         var feature=Assert.Single(document.Session.Snapshot.Features.Values,f=>f.Recipe is SheetMetalSketchedBendRecipe);
         Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);
+        Assert.Equal(string.Format(Strings.SketchedBendMadeFormat,feature.Name),main.StatusText);
         Assert.Equal(40+1.5862833,document.Session.Snapshot.Bodies[feature.OutputBodyId].Geometry.Bounds.Max.X,4);
 
         // The model tree's Edit opens the tool with the feature's values; Esc ends it without a change.
@@ -62,6 +66,6 @@ public sealed partial class EditorWindowTests
         Assert.Equal(90,tool.Angle);
         var flip=(CheckBox)form.FindName("FlipInput");flip.Focus();RaiseKey(flip,Key.Escape,preview:true);
         await Until(()=>!document.IsSketchedBendActive);await tool.Running;
-        Assert.Same(feature,document.Session.Snapshot.Features[feature.Id]);Assert.False(form.IsVisible);
+        Assert.Same(feature,document.Session.Snapshot.Features[feature.Id]);Assert.False(form.IsVisible);Assert.Equal(Strings.Ready,main.StatusText);
     });
 }

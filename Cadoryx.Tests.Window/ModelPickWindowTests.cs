@@ -71,12 +71,17 @@ public sealed partial class EditorWindowTests
         // The box suggests the middle of its top.
         Assert.Equal((20.0,15.0,20.0),(editor.U,editor.V,editor.OriginZ));
         await Press(Find<Button>(window2,"PickPositionButton"));
-        Assert.True(document.IsModelPickPending);Assert.Equal(Strings.HolePickHint,document.ToolStatus);
+        Assert.True(document.IsModelPickPending);Assert.Equal(Strings.HolePickHint,document.ToolStatus);Assert.Equal(Strings.HolePickHint,main.StatusText);
 
         await ClickAt(host,new(10,12,20));
         await Until(()=>editor.CanConfirm,()=>editor.Status+" / "+document.ToolStatus);
         Assert.False(document.IsModelPickPending);
         Assert.True(Math.Abs(editor.U-10)<1&&Math.Abs(editor.V-12)<1,$"U/V {editor.U}, {editor.V}.");Assert.Equal(20,editor.OriginZ);
+        // The click was given: nothing asks for it any more (2026-12-16: the prompt stayed in the status bar).
+        Assert.Equal(Strings.Ready,main.StatusText);
+        // Esc in the view gives the next pick up, and its prompt goes too.
+        await Press(Find<Button>(window2,"PickPositionButton"));Assert.Equal(Strings.HolePickHint,main.StatusText);
+        document.CancelModelPick();await Until(()=>editor.PickPositionCommand.ExecutionTask is not {IsCompleted:false});Assert.Equal(Strings.Ready,main.StatusText);
         await Press(Find<Button>(window2,"CancelButton"));await Until(()=>editing.IsCompleted);
         Assert.Single(document.Session.Snapshot.Bodies);
     });

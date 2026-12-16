@@ -13,6 +13,7 @@ using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Toolboxes;
 using Xunit;
+using Strings=Cadoryx.Lang.Strings.Strings;
 
 namespace Cadoryx.Tests.Ava.Panels;
 
@@ -58,6 +59,8 @@ public sealed class DatumToolPanelTests
         Assert.Same(tool.StartPointCommand,button.Command);
         button.Command!.Execute(null);
         await PanelSession.Until(()=>document.IsDatumToolActive&&document.IsModelPickPending&&document.ModelPickTakesVertices,"the tool to wait for a pick");
+        // What it asks for is in the status bar, and only as long as it waits (2026-12-16: it stayed there after the tool had ended).
+        Assert.NotNull(document.ToolPrompt);Assert.Equal(document.ToolPrompt,session.Main.StatusText);
         await PanelSession.Settle();
         var view=session.View<PropertiesToolboxView>();
         var form=PanelSession.Named<DatumToolView>(view,"DatumTool");
@@ -87,6 +90,7 @@ public sealed class DatumToolPanelTests
         Assert.Equal(DatumPointKind.Construction,point.Kind);Assert.True((point.Position-bottom).Length<1e-5);
         Assert.False(document.IsModelPickPending);Assert.False(PanelSession.Shown(form));Assert.Empty(tool.PreviewGlyphs);
         Assert.Contains(document.DatumGlyphs,g=>g.Kind==DatumGlyphKind.Point&&g.State==DatumGlyphState.Current);
+        Assert.Equal(string.Format(Strings.DatumToolMadeFormat,point.Name),session.Main.StatusText);
 
         // The point is a row of the part's datums in the model tree.
         var tree=session.Main.ModelTree;
@@ -115,5 +119,6 @@ public sealed class DatumToolPanelTests
         await PanelSession.Until(()=>!document.IsDatumToolActive,"Esc to end the tool");
         await tool.Running;
         Assert.Empty(document.Session.Snapshot.Datums.Planes);Assert.Empty(tool.PreviewGlyphs);Assert.False(document.IsModelPickPending);
+        Assert.Equal(Strings.Ready,session.Main.StatusText);
     }
 }

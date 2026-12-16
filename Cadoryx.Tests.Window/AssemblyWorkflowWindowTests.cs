@@ -49,7 +49,7 @@ public sealed partial class EditorWindowTests
         var form=Tree(properties).OfType<ComponentInsertionView>().Single();
         Assert.True(form.IsVisible);Assert.False(((FrameworkElement)properties.FindName("SelectionProperties")).IsVisible);
         var list=(ListBox)form.FindName("ChoiceList");Assert.Single(list.Items);Assert.NotNull(list.SelectedItem);
-        Assert.Equal(Strings.InsertComponentPick,document.ToolStatus);
+        Assert.Equal(Strings.InsertComponentPick,document.ToolStatus);Assert.Equal(Strings.InsertComponentPick,main.StatusText);
         Vector3d[] Places()=>document.Session.Snapshot.EnumerateOccurrences().Select(o=>o.WorldTransform.Translation).ToArray();
         int steps=document.Session.UndoNames.Count;
 
@@ -74,7 +74,7 @@ public sealed partial class EditorWindowTests
         // Esc with the keyboard in the list ends it; the panel shows the selection's properties again.
         list.Focus();RaiseKey(list,Key.Escape,preview:true);
         await Until(()=>!document.IsInsertingComponent);await document.ComponentInsertion.Running;await HiddenDesktop.Settle(80);
-        Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);
+        Assert.False(document.IsModelPickPending);Assert.False(form.IsVisible);Assert.Equal(Strings.Ready,main.StatusText);
         // Ctrl+Z takes one placement back.
         await document.Session.UndoAsync();Assert.Equal(2,Places().Length);
     });

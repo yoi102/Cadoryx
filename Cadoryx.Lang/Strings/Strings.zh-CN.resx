@@ -1243,7 +1243,7 @@
   </data>
   <data name="ViewportSingleStageDrawingHint" xml:space="preserve"><value>点击中心，移动并点击确定大小；也可以直接在下面输入尺寸后按 Enter。Esc 取消。</value></data>
   <data name="ViewportProfileDrawingHint" xml:space="preserve">
-    <value>点击开始，移动鼠标查看实时形体，再点击确定拉伸距离或旋转角度；也可以直接在下面输入后按 Enter。Esc 取消。</value>
+    <value>点击开始，移动鼠标查看实时形体，再点击确定拉伸距离或旋转角度；也可以在下面输入后按 Enter。Esc 取消。</value>
   </data>
   <data name="HideGrid" xml:space="preserve">
     <value>隐藏工作网格</value>
@@ -3390,8 +3390,8 @@
   <data name="ExtendSplinePolynomial" xml:space="preserve"><value>延续端部多项式</value></data>
   <data name="HistoryAfterCursor" xml:space="preserve"><value>位于历史游标之后</value></data>
   <data name="HistoryCursorFormat" xml:space="preserve"><value>{0}：历史游标 {1} / {2}</value></data>
-  <data name="HistoryCursorHint" xml:space="preserve"><value>正在查看中间结果。可在此添加新特征，或修改游标以上的特征或草图：其后的特征也一并重建，返回末端时显示。新特征不改动其后的特征，除非在回退控制棒的右键菜单中打开了“串联插入”。</value></data>
-  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>回退状态下只能修改游标以上的特征或草图。要修改这一项请返回历史末端，或在当前游标插入新特征。</value></data>
+  <data name="HistoryCursorHint" xml:space="preserve"><value>历史已回退：可在此处添加新特征，或修改游标以上的特征和草图；其后的特征在返回末端后重新显示。</value></data>
+  <data name="HistoryEditRequiresEnd" xml:space="preserve"><value>回退状态下只能修改游标以上的特征或草图。要修改这一项请返回历史末端，或在此处插入新特征。</value></data>
   <data name="HistoryExportRequiresEnd" xml:space="preserve"><value>导出完整模型前请返回历史末端。</value></data>
   <data name="MoveFeatureEarlier" xml:space="preserve"><value>特征前移</value></data>
   <data name="MoveFeatureLater" xml:space="preserve"><value>特征后移</value></data>
@@ -4555,7 +4555,7 @@
     <value>椭圆：依次单击圆心、长轴端点，再单击一点确定短半轴。Enter 或双击保存草图，Esc 放弃。</value>
   </data>
   <data name="ViewportSketchSplineHint" xml:space="preserve">
-    <value>样条：逐个单击控制点（连同起点至少四个）；选别的形状或按 Enter 结束，单击第一个点闭合。拖动控制点（十字标记）可改形状。Esc 放弃。</value>
+    <value>样条：单击至少四个控制点（含起点），再次单击第一个点闭合；按 Enter 或选别的形状结束，Esc 放弃。拖动控制点可改形状。</value>
   </data>
   <data name="ViewportSketchSplineTooShort" xml:space="preserve">
     <value>样条至少需要四个控制点，最后这条样条没有保留。</value>
@@ -5766,7 +5766,7 @@
   <data name="RepetitionPickNeedsAxis" xml:space="preserve"><value>圆周阵列需要旋转轴；请点选圆柱面、圆边或直边。</value></data>
   <data name="RotationXYZ" xml:space="preserve"><value>旋转 X、Y、Z（°）</value></data>
   <data name="StandardPickedOnPlane" xml:space="preserve"><value>零件立在所点的平面上，轴线沿平面法向；点“插入”即放在该处。</value></data>
-  <data name="StandardPickHoleHint" xml:space="preserve"><value>在主视图中单击模型的一个面把零件放在那里，或单击孔的内壁或圆边把零件放进孔中（从该圆边那一端放入）；在主视图中按 Esc 取消。</value></data>
+  <data name="StandardPickHoleHint" xml:space="preserve"><value>在主视图中单击一个面来放置零件，或单击孔的内壁或圆边放进孔中（从该圆边一端放入）；在主视图中按 Esc 取消。</value></data>
   <data name="StandardPickedHole" xml:space="preserve"><value>零件放入孔（⌀{0:0.###} mm）中并贴在孔周围的面上；点“插入”即放在该处并与孔配合。</value></data>
   <data name="StandardHoleRefused" xml:space="preserve"><value>零件不能放入此孔：{0} 位置为所点的点。</value></data>
   <data name="StandardInsertedInHole" xml:space="preserve"><value>已将 {0} 插入孔中并与孔配合。</value></data>
@@ -6182,7 +6182,7 @@
   <data name="InsertComponentChoices" xml:space="preserve"><value>要插入的内容</value></data>
   <data name="InsertComponentFromFile" xml:space="preserve"><value>从文件…</value></data>
   <data name="InsertComponentFromFileHint" xml:space="preserve"><value>链接另一个 .cadoryx 文件中的零件；放置方式与其他相同。</value></data>
-  <data name="InsertComponentPick" xml:space="preserve"><value>单击一个面或模型旁的位置来放置零部件；每单击一次放置一个。按 X、Y 或 Z 绕该轴旋转 90°（按住 Shift 反向）。Esc 结束。</value></data>
+  <data name="InsertComponentPick" xml:space="preserve"><value>单击面或模型旁的位置，每单击一次放置一个零部件。按 X、Y 或 Z 绕该轴旋转 90°（按住 Shift 反向）。Esc 结束。</value></data>
   <data name="InsertComponentIntoFormat" xml:space="preserve"><value>插入到：{0}</value></data>
   <data name="InsertComponentTopAssembly" xml:space="preserve"><value>顶层装配体</value></data>
   <data name="InsertComponentNothing" xml:space="preserve"><value>还没有可插入的零件或装配体：请先创建零件，或选择“从文件…”。</value></data>
@@ -6801,4 +6801,77 @@
   <data name="ReselectLocalTopology" xml:space="preserve"><value>重新选择局部拓扑</value></data>
   <data name="InsertInSeries" xml:space="preserve"><value>串联插入</value></data>
   <data name="InsertInSeriesTip" xml:space="preserve"><value>在回退控制棒处添加的特征插在前后特征之间：其后的特征改为基于新特征，并在新特征上重新匹配引用。关闭时作为分支添加，不改动其后的特征。</value></data>
+  <data name="AssemblyPatternEditStep" xml:space="preserve"><value>编辑装配实例阵列</value></data>
+  <data name="AssemblyPatternDetachStep" xml:space="preserve"><value>解除装配实例阵列</value></data>
+  <data name="ExternalPartLinkStep" xml:space="preserve"><value>链接外部零件</value></data>
+  <data name="ExternalPartRefreshStep" xml:space="preserve"><value>更新外部零件</value></data>
+  <data name="ExternalPartRelocateStep" xml:space="preserve"><value>重新定位外部来源</value></data>
+  <data name="ExternalPartDetachStep" xml:space="preserve"><value>解除外部零件链接</value></data>
+  <data name="DrawingAddSheetStep" xml:space="preserve"><value>新建图纸</value></data>
+  <data name="DrawingEditSheetStep" xml:space="preserve"><value>编辑图纸</value></data>
+  <data name="DrawingDeleteSheetStep" xml:space="preserve"><value>删除图纸</value></data>
+  <data name="DrawingAddViewStep" xml:space="preserve"><value>创建图纸视图</value></data>
+  <data name="DrawingEditViewStep" xml:space="preserve"><value>编辑图纸视图</value></data>
+  <data name="DrawingDeleteViewStep" xml:space="preserve"><value>删除图纸视图</value></data>
+  <data name="DrawingReselectViewStep" xml:space="preserve"><value>重选图纸视图来源</value></data>
+  <data name="DrawingStandardViewsStep" xml:space="preserve"><value>添加标准三视图</value></data>
+  <data name="DrawingProjectedViewStep" xml:space="preserve"><value>添加投影视图</value></data>
+  <data name="DrawingSectionViewStep" xml:space="preserve"><value>添加剖视图</value></data>
+  <data name="DrawingAuxiliaryViewStep" xml:space="preserve"><value>添加辅助视图</value></data>
+  <data name="DrawingSteppedSectionStep" xml:space="preserve"><value>添加阶梯剖视图</value></data>
+  <data name="DrawingAlignedSectionStep" xml:space="preserve"><value>添加旋转剖视图</value></data>
+  <data name="DrawingBreakOutlineStep" xml:space="preserve"><value>编辑局部剖轮廓</value></data>
+  <data name="DrawingViewGapsStep" xml:space="preserve"><value>编辑视图断裂</value></data>
+  <data name="DrawingHatchingStep" xml:space="preserve"><value>编辑剖面线</value></data>
+  <data name="DrawingAddDimensionStep" xml:space="preserve"><value>添加图纸尺寸</value></data>
+  <data name="DrawingReselectDimensionStep" xml:space="preserve"><value>重选图纸尺寸基准</value></data>
+  <data name="DrawingMoveDimensionStep" xml:space="preserve"><value>移动图纸尺寸</value></data>
+  <data name="DrawingDeleteDimensionStep" xml:space="preserve"><value>删除图纸尺寸</value></data>
+  <data name="DrawingToleranceStep" xml:space="preserve"><value>编辑尺寸公差</value></data>
+  <data name="DrawingFitStep" xml:space="preserve"><value>编辑公差配合</value></data>
+  <data name="DrawingAddAnnotationStep" xml:space="preserve"><value>添加制造标注</value></data>
+  <data name="DrawingEditAnnotationStep" xml:space="preserve"><value>编辑制造标注</value></data>
+  <data name="DrawingMoveAnnotationStep" xml:space="preserve"><value>移动制造标注</value></data>
+  <data name="DrawingDeleteAnnotationStep" xml:space="preserve"><value>删除制造标注</value></data>
+  <data name="DrawingRenameDatumStep" xml:space="preserve"><value>修改图纸基准名称</value></data>
+  <data name="DrawingAutoBalloonStep" xml:space="preserve"><value>添加自动序号</value></data>
+  <data name="DrawingAutoCentreLinesStep" xml:space="preserve"><value>添加中心线</value></data>
+  <data name="DrawingRevisionTableStep" xml:space="preserve"><value>编辑修订表</value></data>
+  <data name="DrawingAddHoleTableStep" xml:space="preserve"><value>添加孔表</value></data>
+  <data name="DrawingEditHoleTableStep" xml:space="preserve"><value>编辑孔表</value></data>
+  <data name="DrawingMoveHoleTableStep" xml:space="preserve"><value>移动孔表</value></data>
+  <data name="DrawingDeleteHoleRowStep" xml:space="preserve"><value>删除孔行</value></data>
+  <data name="DrawingAddNoteStep" xml:space="preserve"><value>添加图纸注释</value></data>
+  <data name="DrawingEditNoteStep" xml:space="preserve"><value>编辑图纸注释</value></data>
+  <data name="DrawingMoveNoteStep" xml:space="preserve"><value>移动图纸注释</value></data>
+  <data name="DrawingDeleteNoteStep" xml:space="preserve"><value>删除图纸注释</value></data>
+  <data name="DrawingAddLeaderStep" xml:space="preserve"><value>添加注释引线</value></data>
+  <data name="DrawingEditLeaderStep" xml:space="preserve"><value>编辑注释引线</value></data>
+  <data name="DrawingReselectLeaderStep" xml:space="preserve"><value>重选注释引线终点</value></data>
+  <data name="DrawingRemoveLeaderStep" xml:space="preserve"><value>删除注释引线</value></data>
+  <data name="DrawingImportTemplateStep" xml:space="preserve"><value>导入图纸模板</value></data>
+  <data name="DrawingSaveTemplateStep" xml:space="preserve"><value>保存图纸模板</value></data>
+  <data name="DrawingApplyTemplateStep" xml:space="preserve"><value>应用图纸模板</value></data>
+  <data name="DrawingDeleteTemplateStep" xml:space="preserve"><value>删除图纸模板</value></data>
+  <data name="DrawingAddFieldStep" xml:space="preserve"><value>添加图纸自定义栏位</value></data>
+  <data name="DrawingEditFieldStep" xml:space="preserve"><value>编辑图纸自定义栏位</value></data>
+  <data name="DrawingAddManufacturingNoteStep" xml:space="preserve"><value>添加制造备注</value></data>
+  <data name="DrawingEditManufacturingNoteStep" xml:space="preserve"><value>编辑制造备注</value></data>
+  <data name="DrawingDeleteSheetContentStep" xml:space="preserve"><value>删除图纸自定义内容</value></data>
+  <data name="DrawingFrameZonesStep" xml:space="preserve"><value>编辑图框分区</value></data>
+  <data name="DrawingAddFlatViewStep" xml:space="preserve"><value>创建展开图视图</value></data>
+  <data name="DrawingReselectFlatBodyStep" xml:space="preserve"><value>重选展开图实体</value></data>
+  <data name="DrawingTurnFlatPatternStep" xml:space="preserve"><value>调整展开图方向</value></data>
+  <data name="DrawingAddBendTableStep" xml:space="preserve"><value>添加折弯表</value></data>
+  <data name="DrawingEditBendTableStep" xml:space="preserve"><value>编辑折弯表</value></data>
+  <data name="DrawingMoveBendTableStep" xml:space="preserve"><value>移动折弯表</value></data>
+  <data name="DrawingAddFlatSizeStep" xml:space="preserve"><value>添加展开图尺寸</value></data>
+  <data name="DrawingAddFlatOverallSizeStep" xml:space="preserve"><value>添加展开图总体尺寸</value></data>
+  <data name="DrawingMoveFlatSizeStep" xml:space="preserve"><value>移动展开图尺寸</value></data>
+  <data name="DrawingDeleteFlatSizeStep" xml:space="preserve"><value>删除展开图尺寸</value></data>
+  <data name="SectionAssociationEditStep" xml:space="preserve"><value>更改关联截面</value></data>
+  <data name="SectionAssociationDetachStep" xml:space="preserve"><value>解除截面关联</value></data>
+  <data name="EngineeringDimensionEditStep" xml:space="preserve"><value>编辑工程标注</value></data>
+  <data name="EngineeringDimensionDeleteStep" xml:space="preserve"><value>删除工程标注</value></data>
+  <data name="InsertComponentRotatedFormat" xml:space="preserve"><value>已绕 {1} 轴旋转 {0:+0;-0}°。</value></data>
 </root>

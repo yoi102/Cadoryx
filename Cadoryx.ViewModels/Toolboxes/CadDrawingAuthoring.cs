@@ -104,11 +104,10 @@ internal static partial class CadDrawingAuthoring
         .Concat(s.ControlFrames.Select(f=>f.Id)).Concat(s.Balloons.Select(b=>b.Id)).Concat(s.HoleTables.Select(t=>t.Id))
         .Concat(s.HoleTables.SelectMany(t=>t.Rows.Select(r=>r.Id))).Concat(s.Template?.CustomFields.Select(f=>f.Id)??[])
         .Concat(s.Template?.Notes.Select(n=>n.Id)??[])));
-    private sealed class DrawingCommand(JsonElement args,string action,IDocumentFileService? files):ICadDocumentCommand
+    private sealed class DrawingCommand(JsonElement args,string action,IDocumentFileService? files):CadAuthoringCommand
     {
-        public string Name=>"Drawing "+action;
         public Guid? ResultId {get;private set;}
-        public async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
+        public override async Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)
         {
             var doc=context.Snapshot;var type=args.TryGetProperty("type",out _)?RequiredString(args,"type",32):null;
             var sheetId=args.TryGetProperty("sheetId",out _)?RequiredGuid(args,"sheetId"):(Guid?)null;
@@ -128,20 +127,20 @@ internal static partial class CadDrawingAuthoring
                 {if(id is null)throw new ArgumentException("Exact object ID is required.");old=Object(doc,sheet,type,id.Value);}
                 ResultId=id;
             }
-            if(action=="delete")return await Delete(type!,sheetId,id!.Value).PrepareAsync(context,token);
-            if(action=="refresh")return await TechnicalDrawingCommands.Refresh().PrepareAsync(context,token);
+            if(action=="delete")return await DoAsync(Delete(type!,sheetId,id!.Value),context,token);
+            if(action=="refresh")return await DoAsync(TechnicalDrawingCommands.Refresh(),context,token);
             if(action=="save_template")
             {
                 if(sheet is null)throw new ArgumentException("Exact source sheet is required.");ResultId=id??Guid.NewGuid();
-                return await DrawingTemplateCommands.Save(sheet.Id,ResultId.Value,RequiredString(args,"name",64),id is not null).PrepareAsync(context,token);
+                return await DoAsync(DrawingTemplateCommands.Save(sheet.Id,ResultId.Value,RequiredString(args,"name",64),id is not null),context,token);
             }
             if(action=="apply_template")
-                return await DrawingTemplateCommands.Apply(sheet?.Id??throw new ArgumentException("Missing sheetId."),id??throw new ArgumentException("Missing template id.")).PrepareAsync(context,token);
+                return await DoAsync(DrawingTemplateCommands.Apply(sheet?.Id??throw new ArgumentException("Missing sheetId."),id??throw new ArgumentException("Missing template id.")),context,token);
             if(action=="import_template")
             {
                 var path=RequiredString(args,"path",4096);if(!LocalPathGuard.IsAllowedLocalAbsolutePath(path))throw new ArgumentException("An absolute local template path is required.");
                 var entry=await (files??throw new NotSupportedException("Drawing template import is unavailable.")).ReadDrawingTemplateAsync(path,token);token.ThrowIfCancellationRequested();
-                var prepared=await DrawingTemplateCommands.Import(entry).PrepareAsync(context,token);
+                var prepared=await DoAsync(DrawingTemplateCommands.Import(entry),context,token);
                 ResultId=prepared.Snapshot.DrawingTemplates.Keys.Except(doc.DrawingTemplates.Keys).Single();return prepared;
             }
             if(action=="detach_coordinates")
@@ -149,19 +148,19 @@ internal static partial class CadDrawingAuthoring
                 var table=sheet?.HoleTables.SingleOrDefault(t=>t.Id==id)??throw new ArgumentException("Exact hole table is missing.");
                 if(table.CoordinateBinding is null)return new(doc);
                 if(table.StaleReason is not null)throw new ArgumentException("Cannot detach a stale coordinate cache. Explicitly reselect its frame.");
-                return await DrawingHoleTableCommands.Put(sheet!.Id,table with{CoordinateBinding=null,CoordinateRevisions=[]},true).PrepareAsync(context,token);
+                return await DoAsync(DrawingHoleTableCommands.Put(sheet!.Id,table with{CoordinateBinding=null,CoordinateRevisions=[]},true),context,token);
             }
             using var parsed=JsonDocument.Parse(RequiredString(args,"authorJson",65536));var author=parsed.RootElement;
             if(action=="set_parts_table")
             {
                 if(sheet is null)throw new ArgumentException("Missing sheetId.");var position=CadModelJson.Read<DrawingPartsAuthor>(author).PositionMm;
-                return position==sheet.PartsTablePositionMm?new(doc):await DrawingAnnotationCommands.SetPartsTable(sheet.Id,position).PrepareAsync(context,token);
+                return position==sheet.PartsTablePositionMm?new(doc):await DoAsync(DrawingAnnotationCommands.SetPartsTable(sheet.Id,position),context,token);
             }
             if(action=="set_zones")
             {
                 if(sheet is null)throw new ArgumentException("Missing sheetId.");var zones=CadModelJson.Read<DrawingZonesAuthor>(author).Zones;
                 if(sheet.Template is null)throw new ArgumentException("Zones require a manufacturing template.");
-                return zones==sheet.Template.Zones?new(doc):await DrawingTemplateCommands.SetZones(sheet.Id,zones).PrepareAsync(context,token);
+                return zones==sheet.Template.Zones?new(doc):await DoAsync(DrawingTemplateCommands.SetZones(sheet.Id,zones),context,token);
             }
             if(type=="template")throw new ArgumentException("Use save_template or import_template for library entries.");
             var authored=Read(type!,author);
@@ -171,8 +170,7 @@ internal static partial class CadDrawingAuthoring
                 // Canonical author equality is independent of immutable-array backing stores and native caches.
                 if(action=="edit"&&CadModelJson.Write(authored).GetRawText()==CadModelJson.Write(Author(old!)).GetRawText())return new(doc);
             }
-            var production=await BuildAsync(context,sheet,id!.Value,authored,old,action,token);
-            return await production.PrepareAsync(context,token);
+            return await DoAsync(await BuildAsync(context,sheet,id!.Value,authored,old,action,token),context,token);
         }
     }
     private static object Read(string type,JsonElement author)=>type switch
