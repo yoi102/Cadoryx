@@ -16,6 +16,8 @@ public sealed class HiddenDesktop:IDisposable
     [DllImport("kernel32.dll",SetLastError=true)] private static extern nint CreateThread(nint security,nint stack,ThreadStart start,nint parameter,uint flags,nint id);
     [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(nint handle,uint milliseconds);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
+    [DllImport("user32.dll")] private static extern bool GetKeyboardState(byte[] state);
+    [DllImport("user32.dll")] private static extern bool SetKeyboardState(byte[] state);
     // A managed STA thread already owns a COM window when it starts, and such a thread cannot change desktops; a native one can, and becomes STA afterwards.
     private readonly ThreadStart start;private readonly nint thread;private readonly nint desktop;private Exception? failure;
     public Dispatcher Dispatcher {get;private set;}=null!;
@@ -70,13 +72,33 @@ public sealed class HiddenDesktop:IDisposable
         // What the main window registers when it is made, for the windows the tests open without it.
         Cadoryx.wpf.Controls.NumberBoxExpressions.Register();
     }
-    public Task Run(Func<Task> action)=>Dispatcher.InvokeAsync(action).Task.Unwrap();
-    public Task Run(Action action)=>Dispatcher.InvokeAsync(action).Task;
-    /// <summary>Lets the layout, rendering and posted work of the thread finish.</summary>
+    public Task Run(Func<Task> action)=>Dispatcher.InvokeAsync(()=>{ReleaseKeys();return action();}).Task.Unwrap();
+    public Task Run(Action action)=>Dispatcher.InvokeAsync(()=>{ReleaseKeys();action();}).Task;
+    /// <summary>Lets the layout, rendering and posted work of the thread finish, and no key be down after it.</summary>
     public static async Task Settle(int milliseconds=0)
     {
         await Dispatcher.CurrentDispatcher.InvokeAsync(()=>{},DispatcherPriority.ApplicationIdle);
         if(milliseconds>0)await Task.Delay(milliseconds);
+        ReleaseKeys();
+    }
+    /// <summary>
+    /// Lets go of every key and mouse button in the key state of the thread, which the 3D view and WPF ask for Shift, Ctrl and Alt. A thread starts
+    /// with the keys that are down on the keyboard: one the user held on their own desktop just then stayed down here, where no input comes to let
+    /// it go, for all tests after it (2026-12-16).
+    /// </summary>
+    public static void ReleaseKeys()
+    {
+        var state=new byte[256];
+        if(!GetKeyboardState(state)||Array.TrueForAll(state,key=>(key&0x80)==0))return;
+        for(int key=0;key<state.Length;key++)state[key]&=0x7F;
+        SetKeyboardState(state);
+    }
+    /// <summary>Puts keys down in the key state of the thread, as if the user had held them when it started.</summary>
+    public static void HoldKeys(params int[] keys)
+    {
+        var state=new byte[256];if(!GetKeyboardState(state))throw new Win32Exception(Marshal.GetLastWin32Error());
+        foreach(int key in keys)state[key]|=0x80;
+        SetKeyboardState(state);
     }
     public void Dispose(){Dispatcher.InvokeShutdown();WaitForSingleObject(thread,5000);CloseHandle(thread);GC.KeepAlive(start);CloseDesktop(desktop);}
 }

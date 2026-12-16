@@ -37,6 +37,10 @@ internal static partial class TitleBarCheck
             var handle=window.TryGetPlatformHandle()?.Handle??throw new InvalidOperationException("The main window has no window handle.");
             if(!window.TitleBar.IsVisible||window.TitleBar.Bounds.Height<29)throw new InvalidOperationException($"The title bar is {window.TitleBar.Bounds} (visible {window.TitleBar.IsVisible}).");
 
+            // The window answers from the frame drawn last: before its first one everything is the caption, and a busy machine draws that one later
+            // than the 200 ms above (2026-12-16).
+            await Until(()=>HitTest(handle,window.FileMenu.PointToScreen(Centre(window.FileMenu)))==HtClient);
+
             // What is under the points of the bar.
             var bar=window.TitleBar;
             double middle=bar.Bounds.Height/2;

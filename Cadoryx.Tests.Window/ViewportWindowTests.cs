@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -28,7 +29,9 @@ namespace Cadoryx.Tests;
 /// </summary>
 public sealed partial class EditorWindowTests
 {
-    [DllImport("user32.dll")] private static extern nint SendMessageW(nint window,uint message,nint w,nint l);
+    [DllImport("user32.dll",EntryPoint="SendMessageW")] private static extern nint SendMessageCore(nint window,uint message,nint w,nint l);
+    /// <summary>A message to a window of the tests, sent while no key is down (<see cref="HiddenDesktop.ReleaseKeys"/>).</summary>
+    private static nint SendMessageW(nint window,uint message,nint w,nint l){HiddenDesktop.ReleaseKeys();return SendMessageCore(window,message,w,l);}
     private static nint At(int x,int y)=>(y<<16)|(x&0xFFFF);
     private static async Task Move(OcctViewportHost host,int x,int y,int buttons=0){SendMessageW(host.Handle,0x200,buttons,At(x,y));await HiddenDesktop.Settle(20);}
     private static async Task Click(OcctViewportHost host,int x,int y)
@@ -55,6 +58,21 @@ public sealed partial class EditorWindowTests
         for(int i=0;i<200&&(host??=Tree(window).OfType<OcctViewportHost>().FirstOrDefault())?.Viewport is null;i++)await Task.Delay(25);
         Assert.NotNull(host?.Viewport);await HiddenDesktop.Settle(50);return host!;
     }
+
+    /// <summary>
+    /// A key the user holds on their own desktop does not reach the tests (2026-12-16). With one down in the key state of their thread every click
+    /// was a Shift+click or a Ctrl+click and Enter and Esc were not the editors'.
+    /// </summary>
+    [Fact]
+    public Task AKeyHeldByTheUserIsLetGoBeforeTheTestsInput()=>desktop.Run(async ()=>
+    {
+        foreach(var (held,keys) in new[]{(ModifierKeys.Shift,new[]{0x10,0xA0}),(ModifierKeys.Control,[0x11,0xA2]),(ModifierKeys.Alt,[0x12,0xA4])})
+        {
+            HiddenDesktop.ReleaseKeys();HiddenDesktop.HoldKeys(keys);Assert.Equal(held,Keyboard.Modifiers);
+            await HiddenDesktop.Settle();Assert.Equal(ModifierKeys.None,Keyboard.Modifiers);
+            HiddenDesktop.HoldKeys(keys);SendMessageW(0,0,0,0);Assert.Equal(ModifierKeys.None,Keyboard.Modifiers);
+        }
+    });
 
     [ViewportFact]
     public Task TheViewportDrawsPicksTurnsZoomsAndResizes()=>desktop.Run(async ()=>

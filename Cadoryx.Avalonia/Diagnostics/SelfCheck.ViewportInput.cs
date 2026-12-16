@@ -171,7 +171,19 @@ internal sealed partial class ViewInput : IAsyncDisposable
     /// <summary>Waits until the camera's eased move has ended.</summary>
     private async Task StillAsync(){await Settle(60);await Until(()=>!pane.IsCameraAnimationActive,()=>"The camera is still moving.");await Settle(60);}
     private (int Width,int Height) Size()=>Native.GetClientRect(Handle,out var r)?(r.Right,r.Bottom):throw new InvalidOperationException("The 3D view's size is not known.");
-    private void Send(uint message,nint w,nint l)=>Native.SendMessageW(Handle,message,w,l);
+    /// <summary>
+    /// Sends the view a message while no key is down. The view asks the thread's key state for Shift, Ctrl and Alt, and a thread starts with the
+    /// keys that are down on the keyboard: one the user held on their own desktop just then stayed down on this one, which gets no input
+    /// (2026-12-16: with a Shift, the click beside the model cleared nothing, the right click opened no menu and F walked).
+    /// </summary>
+    private void Send(uint message,nint w,nint l){ReleaseKeys();Native.SendMessageW(Handle,message,w,l);}
+    private static void ReleaseKeys()
+    {
+        var state=Native.KeyboardState();
+        if(Array.TrueForAll(state,key=>(key&0x80)==0))return;
+        for(int key=0;key<state.Length;key++)state[key]&=0x7F;
+        Native.SetKeyboardState(state);
+    }
     private static nint At(int x,int y)=>((y&0xFFFF)<<16)|(x&0xFFFF);
     private static nint At((int X,int Y) p)=>At(p.X,p.Y);
     private nint ScreenAt((int X,int Y) p)
@@ -199,11 +211,12 @@ internal sealed partial class ViewInput : IAsyncDisposable
     /// </summary>
     private async Task AltKeyAsync(int key)
     {
-        var saved=Native.KeyboardState();
-        var held=(byte[])saved.Clone();held[0x12]|=0x80;held[0xA4]|=0x80;
+        ReleaseKeys();
+        var released=Native.KeyboardState();
+        var held=(byte[])released.Clone();held[0x12]|=0x80;held[0xA4]|=0x80;
         Native.SetKeyboardState(held);
-        try{Send(0x104,key,0x20000001);Send(0x105,key,unchecked((nint)0xE0000001L));}
-        finally{Native.SetKeyboardState(saved);}
+        try{Native.SendMessageW(Handle,0x104,key,0x20000001);Native.SendMessageW(Handle,0x105,key,unchecked((nint)0xE0000001L));}
+        finally{Native.SetKeyboardState(released);}
         await Settle(100);
     }
     private bool MenuOpen=>pane.IsReviewMenuOpen();
