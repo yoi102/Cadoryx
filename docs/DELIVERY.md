@@ -1,13 +1,12 @@
 # 安装包、许可清单、签名和 CI（R9）
 
-全部脚本都能用 Windows PowerShell 5.1 运行，不需要 pwsh。`tools/ArtifactRetention` 的脚本要求 pwsh 7.4：本机有 7.6.9（不在 PATH，
-`G:\proCache\OCCT.CSharp.Wrapper\tools\pwsh-7.6.9\pwsh\pwsh.exe`），`artifacts` 联接已建立并核验。
+全部脚本都能用 Windows PowerShell 5.1 运行，不需要 pwsh。`tools/ArtifactRetention` 的脚本要求 PowerShell 7.4+（`pwsh`）。
 
 ## 安装包
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Wpf -Output G:\proCache\Cadoryx\installer-<日期> -ArtifactsPath G:\proCache\Cadoryx\installer-<日期>-build
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Avalonia -Output G:\proCache\Cadoryx\installer-ava-<日期> -ArtifactsPath G:\proCache\Cadoryx\installer-ava-<日期>-build
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Wpf -Output <输出目录> -ArtifactsPath <构建目录>
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Avalonia -Output <输出目录> -ArtifactsPath <构建目录>
 ```
 
 ```powershell
@@ -16,7 +15,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 - `-Application Wpf|Avalonia` 分别对应 `installer/Cadoryx.wxs`（打包时自动传入 `-p:CadoryxIncludeDevDiagnostics=false` 剥离开发期冒烟）与 `installer/Cadoryx.Avalonia.wxs`（NativeAOT 按用户安装 MSI）。
 - 卸载清理：两份 WiX 清单均配置 `AllowSameVersionUpgrades="yes"`、卸载时清理 `HKCU\Software\Cadoryx` 与 `INSTALLFOLDER`。
-- `-ArtifactsPath` 把编译中间文件也放到 G 盘；不给时写进各项目自己的 bin/obj（C 盘）。
+- `-ArtifactsPath` 可将编译中间文件输出到指定目录；不给时写进各项目自己的 bin/obj。
 - 版本取自 `runtime-baseline.json`。不给 `-Output` 时只用已建立的 `artifacts` 联接，没有联接就停止，不会在 C 盘建目录。
 - `verify-installer-payload.ps1` 只解包、逐文件核对哈希，不安装、不写注册表。`verify-installer.ps1` 会真的安装、启动和卸载，留给干净机器。
 - 2026-11-25 实际构建一次：`Cadoryx-0.7.21-win-x64.msi`，125,601,610 字节，677 个文件解包后与清单一致，未签名。位于
@@ -78,8 +77,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 ## 许可清单
 
 `scripts/update-third-party-notices.ps1` 根据还原结果写 `licenses/THIRD-PARTY-NOTICES.md`：30 个随 WPF 程序发布的包（移除 `MessagePipe` 后更新）、版本、许可、版权，以及包里带的
-许可文本（OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
-单元测试 `ThirdPartyNoticesTests` 核对锁文件里的包都在清单里。法律审核由用户决定，这里只是如实列出包自己声明的内容。
+许可文本（含 2026-12-27 升级至 `OCCT.Wrapper 8.0.1-preview.25` 起随包附带的包装器 MIT 许可、OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
+单元测试 `ThirdPartyNoticesTests` 只解析首个 `## ` 标题之前的顶层包表格，核对锁文件里的包都在清单里。法律审核由用户决定，这里只是如实列出包自己声明的内容。
 
 `-Application Cadoryx.Avalonia` 写 Avalonia 界面的 `licenses/THIRD-PARTY-NOTICES.Avalonia.md`（36 个包，末尾附 NativeAOT 编进程序的 .NET 运行时声明），
 由 Avalonia 测试里的 `ThirdPartyNoticesTests` 核对。构建用了 `--artifacts-path` 时加 `-ArtifactsPath <同一目录>`，脚本读那里的还原结果，
@@ -87,4 +86,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## CI
 
-`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验；工程交付对话框现亦支持随包一键导出工程图 PDF/DXF）。自 2026-12-27 起，`NuGet.Config` 已移除本机 G 盘 feed，所有包（含 `OCCT.Wrapper.*` 8.0.1-preview.25）均直接从 `nuget.org` 还原，不再受本地盘路径限制；是否添加托管 GitHub Actions 工作流或继续使用自托管 runner 仍由用户决定。
+`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验；工程交付对话框现亦支持随包一键导出工程图 PDF/DXF）。自 2026-12-27 起，[NuGet.Config](../NuGet.Config) 已改为仅指向 `nuget.org`，所有包（含 `OCCT.Wrapper.*` 8.0.1-preview.25）均直接从 `nuget.org` 还原，无需任何本地包源；是否添加托管 GitHub Actions 工作流或继续使用自托管 runner 由用户决定。

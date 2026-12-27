@@ -4,7 +4,13 @@
 
 ## 2026-12 当前现状摘要
 
-- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.25`（nuget.org），WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目；仓库 `artifacts` 目录联接已于 2026-11-25 建立并核验指向 `G:\proCache\Cadoryx`。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
+- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.25`（MIT，直接从 `nuget.org` 还原），WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
+- **2026-12-25 / 2026-12-27 升级 `OCCT.Wrapper` 至 `8.0.1-preview.25` 并切换至 `nuget.org`**（提交 `9d3bf2ea`、`d92d8677`；运行 `wrapper-p105-20261225`、`wrapper-nuget-20261227`）：
+  - `9d3bf2ea` 先从 `8.0.1-preview.18`（p97）升至 `8.0.1-preview.24`（p105，ABI `58AB8324…`），无需改功能源码；全量验证一次通过（Debug/Release `-warnaserror` 0/0、Avalonia NativeAOT 0 警告、44/44 活跃 `tools/` 锁定编译通过、单元 1676、UI 612、Avalonia 259 含发布版自检、窗口 262 通过 / 2 跳过、集成 6 批 7780 通过 / 10 跳过 / 0 失败、`OcctCapabilityProbe` 55/55、`OwnerRegistryRaceProbe` 三项工作负载通过）。
+  - `d92d8677` 进一步升至 `8.0.1-preview.25`（p106，MIT 许可，ABI `7FE8A915…`）并移除 [NuGet.Config](../NuGet.Config) 中的本地 feed，全部包统一从 `https://api.nuget.org/v3/index.json` 还原；同步放宽 `scripts/ci.ps1`、`scripts/build-tools.ps1` 的本地 feed 校验、更新 52 个锁文件与两份第三方许可清单（含 MIT 许可与更新后的 OCCT 第三方原生依赖表），并修正 Unit 与 Avalonia 的 `ThirdPartyNoticesTests`（在首个 `## ` 前停止解析顶层包表格）。
+  - 实跑验证（`wrapper-nuget-20261227`，清空本地 `8.0.1-preview.25` 缓存后从 `nuget.org` 强制锁定 `--no-cache` 还原，`.nupkg.metadata` 均确认来源 `nuget.org`）：Debug/Release `-warnaserror` 0/0、两份许可清单 `-Check` 通过、Avalonia+Mcp NativeAOT 发布 0 警告、44/44 活跃 `tools/` 锁定编译通过、单元 1676、UI 612、Avalonia 259（含发布版自检）、`OcctCapabilityProbe` 55/55、`OwnerRegistryRaceProbe`（常规堆 1×5s）三项通过、集成核心 3 批（`rest` 652/7、`agents` 594、`drawings-history-exchange-assemblies` 999/3）通过。中止的本地源 run `wrapper-p106-20261227`（规范 `contentHash` 与 `nuget.org` 逐字节一致，已登记 Failed）上另跑过窗口套件重跑 262 通过 / 2 跳过。
+  - 产物清理：消费者空闲后通过 `Manage-ArtifactRuns.ps1`（Plan → Verify → Apply，`-KeepNewest 4`）清理旧 build 目录 `wrapper-p97-20261211/build`（47,192 文件，38,766,646,954 逻辑字节；重放需重新恢复并编译，证据保留）。
+  - 未执行：`wrapper-nuget-20261227` 未重跑窗口套件与集成 `features`/`surfaces`/`sketches` 三批；未执行 MSI 构建与安装/卸载、干净机器验证、真实桌面手工操作、`cdb` 调试堆竞态探针及 11 个历史候选工具项目编译。
 - **2026-12-11 全面质量审计与修复（已按检查点提交）**：
   - 核心/内核/IO/原生：修复多处原生句柄泄漏、`NativeBrep` 安全合并、ZIP 路径穿越与解压体积守卫、跨线程并发与原子写入。
   - AI/MCP/Codex/CLI 安全：收敛 MCP/HTTP 本地鉴权与请求大小上限、统一安全进程导入 `IsolatedExchangeImporter`、修复 Codex 传输重连竞态与协议边界。

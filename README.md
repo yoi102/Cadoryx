@@ -33,7 +33,7 @@
 - [工作网格与视口鼠标建模](docs/VIEWPORT_CONSTRUCTION.md)
 
 ```powershell
-# 构建与测试（建议配合 --artifacts-path 指向 G 盘已登记构建目录）
+# 构建与测试（如需把中间产物放到仓库外，可附加 --artifacts-path <输出目录>）
 dotnet build Cadoryx.slnx -c Release
 dotnet test Cadoryx.slnx -c Release
 
@@ -47,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -Application Avalonia
 ```
 
-环境与本地 NuGet 源配置见 [文档入口](docs/README.md) 与 [交付与打包](docs/DELIVERY.md)。当前锁定本地 `OCCT.Wrapper` 包（版本见 [Directory.Build.props](Directory.Build.props)），并启用全仓库 `TreatWarningsAsErrors=true` 与统一版本号。WPF 与 Avalonia 的 MSI 打包脚本均已具备；全新机器及公开发布仍待独立实机验收。
+环境与 NuGet 配置见 [文档入口](docs/README.md) 与 [交付与打包](docs/DELIVERY.md)。全部依赖包（含 MIT 许可的 `OCCT.Wrapper`，版本见 [Directory.Build.props](Directory.Build.props)）均通过 [NuGet.Config](NuGet.Config) 直接从 `nuget.org` 锁定还原，并启用全仓库 `TreatWarningsAsErrors=true` 与统一版本号。WPF 与 Avalonia 的 MSI 打包脚本均已具备；全新机器及公开发布仍待独立实机验收。
 
 [M6 功能收尾与实测](docs/M6_COMPLETION.md)：关联截面/封口、工程标注、审阅视图、按需 ZIP 与 XDE 上下文复用；534 项测试和真实 STEP 双视口基准通过，环境验收边界见文档。
 

@@ -225,6 +225,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-25 / 2026-12-27（run `wrapper-p105-20261225`、`wrapper-nuget-20261227`）：先后改用 OCCT.Wrapper `8.0.1-preview.24`（p105）与 `nuget.org` 上的 `8.0.1-preview.25`（p106，MIT 许可，移除本地 feed）。`licenses/THIRD-PARTY-NOTICES.Avalonia.md` 重新生成并通过 `-Check`，修正 `Cadoryx.Tests.Avalonia/Parity/ThirdPartyNoticesTests.cs` 在首个 `## ` 处停止解析顶层包表格。两次升级后均重新做了 NativeAOT 发布（0 警告），整套 Avalonia 测试连同发布版自检均 259/259 全部通过，0 跳过。
+
 2026-12-11（run `wrapper-p97-20261211`）：改用 OCCT.Wrapper 8.0.1-preview.18（AF_RESUME_PLAN 9.65）。整套 Avalonia 测试 207 个通过、2 个跳过；重新做了 NativeAOT 发布，0 警告，自检 30 步全部通过。
 发布版测试有 1 个失败：草图编辑器的“Delete selected”按钮落在面板可见区下面。升级前的提交发布出来也一样，当天在 d5a42a6b 修好。合并后（e3bae828）整套 Avalonia 测试连同两个发布版测试 209 个全部通过，没有跳过，见 AF_RESUME_PLAN 9.66。
 

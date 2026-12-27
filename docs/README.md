@@ -117,8 +117,8 @@ M4-T1 已实现 Box 六面/十二边语义引用与持久化；M4-T2 接通 Metr
 需要 Windows x64、.NET 11 SDK（`global.json` 要求 `11.0.101`+）和可用 OpenGL 桌面环境（或 Mesa 软件 OpenGL）。当前应用使用 `OCCT.Wrapper` 包（`OcctWrapperVersion`，现为 `8.0.1-preview.25`）；[NuGet.Config](../NuGet.Config) 将全部包（含 `OCCT.Wrapper.*`）指向 `https://api.nuget.org/v3/index.json`，具体版本与 `TreatWarningsAsErrors=true` 设置以 [Directory.Build.props](../Directory.Build.props) 和项目 lock 文件为准。
 
 ```powershell
-dotnet build Cadoryx.slnx -c Release --artifacts-path G:\proCache\Cadoryx\runs\<runId>\build
-dotnet test Cadoryx.slnx -c Release --artifacts-path G:\proCache\Cadoryx\runs\<runId>\build
+dotnet build Cadoryx.slnx -c Release
+dotnet test Cadoryx.slnx -c Release
 dotnet run --project Cadoryx.wpf -c Release
 dotnet run --project Cadoryx.Avalonia -c Release
 ```
