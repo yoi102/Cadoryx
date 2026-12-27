@@ -371,7 +371,7 @@
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.CornerProfileHint}}" TextWrapping="Wrap" />
                             <ItemsControl Name="CornerProfileList" ItemsSource="{Binding FeatureProfileUpdates}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:SketchFeatureUpdateChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,4" /></DataTemplate>
+                                    <DataTemplate x:DataType="vm:SketchFeatureUpdateChoice"><CheckBox IsChecked="{Binding IsSelected}" Margin="0,4"><TextBlock Text="{Binding Label}" /></CheckBox></DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock Text="{Binding CornerSelectionSummary}" TextWrapping="Wrap" Margin="0,6,0,0" />

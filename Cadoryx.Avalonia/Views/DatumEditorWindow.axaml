@@ -16,23 +16,24 @@
     <Grid Margin="16" RowDefinitions="Auto,*,Auto,Auto">
         <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumToolsHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
         <Grid Grid.Row="1" IsEnabled="{Binding CanEdit}">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="1.4*" MinWidth="360" /></Grid.ColumnDefinitions>
-            <TabControl Name="ConstructionTabs" SelectedIndex="{Binding ConstructionTab}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="1.4*" MinWidth="280" /></Grid.ColumnDefinitions>
+            <!-- List and form beside each other or one above the other (2026-12-16: beside the 3D view, half as wide as the main window, the
+                 form and the number boxes were cut off, and the preview's values stood on each other). -->
+            <TabControl Name="ConstructionTabs" Classes="EditorTabs" SelectedIndex="{Binding ConstructionTab}">
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.DatumPlanes}}">
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition MinWidth="240" /><ColumnDefinition Width="16" /><ColumnDefinition Width="360" /></Grid.ColumnDefinitions>
+                    <c:ListFormPanel ListWidth="300" FormWidth="360" Margin="0,8,0,0">
                         <Grid RowDefinitions="*,Auto">
                             <DataGrid Name="PlaneList" ItemsSource="{Binding Planes}" SelectedItem="{Binding SelectedPlane}" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                                       CanUserReorderColumns="False" HeadersVisibility="Column">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*" MinWidth="70" />
-                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.DatumKind}}" Binding="{Binding Kind}" Width="*" />
-                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.PlaneOrigin}}" Binding="{Binding Frame}" Width="1.2*" />
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.DatumKind}}" Binding="{Binding Kind}" Width="*" MinWidth="90" />
+                                    <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.PlaneOrigin}}" Binding="{Binding Frame}" Width="1.2*" MinWidth="110" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock Grid.Row="1" Text="{Binding AssociationSummary}" TextWrapping="Wrap" Margin="0,12,0,8" />
+                            <TextBlock Grid.Row="1" Text="{Binding AssociationSummary}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         </Grid>
-                        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
                                 <Button Classes="Filled" Name="NewPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumNew}}" Command="{Binding NewPlaneCommand}" HorizontalAlignment="Left" />
                                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.Part}}" Margin="0,8,0,3" />
@@ -72,34 +73,33 @@
                                 <Button Classes="Filled" Name="DetachWorkPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumDetachWorkPlane}}" Command="{Binding DetachWorkPlaneCommand}" Margin="0,4,0,6" HorizontalAlignment="Left" />
                             </StackPanel>
                         </ScrollViewer>
-                    </Grid>
+                    </c:ListFormPanel>
                 </TabItem>
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.DatumAxes}}"><views:DatumAxisEditorPanel Name="AxisPanel" /></TabItem>
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.DatumPoints}}"><views:DatumPointEditorPanel Name="PointPanel" /></TabItem>
             </TabControl>
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition MinHeight="240" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <StackPanel>
+            <!-- The values take what they need up to a part of the height (code-behind); the preview has the rest. -->
+            <DockPanel Name="SourcePanel" Grid.Column="2">
+                <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumNativeSource}}" />
                     <ComboBox Name="NativeSourceInput" ItemsSource="{Binding NativeSources}" SelectedItem="{Binding NativeSource}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,6" />
                     <CheckBox Name="PickEdgesInput" Content="{l:Tr {x:Static r:LangKeys.DatumPickEdge}}" IsChecked="{Binding PickEdges}" Margin="0,0,0,6" />
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumNativeHint}}" TextWrapping="Wrap" Margin="0,0,0,8" />
                 </StackPanel>
-                <Border Grid.Row="1" Background="#202732"><Border Name="ViewportContainer" /></Border>
-                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="220" Margin="0,8,0,0" IsVisible="{Binding IsPlaneConstruction}">
+                <ScrollViewer Name="PlaneSourceValues" DockPanel.Dock="Bottom" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="220" Margin="0,8,0,0" IsVisible="{Binding IsPlaneConstruction}">
                     <StackPanel>
                         <TextBlock Text="{Binding PlaneEvidence}" TextWrapping="Wrap" />
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.PlaneOrigin}}" Margin="0,6,0,3" />
                         <UniformGrid Columns="3">
-                            <StackPanel Margin="0,0,6,0"><TextBlock Text="X" /><NumericUpDown Name="PlaneFrameXInput" Value="{Binding PlaneSourceFrame.X, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
-                            <StackPanel Margin="0,0,6,0"><TextBlock Text="Y" /><NumericUpDown Name="PlaneFrameYInput" Value="{Binding PlaneSourceFrame.Y, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
-                            <StackPanel Margin="0,0,6,0"><TextBlock Text="Z" /><NumericUpDown Name="PlaneFrameZInput" Value="{Binding PlaneSourceFrame.Z, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="X" /><NumericUpDown Name="PlaneFrameXInput" Value="{Binding PlaneSourceFrame.X, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="Y" /><NumericUpDown Name="PlaneFrameYInput" Value="{Binding PlaneSourceFrame.Y, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" Minimum="-1000000" Maximum="1000000" /></StackPanel>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="Z" /><NumericUpDown Name="PlaneFrameZInput" Value="{Binding PlaneSourceFrame.Z, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" Minimum="-1000000" Maximum="1000000" /></StackPanel>
                         </UniformGrid>
                         <TextBlock Text="{l:Tr {x:Static r:LangKeys.DatumFrameRotation}}" Margin="0,6,0,3" />
                         <UniformGrid Columns="3">
-                            <StackPanel Margin="0,0,6,0"><TextBlock Text="RX" /><NumericUpDown Name="PlaneFrameRxInput" Value="{Binding PlaneSourceFrame.Rx, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
-                            <StackPanel Margin="0,0,6,0"><TextBlock Text="RY" /><NumericUpDown Name="PlaneFrameRyInput" Value="{Binding PlaneSourceFrame.Ry, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
-                            <StackPanel Margin="0,0,6,0"><TextBlock Text="RZ" /><NumericUpDown Name="PlaneFrameRzInput" Value="{Binding PlaneSourceFrame.Rz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-3600" Maximum="3600" /></StackPanel>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="RX" /><NumericUpDown Name="PlaneFrameRxInput" Value="{Binding PlaneSourceFrame.Rx, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" Minimum="-3600" Maximum="3600" /></StackPanel>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="RY" /><NumericUpDown Name="PlaneFrameRyInput" Value="{Binding PlaneSourceFrame.Ry, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" Minimum="-3600" Maximum="3600" /></StackPanel>
+                            <StackPanel Margin="0,0,6,0"><TextBlock Text="RZ" /><NumericUpDown Name="PlaneFrameRzInput" Value="{Binding PlaneSourceFrame.Rz, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" Minimum="-3600" Maximum="3600" /></StackPanel>
                         </UniformGrid>
                         <Button Classes="Filled" Name="UsePickedPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseFace}}" Command="{Binding UsePickedPlaneCommand}" Margin="0,8,0,4" />
                         <Button Classes="Filled" Name="UseIndependentPlaneButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseIndependent}}" Command="{Binding UseIndependentPlaneCommand}" Margin="0,4,0,4" />
@@ -110,8 +110,9 @@
                         <Button Classes="Filled" Name="UseAxisNormalButton" Content="{l:Tr {x:Static r:LangKeys.DatumUseAxisNormal}}" Command="{Binding UseAxisNormalCommand}" Margin="0,4,0,4" />
                     </StackPanel>
                 </ScrollViewer>
-                <TextBlock Name="NativeEvidenceText" Grid.Row="2" Text="{Binding CurrentNativeEvidence}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding !IsPlaneConstruction}" />
-            </Grid>
+                <TextBlock Name="NativeEvidenceText" DockPanel.Dock="Bottom" Text="{Binding CurrentNativeEvidence}" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding !IsPlaneConstruction}" />
+                <Border Background="#202732"><Border Name="ViewportContainer" /></Border>
+            </DockPanel>
         </Grid>
         <TextBlock Name="StatusText" Grid.Row="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,10,0,10" />
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">

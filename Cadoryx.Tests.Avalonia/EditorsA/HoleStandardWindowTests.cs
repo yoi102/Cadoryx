@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Views;
 using Cadoryx.Db;
 using Cadoryx.Db.Features;
@@ -48,12 +49,12 @@ public sealed class HoleStandardWindowTests
         window.SeatPicker.SelectedItem=editor.Seats.Single(s=>s.Fastener==FastenerSeats.SocketHeadCapScrew);await Settle();
         var seat=FastenerSeats.Find(FastenerSeats.SocketHeadCapScrew,"M6")!;
         Assert.Equal(FastenerSeats.SocketHeadCapScrew,editor.SeatFastener);Assert.False(window.HeadDiameterInput.IsEffectivelyEnabled);
-        Assert.Equal((decimal)seat.DiameterMm,window.HeadDiameterInput.Value);Assert.Equal(editor.SeatDescription,window.SeatDescriptionText.Text);
+        Assert.Equal(DoubleDecimalConverter.Written(seat.DiameterMm),window.HeadDiameterInput.Value);Assert.Equal(editor.SeatDescription,window.SeatDescriptionText.Text);
         window.SeatPicker.SelectedItem=editor.Seats[0];await Settle();
         Assert.Null(editor.SeatFastener);Assert.True(window.HeadDiameterInput.IsEffectivelyEnabled);
 
         window.SlotInput.IsChecked=true;await Settle();
-        Assert.True(editor.IsSlot);Assert.True(window.SlotFields.IsEffectivelyVisible);Assert.Equal((decimal)editor.SlotLength,window.SlotLengthInput.Value);
+        Assert.True(editor.IsSlot);Assert.True(window.SlotFields.IsEffectivelyVisible);Assert.Equal(DoubleDecimalConverter.Written(editor.SlotLength),window.SlotLengthInput.Value);
         // A tapped hole has its thread's fields and no slot; a pipe thread is only drawn.
         window.KindPicker.SelectedItem=editor.Kinds.Single(k=>k.Value==HoleKind.Tapped);await Settle();
         Assert.True(window.ThreadFields.IsEffectivelyVisible);Assert.False(window.SlotInput.IsEffectivelyVisible);Assert.False(window.SlotFields.IsEffectivelyVisible);

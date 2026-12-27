@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Views;
 using Cadoryx.Ava.Views.EditorsA;
 using Cadoryx.Commands.Sketches;
@@ -87,7 +88,7 @@ public sealed class SketchEditorWindowTests
             Assert.Equal(editor.LineEditingHint,window.LineEditingHintText.Text);
             // The values of the form are the view model's.
             Assert.Equal(editor.Name,window.SketchName.Text);Assert.Equal(editor.Planes.Count,window.PlanePicker.ItemCount);Assert.Equal(editor.Plane,window.PlanePicker.SelectedItem);
-            Assert.Equal((decimal)editor.GridStep,window.GridStepInput.Value);Assert.Equal(editor.ConstraintKinds.Count,window.ConstraintKindPicker.ItemCount);
+            Assert.Equal(DoubleDecimalConverter.Written(editor.GridStep),window.GridStepInput.Value);Assert.Equal(editor.ConstraintKinds.Count,window.ConstraintKindPicker.ItemCount);
             Assert.True(window.PreviewButton.IsVisible&&window.ConfirmButton.IsVisible&&window.CancelButton.IsVisible);
             Assert.False(window.ConfirmButton.IsEffectivelyEnabled);
             // Its buttons have the WPF editor's looks (2026-12-08; they were Fluent's grey ones): filled, Confirm at 38 % until there is a preview.

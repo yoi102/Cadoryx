@@ -7,12 +7,15 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:LocalFeatureViewModel}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.LocalFeatureTitle}}"
- Width="1120" Height="740" MinWidth="920" MinHeight="600" WindowStartupLocation="CenterOwner">
+ Width="1120" Height="940" MinWidth="920" MinHeight="600" WindowStartupLocation="CenterOwner">
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="336"/></Grid.ColumnDefinitions>
   <Border x:Name="ViewportContainer" Margin="0,0,14,0"/>
-  <StackPanel Grid.Column="1">
+  <!-- 2026-12-16: the saved references and their two buttons stood below the window's edge at its usual height. The column scrolls where the
+       window is not as high as it needs. -->
+  <ScrollViewer x:Name="EditorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel>
    <StackPanel IsEnabled="{Binding CanChooseSource}">
     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
     <TextBlock Text="{I18N {x:Static r:LangKeys.LocalFeatureScope}}" TextWrapping="Wrap" Margin="0,0,0,14"/>
@@ -59,7 +62,7 @@
      </CheckBox>
     </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
    </ScrollViewer>
-   <WrapPanel><Button Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0"/><Button Content="{I18N {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button></WrapPanel>
+   <WrapPanel Margin="0,6,0,0"><Button Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0"/><Button Content="{I18N {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button></WrapPanel>
    <StackPanel>
     <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
     <TextBlock Text="{I18N {x:Static r:LangKeys.SavedReferences}}" TextWrapping="Wrap" Margin="0,18,0,4"/>
@@ -67,6 +70,7 @@
     <WrapPanel Margin="0,8,0,0"><Button Content="{I18N {x:Static r:LangKeys.InspectReference}}" Command="{Binding InspectReferenceCommand}" Margin="0,0,6,6"/><Button Content="{I18N {x:Static r:LangKeys.SaveReference}}" Command="{Binding SaveReferenceCommand}" Margin="0,0,0,6"/></WrapPanel>
    </StackPanel>
   </StackPanel>
+  </ScrollViewer>
   <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MinHeight="32"/>
   <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
    <Button dk:DialogKeys.EnterAction="Preview" Visibility="Collapsed" Content="{I18N {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,10,0"/>

@@ -38,6 +38,8 @@ public sealed class AdditionalDialogsAndPanelsTests
                 Ui.Settle(window);
                 Assert.True(stl.StlSettings.IsVisible);
                 Assert.True(stl.BinaryCheck.IsVisible);
+                Assert.Equal(0.1m, stl.LinearInput.Value);
+                Assert.Equal(0.1.ToString(stl.LinearInput.NumberFormat), stl.LinearInput.Text);
                 stl.LinearInput.Value = 0.25m;
                 stl.AngleInput.Value = 15m;
                 stl.BinaryCheck.IsChecked = false;

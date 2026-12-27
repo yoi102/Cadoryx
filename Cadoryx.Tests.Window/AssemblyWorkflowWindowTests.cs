@@ -62,6 +62,9 @@ public sealed partial class EditorWindowTests
         Assert.True(Math.Abs(beside.X+8)<=document.GridSpacingMm&&Math.Abs(beside.Y-15)<=document.GridSpacingMm&&Math.Abs(beside.Z)<1e-6,$"Placed at {beside}.");
         Assert.Equal(steps+1,document.Session.UndoNames.Count);Assert.Equal(Strings.InsertComponentStep,document.Session.UndoNames[0]);
         await Until(()=>document.IsModelPickPending);
+        // What the click did stays in the status bar while the next one is awaited (2026-12-16).
+        string placed=string.Format(Strings.InsertComponentPlacedFormat,((ComponentChoice)list.SelectedItem!).Name);
+        Assert.Equal(placed,main.StatusText);
 
         // On the block's top: the new one stands where it was clicked.
         await ClickAt(host,new(10,12,20));
@@ -69,7 +72,7 @@ public sealed partial class EditorWindowTests
         var top=Places()[2];
         Assert.True(Math.Abs(top.X-10)<1&&Math.Abs(top.Y-12)<1&&Math.Abs(top.Z-20)<1e-3,$"Placed at {top}.");
         Assert.Equal(steps+2,document.Session.UndoNames.Count);
-        await Until(()=>document.IsModelPickPending);
+        await Until(()=>document.IsModelPickPending);Assert.Equal(placed,main.StatusText);
 
         // Esc with the keyboard in the list ends it; the panel shows the selection's properties again.
         list.Focus();RaiseKey(list,Key.Escape,preview:true);

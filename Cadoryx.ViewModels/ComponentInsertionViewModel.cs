@@ -64,6 +64,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
     public string FromFileLabel=>Label("InsertComponentFromFile","From file…");
     public string FromFileHint=>Label("InsertComponentFromFileHint","Link a part of another .cadoryx file; it is placed as the others are.");
     public string PickHint=>Label("InsertComponentPick","Click a face or a place beside the model: each click places one component there. X, Y or Z turns it 90° (Shift: back). Esc ends.");
+    private string ChooseFirst=>Label("InsertComponentChooseFirst","Choose what to insert first.");
     public bool CanChooseFile=>document.ExternalPartStorage is not null&&document.ExternalPartFiles is not null;
     public void RefreshLanguage(){OnPropertyChanged(string.Empty);if(IsActive)LoadChoices(null);}
 
@@ -163,11 +164,14 @@ public partial class ComponentInsertionViewModel : ObservableObject
     }
     private async Task RunAsync()
     {
+        // What the last click did, or why it did nothing, stays in the status bar while the next click is awaited (2026-12-16: the words of
+        // the next pick covered it at once); it says itself how the command goes on.
+        string? told=null;
         while(IsActive&&!document.IsDetached)
         {
             if(Choices.Count==0)Status=Label("InsertComponentNothing","There is no part or assembly to insert yet: make a part first, or choose From file…");
             waiting=true;
-            var pick=await document.PickModelAsync(TopologyKind.Face,PickHint);
+            var pick=await document.PickModelAsync(TopologyKind.Face,told??PickHint);
             waiting=false;
             Vector3d? at=pick?.WorldPoint??pending;pending=null;
             // Esc, or another pick that took the view: the command ends.
@@ -177,13 +181,14 @@ public partial class ComponentInsertionViewModel : ObservableObject
                 continue;
             }
             if(!IsActive)break;
-            await PlaceAsync(point);
+            told=await PlaceAsync(point);
         }
     }
-    private async Task PlaceAsync(Vector3d world)
+    /// <summary>Places the component; returns what the click did, or why it did nothing, for the status bar.</summary>
+    private async Task<string?> PlaceAsync(Vector3d world)
     {
-        if(SelectedChoice is not {} choice){Status=document.ToolStatus=Label("InsertComponentChooseFirst","Choose what to insert first.");return;}
-        if(document.IsReadOnly||document.IsClosingRequested||document.IsLockedByEditor){Stop();return;}
+        if(SelectedChoice is not {} choice)return Status=document.ToolStatus=ChooseFirst;
+        if(document.IsReadOnly||document.IsClosingRequested||document.IsLockedByEditor){Stop();return null;}
         try
         {
             var snapshot=document.Session.Snapshot;var parent=target??new OccurrencePath(snapshot.Id,[]);
@@ -194,7 +199,7 @@ public partial class ComponentInsertionViewModel : ObservableObject
             var local=AssemblyComponentCommands.WorldOf(snapshot,parent).Inverse()*new RigidTransform3d(world,previewRotation);
             if(choice.SourcePath is {} file)
             {
-                if(document.ExternalPartStorage is not {} storage)return;
+                if(document.ExternalPartStorage is not {} storage)return null;
                 var definition=DefinitionId.New();
                 var link=ExternalPartCommands.Link(storage,file,parent,definition,slotId,choice.Name,choice.Id,document.Session.FilePath);
                 await document.Session.ExecuteAsync(AssemblyComponentCommands.PlaceLinked(link,local,AutoFixFirst&&wasEmpty,choice.Name));
@@ -208,13 +213,17 @@ public partial class ComponentInsertionViewModel : ObservableObject
                 await document.Session.ExecuteAsync(AssemblyComponentCommands.Place(parent,choice.Id,slotId,choice.Name,local,AutoFixFirst&&wasEmpty));
             }
             Placed++;
-            Status=document.ToolStatus=string.Format(Label("InsertComponentPlacedFormat","{0} placed. Click again for another; Esc ends."),choice.Name);
+            return Status=document.ToolStatus=string.Format(Label("InsertComponentPlacedFormat","{0} placed. Click again for another; Esc ends."),choice.Name);
         }
-        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);}
+        catch(Exception ex){Status=CadMessageText.Of(ex);document.Report(ex);return document.ToolStatus;}
     }
     partial void OnSelectedChoiceChanged(ComponentChoice? value)
     {
-        if(value is not null&&Status==Label("InsertComponentChooseFirst","Choose what to insert first."))Status="";
+        if(value is not null&&Status==ChooseFirst)
+        {
+            Status="";
+            if(IsActive&&document.ToolStatus==ChooseFirst)document.ToolStatus=PickHint;
+        }
         RefreshPreview();
     }
 

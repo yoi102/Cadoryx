@@ -13,7 +13,9 @@
     <Window.Styles>
         <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
     </Window.Styles>
-    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto" ColumnDefinitions="*,640">
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto">
+        <!-- The preview, where the side edges are picked, keeps 200 px in a narrow window; the form takes the rest, up to its usual width (2026-12-16). -->
+        <Grid.ColumnDefinitions><ColumnDefinition MinWidth="214" /><ColumnDefinition Width="2.2*" MaxWidth="640" /></Grid.ColumnDefinitions>
         <!-- The base plate alone: a side edge picked here is the outline edge of a flange. -->
         <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0" />
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -49,13 +51,14 @@
                         <TextBox x:Name="SheetOutlineInput" Text="{Binding Outline, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,0" />
                     </StackPanel>
                 </Expander>
-                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalCutouts}}" />
+                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalCutouts}}" TextWrapping="Wrap" />
                 <TextBox x:Name="SheetCutoutsInput" Text="{Binding Cutouts, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,8" />
-                <UniformGrid Columns="3" Margin="0,0,0,8">
+                <!-- The longest caption has the most room. -->
+                <Grid ColumnDefinitions="*,1.3*,0.8*" Margin="0,0,0,8">
                     <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalThickness}}" /><NumericUpDown x:Name="SheetThicknessInput" Value="{Binding Thickness, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="1000" FormatString="0.###" /></StackPanel>
-                    <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalBendRadius}}" /><NumericUpDown x:Name="SheetRadiusInput" Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
-                    <StackPanel><TextBlock Text="K" /><NumericUpDown x:Name="SheetKInput" Value="{Binding KFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" FormatString="0.###" /></StackPanel>
-                </UniformGrid>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.SheetMetalBendRadius}}" /><NumericUpDown x:Name="SheetRadiusInput" Value="{Binding BendRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Text="K" /><NumericUpDown x:Name="SheetKInput" Value="{Binding KFactor, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1" Increment="0.01" FormatString="0.###" /></StackPanel>
+                </Grid>
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.PositionXYZ}}" />
                 <UniformGrid Columns="3" Margin="0,4,0,8">
                     <NumericUpDown Value="{Binding PositionX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" ShowButtonSpinner="False" />
@@ -72,15 +75,15 @@
                         <Style Selector="DataGridColumnHeader"><Setter Property="Padding" Value="4,4,2,4" /></Style>
                     </DataGrid.Styles>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge}" Width="0.6*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length}" Width="0.8*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalStartRadius}}" Binding="{Binding StartRadius, TargetNullValue=''}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEndRadius}}" Binding="{Binding EndRadius, TargetNullValue=''}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge}" Width="0.6*" MinWidth="48" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length}" Width="0.8*" MinWidth="64" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees}" Width="*" MinWidth="60" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset}" Width="*" MinWidth="60" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset}" Width="*" MinWidth="60" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalStartRadius}}" Binding="{Binding StartRadius, TargetNullValue=''}" Width="*" MinWidth="60" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalEndRadius}}" Binding="{Binding EndRadius, TargetNullValue=''}" Width="*" MinWidth="60" />
                         <!-- WPF: a DataGridComboBoxColumn; here a template column with the direction's choice. -->
-                        <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalDirection}}" Width="*">
+                        <DataGridTemplateColumn Header="{l:Tr {x:Static r:LangKeys.SheetMetalDirection}}" Width="*" MinWidth="84">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate x:DataType="vm:SheetMetalFlangeViewModel">
                                     <ComboBox ItemsSource="{Binding $parent[DataGrid].((vm:SheetMetalEditorViewModel)DataContext).Directions}" SelectedValue="{Binding Direction, Converter={x:Static cv:ListValueConverter.Chosen}}"

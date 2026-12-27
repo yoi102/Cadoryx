@@ -21,6 +21,7 @@ public partial class DatumEditorWindow : Window
     {
         Editor=editor;InitializeComponent();DataContext=editor;Host=new(editor.Assets);ViewportContainer.Child=Host;
         Host.Ready+=OnReady;Host.Error+=OnError;editor.SceneChanged+=OnScene;editor.CloseRequested+=OnClose;
+        SourcePanel.SizeChanged+=(_,_)=>PlaneSourceValues.MaxHeight=Math.Min(220,SourcePanel.Bounds.Height*0.3);
         // The native view is destroyed when it leaves the window (WPF: Host.Dispose()).
         closing=EditorClosing.Attach(this,()=>Editor.DisposeAsync(),before:()=>
         {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Db;
 using Cadoryx.Pdm;
 using Cadoryx.ViewModels;
@@ -42,7 +43,7 @@ public sealed class NullableNumberConverter : IValueConverter
     public static readonly NullableNumberConverter Instance=new();
     public object? Convert(object? value,Type targetType,object? parameter,CultureInfo culture)=>value switch
     {
-        double d when double.IsFinite(d)&&Math.Abs(d)<7.9e27=>(decimal?)(decimal)d,
+        double d=>DoubleDecimalConverter.Written(d),
         _=>null
     };
     public object? ConvertBack(object? value,Type targetType,object? parameter,CultureInfo culture)=>value switch

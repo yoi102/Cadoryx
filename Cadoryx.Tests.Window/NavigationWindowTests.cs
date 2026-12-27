@@ -144,8 +144,8 @@ public sealed partial class EditorWindowTests
     {settings.General.CultureLcid=2052;settings.Interaction.NavigationStyle=CadoryxNavigationStyle.Blender;},async (window,main,_)=>
     {
         var host=await Ready(window);var viewport=host.Viewport!;var document=main.ActiveDocument!;
-        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Near"));
-        await document.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,20,RigidTransform3d.Translate(0,80,0)),"Far"));
+        await document.Session.ExecuteAsync(new AddBodyCommand(Block,"Near_1"));
+        await document.Session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(40,30,20,RigidTransform3d.Translate(0,80,0)),"Far_1"));
         await Until(()=>viewport.VisibleBodyCount==2);
         var pane=Tree(window).OfType<ViewportPane>().First();
         async Task Still(){await HiddenDesktop.Settle(60);await Until(()=>!pane.IsCameraAnimationActive,()=>"The camera is still moving.");await HiddenDesktop.Settle(30);}
@@ -172,7 +172,7 @@ public sealed partial class EditorWindowTests
         Assert.Equal(fitted,viewport.CaptureCamera().Scale,6);
 
         // H hides the selection; Shift+H shows only the selection; Alt+H shows everything again. The hint for H is there while something is selected.
-        var near=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Near");var far=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Far");
+        var near=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Near_1");var far=document.Session.Snapshot.Bodies.Values.Single(b=>b.Name=="Far_1");
         SelectionTarget Target(BodyId body)=>document.Scene.Items.Where(i=>i.BodyId==body).Select(i=>new SelectionTarget(i.Path,i.BodyId,i.Geometry.Revision)).Single();
         Assert.DoesNotContain("H 隐藏",Hints());
         document.Selection.Replace([Target(near.Id)]);await HiddenDesktop.Settle(80);Assert.EndsWith("H 隐藏 | G 移动 | R 转动",Hints());
@@ -193,7 +193,8 @@ public sealed partial class EditorWindowTests
         var other=pane.ReviewMenu.Items.OfType<MenuItem>().Single(m=>m.Tag is "SelectOther");
         pane.FillSelectOther(other,screen);
         Assert.Equal(Visibility.Visible,other.Visibility);
-        Assert.Equal(new[]{"Near","Far"},other.Items.OfType<MenuItem>().Select(i=>(string)i.Header));
+        // (Each name in a text of its own: as the header itself it lost its underscore, the mark of an access key, 2026-12-16.)
+        Assert.Equal(new[]{"Near_1","Far_1"},other.Items.OfType<MenuItem>().Select(i=>Assert.IsType<TextBlock>(i.Header).Text));
         Assert.All(other.Items.OfType<MenuItem>(),i=>Assert.False(i.IsChecked));
         other.Items.OfType<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));await HiddenDesktop.Settle(80);
         Assert.Equal(far.Id,Assert.Single(document.Selection.Items).BodyId);

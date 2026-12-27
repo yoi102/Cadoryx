@@ -60,7 +60,8 @@
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultItems}}">
                     <DataGrid Name="VaultItemGrid" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.ItemName}">
+                            <!-- The other columns are as wide as their texts and left the name what remained: a long holder's name, nothing (2026-12-16). -->
+                            <DataGridTemplateColumn Width="*" MinWidth="80" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.ItemName}">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Name}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultVersion}}" CustomSortComparer="{x:Static local:VaultColumns.ItemLatest}">
@@ -78,7 +79,7 @@
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultLocks}}">
                     <DataGrid Name="VaultLockGrid" ItemsSource="{Binding Locks}" SelectedItem="{Binding SelectedLock}">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.ItemName}">
+                            <DataGridTemplateColumn Width="*" MinWidth="80" Header="{l:Tr {x:Static r:LangKeys.Name}}" CustomSortComparer="{x:Static local:VaultColumns.ItemName}">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmItemRow"><TextBlock Classes="Cell" Text="{Binding Name}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultHolder}}" CustomSortComparer="{x:Static local:VaultColumns.ItemHolder}">
@@ -108,7 +109,7 @@
                             <DataGridTemplateColumn Width="Auto" Header="{l:Tr {x:Static r:LangKeys.VaultAuthor}}" CustomSortComparer="{x:Static local:VaultColumns.VersionAuthor}">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Author}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Width="*" Header="{l:Tr {x:Static r:LangKeys.VaultComment}}" CustomSortComparer="{x:Static local:VaultColumns.VersionComment}">
+                            <DataGridTemplateColumn Width="*" MinWidth="92" Header="{l:Tr {x:Static r:LangKeys.VaultComment}}" CustomSortComparer="{x:Static local:VaultColumns.VersionComment}">
                                 <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="vm:PdmVersionRow"><TextBlock Classes="Cell" Text="{Binding Comment}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <!-- The size with its unit; the column sorts by the length in bytes. -->
@@ -125,7 +126,9 @@
                     </DataGrid>
                 </TabItem>
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultRelations}}">
-                    <Grid Margin="0,8,0,0" RowDefinitions="Auto,*,Auto,*,Auto">
+                    <!-- A low window scrolls the page: both tables keep some rows (2026-12-16: at its least height they had none). -->
+                    <ScrollViewer Name="RelationScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,8,0,0">
+                    <Grid Height="{Binding #RelationScroll.Viewport.Height}" MinHeight="320" RowDefinitions="Auto,*,Auto,*,Auto">
                         <DockPanel Margin="0,0,0,4">
                             <CheckBox Name="VaultRecursiveCheck" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.VaultRecursive}}" IsChecked="{Binding Recursive}" />
                             <TextBlock Text="{l:Tr {x:Static r:LangKeys.VaultContains}}" VerticalAlignment="Center" />
@@ -183,6 +186,7 @@
                             <Button Name="RemoveRelationButton" Classes="EditorButton" Content="{l:Tr {x:Static r:LangKeys.VaultRelationRemove}}" Command="{Binding RemoveRelationCommand}" />
                         </WrapPanel>
                     </Grid>
+                    </ScrollViewer>
                 </TabItem>
                 <TabItem Header="{l:Tr {x:Static r:LangKeys.VaultHistory}}">
                     <DataGrid Name="VaultHistoryGrid" ItemsSource="{Binding History}">

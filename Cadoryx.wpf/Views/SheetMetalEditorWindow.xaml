@@ -13,7 +13,8 @@
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="640"/></Grid.ColumnDefinitions>
+  <!-- The preview, where the side edges are picked, keeps 200 px in a narrow window; the form takes the rest, up to its usual width (2026-12-16). -->
+  <Grid.ColumnDefinitions><ColumnDefinition MinWidth="214"/><ColumnDefinition Width="2.2*" MaxWidth="640"/></Grid.ColumnDefinitions>
   <!-- The base plate alone: a side edge picked here is the outline edge of a flange. -->
   <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0"/>
   <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
@@ -49,13 +50,15 @@
       <TextBox x:Name="SheetOutlineInput" Text="{Binding Outline,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="44" Margin="0,4,0,0"/>
      </StackPanel>
     </Expander>
-    <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalCutouts}}"/>
+    <TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalCutouts}}" TextWrapping="Wrap"/>
     <TextBox x:Name="SheetCutoutsInput" Text="{Binding Cutouts,UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" MinHeight="32" Margin="0,4,0,8"/>
-    <UniformGrid Columns="3" Margin="0,0,0,8">
+    <Grid Margin="0,0,0,8">
+     <!-- The longest caption has the most room. -->
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="0.8*"/></Grid.ColumnDefinitions>
      <StackPanel Margin="0,0,8,0"><TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalThickness}}"/><mah:NumericUpDown x:Name="SheetThicknessInput" Value="{Binding Thickness,UpdateSourceTrigger=PropertyChanged}" Minimum="0.001" Maximum="1000" StringFormat="0.###"/></StackPanel>
-     <StackPanel Margin="0,0,8,0"><TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalBendRadius}}"/><mah:NumericUpDown x:Name="SheetRadiusInput" Value="{Binding BendRadius,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="10000" StringFormat="0.###"/></StackPanel>
-     <StackPanel><TextBlock Text="K"/><mah:NumericUpDown x:Name="SheetKInput" Value="{Binding KFactor,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01" StringFormat="0.###"/></StackPanel>
-    </UniformGrid>
+     <StackPanel Grid.Column="1" Margin="0,0,8,0"><TextBlock Text="{I18N {x:Static r:LangKeys.SheetMetalBendRadius}}"/><mah:NumericUpDown x:Name="SheetRadiusInput" Value="{Binding BendRadius,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="10000" StringFormat="0.###"/></StackPanel>
+     <StackPanel Grid.Column="2"><TextBlock Text="K"/><mah:NumericUpDown x:Name="SheetKInput" Value="{Binding KFactor,UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="1" Interval="0.01" StringFormat="0.###"/></StackPanel>
+    </Grid>
     <TextBlock Text="{I18N {x:Static r:LangKeys.PositionXYZ}}"/>
     <UniformGrid Columns="3" Margin="0,4,0,8">
      <mah:NumericUpDown Value="{Binding PositionX,UpdateSourceTrigger=PropertyChanged}" HideUpDownButtons="True"/>
@@ -70,14 +73,14 @@
      <!-- The headers are words in every language (起点让位, Start radius): a narrow padding and widths by content keep them readable at the default width. -->
      <DataGrid.ColumnHeaderStyle><Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}"><Setter Property="Padding" Value="4,4,2,4"/></Style></DataGrid.ColumnHeaderStyle>
      <DataGrid.Columns>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge,UpdateSourceTrigger=PropertyChanged}" Width="0.6*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length,UpdateSourceTrigger=PropertyChanged}" Width="0.8*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset,UpdateSourceTrigger=PropertyChanged}" Width="*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartRadius}}" Binding="{Binding StartRadius,TargetNullValue='',UpdateSourceTrigger=LostFocus}" Width="*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndRadius}}" Binding="{Binding EndRadius,TargetNullValue='',UpdateSourceTrigger=LostFocus}" Width="*"/>
-      <DataGridComboBoxColumn Header="{I18N {x:Static r:LangKeys.SheetMetalDirection}}" SelectedValueBinding="{Binding Direction}" SelectedValuePath="Value" DisplayMemberPath="Label" Width="*">
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEdge}}" Binding="{Binding Edge,UpdateSourceTrigger=PropertyChanged}" Width="0.6*" MinWidth="48"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalLength}}" Binding="{Binding Length,UpdateSourceTrigger=PropertyChanged}" Width="0.8*" MinWidth="64"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalAngle}}" Binding="{Binding AngleDegrees,UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="60"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartInset}}" Binding="{Binding StartInset,UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="60"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndInset}}" Binding="{Binding EndInset,UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="60"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalStartRadius}}" Binding="{Binding StartRadius,TargetNullValue='',UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="60"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.SheetMetalEndRadius}}" Binding="{Binding EndRadius,TargetNullValue='',UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="60"/>
+      <DataGridComboBoxColumn Header="{I18N {x:Static r:LangKeys.SheetMetalDirection}}" SelectedValueBinding="{Binding Direction}" SelectedValuePath="Value" DisplayMemberPath="Label" Width="*" MinWidth="84">
        <DataGridComboBoxColumn.ElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.Directions,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.ElementStyle>
        <DataGridComboBoxColumn.EditingElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.Directions,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.EditingElementStyle>
       </DataGridComboBoxColumn>

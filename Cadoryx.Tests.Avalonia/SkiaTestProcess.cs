@@ -13,7 +13,9 @@ namespace Cadoryx.Tests.Ava;
 /// </summary>
 internal static class SkiaTestProcess
 {
-    public static async Task RunAsync(Type tests)
+    /// <param name="tests">The class whose explicit tests run.</param>
+    /// <param name="limit">How long they may take; three minutes when it is not given.</param>
+    public static async Task RunAsync(Type tests,TimeSpan? limit=null)
     {
         var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"Cadoryx.Tests.Avalonia.exe"))
         {
@@ -22,7 +24,7 @@ internal static class SkiaTestProcess
         foreach(var argument in new[]{"-class",tests.FullName!,"-explicit","only","-noColor","-parallel","none"})start.ArgumentList.Add(argument);
         start.Environment["AVALONIA_TELEMETRY_OPTOUT"]="1";
         using var deadline=CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        deadline.CancelAfter(TimeSpan.FromMinutes(3));
+        deadline.CancelAfter(limit??TimeSpan.FromMinutes(3));
         using var process=Process.Start(start)!;
         try
         {

@@ -321,12 +321,14 @@ public sealed class AssemblyWorkflowTests
             Assert.True(Near(placed.WorldTransform.Translation,on));Assert.True(Near(placed.WorldTransform.Rotation.Rotate(new Vector3d(1,0,0)),new Vector3d(1,0,0)));
             Assert.Equal(s.Part,OccurrencePlacement.Resolve(s.Session.Snapshot,placed.Path).Slot.DefinitionId);
             Assert.Equal(Strings.InsertComponentStep,s.Session.UndoNames[0]);Assert.Equal(1,insertion.Placed);
+            // What the click did stays in the status bar while the next one is awaited (2026-12-16: the words of the next pick covered it at once).
             Assert.Equal(string.Format(Strings.InsertComponentPlacedFormat,partName),insertion.Status);
+            Assert.Equal(insertion.Status,s.Document.ToolStatus);Assert.Equal(insertion.Status,s.Document.ToolPrompt);
             // A click beside the model: the view gives the point of the work plane under it.
             insertion.PlaceAt(new Vector3d(-20,5,0));
             await Until(()=>s.Session.Snapshot.EnumerateOccurrences().Count()==4&&s.Document.IsModelPickPending,()=>insertion.Status);
             Assert.Contains(s.Session.Snapshot.EnumerateOccurrences(),o=>Near(o.WorldTransform.Translation,new Vector3d(-20,5,0)));
-            Assert.Equal(2,insertion.Placed);
+            Assert.Equal(2,insertion.Placed);Assert.Equal(insertion.Status,s.Document.ToolPrompt);
             // Each placement is its own step.
             await s.Session.UndoAsync();Assert.Equal(3,s.Session.Snapshot.EnumerateOccurrences().Count());
             await s.Session.RedoAsync();Assert.Equal(4,s.Session.Snapshot.EnumerateOccurrences().Count());
@@ -353,6 +355,39 @@ public sealed class AssemblyWorkflowTests
             insertion.StartCommand.Execute(null);Assert.False(insertion.IsActive);Assert.Equal(1,refused);s.Document.IsLockedByEditor=false;
         }
         finally{properties.Bind(null);}
+    }
+
+    /// <summary>
+    /// 2026-12-16: why a click placed nothing stays in the status bar while the next one is awaited, until something is chosen or placed; what
+    /// is said goes with the command.
+    /// </summary>
+    [Fact]
+    public async Task WhyAClickInsertedNothingStaysWhileTheNextOneIsAwaited()
+    {
+        await using var s=new Scene();await s.Initialize();var insertion=s.Document.ComponentInsertion;
+        int Count()=>s.Session.Snapshot.EnumerateOccurrences().Count();
+        Task Told(string text)=>Until(()=>insertion.Status==text&&s.Document.IsModelPickPending,()=>insertion.Status+" / "+s.Document.ToolStatus);
+        insertion.StartCommand.Execute(null);var part=insertion.SelectedChoice!;
+
+        // Nothing is chosen; once something is, the click's own words are back.
+        insertion.SelectedChoice=null;insertion.PlaceAt(new(-20,5,0));await Told(Strings.InsertComponentChooseFirst);
+        Assert.Equal(Strings.InsertComponentChooseFirst,s.Document.ToolStatus);Assert.Equal(Strings.InsertComponentChooseFirst,s.Document.ToolPrompt);
+        insertion.SelectedChoice=part;
+        Assert.Equal("",insertion.Status);Assert.Equal(insertion.PickHint,s.Document.ToolStatus);Assert.Equal(insertion.PickHint,s.Document.ToolPrompt);
+
+        // Refused: the top assembly cannot go into itself.
+        insertion.SelectedChoice=new(s.Session.Snapshot.RootAssemblyId,"Top","Top");
+        insertion.PlaceAt(new(-20,5,0));
+        string refused=CadMessageText.Of(CadMessage.Failure("Ui.ComponentCannotGoInto","{0} cannot go into {1}: an assembly cannot hold itself.","Top",Strings.InsertComponentTopAssembly));
+        await Told(refused);
+        Assert.Equal(refused,s.Document.ToolStatus);Assert.Equal(refused,s.Document.ToolPrompt);Assert.Equal(2,Count());Assert.Equal(0,insertion.Placed);
+
+        // Placed: that is said instead, and nothing is left of it after Esc.
+        insertion.SelectedChoice=part;insertion.PlaceAt(new(-20,5,0));
+        await Told(string.Format(Strings.InsertComponentPlacedFormat,part.Name));
+        Assert.Equal(insertion.Status,s.Document.ToolStatus);Assert.Equal(3,Count());
+        s.Document.CancelModelPick();await insertion.Running;
+        Assert.Null(s.Document.ToolPrompt);Assert.Equal(Strings.ToolStatusHint,s.Document.ToolStatus);
     }
 
     /// <summary>A1: an assembly instance selected when the command starts is where the components go; an assembly is never put into itself.</summary>

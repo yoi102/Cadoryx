@@ -246,6 +246,29 @@ public sealed partial class DrawingWindowTests
         finally{await CloseAsync(services,window,drawing);}
     }
 
+    /// <summary>2026-12-16: the line of the inspector's chosen tab lies between its header and the tab's lower edge; it lay on the feet of the letters.</summary>
+    [AvaloniaFact]
+    public async Task TheLineOfTheInspectorsChosenTabLiesBelowItsHeader()
+    {
+        using var data=new TestUserData();
+        var (services,window,_,_,drawing)=await OpenAsync();
+        try
+        {
+            Assert.Equal(5,drawing.InspectorTabs.ItemCount);
+            for(int i=0;i<drawing.InspectorTabs.ItemCount;i++)
+            {
+                drawing.InspectorTabs.SelectedIndex=i;Render();
+                var tab=(TabItem)drawing.InspectorTabs.ContainerFromIndex(i)!;
+                Rect In(Visual v)=>new Rect(v.Bounds.Size).TransformToAABB(v.TransformToVisual(tab)!.Value);
+                var pipe=tab.GetVisualDescendants().OfType<Border>().Single(b=>b.Name=="PART_SelectedPipe");
+                Rect header=In(tab.GetVisualDescendants().OfType<TextBlock>().Single()),line=In(pipe);
+                Assert.True(pipe.IsEffectivelyVisible&&line.Width>header.Width/2&&line.Height>=1);
+                Assert.True(line.Top>=header.Bottom&&line.Bottom<=tab.Bounds.Height,$"Tab {i+1}: the line is at {line.Top:0.#} to {line.Bottom:0.#}, the header ends at {header.Bottom:0.#}, the tab at {tab.Bounds.Height:0.#}.");
+            }
+        }
+        finally{await CloseAsync(services,window,drawing);}
+    }
+
     /// <summary>
     /// The sheet's template library, its own fields and notes and the frame zones; the revision table, view gaps and print choices; the
     /// annotations (a datum symbol on a face picked as the 3D view gives it, and the parts list); the hole table — each through its

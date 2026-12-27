@@ -18,7 +18,7 @@
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <!-- Shares of the width with a least width each, so that at the least window width every column keeps room for its controls. -->
-  <Grid.ColumnDefinitions><ColumnDefinition Width="32*" MinWidth="230"/><ColumnDefinition Width="12"/><ColumnDefinition Width="47*" MinWidth="230"/><ColumnDefinition Width="12"/><ColumnDefinition Width="40*" MinWidth="200"/></Grid.ColumnDefinitions>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="32*" MinWidth="250"/><ColumnDefinition Width="12"/><ColumnDefinition Width="47*" MinWidth="230"/><ColumnDefinition Width="12"/><ColumnDefinition Width="40*" MinWidth="200"/></Grid.ColumnDefinitions>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
    <StackPanel IsEnabled="{Binding CanEdit}">
     <TextBlock Text="{I18N {x:Static r:LangKeys.CamSetups}}" FontWeight="SemiBold"/>
@@ -42,7 +42,7 @@
       <Button x:Name="OriginCornerButton" Content="{I18N {x:Static r:LangKeys.CamOriginTopCorner}}" Command="{Binding PlaceOriginCommand}" CommandParameter="Corner" Style="{StaticResource EditorButton}"/>
      </WrapPanel>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamStockMargins}}" TextWrapping="Wrap"/>
-     <UniformGrid Columns="4"><StackPanel><TextBlock Text="X" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="Y" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamMarginTopShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamMarginBottomShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom}" Minimum="0" Maximum="10000" Style="{StaticResource EditorNumber}"/></StackPanel></UniformGrid>
+     <UniformGrid Columns="4"><StackPanel><TextBlock Text="X" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX}" Minimum="0" Maximum="10000" MinWidth="0" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="Y" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY}" Minimum="0" Maximum="10000" MinWidth="0" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamMarginTopShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop}" Minimum="0" Maximum="10000" MinWidth="0" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamMarginBottomShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom}" Minimum="0" Maximum="10000" MinWidth="0" Style="{StaticResource EditorNumber}"/></StackPanel></UniformGrid>
      <TextBlock Text="{I18N {x:Static r:LangKeys.CamHeights}}" TextWrapping="Wrap"/>
      <UniformGrid Columns="3"><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamSafeHeightShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="SafeHeightInput" Value="{Binding SelectedSetup.SafeHeight}" Minimum="0.1" Maximum="10000" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamRetractShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="RetractHeightInput" Value="{Binding SelectedSetup.RetractHeight}" Minimum="0.1" Maximum="10000" Style="{StaticResource EditorNumber}"/></StackPanel><StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.CamRapidShort}}" Style="{StaticResource FieldCaption}"/><mah:NumericUpDown x:Name="RapidRateInput" Value="{Binding SelectedSetup.RapidRate}" Minimum="0.001" Maximum="1000000" Style="{StaticResource EditorNumber}"/></StackPanel></UniformGrid>
     </StackPanel>
@@ -73,11 +73,11 @@
     <TextBlock Text="{I18N {x:Static r:LangKeys.CamOperations}}" FontWeight="SemiBold"/>
     <DataGrid x:Name="OperationGrid" ItemsSource="{Binding SelectedSetup.Operations}" SelectedItem="{Binding SelectedOperation}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False" Height="170" Margin="0,4,0,0">
      <DataGrid.Columns>
-      <DataGridCheckBoxColumn Header="{I18N {x:Static r:LangKeys.CamEnabled}}" Binding="{Binding IsEnabled}"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="2*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamKind}}" Binding="{Binding KindLabel,Mode=OneWay}" IsReadOnly="True" Width="*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamTool}}" Binding="{Binding Tool.Label,Mode=OneWay}" IsReadOnly="True" Width="1.5*"/>
-      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamState}}" Binding="{Binding StateLabel,Mode=OneWay}" IsReadOnly="True" Width="*"/>
+      <DataGridCheckBoxColumn Header="{I18N {x:Static r:LangKeys.CamEnabled}}" Binding="{Binding IsEnabled}" MinWidth="60"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="2*" MinWidth="84"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamKind}}" Binding="{Binding KindLabel,Mode=OneWay}" IsReadOnly="True" Width="*" MinWidth="64"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamTool}}" Binding="{Binding Tool.Label,Mode=OneWay}" IsReadOnly="True" Width="1.5*" MinWidth="72"/>
+      <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.CamState}}" Binding="{Binding StateLabel,Mode=OneWay}" IsReadOnly="True" Width="*" MinWidth="64"/>
      </DataGrid.Columns>
     </DataGrid>
     <WrapPanel IsEnabled="{Binding HasSetup}">

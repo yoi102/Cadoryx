@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Localization;
 using Cadoryx.Ava.Views;
 using Cadoryx.Rendering;
@@ -56,7 +57,7 @@ public sealed class StatusBarTests
                 Assert.Equal(main.GridVisibleLabel,ToolTip.GetTip(bar.GridVisibleInput));Assert.Equal(main.GridSnapLabel,ToolTip.GetTip(bar.GridSnapInput));
                 Assert.Equal(main.GridSpacingLabel,AutomationProperties.GetName(bar.GridSpacingInput));
                 Assert.Equal(main.GridVisibleLabel,AutomationProperties.GetName(bar.GridVisibleInput));
-                Assert.Equal((decimal)document.GridSpacingMm,bar.GridSpacingInput.Value);
+                Assert.Equal(DoubleDecimalConverter.Written(document.GridSpacingMm),bar.GridSpacingInput.Value);
                 Assert.Equal(document.GridVisible,bar.GridVisibleInput.IsChecked);Assert.Equal(document.SnapToGrid,bar.GridSnapInput.IsChecked);
                 Assert.Equal(!document.IsReadOnly,bar.GridControls.IsEnabled);
                 // The screen toggles name themselves; their tooltips explain them.
@@ -102,9 +103,9 @@ public sealed class StatusBarTests
                 bar.GridSpacingInput.Text="42";
                 window.KeyPress(Key.Escape,RawInputModifiers.None,PhysicalKey.Escape,null);window.KeyRelease(Key.Escape,RawInputModifiers.None,PhysicalKey.Escape,null);
                 Settle(window);
-                Assert.Equal(typed,document.GridSpacingMm);Assert.Equal((decimal)typed,bar.GridSpacingInput.Value);
+                Assert.Equal(typed,document.GridSpacingMm);Assert.Equal(DoubleDecimalConverter.Written(typed),bar.GridSpacingInput.Value);
                 // A spacing set elsewhere (the document settings, the command line) shows in the field.
-                await document.SetGridAsync(spacingMm:before);await WaitFor(window,()=>bar.GridSpacingInput.Value==(decimal)before);
+                await document.SetGridAsync(spacingMm:before);await WaitFor(window,()=>bar.GridSpacingInput.Value==DoubleDecimalConverter.Written(before));
                 // Leaving the field takes its value.
                 bar.GridSpacingInput.Focus();Settle(window);
                 bar.GridSpacingInput.Text=typed.ToString(System.Globalization.CultureInfo.CurrentCulture);

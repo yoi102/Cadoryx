@@ -4,7 +4,7 @@
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
  xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang"
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
- xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels" xmlns:sys="clr-namespace:System;assembly=mscorlib"
+ xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ContourLocalEditorViewModel}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{Binding Title}"
  Width="1320" Height="850" MinWidth="640" MinHeight="650" WindowStartupLocation="CenterOwner">
@@ -12,11 +12,11 @@
   <BooleanToVisibilityConverter x:Key="VisibleIf"/>
   <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Margin" Value="0,4,6,4"/></Style>
   <Style x:Key="Number" TargetType="mah:NumericUpDown"><Setter Property="Margin" Value="0,4,0,8"/><Setter Property="StringFormat" Value="0.######"/></Style>
-  <Style x:Key="ChainHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate DataType="{x:Type sys:String}"><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="70"/></DataTemplate></Setter.Value></Setter></Style>
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="480"/></Grid.ColumnDefinitions>
+  <!-- The preview, where the edges are picked, keeps 200 px in a narrow window; the form takes the rest, up to its usual width (2026-12-16). -->
+  <Grid.ColumnDefinitions><ColumnDefinition MinWidth="214"/><ColumnDefinition Width="2.2*" MaxWidth="480"/></Grid.ColumnDefinitions>
   <Border x:Name="ViewportContainer" Margin="0,0,14,0"/>
   <ScrollViewer x:Name="EditorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <StackPanel>
@@ -45,7 +45,7 @@
       <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
       <TextBlock Text="{I18N {x:Static r:LangKeys.ContourChain}}" Margin="0,8,0,4"/>
       <TextBlock x:Name="ChainSummary" Text="{Binding ChainLabel}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-      <DataGrid x:Name="ChainGrid" ItemsSource="{Binding ChainMembers}" AutoGenerateColumns="False" ColumnHeaderStyle="{StaticResource ChainHeader}" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" Height="140" Margin="0,0,0,10">
+      <DataGrid x:Name="ChainGrid" ItemsSource="{Binding ChainMembers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" Height="140" Margin="0,0,0,10">
        <DataGrid.Columns>
         <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ContourEdgeIndex}}" Binding="{Binding EdgeIndex}" Width="*"/>
         <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.ContourFirstVertex}}" Binding="{Binding FirstVertex}" Width="*"/>

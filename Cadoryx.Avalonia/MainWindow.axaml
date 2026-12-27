@@ -87,6 +87,12 @@
                                 <MenuItem.ItemContainerTheme>
                                     <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:RecentFile">
                                         <Setter Property="Header" Value="{Binding Name}" />
+                                        <!-- In a text of its own (2026-12-16): shown as the header itself the name lost its underscore, which a menu, a
+                                             check box and a button take for the mark of an access key ("part_1" was shown as "part1"). -->
+                                        <Setter Property="HeaderTemplate">
+                                            <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" /></DataTemplate>
+                                        </Setter>
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
                                         <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
                                         <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}" />
                                         <Setter Property="CommandParameter" Value="{Binding}" />

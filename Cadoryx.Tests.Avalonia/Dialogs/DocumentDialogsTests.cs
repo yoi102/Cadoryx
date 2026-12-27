@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Services.Dialogs;
 using Cadoryx.Ava.Views;
 using Cadoryx.Ava.Views.Dialogs;
@@ -44,7 +45,7 @@ public sealed class DocumentDialogsTests
                 // The pages: Display first, the others by their identifiers.
                 Assert.Equal(editor.Sections.Count,settings.Sections.ItemCount);
                 Assert.True(settings.DisplayPage.IsVisible);Assert.False(settings.GridPage.IsVisible);
-                Assert.Equal((decimal)before.Grid.SpacingMm,settings.GridSpacingInput.Value);
+                Assert.Equal(DoubleDecimalConverter.Written(before.Grid.SpacingMm),settings.GridSpacingInput.Value);
                 Assert.Equal(Avalonia.Media.Color.FromUInt32(before.BackgroundTopArgb),settings.BackgroundTopPicker.Color);
                 Assert.IsType<Avalonia.Media.LinearGradientBrush>(settings.SkyPreview.Background);
                 settings.Sections.SelectedItem=editor.Sections.Single(s=>s.Id=="Grid");Ui.Settle(settings);

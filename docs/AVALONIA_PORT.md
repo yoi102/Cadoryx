@@ -34,7 +34,7 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | --- | --- |
 | `{I18N {x:Static r:LangKeys.X}}` | `{l:Tr {x:Static r:LangKeys.X}}`（`xmlns:l="using:Cadoryx.Ava.Localization"`，`xmlns:r="using:Cadoryx.Lang"`）；代码里用 `Localizer.Get(key)` 或 `Strings.X` |
 | `md:PackIcon Kind="X"` | `mi:MaterialIcon Kind="X"`（`xmlns:mi="using:Material.Icons.Avalonia"`，图标名与 Material Design 相同；个别不同的以编译为准） |
-| `mah:NumericUpDown`（double） | `NumericUpDown`，`Value="{Binding P, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"`；`Interval`→`Increment`，`StringFormat`→`FormatString`，`HideUpDownButtons="True"`→`ShowButtonSpinner="False"` |
+| `mah:NumericUpDown`（double） | `NumericUpDown`，`Value="{Binding P, Converter={x:Static cv:DoubleDecimalConverter.Instance}}"`；`Interval`→`Increment`，`StringFormat`→`FormatString`，`HideUpDownButtons="True"`→`ShowButtonSpinner="False"`。代码里给它赋值、自己写转换器时用 `DoubleDecimalConverter.Written(值)`，不要写 `(decimal)值`：.NET 11 起强制转换得到完整的二进制值，没有 `FormatString` 的框会把 12.7 显示成 12.699999999999999289457264240（2026-12-16） |
 | `mah:ColorPicker`（uint 颜色） | `ColorPicker`，`Color="{Binding P, Converter={x:Static cv:UIntColorConverter.Instance}}"` |
 | `mah:MetroWindow` | `Window`；编辑器窗口用 `EditorWindows.ShowAsync(window)` 打开（停靠在 3D 视图旁、由主窗口拥有、一次一个） |
 | `md:DialogHost.CloseDialogCommand` + 参数 | 代码里 `DialogHost.CloseDialog(this, result)`（`Cadoryx.Ava.Controls.DialogHost`） |
@@ -47,9 +47,15 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 | `dk:DialogKeys.EnterAction="Confirm"` | `c:DialogKeys.EnterAction="Confirm"`（`xmlns:c="using:Cadoryx.Ava.Controls"`），`BeforePreview` 同理 |
 | `RelativeSource AncestorType` 取上层 DataContext | `{Binding $parent[ItemsControl].((vm:T)DataContext).X}` |
 | `SelectedValue="{Binding P}"`（下拉框、列表） | 一律写成 `SelectedValue="{Binding P, Converter={x:Static cv:ListValueConverter.Chosen}}"`。Avalonia 的列表每次拿到条目（窗口或面板生成、面板换了文档、视图模型重做列表）都会先清空 `SelectedValue`，双向绑定把这个 null 写回视图模型，随后找回的值抵消不了 null 已经触发的处理（2026-12-16：圆角后弹出全圆角编辑器、选了结果类型后拔模角归零、切换文档后丢掉目标零件和图层、再次打开沿拷贝面扫掠的特征时丢掉拷贝的面）。转换器不把“未选中”写回；`ListValueBindingTests` 逐个检查所有视图。按行绑定（`SelectedItem`）的下拉框，条目和选中行都经过同一个会换的对象（`{Binding Document.…}`，工具表单的草图轮廓、基准面、旋转轴、螺旋平面、弹簧截面）时也要加：换文档时它把 null 写给换走的那个文档，拉伸工具的轮廓就丢了。自己的 DataContext 随文档换的工具视图不受影响（实测）。条目重做后由 `Controls/ListValues` 重新选中同一行。有一行的值就是 null 的下拉框（扫掠支撑面的“无”、移动面的“沿法向”）不能按值绑定：转换器会把选中这一行当成“未选中”。这种下拉框按行绑定到一个忽略 null 的属性（`SelectedItem="{Binding SupportKindChoice}"`、`MoveKindChoice`；孔编辑器的 `SeatChoice` 用空字符串表示“无”，也是同一做法），同一组测试会指出漏改的 |
+| 用户起的名字（零件、文件、分支）作菜单项、复选框、单选框、按钮、标签、选项卡的内容 | 两套界面都把名字放进单独的 `TextBlock`，不要直接写 `Content`/`Header`：这些控件把第一个 `_` 当成访问键的标记，“支架_1”会显示成“支架1”。Avalonia 的 `MenuItem` 这样写时读屏软件拿不到名字，要另设 `AutomationProperties.Name`。列表项、下拉框、树、`Expander` 和提示框没有这个问题（2026-12-16） |
 | `ToolTip="..."` | `ToolTip.Tip="..."` |
 | `AutomationProperties.AutomationId` | 原样保留同样的 Id（测试按 Id 找控件） |
 | 滚动条（`MaterialDesignScrollBarMinimal`） | 不用写：`Themes/Panels.axaml` 的全局样式让每个滚动条站在内容旁边（10 px 平直滑块、无箭头、不自动隐藏），表格的表头和行也让开它。Fluent 原来的滚动条浮在内容上、指针移上去还会变宽，盖住右边缘的下拉箭头和数字框的上下按钮（2026-12-16）。列表、树和文本框的模板自己给 `AllowAutoHide` 赋值，普通样式改不动，所以选择器带一个类条件；真要让滚动条浮在内容上的视图加类 `BarOverContent`（目前没有） |
+| 表格的表头（`App.xaml` 的 `DataGridColumnHeader` 样式） | 不用写：两套界面的全局样式让表头放不下时在词间折行；`Themes/Panels.axaml` 另把主题给每列留的 32 px 排序箭头位置改成 8 px。窄列和 `*` 列要写 `MinWidth`，放得下表头里最长的词：宽度不够时表格会从各列扣，扣到只剩一个字母。WPF 的表头左右各有 16 px 内边距，也要算进去（2026-12-16） |
+| `ctl:ListFormPanel`（列表和所选行的表单） | `c:ListFormPanel`，分法在共享的 `ListFormShare`：放得下两者才并排，否则列表在上、表单在下，列表占高度的 34 %（120 到 220 px） |
+| 编辑窗口里的 `TabControl` | 加 `Classes="EditorTabs"`：选项卡高 36、字 14，内容和窗口一样宽。Fluent 的 24 px 选项卡在停靠的窄窗口里会占两行 |
+| 折叠区（`PropertySection`，`Expander` 的隐式样式） | 不用写：`Themes/Panels.axaml` 的全局样式。标题在指针移上去、按下和停用时都没有底色（Fluent 给这三种状态单独的底色，深色主题里是黑块，2026-12-16） |
+| 主题里带条件的规则（`:selected`、`:disabled`、`:pointerover`、`[属性=值]`） | 不带条件的样式盖不住它们：选择器写上同样的条件，或者改它们用的主题资源（`Styles.Resources`） |
 | 主窗口状态栏的提示与按键提示 | `c:MessageAndHintsPanel`、`c:HintRow`，两套界面各有一份，分宽度的规则在共享的 `StatusBarShare`（长提示要多少给多少，按键提示整条让位） |
 | 打印（PrintDialog） | Avalonia 没有打印接口：系统打印对话框 + GDI（`Controls/Win32Printing.cs`） |
 | `InputGestureText="Alt+←"` | `InputGesture` 留给命令搜索，显示的文字用 `sh:MenuGesture.Text="Alt+←"`（`Controls/Shell/MenuGesture.cs`） |
@@ -66,6 +72,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 - 每个移植的视图在 `Cadoryx.Tests.Avalonia` 里有无头测试（`[AvaloniaFact]`）：用真实视图模型构造视图、显示在窗口里，检查关键控件和
   WPF 版 `Cadoryx.Tests.UI`、`Cadoryx.Tests.Window`、`Cadoryx.Tests.Unit` 里对同一视图测过的行为。
+- 新的编辑窗口要加进 `EditorsB/EditorReachTests.cs`（WPF：`Cadoryx.Tests.Window/EditorReachWindowTests.cs`）：它在三种语言、设计大小到最小尺寸、每个选项卡里
+  检查窗口里的控件和文字都看得到或能滚动到，没有互相重叠，表头的词没有切断。它在单独的进程里跑，用真实字体排版。
 - 发布版测试 `PublishedApplicationTests` 和 `Viewport/PublishedViewportTests`：`CADORYX_AVALONIA_APP` 指向 NativeAOT 发布目录时，
   在隐藏桌面上用 Mesa 软件 OpenGL 启动 `Cadoryx.Avalonia.exe --self-check`（`Diagnostics/SelfCheck*.cs`、`TitleBarCheck.cs`）：
   - 建方块、存盘读回、导入工作进程读 STEP、原生视口画出方块、用真实服务组装主窗口并在 3D 视图窗格画出方块、删除仍被引用的实体被拒绝；

@@ -18,9 +18,11 @@
         <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
     </Window.Styles>
     <Grid Margin="12" RowDefinitions="*,Auto,Auto">
-        <TabControl x:Name="MechanismTabs">
+        <TabControl x:Name="MechanismTabs" Classes="EditorTabs">
             <TabItem Header="{l:Tr {x:Static r:LangKeys.MechanismJoints}}">
-                <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0" RowDefinitions="Auto,*,Auto,150">
+                <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0">
+                    <!-- The degrees of freedom have 150, and less in a low window, where the joints had no row in sight (2026-12-16). -->
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="1.3*" /><RowDefinition Height="Auto" /><RowDefinition MaxHeight="150" /></Grid.RowDefinitions>
                     <DockPanel>
                         <Button x:Name="RemoveJointButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveJointCommand}" Classes="EditorButton" />
                         <Button x:Name="AddJointButton" DockPanel.Dock="Right" Content="{l:Tr {x:Static r:LangKeys.MechanismAddJoint}}" Command="{Binding AddJointCommand}" Classes="EditorButton" />
@@ -101,7 +103,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismRatio}}" Binding="{Binding Ratio}" Width="*" />
+                            <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismRatio}}" Binding="{Binding Ratio}" Width="*" MinWidth="72" />
                             <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.MechanismCam}}" Binding="{Binding Cam, UpdateSourceTrigger=LostFocus}" Width="2*" />
                         </DataGrid.Columns>
                     </DataGrid>

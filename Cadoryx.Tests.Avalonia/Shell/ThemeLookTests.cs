@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -69,6 +71,45 @@ public sealed class ThemeLookTests
             Assert.True(room>=30,$"the number has {room:0.#} px");
         }
         finally{window.Close();}
+    }
+
+    /// <summary>
+    /// 2026-12-16: the heading of a section stands on its panel's ground in every state, as in the WPF interface. Fluent gives the states
+    /// grounds of their own: in the dark theme every heading the pointer passed became a black band, and one that could not be used was a
+    /// black block (the drawing window's frame zones).
+    /// </summary>
+    [AvaloniaFact]
+    public void ASectionsHeaderStandsOnItsPanelInEveryState()
+    {
+        Expander open=new(){Header="Open",IsExpanded=true,Content=new TextBlock{Text="Inside"}},closed=new(){Header="Closed"},unusable=new(){Header="Not now",IsEnabled=false};
+        var window=new Window{Width=300,Height=300,Content=new StackPanel{Children={open,closed,unusable}}};
+        var before=Application.Current!.RequestedThemeVariant;
+        window.Show();
+        try
+        {
+            var found=new List<string>();
+            foreach(var theme in new[]{ThemeVariant.Dark,ThemeVariant.Light})
+            {
+                Application.Current.RequestedThemeVariant=theme;Ui.Settle(window);
+                void Check(Expander section,string state)
+                {
+                    Ui.Settle(window);
+                    var header=section.GetVisualDescendants().OfType<ToggleButton>().Single(b=>b.Name=="ExpanderHeader");
+                    var ground=header.GetVisualDescendants().OfType<Border>().Single(b=>b.Name=="ToggleButtonBackground");
+                    if(ground.Background is not null&&ColourOf(ground.Background).A>0)found.Add($"{theme}, {state}: {ColourOf(ground.Background)}");
+                }
+                foreach(var section in new[]{open,closed,unusable})Check(section,(string)section.Header!);
+                foreach(var section in new[]{open,closed})
+                {
+                    var at=section.TranslatePoint(new(60,12),window)!.Value;
+                    window.MouseMove(at,RawInputModifiers.None);Check(section,section.Header+", pointer over");
+                    window.MouseDown(at,MouseButton.Left,RawInputModifiers.None);Check(section,section.Header+", pressed");
+                    window.MouseMove(new(280,290),RawInputModifiers.LeftMouseButton);window.MouseUp(new(280,290),MouseButton.Left,RawInputModifiers.None);
+                }
+            }
+            Assert.True(found.Count==0,string.Join(Environment.NewLine,found));
+        }
+        finally{Application.Current.RequestedThemeVariant=before;window.Close();}
     }
 
     /// <summary>

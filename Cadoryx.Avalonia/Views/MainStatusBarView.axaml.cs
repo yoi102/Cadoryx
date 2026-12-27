@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Cadoryx.Ava.Converters;
 using Cadoryx.ViewModels;
 
 namespace Cadoryx.Ava.Views;
@@ -69,8 +70,9 @@ public partial class MainStatusBarView : UserControl
     /// <summary>The document's spacing in the field, as the binding shows it (the binding stays).</summary>
     private void ShowSpacing(CadDocumentViewModel doc)
     {
-        GridSpacingInput.SetCurrentValue(NumericUpDown.ValueProperty,(decimal)doc.GridSpacingMm);
-        GridSpacingInput.SetCurrentValue(NumericUpDown.TextProperty,((decimal)doc.GridSpacingMm).ToString(GridSpacingInput.FormatString,GridSpacingInput.NumberFormat));
+        decimal? spacing=DoubleDecimalConverter.Written(doc.GridSpacingMm);
+        GridSpacingInput.SetCurrentValue(NumericUpDown.ValueProperty,spacing);
+        GridSpacingInput.SetCurrentValue(NumericUpDown.TextProperty,spacing?.ToString(GridSpacingInput.FormatString,GridSpacingInput.NumberFormat));
     }
 
     private static async Task ApplyAsync(MainWindowViewModel main,Task task)

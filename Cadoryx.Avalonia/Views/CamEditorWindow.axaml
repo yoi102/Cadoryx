@@ -19,7 +19,7 @@
     <Grid Margin="12" RowDefinitions="*,Auto,Auto">
         <!-- Shares of the width with a least width each, so that at the least window width every column keeps room for its controls. -->
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="32*" MinWidth="230" /><ColumnDefinition Width="12" /><ColumnDefinition Width="47*" MinWidth="230" /><ColumnDefinition Width="12" /><ColumnDefinition Width="40*" MinWidth="200" />
+            <ColumnDefinition Width="32*" MinWidth="250" /><ColumnDefinition Width="12" /><ColumnDefinition Width="47*" MinWidth="230" /><ColumnDefinition Width="12" /><ColumnDefinition Width="40*" MinWidth="200" />
         </Grid.ColumnDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel IsEnabled="{Binding CanEdit}">
@@ -53,10 +53,10 @@
                     </WrapPanel>
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamStockMargins}}" TextWrapping="Wrap" />
                     <UniformGrid Columns="4">
-                        <StackPanel><TextBlock Text="X" Classes="FieldCaption" /><NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
-                        <StackPanel><TextBlock Text="Y" Classes="FieldCaption" /><NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
-                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamMarginTopShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
-                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamMarginBottomShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="X" Classes="FieldCaption" /><NumericUpDown x:Name="MarginXInput" Value="{Binding SelectedSetup.MarginX, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" MinWidth="0" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="Y" Classes="FieldCaption" /><NumericUpDown x:Name="MarginYInput" Value="{Binding SelectedSetup.MarginY, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" MinWidth="0" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamMarginTopShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="MarginTopInput" Value="{Binding SelectedSetup.MarginTop, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" MinWidth="0" Classes="EditorNumber" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:Tr {x:Static r:LangKeys.CamMarginBottomShort}}" Classes="FieldCaption" /><NumericUpDown x:Name="MarginBottomInput" Value="{Binding SelectedSetup.MarginBottom, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" MinWidth="0" Classes="EditorNumber" /></StackPanel>
                     </UniformGrid>
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamHeights}}" TextWrapping="Wrap" />
                     <UniformGrid Columns="3">
@@ -92,11 +92,11 @@
                 <TextBlock Text="{l:Tr {x:Static r:LangKeys.CamOperations}}" FontWeight="SemiBold" />
                 <DataGrid x:Name="OperationGrid" ItemsSource="{Binding SelectedSetup.Operations, FallbackValue={x:Null}}" SelectedItem="{Binding SelectedOperation}" AutoGenerateColumns="False" CanUserSortColumns="False" Height="170" Margin="0,4,0,0">
                     <DataGrid.Columns>
-                        <DataGridCheckBoxColumn Header="{l:Tr {x:Static r:LangKeys.CamEnabled}}" Binding="{Binding IsEnabled}" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="2*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamKind}}" Binding="{Binding KindLabel, Mode=OneWay}" IsReadOnly="True" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamTool}}" Binding="{Binding Tool.Label, Mode=OneWay, FallbackValue=''}" IsReadOnly="True" Width="1.5*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamState}}" Binding="{Binding StateLabel, Mode=OneWay}" IsReadOnly="True" Width="*" />
+                        <DataGridCheckBoxColumn Header="{l:Tr {x:Static r:LangKeys.CamEnabled}}" Binding="{Binding IsEnabled}" MinWidth="60" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="2*" MinWidth="84" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamKind}}" Binding="{Binding KindLabel, Mode=OneWay}" IsReadOnly="True" Width="*" MinWidth="64" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamTool}}" Binding="{Binding Tool.Label, Mode=OneWay, FallbackValue=''}" IsReadOnly="True" Width="1.5*" MinWidth="72" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.CamState}}" Binding="{Binding StateLabel, Mode=OneWay}" IsReadOnly="True" Width="*" MinWidth="64" />
                     </DataGrid.Columns>
                 </DataGrid>
                 <WrapPanel IsEnabled="{Binding HasSetup}">

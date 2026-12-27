@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
@@ -560,7 +561,9 @@ public partial class ViewportPane : UserControl
             {
                 string bodyName=snapshot.Bodies.TryGetValue(pick.Body,out var rec)?rec.Name:Strings.ResourceManager.GetString("SelectionBody",Strings.Culture)??"Body";
                 string kindText=pick.Kind==TopologyKind.Edge?Strings.SelectionEdge:Strings.SelectionFace;
-                var item=new MenuItem{Header=$"{kindText} #{pick.FullTopologyIndex} — {bodyName}",ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
+                // The names in a text of their own (2026-12-16): as the header itself they lost their underscore, the mark of an access key.
+                string shapeName=$"{kindText} #{pick.FullTopologyIndex} — {bodyName}";
+                var item=new MenuItem{Header=new TextBlock{Text=shapeName},[AutomationProperties.NameProperty]=shapeName,ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
                     IsChecked=vm.PreselectedSubshapes.Any(s=>s.Body==pick.Body&&s.Index==pick.FullTopologyIndex&&s.Kind==pick.Kind)};
                 int chosenRank=rank;
                 // The check mark toggles: the face or edge joins the chosen ones or leaves them (2026-12-14: it replaced them).
@@ -581,7 +584,7 @@ public partial class ViewportPane : UserControl
         {
             if(!snapshot.Bodies.TryGetValue(body.BodyId,out var record))continue;
             string name=several&&instances.TryGetValue(body.Path,out var instance)?instance+" / "+record.Name:record.Name;
-            var item=new MenuItem{Header=name,ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
+            var item=new MenuItem{Header=new TextBlock{Text=name},[AutomationProperties.NameProperty]=name,ToggleType=MenuItemToggleType.CheckBox,StaysOpenOnClick=false,
                 IsChecked=vm.Selection.Items.Any(s=>s.Path.Equals(body.Path)&&s.BodyId==body.BodyId)};
             // The check mark toggles: the body joins the selection or leaves it (2026-12-14: it replaced the selection).
             var chosen=body;item.Click+=(_,_)=>Guard(()=>vm.ToggleInSelection(chosen));

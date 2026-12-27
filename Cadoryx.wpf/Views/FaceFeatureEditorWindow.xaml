@@ -13,7 +13,8 @@
  </mah:MetroWindow.Resources>
  <Grid Margin="12">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="400"/></Grid.ColumnDefinitions>
+  <!-- The preview, where the faces are picked, keeps 200 px in a narrow window; the form takes the rest, up to its usual width (2026-12-16). -->
+  <Grid.ColumnDefinitions><ColumnDefinition MinWidth="214"/><ColumnDefinition Width="2.2*" MaxWidth="400"/></Grid.ColumnDefinitions>
   <Border x:Name="ViewportContainer" Margin="0,0,14,0"/>
   <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
    <StackPanel>

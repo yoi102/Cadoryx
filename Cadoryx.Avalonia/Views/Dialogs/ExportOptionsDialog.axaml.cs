@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Lang.Strings;
 using Cadoryx.ViewModels.Services.Platform;
 
@@ -32,7 +33,7 @@ public partial class ExportOptionsDialog : UserControl
         FormatText.Text=stl?Strings.StlMesh:string.Format("{0}: {1}",Strings.ModelFormat,extension.TrimStart('.').ToUpperInvariant());
         SemanticsText.Text=stl?Strings.StlExportSemantics:Strings.ModelExportSemantics;
         StlSettings.IsVisible=mesh;BinaryCheck.IsVisible=stl;PmiCheck.IsVisible=step;
-        LinearInput.Value=(decimal)lastLinear;AngleInput.Value=(decimal)lastAngle;BinaryCheck.IsChecked=lastBinary;VisibleCheck.IsChecked=lastVisible;PmiCheck.IsChecked=lastIncludePmi;
+        LinearInput.Value=DoubleDecimalConverter.Written(lastLinear);AngleInput.Value=DoubleDecimalConverter.Written(lastAngle);BinaryCheck.IsChecked=lastBinary;VisibleCheck.IsChecked=lastVisible;PmiCheck.IsChecked=lastIncludePmi;
     }
     private void ExportClicked(object? sender,RoutedEventArgs e)
     {

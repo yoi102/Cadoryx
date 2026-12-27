@@ -110,6 +110,12 @@
                 <Setter Property="Opacity" Value="0.65" />
                 <Setter Property="Margin" Value="0,2,0,6" />
             </Style>
+            <!-- The header of every table: its words go on on a second line where the column is narrow (2026-12-16; they ended in "…"). -->
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                <Setter Property="ContentTemplate">
+                    <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate></Setter.Value>
+                </Setter>
+            </Style>
             <!-- A secondary action beside a field or next to the main button: outlined, not filled. -->
             <Style x:Key="PanelSecondaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
                 <Setter Property="Padding" Value="10,0" />

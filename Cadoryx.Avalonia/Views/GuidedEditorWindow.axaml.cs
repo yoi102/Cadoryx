@@ -17,6 +17,8 @@ public partial class GuidedEditorWindow : Window
         Editor=editor;InitializeComponent();DataContext=editor;editor.CloseRequested+=OnClose;Closing+=OnClosing;AttachViewport();
         // The further options are closed for a new sweep or loft and open for one that is edited, which may use any of them (2026-12-06).
         SweepAdvanced.IsExpanded=LoftAdvanced.IsExpanded=!editor.IsNew;
+        // Beside the 3D view the sweep's own preview gives way to its form (2026-12-16: it kept its 420, and the number boxes were cut off).
+        SizeChanged+=(_,_)=>ViewportContainer.Width=Math.Min(420,Bounds.Width*0.43);
     }
     private void OnClose(object? sender,EventArgs e){if(!closing)Close();}
     /// <summary>The editor lets go of its preview first; the window closes when it has.</summary>

@@ -36,19 +36,21 @@
     <TabItem Header="{I18N {x:Static r:LangKeys.VaultItems}}">
      <DataGrid x:Name="VaultItemGrid" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single" EnableRowVirtualization="True">
       <DataGrid.Columns>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultVersion}}" Binding="{Binding Latest}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultState}}" Binding="{Binding State}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultHolder}}" Binding="{Binding Holder}" Width="Auto" MinWidth="80"/>
+       <!-- The other columns are as wide as their texts and left the name what remained: a long holder's name, nothing (2026-12-16).
+            With a least width for the name alone the table takes the room from the next column, so each has one. -->
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*" MinWidth="80"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultVersion}}" Binding="{Binding Latest}" Width="Auto" MinWidth="78"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultState}}" Binding="{Binding State}" Width="Auto" MinWidth="64"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultHolder}}" Binding="{Binding Holder}" Width="Auto" MinWidth="110"/>
       </DataGrid.Columns>
      </DataGrid>
     </TabItem>
     <TabItem Header="{I18N {x:Static r:LangKeys.VaultLocks}}">
      <DataGrid x:Name="VaultLockGrid" ItemsSource="{Binding Locks}" SelectedItem="{Binding SelectedLock}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single">
       <DataGrid.Columns>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultHolder}}" Binding="{Binding Holder}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultTime}}" Binding="{Binding Since,StringFormat=yyyy-MM-dd HH:mm:ss}" Width="Auto"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.Name}}" Binding="{Binding Name}" Width="*" MinWidth="80"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultHolder}}" Binding="{Binding Holder}" Width="Auto" MinWidth="110"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultTime}}" Binding="{Binding Since,StringFormat=yyyy-MM-dd HH:mm:ss}" Width="Auto" MinWidth="64"/>
       </DataGrid.Columns>
      </DataGrid>
     </TabItem>
@@ -56,21 +58,24 @@
    <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
    <TabControl Grid.Column="2">
     <TabItem Header="{I18N {x:Static r:LangKeys.VaultVersions}}">
+     <!-- The least widths (2026-12-16): a table with a star column takes the width it lacks from the others too, down to a letter of their headers. -->
      <DataGrid x:Name="VaultVersionGrid" ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single" EnableRowVirtualization="True">
       <DataGrid.Columns>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultVersion}}" Binding="{Binding Number}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultState}}" Binding="{Binding State}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultTime}}" Binding="{Binding Time,StringFormat=yyyy-MM-dd HH:mm:ss}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultAuthor}}" Binding="{Binding Author}" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultComment}}" Binding="{Binding Comment}" Width="*"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultSize}}" Binding="{Binding Size,Mode=OneWay}" SortMemberPath="Length" Width="Auto"/>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultWriter}}" Binding="{Binding Writer}" Width="Auto"/>
-       <DataGridTextColumn Header="SHA-256" Binding="{Binding Sha256}" Width="120"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultVersion}}" Binding="{Binding Number}" Width="Auto" MinWidth="78"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultState}}" Binding="{Binding State}" Width="Auto" MinWidth="64"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultTime}}" Binding="{Binding Time,StringFormat=yyyy-MM-dd HH:mm:ss}" Width="Auto" MinWidth="64"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultAuthor}}" Binding="{Binding Author}" Width="Auto" MinWidth="76"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultComment}}" Binding="{Binding Comment}" Width="*" MinWidth="92"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultSize}}" Binding="{Binding Size,Mode=OneWay}" SortMemberPath="Length" Width="Auto" MinWidth="66"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.VaultWriter}}" Binding="{Binding Writer}" Width="Auto" MinWidth="78"/>
+       <DataGridTextColumn Header="SHA-256" Binding="{Binding Sha256}" Width="120" MinWidth="86"/>
       </DataGrid.Columns>
      </DataGrid>
     </TabItem>
     <TabItem Header="{I18N {x:Static r:LangKeys.VaultRelations}}">
-     <Grid Margin="0,8,0,0">
+     <!-- A low window scrolls the page: both tables keep some rows (2026-12-16: at its least height they had none). -->
+     <ScrollViewer x:Name="RelationScroll" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+     <Grid Height="{Binding ViewportHeight,ElementName=RelationScroll}" MinHeight="320">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <DockPanel Margin="0,0,0,4">
        <CheckBox x:Name="VaultRecursiveCheck" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.VaultRecursive}}" IsChecked="{Binding Recursive}"/>
@@ -103,6 +108,7 @@
        <Button x:Name="RemoveRelationButton" Content="{I18N {x:Static r:LangKeys.VaultRelationRemove}}" Command="{Binding RemoveRelationCommand}" Style="{StaticResource EditorButton}"/>
       </WrapPanel>
      </Grid>
+     </ScrollViewer>
     </TabItem>
     <TabItem Header="{I18N {x:Static r:LangKeys.VaultHistory}}">
      <DataGrid x:Name="VaultHistoryGrid" ItemsSource="{Binding History}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" EnableRowVirtualization="True">

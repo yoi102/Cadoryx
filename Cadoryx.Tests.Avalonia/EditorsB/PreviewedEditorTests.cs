@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Views;
 using Cadoryx.Commands;
 using Cadoryx.Db;
@@ -36,8 +37,8 @@ public sealed class PreviewedEditorTests
         Assert.IsType<OcctViewportHost>(Find<Border>(window,"ViewportContainer").Child);
         // The view model's values in the window.
         Assert.Equal(editor.ObjectName,Find<TextBox>(window,"SheetNameInput").Text);
-        Assert.Equal((decimal)editor.Thickness,Find<NumericUpDown>(window,"SheetThicknessInput").Value);
-        Assert.Equal((decimal)editor.KFactor,Find<NumericUpDown>(window,"SheetKInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.Thickness),Find<NumericUpDown>(window,"SheetThicknessInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.KFactor),Find<NumericUpDown>(window,"SheetKInput").Value);
         Assert.Equal(editor.Flat,Find<CheckBox>(window,"SheetFlatCheck").IsChecked);
         Assert.Same(editor.OutlinePoints,Find<DataGrid>(window,"SheetOutlineGrid").ItemsSource);
         var grid=Find<DataGrid>(window,"SheetFlangeGrid");
@@ -116,7 +117,7 @@ public sealed class PreviewedEditorTests
         AssertKeysInsteadOfButtons(window);
         Assert.True(editor.IsOffset);
         Assert.NotNull(editor.SelectedSource);Assert.Same(editor.SelectedSource,Find<ComboBox>(window,"SourcePicker").SelectedItem);
-        Assert.Equal((decimal)editor.OffsetDistance,Find<NumericUpDown>(window,"OffsetDistanceInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.OffsetDistance),Find<NumericUpDown>(window,"OffsetDistanceInput").Value);
         Assert.True(Find<NumericUpDown>(window,"OffsetDistanceInput").IsEffectivelyVisible);
         Assert.False(Find<NumericUpDown>(window,"ThicknessInput").IsEffectivelyVisible);
         // A value typed in the box reaches the view model.
@@ -137,7 +138,7 @@ public sealed class PreviewedEditorTests
         var editor=window.Editor;
         AssertKeysInsteadOfButtons(window);
         Assert.True(editor.IsShell);
-        Assert.Equal((decimal)editor.Thickness,Find<NumericUpDown>(window,"ThicknessInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.Thickness),Find<NumericUpDown>(window,"ThicknessInput").Value);
         Assert.True(Find<CheckBox>(window,"OutwardCheck").IsEffectivelyVisible);Assert.Equal(editor.Outward,Find<CheckBox>(window,"OutwardCheck").IsChecked);
         Assert.False(Find<ListBox>(window,"WallList").IsEffectivelyVisible);
         editor.PicksWalls=true;await Settle();Assert.True(Find<ListBox>(window,"WallList").IsEffectivelyVisible);
@@ -178,7 +179,7 @@ public sealed class PreviewedEditorTests
         var editor=window.Editor;
         AssertKeysInsteadOfButtons(window);
         Assert.NotNull(editor.SelectedBox);Assert.Same(editor.SelectedBox,Find<ComboBox>(window,"BoxPicker").SelectedItem);
-        Assert.Equal((decimal)editor.Size,Find<NumericUpDown>(window,"SizeInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.Size),Find<NumericUpDown>(window,"SizeInput").Value);
         Assert.Equal(editor.SelectionKind,Find<ComboBox>(window,"SelectionKindPicker").SelectedValue);
         // The edge as the editor's own 3D view reports a click on it (the native view is not made on the headless platform).
         editor.Pick(BoxBoundary.XMax,BoxBoundary.ZMax);await Settle();
@@ -310,7 +311,7 @@ public sealed class PreviewedEditorTests
         Assert.Equal(SurfaceEditOperation.Extend,editor.Operation);
         Assert.Equal(editor.Operation,Find<ComboBox>(window,"OperationPicker").SelectedValue);
         Assert.True(Find<NumericUpDown>(window,"ExtendLengthInput").IsEffectivelyVisible);
-        Assert.Equal((decimal)editor.ExtendLength,Find<NumericUpDown>(window,"ExtendLengthInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.ExtendLength),Find<NumericUpDown>(window,"ExtendLengthInput").Value);
         Assert.False(Find<ListBox>(window,"SewBodyList").IsEffectivelyVisible);
         // Another operation from the window's list shows its own values.
         Find<ComboBox>(window,"OperationPicker").SelectedValue=SurfaceEditOperation.Sew;await Settle();

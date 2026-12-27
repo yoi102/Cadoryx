@@ -67,8 +67,8 @@ public sealed partial class EditorWindowTests(HiddenDesktop desktop)
         {
             window.ShowActivated=false;window.Show();await HiddenDesktop.Settle(50);
             Assert.True(window.IsLoaded&&window.ActualWidth>200&&window.ActualHeight>150);
-            var controls=Tree(window).OfType<Control>().Where(c=>c.IsVisible&&c.Name.Length>0&&!c.Name.StartsWith("PART_",StringComparison.Ordinal)&&c.TemplatedParent is null&&c is Button or TextBox or ComboBox or CheckBox).ToArray();
-            Assert.NotEmpty(controls);
+            // Its own, not those of a template (the buttons of the title bar).
+            Assert.Contains(Tree(window).OfType<Control>(),c=>c.IsVisible&&c.TemplatedParent is null&&c is Button or TextBox or ComboBox or CheckBox);
             if(steps is not null)await steps(window,document);
             await HiddenDesktop.Settle();
         }

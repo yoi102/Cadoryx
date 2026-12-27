@@ -110,10 +110,16 @@ public sealed class UIntColorConverter : IValueConverter
 public sealed class DoubleDecimalConverter : IValueConverter
 {
     public static readonly DoubleDecimalConverter Instance=new();
+    /// <summary>
+    /// The number by its shortest text, which WPF's boxes show too (2026-12-16): a cast gives the binary number in full since .NET 11, and
+    /// 12.7 stood in a box as 12.699999999999999289457264240. The double read back is the same. Null for what no decimal holds.
+    /// </summary>
+    internal static decimal? Written(double value)=>double.IsFinite(value)&&Math.Abs(value)<7.9e27?
+        decimal.Parse(value.ToString("R",CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture):null;
     public object? Convert(object? value,Type targetType,object? parameter,CultureInfo culture)=>value switch
     {
-        double d when double.IsFinite(d)&&Math.Abs(d)<7.9e27=>(decimal?)(decimal)d,
-        float f when float.IsFinite(f)=>(decimal?)(decimal)f,
+        double d=>Written(d),
+        float f=>Written(double.Parse(f.ToString("R",CultureInfo.InvariantCulture),CultureInfo.InvariantCulture)),
         int i=>(decimal?)i,
         _=>null
     };

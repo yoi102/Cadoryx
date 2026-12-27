@@ -3,6 +3,19 @@
         xmlns:th="using:Cadoryx.Ava.Themes">
     <!-- The panel styles of the WPF interface (Cadoryx.wpf/App.xaml), as style classes. -->
 
+    <!-- A table's header has the width of its column but for 8 px before the next one (2026-12-16): the theme kept 32 px of each for the arrow of
+         a sorted one, which takes its place when it is shown, and cut the words of every narrow column. Where they still do not fit, they go on
+         on a second line (below). -->
+    <Styles.Resources>
+        <x:Double x:Key="DataGridSortIconMinWidth">8</x:Double>
+        <!-- The heading of a section (Expander, below) stands on its panel in every state (2026-12-16): the theme gives the pointer over it, the
+             pressed and the unusable one a ground of their own, black at 80 % in the dark theme, under every heading the pointer passed. The
+             arrow is still shaded on the pointer. -->
+        <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="Transparent" />
+    </Styles.Resources>
+
     <!-- Every window stands on the WPF interface's MaterialDesign.Brush.Background, as its dialog windows do (Cadoryx.DialogWindowStyle),
          not on Fluent's black or white; the main window sets the docking theme's background itself. -->
     <Style Selector=":is(Window)">
@@ -67,6 +80,9 @@
     <Style Selector="DataGrid:not(.BarOverContent) /template/ DataGridColumnHeadersPresenter#PART_ColumnHeadersPresenter">
         <Setter Property="Grid.ColumnSpan" Value="1" />
         <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="DataGridColumnHeader TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!-- A section of a panel or window (2026-12-02): a thin rule and a small semibold heading instead of a tall filled header. Every
@@ -319,6 +335,17 @@
     <Style Selector="TextBlock.SectionTitle">
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Margin" Value="0,8,0,4" />
+    </Style>
+
+    <!-- The tabs of an editor window: headers as high as the WPF interface's and the content as wide as the window (2026-12-16: Fluent's
+         headers of 24 px took two lines in a window beside the 3D view, its content 12 px on either side). -->
+    <Style Selector="TabControl.EditorTabs">
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TabControl.EditorTabs > TabItem">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="10,0" />
     </Style>
 
     <!-- A number field (MahApps' NumericUpDown in the WPF interface): the value right-aligned. -->

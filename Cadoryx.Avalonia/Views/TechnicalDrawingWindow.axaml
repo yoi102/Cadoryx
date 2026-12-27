@@ -42,6 +42,12 @@
                 </DataTemplate>
             </Setter>
         </Style>
+        <!-- The line of the tab shown lies in the padding below the header (2026-12-16: it lay on the feet of the letters, as Fluent puts it
+             inside the padding, where its own headers have room). Fluent's rule is one with a condition (the side the tabs are on), which only
+             another such rule replaces. -->
+        <Style Selector="TabControl#InspectorTabs > TabItem:selected /template/ Border#PART_SelectedPipe">
+            <Setter Property="Margin" Value="0,0,0,-5" />
+        </Style>
     </Window.Styles>
     <Window.Resources>
         <DataTemplate x:Key="SheetName" x:DataType="dr:TechnicalDrawingSheet"><TextBlock Text="{Binding Name}" /></DataTemplate>

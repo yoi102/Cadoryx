@@ -31,7 +31,7 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.FeaturePatternSeeds}}" />
                     <ListBox Name="SeedList" ItemsSource="{Binding Seeds}" IsEnabled="{Binding CanChooseSeeds}" MaxHeight="150" Margin="0,4,0,10">
                         <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:FeaturePatternSeedChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsChosen}" /></DataTemplate>
+                            <DataTemplate x:DataType="vm:FeaturePatternSeedChoice"><CheckBox IsChecked="{Binding IsChosen}"><TextBlock Text="{Binding Label}" /></CheckBox></DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </StackPanel>

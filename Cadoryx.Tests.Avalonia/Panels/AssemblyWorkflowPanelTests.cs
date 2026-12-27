@@ -182,6 +182,8 @@ public sealed class AssemblyWorkflowPanelTests
         Assert.Contains(document.Session.Snapshot.EnumerateOccurrences(),o=>Math.Abs(o.WorldTransform.Translation.X-100)<1e-9);
         await PanelSession.Until(()=>document.IsModelPickPending,"the next click to be waited for");
         Assert.Equal(string.Format(Strings.InsertComponentPlacedFormat,choice.Name),PanelSession.Named<TextBlock>(form,"StatusText").Text);
+        // The status bar says it too while the next click is awaited (2026-12-16: the words of the next pick covered it at once).
+        Assert.Equal(string.Format(Strings.InsertComponentPlacedFormat,choice.Name),session.Main.StatusText);
 
         // Esc ends it with the keyboard in the panel's list.
         await session.PressAsync(list,Key.Escape);

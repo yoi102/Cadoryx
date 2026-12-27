@@ -16,13 +16,18 @@ namespace Cadoryx.Tests;
 /// <summary>Editor windows laid out in Simplified Chinese: table headers are not cut off, windows fit the work area and disabled inputs stay disabled.</summary>
 public sealed partial class EditorWindowTests
 {
-    /// <summary>Runs one window in Simplified Chinese (markup and view model text) and puts the language back afterwards.</summary>
-    private async Task InChinese(Func<Task<(Window Window,CadDocumentViewModel Document)>> open,Func<Window,CadDocumentViewModel,Task> steps)
+    private Task InChinese(Func<Task<(Window Window,CadDocumentViewModel Document)>> open,Func<Window,CadDocumentViewModel,Task> steps)=>InLanguage("zh-CN",open,steps);
+    /// <summary>
+    /// Runs one window in <paramref name="language"/> (markup, view model text and, as the application sets it with them, the language the
+    /// elements take their Chinese and Japanese fonts for) and puts the language back afterwards.
+    /// </summary>
+    private async Task InLanguage(string language,Func<Task<(Window Window,CadDocumentViewModel Document)>> open,Func<Window,CadDocumentViewModel,Task> steps)
     {
         CultureInfo? ui=null;
-        await desktop.Run(()=>{ui=CultureInfo.CurrentUICulture;CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo("zh-CN");I18NExtension.Culture=CultureInfo.CurrentUICulture;});
+        static void Change(CultureInfo culture){CultureInfo.CurrentUICulture=culture;I18NExtension.Culture=culture;Cadoryx.wpf.Services.Application.InterfaceLanguage.Apply(culture);}
+        await desktop.Run(()=>{ui=CultureInfo.CurrentUICulture;Change(CultureInfo.GetCultureInfo(language));});
         try{await Show(open,steps);}
-        finally{await desktop.Run(()=>{CultureInfo.CurrentUICulture=ui!;I18NExtension.Culture=ui!;});}
+        finally{await desktop.Run(()=>Change(ui!));}
     }
     /// <summary>The words of a header that do not fit its width on one line (a cut-off header shows an ellipsis or is clipped).</summary>
     private static IEnumerable<string> CutOffHeaders(DataGrid grid)

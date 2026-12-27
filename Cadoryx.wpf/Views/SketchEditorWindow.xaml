@@ -306,7 +306,7 @@
                     <Expander x:Name="CornerProfilesSection" Header="{I18N {x:Static r:LangKeys.UpdateCornerProfiles}}" Margin="0,8,0,4">
                         <StackPanel Margin="0,6,0,4">
                             <TextBlock Text="{I18N {x:Static r:LangKeys.CornerProfileHint}}" TextWrapping="Wrap"/>
-                            <ItemsControl x:Name="CornerProfileList" ItemsSource="{Binding FeatureProfileUpdates}"><ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchFeatureUpdateChoice}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Margin="0,4"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                            <ItemsControl x:Name="CornerProfileList" ItemsSource="{Binding FeatureProfileUpdates}"><ItemsControl.ItemTemplate><DataTemplate DataType="{x:Type vm:SketchFeatureUpdateChoice}"><CheckBox IsChecked="{Binding IsSelected}" Margin="0,4"><TextBlock Text="{Binding Label}"/></CheckBox></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                             <TextBlock Text="{Binding CornerSelectionSummary}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Expander>

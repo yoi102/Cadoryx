@@ -341,7 +341,8 @@ public partial class ModelTreeToolboxView
         if(vm.BranchesFor(feature) is {Count:>0} branches)
         {
             var replay=new MenuItem{Header=Strings.ResourceManager.GetString("ReplayBranchHere",Strings.Culture)};
-            foreach(var b in branches){var item=new MenuItem{Header=b.Name};item.Click+=async (_,_)=>await vm.ReplayBranchAsync(b.Id,feature);replay.Items.Add(item);}
+            // (The name in a text of its own: as the header itself it loses its underscore, the mark of an access key.)
+            foreach(var b in branches){var item=new MenuItem{Header=new TextBlock{Text=b.Name}};item.Click+=async (_,_)=>await vm.ReplayBranchAsync(b.Id,feature);replay.Items.Add(item);}
             menu.Items.Add(replay);
         }
         return menu;

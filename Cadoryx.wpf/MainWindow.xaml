@@ -98,9 +98,16 @@
                               IsEnabled="{Binding HasItems, RelativeSource={RelativeSource Self}}"
                               Click="OnRecentFileClick"
                               Icon="{md:PackIcon Kind=History}">
+                        <!-- The name in a text of its own (2026-12-16): as the header itself it lost its underscore, which a menu, a check
+                             box and a button take for the mark of an access key ("part_1" was shown as "part1"). -->
+                        <MenuItem.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:RecentFile}">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </MenuItem.ItemTemplate>
                         <MenuItem.ItemContainerStyle>
                             <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                <Setter Property="Header" Value="{Binding Name}" />
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
                                 <Setter Property="ToolTip" Value="{Binding Path}" />
                             </Style>
                         </MenuItem.ItemContainerStyle>

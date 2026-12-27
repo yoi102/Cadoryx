@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Services;
 using Cadoryx.Ava.Views;
 using Cadoryx.ViewModels;
@@ -48,7 +49,7 @@ public sealed class LibraryAndQueryTests
         Assert.Equal(library.IsFastener,Find<ComboBox>(window,"StandardSizePicker").IsEffectivelyVisible);
         Assert.Equal(library.Size,Find<ComboBox>(window,"StandardSizePicker").SelectedItem);
         Assert.Equal(library.IsBolt,Find<NumericUpDown>(window,"StandardLengthInput").IsEffectivelyVisible);
-        Assert.Equal((decimal)library.Length,Find<NumericUpDown>(window,"StandardLengthInput").Value);
+        Assert.Equal(DoubleDecimalConverter.Written(library.Length),Find<NumericUpDown>(window,"StandardLengthInput").Value);
         Assert.Same(library.PickPositionCommand,Find<Button>(window,"PickPositionButton").Command);
         // Another kind from the window's list shows its own values.
         var gear=library.Kinds.First(k=>k.Value.ToString().Contains("Gear",StringComparison.Ordinal));

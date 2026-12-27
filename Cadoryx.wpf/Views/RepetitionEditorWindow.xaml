@@ -26,7 +26,7 @@
     <StackPanel x:Name="SeedFields" Visibility="{Binding ShowsSeeds,Converter={StaticResource VisibleIf}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternSeeds}}"/>
      <ListBox x:Name="SeedList" ItemsSource="{Binding Seeds}" IsEnabled="{Binding CanChooseSeeds}" MaxHeight="150" Margin="0,4,0,10">
-      <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:FeaturePatternSeedChoice}"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsChosen}"/></DataTemplate></ListBox.ItemTemplate>
+      <ListBox.ItemTemplate><DataTemplate DataType="{x:Type vm:FeaturePatternSeedChoice}"><CheckBox IsChecked="{Binding IsChosen}"><TextBlock Text="{Binding Label}"/></CheckBox></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
     </StackPanel>
     <TextBlock Text="{I18N {x:Static r:LangKeys.Name}}"/>

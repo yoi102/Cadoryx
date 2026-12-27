@@ -23,11 +23,11 @@
                 <StackPanel IsVisible="{Binding IsMember}">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentProfile}}" />
                     <ComboBox x:Name="WeldmentProfilePicker" ItemsSource="{Binding ProfileKinds}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" SelectedValue="{Binding ProfileKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,8" />
-                    <UniformGrid Columns="3" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="1.15*,*,*" Margin="0,0,0,8">
                         <StackPanel Margin="0,0,8,0"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentWidth}}" /><NumericUpDown x:Name="WeldmentWidthInput" Value="{Binding Width, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.001" Maximum="10000" FormatString="0.###" /></StackPanel>
-                        <StackPanel Margin="0,0,8,0" IsEnabled="{Binding UsesHeight}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentHeight}}" /><NumericUpDown x:Name="WeldmentHeightInput" Value="{Binding Height, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
-                        <StackPanel IsEnabled="{Binding UsesWall}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentWall}}" /><NumericUpDown x:Name="WeldmentWallInput" Value="{Binding Wall, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1000" FormatString="0.###" /></StackPanel>
-                    </UniformGrid>
+                        <StackPanel Grid.Column="1" Margin="0,0,8,0" IsEnabled="{Binding UsesHeight}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentHeight}}" /><NumericUpDown x:Name="WeldmentHeightInput" Value="{Binding Height, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="10000" FormatString="0.###" /></StackPanel>
+                        <StackPanel Grid.Column="2" IsEnabled="{Binding UsesWall}"><TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentWall}}" /><NumericUpDown x:Name="WeldmentWallInput" Value="{Binding Wall, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0" Maximum="1000" FormatString="0.###" /></StackPanel>
+                    </Grid>
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.WeldmentRotation}}" />
                     <NumericUpDown x:Name="WeldmentRotationInput" Value="{Binding SectionRotation, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="-360" Maximum="360" Increment="15" FormatString="0.###" Margin="0,4,0,8" />
                 </StackPanel>

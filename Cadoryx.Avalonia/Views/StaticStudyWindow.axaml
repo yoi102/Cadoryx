@@ -131,12 +131,12 @@
                 </DataGrid>
                 <DataGrid x:Name="ConvergenceGrid" ItemsSource="{Binding Convergence}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,8,8,0">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyMeshSize}}" Binding="{Binding Size}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyElements}}" Binding="{Binding Elements}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyDisplacement}}" Binding="{Binding Displacement}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyVonMises}}" Binding="{Binding Stress}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyEnergy}}" Binding="{Binding Energy}" Width="*" />
-                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyVolumeError}}" Binding="{Binding VolumeError}" Width="*" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyMeshSize}}" Binding="{Binding Size}" Width="*" MinWidth="72" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyElements}}" Binding="{Binding Elements}" Width="*" MinWidth="72" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyDisplacement}}" Binding="{Binding Displacement}" Width="1.3*" MinWidth="98" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyVonMises}}" Binding="{Binding Stress}" Width="*" MinWidth="72" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyEnergy}}" Binding="{Binding Energy}" Width="*" MinWidth="72" />
+                        <DataGridTextColumn Header="{l:Tr {x:Static r:LangKeys.StaticStudyVolumeError}}" Binding="{Binding VolumeError}" Width="*" MinWidth="72" />
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>

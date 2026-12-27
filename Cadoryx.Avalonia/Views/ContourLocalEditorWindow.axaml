@@ -13,14 +13,10 @@
     <Window.Styles>
         <Style Selector="Button.RowButton"><Setter Property="Margin" Value="0,4,6,4" /></Style>
         <Style Selector="NumericUpDown.Number"><Setter Property="Margin" Value="0,4,0,8" /><Setter Property="FormatString" Value="0.######" /></Style>
-        <!-- The chain's headers wrap where the column is narrow (WPF: ChainHeader). -->
-        <Style Selector="DataGrid#ChainGrid DataGridColumnHeader">
-            <Setter Property="ContentTemplate">
-                <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="70" /></DataTemplate>
-            </Setter>
-        </Style>
     </Window.Styles>
-    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,480">
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto">
+        <!-- The preview, where the edges are picked, keeps 200 px in a narrow window; the form takes the rest, up to its usual width (2026-12-16). -->
+        <Grid.ColumnDefinitions><ColumnDefinition MinWidth="214" /><ColumnDefinition Width="2.2*" MaxWidth="480" /></Grid.ColumnDefinitions>
         <Border x:Name="ViewportContainer" Margin="0,0,14,0" />
         <ScrollViewer x:Name="EditorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>

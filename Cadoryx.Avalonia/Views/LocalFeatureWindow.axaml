@@ -8,73 +8,77 @@
         x:Class="Cadoryx.Ava.Views.LocalFeatureWindow"
         x:DataType="vm:LocalFeatureViewModel"
         Title="{l:Tr {x:Static r:LangKeys.LocalFeatureTitle}}" ShowInTaskbar="False" CanMinimize="False" CanMaximize="False"
-        Width="1120" Height="740" MinWidth="920" MinHeight="600">
+        Width="1120" Height="940" MinWidth="920" MinHeight="600">
     <!-- Cadoryx.wpf/Views/LocalFeatureWindow.xaml: a fillet or chamfer on picked edges (or a chamfer's face) of a box body. -->
-    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,320">
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto" ColumnDefinitions="*,336">
         <Border x:Name="ViewportContainer" Margin="0,0,14,0" />
-        <StackPanel Grid.Column="1">
-            <StackPanel IsEnabled="{Binding CanChooseSource}" IsVisible="{Binding !IsEditing}">
-                <TextBlock Text="{l:Tr {x:Static r:LangKeys.LocalFeatureScope}}" TextWrapping="Wrap" Margin="0,0,0,14" />
-                <TextBlock Text="{Binding SourceBodyLabel}" />
-                <ComboBox x:Name="BoxPicker" ItemsSource="{Binding Boxes}" SelectedItem="{Binding SelectedBox}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
-                <TextBlock Text="{Binding ChainedSourceHint}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding IsChainedSource}" />
-                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SelectionKind}}" />
-                <ComboBox x:Name="SelectionKindPicker" ItemsSource="{Binding Kinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SelectionKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
-            </StackPanel>
-            <StackPanel IsEnabled="{Binding CanEdit}">
-                <TextBlock Text="{l:Tr {x:Static r:LangKeys.LocalFeatureOperation}}" />
-                <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation, Converter={x:Static cv:ListValueConverter.Chosen}}" IsEnabled="{Binding CanChangeOperation}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
-                <TextBlock Text="{l:Tr {x:Static r:LangKeys.RadiusOrDistance}}" />
-                <NumericUpDown x:Name="SizeInput" Value="{Binding Size, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
-                <StackPanel IsVisible="{Binding IsChamfer}">
-                    <CheckBox x:Name="TwoDistancesCheck" Content="{Binding TwoDistancesLabel}" IsChecked="{Binding UseTwoDistances}" Margin="0,0,0,8" />
-                    <StackPanel IsVisible="{Binding UseTwoDistances}">
-                        <TextBlock Text="{Binding SecondDistanceLabel}" />
-                        <NumericUpDown x:Name="SecondSizeInput" Value="{Binding SecondDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
+        <!-- 2026-12-16: the saved references and their two buttons stood below the window's edge at its usual height. The column scrolls where
+             the window is not as high as it needs. -->
+        <ScrollViewer x:Name="EditorScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <StackPanel IsEnabled="{Binding CanChooseSource}" IsVisible="{Binding !IsEditing}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.LocalFeatureScope}}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                    <TextBlock Text="{Binding SourceBodyLabel}" />
+                    <ComboBox x:Name="BoxPicker" ItemsSource="{Binding Boxes}" SelectedItem="{Binding SelectedBox}" DisplayMemberBinding="{Binding Label}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                    <TextBlock Text="{Binding ChainedSourceHint}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding IsChainedSource}" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SelectionKind}}" />
+                    <ComboBox x:Name="SelectionKindPicker" ItemsSource="{Binding Kinds}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding SelectionKind, Converter={x:Static cv:ListValueConverter.Chosen}}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                </StackPanel>
+                <StackPanel IsEnabled="{Binding CanEdit}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.LocalFeatureOperation}}" />
+                    <ComboBox x:Name="OperationPicker" ItemsSource="{Binding Operations}" DisplayMemberBinding="{Binding Label}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Operation, Converter={x:Static cv:ListValueConverter.Chosen}}" IsEnabled="{Binding CanChangeOperation}" HorizontalAlignment="Stretch" Margin="0,4,0,10" />
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.RadiusOrDistance}}" />
+                    <NumericUpDown x:Name="SizeInput" Value="{Binding Size, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
+                    <StackPanel IsVisible="{Binding IsChamfer}">
+                        <CheckBox x:Name="TwoDistancesCheck" Content="{Binding TwoDistancesLabel}" IsChecked="{Binding UseTwoDistances}" Margin="0,0,0,8" />
+                        <StackPanel IsVisible="{Binding UseTwoDistances}">
+                            <TextBlock Text="{Binding SecondDistanceLabel}" />
+                            <NumericUpDown x:Name="SecondSizeInput" Value="{Binding SecondDistance, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsFillet}">
+                        <CheckBox x:Name="VariableRadiusCheck" Content="{Binding VariableRadiusLabel}" IsChecked="{Binding UseEndRadius}" Margin="0,0,0,8" />
+                        <StackPanel IsVisible="{Binding UseEndRadius}">
+                            <TextBlock Text="{Binding EndRadiusLabel}" />
+                            <NumericUpDown x:Name="EndRadiusInput" Value="{Binding EndRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
-                <StackPanel IsVisible="{Binding IsFillet}">
-                    <CheckBox x:Name="VariableRadiusCheck" Content="{Binding VariableRadiusLabel}" IsChecked="{Binding UseEndRadius}" Margin="0,0,0,8" />
-                    <StackPanel IsVisible="{Binding UseEndRadius}">
-                        <TextBlock Text="{Binding EndRadiusLabel}" />
-                        <NumericUpDown x:Name="EndRadiusInput" Value="{Binding EndRadius, Converter={x:Static cv:DoubleDecimalConverter.Instance}}" Minimum="0.0001" Margin="0,4,0,10" />
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-            <TextBlock Text="{Binding PrimaryEdgeLabel}" Margin="0,10,0,4" />
-            <TextBlock Text="{Binding SupportFaceLabel}" Margin="0,0,0,5" IsVisible="{Binding RequiresSupportFace}" />
-            <!-- Not while a feature is edited, nor on a chained source (WPF: two style triggers). -->
-            <CheckBox x:Name="AddEdgesOnPickCheck" Content="{Binding AddEdgesOnPickLabel}" IsChecked="{Binding AddEdgesOnPick}" IsEnabled="{Binding CanPickAdditionalEdges}" Margin="0,0,0,8">
-                <CheckBox.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="!IsEditing" />
-                        <Binding Path="!IsChainedSource" />
-                    </MultiBinding>
-                </CheckBox.IsVisible>
-            </CheckBox>
-            <TextBlock Text="{Binding EdgeListLabel}" Margin="0,0,0,4" />
-            <ScrollViewer Height="124" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanPickAdditionalEdges}">
-                <ItemsControl x:Name="EdgeChoiceList" ItemsSource="{Binding EdgeChoices}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:LocalEdgeChoice">
-                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding !IsPrimary}" Margin="0,2" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-            <WrapPanel>
-                <Button Classes="Filled" x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0" />
-                <Button Classes="Filled" x:Name="ReselectButton" Content="{l:Tr {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}" IsVisible="{Binding !IsEditing}" />
-            </WrapPanel>
-            <StackPanel IsVisible="{Binding !IsEditing}">
-                <TextBlock Text="{l:Tr {x:Static r:LangKeys.SavedReferences}}" TextWrapping="Wrap" Margin="0,18,0,4" />
-                <ListBox x:Name="ReferenceList" ItemsSource="{Binding References}" SelectedItem="{Binding SelectedReference}" DisplayMemberBinding="{Binding Label}" Height="110" IsEnabled="{Binding CanEdit}" />
-                <WrapPanel Margin="0,8,0,0">
-                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.InspectReference}}" Command="{Binding InspectReferenceCommand}" Margin="0,0,6,6" />
-                    <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.SaveReference}}" Command="{Binding SaveReferenceCommand}" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding PrimaryEdgeLabel}" Margin="0,10,0,4" />
+                <TextBlock Text="{Binding SupportFaceLabel}" Margin="0,0,0,5" IsVisible="{Binding RequiresSupportFace}" />
+                <!-- Not while a feature is edited, nor on a chained source (WPF: two style triggers). -->
+                <CheckBox x:Name="AddEdgesOnPickCheck" Content="{Binding AddEdgesOnPickLabel}" IsChecked="{Binding AddEdgesOnPick}" IsEnabled="{Binding CanPickAdditionalEdges}" Margin="0,0,0,8">
+                    <CheckBox.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!IsEditing" />
+                            <Binding Path="!IsChainedSource" />
+                        </MultiBinding>
+                    </CheckBox.IsVisible>
+                </CheckBox>
+                <TextBlock Text="{Binding EdgeListLabel}" Margin="0,0,0,4" />
+                <ScrollViewer Height="124" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanPickAdditionalEdges}">
+                    <ItemsControl x:Name="EdgeChoiceList" ItemsSource="{Binding EdgeChoices}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LocalEdgeChoice">
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding !IsPrimary}" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <WrapPanel Margin="0,6,0,0">
+                    <Button Classes="Filled" x:Name="FitViewButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="OnFit" Margin="0,0,8,0" />
+                    <Button Classes="Filled" x:Name="ReselectButton" Content="{l:Tr {x:Static r:LangKeys.Reselect}}" Command="{Binding ReselectCommand}" IsVisible="{Binding !IsEditing}" />
                 </WrapPanel>
+                <StackPanel IsVisible="{Binding !IsEditing}">
+                    <TextBlock Text="{l:Tr {x:Static r:LangKeys.SavedReferences}}" TextWrapping="Wrap" Margin="0,18,0,4" />
+                    <ListBox x:Name="ReferenceList" ItemsSource="{Binding References}" SelectedItem="{Binding SelectedReference}" DisplayMemberBinding="{Binding Label}" Height="110" IsEnabled="{Binding CanEdit}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.InspectReference}}" Command="{Binding InspectReferenceCommand}" Margin="0,0,6,6" />
+                        <Button Classes="Filled" Content="{l:Tr {x:Static r:LangKeys.SaveReference}}" Command="{Binding SaveReferenceCommand}" Margin="0,0,0,6" />
+                    </WrapPanel>
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
+        </ScrollViewer>
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,12" MinHeight="32" />
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Classes="Filled" x:Name="PreviewButton" c:DialogKeys.EnterAction="Preview" IsVisible="False" Content="{l:Tr {x:Static r:LangKeys.CalculatePreview}}" Command="{Binding PreviewCommand}" Margin="0,0,10,0" />

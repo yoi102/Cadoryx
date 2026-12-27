@@ -13,7 +13,9 @@
     <Window.Styles>
         <Style Selector="Button.EditorButton"><Setter Property="Margin" Value="0,4,8,4" /></Style>
     </Window.Styles>
-    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto" ColumnDefinitions="*,420">
+    <Grid Margin="12" RowDefinitions="*,Auto,Auto,Auto">
+        <!-- The preview, where faces, edges and points are picked, keeps 200 px in a narrow window; the form takes the rest, up to its usual width (2026-12-16). -->
+        <Grid.ColumnDefinitions><ColumnDefinition MinWidth="214" /><ColumnDefinition Width="2.2*" MaxWidth="420" /></Grid.ColumnDefinitions>
         <!-- The chosen body alone: its faces, free boundary edges or control points are picked here and become the numbers below. -->
         <Border x:Name="ViewportContainer" Grid.RowSpan="2" Margin="0,0,14,0" />
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -26,7 +28,7 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.SurfaceBodies}}" />
                     <ListBox x:Name="SewBodyList" ItemsSource="{Binding Bodies}" Height="150" Margin="0,4,0,8">
                         <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:SurfaceBodyChoice"><CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=TwoWay}" /></DataTemplate>
+                            <DataTemplate x:DataType="vm:SurfaceBodyChoice"><CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"><TextBlock Text="{Binding Label}" /></CheckBox></DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <CheckBox x:Name="MakeSolidCheck" Content="{l:Tr {x:Static r:LangKeys.SurfaceMakeSolid}}" IsChecked="{Binding MakeSolid}" Margin="0,0,0,8" />

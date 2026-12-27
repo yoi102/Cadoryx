@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Cadoryx.Ava.Controls;
+using Cadoryx.Ava.Converters;
 using Cadoryx.Ava.Views;
 using Cadoryx.Commands;
 using Cadoryx.Commands.Assemblies;
@@ -139,6 +140,14 @@ public sealed class PartEditorWindowTests
         window.ValueInput.Value=2;await Settle();
         Assert.Equal("Top clearance",editor.PlaneName);Assert.Equal(2,editor.Value);
         Assert.Same(editor.Primary,window.PrimarySource.SelectedItem);
+        // A number stands in its box as it is written, typed or set by the view model (2026-12-16: 12.7 became 12.699999999999999289457264240).
+        window.ValueInput.Focus();window.ValueInput.Text=12.7.ToString(window.ValueInput.NumberFormat);await Settle();
+        Assert.Equal(12.7,editor.Value);
+        window.PlaneNameInput.Focus();await Settle();
+        Assert.Equal(12.7.ToString(window.ValueInput.NumberFormat),window.ValueInput.Text);
+        editor.Value=0.1;await Settle();
+        Assert.Equal(0.1.ToString(window.ValueInput.NumberFormat),window.ValueInput.Text);
+        window.ValueInput.Value=2;await Settle();Assert.Equal(2,editor.Value);
         window.PlaneNameInput.Focus();
         await Press(window,Key.Enter);
         await h.ClosedAsync(window);
@@ -163,7 +172,7 @@ public sealed class PartEditorWindowTests
         AssertKeysButtonsHidden(window);
         // The defaults of the view model: on the top of the box, in its middle.
         Assert.Equal(15,editor.OriginZ);Assert.Equal(5,editor.U);Assert.Equal(6,editor.V);
-        Assert.Equal((decimal)editor.Diameter,window.DiameterInput.Value);Assert.Equal(5m,window.UInput.Value);Assert.Equal(6m,window.VInput.Value);
+        Assert.Equal(DoubleDecimalConverter.Written(editor.Diameter),window.DiameterInput.Value);Assert.Equal(5m,window.UInput.Value);Assert.Equal(6m,window.VInput.Value);
         // What a choice does not use is not shown: a through hole has no depth, a plain one no head.
         Assert.True(editor.Through);Assert.False(window.DepthInput.IsEffectivelyVisible);Assert.False(window.HeadDiameterInput.IsEffectivelyVisible);
         window.ThroughInput.IsChecked=false;await Settle();

@@ -21,7 +21,8 @@
   <TabControl x:Name="MechanismTabs" Style="{StaticResource MahApps.Styles.TabControl}">
    <TabItem Header="{I18N {x:Static r:LangKeys.MechanismJoints}}">
     <Grid IsEnabled="{Binding CanEdit}" Margin="0,8,0,0">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="150"/></Grid.RowDefinitions>
+     <!-- The degrees of freedom have 150, and less in a low window, where the joints had no row in sight (2026-12-16). -->
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="1.3*"/><RowDefinition Height="Auto"/><RowDefinition MaxHeight="150"/></Grid.RowDefinitions>
      <DockPanel>
       <Button x:Name="RemoveJointButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveJointCommand}" Style="{StaticResource EditorButton}"/>
       <Button x:Name="AddJointButton" DockPanel.Dock="Right" Content="{I18N {x:Static r:LangKeys.MechanismAddJoint}}" Command="{Binding AddJointCommand}" Style="{StaticResource EditorButton}"/>
@@ -80,7 +81,7 @@
         <DataGridComboBoxColumn.ElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.Coordinates,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.ElementStyle>
         <DataGridComboBoxColumn.EditingElementStyle><Style TargetType="ComboBox"><Setter Property="ItemsSource" Value="{Binding DataContext.Coordinates,RelativeSource={RelativeSource AncestorType=DataGrid}}"/></Style></DataGridComboBoxColumn.EditingElementStyle>
        </DataGridComboBoxColumn>
-       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.MechanismRatio}}" Binding="{Binding Ratio}" Width="*"/>
+       <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.MechanismRatio}}" Binding="{Binding Ratio}" Width="*" MinWidth="72"/>
        <DataGridTextColumn Header="{I18N {x:Static r:LangKeys.MechanismCam}}" Binding="{Binding Cam,UpdateSourceTrigger=LostFocus}" Width="2*"/>
       </DataGrid.Columns>
      </DataGrid>
