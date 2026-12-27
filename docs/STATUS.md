@@ -4,7 +4,7 @@
 
 ## 2026-12 当前现状摘要
 
-- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.24`，WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目；仓库 `artifacts` 目录联接已于 2026-11-25 建立并核验指向 `G:\proCache\Cadoryx`。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
+- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.25`（nuget.org），WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目；仓库 `artifacts` 目录联接已于 2026-11-25 建立并核验指向 `G:\proCache\Cadoryx`。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
 - **2026-12-11 全面质量审计与修复（已按检查点提交）**：
   - 核心/内核/IO/原生：修复多处原生句柄泄漏、`NativeBrep` 安全合并、ZIP 路径穿越与解压体积守卫、跨线程并发与原子写入。
   - AI/MCP/Codex/CLI 安全：收敛 MCP/HTTP 本地鉴权与请求大小上限、统一安全进程导入 `IsolatedExchangeImporter`、修复 Codex 传输重连竞态与协议边界。

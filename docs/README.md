@@ -1,6 +1,6 @@
 # Cadoryx 文档入口
 
-> **当前基线（2026-12）**：.NET 11 SDK（`global.json` 要求 `11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.24`、WPF（`Cadoryx.wpf`）+ NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目。2026-11-20 起停止新增未完成功能（见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)）；最新状态、交付打包与 Avalonia 对等进度见 [当前状态](STATUS.md)、[Avalonia 界面](AVALONIA_PORT.md)、[交付与打包](DELIVERY.md) 和 [tools 状态](TOOLS_STATUS.md)。
+> **当前基线（2026-12）**：.NET 11 SDK（`global.json` 要求 `11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.25`（nuget.org）、WPF（`Cadoryx.wpf`）+ NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目。2026-11-20 起停止新增未完成功能（见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)）；最新状态、交付打包与 Avalonia 对等进度见 [当前状态](STATUS.md)、[Avalonia 界面](AVALONIA_PORT.md)、[交付与打包](DELIVERY.md) 和 [tools 状态](TOOLS_STATUS.md)。
 
 | 核心入口 | 内容 |
 |---|---|
@@ -114,7 +114,7 @@ M4-T1 已实现 Box 六面/十二边语义引用与持久化；M4-T2 接通 Metr
 
 ## 构建与验证
 
-需要 Windows x64、.NET 11 SDK（`global.json` 要求 `11.0.101`+）和可用 OpenGL 桌面环境（或 Mesa 软件 OpenGL）。当前应用使用 `OCCT.Wrapper` 包（`OcctWrapperVersion`，现为 `8.0.1-preview.24`）；[NuGet.Config](../NuGet.Config) 把 `OCCT.Wrapper.*` 指向本地源 `G:\proCache\Cadoryx\persistent\occt-wrapper-p105\feed`，具体版本与 `TreatWarningsAsErrors=true` 设置以 [Directory.Build.props](../Directory.Build.props) 和项目 lock 文件为准。移植时需要提供同版本的包。
+需要 Windows x64、.NET 11 SDK（`global.json` 要求 `11.0.101`+）和可用 OpenGL 桌面环境（或 Mesa 软件 OpenGL）。当前应用使用 `OCCT.Wrapper` 包（`OcctWrapperVersion`，现为 `8.0.1-preview.25`）；[NuGet.Config](../NuGet.Config) 将全部包（含 `OCCT.Wrapper.*`）指向 `https://api.nuget.org/v3/index.json`，具体版本与 `TreatWarningsAsErrors=true` 设置以 [Directory.Build.props](../Directory.Build.props) 和项目 lock 文件为准。
 
 ```powershell
 dotnet build Cadoryx.slnx -c Release --artifacts-path G:\proCache\Cadoryx\runs\<runId>\build

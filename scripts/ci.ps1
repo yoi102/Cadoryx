@@ -1,4 +1,4 @@
-# The checks a build machine runs. It needs the local OCCT.Wrapper feed of NuGet.Config, so a hosted machine without that drive cannot restore.
+# The checks a build machine runs. Restores all packages (including OCCT.Wrapper.*) from NuGet.Config (nuget.org).
 # -Quick leaves out the integration tests, which take well over an hour. Runs on Windows PowerShell 5.1 and PowerShell 7.
 param(
     [ValidateSet('Debug','Release')][string]$Configuration='Release',
@@ -12,7 +12,7 @@ $cadRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $cadRoot
 try{
     $feed=([xml][IO.File]::ReadAllText((Join-Path (Get-Location) 'NuGet.Config'))).configuration.packageSources.add|Where-Object key -like 'occt-wrapper*'
-    if(!(Test-Path -LiteralPath $feed.value)){throw "The OCCT.Wrapper feed is not reachable: $($feed.value)"}
+    if($feed -and !(Test-Path -LiteralPath $feed.value)){throw "The OCCT.Wrapper feed is not reachable: $($feed.value)"}
     $artArgs = @()
     $noticeArgs = @{ Check = $true }
     if($ArtifactsPath){

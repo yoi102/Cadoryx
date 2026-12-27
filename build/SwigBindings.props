@@ -1,5 +1,5 @@
 <Project>
-  <!-- OCCT.CSharp.Wrapper p105 split packages (8.0.1-preview.24, SWIG, OCCT 8.0.1), namespace OCCT. OCCT.Wrapper.Essentials pulls
+  <!-- OCCT.CSharp.Wrapper p106 split packages (8.0.1-preview.25, MIT, SWIG, OCCT 8.0.1), namespace OCCT. OCCT.Wrapper.Essentials pulls
        Modeling (Foundation/Geometry/Topology/Modeling/Mesh), Visualization, Rendering, OCAF and DataExchange;
        the Draw test harness and IVtk are not referenced. Transients are Handle_<Type> proxies. -->
   <ItemGroup>

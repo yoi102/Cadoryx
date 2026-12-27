@@ -11,7 +11,7 @@ if($LogDirectory){$LogDirectory=$ExecutionContext.SessionState.Path.GetUnresolve
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try{
     $feed=([xml][IO.File]::ReadAllText((Join-Path (Get-Location) 'NuGet.Config'))).configuration.packageSources.add|Where-Object key -like 'occt-wrapper*'
-    if(!(Test-Path -LiteralPath $feed.value)){throw "The OCCT.Wrapper feed is not reachable: $($feed.value)"}
+    if($feed -and !(Test-Path -LiteralPath $feed.value)){throw "The OCCT.Wrapper feed is not reachable: $($feed.value)"}
     $projects=@(git ls-files -- 'tools/*.csproj'|Where-Object{$_ -like $Filter}|Sort-Object)
     if($LASTEXITCODE -ne 0){throw 'git ls-files failed.'}
     if($projects.Count -eq 0){throw "No tracked tools project matches $Filter."}

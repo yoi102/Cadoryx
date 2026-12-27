@@ -26,7 +26,8 @@ public sealed class ThirdPartyNoticesTests
         var locked=json.RootElement.GetProperty("dependencies").GetProperty("net11.0").EnumerateObject()
             .Where(p=>p.Value.GetProperty("type").GetString()!="Project").ToDictionary(p=>p.Name,p=>p.Value.GetProperty("resolved").GetString()!,StringComparer.OrdinalIgnoreCase);
         var notices=File.ReadAllLines(RepositoryPath("licenses/THIRD-PARTY-NOTICES.Avalonia.md"));
-        var listed=notices.Where(l=>l.StartsWith("| ",StringComparison.Ordinal)&&!l.StartsWith("| Package",StringComparison.Ordinal))
+        var listed=notices.TakeWhile(l=>!l.StartsWith("## ",StringComparison.Ordinal))
+            .Where(l=>l.StartsWith("| ",StringComparison.Ordinal)&&!l.StartsWith("| Package",StringComparison.Ordinal))
             .Select(l=>l.Split('|',StringSplitOptions.TrimEntries)).ToDictionary(c=>c[1],c=>(Version:c[2],Licence:c[3],Copyright:c[4]),StringComparer.OrdinalIgnoreCase);
         Assert.NotEmpty(listed);
         // SkiaSharp's and HarfBuzzSharp's native files for other systems (Linux, macOS, WebAssembly) are locked but not shipped on win-x64.
