@@ -27,11 +27,11 @@ Written by scripts/update-third-party-notices.ps1 from the restored application.
 | Microsoft.Extensions.DependencyInjection | 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.NET.StringTools | 17.11.4 | MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Xaml.Behaviors.Wpf | 1.1.142 | MIT | © Microsoft Corporation. All rights reserved. |
-| OCCT.Wrapper.DataExchange | 8.0.1-preview.25 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.Modeling | 8.0.1-preview.25 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.OCAF | 8.0.1-preview.25 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.Rendering | 8.0.1-preview.25 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.Visualization | 8.0.1-preview.25 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.DataExchange | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.Modeling | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.OCAF | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.Rendering | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.Visualization | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
 | PDFsharp | 6.2.4 | MIT | © 2026 empira |
 | WpfNotifications | 1.2.0 | see text | yoiri |
 

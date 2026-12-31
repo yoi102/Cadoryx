@@ -245,55 +245,55 @@
       },
       "OCCT.Wrapper.DataExchange": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "RpFTwzARFsr6rdGUhWyEuX1VBZuA6qB85iaE27Fqqy9nI9JoBI/7hKs/M6oaS61J/3wwe0CYYPBs6X/RLAn+Iw==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "pnXefXDVSemdP0WdUbCD5pzkLSBTZwF3GnyM2j31vkpI18Vmk96FmYY3mPwVl4wFwQbBTb0OKr0Tu33bQm3IoQ==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.OCAF": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.OCAF": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Essentials": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "EQLIr3LhPRl6IJvWoX/5TCSRhoie/BDZEcs7nC6DY9/5tEn7JN+RaMqUeyV7dJueMe3WEWgFsexwvWkGHA1D7g==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "c4c7QFgVjJoxs4d2RBaSND4Eqd5/5EB4943rGh59gtUEGEHVsoGM0VIiF61NqUgtZZho/dO2phtPBgS/TP8/cw==",
         "dependencies": {
-          "OCCT.Wrapper.DataExchange": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.OCAF": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Rendering": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.DataExchange": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.OCAF": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Rendering": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Modeling": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "fjNzNfXP9ImNYZrX4gHOZQ1K+jQ/CdldIMJ2nW85aaWF6fU71LQgFDuB5XQiNKZL4rQz/0l4Xf+x+ztO7AoVLQ=="
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "FxBeG2q/4SQ9DmrYAXKMRUFCOQgss3/0vtsB57ojD7Bl5MzQAlx3g3p26EKwymoxLacGM6ayLQl3xEgAi7yzfA=="
       },
       "OCCT.Wrapper.OCAF": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "LIMGV4dd0TmGn26bmuxUsaqZMcBD9I0FTjAevAYe+3ybXf/6R/lg+OAve3S81ZgAX+7waZwx72fQbvmoNdzjPQ==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "LKCFY5VdQjcEpcBkIxyl1LdWIom2GQHkW7pJgG3XY9oPkSSdet8f7hhkRodqNqGbo/U9bT8uLTqc9+Q9Bo60GA==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Rendering": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "Cgo79MSCmSH9biKaQcVpZLSXBvkN6WKqu3/KHorVzZCq2fcKeX6h2yUBFN95mGgg7SLnd5LwHOxjRmnppVxThA==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "+ld673uH8NJZPEPi+y0+3L+T1J2qDK5keqoU80kDcvAhY4yy+7x2muMaFcpr0B5qIHQVZ21VfvtWCcBHLl33DA==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Visualization": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "EMf4rWq1Ca3JC9o+hI0ZTOnfphgmD7RJCLHlWcofTbXwh/Oj1tr7aZSrlO5fqm5JzidmC1ZuhcDr8lIC4vuRkw==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "Mu4+mbTSbhGrFzmp3C+tCE+aRLnWJlRryP9bN1hezQ861tXOxn6fewYYt2JrwVdu6BlnBzN08VOPuw5kzoilaA==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]"
         }
       },
       "PDFsharp": {
@@ -425,7 +425,7 @@
       "cadoryx.nativeocct": {
         "type": "Project",
         "dependencies": {
-          "OCCT.Wrapper.Essentials": "[8.0.1-preview.25, 8.0.1-preview.25]"
+          "OCCT.Wrapper.Essentials": "[8.0.1-preview.28, 8.0.1-preview.28]"
         }
       },
       "cadoryx.pdm": {
@@ -506,43 +506,43 @@
       },
       "OCCT.Wrapper.DataExchange": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "RpFTwzARFsr6rdGUhWyEuX1VBZuA6qB85iaE27Fqqy9nI9JoBI/7hKs/M6oaS61J/3wwe0CYYPBs6X/RLAn+Iw==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "pnXefXDVSemdP0WdUbCD5pzkLSBTZwF3GnyM2j31vkpI18Vmk96FmYY3mPwVl4wFwQbBTb0OKr0Tu33bQm3IoQ==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.OCAF": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.OCAF": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Modeling": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "fjNzNfXP9ImNYZrX4gHOZQ1K+jQ/CdldIMJ2nW85aaWF6fU71LQgFDuB5XQiNKZL4rQz/0l4Xf+x+ztO7AoVLQ=="
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "FxBeG2q/4SQ9DmrYAXKMRUFCOQgss3/0vtsB57ojD7Bl5MzQAlx3g3p26EKwymoxLacGM6ayLQl3xEgAi7yzfA=="
       },
       "OCCT.Wrapper.OCAF": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "LIMGV4dd0TmGn26bmuxUsaqZMcBD9I0FTjAevAYe+3ybXf/6R/lg+OAve3S81ZgAX+7waZwx72fQbvmoNdzjPQ==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "LKCFY5VdQjcEpcBkIxyl1LdWIom2GQHkW7pJgG3XY9oPkSSdet8f7hhkRodqNqGbo/U9bT8uLTqc9+Q9Bo60GA==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Rendering": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "Cgo79MSCmSH9biKaQcVpZLSXBvkN6WKqu3/KHorVzZCq2fcKeX6h2yUBFN95mGgg7SLnd5LwHOxjRmnppVxThA==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "+ld673uH8NJZPEPi+y0+3L+T1J2qDK5keqoU80kDcvAhY4yy+7x2muMaFcpr0B5qIHQVZ21VfvtWCcBHLl33DA==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]",
-          "OCCT.Wrapper.Visualization": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]",
+          "OCCT.Wrapper.Visualization": "[8.0.1-preview.28]"
         }
       },
       "OCCT.Wrapper.Visualization": {
         "type": "Transitive",
-        "resolved": "8.0.1-preview.25",
-        "contentHash": "EMf4rWq1Ca3JC9o+hI0ZTOnfphgmD7RJCLHlWcofTbXwh/Oj1tr7aZSrlO5fqm5JzidmC1ZuhcDr8lIC4vuRkw==",
+        "resolved": "8.0.1-preview.28",
+        "contentHash": "Mu4+mbTSbhGrFzmp3C+tCE+aRLnWJlRryP9bN1hezQ861tXOxn6fewYYt2JrwVdu6BlnBzN08VOPuw5kzoilaA==",
         "dependencies": {
-          "OCCT.Wrapper.Modeling": "[8.0.1-preview.25]"
+          "OCCT.Wrapper.Modeling": "[8.0.1-preview.28]"
         }
       },
       "runtime.win-x64.Microsoft.DotNet.ILCompiler": {

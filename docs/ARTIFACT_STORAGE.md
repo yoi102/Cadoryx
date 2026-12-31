@@ -27,6 +27,7 @@
 > 重放升级前的提交只能从这里取包。
 > **2026-12-25 改用 p105（8.0.1-preview.24）**：包复制到 persistent 下的 `occt-wrapper-p105`（SHA256 逐个核对）。`occt-wrapper-p97` 与 `occt-wrapper-p75` 保留，没有删除，以便重放升级前的提交。
 > **2026-12-27 改用 nuget.org 的 8.0.1-preview.25（p106，MIT）**：`NuGet.Config` 移除本地 feed，所有包（含 `OCCT.Wrapper.*`）统一直接从 `https://api.nuget.org/v3/index.json` 还原；历史本地 feed 保留在 persistent 目录，仅用于重放此前提交。
+> **2026-12-31 升级至 nuget.org 的 8.0.1-preview.28（p113，MIT，双 TFM + `occt/native/` 原生子目录）**：继续仅通过 `https://api.nuget.org/v3/index.json` 还原，无本地 feed；原生 DLL 全部部署在 `occt/native/`，根目录不再散放原生 DLL。
 > 仓库 artifacts 联接尚未建立。存放在旧 artifacts 中的历史 build 和载荷都已不存在，重放需要重新恢复和编译。下文是删除结束前的记录。
 
 用户确认仍在手动删除全部旧 artifacts，并明确允许继续任务。旧入口及自动清理保持锁定；先前把任务限制为源码工作的策略现已收窄为保护旧目录。`-DirectPhysical` 可以在受控G物理根中独立恢复、构建和无窗口测试，无须等待旧目录删除结束；不读写或扫描旧artifacts，不创建联接。SDK资源继续协调，桌面输入开始前提示用户。
@@ -45,7 +46,7 @@
 
 1. 用户明确结束手动删除后，核对所有消费者空闲。检查手动锁说明，记录恢复检查结果后才移除该锁；删除超时或 G 盘暂不可用不能自动解除它。
 2. 确认真实 G 盘挂载可用。自行核对并处理原 artifacts 普通入口；初始化工具只接受入口不存在或正确联接。依次执行 Initialize 的 Plan/Apply/Verify，不迁移或覆盖未知数据。若初始化失败，停止，不用 C 盘兜底。
-3. 当前原生依赖为 **OCCT.Wrapper 8.0.1-preview.25**（`Directory.Build.props` 的 `OcctWrapperVersion`）。`NuGet.Config` 将全部包（含 `OCCT.Wrapper.*`）统一指向 `https://api.nuget.org/v3/index.json`，不再依赖本机 G 盘本地 feed；以各项目锁文件为准，不能静默切换包源。
+3. 当前原生依赖为 **OCCT.Wrapper 8.0.1-preview.28**（`Directory.Build.props` 的 `OcctWrapperVersion`）。`NuGet.Config` 将全部包（含 `OCCT.Wrapper.*`）统一指向 `https://api.nuget.org/v3/index.json`，不再依赖本机 G 盘本地 feed；原生库部署于 `occt/native/` 子目录；以各项目锁文件为准，不能静默切换包源。
 4. 已从官方10.0发布元数据恢复固定 **10.0.401**，安装包SHA512核对后解压至 `G:\proCache\Cadoryx\persistent\toolchains\dotnet10-401\runtime`，实际版本及dotnet.exe哈希已记录。`Resolve-FinalStableDotnet -DirectPhysical` 只读取此受控位置，检查所有权/版本/可执行文件哈希；不依赖旧artifacts工具链，不替换为preview。
 5. 盘点grant/return、候选冻结清单、原生/API清单、模型、探针、TRX和截图。部分门禁脚本原先就在 artifacts，不能因为记录缺失就跳过互斥/资格条件；需重新建立可信的持久协调记录和当前工作脚本。
 6. 重新登记当前候选，建立可重放的源码及输入清单，恢复构建，再分别执行完整回归及剩余真实模型/窗口/性能验收。旧候选21测试结果只证明其历史冻结来源；候选22此前仅完成两配置54项目构建及发现，没有完整回归资格。不得声称已自动恢复其二进制或验收载荷。

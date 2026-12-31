@@ -16,6 +16,6 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
-    <OcctWrapperVersion>8.0.1-preview.25</OcctWrapperVersion>
+    <OcctWrapperVersion>8.0.1-preview.28</OcctWrapperVersion>
   </PropertyGroup>
 </Project>

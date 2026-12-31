@@ -233,6 +233,8 @@ WPF 文件与 Avalonia 文件一一对应：`Cadoryx.wpf/Views/X.xaml(.cs)` → 
 
 ## 进度
 
+2026-12-31（run `wrapper-preview28-20261231`）：升级至 `nuget.org` 上的 OCCT.Wrapper `8.0.1-preview.28`（p113，MIT 许可，双 TFM `net6.0;netstandard2.0`，原生 DLL 统一部署至 `occt/native/` 子目录）。`licenses/THIRD-PARTY-NOTICES.Avalonia.md` 重新生成并通过 `-Check`；`CadoryxDropManagedOcctManifestFiles` 正常剔除双 TFM 清单中的两条 `managed` 条目并保留 `occt/native/` 原生条目。NativeAOT 发布（含 `Cadoryx.Mcp`）0 警告，发布目录根目录 0 个原生 DLL、`occt/native/` 下 77 个原生 DLL；整套 Avalonia 测试连同发布版自检 259 通过、0 失败（另有 13 项按环境条件跳过）。
+
 2026-12-25 / 2026-12-27（run `wrapper-p105-20261225`、`wrapper-nuget-20261227`）：先后改用 OCCT.Wrapper `8.0.1-preview.24`（p105）与 `nuget.org` 上的 `8.0.1-preview.25`（p106，MIT 许可，移除本地 feed）。`licenses/THIRD-PARTY-NOTICES.Avalonia.md` 重新生成并通过 `-Check`，修正 `Cadoryx.Tests.Avalonia/Parity/ThirdPartyNoticesTests.cs` 在首个 `## ` 处停止解析顶层包表格。两次升级后均重新做了 NativeAOT 发布（0 警告），整套 Avalonia 测试连同发布版自检均 259/259 全部通过，0 跳过。
 
 2026-12-11（run `wrapper-p97-20261211`）：改用 OCCT.Wrapper 8.0.1-preview.18（AF_RESUME_PLAN 9.65）。整套 Avalonia 测试 207 个通过、2 个跳过；重新做了 NativeAOT 发布，0 警告，自检 30 步全部通过。

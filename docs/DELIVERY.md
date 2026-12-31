@@ -78,7 +78,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 ## 许可清单
 
 `scripts/update-third-party-notices.ps1` 根据还原结果写 `licenses/THIRD-PARTY-NOTICES.md`：30 个随 WPF 程序发布的包（移除 `MessagePipe` 后更新）、版本、许可、版权，以及包里带的
-许可文本（含 2026-12-27 升级至 `OCCT.Wrapper 8.0.1-preview.25` 起随包附带的包装器 MIT 许可、OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
+许可文本（含自 `OCCT.Wrapper 8.0.1-preview.25` 起随包附带、现同步至 `8.0.1-preview.28` 的包装器 MIT 许可、OCCT 的 LGPL 2.1 与例外、FreeType、zlib、RapidJSON、Ms-PL 等）。清单随程序安装。`-Check` 只核对；构建安装包前和 CI 里都会核对，
 单元测试 `ThirdPartyNoticesTests` 只解析首个 `## ` 标题之前的顶层包表格，核对锁文件里的包都在清单里。法律审核由用户决定，这里只是如实列出包自己声明的内容。
 
 `-Application Cadoryx.Avalonia` 写 Avalonia 界面的 `licenses/THIRD-PARTY-NOTICES.Avalonia.md`（36 个包，末尾附 NativeAOT 编进程序的 .NET 运行时声明），
@@ -87,4 +87,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-installer-pay
 
 ## CI
 
-`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验；工程交付对话框现亦支持随包一键导出工程图 PDF/DXF）。自 2026-12-27 起，[NuGet.Config](../NuGet.Config) 已改为仅指向 `nuget.org`，所有包（含 `OCCT.Wrapper.*` 8.0.1-preview.25）均直接从 `nuget.org` 还原，无需任何本地包源；是否添加托管 GitHub Actions 工作流或继续使用自托管 runner 由用户决定。
+`scripts/ci.ps1`（支持 `-Quick`、`-ArtifactsPath`、`-PublishAvalonia`、`-BuildTools`，现已纳入 `Cadoryx.Tests.Avalonia` 与 Avalonia 许可清单 `-Check`；全部核心脚本均通过 Windows PowerShell 5.1 语法与联接守卫核验；工程交付对话框现亦支持随包一键导出工程图 PDF/DXF）。自 2026-12-27 起，[NuGet.Config](../NuGet.Config) 已改为仅指向 `nuget.org`，所有包（含当前 `OCCT.Wrapper.*` `8.0.1-preview.28`，其原生库统一部署在 `occt/native/` 下）均直接从 `nuget.org` 还原，无需任何本地包源；是否添加托管 GitHub Actions 工作流或继续使用自托管 runner 由用户决定。

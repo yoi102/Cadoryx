@@ -1,7 +1,7 @@
 <Project>
-  <!-- OCCT.CSharp.Wrapper p106 split packages (8.0.1-preview.25, MIT, SWIG, OCCT 8.0.1), namespace OCCT. OCCT.Wrapper.Essentials pulls
+  <!-- OCCT.CSharp.Wrapper p113 split packages (8.0.1-preview.28, MIT, SWIG, OCCT 8.0.1), namespace OCCT. OCCT.Wrapper.Essentials pulls
        Modeling (Foundation/Geometry/Topology/Modeling/Mesh), Visualization, Rendering, OCAF and DataExchange;
-       the Draw test harness and IVtk are not referenced. Transients are Handle_<Type> proxies. -->
+       the Draw test harness and IVtk are not referenced. Native libraries deploy under occt/native/. Transients are Handle_<Type> proxies. -->
   <ItemGroup>
     <PackageReference Include="OCCT.Wrapper.Essentials" Version="[$(OcctWrapperVersion)]" />
   </ItemGroup>
