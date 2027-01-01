@@ -175,6 +175,7 @@ public partial class ViewportPane
         viewport.MarkupDrawn+=OnMarkupDrawn;viewport.MarkupTextRequested+=OnMarkupTextRequested;Guard(ApplyMarkup);
         Guard(ApplySeeThrough);
         Guard(ApplyDatumGlyphs);
+        Guard(ApplyExplodeTrails);
         viewport.ViewCubeOrientationRequested+=OnCubeOrientation;
         viewport.ViewCubeTurnRequested+=OnCubeTurn;
         viewport.SolidHandleChanged+=OnSolidHandleChanged;
@@ -325,8 +326,8 @@ public partial class ViewportPane
     private void OnCaptureCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v)SavedCamera=v.CaptureCamera();});
     private void OnRestoreCameras(object? sender,EventArgs e)=>Guard(()=>{if(host?.Viewport is {} v&&SavedCamera is {} c){StopCameraAnimation();v.RestoreCamera(c);v.Redraw();if(!IsSecondary)document?.ReportPerspective(c.Perspective);}});
     private void OnHostDestroying(object? sender,EventArgs e){DetachRadialWindowHook();CloseReviewMenu();radialMenu.Close();StopCameraAnimation();StopTurntable();StopGhostTimer();StopWalk(true);Guard(CancelSceneLoad);Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport)SavedCamera=viewport.CaptureCamera();});}
-    private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){RememberScene(vm.Scene);ShowScene(vm.Review.Filter(vm.Scene));OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
-    private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));RefreshSolidHandles();RefreshOccurrenceHandles();}});
+    private void OnScene(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){RememberScene(vm.Scene);ShowScene(vm.Review.Filter(vm.Scene));ApplyExplodeTrails();OnReviewSection(sender,e);RefreshSolidHandles();RefreshOccurrenceHandles();}});
+    private void OnPreview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));ApplyExplodeTrails();RefreshSolidHandles();RefreshOccurrenceHandles();}});
     // The bodies of the scene shown before the latest change, to tell what a commit made or changed.
     private HashSet<(OccurrencePath Path,BodyId Body,GeometryAssetRef Geometry)> sceneBefore=[],sceneNow=[];
     private static HashSet<(OccurrencePath Path,BodyId Body,GeometryAssetRef Geometry)> Keys(CadScene scene)=>scene.Items.Select(i=>(i.Path,i.BodyId,i.Geometry)).ToHashSet();
@@ -352,7 +353,7 @@ public partial class ViewportPane
         });
     }
     private void OnFit(object? sender,EventArgs e){if(IsActive)Guard(()=>{if(host?.Viewport is {} viewport)StartCameraAnimation(viewport.CaptureFitTarget());});}
-    private void OnReview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));OnReviewSection(sender,e);RefreshOccurrenceHandles();}});
+    private void OnReview(object? sender,EventArgs e)=>Guard(()=>{if(document is {} vm&&host?.Viewport is {} viewport){ShowScene(vm.Review.Filter(vm.PreviewScene??vm.Scene));ApplyExplodeTrails();OnReviewSection(sender,e);RefreshOccurrenceHandles();}});
     private void OnReviewSection(object? sender,EventArgs e)=>Guard(()=>
     {
         if(document is not {} vm||host?.Viewport is not {} viewport)return;
@@ -920,7 +921,7 @@ public partial class ViewportPane
         Guard(RefreshOccurrenceHandles);
         if(vm.IsModelPickPending)
         {
-            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint,pick.Kind,pick.Vertex));
+            vm.ReceiveModelPick(new(pick.Path,pick.Body,pick.FullTopologyIndex,pick.Fingerprint,pick.WorldPoint,pick.LocalPoint,pick.Kind,pick.Vertex,pick.AdapterVersion,pick.AdjacentFace));
             // The click was for the open editor (a hole's position, a pattern's direction): it gets the keyboard back, so that Enter
             // keeps its preview (2026-12-06: Enter went to the main view, which repeated the last ribbon command).
             EditorWindows.FocusAfterPick();
@@ -955,6 +956,7 @@ public partial class ViewportPane
     private void OnDatumScene(object? sender,EventArgs e)=>Guard(ApplyDatumGlyphs);
     private void OnDatumToolProperty(object? sender,PropertyChangedEventArgs e){if(e.PropertyName is nameof(DatumToolViewModel.PreviewGlyphs) or nameof(SheetMetalConversionToolViewModel.PreviewGlyphs))Guard(ApplyDatumGlyphs);}
     private void ApplyDatumGlyphs(){if(host?.Viewport is {} viewport&&document is {} vm)viewport.SetDatumGlyphs([..vm.DatumGlyphs,..vm.DatumTool.PreviewGlyphs,..vm.SheetMetalConversionTool.PreviewGlyphs]);}
+    private void ApplyExplodeTrails(){if(host?.Viewport is {} viewport&&document is {} vm)viewport.SetExplodeTrails(vm.CurrentExplodeTrails(vm.Review.Filter));}
     private void OnComponentInsertionProperty(object? sender,PropertyChangedEventArgs e)
     {
         if(e.PropertyName==nameof(ComponentInsertionViewModel.PreviewItems))Guard(ApplyComponentPreview);

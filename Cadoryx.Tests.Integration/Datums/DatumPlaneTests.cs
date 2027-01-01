@@ -188,6 +188,64 @@ public sealed class DatumPlaneTests
         Assert.Equal(Math.PI/2,ParameterGraph.Evaluate(session.Snapshot)[reference.Id].Value,10);Assert.True(DatumPlanes.SameFrame(session.Snapshot.Sketches[s.Id].Plane,new(Vector3d.Zero,Quaterniond.FromAxisAngle(new(1,0,0),Math.PI/2))));
         Assert.Equal(24,session.Snapshot.Features.Values.Single().Result.VolumeMm3,6);session.Snapshot.Validate();
     }
+    [Fact] public async Task DatumToolCreatesAssociativeOffsetPlaneFromBasisDatumOrPickedFace()
+    {
+        var(initial,part)=TestDocuments.SinglePart();var assets=new MemoryAssetStore();var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(initial,assets,kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(20,10,5,RigidTransform3d.Identity),"Block",part));
+        var document=new CadDocumentViewModel(session,kernel,new Cadoryx.ViewModels.Services.Platform.Notifications.CadMessageLog());
+        try
+        {
+            var tool=document.DatumTool;
+            // 1. Single basis plane XY + offset 8 mm -> associative Offset datum plane at Z = 8, drivable by parameter.
+            tool.Start(DatumConstructionTarget.Plane);
+            tool.ChosenSource=tool.Sources.Single(s=>s.Reference.Kind==DatumRefKind.BasisPlane&&s.Reference.Basis==DocumentWorkPlaneKind.XY);
+            tool.AddSourceCommand.Execute(null);
+            Assert.True(tool.SelectedKind?.IsPlaneOffset);Assert.True(tool.ShowsOffset);Assert.True(tool.ShowsReverse);
+            tool.Offset=8;await tool.Previewing;
+            Assert.Single(tool.PreviewGlyphs);
+            await tool.ConfirmCommand.ExecuteAsync(null);
+            var basisOffset=Assert.Single(session.Snapshot.Datums.Planes.Values);
+            Assert.Equal(DatumPlaneKind.Offset,basisOffset.Kind);Assert.Equal(DatumSourceKind.Basis,basisOffset.Primary.Kind);
+            Assert.Equal(8,basisOffset.Value,9);Assert.Equal(8,basisOffset.Frame.Translation.Z,9);
+            var p=new CadParameter(Guid.NewGuid(),"plane_z",ParameterDimension.Length,"12 mm");
+            await session.ExecuteAsync(new SetParametersCommand(new([p],[Drive(p,ParameterTarget.Datum(basisOffset.Id,"Offset"))])));
+            Assert.Equal(12,session.Snapshot.Datums.Planes[basisOffset.Id].Frame.Translation.Z,9);
+
+            // 2. Existing datum plane + offset 5 mm with Reverse -> Z = 12 - 5 = 7.
+            tool.Start(DatumConstructionTarget.Plane);
+            tool.ChosenSource=tool.Sources.Single(s=>s.Reference.Kind==DatumRefKind.DatumPlane&&s.Reference.Datum==basisOffset.Id);
+            tool.AddSourceCommand.Execute(null);
+            tool.Offset=5;tool.Reverse=true;await tool.Previewing;
+            await tool.ConfirmCommand.ExecuteAsync(null);
+            var datumOffset=session.Snapshot.Datums.Planes.Values.Single(d=>d.Id!=basisOffset.Id);
+            Assert.Equal(DatumSourceKind.Datum,datumOffset.Primary.Kind);Assert.Equal(-5,datumOffset.Value,9);
+            Assert.Equal(7,datumOffset.Frame.Translation.Z,9);
+
+            // 3. Picked planar top face of the box (Z = 5, normal +Z) + offset 3 mm with Reverse -> Z = 2.
+            var body=session.Snapshot.Bodies.Values.Single();
+            var occ=session.Snapshot.EnumerateOccurrences().Single();
+            var slots=(await kernel.InspectDatumSourcesAsync(session.Snapshot,body.Producer!.Value,body.Geometry.Revision,assets,0,50)).Items;
+            int topIndex=-1;string topFp="";
+            foreach(var slot in slots.Where(s=>s.Selection is not null&&s.ShapeKind.Contains("face",StringComparison.OrdinalIgnoreCase)))
+            {
+                var g=await kernel.ResolvePickedGeometryAsync(session.Snapshot,occ.Path,body.Id,slot.Index,slot.Selection!.Fingerprint,assets);
+                if(g.Kind==PickedGeometryKind.Plane&&(g.Direction-Vector3d.UnitZ).Length<1e-9){topIndex=slot.Index;topFp=slot.Selection!.Fingerprint;break;}
+            }
+            Assert.True(topIndex>0);
+            tool.Start(DatumConstructionTarget.Plane);
+            Assert.True(document.IsModelPickPending);
+            document.ReceiveModelPick(new(occ.Path,body.Id,topIndex,topFp,new(10,5,5),new(10,5,5),TopologyKind.Face,AdapterVersion:OcctGeometryKernel.HistoryAdapterVersion));
+            for(int i=0;i<100&&tool.References.Count==0;i++)await Task.Delay(20);
+            Assert.Single(tool.References);Assert.True(tool.SelectedKind?.IsPlaneOffset);
+            tool.Offset=3;tool.Reverse=true;await tool.Previewing;
+            await tool.ConfirmCommand.ExecuteAsync(null);
+            var faceOffset=session.Snapshot.Datums.Planes.Values.Single(d=>d.Id!=basisOffset.Id&&d.Id!=datumOffset.Id);
+            Assert.Equal(DatumSourceKind.ExactFace,faceOffset.Primary.Kind);Assert.Equal(2,faceOffset.Frame.Translation.Z,9);
+            session.Snapshot.Validate();
+        }
+        finally{document.Detach();}
+    }
     private sealed class SnapshotCommand(Func<DocumentSnapshot,DocumentSnapshot> change):ICadDocumentCommand
     {public string Name=>"Fixture";public Task<PreparedDocumentEdit> PrepareAsync(DocumentCommandContext context,CancellationToken token)=>Task.FromResult(new PreparedDocumentEdit(change(context.Snapshot).WithNewState()));}
 }

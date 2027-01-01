@@ -223,7 +223,7 @@ public partial class CadDocumentViewModel
         }
         if(sameBody&&Math.Abs(inPlane.Z)<=1e-4)
         {
-            sheetMetalFormPoints.Add(new(inPlane.X,inPlane.Y));UpdateSheetMetalFormText();InvalidatePreview();await PreviewChangedValuesAsync();return;
+            sheetMetalFormPoints.Add(new(PickedFrames.Clicked(inPlane.X,SnapToGrid,GridSpacingMm),PickedFrames.Clicked(inPlane.Y,SnapToGrid,GridSpacingMm)));UpdateSheetMetalFormText();InvalidatePreview();await PreviewChangedValuesAsync();return;
         }
         if(!SheetMetalFlatViewCommands.IsSheetMetal(snapshot,pick.Body))throw new CadValidationException(Strings.SheetMetalFormNotSheetMetal);
         var reader=kernel as ISheetMetalFormFaceReader??throw new CadValidationException(Strings.SheetMetalFormNotSheetMetal);
@@ -235,7 +235,7 @@ public partial class CadDocumentViewModel
         try
         {
             sheetMetalFormBody=pick.Body;sheetMetalFormPlane=face.Plane;sheetMetalFormThickness=face.ThicknessMm;
-            sheetMetalFormPoints.Clear();sheetMetalFormPoints.Add(new(local.X,local.Y));
+            sheetMetalFormPoints.Clear();sheetMetalFormPoints.Add(new(PickedFrames.Clicked(local.X,SnapToGrid,GridSpacingMm),PickedFrames.Clicked(local.Y,SnapToGrid,GridSpacingMm)));
             // A new form takes the bend radius and K-factor of the sheet it is on; a form being edited keeps its own and its source.
             if(EditingFeature is null)
             {

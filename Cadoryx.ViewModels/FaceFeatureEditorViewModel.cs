@@ -51,6 +51,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     private readonly DocumentCapture baseline;
     private readonly long generation;
     private readonly FeatureId? editing;
+    private readonly CadSelectionLevel previousSelectionLevel;
     private PreparedDocumentEdit? prepared;
     private CancellationTokenSource? cancellation;
     private Task? disposal;
@@ -103,7 +104,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public ParameterLinkSlot PushPullDistanceLink=>pushPullDistanceLink??=new(Edited);
     public ParameterLinkSlot FaceOffsetDistanceLink=>faceOffsetDistanceLink??=new(Edited);
     private (ParameterLinkSlot Slot,string Property)[] LinkPairs=>IsShell?[(ThicknessLink,"Thickness")]:IsOffset?[(OffsetDistanceLink,"Distance")]:IsPushPull?[(PushPullDistanceLink,"Distance")]:IsOffsetFaces?[(FaceOffsetDistanceLink,"Distance")]:[];
-    [ObservableProperty] private bool outward,isWorking,isStale;
+    [ObservableProperty] private bool outward,isWorking,isStale,isPickingInMainView;
     [ObservableProperty] private string objectName="",status="";
     public event EventHandler? SceneChanged,CloseRequested;
 
@@ -151,15 +152,19 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
             }
             ClosingFaces.CollectionChanged+=(_,_)=>{Edited();LoadControlPoints();};Walls.CollectionChanged+=(_,_)=>Edited();Programs.CollectionChanged+=(_,_)=>Edited();HookBlendSets();FillDatums();
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;document.PreselectionAdded+=OnPreselectionAdded;ShowSource();LoadControlPoints();
-            if(feature is null)TakePreselection(document.PreselectedSubshapes);
+            previousSelectionLevel=document.Review.SelectionLevel;
+            var preselectedFaces=feature is null?document.PreselectedSubshapes:[];
+            // Auto-switch main view to Face selection so faces can be clicked directly in the main 3D view (2027-01-01).
+            if(UsesFaces&&previousSelectionLevel!=CadSelectionLevel.Face)document.Review.SelectionLevel=CadSelectionLevel.Face;
+            if(preselectedFaces.Length>0)TakePreselection(preselectedFaces);
         }
-        catch{baseline.Dispose();throw;}
+        catch{if(!document.IsDetached&&UsesFaces&&document.Review.SelectionLevel==CadSelectionLevel.Face)document.Review.SelectionLevel=previousSelectionLevel;baseline.Dispose();throw;}
         finally{loading=false;}
     }
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Faces) or nameof(NeutralDatumLabel) or nameof(PlanarNormalLabel)||IsControlPointNotification(e.PropertyName))return;
+        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Faces) or nameof(NeutralDatumLabel) or nameof(PlanarNormalLabel) or nameof(IsPickingInMainView)||IsControlPointNotification(e.PropertyName))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(e.PropertyName is nameof(SelectedProgram) or nameof(SelectedClosingFace) or nameof(SelectedWall) or nameof(PicksWalls) or nameof(SelectedDatum) or nameof(SelectedBlendRow) or nameof(ActiveBlendSet))return;
         if(!loading)
@@ -189,7 +194,7 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     private void Notify()
     {
         foreach(var p in new[]{nameof(CanEdit),nameof(CanChooseSource),nameof(CanConfirm),nameof(HasCandidate),nameof(Faces),nameof(NeutralDatumLabel),nameof(PlanarNormalLabel)})OnPropertyChanged(p);
-        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,InspectFaceCommand,RemoveFaceCommand,ClearFacesCommand,ReplaceFaceCommand,RemoveWallCommand,LinkDatumCommand,DetachDatumCommand})c.NotifyCanExecuteChanged();
+        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,InspectFaceCommand,RemoveFaceCommand,ClearFacesCommand,ReplaceFaceCommand,RemoveWallCommand,LinkDatumCommand,DetachDatumCommand,PickInMainViewCommand})c.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();var previous=prepared;prepared=null;document.SetSketchPreview(null);ShowSource();previous?.Dispose();}
     public void ShowSource()
@@ -199,12 +204,41 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     }
     public void RejectPick(string message)=>Status=message;
     // A face selected in the main view while the editor is open joins it as a picked one would (2026-12-09).
+    // When the main view is showing the previewed result, ignore preselection hits whose topology belongs to the preview rather than the source.
     private void OnPreselectionAdded(object? sender,IReadOnlyList<ModelSubshape> added)
     {
-        if(disposed||IsStale)return;
+        if(disposed||IsStale||document.PreviewScene is not null)return;
         if(SelectedSource is null&&added.Where(s=>s.Kind==TopologyKind.Face).Select(s=>s.Body).Distinct().ToArray() is [var body]&&Sources.FirstOrDefault(s=>s.Body==body) is {} choice)
             SelectedSource=choice;
         TakePreselection(added);
+    }
+    private bool CanPickInMainView=>CanEdit&&UsesFaces;
+    /// <summary>
+    /// Picks faces directly in the main 3D view (2027-01-01): temporarily clears preview so the exact source body is visible, adds each
+    /// clicked face (ending after one face for push/pull, or on Esc for multi-face modes), then previews the updated result.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanPickInMainView),AllowConcurrentExecutions=true)] private async Task PickInMainViewAsync()
+    {
+        if(IsPickingInMainView){document.CancelModelPick();return;}
+        Invalidate();IsPickingInMainView=true;Status=Strings.FacePickMainHint;
+        try
+        {
+            while(!disposed&&!IsStale)
+            {
+                var pick=await document.PickModelAsync(TopologyKind.Face,Strings.FacePickMainHint);
+                if(pick is null||disposed||IsStale)break;
+                if(SelectedSource is null&&Sources.FirstOrDefault(s=>s.Body==pick.Body) is {} choice)SelectedSource=choice;
+                if(SelectedSource?.Body!=pick.Body||document.ExactOf(pick) is not {} exact){Status=Strings.WrongReferenceContext;continue;}
+                await PickExactAsync(exact);
+                if(IsPushPull)break;
+            }
+        }
+        finally{IsPickingInMainView=false;}
+        if(!disposed&&!IsStale)
+        {
+            if(Faces.Any())await PreviewCommand.ExecuteAsync(null);
+            else if(Status==Strings.FacePickMainHint)Status=Hint;
+        }
     }
     /// <summary>Main-view faces on the chosen body become rows; a push or pull takes the last of them, a solid offset none.</summary>
     private void TakePreselection(IEnumerable<ModelSubshape> subshapes)
@@ -330,7 +364,9 @@ public partial class FaceFeatureEditorViewModel:ObservableObject,IAsyncDisposabl
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;StopControlPoints();Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;document.PreselectionAdded-=OnPreselectionAdded;foreach(var row in Programs)Unsubscribe(row);
-        try{await Task.WhenAll(new[]{InspectFaceCommand.ExecutionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
+        disposed=true;if(IsPickingInMainView)document.CancelModelPick();StopControlPoints();Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;document.PreselectionAdded-=OnPreselectionAdded;
+        if(!document.IsDetached&&UsesFaces&&document.Review.SelectionLevel==CadSelectionLevel.Face&&previousSelectionLevel!=CadSelectionLevel.Face)document.Review.SelectionLevel=previousSelectionLevel;
+        foreach(var row in Programs)Unsubscribe(row);
+        try{await Task.WhenAll(new[]{InspectFaceCommand.ExecutionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickInMainViewCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }
 }

@@ -137,6 +137,54 @@ public sealed class FeaturePatternEditorTests
         f.Session.Snapshot.Validate();Assert.Equal(Plate-24*Math.PI*4*5,f.Body.Geometry.VolumeMm3,3);
     }
 
+    [Fact] public async Task FeaturePatternDimensionsLinkToParametersAndRecomputePreservingSkippedCopies()
+    {
+        await using var f=new Fixture();await f.Initialize();await f.AddHole(10,10);
+        var cols=new CadParameter(Guid.NewGuid(),"cols",ParameterDimension.Scalar,"3");
+        var pitch=new CadParameter(Guid.NewGuid(),"pitch",ParameterDimension.Length,"10 mm");
+        var rows=new CadParameter(Guid.NewGuid(),"rows",ParameterDimension.Scalar,"2");
+        var rowPitch=new CadParameter(Guid.NewGuid(),"row_pitch",ParameterDimension.Length,"10 mm");
+        await f.Session.ExecuteAsync(new SetParametersCommand(new([cols,pitch,rows,rowPitch],[])));
+        await using(var editor=new RepetitionEditorViewModel(f.Document,f.Kernel))
+        {
+            editor.RepeatFeatures=true;
+            editor.ObjectName="ParamGrid";
+            editor.Count=3;editor.CountLink.Typed("cols");
+            editor.Step=10;editor.StepLink.Typed("pitch");
+            editor.SecondCount=2;editor.SecondCountLink.Typed("rows");
+            editor.SecondStep=10;editor.SecondStepLink.Typed("row_pitch");
+            await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);
+            Assert.Equal(5,editor.Copies.Count);
+            editor.Copies[0].IsSkipped=true;
+            await editor.PreviewCommand.ExecuteAsync(null);Assert.True(editor.CanConfirm,editor.Status);
+            await editor.ConfirmCommand.ExecuteAsync(null);
+        }
+        var feature=f.Session.Snapshot.Features.Values.Single(p=>p.Recipe is FeaturePatternRecipe);
+        var targets=ParameterTargets.All(f.Session.Snapshot).Where(t=>t.Owner==feature.Id.Value).Select(t=>t.Property).ToArray();
+        Assert.Contains("Count",targets);Assert.Contains("Spacing",targets);Assert.Contains("SecondCount",targets);Assert.Contains("SecondSpacing",targets);
+        Assert.Equal(4,f.Session.Snapshot.Parameters.Bindings.Count(b=>b.Target.Owner==feature.Id.Value));
+        var skippedId=((FeaturePatternRecipe)feature.Recipe).Skipped.Single();
+        Assert.Equal(Plate-5*Hole,f.Body.Geometry.VolumeMm3,3);
+
+        // Changing the driven parameter recomputes the feature pattern and preserves its skipped copy identity.
+        await f.Session.ExecuteAsync(new SetParametersCommand(f.Session.Snapshot.Parameters with
+        {
+            Parameters=[cols with{Expression="4"},pitch,rows,rowPitch]
+        }));
+        var updated=(FeaturePatternRecipe)f.Session.Snapshot.Features[feature.Id].Recipe;
+        Assert.Equal(4,updated.Layout!.Count);Assert.Equal(2,updated.Second!.Count);Assert.Equal(skippedId,Assert.Single(updated.Skipped));
+        Assert.Equal(Plate-7*Hole,f.Body.Geometry.VolumeMm3,3);
+
+        // Reopening the pattern in the editor loads its linked parameter expressions.
+        await using(var editor=new RepetitionEditorViewModel(f.Document,f.Kernel,feature.Id))
+        {
+            Assert.Equal("cols",editor.CountLink.Link);
+            Assert.Equal("pitch",editor.StepLink.Link);
+            Assert.Equal("rows",editor.SecondCountLink.Link);
+            Assert.Equal("row_pitch",editor.SecondStepLink.Link);
+        }
+    }
+
     private static Vector3d Anchor(RepetitionEditorViewModel editor)=>editor.CopiesAnchor!.Value;
     private static bool Same(Vector3d a,Vector3d b)=>(a-b).Length<1e-9;
     private static async Task WaitFor(Func<bool> done)

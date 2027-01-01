@@ -5,7 +5,7 @@
  xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls" xmlns:r="clr-namespace:Cadoryx.Lang;assembly=Cadoryx.Lang" xmlns:db="clr-namespace:Cadoryx.Db.Features;assembly=Cadoryx.Db"
  d:DataContext="{d:DesignInstance Type=vm:ExtrusionEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.ExtrusionAdvanced}}"
- Width="760" Height="850" MinWidth="620" MinHeight="450" WindowStartupLocation="CenterOwner">
+ Width="560" Height="850" MinWidth="480" MinHeight="450" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></mah:MetroWindow.Resources>
  <DockPanel Margin="18">
   <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">

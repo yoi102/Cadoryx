@@ -53,6 +53,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
         var lines=ImmutableArray.CreateBuilder<DrawingPageLine>();
         var labels=ImmutableArray.CreateBuilder<DrawingPageLabel>();
         var maps=new Dictionary<Guid,DrawingViewMap>();
+        string stale=DrawingCaptions.StaleTag(sheet);
         void Add(double x1,double y1,double x2,double y2,double width=.18)=>
             lines.Add(new(new(x1,y1),new(x2,y2),false,width));
         if(sheet.Template is {} template)DrawingManufacturingLayout.Add(sheet,template,pageNumber,pageCount,lines,labels);
@@ -106,7 +107,7 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                 }
             }
             labels.Add(new(new(view.CenterMm.X,Math.Max(10,view.CenterMm.Y+map.HeightMm/2+4)),
-                $"{view.Name}  {DrawingScale.Format(view.Scale)}"+(view.StaleReason is null?"":"  [STALE]"),2.6));
+                $"{view.Name}  {DrawingScale.Format(view.Scale)}"+(view.StaleReason is null?"":"  "+stale),2.6));
         }
         AddSectionLines(sheet,maps,lines,labels);
         var fills=ImmutableArray.CreateBuilder<DrawingPageFill>();
@@ -213,9 +214,9 @@ public sealed record DrawingPageLayout(double WidthMm,double HeightMm,
                     (legs.AlongOther*conversion).ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+(sheet.Unit switch
                     {LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"})+", "+number+value:
                 number+value;
-            text+=dimension.StaleReason is null?"":" [STALE]";
+            text+=dimension.StaleReason is null?"":" "+stale;
             if(viewMap is not null&&DrawingLinearDimensions.IsDirectional(dimension.Kind))
-                DrawingLinearDimensions.Add(sheet,dimension,view,viewMap,DrawingLinearDimensions.IsOrdinate(dimension.Kind)?number+(dimension.StaleReason is null?"":" [STALE]"):text,
+                DrawingLinearDimensions.Add(sheet,dimension,view,viewMap,DrawingLinearDimensions.IsOrdinate(dimension.Kind)?number+(dimension.StaleReason is null?"":" "+stale):text,
                     // The zero of a set of ordinates is drawn once.
                     dimension.Id==sheet.Dimensions.First(d=>d.ViewId==dimension.ViewId&&d.Kind==dimension.Kind&&d.First==dimension.First).Id,lines,labels);
             else labels.Add(new(dimension.TextPositionMm,text,3,dimension.Argb));

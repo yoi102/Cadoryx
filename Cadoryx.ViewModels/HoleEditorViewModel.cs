@@ -253,7 +253,8 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             var normal=geometry.Direction.Normalized();var point=clicked-normal*(clicked-geometry.Point).Dot(normal);
             var frame=CurrentFrame();
             if(!PickedFrames.IsOnPlane(frame,point,normal)){Status=Strings.HoleAddPositionOffPlane;return;}
-            var local=frame.Inverse().Apply(point);var added=new Point2d(PickedFrames.Clicked(local.X),PickedFrames.Clicked(local.Y));
+            var local=frame.Inverse().Apply(point);
+            var added=new Point2d(PickedFrames.Clicked(local.X,document.SnapToGrid,document.GridSpacingMm),PickedFrames.Clicked(local.Y,document.SnapToGrid,document.GridSpacingMm));
             if(Taken(added,new(U,V),AdditionalPositions.Select(p=>p.Position))){Status=Strings.HoleAddPositionTaken;return;}
             AdditionalPositions.Add(HolePositionChoice.Of(added));
             await PreviewCommand.ExecuteAsync(null);
@@ -340,7 +341,8 @@ public partial class HoleEditorViewModel:ObservableObject,IAsyncDisposable
             var at=frame.Inverse().Apply(point);
             MoveAdditionalPositions(from,frame,fromMain,new(PickedFrames.Clicked(at.X),PickedFrames.Clicked(at.Y)));
         }
-        var local=frame.Inverse().Apply(point);U=PickedFrames.Clicked(local.X);V=PickedFrames.Clicked(local.Y);
+        var local=frame.Inverse().Apply(point);
+        U=PickedFrames.Clicked(local.X,document.SnapToGrid,document.GridSpacingMm);V=PickedFrames.Clicked(local.Y,document.SnapToGrid,document.GridSpacingMm);
     }
     /// <summary>
     /// The other holes when a pick moves the entry plane to another face (2026-12-14 audit: their U/V stayed as numbers on the new frame,

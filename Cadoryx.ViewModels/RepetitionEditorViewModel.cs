@@ -55,10 +55,20 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
     [ObservableProperty] private string objectName=Strings.Repetition;
     [ObservableProperty] private int count=3;
     [ObservableProperty] private double step=20;
-    private ParameterLinkSlot? countLink,stepLink;
+    private ParameterLinkSlot? countLink,stepLink,secondCountLink,secondStepLink,fillSpacingLink,fillMarginLink,fillAngleLink,fillSizeLink;
     public ParameterLinkSlot CountLink=>countLink??=new(Invalidate);
     public ParameterLinkSlot StepLink=>stepLink??=new(Invalidate);
+    public ParameterLinkSlot SecondCountLink=>secondCountLink??=new(Invalidate);
+    public ParameterLinkSlot SecondStepLink=>secondStepLink??=new(Invalidate);
+    public ParameterLinkSlot FillSpacingLink=>fillSpacingLink??=new(Invalidate);
+    public ParameterLinkSlot FillMarginLink=>fillMarginLink??=new(Invalidate);
+    public ParameterLinkSlot FillAngleLink=>fillAngleLink??=new(Invalidate);
+    public ParameterLinkSlot FillSizeLink=>fillSizeLink??=new(Invalidate);
     private (ParameterLinkSlot Slot,string Property)[] LinkPairs=>[(CountLink,"Count"),(StepLink,IsCircular?"Angle":"Spacing")];
+    private (ParameterLinkSlot Slot,string Property)[] FeaturePatternLinkPairs=>[
+        (CountLink,"Count"),(StepLink,IsCircular?"Angle":"Spacing"),
+        (SecondCountLink,"SecondCount"),(SecondStepLink,"SecondSpacing"),
+        (FillSpacingLink,"FillSpacing"),(FillMarginLink,"FillMargin"),(FillAngleLink,"FillAngle"),(FillSizeLink,"FillSize")];
     /// <summary>Second direction of a linear grid (90° from the first in the frame): count 1 means a single row.</summary>
     [ObservableProperty] private int secondCount=1;
     [ObservableProperty] private double secondStep=20;
@@ -143,13 +153,13 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
                 OriginX=r.Frame.Translation.X;OriginY=r.Frame.Translation.Y;OriginZ=r.Frame.Translation.Z;var e=r.Frame.Rotation.ToEulerDegrees();RotationX=e.X;RotationY=e.Y;RotationZ=e.Z;
                 loadedFrameInputs=(OriginX,OriginY,OriginZ,RotationX,RotationY,RotationZ);
                 (SecondCount,SecondStep)=SecondDirection(f)??(1,SecondStep);
-                EditorParameterLinks.Reset(baseline.Snapshot,id,LinkPairs);
+                EditorParameterLinks.Reset(baseline.Snapshot,id,FeaturePatternLinkPairs);
             }
             else{copyIds=[];loadedLayout=null;SecondCount=1;ReplayHole=false;ReplayExtrusion=false;StylePolicy=RepetitionStylePolicy.VerifiedInheritance;ObjectName=Strings.Repetition;SelectedSource=DefaultSource();
                 // A body that a hole made last: its hole is what is repeated, as the user wants nearly always (2026-12-06: the whole body
                 // was copied unless "Repeat the source hole" was found and ticked).
                 RepeatFeatures=false;ReplayHole=MadeByHole(SelectedSource);if(ReplayHole)Output=RepetitionOutput.Fused;ResetFeaturePattern();
-                EditorParameterLinks.Reset(baseline.Snapshot,null,LinkPairs);}
+                EditorParameterLinks.Reset(baseline.Snapshot,null,FeaturePatternLinkPairs);}
         }
         finally{loading=false;Invalidate();Notify();}
     }
@@ -192,11 +202,25 @@ public partial class RepetitionEditorViewModel:ObservableObject,IAsyncDisposable
             {
                 if(e.PropertyName==nameof(Count))countLink?.ValueChanged();
                 else if(e.PropertyName==nameof(Step))stepLink?.ValueChanged();
+                else if(e.PropertyName==nameof(SecondCount))secondCountLink?.ValueChanged();
+                else if(e.PropertyName==nameof(SecondStep))secondStepLink?.ValueChanged();
                 Invalidate();
             }
             Notify();
         }
-        else if(IsFeaturePatternInput(e.PropertyName)){if(!loading)Invalidate();Notify();}
+        else if(IsFeaturePatternInput(e.PropertyName))
+        {
+            if(!loading)
+            {
+                (e.PropertyName switch
+                {
+                    nameof(FillSpacing)=>fillSpacingLink,nameof(FillMargin)=>fillMarginLink,
+                    nameof(FillAngle)=>fillAngleLink,nameof(FillSize)=>fillSizeLink,_=>null
+                })?.ValueChanged();
+                Invalidate();
+            }
+            Notify();
+        }
         else if(e.PropertyName is nameof(IsWorking) or nameof(IsStale))Notify();
     }
     private void Notify()

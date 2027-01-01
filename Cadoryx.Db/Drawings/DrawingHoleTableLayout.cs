@@ -9,6 +9,7 @@ internal static class DrawingHoleTableLayout
     internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,DrawingViewMap> maps,
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {
+        string stale=DrawingCaptions.StaleTag(sheet);
         string Caption(string en,string zh,string ja)=>sheet.Template?.Language switch
         {DrawingCaptionLanguage.Chinese=>zh,DrawingCaptionLanguage.Japanese=>ja,_=>en};
         double unit=sheet.Unit switch{LengthUnit.Centimeter=>.1,LengthUnit.Meter=>.001,LengthUnit.Inch=>1/25.4,_=>1};
@@ -35,7 +36,7 @@ internal static class DrawingHoleTableLayout
                     " · "+(thread.Representation==ThreadHoleRepresentation.Modeled?Caption("modeled","实体","実体"):Caption("symbolic","符号","記号"));
                 string[] values=[row.Number.ToString(CultureInfo.InvariantCulture),Number(row.CoordinatesMm.X),Number(row.CoordinatesMm.Y),
                     Number(e.DiameterMm),e.Through?Caption("THRU","通孔","貫通"):Number(e.DepthMm),head,
-                    row.StaleReason is not null||table.StaleReason is not null?"[STALE]":e.SpecificationSource==DrawingHoleSpecificationSource.CurrentAuthoredHole?
+                    row.StaleReason is not null||table.StaleReason is not null?stale:e.SpecificationSource==DrawingHoleSpecificationSource.CurrentAuthoredHole?
                     Caption("Authored","当前作者孔","現在の作成穴"):Caption("Geometry","当前几何","現在の形状")];
                 cell=x;for(int j=0;j<values.Length;j++)
                 {labels.Add(new(new(cell+1,top+5),values[j],2.3,MaxWidthMm:widths[j]-2));cell+=widths[j];}

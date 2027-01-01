@@ -6737,5 +6737,10 @@ namespace Cadoryx.Lang.Strings {
         public static string EngineeringDimensionEditStep => ResourceManager.GetString("EngineeringDimensionEditStep", resourceCulture)!;
         public static string EngineeringDimensionDeleteStep => ResourceManager.GetString("EngineeringDimensionDeleteStep", resourceCulture)!;
         public static string InsertComponentRotatedFormat => ResourceManager.GetString("InsertComponentRotatedFormat", resourceCulture)!;
+        public static string DatumKindOffsetPlane => ResourceManager.GetString("DatumKindOffsetPlane", resourceCulture)!;
+        public static string PickInMainView => ResourceManager.GetString("PickInMainView", resourceCulture)!;
+        public static string ContourPickMainHint => ResourceManager.GetString("ContourPickMainHint", resourceCulture)!;
+        public static string FacePickMainHint => ResourceManager.GetString("FacePickMainHint", resourceCulture)!;
+        public static string DrawingZoomResetTip => ResourceManager.GetString("DrawingZoomResetTip", resourceCulture)!;
     }
 }

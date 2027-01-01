@@ -25,6 +25,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     private readonly DocumentCapture baseline;
     private readonly long generation;
     private readonly FeatureId? editing;
+    private readonly CadSelectionLevel previousSelectionLevel;
     private PreparedDocumentEdit? prepared;
     private CancellationTokenSource? cancellation;
     private Task? selectionTask,disposal;
@@ -52,7 +53,7 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     [ObservableProperty] private FaceSourceChoice? selectedSource;
     [ObservableProperty][NotifyCanExecuteChangedFor(nameof(RemoveProgramCommand),nameof(ReselectProgramCommand),nameof(MoveProgramUpCommand),nameof(MoveProgramDownCommand),nameof(ApplyToAllCommand))] private ContourProgramViewModel? selectedProgram;
     [ObservableProperty] private bool uniformRadius=true;
-    [ObservableProperty] private bool isWorking,isStale,wantsSupportFace;
+    [ObservableProperty] private bool isWorking,isStale,wantsSupportFace,isPickingInMainView;
     [ObservableProperty] private string objectName="",status="";
     public event EventHandler? SceneChanged,CloseRequested;
     public ContourLocalEditorViewModel(CadDocumentViewModel document,IGeometryKernel kernel,LocalFeatureOperation operation,FeatureId? feature=null)
@@ -90,15 +91,19 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
             SelectedSource=Sources.FirstOrDefault(s=>s.Body==preselected)??Sources.FirstOrDefault(s=>selected.Contains(s.Body))??(Sources.Count==1?Sources[0]:null);
             }
             document.InvalidatePreview();document.Session.Changed+=OnDocumentChanged;document.Detaching+=OnDetached;document.PreselectionAdded+=OnPreselectionAdded;ShowSource();
-            if(feature is null&&document.PreselectedSubshapes is {Length:>0} edges)selectionTask=SeedAsync(null,edges);
+            previousSelectionLevel=document.Review.SelectionLevel;
+            var preselectedEdges=feature is null?document.PreselectedSubshapes:[];
+            // Auto-switch main view to Edge selection so edges can be clicked directly in the main 3D view (2027-01-01).
+            if(previousSelectionLevel!=CadSelectionLevel.Edge)document.Review.SelectionLevel=CadSelectionLevel.Edge;
+            if(preselectedEdges.Length>0)selectionTask=SeedAsync(null,preselectedEdges);
         }
-        catch{foreach(var row in Programs)row.Dispose();baseline.Dispose();throw;}
+        catch{if(!document.IsDetached&&document.Review.SelectionLevel==CadSelectionLevel.Edge)document.Review.SelectionLevel=previousSelectionLevel;foreach(var row in Programs)row.Dispose();baseline.Dispose();throw;}
         finally{loading=false;}
     }
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Highlights) or nameof(Hint) or nameof(SelectedProgram) or nameof(UniformRadius))return;
+        if(e.PropertyName is nameof(Status) or nameof(CanEdit) or nameof(CanChooseSource) or nameof(CanConfirm) or nameof(HasCandidate) or nameof(Highlights) or nameof(Hint) or nameof(SelectedProgram) or nameof(UniformRadius) or nameof(IsPickingInMainView))return;
         if(e.PropertyName is nameof(IsWorking) or nameof(IsStale)){Notify();return;}
         if(e.PropertyName==nameof(WantsSupportFace)){OnPropertyChanged(nameof(Hint));ClearProgramsCommand.NotifyCanExecuteChanged();SceneChanged?.Invoke(this,EventArgs.Empty);return;}
         Edited();
@@ -142,19 +147,51 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     private void Notify()
     {
         foreach(string p in new[]{nameof(CanEdit),nameof(CanChooseSource),nameof(CanConfirm),nameof(HasCandidate),nameof(Highlights)})OnPropertyChanged(p);
-        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,RemoveProgramCommand,ClearProgramsCommand,ReselectProgramCommand,MoveProgramUpCommand,MoveProgramDownCommand,ApplyToAllCommand})c.NotifyCanExecuteChanged();
+        foreach(var c in new IRelayCommand[]{PreviewCommand,ConfirmCommand,RemoveProgramCommand,ClearProgramsCommand,ReselectProgramCommand,MoveProgramUpCommand,MoveProgramDownCommand,ApplyToAllCommand,PickInMainViewCommand})c.NotifyCanExecuteChanged();
     }
     private void Invalidate(){cancellation?.Cancel();var previous=prepared;prepared=null;document.SetSketchPreview(null);ShowSource();previous?.Dispose();}
     public void ShowSource()
     {Scene=SelectedSource is {} source?new(Snapshot.Id,Snapshot.StateId,[new(new OccurrencePath(Snapshot.Id,[]),source.Body,Snapshot.Features[source.Feature].Result,RigidTransform3d.Identity,0xFF94B8D8)]):new(Snapshot.Id,Snapshot.StateId,[]);SceneChanged?.Invoke(this,EventArgs.Empty);}
     public void RejectPick(string message)=>Status=message;
     // An edge selected in the main view while the editor is open joins it as a picked one would (2026-12-09).
+    // When the main view is showing the previewed result, ignore preselection hits whose topology belongs to the preview rather than the source.
     private void OnPreselectionAdded(object? sender,IReadOnlyList<ModelSubshape> added)
     {
-        if(disposed||IsStale)return;
+        if(disposed||IsStale||document.PreviewScene is not null)return;
         if(SelectedSource is null&&added.Where(s=>s.Kind==TopologyKind.Edge).Select(s=>s.Body).Distinct().ToArray() is [var body]&&Sources.FirstOrDefault(s=>s.Body==body) is {} choice)
             SelectedSource=choice;
         selectionTask=SeedAsync(selectionTask,added);
+    }
+    /// <summary>
+    /// Picks edges directly in the main 3D view (2027-01-01): temporarily clears preview so the exact source body is visible, loops until Esc
+    /// adding each clicked edge (and for chamfers, automatically its adjacent support face), then previews the updated result.
+    /// </summary>
+    [RelayCommand(CanExecute=nameof(CanEdit),AllowConcurrentExecutions=true)] private async Task PickInMainViewAsync()
+    {
+        if(IsPickingInMainView){document.CancelModelPick();return;}
+        Invalidate();IsPickingInMainView=true;Status=Strings.ContourPickMainHint;
+        try
+        {
+            while(!disposed&&!IsStale)
+            {
+                var pick=await document.PickModelAsync(TopologyKind.Edge,Strings.ContourPickMainHint);
+                if(pick is null||disposed||IsStale)break;
+                if(SelectedSource is null&&Sources.FirstOrDefault(s=>s.Body==pick.Body) is {} choice)SelectedSource=choice;
+                if(SelectedSource?.Body!=pick.Body||document.ExactOf(pick) is not {} exact){Status=Strings.WrongReferenceContext;continue;}
+                if(Programs.Any(p=>p.Chain.Members.Any(m=>m.EdgeIndex==exact.FullTopologyIndex)))continue;
+                replacement=null;pendingSeed=null;WantsSupportFace=false;
+                if(!IsChamfer){await PickCoreAsync(exact);continue;}
+                var support=document.AdjacentFaceOf(pick);
+                await PickCoreAsync(exact);
+                if(WantsSupportFace&&support is not null)await PickCoreAsync(support);
+            }
+        }
+        finally{IsPickingInMainView=false;}
+        if(!disposed&&!IsStale)
+        {
+            if(Programs.Count>0&&!WantsSupportFace)await PreviewCommand.ExecuteAsync(null);
+            else if(Status==Strings.ContourPickMainHint)Status=Hint;
+        }
     }
     /// <summary>Main-view edges on the chosen body become rows, one after the other; a chamfer takes a face next to each edge as its support.</summary>
     private async Task SeedAsync(Task? before,IEnumerable<ModelSubshape> subshapes)
@@ -280,7 +317,9 @@ public partial class ContourLocalEditorViewModel:ObservableObject,IAsyncDisposab
     public ValueTask DisposeAsync()=>new(disposal??=DisposeCoreAsync());
     private async Task DisposeCoreAsync()
     {
-        disposed=true;Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;document.PreselectionAdded-=OnPreselectionAdded;foreach(var row in Programs){row.Changed-=OnRowChanged;row.Dispose();}
-        try{await Task.WhenAll(new[]{selectionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
+        disposed=true;if(IsPickingInMainView)document.CancelModelPick();Invalidate();Notify();document.Session.Changed-=OnDocumentChanged;document.Detaching-=OnDetached;document.PreselectionAdded-=OnPreselectionAdded;
+        if(!document.IsDetached&&document.Review.SelectionLevel==CadSelectionLevel.Edge&&previousSelectionLevel!=CadSelectionLevel.Edge)document.Review.SelectionLevel=previousSelectionLevel;
+        foreach(var row in Programs){row.Changed-=OnRowChanged;row.Dispose();}
+        try{await Task.WhenAll(new[]{selectionTask,PreviewCommand.ExecutionTask,ConfirmCommand.ExecutionTask,PickInMainViewCommand.ExecutionTask}.OfType<Task>());}finally{baseline.Dispose();}
     }
 }

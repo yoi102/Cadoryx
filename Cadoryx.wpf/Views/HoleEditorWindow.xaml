@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:HoleEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Hole}}"
- Width="820" Height="780" MinWidth="700" MinHeight="600" WindowStartupLocation="CenterOwner">
+ Width="560" Height="780" MinWidth="480" MinHeight="600" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></mah:MetroWindow.Resources>
  <Grid Margin="18">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

@@ -43,6 +43,9 @@ public static class PickedFrames
 
     /// <summary>A clicked position, to the thousandth of a millimetre (a click is not more exact than that).</summary>
     public static double Clicked(double value)=>Math.Round(value,3)+0.0;
+    /// <summary>A clicked coordinate: snapped to the work grid when grid snapping is enabled, otherwise rounded cleanly to 0.001 mm.</summary>
+    public static double Clicked(double value,bool snapToGrid,double gridSpacingMm)=>
+        snapToGrid&&double.IsFinite(gridSpacingMm)&&gridSpacingMm>0?Math.Round(Math.Round(value/gridSpacingMm)*gridSpacingMm,6)+0.0:Clicked(value);
     /// <summary>A computed frame value for display, without the last bits of rounding noise (and without a negative zero).</summary>
     public static double Shown(double value)=>Math.Round(value,9)+0.0;
 }

@@ -52,4 +52,18 @@ public partial class CadDocumentViewModel
     /// <summary>The support face of a preselected edge, as an exact reference.</summary>
     public ExactTopologySelection? AdjacentFaceOf(ModelSubshape edge)=>
         edge.Kind==TopologyKind.Edge&&edge.AdjacentFace is {} face&&ExactOf(edge with{Index=face,Kind=TopologyKind.Face,AdjacentFace=null}) is {} exact?exact:null;
+    /// <summary>A main-view model pick as an exact topology selection on the feature that made its body.</summary>
+    public ExactTopologySelection? ExactOf(ModelPick pick)
+    {
+        var adapter=string.IsNullOrWhiteSpace(pick.AdapterVersion)?
+            (Session.Snapshot.Bodies.TryGetValue(pick.Body,out var b)&&b.Producer is {} p&&Session.Snapshot.Features.TryGetValue(p,out var f)?f.TopologyHistory?.AdapterVersion:null)??"occt-main-pick":
+            pick.AdapterVersion;
+        return ExactOf(new ModelSubshape(pick.Path,pick.Body,pick.Index,pick.Fingerprint,pick.Kind,adapter,pick.AdjacentFace));
+    }
+    /// <summary>The adjacent support face of an edge picked in the main view, as an exact reference.</summary>
+    public ExactTopologySelection? AdjacentFaceOf(ModelPick pick)
+    {
+        if(pick.Kind!=TopologyKind.Edge||pick.AdjacentFace is not {} face)return null;
+        return ExactOf(pick with{Index=face,Kind=TopologyKind.Face,AdjacentFace=null});
+    }
 }

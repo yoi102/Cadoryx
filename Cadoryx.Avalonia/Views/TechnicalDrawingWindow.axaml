@@ -108,9 +108,11 @@
                 </ScrollViewer>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="12,8">
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.DrawingZoom}}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <Slider Name="ZoomSlider" Minimum="0.2" Maximum="10" Value="0.55" Width="120" ValueChanged="ZoomChanged"
+                    <Slider Name="ZoomSlider" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1" Value="0.2586" Width="150" ValueChanged="ZoomChanged"
                             VerticalAlignment="Center" AutomationProperties.AutomationId="DrawingZoom" />
-                    <TextBlock Name="ZoomPercentText" Text="55%" VerticalAlignment="Center" Margin="6,0,8,0" MinWidth="38" />
+                    <Button Name="ZoomPercentButton" Content="55%" Click="ResetZoom" Classes="SecondaryAction"
+                            ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingZoomResetTip}}" Padding="6,4" MinWidth="48" Margin="4,0,4,0"
+                            AutomationProperties.AutomationId="DrawingZoomReset" />
                     <Button Name="FitSheetButton" Content="{l:Tr {x:Static r:LangKeys.Fit}}" Click="FitSheet" Classes="SecondaryAction" Margin="0,0,12,0" AutomationProperties.AutomationId="DrawingFitSheet" />
                     <CheckBox Name="DeferUpdatesCheck" Content="{l:Tr {x:Static r:LangKeys.DrawingDeferUpdates}}" ToolTip.Tip="{l:Tr {x:Static r:LangKeys.DrawingDeferUpdatesHint}}" VerticalAlignment="Center" IsCheckedChanged="DeferUpdatesChanged" AutomationProperties.AutomationId="DrawingDeferUpdates" />
                 </StackPanel>

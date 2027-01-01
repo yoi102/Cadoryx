@@ -117,6 +117,16 @@ public partial class CadDocumentViewModel
         }).ToImmutableArray()};
     }
 
+    /// <summary>Explode trail line segments for the current exploded view, filtered to match the visible scene; empty while not exploded or previewing.</summary>
+    public ImmutableArray<(Vector3d From,Vector3d To)> CurrentExplodeTrails(Func<CadScene,CadScene>? filter=null)
+    {
+        if(ExplodeFactor<=0||PreviewScene is not null)return [];
+        var assembled=AssembledScene;
+        var exploded=Explode(assembled,ExplodeFactor,Session.DisplaySnapshot.ExplodedViews.ActiveView);
+        if(filter is not null){assembled=filter(assembled);exploded=filter(exploded);}
+        return ExplodeTrails(assembled,exploded);
+    }
+
     /// <summary>Explode trail line segments from each moved component's assembled centre to its exploded centre.</summary>
     public static ImmutableArray<(Vector3d From,Vector3d To)> ExplodeTrails(CadScene assembled,CadScene exploded)
     {

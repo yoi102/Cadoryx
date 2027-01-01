@@ -101,7 +101,9 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
         finally{IsPicking=false;}
         if(pick?.WorldPoint is not {} point){if(Status==hint)Status=L("StandardHint","Choose a part and its size; it is inserted as a new part instance.");return;}
         onHole=null;
-        PositionX=PickedFrames.Clicked(point.X);PositionY=PickedFrames.Clicked(point.Y);PositionZ=PickedFrames.Clicked(point.Z);
+        PositionX=PickedFrames.Clicked(point.X,document.SnapToGrid,document.GridSpacingMm);
+        PositionY=PickedFrames.Clicked(point.Y,document.SnapToGrid,document.GridSpacingMm);
+        PositionZ=PickedFrames.Clicked(point.Z,document.SnapToGrid,document.GridSpacingMm);
         try
         {
             var geometry=await GeometryAsync(pick);
@@ -133,7 +135,16 @@ public partial class StandardPartViewModel(CadDocumentViewModel document):Observ
             if(geometry?.Kind==PickedGeometryKind.Plane)
             {
                 var instance=document.Session.Snapshot.EnumerateOccurrences().Single(o=>o.Path.Equals(pick.Path)).WorldTransform;
-                Show(PickedFrames.At(point,instance.Rotation.Rotate(geometry.Direction.Normalized())),keepPosition:true);
+                var worldNormal=instance.Rotation.Rotate(geometry.Direction.Normalized());
+                var worldOrigin=instance.Apply(geometry.Point);
+                var snapped=point;
+                if(document.SnapToGrid&&document.GridSpacingMm>0)
+                {
+                    var plane=PickedFrames.OnPlane(worldOrigin,worldNormal);
+                    var planeLocal=plane.Inverse().Apply(point);
+                    snapped=plane.Apply(new(PickedFrames.Clicked(planeLocal.X,true,document.GridSpacingMm),PickedFrames.Clicked(planeLocal.Y,true,document.GridSpacingMm),0));
+                }
+                Show(PickedFrames.At(snapped,worldNormal),keepPosition:!document.SnapToGrid);
                 Status=L("StandardPickedOnPlane","The part stands on the clicked face, its axis along the face's normal; Insert places it there.");
             }
             else Status=L("StandardPicked","The position is the clicked point; Insert places the part there.");

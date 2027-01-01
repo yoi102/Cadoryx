@@ -12,7 +12,7 @@
         x:Class="Cadoryx.Ava.Views.ExtrusionEditorWindow"
         x:DataType="vm:ExtrusionEditorViewModel"
         Title="{l:Tr {x:Static r:LangKeys.ExtrusionAdvanced}}"
-        Width="760" Height="850" MinWidth="620" MinHeight="450">
+        Width="560" Height="850" MinWidth="480" MinHeight="450">
     <DockPanel Margin="18">
         <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
             <TextBlock Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,10" />

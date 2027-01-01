@@ -11,7 +11,7 @@ namespace Cadoryx.ViewModels;
 /// A face or edge clicked in the main view for an open editor: the exact topology of the body and the clicked point, in the view's
 /// (world) coordinates and in the body's own (the coordinates of its part).
 /// </summary>
-public sealed record ModelPick(OccurrencePath Path,BodyId Body,int Index,string Fingerprint,Vector3d? WorldPoint,Vector3d? LocalPoint,TopologyKind Kind=TopologyKind.Face,bool Vertex=false);
+public sealed record ModelPick(OccurrencePath Path,BodyId Body,int Index,string Fingerprint,Vector3d? WorldPoint,Vector3d? LocalPoint,TopologyKind Kind=TopologyKind.Face,bool Vertex=false,string? AdapterVersion=null,int? AdjacentFace=null);
 
 /// <summary>
 /// Picking in the main view for the editor windows (hole position, pattern direction, standard part position): the editor asks for a

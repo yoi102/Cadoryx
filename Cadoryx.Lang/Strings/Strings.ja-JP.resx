@@ -6874,4 +6874,9 @@
   <data name="EngineeringDimensionEditStep" xml:space="preserve"><value>寸法注記を編集</value></data>
   <data name="EngineeringDimensionDeleteStep" xml:space="preserve"><value>寸法注記を削除</value></data>
   <data name="InsertComponentRotatedFormat" xml:space="preserve"><value>{1} 軸まわりに {0:+0;-0}° 回転しました。</value></data>
+  <data name="DatumKindOffsetPlane" xml:space="preserve"><value>平面からオフセット</value></data>
+  <data name="PickInMainView" xml:space="preserve"><value>3Dビューで選択</value></data>
+  <data name="ContourPickMainHint" xml:space="preserve"><value>3D ビューでエッジをクリックして追加；Esc で終了。</value></data>
+  <data name="FacePickMainHint" xml:space="preserve"><value>3D ビューで面をクリックして追加；Esc で終了。</value></data>
+  <data name="DrawingZoomResetTip" xml:space="preserve"><value>クリックして 100% にリセット</value></data>
 </root>

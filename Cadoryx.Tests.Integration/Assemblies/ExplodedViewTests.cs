@@ -53,4 +53,35 @@ public sealed class ExplodedViewTests
         }
         finally{vm.Detach();}
     }
+
+    [Fact]
+    public async Task ExplodeTrailsMatchDisplacedComponentsAndHideDuringPreview()
+    {
+        var kernel=new OcctGeometryKernel();
+        await using var session=new CadDocumentSession(DocumentSnapshot.Create("ExplodeTrails"),new MemoryAssetStore(),kernel,new InlineSessionDispatcher());
+        await session.ExecuteAsync(new AddBodyCommand(new BoxRecipe(2,2,2,RigidTransform3d.Identity),"Block"));
+        var part=session.Snapshot.Bodies.Values.Single().PartId;
+        await session.ExecuteAsync(new EditDocumentCommand("Second instance",s=>
+        {
+            var root=(AssemblyDefinition)s.Definitions[s.RootAssemblyId];
+            return s with{Definitions=s.Definitions.SetItem(root.Id,root with{Children=root.Children.Add(new(ComponentSlotId.New(),part,"Block 2",RigidTransform3d.Translate(10,0,0)))})};
+        }));
+        var vm=new CadDocumentViewModel(session,kernel,new CadMessageLog());
+        try
+        {
+            Assert.Empty(vm.CurrentExplodeTrails());
+            vm.ExplodeFactor=1;
+            var trails=vm.CurrentExplodeTrails();
+            Assert.Equal(2,trails.Length);
+            Assert.All(trails,t=>Assert.Equal(5,Math.Abs(t.To.X-t.From.X),6));
+            // Previewing an edit hides explode trails until preview ends.
+            vm.SetSketchPreview(session.Snapshot);
+            Assert.Empty(vm.CurrentExplodeTrails());
+            vm.SetSketchPreview(null);
+            Assert.Equal(2,vm.CurrentExplodeTrails().Length);
+            vm.ExplodeFactor=0;
+            Assert.Empty(vm.CurrentExplodeTrails());
+        }
+        finally{vm.Detach();}
+    }
 }

@@ -1,6 +1,5 @@
 using System.Globalization;
 using Avalonia.Controls;
-using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -39,21 +38,6 @@ public partial class DocumentSettingsWindow : Window
 public sealed class DocumentSettingsHost : IDocumentSettingsHost
 {
     public Task ShowAsync(CadDocumentViewModel document)=>ModalWindows.ShowAsync(new DocumentSettingsWindow(new DocumentSettingsViewModel(document)));
-}
-
-/// <summary>
-/// Whether a page of the document settings is the one chosen (the WPF window's DataTriggers on SelectedSection.Id): Grid, Origin and Units
-/// by their identifier; Display for any other.
-/// </summary>
-public sealed class DocumentSettingsPageConverter : IValueConverter
-{
-    public static readonly DocumentSettingsPageConverter Instance=new();
-    public object? Convert(object? value,Type targetType,object? parameter,CultureInfo culture)
-    {
-        var id=value as string;
-        return parameter as string=="Display"?id is not ("Grid" or "Origin" or "Units"):string.Equals(id,parameter as string,StringComparison.Ordinal);
-    }
-    public object? ConvertBack(object? value,Type targetType,object? parameter,CultureInfo culture)=>BindingOperations.DoNothing;
 }
 
 /// <summary>The sky of the 3D view from its top and bottom colours (ARGB), as the preview of the document settings shows it.</summary>

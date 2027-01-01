@@ -122,8 +122,9 @@ public partial class CadDocumentViewModel
         {
             if(!face)
             {
-                extrusionLimitPoint=pick.LocalPoint??throw new CadValidationException(Text("ExtrusionPickPointHint","Click the point to stop at."));
-                var p=extrusionLimitPoint.Value;
+                var raw=pick.LocalPoint??throw new CadValidationException(Text("ExtrusionPickPointHint","Click the point to stop at."));
+                var p=new Vector3d(PickedFrames.Clicked(raw.X,SnapToGrid,GridSpacingMm),PickedFrames.Clicked(raw.Y,SnapToGrid,GridSpacingMm),PickedFrames.Clicked(raw.Z,SnapToGrid,GridSpacingMm));
+                extrusionLimitPoint=p;
                 ExtrusionLimitText=string.Format(Text("ExtrusionLimitPointText","Point ({0:0.###}, {1:0.###}, {2:0.###}) mm"),p.X,p.Y,p.Z);
             }
             else

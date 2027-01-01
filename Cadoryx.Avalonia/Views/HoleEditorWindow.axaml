@@ -10,7 +10,7 @@
         x:Class="Cadoryx.Ava.Views.HoleEditorWindow"
         x:DataType="vm:HoleEditorViewModel"
         Title="{l:Tr {x:Static r:LangKeys.Hole}}"
-        Width="820" Height="780" MinWidth="700" MinHeight="600">
+        Width="560" Height="780" MinWidth="480" MinHeight="600">
     <Grid Margin="18" RowDefinitions="Auto,*,Auto,Auto">
         <TextBlock Text="{l:Tr {x:Static r:LangKeys.HoleHint}}" TextWrapping="Wrap" Margin="0,0,0,12" />
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding CanEdit}">

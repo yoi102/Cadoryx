@@ -42,14 +42,12 @@ public sealed class DocumentDialogsTests
                 var settings=window.OwnedWindows.OfType<DocumentSettingsWindow>().Single();Ui.Settle(settings);
                 var editor=Assert.IsType<DocumentSettingsViewModel>(settings.DataContext);
                 Assert.Same(settings.Owner,window);Assert.Equal(editor.Labels.Title,settings.Title);
-                // The pages: Display first, the others by their identifiers.
-                Assert.Equal(editor.Sections.Count,settings.Sections.ItemCount);
-                Assert.True(settings.DisplayPage.IsVisible);Assert.False(settings.GridPage.IsVisible);
+                // All four groups (units, grid, origin, display) are shown together on one scrollable page without tab switching.
+                Assert.True(settings.UnitsPage.IsVisible);Assert.True(settings.GridPage.IsVisible);
+                Assert.True(settings.OriginPage.IsVisible);Assert.True(settings.DisplayPage.IsVisible);
                 Assert.Equal(DoubleDecimalConverter.Written(before.Grid.SpacingMm),settings.GridSpacingInput.Value);
                 Assert.Equal(Avalonia.Media.Color.FromUInt32(before.BackgroundTopArgb),settings.BackgroundTopPicker.Color);
                 Assert.IsType<Avalonia.Media.LinearGradientBrush>(settings.SkyPreview.Background);
-                settings.Sections.SelectedItem=editor.Sections.Single(s=>s.Id=="Grid");Ui.Settle(settings);
-                Assert.False(settings.DisplayPage.IsVisible);Assert.True(settings.GridPage.IsVisible);
                 // The custom plane's fields show for a custom plane only.
                 Assert.False(settings.CustomWorkPlane.IsVisible);
                 editor.SelectedWorkPlane=editor.WorkPlaneOptions.Single(o=>o.Kind==DocumentWorkPlaneKind.Custom);Ui.Settle(settings);
@@ -57,8 +55,6 @@ public sealed class DocumentDialogsTests
                 editor.SelectedWorkPlane=editor.WorkPlaneOptions[0];
                 settings.GridSpacingInput.Value=25;Ui.Settle(settings);
                 Assert.Equal(25,editor.GridSpacingMm);
-                settings.Sections.SelectedItem=editor.Sections.Single(s=>s.Id=="Units");Ui.Settle(settings);
-                Assert.True(settings.UnitsPage.IsVisible);Assert.False(settings.GridPage.IsVisible);
 
                 // Apply changes the document and keeps the window; an invalid value is said in the window.
                 Ui.Click(settings.ApplyButton);

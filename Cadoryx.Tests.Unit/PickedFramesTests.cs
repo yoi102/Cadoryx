@@ -76,4 +76,19 @@ public sealed class PickedFramesTests
         Assert.Equal(5.0,PickedFrames.Clicked(5.0004));Assert.Equal(12.346,PickedFrames.Clicked(12.34567));
         Assert.False(double.IsNegative(PickedFrames.Shown(-1e-15)));Assert.False(double.IsNegative(PickedFrames.Clicked(-0.0001)));
     }
+
+    [Fact]
+    public void GridSnapRoundsClicksToGridSpacingOnlyWhenEnabledAndValid()
+    {
+        Assert.Equal(15.0,PickedFrames.Clicked(12.6,true,5));
+        Assert.Equal(10.0,PickedFrames.Clicked(12.4,true,5));
+        Assert.Equal(-10.0,PickedFrames.Clicked(-12.4,true,5));
+        Assert.Equal(12.5,PickedFrames.Clicked(12.6,true,2.5));
+        Assert.False(double.IsNegative(PickedFrames.Clicked(-0.1,true,5)));
+        // Disabled or invalid spacing falls back to thousandth-mm rounding.
+        Assert.Equal(12.346,PickedFrames.Clicked(12.34567,false,5));
+        Assert.Equal(12.346,PickedFrames.Clicked(12.34567,true,0));
+        Assert.Equal(12.346,PickedFrames.Clicked(12.34567,true,-5));
+        Assert.Equal(12.346,PickedFrames.Clicked(12.34567,true,double.NaN));
+    }
 }

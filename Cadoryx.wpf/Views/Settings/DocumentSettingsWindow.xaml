@@ -8,192 +8,148 @@
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:DocumentSettingsViewModel}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}"
  Title="{Binding Labels.Title}"
- Width="940" Height="620" MinWidth="820" MinHeight="500"
+ Width="560" Height="640" MinWidth="480" MinHeight="460"
  WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
  AutomationProperties.AutomationId="DocumentSettingsWindow">
  <Grid Margin="16">
   <Grid.Resources>
    <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
-   <DataTemplate x:Key="DisplaySectionTemplate" DataType="{x:Type vm:DocumentSettingsViewModel}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,0,8,0">
-      <TextBlock Text="{Binding Labels.Display}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>
-      <TextBlock Text="{Binding Labels.Background}" Margin="0,0,0,8"/>
-      <Border Height="105" Margin="0,0,0,18" CornerRadius="4"
-              BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
-       <Border.Background>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-         <GradientStop Offset="0" Color="{Binding BackgroundTopArgb, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
-         <GradientStop Offset="1" Color="{Binding BackgroundBottomArgb, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
-        </LinearGradientBrush>
-       </Border.Background>
-      </Border>
-      <Grid>
-       <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-       <TextBlock Grid.Row="0" Text="{Binding Labels.BackgroundTop}" VerticalAlignment="Center" Margin="0,0,16,12"/>
-       <mah:ColorPicker Grid.Row="0" Grid.Column="1" x:Name="BackgroundTopPicker"
-                        AutomationProperties.AutomationId="DocumentBackgroundTop"
-                        MinWidth="190" Margin="0,0,0,12" HorizontalAlignment="Stretch"
-                        IsAlphaChannelVisible="False" AddToRecentColorsTrigger="SelectedColorChanged"
-                        SelectedColor="{Binding BackgroundTopArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
-       <TextBlock Grid.Row="1" Text="{Binding Labels.BackgroundBottom}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-       <mah:ColorPicker Grid.Row="1" Grid.Column="1" x:Name="BackgroundBottomPicker"
-                        AutomationProperties.AutomationId="DocumentBackgroundBottom"
-                        MinWidth="190" HorizontalAlignment="Stretch"
-                        IsAlphaChannelVisible="False" AddToRecentColorsTrigger="SelectedColorChanged"
-                        SelectedColor="{Binding BackgroundBottomArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
-      </Grid>
-     </StackPanel>
-    </ScrollViewer>
-   </DataTemplate>
-   <DataTemplate x:Key="GridSectionTemplate" DataType="{x:Type vm:DocumentSettingsViewModel}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,0,8,0">
-      <TextBlock Text="{Binding Labels.Grid}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>
-      <Grid>
-       <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-       <TextBlock Grid.Row="0" Text="{Binding Labels.GridVisible}" VerticalAlignment="Center" Margin="0,0,16,14"/>
-       <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding GridVisible}" Margin="0,0,0,14"/>
-       <TextBlock Grid.Row="1" Text="{Binding Labels.GridSpacing}" VerticalAlignment="Center" Margin="0,0,16,14"/>
-       <mah:NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="GridSpacingInput"
-                          AutomationProperties.AutomationId="DocumentGridSpacing"
-                          Width="190" HorizontalAlignment="Left" Margin="0,0,0,14"
-                          Minimum="0.1" Maximum="1000" Interval="1"
-                          Value="{Binding GridSpacingMm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-       <TextBlock Grid.Row="2" Text="{Binding Labels.GridSnap}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-       <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding GridSnap}"/>
-       <TextBlock Grid.Row="3" Text="{Binding Labels.WorkPlane}" VerticalAlignment="Center" Margin="0,14,16,14"/>
-       <ComboBox Grid.Row="3" Grid.Column="1" Width="190" HorizontalAlignment="Left" Margin="0,14,0,14"
-                 AutomationProperties.AutomationId="DocumentWorkPlane"
-                 ItemsSource="{Binding WorkPlaneOptions}" SelectedItem="{Binding SelectedWorkPlane}" DisplayMemberPath="Label"/>
-       <TextBlock Grid.Row="4" Text="{Binding Labels.WorkPlaneOffset}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-       <mah:NumericUpDown Grid.Row="4" Grid.Column="1" Width="190" HorizontalAlignment="Left"
-                          AutomationProperties.AutomationId="DocumentWorkPlaneOffset"
-                          Minimum="-1000000" Maximum="1000000" Interval="1"
-                          Value="{Binding WorkPlaneOffsetMm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-      </Grid>
-      <StackPanel Margin="0,18,0,0" Visibility="{Binding IsCustomWorkPlane, Converter={StaticResource BoolVisibility}}">
-       <TextBlock Text="{Binding Labels.WorkPlaneOrigin}" FontWeight="SemiBold" Margin="0,0,0,8"/>
-       <WrapPanel>
-        <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <mah:NumericUpDown Width="125" Minimum="-1000000" Maximum="1000000" Value="{Binding WorkPlaneOriginX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneOriginX"/>
-        <TextBlock Text="Y" VerticalAlignment="Center" Margin="16,0,8,0"/>
-        <mah:NumericUpDown Width="125" Minimum="-1000000" Maximum="1000000" Value="{Binding WorkPlaneOriginY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneOriginY"/>
-        <TextBlock Text="Z" VerticalAlignment="Center" Margin="16,0,8,0"/>
-        <mah:NumericUpDown Width="125" Minimum="-1000000" Maximum="1000000" Value="{Binding WorkPlaneOriginZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneOriginZ"/>
-       </WrapPanel>
-       <TextBlock Text="{Binding Labels.WorkPlaneAngles}" FontWeight="SemiBold" Margin="0,18,0,8"/>
-       <WrapPanel>
-        <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,8,0"/>
-        <mah:NumericUpDown Width="125" Minimum="-3600" Maximum="3600" Value="{Binding WorkPlaneAngleX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneAngleX"/>
-        <TextBlock Text="Y" VerticalAlignment="Center" Margin="16,0,8,0"/>
-        <mah:NumericUpDown Width="125" Minimum="-3600" Maximum="3600" Value="{Binding WorkPlaneAngleY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneAngleY"/>
-        <TextBlock Text="Z" VerticalAlignment="Center" Margin="16,0,8,0"/>
-        <mah:NumericUpDown Width="125" Minimum="-3600" Maximum="3600" Value="{Binding WorkPlaneAngleZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneAngleZ"/>
-       </WrapPanel>
-      </StackPanel>
-     </StackPanel>
-    </ScrollViewer>
-   </DataTemplate>
-   <DataTemplate x:Key="OriginSectionTemplate" DataType="{x:Type vm:DocumentSettingsViewModel}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,0,8,0">
-      <TextBlock Text="{Binding Labels.Origin}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>
-      <Grid>
-       <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-       <TextBlock Grid.Row="0" Text="{Binding Labels.OriginVisible}" VerticalAlignment="Center" Margin="0,0,16,14"/>
-       <CheckBox Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="DocumentOriginVisible"
-                 IsChecked="{Binding OriginVisible}" Margin="0,0,0,14"/>
-       <TextBlock Grid.Row="1" Text="{Binding Labels.OriginStyle}" VerticalAlignment="Center" Margin="0,0,16,14"/>
-       <ComboBox Grid.Row="1" Grid.Column="1" Width="240" HorizontalAlignment="Left" Margin="0,0,0,14"
-                 AutomationProperties.AutomationId="DocumentOriginStyle"
-                 ItemsSource="{Binding OriginStyleOptions}" SelectedItem="{Binding SelectedOriginStyle}" DisplayMemberPath="Label"/>
-       <TextBlock Grid.Row="2" Text="{Binding Labels.OriginSize}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-       <mah:NumericUpDown Grid.Row="2" Grid.Column="1" Width="190" HorizontalAlignment="Left"
-                          AutomationProperties.AutomationId="DocumentOriginSize"
-                          Minimum="1" Maximum="1000" Interval="1"
-                          Value="{Binding OriginSizeMm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-      </Grid>
-      <TextBlock Text="{Binding Labels.OriginHint}" Margin="0,20,0,0" TextWrapping="Wrap"/>
-     </StackPanel>
-    </ScrollViewer>
-   </DataTemplate>
-   <DataTemplate x:Key="UnitsSectionTemplate" DataType="{x:Type vm:DocumentSettingsViewModel}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-     <StackPanel Margin="0,0,8,0">
-      <TextBlock Text="{Binding Labels.Units}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>
-      <Grid>
-       <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-       <TextBlock Grid.Row="0" Text="{Binding Labels.DisplayUnit}" VerticalAlignment="Center" Margin="0,0,16,14"/>
-       <ComboBox Grid.Row="0" Grid.Column="1" Width="190" HorizontalAlignment="Left" Margin="0,0,0,14"
-                 ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding SelectedUnit}" DisplayMemberPath="Label"/>
-       <TextBlock Grid.Row="1" Text="{Binding Labels.DecimalPlaces}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-       <mah:NumericUpDown Grid.Row="1" Grid.Column="1" Width="190" HorizontalAlignment="Left"
-                          Minimum="0" Maximum="12" Interval="1"
-                          Value="{Binding DecimalPlaces, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-      </Grid>
-     </StackPanel>
-    </ScrollViewer>
-   </DataTemplate>
   </Grid.Resources>
   <Grid.RowDefinitions>
    <RowDefinition Height="*"/>
    <RowDefinition Height="Auto"/>
    <RowDefinition Height="Auto"/>
   </Grid.RowDefinitions>
-  <Grid Grid.Row="0">
-   <Grid.ColumnDefinitions>
-    <ColumnDefinition Width="176"/>
-    <ColumnDefinition Width="1"/>
-    <ColumnDefinition Width="*"/>
-   </Grid.ColumnDefinitions>
-   <ListBox Grid.Column="0" x:Name="Sections"
-            AutomationProperties.AutomationId="DocumentSettingsSections"
-            Margin="0,0,12,0" Padding="0" BorderThickness="0" Background="Transparent"
-            ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
-            Style="{StaticResource MaterialDesignNavigationListBox}"
-            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-    <ListBox.ItemTemplate>
-     <DataTemplate DataType="{x:Type vm:DocumentSettingsSection}">
-      <StackPanel Orientation="Horizontal" Margin="5">
-       <Border x:Name="SelectedBorder" Visibility="Hidden" Width="2" CornerRadius="2"
-               Margin="2,0,5,0" Background="{DynamicResource MaterialDesign.Brush.Primary}"/>
-       <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-      </StackPanel>
-      <DataTemplate.Triggers>
-       <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-        <Setter TargetName="SelectedBorder" Property="Visibility" Value="Visible"/>
-       </DataTrigger>
-      </DataTemplate.Triggers>
-     </DataTemplate>
-    </ListBox.ItemTemplate>
-   </ListBox>
-   <Border Grid.Column="1" Background="{DynamicResource MaterialDesignDivider}"/>
-   <ContentControl Grid.Column="2" Margin="16,0,0,0"
-                   HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                   Content="{Binding}">
-    <ContentControl.Style>
-     <Style TargetType="ContentControl">
-      <Setter Property="ContentTemplate" Value="{StaticResource DisplaySectionTemplate}"/>
-      <Style.Triggers>
-       <DataTrigger Binding="{Binding SelectedSection.Id}" Value="Grid">
-        <Setter Property="ContentTemplate" Value="{StaticResource GridSectionTemplate}"/>
-       </DataTrigger>
-       <DataTrigger Binding="{Binding SelectedSection.Id}" Value="Units">
-        <Setter Property="ContentTemplate" Value="{StaticResource UnitsSectionTemplate}"/>
-       </DataTrigger>
-       <DataTrigger Binding="{Binding SelectedSection.Id}" Value="Origin">
-        <Setter Property="ContentTemplate" Value="{StaticResource OriginSectionTemplate}"/>
-       </DataTrigger>
-      </Style.Triggers>
-     </Style>
-    </ContentControl.Style>
-   </ContentControl>
-  </Grid>
+  <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel Margin="0,0,8,0">
+    <!-- Units -->
+    <StackPanel x:Name="UnitsPage">
+     <TextBlock Text="{Binding Labels.Units}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="165"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Grid.Row="0" Text="{Binding Labels.DisplayUnit}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <ComboBox Grid.Row="0" Grid.Column="1" Width="190" HorizontalAlignment="Left" Margin="0,0,0,10"
+                AutomationProperties.AutomationId="DocumentDisplayUnit"
+                ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding SelectedUnit}" DisplayMemberPath="Label"/>
+      <TextBlock Grid.Row="1" Text="{Binding Labels.DecimalPlaces}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <mah:NumericUpDown Grid.Row="1" Grid.Column="1" Width="190" HorizontalAlignment="Left"
+                         AutomationProperties.AutomationId="DocumentDecimalPlaces"
+                         Minimum="0" Maximum="12" Interval="1"
+                         Value="{Binding DecimalPlaces, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+     </Grid>
+    </StackPanel>
+
+    <Border Height="1" Background="{DynamicResource MaterialDesignDivider}" Margin="0,14"/>
+
+    <!-- Grid & Work Plane -->
+    <StackPanel x:Name="GridPage">
+     <TextBlock Text="{Binding Labels.Grid}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="165"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Grid.Row="0" Text="{Binding Labels.GridVisible}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding GridVisible}" Margin="0,0,0,10"
+                AutomationProperties.AutomationId="DocumentGridVisible"/>
+      <TextBlock Grid.Row="1" Text="{Binding Labels.GridSpacing}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <mah:NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="GridSpacingInput"
+                         AutomationProperties.AutomationId="DocumentGridSpacing"
+                         Width="190" HorizontalAlignment="Left" Margin="0,0,0,10"
+                         Minimum="0.1" Maximum="1000" Interval="1"
+                         Value="{Binding GridSpacingMm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+      <TextBlock Grid.Row="2" Text="{Binding Labels.GridSnap}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding GridSnap}" Margin="0,0,0,10"
+                AutomationProperties.AutomationId="DocumentGridSnap"/>
+      <TextBlock Grid.Row="3" Text="{Binding Labels.WorkPlane}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <ComboBox Grid.Row="3" Grid.Column="1" Width="190" HorizontalAlignment="Left" Margin="0,0,0,10"
+                AutomationProperties.AutomationId="DocumentWorkPlane"
+                ItemsSource="{Binding WorkPlaneOptions}" SelectedItem="{Binding SelectedWorkPlane}" DisplayMemberPath="Label"/>
+      <TextBlock Grid.Row="4" Text="{Binding Labels.WorkPlaneOffset}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <mah:NumericUpDown Grid.Row="4" Grid.Column="1" Width="190" HorizontalAlignment="Left"
+                         AutomationProperties.AutomationId="DocumentWorkPlaneOffset"
+                         Minimum="-1000000" Maximum="1000000" Interval="1"
+                         Value="{Binding WorkPlaneOffsetMm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+     </Grid>
+     <StackPanel x:Name="CustomWorkPlane" Margin="0,12,0,0" Visibility="{Binding IsCustomWorkPlane, Converter={StaticResource BoolVisibility}}">
+      <TextBlock Text="{Binding Labels.WorkPlaneOrigin}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+      <WrapPanel>
+       <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,6,6"/>
+       <mah:NumericUpDown Width="110" Margin="0,0,12,6" Minimum="-1000000" Maximum="1000000" Value="{Binding WorkPlaneOriginX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneOriginX"/>
+       <TextBlock Text="Y" VerticalAlignment="Center" Margin="0,0,6,6"/>
+       <mah:NumericUpDown Width="110" Margin="0,0,12,6" Minimum="-1000000" Maximum="1000000" Value="{Binding WorkPlaneOriginY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneOriginY"/>
+       <TextBlock Text="Z" VerticalAlignment="Center" Margin="0,0,6,6"/>
+       <mah:NumericUpDown Width="110" Margin="0,0,0,6" Minimum="-1000000" Maximum="1000000" Value="{Binding WorkPlaneOriginZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneOriginZ"/>
+      </WrapPanel>
+      <TextBlock Text="{Binding Labels.WorkPlaneAngles}" FontWeight="SemiBold" Margin="0,8,0,6"/>
+      <WrapPanel>
+       <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,6,6"/>
+       <mah:NumericUpDown Width="110" Margin="0,0,12,6" Minimum="-3600" Maximum="3600" Value="{Binding WorkPlaneAngleX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneAngleX"/>
+       <TextBlock Text="Y" VerticalAlignment="Center" Margin="0,0,6,6"/>
+       <mah:NumericUpDown Width="110" Margin="0,0,12,6" Minimum="-3600" Maximum="3600" Value="{Binding WorkPlaneAngleY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneAngleY"/>
+       <TextBlock Text="Z" VerticalAlignment="Center" Margin="0,0,6,6"/>
+       <mah:NumericUpDown Width="110" Margin="0,0,0,6" Minimum="-3600" Maximum="3600" Value="{Binding WorkPlaneAngleZ, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="WorkPlaneAngleZ"/>
+      </WrapPanel>
+     </StackPanel>
+    </StackPanel>
+
+    <Border Height="1" Background="{DynamicResource MaterialDesignDivider}" Margin="0,14"/>
+
+    <!-- Origin -->
+    <StackPanel x:Name="OriginPage">
+     <TextBlock Text="{Binding Labels.Origin}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="165"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Grid.Row="0" Text="{Binding Labels.OriginVisible}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <CheckBox Grid.Row="0" Grid.Column="1" AutomationProperties.AutomationId="DocumentOriginVisible"
+                IsChecked="{Binding OriginVisible}" Margin="0,0,0,10"/>
+      <TextBlock Grid.Row="1" Text="{Binding Labels.OriginStyle}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" MaxWidth="240" Margin="0,0,0,10"
+                AutomationProperties.AutomationId="DocumentOriginStyle"
+                ItemsSource="{Binding OriginStyleOptions}" SelectedItem="{Binding SelectedOriginStyle}" DisplayMemberPath="Label"/>
+      <TextBlock Grid.Row="2" Text="{Binding Labels.OriginSize}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <mah:NumericUpDown Grid.Row="2" Grid.Column="1" Width="190" HorizontalAlignment="Left"
+                         AutomationProperties.AutomationId="DocumentOriginSize"
+                         Minimum="1" Maximum="1000" Interval="1"
+                         Value="{Binding OriginSizeMm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+     </Grid>
+     <TextBlock Text="{Binding Labels.OriginHint}" Margin="0,10,0,0" Opacity="0.72" TextWrapping="Wrap"/>
+    </StackPanel>
+
+    <Border Height="1" Background="{DynamicResource MaterialDesignDivider}" Margin="0,14"/>
+
+    <!-- Display -->
+    <StackPanel x:Name="DisplayPage">
+     <TextBlock Text="{Binding Labels.Display}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+     <TextBlock Text="{Binding Labels.Background}" Margin="0,0,0,6"/>
+     <Border Height="68" Margin="0,0,0,12" CornerRadius="4"
+             BorderBrush="{DynamicResource MaterialDesignDivider}" BorderThickness="1">
+      <Border.Background>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="{Binding BackgroundTopArgb, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
+        <GradientStop Offset="1" Color="{Binding BackgroundBottomArgb, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
+       </LinearGradientBrush>
+      </Border.Background>
+     </Border>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="165"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Grid.Row="0" Text="{Binding Labels.BackgroundTop}" VerticalAlignment="Center" Margin="0,0,12,10"/>
+      <mah:ColorPicker Grid.Row="0" Grid.Column="1" x:Name="BackgroundTopPicker"
+                       AutomationProperties.AutomationId="DocumentBackgroundTop"
+                       MinWidth="140" Margin="0,0,0,10" HorizontalAlignment="Stretch"
+                       IsAlphaChannelVisible="False" AddToRecentColorsTrigger="SelectedColorChanged"
+                       SelectedColor="{Binding BackgroundTopArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
+      <TextBlock Grid.Row="1" Text="{Binding Labels.BackgroundBottom}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <mah:ColorPicker Grid.Row="1" Grid.Column="1" x:Name="BackgroundBottomPicker"
+                       AutomationProperties.AutomationId="DocumentBackgroundBottom"
+                       MinWidth="140" HorizontalAlignment="Stretch"
+                       IsAlphaChannelVisible="False" AddToRecentColorsTrigger="SelectedColorChanged"
+                       SelectedColor="{Binding BackgroundBottomArgb, Mode=TwoWay, Converter={x:Static cv:UIntColorToMediaColorConverter.Instance}}"/>
+     </Grid>
+    </StackPanel>
+   </StackPanel>
+  </ScrollViewer>
   <TextBlock Grid.Row="1" Text="{Binding ValidationError}" Margin="4,8,4,0"
              Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}" TextWrapping="Wrap"/>
   <Grid Grid.Row="2" Margin="0,14,0,0">

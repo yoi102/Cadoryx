@@ -83,6 +83,15 @@ public static class ParameterTargets
                 (ExtrusionPatternRecipe r,"Count") when r.Layout.Kind!=RepetitionKind.Mirror=>r.Layout.Count,
                 (ExtrusionPatternRecipe r,"Spacing") when r.Layout.Kind==RepetitionKind.Linear=>r.Layout.Step,
                 (ExtrusionPatternRecipe r,"Angle") when r.Layout.Kind==RepetitionKind.Circular&&!r.Layout.FullCircle=>r.Layout.Step,
+                (FeaturePatternRecipe {Layout:{} l},"Count") when l.Kind!=RepetitionKind.Mirror=>l.Count,
+                (FeaturePatternRecipe {Layout:{} l},"Spacing") when l.Kind==RepetitionKind.Linear=>l.Step,
+                (FeaturePatternRecipe {Layout:{} l},"Angle") when l.Kind==RepetitionKind.Circular&&!l.FullCircle=>l.Step,
+                (FeaturePatternRecipe {Second:{} s},"SecondCount")=>s.Count,
+                (FeaturePatternRecipe {Second:{} s},"SecondSpacing")=>s.Spacing,
+                (FeaturePatternRecipe {Fill:{} f},"FillSpacing")=>f.Spacing,
+                (FeaturePatternRecipe {Fill:{} f},"FillMargin")=>f.Margin,
+                (FeaturePatternRecipe {Fill:{} f},"FillAngle")=>f.AngleRadians,
+                (FeaturePatternRecipe {Fill:{} f},"FillSize") when f.Shape!=PatternFillShape.Seeds=>f.Size,
                 (HoleRecipe r,"Diameter")=>r.Diameter,(HoleRecipe r,"Depth") when !r.Through=>r.Depth,
                 (HoleRecipe {Thread:{Through:false} t},"ThreadDepth")=>t.DepthMm,
                 (HoleRecipe r,"U")=>r.Position.X,(HoleRecipe r,"V")=>r.Position.Y,
@@ -103,10 +112,10 @@ public static class ParameterTargets
                 (HistoryChamferRecipe r,"Distance")=>r.Distance,(HistoryChamferRecipe r,"SecondDistance") when r.SecondDistance.HasValue=>r.SecondDistance.Value,
                 _=>throw CadMessage.Failure("Db.UnsupportedParameterFeatureField","Unsupported parameter feature field.")
             };
-            if(target.Property is "Angle" or "HeadAngle" or "Twist")dimension=ParameterDimension.Angle;
+            if(target.Property is "Angle" or "HeadAngle" or "Twist" or "FillAngle")dimension=ParameterDimension.Angle;
             if(feature.Recipe is DraftRecipe)dimension=ParameterDimension.Angle;
             if(RoutingParameters.IsAngle(feature.Recipe,target.Property))dimension=ParameterDimension.Angle;
-            if(target.Property is "Count" or "EndScale"||feature.Recipe is SheetMetalRecipe or SheetMetalSketchedBendRecipe or SheetMetalEdgeFlangeRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
+            if(target.Property is "Count" or "SecondCount" or "EndScale"||feature.Recipe is SheetMetalRecipe or SheetMetalSketchedBendRecipe or SheetMetalEdgeFlangeRecipe&&target.Property=="KFactor")dimension=ParameterDimension.Scalar;
             if(feature.Recipe is SheetMetalConversionRecipe&&SheetMetalConversionParameters.IsScalar(target.Property))dimension=ParameterDimension.Scalar;
             // 2026-12-10: a forming tool's K-factor is a ratio, its draft and turn are angles.
             if(feature.Recipe is SheetMetalFormRecipe)
@@ -174,6 +183,7 @@ public static class ParameterTargets
                 HolePatternRecipe {Layout:{Kind:RepetitionKind.Circular} r}=>r.FullCircle?["Count"]:["Count","Angle"],
                 ExtrusionPatternRecipe {Layout:{Kind:RepetitionKind.Linear}}=>["Count","Spacing"],
                 ExtrusionPatternRecipe {Layout:{Kind:RepetitionKind.Circular} r}=>r.FullCircle?["Count"]:["Count","Angle"],
+                FeaturePatternRecipe r=>FeaturePatternKeys(r),
                 HoleRecipe r=>new[]{"Diameter","U","V",r.Through?null:"Depth",r.Head==HoleHead.Plain?null:"HeadDiameter",
                     r.Head==HoleHead.Counterbore?"HeadDepth":r.Head==HoleHead.Countersink?"HeadAngle":null,
                     r.Thread is {Through:false}?"ThreadDepth":null,r.IsSlot?"SlotLength":null}.OfType<string>().ToArray(),
@@ -202,6 +212,13 @@ public static class ParameterTargets
         var owner=(AssemblyDefinition)doc.Definitions[pattern.Owner];var removed=doc.AssemblyPatterns[target.Owner].CopySlots.Except(pattern.CopySlots).ToArray();
         return doc with{AssemblyPatterns=doc.AssemblyPatterns.SetItem(pattern.Id,pattern),
             Definitions=doc.Definitions.SetItem(owner.Id,owner with{Children=owner.Children.Where(s=>!removed.Contains(s.Id)).ToImmutableArray()})};
+    }
+    private static string[] FeaturePatternKeys(FeaturePatternRecipe r)
+    {
+        if(r.Layout is {Kind:RepetitionKind.Linear})return r.Second is not null?["Count","Spacing","SecondCount","SecondSpacing"]:["Count","Spacing"];
+        if(r.Layout is {Kind:RepetitionKind.Circular} c)return c.FullCircle?["Count"]:["Count","Angle"];
+        if(r.Fill is {} f)return f.Shape==PatternFillShape.Seeds?["FillSpacing","FillMargin","FillAngle"]:["FillSpacing","FillMargin","FillAngle","FillSize"];
+        return [];
     }
     private static string[] AxisFields(CadDatumAxis axis)=>axis.Kind==DatumAxisKind.TwoPoints?["Offset"]:["Offset","X","Y","Z"];
     private static double Component(Vector3d p,string key)=>key switch{"X"=>p.X,"Y"=>p.Y,"Z"=>p.Z,_=>throw CadMessage.Failure("Db.UnknownCoordinateField","Unknown coordinate field.")};
@@ -241,6 +258,14 @@ public static class ParameterTargets
             (HolePatternRecipe r,"Count") when value==Math.Truncate(value)&&value>=2&&value<=256=>r with{Layout=r.Layout.Resize((int)value)},
             (ExtrusionPatternRecipe r,"Spacing" or "Angle")=>r with{Layout=r.Layout with{Step=value}},
             (ExtrusionPatternRecipe r,"Count") when value==Math.Truncate(value)&&value>=2&&value<=256=>r with{Layout=r.Layout.Resize((int)value)},
+            (FeaturePatternRecipe {Layout:{} l} r,"Spacing" or "Angle")=>r with{Layout=l with{Step=value}},
+            (FeaturePatternRecipe {Layout:{} l} r,"Count") when value==Math.Truncate(value)&&value>=2&&value<=256=>r with{Layout=l.Resize((int)value)},
+            (FeaturePatternRecipe {Second:{} s} r,"SecondSpacing")=>r with{Second=s with{Spacing=value}},
+            (FeaturePatternRecipe {Second:{} s} r,"SecondCount") when value==Math.Truncate(value)&&value>=2&&value<=256=>r with{Second=s.Resize((int)value)},
+            (FeaturePatternRecipe {Fill:{} f} r,"FillSpacing")=>r with{Fill=f with{Spacing=value}},
+            (FeaturePatternRecipe {Fill:{} f} r,"FillMargin")=>r with{Fill=f with{Margin=value}},
+            (FeaturePatternRecipe {Fill:{} f} r,"FillAngle")=>r with{Fill=f with{AngleRadians=value}},
+            (FeaturePatternRecipe {Fill:{} f} r,"FillSize") when f.Shape!=PatternFillShape.Seeds=>r with{Fill=f with{Size=value}},
             (HoleRecipe r,"Diameter")=>r with{Diameter=value},(HoleRecipe r,"Depth")=>r with{Depth=value},
             (HoleRecipe {Thread:{Through:false} t} r,"ThreadDepth")=>r with{Thread=t with{DepthMm=value}},
             (HoleRecipe r,"U")=>r with{Position=r.Position with{X=value}},(HoleRecipe r,"V")=>r with{Position=r.Position with{Y=value}},

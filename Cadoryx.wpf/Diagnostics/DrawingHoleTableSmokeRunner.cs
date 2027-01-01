@@ -140,7 +140,7 @@ internal static class DrawingHoleTableSmokeRunner
                 var current=session.Snapshot.DrawingSheets.Values.Single();
                 await session.ExecuteAsync(TechnicalDrawingCommands.EditSheet(current.Id,current.Name,current.WidthMm,current.HeightMm,current.Unit,current.Title,current.Author,
                     template:current.Template! with{Language=language switch{"zh-CN"=>DrawingCaptionLanguage.Chinese,"ja-JP"=>DrawingCaptionLanguage.Japanese,_=>DrawingCaptionLanguage.English}}));
-                drawing=new TechnicalDrawingWindow(document){Owner=window};drawing.Show();await Idle();drawing.ZoomSlider.Value=.52;
+                drawing=new TechnicalDrawingWindow(document){Owner=window};drawing.Show();await Idle();drawing.ZoomFactor=.52;
                 Observe(drawing);
                 drawing.HoleTableTab.IsSelected=true;drawing.HoleTableList.SelectedIndex=0;
                 drawing.HoleInspectorScroll.ScrollToTop();await Capture(drawing,"table-"+language);

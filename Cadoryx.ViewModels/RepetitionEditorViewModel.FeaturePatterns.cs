@@ -250,6 +250,7 @@ public partial class RepetitionEditorViewModel
             else{pickedFace=(fill.Plane,fill.Inside);SelectedFillRegion=FillRegions[0];}
         }
         ClearCopies();
+        EditorParameterLinks.Reset(baseline.Snapshot,feature.Id,FeaturePatternLinkPairs);
     }
     private static bool SameRegion(SketchProfileReference a,SketchProfileReference b)=>a.SketchId==b.SketchId&&a.CircleId==b.CircleId&&a.Lines.SequenceEqual(b.Lines)&&
         a.MixedBoundaryIds.SequenceEqual(b.MixedBoundaryIds);
@@ -442,7 +443,8 @@ public partial class RepetitionEditorViewModel
             ReferencePoint=referencePoint,Skipped=[..skipped]
         };
         recipe.Validate();
-        return edit is null?new AddFeaturePatternCommand(body!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+        ICadDocumentCommand cmd=edit is null?new AddFeaturePatternCommand(body!.Id,recipe,ObjectName.Trim()):new RecomputeCommand(edit.Id,recipe);
+        return EditorParameterLinks.Wrap(cmd,edit?.Id,FeaturePatternLinkPairs);
     }
 
     /// <summary>Lists the copies of the previewed pattern as the kernel places them, each ticked when it is left out.</summary>

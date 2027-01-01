@@ -33,6 +33,7 @@
                     <TextBlock Text="{l:Tr {x:Static r:LangKeys.ContourPrograms}}" />
                     <ListBox x:Name="ProgramList" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}" DisplayMemberBinding="{Binding Label}" Height="90" Margin="0,4,0,6" />
                     <WrapPanel>
+                        <Button x:Name="PickMainViewButton" Content="{l:Tr {x:Static r:LangKeys.PickInMainView}}" Command="{Binding PickInMainViewCommand}" Classes="RowButton" />
                         <Button x:Name="ReselectButton" Content="{l:Tr {x:Static r:LangKeys.ContourReselect}}" Command="{Binding ReselectProgramCommand}" Classes="RowButton" />
                         <Button x:Name="RemoveProgramButton" Content="{l:Tr {x:Static r:LangKeys.ContourRemoveRow}}" Command="{Binding RemoveProgramCommand}" Classes="RowButton" />
                         <Button x:Name="ClearProgramsButton" Content="{l:Tr {x:Static r:LangKeys.ContourClear}}" Command="{Binding ClearProgramsCommand}" Classes="RowButton" />

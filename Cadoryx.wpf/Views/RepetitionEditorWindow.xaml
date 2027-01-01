@@ -7,7 +7,7 @@
  xmlns:vm="clr-namespace:Cadoryx.ViewModels;assembly=Cadoryx.ViewModels"
  d:DataContext="{d:DesignInstance Type=vm:RepetitionEditorViewModel, IsDesignTimeCreatable=False}"
  Style="{StaticResource Cadoryx.DialogWindowStyle}" Title="{I18N {x:Static r:LangKeys.Repetition}}"
- Width="820" Height="800" MinWidth="700" MinHeight="650" WindowStartupLocation="CenterOwner">
+ Width="620" Height="820" MinWidth="480" MinHeight="650" WindowStartupLocation="CenterOwner">
  <mah:MetroWindow.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></mah:MetroWindow.Resources>
  <Grid Margin="18">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -15,14 +15,14 @@
   <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding CanEdit}">
    <StackPanel>
     <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionFeature}}"/>
-    <ComboBox x:Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberPath="Label" Margin="0,4,0,10"/>
+    <ComboBox x:Name="FeaturePicker" ItemsSource="{Binding Features}" SelectedItem="{Binding SelectedFeature}" DisplayMemberPath="Label" Margin="0,2,0,6"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionSource}}"/>
-    <ComboBox x:Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberPath="Label" IsEnabled="{Binding CanChooseSource}" Margin="0,4,0,10"/>
-    <TextBlock Text="{Binding SourceDescription}" Margin="0,0,0,6"/>
-    <CheckBox x:Name="ReplayHoleInput" Content="{I18N {x:Static r:LangKeys.RepetitionReplayHole}}" IsChecked="{Binding ReplayHole}" IsEnabled="{Binding CanSetReplay}" Margin="0,0,0,8"/>
-    <CheckBox x:Name="ReplayExtrusionInput" Content="{I18N {x:Static r:LangKeys.RepetitionReplayExtrusion}}" IsChecked="{Binding ReplayExtrusion}" IsEnabled="{Binding CanSetReplay}" Margin="0,0,0,8"/>
+    <ComboBox x:Name="SourcePicker" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" DisplayMemberPath="Label" IsEnabled="{Binding CanChooseSource}" Margin="0,2,0,6"/>
+    <TextBlock Text="{Binding SourceDescription}" Margin="0,0,0,4"/>
+    <CheckBox x:Name="ReplayHoleInput" Content="{I18N {x:Static r:LangKeys.RepetitionReplayHole}}" IsChecked="{Binding ReplayHole}" IsEnabled="{Binding CanSetReplay}" Margin="0,0,0,4"/>
+    <CheckBox x:Name="ReplayExtrusionInput" Content="{I18N {x:Static r:LangKeys.RepetitionReplayExtrusion}}" IsChecked="{Binding ReplayExtrusion}" IsEnabled="{Binding CanSetReplay}" Margin="0,0,0,4"/>
     <!-- Step 2 of docs/CAD_WORKFLOW_COMPARISON.md 5.5 (2026-12-09): the features ticked are repeated as their own add or cut. -->
-    <CheckBox x:Name="RepeatFeaturesInput" Content="{I18N {x:Static r:LangKeys.FeaturePatternReplay}}" IsChecked="{Binding RepeatFeatures}" IsEnabled="{Binding CanSetRepeatFeatures}" Margin="0,0,0,10"/>
+    <CheckBox x:Name="RepeatFeaturesInput" Content="{I18N {x:Static r:LangKeys.FeaturePatternReplay}}" IsChecked="{Binding RepeatFeatures}" IsEnabled="{Binding CanSetRepeatFeatures}" Margin="0,0,0,6"/>
     <StackPanel x:Name="SeedFields" Visibility="{Binding ShowsSeeds,Converter={StaticResource VisibleIf}}">
      <TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternSeeds}}"/>
      <ListBox x:Name="SeedList" ItemsSource="{Binding Seeds}" IsEnabled="{Binding CanChooseSeeds}" MaxHeight="150" Margin="0,4,0,10">
@@ -55,25 +55,25 @@
      <StackPanel Margin="0,0,12,10" Visibility="{Binding IsArray,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding CountLabel}" TextWrapping="Wrap"/>
       <mah:NumericUpDown x:Name="CountInput" dk:NumberBoxExpressions.Link="{Binding CountLink}" Value="{Binding Count}" Minimum="{Binding CountMinimum}" Maximum="256" Interval="1" NumericInputMode="Numbers" Margin="0,4,0,0"/>
      </StackPanel>
-     <StackPanel Margin="0,0,12,10" Visibility="{Binding CanSetStep,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding StepLabel}"/>
+     <StackPanel Margin="0,0,12,8" Visibility="{Binding CanSetStep,Converter={StaticResource VisibleIf}}"><TextBlock Text="{Binding StepLabel}" TextWrapping="Wrap"/>
       <mah:NumericUpDown x:Name="StepInput" dk:NumberBoxExpressions.Link="{Binding StepLink}" Value="{Binding Step}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
     <!-- Linear grid: a second direction at right angles (count 1 = a single row). -->
-    <UniformGrid x:Name="SecondDirectionFields" Columns="2" Margin="0,0,0,8">
+    <UniformGrid x:Name="SecondDirectionFields" Columns="2" Margin="0,0,0,6">
      <UniformGrid.Style><Style TargetType="UniformGrid"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Kind}" Value="Linear"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></UniformGrid.Style>
-     <StackPanel Margin="0,0,10,0"><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondCount}}"/>
-      <mah:NumericUpDown x:Name="SecondCountInput" Value="{Binding SecondCount}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
+     <StackPanel Margin="0,0,10,0"><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondCount}}" TextWrapping="Wrap"/>
+      <mah:NumericUpDown x:Name="SecondCountInput" dk:NumberBoxExpressions.Link="{Binding SecondCountLink}" Value="{Binding SecondCount}" Minimum="1" Maximum="256" Interval="1" NumericInputMode="Numbers" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
      </StackPanel>
-     <StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondStep}}"/>
-      <mah:NumericUpDown x:Name="SecondStepInput" Value="{Binding SecondStep}" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
+     <StackPanel><TextBlock Text="{I18N {x:Static r:LangKeys.GridSecondStep}}" TextWrapping="Wrap"/>
+      <mah:NumericUpDown x:Name="SecondStepInput" dk:NumberBoxExpressions.Link="{Binding SecondStepLink}" Value="{Binding SecondStep}" IsEnabled="{Binding CanSetSecondDirection}" Margin="0,4,0,0"/>
      </StackPanel>
     </UniformGrid>
-    <StackPanel x:Name="SecondDirectionExtras" Orientation="Horizontal" Visibility="{Binding ShowsSecondDirectionExtras,Converter={StaticResource VisibleIf}}" Margin="0,0,0,10">
-     <CheckBox x:Name="SecondSymmetricInput" Content="{I18N {x:Static r:LangKeys.FeaturePatternSecondSymmetric}}" IsChecked="{Binding SecondSymmetric}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-     <CheckBox x:Name="SecondSeedOnlyInput" Content="{I18N {x:Static r:LangKeys.FeaturePatternSecondSeedOnly}}" IsChecked="{Binding SecondSeedOnly}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-     <Button x:Name="SecondDirectionPickButton" Content="{I18N {x:Static r:LangKeys.FeaturePatternPickSecondDirection}}" Command="{Binding PickSecondDirectionCommand}" ToolTip="{I18N {x:Static r:LangKeys.FeaturePatternPickSecondHint}}"/>
-    </StackPanel>
+    <WrapPanel x:Name="SecondDirectionExtras" Visibility="{Binding ShowsSecondDirectionExtras,Converter={StaticResource VisibleIf}}" Margin="0,0,0,6">
+     <CheckBox x:Name="SecondSymmetricInput" Content="{I18N {x:Static r:LangKeys.FeaturePatternSecondSymmetric}}" IsChecked="{Binding SecondSymmetric}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+     <CheckBox x:Name="SecondSeedOnlyInput" Content="{I18N {x:Static r:LangKeys.FeaturePatternSecondSeedOnly}}" IsChecked="{Binding SecondSeedOnly}" VerticalAlignment="Center" Margin="0,0,12,4"/>
+     <Button x:Name="SecondDirectionPickButton" Content="{I18N {x:Static r:LangKeys.FeaturePatternPickSecondDirection}}" Command="{Binding PickSecondDirectionCommand}" ToolTip="{I18N {x:Static r:LangKeys.FeaturePatternPickSecondHint}}" Margin="0,0,0,4"/>
+    </WrapPanel>
     <StackPanel Visibility="{Binding ShowsBodyKinds,Converter={StaticResource VisibleIf}}">
      <CheckBox x:Name="IncludeSourceInput" Content="{Binding IncludeSourceLabel}" IsChecked="{Binding IncludeSource}" IsEnabled="{Binding CanSetIncludeSource}" Visibility="{Binding IsMirror,Converter={StaticResource VisibleIf}}" Margin="0,0,0,8"/>
     </StackPanel>
@@ -83,11 +83,11 @@
     <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionFrame}}"/>
     <ComboBox x:Name="DatumPicker" ItemsSource="{Binding Datums}" SelectedItem="{Binding SelectedDatum}" DisplayMemberPath="Label" Margin="0,4,0,12"/>
     <TextBlock Text="{I18N {x:Static r:LangKeys.RepetitionFrameHint}}" TextWrapping="Wrap" Margin="0,0,0,10"/>
-    <StackPanel Orientation="Horizontal" Margin="0,0,0,10" ToolTip="{Binding PickHint}">
-     <TextBlock Text="{Binding PickLabel}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-     <Button x:Name="PickEdgeButton" Content="{I18N {x:Static r:LangKeys.PickEdge}}" Command="{Binding PickReferenceCommand}" CommandParameter="Edge" Margin="0,0,8,0"/>
-     <Button x:Name="PickFaceButton" Content="{I18N {x:Static r:LangKeys.PickFace}}" Command="{Binding PickReferenceCommand}" CommandParameter="Face"/>
-    </StackPanel>
+    <WrapPanel Orientation="Horizontal" Margin="0,0,0,6" ToolTip="{Binding PickHint}">
+     <TextBlock Text="{Binding PickLabel}" VerticalAlignment="Center" Margin="0,0,10,4"/>
+     <Button x:Name="PickEdgeButton" Content="{I18N {x:Static r:LangKeys.PickEdge}}" Command="{Binding PickReferenceCommand}" CommandParameter="Edge" Margin="0,0,8,4"/>
+     <Button x:Name="PickFaceButton" Content="{I18N {x:Static r:LangKeys.PickFace}}" Command="{Binding PickReferenceCommand}" CommandParameter="Face" Margin="0,0,0,4"/>
+    </WrapPanel>
     </StackPanel>
     <!-- At the points and circle centres of a sketch. -->
     <UniformGrid x:Name="SketchPatternFields" Columns="2" Visibility="{Binding IsSketchPattern,Converter={StaticResource VisibleIf}}">
@@ -119,10 +119,10 @@
        </DataTemplate>
       </ItemsControl.ItemTemplate>
      </ItemsControl>
-     <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
-      <Button x:Name="AddRowButton" Content="{I18N {x:Static r:LangKeys.FeaturePatternAddRow}}" Command="{Binding AddRowCommand}" Margin="0,0,8,0"/>
-      <Button x:Name="PasteRowsButton" Content="{I18N {x:Static r:LangKeys.FeaturePatternPasteRows}}" Command="{Binding PasteRowsCommand}" ToolTip="{I18N {x:Static r:LangKeys.FeaturePatternPasteHint}}"/>
-     </StackPanel>
+     <WrapPanel Margin="0,4,0,6">
+      <Button x:Name="AddRowButton" Content="{I18N {x:Static r:LangKeys.FeaturePatternAddRow}}" Command="{Binding AddRowCommand}" Margin="0,0,8,4"/>
+      <Button x:Name="PasteRowsButton" Content="{I18N {x:Static r:LangKeys.FeaturePatternPasteRows}}" Command="{Binding PasteRowsCommand}" ToolTip="{I18N {x:Static r:LangKeys.FeaturePatternPasteHint}}" Margin="0,0,0,4"/>
+     </WrapPanel>
     </StackPanel>
     <!-- Over a planar face picked in the view or a closed sketch region, on a grid; copies that do not fit inside the margin are left out. -->
     <StackPanel x:Name="FillPatternFields" Visibility="{Binding IsFillPattern,Converter={StaticResource VisibleIf}}">
@@ -138,19 +138,19 @@
        <ComboBox x:Name="FillGridPicker" ItemsSource="{Binding Grids}" SelectedValuePath="Value" SelectedValue="{Binding FillGrid}" DisplayMemberPath="Label" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternSpacing}}"/>
-       <mah:NumericUpDown x:Name="FillSpacingInput" Value="{Binding FillSpacing}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/>
+       <mah:NumericUpDown x:Name="FillSpacingInput" dk:NumberBoxExpressions.Link="{Binding FillSpacingLink}" Value="{Binding FillSpacing}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternMargin}}"/>
-       <mah:NumericUpDown x:Name="FillMarginInput" Value="{Binding FillMargin}" Minimum="0" Maximum="1000000" Margin="0,4,0,0"/>
+       <mah:NumericUpDown x:Name="FillMarginInput" dk:NumberBoxExpressions.Link="{Binding FillMarginLink}" Value="{Binding FillMargin}" Minimum="0" Maximum="1000000" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Margin="0,0,0,10"><TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternGridAngle}}"/>
-       <mah:NumericUpDown x:Name="FillAngleInput" Value="{Binding FillAngle}" Minimum="-360" Maximum="360" Margin="0,4,0,0"/>
+       <mah:NumericUpDown x:Name="FillAngleInput" dk:NumberBoxExpressions.Link="{Binding FillAngleLink}" Value="{Binding FillAngle}" Minimum="-360" Maximum="360" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Margin="0,0,12,10"><TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternShape}}"/>
        <ComboBox x:Name="FillShapePicker" ItemsSource="{Binding Shapes}" SelectedValuePath="Value" SelectedValue="{Binding FillShape}" DisplayMemberPath="Label" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Margin="0,0,0,10" Visibility="{Binding ShowsFillSize,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternSize}}"/>
-       <mah:NumericUpDown x:Name="FillSizeInput" Value="{Binding FillSize}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/>
+       <mah:NumericUpDown x:Name="FillSizeInput" dk:NumberBoxExpressions.Link="{Binding FillSizeLink}" Value="{Binding FillSize}" Minimum="0.001" Maximum="1000000" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Margin="0,0,12,10" Visibility="{Binding ShowsFillSides,Converter={StaticResource VisibleIf}}"><TextBlock Text="{I18N {x:Static r:LangKeys.FeaturePatternSides}}"/>
        <mah:NumericUpDown x:Name="FillSidesInput" Value="{Binding FillSides}" Minimum="3" Maximum="64" Interval="1" NumericInputMode="Numbers" Margin="0,4,0,0"/>

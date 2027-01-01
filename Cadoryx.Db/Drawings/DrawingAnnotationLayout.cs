@@ -10,6 +10,7 @@ internal static class DrawingAnnotationLayout
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels,
         Func<DefinitionId,string,string?>? property=null)
     {
+        string stale=DrawingCaptions.StaleTag(sheet);
         void Line(double x1,double y1,double x2,double y2,double width=.18)=>lines.Add(new(new(x1,y1),new(x2,y2),false,width));
         void Rect(double x,double y,double w,double h){Line(x,y,x+w,y);Line(x+w,y,x+w,y+h);Line(x+w,y+h,x,y+h);Line(x,y+h,x,y);}
         void Circle(double x,double y,double r,double begin=0,double end=Math.Tau)
@@ -52,7 +53,7 @@ internal static class DrawingAnnotationLayout
                 datum.SizeEvidence is {} size?size.Origin+size.Direction*(size.LengthMm/2):null;
             Rect(p.X,p.Y,width,7);Leader(datum.ViewId,datum.Source,BoxConnection(datum.ViewId,datum.Source,p,width,center),true,center);
             labels.Add(new(new(p.X+2,p.Y+5),datum.Name,3));
-            if(datum.StaleReason is not null)labels.Add(new(new(p.X,p.Y-1),"[STALE]",2));
+            if(datum.StaleReason is not null)labels.Add(new(new(p.X,p.Y-1),stale,2));
         }
         void Arrow(double x,double y)
         {Line(x-2,y+2,x+2,y-2);Line(x+2,y-2,x-.2,y-2);Line(x+2,y-2,x+2,y+.2);}
@@ -108,7 +109,7 @@ internal static class DrawingAnnotationLayout
             Vector3d? axis=frame.PlanarSizeEvidence is {} planar?planar.Origin:
                 frame.SizeEvidence is {} proof?proof.Origin+proof.Direction*(proof.LengthMm/2):null;
             Leader(frame.ViewId,frame.Source,BoxConnection(frame.ViewId,frame.Source,p,x-p.X,axis),localPoint:axis);
-            if(frame.StaleReason is not null)labels.Add(new(new(p.X,p.Y-1),"[STALE]",2));
+            if(frame.StaleReason is not null)labels.Add(new(new(p.X,p.Y-1),stale,2));
         }
         foreach(var balloon in sheet.Balloons)
         {
@@ -118,7 +119,7 @@ internal static class DrawingAnnotationLayout
             if(length>4)Leader(balloon.ViewId,balloon.Source,new(p.X+4*dx/length,p.Y+4*dy/length));
             string number=balloon.ItemNumber.ToString(CultureInfo.InvariantCulture);
             labels.Add(new(new(p.X-number.Length*.85,p.Y+1),number,2.8));
-            if(balloon.StaleReason is not null)labels.Add(new(new(p.X-4,p.Y-5),"[STALE]",2));
+            if(balloon.StaleReason is not null)labels.Add(new(new(p.X-4,p.Y-5),stale,2));
         }
         void WeldDetail(DrawingWeldSymbol weld,DrawingWeldDetail detail,Point2d knee,double mid,double end)
         {
@@ -180,7 +181,7 @@ internal static class DrawingAnnotationLayout
                 double dx=q.X-p.X,dy=q.Y-p.Y,length=double.Hypot(dx,dy);if(length<1e-9)continue;dx*=mark.ExtensionMm/length;dy*=mark.ExtensionMm/length;
                 Centre(new(p.X-dx,p.Y-dy),new(q.X+dx,q.Y+dy));
             }
-            if(mark.StaleReason is not null)labels.Add(new(new(p.X+1,p.Y-1),"[STALE]",2));
+            if(mark.StaleReason is not null)labels.Add(new(new(p.X+1,p.Y-1),stale,2));
         }
         if(!sheet.Revisions.IsEmpty&&sheet.RevisionTablePositionMm is {} revisions)
         {
@@ -210,7 +211,7 @@ internal static class DrawingAnnotationLayout
             labels.Add(new(new(mid+1.5,knee.Y-1),weld.LegText,2.6));
             }
             if(weld.AllAround)Circle(knee.X,knee.Y,1.5);
-            if(weld.StaleReason is not null)labels.Add(new(new(knee.X,knee.Y+4),"[STALE]",2));
+            if(weld.StaleReason is not null)labels.Add(new(new(knee.X,knee.Y+4),stale,2));
         }
         foreach(var finish in sheet.SurfaceFinishSymbols)
         {
@@ -222,7 +223,7 @@ internal static class DrawingAnnotationLayout
             if(finish.MaterialRemoval)Line(tip.X-h*.58,tip.Y-h,tip.X+h*.58,tip.Y-h);
             Line(tip.X+h*1.15,tip.Y-2*h,tip.X+h*1.15+8,tip.Y-2*h);
             labels.Add(new(new(tip.X+h*1.15+.5,tip.Y-2*h-.8),finish.RaText,2.5));
-            if(finish.StaleReason is not null)labels.Add(new(new(tip.X,tip.Y+4),"[STALE]",2));
+            if(finish.StaleReason is not null)labels.Add(new(new(tip.X,tip.Y+4),stale,2));
         }
         // 2026-12-10: a sheet with its own parts list columns draws them; the older three columns stay as they were.
         if(sheet.PartsTablePositionMm is {} own&&!sheet.PartsListColumns.IsDefaultOrEmpty)DrawingPartsListColumns.Add(sheet,own,property,lines,labels);

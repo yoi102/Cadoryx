@@ -17,7 +17,7 @@ public sealed record DatumToolReference(DatumGeometryRef Reference,DefinitionId?
 /// <summary>A base plane, datum or sketch point or curve the datum tool can take from its list.</summary>
 public sealed record DatumToolSource(DatumGeometryRef Reference,DefinitionId? Part,string Text);
 /// <summary>What the references can make, with the references in the order that construction takes them.</summary>
-public sealed record DatumToolKind(DatumConstructionKind Kind,ImmutableArray<DatumGeometryRef> References,string Text);
+public sealed record DatumToolKind(DatumConstructionKind Kind,ImmutableArray<DatumGeometryRef> References,string Text,bool IsPlaneOffset=false);
 public sealed record DatumToolPosition(DatumCurvePosition Position,string Text);
 
 /// <summary>
@@ -36,6 +36,8 @@ public partial class DatumToolViewModel : ObservableObject
     private CancellationTokenSource? previewCancel;
     /// <summary>The constructions of the last preview, completed natively where they need it; Enter makes these.</summary>
     private ImmutableArray<DatumConstruction> previewed=[];
+    /// <summary>Single-plane offset reference of the last preview (2027-01-01: base/datum/planar face + offset distance).</summary>
+    private DatumGeometryRef? previewedOffsetPlane;
     private DefinitionId? previewedPart;
     private bool loading;
     private static string Label(string key,string fallback)=>Strings.ResourceManager.GetString(key,Strings.Culture)??fallback;
@@ -161,7 +163,7 @@ public partial class DatumToolViewModel : ObservableObject
     {
         if(!IsActive)return;
         IsActive=false;previewCancel?.Cancel();
-        PreviewGlyphs=[];previewed=[];
+        PreviewGlyphs=[];previewed=[];previewedOffsetPlane=null;
         if(document.IsModelPickPending)document.CancelModelPick();
     }
     partial void OnIsActiveChanged(bool value)=>document.RaiseDatumTool();
@@ -220,7 +222,8 @@ public partial class DatumToolViewModel : ObservableObject
     private void Refresh(DatumConstructionKind? keep=null)
     {
         if(!IsActive&&!loading){Kinds.Clear();return;}
-        var wanted=keep??SelectedKind?.Kind;var refs=References.Select(r=>r.Reference).ToArray();
+        var wanted=keep??SelectedKind?.Kind;bool keepOffset=SelectedKind?.IsPlaneOffset==true&&keep is null;
+        var refs=References.Select(r=>r.Reference).ToArray();
         var found=new Dictionary<DatumConstructionKind,ImmutableArray<DatumGeometryRef>>();
         void Try(IReadOnlyList<DatumGeometryRef> order){foreach(var kind in DatumReferences.Infer(Target,order))found.TryAdd(kind,[..order]);}
         if(refs.Length>0)foreach(var order in Orders(refs))Try(order);
@@ -231,7 +234,10 @@ public partial class DatumToolViewModel : ObservableObject
         {
             Kinds.Clear();
             foreach(var kind in Preferred(Target))if(found.TryGetValue(kind,out var order))Kinds.Add(new(kind,order,KindText(kind)));
-            SelectedKind=Kinds.FirstOrDefault(k=>k.Kind==wanted)??Kinds.FirstOrDefault();
+            // A single plane (base plane, datum plane or planar model face): offset along its normal by Offset (2027-01-01).
+            if(Target==DatumConstructionTarget.Plane&&refs.Length==1&&refs[0].IsPlane)
+                Kinds.Add(new(DatumConstructionKind.ParallelPoint,[refs[0]],Label("DatumKindOffsetPlane","Offset from plane"),IsPlaneOffset:true));
+            SelectedKind=(keepOffset?Kinds.FirstOrDefault(k=>k.IsPlaneOffset):null)??Kinds.FirstOrDefault(k=>!k.IsPlaneOffset&&k.Kind==wanted)??Kinds.FirstOrDefault();
         }
         finally{loading=was;}
         if(IsActive&&refs.Length>0&&Kinds.Count==0)Status=Label("DatumToolNoKind","These references make no datum of this kind; pick others, or remove one.");
@@ -290,28 +296,59 @@ public partial class DatumToolViewModel : ObservableObject
     }
     private async Task PreviewAsync(int version,CancellationToken token)
     {
-        ImmutableArray<DatumConstruction> made=[];ImmutableArray<DatumGlyph> glyphs=[];string? failure=null;var part=TargetPart();
+        ImmutableArray<DatumConstruction> made=[];DatumGeometryRef? offsetPlane=null;ImmutableArray<DatumGlyph> glyphs=[];string? failure=null;var part=TargetPart();
         try
         {
-            var constructions=Constructions();
-            if(!constructions.IsEmpty&&part is {} owner)
+            if(SelectedKind is {IsPlaneOffset:true} kind)
             {
-                var builder=ImmutableArray.CreateBuilder<DatumConstruction>();
-                foreach(var c in constructions)builder.Add(await document.CompleteDatumConstructionAsync(c,token));
-                made=builder.ToImmutable();
-                token.ThrowIfCancellationRequested();
-                var snapshot=document.Session.Snapshot;var book=With(snapshot.Datums,owner,made,preview:true);
-                glyphs=[..DatumGlyphs.Of(snapshot with{Datums=book},book.Planes.Values.Where(p=>!snapshot.Datums.Planes.ContainsKey(p.Id)).Select(p=>p.Id)
-                    .Concat(book.Axes.Values.Where(a=>!snapshot.Datums.Axes.ContainsKey(a.Id)).Select(a=>a.Id))
-                    .Concat(book.Points.Values.Where(p=>!snapshot.Datums.Points.ContainsKey(p.Id)).Select(p=>p.Id)).ToHashSet(),DatumGlyphState.Preview)];
+                if(!double.IsFinite(Offset)||Math.Abs(Offset)>1_000_000)throw new CadValidationException(Label("DatumToolBadValue","A value is not a number."));
+                if(part is {} owner)
+                {
+                    offsetPlane=kind.References[0];
+                    var snapshot=document.Session.Snapshot;var book=WithOffsetPlane(snapshot.Datums,owner,offsetPlane,preview:true);
+                    glyphs=[..DatumGlyphs.Of(snapshot with{Datums=book},book.Planes.Values.Where(p=>!snapshot.Datums.Planes.ContainsKey(p.Id)).Select(p=>p.Id).ToHashSet(),DatumGlyphState.Preview)];
+                }
+            }
+            else
+            {
+                var constructions=Constructions();
+                if(!constructions.IsEmpty&&part is {} owner)
+                {
+                    var builder=ImmutableArray.CreateBuilder<DatumConstruction>();
+                    foreach(var c in constructions)builder.Add(await document.CompleteDatumConstructionAsync(c,token));
+                    made=builder.ToImmutable();
+                    token.ThrowIfCancellationRequested();
+                    var snapshot=document.Session.Snapshot;var book=With(snapshot.Datums,owner,made,preview:true);
+                    glyphs=[..DatumGlyphs.Of(snapshot with{Datums=book},book.Planes.Values.Where(p=>!snapshot.Datums.Planes.ContainsKey(p.Id)).Select(p=>p.Id)
+                        .Concat(book.Axes.Values.Where(a=>!snapshot.Datums.Axes.ContainsKey(a.Id)).Select(a=>a.Id))
+                        .Concat(book.Points.Values.Where(p=>!snapshot.Datums.Points.ContainsKey(p.Id)).Select(p=>p.Id)).ToHashSet(),DatumGlyphState.Preview)];
+                }
             }
         }
         catch(OperationCanceledException){return;}
-        catch(Exception ex){failure=CadMessageText.Of(ex);made=[];glyphs=[];}
+        catch(Exception ex){failure=CadMessageText.Of(ex);made=[];offsetPlane=null;glyphs=[];}
         if(version!=previewVersion||!IsActive)return;
-        previewed=made;previewedPart=part;PreviewGlyphs=glyphs;
+        previewed=made;previewedOffsetPlane=offsetPlane;previewedPart=part;PreviewGlyphs=glyphs;
         if(failure is not null)Status=failure;
-        else if(!made.IsEmpty)Status="";
+        else if(!made.IsEmpty||offsetPlane is not null)Status="";
+    }
+    /// <summary>A single-plane offset datum (base plane, datum plane, or planar face + distance along its normal).</summary>
+    private DatumBook WithOffsetPlane(DatumBook book,DefinitionId part,DatumGeometryRef reference,bool preview)
+    {
+        var snapshot=document.Session.Snapshot;var id=Guid.NewGuid();var name=NameFor(book,1,1);
+        DatumPlaneSource source;double value;
+        if(reference.Kind==DatumRefKind.BasisPlane){source=DatumPlaneSource.Base(reference.Basis);value=Reverse?-Offset:Offset;}
+        else if(reference.Kind==DatumRefKind.DatumPlane){source=DatumPlaneSource.Named(reference.Datum!.Value);value=Reverse?-Offset:Offset;}
+        else if(reference.Kind==DatumRefKind.ModelFace&&reference.Model is {Kind:ExactDatumKind.Plane} model)
+        {
+            var exact=model with{Reference=false,Start=default,Length=0,Angle=0};
+            var normal=Reverse?exact.Direction*-1:exact.Direction;
+            source=DatumPlaneSource.Face(exact,PickedFrames.OnPlane(exact.Point,normal));value=Offset;
+        }
+        else throw new CadValidationException(Label("DatumToolNoKind","These references make no datum of this kind; pick others, or remove one."));
+        var plane=new CadDatumPlane(id,part,name,DatumPlaneKind.Offset,source,Value:value);
+        if(preview){var (frame,revisions)=DatumPlanes.Resolve(snapshot with{Datums=book},plane);plane=plane with{Frame=frame,SourceRevisions=revisions};}
+        return book with{Planes=book.Planes.Add(id,plane)};
     }
     /// <summary>
     /// The datums made from the constructions, added to the book with their places worked out (a preview's datums are only worked out,
@@ -367,7 +404,7 @@ public partial class DatumToolViewModel : ObservableObject
         if(!IsActive)return;
         await Previewing;
         if(!IsActive)return;
-        if(previewed.IsEmpty||previewedPart is not {} part)
+        if((previewed.IsEmpty&&previewedOffsetPlane is null)||previewedPart is not {} part)
         {
             if(Status.Length==0)Status=References.Count==0?PickHint:Label("DatumToolNoKind","These references make no datum of this kind; pick others, or remove one.");
             return;
@@ -375,7 +412,8 @@ public partial class DatumToolViewModel : ObservableObject
         if(document.IsReadOnly||document.IsClosingRequested||document.RefuseEdit())return;
         try
         {
-            var book=With(document.Session.Snapshot.Datums,part,previewed,preview:false);
+            var book=previewedOffsetPlane is {} offsetRef?WithOffsetPlane(document.Session.Snapshot.Datums,part,offsetRef,preview:false):
+                With(document.Session.Snapshot.Datums,part,previewed,preview:false);
             var names=book.Planes.Values.Select(p=>(p.Id,p.Name)).Concat(book.Axes.Values.Select(a=>(a.Id,a.Name))).Concat(book.Points.Values.Select(p=>(p.Id,p.Name)))
                 .Where(n=>!document.Session.Snapshot.Datums.Planes.ContainsKey(n.Id)&&!document.Session.Snapshot.Datums.Axes.ContainsKey(n.Id)&&!document.Session.Snapshot.Datums.Points.ContainsKey(n.Id))
                 .Select(n=>n.Name).ToArray();

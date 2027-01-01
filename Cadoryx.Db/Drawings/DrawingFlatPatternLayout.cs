@@ -13,7 +13,7 @@ internal static class DrawingFlatPatternLayout
     internal static void Add(TechnicalDrawingSheet sheet,IReadOnlyDictionary<Guid,DrawingViewMap> maps,
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {
-        var language=sheet.Template?.Language??DrawingCaptionLanguage.English;double unit=SheetMetalFlatViews.UnitScale(sheet.Unit);
+        var language=sheet.Template?.Language??DrawingCaptionLanguage.English;double unit=SheetMetalFlatViews.UnitScale(sheet.Unit);string stale=DrawingCaptions.StaleTag(language);
         void Line(Point2d a,Point2d b,double width=.18,Guid? size=null)=>lines.Add(new(a,b,false,width){Dimension=size});
         foreach(var view in sheet.Views.Where(v=>v.Kind==DrawingViewKind.FlatPattern))
         {
@@ -35,7 +35,7 @@ internal static class DrawingFlatPatternLayout
             var rows=shown is null?ImmutableArray<string[]>.Empty:SheetMetalFlatViews.Rows(shown,language,unit);
             double x=table.PositionMm.X,y=table.PositionMm.Y,width=DrawingBendTable.WidthMm,row=DrawingBendTable.RowMm;
             string units=sheet.Unit switch{LengthUnit.Centimeter=>"cm",LengthUnit.Meter=>"m",LengthUnit.Inch=>"in",_=>"mm"};
-            labels.Add(new(new(x,y+4.5),table.Name+" · "+units+(view?.StaleReason is not null?"  [STALE]":""),2.6,MaxWidthMm:width));y+=row;
+            labels.Add(new(new(x,y+4.5),table.Name+" · "+units+(view?.StaleReason is not null?"  "+stale:""),2.6,MaxWidthMm:width));y+=row;
             double height=row*(rows.Length+1);
             Line(new(x,y),new(x+width,y));Line(new(x,y+height),new(x+width,y+height));Line(new(x,y),new(x,y+height));
             var headings=SheetMetalFlatViews.Headings(language);double cell=x;
@@ -57,7 +57,7 @@ internal static class DrawingFlatPatternLayout
             if(view is null||!maps.TryGetValue(view.Id,out var map)||SheetMetalFlatViews.Shown(view) is not {} shown)continue;
             string text=(size.Kind switch{DrawingFlatSizeKind.Radius=>"R",DrawingFlatSizeKind.Diameter=>"Ø",_=>""})+
                 (Math.Abs(size.Value*unit)<5e-7?0:size.Value*unit).ToString("0.###",CultureInfo.InvariantCulture)+
-                (size.StaleReason is not null||view.StaleReason is not null?"  [STALE]":"");
+                (size.StaleReason is not null||view.StaleReason is not null?"  "+stale:"");
             var at=size.TextPositionMm;labels.Add(new(at,text,3){Dimension=size.Id});
             void Tick(Point2d p){Line(new(p.X-.9,p.Y+.9),new(p.X+.9,p.Y-.9),.25,size.Id);}
             // Ends of the size on paper, from the blank as drawn.

@@ -6874,4 +6874,9 @@
   <data name="EngineeringDimensionEditStep" xml:space="preserve"><value>编辑工程标注</value></data>
   <data name="EngineeringDimensionDeleteStep" xml:space="preserve"><value>删除工程标注</value></data>
   <data name="InsertComponentRotatedFormat" xml:space="preserve"><value>已绕 {1} 轴旋转 {0:+0;-0}°。</value></data>
+  <data name="DatumKindOffsetPlane" xml:space="preserve"><value>平行于平面偏移</value></data>
+  <data name="PickInMainView" xml:space="preserve"><value>在主视图点选</value></data>
+  <data name="ContourPickMainHint" xml:space="preserve"><value>在 3D 视图中点击边以添加；Esc 结束。</value></data>
+  <data name="FacePickMainHint" xml:space="preserve"><value>在 3D 视图中点击面以添加；Esc 结束。</value></data>
+  <data name="DrawingZoomResetTip" xml:space="preserve"><value>点击恢复 100% 缩放</value></data>
 </root>

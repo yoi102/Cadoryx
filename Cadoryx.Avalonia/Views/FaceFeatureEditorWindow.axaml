@@ -149,6 +149,7 @@
                     </StackPanel>
                     <WrapPanel>
                         <WrapPanel IsVisible="{Binding UsesFaces}">
+                            <Button x:Name="PickMainViewButton" Content="{l:Tr {x:Static r:LangKeys.PickInMainView}}" Command="{Binding PickInMainViewCommand}" Classes="EditorButton" />
                             <Button x:Name="RemoveFaceButton" Content="{l:Tr {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveFaceCommand}" Classes="EditorButton" />
                             <Button x:Name="ClearFacesButton" Content="{l:Tr {x:Static r:LangKeys.FaceClear}}" Command="{Binding ClearFacesCommand}" Classes="EditorButton" />
                         </WrapPanel>

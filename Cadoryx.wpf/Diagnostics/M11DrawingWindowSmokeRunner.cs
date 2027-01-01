@@ -232,7 +232,7 @@ internal static class M11DrawingWindowSmokeRunner
                 if(currentSheet.Template?.TitleBlock.DrawingNumber!="CAD-F2-001"||
                     currentSheet.Template.Projection!=(standard==DrawingStandard.ASME?DrawingProjectionMethod.ThirdAngle:DrawingProjectionMethod.FirstAngle))
                     throw new InvalidOperationException("Manufacturing template controls lost metadata or projection method.");
-                drawing.ZoomSlider.Value=standard==DrawingStandard.ASME?.37:.5;
+                drawing.ZoomFactor=standard==DrawingStandard.ASME?.37:.5;
                 await Capture("template-"+standard);
                 var templatePdf=Path.Combine(output,"template-"+standard+".pdf");
                 TechnicalDrawingPdf.Write(document.Session.Snapshot,templatePdf);
@@ -271,7 +271,7 @@ internal static class M11DrawingWindowSmokeRunner
             {
                 CultureInfo.CurrentUICulture=CultureInfo.GetCultureInfo(language);I18NExtension.Culture=CultureInfo.CurrentUICulture;
                 drawing=new TechnicalDrawingWindow(document){Owner=window};drawing.Show();await Idle();
-                drawing.ZoomSlider.Value=.37;
+                drawing.ZoomFactor=.37;
                 drawing.InspectorTabs.SelectedIndex=3;drawing.ViewList.SelectedIndex=0;drawing.AnnotationList.SelectedIndex=1;
                 drawing.ControlFrameOptions.IsExpanded=true;drawing.AnnotationList.BringIntoView();
                 await Capture("annotation-"+language);
@@ -279,7 +279,7 @@ internal static class M11DrawingWindowSmokeRunner
                    drawing.AnnotationDatumKind.Items.Count!=2||drawing.Characteristic.Items.Count!=12)
                     throw new InvalidOperationException("Manufacturing controls were not localized or lacked choices: "+language);
                 drawing.OrderedDatums.BringIntoView();await Capture("control-frame-"+language);drawing.Close();
-                drawing=new TechnicalDrawingWindow(document){Owner=window};drawing.Show();await Idle();drawing.ZoomSlider.Value=.37;
+                drawing=new TechnicalDrawingWindow(document){Owner=window};drawing.Show();await Idle();drawing.ZoomFactor=.37;
                 drawing.InspectorTabs.SelectedIndex=0;drawing.TemplateLibraryOptions.IsExpanded=true;
                 drawing.TemplateLibraryChoice.SelectedIndex=0;await Wait(()=>true);await Reveal(drawing.TemplateLibraryChoice,"template-library-"+language);
                 drawing.SheetContentOptions.IsExpanded=true;drawing.SheetContentList.SelectedIndex=1;

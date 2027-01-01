@@ -159,7 +159,12 @@ public sealed partial class DrawingWindowTests
             // 2026-12-09: a size's text is dragged to its place with the mouse, in sheet millimetres whatever the zoom.
             drawing.DimensionList.SelectedIndex=0;Dispatcher.UIThread.RunJobs();
             var dimension=(TechnicalDrawingDimension)drawing.DimensionList.SelectedItem!;var before=dimension.TextPositionMm;
-            drawing.ZoomSlider.Value=.4;Render();
+            drawing.ZoomFactor=.4;Render();
+            Assert.Equal("40%",drawing.ZoomPercentButton.Content);
+            // Clicking the zoom percentage button resets zoom to 100%, then restore 40% for the drag test.
+            Press(drawing.ZoomPercentButton);Render();
+            Assert.Equal(1.0,drawing.ZoomFactor,6);Assert.Equal("100%",drawing.ZoomPercentButton.Content);
+            drawing.ZoomFactor=.4;Render();
             canvas=Assert.IsType<DrawingSheetCanvas>(drawing.PaperHost.Child);
             var label=canvas.Page!.Labels.First(l=>l.Dimension==dimension.Id);
             var grab=new Point2d(label.Position.X+.3,label.Position.Y-label.SizeMm/2);var drop=new Point2d(grab.X+12,grab.Y+6);

@@ -202,4 +202,22 @@ public sealed partial class EditorWindowTests
         review.ShowAllCommand.Execute(null);await Until(()=>viewport.VisibleBodyCount==2);
         main.SelectAllCommand.Execute(null);Assert.Equal(2,document.Selection.Items.Length);
     });
+
+    [ViewportFact]
+    public Task ExplodeTrailsRenderInTheViewportAndClearWhenCollapsed()=>InMainWindow(_=>{},async (window,main,_)=>
+    {
+        var (document,_,viewport)=await ToolBox(window,main);
+        var part=document.Session.Snapshot.Bodies.Values.Single().PartId;
+        await document.Session.ExecuteAsync(new EditDocumentCommand("Second instance",s=>
+        {
+            var root=(AssemblyDefinition)s.Definitions[s.RootAssemblyId];
+            return s with{Definitions=s.Definitions.SetItem(root.Id,root with{Children=root.Children.Add(new(ComponentSlotId.New(),part,"Second",RigidTransform3d.Translate(80,0,0)))})};
+        }));
+        await Until(()=>viewport.VisibleBodyCount==2);
+        Assert.Equal(0,viewport.ExplodeTrailCount);
+        document.ExplodeFactor=1;
+        await Until(()=>viewport.ExplodeTrailCount==2,()=>"Explode trails were not drawn.");
+        document.ExplodeFactor=0;
+        await Until(()=>viewport.ExplodeTrailCount==0,()=>"Explode trails did not clear.");
+    });
 }

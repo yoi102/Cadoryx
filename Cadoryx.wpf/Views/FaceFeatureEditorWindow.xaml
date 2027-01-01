@@ -105,6 +105,7 @@
      <WrapPanel>
       <WrapPanel>
        <WrapPanel.Style><Style TargetType="WrapPanel"><Style.Triggers><DataTrigger Binding="{Binding UsesFaces}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></WrapPanel.Style>
+       <Button x:Name="PickMainViewButton" Content="{I18N {x:Static r:LangKeys.PickInMainView}}" Command="{Binding PickInMainViewCommand}" Style="{StaticResource EditorButton}"/>
        <Button x:Name="RemoveFaceButton" Content="{I18N {x:Static r:LangKeys.Delete}}" Command="{Binding RemoveFaceCommand}" Style="{StaticResource EditorButton}"/><Button x:Name="ClearFacesButton" Content="{I18N {x:Static r:LangKeys.FaceClear}}" Command="{Binding ClearFacesCommand}" Style="{StaticResource EditorButton}"/>
       </WrapPanel>
       <Button Content="{I18N {x:Static r:LangKeys.Fit}}" Click="OnFit" Style="{StaticResource EditorButton}"/>

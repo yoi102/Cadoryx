@@ -33,7 +33,7 @@ public partial class TechnicalDrawingWindow
     {
         // The window is driven from its code; the document it works on is its data context, as the designer is told.
         InitializeComponent();this.document=document;DataContext=document;sheetTool=new(document);
-        PaperZoom.LayoutTransform=new ScaleTransform(ZoomSlider.Value,ZoomSlider.Value);
+        ZoomFactor=DrawingZoomScale.DefaultZoom;ApplyZoom(ZoomFactor);
         DeferUpdatesCheck.IsChecked=document.Session.DeferDrawingUpdates;
         KindChoice.ItemsSource=DrawingWindowChoiceLists.ViewChoices();KindChoice.SelectedIndex=0;
         AddSectionPathChoices();
@@ -657,17 +657,24 @@ public partial class TechnicalDrawingWindow
         }
         catch(Exception error){Status.Text=Cadoryx.ViewModels.CadMessageText.Of(error);}
     }
-    private void ZoomChanged(object sender,RoutedPropertyChangedEventArgs<double> e)
+    internal double ZoomFactor
     {
-        if(PaperZoom is not null)PaperZoom.LayoutTransform=new ScaleTransform(e.NewValue,e.NewValue);
-        if(ZoomPercentText is not null)ZoomPercentText.Text=$"{Math.Round(e.NewValue*100):0}%";
+        get=>DrawingZoomScale.FromSlider(ZoomSlider.Value);
+        set=>ZoomSlider.Value=DrawingZoomScale.ToSlider(value);
     }
+    private void ApplyZoom(double zoom)
+    {
+        if(PaperZoom is not null)PaperZoom.LayoutTransform=new ScaleTransform(zoom,zoom);
+        if(ZoomPercentButton is not null)ZoomPercentButton.Content=$"{Math.Round(zoom*100):0}%";
+    }
+    private void ZoomChanged(object sender,RoutedPropertyChangedEventArgs<double> e)=>ApplyZoom(DrawingZoomScale.FromSlider(e.NewValue));
+    private void ResetZoom(object? sender,RoutedEventArgs e)=>ZoomFactor=1.0;
     private void FitSheet(object? sender,RoutedEventArgs e)
     {
         if(Sheet is not {} sheet||PaperScroll is null)return;
         double vw=Math.Max(100,PaperScroll.ViewportWidth-48),vh=Math.Max(100,PaperScroll.ViewportHeight-48);
         double fit=Math.Min(vw/(sheet.WidthMm*DrawingSheetCanvas.PixelsPerMm),vh/(sheet.HeightMm*DrawingSheetCanvas.PixelsPerMm));
-        ZoomSlider.Value=Math.Clamp(fit,ZoomSlider.Minimum,ZoomSlider.Maximum);
+        ZoomFactor=fit;
         PaperScroll.ScrollToHorizontalOffset(0);PaperScroll.ScrollToVerticalOffset(0);
     }
     private void DeferUpdatesChanged(object sender,RoutedEventArgs e)
@@ -679,14 +686,14 @@ public partial class TechnicalDrawingWindow
     private void OnPaperWheel(object sender,System.Windows.Input.MouseWheelEventArgs e)
     {
         if(PaperScroll is null)return;
-        double oldZoom=ZoomSlider.Value;
+        double oldZoom=ZoomFactor;
         double factor=e.Delta>0?1.15:1d/1.15;
-        double nextZoom=Math.Clamp(oldZoom*factor,ZoomSlider.Minimum,ZoomSlider.Maximum);
+        double nextZoom=Math.Clamp(oldZoom*factor,DrawingZoomScale.MinZoom,DrawingZoomScale.MaxZoom);
         if(Math.Abs(nextZoom-oldZoom)<1e-6)return;
         // 2026-12-14: the point of the paper under the pointer stays there; where the paper starts in the scroll viewer (its padding and
         // centring) is measured before and after, not scaled with the paper.
         var pos=e.GetPosition(PaperScroll);var before=PaperZoom.TranslatePoint(new Point(0,0),PaperScroll);
-        ZoomSlider.Value=nextZoom;
+        ZoomFactor=nextZoom;
         PaperScroll.UpdateLayout();
         double ratio=nextZoom/oldZoom;var after=PaperZoom.TranslatePoint(new Point(0,0),PaperScroll);
         PaperScroll.ScrollToHorizontalOffset(DrawingSheetInteraction.ZoomScrollOffset(PaperScroll.HorizontalOffset,after.X,before.X,pos.X,ratio));
@@ -715,9 +722,9 @@ public partial class TechnicalDrawingWindow
     {
         var menu=new ContextMenu();
         var fit=new MenuItem{Header=Strings.DrawingFitSheet};fit.Click+=(_,_)=>FitSheet(null,new RoutedEventArgs());menu.Items.Add(fit);
-        if(Math.Abs(ZoomSlider.Value-1)>1e-6)
+        if(Math.Abs(ZoomFactor-1)>1e-3)
         {
-            var actual=new MenuItem{Header=Strings.DrawingZoomActualSize};actual.Click+=(_,_)=>ZoomSlider.Value=1.0;menu.Items.Add(actual);
+            var actual=new MenuItem{Header=Strings.DrawingZoomActualSize};actual.Click+=(_,_)=>ZoomFactor=1.0;menu.Items.Add(actual);
         }
         if(sheetTool.IsBusy)
         {

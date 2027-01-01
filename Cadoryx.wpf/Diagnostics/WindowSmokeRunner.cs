@@ -240,20 +240,12 @@ internal static class WindowSmokeRunner
             var settingsWindow=new DocumentSettingsWindow(settingsEditor){Owner=window};
             settingsWindow.Show();await Task.Delay(450);await Idle();
             Check(settingsWindow.IsLoaded&&settingsWindow.Title==settingsEditor.Labels.Title,"Metro document settings window opened");
-            var settingsSections=(ListBox)settingsWindow.FindName("Sections")!;
-            Check(settingsSections.Items.Count==4&&settingsEditor.SelectedSection?.Id=="Display",
-                "Document settings opens with Direct2dCad-style left navigation");
-            CaptureSettings("document-settings-display.png");
-            settingsSections.SelectedIndex=1;await Idle();
-            Check(settingsEditor.SelectedSection?.Id=="Grid","Grid section selected from left navigation");
-            CaptureSettings("document-settings-grid.png");
-            settingsSections.SelectedIndex=2;await Idle();
-            Check(settingsEditor.SelectedSection?.Id=="Origin","Origin section selected from left navigation");
-            CaptureSettings("document-settings-origin.png");
-            settingsSections.SelectedIndex=3;await Idle();
-            Check(settingsEditor.SelectedSection?.Id=="Units","Units section selected from left navigation");
-            CaptureSettings("document-settings-units.png");
-            settingsSections.SelectedIndex=0;await Idle();
+            Check(settingsWindow.FindName("UnitsPage") is FrameworkElement u && u.Visibility==Visibility.Visible &&
+                settingsWindow.FindName("GridPage") is FrameworkElement g && g.Visibility==Visibility.Visible &&
+                settingsWindow.FindName("OriginPage") is FrameworkElement o && o.Visibility==Visibility.Visible &&
+                settingsWindow.FindName("DisplayPage") is FrameworkElement d && d.Visibility==Visibility.Visible,
+                "Document settings shows all four groups together on one compact page");
+            CaptureSettings("document-settings.png");
             void CaptureSettings(string name)
             {
                 settingsWindow.UpdateLayout();
@@ -296,7 +288,6 @@ internal static class WindowSmokeRunner
                 !SHA256.HashData(File.ReadAllBytes(originMarker)).SequenceEqual(SHA256.HashData(File.ReadAllBytes(hiddenOrigin))),
                 "Native origin presentation changes for every style and hidden state");
             Camera(originCamera,drawingViewport.CaptureCamera());
-            settingsSections.SelectedIndex=1;await Idle();
             settingsEditor.GridVisible=true;
             settingsEditor.SelectedWorkPlane=settingsEditor.WorkPlaneOptions.Single(o=>o.Kind==DocumentWorkPlaneKind.XZ);
             settingsEditor.WorkPlaneOffsetMm=12;

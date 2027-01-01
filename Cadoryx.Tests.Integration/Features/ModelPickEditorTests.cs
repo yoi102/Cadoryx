@@ -6,6 +6,7 @@ using Cadoryx.Editor;
 using Cadoryx.Kernel.Abstractions;
 using Cadoryx.Kernel.Abstractions.Assets;
 using Cadoryx.Kernel.Occt;
+using Cadoryx.Rendering;
 using Cadoryx.ViewModels;
 using Cadoryx.ViewModels.Services.Platform.Notifications;
 using Xunit;
@@ -312,5 +313,72 @@ public sealed class ModelPickEditorTests
         picking=library.PickPositionCommand.ExecuteAsync(null);Assert.True(f.Document.IsModelPickPending);
         library.EndPick();Assert.False(f.Document.IsModelPickPending);
         await picking;Assert.False(library.IsPicking);Assert.Equal(63,library.PositionX);
+    }
+
+    [Fact]
+    public async Task GridSnapRoundsPickedHoleAndStandardPartPositionsOnPlanes()
+    {
+        await using var f=new Fixture();await f.Initialize();
+        await f.Session.ExecuteAsync(DocumentEdits.SetGrid(f.Session.Snapshot.Settings.Grid with{Snap=true,SpacingMm=5}));
+        Assert.True(f.Document.SnapToGrid);Assert.Equal(5,f.Document.GridSpacingMm);
+        await using(var hole=new HoleEditorViewModel(f.Document,f.Kernel))
+        {
+            hole.SelectedSource=hole.Sources.Single(s=>s.Body==f.Body("Block").Id);
+            var picking=hole.PickPositionCommand.ExecuteAsync(null);
+            f.Document.ReceiveModelPick(await f.Face("Block",new(0,0,1),new(12.3,17.8,10)));
+            await picking;Assert.Equal((10.0,20.0),(hole.U,hole.V));
+        }
+        var part=new StandardPartViewModel(f.Document);
+        var partPick=part.PickPositionCommand.ExecuteAsync(null);
+        f.Document.ReceiveModelPick(await f.Face("Block",new(1,0,0),new(40,12.3,7.8)));
+        await partPick;
+        Assert.Equal((40.0,10.0,10.0),(part.PositionX,part.PositionY,part.PositionZ));
+    }
+
+    [Fact]
+    public async Task ContourAndFaceEditorsAutoSwitchSelectionLevelAndPickDirectlyInMainView()
+    {
+        await using var f=new Fixture();await f.Initialize();
+        var block=f.Body("Block");
+        Assert.Equal(CadSelectionLevel.Entity,f.Document.Review.SelectionLevel);
+        var edge=(await f.Topology("Block","edge")).First(e=>Math.Abs(e.Geometry!.Direction.Z)>0.999&&e.Geometry.Point.X>39.9);
+        var topFace=(await f.Topology("Block","face")).Single(t=>t.Geometry is {Kind:PickedGeometryKind.Plane} g&&(g.Direction-Vector3d.UnitZ).Length<1e-9);
+        var sideFace=(await f.Topology("Block","face")).Single(t=>t.Geometry is {Kind:PickedGeometryKind.Plane} g&&(g.Direction-new Vector3d(1,0,0)).Length<1e-9);
+
+        await using(var chamfer=new ContourLocalEditorViewModel(f.Document,f.Kernel,LocalFeatureOperation.Chamfer))
+        {
+            Assert.Equal(CadSelectionLevel.Edge,f.Document.Review.SelectionLevel);
+            var picking=chamfer.PickInMainViewCommand.ExecuteAsync(null);
+            Assert.True(f.Document.IsModelPickPending);
+            // AdjacentFace auto-populates the chamfer's support face when picking directly from the 3D main view.
+            f.Document.ReceiveModelPick(new(f.Path,block.Id,edge.Index,edge.Fingerprint,null,null,TopologyKind.Edge,AdapterVersion:OcctGeometryKernel.HistoryAdapterVersion,AdjacentFace:sideFace.Index));
+            for(int i=0;i<100&&chamfer.Programs.Count==0;i++)await Task.Delay(20);
+            Assert.Single(chamfer.Programs);Assert.NotNull(chamfer.Programs[0].SupportFace);
+            f.Document.CancelModelPick();await picking;
+            Assert.True(chamfer.CanConfirm,chamfer.Status);Assert.NotNull(f.Document.PreviewScene);
+            // Clicking on the previewed result body must not be treated as a new baseline source edge.
+            var otherEdge=(await f.Topology("Block","edge")).Last(e=>e.Index!=edge.Index);
+            f.Document.ReceivePreselection([new ModelSubshape(f.Path,block.Id,otherEdge.Index,otherEdge.Fingerprint,TopologyKind.Edge,OcctGeometryKernel.HistoryAdapterVersion)]);
+            Assert.Single(chamfer.Programs);
+        }
+        Assert.Equal(CadSelectionLevel.Entity,f.Document.Review.SelectionLevel);
+
+        await using(var shell=new FaceFeatureEditorViewModel(f.Document,f.Kernel,FaceFeatureKind.Shell))
+        {
+            Assert.Equal(CadSelectionLevel.Face,f.Document.Review.SelectionLevel);
+            var picking=shell.PickInMainViewCommand.ExecuteAsync(null);
+            Assert.True(f.Document.IsModelPickPending);
+            f.Document.ReceiveModelPick(new(f.Path,block.Id,topFace.Index,topFace.Fingerprint,new(20,15,10),new(20,15,10),TopologyKind.Face,AdapterVersion:OcctGeometryKernel.HistoryAdapterVersion));
+            for(int i=0;i<100&&shell.ClosingFaces.Count==0;i++)await Task.Delay(20);
+            Assert.Single(shell.ClosingFaces);
+            f.Document.CancelModelPick();await picking;
+            Assert.True(shell.CanConfirm,shell.Status);Assert.NotNull(f.Document.PreviewScene);
+            var pinId=f.Body("Pin").Id;
+            Assert.True(f.Document.PreviewScene!.Items.Single(i=>i.BodyId!=pinId).Geometry.VolumeMm3<block.Geometry.VolumeMm3);
+            // Preselection while previewing is ignored.
+            f.Document.ReceivePreselection([new ModelSubshape(f.Path,block.Id,sideFace.Index,sideFace.Fingerprint,TopologyKind.Face,OcctGeometryKernel.HistoryAdapterVersion)]);
+            Assert.Single(shell.ClosingFaces);
+        }
+        Assert.Equal(CadSelectionLevel.Entity,f.Document.Review.SelectionLevel);
     }
 }

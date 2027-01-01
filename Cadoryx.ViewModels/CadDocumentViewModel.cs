@@ -323,15 +323,23 @@ public partial class CadDocumentViewModel : ObservableDocument
     public bool IsCreating=>EditingFeature is null;
     public string TargetPartHint=>TargetParts.Count==0?Strings.FirstPartCreatedAutomatically:Strings.SharedPartEditingHint;
     public string ContentId=>Id;
-    public CadScene Scene
+    /// <summary>The current document scene before exploded-view displacement (includes non-destructive sheet-metal flattening).</summary>
+    public CadScene AssembledScene
     {
         get
         {
             var current=Session.DisplaySnapshot;
             var assembled=cachedScene is {} cached&&cached.StateId==current.StateId
                 ?cached:cachedScene=CadScene.FromDocument(current);
-            var shaped=ApplySheetMetalFlat(assembled);
-            return ExplodeFactor>0?Explode(shaped,ExplodeFactor,current.ExplodedViews.ActiveView):shaped;
+            return ApplySheetMetalFlat(assembled);
+        }
+    }
+    public CadScene Scene
+    {
+        get
+        {
+            var shaped=AssembledScene;
+            return ExplodeFactor>0?Explode(shaped,ExplodeFactor,Session.DisplaySnapshot.ExplodedViews.ActiveView):shaped;
         }
     }
     public CadScene? PreviewScene {get;private set;}

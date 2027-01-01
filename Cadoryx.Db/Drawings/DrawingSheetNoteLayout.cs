@@ -24,6 +24,7 @@ internal static class DrawingSheetNoteLayout
         ImmutableArray<DrawingPageLabel>.Builder labels,ImmutableArray<DrawingPageFill>.Builder fills)
     {
         if(sheet.SheetNotes.IsDefaultOrEmpty)return;
+        string stale=DrawingCaptions.StaleTag(sheet);
         foreach(var note in sheet.SheetNotes)
         {
             var box=DrawingSheetNotes.Box(sheet,note);var text=DrawingSheetNotes.Lines(DrawingSheetNotes.ShownText(sheet,note));
@@ -70,7 +71,7 @@ internal static class DrawingSheetNoteLayout
                     fills.Add(new DrawingPageFill([..Enumerable.Range(0,24).Select(i=>new Point2d(anchor.X+r*Math.Cos(i*Math.Tau/24),anchor.Y+r*Math.Sin(i*Math.Tau/24)))],anchor,r)
                     {Note=note.Id,Leader=leader.Id});
                 }
-                if(leader.StaleReason is not null)labels.Add(new DrawingPageLabel(new(anchor.X+1,anchor.Y-1),"[STALE]",2){Note=note.Id});
+                if(leader.StaleReason is not null)labels.Add(new DrawingPageLabel(new(anchor.X+1,anchor.Y-1),stale,2){Note=note.Id});
             }
         }
     }

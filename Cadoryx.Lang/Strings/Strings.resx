@@ -6894,4 +6894,9 @@
   <data name="EngineeringDimensionEditStep" xml:space="preserve"><value>Edit engineering dimension</value></data>
   <data name="EngineeringDimensionDeleteStep" xml:space="preserve"><value>Delete engineering dimension</value></data>
   <data name="InsertComponentRotatedFormat" xml:space="preserve"><value>Turned {0:+0;-0}° about {1}.</value></data>
+  <data name="DatumKindOffsetPlane" xml:space="preserve"><value>Offset from plane</value></data>
+  <data name="PickInMainView" xml:space="preserve"><value>Pick in 3D view</value></data>
+  <data name="ContourPickMainHint" xml:space="preserve"><value>Click edges in the 3D view to add them; Esc ends.</value></data>
+  <data name="FacePickMainHint" xml:space="preserve"><value>Click faces in the 3D view to add them; Esc ends.</value></data>
+  <data name="DrawingZoomResetTip" xml:space="preserve"><value>Click to reset zoom to 100%</value></data>
 </root>

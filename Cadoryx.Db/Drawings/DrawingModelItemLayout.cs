@@ -15,6 +15,7 @@ internal static class DrawingModelItemLayout
         ImmutableArray<DrawingPageLine>.Builder lines,ImmutableArray<DrawingPageLabel>.Builder labels)
     {
         if(sheet.ModelItems.IsDefaultOrEmpty)return;
+        string stale=DrawingCaptions.StaleTag(sheet);
         double conversion=sheet.Unit switch{LengthUnit.Centimeter=>.1,LengthUnit.Meter=>.001,LengthUnit.Inch=>1/25.4,_=>1};
         string unit=sheet.Unit switch{LengthUnit.Centimeter=>" cm",LengthUnit.Meter=>" m",LengthUnit.Inch=>" in",_=>" mm"};
         foreach(var item in sheet.ModelItems)
@@ -37,7 +38,7 @@ internal static class DrawingModelItemLayout
                 DrawingModelItemKind.Radius=>"R"+Number(item.Value*conversion)+unit,
                 DrawingModelItemKind.Diameter=>"⌀"+Number(item.Value*conversion)+unit,
                 _=>Number(item.Value*conversion)+unit
-            }+(item.StaleReason is null?"":" [STALE]");
+            }+(item.StaleReason is null?"":" "+stale);
             var t=map.ToPage(item.Text);
             switch(item.Kind)
             {
