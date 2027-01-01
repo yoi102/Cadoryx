@@ -52,12 +52,14 @@ try{
     if($cadIsAvalonia){
         dotnet restore Cadoryx.Avalonia/Cadoryx.Avalonia.csproj --configfile (Join-Path $cadRoot 'NuGet.Config') --locked-mode @cadBuild --nologo -v minimal
         if($LASTEXITCODE -ne 0){throw 'Locked Avalonia restore failed.'}
-        dotnet publish Cadoryx.Avalonia/Cadoryx.Avalonia.csproj -c Release -r win-x64 -o $cadPublish @cadBuild --nologo -v minimal
+        dotnet publish Cadoryx.Avalonia/Cadoryx.Avalonia.csproj -c Release --no-restore -o $cadPublish @cadBuild --nologo -v minimal
         if($LASTEXITCODE -ne 0){throw 'Avalonia NativeAOT publish failed.'}
         & (Join-Path $PSScriptRoot 'update-third-party-notices.ps1') @cadNotices
-        foreach($relative in @('Cadoryx.Avalonia.exe','Cadoryx.Mcp.exe','LICENSE','occt/manifests/Foundation.json','licenses/MathNet.Numerics/LICENSE.md','licenses/THIRD-PARTY-NOTICES.Avalonia.md')){
+        foreach($relative in @('Cadoryx.Avalonia.exe','Cadoryx.Mcp.exe','LICENSE','occt/manifests/Foundation.json','licenses/MathNet.Numerics/LICENSE.md','licenses/THIRD-PARTY-NOTICES.md')){
             if(!(Test-Path -LiteralPath (Join-Path $cadPublish $relative))){throw "Missing publish payload: $relative"}
         }
+        $cadPublishedNotices=Get-Content -LiteralPath (Join-Path $cadPublish 'licenses/THIRD-PARTY-NOTICES.md') -TotalCount 1
+        if(!$cadPublishedNotices.StartsWith('# Third-party notices (Avalonia interface)',[StringComparison]::Ordinal)){throw 'Published notices are not the Avalonia notices.'}
     }else{
         dotnet restore Cadoryx.wpf/Cadoryx.wpf.csproj --configfile (Join-Path $cadRoot 'NuGet.Config') --locked-mode -p:SelfContained=true @cadBuild --nologo -v minimal
         if($LASTEXITCODE -ne 0){throw 'Locked self-contained restore failed.'}

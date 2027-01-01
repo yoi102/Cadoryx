@@ -71,11 +71,7 @@ public static class AppComposition
         services.AddSingleton<Kernel.Abstractions.Drawings.ISheetMetalFlatDxfWriter,global::Cadoryx.Dwg.SheetMetalFlatDxfWriter>();
         services.AddSingleton<Editor.Sketches.ISketchDwgReader,global::Cadoryx.Dwg.SketchDwgReader>();
         services.AddSingleton<ICadCommandLineService,CadCommandLineService>();
-        services.AddSingleton(_=>new HttpClient(new SocketsHttpHandler
-        {
-            AllowAutoRedirect=false,
-            PooledConnectionLifetime=TimeSpan.FromMinutes(10)
-        }){Timeout=TimeSpan.FromMinutes(10)});
+        services.AddSingleton(_=>LmStudioChatClient.CreateHttpClient());
         services.AddSingleton<IAiChatClient,LmStudioChatClient>();
         services.AddSingleton<IAgentRunner,AgentRunner>();
         services.AddSingleton<ICodexAgentClient,CodexAppServerClient>();

@@ -296,11 +296,7 @@ public partial class App : Application
         services.AddSingleton<IApplicationSettingsDialogService>(provider => provider.GetRequiredService<DialogService>());
         services.AddSingleton<ToolboxLayoutPersistenceService>();
         services.AddSingleton<ICadCommandLineService, CadCommandLineService>();
-        services.AddSingleton(_ => new HttpClient(new SocketsHttpHandler
-        {
-            AllowAutoRedirect = false,
-            PooledConnectionLifetime = TimeSpan.FromMinutes(10)
-        }) { Timeout = TimeSpan.FromMinutes(10) });
+        services.AddSingleton(_ => LmStudioChatClient.CreateHttpClient());
         services.AddSingleton<IAiChatClient, LmStudioChatClient>();
         services.AddSingleton<IAgentRunner, AgentRunner>();
         services.AddSingleton<ICodexAgentClient, CodexAppServerClient>();

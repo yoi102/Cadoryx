@@ -3,7 +3,8 @@ param(
     [string]$Output,
     # A folder with a software opengl32.dll, for machines without a graphics driver; it is put beside the program after its files were checked.
     [string]$SoftwareOpenGl,
-    [switch]$AllowUntrustedTestCert
+    [switch]$AllowUntrustedTestCert,
+    [int]$SmokeTimeoutSeconds=420
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'process-compat.ps1')
@@ -82,11 +83,12 @@ try{
     Set-CadProcessArguments -StartInfo $start -Arguments $smokeArgs
     Set-CadProcessEnvironment -StartInfo $start -Name 'PATH' -Value "$env:WINDIR\System32;$env:WINDIR"
     Set-CadProcessEnvironment -StartInfo $start -Name 'DOTNET_ROOT' -Value $null
+    Set-CadProcessEnvironment -StartInfo $start -Name 'CADORYX_USER_DATA' -Value (Join-Path $cadOutput 'user-data')
     $process=[Diagnostics.Process]::Start($start)
     try{
-        if(!$process.WaitForExit(180000)){
+        if(!$process.WaitForExit($SmokeTimeoutSeconds*1000)){
             Stop-CadProcessTree $process
-            throw 'Installed desktop smoke timed out.'
+            throw "Installed desktop smoke timed out after ${SmokeTimeoutSeconds}s."
         }
         if($process.ExitCode -ne 0){throw "Installed desktop smoke exited $($process.ExitCode)"}
     }
@@ -97,6 +99,11 @@ try{
         if((Get-Item -LiteralPath (Join-Path $cadSmoke 'bindings.log')).Length -ne 0){
             throw 'Installed desktop smoke recorded WPF binding errors.'
         }
+    }else{
+        $selfCheckPath=Join-Path $cadSmoke 'self-check.json'
+        if(!(Test-Path -LiteralPath $selfCheckPath -PathType Leaf)){throw 'Installed Avalonia self-check did not write self-check.json.'}
+        $selfCheck=Get-Content -LiteralPath $selfCheckPath -Raw | ConvertFrom-Json
+        if(!$selfCheck.Passed){throw 'Installed Avalonia self-check reported Passed=false.'}
     }
 }
 finally{

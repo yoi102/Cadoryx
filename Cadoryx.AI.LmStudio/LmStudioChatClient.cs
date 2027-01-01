@@ -16,6 +16,48 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
     private const int MaxMetadataResponseBytes = 2 * 1024 * 1024;
     private const int MaxErrorResponseBytes = 256 * 1024;
     private static readonly TimeSpan DiscoveryTimeout = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// Creates an <see cref="HttpClient"/> that blocks redirects and re-validates resolved IP addresses at TCP connect time
+    /// so a local-network hostname cannot be DNS-rebound to a public IP between URL validation and socket connection.
+    /// </summary>
+    public static HttpClient CreateHttpClient(Func<string, CancellationToken, Task<IPAddress[]>>? resolveHostAsync = null)
+    {
+        var resolver = resolveHostAsync ?? Dns.GetHostAddressesAsync;
+        return new HttpClient(new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+            ConnectCallback = async (context, cancellationToken) =>
+            {
+                var scheme = context.InitialRequestMessage.RequestUri?.Scheme;
+                var isPlainHttp = string.Equals(scheme, "http", StringComparison.OrdinalIgnoreCase);
+                var host = context.DnsEndPoint.Host;
+                IPAddress[] addresses = IPAddress.TryParse(host, out var literal)
+                    ? [literal]
+                    : await resolver(host, cancellationToken).ConfigureAwait(false);
+                if (isPlainHttp && (addresses.Length == 0 || !addresses.All(IsLocalNetworkAddress)))
+                {
+                    var text = $"Plain HTTP is only allowed for LM Studio on this computer or the local network; {host} is not a local network address. Use HTTPS for other servers.";
+                    throw new CadMessage("Ui.LmStudioCleartextPublic", text, host).On(new HttpRequestException(text));
+                }
+                var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                try
+                {
+                    await socket.ConnectAsync(addresses, context.DnsEndPoint.Port, cancellationToken).ConfigureAwait(false);
+                    return new NetworkStream(socket, ownsSocket: true);
+                }
+                catch
+                {
+                    socket.Dispose();
+                    throw;
+                }
+            }
+        })
+        {
+            Timeout = TimeSpan.FromMinutes(10)
+        };
+    }
     internal static JsonSerializerOptions SerializerOptions { get; } = CadJsonMetadata.UseReflection
         ? CadJsonMetadata.Reflection(new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
@@ -30,10 +72,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(DiscoveryTimeout);
         using var request = new HttpRequestMessage(HttpMethod.Get, await BuildEndpointAsync(endpoint, "models", timeout.Token).ConfigureAwait(false));
-        using var response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
-            timeout.Token).ConfigureAwait(false);
+        using var response = await SendGuardedAsync(request, timeout.Token).ConfigureAwait(false);
         await EnsureSuccessAsync(response, timeout.Token).ConfigureAwait(false);
 
         using var document = await ReadBoundedJsonAsync(response, MaxMetadataResponseBytes, timeout.Token).ConfigureAwait(false);
@@ -77,10 +116,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             // PostAsJsonAsync with the options would resolve, so no reflection-based default options are involved.
             Content = JsonContent.Create(payload, SerializerOptions.TypeInfo<ChatCompletionRequestPayload>())
         };
-        using var response = await httpClient.SendAsync(
-            requestMessage,
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken).ConfigureAwait(false);
+        using var response = await SendGuardedAsync(requestMessage, cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         using var document = await ReadBoundedJsonAsync(response, MaxCompletionResponseBytes, cancellationToken).ConfigureAwait(false);
@@ -262,7 +298,7 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(DiscoveryTimeout);
             using var request = new HttpRequestMessage(HttpMethod.Get, await BuildEndpointAsync(normalized[..^3], "api/v1/models", timeout.Token).ConfigureAwait(false));
-            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+            using var response = await SendGuardedAsync(request, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return false;
             using var document = await ReadBoundedJsonAsync(response, MaxMetadataResponseBytes, timeout.Token).ConfigureAwait(false);
             if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.TryGetProperty("models", out var models) || models.ValueKind != JsonValueKind.Array) return false;
@@ -279,6 +315,18 @@ public sealed class LmStudioChatClient(HttpClient httpClient) : IAiChatClient
         catch (InvalidDataException) { return false; }
         catch (JsonException) { return false; }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
+    }
+
+    private async Task<HttpResponseMessage> SendGuardedAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        }
+        catch (HttpRequestException ex) when (ex.Data[CadMessage.DataKey] is null && ex.InnerException is HttpRequestException inner && inner.Data[CadMessage.DataKey] is CadMessage)
+        {
+            throw inner;
+        }
     }
 
     /// <summary>Resolves a host name for the plain-HTTP check (replaced in tests so no real lookup is made).</summary>

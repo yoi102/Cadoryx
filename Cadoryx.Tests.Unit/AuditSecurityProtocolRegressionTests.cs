@@ -239,6 +239,44 @@ public sealed class AuditSecurityProtocolRegressionTests
     }
 
     [Fact]
+    public async Task LmStudioConnectCallbackBlocksDnsRebindingToPublicIpAndAllowsLocalLoopback()
+    {
+        // 1. DNS rebinding: BuildEndpointAsync sees a local IP, then ConnectCallback receives a public IP -> blocked before socket connect.
+        int calls = 0;
+        Task<IPAddress[]> RebindingResolver(string host, CancellationToken ct) =>
+            Task.FromResult(Interlocked.Increment(ref calls) == 1
+                ? new[] { IPAddress.Parse("192.168.1.20") }
+                : new[] { IPAddress.Parse("8.8.8.8") });
+        using (var rebindHttp = LmStudioChatClient.CreateHttpClient(RebindingResolver))
+        {
+            var client = new LmStudioChatClient(rebindHttp) { ResolveHostAsync = RebindingResolver };
+            var blocked = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetModelsAsync("http://rebind.local:1234/v1"));
+            Assert.Equal("Ui.LmStudioCleartextPublic", Assert.IsType<CadMessage>(blocked.Data[CadMessage.DataKey]).Key);
+            Assert.Equal(2, calls);
+        }
+
+        // 2. Valid local name resolving to loopback connects cleanly to a local TCP listener without hitting external DNS.
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var serveTask = Task.Run(async () =>
+        {
+            using var tcp = await listener.AcceptTcpClientAsync();
+            using var stream = tcp.GetStream();
+            var buf = new byte[1024];
+            _ = await stream.ReadAsync(buf);
+            const string body = "{\"data\":[{\"id\":\"local-m1\"}]}";
+            var response = $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n{body}";
+            await stream.WriteAsync(System.Text.Encoding.ASCII.GetBytes(response));
+        });
+        static Task<IPAddress[]> LoopbackResolver(string host, CancellationToken ct) => Task.FromResult(new[] { IPAddress.Loopback });
+        using var okHttp = LmStudioChatClient.CreateHttpClient(LoopbackResolver);
+        var okClient = new LmStudioChatClient(okHttp) { ResolveHostAsync = LoopbackResolver };
+        Assert.Equal(["local-m1"], await okClient.GetModelsAsync($"http://lmstudio.local:{port}/v1"));
+        await serveTask;
+    }
+
+    [Fact]
     public async Task AgentRunnerRefusesUndeclaredToolsAndCatchesToolExceptions()
     {
         var fakeChat = new SequenceChatClient(
