@@ -31,11 +31,11 @@ Written by scripts/update-third-party-notices.ps1 -Application Cadoryx.Avalonia 
 | MicroCom.Runtime | 0.11.7 | MIT | Copyright 2021 © Nikita Tsukanov |
 | Microsoft.Extensions.DependencyInjection | 11.0.0 | MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.NET.StringTools | 17.11.4 | MIT | © Microsoft Corporation. All rights reserved. |
-| OCCT.Wrapper.DataExchange | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.Modeling | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.OCAF | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.Rendering | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
-| OCCT.Wrapper.Visualization | 8.0.1-preview.28 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.DataExchange | 8.0.1-preview.29 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.Modeling | 8.0.1-preview.29 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.OCAF | 8.0.1-preview.29 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.Rendering | 8.0.1-preview.29 | see text | OCCT.CSharp.Wrapper contributors |
+| OCCT.Wrapper.Visualization | 8.0.1-preview.29 | see text | OCCT.CSharp.Wrapper contributors |
 | PDFsharp | 6.2.4 | MIT | © 2026 empira |
 | SkiaSharp.NativeAssets.Win32 | 3.119.4 | MIT | © Microsoft Corporation. All rights reserved. |
 | SkiaSharp | 3.119.4 | MIT | © Microsoft Corporation. All rights reserved. |

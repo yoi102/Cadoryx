@@ -2,9 +2,14 @@
 
 > **2026-11-20 起停止全部未完成功能**（用户：“把没做完的功能全部不做了”）。本文中“继续/待验/后续扩展/另立契约/研究”的项目都已不做，不再是待办；清单与边界见 [A–F 第二版第 3a 节](AF_ACCEPTANCE_V2.md#3a-2026-11-20-停止全部未完成功能)。
 
-## 2026-12 当前现状摘要
+## 2027-01 当前现状摘要
 
-- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.28`（MIT，直接从 `nuget.org` 还原，双 TFM `net6.0;netstandard2.0` + `occt/native/` 原生子目录布局），WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
+- **运行时与架构**：.NET 11 SDK（`11.0.101`+）、`OCCT.Wrapper 8.0.1-preview.29`（MIT，直接从 `nuget.org` 还原，双 TFM `net6.0;netstandard2.0` + `occt/native/` 原生子目录布局），WPF（`Cadoryx.wpf`）与 NativeAOT Avalonia（`Cadoryx.Avalonia`）双前端共 29 个解决方案项目。详见 [Avalonia 界面](AVALONIA_PORT.md)、[整体架构](ARCHITECTURE.md) 与 [交付与打包](DELIVERY.md)。
+- **2027-01-02 升级 `OCCT.Wrapper` 至 `nuget.org` 上的 `8.0.1-preview.29`**（运行 `wrapper-preview29-20270102`，p114，D198，MIT，ABI `5761D64A…`，OCCT 8.0.1）：
+  - 全部 6 个 `OCCT.Wrapper.*` 包直接从 `https://api.nuget.org/v3/index.json` 还原（`.nupkg.metadata` 逐一确认来源 `nuget.org`，无本地 feed），在 `net11.0` 下命中 `net6.0` 资产组且无新增外部 NuGet 依赖；更新 `Directory.Build.props`、`build/SwigBindings.props`、`Cadoryx.wpf/runtime-baseline.json`、52 份 `packages.lock.json`、两份第三方许可清单及 `OcctLocalHistory.cs` 注释，无需改动产品业务代码。
+  - 实跑验证（`wrapper-preview29-20270102`）：强制锁定 `--no-cache` 还原 29/29、Debug/Release `-warnaserror` 0 警告 0 错误（各构建及 NativeAOT 发布目录均核实根目录 0 原生 DLL、`occt/native/` 77 原生 DLL）、WPF 与 Avalonia 许可清单 `-Check` 通过、Avalonia+Mcp NativeAOT 发布 0 警告、44/44 活跃 `tools/` 锁定 Release `-warnaserror` 编译通过、单元 1684/1684、UI 612/612、Avalonia 259 通过 / 13 按环境条件跳过（含发布版 NativeAOT 自检）、窗口 263 通过 / 2 跳过、`OcctCapabilityProbe` 55/55（51 个加载原生模块全部经 `occt/native/` 与清单 SHA-256 校验）、`OwnerRegistryRaceProbe`（常规堆 1×5s）`labels`/`topology`/`lists` 三项通过、集成核心 3 批（`rest` 653/7、`agents` 594、`drawings-history-exchange-assemblies` 1000/3）全部通过。
+  - 产物清理：消费者空闲后通过 `Manage-ArtifactRuns.ps1`（Plan → Verify → Apply，`-KeepNewest 4`）清理旧 build 目录 `wrapper-p105-20261225/build`（16,981 文件，18,458,408,827 逻辑字节；重放需重新恢复并编译，证据保留）。
+  - 未执行：集成 `features`/`surfaces`/`sketches` 三批、MSI 构建与安装/卸载、干净机器验证、真实桌面手工操作、`cdb` 调试堆竞态探针及 11 个历史候选工具项目编译。
 - **2027-01-01 安全补齐、MSI 脚本修复与全量验收**（运行 `full-verify-20270101`）：
   - LM Studio 局域网 DNS 重绑定防护：`LmStudioChatClient.CreateHttpClient` 使用 `SocketsHttpHandler.ConnectCallback` 在建立明文 HTTP 连接前重解析主机并拦截解析到公网 IP 的连接（保留本地化 `CadMessage` 经 `SendGuardedAsync` 解包），接入 `Cadoryx.wpf/App.xaml.cs` 与 `Cadoryx.Avalonia/Services/AppComposition.cs`，补充单元测试 `LmStudioConnectCallbackBlocksDnsRebindingToPublicIpAndAllowsLocalLoopback`。
   - MSI 构建与实装验收脚本修复：修正 `scripts/build-installer.ps1` 中 Avalonia 载荷校验误查 `licenses/THIRD-PARTY-NOTICES.Avalonia.md`（实际发布路径为 `licenses/THIRD-PARTY-NOTICES.md`，同步校验其 Avalonia 声明标题并改用 `--no-restore` 避免改写 21 份锁文件）；修正 `scripts/verify-installer.ps1` 默认冒烟超时偏紧问题（180 秒提高至可配置的 `-SmokeTimeoutSeconds 420`），内置 `CADORYX_USER_DATA` 隔离以免改写本机设置，并显式校验 Avalonia `self-check.json` 的 `Passed=true`。
