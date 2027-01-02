@@ -7,15 +7,15 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <md:MahAppsBundledTheme BaseTheme="Dark"
-                                        PrimaryColor="Blue"
-                                        SecondaryColor="LightBlue">
+                <local:CadoryxBundledTheme BaseTheme="Dark"
+                                           PrimaryColor="Blue"
+                                           SecondaryColor="LightBlue">
                     <md:MahAppsBundledTheme.ColorAdjustment>
                         <md:ColorAdjustment Colors="All"
                                             Contrast="Medium"
                                             DesiredContrastRatio="4.0" />
                     </md:MahAppsBundledTheme.ColorAdjustment>
-                </md:MahAppsBundledTheme>
+                </local:CadoryxBundledTheme>
 
                 <!--  MahApps  -->
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
@@ -110,8 +110,9 @@
                 <Setter Property="Opacity" Value="0.65" />
                 <Setter Property="Margin" Value="0,2,0,6" />
             </Style>
-            <!-- The header of every table: its words go on on a second line where the column is narrow (2026-12-16; they ended in "…"). -->
-            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <!-- The header of every table: its words go on on a second line where the column is narrow (2026-12-16; they ended in "…").
+                 Must inherit MaterialDesignDataGridColumnHeader by name: BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" in compiled App.baml resolves to null and drops the template to Aero. -->
+            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
                 <Setter Property="ContentTemplate">
                     <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate></Setter.Value>
                 </Setter>

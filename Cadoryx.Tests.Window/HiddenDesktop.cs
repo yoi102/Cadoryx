@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Xunit;
@@ -49,26 +48,12 @@ public sealed class HiddenDesktop:IDisposable
         if(failure is not null)throw new InvalidOperationException("The hidden desktop could not start.",failure);
     }
     /// <summary>
-    /// An application with the resources of the real one and nothing else. The real one starts by itself as soon as its thread has a dispatcher: it would open the
-    /// main window and read and write the settings, layout and recovery files of the user.
+    /// An application with the real compiled App.baml resources and nothing else: no main window, user settings, layout, or recovery files.
+    /// Loading the compiled BAML (instead of splitting App.xaml via XamlReader.Parse) ensures BAML static-resource resolution matches Cadoryx.wpf.exe.
     /// </summary>
-    private static void StartApplication([CallerFilePath] string source="")
+    private static void StartApplication()
     {
-        // The XAML reader finds XML namespaces only in assemblies that are loaded.
-        foreach(var theme in new[]{"MaterialDesign*.dll","MahApps*.dll","*AvalonDock*.dll","Cadoryx.wpf*.dll"}.SelectMany(p=>Directory.GetFiles(AppContext.BaseDirectory,p)))System.Reflection.Assembly.Load(Path.GetFileNameWithoutExtension(theme));
-        var app=new System.Windows.Application{ShutdownMode=System.Windows.ShutdownMode.OnExplicitShutdown};
-        var root=System.Xml.Linq.XDocument.Load(Path.Combine(Path.GetDirectoryName(source)!,"..","Cadoryx.wpf","App.xaml")).Root!;
-        var resources=root.Elements().Single(e=>e.Name.LocalName=="Application.Resources").Elements().Single();
-        System.Windows.ResourceDictionary Parse(System.Xml.Linq.XElement element)
-        {
-            foreach(var prefix in root.Attributes().Where(a=>a.IsNamespaceDeclaration&&a.Name.LocalName!="xmlns"))
-                if(element.Attribute(prefix.Name) is null)element.Add(new System.Xml.Linq.XAttribute(prefix.Name,prefix.Value.Replace("clr-namespace:Cadoryx.wpf","clr-namespace:Cadoryx.wpf;assembly=Cadoryx.wpf")));
-            return (System.Windows.ResourceDictionary)System.Windows.Markup.XamlReader.Parse(element.ToString(),new System.Windows.Markup.ParserContext{BaseUri=new("pack://application:,,,/")});
-        }
-        // One after the other, as the real application does it: a later dictionary uses the resources of the earlier ones.
-        var merged=resources.Elements().Single(e=>e.Name.LocalName=="ResourceDictionary.MergedDictionaries");merged.Remove();
-        foreach(var dictionary in merged.Elements().ToArray())app.Resources.MergedDictionaries.Add(Parse(dictionary));
-        app.Resources.MergedDictionaries.Add(Parse(resources));
+        Cadoryx.wpf.App.CreateResourceOnly();
         // What the main window registers when it is made, for the windows the tests open without it.
         Cadoryx.wpf.Controls.NumberBoxExpressions.Register();
     }

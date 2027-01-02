@@ -26,7 +26,23 @@ namespace Cadoryx.wpf;
 /// </summary>
 public partial class App : Application
 {
-    private IServiceProvider _serviceProvider;
+    private readonly IServiceProvider? _serviceProvider;
+
+    /// <summary>
+    /// Creates an App instance with the compiled App.baml resources loaded and no DI, user settings, or startup window.
+    /// Used by HiddenDesktop so window tests exercise the exact compiled BAML resource dictionary shipped in Cadoryx.wpf.
+    /// </summary>
+    internal static App CreateResourceOnly()
+    {
+        var app = new App(loadResourcesOnly: true);
+        app.InitializeComponent();
+        return app;
+    }
+
+    private App(bool loadResourcesOnly)
+    {
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+    }
 
     public App()
     {
@@ -57,6 +73,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (_serviceProvider is null) return;
 
         var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
         this.MainWindow = mainWindow;
@@ -197,11 +214,17 @@ public partial class App : Application
     }
     internal async Task StopRecoveryAsync()
     {
+        if (_serviceProvider is null) return;
         await _serviceProvider.GetRequiredService<RecoveryHost>().StopAsync();
         await _serviceProvider.GetRequiredService<Services.Toasts.CadNotificationService>().StopAsync();
     }
     protected override void OnExit(ExitEventArgs e)
     {
+        if (_serviceProvider is null)
+        {
+            base.OnExit(e);
+            return;
+        }
         // Close the MCP pipe first on a background task so agents get a clean disconnect without UI-thread re-entry stalls.
         if(MainWindow?.DataContext is MainWindowViewModel main)
         {
